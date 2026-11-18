@@ -1,0 +1,222 @@
+// Generates the "rusted guns in ruins" data (run AFTER tools/datagen/gen.js and tools/texgen/rust.js; it reads the generated gun items):
+//   itemtypes/rustedgun/<id>.json        one rusted variant per gun (class MAItemRustedGun, rust texture overrides)
+//   itemtypes/rustedpart.json            rusted mechanism / barrel (loot, accepted by the bench as iron-tier parts)
+//   config/rustedloot.json               loot rolls per loot-vessel type (read by MABlockLootVessel)
+//   patches/lootvessel.json              swaps the class of the vanilla ruin loot vessel to MABlockLootVessel
+//   config/handbook/01-modernarsenal-rusted.json   handbook page
+//   docs/lang-keys-rusted.json           all lang keys (merged into lang/en.json by gen.js)
+// Run: node tools/datagen/gen-rusted.js
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal');
+const DOCS = path.resolve(__dirname, '..', '..', 'docs');
+const D = 'modernarsenal';
+const rd = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+function w(rel, obj) {
+  const p = path.join(ROOT, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(obj, null, '\t') + '\n');
+}
+
+// ---------------------------------------------------------------- tuning
+// restoration: seconds and fat per gun category
+const BY_CAT = {
+  pistol: { seconds: 6, fat: 1 },
+  smg: { seconds: 8, fat: 2 },
+  shotgun: { seconds: 8, fat: 2 },
+  rifle: { seconds: 10, fat: 3 },
+  battle: { seconds: 10, fat: 3 },
+  sniper: { seconds: 12, fat: 4 },
+  lmg: { seconds: 12, fat: 4 },
+  launcher: { seconds: 12, fat: 4 },
+};
+const DUR_MIN = 0.4, DUR_MAX = 0.6;
+// loot: relative weight of each gun inside the "gun" roll (pistols and shotguns common, rifles rarer, Barrett/M249/RPG-7 very rare)
+const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, ump45: 7, ak47: 8, m4a1: 4, scarh: 2.5, m40a3: 2.5, m249: 0.8, barrett: 0.5, rpg7: 0.5 };
+// loot-vessel rolls: chance = probability per broken vessel of that type (multiplied by RustedGunLootMult)
+const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2] };
+const VESSELS = {
+  tool: { gun: 0.045, ammo: 0.07, parts: 0.05 },
+  ore: { ammo: 0.02, parts: 0.04 },
+};
+
+// ---------------------------------------------------------------- guns
+const gunDir = path.join(ROOT, 'itemtypes', 'gun');
+const ids = fs.readdirSync(gunDir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
+const en = rd('lang/en.json');
+const lang = {};
+
+function recipeNeeds(id) {
+  const r = rd(`recipes/grid/gun-${id}.json`);
+  let mech = null, barrel = null;
+  for (const ing of Object.values(r.ingredients)) {
+    const m = /^modernarsenal:gunpart-(mechanism|barrelshort|barrellong|barrelheavy|launchtube)-(\*|iron|steel)$/.exec(ing.code || '');
+    if (!m) continue;
+    const tiers = m[2] === '*' ? (ing.allowedVariants || ['iron', 'steel']) : [m[2]];
+    if (m[1] === 'mechanism') mech = mech || tiers;
+    else barrel = barrel || { kind: m[1], tiers };
+  }
+  if (!mech || !barrel) throw new Error('recipe of ' + id + ' has no mechanism/barrel');
+  return { mech, barrel };
+}
+
+const remap = (base, id) => base
+  .replace('modernarsenal:item/gun/mat/', 'modernarsenal:item/gun/rust/mat/')
+  .replace(`modernarsenal:item/gun/${id}/detail`, `modernarsenal:item/gun/rust/${id}/detail`);
+
+for (const id of ids) {
+  const g = rd(`itemtypes/gun/${id}.json`);
+  const fa = g.attributes.firearm;
+  const cat = BY_CAT[fa.category];
+  if (!cat) throw new Error('unknown category ' + fa.category);
+  const need = recipeNeeds(id);
+  const attrs = JSON.parse(JSON.stringify(g.attributes));
+  delete attrs.firearm;   // no firearm block: nothing treats this as a weapon
+  attrs.rusted = {
+    gun: `${D}:gun-${id}`,
+    mechTiers: need.mech,
+    barrel: need.barrel.kind,
+    barrelTiers: need.barrel.tiers,
+    fat: cat.fat,
+    seconds: cat.seconds,
+    durMin: DUR_MIN,
+    durMax: DUR_MAX,
+  };
+  const textures = {};
+  for (const [k, v] of Object.entries(g.textures)) textures[k] = { base: remap(v.base, id) };
+  const out = {
+    code: `rustedgun-${id}`,
+    class: 'MAItemRustedGun',
+    maxstacksize: 1,
+    shape: g.shape,
+    creativeinventory: g.creativeinventory,
+    attributes: attrs,
+    behaviors: g.behaviors,
+    heldTpIdleAnimation: fa.holdAnimation || 'holdinglanternrighthand',
+    guiTransform: g.guiTransform,
+    tpHandTransform: g.tpHandTransform,
+    groundTransform: g.groundTransform,
+    textures,
+  };
+  w(`itemtypes/rustedgun/${id}.json`, out);
+
+  const name = en[`item-gun-${id}`] || id;
+  lang[`item-rustedgun-${id}`] = `Rusted ${name}`;
+  lang[`itemdesc-rustedgun-${id}`] = `A pre-storm ${name}, seized solid with rust. Beyond firing as it is, but a gunsmith could still bring it back.`;
+}
+
+// ---------------------------------------------------------------- rusted parts
+const gp = rd('itemtypes/gunpart.json');
+const PARTS = { mechanism: 'gunpart-mechanism-iron', barrel: 'gunpart-barrelshort-iron' };
+const part = {
+  code: 'rustedpart',
+  class: 'Item',
+  variantgroups: [{ code: 'type', states: Object.keys(PARTS) }],
+  behaviors: gp.behaviors,
+  creativeinventory: gp.creativeinventory,
+  attributesByType: {}, shapeByType: {}, guiTransformByType: {}, tpHandTransformByType: {}, groundTransformByType: {}, texturesByType: {},
+};
+for (const [kind, src] of Object.entries(PARTS)) {
+  const t = `rustedpart-${kind}`;
+  const at = JSON.parse(JSON.stringify(gp.attributesByType[src]));
+  if (at.handbook) at.handbook = { groupBy: ['rustedpart-*'] };
+  part.attributesByType[t] = at;
+  part.shapeByType[t] = gp.shapeByType[src];
+  part.guiTransformByType[t] = gp.guiTransformByType[src];
+  part.tpHandTransformByType[t] = gp.tpHandTransformByType[src];
+  part.groundTransformByType[t] = gp.groundTransformByType[src];
+  const tx = {};
+  for (const [k, v] of Object.entries(gp.texturesByType[src])) tx[k] = { base: remap(v.base, '') };
+  part.texturesByType[t] = tx;
+}
+w('itemtypes/rustedpart.json', part);
+Object.assign(lang, {
+  'item-rustedpart-mechanism': 'Rusted Firing Mechanism',
+  'itemdesc-rustedpart-mechanism': 'A seized firing mechanism salvaged from the ruins. The bench can clean it up and use it as an iron-grade mechanism in a restoration.',
+  'item-rustedpart-barrel': 'Rusted Barrel',
+  'itemdesc-rustedpart-barrel': 'A pitted barrel salvaged from the ruins. The bench can clean it up and use it as an iron-grade barrel in a restoration (not for launch tubes).',
+});
+
+// ---------------------------------------------------------------- loot table
+const gunGroup = ids.map((id) => ({ code: `${D}:rustedgun-${id}`, weight: GUN_WEIGHT[id] ?? 1, min: 1, max: 1 }));
+const ammoGroup = Object.entries(AMMO_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:ammo-${c}`, weight: wt, min: mn, max: mx }));
+const partGroup = [{ code: `${D}:rustedpart-mechanism`, weight: 1, min: 1, max: 1 }, { code: `${D}:rustedpart-barrel`, weight: 1, min: 1, max: 1 }];
+const vessels = {};
+for (const [type, rolls] of Object.entries(VESSELS)) {
+  vessels[type] = [];
+  if (rolls.gun) vessels[type].push({ name: 'rusted gun', chance: rolls.gun, entries: gunGroup });
+  if (rolls.ammo) vessels[type].push({ name: 'corroded ammo', chance: rolls.ammo, entries: ammoGroup });
+  if (rolls.parts) vessels[type].push({ name: 'rusted parts', chance: rolls.parts, entries: partGroup });
+}
+w('config/rustedloot.json', { vessels });
+
+// the vanilla vessel is only re-classed; vanilla loot is untouched (MABlockLootVessel adds the rolls above on top of base.GetDrops)
+w('patches/lootvessel.json', [{
+  op: 'replace',
+  path: '/class',
+  value: 'MABlockLootVessel',
+  file: 'game:blocktypes/clay/lootvessel.json',
+  side: 'Universal',
+  dependsOn: [{ modid: 'survival' }],
+}]);
+
+// ---------------------------------------------------------------- handbook + lang
+w('config/handbook/01-modernarsenal-rusted.json', { pageCode: 'modernarsenal-rusted', title: `${D}:handbook-rusted-title`, text: `${D}:handbook-rusted-text` });
+const HB = [
+  '<strong>Rusted guns</strong><br><i>Relics of the old world.</i><br><br>',
+  'Before the Rust storms, people stocked the ruins with firearms. Some of them are still there: smash the clay loot vessels in ruins and dungeons and, now and then, a <strong>rusted gun</strong> falls out. Pistols and shotguns are the most common, rifles are rarer, and the Barrett, the M249 and the RPG-7 are almost never found. Vessels also hold a few rounds of old ammunition and <strong>rusted parts</strong> (firing mechanisms and barrels).<br><br>',
+  'A rusted gun cannot be fired and its tooltip lists what it needs. You can only restore it at a <strong>Gunsmith Bench</strong>.<br><br>',
+  '<strong>Restoring a gun</strong><br>1. Put the rusted gun in the bench\'s firearm slot: the restore panel appears.<br>2. Fill the three part slots: a <strong>firing mechanism</strong>, a <strong>barrel</strong> of the right type, and <strong>fat</strong> (1 to 4, bigger guns need more). Iron-tier guns (M1911, M9, MP5, UMP45, Remington 870, AK-47) take iron or steel parts, steel-tier guns need steel parts. A rusted part from the ruins counts as an iron part, but never for a steel-tier gun or a launch tube.<br>3. Put a <strong>Gun Repair Kit</strong> in the kit slot. Restoration uses up the whole kit, whatever is left of it.<br>4. Press <strong>Restore</strong>. The bench works for 6 to 12 seconds (longer for heavier guns); the slots are locked meanwhile, and nothing is used up unless the gun comes out.<br><br>',
+  'The result is the real gun at 40 to 60 percent durability, still <strong>worn</strong>: it jams noticeably more often until you repair it fully once with a Gun Repair Kit at the bench. Then it is a normal gun.<br><br>',
+  '<strong>Server settings</strong><br>RustedGunLoot (true/false) turns the ruin loot on or off and RustedGunLootMult scales how often it appears (0 = never, 2 = twice as often) in ModConfig/modernarsenal.json.',
+].join('');
+Object.assign(lang, {
+  'handbook-rusted-title': 'Modern Arsenal: Rusted Guns',
+  'handbook-rusted-text': HB,
+  'rusted-tt-cannot-fire': 'Rusted solid: cannot be fired.',
+  'rusted-tt-restore': 'Restore it at a Gunsmith Bench.',
+  'rusted-tt-needs': 'Restoration needs:',
+  'rusted-tt-result': 'Result: the working gun at {0}-{1}% durability, worn until fully repaired once.',
+  'rusted-tier-iron': 'iron or steel',
+  'rusted-tier-steel': 'steel',
+  'rusted-need-kit': 'Gun Repair Kit (used up completely)',
+  'rusted-need-mech': '{0} firing mechanism',
+  'rusted-need-barrel': '{0} {1}',
+  'rusted-need-fat': '{0}x fat',
+  'rusted-barrel-barrelshort': 'short barrel',
+  'rusted-barrel-barrellong': 'long barrel',
+  'rusted-barrel-barrelheavy': 'heavy barrel',
+  'rusted-barrel-launchtube': 'launch tube',
+  // keys the bench code already used but no lang file defined (found by validate-refs)
+  'bench-slots-supported': 'Slots: {0}',
+  'bench-slot-short-optic': 'Optic',
+  'bench-slot-short-muzzle': 'Muzzle',
+  'bench-slot-short-magazine': 'Mag',
+  'bench-slot-short-underbarrel': 'Under',
+  'bench-repair-ok': 'The firearm has been repaired.',
+  'bench-help-open': 'Open',
+  'bench-help-open-armed': 'Open (while holding a gun)',
+  'bench-part-short-mechanism': 'Mechanism',
+  'bench-part-short-barrel': 'Barrel',
+  'bench-part-short-fat': 'Fat',
+  'bench-rusted-info': 'Rusted: restore it before it can take attachments.',
+  'bench-restore': 'Restore',
+  'bench-restore-title': 'Restoration',
+  'bench-restore-time': 'Takes {0} seconds.',
+  'bench-restore-hint': 'Add the parts, fat and a Gun Repair Kit, then press Restore.',
+  'bench-restore-ready': 'Ready: press Restore.',
+  'bench-restoring': 'Restoring... {0}%',
+  'bench-restore-ok': 'The gun has been restored. Repair it fully once to clear the wear.',
+  'tooltip-worn': 'Worn: jams more often until fully repaired once at a Gunsmith Bench',
+  'bench-worn': 'WORN: jams more often until fully repaired once',
+  'bench-err-restore-no-gun': 'Place a rusted gun on the bench first.',
+  'bench-err-restore-mech': 'It needs the right firing mechanism in the Mechanism slot.',
+  'bench-err-restore-barrel': 'It needs the right barrel in the Barrel slot.',
+  'bench-err-restore-fat': 'It needs more fat in the Fat slot.',
+  'bench-err-restore-gun-missing': 'This gun cannot be restored on this server.',
+  'bench-err-part-mechanism': 'Only firing mechanisms fit here.',
+  'bench-err-part-barrel': 'Only barrels and launch tubes fit here.',
+  'bench-err-part-fat': 'Only fat fits here.',
+});
+fs.writeFileSync(path.join(DOCS, 'lang-keys-rusted.json'), JSON.stringify(lang, null, 2) + '\n');
+console.log('rusted: guns', ids.length, 'lang keys', Object.keys(lang).length);

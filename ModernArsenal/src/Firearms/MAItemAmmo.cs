@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -12,6 +14,25 @@ namespace ModernArsenal.Firearms
     {
         private string usedBy;
 
+        /// <summary>Ammo type, armour tier and what the type changes (only lines that differ from the standard round).</summary>
+        private static void AppendTypeInfo(ItemStack stack, string caliber, StringBuilder dsc, IWorldAccessor world)
+        {
+            string type = AmmoUtil.TypeOf(stack);
+            AmmoProps a = AmmoProps.FromItem(stack.Collectible as Item, caliber, type);
+            CultureInfo ci = CultureInfo.InvariantCulture;
+            string L(string key, params object[] args) => Lang.Get("modernarsenal:" + key, args);
+            dsc.AppendLine(L("tooltip-ammotype", a.Tag));
+            dsc.AppendLine(L("tooltip-ammotier", a.Tier));
+            if (Math.Abs(a.DamageMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammodamage", a.DamageMult.ToString("0.##", ci)));
+            if (Math.Abs(a.ArmouredMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammoarmoured", a.ArmouredMult.ToString("0.##", ci)));
+            if (a.Pellets == 1) dsc.AppendLine(L("tooltip-ammoslug"));
+            if (Math.Abs(a.RangeMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammorange", a.RangeMult.ToString("0.##", ci)));
+            if (Math.Abs(a.SpreadMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammospread", a.SpreadMult.ToString("0.##", ci)));
+            if (!a.Penetrates) dsc.AppendLine(L("tooltip-ammonopen"));
+            if (a.Incendiary) dsc.AppendLine(L("tooltip-ammoincendiary"));
+            if (type != AmmoTypes.Fmj && !AmmoTypes.Enabled) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-ammodisabled") + "</font>");
+        }
+
         public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
         {
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
@@ -19,6 +40,7 @@ namespace ModernArsenal.Firearms
             if (caliber == null) return;
 
             dsc.AppendLine(Lang.Get("modernarsenal:tooltip-caliber", FirearmClient.CaliberName(caliber)));
+            AppendTypeInfo(inSlot.Itemstack, caliber, dsc, world);
 
             if (usedBy == null)
             {

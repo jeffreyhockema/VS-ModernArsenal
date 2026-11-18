@@ -1,5 +1,6 @@
 using System;
 using ModernArsenal.Config;
+using ModernArsenal.Restoration;
 using ModernArsenal.Shared;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -15,8 +16,19 @@ namespace ModernArsenal.Gunsmith
     {
         /// <summary>Client -> server: repair button pressed.</summary>
         public const int PacketRepair = 2001;
+        /// <summary>Client -> server: restore button pressed (rusted gun in the gun slot).</summary>
+        public const int PacketRestore = 2002;
 
         private readonly InventoryGunsmith inventory;
+
+        // restoration state. Server: authoritative (not persisted: a restore interrupted by an unload simply never consumed anything).
+        // Client: mirrored from the block entity tree (restoring flag + duration), progress is measured with the local clock.
+        private bool restoring;
+        private int restoreDurationMs;
+        private long restoreStartMs;       // world clock of the side the value belongs to
+        private long lastSoundMs;
+        private string restorerUid;
+        private long tickListenerId;
 
         public MABEGunsmithBench()
         {
@@ -25,6 +37,20 @@ namespace ModernArsenal.Gunsmith
 
         public override InventoryBase Inventory => inventory;
         public override string InventoryClassName => "magunsmith";
+
+        /// <summary>True while a restoration is running (the bench slots are locked).</summary>
+        public bool Restoring => restoring;
+
+        /// <summary>0..1 progress of the running restoration.</summary>
+        public float RestoreProgress
+        {
+            get
+            {
+                if (!restoring || restoreDurationMs <= 0 || Api == null) return 0f;
+                return Math.Clamp((Api.World.ElapsedMilliseconds - restoreStartMs) / (float)restoreDurationMs, 0f, 1f);
+            }
+        }
+
         public virtual string DialogTitle => Lang.Get("modernarsenal:bench-title");
 
         public override void Initialize(ICoreAPI api)
@@ -49,6 +75,11 @@ namespace ModernArsenal.Gunsmith
                 TryRepair(player);
                 return;
             }
+            if (packetid == PacketRestore)
+            {
+                TryStartRestore(player);
+                return;
+            }
 
             // slot moves arrive here (ids < 1000): remember who did it so surplus rounds go to them
             inventory.Actor = player;
@@ -68,6 +99,14 @@ namespace ModernArsenal.Gunsmith
             ITreeAttribute invTree = tree.GetTreeAttribute("inventory");
             if (invTree != null) Inventory.FromTreeAttributes(invTree); // same as vanilla quern
             if (Api != null) Inventory.AfterBlocksLoaded(Api.World);
+            if (Api != null && Api.Side == EnumAppSide.Client)
+            {
+                bool r = tree.GetBool("restoring", false);
+                if (r && !restoring) restoreStartMs = Api.World.ElapsedMilliseconds;
+                restoring = r;
+                restoreDurationMs = tree.GetInt("restoreMs", 0);
+                inventory.PutLocked = inventory.TakeLocked = r;
+            }
         }
 
         public override void ToTreeAttributes(ITreeAttribute tree)
@@ -76,6 +115,20 @@ namespace ModernArsenal.Gunsmith
             ITreeAttribute inv = new TreeAttribute();
             Inventory.ToTreeAttributes(inv);
             tree["inventory"] = inv;
+            tree.SetBool("restoring", restoring);
+            tree.SetInt("restoreMs", restoreDurationMs);
+        }
+
+        public override void OnBlockRemoved()
+        {
+            StopRestoreTimer();
+            base.OnBlockRemoved();
+        }
+
+        public override void OnBlockUnloaded()
+        {
+            StopRestoreTimer();
+            base.OnBlockUnloaded();
         }
 
         // ------------------------------------------------------------------ repair
@@ -102,10 +155,13 @@ namespace ModernArsenal.Gunsmith
             int cur = gc.GetRemainingDurability(gun);
             bool jammed = gun.Attributes.GetBool(ArsenalAttr.Jammed, false);
             bool durOn = ArsenalConfig.Current.EnableDurability;
-            if ((!durOn || cur >= max) && !jammed) { Fail(splayer, "bench-err-nothing", lang); return; }
+            bool worn = gun.Attributes.GetBool(ArsenalAttr.Worn, false);   // restored from rust: one repair makes it a proper gun
+            if (restoring) return;
+            if ((!durOn || cur >= max) && !jammed && !worn) { Fail(splayer, "bench-err-nothing", lang); return; }
 
             if (durOn && cur < max) gc.SetDurability(gun, Math.Min(max, cur + Math.Max(1, max / 2)));
             gun.Attributes.RemoveAttribute(ArsenalAttr.Jammed);
+            if (!durOn || gc.GetRemainingDurability(gun) >= max) gun.Attributes.RemoveAttribute(ArsenalAttr.Worn);   // first full repair
 
             int left = kit.Collectible.GetRemainingDurability(kit) - 1;
             if (left <= 0) kitSlot.Itemstack = null;
@@ -116,6 +172,126 @@ namespace ModernArsenal.Gunsmith
             inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
             try { splayer.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-repair-ok"); } catch (Exception) { }
             Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
+        }
+
+        // ------------------------------------------------------------------ restoration (rusted gun -> real gun)
+
+        /// <summary>
+        /// Validates and starts a restoration. Nothing is consumed here: the bench slots are locked while the timer runs (so nothing can
+        /// be taken or swapped), and the finish step re-validates and then consumes and replaces everything in one go on the server.
+        /// </summary>
+        private void TryStartRestore(IPlayer player)
+        {
+            if (!(Api is ICoreServerAPI sapi) || !(player is IServerPlayer splayer)) return;
+            if (restoring) return;
+
+            if (!player.InventoryManager.HasInventory(inventory)) return;
+            if (player.Entity == null || player.Entity.Pos.XYZ.DistanceTo(new Vintagestory.API.MathTools.Vec3d(Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5)) > 8.0) return;
+            if (sapi.World.Claims.TestAccess(player, Pos, EnumBlockAccessFlags.Use) != EnumWorldAccessResponse.Granted) return;
+
+            string lang = splayer.LanguageCode;
+            ItemStack gun = inventory.RustedStack;
+            string err = RestoreRules.Validate(gun, inventory[InventoryGunsmith.KitSlotId].Itemstack, inventory[InventoryGunsmith.PartMechSlotId].Itemstack,
+                inventory[InventoryGunsmith.PartBarrelSlotId].Itemstack, inventory[InventoryGunsmith.PartFatSlotId].Itemstack);
+            if (err != null) { Fail(splayer, err, lang); return; }
+
+            RustedProps props = RustedProps.FromStack(gun);
+            if (sapi.World.GetItem(new AssetLocation(props.GunCode)) == null) { Fail(splayer, "bench-err-restore-gun-missing", lang); return; }
+
+            restoring = true;
+            restoreDurationMs = (int)(props.Seconds * 1000f);
+            restoreStartMs = sapi.World.ElapsedMilliseconds;
+            lastSoundMs = 0;
+            restorerUid = splayer.PlayerUID;
+            inventory.PutLocked = inventory.TakeLocked = true;
+            StopRestoreTimer();
+            tickListenerId = RegisterGameTickListener(OnRestoreTick, 250);
+            inventory.PlayBenchSound("modernarsenal:sounds/block/bench-attach");
+            MarkDirty(true);
+        }
+
+        private void OnRestoreTick(float dt)
+        {
+            if (!restoring || !(Api is ICoreServerAPI sapi)) { StopRestoreTimer(); return; }
+            long now = sapi.World.ElapsedMilliseconds;
+            if (now - restoreStartMs >= restoreDurationMs) { FinishRestore(sapi); return; }
+            if (now - lastSoundMs > 1400)
+            {
+                lastSoundMs = now;
+                inventory.PlayBenchSound("modernarsenal:sounds/block/bench-attach");
+            }
+        }
+
+        private void StopRestoreTimer()
+        {
+            if (tickListenerId != 0) { UnregisterGameTickListener(tickListenerId); tickListenerId = 0; }
+        }
+
+        private void EndRestore()
+        {
+            restoring = false;
+            restoreDurationMs = 0;
+            StopRestoreTimer();
+            inventory.PutLocked = inventory.TakeLocked = false;
+        }
+
+        private void FinishRestore(ICoreServerAPI sapi)
+        {
+            EndRestore();
+            IServerPlayer who = sapi.World.PlayerByUid(restorerUid) as IServerPlayer;
+            restorerUid = null;
+            try
+            {
+                ItemSlot gunSlot = inventory[InventoryGunsmith.GunSlotId];
+                ItemSlot kitSlot = inventory[InventoryGunsmith.KitSlotId];
+                ItemSlot mechSlot = inventory[InventoryGunsmith.PartMechSlotId];
+                ItemSlot barrelSlot = inventory[InventoryGunsmith.PartBarrelSlotId];
+                ItemSlot fatSlot = inventory[InventoryGunsmith.PartFatSlotId];
+
+                string err = RestoreRules.Validate(gunSlot.Itemstack, kitSlot.Itemstack, mechSlot.Itemstack, barrelSlot.Itemstack, fatSlot.Itemstack);
+                RustedProps props = err == null ? RustedProps.FromStack(gunSlot.Itemstack) : null;
+                Item gunItem = props == null ? null : sapi.World.GetItem(new AssetLocation(props.GunCode));
+                if (err != null || gunItem == null)
+                {
+                    if (who != null) Fail(who, err ?? "bench-err-restore-gun-missing", who.LanguageCode);
+                    MarkDirty(true);
+                    return;
+                }
+
+                var restored = new ItemStack(gunItem, 1);
+                int max = gunItem.GetMaxDurability(restored);
+                if (max > 0)
+                {
+                    float frac = props.DurMin + (float)sapi.World.Rand.NextDouble() * Math.Max(0f, props.DurMax - props.DurMin);
+                    gunItem.SetDurability(restored, Math.Clamp((int)Math.Round(max * frac), 1, max));
+                }
+                restored.Attributes.SetBool(ArsenalAttr.Worn, true);
+
+                // consume + replace in one step (server authoritative, the slots were locked the whole time)
+                kitSlot.Itemstack = null;
+                mechSlot.Itemstack = null;
+                barrelSlot.Itemstack = null;
+                fatSlot.Itemstack.StackSize -= props.Fat;
+                if (fatSlot.Itemstack.StackSize <= 0) fatSlot.Itemstack = null;
+                gunSlot.Itemstack = restored;
+
+                gunSlot.MarkDirty();
+                kitSlot.MarkDirty();
+                mechSlot.MarkDirty();
+                barrelSlot.MarkDirty();
+                fatSlot.MarkDirty();
+                inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
+                if (who != null)
+                {
+                    try { who.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-restore-ok"); } catch (Exception) { }
+                }
+                Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
+            }
+            catch (Exception e)
+            {
+                sapi.Logger.Warning("[ModernArsenal] Restoration failed: {0}", e.Message);
+            }
+            MarkDirty(true);
         }
 
         private static void Fail(IServerPlayer player, string key, string lang)

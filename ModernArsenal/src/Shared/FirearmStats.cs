@@ -19,6 +19,10 @@ namespace ModernArsenal.Shared
         public int MagSize;
         public bool Suppressed, Laser, ScopeOverlay;
 
+        // Ammo type (see AmmoProps): effective pellet count, penetration, armour tier of a shot and the type's props.
+        public int Pellets, Penetration, DamageTier;
+        public AmmoProps Ammo = AmmoProps.Default;
+
         // Extras that the core needs and that config can change.
         public float Rpm, ReloadTime, HeadshotMult, MinDamageMult, CycleTime;
 
@@ -48,6 +52,8 @@ namespace ModernArsenal.Shared
                 HeadshotMult = b.HeadshotMult,
                 MinDamageMult = b.MinDamageMult,
                 CycleTime = b.CycleTime,
+                Pellets = b.Pellets,
+                Penetration = b.Penetration,
             };
             float magF = b.MagSize;
 
@@ -111,6 +117,23 @@ namespace ModernArsenal.Shared
                 if (cfg.TryGetOverride(id, "minDamageMult", out v)) s.MinDamageMult = v;
                 if (cfg.TryGetOverride(id, "cycleTime", out v)) s.CycleTime = Math.Max(0f, v);
             }
+
+            // --- ammo type (applied last: it scales whatever the final numbers are)
+            if (gun != null && world != null && !b.HasProjectile)
+            {
+                AmmoProps a = AmmoProps.Get(world, b.Caliber, GunStackUtil.EffectiveType(gun));
+                s.Ammo = a;
+                s.Damage *= a.DamageMult;
+                s.Range *= a.RangeMult;
+                s.FalloffStart *= a.RangeMult;
+                s.HipSpread *= a.SpreadMult;
+                s.AdsSpread *= a.SpreadMult;
+                if (a.MinDamageMult > 0f) s.MinDamageMult = a.MinDamageMult;
+                if (a.Pellets > 0) s.Pellets = a.Pellets;
+                if (!a.Penetrates) s.Penetration = 0;
+                s.DamageTier = a.Tier;
+            }
+            else s.DamageTier = 3;
 
             // --- sanity
             s.Rpm = Math.Max(1f, s.Rpm);

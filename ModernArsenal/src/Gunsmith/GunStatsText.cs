@@ -53,6 +53,8 @@ namespace ModernArsenal.Gunsmith
             if (durOn && dur <= 0) sb.Append("  <font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-broken")).Append("</font>");
             else if (jammed) sb.Append(durOn ? "  " : "").Append("<font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-jammed")).Append("</font>");
 
+            if (gun.Attributes.GetBool(ArsenalAttr.Worn, false))
+                sb.Append('\n').Append("<font color=\"#e0b050\">").Append(Lang.Get("modernarsenal:bench-worn")).Append("</font>");
             if (kit != null)
             {
                 sb.Append('\n').Append("<font color=\"" + Dim + "\">")

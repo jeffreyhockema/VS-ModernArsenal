@@ -36,6 +36,10 @@ namespace ModernArsenal.Config
         public bool ExplosionsDestroyBlocks = false;
         public float ExplosionDamageMult = 1f;
         public bool BulletsBreakGlass = true;
+        /// <summary>Ammo types (AP, hollow point, incendiary, slugs). When false only the standard ammo exists: the special recipes are disabled, special rounds are inert and the cycle key does nothing.</summary>
+        public bool EnableAmmoTypes = true;
+        /// <summary>Incendiary rounds set the target on fire (the vanilla burning state). The damage bonus of the round stays either way.</summary>
+        public bool IncendiaryIgnites = true;
         public bool FlashbangAffectsMobs = true;
         /// <summary>
         /// Gun ids ("barrett", "rpg7"; "gun-barrett" also works) that cannot be fired on this server. Their crafting recipes are disabled on the
@@ -47,6 +51,11 @@ namespace ModernArsenal.Config
 
         /// <summary>Shows the test menu (F8 / <c>/arsenal menu</c>). Set false on production servers; <c>/arsenal kit</c> stays gated by its privilege.</summary>
         public bool EnableTestMenu = true;
+
+        /// <summary>Rusted guns, corroded ammo and rusted parts appear in vanilla ruin loot vessels (extra rolls, server side).</summary>
+        public bool RustedGunLoot = true;
+        /// <summary>Scales every rusted-loot chance (0 = none, 1 = default, 2 = twice as likely).</summary>
+        public float RustedGunLootMult = 1f;
 
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
@@ -97,6 +106,8 @@ namespace ModernArsenal.Config
         public ArsenalConfig Sanitize()
         {
             if (DisabledGuns == null) DisabledGuns = new List<string>();
+            if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
+            if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;
             var fixedOv = new Dictionary<string, Dictionary<string, float>>(StringComparer.OrdinalIgnoreCase);
             if (GunOverrides != null)
             {
@@ -195,7 +206,7 @@ namespace ModernArsenal.Config
             return null;
         }
 
-        /// <summary>Disables (or re-enables) the grid recipe of every gun listed in DisabledGuns. Server side; only our own gun recipes are touched.</summary>
+        /// <summary>Disables (or re-enables) the grid recipe of every gun listed in DisabledGuns, and of every special ammo type when ammo types are off. Server side; only our own recipes are touched.</summary>
         internal static void ApplyDisabledRecipes(ICoreServerAPI sapi)
         {
             try
@@ -203,12 +214,18 @@ namespace ModernArsenal.Config
                 foreach (GridRecipe r in sapi.World.GridRecipes)
                 {
                     AssetLocation code = r?.Output?.Code;
-                    if (code == null || code.Domain != ArsenalIds.ModId || !code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) continue;
-                    r.Enabled = !serverCfg.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
+                    if (code == null || code.Domain != ArsenalIds.ModId) continue;
+                    if (code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal))
+                        r.Enabled = !serverCfg.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
+                    else if (code.Path.StartsWith("ammo-", StringComparison.Ordinal) && IsSpecialAmmoCode(code.Path))
+                        r.Enabled = serverCfg.EnableAmmoTypes;
                 }
             }
             catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not update disabled gun recipes: {0}", e.Message); }
         }
+
+        /// <summary>"ammo-556-ap" is special ammo, "ammo-556" is the standard round (the caliber part never contains a dash).</summary>
+        private static bool IsSpecialAmmoCode(string path) => path.IndexOf('-', "ammo-".Length) > 0;
 
         internal static void StartClientSide(ICoreClientAPI capi)
         {

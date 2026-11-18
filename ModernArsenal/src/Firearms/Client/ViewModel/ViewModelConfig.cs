@@ -219,6 +219,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public bool HideFpHands = true;
         /// <summary>Dynamic muzzle-flash light (a short-lived point light at the muzzle; see FirearmEffects.MuzzleLight).</summary>
         public bool MuzzleLight = true;
+        /// <summary>View-model lighting (CoD-style view models are lit a little apart from the world): scale of the world drop
+        /// shadow on the gun (the player's own head shadows it at noon otherwise), exposure multiplier, and a minimum light so the
+        /// gun never goes pitch black.</summary>
+        public float LightShadow = 1f, LightExposure = 1f, LightMin = 0f;
         public VmMotion Motion = new VmMotion();
         public Dictionary<string, float> OpticSightHeight = new Dictionary<string, float>();
         public Dictionary<string, VmClip> Clips = new Dictionary<string, VmClip>();
@@ -254,6 +258,12 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             AdsFov = Num(o, "adsFov", AdsFov);
             HideFpHands = o["hideFpHands"]?.Type == JTokenType.Boolean ? (bool)o["hideFpHands"] : HideFpHands;
             MuzzleLight = o["muzzleLight"]?.Type == JTokenType.Boolean ? (bool)o["muzzleLight"] : MuzzleLight;
+            if (o["lighting"] is JObject lo)
+            {
+                LightShadow = Num(lo, "shadow", LightShadow);
+                LightExposure = Num(lo, "exposure", LightExposure);
+                LightMin = Num(lo, "min", LightMin);
+            }
             if (o["motion"] is JObject m)
             {
                 // Field names in the JSON are the camelCase of the VmMotion fields.

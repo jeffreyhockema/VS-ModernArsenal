@@ -1,0 +1,269 @@
+{
+	"code": "rustedpart",
+	"class": "Item",
+	"variantgroups": [
+		{
+			"code": "type",
+			"states": [
+				"mechanism",
+				"barrel"
+			]
+		}
+	],
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributesByType": {
+		"rustedpart-mechanism": {
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.002,
+					"y": -0.348,
+					"z": -0.011
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 0.727
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 4,
+						"height": 5,
+						"length": 8
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"rustedpart-*"
+				]
+			}
+		},
+		"rustedpart-barrel": {
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0.015,
+					"y": -0.435,
+					"z": 0
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 0.846
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 7
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"rustedpart-*"
+				]
+			}
+		}
+	},
+	"shapeByType": {
+		"rustedpart-mechanism": {
+			"base": "modernarsenal:item/gunpart/mechanism"
+		},
+		"rustedpart-barrel": {
+			"base": "modernarsenal:item/gunpart/barrelshort"
+		}
+	},
+	"guiTransformByType": {
+		"rustedpart-mechanism": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.503,
+				"y": 0.447,
+				"z": 0.516
+			},
+			"scale": 3.638
+		},
+		"rustedpart-barrel": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 170,
+				"y": -22,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.482,
+				"y": 0.492,
+				"z": 0.5
+			},
+			"scale": 4.214
+		}
+	},
+	"tpHandTransformByType": {
+		"rustedpart-mechanism": {
+			"translation": {
+				"x": -0.847,
+				"y": -0.649,
+				"z": -0.587
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.503,
+				"y": 0.447,
+				"z": 0.516
+			},
+			"scale": 0.748
+		},
+		"rustedpart-barrel": {
+			"translation": {
+				"x": -0.469,
+				"y": -0.407,
+				"z": -0.324
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.482,
+				"y": 0.492,
+				"z": 0.5
+			},
+			"scale": 1.305
+		}
+	},
+	"groundTransformByType": {
+		"rustedpart-mechanism": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.503,
+				"y": 0.319,
+				"z": 0.516
+			},
+			"scale": 3
+		},
+		"rustedpart-barrel": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.482,
+				"y": 0.492,
+				"z": 0.538
+			},
+			"scale": 3
+		}
+	},
+	"texturesByType": {
+		"rustedpart-mechanism": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
+			"copper": {
+				"base": "modernarsenal:item/gun/mat/copper"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"rustedpart-barrel": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			}
+		}
+	}
+}

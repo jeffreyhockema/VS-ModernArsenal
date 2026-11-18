@@ -1,0 +1,18 @@
+{
+  "hotkey-ammotype": "Cycle ammo type",
+  "ammo-fallback": "Out of the selected ammo, loading {0} instead",
+  "ammo-none-left": "No {0} rounds left. Press the ammo type key to switch.",
+  "ammo-no-other": "No other ammo type in your inventory",
+  "tooltip-ammotype": "Type: {0}",
+  "tooltip-ammotier": "Armor tier: {0}",
+  "tooltip-ammodamage": "Damage: x{0}",
+  "tooltip-ammoarmoured": "Against armored targets: x{0}",
+  "tooltip-ammoslug": "A single projectile",
+  "tooltip-ammorange": "Range: x{0}",
+  "tooltip-ammospread": "Spread: x{0}",
+  "tooltip-ammonopen": "Does not pass through targets",
+  "tooltip-ammoincendiary": "Sets the target on fire",
+  "tooltip-ammodisabled": "Ammo types are disabled by the server",
+  "tooltip-gunammo": "Ammo: {0} (armor tier {1})",
+  "tooltip-gunammonext": "Next reload: {0}"
+}

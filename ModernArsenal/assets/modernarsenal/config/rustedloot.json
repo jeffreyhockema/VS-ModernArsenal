@@ -1,0 +1,242 @@
+{
+	"vessels": {
+		"tool": [
+			{
+				"name": "rusted gun",
+				"chance": 0.045,
+				"entries": [
+					{
+						"code": "modernarsenal:rustedgun-ak47",
+						"weight": 8,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-barrett",
+						"weight": 0.5,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-deagle",
+						"weight": 7,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-m1911",
+						"weight": 18,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-m249",
+						"weight": 0.8,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-m40a3",
+						"weight": 2.5,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-m4a1",
+						"weight": 4,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-m9",
+						"weight": 18,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-mp5",
+						"weight": 7,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-r870",
+						"weight": 11,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-rpg7",
+						"weight": 0.5,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-scarh",
+						"weight": 2.5,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-spas12",
+						"weight": 4,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-ump45",
+						"weight": 7,
+						"min": 1,
+						"max": 1
+					}
+				]
+			},
+			{
+				"name": "corroded ammo",
+				"chance": 0.07,
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-556",
+						"weight": 10,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-9mm",
+						"weight": 28,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-45acp",
+						"weight": 20,
+						"min": 3,
+						"max": 7
+					},
+					{
+						"code": "modernarsenal:ammo-12ga",
+						"weight": 16,
+						"min": 2,
+						"max": 5
+					},
+					{
+						"code": "modernarsenal:ammo-762x39",
+						"weight": 12,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-50ae",
+						"weight": 4,
+						"min": 2,
+						"max": 4
+					},
+					{
+						"code": "modernarsenal:ammo-762x51",
+						"weight": 6,
+						"min": 2,
+						"max": 5
+					},
+					{
+						"code": "modernarsenal:ammo-50bmg",
+						"weight": 1,
+						"min": 1,
+						"max": 2
+					}
+				]
+			},
+			{
+				"name": "rusted parts",
+				"chance": 0.05,
+				"entries": [
+					{
+						"code": "modernarsenal:rustedpart-mechanism",
+						"weight": 1,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedpart-barrel",
+						"weight": 1,
+						"min": 1,
+						"max": 1
+					}
+				]
+			}
+		],
+		"ore": [
+			{
+				"name": "corroded ammo",
+				"chance": 0.02,
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-556",
+						"weight": 10,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-9mm",
+						"weight": 28,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-45acp",
+						"weight": 20,
+						"min": 3,
+						"max": 7
+					},
+					{
+						"code": "modernarsenal:ammo-12ga",
+						"weight": 16,
+						"min": 2,
+						"max": 5
+					},
+					{
+						"code": "modernarsenal:ammo-762x39",
+						"weight": 12,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-50ae",
+						"weight": 4,
+						"min": 2,
+						"max": 4
+					},
+					{
+						"code": "modernarsenal:ammo-762x51",
+						"weight": 6,
+						"min": 2,
+						"max": 5
+					},
+					{
+						"code": "modernarsenal:ammo-50bmg",
+						"weight": 1,
+						"min": 1,
+						"max": 2
+					}
+				]
+			},
+			{
+				"name": "rusted parts",
+				"chance": 0.04,
+				"entries": [
+					{
+						"code": "modernarsenal:rustedpart-mechanism",
+						"weight": 1,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedpart-barrel",
+						"weight": 1,
+						"min": 1,
+						"max": 1
+					}
+				]
+			}
+		]
+	}
+}

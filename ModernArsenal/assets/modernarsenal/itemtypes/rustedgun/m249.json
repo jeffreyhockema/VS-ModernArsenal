@@ -1,0 +1,167 @@
+{
+	"code": "rustedgun-m249",
+	"class": "MAItemRustedGun",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/gun/m249"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.626,
+				"y": -0.186,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.659
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.296,
+				"y": -0.405,
+				"z": 0.104
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.557
+		},
+		"heldItemPitchFollow": 1,
+		"rusted": {
+			"gun": "modernarsenal:gun-m249",
+			"mechTiers": [
+				"steel"
+			],
+			"barrel": "barrellong",
+			"barrelTiers": [
+				"steel"
+			],
+			"fat": 4,
+			"seconds": 12,
+			"durMin": 0.4,
+			"durMax": 0.6
+		}
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"heldTpIdleAnimation": "holdinglanternrighthand",
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.031,
+			"y": 0.306,
+			"z": 0.523
+		},
+		"scale": 0.895
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -1.288,
+			"y": -0.363,
+			"z": -1
+		},
+		"rotation": {
+			"x": 176.72,
+			"y": 172.2,
+			"z": 90.06
+		},
+		"origin": {
+			"x": 0.644,
+			"y": 0.182,
+			"z": 0.5
+		},
+		"scale": 0.5
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.031,
+			"y": 0.306,
+			"z": 0.656
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"poly": {
+			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"park": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
+		},
+		"olive": {
+			"base": "modernarsenal:item/gun/mat/polymer-olive"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"rail": {
+			"base": "modernarsenal:item/gun/mat/rail"
+		},
+		"leather": {
+			"base": "modernarsenal:item/gun/mat/leather"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/m249/detail"
+		}
+	}
+}

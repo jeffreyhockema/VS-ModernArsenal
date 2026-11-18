@@ -35,6 +35,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private readonly Vec4f noGlow = new Vec4f(0, 0, 0, 0);
         private readonly Vec4f light = new Vec4f(1, 1, 1, 1);
         private readonly Vec4f lightOut = new Vec4f(1, 1, 1, 1);
+        private readonly Vec4f tint = new Vec4f(1, 1, 1, 1);
+        private float minLight;
         private bool haveLight;
         private int errors;
         private long lastErrLog = -100000;
@@ -78,7 +80,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     try { fpHands = capi.ModLoader.GetModSystem<ModSystemFpHands>(); } catch (Exception) { fpHands = null; }
                 }
 
-                UpdateLight(dt);
+                minLight = Pick(VmDebug.LightMin, a.Cfg?.LightMin ?? 0f);
+                UpdateLight(dt, a.Cfg);
 
                 rapi.Set3DProjection(rapi.ShaderUniforms.ZFar, a.Fov * GameMath.DEG2RAD);
                 projSet = true;
@@ -95,7 +98,12 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 prog.Uniform("addRenderFlags", 0);
                 prog.Uniform("normalShaded", 1);
                 prog.Uniform("tempGlowMode", 0);
-                prog.Uniform("rgbaTint", white);
+                ViewModelConfig cfg = a.Cfg;
+                float exposure = Pick(VmDebug.LightExposure, cfg?.LightExposure ?? 1f);
+                float shadowK = Pick(VmDebug.LightShadow, cfg?.LightShadow ?? 1f);
+                tint.Set(exposure, exposure, exposure, 1f);
+                prog.Uniform("rgbaTint", tint);
+                prog.Uniform("shadowIntensity", rapi.ShaderUniforms.DropShadowIntensity * shadowK);
                 prog.Uniform("alphaTest", 0.05f);
                 prog.Uniform("damageEffect", 0f);
                 prog.Uniform("overlayOpacity", 0f);
@@ -146,7 +154,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         }
 
         /// <summary>Vanilla entity light rule (feet and feet + 1, the brighter one), eased; plus the muzzle-flash pulse.</summary>
-        private void UpdateLight(float dt)
+        private static float Pick(float dbg, float cfg) => VmDebug.Enabled && !float.IsNaN(dbg) ? dbg : cfg;
+
+        private void UpdateLight(float dt, ViewModelConfig cfg)
         {
             var ent = capi.World.Player.Entity;
             int x = (int)Math.Floor(ent.Pos.X), y = (int)Math.Floor(ent.Pos.InternalY), z = (int)Math.Floor(ent.Pos.Z);
@@ -170,6 +180,15 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             lightOut.G = Math.Min(1.2f, light.G + FlashColor.G * f * 0.9f);
             lightOut.B = Math.Min(1.2f, light.B + FlashColor.B * f * 0.9f);
             lightOut.A = light.A;
+            // Minimum light (block-light floor), so the gun stays readable in deep darkness.
+            // Effective brightness as the shader sees it (fogandlight.vsh applyLight): max(sun level * ambient, block light).
+            Vec3f amb = capi.Render.AmbientColor;
+            float lum = Math.Max(lightOut.A * (amb.X + amb.Y + amb.Z) / 3f, (lightOut.R + lightOut.G + lightOut.B) / 3f);
+            if (minLight > 0f && lum < minLight)
+            {
+                float add = minLight - lum;
+                lightOut.R += add; lightOut.G += add; lightOut.B += add;
+            }
         }
 
         private void Draw(IShaderProgram prog, MultiTextureMeshRef mesh, float[] eyeMat)

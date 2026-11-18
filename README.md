@@ -33,11 +33,12 @@ To try everything quickly in creative or on a test world: `/arsenal kit` (needs 
 | Aim down sights | Right mouse button (hold) |
 | Reload (clears a jam when jammed) | `R` |
 | Cycle fire mode | `B` |
+| Cycle ammo type (next reload) | `N` |
 | Use a block or entity while holding a gun | Sneak + right mouse button |
 | Lean a gun against a wall / put it on the floor | Sneak + Ctrl + right mouse button |
 | Grenade: pull pin / throw | Hold right mouse button / release |
 
-`R` and `B` are rebindable under Settings > Controls. While a gun is held, the left mouse button never breaks blocks or melees.
+`R`, `B` and `N` are rebindable under Settings > Controls. While a gun is held, the left mouse button never breaks blocks or melees.
 
 ## Crafting at a glance
 
@@ -45,6 +46,7 @@ To try everything quickly in creative or on a test world: `/arsenal kit` (needs 
 2. **Wood parts** (grid): stock (2 planks + saw), grip (2 planks + leather + flax twine), lens (2 clear quartz + glass).
 3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911, M9, MP5, UMP45, Remington 870, AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, M40A3, Barrett M82, M249, RPG-7.
 4. **Ammunition**: casing ingot + lead ingot + blasting powder. Copper or brass casings for 9mm, .45, .50 AE, 7.62x39 and 12 gauge; brass only for 5.56, 7.62x51 and .50 BMG. The RPG rocket needs iron, steel and 4 blasting powder.
+   **Special ammo** (see below) adds one ingredient and yields fewer rounds: AP needs a steel ingot (and brass casings), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug an extra lead ingot.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat.
 
 ### The guns
@@ -67,6 +69,31 @@ To try everything quickly in creative or on a test world: `/arsenal kit` (needs 
 | RPG-7 | Launcher | PG-7V rocket | steel | 40 + 30 blast | 30 | 1 | - | - | 64 |
 
 Damage is in hit points (a player has 15, a drifter 12). Falloff / range is in blocks: damage starts to fall off at the first number and nothing is hit beyond the second. Snipers have integral scopes. The AK-47 (reliability 0.5) jams the most; the Barrett, SPAS-12 and Desert Eagle are a little unreliable too.
+
+## Ammo types and armour
+
+Each caliber has the standard round (**FMJ**; buckshot for the 12 gauge) and, where it makes sense, special rounds: **AP** (armour-piercing), **HP** (hollow point), **INC** (incendiary; "dragon's breath" for the 12 gauge) and the 12 gauge **SLUG**. Special rounds cost an extra ingredient and yield fewer rounds, so they are for the fights that need them.
+
+- **AP**: higher armour tier, 0.85x damage to flesh, 1.15x extra against armoured targets. Steel ingot + brass.
+- **HP**: 1.25x damage to flesh, a lower tier and 0.75x against armoured targets, never passes through a second target.
+- **INC**: 1.1x damage and sets the target on fire. Sulfur.
+- **SLUG**: a single projectile, high damage, 2.2x range, tight spread.
+
+Vanilla armour reduces a hit by comparing the **tier of the round** with the armour's protection tier (0 to 4 in vanilla): every tier above its own makes the armour protect less and wear faster. The tier of each round:
+
+| Caliber (guns) | Standard (FMJ) tier | AP | HP | Incendiary | Other |
+|---|---|---|---|---|---|
+| 9mm (M9, MP5) | 2 | 3 | 1 | - | |
+| .45 ACP (M1911, UMP45) | 2 | - | 1 | - | |
+| .50 AE (Desert Eagle) | 3 | 4 | 2 | - | |
+| 5.56 (M4A1, M249) | 3 | 4 | 2 | 3 | |
+| 7.62x39 (AK-47) | 3 | 4 | 2 | 3 | |
+| 7.62x51 (SCAR-H, M40A3) | 4 | 6 | 3 | 4 | |
+| .50 BMG (Barrett) | 5 | 6 | - | 5 | |
+| 12 gauge (R870, SPAS-12) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3 |
+| Rocket (RPG-7) | - | - | - | - | single HEAT type |
+
+The gun remembers the selected type. **N** selects the next type you carry for that caliber and takes effect on the next reload (the rounds in the gun keep their type; reloading with another type returns them to your inventory, which is also a full reload time). If the selected type runs out, an empty gun falls back to the next type you carry (with a short message). The ammo panel shows the loaded type (`FMJ`, `AP`, `HP`, `INC`, `SLUG`, `BUCK`) and `FMJ > AP` when another type is queued; tooltips list what a type changes. Older stacks of `ammo-<caliber>` are the standard round and stay valid.
 
 ## Storage and trading
 
@@ -91,6 +118,8 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `ExplosionDamageMult` | 1.0 | Scale of explosion damage (stacks with `GlobalDamageMult`) |
 | `BulletsBreakGlass` | true | Bullets shatter glass (not inside foreign land claims) |
 | `FlashbangAffectsMobs` | true | Flashbangs stun nearby mobs |
+| `EnableAmmoTypes` | true | Special ammo (AP, HP, incendiary, slugs). When false only the standard rounds exist: the special recipes are disabled, special rounds in inventories are inert and the cycle key does nothing |
+| `IncendiaryIgnites` | true | Incendiary rounds set the target on fire (their damage bonus stays either way) |
 | `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too |
 | `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult` |
 

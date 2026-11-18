@@ -164,26 +164,26 @@ for (const g of GUNS) {
 }
 
 // ---------------------------------------------------------------- ammo
-const CAL = {
-  '9mm': ['9mm Parabellum Rounds', 64], '45acp': ['.45 ACP Rounds', 64], '50ae': ['.50 AE Rounds', 64],
-  '556': ['5.56x45mm NATO Rounds', 64], '762x39': ['7.62x39mm Rounds', 64], '762x51': ['7.62x51mm NATO Rounds', 64],
-  '12ga': ['12 Gauge Shells', 32], '50bmg': ['.50 BMG Rounds', 32], 'rocket': ['PG-7V Rocket', 4],
-};
+// Standard rounds keep `ammo-<caliber>`; special types are `ammo-<caliber>-<type>` (table: tools/datagen/ammo-types.js).
+const AT = require('./ammo-types.js');
+const CAL = AT.CAL;
 const calStates = Object.keys(CAL);
-const stackBy = {}, attrBy = {};
-for (const k of calStates) { stackBy[`ammo-${k}`] = CAL[k][1]; attrBy[`ammo-${k}`] = { ammo: { caliber: k } }; }
+const AMMO_ITEMS = AT.allItems();
+const stackBy = {}, attrBy = {}, shapeByAmmo = {};
 const AMMO_ST = storage(`item/ammo/556`, 'Messy12', { shelf: true });
-for (const k of calStates) {
-  const st = storage(`item/ammo/${k}`, 'Messy12', { shelf: true, groupBy: ['ammo-*'] });
-  attrBy[`ammo-${k}`] = Object.assign(attrBy[`ammo-${k}`], st.attributes);
+for (const it of AMMO_ITEMS) {
+  stackBy[it.code] = CAL[it.cal][1];
+  shapeByAmmo[it.code] = { base: `${D}:item/ammo/${it.cal}` };
+  const st = storage(`item/ammo/${it.cal}`, 'Messy12', { shelf: true, groupBy: ['ammo-*'] });
+  attrBy[it.code] = Object.assign({ ammo: it.props }, st.attributes);
 }
 const itemXf = () => ({}); // transforms come from docs/transforms-misc.json via tools/merge/merge-transforms.js
 w('itemtypes/ammo.json', {
   code: 'ammo', class: 'MAItemAmmo',
-  variantgroups: [{ code: 'caliber', states: calStates }],
+  variantgroups: [{ code: 'caliber', states: AMMO_ITEMS.map((it) => it.state) }],
   behaviors: AMMO_ST.behaviors,
   maxstacksizeByType: stackBy,
-  shape: { base: `${D}:item/ammo/{caliber}` },
+  shapeByType: shapeByAmmo,
   attributesByType: attrBy,
   creativeinventory: TAB,
   ...itemXf(2.6, 0.7),
@@ -399,6 +399,39 @@ const AMMO = {
 };
 for (const [cal, [pat, ings, q]] of Object.entries(AMMO)) G(`ammo-${cal}`, pat, ings, out(`ammo-${cal}`, q));
 
+// special ammo (grounded survival: situational and costs more). AP needs a steel ingot and brass casings, HP is the standard round with
+// extra lead for the soft core (fewer rounds), incendiary needs sulfur, the slug is the shell with extra lead (fewer than buckshot).
+// Each recipe is the standard one with one extra ingredient in an extra row, so the shapes stay unique among all recipes.
+const STEELI = INGOT('steel'), SULFUR = ing('powder-sulfur');
+const SPECIAL = {   // cal -> type -> [pattern, ingredient overrides, yield]
+  '9mm':    { ap: ['MLP,_S_',       { M: BRASS, S: STEELI }, 12], hp: ['MLP,_L_',       {}, 22] },
+  '45acp':  { hp: ['PLM,_L_',       {}, 18] },
+  '50ae':   { ap: ['MP,LP,S_',      { M: BRASS, S: STEELI }, 5], hp: ['MP,LP,L_',      {}, 9] },
+  '556':    { ap: ['MLP,_P_,_S_',   { S: STEELI }, 10], hp: ['MLP,LP_',       {}, 18], inc: ['MLP,_P_,_X_', { X: SULFUR }, 12] },
+  '762x39': { ap: ['MLP,__P,_S_',   { M: BRASS, S: STEELI }, 8], hp: ['MLP,L_P',       {}, 15], inc: ['MLP,__P,_X_', { X: SULFUR }, 10] },
+  '762x51': { ap: ['MLP,PP_,_S_',   { S: STEELI }, 6], hp: ['MLP,PL_',       {}, 12], inc: ['MLP,PP_,X__', { X: SULFUR }, 8] },
+  '12ga':   { slug: ['PLP,FMF,_L_', {}, 8], inc: ['PXP,FMF',      { X: SULFUR }, 8] },
+  '50bmg':  { ap: ['MML,PPP,_S_',   { S: STEELI }, 2], inc: ['MML,PPP,_X_', { X: SULFUR }, 3] },
+};
+for (const [cal, types] of Object.entries(SPECIAL)) {
+  for (const [type, [pat, extra, q]] of Object.entries(types)) {
+    const base = AMMO[cal][1];
+    const ings = { ...base, ...extra };
+    if (type === 'inc' && cal === '12ga') delete ings.L;   // dragon's breath replaces the lead shot with the incendiary mix
+    G(`ammo-${cal}-${type}`, pat, ings, out(`ammo-${cal}-${type}`, q));
+  }
+}
+// two grid recipes must never have the same layout (VS does not match mirrored layouts)
+{
+  const key = (v) => (v ? JSON.stringify([v.type, v.code, v.allowedVariants || null]) : '_');
+  const cells = (r) => { const rows = r.pattern.split(','); return rows.map((row) => row.split('').map((c) => (c === '_' ? '_' : key(r.ingredients[c])))); };
+  const ammoR = ALL_GRID.filter((r) => /^ammo-/.test(r.file));
+  const sig = (r) => JSON.stringify(cells(r));
+  for (let i = 0; i < ammoR.length; i++) for (let j = i + 1; j < ammoR.length; j++) {
+    if (sig(ammoR[i]) === sig(ammoR[j])) throw new Error('duplicate ammo recipe layout: ' + ammoR[i].file + ' / ' + ammoR[j].file);
+  }
+}
+
 // grenades (frag now costs 2 blasting powder per craft, review2 B8)
 G('grenade-frag', '_C_,IPI,_I_', { C: TW, I: INGOT('iron'), P: { ...PW, quantity: 2 } }, out('grenade-frag', 2));
 G('grenade-flash', '_C_,XPX,_Y_', { C: TW, X: ing('powder-sulfur'), P: PW, Y: INGOT('copper') }, out('grenade-flash', 2));
@@ -446,9 +479,10 @@ smith('launchtube', ['steel'], [["###########", "###########"], ["###########", 
 w('config/handbook/00-modernarsenal.json', { pageCode: 'modernarsenal-guide', title: `${D}:handbook-guide-title`, text: `${D}:handbook-guide-text` });
 const HANDBOOK_TEXT = [
   '<strong>Modern Arsenal</strong><br><i>Steel, powder and patience.</i><br><br>',
-  '<strong>Controls</strong><br><hk>leftmouse</hk>: fire (hold for full-auto). <hk>rightmouse</hk>: aim down sights. Press R to reload or clear a jam, and B to switch fire mode (both rebindable under Controls). Hold <hk>shift</hk> while pressing <hk>rightmouse</hk> to use a block while holding a gun. Grenades: hold <hk>rightmouse</hk> to pull the pin, release to throw.<br><br>',
+  '<strong>Controls</strong><br><hk>leftmouse</hk>: fire (hold for full-auto). <hk>rightmouse</hk>: aim down sights. Press R to reload or clear a jam, B to switch fire mode and N to select the next ammo type (all rebindable under Controls). Hold <hk>shift</hk> while pressing <hk>rightmouse</hk> to use a block while holding a gun. Grenades: hold <hk>rightmouse</hk> to pull the pin, release to throw.<br><br>',
   '<strong>Crafting overview</strong><br>1. Forge the metal parts (short, long and heavy barrels, small and large receivers, firing mechanisms, launch tubes) from iron or steel ingots on an anvil. Heavy barrels and launch tubes need steel.<br>2. Craft stocks (two planks and a saw), grips (two planks, leather and flax twine) and lenses (two clear quartz and glass).<br>3. Lay the parts out like the gun in the crafting grid: see the recipe in the handbook entry of each gun.<br>Iron tier: M1911, M9, MP5, UMP45, Remington 870 and the AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, M40A3, Barrett M82, M249 and the RPG-7. Iron-tier recipes also accept steel parts.<br><br>',
   '<strong>Ammunition and calibers</strong><br>Each caliber is crafted from a casing ingot, a lead ingot and blasting powder, laid out differently per caliber. Pistol, submachine gun, shotgun and 7.62x39mm ammunition accept copper or brass casings; 5.56mm, 7.62x51mm and .50 BMG need brass. Match the ammunition to the caliber shown in the tooltip of the gun. Rockets need iron, steel and four blasting powder.<br><br>',
+  '<strong>Ammunition types</strong><br>Besides the standard round (FMJ; buckshot for the 12 gauge) some calibers have special rounds, crafted from the same ingredients plus an extra one and yielding fewer rounds. <strong>AP</strong> (armor-piercing, needs a steel ingot and brass): a higher armor penetration tier and a bit less damage to flesh. <strong>HP</strong> (hollow point, extra lead): about a quarter more damage to unarmored targets, much worse against armor, and never passes through a second target. <strong>Incendiary</strong> (sulfur): slightly more damage and sets the target on fire; the 12 gauge version is dragon\'s breath. <strong>Slug</strong> (12 gauge, extra lead): one projectile with high damage, a longer range and a tight spread. Armor reduces damage by comparing the tier of the round with the protection tier of the armor: pistol and SMG rounds are tier 2, 5.56 and 7.62x39 tier 3, 7.62x51 tier 4, .50 BMG tier 5, buckshot tier 1. A gun remembers the selected type (press N to cycle through the types in your inventory, it takes effect on the next reload); the rounds already loaded keep their type, and reloading with another type returns them to your inventory. The tag on the ammo panel shows the loaded type.<br><br>',
   '<strong>Gunsmith Bench and attachments</strong><br>Place a firearm on the Gunsmith Bench to see its stats, install or remove attachments (optic, muzzle, magazine, underbarrel) and repair it with a Gun Repair Kit. Every firearm only accepts the slots and categories that make sense for it.<br><br>',
   '<strong>Wear and jams</strong><br>Guns lose durability with every shot and jam more often as they wear; some designs, such as the AK-47, jam more easily from the start. Press the reload key to clear a jam. A broken gun will not fire but is never destroyed: repair it at the bench.<br><br>',
   '<strong>Explosives</strong><br>Frag grenades damage everything in a radius that has line of sight to the blast. Flashbangs blind and deafen. The RPG-7 deals a direct hit plus a large blast. Explosions only break blocks when the server enables it, and never inside land claims you cannot build in.<br><br>',
@@ -479,7 +513,26 @@ const DESC = {
   rpg7: 'Shoulder-fired rocket launcher. Direct hit plus a large blast. Steel tier.',
 };
 for (const g of GUNS) { lang[`item-gun-${g[0]}`] = g[1]; lang[`itemdesc-gun-${g[0]}`] = DESC[g[0]]; }
-for (const [k, [n]] of Object.entries(CAL)) { lang[`item-ammo-${k}`] = n; lang[`itemdesc-ammo-${k}`] = k === 'rocket' ? 'Ammunition for the RPG-7.' : `Ammunition for ${n.replace(/ (Rounds|Shells)$/, '')} firearms.`; }
+for (const it of AMMO_ITEMS) {
+  const [n] = CAL[it.cal];
+  const t = AT.TYPES[it.type];
+  const short = n.replace(/ (Rounds|Shells)$/, '');
+  let name = n, desc;
+  if (it.cal === 'rocket') desc = 'Ammunition for the RPG-7.';
+  else if (it.type === 'fmj') {
+    if (it.cal === '12ga') name = '12 Gauge Buckshot Shells';
+    desc = it.cal === '12ga' ? 'Buckshot for 12 Gauge firearms: eight pellets per shell. The standard shotgun round.' : `Standard full metal jacket ammunition for ${short} firearms.`;
+  } else if (it.type === 'slug') { name = '12 Gauge Slugs'; desc = 'A single heavy slug for 12 Gauge firearms: high damage, long range and a tight spread, but no spread of pellets.'; }
+  else if (it.type === 'inc' && it.cal === '12ga') { name = "12 Gauge Dragon's Breath"; desc = "Incendiary shotgun shells: slightly more damage, and the burning pellets set the target on fire. Costs sulfur."; }
+  else {
+    name = `${n.replace(/ (Rounds|Shells)$/, '')} ${t.name === 'Incendiary' ? 'Incendiary' : t.name} Rounds`;
+    desc = { ap: `Armor-piercing ${short} ammunition: a higher armor penetration tier, slightly less damage to flesh. Costs steel and brass.`,
+      hp: `Hollow point ${short} ammunition: more damage to unarmored targets, poor against armor, never passes through a second target.`,
+      inc: `Incendiary ${short} ammunition: slightly more damage, sets the target on fire. Costs sulfur.` }[it.type];
+  }
+  lang[`item-${it.code}`] = name;
+  lang[`itemdesc-${it.code}`] = desc;
+}
 lang['item-grenade-frag'] = 'M67 Fragmentation Grenade';
 lang['itemdesc-grenade-frag'] = 'Hold right mouse to pull the pin, release to throw. 3.5 second fuse; it starts when you pull the pin.';
 lang['item-grenade-flash'] = 'M84 Flashbang';

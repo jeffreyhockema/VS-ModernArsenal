@@ -41,6 +41,10 @@ namespace ModernArsenal.Firearms.Server
         public ItemStack ReloadStack;
         /// <summary>The magazine / tube was empty when the reload started (decides whether a pump rack follows).</summary>
         public bool ReloadFromEmpty;
+        /// <summary>Ammo type this reload loads (decided at the start from the selected type; may have fallen back to another one).</summary>
+        public string ReloadType = AmmoTypes.Fmj;
+        /// <summary>The loaded rounds are of another type: they are returned to the inventory when the first new round is loaded.</summary>
+        public bool ReloadSwap;
 
         // --- unjam
         public bool Unjamming;

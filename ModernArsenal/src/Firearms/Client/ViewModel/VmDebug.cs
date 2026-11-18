@@ -28,6 +28,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         // ---- renderer
         /// <summary>Keep drawing the view model while the HUD is hidden (F4-style), for HUD-less screenshots.</summary>
         public static bool DrawWithHiddenGui;
+        /// <summary>Lighting overrides for A/B shots (NaN = use config/viewmodel.json "lighting").</summary>
+        public static float LightShadow = float.NaN, LightExposure = float.NaN, LightMin = float.NaN;
 
         public static void ResetAll()
         {
@@ -38,6 +40,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             ClipT = -1f;
             Kick = float.NaN;
             DrawWithHiddenGui = false;
+            LightShadow = LightExposure = LightMin = float.NaN;
         }
     }
 }

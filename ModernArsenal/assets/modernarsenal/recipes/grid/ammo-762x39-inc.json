@@ -1,0 +1,32 @@
+{
+	"ingredientPattern": "MLP,__P,_X_",
+	"ingredients": {
+		"M": {
+			"type": "item",
+			"code": "game:ingot-*",
+			"allowedVariants": [
+				"brass",
+				"copper"
+			]
+		},
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"X": {
+			"type": "item",
+			"code": "game:powder-sulfur"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-762x39-inc",
+		"quantity": 10
+	}
+}

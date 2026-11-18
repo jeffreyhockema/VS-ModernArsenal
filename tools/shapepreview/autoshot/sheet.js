@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Contact sheets from AutoShot captures (ffmpeg on PATH).
-// Usage: node sheet.js <shotsDir> <out.png> <regex> [cols=4] [tileW=480]
+// Usage: node sheet.js <shotsDir> <out.png> <regex> [cols=4] [tileW=480] [--crop x:y:w:h]
 //   e.g. node sheet.js shots/r1 sheets/m4a1.png "^m4a1_(hip|ads|sprint)" 3
 // Also: node sheet.js <shotsDir> <out.gif> <regex> --gif [fps=20] [w=640]   (animated GIF of the matching frames, sorted)
 'use strict';
@@ -28,13 +28,15 @@ if (args.includes('--gif')) {
   process.exit(0);
 }
 
-const cols = +(args[3] || 4), tw = +(args[4] || 480), th = Math.round(tw * 9 / 16);
+const ci = args.indexOf('--crop');
+const crop = ci >= 0 ? args[ci + 1].split(':').map(Number) : null;   // x:y:w:h in source pixels (1600x900 captures)
+const cols = +(args[3] || 4), tw = +(args[4] || 480), th = Math.round(tw * (crop ? crop[3] / crop[2] : 9 / 16));
 const font = 'C\\:/Windows/Fonts/consola.ttf';
 const inputs = [], filters = [], layout = [];
 files.forEach((f, i) => {
   inputs.push('-i', path.resolve(dir, f));
   const label = f.replace(/\.png$/, '').replace(/[:']/g, '');
-  filters.push(`[${i}:v]scale=${tw}:${th},drawtext=fontfile='${font}':text='${label}':x=6:y=6:fontsize=${Math.max(12, tw / 28 | 0)}:fontcolor=white:box=1:boxcolor=black@0.55[v${i}]`);
+  filters.push(`[${i}:v]${crop ? `crop=${crop[2]}:${crop[3]}:${crop[0]}:${crop[1]},` : ""}scale=${tw}:${th},drawtext=fontfile='${font}':text='${label}':x=6:y=6:fontsize=${Math.max(12, tw / 28 | 0)}:fontcolor=white:box=1:boxcolor=black@0.55[v${i}]`);
   layout.push(`${(i % cols) * tw}_${Math.floor(i / cols) * th}`);
 });
 let graph;

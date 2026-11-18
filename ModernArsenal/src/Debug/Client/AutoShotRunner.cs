@@ -119,6 +119,7 @@ namespace ModernArsenal.Debug.Client
                 VmDebug.DrawWithHiddenGui = true;
                 int w = (int)J(list, "width", 1600f), h = (int)J(list, "height", 900f);
                 try { Game.Platform.SetWindowSize(w, h); } catch (Exception e) { Log("SetWindowSize failed: " + e.Message); }
+                try { if (plr.InventoryManager.ActiveHotbarSlotNumber != 0) plr.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select failed: " + e.Message); }
                 Log("in world; starting in " + J(list, "startDelay", 10f) + " s");
                 script = Script().GetEnumerator();
             }
@@ -127,6 +128,15 @@ namespace ModernArsenal.Debug.Client
             if (capi.IsGamePaused) capi.PauseGame(false);
             foreach (GuiDialog d in capi.Gui.OpenedGuis)
                 if (d.GetType().Name == "GuiDialogEscapeMenu") { d.TryClose(); break; }
+            // A fresh world opens the character creation dialog: confirm the default skin (its private OnConfirm).
+            foreach (GuiDialog d in capi.Gui.OpenedGuis)
+                if (d.GetType().Name == "GuiDialogCreateCharacter")
+                {
+                    var m = d.GetType().GetMethod("OnConfirm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    if (m != null) { m.Invoke(d, null); Log("confirmed the character creation dialog"); }
+                    else d.TryClose();
+                    break;
+                }
             if (now < startAt) return;
             if (pendingCapture != null) return;
             if (pendingCmd != null)
@@ -215,7 +225,7 @@ namespace ModernArsenal.Debug.Client
             FirearmClient fc = FirearmClient.Instance;
             if (fc == null) return "";
             return string.Format(CultureInfo.InvariantCulture, " (ads {0:0.00}, clip {1}, vm {2}, fov {3:0.#})", fc.Ads.T, fc.VmAnim.ClipRole ?? "-",
-                fc.ViewModelActive, fc.VmAnim.Fov);
+                fc.ViewModelActive, fc.VmAnim.Fov) + " hideFpHands=" + capi.Settings.Bool["hideFpHands"] + " cam=" + capi.World.Player.CameraMode;
         }
 
         // ================================================================== script
@@ -249,8 +259,10 @@ namespace ModernArsenal.Debug.Client
             VmDebug.BobPhase = VmDebug.BobAmp = -1f;
             VmDebug.ClipT = -1f;
             VmDebug.Kick = float.NaN;
+            VmDebug.LightShadow = VmDebug.LightExposure = VmDebug.LightMin = float.NaN;
             VmDebug.FreezeMotion = true;
             FirearmClient.Instance?.VmAnim.StopClip();
+            RestorePoseOverrides();
             if (Game != null) Game.ShouldRender2DOverlays = true;
         }
 
@@ -279,6 +291,13 @@ namespace ModernArsenal.Debug.Client
                 var ids = new List<string>();
                 foreach (JToken t in hb) ids.Add((string)t);
                 foreach (object o in Cmd("/mashot hotbar " + string.Join(" ", ids))) yield return o;
+                curGunKey = null;
+                yield return 1.0;
+            }
+            string item = S(s, "item", null);
+            if (item != null)
+            {
+                foreach (object o in Cmd("/mashot item " + item + " 0")) yield return o;
                 curGunKey = null;
                 yield return 1.0;
             }
@@ -316,6 +335,13 @@ namespace ModernArsenal.Debug.Client
             if (s["bob"] is JArray bob && bob.Count >= 2) { VmDebug.BobPhase = (float)bob[0]; VmDebug.BobAmp = (float)bob[1]; }
             else { VmDebug.BobPhase = 0f; VmDebug.BobAmp = 0f; }
             if (s["kick"] != null) VmDebug.Kick = (float)s["kick"];
+            ApplyPoseOverrides(s);
+            if (s["light"] is JObject lt)
+            {
+                VmDebug.LightShadow = J(lt, "shadow", float.NaN);
+                VmDebug.LightExposure = J(lt, "exposure", float.NaN);
+                VmDebug.LightMin = J(lt, "min", float.NaN);
+            }
 
             if (B(s, "drop", false))
             {
@@ -376,6 +402,44 @@ namespace ModernArsenal.Debug.Client
             }
 
             yield return new Capture { Name = name };
+        }
+
+        // ---- per-shot view-model pose overrides (A/B framing): mutate the cached VmGunConfig, restore after the shot
+        private VmGunConfig ovGun;
+        private VmPose ovHip, ovSprint;
+        private float ovScale, ovAds, ovFov, ovAdsFov;
+
+        private void ApplyPoseOverrides(JObject s)
+        {
+            FirearmClient fc = FirearmClient.Instance;
+            if (fc?.HeldProps == null || fc.VmAnim.Cfg == null) return;
+            bool any = s["hip"] != null || s["sprint"] != null || s["scale"] != null || s["adsDist"] != null || s["vmFov"] != null;
+            if (!any) return;
+            ViewModelConfig cfg = fc.VmAnim.Cfg;
+            VmGunConfig g = cfg.For(fc.HeldProps);
+            ovGun = g; ovHip = g.Hip.Clone(); ovSprint = g.Sprint.Clone(); ovScale = g.Scale; ovAds = g.AdsDist; ovFov = cfg.Fov; ovAdsFov = cfg.AdsFov;
+            if (s["hip"] is JObject h) g.Hip = PoseOf(h, g.Hip);
+            if (s["sprint"] is JObject sp) g.Sprint = PoseOf(sp, g.Sprint);
+            g.Scale = J(s, "scale", g.Scale);
+            g.AdsDist = J(s, "adsDist", g.AdsDist);
+            if (s["vmFov"] is JArray fv && fv.Count >= 2) { cfg.Fov = (float)fv[0]; cfg.AdsFov = (float)fv[1]; }
+        }
+
+        private static VmPose PoseOf(JObject o, VmPose def)
+        {
+            var p = def.Clone();
+            if (o["pos"] is JArray a && a.Count >= 3) p.Pos = new[] { (float)a[0], (float)a[1], (float)a[2] };
+            if (o["rot"] is JArray r && r.Count >= 3) p.Rot = new[] { (float)r[0], (float)r[1], (float)r[2] };
+            return p;
+        }
+
+        private void RestorePoseOverrides()
+        {
+            if (ovGun == null) return;
+            ovGun.Hip = ovHip; ovGun.Sprint = ovSprint; ovGun.Scale = ovScale; ovGun.AdsDist = ovAds;
+            ViewModelConfig cfg = FirearmClient.Instance?.VmAnim.Cfg;
+            if (cfg != null) { cfg.Fov = ovFov; cfg.AdsFov = ovAdsFov; }
+            ovGun = null;
         }
 
         private static void StartClip(FirearmClient fc, string clip, float secs)

@@ -1,0 +1,28 @@
+{
+	"ingredientPattern": "MML,PPP,_X_",
+	"ingredients": {
+		"M": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"X": {
+			"type": "item",
+			"code": "game:powder-sulfur"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-50bmg-inc",
+		"quantity": 3
+	}
+}

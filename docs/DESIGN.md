@@ -127,6 +127,27 @@ Additional per-category properties:
 - Magazine reload: the gun is unusable for `reloadTime`. When it finishes, the server moves `min(magSize - loaded, available)` rounds from the player's inventory. A tactical reload keeps the current rounds. (No +1 in chamber, for simplicity.)
 - Ammo display per gun = loaded / total matching rounds in the player's inventory.
 
+### Ammo types and armour penetration (0.2.1)
+Items: the standard round stays `ammo-<caliber>`; special rounds are `ammo-<caliber>-<type>` (`ap`, `hp`, `inc`, `slug`). They are variants of the single `ammo` item (variant state `"<caliber>-<type>"`); the real caliber and type are in `attributes.ammo` (`caliber, type, tag, tier, damageMult, armouredMult, rangeMult, spreadMult, minDamageMult, pellets, penetrates, incendiary`), read by `Shared/AmmoTypes.cs` (`AmmoProps`). `tier` is the final `DamageSource.DamageTier` of a shot (base tier of the caliber plus the type's bonus).
+
+VS armour (`ModSystemWearableStats.handleDamaged`, players only, for blunt / piercing / slashing damage): for every tier `1..DamageTier` the armour loses `perTier*Loss[0]` (tier within its `protectionTier`) or `[1]` (tier above it) of its flat reduction and relative protection, and the item wears faster by the gap. Vanilla armour has `protectionTier` 0 to 4 and loses only a few percent (typically 1.5 to 7.5 % relative protection and 0.05 to 0.2 flat) per tier above its own, so the tier gap alone is a modest effect; `armouredMult` adds the explicit AP / HP difference against any worn armour piece (head, body or legs slot) or a creature with `attributes.armoured: true`. Creatures have no armour tiers in vanilla.
+
+| Caliber (guns) | Standard (FMJ) tier | AP | HP | Incendiary | Other |
+|---|---|---|---|---|---|
+| 9mm (M9, MP5) | 2 | 3 | 1 | - | |
+| .45 ACP (M1911, UMP45) | 2 | - | 1 | - | |
+| .50 AE (Desert Eagle) | 3 | 4 | 2 | - | |
+| 5.56 (M4A1, M249) | 3 | 4 | 2 | 3 | |
+| 7.62x39 (AK-47) | 3 | 4 | 2 | 3 | |
+| 7.62x51 (SCAR-H, M40A3) | 4 | 6 | 3 | 4 | |
+| .50 BMG (Barrett) | 5 | 6 | - | 5 | |
+| 12 gauge (R870, SPAS-12) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3 |
+| Rocket (RPG-7) | - | - | - | - | single HEAT type |
+
+**Type multipliers** (data in `tools/datagen/ammo-types.js`, read from `attributes.ammo` of the ammo item): AP = x0.85 flesh damage, x1.15 against armoured targets, tier +1 (+2 for 7.62x51); HP = x1.25 flesh damage, x0.75 against armoured targets, tier -1, never penetrates a second target; Incendiary = x1.1 damage and `Entity.Ignite()` on a hit (config `IncendiaryIgnites`); Slug = one projectile, x7 per-pellet damage, x2.2 range, x0.4 spread, min damage 0.5 at max range, tier 3.
+
+Server flow: `FirearmStats.Compute` applies the type of the loaded rounds (the selected type while the gun is empty) last: damage, range, falloff, spread, minimum damage, pellet count (slug = 1), penetration (0 for HP) and `DamageTier`. `ShotResolver` uses those numbers, scales by `armouredMult` against armoured targets, sets `DamageTier` and ignites on a hit for incendiary rounds. The loaded type (`ma:ltype`) and the selected type (`ma:stype`) are stack attributes written only by the server (absent = fmj). Reload (`FirearmServer.StartReload/TickReload`): the target type is the selected one; an empty gun falls back to the next type in the inventory; a different type than the loaded one is a swap (full reload time, the old rounds go back to the inventory as their type when the first new round is loaded). `GunAction.CycleAmmo` (hotkey N, `modernarsenal-ammotype`) selects the next available type. Config: `EnableAmmoTypes`, `IncendiaryIgnites`.
+
 ### Item JSON attribute schema (DATA writes it, CORE parses it in `Shared/FirearmProps`)
 ```json
 "attributes": {
@@ -187,6 +208,8 @@ A gun only accepts an attachment if the attachment's `slot` is in the gun's `att
 | `ma:ammo` | int | loaded rounds |
 | `ma:mode` | int | index into fireModes |
 | `ma:jammed` | bool | gun is jammed |
+| `ma:ltype` | string | ammo type of the loaded rounds (absent = fmj), server-written |
+| `ma:stype` | string | ammo type the next reload loads (absent = fmj), server-written |
 | `ma:attach` | tree | slot name → ItemStack (`tree.SetItemstack(slot, stack)` / `GetItemstack` + `ResolveBlockOrItem`) |
 
 ### `Shared/` contracts (scaffold implements, core may extend without breaking)
@@ -296,6 +319,8 @@ public class ArsenalConfig {
   public float RecoilMult = 1f, SpreadMult = 1f, ReloadTimeMult = 1f;
   public bool ExplosionsDestroyBlocks = false; public float ExplosionDamageMult = 1f;
   public bool BulletsBreakGlass = true;
+  public bool EnableAmmoTypes = true;         // AP / HP / incendiary / slug ammo
+  public bool IncendiaryIgnites = true;       // incendiary rounds set the target on fire
   public bool FlashbangAffectsMobs = true;
   public Dictionary<string, Dictionary<string, float>> GunOverrides = new(); // "m4a1": { "damage": 7, "rpm": 750 }; damage is still scaled by GlobalDamageMult
   public static ArsenalConfig Current;
@@ -311,7 +336,7 @@ Load with `api.LoadModConfig`/`StoreModConfig` on the server (create it if missi
 - `fpHandTransform` is obsolete. First and third person both use `tpHandTransform`. View-model ADS/recoil offsets go in `OnBeforeRender` on a **cloned** transform (never mutate the shared item's).
 - FOV is `capi.Settings.Int["fieldOfView"]` (persisted!) and sensitivity is `capi.Settings.Int["mouseSensivity"]`. Always restore them (Stop/Cancel/slot change/death/leave world/dispose), and also persist the original value somewhere safe so a crash mid-ADS can be fixed on the next start.
 - Walk speed stat is additive: multiplier m → `Stats.Set("walkspeed", code, m - 1f, false)` on BOTH sides.
-- Hotkeys R (reload) and B (fire mode) are free.
+- Hotkeys R (reload) and B (fire mode) are free; N (cycle ammo type, plain N is free, only Ctrl+N is bound).
 - Sounds: a trailing `*` selects a random numbered variant. Item JSON currently lists base names without `*`. Core's sound helper must resolve: if `<path>.ogg` exists use it, else use `<path>*`.
 - Creative tab lang key must be `game:tabname-modernarsenal`. The mod-domain `config/creativetabs.json` is ignored (integration fixes it).
 - Noise aggro: `entity.Notify("seekEntity", shooter)` after the `AiTaskSeekEntity.IsTargetableEntity` check.

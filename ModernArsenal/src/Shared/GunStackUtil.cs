@@ -19,6 +19,35 @@ namespace ModernArsenal.Shared
             stack?.Attributes?.SetInt(ArsenalAttr.Ammo, Math.Max(0, value));
         }
 
+        /// <summary>Ammo type of the rounds in the gun ("fmj" when never set). Server-written.</summary>
+        public static string GetLoadedType(ItemStack stack) => AmmoTypes.Normalize(stack?.Attributes?.GetString(ArsenalAttr.LoadedType, null));
+
+        public static void SetLoadedType(ItemStack stack, string type)
+        {
+            type = AmmoTypes.Normalize(type);
+            if (stack?.Attributes == null) return;
+            if (type == AmmoTypes.Fmj) stack.Attributes.RemoveAttribute(ArsenalAttr.LoadedType);
+            else stack.Attributes.SetString(ArsenalAttr.LoadedType, type);
+        }
+
+        /// <summary>Ammo type the next reload loads ("fmj" when never set). Server-written.</summary>
+        public static string GetSelectedType(ItemStack stack) => AmmoTypes.Normalize(stack?.Attributes?.GetString(ArsenalAttr.SelectedType, null));
+
+        public static void SetSelectedType(ItemStack stack, string type)
+        {
+            type = AmmoTypes.Normalize(type);
+            if (stack?.Attributes == null) return;
+            if (type == AmmoTypes.Fmj) stack.Attributes.RemoveAttribute(ArsenalAttr.SelectedType);
+            else stack.Attributes.SetString(ArsenalAttr.SelectedType, type);
+        }
+
+        /// <summary>The type whose numbers apply to this gun now: the loaded rounds, or the selected type while the gun is empty. Always "fmj" when ammo types are disabled.</summary>
+        public static string EffectiveType(ItemStack stack)
+        {
+            if (!AmmoTypes.Enabled) return AmmoTypes.Fmj;
+            return GetAmmo(stack) > 0 ? GetLoadedType(stack) : GetSelectedType(stack);
+        }
+
         public static int GetModeIndex(ItemStack stack) => stack?.Attributes?.GetInt(ArsenalAttr.Mode, 0) ?? 0;
 
         public static void SetModeIndex(ItemStack stack, int value)
@@ -62,12 +91,16 @@ namespace ModernArsenal.Shared
             return Math.Clamp(stack.Collectible.GetRemainingDurability(stack) / (float)max, 0f, 1f);
         }
 
+        /// <summary>Extra jam chance per shot of a gun carrying ma:worn.</summary>
+        public const float WornJamBonus = 0.02f;
+
         /// <summary>DESIGN section 4: chance = 0.002 * (1/reliability) + 0.06 * (1 - dur/maxDur)^2.</summary>
         public static float JamChance(ItemStack stack, FirearmProps props)
         {
             // With durability disabled no wear is applied, so leftover wear from before the switch must not raise the jam chance.
             float wear = ArsenalConfig.Current.EnableDurability ? 1f - DurabilityFraction(stack) : 0f;
-            return 0.002f / Math.Max(0.05f, props.Reliability) + 0.06f * wear * wear;
+            float worn = stack?.Attributes?.GetBool(ArsenalAttr.Worn, false) == true ? WornJamBonus : 0f;   // restored from rust, not yet fully repaired
+            return 0.002f / Math.Max(0.05f, props.Reliability) + 0.06f * wear * wear + worn;
         }
     }
 }

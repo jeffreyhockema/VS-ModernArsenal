@@ -176,6 +176,7 @@ namespace ModernArsenal.Firearms
             if (Config.ArsenalConfig.Current.IsGunDisabled(p.GunId)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-disabled") + "</font>");
             if (GunStackUtil.IsBroken(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-broken") + "</font>");
             else if (GunStackUtil.IsJammed(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-jammed") + "</font>");
+            if (stack.Attributes.GetBool(Shared.ArsenalAttr.Worn, false)) dsc.AppendLine("<font color=\"#e0b050\">" + L("tooltip-worn") + "</font>");   // restored from rust (Restoration)
 
             dsc.AppendLine(L("tooltip-loaded", GunStackUtil.GetAmmo(stack), s.MagSize));
 
@@ -186,9 +187,15 @@ namespace ModernArsenal.Firearms
             else
             {
                 string dmg = s.Damage.ToString("0.#", ci);
-                dsc.AppendLine(p.Pellets > 1 ? L("tooltip-damage-pellets", dmg, p.Pellets) : L("tooltip-damage", dmg));
+                dsc.AppendLine(s.Pellets > 1 ? L("tooltip-damage-pellets", dmg, s.Pellets) : L("tooltip-damage", dmg));
                 dsc.AppendLine(L("tooltip-range", s.FalloffStart.ToString("0", ci), s.Range.ToString("0", ci)));
-                if (p.Penetration > 0) dsc.AppendLine(L("tooltip-penetration", p.Penetration));
+                if (s.Penetration > 0) dsc.AppendLine(L("tooltip-penetration", s.Penetration));
+                if (AmmoTypes.Enabled && AmmoTypes.TypesFor(world, p.Caliber).Length > 1)
+                {
+                    string shown = GunStackUtil.EffectiveType(stack), sel = GunStackUtil.GetSelectedType(stack);
+                    dsc.AppendLine(L("tooltip-gunammo", AmmoTypes.Tag(world, p.Caliber, shown), s.DamageTier));
+                    if (GunStackUtil.GetAmmo(stack) > 0 && sel != shown) dsc.AppendLine(L("tooltip-gunammonext", AmmoTypes.Tag(world, p.Caliber, sel)));
+                }
                 if (s.HeadshotMult > 1.001f) dsc.AppendLine(L("tooltip-headshot", s.HeadshotMult.ToString("0.0#", ci)));
             }
 

@@ -1,0 +1,14 @@
+[
+	{
+		"op": "replace",
+		"path": "/class",
+		"value": "MABlockLootVessel",
+		"file": "game:blocktypes/clay/lootvessel.json",
+		"side": "Universal",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	}
+]

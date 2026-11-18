@@ -47,7 +47,7 @@ namespace ModernArsenal.Debug
 
         public static IEnumerable<Item> Ammo(IWorldAccessor world) =>
             world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && i.Code.Path.StartsWith("ammo-"))
-                .OrderBy(i => { int k = Array.IndexOf(AmmoOrder, i.Code.Path.Substring(5)); return k < 0 ? 99 : k; });
+                .OrderBy(i => { string rest = i.Code.Path.Substring(5); int dash = rest.IndexOf('-'); int k = Array.IndexOf(AmmoOrder, dash < 0 ? rest : rest.Substring(0, dash)); return (k < 0 ? 99 : k) * 10 + (dash < 0 ? 0 : AmmoTypes.OrderIndex(rest.Substring(dash + 1))); });
 
         public static IEnumerable<Item> Attachments(IWorldAccessor world) =>
             world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && i.Code.Path.StartsWith(ArsenalIds.AttachmentCodePrefix))

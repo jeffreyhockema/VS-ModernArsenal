@@ -11,8 +11,15 @@ namespace ModernArsenal.Shared
         public const string Jammed = "ma:jammed";
         /// <summary>tree: slot name -> ItemStack</summary>
         public const string Attach = "ma:attach";
+        /// <summary>bool: freshly restored from rust; raises the jam chance until the gun has been fully repaired once at the bench.</summary>
+        public const string Worn = "ma:worn";
         /// <summary>int: last client shot sequence number the server processed for this gun (client ammo prediction).</summary>
         public const string Seq = "ma:seq";
+
+        /// <summary>string: ammo type of the loaded rounds ("fmj" when absent). Written by the server only.</summary>
+        public const string LoadedType = "ma:ltype";
+        /// <summary>string: ammo type the next reload loads ("fmj" when absent). Written by the server only (cycle key).</summary>
+        public const string SelectedType = "ma:stype";
 
         /// <summary>Attachment slots in canonical order (also used by AttachmentUtil.CacheKey).</summary>
         public static readonly string[] Slots = { "optic", "muzzle", "magazine", "underbarrel" };

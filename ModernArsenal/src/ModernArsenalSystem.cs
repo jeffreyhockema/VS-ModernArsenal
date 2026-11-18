@@ -7,6 +7,7 @@ using ModernArsenal.Debug;
 using ModernArsenal.Explosives;
 using ModernArsenal.Firearms;
 using ModernArsenal.Gunsmith;
+using ModernArsenal.Restoration;
 
 namespace ModernArsenal
 {
@@ -37,6 +38,7 @@ namespace ModernArsenal
             new FirearmsModule(),
             new ExplosivesModule(),
             new GunsmithModule(),
+            new RestorationModule(),   // rusted guns, ruin loot (Restoration/)
             new TestMenuModule(),   // test / cheat menu + target dummy (Debug/)
         };
 

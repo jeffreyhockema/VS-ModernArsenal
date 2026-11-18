@@ -119,3 +119,31 @@ Item transforms are not hand-guessed: `tools/shapepreview/vsemu.js` reimplements
 - Ammo recipe yields are static (no `ammoYieldMult`).
 - Muzzle flash is particle based (no dynamic light).
 
+
+## In-game screenshot harness (AutoShot, dev only)
+
+Automated screenshots from the **real client**, used for the visual polish passes (`docs/reports/visual-loop.md`). Code: `ModernArsenal/src/Debug/Client/AutoShot.cs` (mod system + server half) and `AutoShotRunner.cs` (client script), tools in `tools/shapepreview/autoshot/`.
+
+**Inert for players.** The `AutoShotSystem` mod system only loads when the environment variable `MA_AUTOSHOT` is set to a shot list path (`ShouldLoad` returns false otherwise), and every view-model override it uses lives in `Firearms/Client/ViewModel/VmDebug.cs`, which is off (`Enabled = false`) unless the harness turns it on.
+
+**Run it**
+```powershell
+$T = "$env:TEMP\ma"          # any scratch folder
+node tools/shapepreview/autoshot/make-shotlist.js $T\list.json $T\shots\r1 quick          # presets: full, quick, anim, fire, lighting, tp, icons, att; optional gun filter "m4a1,ak47"
+powershell -File tools/shapepreview/autoshot/run.ps1 -DataPath $T\vsclient -ShotList $T\list.json
+node tools/shapepreview/autoshot/sheet.js $T\shots\r1 $T\sheets\m4a1.png "^m4a1_(hip|ads|sprint)" 3    # contact sheet (ffmpeg)
+node tools/shapepreview/autoshot/sheet.js $T\shots\r1 $T\gif\m4a1-adsin.gif "^m4a1_adsin_s" --gif 25   # GIF from a sequence
+powershell -File tools/shapepreview/autoshot/run.ps1 -DataPath $T\vsclient -Cleanup                       # delete the login copy
+```
+`run.ps1`:
+- builds into `bin/visual` / `obj/visual` (never `dist/`) and packs its own zip into `<DataPath>\Mods` (that folder holds only the dev zip);
+- copies **only** `%APPDATA%\VintagestoryData\clientsettings.json` into the scratch data path (the client needs the login session), then `prep-settings.js` rewrites the copy: `modPaths` = the game's own `Mods` + the scratch mods folder (your real Mods folder, which may contain an installed copy of the mod, is never loaded), 1600x900 windowed, FOV 70, all sound volumes 0, `pauseGameOnLostFocus` off. Nothing under `%APPDATA%\VintagestoryData` is modified; `-Cleanup` deletes the copy;
+- lists other running Vintage Story processes and never touches them; it starts `Vintagestory.exe --dataPath <scratch> --openWorld autoshot` (a superflat creative world, created on first use), waits for the game to quit, and only kills its own instance on timeout.
+
+**What the harness does in game**
+- Waits until the world is loaded, confirms the character creation dialog of a fresh world, keeps the game unpaused (the window may be in the background), sets clear weather and stops time.
+- Commands go to the in-process server through a queue (`AutoShotServer.Queue`), not through chat, so nothing appears in the HUD: `/mashot scene day|wall|shade|cave` (builds and teleports: open field, a chalk backdrop wall, the wall with a roof for shade, a closed granite room lit by one torch), `/mashot give <gun> <ammo> <att,att> <slot>`, `/mashot hotbar <guns...>`, `/mashot drop <gun>`, `/mashot clear`, plus vanilla `/time set <word>`, `/time stop`, `/weather ...`.
+- Per shot: camera yaw/pitch (held every frame), camera mode (`fp`, `tp`, `tpfront`, `tpside` through `PlayerCamera.CycleMode` and `CameraOffset`), HUD on/off, and the state through `VmDebug`: ADS (RMB), sprint, crouch, bob phase/amplitude, a frozen recoil displacement, a clip frozen at a normalized time (`clipT`, deterministic, no sounds), live sequences (`seq`, e.g. the ADS transition), fired frames (`fire`, LMB for one frame; muzzle flash and light), inspect.
+- Capture: in `EnumRenderStage.Done` (after the final composition, with the HUD) through `ClientPlatform.GrabScreenshot`; the PNG is encoded on a worker thread so live sequences are not slowed down. Everything is logged to `<shots>/autoshot.log` (and the client log); a watchdog quits after `timeoutMinutes`. At the end it writes `<shots>/DONE` and closes the window like the close button (soft exit, the world is saved).
+
+Shot list format: see the class comment of `AutoShotRunner` and `make-shotlist.js`.

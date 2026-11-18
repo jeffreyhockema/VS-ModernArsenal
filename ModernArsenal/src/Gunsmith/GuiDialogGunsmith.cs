@@ -9,7 +9,7 @@ using Vintagestory.API.MathTools;
 namespace ModernArsenal.Gunsmith
 {
     /// <summary>Gunsmith bench dialog: gun slot, 4 attachment slots, kit slot, stats panel and Repair button.</summary>
-    public class GuiDialogGunsmith : GuiDialogBlockEntity
+    public partial class GuiDialogGunsmith : GuiDialogBlockEntity
     {
         private const double SlotPitch = 51;
 
@@ -36,7 +36,12 @@ namespace ModernArsenal.Gunsmith
             if (hovered != null && hovered.Inventory == Inventory) capi.Input.TriggerOnMouseLeaveSlot(hovered);
             else hovered = null;
 
-            ItemStack gun = (Inventory as InventoryGunsmith)?.GunStack;
+            var bench = Inventory as InventoryGunsmith;
+            ItemStack rusted = bench?.RustedStack;
+            if (rusted != null) { SetupRestoreDialog(rusted, hovered); return; }
+            lastRestoring = false;
+
+            ItemStack gun = bench?.GunStack;
             ItemStack kit = Inventory[InventoryGunsmith.KitSlotId]?.Itemstack;
 
             CairoFont label = CairoFont.WhiteDetailText().WithFontSize(13);
@@ -98,7 +103,7 @@ namespace ModernArsenal.Gunsmith
         private static bool CanRepair(ItemStack gun, ItemStack kit)
         {
             if (gun == null || !(kit?.Collectible is MAItemGunKit)) return false;
-            if (gun.Attributes.GetBool(ArsenalAttr.Jammed, false)) return true;
+            if (gun.Attributes.GetBool(ArsenalAttr.Jammed, false) || gun.Attributes.GetBool(ArsenalAttr.Worn, false)) return true;
             if (!ArsenalConfig.Current.EnableDurability) return false;   // nothing to repair but jams
             int max = gun.Collectible.GetMaxDurability(gun);
             return gun.Collectible.GetRemainingDurability(gun) < max;
@@ -140,11 +145,14 @@ namespace ModernArsenal.Gunsmith
         {
             base.OnGuiOpened();
             Inventory.SlotModified += OnInventorySlotModified;
+            tickId = capi.Event.RegisterGameTickListener(OnDialogTick, 100);
         }
 
         public override void OnGuiClosed()
         {
             Inventory.SlotModified -= OnInventorySlotModified;
+            if (tickId != 0) { capi.Event.UnregisterGameTickListener(tickId); tickId = 0; }
+            SingleComposer?.GetSlotGrid("partslots")?.OnGuiClosed(capi);
             SingleComposer?.GetSlotGrid("gunslot")?.OnGuiClosed(capi);
             SingleComposer?.GetSlotGrid("attslots")?.OnGuiClosed(capi);
             SingleComposer?.GetSlotGrid("kitslot")?.OnGuiClosed(capi);

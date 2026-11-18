@@ -436,8 +436,12 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('charge_handle', -18.3, 1.05, -17.3, 1.35, 7.4, 8.6, 'bp');
   g.r('charge_latch', -18.0, 0.9, -17.3, 1.05, 7.75, 8.25, 'bp');
   g.r('sight_rear_base', -17.0, 1.05, -15.9, 1.3, 7.6, 8.4, 'bp');
-  g.r('sight_rear_L', -17.0, 1.3, -16.3, 1.7, 7.6, 7.85, 'bp');
-  g.r('sight_rear_R', -17.0, 1.3, -16.3, 1.7, 8.15, 8.4, 'bp');
+  // Flip-up BUIS with a peep aperture (visual pass): the 0.3 u hole is centred on the sight line (B(1.9) = sight y 9.35), so at
+  // ADS the front post sits inside a ring instead of behind a solid notch block.
+  g.r('sight_rear_L', -17.0, 1.3, -16.5, 2.3, 7.55, 7.85, 'bp');
+  g.r('sight_rear_R', -17.0, 1.3, -16.5, 2.3, 8.15, 8.45, 'bp');
+  g.r('sight_rear_low', -17.0, 1.3, -16.5, 1.75, 7.85, 8.15, 'bp');
+  g.r('sight_rear_top', -17.0, 2.05, -16.5, 2.3, 7.85, 8.15, 'bp');
   g.r('delta_ring', -10.7, -0.95, -10.0, 0.9, 7.0, 9.0, 'gm');
   g.r('handguard_core', -10.0, -0.65, -4.9, 0.55, 7.2, 8.8, 'bp', 0, 0, { side: 'hg_core' });
   g.r('hg_rail_top', -10.0, 0.55, -4.9, 0.7, 7.5, 8.5, 'rail');

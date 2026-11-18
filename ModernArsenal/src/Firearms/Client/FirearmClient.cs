@@ -30,6 +30,7 @@ namespace ModernArsenal.Firearms.Client
         public const string HotkeyReload = "modernarsenal-reload";
         public const string HotkeyFireMode = "modernarsenal-firemode";
         public const string HotkeyInspect = "modernarsenal-inspect";
+        public const string HotkeyAmmoType = "modernarsenal-ammotype";
         private const float CycleSoundDelay = GunTiming.CycleSoundDelay;
         private const long BurstLockoutMs = GunTiming.BurstLockoutMs;
         private const long TriggerBufferMs = 150;
@@ -129,6 +130,8 @@ namespace ModernArsenal.Firearms.Client
             capi.Input.SetHotKeyHandler(HotkeyReload, k => GuardKey(OnReloadKey, k));
             capi.Input.SetHotKeyHandler(HotkeyFireMode, k => GuardKey(OnFireModeKey, k));
             // Inspect: I is unused by vanilla 1.22.7 (H handbook, J journal, M map, Y time switch); rebindable in Settings > Controls.
+            capi.Input.RegisterHotKey(HotkeyAmmoType, Lang.Get("modernarsenal:hotkey-ammotype"), GlKeys.N, HotkeyType.CharacterControls);   // plain N is free (vanilla only binds Ctrl+N)
+            capi.Input.SetHotKeyHandler(HotkeyAmmoType, k => GuardKey(OnAmmoTypeKey, k));
             capi.Input.RegisterHotKey(HotkeyInspect, Lang.Get("modernarsenal:hotkey-inspect"), GlKeys.I, HotkeyType.CharacterControls);
             capi.Input.SetHotKeyHandler(HotkeyInspect, k => GuardKey(OnInspectKey, k));
             capi.Input.InWorldAction += OnInWorldAction;
@@ -536,8 +539,10 @@ namespace ModernArsenal.Firearms.Client
             float pitch = ent.Pos.Pitch, yaw = ent.Pos.Yaw;
             Vec3d fwd = AimMath.Forward(pitch, yaw);
 
+            // the ammo type decides pellets / spread / range: refresh at once when the loaded type changed since the last 250 ms refresh
+            if (!props.HasProjectile && stats.Ammo.Type != GunStackUtil.EffectiveType(stack)) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
             float spread = CurrentSpread();
-            int pellets = props.HasProjectile ? 1 : Math.Max(1, props.Pellets);
+            int pellets = props.HasProjectile ? 1 : Math.Max(1, stats.Pellets);
             var dirs = new Vec3d[pellets];
             var raw = new float[pellets * 3];
             for (int i = 0; i < pellets; i++)
@@ -621,10 +626,37 @@ namespace ModernArsenal.Firearms.Client
 
         // ================================================================== reload / unjam / fire mode
 
+        private bool IsCreativeMode => capi.World.Player.WorldData?.CurrentGameMode == EnumGameMode.Creative;
+
+        /// <summary>Ammo type the next reload loads (the server's selection; "fmj" while ammo types are off).</summary>
+        private string SelectedType => AmmoTypes.Enabled ? GunStackUtil.GetSelectedType(stack) : AmmoTypes.Fmj;
+
+        /// <summary>
+        /// Rounds the next reload can use: the selected type, or (empty gun only) any type of the caliber: the server falls back to
+        /// another type when the selected one ran out.
+        /// </summary>
         private bool HasReserve()
         {
-            if (capi.World.Player.WorldData?.CurrentGameMode == EnumGameMode.Creative) return true;
-            return AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber) > 0;
+            if (IsCreativeMode) return true;
+            EntityPlayer e = capi.World.Player.Entity;
+            if (AmmoUtil.CountAmmo(e, props.Caliber, SelectedType) > 0) return true;
+            return PredictedAmmo(capi.ElapsedMilliseconds) <= 0 && AmmoUtil.CountAmmo(e, props.Caliber) > 0;
+        }
+
+        /// <summary>A reload with another type than the loaded one swaps the magazine contents (allowed with a full magazine).</summary>
+        private bool WantsTypeSwap(int loaded)
+        {
+            if (loaded <= 0 || !AmmoTypes.Enabled || GunStackUtil.GetLoadedType(stack) == SelectedType) return false;
+            return IsCreativeMode || AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber, SelectedType) > 0;
+        }
+
+        private bool OnAmmoTypeKey(KeyCombination comb)
+        {
+            if (props == null || !capi.Input.MouseGrabbed) return false;
+            if (!AmmoTypes.Enabled || props.HasProjectile) return true;
+            if (reloading || unjamming) return true;
+            channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum });
+            return true;
         }
 
         private bool OnReloadKey(KeyCombination comb)
@@ -655,14 +687,19 @@ namespace ModernArsenal.Firearms.Client
         private void TryStartReload(long now)
         {
             if (reloading || unjamming || props == null) return;
-            if (PredictedAmmo(now) >= stats.MagSize) return;
+            int loadedNow = PredictedAmmo(now);
+            bool swap = WantsTypeSwap(loadedNow);
+            if (loadedNow >= stats.MagSize && !swap) return;
             if (!HasReserve())
             {
-                capi.TriggerIngameError(this, "modernarsenal-noammo", Lang.Get("modernarsenal:err-noammo", CaliberName(props.Caliber)));
+                if (loadedNow > 0 && AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber) > 0)
+                    capi.TriggerIngameError(this, "modernarsenal-notype", Lang.Get("modernarsenal:ammo-none-left", AmmoTypes.Tag(capi.World, props.Caliber, SelectedType)));
+                else
+                    capi.TriggerIngameError(this, "modernarsenal-noammo", Lang.Get("modernarsenal:err-noammo", CaliberName(props.Caliber)));
                 return;
             }
 
-            int loaded = PredictedAmmo(now);
+            int loaded = swap ? 0 : loadedNow;   // a type swap is a full reload
             float seconds = props.MagReloadSeconds(stats.ReloadTime, loaded);
             reloading = true;
             reloadSingle = props.ReloadsSingly;
@@ -880,7 +917,10 @@ namespace ModernArsenal.Firearms.Client
             if (plr?.Entity == null) return;
             bool creative = plr.WorldData?.CurrentGameMode == EnumGameMode.Creative;
             int loaded = PredictedAmmo(now);
-            int reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber);
+            string selType = SelectedType;
+            string loadedType = GunStackUtil.GetLoadedType(stack);
+            int reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber, selType);
+            if (reserve == 0 && loaded == 0) reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber);   // the reload falls back to another type
             string reserveText = creative ? "∞" : reserve.ToString();
             string mode = Lang.Get("modernarsenal:firemode-" + CurrentMode);
 
@@ -891,7 +931,14 @@ namespace ModernArsenal.Firearms.Client
             else if (reloading) status = Lang.Get("modernarsenal:hud-reloading");
             else if (loaded == 0) status = creative || reserve > 0 ? Lang.Get("modernarsenal:hud-reload", HotkeyName(HotkeyReload)) : Lang.Get("modernarsenal:hud-noammo");
 
-            hud.Set(loaded + " / " + reserveText, mode, status);
+            string typeText = "";
+            if (AmmoTypes.Enabled && AmmoTypes.TypesFor(capi.World, props.Caliber).Length > 1)
+            {
+                string shown = loaded > 0 ? loadedType : selType;
+                typeText = AmmoTypes.Tag(capi.World, props.Caliber, shown);
+                if (loaded > 0 && selType != loadedType) typeText += "  >  " + AmmoTypes.Tag(capi.World, props.Caliber, selType);
+            }
+            hud.Set(loaded + " / " + reserveText, mode, status, typeText);
         }
 
         private string HotkeyName(string code)

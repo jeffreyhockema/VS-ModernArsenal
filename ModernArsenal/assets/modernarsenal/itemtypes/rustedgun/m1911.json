@@ -1,0 +1,173 @@
+{
+	"code": "rustedgun-m1911",
+	"class": "MAItemRustedGun",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/gun/m1911"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": 0.585,
+				"y": 0.721,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 3
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.287,
+				"y": -0.444,
+				"z": 0.344
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 1
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 5,
+					"length": 8
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"heldItemPitchFollow": 1,
+		"rusted": {
+			"gun": "modernarsenal:gun-m1911",
+			"mechTiers": [
+				"iron",
+				"steel"
+			],
+			"barrel": "barrelshort",
+			"barrelTiers": [
+				"iron",
+				"steel"
+			],
+			"fat": 1,
+			"seconds": 6,
+			"durMin": 0.4,
+			"durMax": 0.6
+		}
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"heldTpIdleAnimation": "holdinglanternrighthand",
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.211,
+			"y": 0.154,
+			"z": 0.498
+		},
+		"scale": 3.743
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.222,
+			"y": -0.287,
+			"z": -0.777
+		},
+		"rotation": {
+			"x": 175.71,
+			"y": 172.23,
+			"z": 89.92
+		},
+		"origin": {
+			"x": 0.094,
+			"y": 0.189,
+			"z": 0.5
+		},
+		"scale": 0.66
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.211,
+			"y": 0.154,
+			"z": 0.534
+		},
+		"scale": 3.6
+	},
+	"textures": {
+		"steelworn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"blackpaint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
+		},
+		"walnut": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/m1911/detail"
+		}
+	}
+}

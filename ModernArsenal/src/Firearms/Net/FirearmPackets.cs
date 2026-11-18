@@ -31,6 +31,8 @@ namespace ModernArsenal.Firearms.Net
         FireMode = 3,
         Ads = 4,
         CancelReload = 5,
+        /// <summary>Select the next ammo type available in the inventory for the held gun (takes effect on the next reload).</summary>
+        CycleAmmo = 6,
     }
 
     /// <summary>Client -> server: non-firing gun actions.</summary>

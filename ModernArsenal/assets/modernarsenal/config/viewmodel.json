@@ -3,6 +3,7 @@
  "fov": 54,
  "adsFov": 42,
  "hideFpHands": true,
+ "muzzleLight": true,
  "motion": {
   "swayYaw": 0.022,
   "swayPitch": 0.022,
@@ -46,7 +47,7 @@
    "hip": { "pos": [0.1, -0.045, 0.45], "rot": [-3, 11, 2] },
    "sprint": { "pos": [0.1, -0.09, 0.45], "rot": [-25, 14, -30] },
    "kick": { "back": 0.028, "pitch": 7, "roll": 2 },
-   "clips": { "reloadEmpty": "pistol-empty", "reloadTactical": "pistol-tactical", "unjam": "unjam-pistol", "firemode": "firemode" },
+   "clips": { "reloadEmpty": "pistol-empty", "reloadTactical": "pistol-tactical", "unjam": "unjam-pistol", "firemode": "firemode", "inspect": "inspect-pistol" },
    "sounds": { "magout": "magout-pistol", "magin": "magin-pistol", "release": "slide-release" },
    "slideTravel": 1.7
   },
@@ -58,7 +59,7 @@
    "hip": { "pos": [0.155, -0.04, 0.35], "rot": [-3, 12, 2] },
    "sprint": { "pos": [0.15, -0.1, 0.42], "rot": [-35, 15, -15] },
    "kick": { "back": 0.022, "pitch": 2.2, "roll": 1.6 },
-   "clips": { "reloadEmpty": "mag-empty", "reloadTactical": "mag-tactical", "unjam": "unjam", "firemode": "firemode" },
+   "clips": { "reloadEmpty": "mag-empty", "reloadTactical": "mag-tactical", "unjam": "unjam", "firemode": "firemode", "inspect": "inspect-smg" },
    "sounds": { "magout": "magout-smg", "magin": "magin-smg", "charge": "charge-smg" }
   },
   "rifle": {
@@ -69,7 +70,7 @@
    "hip": { "pos": [0.165, -0.042, 0.37], "rot": [-3, 12, 2] },
    "sprint": { "pos": [0.15, -0.1, 0.42], "rot": [-35, 15, -15] },
    "kick": { "back": 0.03, "pitch": 2.6, "roll": 1.8 },
-   "clips": { "reloadEmpty": "mag-empty", "reloadTactical": "mag-tactical", "unjam": "unjam", "firemode": "firemode" },
+   "clips": { "reloadEmpty": "mag-empty", "reloadTactical": "mag-tactical", "unjam": "unjam", "firemode": "firemode", "inspect": "inspect-rifle" },
    "sounds": { "magout": "magout-rifle", "magin": "magin-rifle", "charge": "charge-rifle" }
   },
   "shotgun": {
@@ -81,7 +82,7 @@
    "sprint": { "pos": [0.15, -0.1, 0.42], "rot": [-35, 15, -15] },
    "kick": { "back": 0.06, "pitch": 7, "roll": 2.5 },
    "shellPose": { "pos": [0.08, 0.06, -0.08], "rot": [42, 14, 10] },
-   "clips": { "shellInsert": "shell-insert", "pumpRack": "pump-rack", "cycle": "pump-cycle", "unjam": "unjam", "firemode": "firemode" },
+   "clips": { "shellInsert": "shell-insert", "pumpRack": "pump-rack", "cycle": "pump-cycle", "unjam": "unjam", "firemode": "firemode", "inspect": "inspect-heavy" },
    "sounds": { "insert": "shell-insert", "back": "pump-back", "forward": "pump-forward" }
   },
   "sniper": {
@@ -92,7 +93,7 @@
    "hip": { "pos": [0.175, -0.07, 0.42], "rot": [-3, 11, 2] },
    "sprint": { "pos": [0.16, -0.11, 0.44], "rot": [-35, 15, -15] },
    "kick": { "back": 0.07, "pitch": 6, "roll": 2.5 },
-   "clips": { "reloadEmpty": "mag-empty", "reloadTactical": "mag-tactical", "unjam": "unjam", "firemode": "firemode" },
+   "clips": { "reloadEmpty": "mag-empty", "reloadTactical": "mag-tactical", "unjam": "unjam", "firemode": "firemode", "inspect": "inspect-heavy" },
    "sounds": { "magout": "magout-sniper", "magin": "magin-sniper", "charge": "charge-rifle", "open": "bolt-open", "close": "bolt-close" }
   },
   "lmg": {
@@ -103,7 +104,7 @@
    "hip": { "pos": [0.17, -0.05, 0.37], "rot": [-3, 12, 2] },
    "sprint": { "pos": [0.16, -0.11, 0.43], "rot": [-32, 14, -14] },
    "kick": { "back": 0.03, "pitch": 2.2, "roll": 1.8 },
-   "clips": { "reloadEmpty": "lmg-empty", "reloadTactical": "lmg-tactical", "unjam": "unjam", "firemode": "firemode" },
+   "clips": { "reloadEmpty": "lmg-empty", "reloadTactical": "lmg-tactical", "unjam": "unjam", "firemode": "firemode", "inspect": "inspect-heavy" },
    "sounds": { "magout": "magout-lmg", "magin": "magin-lmg", "charge": "charge-rifle", "lidopen": "lmg-lid-open", "lidclose": "lmg-lid-close", "belt": "lmg-belt" }
   },
   "launcher": {
@@ -114,7 +115,7 @@
    "hip": { "pos": [0.26, -0.06, 0.34], "rot": [-4, 6, 1] },
    "sprint": { "pos": [0.22, -0.12, 0.32], "rot": [-10, 14, -20] },
    "kick": { "back": 0.08, "pitch": 5, "roll": 2 },
-   "clips": { "reloadEmpty": "rpg-reload", "reloadTactical": "rpg-reload", "unjam": "unjam", "firemode": "firemode" },
+   "clips": { "reloadEmpty": "rpg-reload", "reloadTactical": "rpg-reload", "unjam": "unjam", "firemode": "firemode", "inspect": "inspect-launcher" },
    "sounds": { "load": "rpg-load" }
   }
  },
@@ -150,7 +151,11 @@
    "clips": { "reloadEmpty": "bolt-reload", "reloadTactical": "bolt-reload", "cycle": "bolt-cycle", "unjam": "bolt-unjam" },
    "sight": [11.5, 6.5, 8]
   },
-  "barrett": { "parts": { "mag": ["mag", "mag_base"], "action": ["charging_handle", "charging_knob"] }, "sight": [11.5, 9.5, 8], "hip": { "pos": [0.2, -0.06, 0.52], "rot": [-3, 11, 2] } },
+  "barrett": {
+   "parts": { "mag": ["mag", "mag_base"], "action": ["charging_handle", "charging_knob"] },
+   "sight": [11.5, 9.5, 8],
+   "hip": { "pos": [0.2, -0.06, 0.52], "rot": [-3, 11, 2] }
+  },
   "m249": {
    "parts": {
     "box": ["ammo_box", "box_collar", "ammo_box_lid", "belt", "belt_link*", "belt_feed"],
@@ -188,18 +193,9 @@
      { "t": 0.56, "pos": [0, -2.5, 0], "ease": "out" },
      { "t": 0.6, "pos": [0, 0, 0], "ease": "snap" }
     ],
-    "action": [
-     { "t": 0, "pos": [0, 0, 0] },
-     { "t": 0.78, "pos": [0, 0, 0] },
-     { "t": 0.83, "pos": [-4.5, 0, 0], "ease": "out" },
-     { "t": 0.86, "pos": [0, 0, 0], "ease": "in" }
-    ]
+    "action": [{ "t": 0, "pos": [0, 0, 0] }, { "t": 0.78, "pos": [0, 0, 0] }, { "t": 0.83, "pos": [-4.5, 0, 0], "ease": "out" }, { "t": 0.86, "pos": [0, 0, 0], "ease": "in" }]
    },
-   "events": [
-    { "t": 0.22, "sound": "magout" },
-    { "t": 0.59, "sound": "magin" },
-    { "t": 0.79, "sound": "charge" }
-   ]
+   "events": [{ "t": 0.22, "sound": "magout" }, { "t": 0.59, "sound": "magin" }, { "t": 0.79, "sound": "charge" }]
   },
   "mag-tactical": {
    "gun": [
@@ -224,10 +220,7 @@
      { "t": 0.73, "pos": [0, 0, 0], "ease": "snap" }
     ]
    },
-   "events": [
-    { "t": 0.27, "sound": "magout" },
-    { "t": 0.72, "sound": "magin" }
-   ]
+   "events": [{ "t": 0.27, "sound": "magout" }, { "t": 0.72, "sound": "magin" }]
   },
   "pistol-empty": {
    "gun": [
@@ -251,18 +244,10 @@
      { "t": 0.6, "pos": [0, -1, 0], "ease": "out" },
      { "t": 0.63, "pos": [0, 0, 0], "ease": "snap" }
     ],
-    "action": [
-     { "t": 0, "pos": [-1, 0, 0] },
-     { "t": 0.8, "pos": [-1, 0, 0] },
-     { "t": 0.83, "pos": [0, 0, 0], "ease": "in" }
-    ]
+    "action": [{ "t": 0, "pos": [-1, 0, 0] }, { "t": 0.8, "pos": [-1, 0, 0] }, { "t": 0.83, "pos": [0, 0, 0], "ease": "in" }]
    },
    "actionUnit": "slideTravel",
-   "events": [
-    { "t": 0.21, "sound": "magout" },
-    { "t": 0.62, "sound": "magin" },
-    { "t": 0.82, "sound": "release" }
-   ]
+   "events": [{ "t": 0.21, "sound": "magout" }, { "t": 0.62, "sound": "magin" }, { "t": 0.82, "sound": "release" }]
   },
   "pistol-tactical": {
    "gun": [
@@ -285,10 +270,7 @@
      { "t": 0.75, "pos": [0, 0, 0], "ease": "snap" }
     ]
    },
-   "events": [
-    { "t": 0.26, "sound": "magout" },
-    { "t": 0.74, "sound": "magin" }
-   ]
+   "events": [{ "t": 0.26, "sound": "magout" }, { "t": 0.74, "sound": "magin" }]
   },
   "lmg-empty": {
    "gun": [
@@ -321,12 +303,7 @@
      { "t": 0.56, "pos": [0, -1.5, 0], "rot": [0, 0, 0], "ease": "out" },
      { "t": 0.58, "pos": [0, 0, 0], "ease": "snap" }
     ],
-    "action": [
-     { "t": 0, "pos": [0, 0, 0] },
-     { "t": 0.86, "pos": [0, 0, 0] },
-     { "t": 0.9, "pos": [-5, 0, 0], "ease": "out" },
-     { "t": 0.93, "pos": [0, 0, 0], "ease": "in" }
-    ]
+    "action": [{ "t": 0, "pos": [0, 0, 0] }, { "t": 0.86, "pos": [0, 0, 0] }, { "t": 0.9, "pos": [-5, 0, 0], "ease": "out" }, { "t": 0.93, "pos": [0, 0, 0], "ease": "in" }]
    },
    "events": [
     { "t": 0.1, "sound": "lidopen" },
@@ -405,13 +382,7 @@
      { "t": 0.78, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
-   "events": [
-    { "t": 0.1, "sound": "open" },
-    { "t": 0.33, "sound": "magin" },
-    { "t": 0.45, "sound": "magin" },
-    { "t": 0.57, "sound": "magin" },
-    { "t": 0.84, "sound": "close" }
-   ]
+   "events": [{ "t": 0.1, "sound": "open" }, { "t": 0.33, "sound": "magin" }, { "t": 0.45, "sound": "magin" }, { "t": 0.57, "sound": "magin" }, { "t": 0.84, "sound": "close" }]
   },
   "bolt-cycle": {
    "gun": [
@@ -436,10 +407,7 @@
      { "t": 0.6, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
-   "events": [
-    { "t": 0.25, "sound": "open" },
-    { "t": 0.66, "sound": "close" }
-   ]
+   "events": [{ "t": 0.25, "sound": "open" }, { "t": 0.66, "sound": "close" }]
   },
   "pump-cycle": {
    "gun": [
@@ -457,10 +425,7 @@
      { "t": 0.6, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
-   "events": [
-    { "t": 0.2, "sound": "back" },
-    { "t": 0.5, "sound": "forward" }
-   ]
+   "events": [{ "t": 0.2, "sound": "back" }, { "t": 0.5, "sound": "forward" }]
   },
   "pump-rack": {
    "gun": [
@@ -478,10 +443,7 @@
      { "t": 0.62, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
-   "events": [
-    { "t": 0.17, "sound": "back" },
-    { "t": 0.52, "sound": "forward" }
-   ]
+   "events": [{ "t": 0.17, "sound": "back" }, { "t": 0.52, "sound": "forward" }]
   },
   "shell-insert": {
    "gun": [
@@ -490,9 +452,7 @@
     { "t": 0.58, "pos": [0.006, -0.014, 0], "rot": [-3, 0, -2], "ease": "out" },
     { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
    ],
-   "events": [
-    { "t": 0.56, "sound": "insert" }
-   ]
+   "events": [{ "t": 0.56, "sound": "insert" }]
   },
   "rpg-reload": {
    "gun": [
@@ -511,9 +471,7 @@
      { "t": 0.68, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
-   "events": [
-    { "t": 0.67, "sound": "load" }
-   ]
+   "events": [{ "t": 0.67, "sound": "load" }]
   },
   "unjam": {
    "gun": [
@@ -546,12 +504,9 @@
     { "t": 0.56, "pos": [0.02, 0.03, -0.03], "rot": [-30, 12, 12], "ease": "out" },
     { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0] }
    ],
-   "parts": { "action": [
- { "t": 0, "pos": [0, 0, 0] },
- { "t": 0.35, "pos": [0, 0, 0] },
- { "t": 0.48, "pos": [-1, 0, 0], "ease": "out" },
- { "t": 0.54, "pos": [0, 0, 0], "ease": "in" }
-] },
+   "parts": {
+    "action": [{ "t": 0, "pos": [0, 0, 0] }, { "t": 0.35, "pos": [0, 0, 0] }, { "t": 0.48, "pos": [-1, 0, 0], "ease": "out" }, { "t": 0.54, "pos": [0, 0, 0], "ease": "in" }]
+   },
    "actionUnit": "slideTravel",
    "events": []
   },
@@ -584,6 +539,82 @@
    "gun": [
     { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
     { "t": 0.3, "pos": [0, 0.004, 0], "rot": [-5, 2, 1.5], "ease": "out" },
+    { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
+   ],
+   "events": []
+  },
+  "inspect-pistol": {
+   "duration": 2.6,
+   "gun": [
+    { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
+    { "t": 0.06, "pos": [0, -0.0084, 0], "rot": [4, -2, -3], "ease": "out" },
+    { "t": 0.2, "pos": [-0.020999999999999998, 0.034999999999999996, -0.049], "rot": [-78, 24, 9], "ease": "inout" },
+    { "t": 0.4, "pos": [-0.0224, 0.0378, -0.05039999999999999], "rot": [-72, 28, 6], "ease": "inout" },
+    { "t": 0.56, "pos": [-0.013999999999999999, 0.041999999999999996, -0.034999999999999996], "rot": [48, -8, 18], "ease": "inout" },
+    { "t": 0.74, "pos": [-0.012599999999999998, 0.0406, -0.0336], "rot": [42, -12, 14], "ease": "inout" },
+    { "t": 0.9, "pos": [0, -0.0042, 0], "rot": [-3, 1, -2], "ease": "out" },
+    { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
+   ],
+   "events": []
+  },
+  "inspect-smg": {
+   "duration": 3,
+   "gun": [
+    { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
+    { "t": 0.06, "pos": [0, -0.012, 0], "rot": [4, -2, -3], "ease": "out" },
+    { "t": 0.2, "pos": [-0.03, 0.05, -0.07], "rot": [-78, 24, 9], "ease": "inout" },
+    { "t": 0.4, "pos": [-0.032, 0.054, -0.072], "rot": [-72, 28, 6], "ease": "inout" },
+    { "t": 0.56, "pos": [-0.02, 0.06, -0.05], "rot": [48, -8, 18], "ease": "inout" },
+    { "t": 0.74, "pos": [-0.018, 0.058, -0.048], "rot": [42, -12, 14], "ease": "inout" },
+    { "t": 0.9, "pos": [0, -0.006, 0], "rot": [-3, 1, -2], "ease": "out" },
+    { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
+   ],
+   "events": [{ "t": 0.825, "sound": "magin" }],
+   "parts": {
+    "mag": [{ "t": 0, "pos": [0, 0, 0] }, { "t": 0.76, "pos": [0, 0, 0] }, { "t": 0.79, "pos": [0, -0.9, 0], "ease": "out" }, { "t": 0.83, "pos": [0, 0, 0], "ease": "in" }]
+   }
+  },
+  "inspect-rifle": {
+   "duration": 3.2,
+   "gun": [
+    { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
+    { "t": 0.06, "pos": [0, -0.012, 0], "rot": [3.8, -1.9, -2.8499999999999996], "ease": "out" },
+    { "t": 0.2, "pos": [-0.03, 0.05, -0.07], "rot": [-74.1, 22.799999999999997, 8.549999999999999], "ease": "inout" },
+    { "t": 0.4, "pos": [-0.032, 0.054, -0.072], "rot": [-68.39999999999999, 26.599999999999998, 5.699999999999999], "ease": "inout" },
+    { "t": 0.56, "pos": [-0.02, 0.06, -0.05], "rot": [45.599999999999994, -7.6, 17.099999999999998], "ease": "inout" },
+    { "t": 0.74, "pos": [-0.018, 0.058, -0.048], "rot": [39.9, -11.399999999999999, 13.299999999999999], "ease": "inout" },
+    { "t": 0.9, "pos": [0, -0.006, 0], "rot": [-2.8499999999999996, 0.95, -1.9], "ease": "out" },
+    { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
+   ],
+   "events": [{ "t": 0.825, "sound": "magin" }],
+   "parts": {
+    "mag": [{ "t": 0, "pos": [0, 0, 0] }, { "t": 0.76, "pos": [0, 0, 0] }, { "t": 0.79, "pos": [0, -0.9, 0], "ease": "out" }, { "t": 0.83, "pos": [0, 0, 0], "ease": "in" }]
+   }
+  },
+  "inspect-heavy": {
+   "duration": 3.6,
+   "gun": [
+    { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
+    { "t": 0.06, "pos": [0, -0.0108, 0], "rot": [2.8, -1.4, -2.0999999999999996], "ease": "out" },
+    { "t": 0.2, "pos": [-0.027, 0.045000000000000005, -0.06300000000000001], "rot": [-54.599999999999994, 16.799999999999997, 6.3], "ease": "inout" },
+    { "t": 0.4, "pos": [-0.028800000000000003, 0.0486, -0.0648], "rot": [-50.4, 19.599999999999998, 4.199999999999999], "ease": "inout" },
+    { "t": 0.56, "pos": [-0.018000000000000002, 0.054, -0.045000000000000005], "rot": [33.599999999999994, -5.6, 12.6], "ease": "inout" },
+    { "t": 0.74, "pos": [-0.0162, 0.0522, -0.0432], "rot": [29.4, -8.399999999999999, 9.799999999999999], "ease": "inout" },
+    { "t": 0.9, "pos": [0, -0.0054, 0], "rot": [-2.0999999999999996, 0.7, -1.4], "ease": "out" },
+    { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
+   ],
+   "events": []
+  },
+  "inspect-launcher": {
+   "duration": 3.4,
+   "gun": [
+    { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
+    { "t": 0.06, "pos": [0, -0.0084, 0], "rot": [1.8, -0.9, -1.35], "ease": "out" },
+    { "t": 0.2, "pos": [-0.020999999999999998, 0.034999999999999996, -0.049], "rot": [-35.1, 10.8, 4.05], "ease": "inout" },
+    { "t": 0.4, "pos": [-0.0224, 0.0378, -0.05039999999999999], "rot": [-32.4, 12.6, 2.7], "ease": "inout" },
+    { "t": 0.56, "pos": [-0.013999999999999999, 0.041999999999999996, -0.034999999999999996], "rot": [21.6, -3.6, 8.1], "ease": "inout" },
+    { "t": 0.74, "pos": [-0.012599999999999998, 0.0406, -0.0336], "rot": [18.900000000000002, -5.4, 6.3], "ease": "inout" },
+    { "t": 0.9, "pos": [0, -0.0042, 0], "rot": [-1.35, 0.45, -0.9], "ease": "out" },
     { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
    ],
    "events": []

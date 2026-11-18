@@ -52,8 +52,17 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (!weSet) return;
             weSet = false;
             // Only undo our own write: if the player switched the setting off themselves while holding the gun, leave it alone.
-            try { if (capi.Settings.Bool[Key]) capi.Settings.Bool[Key] = false; } catch (Exception) { }
-            TryDelete();
+            bool saved = false;
+            try
+            {
+                if (capi.Settings.Bool[Key]) capi.Settings.Bool[Key] = false;
+                // Found with the in-game harness: on quit, the client saves its settings BEFORE mods are disposed, so a restore at
+                // that point never reached clientsettings.json (hands stayed hidden forever). Save right away; if that fails, keep
+                // the crash-recovery file so the next start restores the setting.
+                saved = Vintagestory.Client.NoObf.ClientSettings.Inst?.Save(true) ?? false;
+            }
+            catch (Exception) { }
+            if (saved) TryDelete();
         }
 
         private void TryDelete()

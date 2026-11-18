@@ -56,7 +56,8 @@ function apply(file, mapping) {
   wr(p, o);
 }
 for (const a of ['acog', 'extmag', 'foregrip', 'laser', 'reddot', 'scope', 'suppressor']) apply('attachment/' + a + '.json', { '': 'item/attachment/' + a });
-apply('ammo.json', Object.fromEntries(['556', '9mm', '45acp', '50ae', '762x39', '762x51', '12ga', '50bmg', 'rocket'].map((c) => [c, 'item/ammo/' + c])));
+const AMMO_TYPES = require(path.resolve(__dirname, '..', 'datagen', 'ammo-types.js'));
+apply('ammo.json', Object.fromEntries(AMMO_TYPES.allItems().map((it) => [it.state, 'item/ammo/' + it.cal])));
 apply('grenade.json', { frag: 'item/grenade/frag', flash: 'item/grenade/flash' });
 apply('gunkit.json', { '': 'item/gunkit' });
 const gp = rd(path.join(A, 'itemtypes/gunpart.json'));
@@ -75,6 +76,12 @@ function itemTextures(file) {
   for (const g of groups) combos = combos.flatMap((c) => g.states.map((s) => ({ code: c.code + '-' + s, vars: { ...c.vars, [g.code]: s } })));
   const shapeFor = (c) => { const sh = o.shape || (o.shapeByType && o.shapeByType[c.code]); return sh.base.replace(/\{(\w+)\}/g, (m, k) => c.vars[k]); };
   const per = combos.map((c) => [c.code, shapeTex(shapeFor(c))]);
+  if (file === 'ammo.json') { // special ammo types recolour the bullet tip / shell hull (tools/datagen/ammo-types.js, textures: tools/texgen/ammo-types.js)
+    for (const it of AMMO_TYPES.allItems()) {
+      const ov = AMMO_TYPES.texOverrides(it.cal, it.type), entry = per.find((x) => x[0] === it.code);
+      for (const [k, v] of Object.entries(ov)) entry[1][k] = { base: v };
+    }
+  }
   if (per.length === 1) o.textures = per[0][1];
   else { const first = JSON.stringify(per[0][1]); if (per.every((x) => JSON.stringify(x[1]) === first)) o.textures = per[0][1]; else o.texturesByType = Object.fromEntries(per); }
   wr(p, o);

@@ -4,6 +4,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.GameContent;
 using ModernArsenal.Config;
 using ModernArsenal.Firearms.Ballistics;
 using ModernArsenal.Firearms.Net;
@@ -38,6 +39,28 @@ namespace ModernArsenal.Firearms.Server
         }
 
         public const float PenetrationFalloff = 0.7f;
+
+        /// <summary>
+        /// True when the target wears armour: a player with a worn armour piece in the head / body / leg armour slots, or a creature that
+        /// declares <c>attributes.armoured: true</c> in its entity JSON (no vanilla creature does; the hook is for other mods).
+        /// </summary>
+        public static bool IsArmoured(Entity e)
+        {
+            if (e is EntityPlayer ep)
+            {
+                IInventory inv = ep.Player?.InventoryManager?.GetOwnInventory("character");
+                if (inv == null) return false;
+                for (int i = (int)EnumCharacterDressType.ArmorHead; i <= (int)EnumCharacterDressType.ArmorLegs; i++)
+                {
+                    ItemSlot s = inv[i];
+                    ItemStack st = s?.Itemstack;
+                    var sup = st?.Collectible?.GetCollectibleInterface<IWearableStatsSupplier>();
+                    if (sup != null && sup.IsArmorType(s) && st.Collectible.GetRemainingDurability(st) > 0) return true;
+                }
+                return false;
+            }
+            return e?.Properties?.Attributes?["armoured"].AsBool(false) ?? false;
+        }
 
         /// <summary>Headshot multiplier for this target: players get the extra PlayerHeadshotMult (never below 1, so a headshot is never worse than a body shot).</summary>
         private static float HeadshotFactor(float mult, Entity target, ArsenalConfig cfg)
@@ -90,7 +113,7 @@ namespace ModernArsenal.Firearms.Server
                 exclude.Clear();
                 EntitySelection first = null;
                 double firstDist = maxDist;
-                int hits = 1 + Math.Max(0, props.Penetration);
+                int hits = 1 + Math.Max(0, stats.Penetration);   // hollow points never penetrate (stats.Penetration is 0 for them)
                 for (int k = 0; k < hits; k++)
                 {
                     EntitySelection esel = ShotTracer.TraceEntity(world, origin, dir, maxDist, shooter.EntityId, exclude, candidates);
@@ -148,6 +171,8 @@ namespace ModernArsenal.Firearms.Server
                 {
                     float dmg = a.Damage;
                     if (target is EntityPlayer) dmg *= cfg.PlayerDamageMult;
+                    // AP gets through armour better, hollow points worse (on top of the DamageTier gap VS armour applies itself)
+                    if (stats.Ammo.ArmouredMult != 1f && IsArmoured(target)) dmg *= stats.Ammo.ArmouredMult;
                     if (dmg <= 0f) continue;
 
                     var src = new DamageSource
@@ -157,7 +182,7 @@ namespace ModernArsenal.Firearms.Server
                         CauseEntity = shooter,
                         Type = EnumDamageType.PiercingAttack,
                         HitPosition = a.HitRel,
-                        DamageTier = 3,
+                        DamageTier = Math.Max(0, stats.DamageTier),
                         KnockbackStrength = GameMath.Clamp(dmg / 25f, 0.1f, 1f),
                         IgnoreInvFrames = true,
                     };
@@ -168,6 +193,7 @@ namespace ModernArsenal.Firearms.Server
                         outcome.AnyHit = true;
                         outcome.AnyHeadshot |= a.Head;
                         if (wasAlive && !target.Alive) outcome.AnyKill = true;
+                        if (stats.Ammo.Incendiary && cfg.IncendiaryIgnites && target.Alive) target.Ignite();   // vanilla burning state (12 s, 0.5 dmg/s)
                     }
                 }
                 catch (Exception e)

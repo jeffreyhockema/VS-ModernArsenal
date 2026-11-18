@@ -202,7 +202,7 @@ namespace ModernArsenal.Firearms.Server
 
             // --- directions: pellets clamped to the gun's maximum cone around their mean; mean must be roughly where the player looks.
             Vec3d look = AimMath.Forward(ent.Pos.Pitch, ent.Pos.Yaw);
-            Vec3d[] dirs = ParseDirs(p.Dirs, props.Pellets);
+            Vec3d[] dirs = ParseDirs(p.Dirs, stats.Pellets);   // slugs: one projectile, decided by the loaded ammo type
             if (dirs == null) dirs = new[] { look };
             Vec3d mean = Mean(dirs);
             if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) { mean = look; }
@@ -436,6 +436,10 @@ namespace ModernArsenal.Firearms.Server
                     if (st.Reloading && st.ReloadSingle) { st.CancelReload(); SendEvent(player, GunEvent.ReloadCancel); }
                     break;
 
+                case GunAction.CycleAmmo:
+                    CycleAmmo(player, slot, props, st);
+                    break;
+
                 case GunAction.FireMode:
                     if (props.FireModes.Length > 1 && p.Value >= 0 && p.Value < props.FireModes.Length)
                     {
@@ -459,21 +463,42 @@ namespace ModernArsenal.Firearms.Server
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
             int loaded = GunStackUtil.GetAmmo(stack);
             bool creative = IsCreative(player);
-            if (loaded >= stats.MagSize || (!creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber) <= 0))
+
+            // --- which ammo type this reload loads: the selected one; an empty gun falls back to the next type in the inventory
+            string loadedType = GunStackUtil.GetLoadedType(stack);
+            string target = AmmoTypes.Enabled ? GunStackUtil.GetSelectedType(stack) : AmmoTypes.Fmj;
+            if (!creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, target) <= 0)
+            {
+                string alt = loaded <= 0 ? NextAvailableType(player, props.Caliber, target, false) : null;
+                if (alt == null)
+                {
+                    if (loaded > 0 && AmmoTypes.Enabled && AmmoUtil.CountAmmo(player.Entity, props.Caliber) > 0)
+                        sapi.SendIngameDiscovery(player, "modernarsenal-notype", "modernarsenal:ammo-none-left", AmmoTypes.Tag(sapi.World, props.Caliber, target));
+                    SendEvent(player, GunEvent.ReloadCancel);
+                    return;
+                }
+                target = alt;
+                GunStackUtil.SetSelectedType(stack, target);
+                sapi.SendIngameDiscovery(player, "modernarsenal-fallback", "modernarsenal:ammo-fallback", AmmoTypes.Tag(sapi.World, props.Caliber, target));
+            }
+            bool swap = loaded > 0 && target != loadedType;   // the loaded rounds go back to the inventory, the magazine is refilled with the new type
+            if ((loaded >= stats.MagSize && !swap) || (!creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, target) <= 0))
             {
                 SendEvent(player, GunEvent.ReloadCancel);
                 return;
             }
 
-            // Tactical magazine reloads are shorter (the view model skips the charge); shells: per-shell time.
-            float seconds = props.MagReloadSeconds(stats.ReloadTime, loaded);
+            // Tactical magazine reloads are shorter (the view model skips the charge); shells: per-shell time. A type swap is a full reload.
+            float seconds = props.MagReloadSeconds(stats.ReloadTime, swap ? 0 : loaded);
             st.Reloading = true;
             st.ReloadSingle = props.ReloadsSingly;
             st.ShellSeconds = stats.ReloadTime;
             st.ReloadEndMs = now + (long)(seconds * 1000);
             st.ReloadSlot = player.InventoryManager.ActiveHotbarSlotNumber;
             st.ReloadStack = stack;
-            st.ReloadFromEmpty = loaded <= 0;
+            st.ReloadFromEmpty = loaded <= 0 || swap;
+            st.ReloadType = target;
+            st.ReloadSwap = swap;
             SendEvent(player, GunEvent.ReloadStart, seconds);
 
             // Other players hear the single reload-<category> sound once at the start (shell reloads: one per shell in OnTick).
@@ -570,13 +595,17 @@ namespace ModernArsenal.Firearms.Server
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
             int loaded = GunStackUtil.GetAmmo(stack);
             bool creative = IsCreative(player);
+            string rtype = st.ReloadType;
+            if (st.ReloadSwap) loaded = 0;   // the old rounds are replaced (returned once a new round is actually taken)
             int want = Math.Max(0, stats.MagSize - loaded);
 
             if (st.ReloadSingle)
             {
-                int got = want <= 0 ? 0 : (creative ? 1 : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, 1));
+                int got = want <= 0 ? 0 : (creative ? 1 : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, 1, rtype));
                 if (got > 0)
                 {
+                    SwapOut(player, stack, props, st, creative);
+                    GunStackUtil.SetLoadedType(stack, rtype);
                     GunStackUtil.SetAmmo(stack, loaded + got);
                     slot.MarkDirty();
                     SendEvent(player, GunEvent.ShellLoaded, ammo: loaded + got);
@@ -584,7 +613,7 @@ namespace ModernArsenal.Firearms.Server
                     SoundUtil.PlayAt(sapi.World, props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.8f);
                 }
                 bool full = loaded + got >= stats.MagSize;
-                bool empty = !creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber) <= 0;
+                bool empty = !creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, rtype) <= 0;
                 if (got <= 0 || full || empty)
                 {
                     st.CancelReload();
@@ -602,14 +631,59 @@ namespace ModernArsenal.Firearms.Server
             }
 
             // Magazine: tactical reload keeps the rounds still in the gun (no +1 in the chamber).
-            int moved = want <= 0 ? 0 : (creative ? want : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, want));
+            int moved = want <= 0 ? 0 : (creative ? want : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, want, rtype));
             if (moved > 0)
             {
+                SwapOut(player, stack, props, st, creative);
+                GunStackUtil.SetLoadedType(stack, rtype);
                 GunStackUtil.SetAmmo(stack, loaded + moved);
                 slot.MarkDirty();
             }
             st.CancelReload();
             SendEvent(player, GunEvent.ReloadDone, ammo: GunStackUtil.GetAmmo(stack));
+        }
+
+        /// <summary>Type swap: gives the rounds still in the gun back to the inventory as the type they are (nothing in creative: it is infinite there).</summary>
+        private void SwapOut(IServerPlayer player, ItemStack stack, FirearmProps props, ShooterState st, bool creative)
+        {
+            if (!st.ReloadSwap) return;
+            st.ReloadSwap = false;
+            int back = GunStackUtil.GetAmmo(stack);
+            if (!creative && back > 0) AmmoUtil.GiveAmmo(player.Entity, props.Caliber, back, GunStackUtil.GetLoadedType(stack));
+            GunStackUtil.SetAmmo(stack, 0);
+        }
+
+        /// <summary>The next ammo type after <paramref name="current"/> (canonical order, wrapping) that has rounds in the inventory; null when there is none other than current.</summary>
+        private string NextAvailableType(IServerPlayer player, string caliber, string current, bool creative)
+        {
+            List<string> avail = AmmoUtil.AvailableTypes(player.Entity, sapi.World, caliber, creative);
+            if (avail.Count == 0) return null;
+            int cur = AmmoTypes.OrderIndex(current);
+            string best = null; int bestDist = int.MaxValue;
+            int n = AmmoTypes.Order.Length;
+            foreach (string t in avail)
+            {
+                if (t == current) continue;
+                int d = ((AmmoTypes.OrderIndex(t) - cur) % n + n) % n;
+                if (d < bestDist) { bestDist = d; best = t; }
+            }
+            return best;
+        }
+
+        /// <summary>Cycle key: selects the next type available for the caliber. It takes effect on the next reload (the loaded rounds keep their type).</summary>
+        private void CycleAmmo(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st)
+        {
+            if (!AmmoTypes.Enabled || st.Reloading) return;
+            ItemStack stack = slot.Itemstack;
+            string cur = GunStackUtil.GetSelectedType(stack);
+            string next = NextAvailableType(player, props.Caliber, cur, IsCreative(player));
+            if (next == null)
+            {
+                sapi.SendIngameDiscovery(player, "modernarsenal-notype", "modernarsenal:ammo-no-other");
+                return;
+            }
+            GunStackUtil.SetSelectedType(stack, next);
+            slot.MarkDirty();
         }
 
         /// <summary>

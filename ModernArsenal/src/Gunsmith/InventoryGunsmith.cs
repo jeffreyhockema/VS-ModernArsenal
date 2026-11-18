@@ -1,4 +1,5 @@
 using System;
+using ModernArsenal.Restoration;
 using ModernArsenal.Shared;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -9,7 +10,8 @@ using Vintagestory.API.MathTools;
 namespace ModernArsenal.Gunsmith
 {
     /// <summary>
-    /// Bench inventory: 0 = gun, 1..4 = optic/muzzle/magazine/underbarrel (live view of the gun's ma:attach tree), 5 = repair kit.
+    /// Bench inventory: 0 = gun (or a rusted gun), 1..4 = optic/muzzle/magazine/underbarrel (live view of the gun's ma:attach tree), 5 = repair kit,
+    /// 6..8 = restoration inputs (mechanism, barrel, fat).
     /// The same logic runs on both sides (client prediction); the server is authoritative and its slot updates overwrite the client.
     /// </summary>
     public class InventoryGunsmith : InventoryBase, ISlotProvider
@@ -17,7 +19,11 @@ namespace ModernArsenal.Gunsmith
         public const int GunSlotId = 0;
         public const int FirstAttachSlotId = 1;
         public const int KitSlotId = 5;
-        public const int SlotCount = 6;
+        /// <summary>Restoration inputs (rusted gun in slot 0): firing mechanism, barrel, fat. Slot 5 (the kit) is shared.</summary>
+        public const int PartMechSlotId = 6;
+        public const int PartBarrelSlotId = 7;
+        public const int PartFatSlotId = 8;
+        public const int SlotCount = 9;
 
         private ItemSlot[] slots;
         private bool busy;
@@ -64,6 +70,9 @@ namespace ModernArsenal.Gunsmith
         {
             if (i == GunSlotId) return new ItemSlotGun(this);
             if (i == KitSlotId) return new ItemSlotKit(this);
+            if (i == PartMechSlotId) return new ItemSlotRestorePart(this, PartKind.Mechanism);
+            if (i == PartBarrelSlotId) return new ItemSlotRestorePart(this, PartKind.Barrel);
+            if (i == PartFatSlotId) return new ItemSlotRestorePart(this, PartKind.Fat);
             return new ItemSlotAttachment(this, ArsenalAttr.Slots[i - FirstAttachSlotId]);
         }
 
@@ -77,12 +86,23 @@ namespace ModernArsenal.Gunsmith
             }
         }
 
+        /// <summary>The rusted gun when slot 0 holds one, else null.</summary>
+        public ItemStack RustedStack
+        {
+            get
+            {
+                ItemStack s = slots[GunSlotId].Itemstack;
+                return RestoreRules.IsRustedGun(s) ? s : null;
+            }
+        }
+
         public override float GetSuitability(ItemSlot sourceSlot, ItemSlot targetSlot, bool isMerge)
         {
             if (!targetSlot.CanHold(sourceSlot)) return 0f;
             if (targetSlot is ItemSlotGun) return 4f;
             if (targetSlot is ItemSlotAttachment) return 3.5f;
             if (targetSlot is ItemSlotKit) return 3f;
+            if (targetSlot is ItemSlotRestorePart) return 3f;
             return base.GetSuitability(sourceSlot, targetSlot, isMerge);
         }
 
@@ -208,7 +228,7 @@ namespace ModernArsenal.Gunsmith
         private void ReturnRounds(ItemStack gun, int count)
         {
             FirearmProps props = FirearmProps.FromStack(gun);
-            Item ammo = Api.World.GetItem(new AssetLocation(ArsenalIds.ModId, "ammo-" + props.Caliber));
+            Item ammo = AmmoUtil.AmmoItem(Api.World, props.Caliber, GunStackUtil.GetLoadedType(gun));   // the surplus keeps the type it was loaded as
             if (ammo == null) return;
 
             Vec3d at = BenchPos != null ? new Vec3d(BenchPos.X + 0.5, BenchPos.Y + 1.0, BenchPos.Z + 0.5) : Actor?.Entity?.Pos?.XYZ;
@@ -229,7 +249,7 @@ namespace ModernArsenal.Gunsmith
         }
     }
 
-    /// <summary>Accepts only firearms.</summary>
+    /// <summary>Accepts only firearms and rusted guns.</summary>
     public class ItemSlotGun : ItemSlot
     {
         public ItemSlotGun(InventoryBase inventory) : base(inventory)
@@ -242,7 +262,7 @@ namespace ModernArsenal.Gunsmith
         {
             if (inventory != null && inventory.PutLocked) return false;
             ItemStack s = sourceSlot?.Itemstack;
-            return s != null && FirearmProps.FromStack(s).Valid;
+            return s != null && (FirearmProps.FromStack(s).Valid || RestoreRules.IsRustedGun(s));
         }
 
         public override bool CanTakeFrom(ItemSlot sourceSlot, EnumMergePriority priority = EnumMergePriority.AutoMerge)
@@ -280,6 +300,30 @@ namespace ModernArsenal.Gunsmith
         public override void ActivateSlot(ItemSlot sourceSlot, ref ItemStackMoveOperation op)
         {
             if (sourceSlot?.Itemstack != null && !CanHold(sourceSlot)) BenchErrors.Show(inventory, "bench-err-kit-only");
+            base.ActivateSlot(sourceSlot, ref op);
+        }
+    }
+
+    /// <summary>Restoration input: a firing mechanism, a barrel or fat (loose filter; the exact requirement is checked when the restoration starts).</summary>
+    public class ItemSlotRestorePart : ItemSlot
+    {
+        public readonly PartKind Kind;
+
+        public ItemSlotRestorePart(InventoryBase inventory, PartKind kind) : base(inventory)
+        {
+            Kind = kind;
+            MaxSlotStackSize = kind == PartKind.Fat ? 16 : 1;
+        }
+
+        public override bool CanHold(ItemSlot sourceSlot)
+        {
+            if (inventory != null && inventory.PutLocked) return false;
+            return RestoreRules.FitsKind(sourceSlot?.Itemstack, Kind);
+        }
+
+        public override void ActivateSlot(ItemSlot sourceSlot, ref ItemStackMoveOperation op)
+        {
+            if (sourceSlot?.Itemstack != null && !CanHold(sourceSlot)) BenchErrors.Show(inventory, "bench-err-part-" + Kind.ToString().ToLowerInvariant());
             base.ActivateSlot(sourceSlot, ref op);
         }
     }
