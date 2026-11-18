@@ -48,7 +48,7 @@ namespace ModernArsenal.Gunsmith
             CairoFont slotLabel = CairoFont.WhiteDetailText().WithFontSize(11);
             CairoFont text = CairoFont.WhiteSmallText().WithFontSize(15);
 
-            ElementBounds inner = ElementBounds.Fixed(0, 0, 590, 300);
+            ElementBounds inner = ElementBounds.Fixed(0, 0, 590, 330);
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
             bg.WithChildren(inner);
@@ -90,9 +90,9 @@ namespace ModernArsenal.Gunsmith
                     .AddItemSlotGrid(Inventory, SendInvPacket, 1, new[] { InventoryGunsmith.KitSlotId }, kitSlot, "kitslot")
                     .AddSmallButton(Lang.Get("modernarsenal:bench-repair"), OnRepairClicked, repairBtn, EnumButtonStyle.Normal, "repairbtn")
                     .AddStaticText(Lang.Get("modernarsenal:bench-repair-hint"), label, hint)
-                    .AddRichtext(GunStatsText.Build(gun, kit, capi.World), text, stats, "stats")
-                .EndChildElements()
-                .Compose();
+                    .AddRichtext(GunStatsText.Build(gun, kit, capi.World), text, stats, "stats");
+            AddFinishControls(gun);   // Finish row (GuiDialogGunsmith.Finish.cs)
+            SingleComposer.EndChildElements().Compose();
 
             GuiElementTextButton btn = SingleComposer.GetButton("repairbtn");
             if (btn != null) btn.Enabled = CanRepair(gun, kit);

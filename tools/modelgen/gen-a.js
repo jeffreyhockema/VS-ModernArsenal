@@ -382,7 +382,12 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('accessory_rail', -6.0, -1.15, -2.4, -0.9, 7.6, 8.4, 'rail');
   g.r('side_rail_R', -5.8, -0.2, -2.6, 0.2, 8.9, 9.2, 'rail');
   g.r('side_rail_L', -5.8, -0.2, -2.6, 0.2, 6.8, 7.1, 'rail');
-  g.r('front_sight', -3.2, 0.6, -2.5, 2.3, 7.7, 8.3, 'bp', 0, 0, { side: 'hood' });
+  // Visual pass: hooded front sight with a thin post (the old solid block hid the post at ADS). Post tip = sight line B(2.0).
+  g.r('front_sight', -3.2, 0.6, -2.5, 1.0, 7.7, 8.3, 'bp', 0, 0, { side: 'hood' });
+  g.r('front_sight_ear_L', -3.2, 1.0, -2.5, 2.3, 7.7, 7.85, 'bp');
+  g.r('front_sight_ear_R', -3.2, 1.0, -2.5, 2.3, 8.15, 8.3, 'bp');
+  g.r('front_sight_hood_top', -3.2, 2.15, -2.5, 2.3, 7.85, 8.15, 'bp');
+  g.r('front_sight_post', -3.0, 1.0, -2.7, 2.0, 7.94, 8.06, 'bp');
   g.r('barrel', -2.4, -0.3, -1.9, 0.3, 7.7, 8.3, 'gm');
   g.r('muzzle_collar', -2.2, -0.6, -1.9, 0.6, 7.4, 8.6, 'bp');
   g.r('muzzle_hider', -1.9, -0.5, 0.0, 0.5, 7.5, 8.5, 'gm');

@@ -13,6 +13,8 @@ namespace ModernArsenal.Shared
         public const string Attach = "ma:attach";
         /// <summary>bool: freshly restored from rust; raises the jam chance until the gun has been fully repaired once at the bench.</summary>
         public const string Worn = "ma:worn";
+        /// <summary>string: finish (camo) id from config/camo.json, absent = factory. Set at the gunsmith bench (CamoUtil).</summary>
+        public const string Camo = "ma:camo";
         /// <summary>int: last client shot sequence number the server processed for this gun (client ammo prediction).</summary>
         public const string Seq = "ma:seq";
 

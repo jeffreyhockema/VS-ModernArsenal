@@ -100,7 +100,7 @@ namespace ModernArsenal.Firearms
                 return;
             }
             // The gunsmith bench always gets a plain right click (otherwise the gun would go into ADS next to the bench).
-            if (blockSel?.Block is MABlockGunsmithBench) return;
+            if (blockSel?.Block is MABlockGunsmithBench || blockSel?.Block is Showcase.MABlockGunRack) return;   // gun rack: plain right click puts the gun on it
             handling = EnumHandHandling.PreventDefault;
         }
 
@@ -205,6 +205,9 @@ namespace ModernArsenal.Firearms
             if (GunStackUtil.IsBroken(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-broken") + "</font>");
             else if (GunStackUtil.IsJammed(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-jammed") + "</font>");
             if (stack.Attributes.GetBool(Shared.ArsenalAttr.Worn, false)) dsc.AppendLine("<font color=\"#e0b050\">" + L("tooltip-worn") + "</font>");   // restored from rust (Restoration)
+
+            string camo = CamoUtil.GetCamo(stack);   // finish (camo) applied at the gunsmith bench
+            if (camo != null) dsc.AppendLine(L("tooltip-finish", Lang.Get("modernarsenal:finish-" + camo)));
 
             dsc.AppendLine(L("tooltip-loaded", GunStackUtil.GetAmmo(stack), s.MagSize));
 

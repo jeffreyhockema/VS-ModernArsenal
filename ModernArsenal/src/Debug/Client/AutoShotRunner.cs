@@ -261,6 +261,7 @@ namespace ModernArsenal.Debug.Client
             VmDebug.Kick = float.NaN;
             VmDebug.LightShadow = VmDebug.LightExposure = VmDebug.LightMin = float.NaN;
             VmDebug.FreezeMotion = true;
+            FirearmClient.Instance?.VmAnim.EndShells(false, null);   // also drops a shotgun shell pose left by a shell-insert shot
             FirearmClient.Instance?.VmAnim.StopClip();
             RestorePoseOverrides();
             if (Game != null) Game.ShouldRender2DOverlays = true;
@@ -277,11 +278,16 @@ namespace ModernArsenal.Debug.Client
                 foreach (object o in Cmd("/mashot scene " + scene)) yield return o;
                 yield return 2.5;
             }
-            if (time != curTime)
+            // /time stop also freezes the particle simulation (no muzzle flash, smoke or casings), so by default time keeps running at a
+            // near-zero calendar speed instead (the sun does not visibly move during a run).
+            bool freeze = B(s, "freezeTime", false);
+            string timeKey = time + (freeze ? "|stop" : "|run");
+            if (timeKey != curTime)
             {
-                curTime = time;
+                curTime = timeKey;
                 foreach (object o in Cmd("/time set " + time)) yield return o;
-                foreach (object o in Cmd("/time stop")) yield return o;
+                foreach (object o in Cmd(freeze ? "/time stop" : "/time resume")) yield return o;
+                if (!freeze) foreach (object o in Cmd("/time calendarspeedmul 0.002")) yield return o;
                 yield return 1.0;
             }
 
@@ -415,13 +421,13 @@ namespace ModernArsenal.Debug.Client
         {
             FirearmClient fc = FirearmClient.Instance;
             if (fc?.HeldProps == null || fc.VmAnim.Cfg == null) return;
-            bool any = s["hip"] != null || s["sprint"] != null || s["scale"] != null || s["adsDist"] != null || s["vmFov"] != null;
+            bool any = s["hip"] != null || s["sprintPose"] != null || s["scale"] != null || s["adsDist"] != null || s["vmFov"] != null;
             if (!any) return;
             ViewModelConfig cfg = fc.VmAnim.Cfg;
             VmGunConfig g = cfg.For(fc.HeldProps);
             ovGun = g; ovHip = g.Hip.Clone(); ovSprint = g.Sprint.Clone(); ovScale = g.Scale; ovAds = g.AdsDist; ovFov = cfg.Fov; ovAdsFov = cfg.AdsFov;
             if (s["hip"] is JObject h) g.Hip = PoseOf(h, g.Hip);
-            if (s["sprint"] is JObject sp) g.Sprint = PoseOf(sp, g.Sprint);
+            if (s["sprintPose"] is JObject sp) g.Sprint = PoseOf(sp, g.Sprint);
             g.Scale = J(s, "scale", g.Scale);
             g.AdsDist = J(s, "adsDist", g.AdsDist);
             if (s["vmFov"] is JArray fv && fv.Count >= 2) { cfg.Fov = (float)fv[0]; cfg.AdsFov = (float)fv[1]; }

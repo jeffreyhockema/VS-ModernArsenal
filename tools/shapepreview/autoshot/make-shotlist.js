@@ -113,7 +113,7 @@ function main() {
     const all = Object.keys(GUNS);
     add({ scene: 'wall', name: 'hotbar_1', hotbar: all.slice(0, 7), hud: true, settle: 1.5 });
     add({ scene: 'wall', name: 'hotbar_2', hotbar: all.slice(7), hud: true, settle: 1.5 });
-    for (const id of ids) add({ scene: 'wall', name: `${id}_ground`, hotbar: [], pitch: 62, drop: true, dropGun: id, dropDist: 1.3, hud: false, settle: 0.5 });
+    for (const id of ids) add({ scene: 'wall', name: `${id}_ground`, hotbar: [], pitch: 38, drop: true, dropGun: id, dropDist: 3.2, hud: false, settle: 0.5 });
   }
 
   const list = {

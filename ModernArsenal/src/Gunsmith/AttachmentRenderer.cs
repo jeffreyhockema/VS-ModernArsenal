@@ -26,6 +26,7 @@ namespace ModernArsenal.Gunsmith
         {
             public int Generation = -1;
             public ItemStack A0, A1, A2, A3;
+            public string Camo;
             public MultiTextureMeshRef Ref;
         }
 
@@ -34,28 +35,37 @@ namespace ModernArsenal.Gunsmith
         private static readonly Dictionary<string, MultiTextureMeshRef> cache = new Dictionary<string, MultiTextureMeshRef>();
         private static readonly Dictionary<string, MountFile> mounts = new Dictionary<string, MountFile>();
         private static readonly HashSet<string> warned = new HashSet<string>();
+        private static readonly Dictionary<string, MeshData> rackCache = new Dictionary<string, MeshData>();
         private static int generation;
+
+        /// <summary>Bumped on Dispose (texture reload, leaving the world): atlas positions held anywhere else are stale when it changes.</summary>
+        public static int Generation => generation;
 
         public static void ApplyToRender(ICoreClientAPI capi, ItemStack gun, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo)
         {
             if (capi == null || gun?.Attributes == null) return;
+            string camo = CamoUtil.GetCamo(gun);   // finish (camo): a camo'd gun needs its own mesh even without attachments
             ITreeAttribute tree = gun.Attributes.GetTreeAttribute(ArsenalAttr.Attach);
-            if (tree == null || tree.Count == 0) return;
+            if ((tree == null || tree.Count == 0) && camo == null) return;
 
-            ItemStack a0 = tree.GetItemstack(ArsenalAttr.SlotOptic);
-            ItemStack a1 = tree.GetItemstack(ArsenalAttr.SlotMuzzle);
-            ItemStack a2 = tree.GetItemstack(ArsenalAttr.SlotMagazine);
-            ItemStack a3 = tree.GetItemstack(ArsenalAttr.SlotUnderbarrel);
-            if (a0 == null && a1 == null && a2 == null && a3 == null) return;
+            ItemStack a0 = null, a1 = null, a2 = null, a3 = null;
+            if (tree != null && tree.Count > 0)
+            {
+                a0 = tree.GetItemstack(ArsenalAttr.SlotOptic);
+                a1 = tree.GetItemstack(ArsenalAttr.SlotMuzzle);
+                a2 = tree.GetItemstack(ArsenalAttr.SlotMagazine);
+                a3 = tree.GetItemstack(ArsenalAttr.SlotUnderbarrel);
+            }
+            if (a0 == null && a1 == null && a2 == null && a3 == null && camo == null) return;
 
             Entry e = entries.GetValue(gun, newEntry);
-            if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3)
+            if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3 || e.Camo != camo)
             {
-                // slow path: attachments changed (or first frame for this stack object)
+                // slow path: attachments / finish changed (or first frame for this stack object)
                 e.Generation = generation;
-                e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3;
+                e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3; e.Camo = camo;
 
-                string key = gun.Collectible?.Code + "|" + AttachmentUtil.CacheKey(gun);
+                string key = gun.Collectible?.Code + "|" + AttachmentUtil.CacheKey(gun) + CamoUtil.CacheKeySuffix(gun);
                 if (!cache.TryGetValue(key, out MultiTextureMeshRef mr))
                 {
                     mr = Build(capi, gun);
@@ -71,48 +81,83 @@ namespace ModernArsenal.Gunsmith
         {
             try
             {
-                Item gunItem = gun.Item;
-                if (gunItem == null) return null;
-
-                capi.Tesselator.TesselateItem(gunItem, out MeshData gunMesh);
-                if (gunMesh == null) return null;
-                MeshData mesh = gunMesh.Clone();
-
-                MountFile mount = LoadMounts(capi, gunItem);
-                int added = 0;
-                foreach (string slot in ArsenalAttr.Slots)
-                {
-                    ItemStack att = AttachmentUtil.GetAttachment(gun, slot, capi.World);
-                    Item attItem = att?.Item;
-                    if (attItem == null) continue;
-
-                    float[] p = MountFor(mount, slot);
-                    if (p == null || p.Length < 3)
-                    {
-                        WarnOnce(capi, gunItem.Code + "/" + slot, "Gunsmith: no mount point for slot " + slot + " on " + gunItem.Code + ", attachment not drawn.");
-                        continue;
-                    }
-
-                    capi.Tesselator.TesselateItem(attItem, out MeshData attMesh);
-                    if (attMesh == null)
-                    {
-                        WarnOnce(capi, attItem.Code.ToString(), "Gunsmith: could not tesselate " + attItem.Code + ".");
-                        continue;
-                    }
-                    MeshData am = attMesh.Clone();
-                    am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);
-                    mesh.AddMeshData(am);
-                    added++;
-                }
-
-                if (added == 0) return null; // nothing to draw: keep the vanilla gun mesh
-                return capi.Render.UploadMultiTextureMesh(mesh);
+                MeshData mesh = BuildMeshData(capi, gun, false, false);
+                return mesh == null ? null : capi.Render.UploadMultiTextureMesh(mesh);
             }
             catch (System.Exception ex)
             {
                 WarnOnce(capi, "build:" + gun.Collectible?.Code, "Gunsmith: composite mesh failed for " + gun.Collectible?.Code + ": " + ex.Message);
                 return null;
             }
+        }
+
+        /// <summary>
+        /// The gun (with its camo) plus attachments as one mesh. <paramref name="blockAtlas"/>: textures resolved into the block atlas
+        /// (terrain meshes: gun racks). Returns null when there is nothing to draw beyond the vanilla item mesh, unless
+        /// <paramref name="always"/> (racks always need a mesh). Not uploaded: the caller owns the MeshData.
+        /// </summary>
+        internal static MeshData BuildMeshData(ICoreClientAPI capi, ItemStack gun, bool blockAtlas, bool always)
+        {
+            Item gunItem = gun?.Item;
+            if (gunItem == null) return null;
+
+            MeshData gunMesh;
+            ITexPositionSource baseSrc = blockAtlas ? new BlockAtlasItemSource(capi, gunItem) : capi.Tesselator.GetTextureSource(gunItem);
+            ITexPositionSource src = CamoUtil.WrapTextureSource(capi, gun, baseSrc, blockAtlas);
+            bool camo = !ReferenceEquals(src, baseSrc);
+            if (blockAtlas || camo) capi.Tesselator.TesselateItem(gunItem, out gunMesh, src);
+            else capi.Tesselator.TesselateItem(gunItem, out gunMesh);
+            if (gunMesh == null) return null;
+            MeshData mesh = gunMesh.Clone();
+
+            MountFile mount = null;
+            int added = 0;
+            foreach (string slot in ArsenalAttr.Slots)
+            {
+                ItemStack att = AttachmentUtil.GetAttachment(gun, slot, capi.World);
+                Item attItem = att?.Item;
+                if (attItem == null) continue;
+
+                if (mount == null) mount = LoadMounts(capi, gunItem);
+                float[] p = MountFor(mount, slot);
+                if (p == null || p.Length < 3)
+                {
+                    WarnOnce(capi, gunItem.Code + "/" + slot, "Gunsmith: no mount point for slot " + slot + " on " + gunItem.Code + ", attachment not drawn.");
+                    continue;
+                }
+
+                MeshData attMesh;
+                if (blockAtlas) capi.Tesselator.TesselateItem(attItem, out attMesh, new BlockAtlasItemSource(capi, attItem));
+                else capi.Tesselator.TesselateItem(attItem, out attMesh);
+                if (attMesh == null)
+                {
+                    WarnOnce(capi, attItem.Code.ToString(), "Gunsmith: could not tesselate " + attItem.Code + ".");
+                    continue;
+                }
+                MeshData am = attMesh.Clone();
+                am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);
+                mesh.AddMeshData(am);
+                added++;
+            }
+
+            if (added == 0 && !camo && !always) return null; // nothing to draw: keep the vanilla gun mesh
+            return mesh;
+        }
+
+        /// <summary>Cached, NOT-to-be-modified gun mesh (block atlas, camo + attachments) for gun racks. Clone before posing it.</summary>
+        internal static MeshData GetRackMesh(ICoreClientAPI capi, ItemStack gun)
+        {
+            if (gun?.Collectible?.Code == null) return null;
+            string key = gun.Collectible.Code + "|" + AttachmentUtil.CacheKey(gun) + CamoUtil.CacheKeySuffix(gun);
+            if (rackCache.TryGetValue(key, out MeshData m)) return m;
+            try { m = BuildMeshData(capi, gun, true, true); }
+            catch (System.Exception ex)
+            {
+                WarnOnce(capi, "rack:" + key, "Gunsmith: rack mesh failed for " + gun.Collectible.Code + ": " + ex.Message);
+                m = null;
+            }
+            rackCache[key] = m;
+            return m;
         }
 
         private static float[] MountFor(MountFile m, string slot)
@@ -159,6 +204,8 @@ namespace ModernArsenal.Gunsmith
         {
             foreach (MultiTextureMeshRef r in cache.Values) r?.Dispose();
             cache.Clear();
+            rackCache.Clear();
+            CamoUtil.Dispose();
             mounts.Clear();
             warned.Clear();
             generation++; // invalidates every per-stack Entry

@@ -1,0 +1,88 @@
+{
+	"code": "gunrack",
+	"class": "MABlockGunRack",
+	"entityClass": "MABEGunRack",
+	"behaviors": [
+		{
+			"name": "HorizontalAttachable"
+		}
+	],
+	"attributes": {
+		"handbook": {
+			"groupBy": [
+				"gunrack-*"
+			]
+		},
+		"reinforcable": true
+	},
+	"variantgroups": [
+		{
+			"code": "side",
+			"states": [
+				"north",
+				"east",
+				"south",
+				"west"
+			]
+		}
+	],
+	"shapeByType": {
+		"*-north": {
+			"base": "modernarsenal:block/gunrack",
+			"rotateY": 180
+		},
+		"*-east": {
+			"base": "modernarsenal:block/gunrack",
+			"rotateY": 90
+		},
+		"*-south": {
+			"base": "modernarsenal:block/gunrack",
+			"rotateY": 0
+		},
+		"*-west": {
+			"base": "modernarsenal:block/gunrack",
+			"rotateY": 270
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*-north"
+		],
+		"modernarsenal": [
+			"*-north"
+		],
+		"decorative": [
+			"*-north"
+		]
+	},
+	"blockmaterial": "Wood",
+	"lightAbsorption": 0,
+	"faceCullMode": "NeverCull",
+	"sidesolid": {
+		"all": false
+	},
+	"sideopaque": {
+		"all": false
+	},
+	"replaceable": 999,
+	"resistance": 1.5,
+	"collisionbox": null,
+	"combustibleProps": {
+		"burnTemperature": 600,
+		"burnDuration": 10
+	},
+	"sounds": {
+		"place": "game:block/planks",
+		"break": "game:block/planks",
+		"hit": "game:block/planks"
+	},
+	"rainPermeable": true,
+	"materialDensity": 600,
+	"guiTransform": {
+		"origin": {
+			"x": 0.5,
+			"y": 0.5,
+			"z": 0
+		}
+	}
+}

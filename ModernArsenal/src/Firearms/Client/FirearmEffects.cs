@@ -83,16 +83,28 @@ namespace ModernArsenal.Firearms.Client
                 flash.AddVelocity.Set(0.8f, 0.8f, 0.8f);
                 flash.MinSize = big ? 0.45f : 0.25f;
                 flash.MaxSize = big ? 0.8f : 0.5f;
-                capi.World.SpawnParticles(flash);
-                Lights.Flash(pos, big);
                 Vec3d cam = capi.World.Player?.Entity?.CameraPos;
+                // Own first-person shot: the view-model sprite flash (star + side flames) replaces the square flash particles.
+                bool own = cam != null && cam.SquareDistanceTo(pos) < 9;
+                if (own && ViewModel.MuzzleFlashFx.Handles) ViewModel.MuzzleFlashFx.Trigger(big);
+                else capi.World.SpawnParticles(flash);
+                Lights.Flash(pos, big);
                 if (Lights.Enabled && cam != null && cam.SquareDistanceTo(pos) < 9) ViewModel.ViewModelRenderer.FlashPulse = 1f;
             }
             smoke.MinPos = pos.AddCopy(-0.05, -0.05, -0.05);
             smoke.AddPos.Set(0.1, 0.1, 0.1);
-            smoke.MinQuantity = suppressed ? 1 : 2;
-            smoke.AddQuantity = suppressed ? 1 : 3;
+            // Own first-person shot: thin wisps only, so smoke never clouds the sights (and is not lit into orange boxes at night).
+            Vec3d eye = capi.World.Player?.Entity?.CameraPos;
+            bool near = eye != null && eye.SquareDistanceTo(pos) < 9;
+            smoke.MinQuantity = near ? 1 : suppressed ? 1 : 2;
+            smoke.AddQuantity = near ? 1 : suppressed ? 1 : 3;
+            smoke.Color = ColorUtil.ToRgba(near ? 45 : 90, 180, 180, 180);
+            smoke.MinSize = near ? 0.15f : 0.25f;
+            smoke.MaxSize = near ? 0.3f : 0.5f;
             capi.World.SpawnParticles(smoke);
+            smoke.Color = ColorUtil.ToRgba(90, 180, 180, 180);
+            smoke.MinSize = 0.25f;
+            smoke.MaxSize = 0.5f;
         }
 
         /// <summary>RPG backblast: a burst of smoke behind the shooter.</summary>

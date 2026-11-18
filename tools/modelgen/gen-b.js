@@ -359,7 +359,11 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
   ['r','sn',[13.4,13.7],Y(0.5,1.0),C.seam],['r','sn',[16.2,16.5],Y(0.5,1.0),C.seam],['r','up',[14.5,15.5],[-0.8,0.8],C.seam]]);
  g.b('feed_cover_latch','steel',[17.7,18.4],Y(0.3,0.9),0.45);
  g.ribs('top_rail','rail',[12.5,16.5],Y(1.0,1.5),0.5,1.0,0.5,0.25);
+ // Visual pass: real M249 leaf sight, tall enough to clear the top rail, with a notch on the sight line (y = B + 1.9).
  g.b('rear_sight','park',[10,12],Y(0.5,1.1),0.5);
+ g.b('rear_sight_leaf_l','park',[10.6,11.2],Y(1.1,2.1),[-0.5,-0.1]);
+ g.b('rear_sight_leaf_r','park',[10.6,11.2],Y(1.1,2.1),[0.1,0.5]);
+ g.b('rear_sight_notch','park',[10.6,11.2],Y(1.1,1.75),[-0.1,0.1]);
  g.b('feed_tray','steel',[13,17.7],Y(-0.9,-0.6),[-1.0,1.4]);
  g.b('charging_handle','steel',[12,15],Y(-0.3,0.0),[1.2,2.2]);
  g.b('charging_knob','poly',[12.8,14.2],Y(-0.4,0.1),[2.1,2.6]);
@@ -385,10 +389,11 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.d('gas_regulator','knurl',[26.0,27.2],Y(-1.0,-0.45),0.4,[['grid','sn',[26.1,27.1],Y(-0.9,-0.55),0.4,1,0.2,0.3,C.dk]]);
  g.r('barrel','blued',[26,33],B,0.28);
  g.r('flash_hider','park',[31.8,33],B,0.42);
- g.b('front_sight_post','park',[26.2,26.9],Y(0.3,1.6),0.2);
- g.b('carry_handle_post_rear','steel',[17.5,17.8],Y(2.1,2.4),0.2);
- g.b('carry_handle_bar','rubber',[17.5,20.8],Y(2.4,2.8),0.4);
- g.b('carry_handle_post_front','steel',[20.5,20.8],Y(0.4,2.6),0.2);
+ g.b('front_sight_post','park',[26.2,26.9],Y(0.3,1.9),0.2);
+ // The carry handle sits on the LEFT of the barrel (as on the real gun), so it no longer blocks the iron sight line.
+ g.b('carry_handle_post_rear','steel',[17.5,17.8],Y(2.1,2.4),[-1.15,-0.75]);
+ g.b('carry_handle_bar','rubber',[17.5,20.8],Y(2.4,2.8),[-1.25,-0.65]);
+ g.b('carry_handle_post_front','steel',[20.5,20.8],Y(0.4,2.6),[-1.15,-0.75]);
  g.b('swivel','steel',[25.2,25.7],Y(-1.2,-0.7),0.15);
  g.b('bipod_pivot','steel',[25.5,26.8],Y(-1.0,-0.4),[-1.75,1.75]);
  g.mirror('bipod_leg','park',[19.8,26.0],Y(-1.4,-1.05),[1.35,1.75]);

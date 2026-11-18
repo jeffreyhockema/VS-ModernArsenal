@@ -18,6 +18,8 @@ namespace ModernArsenal.Gunsmith
         public const int PacketRepair = 2001;
         /// <summary>Client -> server: restore button pressed (rusted gun in the gun slot).</summary>
         public const int PacketRestore = 2002;
+        /// <summary>Client -> server: apply a finish (camo). Payload = UTF-8 finish id, empty = back to factory.</summary>
+        public const int PacketCamo = 2003;
 
         private readonly InventoryGunsmith inventory;
 
@@ -78,6 +80,11 @@ namespace ModernArsenal.Gunsmith
             if (packetid == PacketRestore)
             {
                 TryStartRestore(player);
+                return;
+            }
+            if (packetid == PacketCamo)
+            {
+                TryApplyCamo(player, data);
                 return;
             }
 
@@ -171,6 +178,50 @@ namespace ModernArsenal.Gunsmith
             kitSlot.MarkDirty();
             inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
             try { splayer.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-repair-ok"); } catch (Exception) { }
+            Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
+        }
+
+        // ------------------------------------------------------------------ finish (camo)
+
+        /// <summary>
+        /// Server authoritative. Same range / open-inventory / claim checks as repair; the cost is verified and consumed in the same tick
+        /// as the attribute is written (nothing to refund, nothing to dupe). Factory is free and just removes the attribute.
+        /// </summary>
+        private void TryApplyCamo(IPlayer player, byte[] data)
+        {
+            if (!(Api is ICoreServerAPI sapi) || !(player is IServerPlayer splayer)) return;
+            if (restoring) return;
+            if (!player.InventoryManager.HasInventory(inventory)) return;
+            if (player.Entity == null || player.Entity.Pos.XYZ.DistanceTo(new Vintagestory.API.MathTools.Vec3d(Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5)) > 8.0) return;
+            if (sapi.World.Claims.TestAccess(player, Pos, EnumBlockAccessFlags.Use) != EnumWorldAccessResponse.Granted) return;
+
+            string lang = splayer.LanguageCode;
+            ItemStack gun = inventory.GunStack;   // null for rusted guns and non-guns
+            if (gun == null) { Fail(splayer, "bench-err-no-gun", lang); return; }
+
+            string id = data == null ? "" : System.Text.Encoding.UTF8.GetString(data).Trim();
+            string current = CamoUtil.GetCamo(gun);
+            ItemSlot gunSlot = inventory[InventoryGunsmith.GunSlotId];
+
+            if (id.Length == 0 || id == "factory")
+            {
+                if (current == null) { Fail(splayer, "bench-err-camo-same", lang); return; }
+                gun.Attributes.RemoveAttribute(ArsenalAttr.Camo);
+            }
+            else
+            {
+                CamoFinish f = CamoUtil.Find(sapi, id);
+                if (f == null) { Fail(splayer, "bench-err-camo-unknown", lang); return; }
+                if (current == id) { Fail(splayer, "bench-err-camo-same", lang); return; }
+                int alt = CamoCost.Affordable(player, f);
+                if (alt < 0) { Fail(splayer, "bench-err-camo-cost", lang); return; }
+                CamoCost.Consume(player, f, alt);
+                gun.Attributes.SetString(ArsenalAttr.Camo, id);
+            }
+
+            gunSlot.MarkDirty();
+            inventory.PlayBenchSound("modernarsenal:sounds/block/bench-attach");
+            try { splayer.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-camo-ok"); } catch (Exception) { }
             Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
         }
 

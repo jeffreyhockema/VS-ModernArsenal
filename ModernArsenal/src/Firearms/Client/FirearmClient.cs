@@ -55,6 +55,7 @@ namespace ModernArsenal.Firearms.Client
         private readonly ViewModelConfig vmCfg;
         private VmGunConfig vmGun;
         private readonly ViewModelRenderer vmRenderer;
+        private readonly MuzzleFlashFx vmFlash;
         private readonly FpHandsHider fpHands;
         /// <summary>.mavm hands on: keep the vanilla FP hands (debug; they do not follow the gun).</summary>
         private bool devShowHands;
@@ -124,6 +125,8 @@ namespace ModernArsenal.Firearms.Client
             VmAnim.Init(capi, vmCfg);
             fpHands = new FpHandsHider(capi);
             vmRenderer = new ViewModelRenderer(capi, this);
+            vmFlash = new MuzzleFlashFx(capi, this);
+            MuzzleFlashFx.Enabled = vmCfg.FlashSprite;
             Fx = new FirearmEffects(capi) { MuzzleLightEnabled = vmCfg.MuzzleLight };
             Mounts = new MountPoints(capi);
             overlay = new OverlayRenderer(capi);
@@ -169,6 +172,7 @@ namespace ModernArsenal.Firearms.Client
             capi.Input.InWorldAction -= OnInWorldAction;
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Before);
             vmRenderer.Dispose();
+            vmFlash.Dispose();
             capi.Event.LeaveWorld -= ViewModelMeshes.Dispose;
             capi.Event.ReloadShapes -= ViewModelMeshes.Dispose;
             capi.Event.ReloadTextures -= ViewModelMeshes.Dispose;

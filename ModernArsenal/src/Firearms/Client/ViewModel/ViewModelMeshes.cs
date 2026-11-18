@@ -70,7 +70,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             }
             if (lastSet != null && stack == lastStack && a0 == lastA0 && a1 == lastA1 && a2 == lastA2 && a3 == lastA3) return lastSet;
 
-            string key = stack.Item.Code + "|" + AttachmentUtil.CacheKey(stack);
+            string key = stack.Item.Code + "|" + AttachmentUtil.CacheKey(stack) + CamoUtil.CacheKeySuffix(stack);   // CAMO (showcase): finish is part of the mesh key
             if (!cache.TryGetValue(key, out VmMeshSet set))
             {
                 if (failed.Contains(key)) return null;
@@ -141,9 +141,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 var ignore = new string[taken.Count];
                 taken.CopyTo(ignore);
                 cs.IgnoreElements = ignore;
-                capi.Tesselator.TesselateItem(item, cs, out body);
+                CamoUtil.TesselateItem(capi, stack, item, cs, out body);   // CAMO: gun finish applied (plain vanilla tesselation for factory guns)
             }
-            else capi.Tesselator.TesselateItem(item, out body);
+            else CamoUtil.TesselateItem(capi, stack, item, item.Shape, out body);   // CAMO
             if (body == null) return null;
             body = body.Clone();
 
@@ -157,7 +157,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 for (int k = 0; k < sel.Length; k++) sel[k] = partElems[i][k].Name;
                 cs.SelectiveElements = sel;
                 cs.IgnoreElements = null;
-                capi.Tesselator.TesselateItem(item, cs, out MeshData pm);
+                CamoUtil.TesselateItem(capi, stack, item, cs, out MeshData pm);   // CAMO
                 partMeshes[i] = pm?.Clone();
             }
 

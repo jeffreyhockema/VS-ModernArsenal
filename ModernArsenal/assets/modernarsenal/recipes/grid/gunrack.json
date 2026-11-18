@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "PPP,NIN",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		},
+		"N": {
+			"type": "item",
+			"code": "game:metalnailsandstrips-iron"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "block",
+		"code": "modernarsenal:gunrack-north",
+		"quantity": 1
+	}
+}

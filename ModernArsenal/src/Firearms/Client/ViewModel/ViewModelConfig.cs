@@ -219,6 +219,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public bool HideFpHands = true;
         /// <summary>Dynamic muzzle-flash light (a short-lived point light at the muzzle; see FirearmEffects.MuzzleLight).</summary>
         public bool MuzzleLight = true;
+        /// <summary>First-person sprite muzzle flash (MuzzleFlashFx) instead of the square flash particles.</summary>
+        public bool FlashSprite = true;
         /// <summary>View-model lighting (CoD-style view models are lit a little apart from the world): scale of the world drop
         /// shadow on the gun (the player's own head shadows it at noon otherwise), exposure multiplier, and a minimum light so the
         /// gun never goes pitch black.</summary>
@@ -258,6 +260,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             AdsFov = Num(o, "adsFov", AdsFov);
             HideFpHands = o["hideFpHands"]?.Type == JTokenType.Boolean ? (bool)o["hideFpHands"] : HideFpHands;
             MuzzleLight = o["muzzleLight"]?.Type == JTokenType.Boolean ? (bool)o["muzzleLight"] : MuzzleLight;
+            FlashSprite = o["flashSprite"]?.Type == JTokenType.Boolean ? (bool)o["flashSprite"] : FlashSprite;
             if (o["lighting"] is JObject lo)
             {
                 LightShadow = Num(lo, "shadow", LightShadow);

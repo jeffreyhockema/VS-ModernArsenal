@@ -12,6 +12,7 @@ The mod must be installed on the server and on every client.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
 - **Noise**: shots attract hostile creatures; suppressors cut the noise.
 - **Attachments**: red dot, ACOG sight, long-range scope, suppressor, extended magazine, foregrip, laser. Fitted and removed at the **Gunsmith Bench**, which also shows before/after stats and repairs guns with a **Gun Repair Kit**.
+- **Finishes and gun racks**: give a gun one of eight camos or paints (Woodland, Desert Tan, Arctic, Urban Digital, Forest Moss, Temporal Rust, Cerakote Black, Gilded) at the Gunsmith Bench for a little pigment; it shows in your hands, the inventory and on the new **Gun Rack**, a wall rack for three long guns or four pistols with their attachments and finish.
 - **Explosives**: frag grenades, flashbangs (hold right mouse to pull the pin and cook the fuse, release to throw) and the RPG rocket with a direct hit plus a blast. Block damage is off by default.
 - **First-person view model** with sway, bob, recoil and keyframed reload animations.
 - **Fits the world**: guns, ammo, parts, grenades and attachments can be stored on the ground, on tool racks, shelves and display cases; traders sell ammo, repair kits, lenses and a few sidearms; a guide page in the handbook explains it all.

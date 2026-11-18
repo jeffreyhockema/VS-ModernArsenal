@@ -19,6 +19,10 @@ Developer and tooling documentation. The player-facing description lives in the 
 
 `node tools/texgen/rust.js` writes the rust variants of the gun palette and detail atlases (`textures/item/gun/rust/`); then `node tools/datagen/gen-rusted.js` (run after `gen.js`) writes `itemtypes/rustedgun/*.json`, `itemtypes/rustedpart.json`, `config/rustedloot.json`, `patches/lootvessel.json`, the second handbook page and `docs/lang-keys-rusted.json` (`gen.js` merges it into `en.json`; `node tools/datagen/merge-lang-rusted.js` merges it on its own). Design, loot weights and test checklist: [`docs/reports/feature-rusted.md`](reports/feature-rusted.md).
 
+## Finishes (camo) and gun racks
+
+`node tools/texgen/camo.js` writes the camo textures (`textures/item/gun/camo/<finish>/`, 8 finishes defined in `tools/texgen/camo-defs.js`; it finds the polymer/wood/paint regions of every detail atlas by running the shape generators in a sandbox, `tools/texgen/camo-regions.js`, nothing is written to the shapes). `node tools/datagen/gen-showcase.js [--merge-lang]` writes `blocktypes/gunrack.json`, its recipe, `config/camo.json` (finishes + costs, read by `Shared/CamoUtil.cs`), the third handbook page and `docs/lang-keys-showcase.json`. `node tools/modelgen-rack.js` writes the rack shape and textures (and runs the z-fight check). Design, costs and checklist: [`docs/reports/feature-showcase.md`](reports/feature-showcase.md).
+
 ## Developer commands
 
 Test command (server chat, needs the `gamemode` privilege like vanilla `/giveitem`):
