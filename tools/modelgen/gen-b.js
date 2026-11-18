@@ -169,6 +169,10 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
  g.b('trigger','steel',[12.3,12.55],Y(-2.0,-1.3),0.15);
  g.b('bolt_release','steel',[13.4,14.3],Y(-1.45,-1.15),[0.55,0.8]);
  g.b('shell_lifter','steel',[11.8,13.4],Y(-1.45,-1.3),0.3);
+ // Visual pass: the shell the view model pushes into the loading port (viewmodel.json part 'shell'). At rest it sits fully
+ // inside the receiver (invisible in every view); the shell-insert clip brings it up from below the port.
+ g.b('shell_load','orange',[12.75,14.5],Y(-1.0,-0.5),0.25);
+ g.b('shell_load_head','brass',[12.25,12.75],Y(-1.0,-0.5),0.25);
  g.b('receiver_step','blued',[10.4,15.8],Y(0.4,0.65),0.35);
  g.b('action_bar_r','steel',[16.2,20.8],Y(-0.7,-0.4),[0.3,0.5]);
  g.b('action_bar_l','steel',[16.2,20.8],Y(-0.7,-0.4),[-0.5,-0.3]);
@@ -206,6 +210,9 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
   ['r','sn',[11.6,14.4],Y(-0.35,0.2),PORT],['r','sn',[12.4,13.6],Y(-0.2,0.0),BOLT],['r','sn',[12.0,12.5],Y(-0.2,0.0),C.brass],
   ['r','sn',[8.9,15.3],Y(0.35,0.45),C.seam],['r','sn',[14.6,14.9],Y(-0.9,0.35),C.seam]]);
  g.b('receiver_top','poly',[9.4,15,],Y(0.55,0.7),0.4);
+ // Visual pass: shell for the view-model shell insert, hidden inside the receiver at rest (see r870).
+ g.b('shell_load','orange',[10.75,12.5],Y(-0.6,-0.1),0.25);
+ g.b('shell_load_head','brass',[10.25,10.75],Y(-0.6,-0.1),0.25);
  g.b('rear_sight','poly',[14.0,14.7],Y(0.5,1.1),0.25);
  g.b('safety_cross','steel',[10.4,11.0],Y(0.2,0.5),[-0.9,0.9]);
  g.b('bolt_release_btn','steel',[13.2,14.2],Y(-0.95,-0.7),[0.8,1.05]);
@@ -359,11 +366,11 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
   ['r','sn',[13.4,13.7],Y(0.5,1.0),C.seam],['r','sn',[16.2,16.5],Y(0.5,1.0),C.seam],['r','up',[14.5,15.5],[-0.8,0.8],C.seam]]);
  g.b('feed_cover_latch','steel',[17.7,18.4],Y(0.3,0.9),0.45);
  g.ribs('top_rail','rail',[12.5,16.5],Y(1.0,1.5),0.5,1.0,0.5,0.25);
- // Visual pass: real M249 leaf sight, tall enough to clear the top rail, with a notch on the sight line (y = B + 1.9).
+ // Visual pass: real M249 leaf sight, tall enough to clear the top rail, with a 0.5 u notch on the sight line (y = B + 1.95; gen-b snaps to a 0.25 u grid).
  g.b('rear_sight','park',[10,12],Y(0.5,1.1),0.5);
- g.b('rear_sight_leaf_l','park',[10.6,11.2],Y(1.1,2.1),[-0.5,-0.1]);
- g.b('rear_sight_leaf_r','park',[10.6,11.2],Y(1.1,2.1),[0.1,0.5]);
- g.b('rear_sight_notch','park',[10.6,11.2],Y(1.1,1.75),[-0.1,0.1]);
+ g.b('rear_sight_leaf_l','park',[10.5,11.25],Y(1.2,2.2),[-0.5,-0.25]);
+ g.b('rear_sight_leaf_r','park',[10.5,11.25],Y(1.2,2.2),[0.25,0.5]);
+ g.b('rear_sight_notch','park',[10.5,11.25],Y(1.2,1.7),[-0.25,0.25]);
  g.b('feed_tray','steel',[13,17.7],Y(-0.9,-0.6),[-1.0,1.4]);
  g.b('charging_handle','steel',[12,15],Y(-0.3,0.0),[1.2,2.2]);
  g.b('charging_knob','poly',[12.8,14.2],Y(-0.4,0.1),[2.1,2.6]);

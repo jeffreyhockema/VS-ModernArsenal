@@ -26,6 +26,9 @@ namespace ModernArsenal.Firearms.Client
 
         /// <summary>Scope overlay opacity 0..1, set by the controller every frame.</summary>
         public float ScopeAlpha;
+        /// <summary>Optional optic overlay texture instead of the scope (view-model adsOverlay, e.g. the RPG-7 PGO-7); null = scope.</summary>
+        public string ScopeTexOverride;
+        private readonly System.Collections.Generic.Dictionary<string, LoadedTexture> overrides = new System.Collections.Generic.Dictionary<string, LoadedTexture>();
 
         public double RenderOrder => 0.9;
         public int RenderRange => 0;
@@ -67,12 +70,13 @@ namespace ModernArsenal.Firearms.Client
             EnsureTextures();
             int w = capi.Render.FrameWidth, h = capi.Render.FrameHeight;
 
-            if (ScopeAlpha > 0.01f && scope != null && scope.TextureId != 0)
+            LoadedTexture scopeTex = ScopeTexOverride != null ? Override(ScopeTexOverride) : scope;
+            if (ScopeAlpha > 0.01f && scopeTex != null && scopeTex.TextureId != 0)
             {
                 float size = h;
                 float x0 = (w - size) / 2f;
                 var tint = new Vec4f(1, 1, 1, ScopeAlpha);
-                capi.Render.Render2DTexture(scope.TextureId, x0, 0, size, size, 40f, tint);
+                capi.Render.Render2DTexture(scopeTex.TextureId, x0, 0, size, size, 40f, tint);
                 // Black bars left/right of the square overlay.
                 if (x0 > 0 && white != null && white.TextureId != 0)
                 {
@@ -97,6 +101,16 @@ namespace ModernArsenal.Firearms.Client
             }
         }
 
+        private LoadedTexture Override(string path)
+        {
+            if (overrides.TryGetValue(path, out LoadedTexture t)) return t;
+            t = new LoadedTexture(capi);
+            try { capi.Render.GetOrLoadTexture(new AssetLocation(path), ref t); }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] {0}: {1}", path, e.Message); }
+            overrides[path] = t;
+            return t;
+        }
+
         private static double RuntimeEnvScale()
         {
             try { return Math.Max(1.0, Vintagestory.API.Config.RuntimeEnv.GUIScale); } catch { return 1.0; }
@@ -106,6 +120,7 @@ namespace ModernArsenal.Firearms.Client
         {
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Ortho);
             scope?.Dispose();
+            foreach (LoadedTexture t in overrides.Values) t?.Dispose();
             hit?.Dispose();
             kill?.Dispose();
             white?.Dispose();

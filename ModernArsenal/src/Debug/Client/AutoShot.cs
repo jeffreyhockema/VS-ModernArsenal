@@ -115,7 +115,7 @@ namespace ModernArsenal.Debug.Client
             {
                 case "scene": return Scene(plr, w.Length > 1 ? w[1] : "day");
                 case "give":
-                    // give <gunid> <ammo|-1> [att,att] [slot]
+                    // give <gunid> <ammo|-1> [att,att] [slot] [camo]
                     {
                         string id = w.Length > 1 ? w[1] : "m4a1";
                         int ammo = w.Length > 2 && int.TryParse(w[2], out int a) ? a : -1;
@@ -123,6 +123,7 @@ namespace ModernArsenal.Debug.Client
                         int slot = w.Length > 4 && int.TryParse(w[4], out int s) ? s : plr.InventoryManager.ActiveHotbarSlotNumber;
                         ItemStack st = MakeGun(id, ammo, atts);
                         if (st == null) return TextCommandResult.Error("unknown gun " + id);
+                        if (w.Length > 5 && w[5] != "-") st.Attributes.SetString(ArsenalAttr.Camo, w[5]);   // camo finish (showcase)
                         ItemSlot hs = plr.InventoryManager.GetHotbarInventory()[slot];
                         hs.Itemstack = st;
                         hs.MarkDirty();
@@ -200,7 +201,7 @@ namespace ModernArsenal.Debug.Client
         // ------------------------------------------------------------------ scenes
         // Anchor = world spawn at the surface. Each scene sits at its own offset so they never overlap; every scene is built once.
         //   day / dusk / night : open field at the anchor (time is set by the client with /time).
-        //   wall               : a light chalk wall 19 x 9 blocks, 8 blocks north of the camera (neutral backdrop, out of reach).
+        //   wall               : a light chalk wall 19 x 9 blocks, 12 blocks north of the camera (neutral backdrop, out of reach).
         //   cave               : a closed 11 x 6 x 13 granite room, lit by one torch on the far wall (+ a lantern behind the player off).
         //   shade              : the wall scene with a roof over the player (sky light blocked, ambient only).
         private TextCommandResult Scene(IServerPlayer plr, string name)
@@ -257,11 +258,11 @@ namespace ModernArsenal.Debug.Client
                 // backdrop: 13 wide, 8 tall, 5 blocks north (-Z) of the camera block
                 for (int dx = -9; dx <= 9; dx++)
                     for (int dy = 0; dy < 9; dy++)
-                        Set(chalk, x + dx, y + dy, z - 8);
+                        Set(chalk, x + dx, y + dy, z - 12);
                 if (name == "shade")
                 {
                     for (int dx = -9; dx <= 9; dx++)
-                        for (int dz = -8; dz <= 4; dz++)
+                        for (int dz = -12; dz <= 4; dz++)
                             Set(granite, x + dx, y + 5, z + dz);
                 }
             }

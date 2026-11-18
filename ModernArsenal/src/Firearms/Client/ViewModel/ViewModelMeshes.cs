@@ -26,6 +26,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[][] PartPivot = Array.Empty<float[]>();
         /// <summary>Grip point and sight point, mesh units.</summary>
         public float[] Grip = new float[3], Sight = new float[3];
+        /// <summary>Overlay texture of the mounted optic at full ADS (viewmodel.json opticOverlay), or null.</summary>
+        public string OpticOverlay;
 
         public int IndexOf(string part)
         {
@@ -133,13 +135,19 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 PartPivot = new float[partNames.Count][],
             };
 
+            // ---- flip-up iron sights fold down under a mounted optic (guns.<id>.foldWithOptic), so they never block the eyepiece
+            var hidden = new HashSet<string>(taken);
+            if (gcfg.FoldWithOptic.Length > 0 && !props.IntegralScope && AttachmentUtil.GetAttachment(stack, ArsenalAttr.SlotOptic, capi.World) != null)
+                foreach (ShapeElement e in all)
+                    if (e.Name != null && Matches(e.Name, gcfg.FoldWithOptic)) hidden.Add(e.Name);
+
             // ---- body
             MeshData body;
-            if (taken.Count > 0)
+            if (hidden.Count > 0)
             {
                 CompositeShape cs = item.Shape.Clone();
-                var ignore = new string[taken.Count];
-                taken.CopyTo(ignore);
+                var ignore = new string[hidden.Count];
+                hidden.CopyTo(ignore);
                 cs.IgnoreElements = ignore;
                 CamoUtil.TesselateItem(capi, stack, item, cs, out body);   // CAMO: gun finish applied (plain vanilla tesselation for factory guns)
             }
@@ -187,6 +195,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (slot == ArsenalAttr.SlotOptic && !props.IntegralScope && cfg.OpticSightHeight.TryGetValue(attItem.Code.Path, out float h))
                 {
                     opticMounted = true;
+                    if (cfg.OpticOverlay.TryGetValue(attItem.Code.Path, out string ov)) set.OpticOverlay = ov;
                     opticSight = h;
                 }
             }

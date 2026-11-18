@@ -370,3 +370,19 @@ Results:
   - Desert Eagle `adsDist` 0.42, so its wide slide doesn't fill the ADS view.
 - **Result:** about 20–25 % smaller on screen at hip. In ADS the sights still line up with the crosshair (exact by construction). Sprint, kick, slide lock, mag drop and unjam were re-checked in `out/vm/m1911.png`, `m9.png` and `deagle.png`.
 - **Z-fight check:** `validate-refs.js` now runs `tools/modelgen/zfight.js` on every shape and reports any z-fight as an error. When this was added it failed with 142 face pairs in 10 shapes, while the model agents' z-fight pass was still running.
+
+## 11. Visual polish pass (in-game screenshot loop, see `visual-loop.md`)
+
+New `config/viewmodel.json` keys (all optional, tolerant parsing: a wrong type logs one warning with the key path and keeps the default):
+
+| Key | Meaning |
+|---|---|
+| `muzzleLight` | Dynamic muzzle-flash point light (`MuzzleLights`, `IRenderAPI.AddPointLight`), 75 ms, range 6.5 / 9 blocks (true). |
+| `flashSprite` | First-person sprite muzzle flash (`MuzzleFlashFx`) instead of the square flash particles (true). |
+| `lighting.shadow` / `exposure` / `min` | View-model light: scale of the world drop shadow on the gun (0.6), brightness multiplier (1.18), minimum effective light (0.28). |
+| `categories.<cat>.clips.inspect` | Inspect clip (`inspect-pistol`, `-smg`, `-rifle`, `-heavy`, `-launcher`); hotkey **I** (`modernarsenal-inspect`, rebindable). |
+| `clips.<name>.duration` | Own duration in seconds for clips not driven by a gameplay timer (inspect). |
+| `guns.<id>.adsOverlay` | Optic overlay texture shown at full ADS instead of the gun, like a scope (RPG-7: `modernarsenal:textures/gui/pgo7-overlay.png`). |
+| part `shell` (870, SPAS-12) | The shell pushed into the loading port by `shell-insert` (elements `shell_load*`, hidden inside the receiver at rest). |
+
+Code: `VmDebug` (dev-only overrides for the AutoShot harness, inert unless `MA_AUTOSHOT` is set), `MuzzleFlashFx`, `../MuzzleLights.cs`; `ViewModelRenderer` samples the block light every frame (VS entity rule: feet / feet + 1, eased 0.15 s), restores the GL state in `finally` and switches itself off after repeated errors (falling back to the vanilla held item); `LineFxRenderer` uses one preallocated dynamic line mesh (review #17).

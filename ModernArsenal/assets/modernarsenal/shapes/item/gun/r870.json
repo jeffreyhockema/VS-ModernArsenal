@@ -14,6 +14,8 @@
   "gm": "modernarsenal:item/gun/mat/gunmetal",
   "blued": "modernarsenal:item/gun/mat/blued-steel",
   "black": "modernarsenal:item/gun/mat/black-paint",
+  "orange": "modernarsenal:item/gun/mat/orange-tip",
+  "brass": "modernarsenal:item/gun/mat/brass",
   "chrome": "modernarsenal:item/gun/mat/chrome",
   "detail": "modernarsenal:item/gun/r870/detail"
  },
@@ -1256,6 +1258,144 @@
       26,
       27.75,
       26.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "shell_load",
+   "from": [
+    12.75,
+    6,
+    7.75
+   ],
+   "to": [
+    14.5,
+    6.5,
+    8.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.75,
+      51.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.5,
+      51.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.75,
+      51.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.5,
+      51.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.75,
+      51.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.75,
+      51.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "shell_load_head",
+   "from": [
+    12.25,
+    6,
+    7.75
+   ],
+   "to": [
+    12.75,
+    6.5,
+    8.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      26.5,
+      51.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      26.5,
+      51.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      26.5,
+      51.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      26.5,
+      51.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      26.5,
+      51.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      26.5,
+      51.5
      ]
     }
    }
@@ -2863,54 +3003,54 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
+      51,
+      51.5,
       51.5
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
+      51,
+      51.5,
       51.5
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
+      51,
+      51.5,
       51.5
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
+      51,
+      51.5,
       51.5
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
+      51,
+      51.5,
       51.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
+      51,
+      51.5,
       51.5
      ]
     }

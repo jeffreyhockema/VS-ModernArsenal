@@ -188,6 +188,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[] Pivot = { 0.1f, 0.02f, 0f };
         /// <summary>Optional absolute sight point (shape units) for iron sights / integral scopes; null = optic mount + SightHeight.</summary>
         public float[] Sight;
+        /// <summary>Optional optic overlay shown at full ADS instead of the gun (asset path, e.g. modernarsenal:textures/gui/pgo7-overlay.png).</summary>
+        public string AdsOverlay;
+        /// <summary>Element names ("prefix*" allowed) left out of the view-model body when an optic attachment is mounted (flip-up sights).</summary>
+        public string[] FoldWithOptic = Array.Empty<string>();
         public VmPose Hip = new VmPose(), Sprint = new VmPose(), ShellPose;
         public float KickBack = 0.03f, KickPitch = 2.5f, KickRoll = 1.8f;
         public Dictionary<string, string> Clips = new Dictionary<string, string>();
@@ -227,6 +231,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float LightShadow = 1f, LightExposure = 1f, LightMin = 0f;
         public VmMotion Motion = new VmMotion();
         public Dictionary<string, float> OpticSightHeight = new Dictionary<string, float>();
+        /// <summary>Optic attachment code -> overlay texture shown at full ADS (magnified optics whose eyepiece is a solid lens).</summary>
+        public Dictionary<string, string> OpticOverlay = new Dictionary<string, string>();
         public Dictionary<string, VmClip> Clips = new Dictionary<string, VmClip>();
 
         private JObject categories = new JObject(), guns = new JObject();
@@ -278,6 +284,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             }
             if (o["opticSightHeight"] is JObject os)
                 foreach (var p in os.Properties()) OpticSightHeight[p.Name] = Num(os, p.Name, 1f);
+            if (o["opticOverlay"] is JObject oo)
+                foreach (var p in oo.Properties()) { string v = Json.S(p.Value); if (v != null) OpticOverlay[p.Name] = v; }
             categories = o["categories"] as JObject ?? new JObject();
             guns = o["guns"] as JObject ?? new JObject();
             if (o["clips"] is JObject clips)
@@ -355,6 +363,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             g.SlideTravel = Json.F(o["slideTravel"], g.SlideTravel);
             g.Pivot = Vec(o["pivot"]) ?? g.Pivot;
             g.Sight = Vec(o["sight"]) ?? g.Sight;
+            g.AdsOverlay = Json.S(o["adsOverlay"]) ?? g.AdsOverlay;
+            if (o["foldWithOptic"] is JArray fw) g.FoldWithOptic = Json.Strings(fw);
             g.Hip = Pose(o["hip"]) ?? g.Hip;
             g.Sprint = Pose(o["sprint"]) ?? g.Sprint;
             g.ShellPose = Pose(o["shellPose"]) ?? g.ShellPose;

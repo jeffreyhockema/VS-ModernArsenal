@@ -313,11 +313,12 @@ namespace ModernArsenal.Debug.Client
                 var atts = new List<string>();
                 if (s["att"] is JArray aa) foreach (JToken t in aa) atts.Add((string)t);
                 int ammo = (int)J(s, "ammo", -1f);
-                string key = gun + "|" + string.Join(",", atts) + "|" + ammo;
+                string camo = S(s, "camo", "-");
+                string key = gun + "|" + string.Join(",", atts) + "|" + ammo + "|" + camo;
                 if (key != curGunKey)
                 {
                     curGunKey = key;
-                    foreach (object o in Cmd("/mashot give " + gun + " " + ammo + " " + (atts.Count > 0 ? string.Join(",", atts) : "-") + " 0")) yield return o;
+                    foreach (object o in Cmd("/mashot give " + gun + " " + ammo + " " + (atts.Count > 0 ? string.Join(",", atts) : "-") + " 0 " + camo)) yield return o;
                     double until = now + 6;
                     while (now < until && !HoldsGun(gun, atts.Count)) yield return null;
                     if (!HoldsGun(gun, atts.Count)) Log("  WARNING: gun " + gun + " not in hand");

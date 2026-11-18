@@ -1,7 +1,7 @@
 {
  "_doc": "First-person view model (CoD style). Read by Firearms/Client/ViewModel/ViewModelConfig.cs and tools/shapepreview/viewmodel-emu.js (same math). Full format: docs/reports/viewmodel.md. Poses (hip, sprint): pos = eye-space position of the gun SIGHT point [right, up, forward] in blocks; rot = [x, y, z] degrees about the gun-local axes (X muzzle, Y up, Z right side) = [roll (top to the right +), yaw (muzzle inward/left +), pitch (muzzle up +)]. ADS is computed: sight on the view axis at adsDist, bore parallel. Clip gun tracks: pos in gun-local blocks, rot as above, about the animation pivot (grip + pivot). Part tracks: pos in SHAPE units (32 u = 1 m), rot about the part pivot. Clip t is normalized 0..1 and scaled to the real duration (reload time, cycle time, ...). Events play sounds/weapon/<sounds[key] or key>.",
  "fov": 54,
- "adsFov": 42,
+ "adsFov": 48,
  "hideFpHands": true,
  "muzzleLight": true,
  "flashSprite": true,
@@ -9,7 +9,7 @@
   "_doc": "View-model lighting: shadow = scale of the world drop shadow on the gun, exposure = brightness multiplier, min = minimum effective light (so the gun stays readable at night / in caves).",
   "shadow": 0.6,
   "exposure": 1.18,
-  "min": 0.14
+  "min": 0.28
  },
  "motion": {
   "swayYaw": 0.022,
@@ -44,6 +44,9 @@
   "attachment-reddot": 1.1,
   "attachment-acog": 1.25,
   "attachment-scope": 1.5
+ },
+ "opticOverlay": {
+  "attachment-acog": "modernarsenal:textures/gui/acog-overlay.png"
  },
  "categories": {
   "pistol": {
@@ -119,8 +122,8 @@
    "sightHeight": 1.2,
    "adsDist": 0.24,
    "pivot": [0, 0.02, 0],
-   "hip": { "pos": [0.26, -0.06, 0.34], "rot": [-4, 6, 1] },
-   "sprint": { "pos": [0.22, -0.12, 0.32], "rot": [-10, 14, -20] },
+   "hip": { "pos": [0.155, -0.04, 0.45], "rot": [-4, 14, 2] },
+   "sprint": { "pos": [0.155, -0.075, 0.4], "rot": [-35, 25, -5] },
    "kick": { "back": 0.08, "pitch": 5, "roll": 2 },
    "clips": { "reloadEmpty": "rpg-reload", "reloadTactical": "rpg-reload", "unjam": "unjam", "firemode": "firemode", "inspect": "inspect-launcher" },
    "sounds": { "load": "rpg-load" }
@@ -146,11 +149,18 @@
   },
   "mp5": { "parts": { "mag": ["mag1", "mag2", "mag3"], "action": ["cocking_handle"] }, "sight": [11.3, 8.51, 8] },
   "ump45": { "parts": { "mag": ["mag", "mag_floor"], "action": ["charge_handle"] }, "sight": [11.8, 9.7, 8] },
-  "m4a1": { "parts": { "mag": ["mag1", "mag2"], "action": ["charge_handle", "charge_latch"] }, "sight": [13.5, 9.35, 8] },
+  "m4a1": {
+   "parts": { "mag": ["mag1", "mag2"], "action": ["charge_handle", "charge_latch"] },
+   "sight": [13.5, 9.35, 8],
+   "foldWithOptic": ["sight_rear_L", "sight_rear_R", "sight_rear_low", "sight_rear_top"]
+  },
   "ak47": { "parts": { "mag": ["mag1", "mag2", "mag3", "mag4"], "action": ["charging_handle"] }, "sight": [12, 7.46, 8] },
   "scarh": { "parts": { "mag": ["mag", "mag_base"], "action": ["charging_handle", "charging_knob"] }, "sight": [18, 9, 8] },
-  "r870": { "parts": { "action": ["forend", "forend_ridge*", "forend_cap_r", "forend_cap_f", "action_bar_r", "action_bar_l"] }, "sight": [13, 7.75, 8] },
-  "spas12": { "parts": { "action": ["forend", "forend_front", "forend_ridge*"] }, "clips": { "cycle": null }, "sight": [12, 9, 8] },
+  "r870": {
+   "parts": { "action": ["forend", "forend_ridge*", "forend_cap_r", "forend_cap_f", "action_bar_r", "action_bar_l"], "shell": ["shell_load", "shell_load_head"] },
+   "sight": [13, 7.75, 8]
+  },
+  "spas12": { "parts": { "action": ["forend", "forend_front", "forend_ridge*"], "shell": ["shell_load", "shell_load_head"] }, "clips": { "cycle": null }, "sight": [12, 9, 8] },
   "m40a3": {
    "parts": { "action": ["bolt_body", "bolt_shroud"], "boltHandle": ["bolt_stem", "bolt_knob"] },
    "parents": { "boltHandle": "action" },
@@ -170,9 +180,9 @@
     "action": ["charging_handle", "charging_knob"]
    },
    "pivots": { "lid": [17.8, 7.8, 8] },
-   "sight": [14.5, 8.7, 8]
+   "sight": [14.5, 8.75, 8]
   },
-  "rpg7": { "parts": { "warhead": ["warhead*"] }, "sight": [23.4, 6.5, 8] }
+  "rpg7": { "parts": { "warhead": ["warhead*"] }, "sight": [21, 7.375, 6.5], "adsOverlay": "modernarsenal:textures/gui/pgo7-overlay.png" }
  },
  "clips": {
   "mag-empty": {
@@ -459,23 +469,32 @@
     { "t": 0.58, "pos": [0.006, -0.014, 0], "rot": [-3, 0, -2], "ease": "out" },
     { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
    ],
-   "events": [{ "t": 0.56, "sound": "insert" }]
+   "events": [{ "t": 0.56, "sound": "insert" }],
+   "parts": {
+    "shell": [
+     { "t": 0, "pos": [1.5, -3.2, 0] },
+     { "t": 0.12, "pos": [1, -2.6, 0], "ease": "out" },
+     { "t": 0.42, "pos": [0.4, -1.1, 0], "ease": "inout" },
+     { "t": 0.56, "pos": [0, 0, 0], "ease": "in" }
+    ]
+   }
   },
   "rpg-reload": {
    "gun": [
     { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
-    { "t": 0.2, "pos": [-0.02, -0.07, -0.05], "rot": [-12, 14, 16], "ease": "inout" },
-    { "t": 0.66, "pos": [-0.02, -0.07, -0.05], "rot": [-12, 14, 16] },
-    { "t": 0.7, "pos": [-0.03, -0.076, -0.05], "rot": [-12, 14, 14], "ease": "out" },
-    { "t": 0.76, "pos": [-0.02, -0.07, -0.05], "rot": [-12, 14, 16], "ease": "inout" },
+    { "t": 0.18, "pos": [-0.02, -0.05, -0.06], "rot": [-10, 20, 7], "ease": "inout" },
+    { "t": 0.62, "pos": [-0.02, -0.052, -0.06], "rot": [-11, 20, 8] },
+    { "t": 0.68, "pos": [-0.03, -0.058, -0.06], "rot": [-11, 20, 6], "ease": "out" },
+    { "t": 0.74, "pos": [-0.02, -0.05, -0.06], "rot": [-10, 20, 7], "ease": "inout" },
     { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
    ],
    "parts": {
     "warhead": [
-     { "t": 0, "hide": true, "pos": [14, -10, 0] },
-     { "t": 0.28, "hide": false, "pos": [14, -10, 0] },
-     { "t": 0.48, "pos": [8, 0, 0], "ease": "out" },
-     { "t": 0.68, "pos": [0, 0, 0], "ease": "in" }
+     { "t": 0, "hide": true, "pos": [3, -9, 1] },
+     { "t": 0.26, "hide": false, "pos": [3, -9, 1] },
+     { "t": 0.44, "pos": [2.5, -1.6, 0.3], "ease": "out" },
+     { "t": 0.52, "pos": [2, 0, 0], "ease": "inout" },
+     { "t": 0.66, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
    "events": [{ "t": 0.67, "sound": "load" }]

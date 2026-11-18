@@ -112,7 +112,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 prog.Uniform("rgbaLightIn", white);
                 prog.Uniform("rgbaGlowIn", noGlow);
                 prog.Uniform("rgbaFogIn", r.FogColor);
-                prog.Uniform("fogMinIn", 1f);
+                prog.Uniform("fogMinIn", 0f);   // minimum fog AMOUNT (not a distance): 0 = the flash is never fogged
                 prog.Uniform("fogDensityIn", 0f);
                 prog.Uniform("dontWarpVertices", 1);
                 prog.Uniform("addRenderFlags", 0);

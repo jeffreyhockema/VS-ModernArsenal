@@ -19,6 +19,7 @@ param(
     [string]$World = "autoshot",
     [string]$VintageStoryPath = "G:\Games\Vintagestory",
     [switch]$SkipBuild,
+    [switch]$PackOnly,
     [switch]$Cleanup
 )
 $ErrorActionPreference = "Stop"
@@ -31,7 +32,7 @@ if ($Cleanup) {
     foreach ($f in @("clientsettings.bkp")) { $p = Join-Path $DataPath $f; if (Test-Path $p) { Remove-Item $p -Force } }
     return
 }
-if (-not $ShotList) { throw "-ShotList is required" }
+if (-not $ShotList -and -not $PackOnly) { throw "-ShotList is required" }
 
 # ---- build + package (own dirs)
 $out = Join-Path $proj "bin\visual"
@@ -60,6 +61,7 @@ try {
 }
 finally { $z.Dispose() }
 Write-Host "Dev zip: $zip"
+if ($PackOnly) { return }
 
 # ---- scratch settings (local copy of the login session; never printed)
 if (-not (Test-Path $settings)) {

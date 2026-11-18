@@ -288,7 +288,9 @@ namespace ModernArsenal.Firearms.Client
             {
                 channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = Ads.Target ? 1 : 0, HotbarSlot = slotNum });
             }
-            overlay.ScopeAlpha = fpView && stats.ScopeOverlay ? GameMath.Clamp((Ads.T - 0.85f) / 0.15f, 0f, 1f) : 0f;
+            // A view-model optic overlay (viewmodel.json guns.<id>.adsOverlay, e.g. the RPG-7 PGO-7) works like a scope overlay.
+            overlay.ScopeTexOverride = stats.ScopeOverlay ? null : VmOverlay;
+            overlay.ScopeAlpha = fpView && (stats.ScopeOverlay || VmOverlay != null) ? GameMath.Clamp((Ads.T - 0.85f) / 0.15f, 0f, 1f) : 0f;
 
             UpdateViewModel(plr, dt, sprinting, now);
 
@@ -1034,7 +1036,10 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>Scope overlay is up: hide the gun model so it does not cover the reticle.</summary>
-        public bool HideHeldGun => props != null && stats != null && stats.ScopeOverlay && Ads.T > 0.9f;
+        public bool HideHeldGun => props != null && stats != null && (stats.ScopeOverlay || VmOverlay != null) && Ads.T > 0.9f;
+
+        /// <summary>View-model optic overlay at full ADS: the gun's own (RPG-7 PGO-7) or the mounted optic's (ACOG), else null.</summary>
+        private string VmOverlay => vmGun?.AdsOverlay ?? VmSet?.OpticOverlay;
 
         /// <summary>Legacy path (custom renderer inactive, e.g. immersive first person): offsets on the vanilla held item.</summary>
         public void ApplyViewModel(ref ItemRenderInfo renderinfo)

@@ -75,7 +75,7 @@ function eyeMatrix(itemMat, eyeY) {
 }
 function deriveGun(id) {
   const { item, tris } = gunMesh(id);
-  const cat = item.attributes.firearm.category, C = CAT[cat];
+  const cat = item.attributes.firearm.category, C = CAT[cat] || CAT.rifle;   // unknown categories (e.g. "battle") use the rifle pose, like ViewModelConfig.For
   const mp = readJson(path.join(A, 'config/mountpoints', id + '.json'));
   const grip = gripPoint(tris); // tesselate() output is already in block units (shape/16)
   const eyeY = E.seraph().eyeHeight;

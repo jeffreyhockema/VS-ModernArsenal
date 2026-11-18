@@ -79,7 +79,7 @@ function main() {
       if (cat === 'pistol') add({ ...base, name: `${id}_slidelock`, ammo: 0, settle: 0.6 });
     }
     if (want('fire')) {
-      add({ ...base, name: `${id}_fire`, fire: 3, settle: 0.6 });
+      add({ ...base, name: `${id}_fire`, fire: 4, settle: 0.6 });
     }
     if (want('quick') || want('att')) {
       for (const [i, a] of (ATT[id] || []).entries()) {
