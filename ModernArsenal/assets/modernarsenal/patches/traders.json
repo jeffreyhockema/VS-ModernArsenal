@@ -15,8 +15,13 @@
 				"var": 1
 			}
 		},
-		"file": "survival:config/tradelists/trader-survivalgoods.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -34,8 +39,13 @@
 				"var": 1
 			}
 		},
-		"file": "survival:config/tradelists/trader-survivalgoods.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -53,8 +63,13 @@
 				"var": 1.25
 			}
 		},
-		"file": "survival:config/tradelists/trader-survivalgoods.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -72,8 +87,13 @@
 				"var": 6
 			}
 		},
-		"file": "survival:config/tradelists/trader-survivalgoods.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -91,8 +111,13 @@
 				"var": 0.5
 			}
 		},
-		"file": "survival:config/tradelists/trader-survivalgoods.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -110,8 +135,13 @@
 				"var": 0.5
 			}
 		},
-		"file": "survival:config/tradelists/trader-survivalgoods.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -129,8 +159,13 @@
 				"var": 1.25
 			}
 		},
-		"file": "survival:config/tradelists/trader-commodities.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -148,8 +183,13 @@
 				"var": 0.75
 			}
 		},
-		"file": "survival:config/tradelists/trader-commodities.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -167,8 +207,13 @@
 				"var": 1
 			}
 		},
-		"file": "survival:config/tradelists/trader-commodities.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -186,8 +231,13 @@
 				"var": 0.5
 			}
 		},
-		"file": "survival:config/tradelists/trader-commodities.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -205,8 +255,13 @@
 				"var": 0.75
 			}
 		},
-		"file": "survival:config/tradelists/trader-commodities.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -224,8 +279,13 @@
 				"var": 1.75
 			}
 		},
-		"file": "survival:config/tradelists/trader-treasurehunter.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-treasurehunter.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -243,8 +303,13 @@
 				"var": 8
 			}
 		},
-		"file": "survival:config/tradelists/trader-treasurehunter.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-treasurehunter.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	},
 	{
 		"op": "add",
@@ -262,7 +327,12 @@
 				"var": 0.5
 			}
 		},
-		"file": "survival:config/tradelists/trader-treasurehunter.json",
-		"side": "Server"
+		"file": "game:config/tradelists/trader-treasurehunter.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	}
 ]

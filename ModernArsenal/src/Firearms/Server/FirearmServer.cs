@@ -161,7 +161,7 @@ namespace ModernArsenal.Firearms.Server
 
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
             double interval = stats.SecondsPerRound;
-            if (props.NeedsCycle) interval = Math.Max(interval, props.CycleTime);
+            if (props.NeedsCycle) interval = Math.Max(interval, stats.CycleTime);
             if (now < st.NoFireUntilMs - 150) { Reject(GunEvent.ShotRejected); return; }   // pump rack after an empty shell reload
             if (!st.TryConsumeShot(now, interval)) { Reject(GunEvent.ShotRejected); return; }
             if (GunStackUtil.GetAmmo(stack) <= 0) { Reject(GunEvent.ShotRejected); return; }

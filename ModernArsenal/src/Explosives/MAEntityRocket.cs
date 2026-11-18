@@ -120,7 +120,7 @@ namespace ModernArsenal.Explosives
             EntitySelection esel = null;
             World.RayTraceForSelection(lastPos, to, ref bsel, ref esel,
                 Explosion.SolidFilter(World),
-                e => e.EntityId != EntityId && e is EntityAgent && e.Alive && !(grace && shooter != null && e.EntityId == shooter.EntityId));
+                e => e.EntityId != EntityId && e is EntityAgent && e.Alive && e.IsInteractable && !(grace && shooter != null && e.EntityId == shooter.EntityId));
             lastPos = cur.Clone();
 
             if (esel?.Entity != null)

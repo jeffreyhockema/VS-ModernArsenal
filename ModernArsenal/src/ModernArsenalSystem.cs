@@ -27,8 +27,6 @@ namespace ModernArsenal
     /// </summary>
     public class ModernArsenalSystem : ModSystem
     {
-        public static ModernArsenalSystem Instance { get; private set; }
-
         /// <summary>Common API of the current side (server api on the server, client api on the client).</summary>
         public ICoreAPI Api { get; private set; }
         public ICoreServerAPI ServerApi { get; private set; }
@@ -44,7 +42,6 @@ namespace ModernArsenal
 
         public override void Start(ICoreAPI api)
         {
-            Instance = this;
             Api = api;
             ArsenalConfig.RegisterChannel(api);
             foreach (IArsenalModule m in modules) Guard(api, m, "Start", () => m.Start(api));
@@ -73,7 +70,7 @@ namespace ModernArsenal
                 try { m.Dispose(); }
                 catch (Exception e) { Api?.Logger.Error("[ModernArsenal] {0}.Dispose failed: {1}", m.GetType().Name, e); }
             }
-            if (Instance == this) Instance = null;
+            if (Api is ICoreServerAPI) ArsenalConfig.ServerStopped(); else if (Api is ICoreClientAPI) ArsenalConfig.ClientStopped();
             base.Dispose();
         }
 

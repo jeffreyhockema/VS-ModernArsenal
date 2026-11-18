@@ -20,7 +20,7 @@ namespace ModernArsenal.Shared
         public bool Suppressed, Laser, ScopeOverlay;
 
         // Extras that the core needs and that config can change.
-        public float Rpm, ReloadTime, HeadshotMult, MinDamageMult;
+        public float Rpm, ReloadTime, HeadshotMult, MinDamageMult, CycleTime;
 
         public float SecondsPerRound => 60f / Math.Max(1f, Rpm);
 
@@ -47,6 +47,7 @@ namespace ModernArsenal.Shared
                 ReloadTime = b.ReloadTime,
                 HeadshotMult = b.HeadshotMult,
                 MinDamageMult = b.MinDamageMult,
+                CycleTime = b.CycleTime,
             };
             float magF = b.MagSize;
 
@@ -108,6 +109,7 @@ namespace ModernArsenal.Shared
                 if (cfg.TryGetOverride(id, "reloadTime", out v)) s.ReloadTime = v;
                 if (cfg.TryGetOverride(id, "headshotMult", out v)) s.HeadshotMult = v;
                 if (cfg.TryGetOverride(id, "minDamageMult", out v)) s.MinDamageMult = v;
+                if (cfg.TryGetOverride(id, "cycleTime", out v)) s.CycleTime = Math.Max(0f, v);
             }
 
             // --- sanity

@@ -8,7 +8,7 @@ Developer and tooling documentation. The player-facing description lives in the 
 - Transforms, hold animations and view-model offsets come from `tools/shapepreview/derive-transforms.js` (mount points in `config/mountpoints/`); shapes, textures and sounds have their own generators (below). `config/viewmodel.json` is tuned with `.mavm`.
 - Hand-written (not generated): `patches/creativetabs.json`, `patches/traders.json`, the `src/` C# code, `modinfo.json`.
 - Storage data (ground storage, tool rack, shelf, display case) is computed by `storage()` in `gen.js` from each shape's bounding box. Those transforms are a best effort: tune them in game with `.tfedit` and move the final numbers into `gen.js` (see `docs/reports/data-fixes.md` for the checklist).
-- Trader patches (`patches/traders.json`) add rows to the vanilla `survival:config/tradelists/trader-{survivalgoods,commodities,treasurehunter}.json`. Prices are per stack in gears (vanilla: 8 tin bronze arrows 2, bronze pickaxe 11, steel ingot buys at 3).
+- Trader patches (`patches/traders.json`) add rows to the vanilla `game:config/tradelists/trader-{survivalgoods,commodities,treasurehunter}.json`. Prices are per stack in gears (vanilla: 8 tin bronze arrows 2, bronze pickaxe 11, steel ingot buys at 3).
 - Handbook: one guide page (`pageCode: modernarsenal-guide`) plus `attributes.handbook.groupBy` on ammo, parts, grenades and attachments so the handbook shows one entry per family.
 
 ## Config and commands

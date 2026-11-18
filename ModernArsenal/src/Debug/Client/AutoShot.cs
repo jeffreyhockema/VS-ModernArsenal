@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
@@ -54,10 +56,45 @@ namespace ModernArsenal.Debug.Client
         private readonly ICoreServerAPI sapi;
         private readonly HashSet<string> built = new HashSet<string>();
 
+        /// <summary>Commands from the client runner (same process). Executed on the server thread by a tick listener, no chat involved
+        /// (so nothing shows up in the HUD). Lines starting with /mashot go to this class, anything else (e.g. /time, /weather) is run
+        /// as the player through the normal command API.</summary>
+        public static readonly ConcurrentQueue<string> Queue = new ConcurrentQueue<string>();
+        private static int done;
+        public static int Done => Volatile.Read(ref done);
+        public static volatile string LastResult = "";
+
         public AutoShotServer(ICoreServerAPI sapi) { this.sapi = sapi; }
+
+        private void Pump(float dt)
+        {
+            while (Queue.TryDequeue(out string line))
+            {
+                string res;
+                try
+                {
+                    IServerPlayer plr = sapi.World.AllOnlinePlayers.Length > 0 ? sapi.World.AllOnlinePlayers[0] as IServerPlayer : null;
+                    if (plr == null) res = "no player";
+                    else if (line.StartsWith("/mashot ", StringComparison.Ordinal)) res = Handle(plr, line.Substring(8).Trim()).StatusMessage;
+                    else
+                    {
+                        string r = "(async)";
+                        sapi.ChatCommands.ExecuteUnparsed(line, new TextCommandCallingArgs
+                        {
+                            Caller = new Caller { Player = plr, FromChatGroupId = Vintagestory.API.Config.GlobalConstants.GeneralChatGroup },
+                        }, tr => r = tr?.Status + ": " + tr?.StatusMessage);
+                        res = r;
+                    }
+                }
+                catch (Exception e) { res = "error: " + e.Message; }
+                LastResult = line + " -> " + res;
+                Interlocked.Increment(ref done);
+            }
+        }
 
         public void Register()
         {
+            sapi.Event.RegisterGameTickListener(Pump, 50);
             sapi.ChatCommands.Create("mashot")
                 .WithDescription("Modern Arsenal dev screenshot harness (only with MA_AUTOSHOT)")
                 .RequiresPrivilege(Privilege.gamemode)

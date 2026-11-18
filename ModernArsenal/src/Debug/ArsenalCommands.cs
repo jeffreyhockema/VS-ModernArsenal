@@ -55,6 +55,7 @@ namespace ModernArsenal.Debug
         /// <summary>Asks the caller's client to open the test menu (works on a dedicated server too).</summary>
         private static TextCommandResult Menu(ICoreServerAPI sapi, TextCommandCallingArgs args)
         {
+            if (!Config.ArsenalConfig.Current.EnableTestMenu) return TextCommandResult.Error(L("testmenu-disabled"));
             if (!(args.Caller.Player is IServerPlayer player)) return TextCommandResult.Error(L("cmd-kit-noplayer"));
             sapi.Network.GetChannel(TestMenuIds.Channel)?.SendPacket(new TestMenuOpenPacket(), player);
             return TextCommandResult.Success();

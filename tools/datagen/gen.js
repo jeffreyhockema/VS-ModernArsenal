@@ -539,6 +539,7 @@ Object.assign(lang, {
   'tooltip-reliability-mid': 'Jams slightly more often than average',
   'tooltip-noise': 'Noise: {0} blocks',
   'tooltip-disabled': 'Disabled by the server',
+  'testmenu-disabled': 'The test menu is disabled on this server (EnableTestMenu).',
   'gun-disabled': 'This firearm is disabled on this server.',
   'cmd-reloadconfig-desc': 'Reloads ModConfig/modernarsenal.json and sends it to every player. Needs the controlserver privilege.',
   'cmd-reloadconfig-ok': 'Modern Arsenal config reloaded and sent to {0} player(s).',

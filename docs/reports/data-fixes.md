@@ -35,7 +35,7 @@ Verified against vanilla 1.22.7 (`survival/itemtypes`): tools use a `GroundStora
 
 ## 3. Trader integration (I3)
 
-`patches/traders.json` (14 `add` operations, side Server) into the vanilla `survival:config/tradelists/trader-{survivalgoods,commodities,treasurehunter}.json`; the vanilla tradelist format is `{ code, type, stacksize, stock{avg,var}, price{avg,var} }`, price per stack in gears (vanilla: 8 tin bronze arrows 2, bronze pickaxe 11, steel ingot buys at 3, blasting powder 2).
+`patches/traders.json` (14 `add` operations, side Server) into the vanilla `game:config/tradelists/trader-{survivalgoods,commodities,treasurehunter}.json`; the vanilla tradelist format is `{ code, type, stacksize, stock{avg,var}, price{avg,var} }`, price per stack in gears (vanilla: 8 tin bronze arrows 2, bronze pickaxe 11, steel ingot buys at 3, blasting powder 2).
 
 - survivalgoods: sells 9mm x16 (4), .45 x12 (4), 12ga x8 (5), M1911 (30); buys 9mm (2), .45 (2).
 - commodities: sells Gun Repair Kit (5), lens (3), 9mm (4); buys 9mm (2), 12ga (3).
@@ -86,3 +86,12 @@ No rifles, snipers or launchers are sold.
 7. Balance feel: Barrett vs M40A3, SPAS-12 steel crafting, AK-47 jam rate at iron tier, Deagle hand-cannon feel, 12ga/9mm ammo cost with the new yields; brass-gated rifle ammo needs zinc (sphalerite) in the world.
 8. Iron-gun recipe with steel parts (e.g. M1911 from steel barrel/receiver/mechanism) is accepted.
 9. Rocket/grenade damage under `GlobalDamageMult` != 1.
+
+## 8. Follow-up (lead requests)
+
+- **Trader patch fixed (boot log: 0 errors, was 14).** Two causes: (1) the vanilla `survival` content lives in the asset domain `game`, so the patch `file` must be `game:config/tradelists/trader-<type>.json` (`survival:` never resolves; verified with `game:` and `survival:` probes against spear/general/soil/tradelists); (2) the mod now declares `"survival": "*"` in `modinfo.json` dependencies so it loads after the vanilla content. Each op also has `dependsOn [{ "modid": "survival" }]`. Tradelists are separate files in 1.22.7 (`assets/survival/config/tradelists/trader-*.json`, referenced by `tradePropsFile` in `entities/humanoid/trader-*.json`).
+- **Side-aware `ArsenalConfig.Current`** (server copy vs client-synced copy chosen by thread; dedicated server, multiplayer client and singleplayer all covered); `ModernArsenalSystem.Instance` deleted (unused); Dispose resets the side's copy.
+- **GunOverrides**: ids and keys are case-insensitive (an optional `gun-` prefix works), one Warning per unknown gun id or key at load/reload, new key `cycleTime` (stats carry `CycleTime`, the server uses it). Not added: `pellets`, `burstCount`, `penetration`, `tacticalReloadMult`, `adsMoveSpeedMult`, `heldMoveSpeedMult` (they need `FirearmProps`/client changes).
+- **`EnableTestMenu`** (default true): when false the server side of the test menu is not created and `/arsenal menu` answers "disabled" (restart needed to re-enable; `/arsenal kit` keeps its privilege).
+- **Rocket sweep filter** now requires `e.IsInteractable` (B10). Flashbang cap: skipped as instructed (client-only config exists).
+- Additional src files touched: `src/ModernArsenalSystem.cs`, `src/Debug/TestMenuModule.cs`, `src/Explosives/MAEntityRocket.cs`, `src/Shared/FirearmStats.cs` (`CycleTime`), `src/Firearms/Server/FirearmServer.cs` (uses `stats.CycleTime`).

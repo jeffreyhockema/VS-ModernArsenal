@@ -45,10 +45,32 @@ namespace ModernArsenal.Config
         /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute. A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
         public Dictionary<string, Dictionary<string, float>> GunOverrides = new Dictionary<string, Dictionary<string, float>>();
 
-        /// <summary>Never null. Defaults until the server config is loaded / received.</summary>
-        public static ArsenalConfig Current = new ArsenalConfig();
+        /// <summary>Shows the test menu (F8 / <c>/arsenal menu</c>). Set false on production servers; <c>/arsenal kit</c> stays gated by its privilege.</summary>
+        public bool EnableTestMenu = true;
 
-        /// <summary>Per-gun override lookup (gunId = "m4a1", key = "damage").</summary>
+        // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
+        private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
+        private static volatile int clientThreadId = -1;
+        private static volatile bool serverInProcess;
+
+        /// <summary>
+        /// Never null. The client main thread reads the synced copy, server threads read the loaded one. Dedicated server: no client
+        /// thread exists, so the server copy; multiplayer client: no server in process, so the synced copy on every thread.
+        /// </summary>
+        public static ArsenalConfig Current =>
+            Environment.CurrentManagedThreadId == clientThreadId || !serverInProcess ? clientCfg : serverCfg;
+
+        private static void SetServer(ArsenalConfig cfg) => serverCfg = cfg;
+        internal static void ServerStopped() { serverInProcess = false; serverCfg = new ArsenalConfig(); }
+        internal static void ClientStopped() { clientThreadId = -1; clientCfg = new ArsenalConfig(); }
+
+        private static readonly HashSet<string> KnownOverrideKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "damage", "rpm", "hipSpread", "adsSpread", "recoilPitch", "recoilYaw", "range", "falloffStart", "adsZoom", "adsTime",
+            "noiseRadius", "magSize", "reloadTime", "headshotMult", "minDamageMult", "cycleTime"
+        };
+
+        /// <summary>Per-gun override lookup (gunId = "m4a1", key = "damage"); ids and keys are case-insensitive after <see cref="Sanitize"/>.</summary>
         public bool TryGetOverride(string gunId, string key, out float value)
         {
             value = 0f;
@@ -74,9 +96,36 @@ namespace ModernArsenal.Config
         /// <summary>Replaces null/invalid parts after deserialisation so consumers never need null checks.</summary>
         public ArsenalConfig Sanitize()
         {
-            if (GunOverrides == null) GunOverrides = new Dictionary<string, Dictionary<string, float>>();
             if (DisabledGuns == null) DisabledGuns = new List<string>();
+            var fixedOv = new Dictionary<string, Dictionary<string, float>>(StringComparer.OrdinalIgnoreCase);
+            if (GunOverrides != null)
+            {
+                foreach (var gun in GunOverrides)
+                {
+                    if (gun.Key == null || gun.Value == null) continue;
+                    string id = gun.Key.Trim();
+                    if (id.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.OrdinalIgnoreCase)) id = id.Substring(ArsenalIds.GunCodePrefix.Length);
+                    var keys = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var kv in gun.Value) if (kv.Key != null) keys[kv.Key.Trim()] = kv.Value;
+                    fixedOv[id] = keys;
+                }
+            }
+            GunOverrides = fixedOv;
             return this;
+        }
+
+        /// <summary>Logs (once per load) unknown gun ids and override keys. Server side; needs the loaded items.</summary>
+        internal void ValidateOverrides(ICoreServerAPI sapi)
+        {
+            if (GunOverrides == null || GunOverrides.Count == 0) return;
+            foreach (var gun in GunOverrides)
+            {
+                if (sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gun.Key.ToLowerInvariant())) == null)
+                    sapi.Logger.Warning("[ModernArsenal] GunOverrides: unknown gun \"{0}\" (ignored)", gun.Key);
+                foreach (string k in gun.Value.Keys)
+                    if (!KnownOverrideKeys.Contains(k))
+                        sapi.Logger.Warning("[ModernArsenal] GunOverrides[{0}]: unknown key \"{1}\" (ignored). Valid keys: {2}", gun.Key, k, string.Join(", ", KnownOverrideKeys));
+            }
         }
 
         // ---------------------------------------------------------------- loading / sync
@@ -102,7 +151,8 @@ namespace ModernArsenal.Config
             }
 
             if (cfg == null) cfg = new ArsenalConfig();
-            Current = cfg.Sanitize();
+            serverInProcess = true;
+            SetServer(cfg.Sanitize());
 
             // Always re-save after a successful load: options added by newer versions appear in existing files, user values are kept.
             // A file that failed to parse is never overwritten.
@@ -111,12 +161,12 @@ namespace ModernArsenal.Config
             IServerNetworkChannel channel = sapi.Network.GetChannel(ArsenalIds.ChannelConfig);
             sapi.Event.PlayerNowPlaying += player => SendTo(channel, player);
             // recipes exist once the game is loaded and are synced to players when they join
-            sapi.Event.ServerRunPhase(EnumServerRunPhase.GameReady, () => ApplyDisabledRecipes(sapi));
+            sapi.Event.ServerRunPhase(EnumServerRunPhase.GameReady, () => { ApplyDisabledRecipes(sapi); serverCfg.ValidateOverrides(sapi); });
         }
 
         private static void SaveCurrent(ICoreServerAPI sapi)
         {
-            try { sapi.StoreModConfig(Current, FileName); }
+            try { sapi.StoreModConfig(serverCfg, FileName); }
             catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not write ModConfig/{0}: {1}", FileName, e.Message); }
         }
 
@@ -136,8 +186,9 @@ namespace ModernArsenal.Config
             }
             if (cfg == null) return "file not found";
 
-            Current = cfg.Sanitize();
+            SetServer(cfg.Sanitize());
             SaveCurrent(sapi);
+            serverCfg.ValidateOverrides(sapi);
             ApplyDisabledRecipes(sapi);
             foreach (IPlayer p in sapi.World.AllOnlinePlayers) if (p is IServerPlayer) playersNotified++;
             BroadcastToAll(sapi);
@@ -153,7 +204,7 @@ namespace ModernArsenal.Config
                 {
                     AssetLocation code = r?.Output?.Code;
                     if (code == null || code.Domain != ArsenalIds.ModId || !code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) continue;
-                    r.Enabled = !Current.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
+                    r.Enabled = !serverCfg.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
                 }
             }
             catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not update disabled gun recipes: {0}", e.Message); }
@@ -161,12 +212,14 @@ namespace ModernArsenal.Config
 
         internal static void StartClientSide(ICoreClientAPI capi)
         {
+            clientThreadId = Environment.CurrentManagedThreadId;
+            clientCfg = new ArsenalConfig();   // no stale config from the previous server
             capi.Network.GetChannel(ArsenalIds.ChannelConfig).SetMessageHandler<ConfigSyncPacket>(packet =>
             {
                 try
                 {
                     ArsenalConfig received = JsonConvert.DeserializeObject<ArsenalConfig>(packet.Json ?? "{}");
-                    if (received != null) Current = received.Sanitize();
+                    if (received != null) clientCfg = received.Sanitize();
                 }
                 catch (Exception e)
                 {
@@ -177,7 +230,7 @@ namespace ModernArsenal.Config
 
         private static void SendTo(IServerNetworkChannel channel, IServerPlayer player)
         {
-            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(Current) }, player);
+            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg) }, player);
         }
 
         /// <summary>Re-sends the current config to all online players (used by /arsenal reloadconfig).</summary>

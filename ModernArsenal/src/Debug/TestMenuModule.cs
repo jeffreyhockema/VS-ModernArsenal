@@ -26,7 +26,8 @@ namespace ModernArsenal.Debug
 
         public void StartServerSide(ICoreServerAPI sapi)
         {
-            server = new TestMenuServer(sapi);
+            // EnableTestMenu = false (ModConfig) skips the server side entirely; changing it needs a restart
+            if (Config.ArsenalConfig.Current.EnableTestMenu) server = new TestMenuServer(sapi);
         }
 
         public void StartClientSide(ICoreClientAPI capi)
