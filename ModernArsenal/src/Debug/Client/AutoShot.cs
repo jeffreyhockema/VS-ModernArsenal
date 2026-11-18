@@ -218,6 +218,14 @@ namespace ModernArsenal.Debug.Client
             int x = ax + ox, z = az + oz;
             int y = sapi.World.BlockAccessor.GetRainMapHeightAt(x, z) + 1;
             if (built.Add(name)) Build(name, x, y, z);
+            // Never show the player's account name in screenshots (third-person shots, gallery).
+            var tag = plr.Entity.GetBehavior<Vintagestory.GameContent.EntityBehaviorNameTag>();
+            if (tag != null)
+            {
+                tag.ShowOnlyWhenTargeted = true;
+                tag.RenderRange = 0;
+                plr.Entity.WatchedAttributes.MarkPathDirty("nametag");
+            }
             plr.Entity.TeleportToDouble(x + 0.5, y, z + 0.5);
             return TextCommandResult.Success("scene " + name + " at " + x + "," + y + "," + z);
         }

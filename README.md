@@ -40,6 +40,24 @@ To try everything quickly in creative or on a test world: `/arsenal kit` (needs 
 
 `R`, `B` and `N` are rebindable under Settings > Controls. While a gun is held, the left mouse button never breaks blocks or melees.
 
+## Client settings
+
+Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-client.json` (created on first start, never synced; camera recoil is deliberately not an option because it is server-controlled). Edit them in game with the chat command **`.maconfig`** (opens a settings dialog), `.maconfig list`, `.maconfig reload` and `.maconfig set <key> <value>`. Changes to the file on disk are picked up within a second. If the optional **ConfigLib** mod is installed, the same settings also appear on its settings screen (Modern Arsenal needs no hard dependency on it).
+
+| Option | Meaning |
+|---|---|
+| `AdsToggle` | Press the right mouse button once to aim instead of holding it |
+| `AdsSensitivityMult`, `AdsSensitivityExponent` | Mouse sensitivity while aiming (multiplier; how strongly zoom slows the mouse, 0 to 1.5) |
+| `ViewModelBob`, `ViewModelSway` | Walk bob and mouse sway/breathing of the first-person gun, 0 to 1 |
+| `ViewModelFov` | Field of view used to draw the first-person gun (30 to 90, 0 = default) |
+| `KeepFpHands` | Keep the vanilla hands / off-hand items visible while a gun is held |
+| `HitmarkerEnabled`, `HitmarkerVolume`, `HitmarkerScale` | Hitmarker (white X = hit, orange = headshot, large red X = kill) |
+| `KillSoundEnabled/Volume`, `HeadshotSoundEnabled/Volume` | Kill confirm and headshot ding sounds |
+| `HudCorner` (0 bottom right, 1 bottom left, 2 top right, 3 top left), `HudOffsetX/Y`, `HudScale` | Ammo display placement and size |
+| `FlashMaxOpacity`, `ReducedFlash` | Flashbang accessibility |
+
+The ammo display shows what to do: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: ammo type)`, `! BROKEN: repair at a gunsmith bench`, a reload progress bar, and a hint when you try to fire while sprinting. The interaction help under the crosshair lists the bound keys (including inspect and ammo type).
+
 ## Crafting at a glance
 
 1. **Metal parts** (smithing, iron or steel ingots): short, long and heavy barrels (heavy: steel only), small and large receivers, firing mechanism, launch tube (steel only).

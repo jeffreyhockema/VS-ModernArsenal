@@ -30,14 +30,42 @@ namespace ModernArsenal.Firearms
         {
             base.OnLoaded(api);
             if (api.Side != EnumAppSide.Client) return;
+            // Interaction help (bottom of the crosshair). Keys shown are the ACTUAL bound ones (HotKeyCode lookup). ShouldApply runs
+            // per frame: keep it allocation-free (the held stack comes from the player's active slot).
+            ICoreClientAPI capi = (ICoreClientAPI)api;
+            ItemStack Held() => capi.World?.Player?.InventoryManager?.ActiveHotbarSlot?.Itemstack;
             interactions = new[]
             {
                 new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-fire", MouseButton = EnumMouseButton.Left },
-                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-ads", MouseButton = EnumMouseButton.Right },
-                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-reload", HotKeyCode = FirearmClient.HotkeyReload, MouseButton = EnumMouseButton.None },
-                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-firemode", HotKeyCode = FirearmClient.HotkeyFireMode, MouseButton = EnumMouseButton.None },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-ads", MouseButton = EnumMouseButton.Right,
+                    ShouldApply = (wi, bs, es) => !ClientConfigAdsToggle() },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-ads-toggle", MouseButton = EnumMouseButton.Right,
+                    ShouldApply = (wi, bs, es) => ClientConfigAdsToggle() },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-reload", HotKeyCode = FirearmClient.HotkeyReload, MouseButton = EnumMouseButton.None,
+                    ShouldApply = (wi, bs, es) => !GunStackUtil.IsJammed(Held()) },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-unjam", HotKeyCode = FirearmClient.HotkeyReload, MouseButton = EnumMouseButton.None,
+                    ShouldApply = (wi, bs, es) => GunStackUtil.IsJammed(Held()) },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-firemode", HotKeyCode = FirearmClient.HotkeyFireMode, MouseButton = EnumMouseButton.None,
+                    ShouldApply = (wi, bs, es) => Props.FireModes.Length > 1 },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-ammotype", HotKeyCode = FirearmClient.HotkeyAmmoType, MouseButton = EnumMouseButton.None,
+                    ShouldApply = (wi, bs, es) => HasSeveralAmmoTypes(capi) },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-inspect", HotKeyCode = FirearmClient.HotkeyInspect, MouseButton = EnumMouseButton.None },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-use", HotKeyCodes = new[] { "sneak" }, MouseButton = EnumMouseButton.Right,
+                    ShouldApply = (wi, bs, es) => bs != null || es != null },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-broken", MouseButton = EnumMouseButton.None,
+                    ShouldApply = (wi, bs, es) => GunStackUtil.IsBroken(Held()) },
             };
         }
+
+        private int severalTypes = -1;   // cached: ammo types of the caliber are fixed after load
+        private bool HasSeveralAmmoTypes(ICoreClientAPI capi)
+        {
+            if (!AmmoTypes.Enabled) return false;
+            if (severalTypes < 0) severalTypes = !Props.HasProjectile && AmmoTypes.TypesFor(capi.World, Props.Caliber).Length > 1 ? 1 : 0;
+            return severalTypes == 1;
+        }
+
+        private static bool ClientConfigAdsToggle() => Config.ArsenalClientConfig.Current.AdsToggle;
 
         public override void OnUnloaded(ICoreAPI api)
         {
