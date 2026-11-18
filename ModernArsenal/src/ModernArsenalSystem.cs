@@ -62,6 +62,7 @@ namespace ModernArsenal
         {
             ClientApi = api;
             ArsenalConfig.StartClientSide(api);
+            ClientConfigUi.Start(api);   // per-player client config + .maconfig (must load before the modules read it)
             foreach (IArsenalModule m in modules) Guard(api, m, "StartClientSide", () => m.StartClientSide(api));
         }
 
@@ -72,7 +73,7 @@ namespace ModernArsenal
                 try { m.Dispose(); }
                 catch (Exception e) { Api?.Logger.Error("[ModernArsenal] {0}.Dispose failed: {1}", m.GetType().Name, e); }
             }
-            if (Api is ICoreServerAPI) ArsenalConfig.ServerStopped(); else if (Api is ICoreClientAPI) ArsenalConfig.ClientStopped();
+            if (Api is ICoreServerAPI) ArsenalConfig.ServerStopped(); else if (Api is ICoreClientAPI capiC) { ClientConfigUi.Dispose(capiC); ArsenalConfig.ClientStopped(); }
             base.Dispose();
         }
 

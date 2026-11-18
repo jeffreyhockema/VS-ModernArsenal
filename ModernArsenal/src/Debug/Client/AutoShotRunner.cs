@@ -224,8 +224,8 @@ namespace ModernArsenal.Debug.Client
         {
             FirearmClient fc = FirearmClient.Instance;
             if (fc == null) return "";
-            return string.Format(CultureInfo.InvariantCulture, " (ads {0:0.00}, clip {1}, vm {2}, fov {3:0.#})", fc.Ads.T, fc.VmAnim.ClipRole ?? "-",
-                fc.ViewModelActive, fc.VmAnim.Fov) + " hideFpHands=" + capi.Settings.Bool["hideFpHands"] + " cam=" + capi.World.Player.CameraMode;
+            return string.Format(CultureInfo.InvariantCulture, " (ads {0:0.00}, clip {1}, vm {2}, fov {3:0.#}, ammo {4})", fc.Ads.T, fc.VmAnim.ClipRole ?? "-",
+                fc.ViewModelActive, fc.VmAnim.Fov, fc.HoldingGun ? fc.PredictedAmmo(capi.ElapsedMilliseconds) : -1) + " hideFpHands=" + capi.Settings.Bool["hideFpHands"] + " cam=" + capi.World.Player.CameraMode;
         }
 
         // ================================================================== script
@@ -377,10 +377,12 @@ namespace ModernArsenal.Debug.Client
             if (fire > 0)
             {
                 VmDebug.Lmb = true;
+                int gap = Math.Max(1, (int)J(s, "fireGap", 1f));
                 for (int i = 0; i < fire; i++)
                 {
                     yield return new Capture { Name = name + "_f" + i };
                     VmDebug.Lmb = false;
+                    for (int k = 1; k < gap; k++) yield return null;
                 }
                 VmDebug.Lmb = null;
                 yield break;

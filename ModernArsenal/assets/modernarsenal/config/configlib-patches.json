@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "file": "modernarsenal-client.json",
+  "patches": {},
+  "settings": [
+    {
+      "type": "separator",
+      "title": "cfg-sep-Aiming"
+    },
+    {
+      "code": "AdsToggle",
+      "type": "boolean",
+      "default": false,
+      "comment": "AdsToggleComment"
+    },
+    {
+      "code": "AdsSensitivityMult",
+      "type": "float",
+      "default": 1,
+      "comment": "AdsSensitivityMultComment",
+      "range": {
+        "min": 0.2,
+        "max": 3,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "AdsSensitivityExponent",
+      "type": "float",
+      "default": 1,
+      "comment": "AdsSensitivityExponentComment",
+      "range": {
+        "min": 0,
+        "max": 1.5,
+        "step": 0.05
+      }
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-ViewModel"
+    },
+    {
+      "code": "ViewModelBob",
+      "type": "float",
+      "default": 1,
+      "comment": "ViewModelBobComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "ViewModelSway",
+      "type": "float",
+      "default": 1,
+      "comment": "ViewModelSwayComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "ViewModelFov",
+      "type": "float",
+      "default": 0,
+      "comment": "ViewModelFovComment",
+      "range": {
+        "min": 0,
+        "max": 90,
+        "step": 1
+      }
+    },
+    {
+      "code": "KeepFpHands",
+      "type": "boolean",
+      "default": false,
+      "comment": "KeepFpHandsComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Hits"
+    },
+    {
+      "code": "HitmarkerEnabled",
+      "type": "boolean",
+      "default": true,
+      "comment": "HitmarkerEnabledComment"
+    },
+    {
+      "code": "HitmarkerVolume",
+      "type": "float",
+      "default": 0.6,
+      "comment": "HitmarkerVolumeComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "HitmarkerScale",
+      "type": "float",
+      "default": 1,
+      "comment": "HitmarkerScaleComment",
+      "range": {
+        "min": 0.5,
+        "max": 3,
+        "step": 0.1
+      }
+    },
+    {
+      "code": "KillSoundEnabled",
+      "type": "boolean",
+      "default": true,
+      "comment": "KillSoundEnabledComment"
+    },
+    {
+      "code": "KillSoundVolume",
+      "type": "float",
+      "default": 0.9,
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "HeadshotSoundEnabled",
+      "type": "boolean",
+      "default": true,
+      "comment": "HeadshotSoundEnabledComment"
+    },
+    {
+      "code": "HeadshotSoundVolume",
+      "type": "float",
+      "default": 0.8,
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Hud"
+    },
+    {
+      "code": "HudCorner",
+      "type": "integer",
+      "default": 0,
+      "comment": "HudCornerComment",
+      "range": {
+        "min": 0,
+        "max": 3,
+        "step": 1
+      }
+    },
+    {
+      "code": "HudOffsetX",
+      "type": "integer",
+      "default": 0,
+      "comment": "HudOffsetXComment",
+      "range": {
+        "min": -600,
+        "max": 600,
+        "step": 5
+      }
+    },
+    {
+      "code": "HudOffsetY",
+      "type": "integer",
+      "default": 0,
+      "comment": "HudOffsetYComment",
+      "range": {
+        "min": -600,
+        "max": 600,
+        "step": 5
+      }
+    },
+    {
+      "code": "HudScale",
+      "type": "float",
+      "default": 1,
+      "range": {
+        "min": 0.6,
+        "max": 2,
+        "step": 0.05
+      }
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Flash"
+    },
+    {
+      "code": "FlashMaxOpacity",
+      "type": "float",
+      "default": 0.95,
+      "comment": "FlashMaxOpacityComment",
+      "range": {
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "ReducedFlash",
+      "type": "boolean",
+      "default": false,
+      "comment": "ReducedFlashComment"
+    }
+  ]
+}

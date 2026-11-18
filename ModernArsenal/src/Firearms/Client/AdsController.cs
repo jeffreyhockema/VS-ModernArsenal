@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using Vintagestory.API.Client;
 using Vintagestory.API.MathTools;
 using ModernArsenal.Firearms.Server;
+using ModernArsenal.Config;
 using ModernArsenal.Shared;
 
 namespace ModernArsenal.Firearms.Client
@@ -86,7 +87,8 @@ namespace ModernArsenal.Firearms.Client
                 fov = GameMath.Clamp(fov, 1, baseFov);
                 if (fov != lastFov) { capi.Settings.Int[FovKey] = fov; lastFov = fov; }
 
-                int sens = Math.Max(1, (int)Math.Round(baseSens / CurrentZoom));
+                var cc = Config.ArsenalClientConfig.Current;   // client option: multiplier and how strongly the zoom lowers the sensitivity
+                int sens = Math.Max(1, (int)Math.Round(baseSens * cc.AdsSensitivityMult / Math.Pow(CurrentZoom, cc.AdsSensitivityExponent)));
                 if (sens != lastSens) { capi.Settings.Int[SensKey] = sens; lastSens = sens; }
             }
             else

@@ -1,0 +1,194 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using Vintagestory.API.Client;
+using Vintagestory.API.Config;
+using Vintagestory.API.MathTools;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Config
+{
+    /// <summary>
+    /// The ONE per-player client config: <c>ModConfig/modernarsenal-client.json</c> (never synced, never authoritative).
+    /// Everything here is cosmetic / ergonomic. Camera recoil is deliberately NOT an option: aim is client-authoritative, so a
+    /// client-side recoil reduction would be a PvP advantage (recoil stays server-side, <c>RecoilMult</c>).
+    /// Loaded when the client starts, re-saved after every successful load (new keys appear in old files; a file that fails to
+    /// parse is never overwritten), hot-reloaded when the file changes on disk (ConfigLib's settings screen writes it) and
+    /// editable in game with <c>.maconfig</c>. Field names are the JSON keys (the flash keys keep their original names).
+    /// </summary>
+    public class ArsenalClientConfig
+    {
+        public const string FileName = "modernarsenal-client.json";
+
+        // ---- aiming
+        /// <summary>Multiplier on the mouse sensitivity while aiming (0.2..3).</summary>
+        public float AdsSensitivityMult = 1f;
+        /// <summary>1 = sensitivity falls in proportion to the zoom (true magnification); 0 = the same turn speed at any zoom (0..1.5).</summary>
+        public float AdsSensitivityExponent = 1f;
+        /// <summary>false: hold the right mouse button to aim; true: press once to aim, again to stop.</summary>
+        public bool AdsToggle = false;
+
+        // ---- first-person view model
+        /// <summary>Walk bob intensity of the first-person gun (0 = off, 1 = default).</summary>
+        public float ViewModelBob = 1f;
+        /// <summary>Mouse-look sway and breathing intensity of the first-person gun (0 = off, 1 = default).</summary>
+        public float ViewModelSway = 1f;
+        /// <summary>View-model field of view in degrees (30..90); 0 = the default from viewmodel.json. Larger = the gun looks smaller and further.</summary>
+        public float ViewModelFov = 0f;
+        /// <summary>Keep the vanilla first-person hands / off-hand items visible while a gun is held (they do not follow the gun).</summary>
+        public bool KeepFpHands = false;
+
+        // ---- hit feedback
+        public bool HitmarkerEnabled = true;
+        public float HitmarkerVolume = 0.6f;
+        public float HitmarkerScale = 1f;
+        public bool KillSoundEnabled = true;
+        public float KillSoundVolume = 0.9f;
+        public bool HeadshotSoundEnabled = true;
+        public float HeadshotSoundVolume = 0.8f;
+
+        // ---- ammo HUD
+        /// <summary>0 = bottom right, 1 = bottom left, 2 = top right, 3 = top left.</summary>
+        public int HudCorner = 0;
+        /// <summary>Extra offset in GUI pixels, moving the panel away from its corner (positive = further inwards).</summary>
+        public int HudOffsetX = 0;
+        public int HudOffsetY = 0;
+        /// <summary>Panel scale (0.6..2).</summary>
+        public float HudScale = 1f;
+
+        // ---- flashbang accessibility (original keys, kept compatible)
+        /// <summary>Highest overlay opacity (0.05..1). Lower it to keep flashbangs from whiting the screen out completely.</summary>
+        public float FlashMaxOpacity = 0.95f;
+        /// <summary>Grey overlay (60 %) with a longer, gentler fade instead of pure white.</summary>
+        public bool ReducedFlash = false;
+
+        // ------------------------------------------------------------------ runtime
+
+        /// <summary>The active settings; never null (defaults until <see cref="Load"/> ran or when the file is unreadable).</summary>
+        public static ArsenalClientConfig Current { get; private set; } = new ArsenalClientConfig();
+        /// <summary>Bumped on every (re)load / change so consumers (HUD) can cheaply detect a change.</summary>
+        public static int Version { get; private set; }
+
+        private static long lastWrite;
+
+        public void Clamp()
+        {
+            AdsSensitivityMult = GameMath.Clamp(AdsSensitivityMult, 0.2f, 3f);
+            AdsSensitivityExponent = GameMath.Clamp(AdsSensitivityExponent, 0f, 1.5f);
+            ViewModelBob = GameMath.Clamp(ViewModelBob, 0f, 1f);
+            ViewModelSway = GameMath.Clamp(ViewModelSway, 0f, 1f);
+            ViewModelFov = ViewModelFov <= 0f ? 0f : GameMath.Clamp(ViewModelFov, 30f, 90f);
+            HitmarkerVolume = GameMath.Clamp(HitmarkerVolume, 0f, 1f);
+            HitmarkerScale = GameMath.Clamp(HitmarkerScale, 0.5f, 3f);
+            KillSoundVolume = GameMath.Clamp(KillSoundVolume, 0f, 1f);
+            HeadshotSoundVolume = GameMath.Clamp(HeadshotSoundVolume, 0f, 1f);
+            HudCorner = GameMath.Clamp(HudCorner, 0, 3);
+            HudOffsetX = GameMath.Clamp(HudOffsetX, -2000, 2000);
+            HudOffsetY = GameMath.Clamp(HudOffsetY, -2000, 2000);
+            HudScale = GameMath.Clamp(HudScale, 0.6f, 2f);
+            FlashMaxOpacity = GameMath.Clamp(FlashMaxOpacity, 0.05f, 1f);
+        }
+
+        private static string PathOf(ICoreClientAPI capi) => Path.Combine(GamePaths.ModConfig, FileName);
+
+        /// <summary>Loads the file (creating it with defaults when missing) and re-saves it so new keys appear. Never throws.</summary>
+        public static void Load(ICoreClientAPI capi)
+        {
+            bool ok = true;
+            ArsenalClientConfig c = null;
+            try { c = capi.LoadModConfig<ArsenalClientConfig>(FileName); }
+            catch (Exception e)
+            {
+                ok = false;
+                capi.Logger.Warning("[ModernArsenal] {0} could not be read ({1}); using defaults and leaving the file untouched.", FileName, e.Message);
+            }
+            if (c == null) c = new ArsenalClientConfig();
+            c.Clamp();
+            Current = c;
+            Version++;
+            if (ok) Save(capi);
+            Touch(capi);
+        }
+
+        public static void Save(ICoreClientAPI capi)
+        {
+            try { capi.StoreModConfig(Current, FileName); }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Could not save {0}: {1}", FileName, e.Message); }
+            Touch(capi);
+        }
+
+        private static void Touch(ICoreClientAPI capi)
+        {
+            try { string p = PathOf(capi); lastWrite = File.Exists(p) ? File.GetLastWriteTimeUtc(p).Ticks : 0; } catch (Exception) { }
+        }
+
+        /// <summary>Called from a slow tick: reloads when something else (ConfigLib, a text editor) changed the file.</summary>
+        public static void ReloadIfChanged(ICoreClientAPI capi)
+        {
+            long t;
+            try { string p = PathOf(capi); t = File.Exists(p) ? File.GetLastWriteTimeUtc(p).Ticks : 0; } catch (Exception) { return; }
+            if (t == 0 || t == lastWrite) return;
+            lastWrite = t;
+            ArsenalClientConfig c;
+            try { c = capi.LoadModConfig<ArsenalClientConfig>(FileName); } catch (Exception) { return; }   // half-written file: try again next tick
+            if (c == null) return;
+            c.Clamp();
+            Current = c;
+            Version++;
+        }
+
+        // ------------------------------------------------------------------ .maconfig helpers
+
+        private static readonly string[] CornerNames = { "bottomright", "bottomleft", "topright", "topleft" };
+
+        public static IEnumerable<FieldInfo> Keys()
+        {
+            foreach (FieldInfo f in typeof(ArsenalClientConfig).GetFields(BindingFlags.Public | BindingFlags.Instance)) yield return f;
+        }
+
+        public static FieldInfo FindKey(string key)
+        {
+            foreach (FieldInfo f in Keys()) if (string.Equals(f.Name, key, StringComparison.OrdinalIgnoreCase)) return f;
+            return null;
+        }
+
+        public static string ValueText(FieldInfo f)
+        {
+            object v = f.GetValue(Current);
+            return v is float fl ? fl.ToString("0.###", CultureInfo.InvariantCulture) : v is bool b ? (b ? "true" : "false") : Convert.ToString(v, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Sets one key from text (bool: true/false/on/off/1/0; HudCorner also accepts bottomright, ...). Returns an error text or null.</summary>
+        public static string Set(ICoreClientAPI capi, string key, string text)
+        {
+            FieldInfo f = FindKey(key);
+            if (f == null) return "Unknown key '" + key + "'. Use .maconfig to list the keys.";
+            object boxed;
+            try
+            {
+                if (f.FieldType == typeof(bool))
+                {
+                    string t = text.ToLowerInvariant();
+                    if (t is "true" or "on" or "1" or "yes") boxed = true;
+                    else if (t is "false" or "off" or "0" or "no") boxed = false;
+                    else return "Expected true or false.";
+                }
+                else if (f.FieldType == typeof(int))
+                {
+                    int idx = Array.IndexOf(CornerNames, text.ToLowerInvariant().Replace("-", "").Replace("_", ""));
+                    if (f.Name == nameof(HudCorner) && idx >= 0) boxed = idx;
+                    else boxed = int.Parse(text, CultureInfo.InvariantCulture);
+                }
+                else boxed = float.Parse(text, CultureInfo.InvariantCulture);
+            }
+            catch (Exception) { return "'" + text + "' is not a valid value for " + f.Name + "."; }
+            f.SetValue(Current, boxed);
+            Current.Clamp();
+            Version++;
+            Save(capi);
+            return null;
+        }
+    }
+}

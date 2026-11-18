@@ -1,0 +1,82 @@
+// Generates (1) assets/modernarsenal/config/configlib-patches.json (optional ConfigLib integration for the client config
+// ModConfig/modernarsenal-client.json, see src/Config/ClientConfig.cs) and (2) docs/lang-keys-feedback.json (labels for the
+// settings, used by ConfigLib AND the built-in .maconfig dialog, plus the HUD / help / feedback strings).
+// Run: node tools/datagen/gen-feedback.js, then node tools/datagen/gen.js (merges the lang keys into en.json).
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..', '..');
+
+// [code, type, default, min, max, step, label, comment]
+const S = [
+  ['sep:Aiming', 'Aiming'],
+  ['AdsToggle', 'boolean', false, 0, 0, 0, 'Toggle aim (instead of hold)', 'Press the right mouse button once to aim and again to stop.'],
+  ['AdsSensitivityMult', 'float', 1.0, 0.2, 3.0, 0.05, 'Aim sensitivity multiplier', 'Mouse sensitivity while aiming down sights, as a multiple of the normal value.'],
+  ['AdsSensitivityExponent', 'float', 1.0, 0.0, 1.5, 0.05, 'Aim sensitivity zoom scaling', '1 = sensitivity drops in proportion to the zoom, 0 = same turn speed at any zoom.'],
+  ['sep:ViewModel', 'First-person gun'],
+  ['ViewModelBob', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun walk bob', '0 turns the walking bob of the first-person gun off.'],
+  ['ViewModelSway', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun sway', 'Mouse-look sway and breathing of the first-person gun. 0 = off.'],
+  ['ViewModelFov', 'float', 0.0, 0.0, 90.0, 1.0, 'Gun field of view (0 = default)', 'Field of view used to draw the first-person gun, 30 to 90. Larger makes the gun look smaller. 0 uses the default.'],
+  ['KeepFpHands', 'boolean', false, 0, 0, 0, 'Keep vanilla hands', 'Keep the vanilla first-person hands and off-hand items visible while holding a gun (they do not follow the gun).'],
+  ['sep:Hits', 'Hit feedback'],
+  ['HitmarkerEnabled', 'boolean', true, 0, 0, 0, 'Hitmarker', 'Show a marker at the crosshair when you hit something.'],
+  ['HitmarkerVolume', 'float', 0.6, 0.0, 1.0, 0.05, 'Hitmarker volume', 'Volume of the hit tick.'],
+  ['HitmarkerScale', 'float', 1.0, 0.5, 3.0, 0.1, 'Hitmarker size', 'Size of the hit, headshot and kill markers.'],
+  ['KillSoundEnabled', 'boolean', true, 0, 0, 0, 'Kill sound', 'Play a sound when a shot kills.'],
+  ['KillSoundVolume', 'float', 0.9, 0.0, 1.0, 0.05, 'Kill sound volume', ''],
+  ['HeadshotSoundEnabled', 'boolean', true, 0, 0, 0, 'Headshot sound', 'Play a ding on headshots.'],
+  ['HeadshotSoundVolume', 'float', 0.8, 0.0, 1.0, 0.05, 'Headshot sound volume', ''],
+  ['sep:Hud', 'Ammo display'],
+  ['HudCorner', 'integer', 0, 0, 3, 1, 'Ammo display corner', '0 = bottom right, 1 = bottom left, 2 = top right, 3 = top left.'],
+  ['HudOffsetX', 'integer', 0, -600, 600, 5, 'Ammo display offset X', 'Moves the display away from its corner (positive = inwards).'],
+  ['HudOffsetY', 'integer', 0, -600, 600, 5, 'Ammo display offset Y', 'Moves the display away from its corner (positive = inwards).'],
+  ['HudScale', 'float', 1.0, 0.6, 2.0, 0.05, 'Ammo display scale', ''],
+  ['sep:Flash', 'Flashbang accessibility'],
+  ['FlashMaxOpacity', 'float', 0.95, 0.05, 1.0, 0.05, 'Flashbang max brightness', 'Highest opacity of the white-out. Lower it to keep the screen from whiting out completely.'],
+  ['ReducedFlash', 'boolean', false, 0, 0, 0, 'Reduced flash', 'Grey instead of white, with a longer, gentler fade.'],
+];
+
+const lang = {};
+const settings = [];
+for (const row of S) {
+  if (row[0].startsWith('sep:')) {
+    const t = 'cfg-sep-' + row[0].slice(4);
+    settings.push({ type: 'separator', title: t });
+    lang[t] = row[1];
+    continue;
+  }
+  const [code, type, def, min, max, step, label, comment] = row;
+  const o = { code, type, default: def };
+  lang['cfg-' + code] = label;
+  if (comment) { o.comment = 'cfg-' + code + '-hint'; lang['cfg-' + code + '-hint'] = comment; }
+  if (type !== 'boolean') o.range = { min, max, step };
+  settings.push(o);
+}
+// ConfigLib looks labels up by the setting code / title key itself (the demo mod has plain keys named like its codes).
+for (const s of settings) {
+  if (s.code) { lang[s.code] = lang['cfg-' + s.code]; if (s.comment) { lang[s.code + 'Comment'] = lang[s.comment]; s.comment = s.code + 'Comment'; } }
+  else lang[s.title] = lang[s.title];
+}
+fs.writeFileSync(path.join(ROOT, 'ModernArsenal/assets/modernarsenal/config/configlib-patches.json'),
+  JSON.stringify({ version: 1, file: 'modernarsenal-client.json', patches: {}, settings }, null, 2) + '\n');
+
+Object.assign(lang, {
+  'hud-noammo-cal': '! NO {0} AMMO',
+  'hud-noammo-cal-type': '! NO {0} AMMO  ({1}: ammo type)',
+  'hud-jammed-key': '! JAMMED  [{0}] to clear',
+  'hud-broken-bench': '! BROKEN: repair at a gunsmith bench',
+  'hud-sprint': 'Stop sprinting to fire',
+  'err-sprinting': 'Stop sprinting to fire',
+  'hud-state-hold': 'HOLD',
+  'heldhelp-ads-toggle': 'Aim down sights (toggle)',
+  'heldhelp-unjam': 'Clear the jam',
+  'heldhelp-ammotype': 'Cycle ammo type',
+  'heldhelp-inspect': 'Inspect weapon',
+  'heldhelp-use': 'Use block or entity',
+  'heldhelp-broken': 'Broken: repair at a Gunsmith Bench with a Gun Repair Kit',
+  'cmd-maconfig-desc': 'Client settings of Modern Arsenal: .maconfig (open the settings), .maconfig list, .maconfig reload, .maconfig set <key> <value>.',
+  'cfg-title': 'Modern Arsenal: client settings',
+  'cfg-close': 'Close',
+  'cfg-reset-hint': 'Settings are saved to ModConfig/modernarsenal-client.json. Camera recoil is server-controlled and cannot be changed here.',
+});
+fs.writeFileSync(path.join(ROOT, 'docs/lang-keys-feedback.json'), JSON.stringify(lang, null, '\t') + '\n');
+console.log('settings:', settings.length, 'lang keys:', Object.keys(lang).length);

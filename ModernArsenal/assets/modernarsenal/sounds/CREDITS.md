@@ -481,3 +481,9 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### explosive/tinnitus.ogg
 - Synthesized (sine tone) by `tools/soundgen/gen.js`; no third-party material.
+
+### weapon/headshot.ogg (0.32 s)
+- Synthesized (decaying sine partials at 2637 / 3951 / 5274 Hz) by `tools/soundgen/gen-feedback.js`; no third-party material. Mono 44.1 kHz, peak -8 dBFS, Ogg Vorbis q5.
+
+### weapon/killconfirm.ogg (0.22 s)
+- Synthesized (two short decaying tone pairs, 880/1318 Hz then 660/990 Hz) by `tools/soundgen/gen-feedback.js`; no third-party material. Mono 44.1 kHz, peak -8 dBFS, Ogg Vorbis q5.

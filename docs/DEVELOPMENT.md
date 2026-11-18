@@ -15,6 +15,10 @@ Developer and tooling documentation. The player-facing description lives in the 
 
 `src/Config/ArsenalConfig.cs` loads `ModConfig/modernarsenal.json`, re-saves it after every successful load (new options appear in old files; a file that fails to parse is never overwritten) and syncs it to clients. `/arsenal reloadconfig` (privilege `controlserver`, also from the server console) reloads, re-applies `DisabledGuns` (the guns' grid recipes are disabled server side) and re-syncs. Rocket numbers are read from `entities/rocket.json` `attributes` (`directDamage`, `blastDamage`, `blastInjureRadius`, `blastDestructionRadius`) and scaled by `GlobalDamageMult` / `ExplosionDamageMult`.
 
+## Rusted guns (ruin loot and restoration)
+
+`node tools/texgen/rust.js` writes the rust variants of the gun palette and detail atlases (`textures/item/gun/rust/`); then `node tools/datagen/gen-rusted.js` (run after `gen.js`) writes `itemtypes/rustedgun/*.json`, `itemtypes/rustedpart.json`, `config/rustedloot.json`, `patches/lootvessel.json`, the second handbook page and `docs/lang-keys-rusted.json` (`gen.js` merges it into `en.json`; `node tools/datagen/merge-lang-rusted.js` merges it on its own). Design, loot weights and test checklist: [`docs/reports/feature-rusted.md`](reports/feature-rusted.md).
+
 ## Developer commands
 
 Test command (server chat, needs the `gamemode` privilege like vanilla `/giveitem`):

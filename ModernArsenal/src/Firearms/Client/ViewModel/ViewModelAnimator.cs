@@ -313,7 +313,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 pitchRate = (pitch - prevPitch) / dt * GameMath.RAD2DEG;                   // + = looking down
             }
             prevYaw = yaw; prevPitch = pitch; havePrev = true;
-            float swayK = 1f - (1f - m.SwayAds) * adsE;
+            float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway;   // client option ViewModelSway (feedback agent)
             float max = m.SwayMaxDeg;
             float tYaw = GameMath.Clamp(yawRate * m.SwayYaw, -max, max) * swayK;            // turning left: muzzle lags right (−yaw)
             float tPitch = GameMath.Clamp(pitchRate * m.SwayPitch, -max, max) * swayK;      // looking down: muzzle lags up
@@ -417,9 +417,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             arx += g.KickRoll * kk * kickRollSign;
 
             // ---- motion (eye space)
-            float bobK = Lerp(1f, m.BobAds, adsE) * bobAmp * (sprintW > 0.5f ? Lerp(1f, m.BobSprintMult, sw) : 1f);
+            float bobK = Config.ArsenalClientConfig.Current.ViewModelBob * Lerp(1f, m.BobAds, adsE) * bobAmp *   // client option ViewModelBob (feedback agent)
+                        (sprintW > 0.5f ? Lerp(1f, m.BobSprintMult, sw) : 1f);
             float bs = (float)Math.Sin(bobPhase), b2 = (float)Math.Sin(2 * bobPhase);
-            float breathK = Lerp(1f, m.BreathAds, adsE);
+            float breathK = Lerp(1f, m.BreathAds, adsE) * Config.ArsenalClientConfig.Current.ViewModelSway;   // client option (feedback agent)
             float br = (float)Math.Sin(breathT * GameMath.TWOPI * m.BreathFreq), br2 = (float)Math.Sin(breathT * GameMath.TWOPI * m.BreathFreq + 0.6);
             float mpx = swayX + bs * m.BobX * bobK;
             float mpy = swayY + b2 * m.BobY * 0.5f * bobK - Math.Abs(bs) * m.BobY * 0.5f * bobK + br * m.BreathY * breathK + land;
@@ -501,7 +502,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (all) break;
             }
 
-            Fov = Lerp(Cfg.Fov, Cfg.AdsFov, adsE);
+            // client option ViewModelFov (feedback agent): 0 = viewmodel.json default; otherwise hip FOV, ADS FOV scaled by the same ratio
+            float userFov = Config.ArsenalClientConfig.Current.ViewModelFov, fk = userFov > 1f && Cfg.Fov > 1f ? userFov / Cfg.Fov : 1f;
+            Fov = Lerp(Cfg.Fov * fk, Cfg.AdsFov * fk, adsE);
             HasPose = true;
         }
 

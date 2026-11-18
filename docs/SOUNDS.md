@@ -94,6 +94,8 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/casing2` | Brass casing | 0.36 | P22 Foley_Ammo_Bullet_Shell_Concrete_Drop_Sequence_Mono.wav (Nox_Sound, CC0 1.0) |
 | `modernarsenal:sounds/weapon/casing3` | Brass casing | 0.45 | P22 Foley_Ammo_Bullet_Shell_Concrete_Drop_Sequence_Mono.wav (Nox_Sound, CC0 1.0) |
 | `modernarsenal:sounds/weapon/hitmarker` | Hit tick (quiet) | 0.05 | P21 click1.wav (OwlishMedia, CC0 1.0) |
+| `modernarsenal:sounds/weapon/headshot` | Headshot ding (client option) | 0.32 | synthesized, `tools/soundgen/gen-feedback.js` |
+| `modernarsenal:sounds/weapon/killconfirm` | Kill confirm (client option) | 0.22 | synthesized, `tools/soundgen/gen-feedback.js` |
 | `modernarsenal:sounds/weapon/impact-flesh1` | Flesh impact | 0.27 | P23 Face Punch, Body Impact, 4x (Kinoton, CC0 1.0) |
 | `modernarsenal:sounds/weapon/impact-flesh2` | Flesh impact | 0.24 | P23 Face Punch, Body Impact, 4x (Kinoton, CC0 1.0) |
 | `modernarsenal:sounds/explosive/explosion1` | Explosion | 3.30 | P24 Grenade Explosion SFX (medium-sized, meaty, realistic) (unfa, CC0 1.0) + P25 Chunky Explosion (Joth, CC0 1.0) |

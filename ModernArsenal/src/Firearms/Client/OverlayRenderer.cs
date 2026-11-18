@@ -14,13 +14,15 @@ namespace ModernArsenal.Firearms.Client
     {
         private static readonly AssetLocation ScopeTex = new AssetLocation("modernarsenal:textures/gui/scope-overlay.png");
         private static readonly AssetLocation HitTex = new AssetLocation("modernarsenal:textures/gui/hitmarker.png");
-        private const float HitmarkerSeconds = 0.15f;
+        private static readonly AssetLocation KillTex = new AssetLocation("modernarsenal:textures/gui/killmarker.png");
+        private const float HitmarkerSeconds = 0.15f, KillSeconds = 0.35f;
 
         private readonly ICoreClientAPI capi;
-        private LoadedTexture scope, hit, white;
+        private LoadedTexture scope, hit, kill, white;
         private bool texturesTried;
         private float hitLeft;
-        private bool hitHead;
+        private bool hitHead, hitKill;
+        private float hitTotal = HitmarkerSeconds, hitScale = 1f;
 
         /// <summary>Scope overlay opacity 0..1, set by the controller every frame.</summary>
         public float ScopeAlpha;
@@ -34,10 +36,14 @@ namespace ModernArsenal.Firearms.Client
             capi.Event.RegisterRenderer(this, EnumRenderStage.Ortho, "modernarsenal-overlay");
         }
 
-        public void ShowHitmarker(bool headshot)
+        /// <summary>Hit = white X ticks; headshot = larger, orange-red; kill = a big red full X (longer). Scale comes from the client config.</summary>
+        public void ShowHitmarker(bool headshot, bool killed, float scale)
         {
-            hitLeft = HitmarkerSeconds;
+            hitKill = killed;
             hitHead = headshot;
+            hitTotal = killed ? KillSeconds : HitmarkerSeconds;
+            hitLeft = hitTotal;
+            hitScale = scale;
         }
 
         private void EnsureTextures()
@@ -50,6 +56,8 @@ namespace ModernArsenal.Firearms.Client
             // IRenderAPI.RenderRectangle only draws an OUTLINE; a 1x1 white texture tinted black fills the scope side bars.
             white = new LoadedTexture(capi, 0, 1, 1);
             try { capi.Render.LoadOrUpdateTextureFromRgba(new[] { -1 }, false, 0, ref white); } catch (Exception e) { capi.Logger.Warning("[ModernArsenal] white texture: {0}", e.Message); }
+            kill = new LoadedTexture(capi);
+            try { capi.Render.GetOrLoadTexture(KillTex, ref kill); } catch (Exception e) { capi.Logger.Warning("[ModernArsenal] {0}: {1}", KillTex, e.Message); }
             try { capi.Render.GetOrLoadTexture(HitTex, ref hit); } catch (Exception e) { capi.Logger.Warning("[ModernArsenal] {0}: {1}", HitTex, e.Message); }
         }
 
@@ -77,12 +85,14 @@ namespace ModernArsenal.Firearms.Client
             if (hitLeft > 0f)
             {
                 hitLeft -= dt;
-                if (hit != null && hit.TextureId != 0)
+                LoadedTexture tex = hitKill && kill != null && kill.TextureId != 0 ? kill : hit;
+                if (tex != null && tex.TextureId != 0)
                 {
-                    float a = GameMath.Clamp(hitLeft / HitmarkerSeconds, 0f, 1f);
-                    float s = (float)(28 * RuntimeEnvScale());
-                    var col = hitHead ? new Vec4f(1f, 0.15f, 0.1f, a) : new Vec4f(1f, 1f, 1f, a);
-                    capi.Render.Render2DTexture(hit.TextureId, (w - s) / 2f, (h - s) / 2f, s, s, 60f, col);
+                    float a = GameMath.Clamp(hitLeft / hitTotal, 0f, 1f);
+                    float pop = hitKill ? 1f + 0.35f * (1f - a) * (1f - a) : 1f;   // the kill marker grows slightly as it fades
+                    float s = (float)(28 * RuntimeEnvScale()) * hitScale * (hitKill ? 1.5f : hitHead ? 1.25f : 1f) * pop;
+                    var col = hitKill ? new Vec4f(1f, 0.1f, 0.08f, a) : hitHead ? new Vec4f(1f, 0.55f, 0.1f, a) : new Vec4f(1f, 1f, 1f, a);
+                    capi.Render.Render2DTexture(tex.TextureId, (w - s) / 2f, (h - s) / 2f, s, s, 60f, col);
                 }
             }
         }
@@ -97,6 +107,7 @@ namespace ModernArsenal.Firearms.Client
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Ortho);
             scope?.Dispose();
             hit?.Dispose();
+            kill?.Dispose();
             white?.Dispose();
         }
     }

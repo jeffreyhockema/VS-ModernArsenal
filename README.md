@@ -121,6 +121,8 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `EnableAmmoTypes` | true | Special ammo (AP, HP, incendiary, slugs). When false only the standard rounds exist: the special recipes are disabled, special rounds in inventories are inert and the cycle key does nothing |
 | `IncendiaryIgnites` | true | Incendiary rounds set the target on fire (their damage bonus stays either way) |
 | `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too |
+| `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels (see "Rusted guns" in the in-game guide) |
+| `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |
 | `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult` |
 
 PvP servers: players have 15 HP (20 with the `playerHealthPoints` world setting), so the snipers, shotguns at close range, the RPG and frag grenades kill in one hit by default. Try `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` below 1, or disable the guns you do not want in `DisabledGuns`.

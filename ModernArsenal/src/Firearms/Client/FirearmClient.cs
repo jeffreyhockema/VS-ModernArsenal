@@ -38,6 +38,7 @@ namespace ModernArsenal.Firearms.Client
         // SafeRun contexts (one per entry point; see Shared/SafeRun.cs). Any exception escaping a client renderer / tick / callback is fatal.
         private const string CtxFrame = "client.frame", CtxNet = "client.net", CtxInput = "client.input", CtxHud = "client.hud", CtxLasers = "client.lasers";
         private float frameDt;
+        private Action hudInner;   // guarded immediate HUD refresh (after every shot / server event)
         private readonly Action frameInner;
 
         private readonly ICoreClientAPI capi;
@@ -78,7 +79,9 @@ namespace ModernArsenal.Firearms.Client
         private long cycleUntilMs, burstLockUntilMs, bufferedPressUntil, lastDryMs;
         private int burstLeft;
         private bool triggerPrev;
+        private long sprintCueUntil, lastSprintErrMs;
         private float bloom;
+        private bool rmbPrev, adsToggled;
 
         // --- ammo prediction: shots sent but not yet acknowledged via the stack's ma:seq
         private int seqCounter;
@@ -94,7 +97,7 @@ namespace ModernArsenal.Firearms.Client
 
         // --- mirrored server timing (visuals / HUD / input gating)
         private bool reloading, reloadSingle, unjamming, reloadFromEmpty;
-        private long reloadNextMs, reloadTimeoutMs, unjamTimeoutMs, localJamUntil;
+        private long reloadStartMs, reloadNextMs, reloadTimeoutMs, unjamTimeoutMs, localJamUntil;
         private float shellSeconds;
 
         public double RenderOrder => 0.05;
@@ -147,7 +150,8 @@ namespace ModernArsenal.Firearms.Client
                 catch (Exception e) { SafeRun.Warn(capi.Logger, "client.hudcreate", "Ammo HUD could not be created", e); hud = null; }
             };
             // The errorHandler overload catches whatever the body throws (a plain listener would rethrow into the game loop).
-            hudTickId = capi.Event.RegisterGameTickListener(OnHudTick, SafeRun.ErrorHandler(capi.Logger, CtxHud), 100);
+            hudTickId = capi.Event.RegisterGameTickListener(OnHudTick, SafeRun.ErrorHandler(capi.Logger, CtxHud), 50);
+            hudInner = () => OnHudTick(0f);
             laserTickId = capi.Event.RegisterGameTickListener(RefreshOtherLasers, SafeRun.ErrorHandler(capi.Logger, CtxLasers), 500);
             capi.Event.LeaveWorld += Teardown;
             capi.Event.LeaveWorld += ViewModelMeshes.Dispose;
@@ -267,7 +271,15 @@ namespace ModernArsenal.Firearms.Client
             // The scope / zoom belong to the first-person sight: in third person (F5) cap the zoom and never show the overlay.
             bool fpView = plr.CameraMode == EnumCameraMode.FirstPerson;
             float zoom = fpView ? stats.AdsZoom : Math.Min(stats.AdsZoom, 1.3f);
-            bool adsWanted = rmb && !sprinting && !(reloading && !reloadSingle) && !unjamming;
+            // Hold or toggle aim (client option). Sneak + RMB on something is a block/entity use, not an aim input.
+            ArsenalClientConfig ccfg = ArsenalClientConfig.Current;
+            bool useIntent = c.ShiftKey && (plr.CurrentBlockSelection != null || plr.CurrentEntitySelection != null);
+            bool rmbEdge = rmb && !rmbPrev && !useIntent;
+            rmbPrev = rmb;
+            if (ccfg.AdsToggle) { if (rmbEdge) adsToggled = !adsToggled; } else adsToggled = false;
+            bool aimInput = ccfg.AdsToggle ? adsToggled : rmb;
+            bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming;
+            if (ccfg.AdsToggle && (sprinting || (reloading && !reloadSingle) || unjamming || !inWorld)) adsToggled = false;
             if (Ads.Update(dt, adsWanted, zoom, stats.AdsTime, props.AdsMoveSpeedMult))
             {
                 channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = Ads.Target ? 1 : 0, HotbarSlot = slotNum });
@@ -387,6 +399,7 @@ namespace ModernArsenal.Firearms.Client
             VmSet = null;
             overlay.ScopeAlpha = 0f;
             reloading = unjamming = false;
+            adsToggled = false;
             burstLeft = 0;
             RemoveHeldStat();
             props = null;
@@ -463,6 +476,15 @@ namespace ModernArsenal.Firearms.Client
             if (sprinting || jammed || broken || unjamming)
             {
                 if (pressEdge && (jammed || broken)) DryClick(now);
+                if (sprinting && pressEdge && !jammed && !broken && !unjamming)
+                {
+                    sprintCueUntil = now + 900;
+                    if (now - lastSprintErrMs > 5000)
+                    {
+                        lastSprintErrMs = now;
+                        capi.TriggerIngameError(this, "modernarsenal-sprint", Lang.Get("modernarsenal:err-sprinting"));
+                    }
+                }
                 burstLeft = 0;
                 bufferedPressUntil = 0;
                 return;
@@ -586,7 +608,7 @@ namespace ModernArsenal.Firearms.Client
                     EntitySelection es = ShotTracer.TraceEntity(capi.World, eye, dirs[i], System.Math.Min(bt.Distance, 160.0), ent.EntityId, null, cands);
                     Vec3d end = es != null ? ShotTracer.HitPoint(es) : bt.End;
                     Fx.Tracer(muzzle, end);
-                    if (es != null) Fx.Blood(end, dirs[i], pellets == 1);
+                    if (es != null && es.Entity is not EntityPlayer) Fx.Blood(end, dirs[i], pellets == 1);
                     else if (bt.BlockSel != null) Fx.BlockImpact(end, dirs[i]);
                 }
             }
@@ -622,6 +644,7 @@ namespace ModernArsenal.Firearms.Client
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
             VmAnim.Kick(props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f);
             bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
+            RefreshHud();
         }
 
         // ================================================================== reload / unjam / fire mode
@@ -704,6 +727,7 @@ namespace ModernArsenal.Firearms.Client
             reloading = true;
             reloadSingle = props.ReloadsSingly;
             shellSeconds = stats.ReloadTime;
+            reloadStartMs = now;
             reloadNextMs = now + (long)(seconds * 1000);
             reloadTimeoutMs = reloadNextMs + 2000;
             burstLeft = 0;
@@ -753,7 +777,7 @@ namespace ModernArsenal.Firearms.Client
         private bool OnFireModeKey(KeyCombination comb)
         {
             if (props == null || !capi.Input.MouseGrabbed) return false;
-            if (props.FireModes.Length <= 1) return true;
+            if (props.FireModes.Length <= 1) return false;   // single mode: let other mods use the key
             long now = capi.ElapsedMilliseconds;
             int idx = (((CurrentModeIndex(now) % props.FireModes.Length) + props.FireModes.Length) % props.FireModes.Length + 1) % props.FireModes.Length;
             modeOverride = idx;
@@ -791,11 +815,17 @@ namespace ModernArsenal.Firearms.Client
         {
             if (props == null || p.HotbarSlot != slotNum) return;
             long now = capi.ElapsedMilliseconds;
+            try { OnGunEventInner(p, now); } finally { RefreshHud(); }
+        }
+
+        private void OnGunEventInner(GunEventPacket p, long now)
+        {
             switch ((GunEvent)p.Event)
             {
                 case GunEvent.ReloadStart:
                     if (!reloading)
                     {
+                        reloadStartMs = now;
                         reloading = true;
                         reloadSingle = props.ReloadsSingly;
                         shellSeconds = p.Duration;
@@ -803,11 +833,14 @@ namespace ModernArsenal.Firearms.Client
                     }
                     else if (!reloadSingle) VmAnim.RescaleReload(p.Duration);
                     reloadNextMs = now + (long)(p.Duration * 1000);
+                    if (reloadStartMs <= 0 || reloadNextMs <= reloadStartMs) reloadStartMs = now;
                     reloadTimeoutMs = reloadNextMs + 2000;
                     break;
                 case GunEvent.ShellLoaded:
                 {
                     reloadTimeoutMs = now + (long)(shellSeconds * 1000) + 2000;
+                    reloadStartMs = now;                                       // progress bar restarts for the next shell
+                    reloadNextMs = now + (long)(shellSeconds * 1000);
                     SetAmmoHint(p.Ammo, now);
                     // The insert sound comes from the shell-insert clip (or its legacy fallback), timed with the dip.
                     // The event usually arrives just before the stack sync that carries the new count: use the count it carries.
@@ -856,11 +889,18 @@ namespace ModernArsenal.Firearms.Client
 
         private void OnHitConfirm(HitConfirmPacket p)
         {
-            overlay.ShowHitmarker(p.Headshot);
+            ArsenalClientConfig cfg = ArsenalClientConfig.Current;
+            if (cfg.HitmarkerEnabled) overlay.ShowHitmarker(p.Headshot, p.Kill, cfg.HitmarkerScale);
             var e = capi.World?.Player?.Entity;
             if (e == null) return;
-            SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/hitmarker", e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 4f,
-                p.Kill ? 1f : p.Headshot ? 0.9f : 0.6f, false);
+            double x = e.Pos.X, y = e.Pos.Y + e.LocalEyePos.Y, z = e.Pos.Z;
+            bool killSnd = p.Kill && cfg.KillSoundEnabled && cfg.KillSoundVolume > 0f;
+            // the plain tick is replaced by the kill sound; the headshot ding is added on top of either
+            if (killSnd) SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/killconfirm", x, y, z, null, 4f, cfg.KillSoundVolume, false);
+            else if (cfg.HitmarkerVolume > 0f) SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/hitmarker", x, y, z, null, 4f, cfg.HitmarkerVolume, false);
+            if (p.Headshot && cfg.HeadshotSoundEnabled && cfg.HeadshotSoundVolume > 0f)
+                SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/headshot", x, y, z, null, 4f, cfg.HeadshotSoundVolume, false);
+            RefreshHud();
         }
 
         /// <summary>Another player's shot: flash, tracers, impacts, casing (their sound comes from the server).</summary>
@@ -902,6 +942,13 @@ namespace ModernArsenal.Firearms.Client
 
         // ================================================================== HUD
 
+        /// <summary>Immediate guarded HUD refresh (after a shot / server event) so the counter never lags automatic fire.</summary>
+        private void RefreshHud()
+        {
+            if (hud == null || hudInner == null) return;
+            SafeRun.Guard(capi.Logger, CtxHud, hudInner);
+        }
+
         private void OnHudTick(float dt)
         {
             if (hud == null) return;
@@ -911,6 +958,7 @@ namespace ModernArsenal.Firearms.Client
                 return;
             }
             if (!hud.IsOpened()) hud.TryOpen();
+            hud.ApplyConfig(ArsenalClientConfig.Current);
 
             long now = capi.ElapsedMilliseconds;
             IClientPlayer plr = capi.World?.Player;
@@ -923,28 +971,43 @@ namespace ModernArsenal.Firearms.Client
             if (reserve == 0 && loaded == 0) reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber);   // the reload falls back to another type
             string reserveText = creative ? "∞" : reserve.ToString();
             string mode = Lang.Get("modernarsenal:firemode-" + CurrentMode);
+            bool multiType = AmmoTypes.Enabled && !props.HasProjectile && AmmoTypes.TypesFor(capi.World, props.Caliber).Length > 1;
 
+            // Status line: words, not just colour; each names the thing the player has to do.
             string status = "";
-            if (GunStackUtil.IsBroken(stack)) status = Lang.Get("modernarsenal:hud-broken");
+            if (GunStackUtil.IsBroken(stack)) status = Lang.Get("modernarsenal:hud-broken-bench");
             else if (unjamming) status = Lang.Get("modernarsenal:hud-unjamming");
-            else if (IsJammed(now)) status = Lang.Get("modernarsenal:hud-jammed");
+            else if (IsJammed(now)) status = Lang.Get("modernarsenal:hud-jammed-key", HotkeyName(HotkeyReload));
             else if (reloading) status = Lang.Get("modernarsenal:hud-reloading");
-            else if (loaded == 0) status = creative || reserve > 0 ? Lang.Get("modernarsenal:hud-reload", HotkeyName(HotkeyReload)) : Lang.Get("modernarsenal:hud-noammo");
+            else if (now < sprintCueUntil) status = Lang.Get("modernarsenal:hud-sprint");
+            else if (loaded == 0)
+            {
+                if (creative || reserve > 0) status = Lang.Get("modernarsenal:hud-reload", HotkeyName(HotkeyReload));
+                else status = multiType
+                    ? Lang.Get("modernarsenal:hud-noammo-cal-type", CaliberName(props.Caliber), HotkeyName(HotkeyAmmoType))
+                    : Lang.Get("modernarsenal:hud-noammo-cal", CaliberName(props.Caliber));
+            }
 
             string typeText = "";
-            if (AmmoTypes.Enabled && AmmoTypes.TypesFor(capi.World, props.Caliber).Length > 1)
+            if (multiType)
             {
                 string shown = loaded > 0 ? loadedType : selType;
                 typeText = AmmoTypes.Tag(capi.World, props.Caliber, shown);
                 if (loaded > 0 && selType != loadedType) typeText += "  >  " + AmmoTypes.Tag(capi.World, props.Caliber, selType);
             }
+
+            // Reload progress 0..1 (negative = hidden). Magazine reloads: the whole reload; shell reloads: the shell being inserted.
+            float progress = -1f;
+            if (reloading && reloadNextMs > reloadStartMs && reloadStartMs > 0) progress = GameMath.Clamp((float)(now - reloadStartMs) / (reloadNextMs - reloadStartMs), 0f, 1f);
+            else if (unjamming) progress = GameMath.Clamp(1f - (float)(unjamTimeoutMs - 2000 - now) / Server.FirearmServer.UnjamMs, 0f, 1f);
             hud.Set(loaded + " / " + reserveText, mode, status, typeText);
+            hud.SetProgress(progress);
         }
 
         private string HotkeyName(string code)
         {
-            try { return capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.ToString() ?? "R"; }
-            catch { return "R"; }
+            try { return capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.ToString() ?? "?"; }
+            catch { return "?"; }
         }
 
         public static string CaliberName(string caliber)
@@ -1003,7 +1066,7 @@ namespace ModernArsenal.Firearms.Client
                     capi.Logger.Warning("[ModernArsenal] First-person view model disabled for this session after repeated errors; using the vanilla held item.");
                 }
             }
-            try { fpHands.Update(ViewModelActive && vmCfg.HideFpHands && !devShowHands); }
+            try { fpHands.Update(ViewModelActive && vmCfg.HideFpHands && !devShowHands && !ArsenalClientConfig.Current.KeepFpHands); }
             catch (Exception e) { SafeRun.Warn(capi.Logger, "client.fphands", "Hiding the first-person hands failed", e); }
         }
 
