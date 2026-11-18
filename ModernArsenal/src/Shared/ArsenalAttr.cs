@@ -1,0 +1,45 @@
+namespace ModernArsenal.Shared
+{
+    /// <summary>ItemStack runtime attribute keys (stack.Attributes).</summary>
+    public static class ArsenalAttr
+    {
+        /// <summary>int: loaded rounds</summary>
+        public const string Ammo = "ma:ammo";
+        /// <summary>int: index into FirearmProps.FireModes</summary>
+        public const string Mode = "ma:mode";
+        /// <summary>bool: gun is jammed</summary>
+        public const string Jammed = "ma:jammed";
+        /// <summary>tree: slot name -> ItemStack</summary>
+        public const string Attach = "ma:attach";
+        /// <summary>int: last client shot sequence number the server processed for this gun (client ammo prediction).</summary>
+        public const string Seq = "ma:seq";
+
+        /// <summary>Attachment slots in canonical order (also used by AttachmentUtil.CacheKey).</summary>
+        public static readonly string[] Slots = { "optic", "muzzle", "magazine", "underbarrel" };
+
+        public const string SlotOptic = "optic";
+        public const string SlotMuzzle = "muzzle";
+        public const string SlotMagazine = "magazine";
+        public const string SlotUnderbarrel = "underbarrel";
+    }
+
+    /// <summary>Shared identifiers.</summary>
+    public static class ArsenalIds
+    {
+        public const string ModId = "modernarsenal";
+
+        public const string ChannelConfig = "modernarsenal-config";
+        public const string ChannelFire = "modernarsenal-fire";
+        public const string ChannelExplosives = "modernarsenal-explosives";
+        public const string ChannelGunsmith = "modernarsenal-gunsmith";
+
+        /// <summary>Item code prefix of guns: "gun-m4a1".</summary>
+        public const string GunCodePrefix = "gun-";
+        /// <summary>Item code prefix of attachments: "attachment-acog".</summary>
+        public const string AttachmentCodePrefix = "attachment-";
+
+        public const string LangAttachErrSlot = "modernarsenal:attach-err-slot";
+        public const string LangAttachErrIncompatible = "modernarsenal:attach-err-incompatible";
+        public const string LangAttachErrOccupied = "modernarsenal:attach-err-occupied";
+    }
+}

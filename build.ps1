@@ -1,0 +1,76 @@
+<#
+.SYNOPSIS
+  Builds Modern Arsenal (Release) and packages dist/modernarsenal_<version>.zip.
+.PARAMETER Install
+  Copy the zip into %APPDATA%\VintagestoryData\Mods (older modernarsenal_*.zip are removed first).
+.PARAMETER Configuration
+  Build configuration (default Release).
+.PARAMETER VintageStoryPath
+  Game install directory (default G:\Games\Vintagestory).
+#>
+param(
+    [switch]$Install,
+    [string]$Configuration = "Release",
+    [string]$VintageStoryPath = "G:\Games\Vintagestory"
+)
+
+$ErrorActionPreference = "Stop"
+$dotnet  = "C:\Program Files\dotnet\dotnet.exe"
+$root    = $PSScriptRoot
+$projDir = Join-Path $root "ModernArsenal"
+$proj    = Join-Path $projDir "ModernArsenal.csproj"
+$outDir  = Join-Path $projDir "bin\$Configuration"
+$distDir = Join-Path $root "dist"
+
+if (-not (Test-Path $dotnet)) { throw "dotnet not found at $dotnet" }
+
+# Version comes from modinfo.json (single source of truth).
+$modinfo = Get-Content (Join-Path $projDir "modinfo.json") -Raw | ConvertFrom-Json
+$version = $modinfo.version
+$modid   = $modinfo.modid
+
+Write-Host "Building $modid $version ($Configuration)..."
+& $dotnet build $proj -c $Configuration -p:VintageStoryPath=$VintageStoryPath --nologo -v minimal
+if ($LASTEXITCODE -ne 0) { throw "Build failed (exit $LASTEXITCODE)" }
+
+# Stage the zip contents: zip root must be the mod root (modinfo.json at the top level).
+$stage = Join-Path $distDir "stage"
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+New-Item -ItemType Directory -Path $stage -Force | Out-Null
+
+Copy-Item (Join-Path $projDir "modinfo.json") $stage
+$icon = Join-Path $projDir "modicon.png"
+if (Test-Path $icon) { Copy-Item $icon $stage }
+Copy-Item (Join-Path $outDir "ModernArsenal.dll") $stage
+$pdb = Join-Path $outDir "ModernArsenal.pdb"
+if (Test-Path $pdb) { Copy-Item $pdb $stage }
+$assets = Join-Path $projDir "assets"
+if (Test-Path $assets) { Copy-Item $assets (Join-Path $stage "assets") -Recurse }
+
+$zipPath = Join-Path $distDir "${modid}_$version.zip"
+if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+
+# Use ZipArchive directly so entry names use forward slashes (Compress-Archive in PS 5.1 writes backslashes).
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    $stageFull = (Resolve-Path $stage).Path.TrimEnd('\')
+    Get-ChildItem $stageFull -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($stageFull.Length + 1).Replace('\', '/')
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal)
+    }
+}
+finally { $zip.Dispose() }
+Remove-Item $stage -Recurse -Force
+
+$sizeKb = [math]::Round((Get-Item $zipPath).Length / 1KB)
+Write-Host "Packaged $zipPath ($sizeKb KB)"
+
+if ($Install) {
+    $modsDir = Join-Path $env:APPDATA "VintagestoryData\Mods"
+    New-Item -ItemType Directory -Path $modsDir -Force | Out-Null
+    Get-ChildItem $modsDir -Filter "${modid}_*.zip" -ErrorAction SilentlyContinue | Remove-Item -Force
+    Copy-Item $zipPath $modsDir
+    Write-Host "Installed to $modsDir"
+}

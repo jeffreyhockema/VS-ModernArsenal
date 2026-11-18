@@ -1,0 +1,167 @@
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using ModernArsenal.Shared;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
+
+namespace ModernArsenal.Gunsmith
+{
+    /// <summary>
+    /// Composite gun + attachment mesh. Called first thing by MAItemFirearm.OnBeforeRender (core), every frame.
+    /// Fast path (no attachments, or attachments unchanged since last frame) is allocation-free.
+    /// Mesh coordinates are shape units / 16; item meshes are NOT centred (origin = shape origin), so a mount point
+    /// (shape units) translates by unit/16 and attachments are authored with their mount origin at (0,0,0).
+    /// </summary>
+    public static class AttachmentRenderer
+    {
+        #pragma warning disable CS0649
+        private sealed class MountFile
+        {
+            public float[] optic, muzzleAttach, underbarrel, magazine;
+        }
+#pragma warning restore CS0649
+
+        private sealed class Entry
+        {
+            public int Generation = -1;
+            public ItemStack A0, A1, A2, A3;
+            public MultiTextureMeshRef Ref;
+        }
+
+        private static readonly ConditionalWeakTable<ItemStack, Entry> entries = new ConditionalWeakTable<ItemStack, Entry>();
+        private static readonly ConditionalWeakTable<ItemStack, Entry>.CreateValueCallback newEntry = _ => new Entry();
+        private static readonly Dictionary<string, MultiTextureMeshRef> cache = new Dictionary<string, MultiTextureMeshRef>();
+        private static readonly Dictionary<string, MountFile> mounts = new Dictionary<string, MountFile>();
+        private static readonly HashSet<string> warned = new HashSet<string>();
+        private static int generation;
+
+        public static void ApplyToRender(ICoreClientAPI capi, ItemStack gun, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo)
+        {
+            if (capi == null || gun?.Attributes == null) return;
+            ITreeAttribute tree = gun.Attributes.GetTreeAttribute(ArsenalAttr.Attach);
+            if (tree == null || tree.Count == 0) return;
+
+            ItemStack a0 = tree.GetItemstack(ArsenalAttr.SlotOptic);
+            ItemStack a1 = tree.GetItemstack(ArsenalAttr.SlotMuzzle);
+            ItemStack a2 = tree.GetItemstack(ArsenalAttr.SlotMagazine);
+            ItemStack a3 = tree.GetItemstack(ArsenalAttr.SlotUnderbarrel);
+            if (a0 == null && a1 == null && a2 == null && a3 == null) return;
+
+            Entry e = entries.GetValue(gun, newEntry);
+            if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3)
+            {
+                // slow path: attachments changed (or first frame for this stack object)
+                e.Generation = generation;
+                e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3;
+
+                string key = gun.Collectible?.Code + "|" + AttachmentUtil.CacheKey(gun);
+                if (!cache.TryGetValue(key, out MultiTextureMeshRef mr))
+                {
+                    mr = Build(capi, gun);
+                    cache[key] = mr; // null is cached too, so a failing build is not retried every frame
+                }
+                e.Ref = mr;
+            }
+
+            if (e.Ref != null) renderinfo.ModelRef = e.Ref;
+        }
+
+        private static MultiTextureMeshRef Build(ICoreClientAPI capi, ItemStack gun)
+        {
+            try
+            {
+                Item gunItem = gun.Item;
+                if (gunItem == null) return null;
+
+                capi.Tesselator.TesselateItem(gunItem, out MeshData gunMesh);
+                if (gunMesh == null) return null;
+                MeshData mesh = gunMesh.Clone();
+
+                MountFile mount = LoadMounts(capi, gunItem);
+                int added = 0;
+                foreach (string slot in ArsenalAttr.Slots)
+                {
+                    ItemStack att = AttachmentUtil.GetAttachment(gun, slot, capi.World);
+                    Item attItem = att?.Item;
+                    if (attItem == null) continue;
+
+                    float[] p = MountFor(mount, slot);
+                    if (p == null || p.Length < 3)
+                    {
+                        WarnOnce(capi, gunItem.Code + "/" + slot, "Gunsmith: no mount point for slot " + slot + " on " + gunItem.Code + ", attachment not drawn.");
+                        continue;
+                    }
+
+                    capi.Tesselator.TesselateItem(attItem, out MeshData attMesh);
+                    if (attMesh == null)
+                    {
+                        WarnOnce(capi, attItem.Code.ToString(), "Gunsmith: could not tesselate " + attItem.Code + ".");
+                        continue;
+                    }
+                    MeshData am = attMesh.Clone();
+                    am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);
+                    mesh.AddMeshData(am);
+                    added++;
+                }
+
+                if (added == 0) return null; // nothing to draw: keep the vanilla gun mesh
+                return capi.Render.UploadMultiTextureMesh(mesh);
+            }
+            catch (System.Exception ex)
+            {
+                WarnOnce(capi, "build:" + gun.Collectible?.Code, "Gunsmith: composite mesh failed for " + gun.Collectible?.Code + ": " + ex.Message);
+                return null;
+            }
+        }
+
+        private static float[] MountFor(MountFile m, string slot)
+        {
+            if (m == null) return null;
+            switch (slot)
+            {
+                case ArsenalAttr.SlotOptic: return m.optic;
+                case ArsenalAttr.SlotMuzzle: return m.muzzleAttach;
+                case ArsenalAttr.SlotMagazine: return m.magazine;
+                case ArsenalAttr.SlotUnderbarrel: return m.underbarrel;
+            }
+            return null;
+        }
+
+        private static MountFile LoadMounts(ICoreClientAPI capi, Item gunItem)
+        {
+            string path = gunItem.Code.Path;
+            if (path.StartsWith(ArsenalIds.GunCodePrefix)) path = path.Substring(ArsenalIds.GunCodePrefix.Length);
+            if (mounts.TryGetValue(path, out MountFile cached)) return cached;
+
+            MountFile mf = null;
+            try
+            {
+                IAsset asset = capi.Assets.TryGet(new AssetLocation(ArsenalIds.ModId, "config/mountpoints/" + path + ".json"));
+                mf = asset?.ToObject<MountFile>();
+            }
+            catch (System.Exception ex)
+            {
+                WarnOnce(capi, "mp:" + path, "Gunsmith: bad mount point file for " + path + ": " + ex.Message);
+            }
+            if (mf == null) WarnOnce(capi, "mp:" + path, "Gunsmith: no mount point file for " + path + ".");
+            mounts[path] = mf;
+            return mf;
+        }
+
+        private static void WarnOnce(ICoreClientAPI capi, string key, string msg)
+        {
+            if (warned.Add(key)) capi.Logger.Debug(msg);
+        }
+
+        /// <summary>Dispose cached mesh refs (module Dispose, LeaveWorld, texture/shape reload).</summary>
+        public static void Dispose()
+        {
+            foreach (MultiTextureMeshRef r in cache.Values) r?.Dispose();
+            cache.Clear();
+            mounts.Clear();
+            warned.Clear();
+            generation++; // invalidates every per-stack Entry
+        }
+    }
+}

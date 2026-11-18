@@ -1,0 +1,26 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-*",
+		"name": "metal",
+		"allowedVariants": [
+			"steel"
+		]
+	},
+	"pattern": [
+		[
+			"###########",
+			"###########"
+		],
+		[
+			"###########",
+			"___________"
+		]
+	],
+	"name": "gunpart-launchtube",
+	"code": "gunpart-launchtube-{metal}",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-launchtube-{metal}"
+	}
+}

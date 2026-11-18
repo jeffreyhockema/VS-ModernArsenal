@@ -1,0 +1,43 @@
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Server;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Explosives
+{
+    /// <summary>Registers MAItemGrenade, MAEntityRocket, MAEntityGrenade and the modernarsenal-explosives channel (flashbang effect).</summary>
+    public class ExplosivesModule : IArsenalModule
+    {
+        private FlashEffect flash;
+        private bool serverSide;
+
+        public void Start(ICoreAPI api)
+        {
+            api.RegisterItemClass("MAItemGrenade", typeof(MAItemGrenade));
+            api.RegisterEntity("MAEntityRocket", typeof(MAEntityRocket));
+            api.RegisterEntity("MAEntityGrenade", typeof(MAEntityGrenade));
+            api.Network.RegisterChannel(ArsenalIds.ChannelExplosives).RegisterMessageType<FlashPacket>();
+        }
+
+        public void StartServerSide(ICoreServerAPI sapi)
+        {
+            serverSide = true;
+            // Nothing to hook: the server pushes FlashPackets from Flashbang.Detonate.
+        }
+
+        public void StartClientSide(ICoreClientAPI capi)
+        {
+            flash = new FlashEffect(capi);
+            capi.Network.GetChannel(ArsenalIds.ChannelExplosives)
+                .SetMessageHandler<FlashPacket>(p => flash?.Trigger(p.Intensity, p.Duration));
+        }
+
+        public void Dispose()
+        {
+            flash?.Dispose();
+            flash = null;
+            if (serverSide) Flashbang.Dispose();
+            GrenadeProps.ClearCache();
+        }
+    }
+}

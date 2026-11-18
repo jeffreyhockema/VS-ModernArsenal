@@ -1,0 +1,106 @@
+{
+	"code": "attachment-foregrip",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/attachment/foregrip"
+	},
+	"attributes": {
+		"attachment": {
+			"slot": "underbarrel",
+			"compatible": [
+				"smg",
+				"rifle",
+				"lmg",
+				"shotgun"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 0.9,
+			"adsSpreadMult": 1,
+			"recoilMult": 0.75,
+			"magMult": 1,
+			"noiseMult": 1,
+			"damageMult": 1,
+			"rangeMult": 1,
+			"adsTimeMult": 1,
+			"suppressed": false,
+			"laser": false
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 170,
+			"y": -22,
+			"z": 0
+		},
+		"origin": {
+			"x": 0,
+			"y": -0.115,
+			"z": 0.013
+		},
+		"scale": 6.958
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.12,
+			"y": 0.07,
+			"z": 0.059
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0,
+			"y": -0.115,
+			"z": 0.013
+		},
+		"scale": 1.084
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0,
+			"y": -0.115,
+			"z": 0.063
+		},
+		"scale": 3.2
+	},
+	"textures": {
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/attachment/knurl"
+		},
+		"polymer-black": {
+			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"rubber-grip": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		}
+	}
+}

@@ -1,0 +1,87 @@
+// Merges transforms into item/block JSON (idempotent, repeatable).
+//  - guns:  config/mountpoints/<id>.json "transforms" -> itemtypes/gun/<id>.json (gui/tpHand/ground)
+//  - misc:  docs/transforms-misc.json -> attachment, ammo, grenade, gunpart, gunkit (ByType maps for variant items)
+// fpHandTransform is obsolete in 1.22 (first person uses tpHandTransform), so it is removed.
+// guns also lose heldTpUseAnimation (core suppresses it). Output keeps tab indentation like the other generated JSON.
+const fs = require('fs'), path = require('path');
+const A = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal');
+const misc = require(path.resolve(__dirname, '..', '..', 'docs', 'transforms-misc.json'));
+const rd = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const wr = (p, o) => fs.writeFileSync(p, JSON.stringify(o, null, '\t') + '\n');
+const v3 = (v) => Array.isArray(v) ? { x: v[0], y: v[1], z: v[2] } : v;
+function norm(t) {
+  const o = {};
+  if (t.translation) o.translation = v3(t.translation);
+  if (t.rotation) o.rotation = v3(t.rotation);
+  if (t.origin) o.origin = v3(t.origin);
+  if (t.scale !== undefined) o.scale = t.scale;
+  return o;
+}
+const KEYS = ['guiTransform', 'tpHandTransform', 'groundTransform'];
+function strip(o) { delete o.fpHandTransform; for (const k of KEYS) { delete o[k]; delete o[k + 'ByType']; } }
+
+// guns. The mount point files are written by tools/shapepreview/derive-transforms.js (derived from the VS render math).
+// Besides the transforms they carry the hold animation (driven by code, so the vanilla held-anim keys are removed: vanilla
+// stops those whenever LMB/RMB is down, which would drop the gun while firing/aiming) and the ADS view-model offsets.
+for (const f of fs.readdirSync(path.join(A, 'itemtypes/gun'))) {
+  const id = f.replace(/\.json$/, '');
+  const mp = rd(path.join(A, 'config/mountpoints', id + '.json'));
+  const p = path.join(A, 'itemtypes/gun', f), o = rd(p);
+  strip(o); delete o.heldTpUseAnimation; delete o.heldTpIdleAnimation; delete o.heldRightReadyAnimation; delete o.heldRightTpIdleAnimation;
+  for (const k of KEYS) o[k] = norm(mp.transforms[k]);
+  o.attributes = o.attributes || {};
+  o.attributes.heldItemPitchFollow = 1; // the gun follows the camera pitch exactly (vanilla default 0.75)
+  const fa = o.attributes.firearm || (o.attributes.firearm = {});
+  if (mp.holdAnimation) fa.holdAnimation = mp.holdAnimation;
+  if (mp.viewModel) fa.viewModel = Object.assign({}, fa.viewModel || {}, mp.viewModel);
+  wr(p, o);
+}
+// misc: item file -> { codeSuffix -> shape key }
+function apply(file, mapping) {
+  const p = path.join(A, 'itemtypes', file), o = rd(p);
+  strip(o);
+  // the misc transforms are derived for the default "helditemready" hand pose
+  delete o.heldTpIdleAnimation; delete o.heldRightReadyAnimation; delete o.heldRightTpIdleAnimation;
+  const entries = Object.entries(mapping);
+  if (entries.length === 1 && entries[0][0] === '') {
+    const m = misc[entries[0][1]];
+    for (const k of KEYS) o[k] = norm(m[k]);
+  } else {
+    for (const k of KEYS) {
+      const bt = {};
+      for (const [code, shape] of entries) bt[o.code + '-' + code] = norm(misc[shape][k]);
+      o[k + 'ByType'] = bt;
+    }
+  }
+  wr(p, o);
+}
+for (const a of ['acog', 'extmag', 'foregrip', 'laser', 'reddot', 'scope', 'suppressor']) apply('attachment/' + a + '.json', { '': 'item/attachment/' + a });
+apply('ammo.json', Object.fromEntries(['556', '9mm', '45acp', '50ae', '762x39', '762x51', '12ga', '50bmg', 'rocket'].map((c) => [c, 'item/ammo/' + c])));
+apply('grenade.json', { frag: 'item/grenade/frag', flash: 'item/grenade/flash' });
+apply('gunkit.json', { '': 'item/gunkit' });
+const gp = rd(path.join(A, 'itemtypes/gunpart.json'));
+apply('gunpart.json', Object.fromEntries(gp.variantgroups[0].states.map((s) => [s, 'item/gunpart/' + s.replace(/-(iron|steel)$/, '')])));
+// bench: block, only drop obsolete fp key (it has its own tpHandTransform)
+{ const p = path.join(A, 'blocktypes/gunsmithbench.json'), o = rd(p); delete o.fpHandTransform; wr(p, o); }
+
+// ---- textures blocks: copy each shape's texture map into item "textures"/"texturesByType" and entity client.textures ----
+// (VS falls back to shape.textures, but declaring them makes the atlas stitch them at load and is what vanilla items do)
+const shapeTex = (base) => { const s = rd(path.join(A, 'shapes', base.replace(/^modernarsenal:/, '') + '.json')); const o = {}; for (const [k, v] of Object.entries(s.textures || {})) o[k] = { base: v }; return o; };
+function itemTextures(file) {
+  const p = path.join(A, 'itemtypes', file), o = rd(p);
+  delete o.textures; delete o.texturesByType;
+  const groups = o.variantgroups || [];
+  let combos = [{ code: o.code, vars: {} }];
+  for (const g of groups) combos = combos.flatMap((c) => g.states.map((s) => ({ code: c.code + '-' + s, vars: { ...c.vars, [g.code]: s } })));
+  const shapeFor = (c) => { const sh = o.shape || (o.shapeByType && o.shapeByType[c.code]); return sh.base.replace(/\{(\w+)\}/g, (m, k) => c.vars[k]); };
+  const per = combos.map((c) => [c.code, shapeTex(shapeFor(c))]);
+  if (per.length === 1) o.textures = per[0][1];
+  else { const first = JSON.stringify(per[0][1]); if (per.every((x) => JSON.stringify(x[1]) === first)) o.textures = per[0][1]; else o.texturesByType = Object.fromEntries(per); }
+  wr(p, o);
+}
+const walkItems = (d) => { for (const e of fs.readdirSync(path.join(A, 'itemtypes', d), { withFileTypes: true })) { if (e.isDirectory()) walkItems(path.join(d, e.name)); else itemTextures(path.join(d, e.name)); } };
+walkItems('');
+for (const [f, shape] of [['rocket', 'entity/rocket'], ['grenade-frag', 'item/grenade/frag'], ['grenade-flash', 'item/grenade/flash']]) {
+  const p = path.join(A, 'entities', f + '.json'), o = rd(p); o.client.textures = shapeTex('modernarsenal:' + shape); wr(p, o);
+}
+console.log('transforms + textures merged');

@@ -1,0 +1,111 @@
+using ProtoBuf;
+
+namespace ModernArsenal.Firearms.Net
+{
+    // All packets travel on channel "modernarsenal-fire" (ArsenalIds.ChannelFire). Vec3d is not a proto type, so positions are
+    // flattened into doubles / float arrays. Every packet has an explicit public parameterless constructor (protobuf-net).
+
+    /// <summary>Client -> server: one trigger pull (one round; shotguns carry one direction per pellet).</summary>
+    [ProtoContract]
+    public class FirePacket
+    {
+        /// <summary>Client shot sequence number; the server echoes the last processed one in the stack attribute ma:seq.</summary>
+        [ProtoMember(1)] public int Seq;
+        /// <summary>Ray origin (the client's eye position).</summary>
+        [ProtoMember(2)] public double OriginX;
+        [ProtoMember(3)] public double OriginY;
+        [ProtoMember(4)] public double OriginZ;
+        /// <summary>Normalized directions after spread, xyz triplets (pellets * 3 floats).</summary>
+        [ProtoMember(5)] public float[] Dirs;
+        [ProtoMember(6)] public bool Ads;
+        /// <summary>Active hotbar slot number when the shot was fired (guards against slot races).</summary>
+        [ProtoMember(7)] public int HotbarSlot;
+
+        public FirePacket() { }
+    }
+
+    public enum GunAction
+    {
+        Reload = 1,
+        Unjam = 2,
+        FireMode = 3,
+        Ads = 4,
+        CancelReload = 5,
+    }
+
+    /// <summary>Client -> server: non-firing gun actions.</summary>
+    [ProtoContract]
+    public class GunActionPacket
+    {
+        [ProtoMember(1)] public int Action;
+        /// <summary>FireMode: requested mode index. Ads: 1 = aiming, 0 = not.</summary>
+        [ProtoMember(2)] public int Value;
+        [ProtoMember(3)] public int HotbarSlot;
+
+        public GunActionPacket() { }
+    }
+
+    public enum GunEvent
+    {
+        ReloadStart = 1,
+        ReloadDone = 2,
+        ReloadCancel = 3,
+        ShellLoaded = 4,
+        Jammed = 5,
+        UnjamStart = 6,
+        UnjamDone = 7,
+        /// <summary>A shot was refused (no ammo / jammed / broken / rate). Lets the client resync its prediction.</summary>
+        ShotRejected = 8,
+        Broken = 9,
+    }
+
+    /// <summary>Server -> shooter: authoritative state transitions the client mirrors for visuals/HUD.</summary>
+    [ProtoContract]
+    public class GunEventPacket
+    {
+        [ProtoMember(1)] public int Event;
+        /// <summary>Seconds (ReloadStart: per magazine or per shell; UnjamStart: unjam time).</summary>
+        [ProtoMember(2)] public float Duration;
+        [ProtoMember(3)] public int HotbarSlot;
+
+        public GunEventPacket() { }
+    }
+
+    /// <summary>Server -> shooter: one of the shooter's rounds damaged something.</summary>
+    [ProtoContract]
+    public class HitConfirmPacket
+    {
+        [ProtoMember(1)] public bool Headshot;
+        [ProtoMember(2)] public bool Kill;
+
+        public HitConfirmPacket() { }
+    }
+
+    public enum ShotHitType : byte
+    {
+        None = 0,
+        Block = 1,
+        Entity = 2,
+    }
+
+    /// <summary>Server -> other nearby clients: draw another player's shot (muzzle flash, tracer, impacts, casing).</summary>
+    [ProtoContract]
+    public class ShotFxPacket
+    {
+        [ProtoMember(1)] public long ShooterId;
+        /// <summary>Item id of the gun (mount points, casing type).</summary>
+        [ProtoMember(2)] public int ItemId;
+        [ProtoMember(3)] public double OriginX;
+        [ProtoMember(4)] public double OriginY;
+        [ProtoMember(5)] public double OriginZ;
+        /// <summary>Hit / end positions, xyz triplets per pellet (relative to the origin, to keep floats precise).</summary>
+        [ProtoMember(6)] public float[] Ends;
+        /// <summary>ShotHitType per pellet.</summary>
+        [ProtoMember(7)] public byte[] HitTypes;
+        [ProtoMember(8)] public bool Suppressed;
+        /// <summary>True for launchers (no tracer/casing; muzzle smoke instead).</summary>
+        [ProtoMember(9)] public bool Projectile;
+
+        public ShotFxPacket() { }
+    }
+}

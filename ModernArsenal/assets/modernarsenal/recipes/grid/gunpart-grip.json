@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "PL,P_",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:leather-*"
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-grip",
+		"quantity": 1
+	}
+}

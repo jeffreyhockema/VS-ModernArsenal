@@ -1,0 +1,567 @@
+// Generator for non-gun item shapes (attachments, ammo, grenades, rocket, gunparts, gunkit, bench). Run: node tools/modelgen-misc.js
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const OUT = path.join(ROOT, 'ModernArsenal/assets/modernarsenal/shapes');
+const r3 = v => Math.round(v * 1000) / 1000;
+const FACES = ['north', 'east', 'south', 'west', 'up', 'down'];
+
+// Detail textures (written by tools/texgen-misc.js). mode: stretch = whole PNG over each face; tile = k texels per unit
+const TD = {
+  lens: { p: 'modernarsenal:item/attachment/lens', m: 's' }, reddotlens: { p: 'modernarsenal:item/attachment/reddotlens', m: 's' },
+  fibre: { p: 'modernarsenal:item/attachment/fibre', m: 's' }, turret: { p: 'modernarsenal:item/attachment/turret', m: 't', k: 8 },
+  knurl: { p: 'modernarsenal:item/attachment/knurl', m: 't', k: 8 }, supp: { p: 'modernarsenal:item/attachment/suppressor', m: 't', k: 5 },
+  case: { p: 'modernarsenal:item/ammo/case', m: 's' }, jacket: { p: 'modernarsenal:item/ammo/jacket', m: 's' }, leadj: { p: 'modernarsenal:item/ammo/lead', m: 's' },
+  headstamp: { p: 'modernarsenal:item/ammo/headstamp', m: 's' }, shell: { p: 'modernarsenal:item/ammo/shell', m: 's' }, shellbase: { p: 'modernarsenal:item/ammo/shellbase', m: 's' },
+  frag: { p: 'modernarsenal:item/grenade/frag', m: 't', k: 6 }, flash: { p: 'modernarsenal:item/grenade/flash', m: 't', k: 6 }, metalx: { p: 'modernarsenal:item/grenade/metal', m: 's' },
+  warhead: { p: 'modernarsenal:item/misc/warhead', m: 't', k: 5 }, band: { p: 'modernarsenal:item/misc/band', m: 's' }, cloth: { p: 'modernarsenal:item/misc/cloth', m: 't', k: 6 },
+  detail: { p: 'modernarsenal:block/gunsmithbench/detail', m: 's' }
+};
+class Shape {
+  constructor(size, bench) { this.size = size; this.bench = bench; this.els = []; this.tex = {}; this.sx = 0; this.sy = 0; this.sz = 0; this.map = {}; this.nameMap = []; }
+  box(name, f, t, tex, rot) {
+    const off = [this.sx, this.sy, this.sz];
+    const from = [0, 1, 2].map(i => Math.min(f[i], t[i]) + off[i]);
+    const to = [0, 1, 2].map(i => Math.max(f[i], t[i]) + off[i]);
+    for (const [re, to2] of this.nameMap) if (re.test(name)) { tex = to2; break; }
+    if (this.map[tex]) tex = this.map[tex];
+    this.tex[tex] = true;
+    const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+    const dims = { north: [d[0], d[1]], south: [d[0], d[1]], east: [d[2], d[1]], west: [d[2], d[1]], up: [d[0], d[2]], down: [d[0], d[2]] };
+    const faces = {};
+    const S = this.size, td = TD[tex];
+    for (const k of FACES) {
+      let [w, h] = dims[k]; let uv;
+      if (td && td.m === 's') uv = [0, 0, S, S];
+      else if (td) { const kk = td.k; w = Math.min(Math.max(w * kk, 1), S); h = Math.min(Math.max(h * kk, 1), S); uv = [0, 0, w, h]; }
+      else {
+        w = Math.min(Math.max(w, 0.1), S); h = Math.min(Math.max(h, 0.1), S);
+        let ox = 0, oy = 0;
+        if (!this.bench) { const hh = this.hash(name + k); ox = (hh % 1000) / 1000 * (S - w); oy = ((hh >> 10) % 1000) / 1000 * (S - h); }
+        uv = [ox, oy, ox + w, oy + h];
+      }
+      faces[k] = { texture: '#' + tex, uv: uv.map(r3) };
+    }
+    const el = { name, from: from.map(r3), to: to.map(r3), faces };
+    if (rot) {
+      const o = rot.o ? [rot.o[0] + off[0], rot.o[1] + off[1], rot.o[2] + off[2]] : [0, 1, 2].map(i => (from[i] + to[i]) / 2);
+      el.rotationOrigin = o.map(r3);
+      el['rotation' + rot.axis.toUpperCase()] = rot.a;
+    }
+    this.els.push(el); return this;
+  }
+  hash(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+  // axis-aligned stepped octagon cylinder along axis (3 overlapping cuboids); start = centre of start face; sq = plain square prism
+  cyl(axis, name, start, len, r, tex, sq) {
+    const [x, y, z] = start;
+    const ins = Math.min(0.03, Math.abs(len) / 8);
+    const mk = (n, ha, hb, i0) => { // ha, hb = half extents on the two perpendicular axes; i0 = inset at both ends along the axis (avoids coplanar end caps / z-fighting)
+      const L0 = i0, L1 = len - i0; let f, t;
+      if (axis === 'x') { f = [x + L0, y - ha, z - hb]; t = [x + L1, y + ha, z + hb]; }
+      else if (axis === 'y') { f = [x - ha, y + L0, z - hb]; t = [x + ha, y + L1, z + hb]; }
+      else { f = [x - ha, y - hb, z + L0]; t = [x + ha, y + hb, z + L1]; }
+      this.box(n, f, t, tex);
+    };
+    if (sq || r < 0.35) { mk(name, r * (sq ? 1 : 0.9), r * (sq ? 1 : 0.9), 0); return this; }
+    mk(name, r, r * 0.42, 0); mk(name + '_b', r * 0.42, r, ins); mk(name + '_c', r * 0.7, r * 0.7, ins * 2);
+    return this;
+  }
+  json() {
+    const textures = {};
+    for (const k of Object.keys(this.tex)) textures[k] = TD[k] ? TD[k].p : (this.bench ? 'modernarsenal:block/gunsmithbench/' + k : 'modernarsenal:item/gun/mat/' + k);
+    if (this.bench) textures.particle = textures.side || Object.values(textures)[0];
+    return { textureWidth: this.size, textureHeight: this.size, textures, elements: this.els };
+  }
+}
+// Z-fight resolver: when two elements have same-facing faces in the same plane that overlap, pull the thicker element's face
+// inward by 0.03 u (the thin detail then stands proud) and repeat until no coplanar overlaps remain.
+function dezfight(els) {
+  const DIRS = [['east', 0, 1], ['west', 0, -1], ['up', 1, 1], ['down', 1, -1], ['south', 2, 1], ['north', 2, -1]];
+  for (let pass = 0; pass < 12; pass++) {
+    let changed = false;
+    for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+      const a = els[i], b = els[j];
+      for (const [, ax, sg] of DIRS) {
+        const pa = sg > 0 ? a.to[ax] : a.from[ax], pb = sg > 0 ? b.to[ax] : b.from[ax];
+        if (Math.abs(pa - pb) > 0.004) continue;
+        let area = 1; for (let k = 0; k < 3; k++) if (k !== ax) area *= Math.max(0, Math.min(a.to[k], b.to[k]) - Math.max(a.from[k], b.from[k]));
+        if (area < 0.0025) continue;
+        const ta = a.to[ax] - a.from[ax], tb = b.to[ax] - b.from[ax];
+        const t = ta >= tb ? a : b, tt = Math.max(ta, tb);
+        if (tt < 0.08) continue;
+        if (sg > 0) t.to[ax] = r3(t.to[ax] - 0.03); else t.from[ax] = r3(t.from[ax] + 0.03);
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+}
+function save(rel, shape) {
+  dezfight(shape.els);
+  const p = path.join(OUT, rel + '.json'); fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(shape.json(), null, 1)); console.log(rel, shape.els.length);
+}
+const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 'reddotlens'], [/^lens_(front|rear|loose)$/, 'lens'], [/^fibre$/, 'fibre'], [/^turret.*cap$|^zoom_ring$|^battery_cap$|^clamp_bolt$/, 'knurl'], [/^turret/, 'turret']]; return s; };
+
+// ===== ATTACHMENTS (real sizes at 32 u = 1 m; mount origins: optics bottom-centre, suppressor rear-centre, foregrip/laser/extmag top-centre) =====
+{ // red dot (Aimpoint/EOTech class): 2.5 u long (8 cm), 1.75 u tall incl. mount, 1.25 u wide; lens axis y=1.1
+  const s = S(); s.map = { 'black-paint': 'supp' };
+  s.box('base', [-1.25, 0, -0.75], [1.25, 0.5, 0.75], 'black-paint');
+  s.box('base_notch', [-0.75, 0, -0.85], [0.75, 0.4, 0.85], 'black-paint');
+  s.cyl('z', 'clamp_knob', [-0.5, 0.25, 0.7], 0.6, 0.35, 'knurl');
+  s.box('clamp_lever', [-0.75, 0.0, 0.7], [-0.25, 0.25, 1.2], 'gunmetal');
+  s.box('body', [-1.25, 0.5, -0.5], [0.75, 1.5, 0.5], 'black-paint');
+  s.box('hood_top', [0.25, 1.25, -0.6], [1.25, 1.75, 0.6], 'black-paint');
+  s.box('hood_l', [0.5, 0.5, -0.6], [1.25, 1.5, -0.4], 'black-paint');
+  s.box('hood_r', [0.5, 0.5, 0.4], [1.25, 1.5, 0.6], 'black-paint');
+  s.box('lens_red', [0.75, 0.65, -0.4], [0.85, 1.35, 0.4], 'glass-red');
+  s.box('eyering', [-1.5, 0.5, -0.5], [-1.0, 1.5, 0.5], 'black-paint');
+  s.box('lens_rear', [-1.55, 0.65, -0.35], [-1.5, 1.35, 0.35], 'glass-lens');
+  s.cyl('y', 'turret_top', [-0.25, 1.25, 0], 0.75, 0.25, 'gunmetal');
+  s.cyl('y', 'turret_top_cap', [-0.25, 1.9, 0], 0.15, 0.28, 'knurl');
+  s.cyl('z', 'turret_side', [-0.25, 1.0, 0.4], 0.6, 0.25, 'gunmetal');
+  s.cyl('z', 'turret_side_cap', [-0.25, 1.0, 0.95], 0.15, 0.28, 'knurl');
+  s.box('battery_cap', [-0.9, 1.5, -0.25], [-0.5, 1.7, 0.25], 'gunmetal');
+  save('item/attachment/reddot', s);
+}
+{ // ACOG TA31: 4.75 u long (15 cm), 46 mm objective; lens axis y=1.25
+  const s = S(); s.map = { 'black-paint': 'supp' };
+  s.box('mount_base', [-2.0, 0, -0.6], [2.0, 0.5, 0.6], 'black-paint');
+  s.box('mount_notch', [-1.0, 0, -0.75], [1.0, 0.4, 0.75], 'black-paint');
+  s.cyl('z', 'clamp_knob', [-1.5, 0.25, 0.55], 0.55, 0.3, 'knurl');
+  s.box('clamp_lever', [-1.0, 0.1, 0.55], [0.25, 0.4, 1.05], 'gunmetal');
+  s.box('riser', [-1.75, 0.4, -0.5], [1.75, 0.85, 0.5], 'black-paint');
+  s.box('rear_mount', [-2.4, 0.4, -0.4], [-1.75, 1.0, 0.4], 'black-paint');
+  s.cyl('x', 'tube', [-1.9, 1.25, 0], 3.7, 0.55, 'black-paint');
+  s.cyl('x', 'bell_front', [1.5, 1.25, 0], 0.9, 0.75, 'black-paint');
+  s.cyl('x', 'bell_lip', [2.25, 1.25, 0], 0.2, 0.82, 'gunmetal');
+  s.cyl('x', 'lens_front', [2.4, 1.25, 0], 0.07, 0.62, 'glass-lens', true);
+  s.cyl('x', 'eyepiece', [-2.4, 1.25, 0], 0.7, 0.6, 'rubber-grip');
+  s.cyl('x', 'eyepiece_step', [-1.9, 1.25, 0], 0.4, 0.68, 'black-paint');
+  s.cyl('x', 'lens_rear', [-2.45, 1.25, 0], 0.06, 0.42, 'glass-lens', true);
+  s.box('top_housing', [-1.5, 1.65, -0.35], [1.25, 2.0, 0.35], 'black-paint');
+  s.box('fibre', [-1.25, 1.95, -0.2], [1.0, 2.15, 0.2], 'fibre');
+  s.box('fibre_cap', [1.0, 1.7, -0.25], [1.4, 2.1, 0.25], 'fibre');
+  s.cyl('y', 'turret_top', [-0.25, 1.65, 0], 0.6, 0.3, 'gunmetal');
+  s.cyl('y', 'turret_top_cap', [-0.25, 2.2, 0], 0.15, 0.33, 'knurl');
+  s.cyl('z', 'turret_side', [-0.25, 1.25, 0.45], 0.6, 0.3, 'gunmetal');
+  s.cyl('z', 'turret_side_cap', [-0.25, 1.25, 1.0], 0.15, 0.33, 'knurl');
+  save('item/attachment/acog', s);
+}
+{ // long-range scope: 10.5 u (33 cm), 30 mm tube (r 0.5), objective r 0.8, ocular r 0.65; axis y=1.5
+  const s = S(); s.map = { 'black-paint': 'supp' };
+  s.box('base_rail', [-3.25, 0, -0.7], [3.25, 0.5, 0.7], 'black-paint');
+  s.box('ring_a', [-3.25, 0, -0.75], [-2.25, 2.25, 0.75], 'black-paint');
+  s.box('ring_b', [2.25, 0, -0.75], [3.25, 2.25, 0.75], 'black-paint');
+  s.cyl('z', 'ring_a_screw', [-2.75, 0.9, 0.7], 0.35, 0.22, 'knurl');
+  s.cyl('z', 'ring_b_screw', [2.75, 0.9, 0.7], 0.35, 0.22, 'knurl');
+  s.cyl('x', 'tube', [-3.6, 1.5, 0], 7.0, 0.5, 'black-paint');
+  s.cyl('x', 'bell_a', [2.6, 1.5, 0], 0.7, 0.65, 'black-paint');
+  s.cyl('x', 'bell_b', [3.2, 1.5, 0], 1.8, 0.8, 'black-paint');
+  s.cyl('x', 'bell_lip', [4.8, 1.5, 0], 0.25, 0.86, 'gunmetal');
+  s.cyl('x', 'lens_front', [5.0, 1.5, 0], 0.08, 0.7, 'glass-lens', true);
+  s.cyl('x', 'ocular', [-4.9, 1.5, 0], 1.4, 0.65, 'black-paint');
+  s.cyl('x', 'ocular_rubber', [-5.25, 1.5, 0], 0.4, 0.72, 'rubber-grip');
+  s.cyl('x', 'lens_rear', [-5.3, 1.5, 0], 0.07, 0.5, 'glass-lens', true);
+  s.cyl('x', 'zoom_ring', [-3.5, 1.5, 0], 1.0, 0.62, 'knurl');
+  s.cyl('x', 'ocular_step', [-3.9, 1.5, 0], 0.4, 0.58, 'gunmetal');
+  s.cyl('y', 'turret_elev', [0.25, 1.9, 0], 0.5, 0.35, 'gunmetal');
+  s.cyl('y', 'turret_elev_cap', [0.25, 2.4, 0], 0.25, 0.3, 'knurl');
+  s.cyl('z', 'turret_wind', [0.25, 1.5, 0.4], 0.6, 0.35, 'gunmetal');
+  s.cyl('z', 'turret_wind_cap', [0.25, 1.5, 1.0], 0.25, 0.3, 'knurl');
+  s.cyl('z', 'parallax', [1.25, 1.5, -1.0], 0.6, 0.3, 'gunmetal');
+  save('item/attachment/scope', s);
+}
+{ // suppressor: rear-centre, +X; 5 u long (16 cm), 1.2 u diameter
+  const s = S(); s.map = { 'black-paint': 'supp' };
+  s.cyl('x', 'mount', [0, 0, 0], 0.6, 0.45, 'steel-worn');
+  s.cyl('x', 'rear_ring', [0.5, 0, 0], 0.5, 0.65, 'black-paint');
+  s.cyl('x', 'body', [1.0, 0, 0], 3.5, 0.6, 'black-paint');
+  s.cyl('x', 'band_a', [1.9, 0, 0], 0.15, 0.63, 'knurled');
+  s.cyl('x', 'band_b', [2.9, 0, 0], 0.15, 0.63, 'knurled');
+  s.cyl('x', 'band_c', [3.7, 0, 0], 0.15, 0.63, 'knurled');
+  s.cyl('x', 'end_ring', [4.4, 0, 0], 0.3, 0.64, 'black-paint');
+  s.cyl('x', 'end_cap', [4.5, 0, 0], 0.5, 0.52, 'steel-worn');
+  s.box('wrench_flat_a', [4.6, -0.3, -0.6], [5.0, 0.3, 0.6], 'steel-worn');
+  s.box('wrench_flat_b', [4.6, -0.6, -0.3], [5.0, 0.6, 0.3], 'steel-worn');
+  s.cyl('x', 'bore', [4.95, 0, 0], 0.07, 0.25, 'black-paint', true);
+  save('item/attachment/suppressor', s);
+}
+{ // vertical foregrip: top-centre, -Y; 3.5 u (11 cm) tall, 1 u thick
+  const s = S();
+  s.box('clamp', [-0.75, -0.5, -0.6], [0.75, 0, 0.6], 'black-paint');
+  s.cyl('z', 'clamp_knob', [0, -0.25, 0.5], 0.5, 0.3, 'knurl');
+  s.box('clamp_foot', [-0.6, -0.65, -0.45], [0.6, -0.4, 0.45], 'black-paint');
+  s.box('neck', [-0.4, -1.0, -0.4], [0.4, -0.55, 0.4], 'polymer-black');
+  const w = [0.5, 0.4, 0.5, 0.4, 0.5, 0.4];
+  w.forEach((h, i) => s.box('grip' + i, [-h, -1.0 - (i + 1) * 0.4, -h], [h, -1.0 - i * 0.4 + 0.05, h], 'rubber-grip'));
+  s.box('cap', [-0.55, -3.7, -0.55], [0.55, -3.35, 0.55], 'polymer-black');
+  s.box('front_groove', [0.45, -3.0, -0.3], [0.6, -1.2, 0.3], 'polymer-black');
+  save('item/attachment/foregrip', s);
+}
+{ // laser / light module: top-centre, -Y; 2 u (6 cm) long, 1.5 u tall incl. clamp
+  const s = S(); s.map = { 'black-paint': 'supp' };
+  s.box('clamp', [-0.9, -0.5, -0.55], [0.9, 0, 0.55], 'black-paint');
+  s.cyl('z', 'clamp_knob', [0.25, -0.25, 0.5], 0.5, 0.25, 'knurl');
+  s.box('body', [-1.0, -1.5, -0.45], [1.0, -0.4, 0.45], 'black-paint');
+  s.box('front_cap', [1.0, -1.35, -0.4], [1.25, -0.55, 0.4], 'gunmetal');
+  s.box('emitter', [1.25, -1.1, -0.2], [1.3, -0.7, 0.2], 'glass-red');
+  s.box('emitter_ir', [1.2, -1.35, 0.1], [1.3, -1.15, 0.35], 'glass-lens');
+  s.box('switch', [-0.6, -1.0, 0.4], [0.0, -0.7, 0.65], 'orange-tip');
+  s.box('battery_cap', [-1.25, -1.3, -0.35], [-0.95, -0.6, 0.35], 'knurl');
+  s.box('adjust', [0.25, -1.6, -0.2], [0.7, -1.3, 0.2], 'gunmetal');
+  save('item/attachment/laser', s);
+}
+{ // generic extended magazine: top-centre, -Y; flush solid top face at y=0 (2.2 x 1.3 u), 7.5 u long
+  const s = S();
+  s.box('lips', [-1.1, -0.5, -0.65], [1.1, 0, 0.65], 'black-paint');
+  s.box('body_a', [-1.1, -3.0, -0.65], [1.1, -0.4, 0.65], 'polymer-black');
+  s.box('body_b', [-1.0, -5.2, -0.65], [1.2, -2.8, 0.65], 'polymer-black');
+  s.box('body_c', [-0.9, -7.0, -0.65], [1.3, -5.0, 0.65], 'polymer-black');
+  for (let i = 0; i < 5; i++) s.box('rib' + i, [-1.1 + i * 0.1 - 0.05, -1.0 - i * 1.2, 0.6], [1.1 + i * 0.1, -1.25 - i * 1.2, 0.75], 'rubber-grip');
+  s.box('window', [-0.3, -5.5, 0.6], [0.5, -3.5, 0.7], 'black-paint');
+  s.box('floorplate', [-1.0, -7.5, -0.75], [1.5, -6.9, 0.75], 'aluminum');
+  s.box('floor_tab', [0.9, -7.9, -0.45], [1.5, -7.2, 0.45], 'aluminum');
+  s.box('clip_link', [-0.3, -0.4, 0.5], [0.3, 0, 0.8], 'steel-worn');
+  save('item/attachment/extmag', s);
+}
+
+// ================= AMMO =================
+const mm = v => v / 31.25;
+function cartridge(s, name, cx, cz, p) {
+  const L = mm(p.len), D = mm(p.dia), BL = mm(p.bl), BD = mm(p.bd);
+  const r = D / 2, rimH = mm(1.5), rr = mm(p.rim || p.dia * 1.08) / 2;
+  s.box(name + '_stamp', [cx - rr, -0.04, cz - rr], [cx + rr, 0, cz + rr], 'headstamp');
+  s.cyl('y', name + '_rim', [cx, 0, cz], rimH, rr, 'case', true);
+  const nk = p.neckLen ? mm(p.neckLen) : 0, sh = p.neckLen ? mm(4) : 0;
+  s.cyl('y', name + '_case', [cx, rimH, cz], L - rimH - nk - sh, r, 'case', true);
+  if (p.neckLen) {
+    s.cyl('y', name + '_shoulder', [cx, L - nk - sh, cz], sh, (r + BD / 2) / 2 * 1.05, 'case', true);
+    s.cyl('y', name + '_neck', [cx, L - nk, cz], nk, BD / 2 * 1.1, 'case', true);
+  }
+  const by = L - mm(p.seat || 0), body = BL * 0.55;
+  const J = t => t === 'lead' ? 'leadj' : t === 'copper' ? 'jacket' : t;
+  s.cyl('y', name + '_bullet', [cx, by, cz], body, BD / 2, J(p.btex), true);
+  s.cyl('y', name + '_nose1', [cx, by + body, cz], BL * 0.25, BD / 2 * 0.78, J(p.btex), true);
+  s.cyl('y', name + '_nose2', [cx, by + body + BL * 0.25, cz], BL * 0.2, BD / 2 * 0.5, J(p.ntex), true);
+}
+function tray(s, W, Dp, wallH) {
+  s.box('tray_floor', [-W / 2 - 0.12, -0.35, -Dp / 2 - 0.12], [W / 2 + 0.12, -0.04, Dp / 2 + 0.12], 'cardboard');
+  s.box('tray_front', [-W / 2 - 0.12, -0.04, -Dp / 2 - 0.12], [W / 2 + 0.12, wallH, -Dp / 2 - 0.02], 'cardboard');
+  s.box('tray_back', [-W / 2 - 0.12, -0.04, Dp / 2 + 0.02], [W / 2 + 0.12, wallH, Dp / 2 + 0.12], 'cardboard');
+  s.box('tray_left', [-W / 2 - 0.12, -0.04, -Dp / 2 - 0.02], [-W / 2 - 0.02, wallH, Dp / 2 + 0.02], 'cardboard');
+  s.box('tray_right', [W / 2 + 0.02, -0.04, -Dp / 2 - 0.02], [W / 2 + 0.12, wallH, Dp / 2 + 0.02], 'cardboard');
+}
+// neat cardboard tray holding a cols x rows grid of standing cartridges
+function cluster(file, cols, rows, p) {
+  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  const pitch = mm(p.rim || p.dia) * 1.12 + 0.03;
+  const W = cols * pitch, Dp = rows * pitch;
+  tray(s, W, Dp, Math.min(mm(p.len) * 0.45, 0.9));
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++)
+    cartridge(s, 'c' + i + '_' + j, -W / 2 + pitch * (i + 0.5), -Dp / 2 + pitch * (j + 0.5), p);
+  save('item/ammo/' + file, s);
+}
+cluster('9mm', 4, 3, { len: 19, dia: 9.9, bl: 10, bd: 9.0, seat: 4, rim: 10, btex: 'copper', ntex: 'copper' });
+cluster('45acp', 3, 3, { len: 23, dia: 12.0, bl: 12, bd: 11.5, seat: 6, rim: 12.3, btex: 'copper', ntex: 'lead' });
+cluster('50ae', 3, 2, { len: 32.6, dia: 14.0, bl: 15, bd: 12.7, seat: 9, rim: 14.5, btex: 'copper', ntex: 'copper' });
+const rifle = (len, dia, bl, bd, nk, btex, ntex) => ({ len, dia, bl, bd, neckLen: nk, seat: 6, rim: dia, btex, ntex });
+cluster('556', 4, 3, rifle(45, 9.5, 20, 5.7, 8, 'copper', 'orange-tip'));
+cluster('762x39', 3, 3, rifle(38.7, 11.3, 18, 7.8, 8, 'copper', 'steel-worn'));
+cluster('762x51', 3, 3, rifle(51, 11.9, 24, 7.8, 10, 'copper', 'copper'));
+cluster('50bmg', 3, 2, rifle(99, 20.4, 38, 12.9, 18, 'copper', 'orange-tip'));
+{ // 12ga shells
+  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  const cols = 3, rows = 2, pitch = 0.95, W = cols * pitch, Dp = rows * pitch;
+  tray(s, W, Dp, 0.7);
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const cx = -W / 2 + pitch * (i + 0.5), cz = -Dp / 2 + pitch * (j + 0.5), r = 0.4, n = 's' + i + '_' + j;
+    s.box(n + '_stamp', [cx - 0.42, -0.04, cz - 0.42], [cx + 0.42, 0, cz + 0.42], 'headstamp');
+    s.cyl('y', n + '_base', [cx, 0, cz], 0.55, r * 1.05, 'shellbase', true);
+    s.cyl('y', n + '_hull', [cx, 0.55, cz], 1.55, r, 'shell', true);
+    s.cyl('y', n + '_crimp', [cx, 2.1, cz], 0.12, r * 0.88, 'shell', true);
+  }
+  save('item/ammo/12ga', s);
+}
+
+// ================= ROCKET (PG-7) =================
+function rocket(s) {
+  s.map = { 'warhead-olive': 'warhead', 'rpg-olive': 'warhead', 'steel-worn': 'metalx' };
+  s.nameMap = [[/band/, 'band']];
+  s.cyl('x', 'tail_tube', [-15, 0, 0], 6, 0.75, 'rpg-olive');
+  s.cyl('x', 'tail_cap', [-15.4, 0, 0], 0.4, 0.55, 'black-paint');
+  s.cyl('x', 'booster', [-9, 0, 0], 5, 0.95, 'rpg-olive');
+  s.cyl('x', 'booster_band', [-5.2, 0, 0], 0.5, 1.0, 'black-paint');
+  s.cyl('x', 'stem', [-4, 0, 0], 4, 0.7, 'steel-worn');
+  s.cyl('x', 'collar', [0, 0, 0], 0.8, 1.05, 'black-paint');
+  s.box('fin_up', [-15, 0.5, -0.12], [-8, 3.3, 0.12], 'steel-worn');
+  s.box('fin_down', [-15, -3.3, -0.12], [-8, -0.5, 0.12], 'steel-worn');
+  s.box('fin_front', [-15, -0.12, 0.5], [-8, 0.12, 3.3], 'steel-worn');
+  s.box('fin_back', [-15, -0.12, -3.3], [-8, 0.12, -0.5], 'steel-worn');
+  s.cyl('x', 'fin_ring', [-9.2, 0, 0], 0.4, 1.0, 'black-paint');
+  s.cyl('x', 'warhead_base', [0.8, 0, 0], 2.6, 1.65, 'warhead-olive');
+  s.cyl('x', 'warhead_mid', [3.4, 0, 0], 3.2, 2.0, 'warhead-olive');
+  s.cyl('x', 'warhead_band', [6.6, 0, 0], 0.5, 2.05, 'black-paint');
+  s.cyl('x', 'warhead_ogive1', [7.1, 0, 0], 2.8, 1.8, 'warhead-olive');
+  s.cyl('x', 'warhead_ogive2', [9.9, 0, 0], 2.0, 1.2, 'warhead-olive');
+  s.cyl('x', 'warhead_nose', [11.9, 0, 0], 1.4, 0.7, 'steel-worn');
+  s.cyl('x', 'warhead_tip', [13.3, 0, 0], 0.7, 0.4, 'orange-tip');
+  s.cyl('x', 'fuze_rod', [14.0, 0, 0], 1.0, 0.22, 'steel-worn', true);
+}
+{ const s = S(); rocket(s); save('entity/rocket', s); }
+{ const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; rocket(s); save('item/ammo/rocket', s); }
+
+// ================= GRENADES =================
+function pinRing(s, x, y, z, tex) {
+  s.box('ring_a', [x, y, z - 0.1], [x + 0.9, y + 0.12, z + 0.1], tex);
+  s.box('ring_b', [x, y + 0.6, z - 0.1], [x + 0.9, y + 0.72, z + 0.1], tex);
+  s.box('ring_c', [x, y, z - 0.1], [x + 0.12, y + 0.72, z + 0.1], tex);
+  s.box('ring_d', [x + 0.8, y, z - 0.1], [x + 0.92, y + 0.72, z + 0.1], tex);
+}
+{ // M67 frag
+  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  s.map = { 'warhead-olive': 'frag', 'steel-worn': 'metalx' };
+  const T = 'warhead-olive';
+  s.cyl('y', 'body_bot', [0, 0, 0], 0.3, 0.55, T);
+  s.cyl('y', 'body_a', [0, 0.3, 0], 0.45, 0.9, T);
+  s.cyl('y', 'body_mid', [0, 0.75, 0], 1.1, 1.1, T);
+  s.cyl('y', 'body_b', [0, 1.85, 0], 0.45, 0.9, T);
+  s.cyl('y', 'body_top', [0, 2.3, 0], 0.3, 0.55, T);
+  s.cyl('y', 'neck', [0, 2.6, 0], 0.35, 0.5, 'steel-worn');
+  s.cyl('y', 'fuze', [0, 2.95, 0], 0.4, 0.4, 'gunmetal');
+  s.box('fuze_head', [-0.35, 3.0, -0.35], [0.5, 3.4, 0.35], 'steel-worn');
+  s.box('spoon_a', [0.5, 2.1, -0.3], [0.85, 3.3, 0.3], 'steel-worn');
+  s.box('spoon_b', [0.7, 1.3, -0.3], [1.2, 2.2, 0.3], 'steel-worn');
+  s.box('spoon_c', [1.0, 0.7, -0.3], [1.3, 1.3, 0.3], 'steel-worn');
+  s.box('pin', [-0.1, 3.0, -1.0], [0.3, 3.2, -0.1], 'steel-worn');
+  pinRing(s, 0.2, 3.05, -1.0, 'steel-worn');
+  s.cyl('y', 'band', [0, 1.6, 0], 0.15, 1.12, 'black-paint');
+  save('item/grenade/frag', s);
+}
+{ // M84 flash
+  const s = S(); s.sx = 8; s.sz = 8; s.sy = 5.5;
+  s.map = { gunmetal: 'flash', 'steel-worn': 'metalx' };
+  const T = 'black-paint';
+  s.cyl('y', 'body', [0, 0, 0], 3.2, 0.78, 'gunmetal');
+  s.cyl('y', 'cap_bot', [0, -0.15, 0], 0.15, 0.82, T);
+  s.cyl('y', 'cap_top', [0, 3.2, 0], 0.35, 0.82, T);
+  s.cyl('y', 'neck', [0, 3.55, 0], 0.3, 0.5, 'steel-worn');
+  s.cyl('y', 'fuze', [0, 3.85, 0], 0.4, 0.4, 'gunmetal');
+  s.box('fuze_head', [-0.35, 3.9, -0.35], [0.5, 4.2, 0.35], 'steel-worn');
+  s.box('spoon_a', [0.4, 2.3, -0.28], [0.8, 4.2, 0.28], 'steel-worn');
+  s.box('spoon_b', [0.55, 0.9, -0.28], [1.0, 2.4, 0.28], 'steel-worn');
+  s.box('pin', [-0.1, 3.9, -1.0], [0.3, 4.1, -0.1], 'steel-worn');
+  pinRing(s, 0.2, 3.95, -1.0, 'steel-worn');
+  [0.45, 1.35, 2.25].forEach((y, i) => {
+    s.box('hole_s' + i, [-0.25, y, -0.8], [0.25, y + 0.4, -0.7], T);
+    s.box('hole_n' + i, [-0.25, y, 0.7], [0.25, y + 0.4, 0.8], T);
+    s.box('hole_e' + i, [0.7, y, -0.25], [0.8, y + 0.4, 0.25], T);
+    s.box('hole_w' + i, [-0.8, y, -0.25], [-0.7, y + 0.4, 0.25], T);
+  });
+  s.cyl('y', 'stripe', [0, 3.0, 0], 0.1, 0.84, 'chrome');
+  save('item/grenade/flash', s);
+}
+
+// ================= GUNPARTS =================
+const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
+{ // barrelshort
+  const s = P();
+  s.cyl('x', 'tube', [-3, 0, 0], 6, 0.45, 'steel-worn');
+  s.cyl('x', 'bore_front', [3, 0, 0], 0.02, 0.2, 'black-paint', true);
+  s.cyl('x', 'chamber', [-3.6, 0, 0], 1.2, 0.6, 'gunmetal');
+  s.box('lug', [-2.6, -0.85, -0.3], [-1.2, -0.25, 0.3], 'gunmetal');
+  s.box('feed_ramp', [-3.5, -0.5, -0.4], [-3.0, -0.2, 0.4], 'steel-worn');
+  s.cyl('x', 'crown', [2.6, 0, 0], 0.4, 0.55, 'gunmetal');
+  save('item/gunpart/barrelshort', s);
+}
+{ // barrellong
+  const s = P();
+  s.cyl('x', 'tube', [-7, 0, 0], 14, 0.42, 'steel-worn');
+  s.cyl('x', 'chamber', [-7.6, 0, 0], 2.0, 0.6, 'gunmetal');
+  s.cyl('x', 'gas_block', [3.0, 0, 0], 1.2, 0.62, 'gunmetal');
+  s.cyl('x', 'flash_hider', [5.6, 0, 0], 1.4, 0.55, 'black-paint');
+  s.box('slot_a', [6.0, -0.2, -0.65], [6.9, 0.2, 0.65], 'steel-worn');
+  s.box('front_sight', [4.3, 0.2, -0.15], [4.7, 1.4, 0.15], 'gunmetal');
+  s.box('lug', [-5.5, -0.8, -0.3], [-4.2, -0.2, 0.3], 'gunmetal');
+  s.cyl('x', 'ring', [-3.0, 0, 0], 0.4, 0.55, 'gunmetal');
+  save('item/gunpart/barrellong', s);
+}
+{ // barrelheavy
+  const s = P();
+  s.cyl('x', 'tube', [-8, 0, 0], 16, 0.65, 'blued-steel');
+  s.cyl('x', 'chamber', [-8.7, 0, 0], 2.5, 0.85, 'gunmetal');
+  for (let i = 0; i < 5; i++) s.cyl('x', 'rib' + i, [-3 + i * 2.2, 0, 0], 0.6, 0.78, 'gunmetal');
+  s.cyl('x', 'brake', [8.0, 0, 0], 2.0, 0.9, 'black-paint');
+  s.box('brake_port_a', [8.4, 0.7, -0.35], [9.4, 1.0, 0.35], 'gunmetal');
+  s.box('brake_port_b', [8.4, -1.0, -0.35], [9.4, -0.7, 0.35], 'gunmetal');
+  s.cyl('x', 'bore', [10.0, 0, 0], 0.02, 0.35, 'black-paint', true);
+  s.box('handle_mount', [-5.5, 0.4, -0.4], [-3.5, 1.1, 0.4], 'gunmetal');
+  save('item/gunpart/barrelheavy', s);
+}
+{ // receiversmall
+  const s = P();
+  s.box('body', [-4, -1.2, -1.0], [4, 1.0, 1.0], 'gunmetal');
+  s.box('top_rail', [-3.8, 1.0, -0.6], [3.8, 1.3, 0.6], 'rail');
+  s.box('ejection_port', [-1.5, 0.2, 0.95], [2.0, 0.9, 1.05], 'black-paint');
+  s.box('mag_well', [-1.0, -2.2, -0.8], [1.6, -1.2, 0.8], 'gunmetal');
+  s.box('trigger_guard_a', [-0.5, -1.7, -0.3], [-0.2, -1.2, 0.3], 'gunmetal');
+  s.box('trigger_guard_b', [-3.0, -1.7, -0.3], [-0.2, -1.5, 0.3], 'gunmetal');
+  s.box('trigger_guard_c', [-3.2, -1.7, -0.3], [-3.0, -1.2, 0.3], 'gunmetal');
+  s.box('barrel_socket', [4, -0.5, -0.55], [4.7, 0.5, 0.55], 'steel-worn');
+  s.box('selector', [-2.5, -0.2, 0.8], [-1.9, 0.3, 1.25], 'steel-worn');
+  s.box('pin', [-3.4, -0.8, -1.15], [-3.0, -0.4, 1.15], 'steel-worn');
+  save('item/gunpart/receiversmall', s);
+}
+{ // receiverlarge
+  const s = P();
+  s.box('lower', [-7, -1.6, -1.1], [6.5, 0.2, 1.1], 'gunmetal');
+  s.box('upper', [-6, 0.2, -1.0], [7, 2.0, 1.0], 'gunmetal');
+  s.box('top_rail', [-6, 2.0, -0.6], [6, 2.3, 0.6], 'rail');
+  s.box('ejection_port', [-1.0, 0.7, 1.0], [3.5, 1.7, 1.06], 'black-paint');
+  s.box('dust_cover', [-0.8, 0.8, 1.06], [3.3, 1.6, 1.12], 'steel-worn');
+  s.box('mag_well', [-0.5, -3.4, -0.9], [2.5, -1.6, 0.9], 'gunmetal');
+  s.box('grip_stub', [-3.8, -3.2, -0.6], [-2.4, -1.6, 0.6], 'gunmetal');
+  s.box('trigger_guard', [-2.4, -2.0, -0.3], [-0.5, -1.4, 0.3], 'gunmetal');
+  s.box('charging_handle', [-5.5, 1.0, 0.75], [-4.6, 1.5, 1.7], 'steel-worn');
+  s.box('barrel_nut', [7, 0.3, -0.75], [8, 1.9, 0.75], 'steel-worn');
+  s.box('buffer_tube_mount', [-8, -0.6, -0.65], [-7, 0.6, 0.65], 'steel-worn');
+  s.box('selector', [-4.0, -0.9, 0.9], [-3.4, -0.4, 1.35], 'steel-worn');
+  s.box('pin_a', [-6.4, -1.1, -1.2], [-6.0, -0.7, 1.2], 'steel-worn');
+  s.box('pin_b', [-2.4, -1.1, -1.2], [-2.0, -0.7, 1.2], 'steel-worn');
+  save('item/gunpart/receiverlarge', s);
+}
+{ // mechanism
+  const s = P();
+  s.box('frame_l', [-3.0, -1.5, -1.1], [3.0, 1.2, -0.8], 'steel-worn');
+  s.box('frame_r', [-3.0, -1.5, 0.8], [3.0, 1.2, 1.1], 'steel-worn');
+  s.box('bolt', [-1.0, 0.1, -0.5], [3.4, 0.9, 0.5], 'chrome');
+  s.box('bolt_head', [3.4, 0.2, -0.4], [3.9, 0.8, 0.4], 'gunmetal');
+  s.box('bolt_handle', [0.5, 0.5, 0.5], [1.2, 0.9, 1.8], 'steel-worn');
+  s.box('spring_rod', [-3.8, 0.2, -0.12], [-1.0, 0.6, 0.12], 'steel-worn');
+  for (let i = 0; i < 6; i++) s.box('coil' + i, [-3.7 + i * 0.45, -0.05, -0.55], [-3.5 + i * 0.45, 0.85, 0.55], 'copper');
+  s.box('trigger', [-1.7, -2.6, -0.2], [-0.8, -0.5, 0.2], 'chrome');
+  s.box('trigger_foot', [-1.5, -2.9, -0.25], [-0.7, -2.5, 0.25], 'chrome');
+  s.box('hammer', [-2.2, -0.9, -0.3], [-1.7, 0.4, 0.3], 'gunmetal');
+  s.box('hammer_head', [-2.4, 0.3, -0.35], [-1.5, 0.8, 0.35], 'gunmetal');
+  s.box('sear', [-0.2, -1.0, -0.3], [0.5, 0.3, 0.3], 'steel-worn');
+  s.box('pin_a', [-2.0, -1.2, -1.3], [-1.6, -0.8, 1.3], 'brass');
+  s.box('pin_b', [1.6, -1.2, -1.3], [2.0, -0.8, 1.3], 'brass');
+  save('item/gunpart/mechanism', s);
+}
+{ // stock
+  const s = P();
+  s.box('buttpad', [-6, -3.6, -0.9], [-5.5, 1.6, 0.9], 'rubber-grip');
+  s.box('butt', [-5.5, -3.2, -0.8], [-3.5, 1.4, 0.8], 'wood-walnut');
+  s.box('comb', [-3.5, -2.0, -0.75], [0.0, 1.4, 0.75], 'wood-walnut');
+  s.box('wrist', [0.0, -1.4, -0.7], [4.0, 1.0, 0.7], 'wood-walnut');
+  s.box('cheek_riser', [-3.0, 1.2, -0.7], [-0.4, 1.8, 0.7], 'wood-walnut');
+  s.box('mount_plate', [4.0, -1.0, -0.8], [4.6, 0.8, 0.8], 'steel-worn');
+  s.box('screw_a', [-5.6, 0.6, -0.9], [-5.4, 1.0, -0.7], 'steel-worn');
+  s.box('screw_b', [-5.6, -3.0, 0.7], [-5.4, -2.6, 0.9], 'steel-worn');
+  s.box('hole', [-2.5, -0.9, 0.7], [-1.0, -0.3, 0.8], 'wood-light');
+  save('item/gunpart/stock', s);
+}
+{ // grip
+  const s = P();
+  s.box('top', [-1.0, 0.8, -0.8], [1.6, 1.4, 0.8], 'polymer-black');
+  s.box('upper', [-1.2, -0.8, -0.8], [1.4, 0.8, 0.8], 'polymer-black');
+  s.box('mid', [-1.5, -2.2, -0.8], [1.2, -0.8, 0.8], 'polymer-black');
+  s.box('low', [-1.8, -3.4, -0.8], [1.0, -2.2, 0.8], 'polymer-black');
+  s.box('bottom', [-1.9, -3.7, -0.85], [1.1, -3.4, 0.85], 'rubber-grip');
+  s.box('panel_l', [-1.4, -3.0, -0.88], [1.0, -0.6, -0.8], 'rubber-grip');
+  s.box('panel_r', [-1.4, -3.0, 0.8], [1.0, -0.6, 0.88], 'rubber-grip');
+  s.box('screw', [-0.2, -1.4, 0.88], [0.2, -1.0, 1.0], 'steel-worn');
+  s.box('backstrap', [-1.9, -3.4, -0.5], [-1.5, -0.6, 0.5], 'rubber-grip');
+  save('item/gunpart/grip', s);
+}
+{ // launchtube
+  const s = P();
+  s.cyl('x', 'tube', [-8, 0, 0], 16, 1.05, 'rpg-olive');
+  s.cyl('x', 'bell_rear', [-9.5, 0, 0], 2.0, 1.15, 'rpg-olive');
+  s.cyl('x', 'bell_flare', [-10.2, 0, 0], 0.8, 1.45, 'rpg-olive');
+  s.cyl('x', 'front_lip', [8.0, 0, 0], 0.5, 1.25, 'black-paint');
+  s.cyl('x', 'band_a', [-3.0, 0, 0], 0.6, 1.15, 'black-paint');
+  s.cyl('x', 'band_b', [2.0, 0, 0], 0.6, 1.15, 'black-paint');
+  s.box('heat_shield', [-1.5, 0.9, -0.9], [4.5, 1.2, 0.9], 'wood-light');
+  s.box('sight_mount', [-4.0, 1.0, -0.25], [-3.0, 1.9, 0.25], 'gunmetal');
+  s.box('trigger_housing', [-1.0, -2.0, -0.6], [1.0, -0.9, 0.6], 'gunmetal');
+  s.cyl('x', 'bore', [8.5, 0, 0], 0.02, 0.8, 'black-paint', true);
+  save('item/gunpart/launchtube', s);
+}
+{ // lens
+  const s = P();
+  s.cyl('x', 'tube', [-2.5, 0, 0], 3.0, 0.95, 'black-paint');
+  s.cyl('x', 'ring_front', [0.5, 0, 0], 0.5, 1.4, 'aluminum');
+  s.cyl('x', 'lens_front', [1.0, 0, 0], 0.15, 1.15, 'glass-lens', true);
+  s.cyl('x', 'ring_rear', [-3.0, 0, 0], 0.5, 1.2, 'aluminum');
+  s.cyl('x', 'lens_rear', [-3.1, 0, 0], 0.1, 0.9, 'glass-lens', true);
+  s.cyl('x', 'focus_ring', [-1.8, 0, 0], 0.8, 1.05, 'knurled');
+  save('item/gunpart/lens', s);
+}
+
+// ================= GUN KIT =================
+{ // tidy cleaning kit: canvas roll with straps + buckle, oil bottle and brush, all resting on a leather mat
+  const s = P(); s.sy = 6.5;
+  s.box('mat', [-3.6, -0.25, -2.8], [4.6, 0.0, 2.4], 'leather');
+  s.map = { cardboard: 'cloth' };
+  s.cyl('x', 'roll', [-3.2, 1.3, 0.1], 4.6, 1.3, 'cardboard');
+  s.cyl('x', 'roll_end', [-3.3, 1.3, 0.1], 0.15, 1.0, 'wood-light');
+  s.cyl('x', 'strap_a', [-2.4, 1.3, 0.1], 0.4, 1.38, 'leather');
+  s.cyl('x', 'strap_b', [-0.5, 1.3, 0.1], 0.4, 1.38, 'leather');
+  s.box('buckle', [-0.55, 2.3, -0.3], [-0.0, 2.75, 0.5], 'brass');
+  s.box('strap_tail', [-0.45, 2.55, -0.2], [0.8, 2.7, 0.4], 'leather');
+  s.map = {};
+  s.cyl('y', 'bottle', [2.7, 0, 0.6], 2.4, 0.75, 'black-paint');
+  s.box('label', [2.2, 0.6, -0.2], [3.2, 1.7, 0.0], 'cardboard');
+  s.cyl('y', 'bottle_neck', [2.7, 2.4, 0.6], 0.4, 0.4, 'black-paint');
+  s.cyl('y', 'bottle_cap', [2.7, 2.8, 0.6], 0.45, 0.45, 'orange-tip');
+  s.box('brush_handle', [-2.8, 0, -2.3], [1.8, 0.5, -1.6], 'wood-walnut');
+  s.box('brush_ferrule', [1.8, 0, -2.35], [2.4, 0.6, -1.55], 'brass');
+  s.box('bristles', [2.4, 0, -2.3], [3.8, 0.65, -1.6], 'steel-worn');
+  save('item/gunkit', s);
+}
+
+// ================= BENCH (16u block) =================
+{
+  const s = new Shape(16, true); s.nameMap = [[/hammer_head|wrench|hang_(screwdriver|pliers|chisel)|toolbox_lid|vise_screw|vise_handle|peg_bar/, 'detail']];
+  const W = 'top', SD = 'side', M = 'metal', F = 'front';
+  [[0.5, 0.5], [13.5, 0.5], [0.5, 12.5], [13.5, 12.5]].forEach((p, i) => s.box('leg' + i, [p[0] + 0.5, 0, p[1] + 1.5], [p[0] + 2.5, 11, p[1] + 3.5], SD));
+  s.box('shelf', [1, 3, 2], [15, 4, 14], SD);
+  s.box('stretcher_f', [2.5, 2, 2.3], [13.5, 3, 3.3], SD);
+  s.box('stretcher_b', [2.5, 2, 12.7], [13.5, 3, 13.7], SD);
+  s.box('apron_f', [1, 8, 1.5], [15, 11, 2.5], F);
+  s.box('apron_b', [1, 8, 13.5], [15, 11, 14.5], SD);
+  s.box('apron_l', [1.0, 8, 2.5], [2.0, 11, 13.5], SD);
+  s.box('apron_r', [14.0, 8, 2.5], [15.0, 11, 13.5], SD);
+  s.box('drawer', [5, 8.2, 1.2], [11, 10.8, 1.5], SD);
+  s.box('drawer_pull', [7, 9.2, 0.7], [9, 9.8, 1.2], M);
+  s.box('tabletop', [0, 11, 1], [16, 13, 15], W);
+  s.box('top_trim_f', [0, 10.5, 0.6], [16, 11.5, 1.6], SD);
+  s.box('rest_a', [3.0, 13, 5], [4.5, 14.2, 8], SD);
+  s.box('rest_a_notch', [3.0, 14.2, 5], [3.5, 14.8, 8], SD);
+  s.box('rest_a_notch2', [4.0, 14.2, 5], [4.5, 14.8, 8], SD);
+  s.box('rest_b', [8.0, 13, 5], [9.5, 14.2, 8], SD);
+  s.box('rest_b_notch', [8.0, 14.2, 5], [8.5, 14.8, 8], SD);
+  s.box('rest_b_notch2', [9.0, 14.2, 5], [9.5, 14.8, 8], SD);
+  s.box('gun_barrel', [2.5, 14.3, 6.2], [10.5, 15.0, 6.8], M);
+  s.box('gun_receiver', [0.5, 13, 5.9], [2.8, 15.4, 7.1], M);
+  s.box('vise_base', [12.5, 13, 2.5], [15.5, 14.2, 6.5], M);
+  s.box('vise_jaw_fixed', [12.5, 14.2, 2.5], [13.5, 16, 6.5], M);
+  s.box('vise_jaw_move', [14.5, 14.2, 2.5], [15.5, 16, 6.5], M);
+  s.box('vise_screw', [15.5, 14.6, 3.9], [16.0, 15.2, 5.1], M);
+  s.box('vise_handle', [15.9, 14.7, 3.0], [16.0, 15.1, 6.0], M);
+  s.box('hammer_handle', [4.5, 13, 10.5], [10.5, 13.5, 11.1], SD);
+  s.box('hammer_head', [10.5, 13, 10.0], [11.8, 14.0, 11.6], M);
+  s.box('toolbox', [1.5, 13, 10], [4.5, 14.5, 13], M);
+  s.box('toolbox_lid', [1.3, 14.5, 9.8], [4.7, 15.0, 13.2], M);
+  s.box('toolbox_handle', [2.2, 15.0, 11.2], [3.8, 15.4, 11.8], F);
+  s.box('wrench', [6.5, 13, 12.2], [11.5, 13.3, 12.8], M);
+  s.box('wrench_head', [11.5, 13, 11.9], [12.5, 13.3, 13.1], M);
+  s.box('pegboard', [0.5, 13, 14.2], [15.5, 16, 15], SD);
+  s.box('peg_bar', [0.5, 15.2, 13.6], [15.5, 15.6, 14.2], M);
+  s.box('hang_screwdriver', [2.0, 13.4, 13.6], [2.8, 15.4, 14.2], M);
+  s.box('hang_pliers', [5.0, 13.5, 13.6], [6.2, 15.4, 14.2], M);
+  s.box('hang_hammer', [8.5, 13.4, 13.6], [9.1, 15.4, 14.2], SD);
+  s.box('hang_chisel', [12.0, 13.4, 13.6], [12.6, 15.4, 14.2], M);
+  save('block/gunsmithbench', s);
+}

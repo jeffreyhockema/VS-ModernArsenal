@@ -1,0 +1,7 @@
+{
+  "grenade-info-fuse": "Fuse: {0} s (starts when the pin is pulled)",
+  "grenade-info-flash": "Blinds and deafens everyone within {0} blocks who can see it. Stuns nearby creatures.",
+  "grenade-info-frag": "Blast: up to {0} damage within {1} blocks (needs line of sight)",
+  "grenade-info-hint": "Hold to pull the pin and cook; release to throw. Hold too long and it goes off in your hand.",
+  "grenade-help-throw": "Hold: pull pin, release: throw"
+}

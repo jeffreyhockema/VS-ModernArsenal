@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "PP,_S",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		},
+		"S": {
+			"type": "item",
+			"tags": [
+				"tool-saw"
+			],
+			"isTool": true,
+			"toolDurabilityCost": 2
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-stock",
+		"quantity": 1
+	}
+}

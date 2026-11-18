@@ -1,0 +1,166 @@
+{
+	"code": "gun-rpg7",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 200,
+	"shape": {
+		"base": "modernarsenal:item/gun/rpg7"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "launcher",
+			"caliber": "rocket",
+			"damage": 40,
+			"pellets": 1,
+			"headshotMult": 1,
+			"penetration": 0,
+			"rpm": 30,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 1,
+			"reloadTime": 3.5,
+			"reloadType": "mag",
+			"hipSpread": 2,
+			"adsSpread": 1,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 6,
+			"recoilYaw": 1,
+			"falloffStart": 200,
+			"range": 200,
+			"minDamageMult": 1,
+			"adsZoom": 1.4,
+			"adsTime": 0.4,
+			"adsMoveSpeedMult": 0.55,
+			"heldMoveSpeedMult": 0.85,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 64,
+			"reliability": 1,
+			"attachmentSlots": [],
+			"projectile": "modernarsenal:rocket",
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/rpg7-fire",
+				"fireSuppressed": null,
+				"reload": "modernarsenal:sounds/weapon/reload-rpg",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"launchSpeed": 32,
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.412,
+				"adsY": 0.589,
+				"adsZ": 1.371,
+				"adsRotX": 4.04,
+				"adsRotY": -0.12,
+				"adsRotZ": -1.45
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.273,
+			"y": 0.258,
+			"z": 0.492
+		},
+		"scale": 0.739
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -3.161,
+			"y": -0.372,
+			"z": -1
+		},
+		"rotation": {
+			"x": 176.72,
+			"y": 172.2,
+			"z": 90.06
+		},
+		"origin": {
+			"x": 1.581,
+			"y": 0.186,
+			"z": 0.5
+		},
+		"scale": 0.5
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.273,
+			"y": 0.258,
+			"z": 0.609
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"park": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"glass": {
+			"base": "modernarsenal:item/gun/mat/glass-lens"
+		},
+		"warhead": {
+			"base": "modernarsenal:item/gun/mat/warhead-olive"
+		},
+		"orange": {
+			"base": "modernarsenal:item/gun/mat/orange-tip"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/rpg7/detail"
+		}
+	}
+}

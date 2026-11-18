@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "NSN,SSS",
+	"ingredients": {
+		"N": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-lens"
+		},
+		"S": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-scope",
+		"quantity": 1
+	}
+}

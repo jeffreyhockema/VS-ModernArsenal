@@ -1,0 +1,837 @@
+using System;
+using System.Collections.Generic;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Config;
+using Vintagestory.API.MathTools;
+using ModernArsenal.Config;
+using ModernArsenal.Firearms.Ballistics;
+using ModernArsenal.Firearms.Client.ViewModel;
+using ModernArsenal.Firearms.Net;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Client
+{
+    /// <summary>
+    /// Client gun controller. Runs every frame (Before stage) for responsive input:
+    /// trigger timing (auto / burst / semi at the gun's rpm, pump/bolt cycle), ADS, recoil, bloom, predicted effects and the
+    /// fire packets. Reload / unjam / fire mode come from rebindable hotkeys. The server is authoritative for ammo, damage,
+    /// durability and jams; the client predicts ammo with the ma:seq acknowledgement and mirrors server timing for visuals.
+    ///
+    /// Input quirk: vanilla only starts a held-item use while no other use is running, and treats LMB+RMB together as "reset",
+    /// so the trigger and ADS are read from the raw in-world mouse state here instead of OnHeldAttack*/OnHeldInteract*.
+    /// Vanilla LMB (block breaking / melee) is suppressed through the InWorldAction event.
+    /// </summary>
+    public partial class FirearmClient : IRenderer
+    {
+        public static FirearmClient Instance { get; private set; }
+
+        public const string HotkeyReload = "modernarsenal-reload";
+        public const string HotkeyFireMode = "modernarsenal-firemode";
+        private const float CycleSoundDelay = 0.3f;
+        private const long BurstLockoutMs = 250;
+        private const long TriggerBufferMs = 150;
+
+        private readonly ICoreClientAPI capi;
+        private readonly IClientNetworkChannel channel;
+        private readonly Random rand = new Random();
+
+        public AdsController Ads { get; }
+        public RecoilController Recoil { get; }
+        /// <summary>CoD-style view model: animation/motion state, current mesh set, renderer, FP-hand hiding.</summary>
+        public ViewModelAnimator VmAnim { get; } = new ViewModelAnimator();
+        public VmMeshSet VmSet { get; private set; }
+        /// <summary>True while the custom FP renderer draws the held gun (vanilla held item and FP hands hidden).</summary>
+        public bool ViewModelActive { get; private set; }
+        private readonly ViewModelConfig vmCfg;
+        private VmGunConfig vmGun;
+        private readonly ViewModelRenderer vmRenderer;
+        private readonly FpHandsHider fpHands;
+        /// <summary>.mavm hands on: keep the vanilla FP hands (debug; they do not follow the gun).</summary>
+        private bool devShowHands;
+        public FirearmEffects Fx { get; }
+        public MountPoints Mounts { get; }
+        private readonly OverlayRenderer overlay;
+        private HudAmmo hud;
+        private long hudTickId, laserTickId;
+
+        // --- held gun
+        private ItemSlot slot;
+        private ItemStack stack;
+        private int slotNum = -1;
+        private int heldItemId;
+        private FirearmProps props;
+        private FirearmStats stats;
+        private long statsMs;
+        private bool heldStatApplied;
+
+        // --- trigger
+        private double nextShotMs;
+        private long cycleUntilMs, burstLockUntilMs, bufferedPressUntil, lastDryMs;
+        private int burstLeft;
+        private bool triggerPrev;
+        private float bloom;
+
+        // --- ammo prediction: shots sent but not yet acknowledged via the stack's ma:seq
+        private int seqCounter;
+        private readonly List<(int seq, long ms)> pending = new List<(int, long)>();
+
+        // --- fire mode prediction (until the server's stack sync arrives)
+        private int modeOverride = -1;
+        private long modeOverrideUntil;
+
+        // --- mirrored server timing (visuals / HUD / input gating)
+        private bool reloading, reloadSingle, unjamming;
+        private long reloadNextMs, reloadTimeoutMs, unjamTimeoutMs, localJamUntil;
+        private float shellSeconds;
+
+        public double RenderOrder => 0.05;
+        public int RenderRange => 0;
+
+        public bool HoldingGun => props != null;
+
+        public FirearmClient(ICoreClientAPI capi)
+        {
+            Instance = this;
+            MAItemFirearm.ResetRendererFailed();
+            this.capi = capi;
+            channel = capi.Network.GetChannel(ArsenalIds.ChannelFire);
+            channel.SetMessageHandler<GunEventPacket>(OnGunEvent);
+            channel.SetMessageHandler<HitConfirmPacket>(OnHitConfirm);
+            channel.SetMessageHandler<ShotFxPacket>(OnShotFx);
+
+            Ads = new AdsController(capi);
+            Recoil = new RecoilController(capi);
+            vmCfg = ViewModelConfig.Load(capi);
+            VmAnim.Init(capi, vmCfg);
+            fpHands = new FpHandsHider(capi);
+            vmRenderer = new ViewModelRenderer(capi, this);
+            Fx = new FirearmEffects(capi);
+            Mounts = new MountPoints(capi);
+            overlay = new OverlayRenderer(capi);
+
+            capi.Input.RegisterHotKey(HotkeyReload, Lang.Get("modernarsenal:hotkey-reload"), GlKeys.R, HotkeyType.CharacterControls);
+            capi.Input.RegisterHotKey(HotkeyFireMode, Lang.Get("modernarsenal:hotkey-firemode"), GlKeys.B, HotkeyType.CharacterControls);
+            capi.Input.SetHotKeyHandler(HotkeyReload, OnReloadKey);
+            capi.Input.SetHotKeyHandler(HotkeyFireMode, OnFireModeKey);
+            capi.Input.InWorldAction += OnInWorldAction;
+
+            capi.Event.RegisterRenderer(this, EnumRenderStage.Before, "modernarsenal-firearms");
+            capi.Event.LevelFinalize += () =>
+            {
+                hud = new HudAmmo(capi);
+                capi.Gui.RegisterDialog(hud);
+            };
+            hudTickId = capi.Event.RegisterGameTickListener(OnHudTick, 100);
+            laserTickId = capi.Event.RegisterGameTickListener(RefreshOtherLasers, 500);
+            capi.Event.LeaveWorld += Teardown;
+            capi.Event.LeaveWorld += ViewModelMeshes.Dispose;
+            capi.Event.ReloadShapes += ViewModelMeshes.Dispose;
+            capi.Event.ReloadTextures += ViewModelMeshes.Dispose;
+            capi.Event.PlayerDeath += p => { if (p == capi.World?.Player) Teardown(); };
+
+            RegisterDevCommand();
+        }
+
+        public void Dispose()
+        {
+            Teardown();
+            capi.Input.InWorldAction -= OnInWorldAction;
+            capi.Event.UnregisterRenderer(this, EnumRenderStage.Before);
+            vmRenderer.Dispose();
+            capi.Event.LeaveWorld -= ViewModelMeshes.Dispose;
+            capi.Event.ReloadShapes -= ViewModelMeshes.Dispose;
+            capi.Event.ReloadTextures -= ViewModelMeshes.Dispose;
+            ViewModelMeshes.Dispose();
+            if (hudTickId != 0) capi.Event.UnregisterGameTickListener(hudTickId);
+            if (laserTickId != 0) capi.Event.UnregisterGameTickListener(laserTickId);
+            overlay.Dispose();
+            Fx.Dispose();
+            hud?.TryClose();
+            hud?.Dispose();
+            if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Drops ADS / restores FOV + sensitivity / removes stats. Idempotent; safe on every exit path.</summary>
+        private void Teardown()
+        {
+            try { Ads.Reset(); } catch (Exception e) { capi.Logger.Warning("[ModernArsenal] ADS reset failed: {0}", e.Message); }
+            Recoil.Reset();
+            VmAnim.Reset();
+            ViewModelActive = false;
+            VmSet = null;
+            fpHands.Restore();
+            overlay.ScopeAlpha = 0f;
+            reloading = unjamming = false;
+            burstLeft = 0;
+            RemoveHeldStat();
+            StopHoldAnimation();
+        }
+
+        // ================================================================== frame loop
+
+        public void OnRenderFrame(float dt, EnumRenderStage stage)
+        {
+            IClientPlayer plr = capi.World?.Player;
+            if (plr?.Entity == null) return;
+            dt = Math.Min(dt, 0.1f);
+            long now = capi.ElapsedMilliseconds;
+
+            TrackHeld(plr);
+            UpdateHoldAnimation(plr);
+            MountPoints.UpdateFovScale(capi);
+            Recoil.Update(dt);
+
+            if (props == null)
+            {
+                ViewModelActive = false;
+                fpHands.Update(false);
+                if (Ads.T > 0f || Ads.Target) Ads.Update(dt, false, 1f, 0.2f, 1f);
+                overlay.ScopeAlpha = 0f;
+                DrawLasers(plr);   // other players' lasers are visible even without a gun in hand
+                return;
+            }
+
+            if (now - statsMs > 250) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
+            ExpireMirroredTimers(now);
+
+            EntityPlayer ent = plr.Entity;
+            bool inWorld = capi.Input.MouseGrabbed && !capi.IsGamePaused && ent.Alive
+                           && plr.WorldData?.CurrentGameMode != EnumGameMode.Spectator;
+            EntityControls c = ent.Controls;
+            bool sprinting = c.Sprint && c.TriesToMove;
+            bool lmb = inWorld && capi.Input.InWorldMouseButton.Left;
+            bool rmb = inWorld && capi.Input.InWorldMouseButton.Right && c.HandUse != EnumHandInteract.BlockInteract;
+
+            bool adsWanted = rmb && !sprinting && !(reloading && !reloadSingle) && !unjamming;
+            if (Ads.Update(dt, adsWanted, stats.AdsZoom, stats.AdsTime, props.AdsMoveSpeedMult))
+            {
+                channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = Ads.Target ? 1 : 0, HotbarSlot = slotNum });
+            }
+            overlay.ScopeAlpha = stats.ScopeOverlay ? GameMath.Clamp((Ads.T - 0.85f) / 0.15f, 0f, 1f) : 0f;
+
+            UpdateViewModel(plr, dt, sprinting, now);
+
+            bloom = Math.Max(0f, bloom - 4f * dt);
+            HandleTrigger(now, lmb, sprinting);
+            DrawLasers(plr);
+        }
+
+        // ------------------------------------------------------------------ hold animation
+        private string holdAnim;
+
+        /// <summary>
+        /// Keeps the gun's hold animation (FirearmProps.HoldAnimation, e.g. "axeready") running on the local player while a gun is
+        /// held. Vanilla's held-ready/idle animations are disabled for guns (MAItemFirearm returns null) because vanilla stops them
+        /// whenever LMB or RMB is down, which would drop the hand - and the gun posed on it - every time you fire or aim. The
+        /// server does the same (FirearmServer tick) so other players see it; starting it here too gives an instant local pose.
+        /// </summary>
+        private void UpdateHoldAnimation(IClientPlayer plr)
+        {
+            IAnimationManager am = plr.Entity?.AnimManager;
+            if (am == null) return;
+            string want = props != null && plr.Entity.Alive ? props.HoldAnimation : null;
+            if (want != holdAnim)
+            {
+                if (holdAnim != null) am.StopAnimation(holdAnim);
+                holdAnim = want;
+                if (want != null) ReadHandAttachPoint(plr.Entity);
+            }
+            if (holdAnim != null && !am.IsAnimationActive(holdAnim)) am.StartAnimation(holdAnim);
+        }
+
+        private void StopHoldAnimation()
+        {
+            if (holdAnim == null) return;
+            capi.World?.Player?.Entity?.AnimManager?.StopAnimation(holdAnim);
+            holdAnim = null;
+        }
+
+        /// <summary>The RightHand attachment point rotation enters the held-item matrix; the view-model math needs it.</summary>
+        private static void ReadHandAttachPoint(EntityPlayer e)
+        {
+            AttachmentPoint ap = e?.AnimManager?.Animator?.GetAttachmentPointPose("RightHand")?.AttachPoint;
+            if (ap == null) return;
+            LegacyViewModel.HandApRotX = (float)ap.RotationX;
+            LegacyViewModel.HandApRotY = (float)ap.RotationY;
+            LegacyViewModel.HandApRotZ = (float)ap.RotationZ;
+        }
+
+        private void TrackHeld(IClientPlayer plr)
+        {
+            ItemSlot s = plr.InventoryManager?.ActiveHotbarSlot;
+            int num = plr.InventoryManager?.ActiveHotbarSlotNumber ?? -1;
+            bool isGun = s?.Itemstack?.Collectible is MAItemFirearm && FirearmProps.FromStack(s.Itemstack).Valid;
+
+            if (!isGun)
+            {
+                if (props != null) Unequip();
+                return;
+            }
+            if (props == null || num != slotNum || s.Itemstack.Id != heldItemId)
+            {
+                if (props != null) Unequip();
+                Equip(s, num);
+            }
+            // Server syncs may replace the ItemStack object: always use the current one.
+            slot = s;
+            stack = s.Itemstack;
+        }
+
+        private void Equip(ItemSlot s, int num)
+        {
+            slot = s;
+            stack = s.Itemstack;
+            slotNum = num;
+            heldItemId = stack.Id;
+            props = FirearmProps.FromStack(stack);
+            stats = FirearmStats.Compute(stack, capi.World);
+            statsMs = capi.ElapsedMilliseconds;
+            seqCounter = Math.Max(seqCounter, GunStackUtil.GetSeq(stack));
+            pending.Clear();
+            burstLeft = 0;
+            modeOverride = -1;
+            reloading = unjamming = false;
+            localJamUntil = 0;
+            // Can't fire instantly after drawing the gun (also stops slot-scroll spam).
+            nextShotMs = capi.ElapsedMilliseconds + 180;
+            triggerPrev = capi.Input.InWorldMouseButton.Left;
+            ApplyHeldStat();
+            vmGun = vmCfg.For(props);
+            VmAnim.SetGun(vmGun);
+            if (hud != null && !hud.IsOpened()) hud.TryOpen();
+        }
+
+        private void Unequip()
+        {
+            // The server also drops ADS on slot change, but not when a different gun lands in the same slot.
+            if (Ads.Target) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = 0, HotbarSlot = slotNum });
+            Ads.Reset();
+            VmAnim.Reset();
+            ViewModelActive = false;
+            VmSet = null;
+            overlay.ScopeAlpha = 0f;
+            reloading = unjamming = false;
+            burstLeft = 0;
+            RemoveHeldStat();
+            props = null;
+            stats = null;
+            stack = null;
+            slot = null;
+            slotNum = -1;
+            hud?.TryClose();
+        }
+
+        /// <summary>heldMoveSpeedMult: client-side copy for instant response; the server sets the same stat for everyone else.</summary>
+        private void ApplyHeldStat()
+        {
+            var ent = capi.World?.Player?.Entity;
+            if (ent == null || props == null) return;
+            float mod = props.HeldMoveSpeedMult - 1f;
+            if (Math.Abs(mod) < 1e-4f) { RemoveHeldStat(); return; }
+            ent.Stats.Set("walkspeed", Server.FirearmServer.StatHeld, mod, false);
+            heldStatApplied = true;
+        }
+
+        private void RemoveHeldStat()
+        {
+            if (!heldStatApplied) return;
+            capi.World?.Player?.Entity?.Stats.Remove("walkspeed", Server.FirearmServer.StatHeld);
+            heldStatApplied = false;
+        }
+
+        // ================================================================== trigger
+
+        private bool IsJammed(long now) => GunStackUtil.IsJammed(stack) || now < localJamUntil;
+
+        private int CurrentModeIndex(long now)
+        {
+            int server = GunStackUtil.GetModeIndex(stack);
+            if (modeOverride >= 0 && (server == modeOverride || now > modeOverrideUntil)) modeOverride = -1;
+            return modeOverride >= 0 ? modeOverride : server;
+        }
+
+        public string CurrentMode => props == null ? "semi" : props.ModeAt(CurrentModeIndex(capi.ElapsedMilliseconds));
+
+        /// <summary>Loaded rounds as the server will see them: server value minus our unacknowledged shots.</summary>
+        public int PredictedAmmo(long now)
+        {
+            int serverSeq = GunStackUtil.GetSeq(stack);
+            pending.RemoveAll(p => p.seq <= serverSeq || now - p.ms > 2000);
+            return Math.Max(0, GunStackUtil.GetAmmo(stack) - pending.Count);
+        }
+
+        private void HandleTrigger(long now, bool lmb, bool sprinting)
+        {
+            bool pressEdge = lmb && !triggerPrev;
+            triggerPrev = lmb;
+            if (pressEdge) bufferedPressUntil = now + TriggerBufferMs;
+
+            bool jammed = IsJammed(now);
+            bool broken = GunStackUtil.IsBroken(stack);
+            if (sprinting || jammed || broken || unjamming)
+            {
+                if (pressEdge && (jammed || broken)) DryClick(now);
+                burstLeft = 0;
+                bufferedPressUntil = 0;
+                return;
+            }
+
+            int ammo = PredictedAmmo(now);
+            if (reloading)
+            {
+                // Shell-by-shell reloads can be interrupted by firing; magazine reloads can't.
+                if (reloadSingle && pressEdge && ammo > 0) CancelShellReload();
+                else return;
+            }
+
+            string mode = props.ModeAt(CurrentModeIndex(now));
+            bool wantShot = burstLeft > 0 || (mode == "auto" ? lmb : now <= bufferedPressUntil);
+            if (!wantShot) return;
+            if (now < nextShotMs || now < cycleUntilMs || now < burstLockUntilMs) return;
+
+            if (ammo <= 0)
+            {
+                burstLeft = 0;
+                bufferedPressUntil = 0;
+                if (pressEdge || now - lastDryMs > 600)
+                {
+                    DryClick(now);
+                    // CoD-style: pulling the trigger on an empty gun starts a reload if there is ammo.
+                    if (pressEdge && HasReserve()) TryStartReload(now);
+                }
+                return;
+            }
+
+            bufferedPressUntil = 0;
+            if (mode == "burst" && burstLeft == 0) burstLeft = Math.Max(1, props.BurstCount);
+
+            FireOne(now);
+
+            double interval = stats.SecondsPerRound * 1000.0;
+            nextShotMs = now - nextShotMs < interval * 1.5 ? nextShotMs + interval : now + interval;
+            if (burstLeft > 0)
+            {
+                burstLeft--;
+                if (burstLeft == 0) burstLockUntilMs = now + (long)interval + BurstLockoutMs;
+            }
+        }
+
+        private void DryClick(long now)
+        {
+            lastDryMs = now;
+            var e = capi.World.Player.Entity;
+            SoundUtil.PlayAt(capi.World, props.Sounds.Dry, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 8f, 0.8f, false);
+        }
+
+        private float CurrentSpread()
+        {
+            EntityPlayer ent = capi.World.Player.Entity;
+            bool moving = ent.Controls.TriesToMove || !ent.OnGround;
+            float hip = stats.HipSpread * (moving ? props.MoveSpreadMult : 1f);
+            float e = Ads.T * Ads.T * (3f - 2f * Ads.T);
+            return GameMath.Lerp(hip, stats.AdsSpread, e) + bloom;
+        }
+
+        private void FireOne(long now)
+        {
+            IClientPlayer plr = capi.World.Player;
+            EntityPlayer ent = plr.Entity;
+            Vec3d eye = ent.Pos.XYZ.Add(ent.LocalEyePos);
+            float pitch = ent.Pos.Pitch, yaw = ent.Pos.Yaw;
+            Vec3d fwd = AimMath.Forward(pitch, yaw);
+
+            float spread = CurrentSpread();
+            int pellets = props.HasProjectile ? 1 : Math.Max(1, props.Pellets);
+            var dirs = new Vec3d[pellets];
+            var raw = new float[pellets * 3];
+            for (int i = 0; i < pellets; i++)
+            {
+                dirs[i] = AimMath.SampleCone(fwd, spread, rand);
+                raw[i * 3] = (float)dirs[i].X;
+                raw[i * 3 + 1] = (float)dirs[i].Y;
+                raw[i * 3 + 2] = (float)dirs[i].Z;
+            }
+
+            int seq = ++seqCounter;
+            pending.Add((seq, now));
+            channel.SendPacket(new FirePacket
+            {
+                Seq = seq,
+                OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z,
+                Dirs = raw,
+                Ads = Ads.T > 0.5f,
+                HotbarSlot = slotNum,
+            });
+
+            // ---------------- predicted visuals (no gameplay effect)
+            bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
+            GunMounts m = Mounts.Get(props);
+            Vec3d muzzle = GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp);
+            bool big = props.Category is "sniper" or "shotgun" or "lmg" or "launcher";
+            Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big);
+
+            if (props.HasProjectile)
+            {
+                Fx.Backblast(eye.AddCopy(-fwd.X * 0.9, -fwd.Y * 0.9 - 0.2, -fwd.Z * 0.9), fwd);
+                (capi.World as IClientWorldAccessor)?.AddCameraShake(0.25f);
+            }
+            else
+            {
+                System.Func<BlockPos, bool> glass = ArsenalConfig.Current.BulletsBreakGlass ? (_ => true) : null;
+                Entity[] cands = ShotTracer.Candidates(capi.World, eye, fwd, System.Math.Min(stats.Range, 160.0) + 2.0, ent.EntityId);
+                for (int i = 0; i < pellets; i++)
+                {
+                    BlockTraceResult bt = ShotTracer.TraceBlocks(capi.World, eye, dirs[i], stats.Range, glass);
+                    EntitySelection es = ShotTracer.TraceEntity(capi.World, eye, dirs[i], System.Math.Min(bt.Distance, 160.0), ent.EntityId, null, cands);
+                    Vec3d end = es != null ? ShotTracer.HitPoint(es) : bt.End;
+                    Fx.Tracer(muzzle, end);
+                    if (es != null) Fx.Blood(end, dirs[i], pellets == 1);
+                    else if (bt.BlockSel != null) Fx.BlockImpact(end, dirs[i]);
+                }
+            }
+
+            // ---------------- sound, casing, cycle
+            string snd = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
+            float range = stats.Suppressed ? FirearmProps.SuppressedSoundRange : props.SoundRange;
+            SoundUtil.PlayAt(capi.World, snd, eye.X, eye.Y, eye.Z, null, range, 1f);
+
+            if (props.NeedsCycle)
+            {
+                cycleUntilMs = now + (long)(props.CycleTime * 1000);
+                // Pump / bolt clip with its component sounds (pump-back/forward, bolt-open/close); the old single cycle sound
+                // plays at +0.3 s only when none of the component files exist.
+                VmAnim.Cycle(props.CycleTime, props.Sounds.Cycle, CycleSoundDelay);
+                FirearmProps p = props;
+                capi.Event.RegisterCallback(_ =>
+                {
+                    EntityPlayer e2 = capi.World?.Player?.Entity;
+                    if (e2 == null || props != p) return;
+                    Vec3d eye2 = e2.Pos.XYZ.Add(e2.LocalEyePos);
+                    bool fp2 = capi.World.Player.CameraMode == EnumCameraMode.FirstPerson;
+                    Fx.Casing(GunPointWorld(m, eye2, e2.Pos.Pitch, e2.Pos.Yaw, m.Eject, fp2), e2.Pos.Yaw, p);
+                }, (int)(CycleSoundDelay * 1000));
+            }
+            else
+            {
+                Fx.Casing(GunPointWorld(m, eye, pitch, yaw, m.Eject, fp), yaw, props);
+            }
+
+            // ---------------- feel
+            float adsRecoil = Ads.T > 0.5f ? 0.8f : 1f;
+            Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
+            VmAnim.Kick(props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f);
+            bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
+        }
+
+        // ================================================================== reload / unjam / fire mode
+
+        private bool HasReserve()
+        {
+            if (capi.World.Player.WorldData?.CurrentGameMode == EnumGameMode.Creative) return true;
+            return AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber) > 0;
+        }
+
+        private bool OnReloadKey(KeyCombination comb)
+        {
+            if (props == null || !capi.Input.MouseGrabbed) return false;
+            long now = capi.ElapsedMilliseconds;
+            if (reloading || unjamming) return true;
+
+            if (IsJammed(now))
+            {
+                unjamming = true;
+                unjamTimeoutMs = now + Server.FirearmServer.UnjamMs + 2000;
+                VmAnim.Unjam(Server.FirearmServer.UnjamMs / 1000f);
+                var e = capi.World.Player.Entity;
+                SoundUtil.PlayAt(capi.World, props.Sounds.Unjam, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 16f, 0.9f);
+                channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Unjam, HotbarSlot = slotNum });
+                return true;
+            }
+            if (GunStackUtil.IsBroken(stack))
+            {
+                capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                return true;
+            }
+            TryStartReload(now);
+            return true;
+        }
+
+        private void TryStartReload(long now)
+        {
+            if (reloading || unjamming || props == null) return;
+            if (PredictedAmmo(now) >= stats.MagSize) return;
+            if (!HasReserve())
+            {
+                capi.TriggerIngameError(this, "modernarsenal-noammo", Lang.Get("modernarsenal:err-noammo", CaliberName(props.Caliber)));
+                return;
+            }
+
+            int loaded = PredictedAmmo(now);
+            float seconds = props.MagReloadSeconds(stats.ReloadTime, loaded);
+            reloading = true;
+            reloadSingle = props.ReloadsSingly;
+            shellSeconds = stats.ReloadTime;
+            reloadNextMs = now + (long)(seconds * 1000);
+            reloadTimeoutMs = reloadNextMs + 2000;
+            burstLeft = 0;
+            StartReloadVisuals(loaded <= 0, seconds);
+            channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Reload, HotbarSlot = slotNum });
+        }
+
+        /// <summary>Reload clip + component sounds (the single legacy reload sound only plays when no component file exists).</summary>
+        private void StartReloadVisuals(bool empty, float seconds)
+        {
+            if (reloadSingle) VmAnim.BeginShells(empty, shellSeconds, props.Sounds.Reload);
+            else VmAnim.StartReload(empty, seconds, props.Sounds.Reload);
+        }
+
+        private void CancelShellReload()
+        {
+            reloading = false;
+            VmAnim.EndShells(false, null);
+            channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CancelReload, HotbarSlot = slotNum });
+        }
+
+        /// <summary>Local mirror of the server timers: per-shell sounds/dips and safety timeouts if a server event got lost.</summary>
+        private void ExpireMirroredTimers(long now)
+        {
+            if (reloading)
+            {
+                // Shell reloads: sound + next dip come with the server's ShellLoaded event (the server knows when it stops).
+                if (now > reloadTimeoutMs)
+                {
+                    reloading = false;
+                    if (reloadSingle) VmAnim.EndShells(false, null); else VmAnim.StopClip();
+                }
+            }
+            if (unjamming && now > unjamTimeoutMs) { unjamming = false; VmAnim.StopClip(); }
+        }
+
+        private bool OnFireModeKey(KeyCombination comb)
+        {
+            if (props == null || !capi.Input.MouseGrabbed) return false;
+            if (props.FireModes.Length <= 1) return true;
+            long now = capi.ElapsedMilliseconds;
+            int idx = (((CurrentModeIndex(now) % props.FireModes.Length) + props.FireModes.Length) % props.FireModes.Length + 1) % props.FireModes.Length;
+            modeOverride = idx;
+            modeOverrideUntil = now + 2000;
+            burstLeft = 0;
+            var e = capi.World.Player.Entity;
+            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.7f, false);
+            VmAnim.FireMode();
+            channel.SendPacket(new GunActionPacket { Action = (int)GunAction.FireMode, Value = idx, HotbarSlot = slotNum });
+            return true;
+        }
+
+        /// <summary>
+        /// While a gun is held: LMB never breaks blocks or melees, and RMB aims instead of using the looked-at block/entity
+        /// (vanilla tries block use BEFORE the held item, so aiming at a chest would open it). Sneak + RMB keeps vanilla
+        /// interaction so doors, chests and traders stay usable without switching slots.
+        /// </summary>
+        private void OnInWorldAction(EnumEntityAction action, bool on, ref EnumHandling handled)
+        {
+            if (!on) return;
+            var plr = capi.World?.Player;
+            if (plr?.InventoryManager?.ActiveHotbarSlot?.Itemstack?.Collectible is not MAItemFirearm) return;
+            if (action == EnumEntityAction.InWorldLeftMouseDown) handled = EnumHandling.PreventDefault;
+            else if (action == EnumEntityAction.InWorldRightMouseDown && !plr.Entity.Controls.ShiftKey) handled = EnumHandling.PreventDefault;
+        }
+
+        // ================================================================== server -> client
+
+        private void OnGunEvent(GunEventPacket p)
+        {
+            if (props == null || p.HotbarSlot != slotNum) return;
+            long now = capi.ElapsedMilliseconds;
+            switch ((GunEvent)p.Event)
+            {
+                case GunEvent.ReloadStart:
+                    if (!reloading)
+                    {
+                        reloading = true;
+                        reloadSingle = props.ReloadsSingly;
+                        shellSeconds = p.Duration;
+                        StartReloadVisuals(PredictedAmmo(now) <= 0, p.Duration);
+                    }
+                    else if (!reloadSingle) VmAnim.RescaleReload(p.Duration);
+                    reloadNextMs = now + (long)(p.Duration * 1000);
+                    reloadTimeoutMs = reloadNextMs + 2000;
+                    break;
+                case GunEvent.ShellLoaded:
+                {
+                    reloadTimeoutMs = now + (long)(shellSeconds * 1000) + 2000;
+                    // The insert sound comes from the shell-insert clip (or its legacy fallback), timed with the dip.
+                    // +1: this event usually arrives just before the stack sync that carries the new count.
+                    if (GunStackUtil.GetAmmo(stack) + 1 < stats.MagSize) VmAnim.NextShell(shellSeconds, props.Sounds.Reload);
+                    break;
+                }
+                case GunEvent.ReloadDone:
+                    if (reloadSingle) VmAnim.EndShells(true, props.Sounds.Cycle); else VmAnim.ReloadFinished();
+                    reloading = false;
+                    break;
+                case GunEvent.ReloadCancel:
+                    if (reloading) { if (reloadSingle) VmAnim.EndShells(false, null); else VmAnim.StopClip(); }
+                    reloading = false;
+                    break;
+                case GunEvent.Jammed:
+                    localJamUntil = now + 1500; // until the stack sync carrying ma:jammed arrives
+                    burstLeft = 0;
+                    break;
+                case GunEvent.UnjamStart:
+                    if (!unjamming) { unjamming = true; VmAnim.Unjam(p.Duration); }
+                    unjamTimeoutMs = now + (long)(p.Duration * 1000) + 2000;
+                    break;
+                case GunEvent.UnjamDone:
+                    unjamming = false;
+                    localJamUntil = 0;
+                    break;
+                case GunEvent.Broken:
+                    capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                    break;
+            }
+        }
+
+        private void OnHitConfirm(HitConfirmPacket p)
+        {
+            overlay.ShowHitmarker(p.Headshot);
+            var e = capi.World?.Player?.Entity;
+            if (e == null) return;
+            SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/hitmarker", e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 4f,
+                p.Headshot ? 0.9f : 0.6f, false);
+        }
+
+        /// <summary>Another player's shot: flash, tracers, impacts, casing (their sound comes from the server).</summary>
+        private void OnShotFx(ShotFxPacket p)
+        {
+            if (p == null) return;
+            var origin = new Vec3d(p.OriginX, p.OriginY, p.OriginZ);
+            Item item = capi.World.GetItem(p.ItemId);
+            FirearmProps fp = FirearmProps.FromCollectible(item);
+            var shooter = capi.World.GetEntityById(p.ShooterId) as EntityAgent;
+
+            double pitch = shooter?.Pos.Pitch ?? Math.PI, yaw = shooter?.Pos.Yaw ?? 0;
+            Vec3d look = AimMath.Forward(pitch, yaw);
+            GunMounts m = Mounts.Get(fp);
+            Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
+            bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
+            Fx.MuzzleFlash(muzzle, look, p.Suppressed, big);
+
+            if (p.Projectile)
+            {
+                Vec3d dir = p.Ends != null && p.Ends.Length >= 3 ? AimMath.Normalized(new Vec3d(p.Ends[0], p.Ends[1], p.Ends[2])) : look;
+                Fx.Backblast(origin.AddCopy(-dir.X * 0.9, -dir.Y * 0.9 - 0.2, -dir.Z * 0.9), dir);
+                return;
+            }
+
+            int n = Math.Min(p.Ends?.Length / 3 ?? 0, p.HitTypes?.Length ?? 0);
+            for (int i = 0; i < n; i++)
+            {
+                var end = new Vec3d(origin.X + p.Ends[i * 3], origin.Y + p.Ends[i * 3 + 1], origin.Z + p.Ends[i * 3 + 2]);
+                Vec3d dir = AimMath.Normalized(end.SubCopy(origin));
+                Fx.Tracer(muzzle, end);
+                var type = (ShotHitType)p.HitTypes[i];
+                if (type == ShotHitType.Block) Fx.BlockImpact(end, dir);
+                else if (type == ShotHitType.Entity) Fx.Blood(end, dir, n == 1);
+            }
+            if (shooter != null && !fp.NeedsCycle)
+                Fx.Casing(MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp);
+        }
+
+        // ================================================================== HUD
+
+        private void OnHudTick(float dt)
+        {
+            if (hud == null) return;
+            if (props == null || stack == null)
+            {
+                if (hud.IsOpened()) hud.TryClose();
+                return;
+            }
+            if (!hud.IsOpened()) hud.TryOpen();
+
+            long now = capi.ElapsedMilliseconds;
+            IClientPlayer plr = capi.World?.Player;
+            if (plr?.Entity == null) return;
+            bool creative = plr.WorldData?.CurrentGameMode == EnumGameMode.Creative;
+            int loaded = PredictedAmmo(now);
+            int reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber);
+            string reserveText = creative ? "∞" : reserve.ToString();
+            string mode = Lang.Get("modernarsenal:firemode-" + CurrentMode);
+
+            string status = "";
+            if (GunStackUtil.IsBroken(stack)) status = Lang.Get("modernarsenal:hud-broken");
+            else if (unjamming) status = Lang.Get("modernarsenal:hud-unjamming");
+            else if (IsJammed(now)) status = Lang.Get("modernarsenal:hud-jammed");
+            else if (reloading) status = Lang.Get("modernarsenal:hud-reloading");
+            else if (loaded == 0) status = creative || reserve > 0 ? Lang.Get("modernarsenal:hud-reload", HotkeyName(HotkeyReload)) : Lang.Get("modernarsenal:hud-noammo");
+
+            hud.Set(loaded + " / " + reserveText, mode, status);
+        }
+
+        private string HotkeyName(string code)
+        {
+            try { return capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.ToString() ?? "R"; }
+            catch { return "R"; }
+        }
+
+        public static string CaliberName(string caliber)
+        {
+            string key = "modernarsenal:caliber-" + caliber;
+            string s = Lang.Get(key);
+            return s == key ? caliber : s;
+        }
+
+        // ================================================================== render hooks used by MAItemFirearm.OnBeforeRender
+
+        /// <summary>True when this render call draws the local player's held gun in first person.</summary>
+        public bool IsLocalFirstPersonGun(ItemStack itemstack, EnumItemRenderTarget target, ItemRenderInfo renderinfo)
+        {
+            if (target != EnumItemRenderTarget.HandTp || props == null || itemstack == null) return false;
+            IClientPlayer plr = capi.World?.Player;
+            if (plr == null || plr.CameraMode != EnumCameraMode.FirstPerson) return false;
+            if (renderinfo?.InSlot != null && renderinfo.InSlot.Itemstack != itemstack) return false;
+            return itemstack == stack || itemstack == plr.InventoryManager?.ActiveHotbarSlot?.Itemstack;
+        }
+
+        /// <summary>Scope overlay is up: hide the gun model so it does not cover the reticle.</summary>
+        public bool HideHeldGun => props != null && stats != null && stats.ScopeOverlay && Ads.T > 0.9f;
+
+        /// <summary>Legacy path (custom renderer inactive, e.g. immersive first person): offsets on the vanilla held item.</summary>
+        public void ApplyViewModel(ref ItemRenderInfo renderinfo)
+        {
+            if (props == null) return;
+            VmAnim.Legacy.Apply(ref renderinfo, props, Ads.T);
+        }
+
+        // ================================================================== CoD view model
+
+        private void UpdateViewModel(IClientPlayer plr, float dt, bool sprinting, long now)
+        {
+            EntityPlayer ent = plr.Entity;
+            bool fpCam = plr.CameraMode == EnumCameraMode.FirstPerson && !capi.Settings.Bool["immersiveFpMode"]
+                         && ent.Alive && plr.WorldData?.CurrentGameMode != EnumGameMode.Spectator;
+            VmSet = fpCam ? ViewModelMeshes.Get(capi, stack, props, vmGun, vmCfg, Mounts.Get(props)) : null;
+            ViewModelActive = VmSet != null;
+            VmAnim.Update(dt, ent, Ads.T, sprinting);
+            if (ViewModelActive) VmAnim.ComputePose(VmSet, Ads.T, PredictedAmmo(now));
+            fpHands.Update(ViewModelActive && vmCfg.HideFpHands && !devShowHands);
+        }
+
+        /// <summary>
+        /// A gun shape point in world space for effects (muzzle flash, tracer start, casings, laser). With the custom view model the
+        /// point follows the drawn pose (sway, bob, recoil, reload clip), rescaled from the view-model FOV to the world FOV.
+        /// Otherwise (third person, legacy) the derived mount-point frames are used.
+        /// </summary>
+        public Vec3d GunPointWorld(GunMounts m, Vec3d eye, double pitch, double yaw, Vec3f pt, bool firstPerson)
+        {
+            if (firstPerson && ViewModelActive
+                && VmAnim.EyePoint(pt.X, pt.Y, pt.Z, capi.Settings.Int["fieldOfView"], out double rt, out double uo, out double fw))
+                return MountPoints.EyeToWorld(eye, pitch, yaw, rt, uo, fw);
+            return MountPoints.ToWorld(m, eye, pitch, yaw, pt, firstPerson, Ads.T);
+        }
+
+        public FirearmProps HeldProps => props;
+    }
+}

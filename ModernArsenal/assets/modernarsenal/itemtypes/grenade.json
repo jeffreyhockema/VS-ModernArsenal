@@ -1,0 +1,213 @@
+{
+	"code": "grenade",
+	"class": "MAItemGrenade",
+	"variantgroups": [
+		{
+			"code": "type",
+			"states": [
+				"frag",
+				"flash"
+			]
+		}
+	],
+	"maxstacksize": 8,
+	"shape": {
+		"base": "modernarsenal:item/grenade/{type}"
+	},
+	"attributesByType": {
+		"grenade-frag": {
+			"grenade": {
+				"type": "frag",
+				"fuse": 3.5,
+				"maxThrowCharge": 0.5,
+				"throwSpeed": 0.9,
+				"injureRadius": 5,
+				"damage": 30,
+				"destructionRadius": 2,
+				"entity": "modernarsenal:grenade-frag",
+				"sounds": {
+					"pin": "modernarsenal:sounds/explosive/pin",
+					"throw": "modernarsenal:sounds/explosive/grenade-throw",
+					"bounce": "modernarsenal:sounds/explosive/bounce",
+					"explode": "modernarsenal:sounds/explosive/explosion"
+				}
+			}
+		},
+		"grenade-flash": {
+			"grenade": {
+				"type": "flash",
+				"fuse": 1.8,
+				"maxThrowCharge": 0.5,
+				"throwSpeed": 0.9,
+				"injureRadius": 0,
+				"damage": 0,
+				"destructionRadius": 0,
+				"flashRadius": 14,
+				"flashDuration": 4,
+				"stunRadius": 8,
+				"stunTime": 3,
+				"entity": "modernarsenal:grenade-flash",
+				"sounds": {
+					"pin": "modernarsenal:sounds/explosive/pin",
+					"throw": "modernarsenal:sounds/explosive/grenade-throw",
+					"bounce": "modernarsenal:sounds/explosive/bounce",
+					"explode": "modernarsenal:sounds/explosive/flashbang",
+					"ringing": "modernarsenal:sounds/explosive/tinnitus"
+				}
+			}
+		}
+	},
+	"heldTpUseAnimation": "interactstatic",
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransformByType": {
+		"grenade-frag": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.493,
+				"z": 0.5
+			},
+			"scale": 6.29
+		},
+		"grenade-flash": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.509,
+				"y": 0.485,
+				"z": 0.492
+			},
+			"scale": 4.876
+		}
+	},
+	"tpHandTransformByType": {
+		"grenade-frag": {
+			"translation": {
+				"x": -0.694,
+				"y": -0.58,
+				"z": -0.462
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.493,
+				"z": 0.5
+			},
+			"scale": 0.917
+		},
+		"grenade-flash": {
+			"translation": {
+				"x": -0.823,
+				"y": -0.674,
+				"z": -0.534
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.509,
+				"y": 0.485,
+				"z": 0.492
+			},
+			"scale": 0.777
+		}
+	},
+	"groundTransformByType": {
+		"grenade-frag": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.375,
+				"z": 0.5
+			},
+			"scale": 5
+		},
+		"grenade-flash": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.509,
+				"y": 0.334,
+				"z": 0.492
+			},
+			"scale": 5
+		}
+	},
+	"texturesByType": {
+		"grenade-frag": {
+			"frag": {
+				"base": "modernarsenal:item/grenade/frag"
+			},
+			"metalx": {
+				"base": "modernarsenal:item/grenade/metal"
+			},
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			}
+		},
+		"grenade-flash": {
+			"flash": {
+				"base": "modernarsenal:item/grenade/flash"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"metalx": {
+				"base": "modernarsenal:item/grenade/metal"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			}
+		}
+	}
+}

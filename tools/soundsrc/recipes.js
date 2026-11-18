@@ -1,0 +1,146 @@
+// Recipes: how each output sound is built from the registered sources. See process.js for the layer fields:
+//  s source id, t start (s), d length (s), g gain, r playback rate (pitch+speed), hp/lp Hz, at delay (s),
+//  eq extra ffmpeg filter, n=false to skip per-layer peak normalization.
+// Recipe fields: peak (dBFS), max (s), fade (s), sat (soft saturation drive), loop (crossfade seconds).
+'use strict';
+const { ff, metal, bang, click, swish, boom, eg } = require('./sources');
+const PRE = 0.02; // start a little before the detected onset, the processor trims to ~2 ms
+const gun = (gunDir, file, onset, o = {}) => ({ s: ff(gunDir, file), t: Math.max(0, onset - PRE), d: o.d || 3, ...o, d: o.d || 3 });
+const R = []; // recipes
+const def = (out, layers, o = {}) => R.push({ out, layers, ...o });
+
+// ---------------- gunshots ----------------
+const SHOT = { peak: -1, sat: 1.6 };
+// Pistols
+def('weapon/m1911-fire1', [gun('1911', 'A_42P', 0.938, { hp: 40 })], { ...SHOT, max: 0.9, fade: 0.35 });
+def('weapon/m1911-fire2', [gun('1911', 'A_42P', 4.999, { hp: 40 })], { ...SHOT, max: 0.9, fade: 0.35 });
+def('weapon/m1911-fire3', [gun('1911', 'A_34P', 1.541, { hp: 40, r: 1.03 })], { ...SHOT, max: 0.9, fade: 0.35 });
+def('weapon/m9-fire1', [gun('Walther PPQ', 'X_39P', 1.407, { hp: 60 })], { ...SHOT, max: 0.75, fade: 0.3 });
+def('weapon/m9-fire2', [gun('Walther PPQ', 'X_39P', 6.440, { hp: 60 })], { ...SHOT, max: 0.75, fade: 0.3 });
+def('weapon/m9-fire3', [gun('Walther PPQ', 'X_31P', 1.083, { hp: 60, r: 1.03 })], { ...SHOT, max: 0.75, fade: 0.3 });
+// Deagle: heavy, 1911 + .38 revolver pitched down, extra low end and a longer tail
+const deagle = (a, ao, b, bo, r2) => [gun('1911', a, ao, { r: 0.8, hp: 35 }), gun('Smith & Wesson 642', b, bo, { r: r2, g: 0.85, hp: 35 })];
+def('weapon/deagle-fire1', deagle('A_42P', 0.938, 'V_27P', 0.803, 0.76), { ...SHOT, max: 1.5, fade: 0.6, eq: 'bass=g=4:f=110' });
+def('weapon/deagle-fire2', deagle('A_42P', 4.999, 'V_27P', 6.216, 0.74), { ...SHOT, max: 1.5, fade: 0.6, eq: 'bass=g=4:f=110' });
+def('weapon/deagle-fire3', deagle('A_34P', 1.541, 'V_22P', 0.668, 0.78), { ...SHOT, max: 1.5, fade: 0.6, eq: 'bass=g=4:f=110' });
+// SMGs
+def('weapon/mp5-fire1', [gun('Carl Gustav M45', 'G_31P', 0.309, { r: 1.04, hp: 80 })], { ...SHOT, max: 0.55, fade: 0.2 });
+def('weapon/mp5-fire2', [gun('Carl Gustav M45', 'G_31P', 3.497, { r: 1.06, hp: 80 })], { ...SHOT, max: 0.55, fade: 0.2 });
+def('weapon/mp5-fire3', [gun('Carl Gustav M45', 'G_31P', 6.725, { r: 1.02, hp: 80 })], { ...SHOT, max: 0.55, fade: 0.2 });
+const ump = (o, r) => [gun('PPSh', 'P_30P', o, { r, hp: 50 }), gun('1911', 'A_42P', 0.938, { g: 0.5, r: 1.0, hp: 50 })];
+def('weapon/ump45-fire1', ump(0.968, 0.9), { ...SHOT, max: 0.7, fade: 0.25 });
+def('weapon/ump45-fire2', [gun('PPSh', 'P_30P', 4.385, { r: 0.88, hp: 50 }), gun('1911', 'A_42P', 4.999, { g: 0.5, hp: 50 })], { ...SHOT, max: 0.7, fade: 0.25 });
+def('weapon/ump45-fire3', [gun('PPSh', 'P_30P', 8.241, { r: 0.92, hp: 50 }), gun('1911', 'A_34P', 1.541, { g: 0.5, hp: 50 })], { ...SHOT, max: 0.7, fade: 0.25 });
+// Rifles
+def('weapon/m4a1-fire1', [gun('AR-15', 'D_32P', 0.703, { hp: 50 })], { ...SHOT, max: 1.1, fade: 0.5 });
+def('weapon/m4a1-fire2', [gun('AR-15', 'D_32P', 5.647, { hp: 50 })], { ...SHOT, max: 1.1, fade: 0.5 });
+def('weapon/m4a1-fire3', [gun('AR-15', 'D_24P', 0.549, { hp: 50, r: 1.02 })], { ...SHOT, max: 1.1, fade: 0.5 });
+def('weapon/ak47-fire1', [gun('AK-47', 'C_28P', 0.609, { hp: 50 })], { ...SHOT, max: 1.2, fade: 0.55 });
+def('weapon/ak47-fire2', [gun('AK-47', 'C_28P', 3.253, { hp: 50 })], { ...SHOT, max: 1.2, fade: 0.55 });
+def('weapon/ak47-fire3', [gun('AK-47', 'C_28P', 6.016, { hp: 50, r: 0.97 })], { ...SHOT, max: 1.2, fade: 0.55 });
+const scar = (o, so, r) => [gun('SKS', 'U_14P', o, { r, hp: 45 }), gun('Savage 10 .300 Blackout', 'T_27P', so, { r, g: 0.7, hp: 45 })];
+def('weapon/scarh-fire1', scar(3.577, 0.948, 0.9), { ...SHOT, max: 1.4, fade: 0.6, eq: 'bass=g=3:f=100' });
+def('weapon/scarh-fire2', scar(6.755, 4.964, 0.88), { ...SHOT, max: 1.4, fade: 0.6, eq: 'bass=g=3:f=100' });
+def('weapon/scarh-fire3', scar(10.207, 0.948, 0.92), { ...SHOT, max: 1.4, fade: 0.6, eq: 'bass=g=3:f=100' });
+// Shotguns
+def('weapon/r870-fire1', [gun('Model 12', 'K_22P', 0.838, { hp: 40 })], { ...SHOT, max: 1.6, fade: 0.7, eq: 'bass=g=3:f=100' });
+def('weapon/r870-fire2', [gun('Model 12', 'K_22P', 7.443, { hp: 40 })], { ...SHOT, max: 1.6, fade: 0.7, eq: 'bass=g=3:f=100' });
+def('weapon/r870-fire3', [gun('Model 12', 'K_17P', 0.903, { hp: 40, r: 0.98 })], { ...SHOT, max: 1.6, fade: 0.7, eq: 'bass=g=3:f=100' });
+def('weapon/spas12-fire1', [gun('Nova', 'O_21P', 0.429, { hp: 40, r: 0.96 })], { ...SHOT, max: 1.5, fade: 0.65 });
+def('weapon/spas12-fire2', [gun('Nova', 'O_21P', 3.462, { hp: 40, r: 0.94 })], { ...SHOT, max: 1.5, fade: 0.65 });
+def('weapon/spas12-fire3', [gun('Nova', 'O_17P', 0.693, { hp: 40, r: 0.95 })], { ...SHOT, max: 1.5, fade: 0.65 });
+// Sniper rifles
+def('weapon/m40a3-fire1', [gun('Tikka', 'W_29P', 0.574, { hp: 40 })], { ...SHOT, max: 2.0, fade: 0.9 });
+def('weapon/m40a3-fire2', [gun('Tikka', 'W_29P', 5.662, { hp: 40, r: 0.98 })], { ...SHOT, max: 2.0, fade: 0.9 });
+def('weapon/m40a3-fire3', [gun('Tikka', 'W_24P', 0.753, { hp: 40 })], { ...SHOT, max: 2.0, fade: 0.9 });
+const bar = (a, ao, b, bo, r) => [gun('Mosin Nagant', a, ao, { r, hp: 30 }), gun('1917', b, bo, { r: r + 0.03, g: 0.7, hp: 30 })];
+def('weapon/barrett-fire1', bar('M_21P', 1.033, 'B_24P', 1.307, 0.72), { ...SHOT, max: 2.4, fade: 1.1, eq: 'bass=g=6:f=90' });
+def('weapon/barrett-fire2', bar('M_21P', 5.019, 'B_24P', 6.730, 0.70), { ...SHOT, max: 2.4, fade: 1.1, eq: 'bass=g=6:f=90' });
+def('weapon/barrett-fire3', bar('M_26P', 1.137, 'B_16P', 0.604, 0.74), { ...SHOT, max: 2.4, fade: 1.1, eq: 'bass=g=6:f=90' });
+// LMG (real M249 recordings, CC BY)
+const m249 = (o, r = 1) => [{ s: 'fs:568007', t: o - PRE, d: 1.5, r, hp: 50 }];
+def('weapon/m249-fire1', m249(8.725), { ...SHOT, max: 1.0, fade: 0.45 });
+def('weapon/m249-fire2', m249(10.616, 0.98), { ...SHOT, max: 1.0, fade: 0.45 });
+def('weapon/m249-fire3', m249(11.823, 1.02), { ...SHOT, max: 1.0, fade: 0.45 });
+// RPG-7: firework cannon thump + distant explosion body + whoosh
+const rpg = (c, ex, ex_r, sw) => [
+  { s: bang(c), t: 0, d: 2.0, g: 1 },
+  { s: 'oga:muffled', t: 0, d: 2.2, g: 0.7, lp: 500, r: ex_r },
+  { s: swish(sw), t: 0, d: 0.8, g: 0.5, at: 0.03, r: 0.8, hp: 300 }];
+def('weapon/rpg7-fire1', rpg('cannon_01', 0, 1.0, 7), { ...SHOT, max: 2.2, fade: 1.0 });
+def('weapon/rpg7-fire2', rpg('cannon_02', 0, 0.9, 9), { ...SHOT, max: 2.2, fade: 1.0 });
+def('weapon/rpg7-fire3', rpg('cannon_03', 0, 1.1, 3), { ...SHOT, max: 2.2, fade: 1.0 });
+// Suppressed: low-passed, quick fade (a crude "can" simulation of real recordings)
+def('weapon/suppressed-pistol1', [gun('Ruger Mark III', 'R_30P', 0.454, { lp: 1800, hp: 120, r: 0.9, d: 0.6 })], { peak: -1, sat: 1.4, max: 0.4, fade: 0.2 });
+def('weapon/suppressed-pistol2', [gun('Ruger Mark III', 'R_35P', 0.479, { lp: 1500, hp: 120, r: 0.85, d: 0.6 })], { peak: -1, sat: 1.4, max: 0.4, fade: 0.2 });
+def('weapon/suppressed-rifle1', [gun('AR-15', 'D_24P', 0.549, { lp: 1400, hp: 80, r: 0.85, d: 0.7 })], { peak: -1, sat: 1.4, max: 0.5, fade: 0.25 });
+def('weapon/suppressed-rifle2', [gun('AK-47', 'C_31P', 0.334, { lp: 1200, hp: 80, r: 0.88, d: 0.7 })], { peak: -1, sat: 1.4, max: 0.5, fade: 0.25 });
+
+// ---------------- mechanical components (peak -6) ----------------
+const MECH = { peak: -6, thr: 0.03 };
+const comp = {
+  'magout-pistol': [{ s: 'fs:396331', t: 0.0, d: 0.26 }],
+  'magin-pistol': [{ s: 'fs:685445', t: 1.34, d: 0.38 }],
+  'slide-release': [{ s: 'fs:233320', t: 0, d: 0.29 }],
+  'magout-smg': [{ s: 'oga:reload-gun', t: 0.15, d: 0.3 }],
+  'magin-smg': [{ s: 'oga:reload-gun', t: 0.66, d: 0.3 }],
+  'charge-smg': [{ s: 'fs:787669', t: 0.05, d: 0.42, r: 1.1 }],
+  'magout-rifle': [{ s: 'fs:256912', t: 0.93, d: 0.32 }],
+  'magin-rifle': [{ s: 'fs:256912', t: 1.36, d: 0.32 }],
+  'charge-rifle': [{ s: 'fs:262598', t: 1.45, d: 0.55 }],
+  'magout-lmg': [{ s: 'fs:256912', t: 0.93, d: 0.34, r: 0.8 }, { s: metal('metal_hit_03'), t: 0, d: 0.3, g: 0.5, r: 0.7, lp: 3000 }],
+  'magin-lmg': [{ s: 'fs:256912', t: 1.36, d: 0.36, r: 0.8 }, { s: metal('metal_hit_01'), t: 0, d: 0.3, g: 0.6, r: 0.6, lp: 2500 }],
+  'magout-sniper': [{ s: 'fs:432141', t: 0.64, d: 0.3, r: 0.88 }],
+  'magin-sniper': [{ s: 'oga:reload-ar', t: 1.02, d: 0.32, r: 0.9 }],
+  'bolt-open': [{ s: 'fs:263459', t: 1.87, d: 0.5 }],
+  'bolt-close': [{ s: 'fs:263459', t: 2.54, d: 0.55 }],
+  'pump-back': [{ s: 'fs:370344', t: 2.46, d: 0.26 }],
+  'pump-forward': [{ s: 'fs:370344', t: 2.72, d: 0.3 }],
+  'lmg-lid-open': [{ s: metal('metal_open_01'), t: 0, d: 0.6 }],
+  'lmg-lid-close': [{ s: metal('metal_close_01'), t: 0, d: 0.5 }],
+  'lmg-belt': [{ s: 'fs:387240', t: 5.88, d: 0.45 }],
+  'rpg-load': [{ s: metal('metal_slam_01'), t: 0, d: 0.5, r: 0.85 }, { s: metal('metal_close_01'), t: 0, d: 0.4, g: 0.6, r: 0.8, at: 0.15 }],
+};
+for (const [k, l] of Object.entries(comp)) def('weapon/' + k, l, { ...MECH, max: 0.6, fade: 0.06 });
+const at = (name, delay, extra = {}) => comp[name].map(l => ({ ...l, at: (l.at || 0) + delay, ...extra }));
+const seq = (...parts) => parts.flat();
+// Combined reloads (same assets the animation keyframes use, laid out in time)
+const RL = { ...MECH, fade: 0.2, noTrim: true };
+def('weapon/reload-pistol', seq(at('magout-pistol', 0), at('magin-pistol', 0.55), at('slide-release', 1.05)), RL);
+def('weapon/reload-smg', seq(at('magout-smg', 0), at('magin-smg', 0.65), at('charge-smg', 1.2)), RL);
+def('weapon/reload-rifle', seq(at('magout-rifle', 0), at('magin-rifle', 0.75), at('charge-rifle', 1.45)), RL);
+def('weapon/reload-lmg', seq(at('lmg-lid-open', 0), at('lmg-belt', 0.7), at('lmg-belt', 1.05, { r: 1.1 }), at('lmg-lid-close', 1.5), at('charge-rifle', 2.1, { r: 0.9 })), RL);
+def('weapon/reload-sniper', seq(at('magout-sniper', 0), at('magin-sniper', 0.8), at('bolt-open', 1.5), at('bolt-close', 2.0)), RL);
+def('weapon/reload-rpg', seq(at('rpg-load', 0), [{ s: metal('metal_close_01'), t: 0, d: 0.4, g: 0.5, r: 0.7, at: 0.9 }], [{ s: 'fs:387482', t: 0.04, d: 0.2, at: 1.4, g: 0.8, r: 0.8 }]), RL);
+def('weapon/pump', [{ s: 'fs:613801', t: 0.02, d: 0.8 }], { ...MECH, max: 0.8, fade: 0.1 });
+def('weapon/bolt-cycle', [{ s: 'fs:263459', t: 1.87, d: 1.1 }], { ...MECH, max: 1.1, fade: 0.12 });
+def('weapon/shell-insert1', [{ s: 'oga:clipload1', t: 0, d: 0.26, r: 0.85 }], { ...MECH, max: 0.26, fade: 0.05 });
+def('weapon/shell-insert2', [{ s: 'oga:clipload2', t: 0, d: 0.22, r: 0.8 }], { ...MECH, max: 0.22, fade: 0.05 });
+def('weapon/dryfire', [{ s: 'fs:387482', t: 0.04, d: 0.25 }], { ...MECH, max: 0.25, fade: 0.05 });
+def('weapon/firemode', [{ s: click(12), t: 0.02, d: 0.12, hp: 300 }], { ...MECH, max: 0.15, fade: 0.04 });
+def('weapon/jam', [{ s: 'fs:387482', t: 0.04, d: 0.25 }, { s: metal('metal_hit_02'), t: 0, d: 0.3, g: 0.7, r: 0.9, at: 0.14, lp: 6000 }], { ...MECH, max: 0.45, fade: 0.1 });
+def('weapon/unjam', [{ s: 'fs:263459', t: 1.87, d: 0.6, r: 1.05 }, { s: metal('metal_hit_04'), t: 0, d: 0.25, g: 0.5, at: 0.55, lp: 5000 }], { ...MECH, max: 0.9, fade: 0.12 });
+def('weapon/casing1', [{ s: 'fs:490309', t: 0.2, d: 0.4, hp: 600 }], { peak: -9, thr: 0.03, max: 0.4, fade: 0.12 });
+def('weapon/casing2', [{ s: 'fs:490309', t: 1.77, d: 0.4, hp: 600, r: 1.05 }], { peak: -9, thr: 0.03, max: 0.4, fade: 0.12 });
+def('weapon/casing3', [{ s: 'fs:490309', t: 5.94, d: 0.45, hp: 600, r: 0.95 }], { peak: -9, thr: 0.03, max: 0.45, fade: 0.12 });
+def('weapon/hitmarker', [{ s: click(1), t: 0.01, d: 0.06, hp: 2500 }], { peak: -8, thr: 0.03, max: 0.06, fade: 0.02 });
+def('weapon/impact-flesh1', [{ s: 'fs:503277', t: 3.45, d: 0.3, lp: 2500 }], { peak: -6, max: 0.3, fade: 0.1 });
+def('weapon/impact-flesh2', [{ s: 'fs:503277', t: 5.04, d: 0.3, lp: 2500, r: 0.95 }], { peak: -6, max: 0.3, fade: 0.1 });
+
+// ---------------- explosives ----------------
+const EXP = { peak: -1, sat: 1.3, fade: 1.2 };
+def('explosive/explosion1', [{ s: 'fs:609587', t: 0, d: 4.5 }, { s: 'oga:chunky', t: 0, d: 3.0, g: 0.5, lp: 250 }], { ...EXP, max: 3.3 });
+def('explosive/explosion2', [{ s: 'fs:398283', t: 0, d: 3.1, r: 0.92 }, { s: 'oga:muffled', t: 0, d: 3.1, g: 0.55, lp: 300 }], { ...EXP, max: 3.3 });
+def('explosive/explosion3', [{ s: 'oga:chunky', t: 0, d: 4.5, r: 0.9 }, { s: boom(8), t: 0, d: 1.6, g: 0.6, r: 0.9 }, { s: 'fs:609587', t: 0, d: 4.5, g: 0.4, r: 1.1, lp: 3000 }], { ...EXP, max: 3.3 });
+def('explosive/flashbang', [{ s: bang('bang_05'), t: 0, d: 1.1 }, { s: bang('bang_10'), t: 0, d: 1.0, g: 0.6, at: 0.01 }], { peak: -1, sat: 1.5, max: 0.7, fade: 0.35 });
+def('explosive/pin', [{ s: 'fs:93837', t: 0.42, d: 0.3 }], { ...MECH, max: 0.3, fade: 0.08 });
+def('explosive/bounce1', [{ s: metal('metal_hit_03'), t: 0, d: 0.3, r: 0.9, lp: 6000 }], { ...MECH, max: 0.3, fade: 0.1 });
+def('explosive/bounce2', [{ s: metal('metal_hit_04'), t: 0, d: 0.3, r: 0.8, lp: 5000 }], { ...MECH, max: 0.3, fade: 0.1 });
+def('explosive/grenade-throw', [{ s: swish(9), t: 0, d: 0.6, r: 0.6, hp: 150 }, { s: swish(7), t: 0, d: 0.6, r: 0.6, g: 0.5, at: 0.04, hp: 200 }], { peak: -6, max: 0.5, fade: 0.2 });
+def('explosive/rocket-loop', [{ s: 'fs:171106', t: 0, d: 3.2, hp: 60 }], { peak: -3, loop: 0.5, noTrim: true });
+
+// ---------------- gunsmith bench ----------------
+def('block/bench-attach', [{ s: metal('metal_hit_02'), t: 0, d: 0.25, lp: 7000 }, { s: click(12), t: 0.02, d: 0.12, g: 0.7, at: 0.06, hp: 300 }], { ...MECH, max: 0.28, fade: 0.08 });
+def('block/bench-repair', [{ s: metal('hammer_01'), t: 0, d: 0.4 }, { s: metal('hammer_03'), t: 0, d: 0.4, at: 0.3, r: 1.05 }, { s: metal('metal_spring_01'), t: 0, d: 0.4, at: 0.55, g: 0.5 }], { ...MECH, max: 0.95, fade: 0.2 });
+
+module.exports = { R };

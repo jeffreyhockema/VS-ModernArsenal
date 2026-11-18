@@ -1,0 +1,172 @@
+{
+	"code": "gun-m249",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 3000,
+	"shape": {
+		"base": "modernarsenal:item/gun/m249"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "lmg",
+			"caliber": "556",
+			"damage": 6.5,
+			"pellets": 1,
+			"headshotMult": 1.4,
+			"penetration": 0,
+			"rpm": 800,
+			"fireModes": [
+				"auto"
+			],
+			"burstCount": 3,
+			"action": "auto",
+			"cycleTime": 0,
+			"magSize": 100,
+			"reloadTime": 6,
+			"reloadType": "mag",
+			"hipSpread": 4.5,
+			"adsSpread": 0.9,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 1,
+			"recoilYaw": 0.5,
+			"falloffStart": 50,
+			"range": 110,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.4,
+			"adsTime": 0.45,
+			"adsMoveSpeedMult": 0.45,
+			"heldMoveSpeedMult": 0.85,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 64,
+			"reliability": 0.9,
+			"attachmentSlots": [
+				"optic",
+				"magazine",
+				"underbarrel"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/m249-fire",
+				"fireSuppressed": null,
+				"reload": "modernarsenal:sounds/weapon/reload-lmg",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.337,
+				"adsY": 1.119,
+				"adsZ": 1.462,
+				"adsRotX": 4.04,
+				"adsRotY": -0.12,
+				"adsRotZ": -1.45
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.031,
+			"y": 0.306,
+			"z": 0.523
+		},
+		"scale": 0.895
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -1.288,
+			"y": -0.363,
+			"z": -1
+		},
+		"rotation": {
+			"x": 176.72,
+			"y": 172.2,
+			"z": 90.06
+		},
+		"origin": {
+			"x": 0.644,
+			"y": 0.182,
+			"z": 0.5
+		},
+		"scale": 0.5
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.031,
+			"y": 0.306,
+			"z": 0.656
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"poly": {
+			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"park": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
+		},
+		"olive": {
+			"base": "modernarsenal:item/gun/mat/polymer-olive"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"rail": {
+			"base": "modernarsenal:item/gun/mat/rail"
+		},
+		"leather": {
+			"base": "modernarsenal:item/gun/mat/leather"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/m249/detail"
+		}
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "NIN,_I_",
+	"ingredients": {
+		"N": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-lens"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-acog",
+		"quantity": 1
+	}
+}

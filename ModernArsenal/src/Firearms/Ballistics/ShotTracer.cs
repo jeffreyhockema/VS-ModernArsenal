@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.MathTools;
+using ModernArsenal.Firearms.Net;
+
+namespace ModernArsenal.Firearms.Ballistics
+{
+    /// <summary>Result of tracing one bullet/pellet against blocks.</summary>
+    public class BlockTraceResult
+    {
+        public Vec3d End;
+        public double Distance;
+        public BlockSelection BlockSel;
+        /// <summary>Glass blocks the ray passed through (only filled when glass breaking is allowed), nearest first is not guaranteed.</summary>
+        public List<BlockPos> Glass;
+    }
+
+    /// <summary>
+    /// Raytracing used by the server (authoritative) and by the shooter's client (visual prediction only).
+    /// VS quirk: RayTraceForSelection tests block SELECTION boxes, so grass/flowers would stop bullets. The block filter below only
+    /// accepts blocks that have collision boxes (plants, liquids, tall grass pass through). Entities are traced in a second pass
+    /// (block filter rejects everything) limited to the block-hit distance; this keeps the expensive entity search short.
+    /// </summary>
+    public static class ShotTracer
+    {
+        /// <param name="glassMayBreak">null = glass is solid. Otherwise called per glass block: true = the bullet breaks it and passes.</param>
+        public static BlockTraceResult TraceBlocks(IWorldAccessor world, Vec3d origin, Vec3d dir, double range, System.Func<BlockPos, bool> glassMayBreak)
+        {
+            var res = new BlockTraceResult();
+            Vec3d to = origin.AddCopy(dir.X * range, dir.Y * range, dir.Z * range);
+            BlockSelection bsel = null;
+            EntitySelection esel = null;
+            List<BlockPos> glass = null;
+
+            BlockFilter bfilter = (pos, block) =>
+            {
+                if (block == null || block.Id == 0) return false;
+                Cuboidf[] boxes = block.GetCollisionBoxes(world.BlockAccessor, pos);
+                if (boxes == null || boxes.Length == 0) return false;
+                if (glassMayBreak != null && block.BlockMaterial == EnumBlockMaterial.Glass && glassMayBreak(pos))
+                {
+                    (glass ??= new List<BlockPos>()).Add(pos.Copy());
+                    return false;
+                }
+                return true;
+            };
+
+            world.RayTraceForSelection(origin, to, ref bsel, ref esel, bfilter, e => false);
+
+            if (bsel != null)
+            {
+                res.BlockSel = bsel;
+                res.End = bsel.FullPosition ?? to;
+                res.Distance = origin.DistanceTo(res.End);
+            }
+            else
+            {
+                res.End = to;
+                res.Distance = range;
+            }
+
+            if (glass != null)
+            {
+                // The filter may have visited glass beyond the final hit; keep only what the bullet actually crossed.
+                glass.RemoveAll(p => origin.DistanceTo(new Vec3d(p.X + 0.5, p.InternalY + 0.5, p.Z + 0.5)) > res.Distance + 0.9);
+                res.Glass = glass;
+            }
+            return res;
+        }
+
+        /// <summary>Things a bullet can hit: living, interactable, damageable entities other than the shooter.</summary>
+        public static bool IsShootable(Entity e, long shooterId)
+        {
+            if (e == null || e.EntityId == shooterId || !e.Alive || !e.IsInteractable) return false;
+            if (e is EntityItem) return false;
+            return e is EntityAgent || e.GetBehavior("health") != null;
+        }
+
+        /// <summary>
+        /// Shootable entities near the segment origin -> origin + dir * maxDist: a cylinder around the segment midpoint (radius half
+        /// the length + margin) taken from the chunk-partitioned entity lookup. Compute once per shot and pass to
+        /// <see cref="TraceEntity"/>; this replaces vanilla's range-sized cube around the origin on every ray.
+        /// </summary>
+        public static Entity[] Candidates(IWorldAccessor world, Vec3d origin, Vec3d dir, double maxDist, long shooterId)
+        {
+            if (maxDist <= 0.05) return System.Array.Empty<Entity>();
+            Vec3d mid = origin.AddCopy(dir.X * maxDist * 0.5, dir.Y * maxDist * 0.5, dir.Z * maxDist * 0.5);
+            float r = (float)(maxDist * 0.5 + 4.0);
+            return world.GetEntitiesAround(mid, r, r, e => IsShootable(e, shooterId));
+        }
+
+        /// <summary>
+        /// Nearest shootable entity along the ray within <paramref name="maxDist"/>, skipping <paramref name="exclude"/>.
+        /// <paramref name="candidates"/> (from <see cref="Candidates"/>, covering at least this ray) avoids a lookup per ray.
+        /// </summary>
+        public static EntitySelection TraceEntity(IWorldAccessor world, Vec3d origin, Vec3d dir, double maxDist, long shooterId, HashSet<long> exclude, Entity[] candidates = null)
+        {
+            if (maxDist <= 0.05) return null;
+            candidates ??= Candidates(world, origin, dir, maxDist, shooterId);
+            if (candidates.Length == 0) return null;
+
+            var ray = new Ray(origin.Clone(), new Vec3d(dir.X * maxDist, dir.Y * maxDist, dir.Z * maxDist));
+            var tester = new AABBIntersectionTest(world as IWorldIntersectionSupplier);
+            tester.LoadRayAndPos(ray);
+
+            EntitySelection best = null;
+            double bestDist = double.MaxValue;
+            foreach (Entity e in candidates)
+            {
+                if (e == null || e.State == EnumEntityState.Despawned) continue;
+                if (exclude != null && exclude.Contains(e.EntityId)) continue;
+                int boxIndex = 0;
+                if (!e.IntersectsRay(ray, tester, out double d, ref boxIndex) || d >= bestDist) continue;
+                bestDist = d;
+                best = new EntitySelection
+                {
+                    Entity = e,
+                    SelectionBoxIndex = boxIndex,
+                    Face = tester.hitOnBlockFace,
+                    HitPosition = tester.hitPosition.SubCopy(e.Pos.X, e.Pos.Y, e.Pos.Z),
+                    Position = e.Pos.XYZ
+                };
+            }
+            return best;
+        }
+
+        /// <summary>World position of an entity hit (esel.HitPosition is relative to entity.Pos).</summary>
+        public static Vec3d HitPoint(EntitySelection esel)
+        {
+            Entity e = esel.Entity;
+            return new Vec3d(e.Pos.X + esel.HitPosition.X, e.Pos.Y + esel.HitPosition.Y, e.Pos.Z + esel.HitPosition.Z);
+        }
+
+        /// <summary>
+        /// DESIGN section 4 headshot: top 20 % of the selection box, or within 0.3 blocks of the eye height.
+        /// Quadrupeds' eyes are lower than their box top, so the 20 % rule is the main test there.
+        /// </summary>
+        public static bool IsHeadshot(EntitySelection esel)
+        {
+            Entity e = esel?.Entity;
+            if (e == null) return false;
+            Cuboidf box = e.SelectionBox;
+            double y = esel.HitPosition.Y;
+            if (box != null && box.YSize > 0.2f && y >= box.Y1 + 0.8f * box.YSize) return true;
+            double eye = e.LocalEyePos?.Y ?? (e.Properties?.EyeHeight ?? 0);
+            return eye > 0.2 && System.Math.Abs(y - eye) < 0.3;
+        }
+
+        /// <summary>Linear damage falloff between falloffStart and range, down to minMult.</summary>
+        public static float Falloff(double dist, float falloffStart, float range, float minMult)
+        {
+            if (dist <= falloffStart || range <= falloffStart) return 1f;
+            float t = (float)GameMath.Clamp((dist - falloffStart) / (range - falloffStart), 0, 1);
+            return 1f + (minMult - 1f) * t;
+        }
+
+        public static ShotHitType TypeOf(BlockTraceResult b, EntitySelection e)
+        {
+            if (e != null) return ShotHitType.Entity;
+            return b?.BlockSel != null ? ShotHitType.Block : ShotHitType.None;
+        }
+    }
+}

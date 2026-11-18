@@ -1,0 +1,110 @@
+{
+	"code": "attachment-extmag",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/attachment/extmag"
+	},
+	"attributes": {
+		"attachment": {
+			"slot": "magazine",
+			"compatible": [
+				"pistol",
+				"smg",
+				"rifle",
+				"lmg",
+				"sniper"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 1,
+			"adsSpreadMult": 1,
+			"recoilMult": 1,
+			"magMult": 1.5,
+			"noiseMult": 1,
+			"damageMult": 1,
+			"rangeMult": 1,
+			"adsTimeMult": 1,
+			"suppressed": false,
+			"laser": false
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 170,
+			"y": -22,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.011,
+			"y": -0.247,
+			"z": 0.002
+		},
+		"scale": 3.463
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.176,
+			"y": 0.259,
+			"z": 0.094
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.011,
+			"y": -0.247,
+			"z": 0.002
+		},
+		"scale": 0.802
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.011,
+			"y": -0.247,
+			"z": 0.05
+		},
+		"scale": 2.8
+	},
+	"textures": {
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"polymer-black": {
+			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"rubber-grip": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"aluminum": {
+			"base": "modernarsenal:item/gun/mat/aluminum"
+		},
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		}
+	}
+}

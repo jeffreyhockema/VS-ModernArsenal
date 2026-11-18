@@ -1,0 +1,163 @@
+using System;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
+using ModernArsenal.Firearms.Ballistics;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Client
+{
+    /// <summary>
+    /// Client-side shot visuals: muzzle flash, tracer, block impact debris (block-coloured), blood, casings, backblast.
+    /// Spawned locally (client SpawnParticles), never through the server: the shooter's client predicts its own shots and other
+    /// clients spawn from ShotFxPacket. Particle objects are reused (SpawnParticles copies what it needs at spawn time).
+    /// </summary>
+    public class FirearmEffects
+    {
+        private readonly ICoreClientAPI capi;
+        private readonly Random rand = new Random();
+        private readonly SimpleParticleProperties flash, smoke, blood, casing, dust;
+        private long lastCasingSoundMs;
+
+        // Line colours are MESH vertex colours (bytes r,g,b,a) -> ColorFromRgba. Particle colours use ToRgba (a,r,g,b).
+        public static readonly int TracerColor = ColorUtil.ColorFromRgba(255, 214, 120, 255);
+        public static readonly int LaserColor = ColorUtil.ColorFromRgba(255, 30, 30, 255);
+
+        public LineFxRenderer Lines { get; }
+
+        public FirearmEffects(ICoreClientAPI capi)
+        {
+            this.capi = capi;
+            Lines = new LineFxRenderer(capi);
+
+            flash = new SimpleParticleProperties(5, 8, ColorUtil.ToRgba(255, 255, 220, 120), new Vec3d(), new Vec3d(),
+                new Vec3f(-0.4f, -0.4f, -0.4f), new Vec3f(0.4f, 0.4f, 0.4f), 0.06f, 0f, 0.25f, 0.55f, EnumParticleModel.Quad)
+            {
+                VertexFlags = 255,
+                LightEmission = ColorUtil.ToRgba(255, 255, 200, 100),
+                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -0.6f),
+                WithTerrainCollision = false,
+            };
+
+            smoke = new SimpleParticleProperties(3, 5, ColorUtil.ToRgba(90, 180, 180, 180), new Vec3d(), new Vec3d(),
+                new Vec3f(-0.15f, 0.05f, -0.15f), new Vec3f(0.15f, 0.35f, 0.15f), 0.9f, -0.02f, 0.25f, 0.5f, EnumParticleModel.Quad)
+            {
+                OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -90f),
+                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 0.8f),
+                WindAffected = true,
+                WindAffectednes = 0.4f,
+            };
+
+            blood = new SimpleParticleProperties(6, 10, ColorUtil.ToRgba(255, 140, 12, 12), new Vec3d(), new Vec3d(),
+                new Vec3f(-1.5f, -0.5f, -1.5f), new Vec3f(1.5f, 2.5f, 1.5f), 0.7f, 1f, 0.15f, 0.35f, EnumParticleModel.Cube)
+            {
+                ShouldDieInLiquid = true,
+            };
+
+            casing = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(255, 200, 160, 60), new Vec3d(), new Vec3d(),
+                new Vec3f(), new Vec3f(), 1.6f, 1f, 0.18f, 0.22f, EnumParticleModel.Cube)
+            {
+                Bounciness = 0.4f,
+                WithTerrainCollision = true,
+            };
+
+            dust = new SimpleParticleProperties(3, 5, ColorUtil.ToRgba(120, 150, 140, 120), new Vec3d(), new Vec3d(),
+                new Vec3f(-0.6f, -0.2f, -0.6f), new Vec3f(0.6f, 1.2f, 0.6f), 0.5f, 0.2f, 0.2f, 0.45f, EnumParticleModel.Quad)
+            {
+                OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -120f),
+            };
+        }
+
+        public void MuzzleFlash(Vec3d pos, Vec3d dir, bool suppressed, bool big)
+        {
+            if (!suppressed)
+            {
+                flash.MinPos = pos.AddCopy(-0.04, -0.04, -0.04);
+                flash.AddPos.Set(0.08, 0.08, 0.08);
+                // A bright cone pushed forward along the barrel.
+                flash.MinVelocity.Set((float)dir.X * 1.5f - 0.4f, (float)dir.Y * 1.5f - 0.4f, (float)dir.Z * 1.5f - 0.4f);
+                flash.AddVelocity.Set(0.8f, 0.8f, 0.8f);
+                flash.MinSize = big ? 0.45f : 0.25f;
+                flash.MaxSize = big ? 0.8f : 0.5f;
+                capi.World.SpawnParticles(flash);
+            }
+            smoke.MinPos = pos.AddCopy(-0.05, -0.05, -0.05);
+            smoke.AddPos.Set(0.1, 0.1, 0.1);
+            smoke.MinQuantity = suppressed ? 1 : 2;
+            smoke.AddQuantity = suppressed ? 1 : 3;
+            capi.World.SpawnParticles(smoke);
+        }
+
+        /// <summary>RPG backblast: a burst of smoke behind the shooter.</summary>
+        public void Backblast(Vec3d pos, Vec3d dir)
+        {
+            smoke.MinPos = pos.AddCopy(-0.2, -0.2, -0.2);
+            smoke.AddPos.Set(0.4, 0.4, 0.4);
+            smoke.MinQuantity = 12;
+            smoke.AddQuantity = 8;
+            capi.World.SpawnParticles(smoke);
+            flash.MinPos = pos.AddCopy(-0.1, -0.1, -0.1);
+            flash.AddPos.Set(0.2, 0.2, 0.2);
+            flash.MinVelocity.Set((float)-dir.X * 2f - 0.5f, (float)-dir.Y * 2f - 0.5f, (float)-dir.Z * 2f - 0.5f);
+            flash.AddVelocity.Set(1f, 1f, 1f);
+            flash.MinSize = 0.5f; flash.MaxSize = 0.9f;
+            capi.World.SpawnParticles(flash);
+        }
+
+        public void Tracer(Vec3d from, Vec3d to) => Lines.AddTracer(from, to, TracerColor);
+
+        /// <summary>Block impact: debris tinted by the struck block (SpawnCubeParticles samples the block's colours) plus a dust puff.</summary>
+        public void BlockImpact(Vec3d hit, Vec3d dir)
+        {
+            // Step a hair into the block so we pick the struck block, not the air in front of it.
+            var inside = new Vec3d(hit.X + dir.X * 0.02, hit.Y + dir.Y * 0.02, hit.Z + dir.Z * 0.02);
+            var bpos = new BlockPos((int)Math.Floor(inside.X), (int)Math.Floor(inside.Y), (int)Math.Floor(inside.Z));
+            Block b = capi.World.BlockAccessor.GetBlock(bpos);
+            if (b == null || b.Id == 0) return;
+            var back = new Vec3d(hit.X - dir.X * 0.05, hit.Y - dir.Y * 0.05, hit.Z - dir.Z * 0.05);
+            capi.World.SpawnCubeParticles(bpos, back, 0.15f, 6, 0.45f, null, new Vec3f((float)-dir.X * 1.2f, 0.8f, (float)-dir.Z * 1.2f));
+            dust.MinPos = back.AddCopy(-0.05, -0.05, -0.05);
+            dust.AddPos.Set(0.1, 0.1, 0.1);
+            capi.World.SpawnParticles(dust);
+        }
+
+        public void Blood(Vec3d hit, Vec3d dir, bool heavy)
+        {
+            blood.MinPos = hit.AddCopy(-0.1, -0.1, -0.1);
+            blood.AddPos.Set(0.2, 0.2, 0.2);
+            blood.MinVelocity.Set((float)dir.X * 1.2f - 1.2f, -0.3f, (float)dir.Z * 1.2f - 1.2f);
+            blood.AddVelocity.Set(2.4f, 2.4f, 2.4f);
+            blood.MinQuantity = heavy ? 10 : 6;
+            blood.AddQuantity = heavy ? 8 : 4;
+            capi.World.SpawnParticles(blood);
+        }
+
+        /// <summary>Ejects one casing to the right of the gun; shotgun hulls are red. A tinkle plays where it lands (throttled).</summary>
+        public void Casing(Vec3d ejectPos, double yaw, FirearmProps props)
+        {
+            if (!props.EjectsCasings) return;
+            Vec3d r = AimMath.Right(yaw);
+            casing.Color = props.Category == "shotgun" ? ColorUtil.ToRgba(255, 170, 30, 25) : ColorUtil.ToRgba(255, 205, 165, 60);
+            float big = props.Category == "sniper" || props.Category == "shotgun" ? 0.28f : 0.18f;
+            casing.MinSize = big;
+            casing.MaxSize = big + 0.04f;
+            casing.MinPos = ejectPos.Clone();
+            casing.AddPos.Set(0, 0, 0);
+            casing.MinVelocity.Set((float)r.X * 2.2f, 2.2f, (float)r.Z * 2.2f);
+            casing.AddVelocity.Set((float)(rand.NextDouble() - 0.5) * 0.8f, 0.8f, (float)(rand.NextDouble() - 0.5) * 0.8f);
+            capi.World.SpawnParticles(casing);
+
+            long now = capi.ElapsedMilliseconds;
+            if (now - lastCasingSoundMs < 140) return;
+            lastCasingSoundMs = now;
+            // Roughly where it lands: ~1 block to the right, at the feet.
+            Vec3d land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
+            capi.Event.RegisterCallback(_ => SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/casing", land.X, land.Y, land.Z, null, 10f, 0.45f), 450);
+        }
+
+        public void Dispose()
+        {
+            Lines.Dispose();
+        }
+    }
+}

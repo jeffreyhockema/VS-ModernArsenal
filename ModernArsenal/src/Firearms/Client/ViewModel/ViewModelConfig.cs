@@ -1,0 +1,321 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Client.ViewModel
+{
+    /// <summary>A view-model pose: eye-space position of the gun's sight point [right, up, forward] (blocks) and the gun
+    /// rotation [roll, yaw, pitch] in degrees about the gun-local axes (X muzzle, Y up, Z right side).</summary>
+    public class VmPose
+    {
+        public float[] Pos = new float[3];
+        public float[] Rot = new float[3];
+
+        public VmPose Clone() => new VmPose { Pos = (float[])Pos.Clone(), Rot = (float[])Rot.Clone() };
+    }
+
+    public static class VmEase
+    {
+        public const int Linear = 0, In = 1, Out = 2, InOut = 3, Snap = 4, Back = 5;
+
+        public static int Parse(string s)
+        {
+            switch (s)
+            {
+                case "linear": return Linear;
+                case "in": return In;
+                case "out": return Out;
+                case "snap": return Snap;
+                case "back": return Back;
+                default: return InOut;
+            }
+        }
+
+        public static float Apply(int ease, float x)
+        {
+            switch (ease)
+            {
+                case Linear: return x;
+                case In: return x * x;
+                case Out: return 1f - (1f - x) * (1f - x);
+                case Snap: return x < 1f ? 0f : 1f;
+                case Back: { const float c = 1.70158f; float y = x - 1f; return 1f + (c + 1f) * y * y * y + c * y * y; }
+                default: return x * x * (3f - 2f * x);
+            }
+        }
+    }
+
+    /// <summary>One keyframe; Pos/Rot are always filled (carried over from the previous key at load time).</summary>
+    public struct VmKey
+    {
+        public float T;
+        public float Px, Py, Pz, Rx, Ry, Rz;
+        public int Ease;
+        /// <summary>-1 = not set, 0 = show, 1 = hide (step value, holds until the next key that sets it).</summary>
+        public sbyte Hide;
+    }
+
+    public class VmTrack
+    {
+        public VmKey[] Keys = Array.Empty<VmKey>();
+
+        /// <summary>Allocation-free sample at normalized time t. Out values: pos (3) and rot (3).</summary>
+        public void Sample(float t, out float px, out float py, out float pz, out float rx, out float ry, out float rz, out bool hidden)
+        {
+            hidden = false;
+            px = py = pz = rx = ry = rz = 0f;
+            VmKey[] k = Keys;
+            if (k.Length == 0) return;
+            for (int i = 0; i < k.Length; i++) { if (k[i].T <= t && k[i].Hide >= 0) hidden = k[i].Hide == 1; }
+            if (t <= k[0].T) { Set(ref k[0], out px, out py, out pz, out rx, out ry, out rz); return; }
+            for (int i = 0; i + 1 < k.Length; i++)
+            {
+                if (t > k[i + 1].T) continue;
+                float span = k[i + 1].T - k[i].T;
+                float x = span <= 1e-6f ? 1f : (t - k[i].T) / span;
+                float e = VmEase.Apply(k[i + 1].Ease, x);
+                px = k[i].Px + (k[i + 1].Px - k[i].Px) * e;
+                py = k[i].Py + (k[i + 1].Py - k[i].Py) * e;
+                pz = k[i].Pz + (k[i + 1].Pz - k[i].Pz) * e;
+                rx = k[i].Rx + (k[i + 1].Rx - k[i].Rx) * e;
+                ry = k[i].Ry + (k[i + 1].Ry - k[i].Ry) * e;
+                rz = k[i].Rz + (k[i + 1].Rz - k[i].Rz) * e;
+                return;
+            }
+            Set(ref k[k.Length - 1], out px, out py, out pz, out rx, out ry, out rz);
+        }
+
+        private static void Set(ref VmKey k, out float px, out float py, out float pz, out float rx, out float ry, out float rz)
+        {
+            px = k.Px; py = k.Py; pz = k.Pz; rx = k.Rx; ry = k.Ry; rz = k.Rz;
+        }
+
+        public static VmTrack Parse(JToken tok)
+        {
+            var list = new List<VmKey>();
+            if (tok is JArray arr)
+            {
+                float px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0;
+                foreach (JToken jt in arr)
+                {
+                    if (jt is not JObject o) continue;
+                    float t = o.Value<float?>("t") ?? 0f;
+                    if (list.Count == 0 && t > 0f) list.Add(new VmKey { T = 0f, Ease = VmEase.InOut, Hide = -1 });
+                    if (o["pos"] is JArray p && p.Count >= 3) { px = (float)p[0]; py = (float)p[1]; pz = (float)p[2]; }
+                    if (o["rot"] is JArray r && r.Count >= 3) { rx = (float)r[0]; ry = (float)r[1]; rz = (float)r[2]; }
+                    JToken h = o["hide"];
+                    list.Add(new VmKey
+                    {
+                        T = t, Px = px, Py = py, Pz = pz, Rx = rx, Ry = ry, Rz = rz,
+                        Ease = VmEase.Parse(o.Value<string>("ease") ?? "inout"),
+                        Hide = h == null || h.Type == JTokenType.Null ? (sbyte)-1 : (h.Value<bool>() ? (sbyte)1 : (sbyte)0),
+                    });
+                }
+            }
+            return new VmTrack { Keys = list.ToArray() };
+        }
+    }
+
+    public struct VmEvent
+    {
+        public float T;
+        public string Sound;
+    }
+
+    /// <summary>A keyframed animation (data: config/viewmodel.json "clips"). Time is normalized 0..1.</summary>
+    public class VmClip
+    {
+        public string Name;
+        public VmTrack Gun = new VmTrack();
+        public string[] PartNames = Array.Empty<string>();
+        public VmTrack[] PartTracks = Array.Empty<VmTrack>();
+        /// <summary>The "action" part track is in units of the gun's slideTravel (pistol slides) instead of shape units.</summary>
+        public bool ActionInSlideTravel;
+        public VmEvent[] Events = Array.Empty<VmEvent>();
+
+        public VmTrack TrackFor(string part)
+        {
+            for (int i = 0; i < PartNames.Length; i++) if (PartNames[i] == part) return PartTracks[i];
+            return null;
+        }
+    }
+
+    public class VmMotion
+    {
+        public float SwayYaw = 0.022f, SwayPitch = 0.022f, SwayRoll = 0.014f, SwayPos = 0.00012f, SwayMaxDeg = 5f, SwayStiffness = 90f, SwayDamping = 15f;
+        public float BobFreq = 1.65f, BobX = 0.012f, BobY = 0.009f, BobRoll = 1.2f, BobSprintMult = 1.7f, BobAds = 0.12f;
+        public float BreathFreq = 0.45f, BreathY = 0.0025f, BreathPitch = 0.35f, BreathAds = 0.35f;
+        public float LandDip = 0.05f, LandMaxSpeed = 0.6f, LandStiffness = 120f, LandDamping = 13f;
+        public float CrouchDrop = 0.012f, SprintRate = 5.5f, RaiseSeconds = 0.32f, SwayAds = 0.25f;
+        public float RecoilStiffness = 260f, RecoilDamping = 20f;
+    }
+
+    /// <summary>Merged (category + per-gun override) view-model settings of one gun. Mutable: .mavm edits it live.</summary>
+    public class VmGunConfig
+    {
+        public string GunId, Category;
+        public float Scale = 0.5f, SightHeight = 1f, AdsDist = 0.2f, SlideTravel = 1.5f;
+        /// <summary>Animation pivot, gun-local blocks relative to the grip.</summary>
+        public float[] Pivot = { 0.1f, 0.02f, 0f };
+        /// <summary>Optional absolute sight point (shape units) for iron sights / integral scopes; null = optic mount + SightHeight.</summary>
+        public float[] Sight;
+        public VmPose Hip = new VmPose(), Sprint = new VmPose(), ShellPose;
+        public float KickBack = 0.03f, KickPitch = 2.5f, KickRoll = 1.8f;
+        public Dictionary<string, string> Clips = new Dictionary<string, string>();
+        public Dictionary<string, string> Sounds = new Dictionary<string, string>();
+        public Dictionary<string, string[]> Parts = new Dictionary<string, string[]>();
+        public Dictionary<string, string> Parents = new Dictionary<string, string>();
+        public Dictionary<string, float[]> Pivots = new Dictionary<string, float[]>();
+
+        public string ClipName(string role) => Clips.TryGetValue(role, out string n) ? n : null;
+
+        /// <summary>Sound event key -> asset path. Unknown keys are used as the file name itself (e.g. "bolt-open").</summary>
+        public string SoundPath(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            string file = Sounds.TryGetValue(key, out string f) ? f : key;
+            if (string.IsNullOrEmpty(file)) return null;
+            return file.Contains(':') ? file : ArsenalIds.ModId + ":sounds/weapon/" + file;
+        }
+    }
+
+    /// <summary>
+    /// Loads <c>config/viewmodel.json</c> (client only). Everything about the CoD-style first-person view model that is meant to be
+    /// tuned lives there: view-model FOV, motion (sway/bob/breath/landing/recoil springs), per-category poses, per-gun part element
+    /// lists and the keyframed clips. tools/shapepreview/viewmodel-emu.js reads the same file.
+    /// </summary>
+    public class ViewModelConfig
+    {
+        public float Fov = 54f, AdsFov = 42f;
+        public bool HideFpHands = true;
+        public VmMotion Motion = new VmMotion();
+        public Dictionary<string, float> OpticSightHeight = new Dictionary<string, float>();
+        public Dictionary<string, VmClip> Clips = new Dictionary<string, VmClip>();
+
+        private JObject categories = new JObject(), guns = new JObject();
+        private readonly Dictionary<string, VmGunConfig> gunCache = new Dictionary<string, VmGunConfig>();
+
+        public static ViewModelConfig Load(ICoreClientAPI capi)
+        {
+            var c = new ViewModelConfig();
+            try
+            {
+                IAsset asset = capi.Assets.TryGet(new AssetLocation(ArsenalIds.ModId, "config/viewmodel.json"));
+                if (asset == null)
+                {
+                    capi.Logger.Warning("[ModernArsenal] config/viewmodel.json missing, using built-in view-model defaults.");
+                    return c;
+                }
+                c.Parse(JObject.Parse(asset.ToText()));
+            }
+            catch (Exception e)
+            {
+                capi.Logger.Warning("[ModernArsenal] Bad config/viewmodel.json, using defaults: {0}", e.Message);
+            }
+            return c;
+        }
+
+        private void Parse(JObject o)
+        {
+            Fov = o.Value<float?>("fov") ?? Fov;
+            AdsFov = o.Value<float?>("adsFov") ?? AdsFov;
+            HideFpHands = o.Value<bool?>("hideFpHands") ?? HideFpHands;
+            if (o["motion"] is JObject m)
+            {
+                // Field names in the JSON are the camelCase of the VmMotion fields.
+                foreach (var f in typeof(VmMotion).GetFields())
+                {
+                    string key = char.ToLowerInvariant(f.Name[0]) + f.Name.Substring(1);
+                    if (m[key] != null) f.SetValue(Motion, (float)m[key]);
+                }
+            }
+            if (o["opticSightHeight"] is JObject os)
+                foreach (var p in os.Properties()) OpticSightHeight[p.Name] = (float)p.Value;
+            categories = o["categories"] as JObject ?? new JObject();
+            guns = o["guns"] as JObject ?? new JObject();
+            if (o["clips"] is JObject clips)
+                foreach (var p in clips.Properties()) if (p.Value is JObject co) Clips[p.Name] = ParseClip(p.Name, co);
+        }
+
+        private static VmClip ParseClip(string name, JObject o)
+        {
+            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = o.Value<string>("actionUnit") == "slideTravel" };
+            if (o["parts"] is JObject parts)
+            {
+                var names = new List<string>();
+                var tracks = new List<VmTrack>();
+                foreach (var p in parts.Properties()) { names.Add(p.Name); tracks.Add(VmTrack.Parse(p.Value)); }
+                c.PartNames = names.ToArray();
+                c.PartTracks = tracks.ToArray();
+            }
+            if (o["events"] is JArray ev)
+            {
+                var list = new List<VmEvent>();
+                foreach (JToken t in ev)
+                    if (t is JObject eo && eo.Value<string>("sound") is string s) list.Add(new VmEvent { T = eo.Value<float?>("t") ?? 0f, Sound = s });
+                c.Events = list.ToArray();
+            }
+            return c;
+        }
+
+        public VmClip Clip(string name) => name != null && Clips.TryGetValue(name, out VmClip c) ? c : null;
+
+        /// <summary>Merged settings for a gun (category defaults, then guns.&lt;id&gt; overrides). Cached; .mavm edits the cached object.</summary>
+        public VmGunConfig For(FirearmProps props)
+        {
+            string id = props?.GunId ?? "unknown";
+            if (gunCache.TryGetValue(id, out VmGunConfig g)) return g;
+            g = new VmGunConfig { GunId = id, Category = props?.Category ?? "rifle" };
+            JObject cat = categories[g.Category] as JObject ?? categories["rifle"] as JObject ?? new JObject();
+            JObject gun = guns[id] as JObject ?? new JObject();
+            Apply(g, cat);
+            Apply(g, gun);
+            gunCache[id] = g;
+            return g;
+        }
+
+        private static void Apply(VmGunConfig g, JObject o)
+        {
+            g.Scale = o.Value<float?>("scale") ?? g.Scale;
+            g.SightHeight = o.Value<float?>("sightHeight") ?? g.SightHeight;
+            g.AdsDist = o.Value<float?>("adsDist") ?? g.AdsDist;
+            g.SlideTravel = o.Value<float?>("slideTravel") ?? g.SlideTravel;
+            g.Pivot = Vec(o["pivot"]) ?? g.Pivot;
+            g.Sight = Vec(o["sight"]) ?? g.Sight;
+            g.Hip = Pose(o["hip"]) ?? g.Hip;
+            g.Sprint = Pose(o["sprint"]) ?? g.Sprint;
+            g.ShellPose = Pose(o["shellPose"]) ?? g.ShellPose;
+            if (o["kick"] is JObject k)
+            {
+                g.KickBack = k.Value<float?>("back") ?? g.KickBack;
+                g.KickPitch = k.Value<float?>("pitch") ?? g.KickPitch;
+                g.KickRoll = k.Value<float?>("roll") ?? g.KickRoll;
+            }
+            if (o["clips"] is JObject c)
+                foreach (var p in c.Properties()) g.Clips[p.Name] = p.Value.Type == JTokenType.Null ? null : (string)p.Value;
+            if (o["sounds"] is JObject s)
+                foreach (var p in s.Properties()) g.Sounds[p.Name] = (string)p.Value;
+            if (o["parts"] is JObject parts)
+                foreach (var p in parts.Properties()) g.Parts[p.Name] = p.Value is JArray a ? a.ToObject<string[]>() : Array.Empty<string>();
+            if (o["parents"] is JObject par)
+                foreach (var p in par.Properties()) g.Parents[p.Name] = (string)p.Value;
+            if (o["pivots"] is JObject piv)
+                foreach (var p in piv.Properties()) { float[] v = Vec(p.Value); if (v != null) g.Pivots[p.Name] = v; }
+        }
+
+        private static float[] Vec(JToken t)
+        {
+            if (t is not JArray a || a.Count < 3) return null;
+            return new[] { (float)a[0], (float)a[1], (float)a[2] };
+        }
+
+        private static VmPose Pose(JToken t)
+        {
+            if (t is not JObject o) return null;
+            return new VmPose { Pos = Vec(o["pos"]) ?? new float[3], Rot = Vec(o["rot"]) ?? new float[3] };
+        }
+    }
+}

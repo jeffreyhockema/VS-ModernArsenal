@@ -1,0 +1,31 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-*",
+		"name": "metal",
+		"allowedVariants": [
+			"iron",
+			"steel"
+		]
+	},
+	"pattern": [
+		[
+			"##_##",
+			"#####",
+			"##_##",
+			"#####"
+		],
+		[
+			"_###_",
+			"_###_",
+			"_###_",
+			"_###_"
+		]
+	],
+	"name": "gunpart-mechanism",
+	"code": "gunpart-mechanism-{metal}",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-mechanism-{metal}"
+	}
+}

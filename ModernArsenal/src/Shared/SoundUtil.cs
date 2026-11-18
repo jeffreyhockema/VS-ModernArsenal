@@ -1,0 +1,57 @@
+using System.Collections.Concurrent;
+using Vintagestory.API.Common;
+
+namespace ModernArsenal.Shared
+{
+    /// <summary>
+    /// DESIGN section 9b sound rule: item JSON lists base names without a wildcard. If "&lt;path&gt;.ogg" exists play it,
+    /// otherwise play "&lt;path&gt;*" (VS picks a random numbered variant, e.g. m4a1-fire1..3).
+    /// The "sounds" asset category is Universal, so the check works on the server too. Results are cached.
+    /// </summary>
+    public static class SoundUtil
+    {
+        private static readonly ConcurrentDictionary<string, AssetLocation> cache = new ConcurrentDictionary<string, AssetLocation>();
+        private static readonly AssetLocation None = new AssetLocation("modernarsenal", "__none__");
+
+        /// <summary>"modernarsenal:sounds/weapon/m4a1-fire" -> playable location, or null for null/empty input or missing files.</summary>
+        public static AssetLocation Resolve(ICoreAPI api, string path) => Resolve(api, path, true);
+
+        /// <param name="warn">false: a missing file is expected (optional component sounds such as magout-rifle) and is not logged.</param>
+        public static AssetLocation Resolve(ICoreAPI api, string path, bool warn)
+        {
+            if (string.IsNullOrEmpty(path) || api == null) return null;
+            AssetLocation res = cache.GetOrAdd(path, p => Lookup(api, p, warn));
+            return ReferenceEquals(res, None) ? null : res;
+        }
+
+        public static void ClearCache() => cache.Clear();
+
+        private static AssetLocation Lookup(ICoreAPI api, string path, bool warn)
+        {
+            if (path.EndsWith("*")) return new AssetLocation(path);
+
+            var loc = new AssetLocation(path);
+            var file = new AssetLocation(loc.Domain, loc.Path + ".ogg");
+            if (api.Assets.Exists(file)) return loc;
+
+            // Numbered variants: "<path>1.ogg" ... -> wildcard.
+            var first = new AssetLocation(loc.Domain, loc.Path + "1.ogg");
+            if (api.Assets.Exists(first)) return new AssetLocation(loc.Domain, loc.Path + "*");
+
+            if (warn) api.Logger.Warning("[ModernArsenal] Sound not found: {0} (no .ogg and no numbered variants)", path);
+            return None;
+        }
+
+        /// <summary>
+        /// Plays a sound at a position. On the server pass <paramref name="exceptPlayer"/> = the shooter: the shooter's client plays
+        /// its own copy instantly (prediction), everyone else in range receives it from the server.
+        /// </summary>
+        public static void PlayAt(IWorldAccessor world, string path, double x, double y, double z, IPlayer exceptPlayer = null,
+            float range = 32f, float volume = 1f, bool randomizePitch = true)
+        {
+            AssetLocation loc = Resolve(world?.Api, path);
+            if (loc == null) return;
+            world.PlaySoundAt(loc, x, y, z, exceptPlayer, randomizePitch, range, volume);
+        }
+    }
+}

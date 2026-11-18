@@ -1,0 +1,127 @@
+using System;
+using Vintagestory.API.Common;
+using ModernArsenal.Config;
+
+namespace ModernArsenal.Shared
+{
+    /// <summary>
+    /// Effective numbers of one gun stack: base (JSON) -> attachments -> config multipliers -> config per-gun overrides.
+    /// Cheap enough to call per shot; do not cache across attachment changes.
+    /// Per-gun override keys (ArsenalConfig.GunOverrides["m4a1"]["damage"] = 7):
+    /// damage, rpm, hipSpread, adsSpread, recoilPitch, recoilYaw, range, falloffStart, adsZoom, adsTime, noiseRadius,
+    /// magSize, reloadTime, headshotMult, minDamageMult.
+    /// </summary>
+    public class FirearmStats
+    {
+        public FirearmProps Base;
+
+        public float Damage, HipSpread, AdsSpread, RecoilPitch, RecoilYaw, Range, FalloffStart, AdsZoom, AdsTime, NoiseRadius;
+        public int MagSize;
+        public bool Suppressed, Laser, ScopeOverlay;
+
+        // Extras that the core needs and that config can change.
+        public float Rpm, ReloadTime, HeadshotMult, MinDamageMult;
+
+        public float SecondsPerRound => 60f / Math.Max(1f, Rpm);
+
+        public static FirearmStats Compute(ItemStack gun, IWorldAccessor world)
+        {
+            FirearmProps b = FirearmProps.FromStack(gun);
+            ArsenalConfig cfg = ArsenalConfig.Current;
+
+            var s = new FirearmStats
+            {
+                Base = b,
+                Damage = b.Damage,
+                HipSpread = b.HipSpread,
+                AdsSpread = b.AdsSpread,
+                RecoilPitch = b.RecoilPitch,
+                RecoilYaw = b.RecoilYaw,
+                Range = b.Range,
+                FalloffStart = b.FalloffStart,
+                AdsZoom = b.AdsZoom,
+                AdsTime = b.AdsTime,
+                NoiseRadius = b.NoiseRadius,
+                ScopeOverlay = b.ScopeOverlay,
+                Rpm = b.Rpm,
+                ReloadTime = b.ReloadTime,
+                HeadshotMult = b.HeadshotMult,
+                MinDamageMult = b.MinDamageMult,
+            };
+            float magF = b.MagSize;
+
+            // --- attachments
+            if (gun != null && world != null && AttachmentUtil.HasAnyAttachment(gun))
+            {
+                foreach (string slot in ArsenalAttr.Slots)
+                {
+                    ItemStack att = AttachmentUtil.GetAttachment(gun, slot, world);
+                    if (att == null) continue;
+                    AttachmentProps a = AttachmentProps.FromStack(att);
+                    if (!a.Valid) continue;
+
+                    if (a.HasAdsZoom && !b.IntegralScope) s.AdsZoom = a.AdsZoom;
+                    if (a.ScopeOverlay && !b.IntegralScope) s.ScopeOverlay = true;
+                    s.HipSpread *= a.HipSpreadMult;
+                    s.AdsSpread *= a.AdsSpreadMult;
+                    s.RecoilPitch *= a.RecoilMult;
+                    s.RecoilYaw *= a.RecoilMult;
+                    magF *= a.MagMult;
+                    s.NoiseRadius *= a.NoiseMult;
+                    s.Damage *= a.DamageMult;
+                    s.Range *= a.RangeMult;
+                    s.FalloffStart *= a.RangeMult;
+                    s.AdsTime *= a.AdsTimeMult;
+                    s.Suppressed |= a.Suppressed;
+                    s.Laser |= a.Laser;
+                }
+            }
+            s.MagSize = Math.Max(1, (int)Math.Floor(magF + 1e-4f)); // "rounded down", never below 1
+
+            // --- global config multipliers
+            s.Damage *= cfg.GlobalDamageMult;
+            s.NoiseRadius *= cfg.NoiseRadiusMult;
+            s.RecoilPitch *= cfg.RecoilMult;
+            s.RecoilYaw *= cfg.RecoilMult;
+            s.HipSpread *= cfg.SpreadMult;
+            s.AdsSpread *= cfg.SpreadMult;
+            s.ReloadTime *= cfg.ReloadTimeMult;
+            s.HeadshotMult = cfg.EnableHeadshots ? s.HeadshotMult * cfg.HeadshotMult : 1f;
+
+            // --- per-gun overrides (replace the final value)
+            string id = b.GunId;
+            if (cfg.GunOverrides != null && cfg.GunOverrides.Count > 0)
+            {
+                float v;
+                if (cfg.TryGetOverride(id, "damage", out v)) s.Damage = v;
+                if (cfg.TryGetOverride(id, "rpm", out v)) s.Rpm = v;
+                if (cfg.TryGetOverride(id, "hipSpread", out v)) s.HipSpread = v;
+                if (cfg.TryGetOverride(id, "adsSpread", out v)) s.AdsSpread = v;
+                if (cfg.TryGetOverride(id, "recoilPitch", out v)) s.RecoilPitch = v;
+                if (cfg.TryGetOverride(id, "recoilYaw", out v)) s.RecoilYaw = v;
+                if (cfg.TryGetOverride(id, "range", out v)) s.Range = v;
+                if (cfg.TryGetOverride(id, "falloffStart", out v)) s.FalloffStart = v;
+                if (cfg.TryGetOverride(id, "adsZoom", out v)) s.AdsZoom = v;
+                if (cfg.TryGetOverride(id, "adsTime", out v)) s.AdsTime = v;
+                if (cfg.TryGetOverride(id, "noiseRadius", out v)) s.NoiseRadius = v;
+                if (cfg.TryGetOverride(id, "magSize", out v)) s.MagSize = Math.Max(1, (int)Math.Floor(v + 1e-4f));
+                if (cfg.TryGetOverride(id, "reloadTime", out v)) s.ReloadTime = v;
+                if (cfg.TryGetOverride(id, "headshotMult", out v)) s.HeadshotMult = v;
+                if (cfg.TryGetOverride(id, "minDamageMult", out v)) s.MinDamageMult = v;
+            }
+
+            // --- sanity
+            s.Rpm = Math.Max(1f, s.Rpm);
+            s.Range = Math.Max(1f, s.Range);
+            s.FalloffStart = Math.Min(s.Range, Math.Max(0f, s.FalloffStart));
+            s.AdsZoom = Math.Max(1f, s.AdsZoom);
+            s.AdsTime = Math.Max(0.01f, s.AdsTime);
+            s.ReloadTime = Math.Max(0.05f, s.ReloadTime);
+            s.Damage = Math.Max(0f, s.Damage);
+            s.HipSpread = Math.Max(0f, s.HipSpread);
+            s.AdsSpread = Math.Max(0f, s.AdsSpread);
+            s.NoiseRadius = Math.Max(0f, s.NoiseRadius);
+            return s;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+[
+	{
+		"op": "add",
+		"path": "/tabConfigs/-",
+		"value": { "code": "modernarsenal", "listOrder": 0.65 },
+		"file": "game:config/creativetabs.json",
+		"side": "Universal"
+	}
+]

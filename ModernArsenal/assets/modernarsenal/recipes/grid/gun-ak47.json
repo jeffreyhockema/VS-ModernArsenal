@@ -1,0 +1,36 @@
+{
+	"ingredientPattern": "LRS,GMP",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrellong-steel"
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiverlarge-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-ak47",
+		"quantity": 1
+	}
+}

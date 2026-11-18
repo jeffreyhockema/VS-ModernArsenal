@@ -1,0 +1,27 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-*",
+		"name": "metal",
+		"allowedVariants": [
+			"iron",
+			"steel"
+		]
+	},
+	"pattern": [
+		[
+			"########",
+			"########"
+		],
+		[
+			"########",
+			"########"
+		]
+	],
+	"name": "gunpart-barrelshort",
+	"code": "gunpart-barrelshort-{metal}",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-barrelshort-{metal}"
+	}
+}

@@ -1,0 +1,168 @@
+{
+	"code": "gun-m40a3",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 1000,
+	"shape": {
+		"base": "modernarsenal:item/gun/m40a3"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "sniper",
+			"caliber": "762x51",
+			"damage": 24,
+			"pellets": 1,
+			"headshotMult": 2,
+			"penetration": 0,
+			"rpm": 45,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "bolt",
+			"cycleTime": 1.2,
+			"magSize": 5,
+			"reloadTime": 3,
+			"reloadType": "mag",
+			"hipSpread": 8,
+			"adsSpread": 0.05,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 5,
+			"recoilYaw": 0.8,
+			"falloffStart": 150,
+			"range": 220,
+			"minDamageMult": 0.5,
+			"adsZoom": 6,
+			"adsTime": 0.4,
+			"adsMoveSpeedMult": 0.5,
+			"heldMoveSpeedMult": 0.92,
+			"integralScope": true,
+			"scopeOverlay": true,
+			"noiseRadius": 72,
+			"reliability": 1,
+			"attachmentSlots": [
+				"muzzle",
+				"magazine"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/m40a3-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-rifle",
+				"reload": "modernarsenal:sounds/weapon/reload-sniper",
+				"cycle": "modernarsenal:sounds/weapon/bolt-cycle",
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.476,
+				"adsY": 0.851,
+				"adsZ": 1.478,
+				"adsRotX": 4.04,
+				"adsRotY": -0.12,
+				"adsRotZ": -1.45
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.125,
+			"y": 0.244,
+			"z": 0.563
+		},
+		"scale": 0.839
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -1.201,
+			"y": -0.405,
+			"z": -1
+		},
+		"rotation": {
+			"x": 176.72,
+			"y": 172.2,
+			"z": 90.06
+		},
+		"origin": {
+			"x": 0.6,
+			"y": 0.203,
+			"z": 0.5
+		},
+		"scale": 0.5
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.125,
+			"y": 0.244,
+			"z": 0.688
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"olive": {
+			"base": "modernarsenal:item/gun/mat/polymer-olive"
+		},
+		"rail": {
+			"base": "modernarsenal:item/gun/mat/rail"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"park": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"glass": {
+			"base": "modernarsenal:item/gun/mat/glass-lens"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/m40a3/detail"
+		}
+	}
+}

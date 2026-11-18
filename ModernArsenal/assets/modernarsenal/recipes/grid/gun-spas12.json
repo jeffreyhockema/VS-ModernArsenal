@@ -1,0 +1,32 @@
+{
+	"ingredientPattern": "LrS,LMG",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrellong-iron"
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-iron"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-iron"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-spas12",
+		"quantity": 1
+	}
+}

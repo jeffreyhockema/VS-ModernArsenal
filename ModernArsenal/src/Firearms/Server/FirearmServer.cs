@@ -1,0 +1,576 @@
+using System;
+using System.Collections.Generic;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+using ModernArsenal.Config;
+using ModernArsenal.Explosives;
+using ModernArsenal.Firearms.Ballistics;
+using ModernArsenal.Firearms.Net;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Server
+{
+    /// <summary>
+    /// SERVER authority for every gun: validates and resolves shots, reload / unjam timing, fire mode, ADS and held movement
+    /// speed, durability, jamming and noise. The client only predicts visuals.
+    /// </summary>
+    public class FirearmServer
+    {
+        public const string StatAds = "maads";
+        public const string StatHeld = "maheld";
+        public const int UnjamMs = 1000;
+        private const float OriginTolerance = 1.5f;
+        private const double MaxSpeedAllowance = 2.0;
+        private const double MaxAimLagDeg = 90.0;
+        private const float CycleSoundDelay = 0.3f;
+
+        private readonly ICoreServerAPI sapi;
+        private readonly IServerNetworkChannel channel;
+        private readonly Dictionary<string, ShooterState> states = new Dictionary<string, ShooterState>();
+        private long tickId;
+
+        public FirearmServer(ICoreServerAPI sapi)
+        {
+            this.sapi = sapi;
+            channel = sapi.Network.GetChannel(ArsenalIds.ChannelFire);
+            channel.SetMessageHandler<FirePacket>(OnFirePacket);
+            channel.SetMessageHandler<GunActionPacket>(OnActionPacket);
+
+            sapi.Event.AfterActiveSlotChanged += OnSlotChanged;
+            sapi.Event.PlayerDeath += (p, src) => ResetPlayer(p, removeStats: true);
+            sapi.Event.PlayerDisconnect += p => { ResetPlayer(p, removeStats: true); states.Remove(p.PlayerUID); };
+            tickId = sapi.Event.RegisterGameTickListener(OnTick, 50);
+        }
+
+        public void Dispose()
+        {
+            if (tickId != 0) sapi.Event.UnregisterGameTickListener(tickId);
+            tickId = 0;
+            states.Clear();
+        }
+
+        private ShooterState StateOf(IServerPlayer p)
+        {
+            if (!states.TryGetValue(p.PlayerUID, out ShooterState s))
+            {
+                s = new ShooterState { CreditMs = sapi.World.ElapsedMilliseconds };
+                states[p.PlayerUID] = s;
+            }
+            return s;
+        }
+
+        private void SendEvent(IServerPlayer p, GunEvent ev, float duration = 0f)
+        {
+            channel.SendPacket(new GunEventPacket { Event = (int)ev, Duration = duration, HotbarSlot = p.InventoryManager.ActiveHotbarSlotNumber }, p);
+        }
+
+        private static bool TryGetHeldGun(IServerPlayer p, out ItemSlot slot, out FirearmProps props)
+        {
+            slot = p?.InventoryManager?.ActiveHotbarSlot;
+            props = null;
+            if (slot?.Itemstack?.Collectible is not MAItemFirearm) return false;
+            props = FirearmProps.FromStack(slot.Itemstack);
+            return props.Valid;
+        }
+
+        /// <summary>True when no collidable block lies between a and b.</summary>
+        private static bool ClearPath(IWorldAccessor world, Vec3d a, Vec3d b)
+        {
+            if (a.SquareDistanceTo(b) < 1e-6) return true;
+            return Explosion.HasLineOfSight(world, a, b);
+        }
+
+        private static bool IsCreative(IServerPlayer p) => p.WorldData?.CurrentGameMode == EnumGameMode.Creative;
+
+        // ================================================================== firing
+
+        private void OnFirePacket(IServerPlayer player, FirePacket p)
+        {
+            if (player?.Entity == null || !player.Entity.Alive || p == null) return;
+            if (player.WorldData?.CurrentGameMode == EnumGameMode.Spectator) return;
+            if (p.HotbarSlot != player.InventoryManager.ActiveHotbarSlotNumber) return; // stale packet from a previous slot
+            if (!TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
+
+            ItemStack stack = slot.Itemstack;
+            ShooterState st = StateOf(player);
+            long now = sapi.World.ElapsedMilliseconds;
+
+            // Every processed packet is acknowledged through ma:seq (also rejected ones) so the client's ammo prediction resyncs.
+            bool Reject(GunEvent ev)
+            {
+                GunStackUtil.SetSeq(stack, p.Seq);
+                slot.MarkDirty();
+                SendEvent(player, ev);
+                return false;
+            }
+
+            if (GunStackUtil.IsBroken(stack)) { Reject(GunEvent.Broken); return; }
+            if (GunStackUtil.IsJammed(stack) || st.Unjamming) { Reject(GunEvent.ShotRejected); return; }
+            if (st.Reloading)
+            {
+                // Shell-by-shell reloads are interrupted by firing; magazine reloads are not.
+                if (st.ReloadSingle) { st.CancelReload(); SendEvent(player, GunEvent.ReloadCancel); }
+                else { Reject(GunEvent.ShotRejected); return; }
+            }
+
+            FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
+            double interval = stats.SecondsPerRound;
+            if (props.NeedsCycle) interval = Math.Max(interval, props.CycleTime);
+            if (!st.TryConsumeShot(now, interval)) { Reject(GunEvent.ShotRejected); return; }
+            if (GunStackUtil.GetAmmo(stack) <= 0) { Reject(GunEvent.ShotRejected); return; }
+
+            // --- origin: must be near the server's view of the eye (lag + movement tolerance), otherwise use the server eye.
+            EntityPlayer ent = player.Entity;
+            Vec3d eye = ent.Pos.XYZ.Add(ent.LocalEyePos);
+            var origin = new Vec3d(p.OriginX, p.OriginY, p.OriginZ);
+            double speedAllowance = Math.Min(ent.Pos.Motion.Length() * 6, MaxSpeedAllowance);
+            if (!AimMath.IsFinite(origin.X) || !AimMath.IsFinite(origin.Y) || !AimMath.IsFinite(origin.Z)
+                || origin.DistanceTo(eye) > OriginTolerance + speedAllowance
+                || !ClearPath(sapi.World, eye, origin))   // anti-wallhack: no firing from behind a wall
+            {
+                origin = eye;
+            }
+
+            // --- directions: pellets clamped to the gun's maximum cone around their mean; mean must be roughly where the player looks.
+            Vec3d look = AimMath.Forward(ent.Pos.Pitch, ent.Pos.Yaw);
+            Vec3d[] dirs = ParseDirs(p.Dirs, props.Pellets);
+            if (dirs == null) dirs = new[] { look };
+            Vec3d mean = Mean(dirs);
+            if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) { mean = look; }
+            double maxCone = Math.Max(stats.HipSpread, stats.AdsSpread) * 3.0 * Math.Max(1f, props.MoveSpreadMult) + 1.0;
+            for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.ClampToCone(dirs[i], mean, maxCone);
+
+            // --- consume the round (authoritative)
+            if (!ArsenalTestHooks.InfiniteAmmo(player)) GunStackUtil.SetAmmo(stack, GunStackUtil.GetAmmo(stack) - 1);   // test menu: infinite ammo
+            GunStackUtil.SetSeq(stack, p.Seq);
+            st.LastShotMs = now;
+            ApplyWear(player, slot, props, out bool jammedNow, out bool brokeNow);
+            slot.MarkDirty();
+
+            // --- the shot
+            ShotOutcome outcome = null;
+            if (props.HasProjectile)
+            {
+                Vec3d launch = origin.AddCopy(mean.X * 1.2, mean.Y * 1.2, mean.Z * 1.2);
+                if (!ClearPath(sapi.World, origin, launch)) launch = origin.Clone();   // hugging a wall: do not spawn past it
+                try { ExplosivesApi.LaunchRocket(ent, launch, mean, props.LaunchSpeed); }
+                catch (Exception e) { sapi.Logger.Error("[ModernArsenal] LaunchRocket failed: {0}", e.Message); }
+            }
+            else
+            {
+                outcome = ShotResolver.Resolve(sapi, player, stats, origin, dirs);
+                if (outcome.AnyHit) channel.SendPacket(new HitConfirmPacket { Headshot = outcome.AnyHeadshot, Kill = outcome.AnyKill }, player);
+            }
+
+            // --- sound for everyone else (the shooter's client already played its own copy)
+            string fireSound = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
+            float range = stats.Suppressed ? FirearmProps.SuppressedSoundRange : props.SoundRange;
+            SoundUtil.PlayAt(sapi.World, fireSound, origin.X, origin.Y, origin.Z, player, range, 1f);
+            if (props.NeedsCycle && props.Sounds.Cycle != null)
+            {
+                string cyc = props.Sounds.Cycle;
+                sapi.Event.RegisterCallback(_ =>
+                {
+                    if (player.Entity != null) SoundUtil.PlayAt(sapi.World, cyc, player.Entity.Pos.X, player.Entity.Pos.Y + 1.4, player.Entity.Pos.Z, player, 16f, 0.8f);
+                }, (int)(CycleSoundDelay * 1000));
+            }
+
+            BroadcastFx(player, stack, origin, dirs, outcome, stats.Suppressed, props.HasProjectile, range + 32f);
+
+            if (jammedNow)
+            {
+                SendEvent(player, GunEvent.Jammed);
+                SoundUtil.PlayAt(sapi.World, props.Sounds.Jam, origin.X, origin.Y, origin.Z, null, 16f, 1f);
+            }
+            if (brokeNow) SendEvent(player, GunEvent.Broken);
+
+            // --- noise (throttled: one sweep per shooter per 0.5 s)
+            if (ArsenalConfig.Current.NoiseAttractsMobs && now - st.LastNoiseMs >= 500)
+            {
+                st.LastNoiseMs = now;
+                NoiseAggro.Alert(sapi.World, ent, origin, stats.NoiseRadius);
+            }
+        }
+
+        /// <summary>Durability per shot (x config) and the jam roll. Never destroys the gun (broken at 0).</summary>
+        private void ApplyWear(IServerPlayer player, ItemSlot slot, FirearmProps props, out bool jammedNow, out bool brokeNow)
+        {
+            jammedNow = false;
+            brokeNow = false;
+            ItemStack stack = slot.Itemstack;
+            ArsenalConfig cfg = ArsenalConfig.Current;
+
+            if (cfg.EnableDurability && stack.Collectible.GetMaxDurability(stack) > 0 && !ArsenalTestHooks.NoDurabilityLoss(player))   // test menu: no durability loss
+            {
+                // DurabilityMult multiplies the shots a gun lasts: cost per shot = 1 / mult, the fraction applied probabilistically.
+                double cost = 1.0 / Math.Max(0.01, cfg.DurabilityMult);
+                int whole = (int)Math.Floor(cost);
+                if (sapi.World.Rand.NextDouble() < cost - whole) whole++;
+                if (whole > 0)
+                {
+                    bool was = GunStackUtil.IsBroken(stack);
+                    stack.Collectible.DamageItem(sapi.World, player.Entity, slot, whole, destroyOnZeroDurability: false);
+                    brokeNow = !was && GunStackUtil.IsBroken(stack);
+                }
+            }
+
+            if (cfg.EnableJamming && !brokeNow && !GunStackUtil.IsJammed(stack))
+            {
+                if (sapi.World.Rand.NextDouble() < GunStackUtil.JamChance(stack, props))
+                {
+                    GunStackUtil.SetJammed(stack, true);
+                    jammedNow = true;
+                }
+            }
+        }
+
+        private static Vec3d[] ParseDirs(float[] raw, int pellets)
+        {
+            if (raw == null || raw.Length < 3) return null;
+            int n = Math.Min(raw.Length / 3, Math.Max(1, pellets));
+            var list = new List<Vec3d>(n);
+            for (int i = 0; i < n; i++)
+            {
+                double x = raw[i * 3], y = raw[i * 3 + 1], z = raw[i * 3 + 2];
+                if (!AimMath.IsFinite(x) || !AimMath.IsFinite(y) || !AimMath.IsFinite(z)) continue;
+                if (x * x + y * y + z * z < 1e-6) continue;
+                list.Add(AimMath.Normalized(new Vec3d(x, y, z)));
+            }
+            return list.Count > 0 ? list.ToArray() : null;
+        }
+
+        private static Vec3d Mean(Vec3d[] dirs)
+        {
+            var m = new Vec3d();
+            foreach (Vec3d d in dirs) m.Add(d);
+            return AimMath.Normalized(m);
+        }
+
+        private void BroadcastFx(IServerPlayer shooter, ItemStack stack, Vec3d origin, Vec3d[] dirs, ShotOutcome outcome, bool suppressed, bool projectile, float radius)
+        {
+            var pkt = new ShotFxPacket
+            {
+                ShooterId = shooter.Entity.EntityId,
+                ItemId = stack.Id,
+                OriginX = origin.X, OriginY = origin.Y, OriginZ = origin.Z,
+                Suppressed = suppressed,
+                Projectile = projectile,
+            };
+            int n = outcome?.Ends?.Length ?? 0;
+            pkt.Ends = new float[n * 3];
+            pkt.HitTypes = new byte[n];
+            for (int i = 0; i < n; i++)
+            {
+                pkt.Ends[i * 3] = (float)(outcome.Ends[i].X - origin.X);
+                pkt.Ends[i * 3 + 1] = (float)(outcome.Ends[i].Y - origin.Y);
+                pkt.Ends[i * 3 + 2] = (float)(outcome.Ends[i].Z - origin.Z);
+                pkt.HitTypes[i] = (byte)outcome.Types[i];
+            }
+            if (projectile && dirs.Length > 0)
+            {
+                // Launchers: send the launch direction as a short "end" so observers can orient the backblast.
+                pkt.Ends = new[] { (float)dirs[0].X, (float)dirs[0].Y, (float)dirs[0].Z };
+                pkt.HitTypes = new[] { (byte)ShotHitType.None };
+            }
+
+            float r2 = radius * radius;
+            var targets = new List<IServerPlayer>();
+            foreach (IPlayer pl in sapi.World.AllOnlinePlayers)
+            {
+                if (pl is not IServerPlayer sp || sp == shooter || sp.Entity == null) continue;
+                if (sp.ConnectionState != EnumClientState.Playing) continue;
+                if (sp.Entity.Pos.SquareDistanceTo(origin) <= r2) targets.Add(sp);
+            }
+            if (targets.Count > 0) channel.SendPacket(pkt, targets.ToArray());
+        }
+
+        // ================================================================== actions
+
+        private void OnActionPacket(IServerPlayer player, GunActionPacket p)
+        {
+            if (player?.Entity == null || p == null) return;
+            ShooterState st = StateOf(player);
+            bool sameSlot = p.HotbarSlot == player.InventoryManager.ActiveHotbarSlotNumber;
+
+            if (p.Action == (int)GunAction.Ads)
+            {
+                ItemSlot aslot = null;
+                bool ads = p.Value == 1 && sameSlot && TryGetHeldGun(player, out aslot, out _);
+                st.Ads = ads;
+                ApplyMoveStats(player, st);
+                SetAimAnimation(player, st, ads ? MAItemFirearm.AimAnimationOf(aslot?.Itemstack?.Collectible) : null);
+                return;
+            }
+
+            if (!sameSlot || !TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
+            if (!player.Entity.Alive) return;
+            ItemStack stack = slot.Itemstack;
+            long now = sapi.World.ElapsedMilliseconds;
+
+            switch ((GunAction)p.Action)
+            {
+                case GunAction.Reload:
+                    if (GunStackUtil.IsJammed(stack)) { StartUnjam(player, slot, props, st, now); break; }
+                    StartReload(player, slot, props, st, now);
+                    break;
+
+                case GunAction.Unjam:
+                    StartUnjam(player, slot, props, st, now);
+                    break;
+
+                case GunAction.CancelReload:
+                    if (st.Reloading && st.ReloadSingle) { st.CancelReload(); SendEvent(player, GunEvent.ReloadCancel); }
+                    break;
+
+                case GunAction.FireMode:
+                    if (props.FireModes.Length > 1 && p.Value >= 0 && p.Value < props.FireModes.Length)
+                    {
+                        GunStackUtil.SetModeIndex(stack, p.Value);
+                        slot.MarkDirty();
+                    }
+                    break;
+            }
+        }
+
+        private void StartReload(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, long now)
+        {
+            ItemStack stack = slot.Itemstack;
+            if (st.Busy || GunStackUtil.IsBroken(stack)) return;
+
+            FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
+            int loaded = GunStackUtil.GetAmmo(stack);
+            bool creative = IsCreative(player);
+            if (loaded >= stats.MagSize || (!creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber) <= 0))
+            {
+                SendEvent(player, GunEvent.ReloadCancel);
+                return;
+            }
+
+            // Tactical magazine reloads are shorter (the view model skips the charge); shells: per-shell time.
+            float seconds = props.MagReloadSeconds(stats.ReloadTime, loaded);
+            st.Reloading = true;
+            st.ReloadSingle = props.ReloadsSingly;
+            st.ShellSeconds = stats.ReloadTime;
+            st.ReloadEndMs = now + (long)(seconds * 1000);
+            st.ReloadSlot = player.InventoryManager.ActiveHotbarSlotNumber;
+            st.ReloadItemId = stack.Id;
+            SendEvent(player, GunEvent.ReloadStart, seconds);
+
+            // Other players hear the single reload-<category> sound once at the start (shell reloads: one per shell in OnTick).
+            // The shooter's own client plays the per-keyframe component sounds instead (Client/ViewModel/ViewModelAnimator).
+            if (!st.ReloadSingle)
+            {
+                EntityPlayer e = player.Entity;
+                SoundUtil.PlayAt(sapi.World, props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+            }
+        }
+
+        private void StartUnjam(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, long now)
+        {
+            if (st.Busy || !GunStackUtil.IsJammed(slot.Itemstack)) return;
+            st.Unjamming = true;
+            st.UnjamEndMs = now + UnjamMs;
+            st.UnjamSlot = player.InventoryManager.ActiveHotbarSlotNumber;
+            SendEvent(player, GunEvent.UnjamStart, UnjamMs / 1000f);
+            EntityPlayer e = player.Entity;
+            SoundUtil.PlayAt(sapi.World, props.Sounds.Unjam, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+        }
+
+        // ================================================================== tick: reload/unjam completion, movement stats
+
+        private void OnTick(float dt)
+        {
+            long now = sapi.World.ElapsedMilliseconds;
+            foreach (IPlayer pl in sapi.World.AllOnlinePlayers)
+            {
+                if (pl is not IServerPlayer player || player.Entity == null) continue;
+                // Players still joining (e.g. "Delayed join, need to load one spawn chunk first") have an entity whose
+                // animation managers are not wired up yet; touching them throws every tick and VS shuts the server down.
+                if (player.ConnectionState != EnumClientState.Playing || !player.Entity.Alive) continue;
+                try { TickPlayer(player, now); }
+                catch (Exception ex)
+                {
+                    // Never let one player's bad state spam the log: VS shuts the server down after too many errors.
+                    if (tickErrorLogged.Add(player.PlayerUID))
+                        sapi.Logger.Warning("[modernarsenal] Firearm tick failed for {0} (further errors for this player suppressed): {1}", player.PlayerName, ex);
+                }
+            }
+        }
+
+        private readonly HashSet<string> tickErrorLogged = new HashSet<string>();
+
+        private void TickPlayer(IServerPlayer player, long now)
+        {
+            {
+                if (!states.TryGetValue(player.PlayerUID, out ShooterState st))
+                {
+                    // Only create state for players that actually hold a gun.
+                    if (player.InventoryManager?.ActiveHotbarSlot?.Itemstack?.Collectible is not MAItemFirearm) return;
+                    st = StateOf(player);
+                }
+
+                bool holding = TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props);
+                int slotNum = player.InventoryManager.ActiveHotbarSlotNumber;
+
+                if (st.Reloading)
+                {
+                    if (!holding || slotNum != st.ReloadSlot || slot.Itemstack.Id != st.ReloadItemId) st.CancelReload();
+                    else if (now >= st.ReloadEndMs) TickReload(player, slot, props, st, now);
+                }
+                if (st.Unjamming)
+                {
+                    if (!holding || slotNum != st.UnjamSlot) st.CancelUnjam();
+                    else if (now >= st.UnjamEndMs)
+                    {
+                        st.CancelUnjam();
+                        GunStackUtil.SetJammed(slot.Itemstack, false);
+                        slot.MarkDirty();
+                        SendEvent(player, GunEvent.UnjamDone);
+                    }
+                }
+
+                if (!holding) st.Ads = false;
+                ApplyMoveStats(player, st, holding ? props : null);
+                if (!st.Ads && st.AimAnim != null) SetAimAnimation(player, st, null);
+                SetHoldAnimation(player, st, holding && player.Entity.Alive ? props.HoldAnimation : null);
+            }
+        }
+
+        private void TickReload(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, long now)
+        {
+            ItemStack stack = slot.Itemstack;
+            FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
+            int loaded = GunStackUtil.GetAmmo(stack);
+            bool creative = IsCreative(player);
+            int want = Math.Max(0, stats.MagSize - loaded);
+
+            if (st.ReloadSingle)
+            {
+                int got = want <= 0 ? 0 : (creative ? 1 : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, 1));
+                if (got > 0)
+                {
+                    GunStackUtil.SetAmmo(stack, loaded + got);
+                    slot.MarkDirty();
+                    SendEvent(player, GunEvent.ShellLoaded);
+                    EntityPlayer e = player.Entity;
+                    SoundUtil.PlayAt(sapi.World, props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.8f);
+                }
+                bool full = loaded + got >= stats.MagSize;
+                bool empty = !creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber) <= 0;
+                if (got <= 0 || full || empty)
+                {
+                    st.CancelReload();
+                    SendEvent(player, GunEvent.ReloadDone);
+                }
+                else
+                {
+                    st.ReloadEndMs = now + (long)(st.ShellSeconds * 1000);
+                }
+                return;
+            }
+
+            // Magazine: tactical reload keeps the rounds still in the gun (no +1 in the chamber).
+            int moved = want <= 0 ? 0 : (creative ? want : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, want));
+            if (moved > 0)
+            {
+                GunStackUtil.SetAmmo(stack, loaded + moved);
+                slot.MarkDirty();
+            }
+            st.CancelReload();
+            SendEvent(player, GunEvent.ReloadDone);
+        }
+
+        /// <summary>
+        /// Walk speed modifiers (additive "walkspeed" stat). Only re-set on change: Stats.Set is replicated via WatchedAttributes.
+        /// The client sets the same values locally for instant response (player movement is client-authoritative).
+        /// </summary>
+        private void ApplyMoveStats(IServerPlayer player, ShooterState st, FirearmProps props = null)
+        {
+            if (props == null) TryGetHeldGun(player, out _, out props);
+            EntityPlayer e = player.Entity;
+            float held = props != null ? props.HeldMoveSpeedMult - 1f : 0f;
+            float ads = props != null && st.Ads ? props.AdsMoveSpeedMult - 1f : 0f;
+
+            if (Math.Abs(held - st.AppliedHeldMod) > 1e-4f)
+            {
+                if (Math.Abs(held) < 1e-4f) e.Stats.Remove("walkspeed", StatHeld);
+                else e.Stats.Set("walkspeed", StatHeld, held, false);
+                st.AppliedHeldMod = held;
+            }
+            if (Math.Abs(ads - st.AppliedAdsMod) > 1e-4f)
+            {
+                if (Math.Abs(ads) < 1e-4f) e.Stats.Remove("walkspeed", StatAds);
+                else e.Stats.Set("walkspeed", StatAds, ads, false);
+                st.AppliedAdsMod = ads;
+            }
+        }
+
+        /// <summary>
+        /// The gun's hold animation (FirearmProps.HoldAnimation), kept running while a gun is held. Server-started animations
+        /// are synced to every client. Vanilla's held-ready/idle keys are not used for guns: vanilla stops them whenever LMB or
+        /// RMB is down (firing / aiming), which would drop the hand and the gun posed on it. Re-asserted every tick so a vanilla
+        /// stop (slot change bookkeeping, death) cannot leave the gun unposed.
+        /// </summary>
+        private static void SetHoldAnimation(IServerPlayer player, ShooterState st, string anim)
+        {
+            var am = player.Entity?.AnimManager;
+            if (am == null) return;
+            try
+            {
+                if (st.HoldAnim != anim)
+                {
+                    if (st.HoldAnim != null) am.StopAnimation(st.HoldAnim);
+                    st.HoldAnim = anim;
+                }
+                if (anim != null && !am.IsAnimationActive(anim)) am.StartAnimation(anim);
+            }
+            catch (System.Exception)
+            {
+                // PlayerAnimationManager can throw while the player entity is (re)initialising (join, respawn, dimension
+                // change). The hold pose is cosmetic and re-asserted next tick, so never let it take down the server tick.
+                st.HoldAnim = null;
+            }
+        }
+
+        /// <summary>Optional third-person aim animation (server-started animations are synced to every client).</summary>
+        private static void SetAimAnimation(IServerPlayer player, ShooterState st, string anim)
+        {
+            if (st.AimAnim == anim) return;
+            var am = player.Entity?.AnimManager;
+            try
+            {
+                if (st.AimAnim != null) am?.StopAnimation(st.AimAnim);
+                if (anim != null) am?.StartAnimation(anim);
+            }
+            catch (System.Exception) { /* see SetHoldAnimation */ }
+            st.AimAnim = anim;
+        }
+
+        private void OnSlotChanged(IServerPlayer player, ActiveSlotChangeEventArgs args)
+        {
+            if (!states.TryGetValue(player.PlayerUID, out ShooterState st)) return;
+            st.CancelReload();
+            st.CancelUnjam();
+            st.Ads = false;
+            // Movement stats are re-evaluated on the next tick for the new slot.
+        }
+
+        private void ResetPlayer(IServerPlayer player, bool removeStats)
+        {
+            if (player == null || !states.TryGetValue(player.PlayerUID, out ShooterState st)) return;
+            st.CancelReload();
+            st.CancelUnjam();
+            st.Ads = false;
+            if (st.HoldAnim != null) { player.Entity?.AnimManager?.StopAnimation(st.HoldAnim); st.HoldAnim = null; }
+            if (removeStats && player.Entity != null)
+            {
+                player.Entity.Stats.Remove("walkspeed", StatAds);
+                player.Entity.Stats.Remove("walkspeed", StatHeld);
+                st.AppliedAdsMod = 0f;
+                st.AppliedHeldMod = 0f;
+            }
+        }
+    }
+}

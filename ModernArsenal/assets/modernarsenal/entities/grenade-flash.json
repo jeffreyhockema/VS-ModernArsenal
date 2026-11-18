@@ -1,0 +1,66 @@
+{
+	"code": "grenade-flash",
+	"class": "MAEntityGrenade",
+	"tags": [
+		"inanimate",
+		"projectile"
+	],
+	"attributes": {
+		"isProjectile": true
+	},
+	"hitboxSize": {
+		"x": 0.15,
+		"y": 0.15
+	},
+	"behaviorConfigs": {
+		"passivephysics": {
+			"groundDragFactor": 1,
+			"airDragFactor": 0.25,
+			"gravityFactor": 1
+		}
+	},
+	"client": {
+		"size": 1,
+		"renderer": "Shape",
+		"shape": {
+			"base": "modernarsenal:item/grenade/flash"
+		},
+		"behaviors": [
+			{
+				"code": "passivephysics"
+			},
+			{
+				"code": "interpolateposition"
+			}
+		],
+		"textures": {
+			"flash": {
+				"base": "modernarsenal:item/grenade/flash"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"metalx": {
+				"base": "modernarsenal:item/grenade/metal"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			}
+		}
+	},
+	"server": {
+		"behaviors": [
+			{
+				"code": "passivephysics"
+			},
+			{
+				"code": "despawn",
+				"minSeconds": 30
+			},
+			{
+				"code": "entitystatetags"
+			}
+		]
+	},
+	"sounds": {}
+}

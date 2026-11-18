@@ -1,0 +1,561 @@
+# API_NOTES — Vintage Story 1.22.7 (verified against the shipped DLLs)
+
+Everything here was checked by decompiling `VintagestoryAPI.dll`, `VintagestoryLib.dll`, `VSEssentials.dll`, `VSSurvivalMod.dll`
+(ilspycmd 11.2, with references so enums read correctly) and against the vanilla JSON under `G:\Games\Vintagestory\assets`.
+Decompiled reference sources are in `docs/reference/*.cs` (read-only). Items marked **(unverified in-game)** were derived from code only.
+
+Conventions: `capi` = `ICoreClientAPI`, `sapi` = `ICoreServerAPI`, `world` = `IWorldAccessor`.
+Many API members are nullable-annotated in 1.22; the project builds with `Nullable=disable`, so ignore the annotations.
+
+---
+
+## 0. Top gotchas (read this first)
+
+1. **`EnumDamageType.Explosion` does not exist.** Values: `Gravity, Fire, BluntAttack, SlashingAttack, PiercingAttack, Suffocation, Heal, Poison, Hunger, Crushing, Frost, Electricity, Heat, Injury, Acid`.
+   Explosions: `Source = EnumDamageSource.Explosion`, `Type = BluntAttack` (vanilla does the same).
+2. **PvP is only enforced if `DamageSource.CauseEntity` is the shooting `EntityPlayer`** (`EntityPlayer.ShouldReceiveDamage` checks `CauseEntity is EntityPlayer` + `Server.Config.AllowPvP` + privilege `attackplayers`; `EntityAgent.ShouldReceiveDamage` checks privilege `attackcreatures`). Always set `CauseEntity`. Vanilla `CreateExplosion` damages with **no** CauseEntity, so it ignores PvP — do explosion damage yourself (see §7).
+3. **500 ms invulnerability frames.** After a hit with `damage > 0.05` an entity gets activity `"invulnerable"` for 500 ms and further `ReceiveDamage` calls return false. Set `DamageSource.IgnoreInvFrames = true` for bullets/pellets/auto-fire, otherwise only the first pellet/round per 0.5 s lands. Also sum pellets per entity into one `ReceiveDamage` call.
+4. **Entity motion units:** `Pos.Motion` is blocks per 1/60 s. 1.0 = 60 blocks/s. Gravity = `0.37/60` per tick² (`GlobalConstants.GravityPerSecond = 0.37f`). DESIGN §3 "1.6 blocks/tick ≈ 32 m/s" is wrong: 32 blocks/s ≈ **0.53** motion; 1.6 would be 96 blocks/s.
+5. **`ServerPos`/`SidedPos` are `[Obsolete]`.** Use `entity.Pos` (same object on both sides). Eye position = `entity.Pos.XYZ.Add(entity.LocalEyePos)`. `Pos.Y` vs `Pos.InternalY`: use `InternalY` when building block positions/dimension-aware math.
+6. **`fpHandTransform` is obsolete in 1.22** and `EntityControls.UsingHeldItemTransformBefore/After` have **no effect** ("add an animation to the seraph instead"). The first-person hand/gun is the same render path as third person (`EnumItemRenderTarget.HandTp`; `HandFp` is `[Obsolete]`), so `tpHandTransform` drives both. Procedural ADS/recoil view-model offsets must be done in `OnBeforeRender` (clone the transform, see §15).
+7. **Hotkeys: R and B are FREE** (plain). Details in §12.
+8. **FOV:** there is no public camera FOV API. Vanilla's only lever is the persisted setting `capi.Settings.Int["fieldOfView"]` (degrees, int; a watcher updates the camera immediately). It is written to clientsettings, so restore it on every exit path (§10).
+9. **`ServerMain.CreateExplosion` always destroys blocks** (the "no block damage" mode = `EnumBlastType.EntityBlast`, whose resistance is 12x; see §7).
+10. **Server-side `SpawnParticles` only accepts `SimpleParticleProperties` / `AdvancedParticleProperties`** (the engine looks the type up in `ClassRegistry.ParticleProviderTypeToClassnameMapping`; custom subclasses throw). Client-side accepts any provider.
+11. **Client `PlaySoundAt(..., dualCallByPlayer)` ignores `dualCallByPlayer`** and always plays. Server `PlaySoundAt(..., dualCallByPlayer)` sends to everyone in range **except** that player. Pattern: shooter's client plays locally; server calls with `dualCallByPlayer = shooter`.
+12. **Lang keys from a mod without domain are stored as `modernarsenal:key`.** `Lang.Get("tabname-modernarsenal")` resolves to `game:tabname-modernarsenal`, so the creative-tab title must be written as `"game:tabname-modernarsenal": "Modern Arsenal"` in `lang/en.json`. In code use `Lang.Get("modernarsenal:attach-err-slot")`. Item/block names (`item-gun-m4a1`) resolve automatically in the item's own domain.
+13. **LMB (attack) base implementations deny continuation**: base `OnHeldAttackStep` returns false and base `OnHeldAttackCancel` returns false. A held-to-fire gun must override Start/Step/Cancel/Stop (Step returns true while the button is held, Cancel returns true).
+14. **Server does tick `OnHeldInteractStep`/`OnHeldAttackStep` in real time** (every server tick for a player whose `Controls.HandUse != None`) and replays missed steps (client `UsingCount`) when the Stop/Cancel packet arrives. `OnHeldIdle` is only called while `HandUse == None`.
+15. **Animations cannot be added by a mod from item JSON.** Only animation codes already registered in `game:entities/humanoid/player.json` work (§17).
+16. **GUI item icons are drawn Y-DOWN.** `RenderItemstackToGui` uses an ortho projection with y growing down the screen and only blocks get an extra `RotateX(180)`; an item shape authored with +Y up shows upside down unless its `guiTransform` rotates ~180 degrees about X (vanilla tools use x ≈ -90..-180 / 145..180). The model point `origin` lands at the slot centre; one block of mesh = 25.6 px in a 48 px slot (at GUI scale 1). Verified with the emulator (`tools/shapepreview/vsemu.js`, sources in `docs/reference/render-math/`).
+17. **Held-item chain:** `ItemModelMat = PlayerModelMat * AnimModelMatrix(ItemAnchor) * T(origin) * S(scale) * T(ap.pos/16 + translation) * RotateXYZ(ap.rot + rotation) * T(-origin)`. The scale also scales the translation; the seraph RightHand attachment point has rotation (0,-180,0). In first person the player model is rotated so the seraph's front (model -X) faces the camera, pitched about the eye with `heldItemPitchFollow` (default 0.75), drawn with `fpHandsFoV` (75). The hand position therefore depends on the running held animation (default `heldRightReadyAnimation` = `helditemready`, whose FP hand is just off the bottom-right corner).
+18. **Vanilla stops held-ready/held-idle animations while LMB or RMB is down** (`EntityPlayer.HandleHandAnimations`: `StartHeldHitAnim` / `StartHeldUseAnim` call `StopHeldReadyAnim` even when the hit/use animation is null). An item whose pose must stay put while clicking (guns) has to return null from `GetHeldReadyAnimation`/`GetHeldTpIdleAnimation` and keep its own animation running from code on both sides (`FirearmServer.SetHoldAnimation`, `FirearmClient.UpdateHoldAnimation`). Such a hold animation must persist: the shape animation's `onAnimationEnd` decides (`axeready`, `helditemready` are `EaseOut`: they fade out after one cycle; `holdinglanternrighthand`, `holdbothhands*`, `spearidle` are `Repeat`).
+
+---
+
+## 1. Mod project
+
+`ModernArsenal/ModernArsenal.csproj` (already created; builds with 0 warnings): `net10.0`, `Nullable=disable`, references with `<Private>false</Private>`:
+
+```xml
+<Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="VSSurvivalMod"><HintPath>$(VintageStoryPath)\Mods\VSSurvivalMod.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="VSEssentials"><HintPath>$(VintageStoryPath)\Mods\VSEssentials.dll</HintPath><Private>false</Private></Reference>
+<!-- plus Lib\protobuf-net.dll, Lib\Newtonsoft.Json.dll, Lib\0Harmony.dll, Lib\cairo-sharp.dll, VintagestoryLib.dll -->
+```
+`cairo-sharp` is needed for `Cairo.Context` in GUI draw callbacks. `VintagestoryLib` is referenced only so internals can be inspected/used if unavoidable; prefer public APIs.
+`EnableDefaultCompileItems=false` + `<Compile Include="src\**\*.cs" />` keeps stray `.cs` out of the build.
+
+`modinfo.json` (zip root or mod folder root):
+```json
+{ "type": "code", "modid": "modernarsenal", "name": "Modern Arsenal", "version": "0.1.0",
+  "authors": ["VS Arsenal"], "description": "...", "side": "Universal",
+  "requiredOnClient": true, "requiredOnServer": true, "dependencies": { "game": "1.22.7" } }
+```
+(`ModInfo` fields: `Type`(Code/Content/Theme) `Name` `ModID` `Version` `NetworkVersion` `Description` `Website` `Authors` `Contributors` `Side` `RequiredOnClient` `RequiredOnServer` `Dependencies` `IconPath` `TextureSize`.) `modicon.png` next to modinfo.json is picked up as the icon.
+
+Packaging: the zip **root is the mod root**: `modinfo.json`, `modicon.png`, `ModernArsenal.dll`, `ModernArsenal.pdb`, `assets/modernarsenal/...`. Assets are loaded from `assets/<domain>/...`. `build.ps1` does this (entry names with `/`). The game picks up `ModSystem` subclasses from any DLL in the zip automatically.
+Dev shortcut (not used): an unpacked folder `%APPDATA%\VintagestoryData\Mods\modernarsenal\` with the same layout also loads.
+
+ModSystem (all virtual): `ShouldLoad(EnumAppSide)`, `ExecuteOrder()`, `StartPre(ICoreAPI)`, `Start(ICoreAPI)` (both sides), `AssetsLoaded(api)`, `AssetsFinalize(api)`, `StartClientSide(ICoreClientAPI)`, `StartServerSide(ICoreServerAPI)`, `Dispose()`.
+Registration (in `Start`): `api.RegisterItemClass(string, Type)`, `RegisterBlockClass`, `RegisterBlockEntityClass`, `RegisterEntity(string className, Type)`, `RegisterEntityBehaviorClass`, `RegisterCollectibleBehaviorClass`, `RegisterBlockBehaviorClass`, `RegisterBlockEntityBehaviorClass`.
+Do **not** change item/block/entity properties from code in `StartServerSide`; use `sapi.Event.AssetsFinalizers` registered in `Start`.
+
+---
+
+## 2. Collectible/Item overrides (`CollectibleObject`)
+
+Signatures (exact):
+```csharp
+void OnHeldAttackStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, ref EnumHandHandling handling)
+bool OnHeldAttackStep(float secondsPassed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSelection, EntitySelection entitySel)   // return true = keep going. Called every 20 ms
+void OnHeldAttackStop(float secondsPassed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSelection, EntitySelection entitySel)
+bool OnHeldAttackCancel(float secondsPassed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSelection, EntitySelection entitySel, EnumItemUseCancelReason cancelReason) // return true = allow cancel
+void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
+bool OnHeldInteractStep(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel)
+void OnHeldInteractStop(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel)
+bool OnHeldInteractCancel(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, EnumItemUseCancelReason cancelReason)
+void OnHeldIdle(ItemSlot slot, EntityAgent byEntity)                                   // per tick, both sides, only while HandUse == None
+void OnBeforeRender(ICoreClientAPI capi, ItemStack itemstack, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo)
+void OnHeldRenderOrtho(ItemSlot inSlot, IClientPlayer byPlayer)                        // client, active hotbar item only: draw HUD/scope overlay
+void OnHeldRenderOpaque / OnHeldRenderOit (same args)
+void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)   // tooltip lines
+string GetHeldItemName(ItemStack itemStack)
+WorldInteraction[] GetHeldInteractionHelp(ItemSlot inSlot)
+float OnBlockBreaking(IPlayer player, BlockSelection blockSel, ItemSlot itemslot, float remainingResistance, float dt, int counter) // override: return remainingResistance => no mining progress
+string GetHeldTpIdleAnimation(ItemSlot activeHotbarSlot, Entity forEntity, EnumHand hand)
+string GetHeldReadyAnimation(ItemSlot activeHotbarSlot, Entity forEntity, EnumHand hand)
+string GetHeldTpUseAnimation(ItemSlot activeHotbarSlot, Entity forEntity)             // bow returns null to avoid the default "interactstatic"
+string GetHeldTpHitAnimation(ItemSlot slot, Entity byEntity)
+void OnModifiedInInventorySlot(IWorldAccessor world, ItemSlot slot, ItemStack extractedStack = null)
+void OnLoaded(ICoreAPI api) / OnUnloaded(ICoreAPI api)
+```
+`OnHeldUseStart(...)` is the dispatcher (Attack -> OnHeldAttackStart, Interact -> OnHeldInteractStart); override the specific ones.
+
+**EnumHandHandling**: `NotHandled` (engine default: swing + break blocks/hit entities; Step/Stop NOT called; server not told), `Handled` (default anim, server notified, Step/Stop called), `PreventDefaultAnimation` (no FP anim but still breaks/hits), `PreventDefaultAction` (FP anim, no break/hit), `PreventDefault` (nothing default: no anim, no block break, no entity hit). **Guns use `PreventDefault`.** Start is sent to the server only if handling != NotHandled; the server then runs Start/Step/Stop/Cancel for that player too (so `OnHeld*` runs on BOTH sides — branch on `byEntity.World.Side`).
+
+**Input lifecycle** (verified in `SystemMouseInWorldInteractions` / `ServerSystemInventory`):
+- Release of the mouse: `...Cancel(reason = ReleasedMouse)`; if it returns true, `HandUse = None` and `...Stop` is called right after. Other reasons (`Dropped, ChangeSlot, MovedAway, Death, Destroyed, OpenedGui`) call **Cancel only** (no Stop). Do ADS/FOV/walkspeed cleanup idempotently in BOTH Cancel and Stop.
+- Server: each server tick calls `Step` while `HandUse != None` and, on Stop/Cancel packet, replays missing steps up to the client's `UsingCount` (secondsPassed advances 0.02 per step).
+- While `HandUse == Attack/Interact`, `OnHeldIdle` is not called; run recoil recovery / bloom decay from a `capi.Event.RegisterGameTickListener` instead.
+- `EntityControls`: `LeftMouseDown`, `RightMouseDown`, `Sprint`, `Sneak`, `Jump`, `Forward/Backward/Left/Right`, `TriesToMove`, `HandUse`, `UsingBeginMS`, `UsingCount`.
+- Server also calls `OnBlockBreaking` while `LeftMouseDown` and a block is selected — override it to return `remainingResistance` so guns never mine.
+
+**Active slot change (client):** `capi.Event.BeforeActiveSlotChanged` (`Func<ActiveSlotChangeEventArgs, EnumHandling>`) / `capi.Event.AfterActiveSlotChanged` (`Action<ActiveSlotChangeEventArgs>`; fields `FromSlot`, `ToSlot`). Server: `sapi.Event.AfterActiveSlotChanged += (IServerPlayer p, ActiveSlotChangeEventArgs a) => ...`. Most robust: a 100 ms client tick listener that checks `capi.World.Player.InventoryManager.ActiveHotbarSlot?.Itemstack?.Collectible is MAItemFirearm` and tears down ADS/FOV/walkspeed if not.
+
+**Stack state sync:** server mutates `slot.Itemstack.Attributes`, then `slot.MarkDirty()` (active hotbar slot is broadcast to others). Client-only visual state goes into `stack.TempAttributes` (never synced; vanilla bow uses `renderVariant`). Client edits of `Attributes` are overwritten by the next server sync.
+
+Other: `heldItemPitchFollow: 1` (item `attributes`) makes the held model follow camera pitch (used by bow/spear) — set it on guns. `CollectibleObject.Attributes` is a `JsonObject` (item JSON `attributes`); `ItemStack.ItemAttributes` is the same.
+
+---
+
+## 3. Networking (protobuf-net)
+
+```csharp
+// both sides, in ModSystem.Start / module Start:
+api.Network.RegisterChannel("modernarsenal-fire").RegisterMessageType<FirePacket>().RegisterMessageType<ShotFxPacket>();
+// server:
+IServerNetworkChannel ch = sapi.Network.GetChannel("modernarsenal-fire");
+ch.SetMessageHandler<FirePacket>((IServerPlayer from, FirePacket p) => { ... });   // delegate NetworkClientMessageHandler<T>(IServerPlayer fromPlayer, T packet)
+ch.SendPacket(msg, player1, player2);                       // to specific players
+ch.BroadcastPacket(msg, exceptPlayers /*params IServerPlayer[]*/);  // to everyone except
+// client:
+IClientNetworkChannel cch = capi.Network.GetChannel("modernarsenal-fire");
+cch.SetMessageHandler<ShotFxPacket>(p => { ... });          // delegate NetworkServerMessageHandler<T>(T packet)
+cch.SendPacket(new FirePacket{...});
+```
+- Message classes: `[ProtoContract] public class X { [ProtoMember(1)] public float A; ... }`, public parameterless ctor, fields or properties with explicit `ProtoMember` numbers (use `using ProtoBuf;` from `Lib\protobuf-net.dll`). `Vec3d` is not a proto type: send three doubles/floats. Nested classes need `[ProtoContract]` too. Arrays/Lists of primitives OK.
+- Register the same message types on both sides (order irrelevant for typed handlers). `RegisterChannel`+`RegisterMessageType` belong in `Start` (both sides); `SetMessageHandler` in `StartServerSide/StartClientSide`.
+- Channel send before join completes: send on `sapi.Event.PlayerNowPlaying` (used by ArsenalConfig). `IClientNetworkChannel.Connected` / `capi.Network.GetChannelState(name)` exist.
+- Also available: `sapi.Network.SendBlockEntityPacket(IServerPlayer, BlockPos, int packetId, byte[] data = null)`, generic `SendBlockEntityPacket<T>(player, pos, id, T data)`, `BroadcastBlockEntityPacket(pos, id, data, params IServerPlayer[] skip)`; client `capi.Network.SendBlockEntityPacket(BlockPos pos, int packetId, byte[] data = null)` and `SendBlockEntityPacket<T>(BlockPos, int, T)`. BE side: `OnReceivedClientPacket(IPlayer, int packetId, byte[] data)`, `OnReceivedServerPacket(int packetId, byte[] data)`. Ids < 1000 are reserved for the inventory (`InvNetworkUtil`), 1000/1001 = open/close inventory, 5000/5001 = vanilla container; use >= 2000 for custom ones.
+- Serialise payloads with `SerializerUtil.Serialize(obj)` / `Deserialize<T>(bytes)` (`Vintagestory.API.Util`).
+- Timers: `api.Event.RegisterGameTickListener(Action<float> dt, int ms, int initialDelayOffsetMs = 0)` returns id (`UnregisterGameTickListener(id)`), `RegisterCallback(Action<float>, int ms)`, `EnqueueMainThreadTask(Action, string code)`.
+- `world.ElapsedMilliseconds` = shared game clock (use for rate limits). `world.Rand` = shared `Random`.
+
+---
+
+## 4. Raytracing, eye position, look direction
+
+```csharp
+BlockSelection bsel = null; EntitySelection esel = null;
+world.RayTraceForSelection(Vec3d fromPos, Vec3d toPos, ref bsel, ref esel, BlockFilter bfilter = null, EntityFilter efilter = null);
+world.RayTraceForSelection(Vec3d fromPos, float pitch, float yaw, float range, ref bsel, ref esel, bfilter, efilter);
+world.RayTraceForSelection(Ray ray, ref bsel, ref esel, bfilter, efilter);   // Ray.FromPositions(a,b) / Ray.FromAngles(origin,pitch,yaw,range)
+world.RayTraceForSelection(IPlayer player, ref bsel, ref esel, bfilter, efilter);   // player eye + PickingRange
+delegate bool BlockFilter(BlockPos pos, Block block);   // return TRUE to INCLUDE the block, false = ray passes through
+delegate bool EntityFilter(Entity entity);              // true = include
+```
+Semantics verified in `GameMain.RayTraceForSelection`:
+- At most **one** of `bsel`/`esel` is non-null: the nearer one (if an entity is nearer than the block hit, `bsel` is nulled; if the block is nearer, `esel` stays null).
+- Blocks are tested against **selection boxes**, not collision boxes: grass/flowers/ladders etc. catch the ray unless filtered. Recommended filter: `(pos, block) => (block.GetCollisionBoxes(world.BlockAccessor, pos)?.Length ?? 0) > 0` (liquids/plants pass; `BulletsBreakGlass` logic can hook here).
+- `bsel.HitPosition` is relative to the block (use `bsel.FullPosition` for world pos, `bsel.Position`, `bsel.Face`, `bsel.Block`). `esel.HitPosition` is **relative to `entity.Pos.XYZ`** (hit - entity position), `esel.Position` = entity pos, `esel.SelectionBoxIndex`, `esel.Entity`.
+- The entity list is `GetEntitiesAround(origin, length, length)` (a cube of chunks) — expensive for `range` >= 150. For shotguns (8 pellets) / penetration, raytrace the **blocks once** (`efilter = e => false`) to get the max distance, then do entity tests against that shortened range; to find entities beyond a hit (penetration) re-trace from just past the hit with an `efilter` that excludes already-hit entity ids.
+- Always pass `efilter = e => e.EntityId != shooter.EntityId` (and usually `e.IsInteractable`... only if wanted). Dead entities are still selectable; check `e.Alive`.
+- Entity box test: `entity.IntersectsRay(Ray, AABBIntersectionTest, out double distSq, ref int boxIndex)` is public virtual if you need a custom test; entity boxes: `entity.SelectionBox` (Cuboidf relative to `entity.Pos`), `entity.CollisionBox`.
+
+Eye & look (both sides identical): 
+```csharp
+Vec3d eye = byEntity.Pos.XYZ.Add(byEntity.LocalEyePos);          // LocalEyePos.Y = Properties.EyeHeight
+Vec3d dir = Vec3d.Zero.AheadCopy(1.0, byEntity.Pos.Pitch, byEntity.Pos.Yaw); // = (-cos(p)*sin(y), sin(p), -cos(p)*cos(y)); pitch == PI looks level
+// or: EntityPos.GetViewVector(float pitch, float yaw) (static)
+```
+Client: `capi.World.Player.Entity.Pos` is the camera orientation (`Pos.Yaw/Pitch` updated by mouse). Pitch convention: **level = PI (3.14159); smaller = looking UP; clamp [1.5858, 4.6974]**. Server: the player's `Pos` is updated from client position packets, so it can lag the client's aim by a tick or two → hence the client sends origin+direction and the server validates/clamps (DESIGN §4).
+Sneaking/sitting lowers `LocalEyePos`; server and client agree because it is replicated.
+
+Other helpers: `world.GetEntitiesAround(Vec3d, float hor, float vert, ActionConsumable<Entity> matches)`, `world.GetNearestEntity(...)`, `world.GetPlayersAround(...)`, `world.GetEntityById(long)`, `world.PlayerByUid(string)`, `world.AllOnlinePlayers`.
+
+---
+
+## 5. Damage
+
+```csharp
+public class DamageSource {
+  EnumDamageSource Source;     // Block, Player, Fall, Drown, Revive, Void, Suicide, Internal, Entity, Explosion, Machine, Unknown, Weather, Bleed
+  EnumDamageType Type;
+  Vec3d HitPosition;           // optional, relative to target
+  Entity SourceEntity;         // the thing dealing damage (projectile / shooter); used for knockback direction
+  Entity CauseEntity;          // the responsible shooter (PvP + attackcreatures privilege + AI retaliation use this)
+  Block SourceBlock; Vec3d SourcePos;   // knockback origin if SourceEntity == null
+  int DamageTier;              // armor: tier above armor ProtectionTier loses protection (ModSystemWearableStats). Arrows ~0-2; bullets: use 3+
+  float KnockbackStrength = 1f; float YDirKnockbackDiv = 1f;
+  bool IgnoreInvFrames;        // see gotcha 3
+  TimeSpan Duration; int TicksPerDuration; EnumDamageOverTimeEffectType ...  // DoT
+}
+bool Entity.ReceiveDamage(DamageSource src, float damage);   // returns true if damage applied
+bool Entity.ShouldReceiveDamage(DamageSource src, float damage);   // public; filter candidates with this
+```
+Bullet recipe: `new DamageSource { Source = EnumDamageSource.Player, SourceEntity = shooter, CauseEntity = shooter, Type = EnumDamageType.PiercingAttack, DamageTier = 3, KnockbackStrength = 0.3f, IgnoreInvFrames = true }` (Source = Entity if the shooter is not a player).
+`ReceiveDamage` chain: i-frame check -> `ShouldReceiveDamage` (creative/spectator immune, PvP, privilege) -> each `EntityBehavior.OnEntityReceiveDamage(src, ref damage)` (armor in `ModSystemWearableStats` subtracts/reduces here; `EntityBehaviorHealth` subtracts HP, calls `entity.Die(..., src)` at 0; `EntityBehaviorTaskAI` forwards to AI tasks so creatures **retaliate against `CauseEntity`**) -> knockback derived from `GetSourcePosition()`.
+Health access: `entity.GetBehavior<EntityBehaviorHealth>()` -> `Health`, `MaxHealth`, `BaseMaxHealth` (watched attrs `health`). Death event `entity.Die(EnumDespawnReason, DamageSource)`.
+
+**Headshot:** `entity.SelectionBox` is relative to `entity.Pos` (`Y1..Y2`, `YSize`). With `esel.HitPosition` (relative):
+```csharp
+float top = entity.SelectionBox.Y2, h = entity.SelectionBox.YSize;
+bool head = esel.HitPosition.Y >= entity.SelectionBox.Y1 + 0.8f * h
+         || Math.Abs(esel.HitPosition.Y - entity.LocalEyePos.Y) < 0.3;     // LocalEyePos.Y = EyeHeight (player 1.7; sneaking lowers it)
+```
+Quadrupeds' eye height is lower than their selection top; the 20 % rule is the fallback. `entity.Properties.EyeHeight` and `entity.Properties.CollisionBoxSize` are available.
+
+---
+
+## 6. Item durability
+
+- `int collectible.GetMaxDurability(ItemStack)` (JSON `durability`), `int GetRemainingDurability(ItemStack)` (= `Attributes["durability"]`, default max), `collectible.SetDurability(ItemStack, int)`.
+- `void DamageItem(IWorldAccessor world, Entity byEntity, ItemSlot slot, int amount = 1, bool destroyOnZeroDurability = true)`: subtracts, and at <= 0 either `DestroyItem` (plays break sound, removes stack, may refill hotbar slot) or, with **`destroyOnZeroDurability: false`, clamps to 0 and keeps the item**. Calls `slot.MarkDirty()`.
+- Guns: `slot.Itemstack.Collectible.DamageItem(world, shooter, slot, 1, false)`; "broken" = `GetRemainingDurability(stack) <= 0`. `ArsenalConfig.DurabilityMult` -> apply as cost `max(1, round(1/mult))` or probabilistic.
+- The tool-bar shows a durability bar automatically when the item JSON has `durability`.
+- Repair: `collectible.SetDurability(stack, newValue)` then `slot.MarkDirty()`.
+
+---
+
+## 7. Explosions
+
+```csharp
+((IServerWorldAccessor)world).CreateExplosion(BlockPos pos, EnumBlastType blastType, double destructionRadius, double injureRadius, float blockDropChanceMultiplier = 1f, string ignitedByPlayerUid = null);
+enum EnumBlastType { OreBlast, RockBlast, EntityBlast }
+```
+What it does (decompiled `ServerMain.CreateExplosion`): clamps `destructionRadius` to [1,16]; ray-marches cubic-shell vectors with energy `0.8..1.2 * destructionRadius` minus block blast resistance; removes blocks through `Block.OnBlockExploded` (drops by `ExplosionDropChance`); **also damages entities within `injureRadius`** with `Source = Explosion, Type = BluntAttack`, `SourcePos` only (**no CauseEntity -> bypasses PvP, ignores `ignitedByPlayerUid`**), damage = `max(injureRadius / max(0.5, injureRadius - residual), residual)` (not a configurable centre-damage); plays `sounds/effect/{small|medium|large}explosion`, spawns vanilla fire/smoke particles, fires event `onexplosion`.
+Blast types: `OreBlast`/`RockBlast` use per-material resistances (rock ~2-3 per block, so radius 3 breaks soft stuff); **`EntityBlast` resistances are 12x** (stone 38.4, soil ~4.8) so with `destructionRadius = 1` (the clamp minimum; energy <= 1.2) it destroys essentially nothing but still runs the entity-damage and effects code.
+Recommended for this mod (config `ExplosionsDestroyBlocks` default false):
+1. Do the **damage yourself**: `GetEntitiesAround(center, R, R, e => e.ShouldReceiveDamage(src, dmg))`, line-of-sight check with `RayTraceForSelection`, linear falloff, `entity.ReceiveDamage(new DamageSource{ Source=EnumDamageSource.Explosion, Type=EnumDamageType.BluntAttack, SourceEntity=projectileEntity, CauseEntity=shooter, SourcePos=center, KnockbackStrength=... , IgnoreInvFrames=true }, dmg)`.
+2. Call `CreateExplosion(pos, blocksAllowed ? EnumBlastType.RockBlast : EnumBlastType.EntityBlast, blocksAllowed ? destrRadius : 1, 0 /*injureRadius = 0 => the engine damages nobody*/, 1f, uid)` for effects/sound/(optional) block damage. With `injureRadius = 0` the engine's own entity damage loop does nothing (`num8 = injureRadius` starts at 0). `EntityBlast` still plays "smallexplosion" (range 24); for custom sound/particles use your own `PlaySoundAt` plus `ExplosionParticles.ExplosionFireParticles` / `ExplosionSmokeParticles` (public in `Vintagestory.API.Common`).
+3. Vanilla bomb reference: `docs/reference/BlockEntityBomb.cs` (`CreateExplosion(Pos, BlastType, BlastRadius, InjureRadius, 1f, ignitedByPlayerUid)` after a land-claim check; `Block.Attributes {blastRadius, injureRadius, blastType}`). Block-protection: vanilla checks `world.Claims` / `LandClaim.TestPlayerAccess(player, EnumBlockAccessFlags.BuildOrBreak)` before blasting — do the same when destruction is enabled.
+`Block.OnBlockExploded(world, pos, explosionCenter, blastType, ignitedByPlayerUid)` / `GetBlastResistance` are what blocks override.
+
+---
+
+## 8. Particles & muzzle flash
+
+```csharp
+var p = new SimpleParticleProperties(minQty, maxQty, int color /*ColorUtil.ToRgba(a,r,g,b)*/, Vec3d minPos, Vec3d maxPos, Vec3f minVel, Vec3f maxVel,
+        float lifeLength = 1f, float gravityEffect = 1f, float minSize = 1f, float maxSize = 1f, EnumParticleModel model = Cube /*Quad|Cube*/);
+p.VertexFlags = 255;                 // emissive/fullbright (vanilla BlockEntityBomb sparks); 0 = normally lit
+p.LightEmission = ColorUtil.ToRgba(255, 255, 200, 100); // light colour of the particle (lightning uses int.MaxValue)
+p.SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -0.05f); p.OpacityEvolve, RedEvolve..., p.WithTerrainCollision, p.ShouldDieInLiquid, p.Bounciness, p.AddPos, p.AddVelocity, p.ColorByBlock/ColorByItem
+world.SpawnParticles(p, IPlayer dualCallByPlayer = null);
+world.SpawnParticles(float quantity, int color, Vec3d minPos, Vec3d maxPos, Vec3f minVel, Vec3f maxVel, float life, float gravity, float scale = 1f, EnumParticleModel model = Quad, IPlayer dual = null);
+world.SpawnCubeParticles(BlockPos blockPos, Vec3d pos, float radius, int quantity, float scale = 1f, IPlayer dual = null, Vec3f velocity = null);   // block-coloured debris
+world.SpawnCubeParticles(Vec3d pos, ItemStack item, float radius, int quantity, float scale = 1f, IPlayer dual = null, Vec3f velocity = null);
+```
+- **Server `SpawnParticles`** serialises the provider and sends it to every playing client that has the chunk loaded (`dualCallByPlayer` is skipped) — no distance limit and only the two stock provider types. **Client `SpawnParticles`** spawns locally. For gunfire effects: shooter client spawns its own; server sends a compact `ShotFxPacket` and other clients spawn from it (cheaper than server particles).
+- Tracer ("line"): spawn N small `Quad` particles along origin->hit with `MinVelocity = 0`, `LifeLength = 0.08..0.12`, `VertexFlags = 255`, `SizeEvolve` shrinking, positions via `AddPos` boxes of a few segments (e.g. one `SimpleParticleProperties` per ~2 blocks, `minPos=maxPos=segmentStart`). Alternative: an `IRenderer` at `EnumRenderStage.Opaque/OIT` drawing a `MeshData` quad (`capi.Render.UploadMesh`) — more work; particles are fine.
+- Muzzle flash: 4-8 bright `Quad` particles (colour 255,220,120, size 0.3-0.6, life 0.05-0.1, `VertexFlags=255`). **Real dynamic light:** no point-light API exists. The only hook is `entity.LightHsv` (byte[3] hue,sat,val; `EntityPlayer.LightHsv` merges held-item light `Collectible.GetLightHsv` and a base value): set `capi.World.Player.Entity.LightHsv = new byte[]{h,s,v}` for ~60 ms **(unverified in-game, causes light recalculation; treat as optional)**. `LightEmission`/`VertexFlags` on the particles gives the visual glow without it.
+- `world.SpawnCubeParticles(blockPos, hitPos, 0.4f, 8, 0.6f)` is the correct impact debris (auto colour from the block). Flesh: `SimpleParticleProperties` with red colour, `Cube`.
+- Casings: small gold `Cube` particles with `GravityEffect=1`, `WithTerrainCollision=true`, `Bounciness=0.4`.
+
+---
+
+## 9. Sounds
+
+```csharp
+world.PlaySoundAt(AssetLocation location, double x, double y, double z, IPlayer dualCallByPlayer = null, bool randomizePitch = true, float range = 32f, float volume = 1f);
+world.PlaySoundAt(AssetLocation location, Entity atEntity, IPlayer dualCallByPlayer = null, bool randomizePitch = true, float range = 32f, float volume = 1f);
+world.PlaySoundAt(AssetLocation location, BlockPos pos, double yOffsetFromCenter, IPlayer dual = null, bool randomizePitch = true, float range = 32f, float volume = 1f);
+world.PlaySoundAt(AssetLocation location, Entity atEntity, IPlayer dual, float pitch, float range = 32f, float volume = 1f);   // explicit pitch
+world.PlaySoundAt(SoundAttributes sound, ...overloads)   // struct {Location, Pitch NatFloat, Volume NatFloat, Type, Range}; JSON-loadable (path, pitch, volume, range, soundType)
+world.PlaySoundFor(AssetLocation, IPlayer forPlayer, bool randomizePitch = true, float range = 32f, float volume = 1f);  // only that player
+```
+- Path: `new AssetLocation("modernarsenal:sounds/weapon/m4a1-fire")` — **with `sounds/` prefix, without `.ogg`**. Files are `assets/modernarsenal/sounds/weapon/*.ogg`, **mono** for positional audio (a stereo file loaded positionally logs a warning).
+- **Variants:** a trailing `*` picks a random file whose path starts with the prefix (`GetManyInCategory("sounds", pathBeginsWith)`): `"modernarsenal:sounds/weapon/m4a1-fire*"` plays one of `m4a1-fire1.ogg..3.ogg`. Beware prefix collisions (`reload-rifle*` also matches `reload-rifle-x`). `soundconfig.json` "soundsets" is the alternative. A path that resolves to nothing logs "Audio File not found" and plays nothing.
+- `range`: the sound is attenuated to 1 % at `range` blocks and skipped entirely if the listener is farther than `range`. Server fan-out is by `range` as well. Position (0,0,0) is treated as "relative to listener" (don't play at the world origin).
+- Dual-call pattern: the firing client plays its own sound locally (`world.PlaySoundAt(loc, shooter, null, ...)` — `dualCallByPlayer` is ignored client-side); the server plays with `dualCallByPlayer = shooterPlayer` so the shooter doesn't hear it twice.
+- Max 250 concurrent client sounds (extras are dropped, with a log line once per second).
+- **Looping/controllable sound** (client only, main thread only): 
+```csharp
+ILoadedSound s = ((IClientWorldAccessor)world).LoadSound(new SoundParams { Location = new AssetLocation("modernarsenal:sounds/explosive/rocket-loop"),
+    ShouldLoop = true, Position = new Vec3f(x,y,z), DisposeOnFinish = false, Volume = 0.5f, Range = 32f });   // returns null if the file is missing
+s?.Start(); s.SetPosition(x,y,z); s.SetVolume(v); s.FadeOutAndStop(0.3f); s.Stop(); s.Dispose();
+```
+`ILoadedSound` also has `SetPitch`, `SetLowPassfiltering(0..1)`, `FadeTo/FadeIn/FadeOut`, `IsPlaying`, `HasStopped`. There is no public "muffle all sounds" call (flashbang muffling: lower-pass only your own loaded sounds; skip vanilla ones).
+- Entity-bound sounds: `entity.PlayEntitySound(code)`; vanilla `HeldSounds` (`item.heldSounds` JSON) exist but are not needed.
+
+---
+
+## 10. Client camera: FOV, recoil, sensitivity
+
+**FOV zoom** (no other API exists):
+```csharp
+int baseFov = capi.Settings.Int["fieldOfView"];          // default 70, int degrees
+capi.Settings.Int["fieldOfView"] = (int)Math.Round(baseFov / zoom);   // watcher OnFowChanged updates MainCamera.Fov + ZNear + projection immediately
+// restore: capi.Settings.Int["fieldOfView"] = baseFov;
+```
+- It is an `ISettingsClass<int>`: **integer** (coarse at 8x: 70/8 = 9 degrees; use `tan`-based mapping `fov' = 2*atan(tan(fov/2)/zoom)` for correct magnification feel, then round).
+- Persisted to `clientsettings.json` on the next settings save -> remember `baseFov` when ADS starts and restore it on **every** exit path (cancel/stop/slot change/death/dispose/`capi.Event.LeaveWorld`). A hard crash while zoomed would leave the shrunken value saved; if you want crash-safety, also write the original value to a small file (`capi.GetOrCreateDataPath("ModData/modernarsenal")`) and restore it at `StartClientSide`.
+- First-person arms use a separate FOV (`capi.Settings.Int["fpHandsFoV"]`), so the gun model is not magnified by the zoom.
+- `capi.Render.Set3DProjection(float zfar, float fov)` / `Reset3DProjection()` exist but the engine re-applies the setting; not recommended.
+
+**Recoil:** the client owns the camera. In `ClientMain.UpdateCameraYawPitch`: `entity.Pos.Pitch += dy*rotationspeed; mousePitch = entity.Pos.Pitch` and `Pos.Yaw = mouseYaw`. So apply recoil by editing **the player entity pos and the input mirrors together**:
+```csharp
+var plr = capi.World.Player.Entity;
+plr.Pos.Pitch = GameMath.Clamp(plr.Pos.Pitch - kickRad, 1.5857964f, 4.697389f);   // minus = look up
+capi.Input.MousePitch = plr.Pos.Pitch;                                           // IInputAPI.MousePitch { get; set; }
+capi.Input.MouseYaw  += yawKickRad;  plr.Pos.Yaw = capi.Input.MouseYaw;          // MouseYaw drives Pos.Yaw each frame (mouseYaw -= dx...)
+```
+`IInputAPI.MouseYaw/MousePitch` are the camera angles in radians (convert from degrees: `deg * GameMath.DEG2RAD`). Smooth the kick over a few frames from a game tick listener (e.g. 40-60 ms) and the recovery (60 % over 0.3 s) the same way. `((IClientWorldAccessor)capi.World).AddCameraShake(float strength)` exists (vanilla uses 0.3 on damage) for the explosion/RPG feel.
+**Sensitivity while ADS:** mouse deltas are scaled when received: `MouseDeltaX += args.DeltaX * ClientSettings.MouseSensivity / 100`. The setting key is spelled `"mouseSensivity"`: `capi.Settings.Int["mouseSensivity"] = (int)(base / zoom)` while ADS (restore afterwards; persisted setting, same restore rules as FOV). Alternative without touching settings: handle `capi.Event.MouseMove` is not able to scale deltas. Use the settings approach.
+
+---
+
+## 11. Movement speed (stats)
+
+`entity.Stats.Set(string category, string code, float value, bool persistent = false)` / `.Remove(category, code)` / `.GetBlended(category)`. `"walkspeed"` is **additive**: effective multiplier = `1 + sum(modifiers)` (`WeightedSum` blend) — vanilla snow-shovel uses `Set("walkspeed", "snowshovelingmod", -0.4f, persistent: true)`; armor uses `"wearablemod"`. So ADS multiplier 0.65 = `Set("walkspeed", "maads", -0.35f)`, held mult 0.85 = `-0.15f` with code `"maheld"`.
+`EntityPlayer.walkSpeed` is refreshed from `Stats.GetBlended("walkspeed")` every game tick (both sides), so after `Stats.Set` you do not need to touch it (vanilla sets it manually only for immediacy). Player movement is client-authoritative: the **client must have the stat** — `Stats.Set` on the server replicates through `WatchedAttributes["stats"]`, but for instant response also call it client-side. Always `Remove` on stop/cancel/slot change/death. Use `persistent: false` (stats are not saved with the player).
+
+---
+
+## 12. Hotkeys
+
+```csharp
+capi.Input.RegisterHotKey(string code, string displayName, GlKeys key, HotkeyType type = HotkeyType.CharacterControls, bool altPressed = false, bool ctrlPressed = false, bool shiftPressed = false);
+capi.Input.SetHotKeyHandler(string code, ActionConsumable<KeyCombination> handler);   // handler returns true if consumed
+HotKey capi.Input.GetHotKeyByCode(code); bool capi.Input.IsHotKeyPressed(code);
+```
+`CharacterControls` hotkeys only fire when character control is allowed (no GUI/chat focused). Matching: exact key + exact modifier set first; then a **fallback pass** where a hotkey registered with *no* modifiers also fires when modifiers are held (so R works while sprinting with Ctrl held, unless something is bound to exactly Ctrl+R — nothing is). Display names are shown in Controls settings (`Lang.Get("modernarsenal:hotkey-reload")`). Users can rebind in-game.
+
+**Vanilla default bindings (VintagestoryLib `HotkeyManager.RegisterDefaultHotKeys` + survival/essentials mods):**
+primarymouse=LMB, secondarymouse=RMB, middlemouse=MMB(pickblock); walkforward W, walkbackward S, walkleft A, walkright D, sneak LShift, sprint LCtrl, shift LShift, ctrl LCtrl, jump Space, sitdown G; inventorydialog E, characterdialog C, dropitem Q, dropitems Ctrl+Q, toolmodeselect F, fliphandslots X; coordinateshud Ctrl+V, blockinfohud **Ctrl+B**, blockinteractionhelp Ctrl+N; escapemenudialog Esc; togglehud F4; cyclecamera F5; zoomout Minus; zoomin Plus; togglemousecontrol LAlt; beginchat T; beginclientcommand Period; beginservercommand Slash; chatdialog Tab; macroeditor Ctrl+M; fullscreen F11; screenshot F12 / mega Ctrl+F12; hotbarslot1..10 = 1..9,0; hotbarslot11..14 = Ctrl+1..4; creative/dev: decspeed F1, incspeed F2 (+Shift variants), cycleflymodes F3, fly (key 51), rendermetablocks Ctrl+F4, fpsgraph Alt+F3, debugscreen Ctrl+F3, reloadworld Ctrl+F1, reloadshaders Alt+F1, reloadtextures Alt+F2, compactheap Alt+F8, recomposeallguis Alt+F9, cycledialogoutlines Alt+F10, tickprofiler Ctrl+F10, creativesearch Ctrl+F; journal J; handbook H (+ selectionhandbook Ctrl+H), timeswitch Y, worldmaphud F6, minimapposition Ctrl+F6, worldmapdialog M.
+**R is free. B (plain) is free** (only Ctrl+B is taken, and the exact-match pass gives Ctrl+B priority, so no conflict). Recommended: reload = `GlKeys.R`, fire mode = `GlKeys.B`. Other free plain keys if needed: V (only Ctrl+V used), N (only Ctrl+N), Z, U, I, O, P, K, L, `GlKeys.Number`s are taken, F7/F8.
+Hotkey codes (DESIGN): `modernarsenal-reload`, `modernarsenal-firemode`.
+
+---
+
+## 13. HUD / GUI
+
+**HUD element** (see `docs/reference/HudElementCoordinates.cs`, `HudElement.cs`):
+```csharp
+public class HudAmmo : HudElement {   // HudElement : GuiDialog, DialogType = HUD, never grabs the mouse
+  public HudAmmo(ICoreClientAPI capi) : base(capi) { Compose(); }
+  void Compose() {
+    ElementBounds text = ElementBounds.Fixed(0, 0, 220, 36);
+    ElementBounds bg = text.ForkBoundingParent(6, 6, 6, 6);
+    ElementBounds dlg = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightBottom).WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, -GuiStyle.DialogToScreenPadding - 60);
+    SingleComposer = capi.Gui.CreateCompo("maammohud", dlg).AddGameOverlay(bg)
+        .AddDynamicText("", CairoFont.WhiteMediumText().WithOrientation(EnumTextOrientation.Right), text, "ammo").Compose();
+  }
+  public void Set(string s) => SingleComposer.GetDynamicText("ammo").SetNewText(s);   // cheap; only recomposes the text texture when it changed
+  public override bool ShouldReceiveKeyboardEvents() => false;
+}
+// registration: capi.Event.LevelFinalize += () => { hud = new HudAmmo(capi); capi.Gui.RegisterDialog(hud); hud.TryOpen(); };
+```
+Set text from a 50-100 ms tick listener, not every frame. `GuiDialog.TryOpen()/TryClose()/IsOpened()`. `CairoFont.WhiteSmallText()/WhiteMediumText()/WhiteDetailText()`, `.WithColor(double[])` for red JAMMED. `capi.Gui.Icons`, `GuiStyle.*`.
+
+**Full-screen texture overlay (scope, flash):** easiest = `CollectibleObject.OnHeldRenderOrtho(ItemSlot, IClientPlayer)` of the gun (only called while held), or `capi.Event.RegisterRenderer(IRenderer, EnumRenderStage.Ortho, "name")` (`IRenderer { double RenderOrder; int RenderRange; void OnRenderFrame(float dt, EnumRenderStage stage); IDisposable }`; `UnregisterRenderer`; stages `Before, Opaque, OIT, AfterOIT, ShadowFar.., AfterPostProcessing, AfterBlit, Ortho, AfterFinalComposition, Done`). Draw:
+```csharp
+LoadedTexture tex = new LoadedTexture(capi);
+capi.Render.GetOrLoadTexture(new AssetLocation("modernarsenal:textures/gui/scope-overlay.png"), ref tex);   // path WITH textures/ and .png
+int w = capi.Render.FrameWidth, h = capi.Render.FrameHeight;
+capi.Render.Render2DTexturePremultipliedAlpha(tex.TextureId, (w - h) / 2f, 0, h, h, 50f);        // square, centred, alpha-blended
+capi.Render.RenderRectangle(0, 0, 50, (w - h) / 2f, h, ColorUtil.ToRgba(255,0,0,0));           // black side bars (left); mirror for right
+// full white flash: capi.Render.RenderRectangle(0, 0, 50, w, h, ColorUtil.ToRgba((int)(a*255), 255,255,255));
+```
+Other: `Render2DTexture(int texId, float x, float y, float w, float h, float z = 50f, Vec4f color = null)` (colour = tint/alpha), `Render2DLoadedTexture(LoadedTexture, x, y, z)`, `LoadTexture(IBitmap, ref LoadedTexture)`, `GetOrLoadTexture(name)` returns an int id. Dispose textures you create (`tex.Dispose()`). Pixel coordinates are in unscaled screen pixels (not GUI-scaled); multiply by `RuntimeEnv.GUIScale` for GUI-sized things.
+
+**Block-entity dialog with item slots** (vanilla Quern pattern; see `docs/reference/BlockEntityQuern.cs`, `GuiDialogBlockEntityQuern.cs`, `InventoryQuern.cs`, `BlockEntityOpenableContainer.cs`):
+- BE: `class MABEGunsmithBench : BlockEntityOpenableContainer { InventoryBase inventory; public override InventoryBase Inventory => inventory; public override string InventoryClassName => "magunsmith"; ... }`.
+  - ctor: `inventory = new InventoryGunsmith(null, null);` ; `Initialize`: `base.Initialize(api); inventory.LateInitialize("magunsmith-" + Pos.X + "/" + Pos.Y + "/" + Pos.Z, api);` (and `inventory.SlotModified += ...`).
+  - persist: `FromTreeAttributes(ITreeAttribute tree, IWorldAccessor w)`: `base...; Inventory.FromTreeAttributes(tree.GetTreeAttribute("inventory")); if (Api != null) Inventory.AfterBlocksLoaded(Api.World);` `ToTreeAttributes`: `var t = new TreeAttribute(); Inventory.ToTreeAttributes(t); tree["inventory"] = t;`
+  - open: `public override bool OnPlayerRightClick(IPlayer byPlayer, BlockSelection blockSel)` -> on client `toggleInventoryDialogClient(byPlayer, () => dlg = new GuiDialogGunsmith(DialogTitle, Inventory, Pos, capi))` (this also sends packet 1000 so the server opens the inventory); block class calls `be.OnPlayerRightClick` from `OnBlockInteractStart` (return true on both sides).
+  - break: `OnBlockBroken`/`DropContents(Vec3d)`: `Inventory.DropAll(pos)` (base `BlockEntityContainer` handles it in `OnBlockBroken`).
+- Inventory: subclass `InventoryBase, ISlotProvider`: `Count`, indexer, `slots = GenEmptySlots(n)`, `FromTreeAttributes: slots = SlotsFromTreeAttributes(tree, slots)`, `ToTreeAttributes: SlotsToTreeAttributes(slots, tree)`, `NewSlot(int i)`. Two ctors `(string inventoryID, ICoreAPI api)` and `(string className, string instanceID, ICoreAPI api)`. Optionally `GetSuitability(...)` and `GetAutoPushIntoSlot(BlockFacing, ItemSlot)`.
+- **Slot filters:** subclass `ItemSlot` and override `bool CanHold(ItemSlot sourceSlot)`; also override `CanTakeFrom(ItemSlot sourceSlot, EnumMergePriority priority = AutoMerge)` (shift-click/auto-merge uses this; vanilla `ItemSlotInput`, `ItemSlotWatertight`). Put `MaxSlotStackSize = 1` for gun/attachment slots. `slot.BackgroundIcon = "ma-optic"` (drawn faintly when empty), `slot.HexBackgroundColor`, `slot.DrawUnavailable = true` (draws a crossed-out overlay -> "disabled slot"), `slot.MarkDirty()`.
+  Server authority: every slot change arrives via `OnReceivedClientPacket` -> `Inventory.InvNetworkUtil.HandleClientPacket` -> `CanHold/CanTake` checks run on the server too; do install/remove side effects in `InventoryBase.SlotModified`/`OnItemSlotModified` **server-side** (guard with `Api.Side == Server`).
+  Custom icon for `BackgroundIcon`: `capi.Gui.Icons.CustomIcons["ma-optic"] = capi.Gui.Icons.SvgIconSource(new AssetLocation("modernarsenal:textures/icons/optic.svg"));` (delegate type `IconRendererDelegate(Context ctx, int x, int y, float w, float h, double[] rgba)`; you can also draw a PNG yourself in that delegate). PNG glyphs from the texture agent can be drawn there with Cairo (`ImageSurface`).
+- Dialog: `class GuiDialogGunsmith : GuiDialogBlockEntity` (ctor `(string dialogTitle, InventoryBase inventory, BlockPos pos, ICoreClientAPI capi)`; guard `if (!IsDuplicate) { capi.World.Player.InventoryManager.OpenInventory(Inventory); SetupDialog(); }`). Compose:
+```csharp
+ElementBounds inner = ElementBounds.Fixed(0, 0, 400, 260);
+ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding); bg.BothSizing = ElementSizing.FitToChildren; bg.WithChildren(inner);
+ElementBounds dlg = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightMiddle).WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, 0);
+ElementBounds gunSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 30, 1, 1);
+SingleComposer = capi.Gui.CreateCompo("magunsmith" + BlockEntityPosition, dlg).AddShadedDialogBG(bg).AddDialogTitleBar(DialogTitle, () => TryClose())
+   .BeginChildElements(bg)
+     .AddItemSlotGrid(Inventory, DoSendPacket, 1, new[] { 0 }, gunSlot, "gunslot")          // (IInventory, Action<object> sendPacket, int cols, int[] selectiveSlots, ElementBounds, string key)
+     .AddItemSlotGrid(Inventory, DoSendPacket, 1, new[] { 1,2,3,4 }, attachBounds, "attslots")
+     .AddSmallButton(Lang.Get("modernarsenal:repair"), OnRepairClicked, ElementBounds.Fixed(250, 200, 100, 28), EnumButtonStyle.Normal, "repairbtn") // ActionConsumable: return true
+     .AddDynamicText("", CairoFont.WhiteSmallText(), ElementBounds.Fixed(...), "stats")
+     .AddDynamicCustomDraw(bounds, OnBgDraw, "draw")                                         // (Cairo.Context ctx, ImageSurface surface, ElementBounds b) for arrows/icons; GetCustomDraw("draw").Redraw()
+   .EndChildElements().Compose();
+```
+  `SingleComposer.GetButton("repairbtn").Enabled = false` to grey a button; `GetDynamicText("stats").SetNewText(...)`; `GetSlotGrid("gunslot")`. Re-compose on `Inventory.SlotModified` via `capi.Event.EnqueueMainThreadTask(SetupDialog, "id")` (quern pattern; remember to `ClearComposers()` first, preserve hovered slot). `OnGuiOpened`: `Inventory.SlotModified += ...`; `OnGuiClosed`: unsubscribe + `SingleComposer.GetSlotGrid("x").OnGuiClosed(capi)`. `DoSendPacket(object p)` = `capi.Network.SendBlockEntityPacket(x,y,z,p)` (already in base). The dialog auto-closes when the player leaves interaction range.
+- Button click -> server: `capi.Network.SendBlockEntityPacket(Pos, 2001 /*custom id*/, data)`; BE `OnReceivedClientPacket(IPlayer, int packetId, byte[] data)`: for ids >= 1000 vanilla handles 1000/1001 in `base`; handle your id **after calling `base.OnReceivedClientPacket`** and re-check access (`new CachedAccessPerms(Api.World, Pos, player).IsInteractingPlayerAllowedTo(EnumBlockAccessFlags.Use, true, "x")` is what vanilla uses).
+
+---
+
+## 14. Rendering a composite item mesh (gun + attachment shapes)
+
+Hook: `MAItemFirearm.OnBeforeRender(capi, stack, target, ref renderinfo)` is called **every frame for every render of that stack** (GUI, ground, hand), so cache aggressively. `renderinfo` arrives pre-filled (`ModelRef` = vanilla mesh of the item's shape, `Transform` = the item's gui/ground/tp transform, `TextureSize`...).
+
+```csharp
+// cache: Dictionary<string, MultiTextureMeshRef> keyed by item.Code + "|" + AttachmentUtil.CacheKey(stack)
+Item gunItem = stack.Item;
+capi.Tesselator.TesselateItem(gunItem, out MeshData mesh);                 // gun's own shape + textures (item atlas)
+foreach (slot) {
+   ItemStack att = AttachmentUtil.GetAttachment(stack, slot, capi.World);  // resolved
+   capi.Tesselator.TesselateItem(att.Item, out MeshData attMesh);           // attachment's own shape, its mount origin is (0,0,0)
+   attMesh.Translate(mx / 16f, my / 16f, mz / 16f);                        // mount point from config/mountpoints/<gun>.json, SHAPE units / 16 (mesh coords are shape units / 16, origin = shape origin, NOT centred)
+   mesh.AddMeshData(attMesh);
+}
+MultiTextureMeshRef mr = capi.Render.UploadMultiTextureMesh(mesh);
+renderinfo.ModelRef = mr;
+```
+- Tesselator API (`capi.Tesselator`): `TesselateItem(Item, out MeshData)`, `TesselateItem(Item, CompositeShape, out MeshData)`, `TesselateItem(Item, out MeshData, ITexPositionSource)`, `TesselateShape(CollectibleObject textureSourceCollectible, Shape, out MeshData, Vec3f meshRotationDeg = null, int? quantityElements = null, string[] selectiveElements = null)`, `TesselateShape(string typeForLogging, Shape, out MeshData, ITexPositionSource texSource, Vec3f rotation = null, int generalGlowLevel = 0, byte climateColorMapId = 0, byte seasonColorMapId = 0, ...)`, `GetTextureSource(Item item, bool returnNullWhenMissing = false)`. Load a shape: `Shape.TryGet(capi, new AssetLocation("modernarsenal:shapes/item/attachment/reddot.json"))` (**needs `shapes/` prefix and `.json`**), or `capi.TesselatorManager.GetCachedShape(AssetLocation shapeBase)`.
+- Texture source for a shape that belongs to a different item: `TesselateShape(attItem, shape, out mesh)` uses that item's `textures` dictionary; or build `new ShapeTextureSource(capi, shape, "name")` (falls back to the shape's own `textures` map; resolves through the **block** atlas `capi.BlockTextureAtlas`) — for items prefer `capi.Tesselator.GetTextureSource(item)` (item atlas). Keep the gun and all attachments in the same atlas (all are items).
+- `MeshData`: `Translate(float x, float y, float z)`, `Scale(Vec3f origin, float x, float y, float z)`, `Rotate(Vec3f origin, float rx, float ry, float rz)`, `AddMeshData(MeshData)`, `Clone()`, `CompactBuffers()`. Always `Clone()` before modifying a mesh you didn't create.
+- `MultiTextureMeshRef.Dispose()` all cached refs on unload (`OnUnloaded`) / `capi.Event.LeaveWorld`. Vanilla example: `docs/reference`-adjacent `BlockLantern.OnBeforeRender` (dictionary of `MultiTextureMeshRef` by key, built lazily, disposed in `OnUnloaded`), `BlockCrate`/`BlockEntityDisplay` (per-itemstack mesh from `TesselateItem(item, out mesh, this /*ITexPositionSource*/)`).
+- Set `renderinfo.CullFaces = false` if faces vanish (shapes are not closed volumes).
+- Shapes can exceed 16 units; mesh bounds are not clamped.
+- Also available: `capi.Render.GetItemStackRenderInfo(ItemSlot, EnumItemRenderTarget, float dt)`.
+
+---
+
+## 15. View-model transforms (ADS pose, recoil kick)
+
+`ModelTransform` (class): `FastVec3f Translation, Rotation (degrees), Origin (default 0.5,0.5,0.5), ScaleXYZ; bool Rotate; float Scale {set}`, `Clone()`, `EnsureDefaultValues()`, `AsMatrix`, `Clear()`, static `ItemDefaultFp/Tp/Gui/Ground()`. The "unset" sentinel is `-9.9E-05f`; call `EnsureDefaultValues()` before arithmetic. `FastVec3f` is a mutable struct held in public fields so `t.Translation.X += 0.1f` works.
+`renderinfo.Transform` **is the item's shared object** for `Gui/Ground/HandTp/HandTpOff` (`GetItemStackRenderInfo` assigns `collectible.GroundTransform` etc. by reference) — mutating it changes every gun forever. Pattern:
+```csharp
+if (target == EnumItemRenderTarget.HandTp && IsLocalPlayersActiveSlot(renderinfo.InSlot)) {
+    renderinfo.Transform = renderinfo.Transform.Clone();             // per-frame allocation is acceptable (tiny); or keep a per-gun scratch ModelTransform and CopyFrom
+    renderinfo.Transform.EnsureDefaultValues();
+    renderinfo.Transform.Translation.X += adsOffset.X * adsT; ... Rotation.Z += recoilKick;
+}
+```
+- Order applied in the hand renderer: `translate(origin) -> scale -> translate(attachmentPoint/16 + Translation) -> rotate(attachmentRot + Rotation) -> translate(-origin)`; translation is in **block units in the attachment-point frame** (`0.1` = 1.6 shape px). Tuning: the in-game `.tfedit` client command opens the transform editor (`GuiDialogTransformEditor`; edits `Gui/Ground/TpHand/TpOffHand`).
+- The hand-held pass is shared by FP (own player) and TP (others). Distinguish: `capi.World.Player.CameraMode == EnumCameraMode.FirstPerson && renderinfo.InSlot == capi.World.Player.InventoryManager.ActiveHotbarSlot` **(unverified in-game)**. Third-person observers see the un-offset transform.
+- To hide the gun at full scope ADS: set `renderinfo.Transform.ScaleXYZ` to ~0 or move it out of view for that frame (OnBeforeRender cannot skip rendering; `renderinfo.ModelRef = null` is skipped by `RenderItem` — `if (renderInfo?.ModelRef == null) return;` in `EntityShapeRenderer.RenderItem` -> **setting `ModelRef = null` hides the held item** (verified in code; does not break other targets if guarded by `target == HandTp`)).
+- `byEntity.Controls.UsingHeldItemTransformBefore/After` are obsolete/no-ops (gotcha 6). Skeletal FP animations use the seraph shape (§17); the `-fp` variant of each animation code is picked automatically in first person.
+- `renderinfo.dt` carries the frame time; `renderinfo.DamageEffect`, `OverlayOpacity`, `AlphaTest`, `NormalShaded` are also writable.
+
+---
+
+## 16. AI: alerting and stunning creatures
+
+Creature AI: behavior `taskai` (`EntityBehaviorTaskAI`) -> `TaskManager` (`AiTaskManager`):
+```csharp
+var tm = entity.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;     // null for non-AI entities
+IEnumerable<AiTaskSeekEntity> seeks = tm.GetTasks<AiTaskSeekEntity>();  // also AiTaskSeekEntityR ("seekentity-r"); both registered
+tm.GetTask<T>() / GetTask(string id) / AllTasks / ActiveTasksBySlot / IsTaskActive<T>()
+tm.ExecuteTask<T>() | ExecuteTask(string id) | ExecuteTask(IAiTask, int slot)   // start a task now
+tm.StopTask<T>() | StopTask(string id) | StopTasks()                           // cancel running tasks
+tm.OnShouldExecuteTask += (IAiTask t) => bool;     // veto new tasks starting (ActionBoolReturn<IAiTask>)
+tm.OnExecuteTask += (IAiTask toExec, IAiTask active) => bool;   // veto ExecuteTask()
+```
+**Alert/aggro (vanilla's own herd-alarm mechanism):** `entity.Notify("seekEntity", targetEntity)` -> `EntityBehaviorTaskAI.Notify` -> `AiTaskManager.Notify` -> every task's `Notify(key, data)`; `AiTaskSeekEntity`/`AiTaskSeekEntityR` handle key `"seekEntity"` by setting `targetEntity` and, if no higher-priority task is running in that slot, **start executing immediately**. It bypasses `ShouldExecute` (so you must filter targets yourself). Eligibility test that matches the creature's own rules (target codes, tags, world `creatureHostility` setting, game mode, sneaking/`animalSeekingRange` stat) — public: 
+```csharp
+foreach (var seek in tm.GetTasks<AiTaskSeekEntity>())
+   if (seek.IsTargetableEntity(shooter, noiseRadius)) { creature.Notify("seekEntity", shooter); break; }
+```
+(`AiTaskBaseTargetable.IsTargetableEntity(Entity e, float range)` is public; it does not require line of sight. All vanilla creature JSON uses `"seekentity"` = `AiTaskSeekEntity` (drifter, wolf, bear, ...); the `*-r` variants are registered but unused in vanilla assets and their `IsTargetableEntity` is protected, so ignore them unless another mod uses them.) Cheap sweep: `world.GetEntitiesAround(origin, r, r/2, e => e is EntityAgent && e.Alive)` once per gun per 0.5 s.
+Also: damaging a creature with `CauseEntity = player` makes `OnEntityHurt` on its tasks retaliate/flee automatically.
+**Stun N seconds:**
+```csharp
+tm.StopTasks(); agent.Controls.StopAllMovement(); agent.Stats.Set("walkspeed", "mastun", -1f, false);   // walkspeed 0
+ActionBoolReturn<IAiTask> veto = t => false; tm.OnShouldExecuteTask += veto;
+api.Event.RegisterCallback(dt => { tm.OnShouldExecuteTask -= veto; agent.Stats.Remove("walkspeed", "mastun"); }, 3000);
+```
+`Notify("seekEntity")` ignores the veto — also don't alert stunned entities (track a stun-until timestamp in `entity.Attributes`/a dictionary). `AiRuntimeConfig.RunAiTasks` (static) pauses all AI.
+
+---
+
+## 17. Held animations (third person) and JSON keys
+
+Item JSON keys (root level, as vanilla): `heldTpIdleAnimation` (3rd-person idle while held), `heldRightReadyAnimation` (applied in FP and TP while held; right hand "ready" pose), `heldTpUseAnimation` (while RMB use/ADS; default `"interactstatic"`), `heldTpHitAnimation` (LMB; default `"breakhand"`), plus `heldLeftReadyAnimation`, `heldLeftTpIdleAnimation`, `heldRightTpIdleAnimation`. Attributes: `heldItemPitchFollow: 1`.
+Override in code instead of JSON (like `ItemBow`): `GetHeldTpUseAnimation` -> null to suppress; start/stop your own with `byEntity.AnimManager.StartAnimation("bowaim")` / `StopAnimation("bowaim")` (bow stores aiming state in `byEntity.Attributes` ("aiming")).
+**Only animations registered in `game:entities/humanoid/player.json` (`client.animations`) can be used**; each code has `-fp` siblings used automatically in first person. Registered held/aim candidates (with arm weights):
+- `holdbothhands` (both arms 100: crate/pot carry pose; used by vanilla for heldRightReadyAnimation/heldTpIdleAnimation on small containers) — best "rifle at the chest" candidate for rifles/SMGs/LMG/shotguns.
+- `holdbothhandslarge` (arms 20/12: big block carry; vanilla default `heldTpIdleAnimation` for 187 items) — loose, relaxed two-hand hold.
+- `holdunderarm` (right arm 20) — carry under arm (relaxed); acceptable lowered-ready idle.
+- `bowaim`, `bowaimlong`, `bowaimrecurve`, `bowaimcrude` (both arms 90 + ItemAnchor 90) — two-handed aim posture with left arm extended: closest to **aiming a long gun**; use while ADS (start in `OnHeldInteractStart`, stop in Cancel/Stop).
+- `helditemready`, `helditemreadyslant` (right arm 20 + ItemAnchor 80 for slant), `helditemreadybucket` — light one-handed hold (pistol candidates: `helditemreadyslant` idle, `slingaimbalearic` or `bowaim` for ADS).
+- `spearready`, `spearidle`, `spearhit`, `throw` (arm weights 20; `throw` has `easeInSpeed 999`) — for grenades use `throw`; `slingaimbalearic/greek`, `slingthrow*`; `axeready`, `shovelready`, `chiselready`, `scytheready`, `fluteready`.
+- Visual quality of each pose with a rifle model cannot be judged from code; **verify in game** and tune `tpHandTransform` per gun. Custom poses need a JSON patch of `game:entities/humanoid/player.json` (`/client/animations/-`, referencing an existing shape animation with different `elementWeight`) — `assets/modernarsenal/patches/*.json` (patch-file format verified: an array of `{ "op":"add", "path":"/client/animations/-", "value":{...}, "file":"game:entities/humanoid/player.json", "side":"Universal" }`; whether the animation then works with the seraph shape is **unverified**).
+- Hit/recoil animation ideas: `hit`, `knockbackhit` (not for guns).
+
+---
+
+## 18. Spawning projectile entities & entity JSON
+
+Server-side spawn (vanilla `ItemBow` pattern, `docs/reference/ItemBow.cs`):
+```csharp
+EntityProperties type = world.GetEntityType(new AssetLocation("modernarsenal:rocket"));     // from assets/modernarsenal/entities/rocket.json (code "rocket")
+Entity e = world.ClassRegistry.CreateEntity(type);                                          // instantiates the registered class (MAEntityRocket)
+if (e is IProjectile pr) { pr.FiredBy = shooter; pr.Damage = 40; pr.DamageTier = 3; pr.IgnoreInvFrames = true; pr.PreInitialize(); }
+e.Pos.SetPosWithDimension(origin);                  // Vec3d; do NOT use ServerPos (obsolete)
+e.Pos.Motion.Set(dir.X * speed, dir.Y * speed, dir.Z * speed);   // blocks per 1/60 s tick (see gotcha 4)
+e.World = world;
+world.SpawnPriorityEntity(e);                       // sends spawn+motion to nearby clients immediately (SpawnEntity = lazy)
+```
+`IProjectile`: `FiredBy, Damage, DamageTier, DamageType, IgnoreInvFrames, ProjectileStack, WeaponStack, DropOnImpactChance, DamageStackOnImpact, Collectible, EntityHit, Weight, Stuck, PreInitialize(), SetFromConfig(IProjectileJsonConfig)`.
+Base classes to extend: `EntityProjectile : EntityProjectileBase : Entity, IProjectile` (VSEssentials; arrow-like: sticks, `TryAttackEntity`, `ImpactOnEntity(Entity)`, `DealDamage`, `CanDealDamage` (PvP-correct), `OnCollided()`, `IsColliding(pos, impactSpeed)`, `ApplyGravity`, `Die()`), or plain `Entity` (like `EntityThrownBeenade`: `OnGameTick`, `Collided/CollidedHorizontally/CollidedVertically`, `OnImpact`, `ToBytes/FromBytes`). For explosions on collision override `OnCollided()` and, for entity hits, `ImpactOnEntity`; call `Die()`/`Pos.Motion.Set(0,0,0)` and run the blast server-side only (`World.Side == EnumAppSide.Server`). `entity.Die(EnumDespawnReason.Death)` removes it; `entity.Alive`, `ShouldDespawn`.
+Collision/physics comes from the `passivephysics` behavior (client+server) + `interpolateposition` (client). Config keys (behavior or `behaviorConfigs`): `groundDragFactor`, `airDragFactor` (0 = no drag; 1 = vanilla air drag 0.983/tick^...), `gravityFactor` (1 = 0.37/s²), `waterDragFactor`, `boyancyMul`.
+Minimal entity file `assets/modernarsenal/entities/rocket.json` (vanilla `arrow.json`/`thrownstone.json` are the templates):
+```json
+{ "code": "rocket", "class": "MAEntityRocket", "tags": ["inanimate", "projectile"],
+  "hitboxSize": { "x": 0.2, "y": 0.2 },
+  "attributes": { "isProjectile": true },
+  "behaviorConfigs": { "passivephysics": { "groundDragFactor": 1, "airDragFactor": 0, "gravityFactor": 0.15 } },
+  "client": { "renderer": "Shape", "shape": { "base": "modernarsenal:entity/rocket", "offsetX": 0 }, "size": 1,
+              "textures": { "tex": { "base": "modernarsenal:item/gun/mat/rpg-olive" } },
+              "behaviors": [ { "code": "passivephysics" }, { "code": "interpolateposition" } ] },
+  "server": { "behaviors": [ { "code": "passivephysics" }, { "code": "despawn", "minSeconds": 30 }, { "code": "entitystatetags" } ] },
+  "sounds": {} }
+```
+Shape path rule: `base: "item/stone"` = `shapes/item/stone.json` (domain from the entity file unless prefixed: `modernarsenal:entity/rocket` = `assets/modernarsenal/shapes/entity/rocket.json`). Texture refs under `textures` map shape texture codes to `{ base: "domain:path/under/textures" }` (no `textures/` prefix, no `.png`). Entity code resolves as `modernarsenal:rocket`. Register the class with `api.RegisterEntity("MAEntityRocket", typeof(MAEntityRocket))` before assets load (module `Start`).
+Entity attributes sync: `WatchedAttributes` (synced) vs `Attributes` (server-only/persisted); `ToBytes/FromBytes(BinaryWriter/Reader, bool forClient/isSync)` for custom fields.
+
+---
+
+## 19. Creative tabs
+
+Item JSON: `"creativeinventory": { "general": ["*"], "modernarsenal": ["*"] }`. Tab codes are created on demand from whatever codes items declare (`CreativeTabs`); no registration needed. The tab title comes from `Lang.Get("tabname-" + code)` **in the `game` domain**: add `"game:tabname-modernarsenal": "Modern Arsenal"` to `assets/modernarsenal/lang/en.json`. Tab order/padding comes from `game:config/creativetabs.json`; the client loads that path with the default (`game`) domain only, so a mod copy at `assets/modernarsenal/config/creativetabs.json` is **not read** (`Assets.TryGet("config/creativetabs.json")`; unverified in-game) (unknown tabs get `ListOrder = 1.0` = after the vanilla ones). To control the order, ship a JSON patch instead (`assets/modernarsenal/patches/creativetab.json`, loaded by `ModJsonPatchLoader` on both sides; ops `add, addEach, remove, replace, copy, move, addMerge`; fields `op, path, value, file, side, condition, dependsOn`):
+```json
+[ { "op": "add", "path": "/tabConfigs/-", "value": { "code": "modernarsenal", "listOrder": 0.65 }, "file": "game:config/creativetabs.json", "side": "Universal" } ]
+```
+Wildcards in the array select variants (`"*"` all; or `["gun-m4a1"]`).
+
+---
+
+## 20. Config
+
+`api.LoadModConfig<T>(filename)` (returns `default` if the file is missing; throws on bad JSON) / `api.StoreModConfig<T>(obj, filename)` — files live in `%APPDATA%\VintagestoryData\ModConfig\`; Newtonsoft (public fields/properties, `Formatting.Indented`). Implemented in `ModernArsenal/src/Config/ArsenalConfig.cs` (loads on server start, writes defaults if missing, syncs to clients through channel `modernarsenal-config` on `PlayerNowPlaying`; `ArsenalConfig.Current` is never null). Per-gun overrides: `ArsenalConfig.Current.GunOverrides["m4a1"]["damage"]`; `FirearmStats.Compute` applies them.
+Singleplayer/LAN host: client and server share one process, so the static `Current` is one object (the client packet handler just replaces it with an equal copy).
+
+---
+
+## 21. Other things that changed / surprised (1.22)
+
+- `Entity.ServerPos`, `SidedPos` obsolete -> `Pos`. `EntityPos.SetPosWithDimension(Vec3d)`; positions are dimension-aware (`Pos.Dimension`, `BlockPos.dimension`, `InternalY`).
+- `fpHandTransform`/`EnumItemRenderTarget.HandFp`/`UsingHeldItemTransform*` obsolete (see gotcha 6); FP hands are a full animated model (`ModSystemFpHands`, `EntityPlayerShapeRenderer`, settings `fpHandsFoV`, `fpHandsYOffset`, `hideFpHands`).
+- New `SoundAttributes` struct API for sounds (JSON-loadable) next to the old `AssetLocation` overloads.
+- AI was reworked: `AiTaskBaseTargetable`, `*R` task variants (`seekentity-r`, `meleeattack-r`...) configured through `*Config` classes; `AiTaskManager` is a sealed class with 8 slots (`ActiveTasksSlotsNumber`) and `OnShouldExecuteTask/OnExecuteTask/OnTaskStarted/OnTaskStopped` events.
+- `ItemSlot` has `CanStoreTags`/`StorageType` (storage flags); `CanHold`/`CanTakeFrom` still the extension points.
+- `EntityProjectile.TryAttackEntity` uses `EntityPartitioning`; projectiles are `IProjectile` with a JSON config (`ProjectileJsonConfig`).
+- Many classes became nullable-annotated; `Vec3d`/`BlockPos` helpers: `BlockPos.AddCopy`, `Vec3d.AheadCopy(offset, pitch, yaw)`, `Vec3d.DistanceTo`, `SubCopy`, `Pos.AsBlockPos`, `GameMath.Clamp/Lerp/Mod/DEG2RAD`.
+- Hit "invulnerable" 500 ms (activity), `IgnoreInvFrames` (gotcha 3).
+- `world.Rand` (shared) vs `new Random()` on other threads (physics threads exist; entity ticks may run off the main thread for `Threadsafe` behaviors).
+- Creature AI-target eligibility honours the world setting `creatureHostility` (`aggressive|passive|off`); in `off`/`passive` mode noise aggro will legitimately not trigger.
+- `ICoreAPI.Network.RegisterChannel` returns `INetworkChannel`; typed `Get`+`SetMessageHandler` are on `IServerNetworkChannel`/`IClientNetworkChannel` obtained from `Server/Client Network.GetChannel`.
+
+---
+
+## 22. Vanilla item codes & recipe formats (for the DATA agent; verified in `assets/survival`)
+
+- **Blasting powder exists**: item `blastingpowder` (grid recipe `saltpeter x4 + powder-sulfur x2 + ore-bituminouscoal` -> 6; `recipes/grid/blastingpowder.json`). Use it as gunpowder (no custom `gunpowder` item needed). Also: `saltpeter`, `powder-sulfur`, `powder-charcoal`, `charcoal`, `powder-flint`, `bomb` block recipe (`recipes/grid/bomb.json`, uses `flaxtwine`).
+- Metals (`worldproperties/block/metal`): bismuth bismuthbronze blackbronze **brass** chromium **copper** cupronickel electrum gold **iron** meteoriciron **lead** molybdochalkos platinum nickel silver stainlesssteel **steel** tin tinbronze titanium uranium zinc. Items: `ingot-<metal>` (maxstack 16), `metalbit-<metal>`, `metalplate-<metal>`, `nugget-*`, `gear-*`.
+- Materials: `plank-<wood>` (items; variants incl. aged/veryaged), `stick`, `leather-normal-plain` (and colours), `flaxtwine`, `rope`, `cloth` (item, many colours), `linen-*` (block code), `glass-plain` (BLOCK code, `type: "block"`), `clearquartz`/`quartz*` items (`itemtypes/resource/quartz`), `charcoal`, `firewood`, `fat`/`fat-rendered`, `bone`, `resin`.
+- Tools in grid recipes use tags: `{ type: "item", tags: ["tool-hammer"], isTool: true, toolDurabilityCost: 20 }`, `tool-chisel`, `tool-knife`, `tool-saw`. Specific: `hammer-*`, `knife-generic-*`, `saw-*` exist in `itemtypes/tool`.
+- **Grid recipe JSON** (JSON5 allowed): 
+```json5
+{ ingredientPattern: "HRR,CXR,_FR",             // rows separated by comma, "_" = empty cell
+  ingredients: { "H": { type: "item", code: "ingot-steel", quantity: 2 }, "P": { type: "item", code: "plank-*", name: "wood" } },
+  width: 3, height: 3, shapeless: false,       // shapeless: true => ingredientPattern is just the list of letters
+  name: "recipename", output: { type: "item", code: "modernarsenal:gun-m4a1", quantity: 1, attributes: { /* optional */ } } }
+```
+  Recipes may be an array of such objects. Wildcard + `name` binds `{material}` placeholders usable in `output.code`. Mod codes need the domain prefix (`modernarsenal:`) unless the file lives in the mod and the engine defaults it to the file's domain for outputs; always prefix to be safe. File location: `assets/modernarsenal/recipes/grid/*.json`.
+- **Smithing recipe JSON** (`recipes/smithing/*.json`; voxel patterns 16 wide x 6 high x layers; `#` = metal voxel, `_` = empty; `recipes/smithing/chisel.json`):
+```json5
+{ ingredient: { type: "item", code: "ingot-*", name: "metal", allowedVariants: ["iron", "steel"] },
+  pattern: [[ "________###____", "_##########____", "________###____" ]],     // array of layers, each an array of row strings (rows are the Y/Z slices as in vanilla files)
+  name: "Barrel (short)", code: "gunpart-barrelshort-{metal}",
+  output: { type: "item", code: "modernarsenal:gunpart-barrelshort-{metal}" } }
+```
+  The recipe is valid if the `#` voxel count matches what the workpiece can hold (a single ingot gives roughly 42 voxels, **unverified**); `ingredient.quantity` consumes more ingots. Read two or three vanilla files in `recipes/smithing` (axe, hammer, chisel) for layer conventions before authoring.
+- Item JSON tool-category hint for ammo/grenades: `maxstacksize`, `creativeinventory`, `attributes` as in DESIGN §3. Item class names: `"class": "MAItemFirearm"`.

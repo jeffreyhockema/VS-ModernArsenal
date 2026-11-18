@@ -1,0 +1,113 @@
+{
+	"code": "attachment-reddot",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/attachment/reddot"
+	},
+	"attributes": {
+		"attachment": {
+			"slot": "optic",
+			"compatible": [
+				"smg",
+				"rifle",
+				"lmg",
+				"shotgun"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 1,
+			"adsSpreadMult": 0.85,
+			"recoilMult": 1,
+			"magMult": 1,
+			"noiseMult": 1,
+			"damageMult": 1,
+			"rangeMult": 1,
+			"adsTimeMult": 1,
+			"suppressed": false,
+			"laser": false,
+			"adsZoom": 1.6
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": -0.009,
+			"y": 0.061,
+			"z": 0.014
+		},
+		"scale": 7.996
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.074,
+			"y": -0.061,
+			"z": 0.038
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": -0.009,
+			"y": 0.061,
+			"z": 0.014
+		},
+		"scale": 1.646
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": -0.009,
+			"y": -0.006,
+			"z": 0.014
+		},
+		"scale": 3.2
+	},
+	"textures": {
+		"supp": {
+			"base": "modernarsenal:item/attachment/suppressor"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/attachment/knurl"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"reddotlens": {
+			"base": "modernarsenal:item/attachment/reddotlens"
+		},
+		"lens": {
+			"base": "modernarsenal:item/attachment/lens"
+		},
+		"turret": {
+			"base": "modernarsenal:item/attachment/turret"
+		}
+	}
+}

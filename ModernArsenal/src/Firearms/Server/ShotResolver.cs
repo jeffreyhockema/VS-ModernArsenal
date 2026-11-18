@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+using ModernArsenal.Config;
+using ModernArsenal.Firearms.Ballistics;
+using ModernArsenal.Firearms.Net;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Server
+{
+    /// <summary>Outcome of one hitscan shot (all pellets).</summary>
+    public class ShotOutcome
+    {
+        public Vec3d[] Ends;
+        public ShotHitType[] Types;
+        public bool AnyHit;
+        public bool AnyHeadshot;
+        public bool AnyKill;
+    }
+
+    /// <summary>
+    /// SERVER hitscan: blocks (with plant pass-through and optional glass breaking), then entities up to the block hit, with
+    /// Barrett-style penetration. Pellet damage is summed per entity into ONE ReceiveDamage call with IgnoreInvFrames
+    /// (VS gives 500 ms invulnerability after a hit). Damage goes through ReceiveDamage with CauseEntity = shooter so the
+    /// server's PvP rules and the attackcreatures/attackplayers privileges apply.
+    /// </summary>
+    public static class ShotResolver
+    {
+        private class Accum
+        {
+            public Entity Entity;
+            public float Damage;
+            public bool Head;
+            public Vec3d HitRel;
+        }
+
+        public const float PenetrationFalloff = 0.7f;
+
+        public static ShotOutcome Resolve(ICoreServerAPI sapi, IServerPlayer player, FirearmStats stats, Vec3d origin, Vec3d[] dirs)
+        {
+            IWorldAccessor world = sapi.World;
+            EntityPlayer shooter = player.Entity;
+            ArsenalConfig cfg = ArsenalConfig.Current;
+            FirearmProps props = stats.Base;
+
+            var outcome = new ShotOutcome { Ends = new Vec3d[dirs.Length], Types = new ShotHitType[dirs.Length] };
+            var acc = new Dictionary<long, Accum>();
+            HashSet<BlockPos> glassToBreak = null;
+
+            System.Func<BlockPos, bool> glassRule = null;
+            if (cfg.BulletsBreakGlass)
+            {
+                // Respect land claims: glass in a claim the shooter may not build in stays solid.
+                glassRule = pos => world.Claims == null
+                    || world.Claims.TestAccess(player, pos, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted;
+            }
+
+            var exclude = new HashSet<long>();
+
+            // Block traces first; the entity candidates are then gathered ONCE for the whole shot (all pellets, all penetration steps).
+            var traces = new BlockTraceResult[dirs.Length];
+            double widest = 0;
+            for (int i = 0; i < dirs.Length; i++)
+            {
+                traces[i] = ShotTracer.TraceBlocks(world, origin, dirs[i], stats.Range, glassRule);
+                widest = Math.Max(widest, traces[i].Distance);
+            }
+            Vec3d mean = new Vec3d();
+            foreach (Vec3d d in dirs) mean.Add(d);
+            double ml = mean.Length();
+            if (ml > 1e-6) { mean.X /= ml; mean.Y /= ml; mean.Z /= ml; } else mean = dirs[0];
+            // The midpoint cylinder must cover every pellet's segment: widen by the pellets' angular spread.
+            double spread = 0;
+            foreach (Vec3d d in dirs) spread = Math.Max(spread, (d.SubCopy(mean.X, mean.Y, mean.Z)).Length());
+            Entity[] candidates = ShotTracer.Candidates(world, origin, mean, widest + spread * widest + 1.0, shooter.EntityId);
+
+            for (int i = 0; i < dirs.Length; i++)
+            {
+                Vec3d dir = dirs[i];
+                BlockTraceResult bt = traces[i];
+                double maxDist = bt.Distance;
+
+                exclude.Clear();
+                EntitySelection first = null;
+                double firstDist = maxDist;
+                int hits = 1 + Math.Max(0, props.Penetration);
+                for (int k = 0; k < hits; k++)
+                {
+                    EntitySelection esel = ShotTracer.TraceEntity(world, origin, dir, maxDist, shooter.EntityId, exclude, candidates);
+                    if (esel?.Entity == null) break;
+                    Entity target = esel.Entity;
+                    exclude.Add(target.EntityId);
+
+                    Vec3d hit = ShotTracer.HitPoint(esel);
+                    double dist = origin.DistanceTo(hit);
+                    if (k == 0) { first = esel; firstDist = dist; }
+
+                    bool head = cfg.EnableHeadshots && ShotTracer.IsHeadshot(esel);
+                    float dmg = stats.Damage
+                                * ShotTracer.Falloff(dist, stats.FalloffStart, stats.Range, stats.MinDamageMult)
+                                * (float)Math.Pow(PenetrationFalloff, k)
+                                * (head ? stats.HeadshotMult : 1f);
+
+                    if (!acc.TryGetValue(target.EntityId, out Accum a))
+                    {
+                        a = new Accum { Entity = target, HitRel = esel.HitPosition.Clone() };
+                        acc[target.EntityId] = a;
+                    }
+                    a.Damage += dmg;
+                    a.Head |= head;
+                }
+
+                if (first != null)
+                {
+                    outcome.Ends[i] = ShotTracer.HitPoint(first);
+                    outcome.Types[i] = ShotHitType.Entity;
+                }
+                else
+                {
+                    outcome.Ends[i] = bt.End;
+                    outcome.Types[i] = bt.BlockSel != null ? ShotHitType.Block : ShotHitType.None;
+                }
+
+                if (bt.Glass != null)
+                {
+                    // Glass behind the first entity hit is shielded by it.
+                    foreach (BlockPos gp in bt.Glass)
+                    {
+                        if (origin.DistanceTo(new Vec3d(gp.X + 0.5, gp.InternalY + 0.5, gp.Z + 0.5)) <= firstDist + 0.9)
+                            (glassToBreak ??= new HashSet<BlockPos>()).Add(gp);
+                    }
+                }
+            }
+
+            // --- apply damage, one call per entity
+            foreach (Accum a in acc.Values)
+            {
+                Entity target = a.Entity;
+                float dmg = a.Damage;
+                if (target is EntityPlayer) dmg *= cfg.PlayerDamageMult;
+                if (dmg <= 0f) continue;
+
+                var src = new DamageSource
+                {
+                    Source = EnumDamageSource.Player,
+                    SourceEntity = shooter,
+                    CauseEntity = shooter,
+                    Type = EnumDamageType.PiercingAttack,
+                    HitPosition = a.HitRel,
+                    DamageTier = 3,
+                    KnockbackStrength = GameMath.Clamp(dmg / 25f, 0.1f, 1f),
+                    IgnoreInvFrames = true,
+                };
+
+                bool wasAlive = target.Alive;
+                if (target.ReceiveDamage(src, dmg))
+                {
+                    outcome.AnyHit = true;
+                    outcome.AnyHeadshot |= a.Head;
+                    if (wasAlive && !target.Alive) outcome.AnyKill = true;
+                }
+            }
+
+            // --- glass
+            if (glassToBreak != null)
+            {
+                foreach (BlockPos gp in glassToBreak)
+                {
+                    Block b = world.BlockAccessor.GetBlock(gp);
+                    if (b?.BlockMaterial == EnumBlockMaterial.Glass) world.BlockAccessor.BreakBlock(gp, player, 0f);
+                }
+            }
+
+            return outcome;
+        }
+    }
+}

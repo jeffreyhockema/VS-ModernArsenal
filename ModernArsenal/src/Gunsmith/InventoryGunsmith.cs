@@ -1,0 +1,374 @@
+using System;
+using ModernArsenal.Shared;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Config;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
+
+namespace ModernArsenal.Gunsmith
+{
+    /// <summary>
+    /// Bench inventory: 0 = gun, 1..4 = optic/muzzle/magazine/underbarrel (live view of the gun's ma:attach tree), 5 = repair kit.
+    /// The same logic runs on both sides (client prediction); the server is authoritative and its slot updates overwrite the client.
+    /// </summary>
+    public class InventoryGunsmith : InventoryBase, ISlotProvider
+    {
+        public const int GunSlotId = 0;
+        public const int FirstAttachSlotId = 1;
+        public const int KitSlotId = 5;
+        public const int SlotCount = 6;
+
+        private ItemSlot[] slots;
+        private bool busy;
+
+        /// <summary>Bench position (set by the block entity; used for sounds / dropping rounds).</summary>
+        public BlockPos BenchPos;
+        /// <summary>Server: the player whose packet is being processed right now (receives surplus rounds).</summary>
+        public IPlayer Actor;
+
+        public ItemSlot[] Slots => slots;
+        public override int Count => SlotCount;
+
+        public InventoryGunsmith(string inventoryID, ICoreAPI api) : base(inventoryID, api)
+        {
+            slots = GenEmptySlots(SlotCount);
+        }
+
+        public InventoryGunsmith(string className, string instanceID, ICoreAPI api) : base(className, instanceID, api)
+        {
+            slots = GenEmptySlots(SlotCount);
+        }
+
+        public override ItemSlot this[int slotId]
+        {
+            get => slotId < 0 || slotId >= SlotCount ? null : slots[slotId];
+            set
+            {
+                if (slotId < 0 || slotId >= SlotCount) throw new ArgumentOutOfRangeException(nameof(slotId));
+                slots[slotId] = value ?? throw new ArgumentNullException(nameof(value));
+            }
+        }
+
+        public override void FromTreeAttributes(ITreeAttribute tree)
+        {
+            slots = SlotsFromTreeAttributes(tree, slots);
+        }
+
+        public override void ToTreeAttributes(ITreeAttribute tree)
+        {
+            SlotsToTreeAttributes(slots, tree);
+        }
+
+        protected override ItemSlot NewSlot(int i)
+        {
+            if (i == GunSlotId) return new ItemSlotGun(this);
+            if (i == KitSlotId) return new ItemSlotKit(this);
+            return new ItemSlotAttachment(this, ArsenalAttr.Slots[i - FirstAttachSlotId]);
+        }
+
+        /// <summary>The gun stack when slot 0 holds a valid firearm, else null.</summary>
+        public ItemStack GunStack
+        {
+            get
+            {
+                ItemStack s = slots[GunSlotId].Itemstack;
+                return s != null && FirearmProps.FromStack(s).Valid ? s : null;
+            }
+        }
+
+        public override float GetSuitability(ItemSlot sourceSlot, ItemSlot targetSlot, bool isMerge)
+        {
+            if (!targetSlot.CanHold(sourceSlot)) return 0f;
+            if (targetSlot is ItemSlotGun) return 4f;
+            if (targetSlot is ItemSlotAttachment) return 3.5f;
+            if (targetSlot is ItemSlotKit) return 3f;
+            return base.GetSuitability(sourceSlot, targetSlot, isMerge);
+        }
+
+        public override ItemSlot GetAutoPushIntoSlot(BlockFacing atBlockFace, ItemSlot fromSlot)
+        {
+            return null;
+        }
+
+        /// <summary>Attachment slots only mirror the gun's tree: never drop them separately (they would be duplicated).</summary>
+        public override void DropAll(Vec3d pos, int maxStackSize = 0)
+        {
+            for (int i = FirstAttachSlotId; i < KitSlotId; i++) slots[i].Itemstack = null;
+            base.DropAll(pos, maxStackSize);
+        }
+
+        // ------------------------------------------------------------------ change handling
+
+        public override void OnItemSlotModified(ItemSlot slot)
+        {
+            base.OnItemSlotModified(slot);
+            if (busy || Api == null) return;
+
+            int id = GetSlotId(slot);
+            if (id == GunSlotId) SyncAttachmentSlotsFromGun();
+            else if (id >= FirstAttachSlotId && id < KitSlotId) OnAttachmentSlotChanged(id);
+        }
+
+        /// <summary>Gun inserted/replaced/removed: populate or clear the attachment slots (the gun keeps its attachments).</summary>
+        private void SyncAttachmentSlotsFromGun()
+        {
+            ItemStack gun = GunStack;
+            busy = true;
+            try
+            {
+                for (int i = 0; i < ArsenalAttr.Slots.Length; i++)
+                {
+                    ItemSlot slot = slots[FirstAttachSlotId + i];
+                    ItemStack want = gun == null ? null : AttachmentUtil.GetAttachment(gun, ArsenalAttr.Slots[i], Api.World);
+                    ItemStack have = slot.Itemstack;
+
+                    bool same = (want == null && have == null)
+                        || (want != null && have != null && want.Collectible == have.Collectible && have.Collectible != null);
+                    if (same) continue;
+
+                    if (want == null)
+                    {
+                        slot.Itemstack = null;
+                    }
+                    else
+                    {
+                        ItemStack copy = want.Clone();
+                        copy.StackSize = 1;
+                        slot.Itemstack = copy;
+                    }
+                    MarkSlotDirty(FirstAttachSlotId + i);
+                }
+            }
+            finally
+            {
+                busy = false;
+            }
+        }
+
+        /// <summary>An attachment slot was changed by a player: write it into / remove it from the gun's ma:attach tree.</summary>
+        private void OnAttachmentSlotChanged(int slotId)
+        {
+            ItemStack gun = GunStack;
+            if (gun == null) return;
+
+            string name = ArsenalAttr.Slots[slotId - FirstAttachSlotId];
+            ItemStack now = slots[slotId].Itemstack;
+            ItemStack old = AttachmentUtil.GetAttachment(gun, name, Api.World);
+
+            // already in sync (e.g. echo of a server update): nothing to do
+            if (old == null && now == null) return;
+            if (old != null && now != null && old.Collectible == now.Collectible) return;
+
+            // the slot must be a legal install target (server guards against hacked clients)
+            if (now != null && !InstallAllowed(gun, now, old != null))
+            {
+                busy = true;
+                try
+                {
+                    slots[slotId].Itemstack = old?.Clone();
+                    MarkSlotDirty(slotId);
+                }
+                finally { busy = false; }
+                return;
+            }
+
+            int magBefore = FirearmStats.Compute(gun, Api.World).MagSize;
+            AttachmentUtil.SetAttachment(gun, name, now);
+            int magAfter = FirearmStats.Compute(gun, Api.World).MagSize;
+
+            int excess = 0;
+            int ammo = gun.Attributes.GetInt(ArsenalAttr.Ammo, 0);
+            if (magAfter < magBefore && ammo > magAfter)
+            {
+                excess = ammo - magAfter;
+                gun.Attributes.SetInt(ArsenalAttr.Ammo, magAfter);
+            }
+
+            busy = true;
+            try
+            {
+                slots[GunSlotId].MarkDirty();
+            }
+            finally { busy = false; }
+
+            if (Api.Side == EnumAppSide.Server)
+            {
+                if (excess > 0) ReturnRounds(gun, excess);
+                PlayBenchSound("modernarsenal:sounds/block/bench-attach");
+            }
+        }
+
+        private bool InstallAllowed(ItemStack gun, ItemStack att, bool replacing)
+        {
+            if (AttachmentUtil.CanAttach(gun, att, out string reason)) return true;
+            return replacing && reason == ArsenalIds.LangAttachErrOccupied;
+        }
+
+        private void ReturnRounds(ItemStack gun, int count)
+        {
+            FirearmProps props = FirearmProps.FromStack(gun);
+            Item ammo = Api.World.GetItem(new AssetLocation(ArsenalIds.ModId, "ammo-" + props.Caliber));
+            if (ammo == null) return;
+
+            Vec3d at = BenchPos != null ? new Vec3d(BenchPos.X + 0.5, BenchPos.Y + 1.0, BenchPos.Z + 0.5) : Actor?.Entity?.Pos?.XYZ;
+            while (count > 0)
+            {
+                int n = Math.Min(count, Math.Max(1, ammo.MaxStackSize));
+                count -= n;
+                var stack = new ItemStack(ammo, n);
+                bool given = Actor?.InventoryManager != null && Actor.InventoryManager.TryGiveItemstack(stack, true);
+                if ((!given || stack.StackSize > 0) && at != null) Api.World.SpawnItemEntity(stack, at);
+            }
+        }
+
+        public void PlayBenchSound(string location)
+        {
+            if (Api == null || BenchPos == null) return;
+            Api.World.PlaySoundAt(new AssetLocation(location), BenchPos.X + 0.5, BenchPos.Y + 0.5, BenchPos.Z + 0.5, null, true, 16f, 1f);
+        }
+    }
+
+    /// <summary>Accepts only firearms.</summary>
+    public class ItemSlotGun : ItemSlot
+    {
+        public ItemSlotGun(InventoryBase inventory) : base(inventory)
+        {
+            MaxSlotStackSize = 1;
+            BackgroundIcon = GunsmithModule.IconPrefix + "gun";
+        }
+
+        public override bool CanHold(ItemSlot sourceSlot)
+        {
+            if (inventory != null && inventory.PutLocked) return false;
+            ItemStack s = sourceSlot?.Itemstack;
+            return s != null && FirearmProps.FromStack(s).Valid;
+        }
+
+        public override bool CanTakeFrom(ItemSlot sourceSlot, EnumMergePriority priority = EnumMergePriority.AutoMerge)
+        {
+            return Empty && CanHold(sourceSlot);
+        }
+
+        public override void ActivateSlot(ItemSlot sourceSlot, ref ItemStackMoveOperation op)
+        {
+            if (sourceSlot?.Itemstack != null && !CanHold(sourceSlot)) BenchErrors.Show(inventory, "bench-err-gun-only");
+            base.ActivateSlot(sourceSlot, ref op);
+        }
+    }
+
+    /// <summary>Accepts only repair kits.</summary>
+    public class ItemSlotKit : ItemSlot
+    {
+        public ItemSlotKit(InventoryBase inventory) : base(inventory)
+        {
+            MaxSlotStackSize = 1;
+            BackgroundIcon = GunsmithModule.IconPrefix + "kit";
+        }
+
+        public override bool CanHold(ItemSlot sourceSlot)
+        {
+            if (inventory != null && inventory.PutLocked) return false;
+            return sourceSlot?.Itemstack?.Collectible is MAItemGunKit;
+        }
+
+        public override bool CanTakeFrom(ItemSlot sourceSlot, EnumMergePriority priority = EnumMergePriority.AutoMerge)
+        {
+            return Empty && CanHold(sourceSlot);
+        }
+
+        public override void ActivateSlot(ItemSlot sourceSlot, ref ItemStackMoveOperation op)
+        {
+            if (sourceSlot?.Itemstack != null && !CanHold(sourceSlot)) BenchErrors.Show(inventory, "bench-err-kit-only");
+            base.ActivateSlot(sourceSlot, ref op);
+        }
+    }
+
+    /// <summary>One attachment slot; mirrors the gun's tree and only accepts compatible attachments.</summary>
+    public class ItemSlotAttachment : ItemSlot
+    {
+        public readonly string SlotName;
+
+        public ItemSlotAttachment(InventoryBase inventory, string slotName) : base(inventory)
+        {
+            SlotName = slotName;
+            MaxSlotStackSize = 1;
+            BackgroundIcon = GunsmithModule.IconPrefix + slotName;
+        }
+
+        private InventoryGunsmith Bench => inventory as InventoryGunsmith;
+
+        /// <summary>True when a gun is present and it has this slot.</summary>
+        public bool Supported
+        {
+            get
+            {
+                ItemStack gun = Bench?.GunStack;
+                if (gun == null) return false;
+                FirearmProps gp = FirearmProps.FromStack(gun);
+                return gp.HasAttachmentSlot(SlotName) && !(SlotName == ArsenalAttr.SlotOptic && gp.IntegralScope);
+            }
+        }
+
+        /// <summary>Greyed out/crossed when a gun is present that has no such slot.</summary>
+        public override bool DrawUnavailable
+        {
+            get => Bench?.GunStack != null && !Supported;
+            set { }
+        }
+
+        /// <summary>Null when the stack may go into this slot, else the lang key of the reason.</summary>
+        public string RejectReason(ItemStack att)
+        {
+            ItemStack gun = Bench?.GunStack;
+            if (gun == null) return "modernarsenal:bench-err-no-gun";
+            if (att == null) return "modernarsenal:attach-err-incompatible";
+            if (!Supported) return ArsenalIds.LangAttachErrSlot;
+
+            AttachmentProps ap = AttachmentProps.FromStack(att);
+            if (!ap.Valid) return ArsenalIds.LangAttachErrIncompatible;
+            if (ap.Slot != SlotName) return ArsenalIds.LangAttachErrSlot;
+
+            if (AttachmentUtil.CanAttach(gun, att, out string reason)) return null;
+            // swapping an installed attachment for another compatible one is fine
+            if (reason == ArsenalIds.LangAttachErrOccupied && !Empty) return null;
+            return reason;
+        }
+
+        public override bool CanHold(ItemSlot sourceSlot)
+        {
+            if (inventory != null && inventory.PutLocked) return false;
+            ItemStack s = sourceSlot?.Itemstack;
+            return s != null && RejectReason(s) == null;
+        }
+
+        public override bool CanTakeFrom(ItemSlot sourceSlot, EnumMergePriority priority = EnumMergePriority.AutoMerge)
+        {
+            return Empty && CanHold(sourceSlot);
+        }
+
+        public override void ActivateSlot(ItemSlot sourceSlot, ref ItemStackMoveOperation op)
+        {
+            ItemStack s = sourceSlot?.Itemstack;
+            if (s != null)
+            {
+                string reason = RejectReason(s);
+                if (reason != null) BenchErrors.Show(inventory, reason);
+            }
+            base.ActivateSlot(sourceSlot, ref op);
+        }
+    }
+
+    internal static class BenchErrors
+    {
+        /// <summary>Client only: shows the standard in-game error text. The server just rejects.</summary>
+        public static void Show(InventoryBase inv, string langKey)
+        {
+            if (inv?.Api is ICoreClientAPI capi)
+            {
+                string key = langKey.StartsWith("modernarsenal:") ? langKey : "modernarsenal:" + langKey;
+                capi.TriggerIngameError(inv, "bench-reject", Lang.Get(key));
+            }
+        }
+    }
+}

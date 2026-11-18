@@ -1,0 +1,101 @@
+// Generates CREDITS.md (shipped in the mod), the README sound-credits section, docs/SOUNDS.md and
+// docs/reports/sounds-sourced.md from the recipes + source registry. Run via: node process.js --docs
+'use strict';
+const fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '../..');
+
+const PURPOSE = [
+  [/-fire\d$/, 'Gunshot'], [/^weapon\/suppressed/, 'Suppressed shot'], [/dryfire/, 'Empty-chamber click'],
+  [/reload-/, 'Combined reload (sequence of the component sounds)'], [/magout/, 'Magazine removed (reload keyframe)'],
+  [/magin/, 'Magazine inserted (reload keyframe)'], [/slide-release/, 'Slide release'], [/charge-/, 'Charging handle'],
+  [/bolt-open/, 'Bolt open'], [/bolt-close/, 'Bolt close'], [/bolt-cycle/, 'Bolt cycle (open+close)'],
+  [/pump-back/, 'Pump back'], [/pump-forward/, 'Pump forward'], [/weapon\/pump/, 'Pump rack (back+forward)'],
+  [/lmg-lid-open/, 'LMG feed cover open'], [/lmg-lid-close/, 'LMG feed cover close'], [/lmg-belt/, 'LMG belt placement'],
+  [/rpg-load/, 'RPG rocket load'], [/shell-insert/, 'Shotgun shell insert'], [/firemode/, 'Fire-mode switch'],
+  [/weapon\/jam/, 'Jam'], [/unjam/, 'Clear jam'], [/casing/, 'Brass casing'], [/hitmarker/, 'Hit tick (quiet)'],
+  [/impact-flesh/, 'Flesh impact'], [/explosion/, 'Explosion'], [/flashbang/, 'Flashbang bang'], [/tinnitus/, 'Ringing after flashbang/blast (quiet, -12 dB)'],
+  [/rocket-loop/, 'Seamless looping rocket hiss'], [/pin/, 'Grenade pin pull'], [/bounce/, 'Grenade bounce'], [/grenade-throw/, 'Grenade throw whoosh'],
+  [/bench-attach/, 'Gunsmith: attach part'], [/bench-repair/, 'Gunsmith: repair'],
+];
+const purpose = o => (PURPOSE.find(([re]) => re.test(o)) || [0, ''])[1];
+
+function dur(file) { return +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim(); }
+
+function modText(rc) {
+  const ls = rc.layers.map((l, i) => {
+    const bits = [];
+    bits.push(`${l.t || 0}s+${l.d || 3}s`);
+    if (l.r && l.r !== 1) bits.push(`pitch x${l.r}`);
+    if (l.hp) bits.push(`HP ${l.hp} Hz`);
+    if (l.lp) bits.push(`LP ${l.lp} Hz`);
+    if (l.g !== undefined && l.g !== 1) bits.push(`gain ${l.g}`);
+    if (l.at) bits.push(`placed at ${l.at}s`);
+    return bits.join(', ');
+  });
+  const lay = rc.layers.length > 1 ? `layered/sequenced ${rc.layers.length} clips` : 'single clip';
+  const g = [`${lay}`, 'converted to mono 44.1 kHz', rc.noTrim ? 'not trimmed' : 'leading silence trimmed (transient within ~2 ms)', rc.loop ? `tail crossfaded into head (${rc.loop}s) for a seamless loop` : `cosine fade-out ${rc.fade || 0.1}s`, rc.eq ? `EQ (${rc.eq})` : null, rc.sat ? 'soft tanh saturation' : null, `peak-normalized to ${rc.peak} dBFS`, 'encoded Ogg Vorbis q5'].filter(Boolean);
+  return { layers: ls, general: g.join('; ') };
+}
+
+function write(R, S, LIC, OUT) {
+  // packs
+  const packs = new Map(); // key url -> {n, title, author, lic, url, files:Set}
+  const packOf = id => {
+    const s = S[id]; const key = s.url;
+    if (!packs.has(key)) packs.set(key, { n: packs.size + 1, title: s.title.split(', "')[0].replace(/^"|"$/g, ''), author: s.author, lic: s.lic, url: s.url, files: new Set() });
+    const p = packs.get(key); p.files.add(s.title.includes(', "') ? s.title.split(', "')[1].replace(/"?( \(real.*\))?$/, '').replace(/"$/, '') : s.title.replace(/"/g, '')); return p;
+  };
+  const rows = R.map(rc => {
+    const used = []; const seen = new Set();
+    rc.layers.forEach(l => { const p = packOf(l.s); const f = S[l.s].title.includes(', "') ? S[l.s].title.split(', "')[1].replace(/"?( \(real.*\))?$/, '').replace(/"$/, '') : S[l.s].title.replace(/"/g, ''); const k = p.n + f; if (!seen.has(k)) { seen.add(k); used.push({ p, f }); } });
+    return { rc, used, m: modText(rc), d: dur(path.join(OUT, rc.out + '.ogg')) };
+  });
+  const link = k => `[${LIC[k].name}](${LIC[k].url})`;
+  const plist = [...packs.values()].sort((a, b) => a.n - b.n);
+
+  // ---------- CREDITS.md ----------
+  let c = `# Sound credits\n\nAll sounds in this folder (except \`explosive/tinnitus.ogg\`, a synthesized sine tone) are edited versions of real recordings from openly licensed libraries. Modifications are listed per file below. Edits: trimmed, mono 44.1 kHz, filtered/pitched/layered as noted, normalized, converted to Ogg Vorbis.\n\nLicenses: CC0 1.0 (public domain, no attribution required but given here), CC BY 3.0 and CC BY 4.0 (attribution required; this file provides it; the mod's sounds are adapted from the originals, changes are marked per file).\n\n## Sources\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
+  for (const p of plist) c += `| P${p.n} | ${p.title} | ${p.author} | ${link(p.lic)} | ${p.url} |\n`;
+  c += `\nFreesound items were taken from the public HQ preview files; OpenGameArt items from the original downloads.\n\n## Files\n\nFormat: file, sources used (pack ref, file name, author, license), modifications (clip start+length in the source, pitch, filters, gain, placement), then the common processing.\n\n`;
+  for (const r of rows) {
+    c += `### ${r.rc.out}.ogg (${r.d.toFixed(2)} s)\n`;
+    r.used.forEach(u => { c += `- Source: [P${u.p.n}] ${u.p.title}, ${u.f} - ${u.p.author} - ${LIC[u.p.lic].name} - ${u.p.url}\n`; });
+    c += `- Modifications: ${r.m.layers.map((x, i) => `clip ${i + 1}: ${x}`).join(' | ')}. Then: ${r.m.general}.\n\n`;
+  }
+  c += `### explosive/tinnitus.ogg\n- Synthesized (sine tone) by \`tools/soundgen/gen.js\`; no third-party material.\n`;
+  fs.writeFileSync(path.join(OUT, 'CREDITS.md'), c);
+
+  // ---------- README section ----------
+  let rd = `## Sound credits\n\nAll sounds are edited real recordings (CC0 / CC BY) except \`explosive/tinnitus.ogg\` (synthesized sine tone). Per-file source, author, license and the edits made are in [CREDITS.md](ModernArsenal/assets/modernarsenal/sounds/CREDITS.md) (also shipped inside the mod). Rebuild with \`node tools/soundsrc/process.js\` (downloads via \`tools/soundsrc/fetch.sh\`).\n\n| Ref | Source | Author | License | Used for |\n|---|---|---|---|---|\n`;
+  const usage = new Map();
+  rows.forEach(r => r.used.forEach(u => { if (!usage.has(u.p.n)) usage.set(u.p.n, new Set()); usage.get(u.p.n).add(r.rc.out); }));
+  const brief = set => { const a = [...set]; return a.length > 6 ? a.slice(0, 6).join(', ') + `, ... (${a.length} files)` : a.join(', '); };
+  for (const p of plist) rd += `| P${p.n} | [${p.title}](${p.url}) | ${p.author} | ${link(p.lic)} | ${brief(usage.get(p.n))} |\n`;
+  rd += `\nCC BY items (attribution): ${plist.filter(p => p.lic !== 'CC0').map(p => `${p.title} by ${p.author} (${LIC[p.lic].name})`).join('; ')}.\n\nModifications for every file (trim, mono 44.1 kHz, pitch, filters, layers, normalize, Ogg Vorbis) are listed in CREDITS.md.\n`;
+  let readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  const A = '<!-- SOUND-CREDITS-START -->', B = '<!-- SOUND-CREDITS-END -->';
+  const block = `${A}\n${rd}${B}\n`;
+  if (readme.includes(A)) readme = readme.replace(new RegExp(A + '[\\s\\S]*' + B + '\\n?'), block);
+  else readme = readme.replace(/\s*$/, '\n\n') + block;
+  fs.writeFileSync(path.join(ROOT, 'README.md'), readme);
+
+  // ---------- docs/SOUNDS.md ----------
+  let t = `# Modern Arsenal Sounds\n\nAll sounds except \`explosive/tinnitus\` are edited real recordings (CC0 / CC BY) produced by \`tools/soundsrc/process.js\` from the sources in \`tools/soundsrc/sources.js\` (download with \`tools/soundsrc/fetch.sh\`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12. Full attribution and per-file edits: \`ModernArsenal/assets/modernarsenal/sounds/CREDITS.md\`.\n\n\`tools/soundgen/gen.js\` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless \`--overwrite-sourced\` is passed.\n\n## Replacing a sound\nEdit its recipe in \`tools/soundsrc/recipes.js\` (source file, start time, pitch, filters) and rerun \`node tools/soundsrc/process.js <name-filter> --docs\`; or drop a mono Ogg Vorbis file with the same name over it and add the credit by hand. Keep numbered variants (\`-fire1..3\`). \`rocket-loop\` must loop seamlessly.\n\n| Asset location | Purpose | Duration (s) | Source |\n|---|---|---|---|\n`;
+  const srcShort = r => r.used.map(u => `P${u.p.n} ${u.f} (${u.p.author.split(' (')[0].split(',')[0]}${u.p.author.includes(',') && u.p.n && u.p.title.startsWith('The Free') ? ' et al.' : ''}, ${LIC[u.p.lic].name})`).join(' + ');
+  for (const r of rows) t += `| \`modernarsenal:sounds/${r.rc.out}\` | ${purpose(r.rc.out)} | ${r.d.toFixed(2)} | ${srcShort(r)} |\n`;
+  t += `| \`modernarsenal:sounds/explosive/tinnitus\` | ${purpose('tinnitus')} | 3.20 | synthesized (tools/soundgen/gen.js) |\n\n## Source packs\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
+  for (const p of plist) t += `| P${p.n} | ${p.title} | ${p.author} | ${link(p.lic)} | ${p.url} |\n`;
+  fs.writeFileSync(path.join(ROOT, 'docs/SOUNDS.md'), t);
+
+  // ---------- report ----------
+  const ccby = plist.filter(p => p.lic !== 'CC0');
+  const ccbyFiles = rows.filter(r => r.used.some(u => u.p.lic !== 'CC0')).map(r => r.rc.out);
+  let rp = `# Sound sourcing report\n\nReal recordings replace the synthesized placeholders. ${rows.length} files are sourced, 1 (\`explosive/tinnitus\`, a sine tone) remains synthesized.\n\n## Sources used\n\n| Ref | Title | Author | License | Files |\n|---|---|---|---|---|\n`;
+  for (const p of plist) rp += `| P${p.n} | [${p.title}](${p.url}) | ${p.author} | ${link(p.lic)} | ${usage.get(p.n).size} |\n`;
+  rp += `\n## License caveats\n\n- Only CC0 and CC BY material is used. CC BY sources (attribution given in CREDITS.md and README): ${ccby.map(p => `${p.title} (${p.author}, ${LIC[p.lic].name})`).join('; ')}.\n- Files containing CC BY material (${ccbyFiles.length}): ${ccbyFiles.join(', ')}.\n- Freesound previews are 128 kbps MP3 (originals need a login), so mechanical/gun sounds carry one lossy generation before the Vorbis encode.\n- No CC BY-NC, CC BY-SA, custom-license sites or game rips were used. The OGA pack "gunshot sounds" (Tabasco) was not used because its page says CC0 but the bundled text says CC BY 3.0.\n- Sound IDs and exact clip offsets are in \`tools/soundsrc/recipes.js\`.\n\n## Not auditioned\nThe processing is scripted, but clip boundaries were chosen from transient analysis (\`tools/soundsrc/onsets.js\`) and the source descriptions, not by ear. Individual picks (especially the component mechanical sounds: mag out/in, pump back/forward, bolt open/close, LMG belt) may need re-timing in recipes.js after an in-game listen.\n\n## Character mapping (real weapon recordings used)\nM1911 = 1911 .45; M9 = Walther PPQ 9mm; Deagle = 1911 + S&W 642 pitched down with a low boost; MP5 = Carl Gustav M45 9mm; UMP45 = PPSh + 1911; M4A1 = AR-15; AK47 = AK-47; SCAR-H = SKS + Savage .300 BLK pitched down; R870 = Winchester Model 12; SPAS-12 = Benelli Nova; M40A3 = Tikka T3 .30-06; Barrett = Mosin + Springfield 1917 pitched down with bass boost; M249 = real M249 (Baelphazoar); RPG-7 = firework cannon + distant explosion + whoosh; suppressed = low-passed Ruger .22 / AR-15 / AK.\n`;
+  fs.mkdirSync(path.join(ROOT, 'docs/reports'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'docs/reports/sounds-sourced.md'), rp);
+  console.log('docs written; packs:', plist.length);
+}
+module.exports = { write };

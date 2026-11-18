@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Config;
+using Vintagestory.API.Server;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Debug
+{
+    /// <summary>
+    /// Server chat command for testing: <c>/arsenal kit [all|guns|ammo|attachments|bags]</c> and <c>/arsenal menu</c>.
+    /// Same privilege as vanilla /giveitem (<see cref="Privilege.gamemode"/>, see Vintagestory.Server.CmdGive).
+    /// Items that do not fit in the caller's inventory are dropped at their feet. The giving logic lives in <see cref="TestKit"/>.
+    /// </summary>
+    public static class ArsenalCommands
+    {
+        private const string Domain = ArsenalIds.ModId;
+        private static string L(string key, params object[] args) => Lang.Get(Domain + ":" + key, args);
+
+        public static void Register(ICoreServerAPI sapi)
+        {
+            CommandArgumentParsers parsers = sapi.ChatCommands.Parsers;
+            sapi.ChatCommands.Create("arsenal")
+                .WithDescription(L("cmd-arsenal-desc"))
+                .RequiresPrivilege(Privilege.gamemode)
+                .RequiresPlayer()
+                .BeginSubCommand("kit")
+                    .WithDescription(L("cmd-kit-desc"))
+                    .WithExamples("/arsenal kit", "/arsenal kit guns", "/arsenal kit ammo", "/arsenal kit attachments", "/arsenal kit bags")
+                    .WithArgs(parsers.OptionalWordRange("part", "all", "guns", "ammo", "attachments", "bags"))
+                    .HandleWith(args => Kit(sapi, args))
+                .EndSubCommand()
+                .BeginSubCommand("menu")
+                    .WithDescription(L("cmd-menu-desc"))
+                    .HandleWith(args => Menu(sapi, args))
+                .EndSubCommand();
+        }
+
+        /// <summary>Asks the caller's client to open the test menu (works on a dedicated server too).</summary>
+        private static TextCommandResult Menu(ICoreServerAPI sapi, TextCommandCallingArgs args)
+        {
+            if (!(args.Caller.Player is IServerPlayer player)) return TextCommandResult.Error(L("cmd-kit-noplayer"));
+            sapi.Network.GetChannel(TestMenuIds.Channel)?.SendPacket(new TestMenuOpenPacket(), player);
+            return TextCommandResult.Success();
+        }
+
+        private static TextCommandResult Kit(ICoreServerAPI sapi, TextCommandCallingArgs args)
+        {
+            Entity caller = args.Caller.Entity;
+            if (caller == null) return TextCommandResult.Error(L("cmd-kit-noplayer"));
+            string part = (args.Parsers[0].IsMissing ? "all" : (string)args[0])?.ToLowerInvariant() ?? "all";
+            bool all = part == "all";
+            IWorldAccessor world = sapi.World;
+
+            // Equip cloth bags first so the extra capacity is available for everything else.
+            int bagsEquipped = 0;
+            if (all || part == "bags") bagsEquipped = TestKit.EquipBags(world, args.Caller.Player as IServerPlayer);
+            if (part == "bags") return TextCommandResult.Success(L("cmd-kit-bags", bagsEquipped));
+
+            List<ItemStack> stacks = TestKit.KitStacks(world, part);
+            if (stacks.Count == 0) return TextCommandResult.Error(L("cmd-kit-empty"));
+
+            int dropped = TestKit.Give(world, caller, stacks);
+            string msg = L("cmd-kit-done", part, stacks.Count, dropped);
+            if (all) msg += " " + L("cmd-kit-bags", bagsEquipped);
+            return TextCommandResult.Success(msg);
+        }
+    }
+}

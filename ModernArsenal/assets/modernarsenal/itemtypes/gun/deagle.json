@@ -1,0 +1,160 @@
+{
+	"code": "gun-deagle",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 600,
+	"shape": {
+		"base": "modernarsenal:item/gun/deagle"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "pistol",
+			"caliber": "50ae",
+			"damage": 11,
+			"pellets": 1,
+			"headshotMult": 1.7,
+			"penetration": 0,
+			"rpm": 200,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 7,
+			"reloadTime": 1.9,
+			"reloadType": "mag",
+			"hipSpread": 3,
+			"adsSpread": 0.6,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 3.5,
+			"recoilYaw": 1,
+			"falloffStart": 25,
+			"range": 60,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.3,
+			"adsTime": 0.15,
+			"adsMoveSpeedMult": 0.8,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 32,
+			"reliability": 0.8,
+			"attachmentSlots": [
+				"muzzle",
+				"magazine",
+				"underbarrel"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/deagle-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-pistol",
+				"reload": "modernarsenal:sounds/weapon/reload-pistol",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.283,
+				"adsY": 0.705,
+				"adsZ": 1.14,
+				"adsRotX": 5.05,
+				"adsRotY": -0.15,
+				"adsRotZ": -1.31
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.258,
+			"y": 0.173,
+			"z": 0.5
+		},
+		"scale": 2.976
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.238,
+			"y": -0.293,
+			"z": -0.777
+		},
+		"rotation": {
+			"x": 175.71,
+			"y": 172.23,
+			"z": 89.92
+		},
+		"origin": {
+			"x": 0.105,
+			"y": 0.192,
+			"z": 0.5
+		},
+		"scale": 0.66
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.258,
+			"y": 0.173,
+			"z": 0.563
+		},
+		"scale": 3.6
+	},
+	"textures": {
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"steelworn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
+		},
+		"rail": {
+			"base": "modernarsenal:item/gun/mat/rail"
+		},
+		"blackpaint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/deagle/detail"
+		}
+	}
+}

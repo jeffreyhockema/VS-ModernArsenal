@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "FAF,_I_",
+	"ingredients": {
+		"F": {
+			"type": "item",
+			"code": "game:flaxtwine"
+		},
+		"A": {
+			"type": "item",
+			"code": "game:fat"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunkit",
+		"quantity": 1
+	}
+}

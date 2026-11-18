@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "S,B,S",
+	"ingredients": {
+		"S": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		},
+		"B": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelshort-steel"
+		}
+	},
+	"width": 1,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-suppressor",
+		"quantity": 1
+	}
+}

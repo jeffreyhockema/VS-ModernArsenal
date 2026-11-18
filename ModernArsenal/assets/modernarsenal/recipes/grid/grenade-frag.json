@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "_C_,IPI,_I_",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "game:flaxtwine"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:grenade-frag",
+		"quantity": 2
+	}
+}

@@ -1,0 +1,157 @@
+{
+	"code": "gun-m9",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 900,
+	"shape": {
+		"base": "modernarsenal:item/gun/m9"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "pistol",
+			"caliber": "9mm",
+			"damage": 4.5,
+			"pellets": 1,
+			"headshotMult": 1.6,
+			"penetration": 0,
+			"rpm": 450,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 15,
+			"reloadTime": 1.5,
+			"reloadType": "mag",
+			"hipSpread": 2.2,
+			"adsSpread": 0.5,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 1.2,
+			"recoilYaw": 0.4,
+			"falloffStart": 20,
+			"range": 50,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.25,
+			"adsTime": 0.15,
+			"adsMoveSpeedMult": 0.8,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 32,
+			"reliability": 1,
+			"attachmentSlots": [
+				"muzzle",
+				"magazine",
+				"underbarrel"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/m9-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-pistol",
+				"reload": "modernarsenal:sounds/weapon/reload-pistol",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.312,
+				"adsY": 0.488,
+				"adsZ": 1.141,
+				"adsRotX": 5.05,
+				"adsRotY": -0.15,
+				"adsRotZ": -1.31
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.211,
+			"y": 0.164,
+			"z": 0.5
+		},
+		"scale": 3.826
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.233,
+			"y": -0.299,
+			"z": -0.777
+		},
+		"rotation": {
+			"x": 175.71,
+			"y": 172.23,
+			"z": 89.92
+		},
+		"origin": {
+			"x": 0.101,
+			"y": 0.197,
+			"z": 0.5
+		},
+		"scale": 0.66
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.211,
+			"y": 0.164,
+			"z": 0.544
+		},
+		"scale": 3.6
+	},
+	"textures": {
+		"blackpaint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
+		},
+		"steelworn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/m9/detail"
+		}
+	}
+}

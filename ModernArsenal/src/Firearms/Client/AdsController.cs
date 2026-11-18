@@ -1,0 +1,169 @@
+using System;
+using System.IO;
+using Newtonsoft.Json;
+using Vintagestory.API.Client;
+using Vintagestory.API.MathTools;
+using ModernArsenal.Firearms.Server;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Client
+{
+    /// <summary>
+    /// Aim-down-sights: progress lerp, FOV zoom, mouse sensitivity, walk speed.
+    /// VS has no camera-FOV API: the only lever is the PERSISTED client setting "fieldOfView" (int degrees; a settings watcher
+    /// updates the projection immediately). Likewise "mouseSensivity" (sic). Both are written to clientsettings.json, so the
+    /// originals are captured once per ADS, restored on every exit path, and also written to a small crash-recovery file that is
+    /// applied on the next start if the game died mid-ADS.
+    /// </summary>
+    public class AdsController
+    {
+        private const string FovKey = "fieldOfView";
+        private const string SensKey = "mouseSensivity";
+
+        private class RestoreFile { public int Fov; public int Sens; }
+
+        private readonly ICoreClientAPI capi;
+        private readonly string restorePath;
+
+        private bool captured;
+        private int baseFov, baseSens;
+        private int lastFov = -1, lastSens = -1;
+        private bool walkApplied;
+        private float walkMult = 1f;
+
+        /// <summary>0 = hip, 1 = fully aimed.</summary>
+        public float T { get; private set; }
+        /// <summary>The player wants to aim (RMB held and allowed). Drives walk speed and the server's ADS state.</summary>
+        public bool Target { get; private set; }
+        public float CurrentZoom { get; private set; } = 1f;
+
+        public AdsController(ICoreClientAPI capi)
+        {
+            this.capi = capi;
+            try { restorePath = Path.Combine(capi.GetOrCreateDataPath(Path.Combine("ModData", ArsenalIds.ModId)), "ads-restore.json"); }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] No data path for ADS crash recovery: {0}", e.Message); }
+            RecoverFromCrash();
+        }
+
+        /// <param name="target">aim wanted this frame</param>
+        /// <param name="zoom">effective zoom of the held gun (sniper integral scope / optic / gun)</param>
+        /// <param name="adsTime">seconds from hip to full ADS</param>
+        /// <param name="adsMoveMult">walk speed multiplier while aiming</param>
+        /// <returns>true when <see cref="Target"/> changed (caller tells the server)</returns>
+        public bool Update(float dt, bool target, float zoom, float adsTime, float adsMoveMult)
+        {
+            bool changed = target != Target;
+            Target = target;
+
+            float rate = dt / Math.Max(0.01f, adsTime);
+            T = target ? Math.Min(1f, T + rate) : Math.Max(0f, T - rate * 1.4f);
+
+            if (T > 0f)
+            {
+                Capture();
+                // Smoothstep so the zoom eases in and out.
+                float e = T * T * (3f - 2f * T);
+                CurrentZoom = 1f + (Math.Max(1f, zoom) - 1f) * e;
+                // Real magnification: fov' = 2 atan(tan(fov/2) / zoom)
+                double half = baseFov * 0.5 * GameMath.DEG2RAD;
+                int fov = (int)Math.Round(2 * Math.Atan(Math.Tan(half) / CurrentZoom) * GameMath.RAD2DEG);
+                fov = GameMath.Clamp(fov, 1, baseFov);
+                if (fov != lastFov) { capi.Settings.Int[FovKey] = fov; lastFov = fov; }
+
+                int sens = Math.Max(1, (int)Math.Round(baseSens / CurrentZoom));
+                if (sens != lastSens) { capi.Settings.Int[SensKey] = sens; lastSens = sens; }
+            }
+            else
+            {
+                CurrentZoom = 1f;
+                Restore();
+            }
+
+            SetWalk(target, adsMoveMult);
+            return changed;
+        }
+
+        /// <summary>Immediately drops ADS and restores everything (slot change, death, leave world, dispose).</summary>
+        public void Reset()
+        {
+            T = 0f;
+            Target = false;
+            CurrentZoom = 1f;
+            Restore();
+            SetWalk(false, 1f);
+        }
+
+        private void SetWalk(bool on, float mult)
+        {
+            var ent = capi.World?.Player?.Entity;
+            if (ent == null) return;
+            if (on && Math.Abs(mult - 1f) > 1e-4f)
+            {
+                if (walkApplied && Math.Abs(walkMult - mult) < 1e-4f) return;
+                ent.Stats.Set("walkspeed", FirearmServer.StatAds, mult - 1f, false);
+                walkApplied = true;
+                walkMult = mult;
+            }
+            else if (walkApplied)
+            {
+                ent.Stats.Remove("walkspeed", FirearmServer.StatAds);
+                walkApplied = false;
+            }
+        }
+
+        private void Capture()
+        {
+            if (captured) return;
+            baseFov = capi.Settings.Int[FovKey];
+            baseSens = capi.Settings.Int[SensKey];
+            if (baseFov <= 0) baseFov = 70;
+            if (baseSens <= 0) baseSens = 50;
+            captured = true;
+            lastFov = baseFov;
+            lastSens = baseSens;
+            WriteRestoreFile();
+        }
+
+        private void Restore()
+        {
+            if (!captured) return;
+            captured = false;
+            if (capi.Settings.Int[FovKey] != baseFov) capi.Settings.Int[FovKey] = baseFov;
+            if (capi.Settings.Int[SensKey] != baseSens) capi.Settings.Int[SensKey] = baseSens;
+            lastFov = lastSens = -1;
+            DeleteRestoreFile();
+        }
+
+        private void WriteRestoreFile()
+        {
+            if (restorePath == null) return;
+            try { File.WriteAllText(restorePath, JsonConvert.SerializeObject(new RestoreFile { Fov = baseFov, Sens = baseSens })); }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Could not write {0}: {1}", restorePath, e.Message); }
+        }
+
+        private void DeleteRestoreFile()
+        {
+            if (restorePath == null) return;
+            try { if (File.Exists(restorePath)) File.Delete(restorePath); }
+            catch (Exception) { /* harmless: it is re-checked at the next start */ }
+        }
+
+        /// <summary>The previous session ended while zoomed: put the user's real FOV / sensitivity back.</summary>
+        private void RecoverFromCrash()
+        {
+            if (restorePath == null || !File.Exists(restorePath)) return;
+            try
+            {
+                RestoreFile f = JsonConvert.DeserializeObject<RestoreFile>(File.ReadAllText(restorePath));
+                if (f != null && f.Fov > 0) capi.Settings.Int[FovKey] = f.Fov;
+                if (f != null && f.Sens > 0) capi.Settings.Int[SensKey] = f.Sens;
+                capi.Logger.Notification("[ModernArsenal] Restored field of view / mouse sensitivity left over from an interrupted aim.");
+            }
+            catch (Exception e)
+            {
+                capi.Logger.Warning("[ModernArsenal] Bad ADS restore file, ignoring: {0}", e.Message);
+            }
+            DeleteRestoreFile();
+        }
+    }
+}

@@ -1,0 +1,103 @@
+{
+	"code": "attachment-suppressor",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/attachment/suppressor"
+	},
+	"attributes": {
+		"attachment": {
+			"slot": "muzzle",
+			"compatible": [
+				"pistol",
+				"smg",
+				"rifle",
+				"sniper"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 1,
+			"adsSpreadMult": 1,
+			"recoilMult": 1,
+			"magMult": 1,
+			"noiseMult": 0.3,
+			"damageMult": 0.92,
+			"rangeMult": 0.85,
+			"adsTimeMult": 1,
+			"suppressed": true,
+			"laser": false
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 170,
+			"y": -22,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.157,
+			"y": 0,
+			"z": 0
+		},
+		"scale": 5.488
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.209,
+			"y": -0.028,
+			"z": 0.056
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.157,
+			"y": 0,
+			"z": 0
+		},
+		"scale": 1.377
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.157,
+			"y": 0,
+			"z": 0.041
+		},
+		"scale": 2.6
+	},
+	"textures": {
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"supp": {
+			"base": "modernarsenal:item/attachment/suppressor"
+		},
+		"knurled": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		}
+	}
+}

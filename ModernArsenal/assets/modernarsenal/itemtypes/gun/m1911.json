@@ -1,0 +1,157 @@
+{
+	"code": "gun-m1911",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 800,
+	"shape": {
+		"base": "modernarsenal:item/gun/m1911"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "pistol",
+			"caliber": "45acp",
+			"damage": 6,
+			"pellets": 1,
+			"headshotMult": 1.6,
+			"penetration": 0,
+			"rpm": 400,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 7,
+			"reloadTime": 1.6,
+			"reloadType": "mag",
+			"hipSpread": 2.5,
+			"adsSpread": 0.6,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 1.6,
+			"recoilYaw": 0.5,
+			"falloffStart": 20,
+			"range": 50,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.25,
+			"adsTime": 0.15,
+			"adsMoveSpeedMult": 0.8,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 32,
+			"reliability": 1,
+			"attachmentSlots": [
+				"muzzle",
+				"magazine",
+				"underbarrel"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/m1911-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-pistol",
+				"reload": "modernarsenal:sounds/weapon/reload-pistol",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.314,
+				"adsY": 0.602,
+				"adsZ": 1.143,
+				"adsRotX": 5.05,
+				"adsRotY": -0.15,
+				"adsRotZ": -1.31
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.211,
+			"y": 0.154,
+			"z": 0.498
+		},
+		"scale": 3.743
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.222,
+			"y": -0.287,
+			"z": -0.777
+		},
+		"rotation": {
+			"x": 175.71,
+			"y": 172.23,
+			"z": 89.92
+		},
+		"origin": {
+			"x": 0.094,
+			"y": 0.189,
+			"z": 0.5
+		},
+		"scale": 0.66
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.211,
+			"y": 0.154,
+			"z": 0.534
+		},
+		"scale": 3.6
+	},
+	"textures": {
+		"steelworn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"blackpaint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
+		},
+		"walnut": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/m1911/detail"
+		}
+	}
+}

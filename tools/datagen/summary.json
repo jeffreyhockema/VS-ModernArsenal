@@ -1,0 +1,177 @@
+{
+ "gunCost": {
+  "m1911": {
+   "metal": "iron",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "Br,MG"
+  },
+  "m9": {
+   "metal": "iron",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "BrM,_G_"
+  },
+  "deagle": {
+   "metal": "steel",
+   "cost": {
+    "barrelheavy": 1,
+    "receiversmall": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "Hr,MG"
+  },
+  "mp5": {
+   "metal": "iron",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "BrS,_MG"
+  },
+  "ump45": {
+   "metal": "iron",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "BrS,GM_"
+  },
+  "m4a1": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "LRS,_MG"
+  },
+  "ak47": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "LRS,GMP"
+  },
+  "scarh": {
+   "metal": "steel",
+   "cost": {
+    "barrelheavy": 1,
+    "receiverlarge": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "HRS,_MG"
+  },
+  "r870": {
+   "metal": "iron",
+   "cost": {
+    "barrellong": 2,
+    "receiversmall": 1,
+    "mechanism": 1,
+    "stock": 1
+   },
+   "pattern": "LLr,_MS"
+  },
+  "spas12": {
+   "metal": "iron",
+   "cost": {
+    "barrellong": 2,
+    "receiversmall": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "LrS,LMG"
+  },
+  "m40a3": {
+   "metal": "steel",
+   "cost": {
+    "barrelheavy": 1,
+    "receiverlarge": 1,
+    "stock": 1,
+    "lens": 1,
+    "grip": 1,
+    "mechanism": 1
+   },
+   "pattern": "HRS,NGM"
+  },
+  "barrett": {
+   "metal": "steel",
+   "cost": {
+    "barrelheavy": 2,
+    "stock": 1,
+    "lens": 1,
+    "receiverlarge": 1,
+    "grip": 1,
+    "mechanism": 1
+   },
+   "pattern": "HHS,NRG,_M_"
+  },
+  "m249": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "barrelheavy": 1,
+    "stock": 1,
+    "receiverlarge": 2,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "LHS,RMG,_R_"
+  },
+  "rpg7": {
+   "metal": "steel",
+   "cost": {
+    "launchtube": 1,
+    "stock": 1,
+    "receiverlarge": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "T_S,RMG"
+  }
+ },
+ "SMITHVOX": {
+  "barrelshort": 32,
+  "barrellong": 27,
+  "barrelheavy": 30,
+  "receiversmall": 32,
+  "receiverlarge": 34,
+  "mechanism": 30,
+  "launchtube": 33
+ },
+ "ammo": {
+  "556": "MLP,_P_",
+  "9mm": "MLP",
+  "45acp": "PLM",
+  "50ae": "MP,LP",
+  "762x39": "MLP,__P",
+  "762x51": "MLP,PP_",
+  "12ga": "PLP,FMF",
+  "50bmg": "MML,PPP",
+  "rocket": "PIP,_S_,P_P"
+ }
+}

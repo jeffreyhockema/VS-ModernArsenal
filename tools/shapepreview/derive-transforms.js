@@ -1,0 +1,169 @@
+// Derives every item transform of the mod from the real VS render math (vsemu.js) instead of guessing.
+// Writes the SOURCE files that tools/merge/merge-transforms.js copies into the item JSON:
+//   - ModernArsenal/assets/modernarsenal/config/mountpoints/<gun>.json : transforms, holdAnimation, viewModel, view (FX frames)
+//   - docs/transforms-misc.json                                        : attachments, ammo, grenades, gun parts, gun kit
+// Usage:  node tools/shapepreview/derive-transforms.js            (dry run: prints a summary)
+//         node tools/shapepreview/derive-transforms.js --write    (writes the files, then run tools/merge/merge-transforms.js)
+// Tune the pose parameters in CAT / MISC below and re-run; check the result with emu-render.js.
+'use strict';
+const fs = require('fs'), path = require('path');
+const E = require('./vsemu.js'), S = require('./solve-transforms.js');
+const M = E.M, D2R = E.D2R;
+const A = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal');
+const r3 = v => Math.round(v * 1000) / 1000;
+
+// ------------------------------------------------------------------ guns
+const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7'];
+// hold: player animation (driven by code, see MAItemFirearm/FirearmClient). It must persist (shape animation onAnimationEnd
+//   Repeat/Hold): e.g. "axeready" has onAnimationEnd EaseOut, so it fades out after one 2 s cycle and the gun would pulse.
+//   holdinglanternrighthand (single static keyframe, Repeat) is the only vanilla pose with the FP right hand in the lower right.
+// scale: 0.5 = true size (shapes are 32 u = 1 m)
+// hip: world pose in first person (yaw toward the screen centre, muzzle pitch), off: grip offset from the hand (FP world, blocks)
+// adsDist: distance eye -> rear sight while aiming (blocks); sightH: sight line height above the optic mount (shape units)
+// guiFill: fraction of the 48 px slot the icon spans; ground: groundTransform scale (VS multiplies it by 0.2)
+const CAT = {
+  pistol: { hold: 'holdinglanternrighthand', scale: 0.66, hip: { yaw: 5, pitch: 2 }, off: [0.02, 0.05, 0.0], adsDist: 0.36, sightH: 0.6, guiFill: 0.86, ground: 3.6 },
+  smg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, ground: 2.6 },
+  rifle: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, ground: 2.5 },
+  shotgun: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.26, sightH: 0.6, guiFill: 0.95, ground: 2.5 },
+  sniper: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.3, sightH: 1.5, guiFill: 0.97, ground: 2.4 },
+  lmg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.0, guiFill: 0.95, ground: 2.4 },
+  launcher: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.2, guiFill: 0.97, ground: 2.4 },
+};
+const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
+const VMCFG = JSON.parse(fs.readFileSync(path.join(A, 'config/viewmodel.json'), 'utf8'));
+
+function readJson(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }
+function gunMesh(id) {
+  const item = readJson(path.join(A, 'itemtypes/gun', id + '.json'));
+  const tex = {}; for (const [k, v] of Object.entries(item.textures || {})) tex[k] = v.base || v;
+  return { item, tris: E.tesselate(E.loadShape('modernarsenal:item/gun/' + id), { textures: tex, domain: 'modernarsenal' }) };
+}
+function gripPoint(tris) {
+  for (const n of GRIP_ELEMS) {
+    const sel = tris.filter(t => t.name === n); if (!sel.length) continue;
+    const b = E.bounds(sel); return [(b.lo[0] + b.hi[0]) / 2, b.lo[1] + (b.hi[1] - b.lo[1]) * 0.65, (b.lo[2] + b.hi[2]) / 2];
+  }
+  throw new Error('no grip element');
+}
+/** tpHandTransform with an explicit origin (pivot) and a different pinned point (ADS: the rear sight). */
+function solvePinned({ hold, origin, pin, worldRot, scale, target }) {
+  const pose = E.seraphPose(E.fpAnims(hold, null));
+  const mm = E.playerModelMat({ fp: true, follow: 1 });
+  const MA = M.mul(mm, pose.mats.ItemAnchor);
+  const ap = pose.elems.ItemAnchor.attachmentpoints.find(a => a.code === 'RightHand');
+  const apPos = [+ap.posX / 16, +ap.posY / 16, +ap.posZ / 16], apRot = [+ap.rotationX, +ap.rotationY, +ap.rotationZ];
+  const rotOnly = m => { const q = m.slice(); q[12] = q[13] = q[14] = 0; return q; };
+  const Rl = M.mul(S.inv(rotOnly(MA)), worldRot);
+  const eul = S.eulerXYZ(Rl);
+  const r = [0, 1, 2].map(i => { let a = eul[i] - apRot[i]; a = ((a + 180) % 360 + 360) % 360 - 180; return Math.round(a * 100) / 100; });
+  // W*pin = MA*(o + s*(ap + t + R*(pin - o)))  ->  t = (MA^-1*target - o)/s - ap - R*(pin - o)
+  const Rm = M.RXYZ(M.ident(), (r[0] + apRot[0]) * D2R, (r[1] + apRot[1]) * D2R, (r[2] + apRot[2]) * D2R);
+  const q = M.pt(S.inv(MA), target);
+  const d = M.dir(Rm, [pin[0] - origin[0], pin[1] - origin[1], pin[2] - origin[2]]);
+  const t = [0, 1, 2].map(i => r3((q[i] - origin[i]) / scale - apPos[i] - d[i]));
+  return { translation: { x: t[0], y: t[1], z: t[2] }, rotation: { x: r[0], y: r[1], z: r[2] }, origin: { x: r3(origin[0]), y: r3(origin[1]), z: r3(origin[2]) }, scale };
+}
+/** 3x4 matrix (row-major, 12 numbers) mapping SHAPE units -> eye space (right, up, forward), blocks. */
+function eyeMatrix(itemMat, eyeY) {
+  const S16 = M.S(M.ident(), 1 / 16, 1 / 16, 1 / 16);
+  const W = M.mul(itemMat, S16);
+  // world (yaw 0, level): right = -X, up = +Y - eyeY, forward = +Z
+  const E2 = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -eyeY, 0, 1];
+  const m = M.mul(E2, W);
+  return [m[0], m[4], m[8], m[12], m[1], m[5], m[9], m[13], m[2], m[6], m[10], m[14]].map(v => Math.round(v * 10000) / 10000);
+}
+function deriveGun(id) {
+  const { item, tris } = gunMesh(id);
+  const cat = item.attributes.firearm.category, C = CAT[cat];
+  const mp = readJson(path.join(A, 'config/mountpoints', id + '.json'));
+  const grip = gripPoint(tris); // tesselate() output is already in block units (shape/16)
+  const eyeY = E.seraph().eyeHeight;
+  // ---- hip: grip pinned to the hand (+ small offset), muzzle forward, slight inward yaw
+  const tp = S.solveHand({ ready: C.hold, grip, worldRot: S.gunWorldRot(C.hip), scale: C.scale, worldOffset: [-C.off[0], C.off[1], C.off[2]] });
+  // ---- ADS: sight point on the view axis at adsDist, bore parallel to the view. Sight point = the per-gun "sight" of
+  //      config/viewmodel.json (iron-sight post tip / scope axis, shape units) when present, else optic mount + sightH.
+  const vmGun = (VMCFG.guns || {})[id] || {};
+  const sight = vmGun.sight ? vmGun.sight.map(v => v / 16) : [mp.optic[0] / 16, (mp.optic[1] + C.sightH) / 16, mp.optic[2] / 16];
+  const ads = solvePinned({ hold: C.hold, origin: grip, pin: sight, worldRot: S.gunWorldRot({ yaw: 0, pitch: 0 }), scale: C.scale, target: [0, eyeY, C.adsDist] });
+  const dE = (a, b) => { let d = a - b; d = ((d + 180) % 360 + 360) % 360 - 180; return Math.round(d * 100) / 100; };
+  const vm = Object.assign({}, item.attributes.firearm.viewModel || {}, {
+    adsX: r3(ads.translation.x - tp.translation.x), adsY: r3(ads.translation.y - tp.translation.y), adsZ: r3(ads.translation.z - tp.translation.z),
+    adsRotX: dE(ads.rotation.x, tp.rotation.x), adsRotY: dE(ads.rotation.y, tp.rotation.y), adsRotZ: dE(ads.rotation.z, tp.rotation.z),
+  });
+  // ---- GUI / ground
+  const gui = S.solveGui(tris, { tiltX: -8, tiltY: -18, fill: C.guiFill });
+  const ground = S.solveGround(tris, { size: C.ground });
+  // ---- FX frames (MountPoints.cs): shape units -> eye space, first person hip / ADS, third person (body yaw, no pitch)
+  const fpPose = E.seraphPose(E.fpAnims(C.hold, null)), mmFp = E.playerModelMat({ fp: true, follow: 1 });
+  const tpPose = E.seraphPose(E.tpAnims(C.hold, null)), mmTp = E.playerModelMat({ fp: false });
+  const view = {
+    _note: 'Generated by tools/shapepreview/derive-transforms.js. 3x4 row-major matrices: shape units -> eye space (right, up, forward) in blocks; fp* are in the first-person hand-FOV frame.',
+    fpHip: eyeMatrix(E.heldItemMatrix(mmFp, fpPose, tp), eyeY),
+    fpAds: eyeMatrix(E.heldItemMatrix(mmFp, fpPose, ads), eyeY),
+    tp: eyeMatrix(E.heldItemMatrix(mmTp, tpPose, tp), eyeY),
+  };
+  return { id, cat, C, mp, gui, tp, ground, ads, vm, view, grip };
+}
+
+// ------------------------------------------------------------------ misc items (helditemready pose, small items in the palm)
+// key = shape path under item/; gui: 'iso' (3/4 like a block icon) or 'side'; size: max dimension in hand, blocks;
+// rot: world rotation in hand (yaw/pitch/roll on top of "model +X forward"); off: FP world offset from the hand
+const MISC = {
+  'item/attachment/reddot': { gui: 'iso', size: 0.16, ground: 3.2 },
+  'item/attachment/acog': { gui: 'iso', size: 0.2, ground: 3.0 },
+  'item/attachment/scope': { gui: 'side', size: 0.34, ground: 2.6 },
+  'item/attachment/suppressor': { gui: 'side', size: 0.24, ground: 2.6 },
+  'item/attachment/extmag': { gui: 'side', size: 0.22, ground: 2.8 },
+  'item/attachment/foregrip': { gui: 'side', size: 0.14, ground: 3.2 },
+  'item/attachment/laser': { gui: 'iso', size: 0.14, ground: 3.2 },
+  'item/ammo/9mm': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/45acp': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/50ae': { gui: 'iso', size: 0.13, ground: 6 },
+  'item/ammo/556': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x39': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x51': { gui: 'iso', size: 0.15, ground: 6 },
+  'item/ammo/12ga': { gui: 'iso', size: 0.15, ground: 6 }, 'item/ammo/50bmg': { gui: 'iso', size: 0.17, ground: 6 }, 'item/ammo/rocket': { gui: 'side', size: 0.5, ground: 2.6 },
+  'item/grenade/frag': { gui: 'iso', size: 0.12, ground: 5 }, 'item/grenade/flash': { gui: 'iso', size: 0.13, ground: 5 },
+  'item/gunpart/barrelshort': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/barrellong': { gui: 'side', size: 0.42, ground: 2.6 }, 'item/gunpart/barrelheavy': { gui: 'side', size: 0.46, ground: 2.6 },
+  'item/gunpart/receiversmall': { gui: 'side', size: 0.28, ground: 3 }, 'item/gunpart/receiverlarge': { gui: 'side', size: 0.36, ground: 2.8 }, 'item/gunpart/mechanism': { gui: 'iso', size: 0.2, ground: 3 },
+  'item/gunpart/stock': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/grip': { gui: 'side', size: 0.15, ground: 3.4 }, 'item/gunpart/launchtube': { gui: 'side', size: 0.5, ground: 2.6 },
+  'item/gunpart/lens': { gui: 'iso', size: 0.12, ground: 3.6 }, 'item/gunkit': { gui: 'iso', size: 0.26, ground: 3 },
+};
+function deriveMisc(key, cfg) {
+  const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });
+  const b = E.bounds(tris);
+  const c = [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2);
+  const dim = Math.max(...[0, 1, 2].map(i => b.hi[i] - b.lo[i]));
+  const scale = r3(1.8 * cfg.size / dim); // in-hand size: 1.8x life size, comparable to vanilla small items
+  const gui = cfg.gui === 'iso'
+    ? S.solveGui(tris, { tiltX: -22, tiltY: -40, fill: 0.78 })
+    : S.solveGui(tris, { tiltX: -10, tiltY: -22, fill: 0.92 });
+  // hand: default "helditemready"; the item is held up in the palm, turned toward the camera, raised into view
+  const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: [0.08, 0.12, 0.06] });
+  const ground = S.solveGround(tris, { size: cfg.ground });
+  // long items lie on their side; boxes/rounds stand upright on the ground
+  if (cfg.gui === 'iso') { ground.rotation = { x: 0, y: 0, z: 0 }; ground.origin = { x: r3(c[0]), y: r3(b.lo[1]), z: r3(c[2]) }; }
+  return { bbox: { min: b.lo.map(v => r3(v * 16)), max: b.hi.map(v => r3(v * 16)) }, guiTransform: gui, tpHandTransform: tp, groundTransform: ground };
+}
+
+function main() {
+  const write = process.argv.includes('--write');
+  const guns = GUNS.map(deriveGun);
+  for (const g of guns) {
+    console.log(g.id.padEnd(8), g.cat.padEnd(8), 'hold', g.C.hold.padEnd(24), 'tp', JSON.stringify(g.tp), '\n         ads', JSON.stringify(g.vm), '\n         gui', JSON.stringify(g.gui));
+    if (!write) continue;
+    const p = path.join(A, 'config/mountpoints', g.id + '.json');
+    const mp = g.mp;
+    mp.transforms = { guiTransform: g.gui, tpHandTransform: g.tp, groundTransform: g.ground };
+    mp.holdAnimation = g.C.hold;
+    mp.viewModel = g.vm;
+    mp.view = g.view;
+    fs.writeFileSync(p, JSON.stringify(mp, null, 1) + '\n');
+  }
+  const miscOut = { _note: 'Generated by tools/shapepreview/derive-transforms.js from the VS render math (tools/shapepreview/vsemu.js). Do not hand-edit: change MISC in that script and re-run with --write, then tools/merge/merge-transforms.js. Shapes use 32 units = 1 m. bbox is in shape units.' };
+  for (const [k, cfg] of Object.entries(MISC)) miscOut[k] = deriveMisc(k, cfg);
+  console.log('misc items:', Object.keys(MISC).length);
+  if (write) {
+    fs.writeFileSync(path.join(E.ROOT, 'docs/transforms-misc.json'), JSON.stringify(miscOut, null, 1) + '\n');
+    console.log('written: config/mountpoints/*.json, docs/transforms-misc.json -> now run: node tools/merge/merge-transforms.js');
+  }
+}
+if (require.main === module) main();
+module.exports = { deriveGun, deriveMisc, CAT, MISC, GUNS };

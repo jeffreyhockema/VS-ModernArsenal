@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "II,MI",
+	"ingredients": {
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-iron"
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-extmag",
+		"quantity": 1
+	}
+}

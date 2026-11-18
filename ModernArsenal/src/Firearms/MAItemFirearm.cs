@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Config;
+using Vintagestory.API.Util;
+using ModernArsenal.Firearms.Client;
+using ModernArsenal.Gunsmith;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms
+{
+    /// <summary>
+    /// Item class of every gun ("MAItemFirearm"). Gameplay lives in FirearmClient (input/prediction) and FirearmServer
+    /// (authority); this class suppresses vanilla held-item behaviour, renders the view model and builds the tooltip.
+    /// </summary>
+    public class MAItemFirearm : Item
+    {
+        private WorldInteraction[] interactions;
+        private static bool rendererFailed;
+        /// <summary>Called when a client session starts so one failure does not disable attachment visuals for later worlds.</summary>
+        public static void ResetRendererFailed() => rendererFailed = false;
+
+        public FirearmProps Props => FirearmProps.FromCollectible(this);
+
+        public override void OnLoaded(ICoreAPI api)
+        {
+            base.OnLoaded(api);
+            if (api.Side != EnumAppSide.Client) return;
+            interactions = new[]
+            {
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-fire", MouseButton = EnumMouseButton.Left },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-ads", MouseButton = EnumMouseButton.Right },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-reload", HotKeyCode = FirearmClient.HotkeyReload, MouseButton = EnumMouseButton.None },
+                new WorldInteraction { ActionLangCode = "modernarsenal:heldhelp-firemode", HotKeyCode = FirearmClient.HotkeyFireMode, MouseButton = EnumMouseButton.None },
+            };
+        }
+
+        public override void OnUnloaded(ICoreAPI api)
+        {
+            if (api.Side == EnumAppSide.Client) EmptyLauncherMesh.Dispose();
+            base.OnUnloaded(api);
+        }
+
+        // ------------------------------------------------------------------ vanilla suppression
+        // Firing and ADS are driven by FirearmClient from the raw mouse state. These overrides make sure vanilla does nothing:
+        // no swing/attack, no block breaking (PreventDefault + OnBlockBreaking), no "interactstatic" use animation.
+        // Base OnHeldAttackStep/Cancel return false, which would end the use immediately, so Step/Cancel return true.
+
+        public override void OnHeldAttackStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, ref EnumHandHandling handling)
+        {
+            handling = EnumHandHandling.PreventDefault;
+        }
+
+        public override bool OnHeldAttackStep(float secondsPassed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSelection, EntitySelection entitySel) => true;
+
+        public override bool OnHeldAttackCancel(float secondsPassed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSelection, EntitySelection entitySel, EnumItemUseCancelReason cancelReason) => true;
+
+        public override void OnHeldAttackStop(float secondsPassed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSelection, EntitySelection entitySel) { }
+
+        public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
+        {
+            // Sneak + RMB on a block/entity: leave it NotHandled so vanilla uses the block or entity (doors, chests, traders, the
+            // gunsmith bench). Otherwise RMB is ADS, which is read from the raw mouse state.
+            if (byEntity.Controls.ShiftKey && (blockSel != null || entitySel != null)) return;
+            handling = EnumHandHandling.PreventDefault;
+        }
+
+        public override bool OnHeldInteractStep(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel) => true;
+
+        public override bool OnHeldInteractCancel(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, EnumItemUseCancelReason cancelReason) => true;
+
+        public override void OnHeldInteractStop(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel) { }
+
+        /// <summary>
+        /// Optional attributes.firearm.aimAnimation (e.g. "bowaim"): a vanilla player animation played while aiming (started by the
+        /// server on the ADS packet, so everyone sees it). Off by default: vanilla aim animations also drive the first-person arms
+        /// ("-fp" variants) and the ItemAnchor, which would twist the view model; enable per gun after checking it in game.
+        /// </summary>
+        public static string AimAnimationOf(CollectibleObject gun)
+        {
+            var j = gun?.Attributes?["firearm"]?["aimAnimation"];
+            return j != null && j.Exists ? j.AsString(null) : null;
+        }
+
+        public override float OnBlockBreaking(IPlayer player, BlockSelection blockSel, ItemSlot itemslot, float remainingResistance, float dt, int counter)
+            => remainingResistance;
+
+        public override string GetHeldTpUseAnimation(ItemSlot activeHotbarSlot, Entity forEntity) => null;
+
+        // Vanilla held-ready / held-idle animations are disabled: EntityPlayer.HandleHandAnimations stops them whenever LMB or RMB
+        // is down (StartHeldHitAnim/StartHeldUseAnim call StopHeldReadyAnim), which would drop the hand - and the gun, which
+        // tpHandTransform poses relative to that hand - every time the player fires or aims. FirearmServer/FirearmClient keep
+        // FirearmProps.HoldAnimation running instead. (The default HeldRightReadyAnimation would be "helditemready".)
+        public override string GetHeldReadyAnimation(ItemSlot activeHotbarSlot, Entity forEntity, EnumHand hand) => null;
+
+        public override string GetHeldTpIdleAnimation(ItemSlot activeHotbarSlot, Entity forEntity, EnumHand hand) => null;
+
+        public override string GetHeldTpHitAnimation(ItemSlot slot, Entity byEntity) => null;
+
+        public override WorldInteraction[] GetHeldInteractionHelp(ItemSlot inSlot)
+        {
+            return interactions == null ? base.GetHeldInteractionHelp(inSlot) : interactions.Append(base.GetHeldInteractionHelp(inSlot));
+        }
+
+        // ------------------------------------------------------------------ rendering
+
+        public override void OnBeforeRender(ICoreClientAPI capi, ItemStack itemstack, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo)
+        {
+            // 1. Composite gun + attachments mesh (GUNSMITH). Guarded so a renderer bug can never break item rendering.
+            if (!rendererFailed)
+            {
+                try { AttachmentRenderer.ApplyToRender(capi, itemstack, target, ref renderinfo); }
+                catch (Exception e)
+                {
+                    rendererFailed = true;
+                    capi.Logger.Error("[ModernArsenal] AttachmentRenderer.ApplyToRender failed, attachment visuals disabled: {0}", e);
+                }
+            }
+
+            // 2. Launchers: hide the warhead when unloaded (only when no attachment mesh replaced the model).
+            if (Props.HasProjectile && GunStackUtil.GetAmmo(itemstack) <= 0 && !AttachmentUtil.HasAnyAttachment(itemstack))
+            {
+                MultiTextureMeshRef empty = EmptyLauncherMesh.Get(capi, this);
+                if (empty != null) renderinfo.ModelRef = empty;
+            }
+
+            // 3. Local first-person gun. Normally drawn by the custom view-model renderer (Client/ViewModel/ViewModelRenderer: own
+            //    FOV, CoD placement, sway/bob, animated parts), so the vanilla held item is hidden here (EntityShapeRenderer.RenderItem
+            //    skips a null ModelRef). Legacy path (immersive first person, mesh failure): offsets on the vanilla held item.
+            FirearmClient fc = FirearmClient.Instance;
+            if (fc != null && fc.IsLocalFirstPersonGun(itemstack, target, renderinfo))
+            {
+                if (fc.ViewModelActive || fc.HideHeldGun) { renderinfo.ModelRef = null; return; }
+                fc.ApplyViewModel(ref renderinfo);
+            }
+        }
+
+        // ------------------------------------------------------------------ tooltip
+
+        public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
+        {
+            base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
+            ItemStack stack = inSlot?.Itemstack;
+            if (stack == null) return;
+
+            FirearmProps p = FirearmProps.FromStack(stack);
+            if (!p.Valid) return;
+            FirearmStats s = FirearmStats.Compute(stack, world);
+            CultureInfo ci = CultureInfo.InvariantCulture;
+            string L(string key, params object[] args) => Lang.Get("modernarsenal:" + key, args);
+
+            string catKey = "modernarsenal:gun-category-" + p.Category;
+            string cat = Lang.Get(catKey);
+            dsc.AppendLine(L("tooltip-category", cat == catKey ? p.Category : cat));
+            dsc.AppendLine(L("tooltip-caliber", FirearmClient.CaliberName(p.Caliber)));
+
+            if (GunStackUtil.IsBroken(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-broken") + "</font>");
+            else if (GunStackUtil.IsJammed(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-jammed") + "</font>");
+
+            dsc.AppendLine(L("tooltip-loaded", GunStackUtil.GetAmmo(stack), s.MagSize));
+
+            if (p.HasProjectile)
+            {
+                dsc.AppendLine(L("tooltip-launcher", s.Damage.ToString("0.#", ci)));
+            }
+            else
+            {
+                string dmg = s.Damage.ToString("0.#", ci);
+                dsc.AppendLine(p.Pellets > 1 ? L("tooltip-damage-pellets", dmg, p.Pellets) : L("tooltip-damage", dmg));
+                dsc.AppendLine(L("tooltip-range", s.FalloffStart.ToString("0", ci), s.Range.ToString("0", ci)));
+                if (p.Penetration > 0) dsc.AppendLine(L("tooltip-penetration", p.Penetration));
+                if (s.HeadshotMult > 1.001f) dsc.AppendLine(L("tooltip-headshot", s.HeadshotMult.ToString("0.0#", ci)));
+            }
+
+            dsc.AppendLine(L("tooltip-rpm", s.Rpm.ToString("0", ci)));
+            var modes = new List<string>();
+            foreach (string m in p.FireModes) modes.Add(Lang.Get("modernarsenal:firemode-" + m));
+            dsc.AppendLine(L("tooltip-modes", string.Join(", ", modes)));
+            dsc.AppendLine(p.ReloadsSingly ? L("tooltip-reload-shell", s.ReloadTime.ToString("0.0#", ci)) : L("tooltip-reload", s.ReloadTime.ToString("0.0#", ci)));
+            dsc.AppendLine(L("tooltip-spread", s.HipSpread.ToString("0.0#", ci), s.AdsSpread.ToString("0.0#", ci)));
+            dsc.AppendLine(L("tooltip-recoil", s.RecoilPitch.ToString("0.0#", ci)));
+            dsc.AppendLine(L("tooltip-zoom", s.AdsZoom.ToString("0.0#", ci)));
+            if (s.Suppressed) dsc.AppendLine(L("tooltip-suppressed"));
+
+            // Installed attachments
+            if (p.AttachmentSlots.Length > 0)
+            {
+                bool any = false;
+                var sb = new StringBuilder();
+                foreach (string slot in ArsenalAttr.Slots)
+                {
+                    ItemStack att = AttachmentUtil.GetAttachment(stack, slot, world);
+                    if (att == null) continue;
+                    any = true;
+                    sb.AppendLine("  " + L("tooltip-attachment-line", L("attach-slot-" + slot), att.GetName()));
+                }
+                dsc.AppendLine(any ? L("tooltip-attachments") : L("tooltip-noattachments"));
+                if (any) dsc.Append(sb);
+            }
+        }
+    }
+}

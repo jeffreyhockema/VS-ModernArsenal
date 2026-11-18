@@ -1,0 +1,32 @@
+{
+	"ingredientPattern": "T_S,RMG",
+	"ingredients": {
+		"T": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-launchtube-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiverlarge-steel"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-rpg7",
+		"quantity": 1
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "QGQ",
+	"ingredients": {
+		"Q": {
+			"type": "item",
+			"code": "game:clearquartz"
+		},
+		"G": {
+			"type": "block",
+			"code": "game:glass-plain"
+		}
+	},
+	"width": 3,
+	"height": 1,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-lens",
+		"quantity": 2
+	}
+}

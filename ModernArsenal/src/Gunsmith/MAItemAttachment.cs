@@ -1,0 +1,57 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using ModernArsenal.Shared;
+using Vintagestory.API.Common;
+using Vintagestory.API.Config;
+
+namespace ModernArsenal.Gunsmith
+{
+    /// <summary>Gun attachment: tooltip lists slot, compatible categories and modifiers.</summary>
+    public class MAItemAttachment : Item
+    {
+        internal const string Good = "#7fd35f";
+        internal const string Bad = "#e0624f";
+
+        public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
+        {
+            base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
+            AttachmentProps p = AttachmentProps.FromCollectible(this);
+            if (!p.Valid) return;
+
+            dsc.AppendLine();
+            dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-slot", Lang.Get("modernarsenal:attach-slot-" + p.Slot)));
+
+            if (p.Compatible != null && p.Compatible.Length > 0)
+            {
+                var names = new List<string>();
+                foreach (string c in p.Compatible) names.Add(Lang.Get("modernarsenal:gun-category-" + c));
+                dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-compat", string.Join(", ", names)));
+            }
+
+            if (p.HasAdsZoom) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-zoom", p.AdsZoom.ToString("0.#", CultureInfo.InvariantCulture)));
+            if (p.ScopeOverlay) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-overlay"));
+            if (p.Suppressed) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-suppressed"));
+            if (p.Laser) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-laser"));
+
+            Mod(dsc, "attach-tt-hipspread", p.HipSpreadMult, false);
+            Mod(dsc, "attach-tt-adsspread", p.AdsSpreadMult, false);
+            Mod(dsc, "attach-tt-recoil", p.RecoilMult, false);
+            Mod(dsc, "attach-tt-mag", p.MagMult, true);
+            Mod(dsc, "attach-tt-noise", p.NoiseMult, false);
+            Mod(dsc, "attach-tt-damage", p.DamageMult, true);
+            Mod(dsc, "attach-tt-range", p.RangeMult, true);
+            Mod(dsc, "attach-tt-adstime", p.AdsTimeMult, false);
+        }
+
+        private static void Mod(StringBuilder dsc, string key, float mult, bool higherIsBetter)
+        {
+            if (Math.Abs(mult - 1f) < 0.005f) return;
+            float pct = (mult - 1f) * 100f;
+            bool good = (pct > 0) == higherIsBetter;
+            string val = (pct > 0 ? "+" : "") + pct.ToString("0", CultureInfo.InvariantCulture) + "%";
+            dsc.AppendLine("<font color=\"" + (good ? Good : Bad) + "\">" + Lang.Get("modernarsenal:" + key, val) + "</font>");
+        }
+    }
+}

@@ -1,0 +1,724 @@
+{
+	"code": "ammo",
+	"class": "MAItemAmmo",
+	"variantgroups": [
+		{
+			"code": "caliber",
+			"states": [
+				"556",
+				"9mm",
+				"45acp",
+				"50ae",
+				"762x39",
+				"762x51",
+				"12ga",
+				"50bmg",
+				"rocket"
+			]
+		}
+	],
+	"maxstacksizeByType": {
+		"ammo-556": 64,
+		"ammo-9mm": 64,
+		"ammo-45acp": 64,
+		"ammo-50ae": 64,
+		"ammo-762x39": 64,
+		"ammo-762x51": 64,
+		"ammo-12ga": 32,
+		"ammo-50bmg": 32,
+		"ammo-rocket": 4
+	},
+	"shape": {
+		"base": "modernarsenal:item/ammo/{caliber}"
+	},
+	"attributesByType": {
+		"ammo-556": {
+			"ammo": {
+				"caliber": "556"
+			}
+		},
+		"ammo-9mm": {
+			"ammo": {
+				"caliber": "9mm"
+			}
+		},
+		"ammo-45acp": {
+			"ammo": {
+				"caliber": "45acp"
+			}
+		},
+		"ammo-50ae": {
+			"ammo": {
+				"caliber": "50ae"
+			}
+		},
+		"ammo-762x39": {
+			"ammo": {
+				"caliber": "762x39"
+			}
+		},
+		"ammo-762x51": {
+			"ammo": {
+				"caliber": "762x51"
+			}
+		},
+		"ammo-12ga": {
+			"ammo": {
+				"caliber": "12ga"
+			}
+		},
+		"ammo-50bmg": {
+			"ammo": {
+				"caliber": "50bmg"
+			}
+		},
+		"ammo-rocket": {
+			"ammo": {
+				"caliber": "rocket"
+			}
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransformByType": {
+		"ammo-556": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.5
+			},
+			"scale": 8.539
+		},
+		"ammo-9mm": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.5
+			},
+			"scale": 10.272
+		},
+		"ammo-45acp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.393,
+				"z": 0.5
+			},
+			"scale": 10.054
+		},
+		"ammo-50ae": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.403,
+				"z": 0.5
+			},
+			"scale": 10.134
+		},
+		"ammo-762x39": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.415,
+				"z": 0.5
+			},
+			"scale": 9.367
+		},
+		"ammo-762x51": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.5
+			},
+			"scale": 7.621
+		},
+		"ammo-12ga": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.5
+			},
+			"scale": 6.252
+		},
+		"ammo-50bmg": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.495,
+				"z": 0.5
+			},
+			"scale": 4.575
+		},
+		"ammo-rocket": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 170,
+				"y": -22,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.488,
+				"y": 0.5,
+				"z": 0.5
+			},
+			"scale": 0.947
+		}
+	},
+	"tpHandTransformByType": {
+		"ammo-556": {
+			"translation": {
+				"x": -0.35,
+				"y": -0.256,
+				"z": -0.235
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.5
+			},
+			"scale": 1.802
+		},
+		"ammo-9mm": {
+			"translation": {
+				"x": -0.302,
+				"y": -0.205,
+				"z": -0.203
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.5
+			},
+			"scale": 2.087
+		},
+		"ammo-45acp": {
+			"translation": {
+				"x": -0.278,
+				"y": -0.191,
+				"z": -0.187
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.393,
+				"z": 0.5
+			},
+			"scale": 2.266
+		},
+		"ammo-50ae": {
+			"translation": {
+				"x": -0.318,
+				"y": -0.223,
+				"z": -0.214
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.403,
+				"z": 0.5
+			},
+			"scale": 1.981
+		},
+		"ammo-762x39": {
+			"translation": {
+				"x": -0.308,
+				"y": -0.222,
+				"z": -0.207
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.415,
+				"z": 0.5
+			},
+			"scale": 2.045
+		},
+		"ammo-762x51": {
+			"translation": {
+				"x": -0.373,
+				"y": -0.279,
+				"z": -0.251
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.5
+			},
+			"scale": 1.689
+		},
+		"ammo-12ga": {
+			"translation": {
+				"x": -0.451,
+				"y": -0.338,
+				"z": -0.303
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.5
+			},
+			"scale": 1.398
+		},
+		"ammo-50bmg": {
+			"translation": {
+				"x": -0.585,
+				"y": -0.495,
+				"z": -0.393
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.495,
+				"z": 0.5
+			},
+			"scale": 1.078
+		},
+		"ammo-rocket": {
+			"translation": {
+				"x": -1.304,
+				"y": -1.137,
+				"z": -0.893
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.488,
+				"y": 0.5,
+				"z": 0.5
+			},
+			"scale": 0.474
+		}
+	},
+	"groundTransformByType": {
+		"ammo-556": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-9mm": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-45acp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-50ae": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-762x39": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-762x51": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-12ga": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-50bmg": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.5
+			},
+			"scale": 6
+		},
+		"ammo-rocket": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.488,
+				"y": 0.5,
+				"z": 0.706
+			},
+			"scale": 2.6
+		}
+	},
+	"texturesByType": {
+		"ammo-556": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"orange-tip": {
+				"base": "modernarsenal:item/gun/mat/orange-tip"
+			}
+		},
+		"ammo-9mm": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			}
+		},
+		"ammo-45acp": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"leadj": {
+				"base": "modernarsenal:item/ammo/lead"
+			}
+		},
+		"ammo-50ae": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			}
+		},
+		"ammo-762x39": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			}
+		},
+		"ammo-762x51": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			}
+		},
+		"ammo-12ga": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell"
+			}
+		},
+		"ammo-50bmg": {
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"orange-tip": {
+				"base": "modernarsenal:item/gun/mat/orange-tip"
+			}
+		},
+		"ammo-rocket": {
+			"warhead": {
+				"base": "modernarsenal:item/misc/warhead"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"band": {
+				"base": "modernarsenal:item/misc/band"
+			},
+			"metalx": {
+				"base": "modernarsenal:item/grenade/metal"
+			},
+			"orange-tip": {
+				"base": "modernarsenal:item/gun/mat/orange-tip"
+			}
+		}
+	}
+}

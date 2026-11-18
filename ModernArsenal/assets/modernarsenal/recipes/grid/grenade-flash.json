@@ -1,0 +1,28 @@
+{
+	"ingredientPattern": "_C_,XPX,_Y_",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "game:flaxtwine"
+		},
+		"X": {
+			"type": "item",
+			"code": "game:powder-sulfur"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"Y": {
+			"type": "item",
+			"code": "game:ingot-copper"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:grenade-flash",
+		"quantity": 2
+	}
+}

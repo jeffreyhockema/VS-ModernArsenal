@@ -1,0 +1,100 @@
+{
+	"code": "gunkit",
+	"class": "MAItemGunKit",
+	"maxstacksize": 1,
+	"durability": 4,
+	"shape": {
+		"base": "modernarsenal:item/gunkit"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.531,
+			"y": 0.5,
+			"z": 0.488
+		},
+		"scale": 2.431
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.725,
+			"y": -0.59,
+			"z": -0.45
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.531,
+			"y": 0.5,
+			"z": 0.488
+		},
+		"scale": 0.913
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.531,
+			"y": 0.391,
+			"z": 0.488
+		},
+		"scale": 3
+	},
+	"textures": {
+		"leather": {
+			"base": "modernarsenal:item/gun/mat/leather"
+		},
+		"cloth": {
+			"base": "modernarsenal:item/misc/cloth"
+		},
+		"wood-light": {
+			"base": "modernarsenal:item/gun/mat/wood-light"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"cardboard": {
+			"base": "modernarsenal:item/gun/mat/cardboard"
+		},
+		"orange-tip": {
+			"base": "modernarsenal:item/gun/mat/orange-tip"
+		},
+		"wood-walnut": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		}
+	}
+}

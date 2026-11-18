@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "P,L,P",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:leather-*"
+		}
+	},
+	"width": 1,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-foregrip",
+		"quantity": 1
+	}
+}

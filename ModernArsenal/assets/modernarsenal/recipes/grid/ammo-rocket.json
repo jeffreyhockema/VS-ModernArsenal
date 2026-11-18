@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "PIP,_S_,P_P",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		},
+		"S": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-rocket",
+		"quantity": 1
+	}
+}

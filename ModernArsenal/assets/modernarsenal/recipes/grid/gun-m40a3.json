@@ -1,0 +1,36 @@
+{
+	"ingredientPattern": "HRS,NGM",
+	"ingredients": {
+		"H": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelheavy-steel"
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiverlarge-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"N": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-lens"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-m40a3",
+		"quantity": 1
+	}
+}

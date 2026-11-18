@@ -1,0 +1,24 @@
+#!/bin/bash
+# Re-download the source material (untrusted data) into $SOUNDDL. Only ffmpeg ever reads these files.
+# Only .wav/.ogg/.mp3 members are extracted from archives (no executables/scripts).
+set -e
+DL="${SOUNDDL:-./sounddl}"; mkdir -p "$DL"/{oga-firearm-lib,oga-reload,oga-clipload,oga-clicks2,oga-clickclips,oga-metalwood,oga-swishes,oga-chunky,oga-muffled,oga-boompack,oga-bang,oga-impacts,freesound}
+O=https://opengameart.org/sites/default/files
+(cd "$DL/oga-firearm-lib" && curl -sLo lib.7z "$O/Prepared%20SFX%20Library.7z" && tar -xf lib.7z --include="*.wav" --include="*.csv")   # bsdtar reads 7z
+(cd "$DL/oga-reload" && for f in assaultriflereload1_0 gunreload1 shotguncock_0; do curl -sLO "$O/$f.wav"; done)
+(cd "$DL/oga-clipload" && for f in clipload1 clipload2; do curl -sLO "$O/$f.wav"; done)
+(cd "$DL/oga-clicks2" && curl -sLO "$O/equipmentclicks.wav")
+(cd "$DL/oga-clickclips" && curl -sLO "$O/Click_Clips.zip" && unzip -oq Click_Clips.zip "*.wav")
+(cd "$DL/oga-metalwood" && curl -sLO "$O/100-CC0-wood-metal-SFX.zip" && unzip -oq 100-CC0-wood-metal-SFX.zip "*.ogg")
+(cd "$DL/oga-swishes" && curl -sLO "$O/swishes.zip" && unzip -oq swishes.zip "swishes/*.wav")
+(cd "$DL/oga-chunky" && curl -sLo chunky.mp3 "$O/Chunky%20Explosion.mp3")
+(cd "$DL/oga-muffled" && curl -sLo muffled.wav "$O/NenadSimic%20-%20Muffled%20Distant%20Explosion.wav")
+(cd "$DL/oga-boompack" && curl -sLO "$O/boom_pack.zip" && unzip -oq boom_pack.zip "*.wav")
+(cd "$DL/oga-bang" && curl -sLO "$O/25-CC0-bang-sfx.zip" && unzip -oq 25-CC0-bang-sfx.zip "*.ogg")
+(cd "$DL/oga-impacts" && curl -sLO "$O/impacts.zip" && unzip -oq impacts.zip "*.wav")
+# Freesound public HQ previews: the sound page exposes https://cdn.freesound.org/previews/<..>/<id>_<..>-hq.mp3
+fs(){ u=$1; id=$2; p=$(curl -sL -A "Mozilla/5.0" "https://freesound.org/people/$u/sounds/$id/" | grep -oE 'previews/[^"]+hq\.mp3' | head -1); curl -sL "https://cdn.freesound.org/$p" -o "$DL/freesound/$id.mp3"; }
+fs MaximBomba 432141; fs nioczkus 396331; fs SecureSubset 787669; fs Zott820 370344; fs Zott820 370345; fs Krovi 613801
+fs ngphil22 233320; fs unfa 609587; fs qubodup 171106; fs FlashTrauma 398283; fs ricexzeeb 262598; fs rammbostein 263459
+fs Nox_Sound 490309; fs Kinoton 503277; fs Kodack 256912; fs nettimato 387240; fs natures.secret 685445; fs CGEffex 93837
+fs Patrick_Corra 466453; fs ryanconway 161622; fs Baelphazoar 568007; fs Baelphazoar 568008; fs CosmicEmbers 387482; fs Dpoggioli 213607

@@ -1,0 +1,28 @@
+{
+	"ingredientPattern": "PPP,IHI,P_P",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		},
+		"H": {
+			"type": "item",
+			"tags": [
+				"tool-hammer"
+			],
+			"isTool": true,
+			"toolDurabilityCost": 10
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "block",
+		"code": "modernarsenal:gunsmithbench-north",
+		"quantity": 1
+	}
+}

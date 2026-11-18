@@ -1,0 +1,112 @@
+{
+	"code": "attachment-laser",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/attachment/laser"
+	},
+	"attributes": {
+		"attachment": {
+			"slot": "underbarrel",
+			"compatible": [
+				"pistol",
+				"smg",
+				"rifle",
+				"shotgun"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 0.6,
+			"adsSpreadMult": 1,
+			"recoilMult": 1,
+			"magMult": 1,
+			"noiseMult": 1,
+			"damageMult": 1,
+			"rangeMult": 1,
+			"adsTimeMult": 1,
+			"suppressed": false,
+			"laser": true
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.002,
+			"y": -0.05,
+			"z": 0.014
+		},
+		"scale": 9.761
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.083,
+			"y": 0.007,
+			"z": 0.04
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.002,
+			"y": -0.05,
+			"z": 0.014
+		},
+		"scale": 1.581
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.002,
+			"y": -0.1,
+			"z": 0.014
+		},
+		"scale": 3.2
+	},
+	"textures": {
+		"supp": {
+			"base": "modernarsenal:item/attachment/suppressor"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/attachment/knurl"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"glass-red": {
+			"base": "modernarsenal:item/gun/mat/glass-red"
+		},
+		"glass-lens": {
+			"base": "modernarsenal:item/gun/mat/glass-lens"
+		},
+		"orange-tip": {
+			"base": "modernarsenal:item/gun/mat/orange-tip"
+		}
+	}
+}

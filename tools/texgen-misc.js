@@ -1,0 +1,132 @@
+// Detail textures for non-gun items (pure Node). Run: node tools/texgen-misc.js
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
+const TEX = path.resolve(__dirname, '..', 'ModernArsenal/assets/modernarsenal/textures');
+
+const crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc = b => { let c = 0xFFFFFFFF; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function png(w, h, rgba) {
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) { raw[y * (w * 4 + 1)] = 0; rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4); }
+  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+class Img {
+  constructor(n) { this.w = this.h = n; this.d = Buffer.alloc(n * n * 4); }
+  set(x, y, c, a = 255) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = (y * this.w + x) * 4; this.d[i] = Math.max(0, Math.min(255, c[0])); this.d[i + 1] = Math.max(0, Math.min(255, c[1])); this.d[i + 2] = Math.max(0, Math.min(255, c[2])); this.d[i + 3] = a; }
+  get(x, y) { const i = (y * this.w + x) * 4; return [this.d[i], this.d[i + 1], this.d[i + 2]]; }
+  fill(fn) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const r = fn(x, y); this.set(x, y, r.slice(0, 3), r[3] === undefined ? 255 : r[3]); } return this; }
+  shade(f) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const c = this.get(x, y), k = f(x, y); const i = (y * this.w + x) * 4; this.set(x, y, c.map(v => v + k), this.d[i + 3]); } return this; }
+  edges(hi = 30, lo = 35) { // 1px edge highlight (top/left) and dark seam (bottom/right)
+    for (let i = 0; i < this.w; i++) { this.add(i, 0, hi); this.add(0, i, hi * 0.6); this.add(i, this.h - 1, -lo); this.add(this.w - 1, i, -lo * 0.6); } return this; }
+  add(x, y, k) { const c = this.get(x, y), i = (y * this.w + x) * 4; this.set(x, y, c.map(v => v + k), this.d[i + 3]); }
+  save(rel) { const p = path.join(TEX, rel + '.png'); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, png(this.w, this.h, this.d)); console.log(rel); }
+}
+const n = (x, y, s = 1) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) >>> 0; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return ((h ^ (h >>> 16)) & 255) / 255 - 0.5; };
+// cylindrical shading across u (specular at ~28%, dark right)
+const cyl = x => { const u = x / 31; return 18 * Math.exp(-Math.pow((u - 0.28) / 0.14, 2)) - 28 * Math.pow(Math.max(0, u - 0.55) / 0.45, 1.5) + 6; };
+function metal(base, noise = 5) { return new Img(32).fill((x, y) => base.map(v => v + n(x, y) * noise)).shade((x, y) => cyl(x) - y * 0.35); }
+
+// ---------- attachments (64 px: 2x texel density, same 0..32 UV space) ----------
+const cyl64 = x => { const u = x / 63; return 18 * Math.exp(-Math.pow((u - 0.28) / 0.14, 2)) - 28 * Math.pow(Math.max(0, u - 0.55) / 0.45, 1.5) + 6; };
+{ // lens: blue glass, coating ring, glint, reticle + mil-dots, dark rim
+  const N = 64, im = new Img(N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x - 31.5, dy = y - 31.5, d = Math.sqrt(dx * dx + dy * dy), k = 1 - Math.min(1, d / 44);
+    let c = [26 + 54 * k, 64 + 76 * k, 100 + 96 * k], a = 225;
+    if (d > 26) { c = [14, 16, 19]; a = 255; }
+    else if (d > 23) { c = [60 + 30 * (d - 23) / 3, 40, 90 + 40 * (d - 23) / 3]; a = 235; } // purple coating ring
+    else if (d > 21.5) { c = [150, 160, 170]; a = 255; } // bevel
+    im.set(x, y, c, a);
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x - 31.5, dy = y - 31.5, d = Math.sqrt(dx * dx + dy * dy);
+    if (Math.abs((x - 18) + (y - 18) * 0.9) < 2.2 && x > 12 && x < 36 && y < 36 && d < 21) im.set(x, y, [230, 245, 255], 240);
+    if (Math.abs((x - 28) + (y - 12) * 1.0) < 0.8 && x > 24 && x < 40 && y < 22 && d < 21) im.set(x, y, [200, 225, 245], 220);
+    if ((x === 32 || y === 32 || x === 31 && d > 3 || y === 31 && d > 3) && d < 20 && d > 2) im.add(x, y, -50); // reticle
+    for (const m of [8, 14]) if ((Math.abs(x - 31.5 - m) < 1.1 || Math.abs(x - 31.5 + m) < 1.1) && Math.abs(y - 31.5) < 1.1) im.add(x, y, -70); // mil dots
+  }
+  im.save('item/attachment/lens');
+}
+{ // red-dot lens
+  new Img(64).fill((x, y) => { const dx = x - 31.5, dy = y - 31.5, d = Math.sqrt(dx * dx + dy * dy); const g = Math.max(0, 1 - d / 28);
+    let c = [60 + 120 * g, 8 + 12 * g, 8 + 10 * g, 235]; if (d < 3.2) c = [255, 150, 130, 255]; else if (d < 5.5) c = [255, 60, 50, 255]; else if (d < 8) c = [200 + 40 * g, 30, 30, 240];
+    if (d > 28) c = [12, 12, 14, 255]; return c; }).edges(25, 30).save('item/attachment/reddotlens');
+}
+{ // ACOG fibre strip: orange tube with bright core, end glints, coil rings
+  new Img(64).fill((x, y) => { const m = 1 - Math.abs(y - 31.5) / 32; const ring = (x % 16 < 2) ? -30 : 0; return [215 + 40 * m + ring, 110 + 100 * m + ring, 15 + 70 * m + ring]; })
+    .shade((x, y) => -((x < 5 || x > 58) ? 45 : 0) + (y < 3 ? 25 : y > 60 ? -30 : 0)).save('item/attachment/fibre');
+}
+{ // turret: gunmetal with ticks, long ticks, knurled band, seam
+  const im = new Img(64).fill((x, y) => { const b = 64 + n(x, y) * 7; return [b, b + 2, b + 8]; }).shade((x, y) => cyl64(x) * 0.7 - y * 0.15);
+  for (let x = 2; x < 62; x += 4) for (let y = 12; y < ((x - 2) % 16 === 0 ? 34 : 26); y++) im.add(x, y, 42);
+  for (let x = 0; x < 64; x++) { im.add(x, 42, -34); im.add(x, 43, 26); }
+  for (let y = 46; y < 62; y++) for (let x = 0; x < 64; x++) if (((x + y) % 4 < 2) !== ((x - y + 64) % 4 < 2)) im.add(x, y, 16);
+  im.edges(34, 40).save('item/attachment/turret');
+}
+{ // knurl: fine diamond pattern
+  new Img(64).fill((x, y) => { const v = ((x + y) % 6 < 3) !== ((x - y + 96) % 6 < 3); const b = v ? 84 : 36; return [b, b + 1, b + 5]; }).edges(18, 28).save('item/attachment/knurl');
+}
+{ // suppressor: matte, baffle seams, gas ports, end bands
+  const im = new Img(64).fill((x, y) => { const b = 66 + n(x, y) * 8; return [b, b + 3, b + 9]; }).shade((x, y) => cyl64(x) * 0.45 + (y < 6 ? 6 : 0));
+  for (let x = 0; x < 64; x++) for (const y of [0, 21, 42]) { im.add(x, y, -26); im.add(x, y + 1, 20); im.add(x, y + 2, 8); }
+  for (let y = 0; y < 64; y++) for (const x of [0, 32]) { im.add(x, y, -22); im.add(x + 1, y, 16); }
+  for (let y = 8; y < 40; y += 9) for (let x = 6; x < 64; x += 16) { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) im.add(x + a, y + b, -30); } // gas port dimples
+  im.edges(14, 24).save('item/attachment/suppressor');
+}
+
+// ---------- ammo ----------
+const cyl2 = (base, extra) => new Img(32).fill((x, y) => base.map(v => v + n(x, y) * 4)).shade((x, y) => cyl(x) + (extra ? extra(x, y) : 0));
+cyl2([205, 160, 60], (x, y) => (y < 2 ? 25 : y > 29 ? -40 : 0)).edges(20, 30).save('item/ammo/case');
+cyl2([186, 108, 58], (x, y) => 22 - y * 1.2).edges(30, 40).save('item/ammo/jacket');
+cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead');
+{ // headstamp: brass disc, ring, primer
+  const im = new Img(32).fill((x, y) => { const b = 190 + n(x, y) * 8; return [b, b * 0.78, b * 0.3]; });
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const d = Math.hypot(x - 15.5, y - 15.5);
+    if (d > 13 && d < 15) im.add(x, y, -50); if (d > 8.5 && d < 10) im.add(x, y, -55); if (d < 5) { im.set(x, y, [170 + 30 * (1 - d / 5), 110, 70]); } if (d > 4.5 && d < 5.8) im.add(x, y, -50);
+    if ((Math.abs(x - 15.5) < 1.2 && d > 10.5 && d < 13) || (Math.abs(y - 15.5) < 1.2 && d > 10.5 && d < 13)) im.add(x, y, -30); }
+  im.save('item/ammo/headstamp');
+}
+{ // shotshell: red hull with ribs
+  cyl2([176, 38, 32], (x, y) => (x % 4 === 0 ? -22 : 0) + (y < 3 ? -20 : 0)).edges(25, 35).save('item/ammo/shell');
+  cyl2([205, 160, 60], (x, y) => (y > 27 ? -45 : y > 25 ? 20 : 0)).edges(25, 30).save('item/ammo/shellbase');
+}
+
+// ---------- grenades ----------
+{ // frag: olive, segmented grid with highlighted cells
+  const im = new Img(32).fill((x, y) => { const b = n(x, y) * 6; return [74 + b, 84 + b, 48 + b]; });
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const gx = x % 6, gy = y % 6; if (gx === 0 || gy === 0) im.add(x, y, -34); else if (gx === 1 || gy === 1) im.add(x, y, 14); }
+  im.save('item/grenade/frag');
+}
+{ // flash: dark steel w/ rolled seams + ports hint
+  const im = new Img(32).fill((x, y) => { const b = 50 + n(x, y) * 6; return [b, b + 1, b + 4]; });
+  for (let y = 0; y < 32; y += 8) for (let x = 0; x < 32; x++) { im.add(x, y, -22); im.add(x, y + 1, 14); }
+  for (let x = 0; x < 32; x += 11) for (let y = 0; y < 32; y++) im.add(x, y, -15);
+  im.save('item/grenade/flash');
+}
+metal([150, 154, 160], 5).edges(45, 40).save('item/grenade/metal');
+
+// ---------- misc ----------
+{ // rocket warhead: olive with seams and rivets
+  const im = new Img(32).fill((x, y) => { const b = n(x, y) * 5; return [62 + b, 72 + b, 42 + b]; });
+  for (let x = 0; x < 32; x++) for (const y of [0, 11, 22]) { im.add(x, y, -30); im.add(x, y + 1, 14); }
+  for (let y = 0; y < 32; y++) im.add(16, y, -20);
+  for (let y = 4; y < 32; y += 11) for (let x = 3; x < 32; x += 5) { im.add(x, y, 28); im.add(x, y + 1, -22); }
+  im.save('item/misc/warhead');
+}
+{ // stencil colour band: yellow with dark rules and tick blocks (no text)
+  const im = new Img(32).fill((x, y) => [212 + n(x, y) * 6, 176, 40]);
+  for (let x = 0; x < 32; x++) for (const y of [2, 3, 28, 29]) im.add(x, y, -75);
+  for (let x = 4; x < 28; x += 6) for (let y = 9; y < 22; y++) { im.add(x, y, -85); im.add(x + 1, y, -85); }
+  im.save('item/misc/band');
+}
+{ // cloth weave
+  new Img(32).fill((x, y) => { const t = (x + y) % 2 ? 8 : -8; const th = (x % 4 === 0 || y % 4 === 0) ? -14 : 0; return [154 + t + th + n(x, y) * 8, 128 + t + th + n(x, y) * 8, 88 + t + th + n(x, y) * 6]; }).save('item/misc/cloth');
+}
+{ // bench detail (16x16): machined steel, bright edges, dark seams
+  const im = new Img(16).fill((x, y) => { const b = 100 + n(x, y) * 8 + (15 - y) * 1.5 + (x < 8 ? 8 : 0); return [b, b + 2, b + 6]; });
+  for (let i = 0; i < 16; i++) { im.add(i, 0, 45); im.add(0, i, 25); im.add(i, 15, -50); im.add(15, i, -35); }
+  for (let x = 3; x < 13; x++) im.add(x, 8, -22);
+  im.save('block/gunsmithbench/detail');
+}

@@ -1,0 +1,437 @@
+using System;
+using System.Collections.Generic;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Config;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+using Vintagestory.GameContent;
+using ModernArsenal.Firearms;
+using ModernArsenal.Firearms.Ballistics;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Debug
+{
+    /// <summary>
+    /// SERVER side of the test menu. Every action arrives as a <see cref="TestMenuActionPacket"/>; the handler re-checks the
+    /// <c>gamemode</c> privilege (same as <c>/arsenal kit</c> and vanilla <c>/giveitem</c>), clamps every parameter and only accepts
+    /// item codes and creature codes from server-side whitelists. The reply carries the player's toggle state and one feedback line.
+    /// All state is per server instance.
+    /// </summary>
+    public sealed class TestMenuServer : IDisposable
+    {
+        private const int MaxItemStacks = 16;
+        private const int MaxCreatures = 10;
+        private const double MinDistance = 2, MaxDistance = 60;
+        private const int MaxMaxAmmoStacks = 16;
+        private const int ClearRadiusMax = 512;
+        private const int MaxSpawnedTotal = 200;
+
+        private readonly ICoreServerAPI sapi;
+        private readonly IServerNetworkChannel channel;
+        private readonly CreatureModes modes;
+        private HashSet<string> creatureWhitelist;
+        /// <summary>God mode: the health-behaviour damage hook installed per player entity.</summary>
+        private readonly Dictionary<string, GodHook> godHooks = new Dictionary<string, GodHook>();
+
+        private sealed class GodHook
+        {
+            public EntityBehaviorHealth Health;
+            public OnDamagedDelegate Delegate;
+        }
+
+        public TestMenuServer(ICoreServerAPI sapi)
+        {
+            this.sapi = sapi;
+            channel = sapi.Network.GetChannel(TestMenuIds.Channel);
+            channel.SetMessageHandler<TestMenuActionPacket>(OnAction);
+            modes = new CreatureModes(sapi);
+            sapi.Event.PlayerNowPlaying += OnPlayerJoin;
+            sapi.Event.PlayerDisconnect += OnPlayerLeave;
+            sapi.Event.PlayerRespawn += OnPlayerRespawn;
+        }
+
+        private static string L(string key, params object[] args) => Lang.Get(ArsenalIds.ModId + ":" + key, args);
+
+        private static string LFor(IServerPlayer p, string key, params object[] args) =>
+            Lang.GetL(p.LanguageCode ?? Lang.CurrentLocale, ArsenalIds.ModId + ":" + key, args);
+
+        // ---------------------------------------------------------------- packet
+
+        private void OnAction(IServerPlayer from, TestMenuActionPacket p)
+        {
+            if (from?.Entity == null || p == null) return;
+            if (!from.HasPrivilege(Privilege.gamemode))
+            {
+                Reply(from, LFor(from, "testmenu-noperm"));
+                return;
+            }
+
+            string msg = null;
+            try
+            {
+                switch (p.Op)
+                {
+                    case TestOp.StateRequest: break;
+                    case TestOp.GiveGun: msg = GiveGun(from, p.Code); break;
+                    case TestOp.GiveAllGuns: msg = GiveAllGuns(from); break;
+                    case TestOp.RefillHeld: msg = TestKit.RefillHeld(sapi.World, from) ? LFor(from, "testmenu-refilled") : LFor(from, "testmenu-nogun"); break;
+                    case TestOp.MaxAmmoHeld: msg = MaxAmmo(from, p.A); break;
+                    case TestOp.GiveItem: msg = GiveItem(from, p.Code, p.A); break;
+                    case TestOp.EquipBags: msg = LFor(from, "cmd-kit-bags", TestKit.EquipBags(sapi.World, from)); break;
+                    case TestOp.FullKit: msg = FullKit(from); break;
+                    case TestOp.SpawnDummy: msg = SpawnDummy(from, p.B); break;
+                    case TestOp.SpawnCreature: msg = SpawnCreatures(from, p.Code, p.A, p.B, p.C); break;
+                    case TestOp.ClearSpawned: msg = ClearSpawned(from, p.A); break;
+                    case TestOp.SetToggle: msg = SetToggle(from, p.A, p.B != 0); break;
+                    case TestOp.SetTime: msg = RunCommand(from, p.A == 0 ? "/time set day" : "/time set night", p.A == 0 ? "testmenu-time-day" : "testmenu-time-night"); break;
+                    case TestOp.ClearWeather: msg = ClearWeather(from); break;
+                    default: return; // unknown op: ignore (never throw on client input)
+                }
+            }
+            catch (Exception e)
+            {
+                sapi.Logger.Warning("[ModernArsenal] Test menu action {0} failed: {1}", p.Op, e.Message);
+                msg = LFor(from, "testmenu-failed");
+            }
+            Reply(from, msg);
+        }
+
+        private void Reply(IServerPlayer to, string message)
+        {
+            int f = ArsenalTestHooks.Get(to.PlayerUID);
+            channel.SendPacket(new TestMenuReplyPacket
+            {
+                InfiniteAmmo = (f & ArsenalTestHooks.FlagInfiniteAmmo) != 0,
+                NoDurability = (f & ArsenalTestHooks.FlagNoDurability) != 0,
+                God = (f & ArsenalTestHooks.FlagGod) != 0,
+                Message = message,
+            }, to);
+        }
+
+        // ---------------------------------------------------------------- giving
+
+        private string GiveGun(IServerPlayer pl, string path)
+        {
+            if (!TestCatalog.IsGiveable(new AssetLocation(ArsenalIds.ModId, path ?? "")) || !path.StartsWith(ArsenalIds.GunCodePrefix)) return LFor(pl, "testmenu-badcode");
+            Item gun = sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, path));
+            if (gun == null) return LFor(pl, "testmenu-badcode");
+
+            var stacks = new List<ItemStack> { TestKit.LoadedGun(gun) };
+            Item ammo = AmmoUtil.AmmoItem(sapi.World, FirearmProps.FromStack(stacks[0]).Caliber);
+            if (ammo != null)
+            {
+                for (int i = 0; i < 2; i++) stacks.Add(new ItemStack(ammo, Math.Max(1, ammo.MaxStackSize)));
+            }
+            int dropped = TestKit.Give(sapi.World, pl.Entity, stacks);
+            return LFor(pl, "testmenu-gave-gun", gun.GetHeldItemName(new ItemStack(gun)), dropped);
+        }
+
+        private string GiveAllGuns(IServerPlayer pl)
+        {
+            var stacks = new List<ItemStack>();
+            foreach (Item gun in TestCatalog.Guns(sapi.World)) stacks.Add(TestKit.LoadedGun(gun));
+            int dropped = TestKit.Give(sapi.World, pl.Entity, stacks);
+            return LFor(pl, "testmenu-gave-n", stacks.Count, dropped);
+        }
+
+        private string MaxAmmo(IServerPlayer pl, int stacks)
+        {
+            int given = TestKit.MaxAmmoHeld(sapi.World, pl, GameMath.Clamp(stacks, 1, MaxMaxAmmoStacks));
+            return given < 0 ? LFor(pl, "testmenu-nogun") : LFor(pl, "testmenu-maxammo", given);
+        }
+
+        private string GiveItem(IServerPlayer pl, string code, int stacks)
+        {
+            var loc = code == null ? null : new AssetLocation(code.IndexOf(':') >= 0 ? code : ArsenalIds.ModId + ":" + code);
+            if (!TestCatalog.IsGiveable(loc)) return LFor(pl, "testmenu-badcode");
+            stacks = GameMath.Clamp(stacks, 1, MaxItemStacks);
+
+            ItemStack template = null;
+            Item item = sapi.World.GetItem(loc);
+            if (item != null) template = new ItemStack(item);
+            else
+            {
+                Block block = sapi.World.GetBlock(loc);
+                if (block != null) template = new ItemStack(block);
+            }
+            if (template == null) return LFor(pl, "testmenu-badcode");
+
+            // Guns come loaded, everything else as a full stack.
+            var list = new List<ItemStack>();
+            for (int i = 0; i < stacks; i++)
+            {
+                if (item != null && loc.Path.StartsWith(ArsenalIds.GunCodePrefix)) { list.Add(TestKit.LoadedGun(item)); continue; }
+                int size = Math.Max(1, template.Collectible.MaxStackSize);
+                var s = template.Clone();
+                s.StackSize = size;
+                list.Add(s);
+            }
+            int dropped = TestKit.Give(sapi.World, pl.Entity, list);
+            return LFor(pl, "testmenu-gave-n", list.Count, dropped);
+        }
+
+        private string FullKit(IServerPlayer pl)
+        {
+            int bags = TestKit.EquipBags(sapi.World, pl);
+            List<ItemStack> stacks = TestKit.KitStacks(sapi.World, "all");
+            int dropped = TestKit.Give(sapi.World, pl.Entity, stacks);
+            return LFor(pl, "cmd-kit-done", "all", stacks.Count, dropped) + " " + LFor(pl, "cmd-kit-bags", bags);
+        }
+
+        // ---------------------------------------------------------------- spawning
+
+        private string SpawnDummy(IServerPlayer pl, int distance)
+        {
+            EntityProperties type = sapi.World.GetEntityType(new AssetLocation(TestCatalog.DummyCode));
+            if (type == null) return LFor(pl, "testmenu-badcode");
+            double dist = Math.Clamp(distance <= 0 ? 4 : distance, MinDistance, MaxDistance);
+            if (CountSpawned() >= MaxSpawnedTotal) return LFor(pl, "testmenu-toomany");
+
+            Vec3d at = GroundAhead(pl.Entity, dist, 0);
+            Entity e = sapi.World.ClassRegistry.CreateEntity(type);
+            Place(e, pl.Entity, at);
+            e.Attributes.SetBool(TestMenuIds.AttrSpawned, true);
+            sapi.World.SpawnEntity(e);
+            return LFor(pl, "testmenu-spawned-dummy");
+        }
+
+        private string SpawnCreatures(IServerPlayer pl, string code, int count, int distance, int mode)
+        {
+            if (code == null || !CreatureWhitelist().Contains(code)) return LFor(pl, "testmenu-badcode");
+            EntityProperties type = sapi.World.GetEntityType(new AssetLocation(code));
+            if (type == null) return LFor(pl, "testmenu-badcode");
+
+            count = GameMath.Clamp(count, 1, MaxCreatures);
+            double dist = Math.Clamp(distance <= 0 ? 10 : distance, MinDistance, MaxDistance);
+            mode = GameMath.Clamp(mode, 0, CreatureMode.Count - 1);
+            if (CountSpawned() + count > MaxSpawnedTotal) return LFor(pl, "testmenu-toomany");
+
+            int spawned = 0, engaged = 0;
+            for (int i = 0; i < count; i++)
+            {
+                // A small grid, 4 wide, centred on the line of sight; rows get farther from the player.
+                double lateral = ((i % 4) - 1.5) * 1.6;
+                double depth = (i / 4) * 1.6;
+                Vec3d at = GroundAhead(pl.Entity, dist + depth, lateral);
+
+                Entity e = sapi.World.ClassRegistry.CreateEntity(type);
+                Place(e, pl.Entity, at);
+                CreatureModes.Mark(e, mode, pl.PlayerUID);
+                sapi.World.SpawnEntity(e);
+                modes.Track(e);
+                spawned++;
+                if (mode == CreatureMode.Aggressive && modes.EngageNow(e)) engaged++;
+            }
+
+            string name = Lang.GetL(pl.LanguageCode ?? Lang.CurrentLocale, TestCatalog.CreatureLangKey(code));
+            string modeName = LFor(pl, "testmenu-mode-" + CreatureModes.ModeName(mode));
+            string msg = LFor(pl, "testmenu-spawned", spawned, name, modeName);
+            if (mode == CreatureMode.Aggressive && engaged == 0) msg += " " + LFor(pl, "testmenu-noaggro");
+            return msg;
+        }
+
+        private HashSet<string> CreatureWhitelist()
+        {
+            if (creatureWhitelist != null) return creatureWhitelist;
+            creatureWhitelist = new HashSet<string>();
+            foreach (string code in TestCatalog.Creatures)
+            {
+                if (sapi.World.GetEntityType(new AssetLocation(code)) != null) creatureWhitelist.Add(code);
+                else sapi.Logger.Debug("[ModernArsenal] Test menu: creature '{0}' does not exist in this game version, hidden.", code);
+            }
+            return creatureWhitelist;
+        }
+
+        private int CountSpawned()
+        {
+            int n = 0;
+            foreach (Entity e in sapi.World.LoadedEntities.Values)
+            {
+                if (e.Attributes != null && e.Attributes.GetBool(TestMenuIds.AttrSpawned)) n++;
+            }
+            return n;
+        }
+
+        private string ClearSpawned(IServerPlayer pl, int radius)
+        {
+            radius = Math.Clamp(radius, 0, ClearRadiusMax);
+            Vec3d origin = pl.Entity.Pos.XYZ;
+            var victims = new List<Entity>();
+            foreach (Entity e in sapi.World.LoadedEntities.Values)
+            {
+                if (e.Attributes == null || !e.Attributes.GetBool(TestMenuIds.AttrSpawned)) continue;
+                if (radius > 0 && e.Pos.XYZ.DistanceTo(origin) > radius) continue;
+                victims.Add(e);
+            }
+            foreach (Entity e in victims) sapi.World.DespawnEntity(e, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
+            return LFor(pl, "testmenu-cleared", victims.Count);
+        }
+
+        private static void Place(Entity e, Entity player, Vec3d at)
+        {
+            e.Pos.Dimension = player.Pos.Dimension;
+            e.Pos.SetPos(at.X, at.Y, at.Z);
+            // face the player
+            e.Pos.Yaw = (float)Math.Atan2(player.Pos.X - at.X, player.Pos.Z - at.Z);
+        }
+
+        /// <summary>
+        /// A standing spot <paramref name="distance"/> blocks ahead of the player (horizontal look direction) and
+        /// <paramref name="lateral"/> blocks to the side: the first solid block under free headroom, searched from 3 blocks above the
+        /// player down to 12 below. Falls back to the player's own height when no surface is found.
+        /// </summary>
+        private Vec3d GroundAhead(Entity player, double distance, double lateral)
+        {
+            double yaw = player.Pos.Yaw;
+            // horizontal forward and right (see AimMath: level look vector is (sin yaw, 0, cos yaw))
+            double fx = Math.Sin(yaw), fz = Math.Cos(yaw);
+            double x = player.Pos.X + fx * distance - fz * lateral;
+            double z = player.Pos.Z + fz * distance + fx * lateral;
+            int bx = (int)Math.Floor(x), bz = (int)Math.Floor(z);
+            int py = (int)Math.Floor(player.Pos.Y);
+            int dim = player.Pos.Dimension;
+
+            IBlockAccessor ba = sapi.World.BlockAccessor;
+            var pos = new BlockPos(bx, py, bz, dim);
+            for (int y = py + 3; y >= py - 12; y--)
+            {
+                pos.Y = y;
+                if (!Solid(ba, pos)) continue;
+                pos.Y = y + 1;
+                if (Solid(ba, pos) || IsLiquid(ba, pos)) continue;
+                pos.Y = y + 2;
+                if (Solid(ba, pos)) continue;
+                return new Vec3d(x, y + 1.0, z);
+            }
+            return new Vec3d(x, player.Pos.Y, z);
+        }
+
+        private static bool Solid(IBlockAccessor ba, BlockPos pos)
+        {
+            Block b = ba.GetBlock(pos);
+            if (b == null || b.Id == 0) return false;
+            Cuboidf[] boxes = b.GetCollisionBoxes(ba, pos);
+            return boxes != null && boxes.Length > 0;
+        }
+
+        private static bool IsLiquid(IBlockAccessor ba, BlockPos pos)
+        {
+            Block b = ba.GetBlock(pos, BlockLayersAccess.Fluid);
+            return b != null && b.Id != 0;
+        }
+
+        // ---------------------------------------------------------------- toggles, time, weather
+
+        private string SetToggle(IServerPlayer pl, int toggle, bool on)
+        {
+            string key;
+            switch (toggle)
+            {
+                case TestToggle.InfiniteAmmo: ArsenalTestHooks.Set(pl.PlayerUID, ArsenalTestHooks.FlagInfiniteAmmo, on); key = "testmenu-toggle-ammo"; break;
+                case TestToggle.NoDurability: ArsenalTestHooks.Set(pl.PlayerUID, ArsenalTestHooks.FlagNoDurability, on); key = "testmenu-toggle-durability"; break;
+                case TestToggle.God:
+                    ArsenalTestHooks.Set(pl.PlayerUID, ArsenalTestHooks.FlagGod, on);
+                    ApplyGod(pl, on);
+                    key = "testmenu-toggle-god";
+                    break;
+                default: return null;
+            }
+            return LFor(pl, key) + ": " + LFor(pl, on ? "testmenu-on" : "testmenu-off");
+        }
+
+        /// <summary>
+        /// God mode: vanilla only has creative/spectator immunity, so the damage is zeroed through the health behaviour's own
+        /// <c>onDamaged</c> hook (the same one armour uses; healing is left alone). The hook is bound to the current player entity.
+        /// </summary>
+        private void ApplyGod(IServerPlayer pl, bool on)
+        {
+            string uid = pl.PlayerUID;
+            if (godHooks.TryGetValue(uid, out GodHook old))
+            {
+                if (old.Health != null) old.Health.onDamaged -= old.Delegate;
+                godHooks.Remove(uid);
+            }
+            if (!on) return;
+
+            EntityBehaviorHealth health = pl.Entity?.GetBehavior<EntityBehaviorHealth>();
+            if (health == null) return;
+            var hook = new GodHook
+            {
+                Health = health,
+                Delegate = (float dmg, DamageSource src) => src != null && src.Type == EnumDamageType.Heal ? dmg : 0f,
+            };
+            health.onDamaged += hook.Delegate;
+            godHooks[uid] = hook;
+        }
+
+        private void OnPlayerJoin(IServerPlayer pl)
+        {
+            // the player entity is new after a reconnect: re-bind the flag the session still remembers
+            if (ArsenalTestHooks.Has(pl.PlayerUID, ArsenalTestHooks.FlagGod)) ApplyGod(pl, true);
+        }
+
+        private void OnPlayerRespawn(IServerPlayer pl)
+        {
+            if (ArsenalTestHooks.Has(pl.PlayerUID, ArsenalTestHooks.FlagGod)) ApplyGod(pl, true);
+        }
+
+        private void OnPlayerLeave(IServerPlayer pl)
+        {
+            if (godHooks.TryGetValue(pl.PlayerUID, out GodHook h))
+            {
+                if (h.Health != null) h.Health.onDamaged -= h.Delegate;
+                godHooks.Remove(pl.PlayerUID);
+            }
+        }
+
+        /// <summary>Runs a vanilla server command on behalf of the (already privilege-checked) player, with all privileges.</summary>
+        private string RunCommand(IServerPlayer pl, string command, string successKey)
+        {
+            string result = null;
+            var args = new TextCommandCallingArgs
+            {
+                Caller = new Caller { Player = pl, CallerPrivileges = new[] { "*" }, CallerRole = pl.Role?.Code ?? "admin" },
+                LanguageCode = pl.LanguageCode,
+            };
+            sapi.ChatCommands.ExecuteUnparsed(command, args, r =>
+            {
+                if (r.Status == EnumCommandStatus.Error) result = r.StatusMessage;
+            });
+            return result ?? LFor(pl, successKey);
+        }
+
+        private string ClearWeather(IServerPlayer pl)
+        {
+            string err = null;
+            foreach (string cmd in new[] { "/weather setprecip 0", "/weather set clearsky", "/weather stoprain" })
+            {
+                var args = new TextCommandCallingArgs
+                {
+                    Caller = new Caller { Player = pl, CallerPrivileges = new[] { "*" }, CallerRole = pl.Role?.Code ?? "admin" },
+                    LanguageCode = pl.LanguageCode,
+                };
+                sapi.ChatCommands.ExecuteUnparsed(cmd, args, r =>
+                {
+                    if (r.Status == EnumCommandStatus.Error && err == null) err = r.StatusMessage;
+                });
+            }
+            return err ?? LFor(pl, "testmenu-weather-clear");
+        }
+
+        public void Dispose()
+        {
+            sapi.Event.PlayerNowPlaying -= OnPlayerJoin;
+            sapi.Event.PlayerDisconnect -= OnPlayerLeave;
+            sapi.Event.PlayerRespawn -= OnPlayerRespawn;
+            foreach (GodHook h in godHooks.Values)
+            {
+                if (h.Health != null) h.Health.onDamaged -= h.Delegate;
+            }
+            godHooks.Clear();
+            ArsenalTestHooks.Clear();
+            modes.Dispose();
+        }
+    }
+}

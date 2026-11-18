@@ -1,0 +1,66 @@
+{
+	"code": "grenade-frag",
+	"class": "MAEntityGrenade",
+	"tags": [
+		"inanimate",
+		"projectile"
+	],
+	"attributes": {
+		"isProjectile": true
+	},
+	"hitboxSize": {
+		"x": 0.15,
+		"y": 0.15
+	},
+	"behaviorConfigs": {
+		"passivephysics": {
+			"groundDragFactor": 1,
+			"airDragFactor": 0.25,
+			"gravityFactor": 1
+		}
+	},
+	"client": {
+		"size": 1,
+		"renderer": "Shape",
+		"shape": {
+			"base": "modernarsenal:item/grenade/frag"
+		},
+		"behaviors": [
+			{
+				"code": "passivephysics"
+			},
+			{
+				"code": "interpolateposition"
+			}
+		],
+		"textures": {
+			"frag": {
+				"base": "modernarsenal:item/grenade/frag"
+			},
+			"metalx": {
+				"base": "modernarsenal:item/grenade/metal"
+			},
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			}
+		}
+	},
+	"server": {
+		"behaviors": [
+			{
+				"code": "passivephysics"
+			},
+			{
+				"code": "despawn",
+				"minSeconds": 30
+			},
+			{
+				"code": "entitystatetags"
+			}
+		]
+	},
+	"sounds": {}
+}

@@ -1,0 +1,633 @@
+{
+ "textureWidth": 32,
+ "textureHeight": 32,
+ "textures": {
+  "rubber-grip": "modernarsenal:item/gun/mat/rubber-grip",
+  "wood-walnut": "modernarsenal:item/gun/mat/wood-walnut",
+  "steel-worn": "modernarsenal:item/gun/mat/steel-worn",
+  "wood-light": "modernarsenal:item/gun/mat/wood-light"
+ },
+ "elements": [
+  {
+   "name": "buttpad",
+   "from": [
+    2,
+    4.4,
+    7.13
+   ],
+   "to": [
+    2.5,
+    9.6,
+    8.87
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rubber-grip",
+     "uv": [
+      16.506,
+      -1.126,
+      17.006,
+      4.074
+     ]
+    },
+    "east": {
+     "texture": "#rubber-grip",
+     "uv": [
+      3.805,
+      -12.274,
+      5.605,
+      -7.074
+     ]
+    },
+    "south": {
+     "texture": "#rubber-grip",
+     "uv": [
+      0.378,
+      -14.204,
+      0.878,
+      -9.004
+     ]
+    },
+    "west": {
+     "texture": "#rubber-grip",
+     "uv": [
+      6.282,
+      -24.924,
+      8.082,
+      -19.724
+     ]
+    },
+    "up": {
+     "texture": "#rubber-grip",
+     "uv": [
+      26.334,
+      -15.704,
+      26.834,
+      -13.904
+     ]
+    },
+    "down": {
+     "texture": "#rubber-grip",
+     "uv": [
+      28.571,
+      -14.315,
+      29.071,
+      -12.515
+     ]
+    }
+   }
+  },
+  {
+   "name": "butt",
+   "from": [
+    2.5,
+    4.8,
+    7.2
+   ],
+   "to": [
+    4.5,
+    9.4,
+    8.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood-walnut",
+     "uv": [
+      8.49,
+      -24.77,
+      10.49,
+      -20.17
+     ]
+    },
+    "east": {
+     "texture": "#wood-walnut",
+     "uv": [
+      28.91,
+      -2,
+      30.51,
+      2.6
+     ]
+    },
+    "south": {
+     "texture": "#wood-walnut",
+     "uv": [
+      23.13,
+      -10.741,
+      25.13,
+      -6.141
+     ]
+    },
+    "west": {
+     "texture": "#wood-walnut",
+     "uv": [
+      1.003,
+      -14.96,
+      2.603,
+      -10.36
+     ]
+    },
+    "up": {
+     "texture": "#wood-walnut",
+     "uv": [
+      27.03,
+      6.597,
+      29.03,
+      8.197
+     ]
+    },
+    "down": {
+     "texture": "#wood-walnut",
+     "uv": [
+      21.96,
+      -2.706,
+      23.96,
+      -1.106
+     ]
+    }
+   }
+  },
+  {
+   "name": "comb",
+   "from": [
+    4.5,
+    6,
+    7.25
+   ],
+   "to": [
+    8,
+    9.4,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood-walnut",
+     "uv": [
+      14.507,
+      16.531,
+      18.007,
+      19.931
+     ]
+    },
+    "east": {
+     "texture": "#wood-walnut",
+     "uv": [
+      1.861,
+      -27.57,
+      3.361,
+      -24.17
+     ]
+    },
+    "south": {
+     "texture": "#wood-walnut",
+     "uv": [
+      28.415,
+      2.574,
+      31.915,
+      5.974
+     ]
+    },
+    "west": {
+     "texture": "#wood-walnut",
+     "uv": [
+      4.361,
+      -12.47,
+      5.861,
+      -9.07
+     ]
+    },
+    "up": {
+     "texture": "#wood-walnut",
+     "uv": [
+      2.594,
+      16.592,
+      6.094,
+      18.092
+     ]
+    },
+    "down": {
+     "texture": "#wood-walnut",
+     "uv": [
+      23.997,
+      -29.859,
+      27.497,
+      -28.359
+     ]
+    }
+   }
+  },
+  {
+   "name": "wrist",
+   "from": [
+    8,
+    6.6,
+    7.3
+   ],
+   "to": [
+    12,
+    9,
+    8.7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood-walnut",
+     "uv": [
+      0.588,
+      -2.161,
+      4.588,
+      0.239
+     ]
+    },
+    "east": {
+     "texture": "#wood-walnut",
+     "uv": [
+      9.945,
+      18.855,
+      11.345,
+      21.255
+     ]
+    },
+    "south": {
+     "texture": "#wood-walnut",
+     "uv": [
+      14.252,
+      -16.606,
+      18.252,
+      -14.206
+     ]
+    },
+    "west": {
+     "texture": "#wood-walnut",
+     "uv": [
+      12.454,
+      4.854,
+      13.854,
+      7.254
+     ]
+    },
+    "up": {
+     "texture": "#wood-walnut",
+     "uv": [
+      5.46,
+      7.65,
+      9.46,
+      9.05
+     ]
+    },
+    "down": {
+     "texture": "#wood-walnut",
+     "uv": [
+      2.968,
+      19.003,
+      6.968,
+      20.403
+     ]
+    }
+   }
+  },
+  {
+   "name": "cheek_riser",
+   "from": [
+    5,
+    9.2,
+    7.3
+   ],
+   "to": [
+    7.6,
+    9.8,
+    8.7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood-walnut",
+     "uv": [
+      4.351,
+      -11.492,
+      6.951,
+      -10.892
+     ]
+    },
+    "east": {
+     "texture": "#wood-walnut",
+     "uv": [
+      11.2,
+      -12.905,
+      12.6,
+      -12.305
+     ]
+    },
+    "south": {
+     "texture": "#wood-walnut",
+     "uv": [
+      18.698,
+      -26.816,
+      21.298,
+      -26.216
+     ]
+    },
+    "west": {
+     "texture": "#wood-walnut",
+     "uv": [
+      13.709,
+      -27.726,
+      15.109,
+      -27.126
+     ]
+    },
+    "up": {
+     "texture": "#wood-walnut",
+     "uv": [
+      11.172,
+      9.241,
+      13.772,
+      10.641
+     ]
+    },
+    "down": {
+     "texture": "#wood-walnut",
+     "uv": [
+      4.322,
+      -13.036,
+      6.922,
+      -11.636
+     ]
+    }
+   }
+  },
+  {
+   "name": "mount_plate",
+   "from": [
+    12,
+    7,
+    7.2
+   ],
+   "to": [
+    12.6,
+    8.8,
+    8.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      2.135,
+      9.634,
+      2.735,
+      11.434
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      7.965,
+      20.294,
+      9.565,
+      22.094
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      17.458,
+      25.096,
+      18.058,
+      26.896
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      10.458,
+      6.01,
+      12.058,
+      7.81
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      16.454,
+      -28.029,
+      17.054,
+      -26.429
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      1.35,
+      19.942,
+      1.95,
+      21.542
+     ]
+    }
+   }
+  },
+  {
+   "name": "screw_a",
+   "from": [
+    2.4,
+    8.6,
+    7.1
+   ],
+   "to": [
+    2.6,
+    9,
+    7.3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      21.052,
+      24.206,
+      21.252,
+      24.606
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      27.857,
+      -7.742,
+      28.057,
+      -7.342
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      4.77,
+      8.785,
+      4.97,
+      9.185
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      30.464,
+      -22.689,
+      30.664,
+      -22.289
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      29.574,
+      -12.466,
+      29.774,
+      -12.266
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      20.893,
+      -8.3,
+      21.093,
+      -8.1
+     ]
+    }
+   }
+  },
+  {
+   "name": "screw_b",
+   "from": [
+    2.4,
+    5,
+    8.7
+   ],
+   "to": [
+    2.6,
+    5.4,
+    8.9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      25.853,
+      22.878,
+      26.053,
+      23.278
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      12.625,
+      -10.839,
+      12.825,
+      -10.439
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      9.572,
+      7.458,
+      9.772,
+      7.858
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      15.232,
+      -25.786,
+      15.432,
+      -25.386
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      28.334,
+      -12.466,
+      28.534,
+      -12.266
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      5.66,
+      -11.416,
+      5.86,
+      -11.216
+     ]
+    }
+   }
+  },
+  {
+   "name": "hole",
+   "from": [
+    5.5,
+    7.1,
+    8.7
+   ],
+   "to": [
+    7,
+    7.7,
+    8.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood-light",
+     "uv": [
+      26.047,
+      -3.234,
+      27.547,
+      -2.634
+     ]
+    },
+    "east": {
+     "texture": "#wood-light",
+     "uv": [
+      17.736,
+      -0.251,
+      17.836,
+      0.349
+     ]
+    },
+    "south": {
+     "texture": "#wood-light",
+     "uv": [
+      10.431,
+      -18.557,
+      11.931,
+      -17.957
+     ]
+    },
+    "west": {
+     "texture": "#wood-light",
+     "uv": [
+      20.352,
+      -15.103,
+      20.452,
+      -14.503
+     ]
+    },
+    "up": {
+     "texture": "#wood-light",
+     "uv": [
+      28.609,
+      9.825,
+      30.109,
+      9.925
+     ]
+    },
+    "down": {
+     "texture": "#wood-light",
+     "uv": [
+      10.279,
+      -0.766,
+      11.779,
+      -0.666
+     ]
+    }
+   }
+  }
+ ]
+}

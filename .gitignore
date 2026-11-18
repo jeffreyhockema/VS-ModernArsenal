@@ -1,0 +1,15 @@
+# build outputs
+ModernArsenal/bin/
+ModernArsenal/obj/
+dist/
+
+# generated previews / scratch renders (regenerable)
+tools/**/out/
+*.preview.png
+tools/proportion/backup-pre-merge/
+tools/proportion/staged/
+
+# misc
+node_modules/
+*.log
+.vs/

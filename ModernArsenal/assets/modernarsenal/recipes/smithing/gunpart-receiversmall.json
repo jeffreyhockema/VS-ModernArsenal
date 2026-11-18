@@ -1,0 +1,29 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-*",
+		"name": "metal",
+		"allowedVariants": [
+			"iron",
+			"steel"
+		]
+	},
+	"pattern": [
+		[
+			"######",
+			"######",
+			"######"
+		],
+		[
+			"######",
+			"#____#",
+			"######"
+		]
+	],
+	"name": "gunpart-receiversmall",
+	"code": "gunpart-receiversmall-{metal}",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-receiversmall-{metal}"
+	}
+}

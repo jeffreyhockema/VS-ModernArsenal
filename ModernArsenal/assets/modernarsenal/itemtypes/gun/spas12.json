@@ -1,0 +1,156 @@
+{
+	"code": "gun-spas12",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 1200,
+	"shape": {
+		"base": "modernarsenal:item/gun/spas12"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "shotgun",
+			"caliber": "12ga",
+			"damage": 3.2,
+			"pellets": 8,
+			"headshotMult": 1.3,
+			"penetration": 0,
+			"rpm": 180,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 8,
+			"reloadTime": 0.5,
+			"reloadType": "single",
+			"hipSpread": 6.5,
+			"adsSpread": 5,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 3.5,
+			"recoilYaw": 1,
+			"falloffStart": 8,
+			"range": 25,
+			"minDamageMult": 0.2,
+			"adsZoom": 1.15,
+			"adsTime": 0.22,
+			"adsMoveSpeedMult": 0.7,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 48,
+			"reliability": 0.9,
+			"attachmentSlots": [
+				"optic",
+				"underbarrel"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/spas12-fire",
+				"fireSuppressed": null,
+				"reload": "modernarsenal:sounds/weapon/shell-insert",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.481,
+				"adsY": 1.004,
+				"adsZ": 1.481,
+				"adsRotX": 4.04,
+				"adsRotY": -0.12,
+				"adsRotZ": -1.45
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.039,
+			"y": 0.352,
+			"z": 0.5
+		},
+		"scale": 0.888
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -1.12,
+			"y": -0.722,
+			"z": -1
+		},
+		"rotation": {
+			"x": 176.72,
+			"y": 172.2,
+			"z": 90.06
+		},
+		"origin": {
+			"x": 0.56,
+			"y": 0.361,
+			"z": 0.5
+		},
+		"scale": 0.5
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.039,
+			"y": 0.352,
+			"z": 0.563
+		},
+		"scale": 2.5
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"poly": {
+			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"alu": {
+			"base": "modernarsenal:item/gun/mat/aluminum"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/spas12/detail"
+		}
+	}
+}

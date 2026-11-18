@@ -1,0 +1,171 @@
+{
+	"code": "gun-barrett",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 800,
+	"shape": {
+		"base": "modernarsenal:item/gun/barrett"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "sniper",
+			"caliber": "50bmg",
+			"damage": 55,
+			"pellets": 1,
+			"headshotMult": 2,
+			"penetration": 2,
+			"rpm": 90,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 10,
+			"reloadTime": 3.8,
+			"reloadType": "mag",
+			"hipSpread": 9,
+			"adsSpread": 0.05,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 9,
+			"recoilYaw": 1.5,
+			"falloffStart": 200,
+			"range": 280,
+			"minDamageMult": 0.5,
+			"adsZoom": 8,
+			"adsTime": 0.4,
+			"adsMoveSpeedMult": 0.5,
+			"heldMoveSpeedMult": 0.92,
+			"integralScope": true,
+			"scopeOverlay": true,
+			"noiseRadius": 72,
+			"reliability": 0.9,
+			"attachmentSlots": [
+				"muzzle",
+				"magazine"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/barrett-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-rifle",
+				"reload": "modernarsenal:sounds/weapon/reload-sniper",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "holdinglanternrighthand",
+			"viewModel": {
+				"adsX": -0.291,
+				"adsY": 0.881,
+				"adsZ": 1.452,
+				"adsRotX": 4.04,
+				"adsRotY": -0.12,
+				"adsRotZ": -1.45
+			}
+		},
+		"heldItemPitchFollow": 1
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.445,
+			"y": 0.336,
+			"z": 0.531
+		},
+		"scale": 0.652
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -1.151,
+			"y": -0.405,
+			"z": -1
+		},
+		"rotation": {
+			"x": 176.72,
+			"y": 172.2,
+			"z": 90.06
+		},
+		"origin": {
+			"x": 0.576,
+			"y": 0.203,
+			"z": 0.5
+		},
+		"scale": 0.5
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.445,
+			"y": 0.336,
+			"z": 0.656
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"poly": {
+			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"park": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
+		},
+		"rail": {
+			"base": "modernarsenal:item/gun/mat/rail"
+		},
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"glass": {
+			"base": "modernarsenal:item/gun/mat/glass-lens"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/barrett/detail"
+		}
+	}
+}

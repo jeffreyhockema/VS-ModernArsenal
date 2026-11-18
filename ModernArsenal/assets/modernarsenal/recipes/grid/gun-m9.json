@@ -1,0 +1,28 @@
+{
+	"ingredientPattern": "BrM,_G_",
+	"ingredients": {
+		"B": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelshort-iron"
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-iron"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-iron"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-m9",
+		"quantity": 1
+	}
+}
