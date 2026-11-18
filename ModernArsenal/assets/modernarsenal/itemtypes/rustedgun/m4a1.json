@@ -18,7 +18,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.552,
-				"y": -0.14,
+				"y": -0.146,
 				"z": 0
 			},
 			"rotation": {
@@ -32,7 +32,7 @@
 			"translation": {
 				"x": -0.234,
 				"y": -0.433,
-				"z": 0.144
+				"z": 0.138
 			},
 			"rotation": {
 				"x": 90,
@@ -88,7 +88,7 @@
 		},
 		"origin": {
 			"x": 0.844,
-			"y": 0.292,
+			"y": 0.3,
 			"z": 0.5
 		},
 		"scale": 1.093
@@ -124,35 +124,35 @@
 		},
 		"origin": {
 			"x": 0.844,
-			"y": 0.292,
+			"y": 0.3,
 			"z": 0.569
 		},
 		"scale": 2.5
 	},
 	"textures": {
 		"rubber": {
-			"base": "modernarsenal:item/gun/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
 		},
 		"polymer": {
-			"base": "modernarsenal:item/gun/mat/polymer-black"
+			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
 		},
 		"gunmetal": {
-			"base": "modernarsenal:item/gun/mat/gunmetal"
+			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
 		},
 		"steelworn": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"parkerized": {
-			"base": "modernarsenal:item/gun/mat/parkerized"
+			"base": "modernarsenal:item/gun/rust/mat/parkerized"
 		},
 		"blackpaint": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
 		},
 		"chrome": {
-			"base": "modernarsenal:item/gun/mat/chrome"
+			"base": "modernarsenal:item/gun/rust/mat/chrome"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/m4a1/detail"
+			"base": "modernarsenal:item/gun/rust/m4a1/detail"
 		}
 	}
 }

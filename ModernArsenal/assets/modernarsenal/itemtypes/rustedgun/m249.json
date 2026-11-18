@@ -87,11 +87,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.031,
+			"x": 1.032,
 			"y": 0.306,
 			"z": 0.523
 		},
-		"scale": 0.895
+		"scale": 0.894
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -123,7 +123,7 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.031,
+			"x": 1.032,
 			"y": 0.306,
 			"z": 0.656
 		},
@@ -131,37 +131,37 @@
 	},
 	"textures": {
 		"rubber": {
-			"base": "modernarsenal:item/gun/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
 		},
 		"poly": {
-			"base": "modernarsenal:item/gun/mat/polymer-black"
+			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
 		},
 		"park": {
-			"base": "modernarsenal:item/gun/mat/parkerized"
+			"base": "modernarsenal:item/gun/rust/mat/parkerized"
 		},
 		"olive": {
-			"base": "modernarsenal:item/gun/mat/polymer-olive"
+			"base": "modernarsenal:item/gun/rust/mat/polymer-olive"
 		},
 		"steel": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"rail": {
-			"base": "modernarsenal:item/gun/mat/rail"
+			"base": "modernarsenal:item/gun/rust/mat/rail"
 		},
 		"leather": {
-			"base": "modernarsenal:item/gun/mat/leather"
+			"base": "modernarsenal:item/gun/rust/mat/leather"
 		},
 		"brass": {
-			"base": "modernarsenal:item/gun/mat/brass"
+			"base": "modernarsenal:item/gun/rust/mat/brass"
 		},
 		"knurl": {
-			"base": "modernarsenal:item/gun/mat/knurled"
+			"base": "modernarsenal:item/gun/rust/mat/knurled"
 		},
 		"blued": {
-			"base": "modernarsenal:item/gun/mat/blued-steel"
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/m249/detail"
+			"base": "modernarsenal:item/gun/rust/m249/detail"
 		}
 	}
 }

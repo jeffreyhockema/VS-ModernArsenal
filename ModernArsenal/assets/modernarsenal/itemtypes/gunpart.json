@@ -699,7 +699,7 @@
 				"y": 0.492,
 				"z": 0.5
 			},
-			"scale": 4.214
+			"scale": 4.25
 		},
 		"gunpart-barrelshort-steel": {
 			"translation": {
@@ -717,7 +717,7 @@
 				"y": 0.492,
 				"z": 0.5
 			},
-			"scale": 4.214
+			"scale": 4.25
 		},
 		"gunpart-barrellong-iron": {
 			"translation": {
@@ -735,7 +735,7 @@
 				"y": 0.519,
 				"z": 0.5
 			},
-			"scale": 1.976
+			"scale": 1.984
 		},
 		"gunpart-barrellong-steel": {
 			"translation": {
@@ -753,7 +753,7 @@
 				"y": 0.519,
 				"z": 0.5
 			},
-			"scale": 1.976
+			"scale": 1.984
 		},
 		"gunpart-barrelheavy-steel": {
 			"translation": {
@@ -771,7 +771,7 @@
 				"y": 0.503,
 				"z": 0.5
 			},
-			"scale": 1.534
+			"scale": 1.539
 		},
 		"gunpart-receiversmall-iron": {
 			"translation": {
@@ -897,7 +897,7 @@
 				"y": 0.497,
 				"z": 0.5
 			},
-			"scale": 1.504
+			"scale": 1.509
 		},
 		"gunpart-stock": {
 			"translation": {
@@ -915,7 +915,7 @@
 				"y": 0.444,
 				"z": 0.5
 			},
-			"scale": 2.637
+			"scale": 2.64
 		},
 		"gunpart-grip": {
 			"translation": {
@@ -951,7 +951,7 @@
 				"y": 0.5,
 				"z": 0.5
 			},
-			"scale": 4.941
+			"scale": 4.99
 		}
 	},
 	"tpHandTransformByType": {

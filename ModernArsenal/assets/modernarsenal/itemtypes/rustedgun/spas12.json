@@ -87,11 +87,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.039,
+			"x": 1.04,
 			"y": 0.352,
 			"z": 0.5
 		},
-		"scale": 0.888
+		"scale": 0.887
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -123,7 +123,7 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.039,
+			"x": 1.04,
 			"y": 0.352,
 			"z": 0.563
 		},
@@ -131,22 +131,28 @@
 	},
 	"textures": {
 		"rubber": {
-			"base": "modernarsenal:item/gun/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
 		},
 		"blued": {
-			"base": "modernarsenal:item/gun/mat/blued-steel"
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
 		},
 		"steel": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"poly": {
-			"base": "modernarsenal:item/gun/mat/polymer-black"
+			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
+		},
+		"orange": {
+			"base": "modernarsenal:item/gun/rust/mat/orange-tip"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/rust/mat/brass"
 		},
 		"alu": {
-			"base": "modernarsenal:item/gun/mat/aluminum"
+			"base": "modernarsenal:item/gun/rust/mat/aluminum"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/spas12/detail"
+			"base": "modernarsenal:item/gun/rust/spas12/detail"
 		}
 	}
 }

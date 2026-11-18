@@ -90,7 +90,7 @@
 		},
 		"origin": {
 			"x": 0.675,
-			"y": 0.313,
+			"y": 0.312,
 			"z": 0.494
 		},
 		"scale": 1.366
@@ -126,32 +126,32 @@
 		},
 		"origin": {
 			"x": 0.675,
-			"y": 0.313,
+			"y": 0.312,
 			"z": 0.575
 		},
 		"scale": 2.6
 	},
 	"textures": {
 		"rubber": {
-			"base": "modernarsenal:item/gun/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
 		},
 		"gunmetal": {
-			"base": "modernarsenal:item/gun/mat/gunmetal"
+			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
 		},
 		"polymer": {
-			"base": "modernarsenal:item/gun/mat/polymer-black"
+			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
 		},
 		"rail": {
-			"base": "modernarsenal:item/gun/mat/rail"
+			"base": "modernarsenal:item/gun/rust/mat/rail"
 		},
 		"blackpaint": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
 		},
 		"chrome": {
-			"base": "modernarsenal:item/gun/mat/chrome"
+			"base": "modernarsenal:item/gun/rust/mat/chrome"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/ump45/detail"
+			"base": "modernarsenal:item/gun/rust/ump45/detail"
 		}
 	}
 }

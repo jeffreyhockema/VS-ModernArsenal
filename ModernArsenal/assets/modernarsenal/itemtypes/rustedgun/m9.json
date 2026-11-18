@@ -112,7 +112,7 @@
 			"y": 0.164,
 			"z": 0.5
 		},
-		"scale": 3.826
+		"scale": 3.821
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -152,22 +152,22 @@
 	},
 	"textures": {
 		"blackpaint": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
 		},
 		"gunmetal": {
-			"base": "modernarsenal:item/gun/mat/gunmetal"
+			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
 		},
 		"chrome": {
-			"base": "modernarsenal:item/gun/mat/chrome"
+			"base": "modernarsenal:item/gun/rust/mat/chrome"
 		},
 		"steelworn": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"rubber": {
-			"base": "modernarsenal:item/gun/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/m9/detail"
+			"base": "modernarsenal:item/gun/rust/m9/detail"
 		}
 	}
 }

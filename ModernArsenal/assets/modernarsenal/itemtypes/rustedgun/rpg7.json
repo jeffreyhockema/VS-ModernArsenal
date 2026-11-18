@@ -87,11 +87,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.273,
+			"x": 1.271,
 			"y": 0.258,
-			"z": 0.492
+			"z": 0.484
 		},
-		"scale": 0.739
+		"scale": 0.738
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -123,7 +123,7 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.273,
+			"x": 1.271,
 			"y": 0.258,
 			"z": 0.609
 		},
@@ -131,34 +131,34 @@
 	},
 	"textures": {
 		"blued": {
-			"base": "modernarsenal:item/gun/mat/blued-steel"
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
 		},
 		"steel": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"wood": {
-			"base": "modernarsenal:item/gun/mat/wood-walnut"
+			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
 		},
 		"park": {
-			"base": "modernarsenal:item/gun/mat/parkerized"
+			"base": "modernarsenal:item/gun/rust/mat/parkerized"
 		},
 		"black": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
 		},
 		"rubber": {
-			"base": "modernarsenal:item/gun/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
 		},
 		"glass": {
-			"base": "modernarsenal:item/gun/mat/glass-lens"
+			"base": "modernarsenal:item/gun/rust/mat/glass-lens"
 		},
 		"warhead": {
-			"base": "modernarsenal:item/gun/mat/warhead-olive"
+			"base": "modernarsenal:item/gun/rust/mat/warhead-olive"
 		},
 		"orange": {
-			"base": "modernarsenal:item/gun/mat/orange-tip"
+			"base": "modernarsenal:item/gun/rust/mat/orange-tip"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/rpg7/detail"
+			"base": "modernarsenal:item/gun/rust/rpg7/detail"
 		}
 	}
 }

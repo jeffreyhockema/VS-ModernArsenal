@@ -173,7 +173,7 @@
 				"y": 0.493,
 				"z": 0.5
 			},
-			"scale": 6.29
+			"scale": 6.338
 		},
 		"grenade-flash": {
 			"translation": {
@@ -191,7 +191,7 @@
 				"y": 0.485,
 				"z": 0.492
 			},
-			"scale": 4.876
+			"scale": 4.908
 		}
 	},
 	"tpHandTransformByType": {

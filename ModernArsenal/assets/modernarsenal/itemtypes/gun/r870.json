@@ -135,11 +135,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.016,
-			"y": 0.305,
+			"x": 1.017,
+			"y": 0.306,
 			"z": 0.5
 		},
-		"scale": 0.911
+		"scale": 0.91
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -171,8 +171,8 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.016,
-			"y": 0.305,
+			"x": 1.017,
+			"y": 0.306,
 			"z": 0.563
 		},
 		"scale": 2.5
@@ -195,6 +195,12 @@
 		},
 		"black": {
 			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"orange": {
+			"base": "modernarsenal:item/gun/mat/orange-tip"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
 		},
 		"chrome": {
 			"base": "modernarsenal:item/gun/mat/chrome"
