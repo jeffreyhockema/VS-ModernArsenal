@@ -55,7 +55,7 @@ namespace ModernArsenal.Explosives
                 Vec3d toFlash = pos.SubCopy(eye);
                 double dist = toFlash.Length();
                 if (dist > props.FlashRadius) continue;
-                if (dist > 0.5 && !Explosion.HasLineOfSight(world, pos, eye)) continue;
+                if (dist > 0.5 && !Explosion.HasLineOfSight(world, pos, eye, true)) continue;
 
                 // Intensity = distance falloff (1 at the bomb, 0.3 at the edge) x facing (looking at it 1.0, away 0.3).
                 float distFactor = 1f - 0.7f * (float)(dist / props.FlashRadius);
@@ -85,7 +85,7 @@ namespace ModernArsenal.Explosives
                 {
                     Vec3d c = e.Pos.XYZ.AddCopy(0, e.SelectionBox != null ? e.SelectionBox.Y2 * 0.5 : 0.5, 0);
                     if (c.DistanceTo(pos) > props.StunRadius) continue;
-                    if (!Explosion.HasLineOfSight(world, pos, c)) continue;
+                    if (!Explosion.HasLineOfSight(world, pos, c, true)) continue;
                     Stun(sapi, (EntityAgent)e, props.StunTime);
                 }
             }
@@ -116,9 +116,9 @@ namespace ModernArsenal.Explosives
 
             sapi.Event.RegisterCallback(dt =>
             {
-                stunnedUntil.Remove(agent.EntityId);
                 try
                 {
+                    stunnedUntil.Remove(agent.EntityId);
                     if (tm != null) tm.OnShouldExecuteTask -= veto;
                     agent.Stats?.Remove("walkspeed", StunStat);
                 }

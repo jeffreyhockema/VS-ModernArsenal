@@ -19,14 +19,14 @@
 			"face": { "base": "modernarsenal:entity/targetdummy/face" }
 		},
 		"behaviors": [
-			{ "code": "repulseagents" },
+			{ "code": "repulseagents", "movable": false },
 			{ "code": "controlledphysics", "stepHeight": 1.1251 },
 			{ "code": "interpolateposition" }
 		]
 	},
 	"server": {
 		"behaviors": [
-			{ "code": "repulseagents" },
+			{ "code": "repulseagents", "movable": false },
 			{ "code": "controlledphysics", "stepHeight": 1.1251 }
 		]
 	},

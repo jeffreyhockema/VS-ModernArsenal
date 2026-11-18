@@ -1,4 +1,5 @@
 using System;
+using ModernArsenal.Config;
 using ModernArsenal.Shared;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -100,9 +101,10 @@ namespace ModernArsenal.Gunsmith
             int max = gc.GetMaxDurability(gun);
             int cur = gc.GetRemainingDurability(gun);
             bool jammed = gun.Attributes.GetBool(ArsenalAttr.Jammed, false);
-            if (cur >= max && !jammed) { Fail(splayer, "bench-err-nothing", lang); return; }
+            bool durOn = ArsenalConfig.Current.EnableDurability;
+            if ((!durOn || cur >= max) && !jammed) { Fail(splayer, "bench-err-nothing", lang); return; }
 
-            if (cur < max) gc.SetDurability(gun, Math.Min(max, cur + Math.Max(1, max / 2)));
+            if (durOn && cur < max) gc.SetDurability(gun, Math.Min(max, cur + Math.Max(1, max / 2)));
             gun.Attributes.RemoveAttribute(ArsenalAttr.Jammed);
 
             int left = kit.Collectible.GetRemainingDurability(kit) - 1;
@@ -112,6 +114,7 @@ namespace ModernArsenal.Gunsmith
             gunSlot.MarkDirty();
             kitSlot.MarkDirty();
             inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
+            try { splayer.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-repair-ok"); } catch (Exception) { }
             Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
         }
 

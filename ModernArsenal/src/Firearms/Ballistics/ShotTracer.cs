@@ -118,18 +118,18 @@ namespace ModernArsenal.Firearms.Ballistics
                     Entity = e,
                     SelectionBoxIndex = boxIndex,
                     Face = tester.hitOnBlockFace,
-                    HitPosition = tester.hitPosition.SubCopy(e.Pos.X, e.Pos.Y, e.Pos.Z),
+                    HitPosition = tester.hitPosition.SubCopy(e.Pos.X, e.Pos.InternalY, e.Pos.Z),   // internal (dimension-aware) Y, like the ray
                     Position = e.Pos.XYZ
                 };
             }
             return best;
         }
 
-        /// <summary>World position of an entity hit (esel.HitPosition is relative to entity.Pos).</summary>
+        /// <summary>World position of an entity hit (esel.HitPosition is relative to entity.Pos, using InternalY like the ray does).</summary>
         public static Vec3d HitPoint(EntitySelection esel)
         {
             Entity e = esel.Entity;
-            return new Vec3d(e.Pos.X + esel.HitPosition.X, e.Pos.Y + esel.HitPosition.Y, e.Pos.Z + esel.HitPosition.Z);
+            return new Vec3d(e.Pos.X + esel.HitPosition.X, e.Pos.InternalY + esel.HitPosition.Y, e.Pos.Z + esel.HitPosition.Z);
         }
 
         /// <summary>

@@ -129,7 +129,6 @@ namespace ModernArsenal.Shared
         public float MagReloadSeconds(float reloadTime, int loaded)
             => !ReloadsSingly && loaded > 0 && MagSize > 1 ? reloadTime * TacticalReloadMult : reloadTime;
 
-        public float SecondsPerRound => 60f / Math.Max(1f, Rpm);
         /// <summary>Pump/bolt guns must cycle between shots.</summary>
         public bool NeedsCycle => (IsPump || IsBolt) && CycleTime > 0f;
         /// <summary>Two-handed long guns (aim pose) vs pistols.</summary>

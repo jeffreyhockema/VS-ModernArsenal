@@ -39,6 +39,10 @@ namespace ModernArsenal.Firearms.Server
 
         public const float PenetrationFalloff = 0.7f;
 
+        /// <summary>Headshot multiplier for this target: players get the extra PlayerHeadshotMult (never below 1, so a headshot is never worse than a body shot).</summary>
+        private static float HeadshotFactor(float mult, Entity target, ArsenalConfig cfg)
+            => target is EntityPlayer ? System.Math.Max(1f, mult * cfg.PlayerHeadshotMult) : mult;
+
         public static ShotOutcome Resolve(ICoreServerAPI sapi, IServerPlayer player, FirearmStats stats, Vec3d origin, Vec3d[] dirs)
         {
             IWorldAccessor world = sapi.World;
@@ -102,7 +106,7 @@ namespace ModernArsenal.Firearms.Server
                     float dmg = stats.Damage
                                 * ShotTracer.Falloff(dist, stats.FalloffStart, stats.Range, stats.MinDamageMult)
                                 * (float)Math.Pow(PenetrationFalloff, k)
-                                * (head ? stats.HeadshotMult : 1f);
+                                * (head ? HeadshotFactor(stats.HeadshotMult, target, cfg) : 1f);
 
                     if (!acc.TryGetValue(target.EntityId, out Accum a))
                     {
@@ -135,32 +139,40 @@ namespace ModernArsenal.Firearms.Server
                 }
             }
 
-            // --- apply damage, one call per entity
+            // --- apply damage, one call per entity. ReceiveDamage runs every entity behavior of every installed mod: isolate each
+            // call so one misbehaving creature cannot abort the shot (on a dedicated server a throw here disconnects the shooter).
             foreach (Accum a in acc.Values)
             {
                 Entity target = a.Entity;
-                float dmg = a.Damage;
-                if (target is EntityPlayer) dmg *= cfg.PlayerDamageMult;
-                if (dmg <= 0f) continue;
-
-                var src = new DamageSource
+                try
                 {
-                    Source = EnumDamageSource.Player,
-                    SourceEntity = shooter,
-                    CauseEntity = shooter,
-                    Type = EnumDamageType.PiercingAttack,
-                    HitPosition = a.HitRel,
-                    DamageTier = 3,
-                    KnockbackStrength = GameMath.Clamp(dmg / 25f, 0.1f, 1f),
-                    IgnoreInvFrames = true,
-                };
+                    float dmg = a.Damage;
+                    if (target is EntityPlayer) dmg *= cfg.PlayerDamageMult;
+                    if (dmg <= 0f) continue;
 
-                bool wasAlive = target.Alive;
-                if (target.ReceiveDamage(src, dmg))
+                    var src = new DamageSource
+                    {
+                        Source = EnumDamageSource.Player,
+                        SourceEntity = shooter,
+                        CauseEntity = shooter,
+                        Type = EnumDamageType.PiercingAttack,
+                        HitPosition = a.HitRel,
+                        DamageTier = 3,
+                        KnockbackStrength = GameMath.Clamp(dmg / 25f, 0.1f, 1f),
+                        IgnoreInvFrames = true,
+                    };
+
+                    bool wasAlive = target.Alive;
+                    if (target.ReceiveDamage(src, dmg))
+                    {
+                        outcome.AnyHit = true;
+                        outcome.AnyHeadshot |= a.Head;
+                        if (wasAlive && !target.Alive) outcome.AnyKill = true;
+                    }
+                }
+                catch (Exception e)
                 {
-                    outcome.AnyHit = true;
-                    outcome.AnyHeadshot |= a.Head;
-                    if (wasAlive && !target.Alive) outcome.AnyKill = true;
+                    SafeRun.Warn(sapi.Logger, "damage:" + target?.Code, "Damage to " + target?.Code + " failed (shot continues)", e);
                 }
             }
 
@@ -169,8 +181,15 @@ namespace ModernArsenal.Firearms.Server
             {
                 foreach (BlockPos gp in glassToBreak)
                 {
-                    Block b = world.BlockAccessor.GetBlock(gp);
-                    if (b?.BlockMaterial == EnumBlockMaterial.Glass) world.BlockAccessor.BreakBlock(gp, player, 0f);
+                    try
+                    {
+                        Block b = world.BlockAccessor.GetBlock(gp);
+                        if (b?.BlockMaterial == EnumBlockMaterial.Glass) world.BlockAccessor.BreakBlock(gp, player, 0f);
+                    }
+                    catch (Exception e)
+                    {
+                        SafeRun.Warn(sapi.Logger, "glass", "Breaking glass at " + gp + " failed", e);
+                    }
                 }
             }
 

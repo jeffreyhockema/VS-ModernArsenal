@@ -83,10 +83,17 @@ namespace ModernArsenal.Debug
                     case TestOp.FullKit: msg = FullKit(from); break;
                     case TestOp.SpawnDummy: msg = SpawnDummy(from, p.B); break;
                     case TestOp.SpawnCreature: msg = SpawnCreatures(from, p.Code, p.A, p.B, p.C); break;
-                    case TestOp.ClearSpawned: msg = ClearSpawned(from, p.A); break;
+                    case TestOp.ClearSpawned: msg = ClearSpawned(from, p.A, p.B != 0); break;
                     case TestOp.SetToggle: msg = SetToggle(from, p.A, p.B != 0); break;
-                    case TestOp.SetTime: msg = RunCommand(from, p.A == 0 ? "/time set day" : "/time set night", p.A == 0 ? "testmenu-time-day" : "testmenu-time-night"); break;
-                    case TestOp.ClearWeather: msg = ClearWeather(from); break;
+                    case TestOp.SetTime:
+                        // same privilege as vanilla /time, checked per action
+                        msg = !from.HasPrivilege(Privilege.time) ? LFor(from, "testmenu-noperm-time")
+                            : RunCommand(from, p.A == 0 ? "/time set day" : "/time set night", p.A == 0 ? "testmenu-time-day" : "testmenu-time-night");
+                        break;
+                    case TestOp.ClearWeather:
+                        // same privilege as vanilla /weather
+                        msg = !from.HasPrivilege(Privilege.controlserver) ? LFor(from, "testmenu-noperm-weather") : ClearWeather(from);
+                        break;
                     default: return; // unknown op: ignore (never throw on client input)
                 }
             }
@@ -190,9 +197,11 @@ namespace ModernArsenal.Debug
             if (CountSpawned() >= MaxSpawnedTotal) return LFor(pl, "testmenu-toomany");
 
             Vec3d at = GroundAhead(pl.Entity, dist, 0);
+            if (at == null) return LFor(pl, "testmenu-nospot", 1);
             Entity e = sapi.World.ClassRegistry.CreateEntity(type);
             Place(e, pl.Entity, at);
             e.Attributes.SetBool(TestMenuIds.AttrSpawned, true);
+            e.Attributes.SetString(TestMenuIds.AttrOwner, pl.PlayerUID);
             sapi.World.SpawnEntity(e);
             return LFor(pl, "testmenu-spawned-dummy");
         }
@@ -208,13 +217,14 @@ namespace ModernArsenal.Debug
             mode = GameMath.Clamp(mode, 0, CreatureMode.Count - 1);
             if (CountSpawned() + count > MaxSpawnedTotal) return LFor(pl, "testmenu-toomany");
 
-            int spawned = 0, engaged = 0;
+            int spawned = 0, engaged = 0, skipped = 0;
             for (int i = 0; i < count; i++)
             {
                 // A small grid, 4 wide, centred on the line of sight; rows get farther from the player.
                 double lateral = ((i % 4) - 1.5) * 1.6;
                 double depth = (i / 4) * 1.6;
                 Vec3d at = GroundAhead(pl.Entity, dist + depth, lateral);
+                if (at == null) { skipped++; continue; }
 
                 Entity e = sapi.World.ClassRegistry.CreateEntity(type);
                 Place(e, pl.Entity, at);
@@ -228,8 +238,9 @@ namespace ModernArsenal.Debug
             string name = Lang.GetL(pl.LanguageCode ?? Lang.CurrentLocale, TestCatalog.CreatureLangKey(code));
             string modeName = LFor(pl, "testmenu-mode-" + CreatureModes.ModeName(mode));
             string msg = LFor(pl, "testmenu-spawned", spawned, name, modeName);
-            if (mode == CreatureMode.Aggressive && engaged == 0) msg += " " + LFor(pl, "testmenu-noaggro");
-            return msg;
+            if (skipped > 0) msg += " " + LFor(pl, "testmenu-nospot", skipped);
+            if (mode == CreatureMode.Aggressive && spawned > 0 && engaged == 0) msg += " " + LFor(pl, "testmenu-noaggro");
+            return spawned == 0 ? LFor(pl, "testmenu-nospot", skipped) : msg;
         }
 
         private HashSet<string> CreatureWhitelist()
@@ -254,19 +265,26 @@ namespace ModernArsenal.Debug
             return n;
         }
 
-        private string ClearSpawned(IServerPlayer pl, int radius)
+        /// <summary>
+        /// Default: only the caller's own test entities (and legacy ones without an owner) within <paramref name="radius"/> blocks.
+        /// <paramref name="everyone"/> (shift-click) also removes other players' entities. Only LOADED entities can be removed.
+        /// </summary>
+        private string ClearSpawned(IServerPlayer pl, int radius, bool everyone)
         {
             radius = Math.Clamp(radius, 0, ClearRadiusMax);
             Vec3d origin = pl.Entity.Pos.XYZ;
             var victims = new List<Entity>();
+            int kept = 0;
             foreach (Entity e in sapi.World.LoadedEntities.Values)
             {
                 if (e.Attributes == null || !e.Attributes.GetBool(TestMenuIds.AttrSpawned)) continue;
                 if (radius > 0 && e.Pos.XYZ.DistanceTo(origin) > radius) continue;
+                string owner = e.Attributes.GetString(TestMenuIds.AttrOwner, null);
+                if (!everyone && owner != null && owner != pl.PlayerUID) { kept++; continue; }
                 victims.Add(e);
             }
             foreach (Entity e in victims) sapi.World.DespawnEntity(e, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
-            return LFor(pl, "testmenu-cleared", victims.Count);
+            return kept > 0 ? LFor(pl, "testmenu-cleared-kept", victims.Count, kept) : LFor(pl, "testmenu-cleared", victims.Count);
         }
 
         private static void Place(Entity e, Entity player, Vec3d at)
@@ -279,8 +297,8 @@ namespace ModernArsenal.Debug
 
         /// <summary>
         /// A standing spot <paramref name="distance"/> blocks ahead of the player (horizontal look direction) and
-        /// <paramref name="lateral"/> blocks to the side: the first solid block under free headroom, searched from 3 blocks above the
-        /// player down to 12 below. Falls back to the player's own height when no surface is found.
+        /// <paramref name="lateral"/> blocks to the side: the first solid block under free headroom, searched 24 blocks up and down,
+        /// nearest to the player's height first. Null when no free spot exists.
         /// </summary>
         private Vec3d GroundAhead(Entity player, double distance, double lateral)
         {
@@ -295,17 +313,22 @@ namespace ModernArsenal.Debug
 
             IBlockAccessor ba = sapi.World.BlockAccessor;
             var pos = new BlockPos(bx, py, bz, dim);
-            for (int y = py + 3; y >= py - 12; y--)
+            // closest standable spot to the player's height, scanning 24 blocks up and down
+            for (int d = 0; d <= 24; d++)
             {
-                pos.Y = y;
-                if (!Solid(ba, pos)) continue;
-                pos.Y = y + 1;
-                if (Solid(ba, pos) || IsLiquid(ba, pos)) continue;
-                pos.Y = y + 2;
-                if (Solid(ba, pos)) continue;
-                return new Vec3d(x, y + 1.0, z);
+                for (int sign = 0; sign < (d == 0 ? 1 : 2); sign++)
+                {
+                    int y = sign == 0 ? py - 1 + d : py - 1 - d;   // y = the floor block
+                    pos.Y = y;
+                    if (!Solid(ba, pos) || IsLiquid(ba, pos)) continue;
+                    pos.Y = y + 1;
+                    if (Solid(ba, pos) || IsLiquid(ba, pos)) continue;
+                    pos.Y = y + 2;
+                    if (Solid(ba, pos) || IsLiquid(ba, pos)) continue;
+                    return new Vec3d(x, y + 1.0, z);
+                }
             }
-            return new Vec3d(x, player.Pos.Y, z);
+            return null;   // no free spot (inside a hill, over a ravine, ...): the caller skips instead of spawning in rock or mid-air
         }
 
         private static bool Solid(IBlockAccessor ba, BlockPos pos)
@@ -369,11 +392,20 @@ namespace ModernArsenal.Debug
         private void OnPlayerJoin(IServerPlayer pl)
         {
             // the player entity is new after a reconnect: re-bind the flag the session still remembers
-            if (ArsenalTestHooks.Has(pl.PlayerUID, ArsenalTestHooks.FlagGod)) ApplyGod(pl, true);
+            RestoreFlags(pl);
         }
 
-        private void OnPlayerRespawn(IServerPlayer pl)
+        private void OnPlayerRespawn(IServerPlayer pl) => RestoreFlags(pl);
+
+        /// <summary>Re-applies a remembered session's cheat flags, but only while the player still has the gamemode privilege.</summary>
+        private void RestoreFlags(IServerPlayer pl)
         {
+            if (!pl.HasPrivilege(Privilege.gamemode))
+            {
+                ArsenalTestHooks.Set(pl.PlayerUID, ArsenalTestHooks.FlagInfiniteAmmo | ArsenalTestHooks.FlagNoDurability | ArsenalTestHooks.FlagGod, false);
+                ApplyGod(pl, false);
+                return;
+            }
             if (ArsenalTestHooks.Has(pl.PlayerUID, ArsenalTestHooks.FlagGod)) ApplyGod(pl, true);
         }
 
@@ -386,13 +418,13 @@ namespace ModernArsenal.Debug
             }
         }
 
-        /// <summary>Runs a vanilla server command on behalf of the (already privilege-checked) player, with all privileges.</summary>
+        /// <summary>Runs a vanilla server command with the player's OWN privileges (the caller checks the specific privilege first).</summary>
         private string RunCommand(IServerPlayer pl, string command, string successKey)
         {
             string result = null;
             var args = new TextCommandCallingArgs
             {
-                Caller = new Caller { Player = pl, CallerPrivileges = new[] { "*" }, CallerRole = pl.Role?.Code ?? "admin" },
+                Caller = new Caller { Player = pl, CallerPrivileges = pl.Privileges, CallerRole = pl.Role?.Code },
                 LanguageCode = pl.LanguageCode,
             };
             sapi.ChatCommands.ExecuteUnparsed(command, args, r =>
@@ -409,7 +441,7 @@ namespace ModernArsenal.Debug
             {
                 var args = new TextCommandCallingArgs
                 {
-                    Caller = new Caller { Player = pl, CallerPrivileges = new[] { "*" }, CallerRole = pl.Role?.Code ?? "admin" },
+                    Caller = new Caller { Player = pl, CallerPrivileges = pl.Privileges, CallerRole = pl.Role?.Code },
                     LanguageCode = pl.LanguageCode,
                 };
                 sapi.ChatCommands.ExecuteUnparsed(cmd, args, r =>

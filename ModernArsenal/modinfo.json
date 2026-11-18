@@ -2,13 +2,15 @@
   "type": "code",
   "modid": "modernarsenal",
   "name": "Modern Arsenal",
-  "version": "0.1.0",
-  "authors": [ "VS Arsenal" ],
-  "description": "Modern firearms, explosives, weapon attachments and a gunsmith bench for Vintage Story.",
+  "version": "0.2.0",
+  "networkVersion": "0.2.0",
+  "authors": [ "eXception386" ],
+  "description": "Modern firearms for Vintage Story: 14 pistols, SMGs, rifles, shotguns, snipers, an LMG and a rocket launcher, plus grenades, weapon attachments and a gunsmith bench. Server-authoritative ballistics with recoil, jamming and wear. Crafted from iron and steel parts, brass casings and blasting powder.",
   "side": "Universal",
   "requiredOnClient": true,
   "requiredOnServer": true,
   "dependencies": {
-    "game": "1.22.7"
+    "game": "1.22.7",
+    "survival": "*"
   }
 }

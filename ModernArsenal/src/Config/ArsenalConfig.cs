@@ -21,6 +21,8 @@ namespace ModernArsenal.Config
         /// <summary>Extra multiplier when the target is a player (applied by the firing code).</summary>
         public float PlayerDamageMult = 1f;
         public float HeadshotMult = 1f;
+        /// <summary>Extra multiplier on the headshot bonus when the target is a player (final headshot mult = gun mult x HeadshotMult x this, never below 1).</summary>
+        public float PlayerHeadshotMult = 1f;
         public bool EnableHeadshots = true;
         public bool EnableJamming = true;
         public bool EnableDurability = true;
@@ -35,7 +37,12 @@ namespace ModernArsenal.Config
         public float ExplosionDamageMult = 1f;
         public bool BulletsBreakGlass = true;
         public bool FlashbangAffectsMobs = true;
-        /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute.</summary>
+        /// <summary>
+        /// Gun ids ("barrett", "rpg7"; "gun-barrett" also works) that cannot be fired on this server. Their crafting recipes are disabled on the
+        /// server too; players still see the item (tooltip says "Disabled by the server"). Applied at start and by /arsenal reloadconfig.
+        /// </summary>
+        public List<string> DisabledGuns = new List<string>();
+        /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute. A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
         public Dictionary<string, Dictionary<string, float>> GunOverrides = new Dictionary<string, Dictionary<string, float>>();
 
         /// <summary>Never null. Defaults until the server config is loaded / received.</summary>
@@ -50,10 +57,25 @@ namespace ModernArsenal.Config
             return perGun.TryGetValue(key, out value);
         }
 
+        /// <summary>True when the server disabled this gun (gunId = "barrett"; case-insensitive, an optional "gun-" prefix is ignored).</summary>
+        public bool IsGunDisabled(string gunId)
+        {
+            if (DisabledGuns == null || DisabledGuns.Count == 0 || gunId == null) return false;
+            foreach (string d in DisabledGuns)
+            {
+                if (string.IsNullOrWhiteSpace(d)) continue;
+                string id = d.Trim();
+                if (id.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.OrdinalIgnoreCase)) id = id.Substring(ArsenalIds.GunCodePrefix.Length);
+                if (string.Equals(id, gunId, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
         /// <summary>Replaces null/invalid parts after deserialisation so consumers never need null checks.</summary>
         public ArsenalConfig Sanitize()
         {
             if (GunOverrides == null) GunOverrides = new Dictionary<string, Dictionary<string, float>>();
+            if (DisabledGuns == null) DisabledGuns = new List<string>();
             return this;
         }
 
@@ -68,25 +90,73 @@ namespace ModernArsenal.Config
         internal static void StartServerSide(ICoreServerAPI sapi)
         {
             ArsenalConfig cfg = null;
+            bool parseFailed = false;
             try
             {
                 cfg = sapi.LoadModConfig<ArsenalConfig>(FileName);
             }
             catch (Exception e)
             {
-                sapi.Logger.Error("[ModernArsenal] Could not parse ModConfig/{0}, using defaults: {1}", FileName, e.Message);
+                parseFailed = true;
+                sapi.Logger.Error("[ModernArsenal] Could not parse ModConfig/{0}, using defaults (the file is left untouched): {1}", FileName, e.Message);
             }
 
-            if (cfg == null)
-            {
-                cfg = new ArsenalConfig();
-                try { sapi.StoreModConfig(cfg, FileName); }
-                catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not write default config: {0}", e.Message); }
-            }
+            if (cfg == null) cfg = new ArsenalConfig();
             Current = cfg.Sanitize();
+
+            // Always re-save after a successful load: options added by newer versions appear in existing files, user values are kept.
+            // A file that failed to parse is never overwritten.
+            if (!parseFailed) SaveCurrent(sapi);
 
             IServerNetworkChannel channel = sapi.Network.GetChannel(ArsenalIds.ChannelConfig);
             sapi.Event.PlayerNowPlaying += player => SendTo(channel, player);
+            // recipes exist once the game is loaded and are synced to players when they join
+            sapi.Event.ServerRunPhase(EnumServerRunPhase.GameReady, () => ApplyDisabledRecipes(sapi));
+        }
+
+        private static void SaveCurrent(ICoreServerAPI sapi)
+        {
+            try { sapi.StoreModConfig(Current, FileName); }
+            catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not write ModConfig/{0}: {1}", FileName, e.Message); }
+        }
+
+        /// <summary>
+        /// Re-reads ModConfig/modernarsenal.json, applies it (including the disabled-gun recipes) and sends it to every online player.
+        /// On a parse error the previous settings stay active. Returns null on success, otherwise the error message.
+        /// </summary>
+        public static string Reload(ICoreServerAPI sapi, out int playersNotified)
+        {
+            playersNotified = 0;
+            ArsenalConfig cfg;
+            try { cfg = sapi.LoadModConfig<ArsenalConfig>(FileName); }
+            catch (Exception e)
+            {
+                sapi.Logger.Error("[ModernArsenal] Config reload failed: {0}", e.Message);
+                return e.Message;
+            }
+            if (cfg == null) return "file not found";
+
+            Current = cfg.Sanitize();
+            SaveCurrent(sapi);
+            ApplyDisabledRecipes(sapi);
+            foreach (IPlayer p in sapi.World.AllOnlinePlayers) if (p is IServerPlayer) playersNotified++;
+            BroadcastToAll(sapi);
+            return null;
+        }
+
+        /// <summary>Disables (or re-enables) the grid recipe of every gun listed in DisabledGuns. Server side; only our own gun recipes are touched.</summary>
+        internal static void ApplyDisabledRecipes(ICoreServerAPI sapi)
+        {
+            try
+            {
+                foreach (GridRecipe r in sapi.World.GridRecipes)
+                {
+                    AssetLocation code = r?.Output?.Code;
+                    if (code == null || code.Domain != ArsenalIds.ModId || !code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) continue;
+                    r.Enabled = !Current.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
+                }
+            }
+            catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not update disabled gun recipes: {0}", e.Message); }
         }
 
         internal static void StartClientSide(ICoreClientAPI capi)
@@ -110,7 +180,7 @@ namespace ModernArsenal.Config
             channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(Current) }, player);
         }
 
-        /// <summary>Re-sends the current config to all online players (e.g. after an admin command edits it).</summary>
+        /// <summary>Re-sends the current config to all online players (used by /arsenal reloadconfig).</summary>
         public static void BroadcastToAll(ICoreServerAPI sapi)
         {
             IServerNetworkChannel channel = sapi.Network.GetChannel(ArsenalIds.ChannelConfig);

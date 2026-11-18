@@ -5,6 +5,9 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+using ModernArsenal.Gunsmith;
+using ModernArsenal.Shared;
 
 namespace ModernArsenal.Explosives
 {
@@ -18,13 +21,15 @@ namespace ModernArsenal.Explosives
         /// <summary>Server-side flag on the thrower: "a pin is pulled and nothing was thrown yet". Guards against double throws
         /// (e.g. in-hand explosion followed by the client's late Stop packet).</summary>
         private const string AttrPulled = "ma:grenadePulled";
+        /// <summary>World.ElapsedMilliseconds at which the pin was pulled (server). Lets us resolve a stale pulled state.</summary>
+        private const string AttrPulledAt = "ma:grenadePulledAt";
 
         private GrenadeProps Props => GrenadeProps.FromCollectible(this);
 
         public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
         {
-            // sneak + looking at a block: let normal block interaction happen
-            if (byEntity.Controls.ShiftKey && blockSel != null)
+            // sneak + looking at a block, or looking at the gunsmith bench: let normal block interaction happen
+            if ((byEntity.Controls.ShiftKey && blockSel != null) || blockSel?.Block is MABlockGunsmithBench)
             {
                 base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
                 return;
@@ -35,13 +40,23 @@ namespace ModernArsenal.Explosives
 
             if (byEntity.World.Side == EnumAppSide.Server)
             {
+                // A previous cook that never got its Stop/Cancel (GUI opened client-side, ...): resolve it before re-arming,
+                // otherwise re-pressing RMB would silently restart the fuse.
+                ResolveStale(slot, byEntity);
+                if (slot.Itemstack == null || slot.StackSize < 1) return;
                 byEntity.Attributes.SetBool(AttrPulled, true);
+                byEntity.Attributes.SetLong(AttrPulledAt, byEntity.World.ElapsedMilliseconds);
                 PlaySound(byEntity, Props.SoundPin ?? "modernarsenal:sounds/explosive/pin", 24f);
             }
         }
 
         public override bool OnHeldInteractStep(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel)
         {
+            if (byEntity.World.Side == EnumAppSide.Client)
+            {
+                GrenadeCookHud.Instance?.Update(secondsUsed, Props.Fuse);
+                return true;
+            }
             if (byEntity.World.Side == EnumAppSide.Server)
             {
                 if (!byEntity.Attributes.GetBool(AttrPulled)) return false;
@@ -58,9 +73,11 @@ namespace ModernArsenal.Explosives
 
         public override bool OnHeldInteractCancel(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, EnumItemUseCancelReason cancelReason)
         {
+            if (byEntity.World.Side == EnumAppSide.Client) GrenadeCookHud.Instance?.Hide();
             if (cancelReason == EnumItemUseCancelReason.ReleasedMouse) return true;   // -> Stop() is called right after and throws
 
-            // Slot change / drop / death / GUI with the pin pulled: the grenade can't be un-pinned, it falls at the player's feet.
+            // Slot change / drop / death with the pin pulled: the grenade can't be un-pinned, it falls at the player's feet.
+            // (Opening a GUI only cancels on the client; that case is resolved by ResolveStale on the next press.)
             if (byEntity.World.Side == EnumAppSide.Server && byEntity.Attributes.GetBool(AttrPulled))
             {
                 byEntity.Attributes.RemoveAttribute(AttrPulled);
@@ -75,6 +92,7 @@ namespace ModernArsenal.Explosives
         {
             if (byEntity.World.Side == EnumAppSide.Client)
             {
+                GrenadeCookHud.Instance?.Hide();
                 PlayThrowAnimation(byEntity);
                 return;
             }
@@ -89,8 +107,39 @@ namespace ModernArsenal.Explosives
                 return;
             }
             float charge = p.MaxThrowCharge <= 0f ? 1f : GameMath.Clamp(secondsUsed / p.MaxThrowCharge, 0f, 1f);
-            PlayThrowAnimation(byEntity);
             Throw(slot, byEntity, charge, remaining);
+        }
+
+        /// <summary>SERVER: a pulled pin that nobody resolved (GUI opened, ...). Explodes when the fuse ran out, else drops live.</summary>
+        private void ResolveStale(ItemSlot slot, EntityAgent byEntity)
+        {
+            if (!byEntity.Attributes.GetBool(AttrPulled)) return;
+            byEntity.Attributes.RemoveAttribute(AttrPulled);
+            long at = byEntity.Attributes.GetLong(AttrPulledAt, 0);
+            float elapsed = at == 0 ? 0f : (byEntity.World.ElapsedMilliseconds - at) / 1000f;
+            float remaining = Props.Fuse - elapsed;
+            if (remaining <= 0.05f) ExplodeInHand(slot, byEntity);
+            else Throw(slot, byEntity, 0f, remaining);
+        }
+
+        /// <summary>SERVER: player left the game with the pin pulled: the grenade goes off (or drops live) where they stood.</summary>
+        public static void OnPlayerLeft(IServerPlayer player)
+        {
+            try
+            {
+                EntityPlayer ep = player?.Entity;
+                if (ep == null || !ep.Attributes.GetBool(AttrPulled)) return;
+                ItemSlot slot = player.InventoryManager?.ActiveHotbarSlot;
+                if (slot?.Itemstack?.Collectible is MAItemGrenade g) g.ResolveStale(slot, ep);
+                else ep.Attributes.RemoveAttribute(AttrPulled);
+            }
+            catch (Exception e) { player?.Entity?.World?.Logger.Warning("[ModernArsenal] grenade on disconnect: {0}", e.Message); }
+        }
+
+        /// <summary>SERVER: clears a stale pulled flag saved with the player.</summary>
+        public static void OnPlayerJoined(IServerPlayer player)
+        {
+            try { player?.Entity?.Attributes.RemoveAttribute(AttrPulled); } catch (Exception) { }
         }
 
         // ------------------------------------------------------------------ server actions
@@ -148,7 +197,11 @@ namespace ModernArsenal.Explosives
 
         private static void Consume(ItemSlot slot, EntityAgent byEntity)
         {
-            if (byEntity is EntityPlayer ep && ep.Player?.WorldData?.CurrentGameMode == EnumGameMode.Creative) return;
+            if (byEntity is EntityPlayer ep)
+            {
+                if (ep.Player?.WorldData?.CurrentGameMode == EnumGameMode.Creative) return;
+                if (ArsenalTestHooks.InfiniteAmmo(ep.Player as IServerPlayer)) return;
+            }
             slot.TakeOut(1);
             slot.MarkDirty();
         }
@@ -159,14 +212,16 @@ namespace ModernArsenal.Explosives
             ExplosiveSounds.PlayAt(byEntity.World, path, p.X, p.Y, p.Z, range, 0.8f);
         }
 
+        /// <summary>CLIENT only (the client animates the local player). The delayed stop is guarded: a throwing callback is
+        /// never removed by the engine and would re-throw on every tick.</summary>
         private static void PlayThrowAnimation(EntityAgent byEntity)
         {
-            try
+            if (byEntity.World.Side != EnumAppSide.Client) return;
+            try { byEntity.AnimManager?.StartAnimation("throw"); } catch (Exception) { return; }
+            byEntity.World.RegisterCallback(_ =>
             {
-                byEntity.AnimManager?.StartAnimation("throw");
-                byEntity.World.RegisterCallback(dt => byEntity.AnimManager?.StopAnimation("throw"), 450);
-            }
-            catch (Exception) { /* animation is cosmetic */ }
+                try { byEntity.AnimManager?.StopAnimation("throw"); } catch (Exception) { }
+            }, 450);
         }
 
         // ------------------------------------------------------------------ tooltip

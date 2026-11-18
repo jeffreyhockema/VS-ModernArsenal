@@ -1,4 +1,7 @@
 using System;
+using Vintagestory.API.Common;
+using ModernArsenal.Firearms.Net;
+using ModernArsenal.Shared;
 
 namespace ModernArsenal.Firearms.Server
 {
@@ -10,10 +13,23 @@ namespace ModernArsenal.Firearms.Server
         public double Credit = MaxCredit;
         public long CreditMs;
         public const double MaxCredit = 2.0;
+        public const long RejectReplyMs = 100;
         public const double RateTolerance = 0.15;
 
         public long LastShotMs;
         public long LastNoiseMs = -100000;
+        /// <summary>Firing is not allowed before this time (pump rack after an empty shell reload).</summary>
+        public long NoFireUntilMs;
+
+        // --- burst enforcement (server side of the client's burst lockout)
+        public int BurstShots;
+        public long BurstLastMs;
+
+        // --- coalesced reject replies: a spamming client gets at most one event per RejectReplyMs instead of a stack resync per packet
+        public int RejectSeq = -1;
+        public GunEvent RejectEvent;
+        public long LastRejectSentMs = -100000;
+        public long LastDisabledMsgMs = -100000;
 
         // --- reload
         public bool Reloading;
@@ -21,12 +37,16 @@ namespace ModernArsenal.Firearms.Server
         public long ReloadEndMs;
         public float ShellSeconds;
         public int ReloadSlot = -1;
-        public int ReloadItemId;
+        /// <summary>The stack the reload was started for (reference identity: another gun dragged into the slot cancels it).</summary>
+        public ItemStack ReloadStack;
+        /// <summary>The magazine / tube was empty when the reload started (decides whether a pump rack follows).</summary>
+        public bool ReloadFromEmpty;
 
         // --- unjam
         public bool Unjamming;
         public long UnjamEndMs;
         public int UnjamSlot = -1;
+        public ItemStack UnjamStack;
 
         // --- movement stats currently applied (only re-set on change, Stats.Set is replicated)
         public bool Ads;
@@ -44,7 +64,11 @@ namespace ModernArsenal.Firearms.Server
         {
             intervalSec = Math.Max(0.001, intervalSec);
             // Burst depth scales with the interval: fast guns may bunch two packets (jitter), bolt/pump/semi guns get ~1 shot.
-            double maxCredit = 1.0 + Math.Min(MaxCredit - 1.0, 0.1 / intervalSec);
+            // The jitter allowance is time based (a fixed 0.1/interval rejected legit shots of slow guns under ordinary lag); the depth
+            // stays below 2 so a same-tick double tap is still refused. Sustained rate is unchanged.
+            // Very fast guns (<= 120 ms) may get up to 3 rounds in one server tick: a low-fps client fires several rounds per frame.
+            double jitter = GunTiming.RateJitterSec / intervalSec;
+            double maxCredit = intervalSec <= 0.12 ? 1.0 + Math.Min(2.0, jitter) : 1.0 + Math.Clamp(jitter, 0.1, 0.95);
             double elapsed = Math.Max(0, (nowMs - CreditMs) / 1000.0);
             CreditMs = nowMs;
             Credit = Math.Min(maxCredit, Credit + elapsed / intervalSec * (1 + RateTolerance));
@@ -57,12 +81,14 @@ namespace ModernArsenal.Firearms.Server
         {
             Reloading = false;
             ReloadSlot = -1;
+            ReloadStack = null;
         }
 
         public void CancelUnjam()
         {
             Unjamming = false;
             UnjamSlot = -1;
+            UnjamStack = null;
         }
     }
 }

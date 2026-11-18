@@ -102,20 +102,44 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 foreach (JToken jt in arr)
                 {
                     if (jt is not JObject o) continue;
-                    float t = o.Value<float?>("t") ?? 0f;
+                    float t = Json.F(o["t"], 0f);
                     if (list.Count == 0 && t > 0f) list.Add(new VmKey { T = 0f, Ease = VmEase.InOut, Hide = -1 });
-                    if (o["pos"] is JArray p && p.Count >= 3) { px = (float)p[0]; py = (float)p[1]; pz = (float)p[2]; }
-                    if (o["rot"] is JArray r && r.Count >= 3) { rx = (float)r[0]; ry = (float)r[1]; rz = (float)r[2]; }
+                    float[] p = Json.Vec(o["pos"]);
+                    if (p != null) { px = p[0]; py = p[1]; pz = p[2]; }
+                    float[] r = Json.Vec(o["rot"]);
+                    if (r != null) { rx = r[0]; ry = r[1]; rz = r[2]; }
                     JToken h = o["hide"];
                     list.Add(new VmKey
                     {
                         T = t, Px = px, Py = py, Pz = pz, Rx = rx, Ry = ry, Rz = rz,
-                        Ease = VmEase.Parse(o.Value<string>("ease") ?? "inout"),
-                        Hide = h == null || h.Type == JTokenType.Null ? (sbyte)-1 : (h.Value<bool>() ? (sbyte)1 : (sbyte)0),
+                        Ease = VmEase.Parse(Json.S(o["ease"]) ?? "inout"),
+                        Hide = h == null || h.Type != JTokenType.Boolean ? (sbyte)-1 : ((bool)h ? (sbyte)1 : (sbyte)0),
                     });
                 }
             }
             return new VmTrack { Keys = list.ToArray() };
+        }
+    }
+
+    /// <summary>Tolerant JSON readers: a wrong type returns the default (or null) instead of throwing.</summary>
+    internal static class Json
+    {
+        public static bool IsNum(JToken t) => t != null && (t.Type == JTokenType.Float || t.Type == JTokenType.Integer);
+        public static float F(JToken t, float def) => IsNum(t) ? (float)t : def;
+        public static string S(JToken t) => t != null && t.Type == JTokenType.String ? (string)t : null;
+
+        public static float[] Vec(JToken t)
+        {
+            if (t is not JArray a || a.Count < 3 || !IsNum(a[0]) || !IsNum(a[1]) || !IsNum(a[2])) return null;
+            return new[] { (float)a[0], (float)a[1], (float)a[2] };
+        }
+
+        public static string[] Strings(JToken t)
+        {
+            if (t is not JArray a) return Array.Empty<string>();
+            var list = new List<string>(a.Count);
+            foreach (JToken x in a) if (x.Type == JTokenType.String) list.Add((string)x);
+            return list.ToArray();
         }
     }
 
@@ -135,6 +159,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// <summary>The "action" part track is in units of the gun's slideTravel (pistol slides) instead of shape units.</summary>
         public bool ActionInSlideTravel;
         public VmEvent[] Events = Array.Empty<VmEvent>();
+        /// <summary>Optional own duration in seconds (clips not driven by a gameplay timer, e.g. inspect); 0 = caller decides.</summary>
+        public float Duration;
 
         public VmTrack TrackFor(string part)
         {
@@ -191,11 +217,14 @@ namespace ModernArsenal.Firearms.Client.ViewModel
     {
         public float Fov = 54f, AdsFov = 42f;
         public bool HideFpHands = true;
+        /// <summary>Dynamic muzzle-flash light (a short-lived point light at the muzzle; see FirearmEffects.MuzzleLight).</summary>
+        public bool MuzzleLight = true;
         public VmMotion Motion = new VmMotion();
         public Dictionary<string, float> OpticSightHeight = new Dictionary<string, float>();
         public Dictionary<string, VmClip> Clips = new Dictionary<string, VmClip>();
 
         private JObject categories = new JObject(), guns = new JObject();
+        private ILogger log;
         private readonly Dictionary<string, VmGunConfig> gunCache = new Dictionary<string, VmGunConfig>();
 
         public static ViewModelConfig Load(ICoreClientAPI capi)
@@ -209,6 +238,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     capi.Logger.Warning("[ModernArsenal] config/viewmodel.json missing, using built-in view-model defaults.");
                     return c;
                 }
+                c.log = capi.Logger;
                 c.Parse(JObject.Parse(asset.ToText()));
             }
             catch (Exception e)
@@ -220,29 +250,56 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         private void Parse(JObject o)
         {
-            Fov = o.Value<float?>("fov") ?? Fov;
-            AdsFov = o.Value<float?>("adsFov") ?? AdsFov;
-            HideFpHands = o.Value<bool?>("hideFpHands") ?? HideFpHands;
+            Fov = Num(o, "fov", Fov);
+            AdsFov = Num(o, "adsFov", AdsFov);
+            HideFpHands = o["hideFpHands"]?.Type == JTokenType.Boolean ? (bool)o["hideFpHands"] : HideFpHands;
+            MuzzleLight = o["muzzleLight"]?.Type == JTokenType.Boolean ? (bool)o["muzzleLight"] : MuzzleLight;
             if (o["motion"] is JObject m)
             {
                 // Field names in the JSON are the camelCase of the VmMotion fields.
                 foreach (var f in typeof(VmMotion).GetFields())
                 {
                     string key = char.ToLowerInvariant(f.Name[0]) + f.Name.Substring(1);
-                    if (m[key] != null) f.SetValue(Motion, (float)m[key]);
+                    if (m[key] != null) f.SetValue(Motion, Num(m, key, (float)f.GetValue(Motion)));
                 }
             }
             if (o["opticSightHeight"] is JObject os)
-                foreach (var p in os.Properties()) OpticSightHeight[p.Name] = (float)p.Value;
+                foreach (var p in os.Properties()) OpticSightHeight[p.Name] = Num(os, p.Name, 1f);
             categories = o["categories"] as JObject ?? new JObject();
             guns = o["guns"] as JObject ?? new JObject();
             if (o["clips"] is JObject clips)
-                foreach (var p in clips.Properties()) if (p.Value is JObject co) Clips[p.Name] = ParseClip(p.Name, co);
+                foreach (var p in clips.Properties())
+                {
+                    if (p.Value is not JObject co) { Bad("clips." + p.Name, "not an object"); continue; }
+                    try { Clips[p.Name] = ParseClip(p.Name, co); }
+                    catch (Exception e) { Bad("clips." + p.Name, e.Message); }
+                }
+            // Validate every category and gun at startup, so a typo is reported once with its key path instead of on first draw.
+            foreach (var p in categories.Properties()) { try { Apply(new VmGunConfig(), p.Value as JObject ?? new JObject()); } catch (Exception e) { Bad("categories." + p.Name, e.Message); } }
+            foreach (var p in guns.Properties()) { try { Apply(new VmGunConfig(), p.Value as JObject ?? new JObject()); } catch (Exception e) { Bad("guns." + p.Name, e.Message); } }
+        }
+
+        /// <summary>A number at o[key]; anything else (string, object...) logs one warning and keeps the default.</summary>
+        private float Num(JObject o, string key, float def)
+        {
+            JToken t = o?[key];
+            if (t == null || t.Type == JTokenType.Null) return def;
+            if (Json.IsNum(t)) return (float)t;
+            Bad(key, "expected a number, got " + t.Type);
+            return def;
+        }
+
+        private readonly HashSet<string> warned = new HashSet<string>();
+
+        private void Bad(string path, string why)
+        {
+            if (!warned.Add(path)) return;
+            log?.Warning("[ModernArsenal] config/viewmodel.json: {0}: {1} (ignored, using the default).", path, why);
         }
 
         private static VmClip ParseClip(string name, JObject o)
         {
-            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = o.Value<string>("actionUnit") == "slideTravel" };
+            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f) };
             if (o["parts"] is JObject parts)
             {
                 var names = new List<string>();
@@ -255,7 +312,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             {
                 var list = new List<VmEvent>();
                 foreach (JToken t in ev)
-                    if (t is JObject eo && eo.Value<string>("sound") is string s) list.Add(new VmEvent { T = eo.Value<float?>("t") ?? 0f, Sound = s });
+                    if (t is JObject eo && Json.S(eo["sound"]) is string s) list.Add(new VmEvent { T = Json.F(eo["t"], 0f), Sound = s });
                 c.Events = list.ToArray();
             }
             return c;
@@ -271,18 +328,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             g = new VmGunConfig { GunId = id, Category = props?.Category ?? "rifle" };
             JObject cat = categories[g.Category] as JObject ?? categories["rifle"] as JObject ?? new JObject();
             JObject gun = guns[id] as JObject ?? new JObject();
-            Apply(g, cat);
-            Apply(g, gun);
+            try { Apply(g, cat); } catch (Exception e) { Bad("categories." + g.Category, e.Message); }
+            try { Apply(g, gun); } catch (Exception e) { Bad("guns." + id, e.Message); }
             gunCache[id] = g;
             return g;
         }
 
         private static void Apply(VmGunConfig g, JObject o)
         {
-            g.Scale = o.Value<float?>("scale") ?? g.Scale;
-            g.SightHeight = o.Value<float?>("sightHeight") ?? g.SightHeight;
-            g.AdsDist = o.Value<float?>("adsDist") ?? g.AdsDist;
-            g.SlideTravel = o.Value<float?>("slideTravel") ?? g.SlideTravel;
+            g.Scale = Json.F(o["scale"], g.Scale);
+            g.SightHeight = Json.F(o["sightHeight"], g.SightHeight);
+            g.AdsDist = Json.F(o["adsDist"], g.AdsDist);
+            g.SlideTravel = Json.F(o["slideTravel"], g.SlideTravel);
             g.Pivot = Vec(o["pivot"]) ?? g.Pivot;
             g.Sight = Vec(o["sight"]) ?? g.Sight;
             g.Hip = Pose(o["hip"]) ?? g.Hip;
@@ -290,27 +347,27 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             g.ShellPose = Pose(o["shellPose"]) ?? g.ShellPose;
             if (o["kick"] is JObject k)
             {
-                g.KickBack = k.Value<float?>("back") ?? g.KickBack;
-                g.KickPitch = k.Value<float?>("pitch") ?? g.KickPitch;
-                g.KickRoll = k.Value<float?>("roll") ?? g.KickRoll;
+                g.KickBack = Json.F(k["back"], g.KickBack);
+                g.KickPitch = Json.F(k["pitch"], g.KickPitch);
+                g.KickRoll = Json.F(k["roll"], g.KickRoll);
             }
             if (o["clips"] is JObject c)
-                foreach (var p in c.Properties()) g.Clips[p.Name] = p.Value.Type == JTokenType.Null ? null : (string)p.Value;
+                foreach (var p in c.Properties())
+                {
+                    if (p.Value.Type == JTokenType.Null) g.Clips[p.Name] = null;
+                    else if (Json.S(p.Value) is string cn) g.Clips[p.Name] = cn;
+                }
             if (o["sounds"] is JObject s)
-                foreach (var p in s.Properties()) g.Sounds[p.Name] = (string)p.Value;
+                foreach (var p in s.Properties()) { string v = Json.S(p.Value); if (v != null) g.Sounds[p.Name] = v; }
             if (o["parts"] is JObject parts)
-                foreach (var p in parts.Properties()) g.Parts[p.Name] = p.Value is JArray a ? a.ToObject<string[]>() : Array.Empty<string>();
+                foreach (var p in parts.Properties()) g.Parts[p.Name] = Json.Strings(p.Value);
             if (o["parents"] is JObject par)
-                foreach (var p in par.Properties()) g.Parents[p.Name] = (string)p.Value;
+                foreach (var p in par.Properties()) { string v = Json.S(p.Value); if (v != null) g.Parents[p.Name] = v; }
             if (o["pivots"] is JObject piv)
                 foreach (var p in piv.Properties()) { float[] v = Vec(p.Value); if (v != null) g.Pivots[p.Name] = v; }
         }
 
-        private static float[] Vec(JToken t)
-        {
-            if (t is not JArray a || a.Count < 3) return null;
-            return new[] { (float)a[0], (float)a[1], (float)a[2] };
-        }
+        private static float[] Vec(JToken t) => Json.Vec(t);
 
         private static VmPose Pose(JToken t)
         {

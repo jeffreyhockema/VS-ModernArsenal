@@ -22,21 +22,21 @@
 		"firearm": {
 			"category": "sniper",
 			"caliber": "50bmg",
-			"damage": 55,
+			"damage": 45,
 			"pellets": 1,
 			"headshotMult": 2,
 			"penetration": 2,
-			"rpm": 90,
+			"rpm": 60,
 			"fireModes": [
 				"semi"
 			],
 			"burstCount": 3,
 			"action": "semi",
 			"cycleTime": 0,
-			"magSize": 10,
-			"reloadTime": 3.8,
+			"magSize": 5,
+			"reloadTime": 4.2,
 			"reloadType": "mag",
-			"hipSpread": 9,
+			"hipSpread": 12,
 			"adsSpread": 0.05,
 			"moveSpreadMult": 1.8,
 			"recoilPitch": 9,
@@ -50,8 +50,8 @@
 			"heldMoveSpeedMult": 0.92,
 			"integralScope": true,
 			"scopeOverlay": true,
-			"noiseRadius": 72,
-			"reliability": 0.9,
+			"noiseRadius": 90,
+			"reliability": 0.8,
 			"attachmentSlots": [
 				"muzzle",
 				"magazine"
@@ -77,8 +77,52 @@
 				"adsRotZ": -1.45
 			}
 		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.72,
+				"y": -0.233,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.47
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.376,
+				"y": -0.43,
+				"z": 0.065
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.398
+		},
 		"heldItemPitchFollow": 1
 	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
 	"guiTransform": {
 		"translation": {
 			"x": 0,

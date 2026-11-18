@@ -51,7 +51,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         {
             if (!weSet) return;
             weSet = false;
-            try { capi.Settings.Bool[Key] = false; } catch (Exception) { }
+            // Only undo our own write: if the player switched the setting off themselves while holding the gun, leave it alone.
+            try { if (capi.Settings.Bool[Key]) capi.Settings.Bool[Key] = false; } catch (Exception) { }
             TryDelete();
         }
 

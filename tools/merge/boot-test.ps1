@@ -4,17 +4,25 @@
   Prints every log line that mentions modernarsenal or is a Warning/Error/Exception (minus known vanilla noise).
 #>
 param(
-  [string]$Scratch = (Join-Path $env:TEMP "ma-vsserver"),
-  [string]$Zip = (Join-Path $PSScriptRoot "..\..\dist\modernarsenal_0.1.0.zip"),
+  # Unique scratch dir + free port per run, so several agents can boot-test at the same time without colliding
+  # (and never clash with the user's own dev servers).
+  [string]$Scratch = (Join-Path $env:TEMP ("ma-vsserver-" + $PID)),
+  [int]$Port = 0,
+  [string]$Zip = ((Get-ChildItem (Join-Path $PSScriptRoot "..\..\dist") -Filter "modernarsenal_*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName),
   [string]$Game = "G:\Games\Vintagestory"
 )
+if ($Port -le 0) {
+  # ask the OS for a free TCP port
+  $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0); $l.Start(); $Port = $l.LocalEndpoint.Port; $l.Stop()
+}
+"scratch=$Scratch port=$Port"
 $data = Join-Path $Scratch "data"; $mods = Join-Path $Scratch "mods"
 Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $data, $mods -Force | Out-Null
 Copy-Item $Zip $mods -Force
 $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = Join-Path $Game "VintagestoryServer.exe"
-$psi.Arguments = "--dataPath `"$data`" --addModPath `"$mods`" --port 42999"
+$psi.Arguments = "--dataPath `"$data`" --addModPath `"$mods`" --port $Port"
 $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
 $p = [Diagnostics.Process]::Start($psi)
 $null = $p.StandardOutput.ReadToEndAsync()
@@ -27,3 +35,8 @@ if (-not $p.WaitForExit(20000)) { "server ignored /stop on stdin, killing"; $p.K
 Get-ChildItem (Join-Path $data "Logs") -Filter *.log | ForEach-Object {
   Get-Content $_.FullName | Select-String -Pattern 'modernarsenal|ModernArsenal|\[(Error|Warning|Fatal)\]|Exception' | Where-Object { $_ -notmatch 'Server overloaded|advertise' } | ForEach-Object { "$((Split-Path $_.Path -Leaf)): $($_.Line)" }
 }
+# Summary line agents can grep: counts of Error/Fatal lines in the main log.
+$errCount = @(Select-String -Path (Join-Path $data "Logs\server-main.log") -Pattern '\[(Error|Fatal)\]' -ErrorAction SilentlyContinue).Count
+"errors=$errCount"
+Start-Sleep 2
+Remove-Item $Scratch -Recurse -Force -ErrorAction SilentlyContinue   # per-run scratch; logs already printed above

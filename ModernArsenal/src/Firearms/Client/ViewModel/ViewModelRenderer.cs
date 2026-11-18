@@ -2,6 +2,7 @@ using System;
 using Vintagestory.API.Client;
 using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
+using ModernArsenal.Shared;
 
 namespace ModernArsenal.Firearms.Client.ViewModel
 {
@@ -13,11 +14,16 @@ namespace ModernArsenal.Firearms.Client.ViewModel
     /// VS 1.22.7): Set3DProjection(zfar, fov) / Reset3DProjection, ModSystemFpHands.fpModeItemShader (the "standard" shader with
     /// ALLOWDEPTHOFFSET and depthOffset, so the gun never clips into walls) and the same uniforms. The model matrix is
     /// inverse(view) · eyeMatrix, so world-space normals, light direction and fog behave exactly like a vanilla held item.
+    /// Light: like EntityShapeRenderer.BeforeRender, the brighter of the block light at the feet and one block above, sampled
+    /// every frame, eased over ~0.15 s so walking past a torch does not pop, plus the muzzle-flash light pulse while firing.
     /// The vanilla held item is hidden in first person (MAItemFirearm.OnBeforeRender sets ModelRef = null; the FP hands are
     /// hidden through FpHandsHider). Third person is untouched.
+    /// Exceptions never escape (client renderers are not guarded by VS): the GL state is restored in finally, the error is
+    /// logged as a throttled warning, and after repeated failures the custom renderer switches itself off for the session.
     /// </summary>
     public class ViewModelRenderer : IRenderer
     {
+        private const string GuardKey = "client.viewmodel.render";
         private readonly ICoreClientAPI capi;
         private readonly FirearmClient fc;
         private ModSystemFpHands fpHands;
@@ -27,8 +33,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private readonly float[] model = Mat4f.Create();
         private readonly Vec4f white = new Vec4f(1, 1, 1, 1);
         private readonly Vec4f noGlow = new Vec4f(0, 0, 0, 0);
-        private Vec4f light = new Vec4f(1, 1, 1, 1);
-        private long lightMs;
+        private readonly Vec4f light = new Vec4f(1, 1, 1, 1);
+        private readonly Vec4f lightOut = new Vec4f(1, 1, 1, 1);
+        private bool haveLight;
+        private int errors;
+        private long lastErrLog = -100000;
+
+        /// <summary>Muzzle-flash light pulse added to the gun's own light (set by FirearmEffects; decays here). 0..1.</summary>
+        public static float FlashPulse;
+        public static readonly Vec4f FlashColor = new Vec4f(1f, 0.78f, 0.45f, 1f);
+
+        /// <summary>True after repeated render failures: the caller falls back to the vanilla held-item path.</summary>
+        public static bool Disabled { get; private set; }
 
         public double RenderOrder => 0.42;
         public int RenderRange => 1;
@@ -37,69 +53,123 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         {
             this.capi = capi;
             this.fc = fc;
+            Disabled = false;
             capi.Event.RegisterRenderer(this, EnumRenderStage.Opaque, "modernarsenal-viewmodel");
         }
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
         {
-            if (!fc.ViewModelActive || fc.HideHeldGun || capi.HideGuis) return; // scope overlay up at full ADS: no gun
+            if (Disabled) return;
+            FlashPulse = Math.Max(0f, FlashPulse - dt / 0.07f);
+            if (!fc.ViewModelActive || fc.HideHeldGun) return; // scope overlay up at full ADS: no gun
+            if (capi.HideGuis && !(VmDebug.Enabled && VmDebug.DrawWithHiddenGui)) return;
             ViewModelAnimator a = fc.VmAnim;
             VmMeshSet set = fc.VmSet;
             if (set?.Body == null || !a.HasPose) return;
 
-            if (!fpHandsLooked)
-            {
-                fpHandsLooked = true;
-                try { fpHands = capi.ModLoader.GetModSystem<ModSystemFpHands>(); } catch (Exception) { fpHands = null; }
-            }
-
             IRenderAPI rapi = capi.Render;
+            IShaderProgram prog = null;
+            bool projSet = false, cullOff = false;
+            try
+            {
+                if (!fpHandsLooked)
+                {
+                    fpHandsLooked = true;
+                    try { fpHands = capi.ModLoader.GetModSystem<ModSystemFpHands>(); } catch (Exception) { fpHands = null; }
+                }
+
+                UpdateLight(dt);
+
+                rapi.Set3DProjection(rapi.ShaderUniforms.ZFar, a.Fov * GameMath.DEG2RAD);
+                projSet = true;
+                prog = fpHands?.fpModeItemShader;
+                bool fpShader = prog != null;
+                if (!fpShader) prog = rapi.StandardShader;
+                prog.Use();
+                if (fpShader)
+                {
+                    prog.Uniform("depthOffset", -0.3f - GameMath.Max(0f, capi.Settings.Int["fieldOfView"] / 90f - 1f) / 2f);
+                    prog.Uniform("ssaoAttn", 1f);
+                }
+                prog.Uniform("dontWarpVertices", 1);
+                prog.Uniform("addRenderFlags", 0);
+                prog.Uniform("normalShaded", 1);
+                prog.Uniform("tempGlowMode", 0);
+                prog.Uniform("rgbaTint", white);
+                prog.Uniform("alphaTest", 0.05f);
+                prog.Uniform("damageEffect", 0f);
+                prog.Uniform("overlayOpacity", 0f);
+                prog.Uniform("averageColor", white);
+                prog.Uniform("extraGlow", 0);
+                prog.Uniform("rgbaAmbientIn", rapi.AmbientColor);
+                prog.Uniform("rgbaLightIn", lightOut);
+                prog.Uniform("rgbaGlowIn", noGlow);
+                prog.Uniform("rgbaFogIn", rapi.FogColor);
+                prog.Uniform("fogMinIn", rapi.FogMin);
+                prog.Uniform("fogDensityIn", rapi.FogDensity);
+                prog.UniformMatrix("projectionMatrix", rapi.CurrentProjectionMatrix);
+                prog.UniformMatrix("viewMatrix", rapi.CameraMatrixOriginf);
+                Mat4f.Invert(invView, rapi.CameraMatrixOriginf);
+
+                rapi.GlDisableCullFace();
+                cullOff = true;
+                Draw(prog, set.Body, a.GunMat);
+                for (int i = 0; i < a.PartCount; i++)
+                    if (!a.PartHidden[i] && set.PartRefs[i] != null) Draw(prog, set.PartRefs[i], a.PartMats[i]);
+                errors = 0;
+            }
+            catch (Exception e)
+            {
+                errors++;
+                long now = capi.ElapsedMilliseconds;
+                if (errors == 1 || now - lastErrLog > 10000)
+                {
+                    lastErrLog = now;
+                    capi.Logger.Warning("[ModernArsenal] {0} failed ({1}x): {2}", GuardKey, errors, e);
+                }
+                if (errors >= SafeRun.TripAfter)
+                {
+                    Disabled = true;
+                    capi.Logger.Warning("[ModernArsenal] First-person view model disabled for this session after repeated errors; using the vanilla held item.");
+                }
+            }
+            finally
+            {
+                try
+                {
+                    if (cullOff) rapi.GlEnableCullFace();
+                    prog?.Stop();
+                    if (projSet) rapi.Reset3DProjection();
+                }
+                catch (Exception) { /* nothing more we can do */ }
+            }
+        }
+
+        /// <summary>Vanilla entity light rule (feet and feet + 1, the brighter one), eased; plus the muzzle-flash pulse.</summary>
+        private void UpdateLight(float dt)
+        {
             var ent = capi.World.Player.Entity;
-            long nowMs = capi.ElapsedMilliseconds;
-            if (nowMs - lightMs > 100 || lightMs == 0)
+            int x = (int)Math.Floor(ent.Pos.X), y = (int)Math.Floor(ent.Pos.InternalY), z = (int)Math.Floor(ent.Pos.Z);
+            Vec4f a = capi.World.BlockAccessor.GetLightRGBs(x, y, z);
+            Vec4f b = capi.World.BlockAccessor.GetLightRGBs(x, y + 1, z);
+            Vec4f want = a == null ? b : (b != null && b.W > a.W ? b : a);
+            if (want != null)
             {
-                lightMs = nowMs;
-                light = capi.World.BlockAccessor.GetLightRGBs((int)ent.Pos.X, (int)(ent.Pos.InternalY + ent.LocalEyePos.Y), (int)ent.Pos.Z) ?? light;
+                if (!haveLight) { light.Set(want.R, want.G, want.B, want.A); haveLight = true; }
+                else
+                {
+                    float k = GameMath.Clamp(dt / 0.15f, 0f, 1f);
+                    light.R += (want.R - light.R) * k;
+                    light.G += (want.G - light.G) * k;
+                    light.B += (want.B - light.B) * k;
+                    light.A += (want.A - light.A) * k;
+                }
             }
-
-            rapi.Set3DProjection(rapi.ShaderUniforms.ZFar, a.Fov * GameMath.DEG2RAD);
-            IShaderProgram prog = fpHands?.fpModeItemShader;
-            bool fpShader = prog != null;
-            if (!fpShader) prog = rapi.StandardShader;
-            prog.Use();
-            if (fpShader)
-            {
-                prog.Uniform("depthOffset", -0.3f - GameMath.Max(0f, capi.Settings.Int["fieldOfView"] / 90f - 1f) / 2f);
-                prog.Uniform("ssaoAttn", 1f);
-            }
-            prog.Uniform("dontWarpVertices", 1);
-            prog.Uniform("addRenderFlags", 0);
-            prog.Uniform("normalShaded", 1);
-            prog.Uniform("tempGlowMode", 0);
-            prog.Uniform("rgbaTint", white);
-            prog.Uniform("alphaTest", 0.05f);
-            prog.Uniform("damageEffect", 0f);
-            prog.Uniform("overlayOpacity", 0f);
-            prog.Uniform("averageColor", white);
-            prog.Uniform("extraGlow", 0);
-            prog.Uniform("rgbaAmbientIn", rapi.AmbientColor);
-            prog.Uniform("rgbaLightIn", light);
-            prog.Uniform("rgbaGlowIn", noGlow);
-            prog.Uniform("rgbaFogIn", rapi.FogColor);
-            prog.Uniform("fogMinIn", rapi.FogMin);
-            prog.Uniform("fogDensityIn", rapi.FogDensity);
-            prog.UniformMatrix("projectionMatrix", rapi.CurrentProjectionMatrix);
-            prog.UniformMatrix("viewMatrix", rapi.CameraMatrixOriginf);
-            Mat4f.Invert(invView, rapi.CameraMatrixOriginf);
-
-            rapi.GlDisableCullFace();
-            Draw(prog, set.Body, a.GunMat);
-            for (int i = 0; i < a.PartCount; i++)
-                if (!a.PartHidden[i] && set.PartRefs[i] != null) Draw(prog, set.PartRefs[i], a.PartMats[i]);
-            rapi.GlEnableCullFace();
-
-            prog.Stop();
-            rapi.Reset3DProjection();
+            float f = FlashPulse * FlashPulse;
+            lightOut.R = Math.Min(1.2f, light.R + FlashColor.R * f * 0.9f);
+            lightOut.G = Math.Min(1.2f, light.G + FlashColor.G * f * 0.9f);
+            lightOut.B = Math.Min(1.2f, light.B + FlashColor.B * f * 0.9f);
+            lightOut.A = light.A;
         }
 
         private void Draw(IShaderProgram prog, MultiTextureMeshRef mesh, float[] eyeMat)

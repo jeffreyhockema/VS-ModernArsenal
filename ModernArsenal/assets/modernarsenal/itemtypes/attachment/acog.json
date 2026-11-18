@@ -5,12 +5,29 @@
 	"shape": {
 		"base": "modernarsenal:item/attachment/acog"
 	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
 	"attributes": {
 		"attachment": {
 			"slot": "optic",
 			"compatible": [
 				"smg",
 				"rifle",
+				"battle",
 				"lmg"
 			],
 			"scopeOverlay": false,
@@ -25,6 +42,38 @@
 			"suppressed": false,
 			"laser": false,
 			"adsZoom": 4
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.568,
+				"y": 0.091,
+				"z": 0.557
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 1.138
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 3,
+					"length": 5
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
 		}
 	},
 	"creativeinventory": {

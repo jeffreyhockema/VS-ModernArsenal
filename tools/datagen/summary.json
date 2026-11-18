@@ -64,7 +64,7 @@
    "pattern": "LRS,_MG"
   },
   "ak47": {
-   "metal": "steel",
+   "metal": "iron",
    "cost": {
     "barrellong": 1,
     "receiverlarge": 1,
@@ -96,7 +96,7 @@
    "pattern": "LLr,_MS"
   },
   "spas12": {
-   "metal": "iron",
+   "metal": "steel",
    "cost": {
     "barrellong": 2,
     "receiversmall": 1,
@@ -124,11 +124,11 @@
     "barrelheavy": 2,
     "stock": 1,
     "lens": 1,
-    "receiverlarge": 1,
+    "receiverlarge": 2,
     "grip": 1,
     "mechanism": 1
    },
-   "pattern": "HHS,NRG,_M_"
+   "pattern": "HHS,NRG,RM_"
   },
   "m249": {
    "metal": "steel",

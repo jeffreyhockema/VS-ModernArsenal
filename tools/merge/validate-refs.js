@@ -121,7 +121,7 @@ for (const [p, t] of Object.entries(srcText)) {
   for (const m of t.matchAll(/"modernarsenal:([a-z0-9-]+-)"\s*\+/g)) if (!Object.keys(lang).some((k) => k.startsWith(m[1]))) err(`${b}: no lang keys with prefix ${m[1]}`);
 }
 for (const f of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket']) if (!hasLang('caliber-' + f)) err('lang caliber-' + f);
-for (const f of ['pistol', 'smg', 'rifle', 'shotgun', 'sniper', 'lmg', 'launcher']) if (!hasLang('gun-category-' + f)) err('lang gun-category-' + f);
+for (const f of ['pistol', 'smg', 'rifle', 'battle', 'shotgun', 'sniper', 'lmg', 'launcher']) if (!hasLang('gun-category-' + f)) err('lang gun-category-' + f);
 for (const f of ['auto', 'burst', 'semi']) if (!hasLang('firemode-' + f)) err('lang firemode-' + f);
 for (const f of ['optic', 'muzzle', 'magazine', 'underbarrel']) if (!hasLang('attach-slot-' + f)) err('lang attach-slot-' + f);
 if (process.env.VERBOSE) for (const k of Object.keys(lang)) if (!used.has(k) && !/^(item|itemdesc|block|blockdesc|entity|game:)/.test(k)) warn(`lang key not referenced literally in src: ${k}`);
@@ -147,8 +147,13 @@ walk(path.join(MOD, 'recipes'), (p) => {
   const ing = (v, name) => {
     if (!v.code) { if (!v.tags) err(`${w} ingredient ${name}: neither code nor tags`); return; }
     existsCode(v.type, v.code, `${w} ingredient ${name}`);
-    const bare = splitLoc(v.code, 'modernarsenal')[1];
-    for (const a of v.allowedVariants || []) if (bare.endsWith('*') && !vset[v.type || 'item'].has(bare.slice(0, -1) + a) && !vanilla[v.type || 'item'].some((x) => x.includes('*') && wild(x).test(bare.slice(0, -1) + a))) err(`${w}: allowedVariant ${a} yields no code`);
+    const [adom, bare] = splitLoc(v.code, 'modernarsenal');
+    for (const a of v.allowedVariants || []) {
+      if (!bare.endsWith('*')) continue;
+      const cand = bare.slice(0, -1) + a, k = v.type || 'item';
+      const ok = adom === 'modernarsenal' ? ownCodes(k).includes(cand) : (vset[k].has(cand) || vanilla[k].some((x) => x.includes('*') && wild(x).test(cand)));
+      if (!ok) err(`${w}: allowedVariant ${a} yields no code`);
+    }
   };
   if (o.ingredients) for (const [k, v] of Object.entries(o.ingredients)) ing(v, k);
   if (o.ingredient) ing(o.ingredient, 'ingredient');

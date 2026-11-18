@@ -513,3 +513,51 @@
 ## 5. Notes for other reviewers (outside my scope, seen while reading)
 - `client-main.log` (17.11 23:02:44): `[Fatal] Exception in async LoadSounds thread` with an NRE in `OggDecoder.OggToWav`. A malformed `.ogg` is being loaded, either ours or backroomsss. The sounds or data reviewer should decode-check every `sounds/**/*.ogg` (for example `ffmpeg -v error -i f.ogg -f null -`).
 - `GlobalDamageMult` still does not apply to explosive blast damage (a documented choice, Explosives module).
+
+---
+
+## 6. Fixes applied (firearms fix agent)
+
+Build: `ModernArsenal.csproj` Debug, separate output dir, 0 errors. Boot test: see the note at the end of this section.
+
+### New shared helpers
+- `Shared/SafeRun.cs`: `Guard(log, context, action, onTrip)`, `ErrorHandler(log, context)` (for `RegisterGameTickListener(action, errorHandler, ms)`), `Warn(log, key, msg, ex)`. Logs **Warning only**, throttled (first failure, then one per 10 s per context), and trips a per-context cut-off after 50 consecutive failures (the optional `onTrip` runs once, e.g. `Teardown`). `Reset/ResetAll` clear it on world join.
+- `Shared/GunTiming.cs`: one definition of `CycleSoundDelay`, `UnjamMs`, `BurstLockoutMs`, `PumpRackMs`, `RateJitterSec` for both sides (I5, partial).
+
+### Findings
+| Finding | Change | Files |
+|---|---|---|
+| B1 (non-visual client entry points) | `OnRenderFrame` is now a guard around `RenderFrameInner` (trip calls `Teardown`, which restores FOV/sens/hands/stats); every `Teardown` step is independent; packet handlers (`OnGunEvent/OnHitConfirm/OnShotFx`), hotkey handlers (`GuardKey`), `OnInWorldAction`, the HUD and laser tick listeners (registered with the `errorHandler` overload), HUD creation in `LevelFinalize`, the casing `RegisterCallback`, and `MAItemFirearm.OnBeforeRender` steps 2-3 are all guarded. The renderer-failure log in `OnBeforeRender` is now a Warning. | `FirearmClient.cs`, `MAItemFirearm.cs`, `Shared/SafeRun.cs` |
+| B3 | `OnFirePacket` / `OnActionPacket` are wrapped (no throw reaches VS, so no kick); per-entity try/catch around `ReceiveDamage`, per-block around `BreakBlock`, per-creature around the noise sweep, plus try/catch around Resolve / BroadcastFx / the cycle-sound callback. Logs are throttled Warnings keyed by entity code. | `FirearmServer.cs`, `ShotResolver.cs`, `NoiseAggro.cs` |
+| B4 | Time-based jitter allowance: `maxCredit = 1 + clamp(0.25/interval, 0.1, 0.95)`. Guns with an interval of 120 ms or less get a depth of up to 3 so a low-fps client frame carrying several rounds is accepted (see B11). | `ShooterState.cs`, `GunTiming.cs` |
+| B5 | `InternalY` in `TraceEntity` and `HitPoint`. | `ShotTracer.cs` |
+| B6 | `GunEventPacket.Ammo` (member 5) is sent with ReloadDone/ShellLoaded/rejects. The client keeps an "ammo hint" that is valid until the stack sync arrives with a different count (max 600 ms), so there is no dry click or phantom reload. | `FirearmPackets.cs`, `FirearmServer.cs`, `FirearmClient.cs` |
+| B7 | Refused Reload/Unjam answer with `ReloadCancel` / new `GunEvent.UnjamCancel` (also when the slot or held gun does not match, using the packet's slot). While a reload is already running the duplicate is ignored silently. | `FirearmServer.cs`, `FirearmClient.cs`, `FirearmPackets.cs` |
+| B8 | `PlayerDisconnect` runs `ResetPlayer` in try/catch/finally (state removed and warn-throttle cleared even if it throws); `ResetPlayer` guards each `StopAnimation` and stat removal and also stops the aim animation; `tickErrorLogged` replaced by per-player throttled `SafeRun.Warn` that is reset on disconnect. The server tick is registered with `SafeRun.ErrorHandler`. | `FirearmServer.cs` |
+| B9 | Shell deadlines advance with `+=` (resync after a stall over 500 ms). Reload/unjam identity is the stack **object** (`ReloadStack`/`UnjamStack`) instead of the item type id; a swapped stack cancels and notifies the client. The 20 ms listener for the end check was **not** added (mag reloads/unjams can still end up to 50 ms late). | `FirearmServer.cs`, `ShooterState.cs` |
+| B10 | `EmptyLauncherMesh.Dispose` on `ReloadTextures`/`ReloadShapes`, unhooked in `Dispose`. | `FirearmsModule.cs` |
+| B11 | Up to 3 rounds per frame for guns with an interval of 120 ms or less (one packet per round). Slow guns keep one round per frame, because the server limiter would reject a same-tick second shot. | `FirearmClient.cs` |
+| B12 (ADS part) | The recovery file is written/deleted on a background task (latest wanted state wins, `FlushFile()` on dispose). | `AdsController.cs` |
+| I2 | The kill flag now makes the hit-marker confirm sound louder (no new overlay art). | `FirearmClient.cs` |
+| I4 | Jam chance ignores wear when durability is disabled. | `GunStackUtil.cs` |
+| I5 (partial) | Shared timing constants (above); deleted the unused, misleading `FirearmProps.SecondsPerRound`. | `GunTiming.cs`, `FirearmProps.cs` |
+| I6 | In third person the ADS zoom is capped at 1.3 and the scope overlay is off. | `FirearmClient.cs` |
+| I7 (firing part) | After an empty shell reload of a pump gun the server blocks firing for 600 ms (150 ms tolerance) and the client blocks the same time. | `FirearmServer.cs`, `ShooterState.cs`, `FirearmClient.cs` |
+| Cross-module notes | tick listener `errorHandler`; `RegisterCallback` lambdas guarded (`FirearmServer`, `FirearmClient`); `ResetPlayer` guarded; rocket launch failure is a Warning; `OnHeldInteractStart` and the client RMB hook let a plain right click through to `MABlockGunsmithBench`. | see above |
+| #10 | ADS is dropped at once when not in-world (menu/pause; the server is told); `AdsController` gives up ownership if FOV/sensitivity were changed by something else while aiming, and `Restore` only undoes values we wrote. | `AdsController.cs`, `FirearmClient.cs` |
+| #11 Tier 1 | Server rejects shots while sprinting and moving (not mounted); server burst lockout (`BurstCount` rounds, then interval + 100 ms); max cone is now `(max(hip*moveMult, ads) + 2*hip) * 1.25 + 0.5` instead of `3 * max(...) + 1`; shotgun pellets (4 or more) whose RMS angle is below `0.35 * ads / sqrt 2` are resampled with the server RNG. No aim-history check. | `FirearmServer.cs`, `ShooterState.cs` |
+| #12 | Rejects no longer `MarkDirty` the stack: the seq travels as `AckSeq` in the event, `ShotRejected` replies are coalesced to one per 100 ms, and the trailing reject is flushed from the server tick. | `FirearmServer.cs`, `ShooterState.cs`, `FirearmClient.cs` |
+
+### Skipped, with reasons
+- **B2, #17, I1, FpHandsHider ownership rule (#10), B1 for ViewModelRenderer/LineFx/OverlayRenderer/FirearmEffects and hold-pose internals**: owned by the VISUAL agent. Note for #10: `FpHandsHider` should only reset `hideFpHands` if it is still true and was set by us. B12 for `FpHandsHider` (file write on every equip) is the same file.
+- **#15 (per-side config)**: needs `ArsenalConfig.Current` in `src/Config` to become a property (thread/side picker as in section 4), and `StartServerSide`/`StartClientSide`/the packet handler to set `serverCfg`/`clientCfg`. `ModernArsenalSystem.Instance` is unused and can be deleted.
+- **I3** (case-insensitive `GunOverrides`, unknown-key logging, the missing override keys): all in `Config/ArsenalConfig.cs` (`Sanitize`) and `FirearmStats.Compute`; needs the Config change. Per-gun JSON-overridable timings in I5 were not done either (they need `FirearmProps` JSON parsing plus data).
+- **U1-U8**: out of scope (UX), no hooks were needed. U5's integer-rounding point is untouched.
+- **Tier 2 / Tier 3 of #11**: not requested.
+- **B9** 20 ms listener (see above).
+- **Not verifiable without a running client**: the third-person zoom cap, the in-menu ADS drop and the foreign-write detection (the settings class does not clamp, read from `docs/reference/ClientSettings.cs`).
+
+### Behaviour notes for reviewers
+- The client rate for 3 rounds per frame relies on the relaxed limiter depth for fast guns; guns slower than 120 ms/round still reject a second packet within the same server tick (by design).
+- The server sprint check uses `Controls.Sprint && TriesToMove` exactly like the client's own gate.
+- Boot test (scratch dir, own zip from the fixf build): server reached "Dedicated Server now running", mod system started, no firearm warnings/errors. The only Errors were the data agent's `patches/traders.json` (missing survival tradelist files).

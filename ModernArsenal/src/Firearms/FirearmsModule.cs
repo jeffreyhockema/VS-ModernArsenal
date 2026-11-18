@@ -13,6 +13,7 @@ namespace ModernArsenal.Firearms
     {
         private FirearmServer server;
         private FirearmClient client;
+        private ICoreClientAPI clientApi;
 
         public void Start(ICoreAPI api)
         {
@@ -37,6 +38,10 @@ namespace ModernArsenal.Firearms
         {
             client = new FirearmClient(capi);
             capi.Event.LeaveWorld += EmptyLauncherMesh.Dispose;
+            // A texture-atlas / shape reload invalidates the cached unloaded-launcher mesh (stale UVs otherwise).
+            capi.Event.ReloadTextures += EmptyLauncherMesh.Dispose;
+            capi.Event.ReloadShapes += EmptyLauncherMesh.Dispose;
+            clientApi = capi;
         }
 
         public void Dispose()
@@ -45,6 +50,13 @@ namespace ModernArsenal.Firearms
             server = null;
             if (client != null)
             {
+                if (clientApi != null)
+                {
+                    clientApi.Event.LeaveWorld -= EmptyLauncherMesh.Dispose;
+                    clientApi.Event.ReloadTextures -= EmptyLauncherMesh.Dispose;
+                    clientApi.Event.ReloadShapes -= EmptyLauncherMesh.Dispose;
+                    clientApi = null;
+                }
                 client.Dispose();
                 client = null;
                 EmptyLauncherMesh.Dispose();

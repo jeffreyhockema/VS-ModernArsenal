@@ -3,11 +3,11 @@
 	"ingredients": {
 		"L": {
 			"type": "item",
-			"code": "modernarsenal:gunpart-barrellong-iron"
+			"code": "modernarsenal:gunpart-barrellong-steel"
 		},
 		"r": {
 			"type": "item",
-			"code": "modernarsenal:gunpart-receiversmall-iron"
+			"code": "modernarsenal:gunpart-receiversmall-steel"
 		},
 		"S": {
 			"type": "item",
@@ -15,7 +15,7 @@
 		},
 		"M": {
 			"type": "item",
-			"code": "modernarsenal:gunpart-mechanism-iron"
+			"code": "modernarsenal:gunpart-mechanism-steel"
 		},
 		"G": {
 			"type": "item",

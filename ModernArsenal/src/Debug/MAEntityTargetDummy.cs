@@ -86,6 +86,7 @@ namespace ModernArsenal.Debug
 
         public override WorldInteraction[] GetInteractionHelp(IClientWorldAccessor world, EntitySelection es, IClientPlayer player)
         {
+            if (player == null || !player.HasPrivilege(Privilege.gamemode)) return System.Array.Empty<WorldInteraction>();   // removal needs gamemode
             return new[]
             {
                 new WorldInteraction

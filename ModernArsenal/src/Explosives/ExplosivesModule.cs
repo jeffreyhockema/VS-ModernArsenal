@@ -9,6 +9,7 @@ namespace ModernArsenal.Explosives
     public class ExplosivesModule : IArsenalModule
     {
         private FlashEffect flash;
+        private GrenadeCookHud cookHud;
         private bool serverSide;
 
         public void Start(ICoreAPI api)
@@ -22,12 +23,15 @@ namespace ModernArsenal.Explosives
         public void StartServerSide(ICoreServerAPI sapi)
         {
             serverSide = true;
-            // Nothing to hook: the server pushes FlashPackets from Flashbang.Detonate.
+            // The server pushes FlashPackets from Flashbang.Detonate. Here: a pulled pin must not outlive the player's session.
+            sapi.Event.PlayerDisconnect += MAItemGrenade.OnPlayerLeft;
+            sapi.Event.PlayerNowPlaying += MAItemGrenade.OnPlayerJoined;
         }
 
         public void StartClientSide(ICoreClientAPI capi)
         {
             flash = new FlashEffect(capi);
+            cookHud = new GrenadeCookHud(capi);
             capi.Network.GetChannel(ArsenalIds.ChannelExplosives)
                 .SetMessageHandler<FlashPacket>(p => flash?.Trigger(p.Intensity, p.Duration));
         }
@@ -36,6 +40,8 @@ namespace ModernArsenal.Explosives
         {
             flash?.Dispose();
             flash = null;
+            cookHud?.Dispose();
+            cookHud = null;
             if (serverSide) Flashbang.Dispose();
             GrenadeProps.ClearCache();
         }

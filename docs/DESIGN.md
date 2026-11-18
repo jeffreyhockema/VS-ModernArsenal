@@ -89,23 +89,25 @@ Each module registers its own network channel: `modernarsenal-fire` (core), `mod
 
 All guns use item class `MAItemFirearm`, item code `gun-<id>`, file `itemtypes/gun/<id>.json`, shape `modernarsenal:item/gun/<id>`.
 
+Balance pass 0.2.0 (see `docs/reports/review2-data.md` and `docs/reports/data-fixes.md`): Barrett retuned below the M40A3's niche, SPAS-12 moved to steel, AK-47 moved to iron (the jam-prone rifle), Deagle made a hand cannon, M249 slower and less accurate, M9 and M40A3 tuned. The SCAR-H has category `battle` ("Battle Rifle"; fits every attachment a rifle does). `tier` is the metal of the parts in its recipe; iron-tier recipes also accept steel parts.
+
 Units: damage = VS HP; rpm = rounds/min; reload in seconds; spread in degrees (cone half-angle); recoil in degrees of camera pitch per shot; range in blocks (no hit beyond range); durability = shots.
 
 | id | Name | cat | caliber | dmg | pellets | rpm | modes | action | mag | reload (type) | hipSpread | adsSpread | recoil P/Y | falloffStart/range | adsZoom | dur | hsMult | reliab | tier |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | m1911 | M1911 | pistol | 45acp | 6.0 | 1 | 400 | semi | semi | 7 | 1.6 mag | 2.5 | 0.6 | 1.6/0.5 | 20/50 | 1.25 | 800 | 1.6 | 1.0 | iron |
-| m9 | M9 Beretta | pistol | 9mm | 4.5 | 1 | 450 | semi | semi | 15 | 1.5 mag | 2.2 | 0.5 | 1.2/0.4 | 20/50 | 1.25 | 900 | 1.6 | 1.0 | iron |
-| deagle | Desert Eagle | pistol | 50ae | 11.0 | 1 | 200 | semi | semi | 7 | 1.9 mag | 3.0 | 0.6 | 3.5/1.0 | 25/60 | 1.3 | 600 | 1.7 | 0.8 | steel |
+| m9 | M9 Beretta | pistol | 9mm | 5.0 | 1 | 450 | semi | semi | 15 | 1.5 mag | 2.2 | 0.5 | 1.2/0.4 | 20/50 | 1.25 | 900 | 1.6 | 1.0 | iron |
+| deagle | Desert Eagle | pistol | 50ae | 14.0 | 1 | 170 | semi | semi | 7 | 1.9 mag | 3.0 | 0.6 | 4.4/1.0 | 30/70 | 1.3 | 600 | 1.7 | 0.8 | steel |
 | mp5 | MP5 | smg | 9mm | 4.5 | 1 | 800 | auto,burst,semi | auto | 30 | 2.3 mag | 3.0 | 0.8 | 0.8/0.35 | 25/55 | 1.35 | 1500 | 1.5 | 1.0 | iron |
 | ump45 | UMP45 | smg | 45acp | 5.8 | 1 | 600 | auto,burst,semi | auto | 25 | 2.4 mag | 3.2 | 0.9 | 1.1/0.4 | 25/55 | 1.35 | 1500 | 1.5 | 1.0 | iron |
 | m4a1 | M4A1 | rifle | 556 | 6.5 | 1 | 800 | auto,burst,semi | auto | 30 | 2.4 mag | 3.5 | 0.3 | 1.1/0.4 | 50/110 | 1.5 | 2000 | 1.6 | 1.0 | steel |
-| ak47 | AK-47 | rifle | 762x39 | 8.0 | 1 | 600 | auto,semi | auto | 30 | 2.6 mag | 4.0 | 0.4 | 1.6/0.6 | 45/100 | 1.5 | 2400 | 1.6 | 0.5 | steel |
-| scarh | SCAR-H | rifle | 762x51 | 9.5 | 1 | 550 | auto,semi | auto | 20 | 2.6 mag | 3.8 | 0.3 | 1.9/0.6 | 60/130 | 1.5 | 2000 | 1.6 | 1.0 | steel |
+| ak47 | AK-47 | rifle | 762x39 | 8.5 | 1 | 600 | auto,semi | auto | 30 | 2.6 mag | 4.0 | 0.4 | 1.6/0.6 | 45/100 | 1.5 | 2400 | 1.6 | 0.5 | iron |
+| scarh | SCAR-H | battle | 762x51 | 9.5 | 1 | 550 | auto,semi | auto | 20 | 2.6 mag | 3.8 | 0.3 | 1.9/0.6 | 60/130 | 1.5 | 2000 | 1.6 | 1.0 | steel |
 | r870 | Remington 870 | shotgun | 12ga | 3.5 | 8 | 70 | semi | pump (cycle 0.75) | 6 | 0.55/shell single | 6.0 | 4.5 | 4.0/1.0 | 8/25 | 1.15 | 1200 | 1.3 | 1.0 | iron |
-| spas12 | SPAS-12 | shotgun | 12ga | 3.2 | 8 | 180 | semi | semi | 8 | 0.5/shell single | 6.5 | 5.0 | 3.5/1.0 | 8/25 | 1.15 | 1200 | 1.3 | 0.9 | iron |
-| m40a3 | M40A3 | sniper | 762x51 | 24.0 | 1 | 45 | semi | bolt (cycle 1.2) | 5 | 3.0 mag | 8.0 | 0.05 | 5.0/0.8 | 150/220 | 6.0 (integral scope) | 1000 | 2.0 | 1.0 | steel |
-| barrett | Barrett M82 | sniper | 50bmg | 55.0 | 1 | 90 | semi | semi | 10 | 3.8 mag | 9.0 | 0.05 | 9.0/1.5 | 200/280 | 8.0 (integral scope) | 800 | 2.0 | 0.9 | steel |
-| m249 | M249 SAW | lmg | 556 | 6.5 | 1 | 800 | auto | auto | 100 | 6.0 mag | 4.5 | 0.9 | 1.0/0.5 | 50/110 | 1.4 | 3000 | 1.4 | 0.9 | steel |
+| spas12 | SPAS-12 | shotgun | 12ga | 3.2 | 8 | 140 | semi | semi | 8 | 0.5/shell single | 6.5 | 5.0 | 3.5/1.0 | 8/25 | 1.15 | 1200 | 1.3 | 0.8 | steel |
+| m40a3 | M40A3 | sniper | 762x51 | 28.0 | 1 | 40 | semi | bolt (cycle 1.2) | 5 | 2.6 mag | 8.0 | 0.0 | 5.0/0.8 | 150/220 | 6.0 (integral scope) | 1200 | 2.5 | 1.0 | steel |
+| barrett | Barrett M82 | sniper | 50bmg | 45.0 | 1 | 60 | semi | semi | 5 | 4.2 mag | 12.0 | 0.05 | 9.0/1.5 | 200/280 | 8.0 (integral scope) | 800 | 2.0 | 0.8 | steel |
+| m249 | M249 SAW | lmg | 556 | 6.0 | 1 | 700 | auto | auto | 100 | 6.0 mag | 6.0 | 0.9 | 1.0/0.5 | 55/120 | 1.4 | 3000 | 1.4 | 0.9 | steel |
 | rpg7 | RPG-7 | launcher | rocket | 40 direct + blast | 1 | 30 | semi | semi | 1 | 3.5 mag | 2.0 | 1.0 | 6.0/1.0 | –/– (projectile) | 1.4 | 200 | 1.0 | 1.0 | steel |
 
 Additional per-category properties:
@@ -116,7 +118,7 @@ Additional per-category properties:
 - `recoilRecovery`: 60% of the accumulated pitch kick returns over 0.3s after you stop firing.
 - `spreadBloomPerShot`: 0.25° hip / 0.05° ADS, capped at 2× hipSpread, decays 4°/s.
 - `minDamageMult` at max range: 0.5 (shotguns 0.2).
-- `noiseRadius` (blocks; hostile mobs inside it are alerted to the shooter): pistol 32, smg 40, rifle 56, shotgun 48, sniper 72, lmg 64, launcher 64. Suppressor ×0.3.
+- `noiseRadius` (blocks; hostile mobs inside it are alerted to the shooter): pistol 32, smg 40, rifle 40, battle rifle 40, shotgun 48, sniper 60, lmg 64, launcher 64; per gun: Desert Eagle 44, SPAS-12 52, Barrett 90. Suppressor ×0.3.
 - Barrett `penetration`: 2 (the bullet continues through up to 2 additional entities with ×0.7 damage each). Everything else: 0.
 - Snipers have `integralScope: true` (zoom as listed, `scopeOverlay: true`, no `optic` slot).
 - RPG-7: `projectile: "modernarsenal:rocket"`, launch speed 1.6 blocks/tick (≈ 32 m/s, adjust if VS units differ), gravity 0.01/tick, blast injure radius 5, destruction radius 3 (only if config allows), blast damage 30 at the centre with linear falloff, plus 40 direct-hit damage.
@@ -169,13 +171,13 @@ Ammo (`itemtypes/ammo.json`, code `ammo` with variant `caliber`: `9mm, 45acp, 50
 ```
 | code | slot | compatible | effects |
 |---|---|---|---|
-| attachment-reddot | optic | smg, rifle, lmg, shotgun | adsZoom 1.6, adsSpreadMult 0.85 |
-| attachment-acog | optic | smg, rifle, lmg | adsZoom 4.0, adsTimeMult 1.25, adsSpreadMult 0.7 |
-| attachment-scope | optic | rifle | adsZoom 8.0, scopeOverlay true, adsTimeMult 1.5, adsSpreadMult 0.5 |
-| attachment-suppressor | muzzle | pistol, smg, rifle, sniper | suppressed, noiseMult 0.3, damageMult 0.92, rangeMult 0.85, no muzzle flash |
-| attachment-extmag | magazine | pistol, smg, rifle, lmg, sniper | magMult 1.5 (rounded down) |
-| attachment-foregrip | underbarrel | smg, rifle, lmg, shotgun | recoilMult 0.75, hipSpreadMult 0.9 |
-| attachment-laser | underbarrel | pistol, smg, rifle, shotgun | hipSpreadMult 0.6, renders a thin red beam |
+| attachment-reddot | optic | smg, rifle, battle, lmg, shotgun | adsZoom 1.6, adsSpreadMult 0.85 |
+| attachment-acog | optic | smg, rifle, battle, lmg | adsZoom 4.0, adsTimeMult 1.25, adsSpreadMult 0.7 |
+| attachment-scope | optic | rifle, battle | adsZoom 8.0, scopeOverlay true, adsTimeMult 1.5, adsSpreadMult 0.5 |
+| attachment-suppressor | muzzle | pistol, smg, rifle, battle, sniper | suppressed, noiseMult 0.3, damageMult 0.92, rangeMult 0.85, no muzzle flash |
+| attachment-extmag | magazine | pistol, smg, rifle, battle, sniper | magMult 1.5 (rounded down) |
+| attachment-foregrip | underbarrel | smg, rifle, battle, lmg, shotgun | recoilMult 0.75, hipSpreadMult 0.9 |
+| attachment-laser | underbarrel | pistol, smg, rifle, battle, shotgun | hipSpreadMult 0.6, renders a thin red beam |
 
 A gun only accepts an attachment if the attachment's `slot` is in the gun's `attachmentSlots` **and** the gun's `category` is in the attachment's `compatible`. Snipers: slots `muzzle, magazine` (integral scope). Shotguns: `optic, underbarrel`. Pistols: `muzzle, magazine, underbarrel`. LMG: `optic, magazine, underbarrel`. RPG: none.
 
@@ -276,8 +278,8 @@ Write `docs/SOUNDS.md` listing every file, its purpose, and how to replace it.
 ## 8. Crafting (DATA agent; vanilla item codes verified in API_NOTES)
 - Gunpowder: use vanilla blasting powder if it exists (check API_NOTES), otherwise add `gunpowder` (grid: saltpeter + sulfur + charcoal → 4).
 - Parts (`itemtypes/gunpart.json`, variants): `gunpart-{barrelshort,barrellong,barrelheavy,receiversmall,receiverlarge,mechanism}-{iron,steel}` from **smithing recipes** on the anvil (design sensible voxel patterns, using vanilla smithing recipe format from API_NOTES; bits/ingots per vanilla convention). barrelheavy is steel only. Plus `gunpart-stock` (grid: planks + knife/saw tool per vanilla convention), `gunpart-grip` (wood + leather), `gunpart-launchtube` (steel smithing), `gunpart-lens` (glass + quartz grid).
-- Guns: grid recipes assembling parts. Iron tier: pistols/SMGs/shotguns (Desert Eagle uses steel). Steel tier: rifles/snipers/LMG/RPG. Every recipe must be unique (no two guns with identical ingredient patterns). Use shaped recipes that roughly resemble the gun's layout.
-- Ammo (grid, shapeless): brass or copper ingot + lead + powder → batch. Yields: 9mm 40, 45acp 32, 50ae 16, 556 30, 762x39 24, 762x51 20, 12ga 16 (with paper/linen if available), 50bmg 6, rocket 1 (steel ingot + 4 powder + iron). There's a config `ammoYieldMult`, but recipes are static JSON, so the yield multiplier is applied in code (core: `GridRecipe` output scaling isn't needed; just document it as unused if impractical).
+- Guns: grid recipes assembling parts. Iron tier: M1911, M9, MP5, UMP45, R870, AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, snipers, LMG, RPG. Iron-tier recipes take `gunpart-<part>-*` with `allowedVariants [iron, steel]`, so steel parts also work there. The Barrett needs two large receivers (`HHS,NRG,RM_`). The grip is `PL,PT` (planks, leather, flax twine). Every recipe must be unique (no two guns with identical ingredient patterns). Use shaped recipes that roughly resemble the gun's layout.
+- Ammo (grid, shapeless): brass or copper ingot + lead + powder → batch. Yields (0.2.0): 9mm 30, 45acp 24, 50ae 12, 556 24, 762x39 20, 762x51 16, 12ga 12 (with flax twine), 50bmg 5, rocket 1 (steel ingot + 4 powder + iron). Casings: copper or brass for 9mm, .45, .50 AE, 7.62x39 and 12ga; brass only for 5.56, 7.62x51 and .50 BMG. Frag grenades (x2) cost 2 blasting powder. There's a config `ammoYieldMult`, but recipes are static JSON, so the yield multiplier is applied in code (core: `GridRecipe` output scaling isn't needed; just document it as unused if impractical).
 - Attachments: grid recipes (optics need `gunpart-lens`, suppressor steel, extmag iron + spring/mechanism, foregrip wood, laser lens + redstone-equivalent? → use copper + glass). Gunsmith bench: planks + iron ingots + vanilla anvil? (no, too expensive) → planks + iron + hammer per vanilla tool-in-recipe convention. Gunkit: linen/cloth + fat/oil? + iron (check codes), durability 4.
 - Creative tab: all items in a `modernarsenal` creative tab (`creativeinventory: { "general": ["*"], "modernarsenal": ["*"] }`).
 - Lang `lang/en.json`: names/descriptions for everything (item-<code>, block-<code>, creative tab `tabname-modernarsenal`), plus the merged keys from `docs/lang-keys-*.json` (integration does the merge if they don't exist yet when you finish).
@@ -286,6 +288,8 @@ Write `docs/SOUNDS.md` listing every file, its purpose, and how to replace it.
 ```csharp
 public class ArsenalConfig {
   public float GlobalDamageMult = 1f, PlayerDamageMult = 1f /*vs players*/, HeadshotMult = 1f;
+  public float PlayerHeadshotMult = 1f;       // extra headshot multiplier vs players (final mult never below 1)
+  public List<string> DisabledGuns = new();   // ["barrett","rpg7"]: cannot fire; recipes disabled server side
   public bool EnableHeadshots = true, EnableJamming = true, EnableDurability = true;
   public float DurabilityMult = 1f;          // multiplies max shots before wear-out (applied in damage per shot math)
   public bool NoiseAttractsMobs = true; public float NoiseRadiusMult = 1f;
@@ -293,11 +297,11 @@ public class ArsenalConfig {
   public bool ExplosionsDestroyBlocks = false; public float ExplosionDamageMult = 1f;
   public bool BulletsBreakGlass = true;
   public bool FlashbangAffectsMobs = true;
-  public Dictionary<string, Dictionary<string, float>> GunOverrides = new(); // "m4a1": { "damage": 7, "rpm": 750 }
+  public Dictionary<string, Dictionary<string, float>> GunOverrides = new(); // "m4a1": { "damage": 7, "rpm": 750 }; damage is still scaled by GlobalDamageMult
   public static ArsenalConfig Current;
 }
 ```
-Load with `api.LoadModConfig`/`StoreModConfig` on the server (create it if missing), then send it to clients on join via the `modernarsenal-config` channel.
+Load with `api.LoadModConfig`/`StoreModConfig` on the server (create it if missing), then send it to clients on join via the `modernarsenal-config` channel. The file is re-saved after every successful load, so options added by newer versions appear in existing files with the user's values kept (a file that fails to parse is never overwritten). `/arsenal reloadconfig` (privilege `controlserver`) re-reads it, re-applies the disabled-gun recipes and re-syncs every online player. `GlobalDamageMult` also scales explosion damage (grenade/rocket blast and rocket direct hit); `ExplosionDamageMult` stacks on top for blasts. Rocket numbers (`directDamage`, `blastDamage`, `blastInjureRadius`, `blastDestructionRadius`) live in `entities/rocket.json` attributes.
 
 ## 9b. Corrections after API research (these override earlier sections)
 - There is no `EnumDamageType.Explosion`. Explosions use `Source = EnumDamageSource.Explosion`, `Type = EnumDamageType.BluntAttack`, `CauseEntity = shooter`.

@@ -27,11 +27,11 @@ namespace ModernArsenal.Explosives
             string uid = shooterUid ?? (shooter as EntityPlayer)?.PlayerUID;
 
             // 1) our own damage + knockback
-            try { DamageEntities(world, pos, injureRadius, centerDamage * cfg.ExplosionDamageMult, shooter, projectile, uid); }
-            catch (Exception e) { world.Logger.Error("[ModernArsenal] Explosion damage failed: {0}", e); }
+            try { DamageEntities(world, pos, injureRadius, centerDamage * cfg.ExplosionDamageMult * cfg.GlobalDamageMult, shooter, projectile, uid); }
+            catch (Exception e) { world.Logger.Warning("[ModernArsenal] Explosion damage failed: {0}", e.Message); }
 
             // 2) vanilla visuals + sound (+ blocks if allowed). injureRadius 0 => the engine damages nobody.
-            bool destroy = cfg.ExplosionsDestroyBlocks && destructionRadius > 0f && BlocksAllowed(world, pos, shooter, uid);
+            bool destroy = cfg.ExplosionsDestroyBlocks && destructionRadius > 0f && BlocksAllowed(world, pos, shooter, uid, destructionRadius);
             if (world is IServerWorldAccessor sw)
             {
                 try
@@ -41,7 +41,7 @@ namespace ModernArsenal.Explosives
                         destroy ? Math.Max(1.0, destructionRadius) : 1.0,
                         0.0, 1f, uid);
                 }
-                catch (Exception e) { world.Logger.Error("[ModernArsenal] CreateExplosion failed: {0}", e); }
+                catch (Exception e) { world.Logger.Warning("[ModernArsenal] CreateExplosion failed: {0}", e.Message); }
             }
 
             // 3) our own boom (layered over the vanilla small explosion sound)
@@ -49,15 +49,24 @@ namespace ModernArsenal.Explosives
         }
 
         /// <summary>
-        /// When a player caused the blast, destruction is refused inside land claims they cannot build in, and refused outright
-        /// when that player is not online (the claim check cannot be made).
+        /// Destruction is refused when ANY land claim intersecting the blast cube (vanilla rays reach 1.2 x radius) denies the
+        /// player who caused it, and refused for any claim when the cause is not an online player (the check cannot be made).
         /// </summary>
-        private static bool BlocksAllowed(IWorldAccessor world, Vec3d pos, Entity shooter, string uid)
+        private static bool BlocksAllowed(IWorldAccessor world, Vec3d pos, Entity shooter, string uid, float radius)
         {
-            if (uid == null && !(shooter is EntityPlayer)) return true;
+            int r = (int)Math.Ceiling(radius * 1.2f) + 1;
+            BlockPos c = pos.AsBlockPos;
+            var box = new Cuboidi(c.X - r, c.Y - r, c.Z - r, c.X + r, c.Y + r, c.Z + r);
             IPlayer player = (shooter as EntityPlayer)?.Player;
-            if (player == null) return false;
-            return world.Claims.TestAccess(player, pos.AsBlockPos, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted;
+            bool playerCaused = uid != null || shooter is EntityPlayer;
+            if (playerCaused && player == null) return false;
+            foreach (LandClaim claim in world.Claims.All.ToArray())
+            {
+                if (!claim.Intersects(box)) continue;
+                if (!playerCaused) return false;
+                if (claim.TestPlayerAccess(player, EnumBlockAccessFlags.BuildOrBreak) == EnumPlayerAccessResult.Denied) return false;
+            }
+            return true;
         }
 
         /// <summary>The thrower's entity, only when that player is online and playing; null otherwise (also for non-player owners without a cached entity).</summary>
@@ -74,24 +83,38 @@ namespace ModernArsenal.Explosives
             Vec3d origin = center.AddCopy(0, 0.1, 0);
 
             Entity[] around = world.GetEntitiesAround(center, radius + 2f, radius + 2f, e => e.Alive && e.IsInteractable);
+            bool warned = false;
             foreach (Entity e in around)
             {
-                if (e == projectile) continue;
+                // players still joining have no initialised animation manager: damaging them throws in vanilla health code
+                if (e is EntityPlayer jp && !(jp.Player is IServerPlayer jsp && jsp.ConnectionState == EnumClientState.Playing)) continue;
+                try { DamageOne(world, e, center, origin, radius, centerDamage, shooter, projectile, uid); }
+                catch (Exception ex)
+                {
+                    if (!warned) { warned = true; world.Logger.Warning("[ModernArsenal] Explosion damage on {0} failed: {1}", e.Code, ex.Message); }
+                }
+            }
+        }
+
+        private static void DamageOne(IWorldAccessor world, Entity e, Vec3d center, Vec3d origin, float radius, float centerDamage, Entity shooter, Entity projectile, string uid)
+        {
+            {
+                if (e == projectile) return;
                 Cuboidf sb = e.SelectionBox;
-                if (sb == null) continue;
+                if (sb == null) return;
                 Cuboidd box = sb.ToDouble().Translate(e.Pos.X, e.Pos.Y, e.Pos.Z);
                 double dist = box.ShortestDistanceFrom(center.X, center.Y, center.Z);
-                if (dist >= radius) continue;
+                if (dist >= radius) return;
 
                 // line of sight: any of centre / head / feet sample points must be unobstructed
                 Vec3d mid = new Vec3d((box.X1 + box.X2) / 2, (box.Y1 + box.Y2) / 2, (box.Z1 + box.Z2) / 2);
                 if (!HasLineOfSight(world, origin, mid)
                     && !HasLineOfSight(world, origin, new Vec3d(mid.X, box.Y2 - 0.1, mid.Z))
-                    && !HasLineOfSight(world, origin, new Vec3d(mid.X, box.Y1 + 0.1, mid.Z))) continue;
+                    && !HasLineOfSight(world, origin, new Vec3d(mid.X, box.Y1 + 0.1, mid.Z))) return;
 
                 float falloff = 1f - (float)(dist / radius);   // linear: 1 at the blast, 0 at the edge
                 float dmg = centerDamage * falloff * (e is EntityPlayer ? ArsenalConfig.Current.PlayerDamageMult : 1f);
-                if (dmg < 0.05f) continue;
+                if (dmg < 0.05f) return;
 
                 var src = new DamageSource
                 {
@@ -106,8 +129,8 @@ namespace ModernArsenal.Explosives
                 };
                 // Offline owner: no CauseEntity to filter on, so apply the PvP rule by hand (other players only).
                 if (shooter == null && uid != null && e is EntityPlayer pt && pt.PlayerUID != uid
-                    && !(world.Api as ICoreServerAPI).Server.Config.AllowPvP) continue;
-                if (!e.ShouldReceiveDamage(src, dmg)) continue;
+                    && !(world.Api as ICoreServerAPI).Server.Config.AllowPvP) return;
+                if (!e.ShouldReceiveDamage(src, dmg)) return;
                 e.ReceiveDamage(src, dmg);
 
                 // Extra shove for non-players (player movement is client-authoritative, so only the built-in knockback applies to them).
@@ -117,7 +140,8 @@ namespace ModernArsenal.Explosives
                     double len = dir.Length();
                     if (len > 0.01)
                     {
-                        double push = 0.5 * falloff / len;
+                        double push = 0.5 * falloff / len * GameMath.Clamp(1f - (e.Properties?.KnockbackResistance ?? 0f), 0f, 1f);
+                        if (push <= 0) return;
                         e.Pos.Motion.Add(dir.X * push, Math.Abs(dir.Y * push) * 0.5 + 0.12 * falloff, dir.Z * push);
                     }
                 }
@@ -125,18 +149,20 @@ namespace ModernArsenal.Explosives
         }
 
         /// <summary>True when no collidable block lies on the segment. Liquids/plants (no collision boxes) do not block.</summary>
-        public static bool HasLineOfSight(IWorldAccessor world, Vec3d from, Vec3d to)
+        public static bool HasLineOfSight(IWorldAccessor world, Vec3d from, Vec3d to, bool seeThrough = false)
         {
             BlockSelection bsel = null;
             EntitySelection esel = null;
-            world.RayTraceForSelection(from, to, ref bsel, ref esel, SolidFilter(world), e => false);
+            world.RayTraceForSelection(from, to, ref bsel, ref esel, SolidFilter(world, seeThrough), e => false);
             return bsel == null;
         }
 
-        public static BlockFilter SolidFilter(IWorldAccessor world)
+        public static BlockFilter SolidFilter(IWorldAccessor world, bool seeThrough = false)
         {
             return (pos, block) =>
             {
+                if (seeThrough && (block.BlockMaterial == EnumBlockMaterial.Glass || block.BlockMaterial == EnumBlockMaterial.Leaves
+                    || block.BlockMaterial == EnumBlockMaterial.Plant)) return false;
                 Cuboidf[] boxes = block.GetCollisionBoxes(world.BlockAccessor, pos);
                 return boxes != null && boxes.Length > 0;
             };

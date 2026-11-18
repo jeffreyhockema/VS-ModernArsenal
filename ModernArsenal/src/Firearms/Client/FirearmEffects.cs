@@ -24,11 +24,15 @@ namespace ModernArsenal.Firearms.Client
         public static readonly int LaserColor = ColorUtil.ColorFromRgba(255, 30, 30, 255);
 
         public LineFxRenderer Lines { get; }
+        /// <summary>Short-lived dynamic point lights at the muzzle (config/viewmodel.json "muzzleLight").</summary>
+        public MuzzleLights Lights { get; }
+        public bool MuzzleLightEnabled { get => Lights.Enabled; set => Lights.Enabled = value; }
 
         public FirearmEffects(ICoreClientAPI capi)
         {
             this.capi = capi;
             Lines = new LineFxRenderer(capi);
+            Lights = new MuzzleLights(capi);
 
             flash = new SimpleParticleProperties(5, 8, ColorUtil.ToRgba(255, 255, 220, 120), new Vec3d(), new Vec3d(),
                 new Vec3f(-0.4f, -0.4f, -0.4f), new Vec3f(0.4f, 0.4f, 0.4f), 0.06f, 0f, 0.25f, 0.55f, EnumParticleModel.Quad)
@@ -80,6 +84,9 @@ namespace ModernArsenal.Firearms.Client
                 flash.MinSize = big ? 0.45f : 0.25f;
                 flash.MaxSize = big ? 0.8f : 0.5f;
                 capi.World.SpawnParticles(flash);
+                Lights.Flash(pos, big);
+                Vec3d cam = capi.World.Player?.Entity?.CameraPos;
+                if (Lights.Enabled && cam != null && cam.SquareDistanceTo(pos) < 9) ViewModel.ViewModelRenderer.FlashPulse = 1f;
             }
             smoke.MinPos = pos.AddCopy(-0.05, -0.05, -0.05);
             smoke.AddPos.Set(0.1, 0.1, 0.1);
@@ -158,6 +165,7 @@ namespace ModernArsenal.Firearms.Client
         public void Dispose()
         {
             Lines.Dispose();
+            Lights.Dispose();
         }
     }
 }

@@ -1,0 +1,121 @@
+# Modern Arsenal: development notes
+
+Developer and tooling documentation. The player-facing description lives in the [README](../README.md); the design spec is [DESIGN.md](DESIGN.md), review and agent reports are in [reports/](reports/).
+
+## Where things come from (source of truth)
+
+- `tools/datagen/gen.js` generates the item, block, entity and recipe JSON, `config/handbook/00-modernarsenal.json` and `lang/en.json` (it merges `docs/lang-keys-*.json`, which hold the code-side UI strings, and then runs `tools/merge/merge-transforms.js`). Change numbers, recipes, storage and text there, never in the generated JSON.
+- Transforms, hold animations and view-model offsets come from `tools/shapepreview/derive-transforms.js` (mount points in `config/mountpoints/`); shapes, textures and sounds have their own generators (below). `config/viewmodel.json` is tuned with `.mavm`.
+- Hand-written (not generated): `patches/creativetabs.json`, `patches/traders.json`, the `src/` C# code, `modinfo.json`.
+- Storage data (ground storage, tool rack, shelf, display case) is computed by `storage()` in `gen.js` from each shape's bounding box. Those transforms are a best effort: tune them in game with `.tfedit` and move the final numbers into `gen.js` (see `docs/reports/data-fixes.md` for the checklist).
+- Trader patches (`patches/traders.json`) add rows to the vanilla `survival:config/tradelists/trader-{survivalgoods,commodities,treasurehunter}.json`. Prices are per stack in gears (vanilla: 8 tin bronze arrows 2, bronze pickaxe 11, steel ingot buys at 3).
+- Handbook: one guide page (`pageCode: modernarsenal-guide`) plus `attributes.handbook.groupBy` on ammo, parts, grenades and attachments so the handbook shows one entry per family.
+
+## Config and commands
+
+`src/Config/ArsenalConfig.cs` loads `ModConfig/modernarsenal.json`, re-saves it after every successful load (new options appear in old files; a file that fails to parse is never overwritten) and syncs it to clients. `/arsenal reloadconfig` (privilege `controlserver`, also from the server console) reloads, re-applies `DisabledGuns` (the guns' grid recipes are disabled server side) and re-syncs. Rocket numbers are read from `entities/rocket.json` `attributes` (`directDamage`, `blastDamage`, `blastInjureRadius`, `blastDestructionRadius`) and scaled by `GlobalDamageMult` / `ExplosionDamageMult`.
+
+## Developer commands
+
+Test command (server chat, needs the `gamemode` privilege like vanilla `/giveitem`):
+
+- `/arsenal kit` - gives you every gun (loaded to a full magazine), 2 stacks of each caliber's ammo, every attachment, 8 frag + 8 flash grenades, 2 Gun Repair Kits and a Gunsmith Bench. Any empty bag slots are first filled with linen sacks (vanilla cloth bags), so there is room for everything. Whatever still does not fit is dropped at your feet.
+- `/arsenal kit guns`, `/arsenal kit ammo`, `/arsenal kit attachments`, `/arsenal kit bags` - only that part.
+
+Developer / tuning commands (client chat):
+
+- `.mavm` - live-tune the CoD-style first-person view model of the held gun (in memory): `.mavm hip x y z [roll yaw pitch]`, `.mavm sprint ...`, `.mavm ads dist`, `.mavm sight h`, `.mavm kick back pitch roll`, `.mavm scale s`, `.mavm fov hip [ads]`, `.mavm play <clip> [seconds]`, `.mavm hands on|off`. It prints the JSON to paste into `assets/modernarsenal/config/viewmodel.json` (`guns.<id>`). `.mavm legacy ads|kick|dip ...` tunes the old transform offsets that are only used in immersive first-person mode. Details: [`docs/reports/viewmodel.md`](docs/reports/viewmodel.md).
+- `.tfedit` - vanilla transform editor, for tuning `guiTransform`, `tpHandTransform` and `groundTransform` of any item. The preferred way to change a gun's pose is the pose table in `tools/shapepreview/derive-transforms.js` (see "Item transforms").
+
+
+## Test menu
+
+
+An in-game test / cheat menu for trying the mod quickly. Open it with **F8** (rebindable in Settings > Controls, "Modern Arsenal: test menu") or the chat command `/arsenal menu`. It needs the `gamemode` privilege (same as `/arsenal kit` and `/giveitem`); the server checks it on every action, so it is safe in multiplayer.
+
+| Tab | What it does |
+|---|---|
+| Weapons | Click a gun: it comes loaded, plus 2 stacks of its ammo. Buttons: give all guns, refill the held gun (full magazine, unjam, full durability), max ammo for the held gun (up to 8 stacks that fit). |
+| Ammo & explosives | Every caliber, frag and flash grenades: click = one stack, shift-click = 4 stacks. |
+| Attachments & gear | All attachments, gun kit, gunsmith bench, linen sack. Buttons: equip bags (fills empty bag slots), give full kit (same as `/arsenal kit`). |
+| Targets & creatures | **Target dummy** and a **creature spawner** (drifters of every tier, locusts, bowtorn, shivers, bell, wolf, hyena, bears, boar, deer, ... only codes that exist in the game). Options: count (1/3/5/10), distance in front of you (5/10/20/40 m), behaviour mode. "Clear spawned" removes everything the menu spawned. |
+| Utilities | Infinite ammo, no durability loss, god mode (per player, in memory only), time: day / night, clear weather. |
+
+**Target dummy** (`modernarsenal:targetdummy`): a wooden dummy with a bullseye torso that never moves, cannot be knocked back and never dies. Every hit (guns, rockets, grenades, melee) shows a rising damage number above it (headshots in red with a HEADSHOT tag, using the same rule as the gun code), and a stats line above its head: last hit, total of the last 5 s, DPS. Sneak + right-click with an empty hand removes it.
+
+**Creature modes** (stored on the entity, survive save/load, work in multiplayer):
+
+- *Inert*: no AI at all, does not move, can still be killed.
+- *Passive*: vanilla AI, but never targets players.
+- *Normal*: untouched vanilla behaviour.
+- *Aggressive*: goes for the player who spawned it (and re-targets if it loses aggro). Vanilla creatures ignore creative/spectator players and obey the world `creatureHostility` setting, so use survival mode (plus god mode) for this.
+
+Details and the in-game checklist: [`docs/reports/testmenu.md`](docs/reports/testmenu.md). The dummy assets are generated by `node tools/testmenu/gen-dummy.js`.
+
+
+## Building and installing
+
+
+Requirements: .NET SDK (net10.0) and a Vintage Story 1.22.7 install (default `G:\Games\Vintagestory`).
+
+```powershell
+powershell -File build.ps1                       # Release build -> dist\modernarsenal_<version>.zip
+powershell -File build.ps1 -Install              # also copies the zip into %APPDATA%\VintagestoryData\Mods
+powershell -File build.ps1 -IncludePdb            # also ship ModernArsenal.pdb (line numbers in crash reports)
+powershell -File build.ps1 -VintageStoryPath D:\Games\Vintagestory
+```
+
+The version comes from `ModernArsenal/modinfo.json`. The zip contains only `modinfo.json`, `modicon.png`, the DLL and `assets/` (the `.pdb` is left out unless you pass `-IncludePdb`, so a release zip carries no source paths). `tools/merge/boot-test.ps1` boots the newest zip in `dist/` by default.
+
+Validation and boot test (no game data is touched):
+
+```powershell
+node tools/merge/validate-json.js     # JSON parse + recipe grid checks
+node tools/merge/validate-refs.js     # shapes, textures, sounds, lang keys, recipe item codes (own + vanilla), viewmodel.json clips/parts/sounds, and z-fighting (runs tools/modelgen/zfight.js on every shape; any coplanar overlapping faces are errors)
+node tools/modelgen/zfight.js ModernArsenal/assets/modernarsenal/shapes   # the z-fight check on its own (exit 1 on any z-fight; --json for details)
+powershell -File tools/merge/boot-test.ps1   # boots a headless server with a scratch data dir and prints mod-related log lines
+```
+
+
+## Asset regeneration scripts (Node, no dependencies)
+
+
+| Script | Output |
+|---|---|
+| `tools/datagen/gen.js` | item/block/entity JSON, recipes, lang (merges `docs/lang-keys-*.json`; runs `tools/merge/merge-transforms.js` at the end, so the derived transforms survive a regeneration) |
+| `tools/modelgen/gen-a.js`, `gen-b.js` (+ `lib.js`), `tools/modelgen-misc.js` | gun shapes (proportion-corrected, real dimensions, 2x resolution: 128 px detail atlases on a 64-unit UV space), mount points, per-gun detail atlases, misc shapes. The generators only rewrite the 6 mount-point keys and keep `transforms`/`holdAnimation`/`viewModel`/`view`, but the points move whenever the geometry changes, so re-run `derive-transforms.js --write` and the merge afterwards, and check `guns.<id>.sight` / `parts` in `config/viewmodel.json`. The pre-proportion generators are kept as `*.old.js` (they refuse to run without `--force-old`). |
+| `tools/texgen/gen.js`, `tools/texgen-misc.js` | palette textures, GUI textures, bench textures, mod icon |
+| `tools/soundgen/gen.js` | 78 synthesized `.ogg` sounds (see `docs/SOUNDS.md` for replacement guidance) |
+| `tools/shapepreview/derive-transforms.js` | derives every item transform (gun gui/hand/ground, hold animation, ADS view model, FX frames; misc items) from the VS render math and writes `config/mountpoints/*.json` + `docs/transforms-misc.json` (`--write`) |
+| `tools/merge/merge-transforms.js` | merges gun/misc transforms, hold animation, ADS view model and shape texture maps into the item JSON (idempotent) |
+| `tools/shapepreview/emu-render.js` | renders items the way VS does (GUI slot, first person, third person, ground) into `tools/shapepreview/out/emu/` (`vanilla`, `mod`, `gunsheet`, `sheet`, `derived`) |
+| `tools/shapepreview/viewmodel-emu.js` | renders the CoD-style first-person view model (hip, ADS, sprint, kick, reload keyframes; `--att reddot,extmag` for attachments; `sheet` for all guns) from `config/viewmodel.json` with the same math as the C# renderer, into `tools/shapepreview/out/vm/` |
+| `tools/shapepreview/render.js` | PNG previews of the shapes (orthographic) |
+| `tools/testmenu/gen-dummy.js` | target dummy shape + 4 procedural textures (`shapes/entity/targetdummy.json`, `textures/entity/targetdummy/`) |
+| `tools/transforms-misc.js` | obsolete (superseded by `derive-transforms.js`; kept for reference, do not run) |
+
+
+## Item transforms
+
+
+Item transforms are not hand-guessed: `tools/shapepreview/vsemu.js` reimplements the matrix math VS 1.22.7 uses for item rendering (GUI slot, first-person and third-person held item including the seraph's animated RightHand attachment point, and dropped items; sources in `docs/reference/render-math/`). It reproduces vanilla items (spear, knife, bow, pickaxe...) as they look in game. `derive-transforms.js` inverts that math: you describe the pose (grip in the hand, muzzle forward, size) and it computes the exact JSON values.
+
+- GUI: VS draws items in a Y-down orthographic view without the X flip it gives blocks, so item icons need a ~180 degree X rotation to be upright.
+- Hand: first and third person both use `tpHandTransform`. Guns are held with a code-driven animation (`attributes.firearm.holdAnimation`, `holdinglanternrighthand`: the right hand in the lower right in first person, arm extended in third person), not with `heldRightReadyAnimation`/`heldTpIdleAnimation`, because vanilla stops those whenever LMB or RMB is down, which would drop the gun while firing or aiming.
+- Workflow: edit the pose tables (`CAT`, `MISC`) in `derive-transforms.js`, run `node tools/shapepreview/derive-transforms.js --write`, `node tools/merge/merge-transforms.js`, then check `node tools/shapepreview/emu-render.js gunsheet` / `mod`.
+
+
+## Known limitations (technical)
+
+
+- Models, textures and sounds are procedurally generated placeholders. Replace any file in place (same name) with hand-made art.
+- Item transforms, ADS poses and muzzle-effect positions are computed from the VS render math (see "Item transforms") and checked in the emulator, not yet in game; small adjustments may still be wanted (`.mavm` / `.tfedit`, or the pose tables).
+- The first-person gun is drawn by the mod's own view-model renderer (see `docs/reports/viewmodel.md`); third person still uses `tpHandTransform`. While a gun is held in first person the vanilla first-person hands are hidden through the `hideFpHands` client setting (restored when you put the gun away, also after a crash), so off-hand items are not drawn in first person while a gun is held. Immersive first-person mode keeps the old vanilla held-item path.
+- Tactical reloads (rounds left in the magazine) take 80 % of the reload time (`tacticalReloadMult`); empty reloads take the full time and include the charge.
+- Other players hear the single `reload-<category>` sound for your reloads; only you hear the per-keyframe component sounds.
+- No third-person aiming animation by default (vanilla `bowaim` twists the first-person arms); opt-in per gun via `attributes.firearm.aimAnimation`.
+- Game audio is not muffled during a flashbang (only tinnitus plays). No live fuse HUD while cooking a grenade.
+- ADS zoom works by changing the persisted `fieldOfView` setting; the original value is restored on every exit path and after a crash on next start.
+- Ammo recipe yields are static (no `ammoYieldMult`).
+- Muzzle flash is particle based (no dynamic light).
+

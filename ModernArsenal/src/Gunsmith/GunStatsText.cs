@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text;
+using ModernArsenal.Config;
 using ModernArsenal.Shared;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -39,15 +40,18 @@ namespace ModernArsenal.Gunsmith
             Row(sb, "stat-zoom", bas.AdsZoom, cur.AdsZoom, true, "0.0", "x");
             Row(sb, "stat-noise", bas.NoiseRadius, cur.NoiseRadius, false, "0", " m");
 
-            sb.Append('\n');
             int max = gun.Collectible.GetMaxDurability(gun);
             int dur = gun.Collectible.GetRemainingDurability(gun);
             bool jammed = gun.Attributes.GetBool(ArsenalAttr.Jammed, false);
-            string durCol = dur <= 0 ? MAItemAttachment.Bad : dur < max * 0.25f ? "#e0b050" : "#ffffff";
-            sb.Append("<font color=\"" + Dim + "\">").Append(Lang.Get("modernarsenal:stat-durability")).Append(":</font> ");
-            sb.Append("<font color=\"" + durCol + "\">").Append(dur).Append(" / ").Append(max).Append("</font>");
-            if (dur <= 0) sb.Append("  <font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-broken")).Append("</font>");
-            else if (jammed) sb.Append("  <font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-jammed")).Append("</font>");
+            bool durOn = ArsenalConfig.Current.EnableDurability;
+            if (durOn)
+            {
+                string durCol = dur <= 0 ? MAItemAttachment.Bad : dur < max * 0.25f ? "#e0b050" : "#ffffff";
+                sb.Append("<font color=\"" + Dim + "\">").Append(Lang.Get("modernarsenal:stat-durability")).Append(":</font> ");
+                sb.Append("<font color=\"" + durCol + "\">").Append(dur).Append(" / ").Append(max).Append("</font>");
+            }
+            if (durOn && dur <= 0) sb.Append("  <font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-broken")).Append("</font>");
+            else if (jammed) sb.Append(durOn ? "  " : "").Append("<font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-jammed")).Append("</font>");
 
             if (kit != null)
             {

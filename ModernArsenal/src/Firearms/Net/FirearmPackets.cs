@@ -57,6 +57,8 @@ namespace ModernArsenal.Firearms.Net
         /// <summary>A shot was refused (no ammo / jammed / broken / rate). Lets the client resync its prediction.</summary>
         ShotRejected = 8,
         Broken = 9,
+        /// <summary>An unjam request was refused (busy / not jammed / slot race). Lets the client leave "CLEARING JAM".</summary>
+        UnjamCancel = 10,
     }
 
     /// <summary>Server -> shooter: authoritative state transitions the client mirrors for visuals/HUD.</summary>
@@ -67,6 +69,10 @@ namespace ModernArsenal.Firearms.Net
         /// <summary>Seconds (ReloadStart: per magazine or per shell; UnjamStart: unjam time).</summary>
         [ProtoMember(2)] public float Duration;
         [ProtoMember(3)] public int HotbarSlot;
+        /// <summary>ShotRejected / Broken: the fire sequence number this reply acknowledges (0 = none). Replaces a full stack resync.</summary>
+        [ProtoMember(4)] public int AckSeq;
+        /// <summary>Authoritative loaded rounds at the time of the event (-1 = not sent). Arrives before the stack sync does.</summary>
+        [ProtoMember(5)] public int Ammo = -1;
 
         public GunEventPacket() { }
     }

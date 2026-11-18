@@ -88,12 +88,12 @@ namespace ModernArsenal.Shared
             s.ReloadTime *= cfg.ReloadTimeMult;
             s.HeadshotMult = cfg.EnableHeadshots ? s.HeadshotMult * cfg.HeadshotMult : 1f;
 
-            // --- per-gun overrides (replace the final value)
+            // --- per-gun overrides (replace the final value; "damage" is a base damage and still follows GlobalDamageMult)
             string id = b.GunId;
             if (cfg.GunOverrides != null && cfg.GunOverrides.Count > 0)
             {
                 float v;
-                if (cfg.TryGetOverride(id, "damage", out v)) s.Damage = v;
+                if (cfg.TryGetOverride(id, "damage", out v)) s.Damage = v * cfg.GlobalDamageMult;
                 if (cfg.TryGetOverride(id, "rpm", out v)) s.Rpm = v;
                 if (cfg.TryGetOverride(id, "hipSpread", out v)) s.HipSpread = v;
                 if (cfg.TryGetOverride(id, "adsSpread", out v)) s.AdsSpread = v;

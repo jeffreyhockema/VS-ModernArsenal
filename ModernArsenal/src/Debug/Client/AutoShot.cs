@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+using Vintagestory.API.Client;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Debug.Client
+{
+    /// <summary>
+    /// DEV ONLY: automated in-game screenshot harness. Completely inert unless the environment variable <c>MA_AUTOSHOT</c> is set to
+    /// the path of a shot list JSON (see docs/DEVELOPMENT.md and tools/shapepreview/autoshot.js). Players never set it, so for them
+    /// this mod system does not load at all (ShouldLoad returns false on both sides).
+    ///
+    /// Server half (singleplayer, same process): the <c>/mashot</c> command builds the test scenes, teleports the player, puts a
+    /// configured gun into the active hotbar slot, fills the hotbar and drops a gun on the ground. Client half:
+    /// <see cref="AutoShotRunner"/> runs the shot list (camera pose, state overrides through VmDebug, captures) and quits the game.
+    /// </summary>
+    public class AutoShotSystem : ModSystem
+    {
+        public const string EnvVar = "MA_AUTOSHOT";
+        public static string ShotListPath => Environment.GetEnvironmentVariable(EnvVar);
+        public static bool Active => !string.IsNullOrEmpty(ShotListPath);
+
+        private AutoShotRunner runner;
+
+        public override bool ShouldLoad(EnumAppSide forSide) => Active;
+        public override double ExecuteOrder() => 1.0;
+
+        public override void StartServerSide(ICoreServerAPI sapi)
+        {
+            sapi.Logger.Notification("[ModernArsenal] AutoShot harness active (MA_AUTOSHOT set): registering /mashot (dev only).");
+            new AutoShotServer(sapi).Register();
+        }
+
+        public override void StartClientSide(ICoreClientAPI capi)
+        {
+            capi.Logger.Notification("[ModernArsenal] AutoShot harness active, shot list: {0}", ShotListPath);
+            runner = new AutoShotRunner(capi, ShotListPath);
+        }
+
+        public override void Dispose()
+        {
+            runner?.Dispose();
+            runner = null;
+        }
+    }
+
+    /// <summary>Server side of the harness: scenes, gun giving, hotbar, ground drops. Only registered when MA_AUTOSHOT is set.</summary>
+    internal class AutoShotServer
+    {
+        private readonly ICoreServerAPI sapi;
+        private readonly HashSet<string> built = new HashSet<string>();
+
+        public AutoShotServer(ICoreServerAPI sapi) { this.sapi = sapi; }
+
+        public void Register()
+        {
+            sapi.ChatCommands.Create("mashot")
+                .WithDescription("Modern Arsenal dev screenshot harness (only with MA_AUTOSHOT)")
+                .RequiresPrivilege(Privilege.gamemode)
+                .RequiresPlayer()
+                .WithArgs(sapi.ChatCommands.Parsers.OptionalAll("args"))
+                .HandleWith(args =>
+                {
+                    try { return Handle(args.Caller.Player as IServerPlayer, (args[0] as string ?? "").Trim()); }
+                    catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] /mashot failed: {0}", e); return TextCommandResult.Error(e.Message); }
+                });
+        }
+
+        private TextCommandResult Handle(IServerPlayer plr, string line)
+        {
+            string[] w = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (plr == null || w.Length == 0) return TextCommandResult.Error("usage: /mashot scene|give|hotbar|drop|clear ...");
+            switch (w[0])
+            {
+                case "scene": return Scene(plr, w.Length > 1 ? w[1] : "day");
+                case "give":
+                    // give <gunid> <ammo|-1> [att,att] [slot]
+                    {
+                        string id = w.Length > 1 ? w[1] : "m4a1";
+                        int ammo = w.Length > 2 && int.TryParse(w[2], out int a) ? a : -1;
+                        string atts = w.Length > 3 && w[3] != "-" ? w[3] : "";
+                        int slot = w.Length > 4 && int.TryParse(w[4], out int s) ? s : plr.InventoryManager.ActiveHotbarSlotNumber;
+                        ItemStack st = MakeGun(id, ammo, atts);
+                        if (st == null) return TextCommandResult.Error("unknown gun " + id);
+                        ItemSlot hs = plr.InventoryManager.GetHotbarInventory()[slot];
+                        hs.Itemstack = st;
+                        hs.MarkDirty();
+                        return TextCommandResult.Success("given " + id);
+                    }
+                case "hotbar":
+                    {
+                        var inv = plr.InventoryManager.GetHotbarInventory();
+                        for (int i = 0; i < 10 && i < inv.Count; i++)
+                        {
+                            ItemStack st = i + 1 < w.Length ? MakeGun(w[i + 1], -1, "") : null;
+                            inv[i].Itemstack = st;
+                            inv[i].MarkDirty();
+                        }
+                        return TextCommandResult.Success("hotbar filled");
+                    }
+                case "drop":
+                    {
+                        ItemStack st = MakeGun(w.Length > 1 ? w[1] : "m4a1", -1, w.Length > 2 ? w[2] : "");
+                        if (st == null) return TextCommandResult.Error("unknown gun");
+                        EntityPos p = plr.Entity.Pos;
+                        double yaw = p.Yaw;
+                        double dist = w.Length > 3 && double.TryParse(w[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double d) ? d : 1.6;
+                        var at = new Vec3d(p.X + Math.Sin(yaw) * dist, p.Y + 0.3, p.Z + Math.Cos(yaw) * dist);
+                        sapi.World.SpawnItemEntity(st, at, new Vec3d(0, 0, 0));
+                        return TextCommandResult.Success("dropped");
+                    }
+                case "clear":
+                    {
+                        int n = 0;
+                        foreach (Entity e in sapi.World.GetEntitiesAround(plr.Entity.Pos.XYZ, 12, 6, e => e is EntityItem))
+                        {
+                            e.Die(EnumDespawnReason.Removed);
+                            n++;
+                        }
+                        return TextCommandResult.Success("cleared " + n);
+                    }
+            }
+            return TextCommandResult.Error("unknown /mashot subcommand " + w[0]);
+        }
+
+        private ItemStack MakeGun(string id, int ammo, string atts)
+        {
+            Item gun = sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + id));
+            if (gun == null) return null;
+            var st = new ItemStack(gun);
+            FirearmProps props = FirearmProps.FromStack(st);
+            foreach (string a in atts.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                Item att = sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.AttachmentCodePrefix + a));
+                AttachmentProps ap = AttachmentProps.FromCollectible(att);
+                if (att == null || !ap.Valid) continue;
+                AttachmentUtil.SetAttachment(st, ap.Slot, new ItemStack(att));
+            }
+            if (props.Valid)
+            {
+                int mag = FirearmStats.Compute(st, sapi.World).MagSize;
+                GunStackUtil.SetAmmo(st, ammo < 0 ? mag : Math.Min(ammo, mag));
+            }
+            return st;
+        }
+
+        // ------------------------------------------------------------------ scenes
+        // Anchor = world spawn at the surface. Each scene sits at its own offset so they never overlap; every scene is built once.
+        //   day / dusk / night : open field at the anchor (time is set by the client with /time).
+        //   wall               : a light chalk wall 13 x 8 blocks, 5 blocks north of the camera (neutral backdrop).
+        //   cave               : a closed 11 x 6 x 13 granite room, lit by one torch on the far wall (+ a lantern behind the player off).
+        //   shade              : the wall scene with a roof over the player (sky light blocked, ambient only).
+        private TextCommandResult Scene(IServerPlayer plr, string name)
+        {
+            BlockPos sp = sapi.World.DefaultSpawnPosition.AsBlockPos;
+            int ax = sp.X, az = sp.Z;
+            int ay = sapi.World.BlockAccessor.GetRainMapHeightAt(ax, az) + 1;
+            int ox = 0, oz = 0;
+            switch (name)
+            {
+                case "wall": oz = 40; break;
+                case "shade": oz = 80; break;
+                case "cave": ox = 40; break;
+            }
+            int x = ax + ox, z = az + oz;
+            int y = sapi.World.BlockAccessor.GetRainMapHeightAt(x, z) + 1;
+            if (built.Add(name)) Build(name, x, y, z);
+            plr.Entity.TeleportToDouble(x + 0.5, y, z + 0.5);
+            return TextCommandResult.Success("scene " + name + " at " + x + "," + y + "," + z);
+        }
+
+        private Block First(params string[] codes)
+        {
+            foreach (string c in codes)
+            {
+                Block b = sapi.World.GetBlock(new AssetLocation(c));
+                if (b != null && b.Id != 0) return b;
+            }
+            return null;
+        }
+
+        private void Build(string name, int x, int y, int z)
+        {
+            IBlockAccessor ba = sapi.World.BlockAccessor;
+            Block air = sapi.World.GetBlock(0);
+            Block chalk = First("game:rock-chalk", "game:rock-limestone", "game:rock-andesite");
+            Block granite = First("game:rock-granite", "game:rock-andesite");
+            Block floor = First("game:rock-granite", "game:rock-andesite");
+            Block torch = First("game:torch-basic-lit-up");
+            Block lantern = First("game:paperlantern-on");
+            var pos = new BlockPos(0, 0, 0, 0);
+            void Set(Block b, int bx, int by, int bz) { if (b == null) return; pos.Set(bx, by, bz); ba.SetBlock(b.Id, pos); }
+
+            if (name == "wall" || name == "shade")
+            {
+                // backdrop: 13 wide, 8 tall, 5 blocks north (-Z) of the camera block
+                for (int dx = -6; dx <= 6; dx++)
+                    for (int dy = 0; dy < 8; dy++)
+                        Set(chalk, x + dx, y + dy, z - 5);
+                if (name == "shade")
+                {
+                    for (int dx = -6; dx <= 6; dx++)
+                        for (int dz = -5; dz <= 4; dz++)
+                            Set(granite, x + dx, y + 5, z + dz);
+                }
+            }
+            else if (name == "cave")
+            {
+                // closed room: inside x-5..5, y 0..4, z-8..4 (camera at 0,0,0 facing -Z)
+                for (int dx = -6; dx <= 6; dx++)
+                    for (int dy = -1; dy <= 5; dy++)
+                        for (int dz = -9; dz <= 5; dz++)
+                        {
+                            bool shell = dx == -6 || dx == 6 || dy == -1 || dy == 5 || dz == -9 || dz == 5;
+                            Set(shell ? (dy == -1 ? floor : granite) : air, x + dx, y + dy, z + dz);
+                        }
+                Set(torch, x + 2, y, z - 6);   // a torch standing on the floor ahead and to the right
+                Set(lantern, x - 5, y + 4, z + 4);
+            }
+            ba.Commit();
+        }
+    }
+}

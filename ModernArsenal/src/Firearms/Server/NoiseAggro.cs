@@ -1,3 +1,4 @@
+using System;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
@@ -21,15 +22,23 @@ namespace ModernArsenal.Firearms.Server
 
             foreach (Entity e in around)
             {
-                AiTaskManager tm = e.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;
-                if (tm == null) continue;
-                foreach (AiTaskSeekEntity seek in tm.GetTasks<AiTaskSeekEntity>())
+                // Foreign AI tasks run here: one bad creature must not abort the shot (a throw would disconnect the shooter).
+                try
                 {
-                    if (seek.IsTargetableEntity(shooter, radius))
+                    AiTaskManager tm = e.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;
+                    if (tm == null) continue;
+                    foreach (AiTaskSeekEntity seek in tm.GetTasks<AiTaskSeekEntity>())
                     {
-                        e.Notify("seekEntity", shooter);
-                        break;
+                        if (seek.IsTargetableEntity(shooter, radius))
+                        {
+                            e.Notify("seekEntity", shooter);
+                            break;
+                        }
                     }
+                }
+                catch (Exception ex)
+                {
+                    ModernArsenal.Shared.SafeRun.Warn(world.Logger, "noise:" + e?.Code, "Noise alert for " + e?.Code + " failed", ex);
                 }
             }
         }

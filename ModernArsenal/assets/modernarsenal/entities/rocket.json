@@ -6,7 +6,11 @@
 		"projectile"
 	],
 	"attributes": {
-		"isProjectile": true
+		"isProjectile": true,
+		"directDamage": 40,
+		"blastDamage": 30,
+		"blastInjureRadius": 5,
+		"blastDestructionRadius": 3
 	},
 	"hitboxSize": {
 		"x": 0.2,

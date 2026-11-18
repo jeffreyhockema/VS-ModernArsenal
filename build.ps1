@@ -7,11 +7,14 @@
   Build configuration (default Release).
 .PARAMETER VintageStoryPath
   Game install directory (default G:\Games\Vintagestory).
+.PARAMETER IncludePdb
+  Also ship ModernArsenal.pdb in the zip (line numbers in crash reports). Off by default: the release zip stays free of source paths.
 #>
 param(
     [switch]$Install,
     [string]$Configuration = "Release",
-    [string]$VintageStoryPath = "G:\Games\Vintagestory"
+    [string]$VintageStoryPath = "G:\Games\Vintagestory",
+    [switch]$IncludePdb
 )
 
 $ErrorActionPreference = "Stop"
@@ -42,8 +45,10 @@ Copy-Item (Join-Path $projDir "modinfo.json") $stage
 $icon = Join-Path $projDir "modicon.png"
 if (Test-Path $icon) { Copy-Item $icon $stage }
 Copy-Item (Join-Path $outDir "ModernArsenal.dll") $stage
-$pdb = Join-Path $outDir "ModernArsenal.pdb"
-if (Test-Path $pdb) { Copy-Item $pdb $stage }
+if ($IncludePdb) {
+    $pdb = Join-Path $outDir "ModernArsenal.pdb"
+    if (Test-Path $pdb) { Copy-Item $pdb $stage }
+}
 $assets = Join-Path $projDir "assets"
 if (Test-Path $assets) { Copy-Item $assets (Join-Path $stage "assets") -Recurse }
 

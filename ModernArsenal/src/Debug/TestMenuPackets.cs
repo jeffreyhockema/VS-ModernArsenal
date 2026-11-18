@@ -33,7 +33,7 @@ namespace ModernArsenal.Debug
         public const int SpawnDummy = 8;
         /// <summary>Code = creature entity code, A = count, B = distance, C = mode (0 inert, 1 passive, 2 normal, 3 aggressive).</summary>
         public const int SpawnCreature = 9;
-        /// <summary>A = radius in blocks, 0 = every loaded one.</summary>
+        /// <summary>A = radius in blocks (0 = unlimited), B = 1 also removes other players' test entities (default: only your own).</summary>
         public const int ClearSpawned = 10;
         /// <summary>A = toggle (TestToggle), B = 0/1.</summary>
         public const int SetToggle = 11;

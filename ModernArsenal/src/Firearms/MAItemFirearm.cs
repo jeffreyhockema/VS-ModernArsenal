@@ -65,7 +65,14 @@ namespace ModernArsenal.Firearms
         {
             // Sneak + RMB on a block/entity: leave it NotHandled so vanilla uses the block or entity (doors, chests, traders, the
             // gunsmith bench). Otherwise RMB is ADS, which is read from the raw mouse state.
-            if (byEntity.Controls.ShiftKey && (blockSel != null || entitySel != null)) return;
+            if (byEntity.Controls.ShiftKey && (blockSel != null || entitySel != null))
+            {
+                // ctrl + sneak on a block: the GroundStorable behavior may lean the gun against a wall / put it on the floor
+                if (byEntity.Controls.CtrlKey && blockSel != null) base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
+                return;
+            }
+            // The gunsmith bench always gets a plain right click (otherwise the gun would go into ADS next to the bench).
+            if (blockSel?.Block is MABlockGunsmithBench) return;
             handling = EnumHandHandling.PreventDefault;
         }
 
@@ -117,25 +124,33 @@ namespace ModernArsenal.Firearms
                 catch (Exception e)
                 {
                     rendererFailed = true;
-                    capi.Logger.Error("[ModernArsenal] AttachmentRenderer.ApplyToRender failed, attachment visuals disabled: {0}", e);
+                    capi.Logger.Warning("[ModernArsenal] AttachmentRenderer.ApplyToRender failed, attachment visuals disabled: {0}", e);
                 }
             }
 
-            // 2. Launchers: hide the warhead when unloaded (only when no attachment mesh replaced the model).
-            if (Props.HasProjectile && GunStackUtil.GetAmmo(itemstack) <= 0 && !AttachmentUtil.HasAnyAttachment(itemstack))
+            // Steps 2-3 run inside every item render on the client: an exception here would end the session.
+            try
             {
-                MultiTextureMeshRef empty = EmptyLauncherMesh.Get(capi, this);
-                if (empty != null) renderinfo.ModelRef = empty;
-            }
+                // 2. Launchers: hide the warhead when unloaded (only when no attachment mesh replaced the model).
+                if (Props.HasProjectile && GunStackUtil.GetAmmo(itemstack) <= 0 && !AttachmentUtil.HasAnyAttachment(itemstack))
+                {
+                    MultiTextureMeshRef empty = EmptyLauncherMesh.Get(capi, this);
+                    if (empty != null) renderinfo.ModelRef = empty;
+                }
 
-            // 3. Local first-person gun. Normally drawn by the custom view-model renderer (Client/ViewModel/ViewModelRenderer: own
-            //    FOV, CoD placement, sway/bob, animated parts), so the vanilla held item is hidden here (EntityShapeRenderer.RenderItem
-            //    skips a null ModelRef). Legacy path (immersive first person, mesh failure): offsets on the vanilla held item.
-            FirearmClient fc = FirearmClient.Instance;
-            if (fc != null && fc.IsLocalFirstPersonGun(itemstack, target, renderinfo))
+                // 3. Local first-person gun. Normally drawn by the custom view-model renderer (Client/ViewModel/ViewModelRenderer: own
+                //    FOV, CoD placement, sway/bob, animated parts), so the vanilla held item is hidden here (EntityShapeRenderer.RenderItem
+                //    skips a null ModelRef). Legacy path (immersive first person, mesh failure): offsets on the vanilla held item.
+                FirearmClient fc = FirearmClient.Instance;
+                if (fc != null && fc.IsLocalFirstPersonGun(itemstack, target, renderinfo))
+                {
+                    if (fc.ViewModelActive || fc.HideHeldGun) { renderinfo.ModelRef = null; return; }
+                    fc.ApplyViewModel(ref renderinfo);
+                }
+            }
+            catch (Exception e)
             {
-                if (fc.ViewModelActive || fc.HideHeldGun) { renderinfo.ModelRef = null; return; }
-                fc.ApplyViewModel(ref renderinfo);
+                SafeRun.Warn(capi.Logger, "client.itemrender", "MAItemFirearm.OnBeforeRender failed", e);
             }
         }
 
@@ -158,6 +173,7 @@ namespace ModernArsenal.Firearms
             dsc.AppendLine(L("tooltip-category", cat == catKey ? p.Category : cat));
             dsc.AppendLine(L("tooltip-caliber", FirearmClient.CaliberName(p.Caliber)));
 
+            if (Config.ArsenalConfig.Current.IsGunDisabled(p.GunId)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-disabled") + "</font>");
             if (GunStackUtil.IsBroken(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-broken") + "</font>");
             else if (GunStackUtil.IsJammed(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-jammed") + "</font>");
 
@@ -184,6 +200,9 @@ namespace ModernArsenal.Firearms
             dsc.AppendLine(L("tooltip-spread", s.HipSpread.ToString("0.0#", ci), s.AdsSpread.ToString("0.0#", ci)));
             dsc.AppendLine(L("tooltip-recoil", s.RecoilPitch.ToString("0.0#", ci)));
             dsc.AppendLine(L("tooltip-zoom", s.AdsZoom.ToString("0.0#", ci)));
+            dsc.AppendLine(L("tooltip-noise", s.NoiseRadius.ToString("0", ci)));
+            if (p.Reliability < 0.7f) dsc.AppendLine(L("tooltip-reliability-low"));
+            else if (p.Reliability < 0.95f) dsc.AppendLine(L("tooltip-reliability-mid"));
             if (s.Suppressed) dsc.AppendLine(L("tooltip-suppressed"));
 
             // Installed attachments

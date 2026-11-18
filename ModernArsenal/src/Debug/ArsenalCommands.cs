@@ -8,8 +8,9 @@ using ModernArsenal.Shared;
 namespace ModernArsenal.Debug
 {
     /// <summary>
-    /// Server chat command for testing: <c>/arsenal kit [all|guns|ammo|attachments|bags]</c> and <c>/arsenal menu</c>.
-    /// Same privilege as vanilla /giveitem (<see cref="Privilege.gamemode"/>, see Vintagestory.Server.CmdGive).
+    /// Server chat commands: <c>/arsenal kit [all|guns|ammo|attachments|bags]</c> and <c>/arsenal menu</c> (test helpers, same privilege as
+    /// vanilla /giveitem: <see cref="Privilege.gamemode"/>, see Vintagestory.Server.CmdGive) and <c>/arsenal reloadconfig</c>
+    /// (<see cref="Privilege.controlserver"/>, works from the server console too).
     /// Items that do not fit in the caller's inventory are dropped at their feet. The giving logic lives in <see cref="TestKit"/>.
     /// </summary>
     public static class ArsenalCommands
@@ -22,18 +23,33 @@ namespace ModernArsenal.Debug
             CommandArgumentParsers parsers = sapi.ChatCommands.Parsers;
             sapi.ChatCommands.Create("arsenal")
                 .WithDescription(L("cmd-arsenal-desc"))
-                .RequiresPrivilege(Privilege.gamemode)
-                .RequiresPlayer()
                 .BeginSubCommand("kit")
                     .WithDescription(L("cmd-kit-desc"))
+                    .RequiresPrivilege(Privilege.gamemode)
+                    .RequiresPlayer()
                     .WithExamples("/arsenal kit", "/arsenal kit guns", "/arsenal kit ammo", "/arsenal kit attachments", "/arsenal kit bags")
                     .WithArgs(parsers.OptionalWordRange("part", "all", "guns", "ammo", "attachments", "bags"))
                     .HandleWith(args => Kit(sapi, args))
                 .EndSubCommand()
                 .BeginSubCommand("menu")
                     .WithDescription(L("cmd-menu-desc"))
+                    .RequiresPrivilege(Privilege.gamemode)
+                    .RequiresPlayer()
                     .HandleWith(args => Menu(sapi, args))
+                .EndSubCommand()
+                .BeginSubCommand("reloadconfig")
+                    .WithDescription(L("cmd-reloadconfig-desc"))
+                    .RequiresPrivilege(Privilege.controlserver)
+                    .HandleWith(args => ReloadConfig(sapi))
                 .EndSubCommand();
+        }
+
+        private static TextCommandResult ReloadConfig(ICoreServerAPI sapi)
+        {
+            string error = Config.ArsenalConfig.Reload(sapi, out int players);
+            return error == null
+                ? TextCommandResult.Success(L("cmd-reloadconfig-ok", players))
+                : TextCommandResult.Error(L("cmd-reloadconfig-fail", error));
         }
 
         /// <summary>Asks the caller's client to open the test menu (works on a dedicated server too).</summary>

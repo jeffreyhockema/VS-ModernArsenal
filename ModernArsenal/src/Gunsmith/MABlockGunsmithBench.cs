@@ -1,4 +1,6 @@
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Util;
 using Vintagestory.API.MathTools;
 
 namespace ModernArsenal.Gunsmith
@@ -20,6 +22,16 @@ namespace ModernArsenal.Gunsmith
                 }
             }
             return base.TryPlaceBlock(world, byPlayer, itemstack, blockSel, ref failureCode);
+        }
+
+        public override WorldInteraction[] GetPlacedBlockInteractionHelp(IWorldAccessor world, BlockSelection selection, IPlayer forPlayer)
+        {
+            var own = new[]
+            {
+                new WorldInteraction { ActionLangCode = "modernarsenal:bench-help-open", MouseButton = EnumMouseButton.Right },
+                new WorldInteraction { ActionLangCode = "modernarsenal:bench-help-open-armed", MouseButton = EnumMouseButton.Right, HotKeyCode = "shift" }
+            };
+            return own.Append(base.GetPlacedBlockInteractionHelp(world, selection, forPlayer) ?? System.Array.Empty<WorldInteraction>());
         }
 
         public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel)

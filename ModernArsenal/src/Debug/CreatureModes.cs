@@ -55,7 +55,7 @@ namespace ModernArsenal.Debug
             sapi.Event.OnEntitySpawn += OnEntityAppeared;
             sapi.Event.OnEntityLoaded += OnEntityAppeared;
             sapi.Event.OnEntityDespawn += OnEntityGone;
-            tickId = sapi.Event.RegisterGameTickListener(Tick, 500);
+            tickId = sapi.Event.RegisterGameTickListener(Tick, ex => sapi.Logger.Warning("[ModernArsenal] creature mode tick: {0}", ex.Message), 500);
         }
 
         public static string ModeName(int mode)
@@ -102,7 +102,9 @@ namespace ModernArsenal.Debug
         /// <summary>Tries to point an aggressive creature at its owner right now. Returns true when it started to seek the player.</summary>
         public bool EngageNow(Entity e)
         {
-            return tracked.TryGetValue(e.EntityId, out Tracked t) && t.Mode == CreatureMode.Aggressive && TryAggro(t);
+            if (e == null || !tracked.TryGetValue(e.EntityId, out Tracked t) || t.Mode != CreatureMode.Aggressive) return false;
+            t.Tm ??= e.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;   // freshly spawned: the 500 ms tick has not filled it yet
+            return t.Tm != null && TryAggro(t);
         }
 
         private void OnEntityAppeared(Entity e) => Track(e);
@@ -117,7 +119,8 @@ namespace ModernArsenal.Debug
             if (tracked.Count == 0) return;
             long now = sapi.World.ElapsedMilliseconds;
             scratch.Clear();
-            foreach (KeyValuePair<long, Tracked> kv in tracked)
+            // snapshot: vanilla task code reached from Enforce can spawn/despawn entities and so modify `tracked`
+            foreach (KeyValuePair<long, Tracked> kv in new List<KeyValuePair<long, Tracked>>(tracked))
             {
                 Tracked t = kv.Value;
                 if (!t.Entity.Alive || !sapi.World.LoadedEntities.ContainsKey(kv.Key)) { scratch.Add(kv.Key); continue; }
@@ -189,6 +192,8 @@ namespace ModernArsenal.Debug
         private static bool Vetoes(int mode, IAiTask task)
         {
             if (mode == CreatureMode.Inert) return true;
+            // a bell's alarm summons non-passive drifters and has no player target to test
+            if (task != null && task.GetType().Name.StartsWith("AiTaskBellAlarm")) return true;
             // Passive: only attack-type tasks that have picked a player as their target.
             return IsAttackTask(task) && task is AiTaskBaseTargetable bt && bt.TargetEntity is EntityPlayer;
         }
@@ -210,6 +215,7 @@ namespace ModernArsenal.Debug
 
         private bool TryAggro(Tracked t)
         {
+            if (t.Tm == null) return false;
             string uid = t.Entity.Attributes.GetString(TestMenuIds.AttrOwner, null);
             Entity player = uid == null ? null : sapi.World.PlayerByUid(uid)?.Entity;
             if (player == null || !player.Alive || player.Pos.Dimension != t.Entity.Pos.Dimension) return false;

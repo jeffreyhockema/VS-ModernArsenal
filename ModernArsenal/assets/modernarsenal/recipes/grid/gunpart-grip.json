@@ -1,5 +1,5 @@
 {
-	"ingredientPattern": "PL,P_",
+	"ingredientPattern": "PL,PT",
 	"ingredients": {
 		"P": {
 			"type": "item",
@@ -8,6 +8,10 @@
 		"L": {
 			"type": "item",
 			"code": "game:leather-*"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:flaxtwine"
 		}
 	},
 	"width": 2,

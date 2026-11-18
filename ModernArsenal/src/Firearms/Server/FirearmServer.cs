@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using ModernArsenal.Config;
@@ -20,11 +21,11 @@ namespace ModernArsenal.Firearms.Server
     {
         public const string StatAds = "maads";
         public const string StatHeld = "maheld";
-        public const int UnjamMs = 1000;
+        public const int UnjamMs = GunTiming.UnjamMs;
         private const float OriginTolerance = 1.5f;
         private const double MaxSpeedAllowance = 2.0;
         private const double MaxAimLagDeg = 90.0;
-        private const float CycleSoundDelay = 0.3f;
+        private const string CtxTick = "server.firearm-tick";
 
         private readonly ICoreServerAPI sapi;
         private readonly IServerNetworkChannel channel;
@@ -39,9 +40,25 @@ namespace ModernArsenal.Firearms.Server
             channel.SetMessageHandler<GunActionPacket>(OnActionPacket);
 
             sapi.Event.AfterActiveSlotChanged += OnSlotChanged;
-            sapi.Event.PlayerDeath += (p, src) => ResetPlayer(p, removeStats: true);
-            sapi.Event.PlayerDisconnect += p => { ResetPlayer(p, removeStats: true); states.Remove(p.PlayerUID); };
-            tickId = sapi.Event.RegisterGameTickListener(OnTick, 50);
+            sapi.Event.PlayerDeath += (p, src) =>
+            {
+                try { ResetPlayer(p, removeStats: true); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.death", "Firearm death reset failed", e); }
+            };
+            sapi.Event.PlayerDisconnect += p =>
+            {
+                // Must always drop the state, otherwise a reconnect inherits stale AppliedHeldMod values for a fresh entity.
+                try { ResetPlayer(p, removeStats: true); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.disconnect", "Firearm disconnect reset failed", e); }
+                finally
+                {
+                    states.Remove(p.PlayerUID);
+                    SafeRun.Reset("warn:tick:" + p.PlayerUID);
+                }
+            };
+            // The errorHandler turns any future slip into one throttled Warning instead of re-running (and re-failing) every tick
+            // until VS shuts the server down.
+            tickId = sapi.Event.RegisterGameTickListener(OnTick, SafeRun.ErrorHandler(sapi.Logger, CtxTick), 50);
         }
 
         public void Dispose()
@@ -61,9 +78,13 @@ namespace ModernArsenal.Firearms.Server
             return s;
         }
 
-        private void SendEvent(IServerPlayer p, GunEvent ev, float duration = 0f)
+        private void SendEvent(IServerPlayer p, GunEvent ev, float duration = 0f, int ammo = -1, int ackSeq = 0, int hotbarSlot = -1)
         {
-            channel.SendPacket(new GunEventPacket { Event = (int)ev, Duration = duration, HotbarSlot = p.InventoryManager.ActiveHotbarSlotNumber }, p);
+            channel.SendPacket(new GunEventPacket
+            {
+                Event = (int)ev, Duration = duration, Ammo = ammo, AckSeq = ackSeq,
+                HotbarSlot = hotbarSlot >= 0 ? hotbarSlot : p.InventoryManager.ActiveHotbarSlotNumber,
+            }, p);
         }
 
         private static bool TryGetHeldGun(IServerPlayer p, out ItemSlot slot, out FirearmProps props)
@@ -86,7 +107,17 @@ namespace ModernArsenal.Firearms.Server
 
         // ================================================================== firing
 
+        /// <summary>
+        /// Packet handlers must never throw: on a dedicated server VS disconnects the player ("Threw an exception at the server"),
+        /// and this handler runs other mods' code (entity damage behaviors, AI tasks, glass blocks).
+        /// </summary>
         private void OnFirePacket(IServerPlayer player, FirePacket p)
+        {
+            try { HandleFire(player, p); }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.fire", "Fire packet from " + player?.PlayerName + " failed", e); }
+        }
+
+        private void HandleFire(IServerPlayer player, FirePacket p)
         {
             if (player?.Entity == null || !player.Entity.Alive || p == null) return;
             if (player.WorldData?.CurrentGameMode == EnumGameMode.Spectator) return;
@@ -97,15 +128,28 @@ namespace ModernArsenal.Firearms.Server
             ShooterState st = StateOf(player);
             long now = sapi.World.ElapsedMilliseconds;
 
-            // Every processed packet is acknowledged through ma:seq (also rejected ones) so the client's ammo prediction resyncs.
+            // Every processed packet is acknowledged (also rejected ones) so the client's ammo prediction resyncs. Rejects carry the
+            // seq in the event instead of dirtying the stack (a full slot sync per rejected packet), and are coalesced: a spamming
+            // client gets at most one ShotRejected per RejectReplyMs; the trailing edge is flushed from the tick.
             bool Reject(GunEvent ev)
             {
-                GunStackUtil.SetSeq(stack, p.Seq);
-                slot.MarkDirty();
-                SendEvent(player, ev);
+                GunStackUtil.SetSeq(stack, p.Seq);   // no MarkDirty: the next real slot sync carries it anyway
+                st.RejectSeq = p.Seq;
+                st.RejectEvent = ev;
+                if (ev != GunEvent.ShotRejected || now - st.LastRejectSentMs >= ShooterState.RejectReplyMs) FlushReject(player, st, stack, now);
                 return false;
             }
 
+            if (ArsenalConfig.Current.IsGunDisabled(props.GunId))
+            {
+                Reject(GunEvent.ShotRejected);
+                if (now - st.LastDisabledMsgMs >= 3000)
+                {
+                    st.LastDisabledMsgMs = now;
+                    sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.Get("modernarsenal:gun-disabled"), EnumChatType.Notification);
+                }
+                return;
+            }
             if (GunStackUtil.IsBroken(stack)) { Reject(GunEvent.Broken); return; }
             if (GunStackUtil.IsJammed(stack) || st.Unjamming) { Reject(GunEvent.ShotRejected); return; }
             if (st.Reloading)
@@ -118,11 +162,34 @@ namespace ModernArsenal.Firearms.Server
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
             double interval = stats.SecondsPerRound;
             if (props.NeedsCycle) interval = Math.Max(interval, props.CycleTime);
+            if (now < st.NoFireUntilMs - 150) { Reject(GunEvent.ShotRejected); return; }   // pump rack after an empty shell reload
             if (!st.TryConsumeShot(now, interval)) { Reject(GunEvent.ShotRejected); return; }
             if (GunStackUtil.GetAmmo(stack) <= 0) { Reject(GunEvent.ShotRejected); return; }
 
-            // --- origin: must be near the server's view of the eye (lag + movement tolerance), otherwise use the server eye.
+            // --- #11 tier 1: the server knows the real controls (ordered on the same TCP stream as this packet).
             EntityPlayer ent = player.Entity;
+            EntityControls ctl = ent.MountedOn == null ? ent.Controls : null;
+            if (ctl != null && ctl.Sprint && ctl.TriesToMove) { Reject(GunEvent.ShotRejected); return; }   // DESIGN: sprinting cannot fire
+
+            string fireMode = props.ModeAt(GunStackUtil.GetModeIndex(stack));
+            if (fireMode == "burst")
+            {
+                // Server side of the client's burst lockout: after BurstCount rounds the trigger is locked for one interval + 100 ms
+                // (the client waits 250 ms; the difference is jitter tolerance).
+                double ivMs = interval * 1000.0;
+                int burstCount = Math.Max(1, props.BurstCount);
+                if (st.BurstShots >= burstCount)
+                {
+                    if (now - st.BurstLastMs < ivMs + GunTiming.BurstLockoutMs * 0.4) { Reject(GunEvent.ShotRejected); return; }
+                    st.BurstShots = 0;
+                }
+                else if (now - st.BurstLastMs > ivMs * 1.6 + 250) st.BurstShots = 0;   // an interrupted burst: a new one starts
+                st.BurstShots++;
+                st.BurstLastMs = now;
+            }
+            else st.BurstShots = 0;
+
+            // --- origin: must be near the server's view of the eye (lag + movement tolerance), otherwise use the server eye.
             Vec3d eye = ent.Pos.XYZ.Add(ent.LocalEyePos);
             var origin = new Vec3d(p.OriginX, p.OriginY, p.OriginZ);
             double speedAllowance = Math.Min(ent.Pos.Motion.Length() * 6, MaxSpeedAllowance);
@@ -139,8 +206,24 @@ namespace ModernArsenal.Firearms.Server
             if (dirs == null) dirs = new[] { look };
             Vec3d mean = Mean(dirs);
             if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) { mean = look; }
-            double maxCone = Math.Max(stats.HipSpread, stats.AdsSpread) * 3.0 * Math.Max(1f, props.MoveSpreadMult) + 1.0;
+            // The real maximum cone the client can legitimately produce: spread while moving (or ADS if larger) plus the bloom cap
+            // (2 x hip spread), with a little slack for the pellet mean not being exactly the aim axis.
+            double baseCone = Math.Max(stats.HipSpread * Math.Max(1f, props.MoveSpreadMult), stats.AdsSpread);
+            double maxCone = (baseCone + 2.0 * stats.HipSpread) * 1.25 + 0.5;
             for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.ClampToCone(dirs[i], mean, maxCone);
+
+            // Shotguns: the pellets must actually spread (defeats "all pellets on one point"). A uniform disc of radius s has an RMS
+            // angle of s / sqrt(2); anything far below the ADS cone is resampled with the server's RNG.
+            if (dirs.Length >= 4)
+            {
+                double ss = 0;
+                foreach (Vec3d d in dirs) { double a = AimMath.AngleDeg(d, mean); ss += a * a; }
+                double rms = Math.Sqrt(ss / dirs.Length), minRms = 0.35 * stats.AdsSpread / Math.Sqrt(2);
+                if (rms < minRms)
+                {
+                    for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.SampleCone(mean, stats.AdsSpread, sapi.World.Rand);
+                }
+            }
 
             // --- consume the round (authoritative)
             if (!ArsenalTestHooks.InfiniteAmmo(player)) GunStackUtil.SetAmmo(stack, GunStackUtil.GetAmmo(stack) - 1);   // test menu: infinite ammo
@@ -156,12 +239,13 @@ namespace ModernArsenal.Firearms.Server
                 Vec3d launch = origin.AddCopy(mean.X * 1.2, mean.Y * 1.2, mean.Z * 1.2);
                 if (!ClearPath(sapi.World, origin, launch)) launch = origin.Clone();   // hugging a wall: do not spawn past it
                 try { ExplosivesApi.LaunchRocket(ent, launch, mean, props.LaunchSpeed); }
-                catch (Exception e) { sapi.Logger.Error("[ModernArsenal] LaunchRocket failed: {0}", e.Message); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.rocket", "LaunchRocket failed", e); }
             }
             else
             {
-                outcome = ShotResolver.Resolve(sapi, player, stats, origin, dirs);
-                if (outcome.AnyHit) channel.SendPacket(new HitConfirmPacket { Headshot = outcome.AnyHeadshot, Kill = outcome.AnyKill }, player);
+                try { outcome = ShotResolver.Resolve(sapi, player, stats, origin, dirs); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.resolve", "Shot resolution failed", e); }
+                if (outcome != null && outcome.AnyHit) channel.SendPacket(new HitConfirmPacket { Headshot = outcome.AnyHeadshot, Kill = outcome.AnyKill }, player);
             }
 
             // --- sound for everyone else (the shooter's client already played its own copy)
@@ -173,11 +257,17 @@ namespace ModernArsenal.Firearms.Server
                 string cyc = props.Sounds.Cycle;
                 sapi.Event.RegisterCallback(_ =>
                 {
-                    if (player.Entity != null) SoundUtil.PlayAt(sapi.World, cyc, player.Entity.Pos.X, player.Entity.Pos.Y + 1.4, player.Entity.Pos.Z, player, 16f, 0.8f);
-                }, (int)(CycleSoundDelay * 1000));
+                    // A throwing callback is re-raised by the event manager: always catch.
+                    try
+                    {
+                        if (player.Entity != null) SoundUtil.PlayAt(sapi.World, cyc, player.Entity.Pos.X, player.Entity.Pos.Y + 1.4, player.Entity.Pos.Z, player, 16f, 0.8f);
+                    }
+                    catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.cyclesound", "Cycle sound failed", e); }
+                }, (int)(GunTiming.CycleSoundDelay * 1000));
             }
 
-            BroadcastFx(player, stack, origin, dirs, outcome, stats.Suppressed, props.HasProjectile, range + 32f);
+            try { BroadcastFx(player, stack, origin, dirs, outcome, stats.Suppressed, props.HasProjectile, range + 32f); }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.fx", "Shot FX broadcast failed", e); }
 
             if (jammedNow)
             {
@@ -192,6 +282,16 @@ namespace ModernArsenal.Firearms.Server
                 st.LastNoiseMs = now;
                 NoiseAggro.Alert(sapi.World, ent, origin, stats.NoiseRadius);
             }
+        }
+
+        /// <summary>Sends the pending (coalesced) reject for this shooter: the acknowledged seq and the authoritative ammo.</summary>
+        private void FlushReject(IServerPlayer player, ShooterState st, ItemStack stack, long now)
+        {
+            if (st.RejectSeq < 0) return;
+            int seq = st.RejectSeq;
+            st.RejectSeq = -1;
+            st.LastRejectSentMs = now;
+            SendEvent(player, st.RejectEvent, 0f, stack != null ? GunStackUtil.GetAmmo(stack) : -1, seq);
         }
 
         /// <summary>Durability per shot (x config) and the jam roll. Never destroys the gun (broken at 0).</summary>
@@ -290,6 +390,12 @@ namespace ModernArsenal.Firearms.Server
 
         private void OnActionPacket(IServerPlayer player, GunActionPacket p)
         {
+            try { HandleAction(player, p); }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.action", "Gun action from " + player?.PlayerName + " failed", e); }
+        }
+
+        private void HandleAction(IServerPlayer player, GunActionPacket p)
+        {
             if (player?.Entity == null || p == null) return;
             ShooterState st = StateOf(player);
             bool sameSlot = p.HotbarSlot == player.InventoryManager.ActiveHotbarSlotNumber;
@@ -304,7 +410,13 @@ namespace ModernArsenal.Firearms.Server
                 return;
             }
 
-            if (!sameSlot || !TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
+            if (!sameSlot || !TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props))
+            {
+                // Answer refusals so the client does not sit in "RELOADING" / "CLEARING JAM" until its safety timeout.
+                if (p.Action == (int)GunAction.Reload) SendEvent(player, GunEvent.ReloadCancel, hotbarSlot: p.HotbarSlot);
+                else if (p.Action == (int)GunAction.Unjam) SendEvent(player, GunEvent.UnjamCancel, hotbarSlot: p.HotbarSlot);
+                return;
+            }
             if (!player.Entity.Alive) return;
             ItemStack stack = slot.Itemstack;
             long now = sapi.World.ElapsedMilliseconds;
@@ -337,7 +449,12 @@ namespace ModernArsenal.Firearms.Server
         private void StartReload(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, long now)
         {
             ItemStack stack = slot.Itemstack;
-            if (st.Busy || GunStackUtil.IsBroken(stack)) return;
+            if (st.Busy || GunStackUtil.IsBroken(stack))
+            {
+                // Already reloading: the client mirrors that, keep quiet. Anything else (unjamming, broken): tell it to stop waiting.
+                if (!st.Reloading) SendEvent(player, GunEvent.ReloadCancel);
+                return;
+            }
 
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
             int loaded = GunStackUtil.GetAmmo(stack);
@@ -355,7 +472,8 @@ namespace ModernArsenal.Firearms.Server
             st.ShellSeconds = stats.ReloadTime;
             st.ReloadEndMs = now + (long)(seconds * 1000);
             st.ReloadSlot = player.InventoryManager.ActiveHotbarSlotNumber;
-            st.ReloadItemId = stack.Id;
+            st.ReloadStack = stack;
+            st.ReloadFromEmpty = loaded <= 0;
             SendEvent(player, GunEvent.ReloadStart, seconds);
 
             // Other players hear the single reload-<category> sound once at the start (shell reloads: one per shell in OnTick).
@@ -369,10 +487,15 @@ namespace ModernArsenal.Firearms.Server
 
         private void StartUnjam(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, long now)
         {
-            if (st.Busy || !GunStackUtil.IsJammed(slot.Itemstack)) return;
+            if (st.Busy || !GunStackUtil.IsJammed(slot.Itemstack))
+            {
+                if (!st.Unjamming) SendEvent(player, GunEvent.UnjamCancel);   // refused: the client must not wait for UnjamDone
+                return;
+            }
             st.Unjamming = true;
             st.UnjamEndMs = now + UnjamMs;
             st.UnjamSlot = player.InventoryManager.ActiveHotbarSlotNumber;
+            st.UnjamStack = slot.Itemstack;
             SendEvent(player, GunEvent.UnjamStart, UnjamMs / 1000f);
             EntityPlayer e = player.Entity;
             SoundUtil.PlayAt(sapi.World, props.Sounds.Unjam, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
@@ -392,14 +515,12 @@ namespace ModernArsenal.Firearms.Server
                 try { TickPlayer(player, now); }
                 catch (Exception ex)
                 {
-                    // Never let one player's bad state spam the log: VS shuts the server down after too many errors.
-                    if (tickErrorLogged.Add(player.PlayerUID))
-                        sapi.Logger.Warning("[modernarsenal] Firearm tick failed for {0} (further errors for this player suppressed): {1}", player.PlayerName, ex);
+                    // Never let one player's bad state spam the log: VS shuts the server down after too many errors. Throttled per
+                    // player (and forgotten on disconnect), so a later problem of the same player is still reported.
+                    SafeRun.Warn(sapi.Logger, "tick:" + player.PlayerUID, "Firearm tick failed for " + player.PlayerName, ex);
                 }
             }
         }
-
-        private readonly HashSet<string> tickErrorLogged = new HashSet<string>();
 
         private void TickPlayer(IServerPlayer player, long now)
         {
@@ -414,14 +535,19 @@ namespace ModernArsenal.Firearms.Server
                 bool holding = TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props);
                 int slotNum = player.InventoryManager.ActiveHotbarSlotNumber;
 
+                if (st.RejectSeq >= 0) FlushReject(player, st, holding ? slot.Itemstack : null, now);   // trailing edge of coalesced rejects
+
                 if (st.Reloading)
                 {
-                    if (!holding || slotNum != st.ReloadSlot || slot.Itemstack.Id != st.ReloadItemId) st.CancelReload();
+                    // Identity is the stack object, not the item type: another M4A1 dragged into the slot mid-reload must not inherit it.
+                    if (!holding || slotNum != st.ReloadSlot) st.CancelReload();
+                    else if (!ReferenceEquals(slot.Itemstack, st.ReloadStack)) { st.CancelReload(); SendEvent(player, GunEvent.ReloadCancel); }
                     else if (now >= st.ReloadEndMs) TickReload(player, slot, props, st, now);
                 }
                 if (st.Unjamming)
                 {
                     if (!holding || slotNum != st.UnjamSlot) st.CancelUnjam();
+                    else if (!ReferenceEquals(slot.Itemstack, st.UnjamStack)) { st.CancelUnjam(); SendEvent(player, GunEvent.UnjamCancel); }
                     else if (now >= st.UnjamEndMs)
                     {
                         st.CancelUnjam();
@@ -453,7 +579,7 @@ namespace ModernArsenal.Firearms.Server
                 {
                     GunStackUtil.SetAmmo(stack, loaded + got);
                     slot.MarkDirty();
-                    SendEvent(player, GunEvent.ShellLoaded);
+                    SendEvent(player, GunEvent.ShellLoaded, ammo: loaded + got);
                     EntityPlayer e = player.Entity;
                     SoundUtil.PlayAt(sapi.World, props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.8f);
                 }
@@ -462,11 +588,15 @@ namespace ModernArsenal.Firearms.Server
                 if (got <= 0 || full || empty)
                 {
                     st.CancelReload();
-                    SendEvent(player, GunEvent.ReloadDone);
+                    SendEvent(player, GunEvent.ReloadDone, ammo: GunStackUtil.GetAmmo(stack));
+                    // An empty tube ends with the pump rack clip: firing waits for it (the client blocks the same time).
+                    if (props.IsPump && st.ReloadFromEmpty && GunStackUtil.GetAmmo(stack) > 0) st.NoFireUntilMs = now + GunTiming.PumpRackMs;
                 }
                 else
                 {
-                    st.ReloadEndMs = now + (long)(st.ShellSeconds * 1000);
+                    // Advance from the previous deadline, not from "now" (a 50 ms tick would add up to 50 ms per shell); resync after a stall.
+                    st.ReloadEndMs += (long)(st.ShellSeconds * 1000);
+                    if (now - st.ReloadEndMs > 500) st.ReloadEndMs = now;
                 }
                 return;
             }
@@ -479,7 +609,7 @@ namespace ModernArsenal.Firearms.Server
                 slot.MarkDirty();
             }
             st.CancelReload();
-            SendEvent(player, GunEvent.ReloadDone);
+            SendEvent(player, GunEvent.ReloadDone, ammo: GunStackUtil.GetAmmo(stack));
         }
 
         /// <summary>
@@ -563,11 +693,28 @@ namespace ModernArsenal.Firearms.Server
             st.CancelReload();
             st.CancelUnjam();
             st.Ads = false;
-            if (st.HoldAnim != null) { player.Entity?.AnimManager?.StopAnimation(st.HoldAnim); st.HoldAnim = null; }
+            st.BurstShots = 0;
+            st.RejectSeq = -1;
+            // StopAnimation is the API that threw during the delayed join, and on death / disconnect the entity is being torn
+            // down: it must not stop the stat removal below (or, on disconnect, the state removal).
+            if (st.HoldAnim != null)
+            {
+                try { player.Entity?.AnimManager?.StopAnimation(st.HoldAnim); } catch (Exception) { /* cosmetic */ }
+                st.HoldAnim = null;
+            }
+            if (st.AimAnim != null)
+            {
+                try { player.Entity?.AnimManager?.StopAnimation(st.AimAnim); } catch (Exception) { /* cosmetic */ }
+                st.AimAnim = null;
+            }
             if (removeStats && player.Entity != null)
             {
-                player.Entity.Stats.Remove("walkspeed", StatAds);
-                player.Entity.Stats.Remove("walkspeed", StatHeld);
+                try
+                {
+                    player.Entity.Stats.Remove("walkspeed", StatAds);
+                    player.Entity.Stats.Remove("walkspeed", StatHeld);
+                }
+                catch (Exception) { /* entity being torn down */ }
                 st.AppliedAdsMod = 0f;
                 st.AppliedHeldMod = 0f;
             }

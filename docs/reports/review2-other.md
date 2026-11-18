@@ -333,3 +333,42 @@ With `ExplosionsDestroyBlocks = false` (the default), or when B2's claim check r
 - `FirearmServer.ResetPlayer` (`:566`) calls `AnimManager.StopAnimation` unguarded on the death and disconnect events. It is not per tick, but it is the same API that threw in the incident.
 - `FirearmServer.cs:159` logs a failed `LaunchRocket` as `Error`. Use `Warning`, because Errors count towards the shutdown limit.
 - U3 needs `MAItemFirearm.OnHeldInteractStart` to pass RMB through when the target block is a `MABlockGunsmithBench`.
+
+---
+
+## Fixes applied (other-modules fix agent)
+
+Files: `Explosives/{Explosion,MAItemGrenade,MAEntityGrenade,Flashbang,FlashEffect,ExplosivesModule}.cs`, new `Explosives/GrenadeCookHud.cs`, `Gunsmith/{GuiDialogGunsmith,GunStatsText,MABEGunsmithBench,MABlockGunsmithBench}.cs`, `Debug/{CreatureModes,TestMenuServer,TestMenuPackets,MAEntityTargetDummy}.cs`, `Debug/Client/GuiDialogTestMenu.cs`, `entities/targetdummy.json`, `lang/en.json` (new keys appended/updated). `MAEntityRocket.cs`, `src/Config/**` untouched.
+
+**Bugs**
+- B1: `EngageNow` fills `Tm` from the entity's `EntityBehaviorTaskAI` when still null; `TryAggro` null-guards it.
+- B2: `BlocksAllowed` checks every claim intersecting the blast cube (`destructionRadius * 1.2 + 1`) with `TestPlayerAccess`; non-player or offline cause is refused for any claim.
+- B3: time needs `Privilege.time`, weather needs `Privilege.controlserver`, checked per action; commands run with the player's own privileges and role; client greys out the Day/Night/Weather buttons without them. New lang keys `testmenu-noperm-time/-weather`.
+- B4: throw animation is client-only; the delayed stop is try/catch guarded; server-side call removed.
+- B5: dummy `repulseagents` has `"movable": false` (client and server); explosion shove scales by `1 - KnockbackResistance`.
+- B6: per-entity try/catch (one Warning per blast), players not in `Playing` state are skipped, both `Logger.Error` became Warning.
+- B7: creature tick uses the `errorHandler` overload and iterates a snapshot.
+- B8: spawn spot scans +-24 blocks nearest-first, needs 2 free non-liquid blocks above solid floor; no blind fallback: creatures are skipped and the reply says "no free spot".
+- B9: join/respawn re-applies god mode only with `gamemode`; otherwise all cheat flags are cleared.
+- B10: lives in `MAEntityRocket.cs` (DATA agent): add `&& e.IsInteractable` to the sweep filter (not done by me).
+- B11: server stores `ma:grenadePulledAt`; a re-press resolves a stale cook first (explodes if the fuse ran out, else drops live); `PlayerDisconnect` drops/detonates a pulled grenade; `PlayerNowPlaying` clears a stale flag; comment corrected.
+- B12: `SetupDialog` returns when the dialog is closed or `capi.World.Player` is null.
+- B13: grenade tumble runs on the client only.
+
+**Inconsistencies**: I1 documented here (Clear spawned only reaches loaded chunks). I2: tooltip reworded to "ringing in the ears" (JSON `ringing` key still unused). I3: infinite-ammo toggle now also keeps grenades. I4: with `EnableDurability=false` the bench hides the durability line, Repair only enables/works for jams and no longer consumes a kit for nothing. I5: dummy removal hint only with `gamemode`. I6: flash line of sight ignores glass, leaves and plants (`HasLineOfSight(..., seeThrough)`). I7: Passive vetoes any task whose type name starts with `AiTaskBellAlarm`. I8: NOT done, needs a Config field (see below).
+
+**UX**
+- U1/U2: status line now sits below the last element of each tab (single `Bottom()` layout source), width shrinks to the window (480..640), cell heights shrink down to 70% so the tallest tab fits at GUI scale 1.5-2, creature list is 6 columns. No scrolling: below roughly 1280x720 at scale 2 it can still overflow.
+- U3: bench has `GetPlacedBlockInteractionHelp` (open, and "while holding a firearm or grenade" with Shift); `MAItemGrenade` passes RMB through when aiming at the bench. Firearms still need the same pass-through (see below).
+- U4/U5: stats panel is 255x270 (inner 590x300); slot labels use short names at font 11.
+- U6: "Slots: ..." line lists the gun's supported slots; successful repair sends a "Gun repaired" info message.
+- U7: `GrenadeCookHud`: fuse bar under the crosshair (green to red, blinking in the last second), fed by `OnHeldInteractStep`, self-hides 0.4 s after the last update. No tick sound (no asset).
+- U8: client-only `ModConfig/modernarsenal-client.json` (`FlashClientConfig`: `FlashMaxOpacity` default 0.95, `ReducedFlash` grey and slower fade), read through a lazy getter inside `FlashEffect`. No Config change needed.
+- U10: Clear spawned removes only your own (plus owner-less legacy) entities within 128 blocks; shift-click clears everyone's; reply reports kept entities. The dummy now records its owner.
+- U11: status cleared on tab switch; shift-click on Count/Distance/Mode cycles backwards; spawn reply reports skipped spots.
+- U9 (explosion/claim feedback tooltip) not done.
+
+**For other agents / lead**
+- Config agent: add `public bool EnableTestMenu = true;` (I8). Then `ModernArsenalSystem`/`TestMenuModule.StartServerSide` should skip the module and `/arsenal menu` when false.
+- Firearms agent: `MAItemFirearm.OnHeldInteractStart` should return NotHandled (no ADS) when `blockSel?.Block is MABlockGunsmithBench`; `FirearmServer.OnTick` should use the `errorHandler` overload.
+- Rocket (DATA agent): B10 `IsInteractable` filter.

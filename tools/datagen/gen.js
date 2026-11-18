@@ -50,10 +50,11 @@ function rackTransform(b, scale) {
   return { translation: { x: r3(tx), y: r3(ty), z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: r3(scale) };
 }
 const GS_BOX = { x1: 0, y1: 0, z1: 0, x2: 1, y2: 0.125, z2: 1 };
-const groundStorable = (layout) => [{ name: 'GroundStorable', properties: { layout, collisionBox: GS_BOX } }];
+// guns need ctrl+shift to lean on the ground (plain sneak + right click is how you use blocks, benches and racks with a gun in hand)
+const groundStorable = (layout, ctrl) => [{ name: 'GroundStorable', properties: { layout, ...(ctrl ? { ctrlKey: true } : {}), collisionBox: GS_BOX } }];
 const shelfInfo = (b) => ({
   shelvable: true, displaycaseable: true,
-  displayable: { shelf: { size: { width: clamp(Math.ceil(b.wd), 1, 16), height: clamp(Math.ceil(b.h), 1, 16), length: clamp(Math.ceil(b.mx[0] - b.mn[0]), 1, 16) } } },
+  displayable: { shelf: { size: { width: clamp(Math.ceil(b.wd - 0.01), 1, 16), height: clamp(Math.ceil(b.h - 0.01), 1, 16), length: clamp(Math.ceil(b.mx[0] - b.mn[0] - 0.01), 1, 16) } } },
   onDisplayTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 0.75 },
 });
 // storage block for an item with ONE shape (or a representative shape); `layout` is the ground layout, opts.shelf adds shelf/display support
@@ -73,7 +74,7 @@ function storage(shapeRel, layout, opts = {}) {
   }
   if (opts.shelf) Object.assign(att, shelfInfo(b));
   if (opts.groupBy) att.handbook = { groupBy: opts.groupBy };
-  return { behaviors: groundStorable(layout), attributes: att };
+  return { behaviors: groundStorable(layout, opts.ctrl), attributes: att };
 }
 function mergeAttrs(obj, st) {
   obj.behaviors = st.behaviors;
@@ -157,7 +158,7 @@ for (const g of GUNS) {
     ...gunTransforms(cat),
   };
   // storage: pistols lie in a ground quadrant and fit shelves/display cases; every gun hangs on a tool rack
-  mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, shelf: cat === 'pistol' }));
+  mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, shelf: cat === 'pistol' }));
   if (id === 'rpg7') obj.attributes.firearm.launchSpeed = 32; // blocks per second (rocket drop comes from the entity's gravityFactor)
   w(`itemtypes/gun/${id}.json`, obj);
 }
@@ -212,3 +213,348 @@ w('itemtypes/grenade.json', {
   for (const t of ['frag', 'flash']) Object.assign(o.attributesByType[`grenade-${t}`], GREN_ST[t].attributes);
   w('itemtypes/grenade.json', o);
 
+}
+
+// ---------------------------------------------------------------- attachments
+const ATT = {
+  reddot:     { slot: 'optic', compatible: ['smg', 'rifle', 'battle', 'lmg', 'shotgun'], adsZoom: 1.6, adsSpreadMult: 0.85 },
+  acog:       { slot: 'optic', compatible: ['smg', 'rifle', 'battle', 'lmg'], adsZoom: 4.0, adsTimeMult: 1.25, adsSpreadMult: 0.7 },
+  scope:      { slot: 'optic', compatible: ['rifle', 'battle'], adsZoom: 8.0, scopeOverlay: true, adsTimeMult: 1.5, adsSpreadMult: 0.5 },
+  suppressor: { slot: 'muzzle', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], suppressed: true, noiseMult: 0.3, damageMult: 0.92, rangeMult: 0.85 },
+  // no 'lmg': a 150-round box on a 100-round belt gun is not a thing (review2 B5)
+  extmag:     { slot: 'magazine', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], magMult: 1.5 },
+  foregrip:   { slot: 'underbarrel', compatible: ['smg', 'rifle', 'battle', 'lmg', 'shotgun'], recoilMult: 0.75, hipSpreadMult: 0.9 },
+  laser:      { slot: 'underbarrel', compatible: ['pistol', 'smg', 'rifle', 'battle', 'shotgun'], hipSpreadMult: 0.6, laser: true },
+};
+for (const [n, a] of Object.entries(ATT)) {
+  const att = { slot: a.slot, compatible: a.compatible, scopeOverlay: false, hipSpreadMult: 1.0, adsSpreadMult: 1.0, recoilMult: 1.0, magMult: 1.0, noiseMult: 1.0, damageMult: 1.0, rangeMult: 1.0, adsTimeMult: 1.0, suppressed: false, laser: false };
+  Object.assign(att, a);
+  w(`itemtypes/attachment/${n}.json`, {
+    code: `attachment-${n}`, class: 'MAItemAttachment', maxstacksize: 1,
+    shape: { base: `${D}:item/attachment/${n}` },
+    behaviors: groundStorable('Quadrants'),
+    attributes: Object.assign({ attachment: att }, storage(`item/attachment/${n}`, 'Quadrants', { shelf: true }).attributes),
+    creativeinventory: TAB,
+    ...itemXf(3, 0.8),
+  });
+}
+
+// ---------------------------------------------------------------- gunparts
+const PARTS = [];
+for (const p of ['barrelshort', 'barrellong', 'barrelheavy', 'receiversmall', 'receiverlarge', 'mechanism'])
+  for (const m of ['iron', 'steel']) if (!(p === 'barrelheavy' && m === 'iron')) PARTS.push(`${p}-${m}`);
+PARTS.push('launchtube-steel', 'stock', 'grip', 'lens');
+const shapeBy = {};
+for (const s of PARTS) shapeBy[`gunpart-${s}`] = { base: `${D}:item/gunpart/${s.replace(/-(iron|steel)$/, '')}` };
+const partAttrs = {};
+for (const sx of PARTS) partAttrs[`gunpart-${sx}`] = storage(`item/gunpart/${sx.replace(/-(iron|steel)$/, '')}`, 'Messy12', { shelf: true, groupBy: ['gunpart-*'] }).attributes;
+w('itemtypes/gunpart.json', {
+  code: 'gunpart', class: 'Item',
+  behaviors: groundStorable('Messy12'),
+  attributesByType: partAttrs,
+  variantgroups: [{ code: 'type', states: PARTS }],
+  maxstacksize: 16,
+  shapeByType: shapeBy,
+  creativeinventory: TAB,
+  ...itemXf(3, 0.8),
+});
+
+// ---------------------------------------------------------------- gunkit
+w('itemtypes/gunkit.json', {
+  code: 'gunkit', class: 'MAItemGunKit', maxstacksize: 1, durability: 4,
+  behaviors: groundStorable('Quadrants'),
+  attributes: storage('item/gunkit', 'Quadrants', { shelf: true }).attributes,
+  shape: { base: `${D}:item/gunkit` },
+  creativeinventory: TAB,
+  ...itemXf(2.6, 0.8),
+});
+
+// ---------------------------------------------------------------- bench
+const rot = { north: 0, east: 270, south: 180, west: 90 };
+w('blocktypes/gunsmithbench.json', {
+  code: 'gunsmithbench',
+  class: 'MABlockGunsmithBench',
+  entityClass: 'MABEGunsmithBench',
+  variantgroups: [{ code: 'side', states: ['north', 'east', 'south', 'west'] }],
+  shapeByType: Object.fromEntries(Object.entries(rot).map(([s, r]) => [`*-${s}`, { base: `${D}:block/gunsmithbench`, rotateY: r }])),
+  creativeinventory: { general: ['*-north'], modernarsenal: ['*-north'], construction: ['*-north'] },
+  blockmaterial: 'Wood',
+  resistance: 3.0,
+  lightAbsorption: 0,
+  sideopaque: { all: false },
+  sidesolid: { all: false, down: true },
+  replaceable: 100,
+  drops: [{ type: 'block', code: `${D}:gunsmithbench-north`, quantity: { avg: 1 } }],
+  collisionSelectionBox: { x1: 0, y1: 0, z1: 0, x2: 1, y2: 0.9375, z2: 1 },
+  sounds: { place: 'game:block/planks', hit: 'game:block/planks', break: 'game:block/planks', walk: 'game:walk/wood' },
+  attributes: { reinforcable: true },
+  materialDensity: 700,
+  heldTpIdleAnimation: 'holdunderarm',
+  tpHandTransform: { translation: { x: -0.8, y: -0.68, z: -0.41 }, rotation: { x: 99, y: -10, z: -6 }, scale: 0.5 },
+  combustibleProps: { burnTemperature: 600, burnDuration: 40 },
+});
+
+// ---------------------------------------------------------------- entities
+const projSounds = {};
+function proj(code, cls, shape, hb, size, phys, despawn, extraAttrs = {}) {
+  w(`entities/${code}.json`, {
+    code, class: cls,
+    tags: ['inanimate', 'projectile'],
+    attributes: { isProjectile: true, ...extraAttrs },
+    hitboxSize: hb,
+    behaviorConfigs: { passivephysics: phys },
+    client: {
+      size, renderer: 'Shape', shape: { base: shape },
+      behaviors: [{ code: 'passivephysics' }, { code: 'interpolateposition' }],
+    },
+    server: {
+      behaviors: [{ code: 'passivephysics' }, { code: 'despawn', minSeconds: despawn }, { code: 'entitystatetags' }],
+    },
+    sounds: projSounds,
+  });
+}
+// the rocket numbers are data driven: MAEntityRocket reads these attributes (the config multipliers apply on top of them)
+proj('rocket', 'MAEntityRocket', `${D}:entity/rocket`, { x: 0.2, y: 0.2 }, 1, { groundDragFactor: 1, airDragFactor: 0, gravityFactor: 0.1 }, 20,
+  { directDamage: 40, blastDamage: 30, blastInjureRadius: 5, blastDestructionRadius: 3 });
+proj('grenade-frag', 'MAEntityGrenade', `${D}:item/grenade/frag`, { x: 0.15, y: 0.15 }, 1, { groundDragFactor: 1, airDragFactor: 0.25, gravityFactor: 1 }, 30);
+proj('grenade-flash', 'MAEntityGrenade', `${D}:item/grenade/flash`, { x: 0.15, y: 0.15 }, 1, { groundDragFactor: 1, airDragFactor: 0.25, gravityFactor: 1 }, 30);
+
+// ---------------------------------------------------------------- creative tab config
+// the creative tab is added by patches/creativetabs.json (a mod-domain config/creativetabs.json is ignored by VS)
+
+// ---------------------------------------------------------------- recipes
+// vanilla codes need an explicit game: domain (bare codes in recipes resolve to the mod's own domain)
+const ing = (code, extra = {}, type = 'item') => ({ type, code: code.includes(':') ? code : `game:${code}`, ...extra });
+const out = (code, quantity = 1, type = 'item') => ({ type, code: code.includes(':') ? code : `${D}:${code}`, quantity });
+const part = (p, m) => ing(`${D}:gunpart-${p}${m ? '-' + m : ''}`);
+const PL = ing('plank-*'), LEA = ing('leather-*');
+// iron-tier recipes also take the steel version of a metal part (review2 P1): a steel-age player can still build the iron guns
+const partAny = (p) => ing(`${D}:gunpart-${p}-*`, { allowedVariants: ['iron', 'steel'] });
+const INGOT = (m) => ing(`ingot-${m}`);
+
+function grid(file, pattern, ingredients, output, extra = {}) {
+  const rows = pattern.split(',');
+  const o = { ingredientPattern: pattern, ingredients, width: rows[0].length, height: rows.length, output, ...extra };
+  w(`recipes/grid/${file}.json`, o);
+  return o;
+}
+const ALL_GRID = [];
+const G = (file, pattern, ingredients, output, extra) => { const o = grid(file, pattern, ingredients, output, extra); ALL_GRID.push({ file, pattern, ingredients, output }); return o; };
+
+// parts
+G('gunpart-stock', 'PP,_S', { P: PL, S: { type: 'item', tags: ['tool-saw'], isTool: true, toolDurabilityCost: 2 } }, out('gunpart-stock', 1));
+G('gunpart-grip', 'PL,PT', { P: PL, L: LEA, T: ing('flaxtwine') }, out('gunpart-grip', 1)); // twine keeps the 2x2 shape unique among mods (review2 P6)
+G('gunpart-lens', 'QGQ', { Q: ing('clearquartz'), G: ing('glass-plain', {}, 'block') }, out('gunpart-lens', 2));
+
+// guns
+const IRON = 'iron', STEEL = 'steel';
+const ST = () => part('stock'), GR = () => part('grip'), LN = () => part('lens');
+const GUNREC = {
+  m1911:  ['Br,MG',        IRON,  { B: 'barrelshort', r: 'receiversmall', M: 'mechanism', G: null }],
+  m9:     ['BrM,_G_',      IRON,  { B: 'barrelshort', r: 'receiversmall', M: 'mechanism', G: null }],
+  deagle: ['Hr,MG',        STEEL, { H: 'barrelheavy', r: 'receiversmall', M: 'mechanism', G: null }],
+  mp5:    ['BrS,_MG',      IRON,  { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
+  ump45:  ['BrS,GM_',      IRON,  { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
+  m4a1:   ['LRS,_MG',      STEEL, { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
+  ak47:   ['LRS,GMP',      IRON,  { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null, P: 'PLANK' }],
+  scarh:  ['HRS,_MG',      STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
+  r870:   ['LLr,_MS',      IRON,  { L: 'barrellong', r: 'receiversmall', M: 'mechanism', S: null }],
+  spas12: ['LrS,LMG',      STEEL, { L: 'barrellong', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
+  m40a3:  ['HRS,NGM',      STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, N: 'LENS', G: null, M: 'mechanism' }],
+  barrett:['HHS,NRG,RM_',  STEEL, { H: 'barrelheavy', S: null, N: 'LENS', R: 'receiverlarge', G: null, M: 'mechanism' }],
+  m249:   ['LHS,RMG,_R_',  STEEL, { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  rpg7:   ['T_S,RMG',      STEEL, { T: 'launchtube', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+};
+const gunCost = {};
+for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
+  const ingredients = {};
+  const cost = {};
+  for (const [k, v] of Object.entries(map)) {
+    if (v === null) {
+      ingredients[k] = k === 'S' ? ST() : GR();
+      cost[k === 'S' ? 'stock' : 'grip'] = pat.split('').filter((c) => c === k).length;
+    } else if (v === 'PLANK') ingredients[k] = PL;
+    else if (v === 'LENS') { ingredients[k] = LN(); cost.lens = 1; }
+    else { ingredients[k] = (metal === IRON && v !== 'launchtube') ? partAny(v) : part(v, v === 'launchtube' ? STEEL : metal); cost[v] = (cost[v] || 0) + pat.split('').filter((c) => c === k).length; }
+  }
+  G(`gun-${id}`, pat, ingredients, out(`gun-${id}`, 1));
+  gunCost[id] = { metal, cost, pattern: pat };
+}
+
+// ammo
+const CASING = ing('ingot-*', { allowedVariants: ['brass', 'copper'] });
+const BRASS = ing('ingot-brass'); // rifle / sniper / .50 BMG casings need real brass (copper + zinc), review2 P4
+const LEAD = INGOT('lead'), PW = ing('blastingpowder'), TW = ing('flaxtwine');
+// yields follow review2 P5 (9mm 30, .45 24, 5.56 24, 7.62x39 20, 7.62x51 16, 12ga 12, .50AE 12, .50BMG 5)
+const AMMO = {
+  '9mm':    ['MLP',           { M: CASING, L: LEAD, P: PW }, 30],
+  '45acp':  ['PLM',           { M: CASING, L: LEAD, P: PW }, 24],
+  '50ae':   ['MP,LP',         { M: CASING, L: LEAD, P: PW }, 12],
+  '556':    ['MLP,_P_',       { M: BRASS, L: LEAD, P: PW }, 24],
+  '762x39': ['MLP,__P',       { M: CASING, L: LEAD, P: PW }, 20],
+  '762x51': ['MLP,PP_',       { M: BRASS, L: LEAD, P: PW }, 16],
+  '12ga':   ['PLP,FMF',       { M: CASING, L: LEAD, P: PW, F: TW }, 12],
+  '50bmg':  ['MML,PPP',       { M: BRASS, L: LEAD, P: PW }, 5],
+  'rocket': ['PIP,_S_,P_P',   { P: PW, I: INGOT('iron'), S: INGOT('steel') }, 1],
+};
+for (const [cal, [pat, ings, q]] of Object.entries(AMMO)) G(`ammo-${cal}`, pat, ings, out(`ammo-${cal}`, q));
+
+// grenades (frag now costs 2 blasting powder per craft, review2 B8)
+G('grenade-frag', '_C_,IPI,_I_', { C: TW, I: INGOT('iron'), P: { ...PW, quantity: 2 } }, out('grenade-frag', 2));
+G('grenade-flash', '_C_,XPX,_Y_', { C: TW, X: ing('powder-sulfur'), P: PW, Y: INGOT('copper') }, out('grenade-flash', 2));
+
+// attachments
+G('attachment-reddot', '_N_,III', { N: LN(), I: INGOT('iron') }, out('attachment-reddot'));
+G('attachment-acog', 'NIN,_I_', { N: LN(), I: INGOT('iron') }, out('attachment-acog'));
+G('attachment-scope', 'NSN,SSS', { N: LN(), S: INGOT('steel') }, out('attachment-scope'));
+G('attachment-suppressor', 'S,B,S', { S: INGOT('steel'), B: part('barrelshort', STEEL) }, out('attachment-suppressor'));
+G('attachment-extmag', 'II,MI', { I: INGOT('iron'), M: partAny('mechanism') }, out('attachment-extmag'));
+G('attachment-foregrip', 'P,L,P', { P: PL, L: LEA }, out('attachment-foregrip'));
+G('attachment-laser', 'N,C,G', { N: LN(), C: INGOT('copper'), G: ing('glass-plain', {}, 'block') }, out('attachment-laser'));
+
+// bench + kit
+G('gunsmithbench', 'PPP,IHI,P_P', { P: PL, I: INGOT('iron'), H: { type: 'item', tags: ['tool-hammer'], isTool: true, toolDurabilityCost: 10 } }, out('gunsmithbench-north', 1, 'block'));
+G('gunkit', 'FAF,_I_', { F: TW, A: ing('fat'), I: INGOT('iron') }, out('gunkit'));
+
+// ---------------------------------------------------------------- smithing
+function vox(layers) { return layers.flat().join('').split('').filter((c) => c === '#').length; }
+function smith(part, metals, layers) {
+  const widths = new Set(layers.flat().map((r) => r.length));
+  if (widths.size !== 1) throw new Error('ragged ' + part);
+  const v = vox(layers);
+  if (v > 42) throw new Error(`${part} voxels ${v}`);
+  SMITHVOX[part] = v;
+  w(`recipes/smithing/gunpart-${part}.json`, {
+    ingredient: { type: 'item', code: 'game:ingot-*', name: 'metal', allowedVariants: metals },
+    pattern: layers,
+    name: `gunpart-${part}`,
+    code: `gunpart-${part}-{metal}`, // 1.22 warns without a unique code (required in 1.23)
+    output: { type: 'item', code: `${D}:gunpart-${part}-{metal}` },
+  });
+}
+const SMITHVOX = {};
+const BOTH = ['iron', 'steel'];
+smith('barrelshort', BOTH, [["########", "########"], ["########", "########"]]);
+smith('barrellong', BOTH, [["############", "###_________"], ["############", "____________"]]);
+smith('barrelheavy', ['steel'], [["#########", "#########", "###______"], ["#########", "_________", "_________"]]);
+smith('receiversmall', BOTH, [["######", "######", "######"], ["######", "#____#", "######"]]);
+smith('receiverlarge', BOTH, [["########", "########", "########"], ["########", "#______#", "________"]]);
+smith('mechanism', BOTH, [["##_##", "#####", "##_##", "#####"], ["_###_", "_###_", "_###_", "_###_"]]);
+smith('launchtube', ['steel'], [["###########", "###########"], ["###########", "___________"]]);
+
+// ---------------------------------------------------------------- handbook guide page (config/handbook/00-modernarsenal.json, vanilla format)
+w('config/handbook/00-modernarsenal.json', { pageCode: 'modernarsenal-guide', title: `${D}:handbook-guide-title`, text: `${D}:handbook-guide-text` });
+const HANDBOOK_TEXT = [
+  '<strong>Modern Arsenal</strong><br><i>Steel, powder and patience.</i><br><br>',
+  '<strong>Controls</strong><br><hk>leftmouse</hk>: fire (hold for full-auto). <hk>rightmouse</hk>: aim down sights. Press R to reload or clear a jam, and B to switch fire mode (both rebindable under Controls). Hold <hk>shift</hk> while pressing <hk>rightmouse</hk> to use a block while holding a gun. Grenades: hold <hk>rightmouse</hk> to pull the pin, release to throw.<br><br>',
+  '<strong>Crafting overview</strong><br>1. Forge the metal parts (short, long and heavy barrels, small and large receivers, firing mechanisms, launch tubes) from iron or steel ingots on an anvil. Heavy barrels and launch tubes need steel.<br>2. Craft stocks (two planks and a saw), grips (two planks, leather and flax twine) and lenses (two clear quartz and glass).<br>3. Lay the parts out like the gun in the crafting grid: see the recipe in the handbook entry of each gun.<br>Iron tier: M1911, M9, MP5, UMP45, Remington 870 and the AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, M40A3, Barrett M82, M249 and the RPG-7. Iron-tier recipes also accept steel parts.<br><br>',
+  '<strong>Ammunition and calibers</strong><br>Each caliber is crafted from a casing ingot, a lead ingot and blasting powder, laid out differently per caliber. Pistol, submachine gun, shotgun and 7.62x39mm ammunition accept copper or brass casings; 5.56mm, 7.62x51mm and .50 BMG need brass. Match the ammunition to the caliber shown in the tooltip of the gun. Rockets need iron, steel and four blasting powder.<br><br>',
+  '<strong>Gunsmith Bench and attachments</strong><br>Place a firearm on the Gunsmith Bench to see its stats, install or remove attachments (optic, muzzle, magazine, underbarrel) and repair it with a Gun Repair Kit. Every firearm only accepts the slots and categories that make sense for it.<br><br>',
+  '<strong>Wear and jams</strong><br>Guns lose durability with every shot and jam more often as they wear; some designs, such as the AK-47, jam more easily from the start. Press the reload key to clear a jam. A broken gun will not fire but is never destroyed: repair it at the bench.<br><br>',
+  '<strong>Explosives</strong><br>Frag grenades damage everything in a radius that has line of sight to the blast. Flashbangs blind and deafen. The RPG-7 deals a direct hit plus a large blast. Explosions only break blocks when the server enables it, and never inside land claims you cannot build in.<br><br>',
+  '<strong>Noise</strong><br>Gunshots attract hostile creatures. A suppressor greatly reduces the noise. Servers can change the radius with the NoiseRadiusMult setting.<br><br>',
+  '<strong>Configuration</strong><br>Server owners can tune damage, headshots, recoil, jamming, durability, noise, explosions and individual guns, or disable guns altogether, in ModConfig/modernarsenal.json. Admins with the controlserver privilege can apply changes without a restart with /arsenal reloadconfig.',
+].join('');
+
+// ---------------------------------------------------------------- lang
+const lang = {};
+lang['game:tabname-modernarsenal'] = 'Modern Arsenal'; // Lang.Get("tabname-...") resolves in the game domain
+const catName = { pistol: 'Pistol', smg: 'Submachine Gun', rifle: 'Assault Rifle', shotgun: 'Shotgun', sniper: 'Sniper Rifle', lmg: 'Light Machine Gun', launcher: 'Rocket Launcher' };
+for (const [k, v] of Object.entries(catName)) lang[`gun-category-${k}`] = v;
+lang['gun-category-battle'] = 'Battle Rifle';
+const DESC = {
+  m1911: 'Classic .45 ACP semi-automatic pistol. Heavy hitting, 7-round magazine. Iron tier.',
+  m9: 'Reliable 9mm service pistol with a 15-round magazine. Iron tier.',
+  deagle: 'Massive .50 AE hand cannon. Brutal stopping power, heavy recoil and a loud report. Steel tier.',
+  mp5: 'Compact 9mm submachine gun with selectable fire modes. Iron tier.',
+  ump45: 'Hard-hitting .45 ACP submachine gun with selectable fire modes. Iron tier.',
+  m4a1: 'Accurate 5.56mm carbine. Full-auto, burst or semi. Steel tier.',
+  ak47: 'Rugged 7.62x39mm assault rifle built from iron parts. Hits hard but jams more often as it wears. Iron tier.',
+  scarh: 'Battle rifle chambered in 7.62x51mm NATO. Heavy recoil, long reach. Steel tier.',
+  r870: 'Pump-action 12 gauge shotgun. Loads shell by shell. Iron tier.',
+  spas12: 'Semi-automatic 12 gauge combat shotgun. Fast but less reliable than the pump. Steel tier.',
+  m40a3: 'Bolt-action 7.62x51mm sniper rifle with an integral scope. Headshots are devastating. Steel tier.',
+  barrett: 'Anti-materiel .50 BMG sniper rifle with an integral scope. Slow, loud and powerful; penetrates targets. Steel tier.',
+  m249: 'Belt-fed 5.56mm light machine gun with a 100-round box. Slows you down. Steel tier.',
+  rpg7: 'Shoulder-fired rocket launcher. Direct hit plus a large blast. Steel tier.',
+};
+for (const g of GUNS) { lang[`item-gun-${g[0]}`] = g[1]; lang[`itemdesc-gun-${g[0]}`] = DESC[g[0]]; }
+for (const [k, [n]] of Object.entries(CAL)) { lang[`item-ammo-${k}`] = n; lang[`itemdesc-ammo-${k}`] = k === 'rocket' ? 'Ammunition for the RPG-7.' : `Ammunition for ${n.replace(/ (Rounds|Shells)$/, '')} firearms.`; }
+lang['item-grenade-frag'] = 'M67 Fragmentation Grenade';
+lang['itemdesc-grenade-frag'] = 'Hold right mouse to pull the pin, release to throw. 3.5 second fuse; it starts when you pull the pin.';
+lang['item-grenade-flash'] = 'M84 Flashbang';
+lang['itemdesc-grenade-flash'] = 'Blinds and stuns nearby targets. 1.8 second fuse; it starts when you pull the pin.';
+const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic. Faster, tighter aim.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault and battle rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'Increases magazine capacity by 50%.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'], laser: ['Laser Sight', 'Greatly tightens hip-fire spread.'] };
+for (const [k, [n, d]] of Object.entries(ATTN)) { lang[`item-attachment-${k}`] = n; lang[`itemdesc-attachment-${k}`] = d + ' Install at a Gunsmith Bench.'; }
+const PARTN = { barrelshort: 'Short Barrel', barrellong: 'Long Barrel', barrelheavy: 'Heavy Barrel', receiversmall: 'Small Receiver', receiverlarge: 'Large Receiver', mechanism: 'Firing Mechanism', launchtube: 'Launch Tube', stock: 'Gun Stock', grip: 'Gun Grip', lens: 'Optical Lens' };
+for (const s of PARTS) {
+  const m = s.match(/^(.*)-(iron|steel)$/);
+  const base = m ? m[1] : s;
+  lang[`item-gunpart-${s}`] = m ? `${m[2][0].toUpperCase() + m[2].slice(1)} ${PARTN[base]}` : PARTN[base];
+}
+const PARTD = {
+  barrelshort: 'A short barrel for pistols and submachine guns.', barrellong: 'A long barrel for rifles and shotguns.',
+  barrelheavy: 'A heavy barrel for battle rifles, the Desert Eagle and sniper rifles. Steel only.',
+  receiversmall: 'A small receiver for pistols, submachine guns and shotguns.', receiverlarge: 'A large receiver for rifles, snipers and the machine gun.',
+  mechanism: 'A firing mechanism. Every firearm needs one.', launchtube: 'The launch tube of a rocket launcher. Steel only.',
+};
+for (const sx of PARTS) {
+  const m = sx.match(/^(.*)-(iron|steel)$/);
+  if (m) lang[`itemdesc-gunpart-${sx}`] = PARTD[m[1]] + (m[2] === 'steel' && m[1] !== 'barrelheavy' && m[1] !== 'launchtube' ? ' Steel parts also work in iron-tier recipes.' : '');
+}
+lang['itemdesc-gunpart-stock'] = 'A wooden gun stock. Part of most long guns.';
+lang['itemdesc-gunpart-grip'] = 'A wooden grip wrapped in leather. Part of every firearm.';
+lang['itemdesc-gunpart-lens'] = 'A ground optical lens. Used for scopes, sights and lasers.';
+lang['item-gunkit'] = 'Gun Repair Kit';
+lang['itemdesc-gunkit'] = 'Used at a Gunsmith Bench to repair a firearm and clear jams. 4 uses.';
+lang['block-gunsmithbench-north'] = 'Gunsmith Bench';
+for (const s of ['east', 'south', 'west']) lang[`block-gunsmithbench-${s}`] = 'Gunsmith Bench';
+for (const sd of ['north', 'east', 'south', 'west']) lang[`blockdesc-gunsmithbench-${sd}`] = 'Install attachments on firearms and repair them with a Gun Repair Kit.';
+lang['entity-rocket'] = 'Rocket';
+lang['entity-grenade-frag'] = 'Fragmentation Grenade';
+lang['entity-grenade-flash'] = 'Flashbang';
+Object.assign(lang, {
+  'attach-err-slot': 'This firearm has no slot for that attachment.',
+  'attach-err-incompatible': 'That attachment is not compatible with this firearm.',
+  'attach-err-occupied': 'That slot is already occupied.',
+  'hud-jammed': 'JAMMED',
+  'hud-broken': 'BROKEN',
+  'firemode-auto': 'AUTO',
+  'firemode-burst': 'BURST',
+  'firemode-semi': 'SEMI',
+  'bench-repair': 'Repair',
+  'bench-title': 'Gunsmith Bench',
+});
+// text fixes for keys owned by the docs/lang-keys-*.json files (these win because they are set before the merge below)
+Object.assign(lang, {
+  'tooltip-spread': 'Spread: {0}° hip, {1}° aimed',
+  'tooltip-recoil': 'Recoil: {0}°',
+  'heldhelp-ads': 'Aim down sights (sneak: use blocks)',
+  'bench-kit-slot': 'Gun Repair Kit',
+  'bench-repair-hint': 'Place a firearm and a Gun Repair Kit, then press Repair.',
+  'bench-err-no-kit': 'A Gun Repair Kit is required.',
+  'bench-err-kit-only': 'Only Gun Repair Kits fit here.',
+  'cmd-kit-desc': 'Gives you a test kit: every gun (loaded), 2 stacks of each ammo, every attachment, grenades, Gun Repair Kits, a Gunsmith Bench, and linen sacks in any empty bag slots. Optional part: guns, ammo, attachments or bags.',
+  'tooltip-reliability-low': 'Prone to jamming',
+  'tooltip-reliability-mid': 'Jams slightly more often than average',
+  'tooltip-noise': 'Noise: {0} blocks',
+  'tooltip-disabled': 'Disabled by the server',
+  'gun-disabled': 'This firearm is disabled on this server.',
+  'cmd-reloadconfig-desc': 'Reloads ModConfig/modernarsenal.json and sends it to every player. Needs the controlserver privilege.',
+  'cmd-reloadconfig-ok': 'Modern Arsenal config reloaded and sent to {0} player(s).',
+  'cmd-reloadconfig-fail': 'Could not read ModConfig/modernarsenal.json ({0}). The previous settings stay active.',
+  'handbook-guide-title': 'Modern Arsenal: Firearms Guide',
+  'handbook-guide-text': HANDBOOK_TEXT,
+});
+// code agents' UI keys live in docs/lang-keys-*.json; merge them so a regeneration never drops them
+for (const f of fs.readdirSync(path.join(__dirname, '..', '..', 'docs')).filter((n) => /^lang-keys-.*.json$/.test(n)).sort()) {
+  const extra = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'docs', f), 'utf8'));
+  for (const [k, v] of Object.entries(extra)) if (!(k in lang)) lang[k] = v;
+}
+w('lang/en.json', lang);
+
+// ---------------------------------------------------------------- summary for the report
+fs.writeFileSync(path.join(__dirname, 'summary.json'), JSON.stringify({ gunCost, SMITHVOX, ammo: Object.fromEntries(Object.entries(AMMO).map(([k, v]) => [k, v[0]])) }, null, 1));
+console.log('done; grid recipes:', ALL_GRID.length);
+// re-apply the derived render data (transforms, hold animation, ADS view model, texture blocks)
+require('../merge/merge-transforms.js');

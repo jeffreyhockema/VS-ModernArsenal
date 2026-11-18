@@ -71,9 +71,9 @@ namespace ModernArsenal.Explosives
                 pos.Pitch = 0f;
                 pos.Roll = 0f;
             }
-            else
+            else if (World.Side == EnumAppSide.Client)
             {
-                // tumble in flight (both sides, purely visual)
+                // tumble in flight (client only, purely visual: driving it on the server would make every tick a position packet)
                 pos.Pitch = World.ElapsedMilliseconds / 250f % GameMath.TWOPI;
                 pos.Yaw = World.ElapsedMilliseconds / 330f % GameMath.TWOPI;
             }

@@ -3,11 +3,7 @@
 	"ingredients": {
 		"M": {
 			"type": "item",
-			"code": "game:ingot-*",
-			"allowedVariants": [
-				"brass",
-				"copper"
-			]
+			"code": "game:ingot-brass"
 		},
 		"L": {
 			"type": "item",
@@ -23,6 +19,6 @@
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:ammo-50bmg",
-		"quantity": 6
+		"quantity": 5
 	}
 }

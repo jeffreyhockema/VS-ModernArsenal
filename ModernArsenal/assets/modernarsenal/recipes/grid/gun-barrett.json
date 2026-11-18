@@ -1,5 +1,5 @@
 {
-	"ingredientPattern": "HHS,NRG,_M_",
+	"ingredientPattern": "HHS,NRG,RM_",
 	"ingredients": {
 		"H": {
 			"type": "item",

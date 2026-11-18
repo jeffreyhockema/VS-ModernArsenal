@@ -52,6 +52,22 @@ namespace ModernArsenal.Firearms.Client
         /// <returns>true when <see cref="Target"/> changed (caller tells the server)</returns>
         public bool Update(float dt, bool target, float zoom, float adsTime, float adsMoveMult)
         {
+            // Something else (a zoom-key mod, the settings dialog) wrote FOV / sensitivity while we were aiming: it owns them now.
+            // Give up ownership instead of fighting it (and never overwrite its value on exit).
+            if (captured && lastFov > 0 && (capi.Settings.Int[FovKey] != lastFov || capi.Settings.Int[SensKey] != lastSens))
+            {
+                capi.Logger.Notification("[ModernArsenal] FOV/sensitivity changed by something else while aiming; not restoring them.");
+                bool wasAiming = Target;
+                captured = false;
+                lastFov = lastSens = -1;
+                QueueFile(null);
+                T = 0f;
+                Target = false;
+                CurrentZoom = 1f;
+                SetWalk(false, 1f);
+                return wasAiming;
+            }
+
             bool changed = target != Target;
             Target = target;
 
@@ -128,24 +144,42 @@ namespace ModernArsenal.Firearms.Client
         {
             if (!captured) return;
             captured = false;
-            if (capi.Settings.Int[FovKey] != baseFov) capi.Settings.Int[FovKey] = baseFov;
-            if (capi.Settings.Int[SensKey] != baseSens) capi.Settings.Int[SensKey] = baseSens;
+            // Only undo what we wrote: a value someone else set in the meantime stays.
+            if (capi.Settings.Int[FovKey] == lastFov && lastFov != baseFov) capi.Settings.Int[FovKey] = baseFov;
+            if (capi.Settings.Int[SensKey] == lastSens && lastSens != baseSens) capi.Settings.Int[SensKey] = baseSens;
             lastFov = lastSens = -1;
-            DeleteRestoreFile();
+            QueueFile(null);
         }
 
-        private void WriteRestoreFile()
+        // ---- crash-recovery file: written / deleted off the render thread (an HDD or a virus scanner stalls the frame on every
+        // aim otherwise). Only the LATEST wanted state is applied, so the order of the background tasks does not matter.
+        private readonly object fileLock = new object();
+        private RestoreFile wanted;
+
+        private void WriteRestoreFile() => QueueFile(new RestoreFile { Fov = baseFov, Sens = baseSens });
+
+        private void DeleteRestoreFile() => QueueFile(null);
+
+        private void QueueFile(RestoreFile f)
         {
             if (restorePath == null) return;
-            try { File.WriteAllText(restorePath, JsonConvert.SerializeObject(new RestoreFile { Fov = baseFov, Sens = baseSens })); }
-            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Could not write {0}: {1}", restorePath, e.Message); }
+            lock (fileLock) wanted = f;
+            System.Threading.Tasks.Task.Run(FlushFile);
         }
 
-        private void DeleteRestoreFile()
+        /// <summary>Applies the latest wanted file state synchronously (shutdown).</summary>
+        public void FlushFile()
         {
             if (restorePath == null) return;
-            try { if (File.Exists(restorePath)) File.Delete(restorePath); }
-            catch (Exception) { /* harmless: it is re-checked at the next start */ }
+            lock (fileLock)
+            {
+                try
+                {
+                    if (wanted != null) File.WriteAllText(restorePath, JsonConvert.SerializeObject(wanted));
+                    else if (File.Exists(restorePath)) File.Delete(restorePath);
+                }
+                catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Could not update {0}: {1}", restorePath, e.Message); }
+            }
         }
 
         /// <summary>The previous session ended while zoomed: put the user's real FOV / sensitivity back.</summary>

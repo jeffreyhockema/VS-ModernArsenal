@@ -65,7 +65,8 @@ namespace ModernArsenal.Shared
         /// <summary>DESIGN section 4: chance = 0.002 * (1/reliability) + 0.06 * (1 - dur/maxDur)^2.</summary>
         public static float JamChance(ItemStack stack, FirearmProps props)
         {
-            float wear = 1f - DurabilityFraction(stack);
+            // With durability disabled no wear is applied, so leftover wear from before the switch must not raise the jam chance.
+            float wear = ArsenalConfig.Current.EnableDurability ? 1f - DurabilityFraction(stack) : 0f;
             return 0.002f / Math.Max(0.05f, props.Reliability) + 0.06f * wear * wear;
         }
     }

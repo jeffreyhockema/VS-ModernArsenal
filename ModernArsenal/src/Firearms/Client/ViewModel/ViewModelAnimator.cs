@@ -123,6 +123,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             kickRollSign = (float)(rand.NextDouble() * 2 - 1);
             blowStart = now;
             Legacy.Kick(strength);
+            if (clipRole == "inspect") StopClip();
         }
 
         /// <summary>
@@ -215,6 +216,20 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Legacy.StartDip(seconds);
         }
 
+        /// <summary>CoD-style weapon inspect (data-driven clip role "inspect"); only when nothing else is playing. Interrupted by
+        /// firing, ADS, sprinting and any other clip. Duration = the clip's "duration" (seconds), default 3.2 s.</summary>
+        public bool Inspect()
+        {
+            if (clip != null || gun == null) return false;
+            VmClip c = Cfg?.Clip(gun.ClipName("inspect"));
+            if (c == null) return false;
+            Play("inspect", c.Duration > 0f ? c.Duration : 3.2f);
+            return true;
+        }
+
+        public bool InspectActive => clipRole == "inspect";
+        public string ClipRole => clipRole;
+
         public void FireMode()
         {
             if (clip == null) Play("firemode", 0.3f);
@@ -254,6 +269,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             float adsE = Smooth(adsT);
 
             // ---- clip time + events
+            bool frozen = VmDebug.Enabled && VmDebug.ClipT >= 0f;
+            if (clip != null && frozen)
+            {
+                clipStart = now - Math.Min(VmDebug.ClipT, 0.9999f) * clipDur;
+                clipLastT = 2f;   // no sound events while frozen
+                clipLegacyPending = false;
+            }
             if (clip != null)
             {
                 float t = (float)((now - clipStart) / clipDur);
@@ -272,10 +294,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             }
             blendW = Math.Max(0f, blendW - dt / 0.15f);
 
+            if (clipRole == "inspect" && (adsT > 0.05f || sprinting)) StopClip();
+
             // ---- blends
             bool sprintPose = sprinting && !ReloadClipActive && clipRole != "unjam" && adsT < 0.05f;
             sprintW = Approach(sprintW, sprintPose ? 1f : 0f, dt * m.SprintRate);
-            crouchW = Approach(crouchW, ent.Controls.Sneak ? 1f : 0f, dt * 6f);
+            bool sneak = VmDebug.Enabled && VmDebug.Crouch.HasValue ? VmDebug.Crouch.Value : ent.Controls.Sneak;
+            crouchW = Approach(crouchW, sneak ? 1f : 0f, dt * 6f);
             raise = Approach(raise, 1f, dt / Math.Max(0.01f, m.RaiseSeconds));
             shellW = Approach(shellW, shellTarget, dt / 0.22f);
 
@@ -332,6 +357,20 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             bobPhase += dt * GameMath.TWOPI * m.BobFreq * GameMath.Clamp(0.55f + 0.45f * hspeed / 4.2f, 0.55f, 1.5f);
             if (bobPhase > 1000f) bobPhase -= 100f * GameMath.TWOPI;
             breathT += dt;
+
+            if (VmDebug.Enabled)
+            {
+                if (VmDebug.FreezeMotion)
+                {
+                    swayYaw = swayPitch = swayRoll = swayX = swayY = 0f;
+                    vSwayYaw = vSwayPitch = vSwayRoll = vSwayX = vSwayY = 0f;
+                    land = vLand = 0f;
+                    breathT = 0f;
+                }
+                if (VmDebug.BobPhase >= 0f) bobPhase = VmDebug.BobPhase;
+                if (VmDebug.BobAmp >= 0f) bobAmp = VmDebug.BobAmp;
+                if (!float.IsNaN(VmDebug.Kick)) { kick = VmDebug.Kick; vKick = 0f; }
+            }
         }
 
         /// <summary>Builds GunMat / PartMats for this frame. <paramref name="ammo"/> = predicted loaded rounds (slide lock, warhead).</summary>
