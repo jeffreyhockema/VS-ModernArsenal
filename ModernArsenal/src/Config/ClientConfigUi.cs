@@ -108,6 +108,7 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.HudOffsetX), -600, 600, 5),
             (nameof(ArsenalClientConfig.HudOffsetY), -600, 600, 5),
             (nameof(ArsenalClientConfig.HudScale), 0.6f, 2f, 0.05f),
+            (nameof(ArsenalClientConfig.HudBackground), 0, 0, 0),
             (nameof(ArsenalClientConfig.FlashMaxOpacity), 0.05f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ReducedFlash), 0, 0, 0),
         };

@@ -30,6 +30,7 @@ const S = [
   ['HudOffsetX', 'integer', 0, -600, 600, 5, 'Ammo display offset X', 'Moves the display away from its corner (positive = inwards).'],
   ['HudOffsetY', 'integer', 0, -600, 600, 5, 'Ammo display offset Y', 'Moves the display away from its corner (positive = inwards).'],
   ['HudScale', 'float', 1.0, 0.6, 2.0, 0.05, 'Ammo display scale', ''],
+  ['HudBackground', 'boolean', false, 0, 0, 0, 'Ammo display background', 'Draw a dark box behind the ammo display. Off (default): outlined text only, so the gun stays visible behind it.'],
   ['sep:Flash', 'Flashbang accessibility'],
   ['FlashMaxOpacity', 'float', 0.95, 0.05, 1.0, 0.05, 'Flashbang max brightness', 'Highest opacity of the white-out. Lower it to keep the screen from whiting out completely.'],
   ['ReducedFlash', 'boolean', false, 0, 0, 0, 'Reduced flash', 'Grey instead of white, with a longer, gentler fade.'],

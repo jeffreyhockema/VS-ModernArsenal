@@ -190,6 +190,12 @@
       }
     },
     {
+      "code": "HudBackground",
+      "type": "boolean",
+      "default": false,
+      "comment": "HudBackgroundComment"
+    },
+    {
       "type": "separator",
       "title": "cfg-sep-Flash"
     },

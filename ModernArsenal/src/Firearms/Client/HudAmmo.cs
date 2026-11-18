@@ -70,9 +70,21 @@ namespace ModernArsenal.Firearms.Client
             CairoFont statusFont = CairoFont.WhiteSmallText().WithOrientation(EnumTextOrientation.Right).WithFontSize((float)(16 * s))
                 .WithColor(new double[] { 1.0, 0.3, 0.25, 1.0 }).WithWeight(FontWeight.Bold);
 
+            // Without the dark box (the default) the text gets a dark outline so it stays readable over the gun and the sky.
+            if (!cfg.HudBackground)
+            {
+                double[] outline = { 0, 0, 0, 0.85 };
+                double ow = Math.Max(1.5, 2.0 * s);
+                ammoFont = ammoFont.WithStroke(outline, ow);
+                modeFont = modeFont.WithStroke(outline, ow);
+                typeFont = typeFont.WithStroke(outline, ow);
+                statusFont = statusFont.WithStroke(outline, ow);
+            }
+
             SingleComposer?.Dispose();
-            SingleComposer = capi.Gui.CreateCompo("modernarsenal-ammohud", dlg)
-                .AddGameOverlay(bg)
+            GuiComposer comp = capi.Gui.CreateCompo("modernarsenal-ammohud", dlg);
+            if (cfg.HudBackground) comp.AddGameOverlay(bg);
+            SingleComposer = comp
                 .BeginChildElements(bg)
                     .AddDynamicText("", statusFont, statusB, "status")
                     .AddDynamicText("", ammoFont, ammoB, "ammo")
