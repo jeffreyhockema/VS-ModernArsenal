@@ -6,7 +6,7 @@ Fourteen modern firearms, grenades and a gunsmith's workshop for Vintage Story, 
 
 **Required on the server and on every client** (the same version for everyone). Vintage Story 1.22.7. No other mods required.
 
-![Gloved first-person arms](docs/screens/arms/m4a1_hip.jpg)
+![M4A1 in first person, gloved arms](docs/screens/release/01-m4a1-hip.jpg)
 
 ## Features
 
@@ -20,7 +20,7 @@ Fourteen modern firearms, grenades and a gunsmith's workshop for Vintage Story, 
 - **Optional graphic gore**, per player and per server (see below).
 - **A full manual in the handbook**, live key bindings, translations (German, French, Spanish, Russian, Brazilian Portuguese, Polish, Simplified Chinese; machine-drafted, corrections welcome).
 
-![Gunsmith Bench](docs/screens/triage/bench_front.jpg)
+![Gunsmith Bench](docs/screens/release/11-gunsmith-bench.jpg)
 
 ## Controls
 
@@ -47,13 +47,13 @@ All keys are rebindable (Settings > Controls, search "Modern Arsenal") and only 
 
 Forge metal parts (barrels, receivers, firing mechanism) from iron or steel ingots, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. Iron tier: M1911, M9, MP5, UMP45, Remington 870, AK-47. Steel tier: everything else. Special ammunition costs an extra ingredient; attachments and finishes are applied at the bench.
 
-![Gun racks](docs/screens/triage/rack_overview.jpg)
+![Gun racks](docs/screens/release/10-gun-racks.jpg)
 
 ## Gore (optional)
 
 Bullet holes, blood, persistent wounds, severed heads and limbs from heavy calibers and harvestable gibs, for creatures only: players are never dismembered. Every player picks `GoreLevel` 0 (off), 1 or 2 in the client settings; servers can cap or disable the whole system. Gore-free play is a first-class option.
 
-![A wounded bear and wolf](docs/screens/gore/w3_wounds_bear_wolf.png)
+![A wounded wolf](docs/screens/release/16-gore-wolf-hit.jpg)
 
 ## Configuration
 
@@ -87,14 +87,23 @@ Mod by **eXception386**. Sounds are edited CC0 and CC BY recordings credited per
 
 ### Upload checklist for the ModDB page (maintainer only)
 
-Interim screenshots from `docs/screens/` are referenced above; replace them with release captures (survival world, real ammo counts) when available. Exactly one gore image is used on purpose.
+Release screenshots from the final QA round (`docs/reports/qa-final.md`): real client, survival HUD with real ammo counts, 1600x900. The third-person, bench and ammunition images are 2x crops. Exactly one gore image is used on purpose.
 
-| Slot | File |
-|---|---|
-| Header / first image | `docs/screens/arms/m4a1_hip.jpg` |
-| Bench | `docs/screens/triage/bench_front.jpg` |
-| Racks | `docs/screens/triage/rack_overview.jpg` |
-| Third-person poses | `docs/screens/tppose/front-all.jpg` |
-| Night muzzle light | `docs/screens/13-night-fire-muzzle-light.png` |
-| Hotbar icons | `docs/screens/19-hotbar-icons.png` |
-| Gore (the only one) | `docs/screens/gore/w3_wounds_bear_wolf.png` |
+| Slot | File | Shows |
+|---|---|---|
+| Header / first image | `docs/screens/release/01-m4a1-hip.jpg` | M4A1 at the hip, gloved arms, survival HUD (30 / 64) |
+| ACOG | `docs/screens/release/02-m4a1-acog-ads.jpg` | ACOG reticle on a wolf |
+| Muzzle flash | `docs/screens/release/03-ak47-fire.jpg` | AK-47 firing |
+| Night | `docs/screens/release/04-m1911-night-fire.jpg` | M1911 muzzle flash and light at night |
+| Reload | `docs/screens/release/05-r870-shell-reload.jpg` | Remington 870 shell feeding |
+| Reload | `docs/screens/release/06-m249-reload.jpg` | M249 feed cover open, box by hand |
+| Bolt action | `docs/screens/release/07-m40a3-bolt.jpg` | M40A3 bolt cycle |
+| Torchlight | `docs/screens/release/08-deagle-inspect-cave.jpg` | Desert Eagle inspect in a torch-lit cave |
+| Finishes | `docs/screens/release/09-scarh-temporal-rust.jpg` | SCAR-H with the Temporal Rust finish |
+| Racks | `docs/screens/release/10-gun-racks.jpg` | Gun racks along a plank wall (pistols, SMGs, rifles, shotguns, sniper rifles) |
+| Bench | `docs/screens/release/11-gunsmith-bench.jpg` | Gunsmith Bench |
+| Third person | `docs/screens/release/12-third-person-m4a1.jpg` | Shouldered M4A1 (other players see this) |
+| Third person | `docs/screens/release/13-third-person-rpg7.jpg` | RPG-7 on the shoulder |
+| Ammunition | `docs/screens/release/14-ammunition.jpg` | Every caliber and ammo type on the ground |
+| Handbook | `docs/screens/release/15-handbook.jpg` | The in-game manual (Modern Arsenal guide page) |
+| Gore (the only one) | `docs/screens/release/16-gore-wolf-hit.jpg` | A wolf hit by a 5.56 round |

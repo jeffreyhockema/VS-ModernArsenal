@@ -389,7 +389,7 @@
 	"ViewModelBobComment": "0 turns the walking bob of the first-person gun off.",
 	"ViewModelSway": "Gun sway",
 	"ViewModelSwayComment": "Mouse-look sway and breathing of the first-person gun. 0 = off.",
-	"ViewModelFov": "Gun field of view (0 = default)",
+	"ViewModelFov": "Gun FOV (0 = default)",
 	"ViewModelFovComment": "Field of view used to draw the first-person gun, 30 to 90. Larger makes the gun look smaller. 0 uses the default.",
 	"KeepFpHands": "Keep vanilla hands",
 	"KeepFpHandsComment": "Keep the vanilla first-person hands and off-hand items visible while holding a gun (they do not follow the gun).",
