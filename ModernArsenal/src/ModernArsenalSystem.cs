@@ -42,6 +42,7 @@ namespace ModernArsenal
             new ShowcaseModule(),   // gun racks (Showcase/); finishes live in Gunsmith/ + Shared/CamoUtil
             new RestorationModule(),   // rusted guns, ruin loot (Restoration/)
             new TestMenuModule(),   // test / cheat menu + target dummy (Debug/)
+            new Gore.GoreModule(),  // damage visuals: blood, decals, wounds, dismemberment, targets (Gore/, docs/GORE_ARCHITECTURE.md)
         };
 
         public override void Start(ICoreAPI api)
