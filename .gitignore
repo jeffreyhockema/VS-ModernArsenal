@@ -13,3 +13,9 @@ tools/proportion/staged/
 node_modules/
 *.log
 .vs/
+
+# tests
+tests/**/bin/
+tests/**/obj/
+tools/_old/proportion/backup-pre-merge/
+tools/_old/proportion/staged/

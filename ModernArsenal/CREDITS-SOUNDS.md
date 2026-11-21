@@ -1,6 +1,6 @@
 # Sound credits
 
-All sounds in this folder (except `explosive/tinnitus.ogg`, a synthesized sine tone) are edited versions of real recordings from openly licensed libraries. Modifications are listed per file below. Edits: trimmed, mono 44.1 kHz, filtered/pitched/layered as noted, normalized, converted to Ogg Vorbis.
+All sounds in this folder (except `explosive/tinnitus.ogg`, a synthesized sine tone) are edited versions of real recordings from openly licensed libraries. Modifications are listed per file below. Edits: trimmed, mono 44.1 kHz, filtered/pitched/layered as noted, normalized, loudness-matched per class (gain only), converted to Ogg Vorbis.
 
 Licenses: CC0 1.0 (public domain, no attribution required but given here), CC BY 3.0 and CC BY 4.0 (attribution required; this file provides it; the mod's sounds are adapted from the originals, changes are marked per file).
 

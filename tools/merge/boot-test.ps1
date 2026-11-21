@@ -1,6 +1,9 @@
 <#
   Headless dedicated-server boot test. Uses a scratch data dir (never %APPDATA%) and a mods dir holding only the built zip.
-  Usage: powershell -File tools\merge\boot-test.ps1 [-Scratch <dir>] [-Zip <zip>]
+  Usage: powershell -File tools\merge\boot-test.ps1 [-Scratch <dir>] [-Zip <zip>] [-ExtraMods <folder | zip,zip,...>] [-FailOnError]
+  -ExtraMods copies every *.zip of the folder (or the listed zips) into the scratch mods dir next to our zip (compatibility matrix,
+  docs/COMPATIBILITY.md). A user's own Mods folder may be passed: it is only ever READ (files are copied out), never written.
+  -FailOnError exits 1 when the server never became ready or the main log has [Error]/[Fatal] lines (errors>0).
   Prints every log line that mentions modernarsenal or is a Warning/Error/Exception (minus known vanilla noise).
 #>
 param(
@@ -9,7 +12,9 @@ param(
   [string]$Scratch = (Join-Path $env:TEMP ("ma-vsserver-" + $PID)),
   [int]$Port = 0,
   [string]$Zip = ((Get-ChildItem (Join-Path $PSScriptRoot "..\..\dist") -Filter "modernarsenal_*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName),
-  [string]$Game = "G:\Games\Vintagestory"
+  [string]$Game = "G:\Games\Vintagestory",
+  [string[]]$ExtraMods = @(),
+  [switch]$FailOnError
 )
 if ($Port -le 0) {
   # ask the OS for a free TCP port
@@ -20,6 +25,11 @@ $data = Join-Path $Scratch "data"; $mods = Join-Path $Scratch "mods"
 Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $data, $mods -Force | Out-Null
 Copy-Item $Zip $mods -Force
+foreach ($e in $ExtraMods) {
+  if (Test-Path $e -PathType Container) { Get-ChildItem $e -Filter *.zip | ForEach-Object { Copy-Item $_.FullName $mods -Force; "extra mod: $($_.Name)" } }
+  elseif (Test-Path $e) { Copy-Item $e $mods -Force; "extra mod: $(Split-Path $e -Leaf)" }
+  else { "WARNING: extra mod path not found: $e" }
+}
 $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = Join-Path $Game "VintagestoryServer.exe"
 $psi.Arguments = "--dataPath `"$data`" --addModPath `"$mods`" --port $Port"
@@ -40,3 +50,4 @@ $errCount = @(Select-String -Path (Join-Path $data "Logs\server-main.log") -Patt
 "errors=$errCount"
 Start-Sleep 2
 Remove-Item $Scratch -Recurse -Force -ErrorAction SilentlyContinue   # per-run scratch; logs already printed above
+if ($FailOnError -and ((-not $ready) -or $errCount -gt 0)) { "BOOT FAIL (ready=$ready errors=$errCount)"; exit 1 }

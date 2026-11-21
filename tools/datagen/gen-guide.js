@@ -187,7 +187,15 @@ function run() {
 
   // ---------------- extraSections (as JSON patches)
   const patches = [];
-  const addSections = (file, ptr, sections) => patches.push({ op: 'add', path: ptr + '/handbook/extraSections', value: sections.map(([t, x]) => ({ title: `${D}:${t}`, text: `${D}:${x}` })), file: `${D}:${file}`, side: 'Universal' });
+  // JSON-patch "add" needs the parent: create /handbook when the item has none, else add extraSections into the existing one (groupBy)
+  const addSections = (file, ptr, sections) => {
+    const def = readJ(path.join(MOD, file.replace(/^modernarsenal:/, '')));
+    const node = ptr.split('/').filter(Boolean).reduce((o, k) => (o ? o[k] : undefined), def);
+    const value = sections.map(([t, x]) => ({ title: `${D}:${t}`, text: `${D}:${x}` }));
+    const has = node && node.handbook;
+    patches.push(has ? { op: 'add', path: ptr + '/handbook/extraSections', value, file: `${D}:${file}`, side: 'Universal' }
+      : { op: 'add', path: ptr + '/handbook', value: { extraSections: value }, file: `${D}:${file}`, side: 'Universal' });
+  };
   L['handbook-extra-ammo-title'] = 'Ammunition';
   L['handbook-extra-slots-title'] = 'Attachment slots';
   L['handbook-extra-rusted-title'] = 'Also found';

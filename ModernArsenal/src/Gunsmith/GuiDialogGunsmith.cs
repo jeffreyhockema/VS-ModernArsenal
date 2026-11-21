@@ -154,6 +154,9 @@ namespace ModernArsenal.Gunsmith
             base.OnGuiOpened();
             Inventory.SlotModified += OnInventorySlotModified;
             tickId = capi.Event.RegisterGameTickListener(OnDialogTick, 100);
+            // The constructor's SetupDialog runs before the dialog is open (and returns early); without this the dialog stays blank
+            // until the first slot change arrives (seen with an empty bench).
+            capi.Event.EnqueueMainThreadTask(SetupDialog, "setupgunsmithdlg-open");
         }
 
         public override void OnGuiClosed()

@@ -67,6 +67,7 @@ namespace ModernArsenal.Onboarding
             foreach (Clash c in clashes)
             {
                 string ourName = Lang.Get(capi.Input.GetHotKeyByCode(c.OurCode)?.Name ?? c.OurCode);
+                capi.Logger.Notification("[ModernArsenal] Hotkey conflict: [{0}] {1} and {2} ({3})", c.Key, c.OurCode, c.OtherCode, c.OtherName);
                 print(Lang.Get("modernarsenal:keyconflict", c.Key, c.OtherName, ourName));
             }
         }

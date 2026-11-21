@@ -5,7 +5,7 @@
   "version": "0.2.0",
   "networkVersion": "0.2.0",
   "authors": [ "eXception386" ],
-  "description": "Modern firearms for Vintage Story: 14 pistols, SMGs, rifles, shotguns, snipers, an LMG and a rocket launcher, plus grenades, weapon attachments and a gunsmith bench. Server-authoritative ballistics with recoil, jamming and wear. Crafted from iron and steel parts, brass casings and blasting powder.",
+  "description": "Modern firearms for Vintage Story: 14 pistols, SMGs, rifles, shotguns, snipers, an LMG and a rocket launcher, plus grenades, attachments, a gunsmith bench, rusted ruin finds, camo finishes and optional graphic gore. Server-authoritative ballistics with recoil, jamming and wear; gloved first-person arms and two-handed third-person poses. Required on the server and every client.",
   "side": "Universal",
   "requiredOnClient": true,
   "requiredOnServer": true,

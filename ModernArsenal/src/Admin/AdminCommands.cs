@@ -241,7 +241,7 @@ namespace ModernArsenal.Admin
             if (ba.GetBlock(pos).Id != 0) return TextCommandResult.Error(L("admin-loot-nospace"));
 
             var spawned = new List<Entity>();
-            Action<Entity> onSpawn = e => { if (e is EntityItem) spawned.Add(e); };
+            EntityDelegate onSpawn = e => { if (e is EntityItem) spawned.Add(e); };
             int guns = 0, parts = 0, ammoStacks = 0, vanilla = 0, brokenWithRusted = 0;
             var perGun = new SortedDictionary<string, int>(StringComparer.Ordinal);
             sapi.Event.OnEntitySpawn += onSpawn;

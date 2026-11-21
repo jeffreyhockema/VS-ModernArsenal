@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
+using Vintagestory.API.Server;
 using ModernArsenal.Debug;
 using ModernArsenal.Explosives;
 using ModernArsenal.Firearms;
@@ -202,6 +203,7 @@ namespace ModernArsenal.Onboarding
             mine.Seen.Add(id);
             Save();
             lastShownMs = now;
+            capi.Logger.Notification("[ModernArsenal] Showing tip: {0}", id);
             string text = TipText(id);
             if (text != null) capi.TriggerIngameDiscovery(this, "modernarsenal-tip-" + id, text);
         }

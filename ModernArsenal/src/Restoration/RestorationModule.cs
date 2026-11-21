@@ -16,10 +16,12 @@ namespace ModernArsenal.Restoration
             api.RegisterBlockBehaviorClass(MABlockBehaviorRustedLoot.BehaviorName, typeof(MABlockBehaviorRustedLoot));   // added to the vanilla loot vessel by patches/lootvessel.json
         }
 
-        public void StartServerSide(ICoreServerAPI sapi) { }
+        private TraderFilter traders;
+
+        public void StartServerSide(ICoreServerAPI sapi) { traders = new TraderFilter(sapi); }   // DisabledGuns also removes the guns from trader stock
 
         public void StartClientSide(ICoreClientAPI capi) { }
 
-        public void Dispose() { }
+        public void Dispose() { traders?.Dispose(); traders = null; }
     }
 }

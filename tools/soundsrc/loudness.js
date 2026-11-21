@@ -16,7 +16,7 @@
 // (which rebuilds the oggs from recipes at peak -1 dBFS), delete loudness-orig/ first so the new masters are picked up.
 //
 // Targets: see CLASSES. Audit I3/I4: suppressed shots at least 10 LU below the unsuppressed gun, pistols < rifles < Barrett/RPG.
-// Output stays mono 44.1 kHz Ogg Vorbis q5 and a true peak of at most -1 dBTP (limiter ceiling -1.5 dBFS, then verified).
+// Output stays mono 44.1 kHz Ogg Vorbis q5 and a true peak of at most -1 dBTP (limiter ceiling -2 dBFS, then verified).
 'use strict';
 const fs = require('fs'), path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
@@ -32,26 +32,27 @@ const filter = (() => { const i = args.indexOf('--filter'); return i >= 0 ? args
 // peak-normalised to -1 dBFS (about -20 LUFS-M), so absolute loudness can only go DOWN from there without limiting: the targets are a
 // relative ladder anchored so that the loudest guns (Barrett/RPG) stay near today's level and everything else steps down from them.
 const CLASSES = [
-  ['^weapon/suppressed-pistol', 'suppressed pistol', -37],
-  ['^weapon/suppressed-rifle', 'suppressed rifle', -34],
-  ['^weapon/(m1911|m9)-fire', 'pistol', -25],
-  ['^weapon/deagle-fire', 'magnum pistol', -23],
-  ['^weapon/(mp5|ump45)-fire', 'smg', -23],
-  ['^weapon/(m4a1|ak47)-fire', 'rifle', -22],
-  ['^weapon/scarh-fire', 'battle rifle', -21],
-  ['^weapon/(r870|spas12)-fire', 'shotgun', -20],
-  ['^weapon/m249-fire', 'lmg', -22],
-  ['^weapon/m40a3-fire', 'sniper', -19],
-  ['^weapon/barrett-fire', 'barrett', -17],
-  ['^weapon/rpg7-fire', 'rpg', -17],
+  ['^weapon/suppressed-pistol', 'suppressed pistol', -40],
+  ['^weapon/suppressed-rifle', 'suppressed rifle', -37],
+  ['^weapon/(m1911|m9)-fire', 'pistol', -28],
+  ['^weapon/deagle-fire', 'magnum pistol', -26],
+  ['^weapon/(mp5|ump45)-fire', 'smg', -26],
+  ['^weapon/(m4a1|ak47)-fire', 'rifle', -25],
+  ['^weapon/scarh-fire', 'battle rifle', -24],
+  ['^weapon/(r870|spas12)-fire', 'shotgun', -23],
+  ['^weapon/m249-fire', 'lmg', -26],
+  ['^weapon/m40a3-fire', 'sniper', -22],
+  ['^weapon/barrett-fire', 'barrett', -20.5],
+  ['^weapon/rpg7-fire', 'rpg', -19],
   ['^explosive/explosion', 'explosion', -15],
   ['^explosive/rocket-loop', 'rocket loop', -18],
-  ['^weapon/(hitmarker|killconfirm|headshot)$', 'ui', -29],
-  ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -29],
-  ['^weapon/casing', 'casing', -33],
-  ['^block/', 'bench', -29],
+  ['^weapon/(hitmarker|killconfirm|headshot)$', 'ui', -31],
+  ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
+  ['^weapon/casing', 'casing', -34],
+  ['^block/', 'bench', -30],
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
 ];
+const MAX_BOOST_DB = 4;
 const classOf = (rel) => { for (const [src, name, t] of CLASSES) if (new RegExp(src).test(rel)) return { name, target: t }; return null; };
 
 function walk(d, f) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p, f) : f(p); } }
@@ -90,15 +91,15 @@ function ensureOriginals() {
 function applyOne(f) {
   const src = path.join(ORIG, f.rel + '.ogg');
   const before = measure(src);
-  let gain = f.cls.target - before.m;
-  // limiter: ceiling -1.5 dBFS (0.841) leaves headroom for the Vorbis encoder overshoot. Positive gains are limited, not clipped, so a
+  let gain = Math.min(MAX_BOOST_DB, f.cls.target - before.m);   // never crush a file with a big boost: a loud class target may be missed instead (reported)
+  // limiter: ceiling -2 dBFS (0.794) leaves headroom for the Vorbis encoder overshoot. Positive gains are limited, not clipped, so a
   // boost can undershoot; up to 3 refinement passes add the residual (always from the original, never re-encoding a result).
   for (let it = 0; it < 4; it++) {
-    const af = `volume=${gain.toFixed(2)}dB,alimiter=limit=0.841:attack=1:release=40:level=0`;
+    const af = `volume=${gain.toFixed(2)}dB,alimiter=limit=0.794:attack=1:release=40:level=0`;
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-af', af, '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5', f.file]);
     const got = measure(f.file).m, err = f.cls.target - got;
     if (Math.abs(err) <= 0.4) break;
-    gain += err;
+    gain = Math.min(MAX_BOOST_DB, gain + err);
   }
   return { gain, before };
 }

@@ -1,5 +1,6 @@
 using System;
 using Vintagestory.API.Common;
+using Vintagestory.API.Server;
 using ModernArsenal.Config;
 
 namespace ModernArsenal.Debug

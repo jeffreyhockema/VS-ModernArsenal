@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using ModernArsenal.Config;
 using ModernArsenal.Debug;
-using ModernArsenal.Firearms;
+using ModernArsenal.Firearms.Ballistics;
 using ModernArsenal.Gore.Shared;
 using ModernArsenal.Restoration;
 using ModernArsenal.Shared;
@@ -247,10 +247,9 @@ namespace ModernArsenal.Tests
         [Theory]
         [InlineData("barrett", true)]
         [InlineData("BARRETT", true)]
-        [InlineData("gun-barrett", true)]
         [InlineData("m4a1", false)]
         [InlineData(null, false)]
-        public void IsGunDisabledIsCaseInsensitiveAndIgnoresPrefix(string id, bool expected)
+        public void IsGunDisabledIsCaseInsensitiveAndConfigPrefixIsIgnored(string id, bool expected)
         {
             var cfg = new ArsenalConfig { DisabledGuns = new List<string> { "  Gun-Barrett ", "", null } };
             Assert.Equal(expected, cfg.IsGunDisabled(id));

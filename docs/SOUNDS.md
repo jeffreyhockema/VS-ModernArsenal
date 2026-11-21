@@ -1,8 +1,11 @@
 # Modern Arsenal Sounds
 
-All sounds except `explosive/tinnitus` are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12. Full attribution and per-file edits: `ModernArsenal/CREDITS-SOUNDS.md`.
+All sounds except `explosive/tinnitus` are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12 as built by process.js; then `tools/soundsrc/loudness.js --apply` sets each class to its loudness target (gain plus limiter; see the section below). Full attribution and per-file edits: `ModernArsenal/CREDITS-SOUNDS.md`.
 
 `tools/soundgen/gen.js` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless `--overwrite-sourced` is passed.
+
+## Loudness
+Per-class targets (max momentary LUFS of one shot, mono) live in `tools/soundsrc/loudness.js`: pistol < SMG < rifle < shotgun < sniper < Barrett < RPG < explosion, suppressed shots 12 LU below their unsuppressed class, handling -30, UI -31. Run `node tools/soundsrc/loudness.js --apply` after process.js (delete `tools/soundsrc/loudness-orig/` first if process.js rebuilt the files), `--check` to verify (release.ps1 does), `--restore` to undo. Before/after table: docs/reports/ws-c.md.
 
 ## Replacing a sound
 Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, filters) and rerun `node tools/soundsrc/process.js <name-filter> --docs`; or drop a mono Ogg Vorbis file with the same name over it and add the credit by hand. Keep numbered variants (`-fire1..3`). `rocket-loop` must loop seamlessly.
