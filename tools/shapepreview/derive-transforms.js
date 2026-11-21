@@ -21,14 +21,16 @@ const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 
 // hip: world pose in first person (yaw toward the screen centre, muzzle pitch), off: grip offset from the hand (FP world, blocks)
 // adsDist: distance eye -> rear sight while aiming (blocks); sightH: sight line height above the optic mount (shape units)
 // guiFill: fraction of the 48 px slot the icon spans; ground: groundTransform scale (VS multiplies it by 0.2)
+// GUI: long guns are turned about Z onto the slot diagonal (muzzle up-right) so they fill the square slot like vanilla long tools
+const GZ = 32;
 const CAT = {
   pistol: { hold: 'holdinglanternrighthand', scale: 0.66, hip: { yaw: 5, pitch: 2 }, off: [0.02, 0.05, 0.0], adsDist: 0.36, sightH: 0.6, guiFill: 0.86, ground: 3.6 },
-  smg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, ground: 2.6 },
-  rifle: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, ground: 2.5 },
-  shotgun: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.26, sightH: 0.6, guiFill: 0.95, ground: 2.5 },
-  sniper: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.3, sightH: 1.5, guiFill: 0.97, ground: 2.4 },
-  lmg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.0, guiFill: 0.95, ground: 2.4 },
-  launcher: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.2, guiFill: 0.97, ground: 2.4 },
+  smg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, guiTiltZ: GZ, ground: 2.6 },
+  rifle: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, guiTiltZ: GZ, ground: 2.5 },
+  shotgun: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.26, sightH: 0.6, guiFill: 0.95, guiTiltZ: GZ, ground: 2.5 },
+  sniper: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.3, sightH: 1.5, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
+  lmg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.0, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
+  launcher: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.2, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
 };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 // Third-person two-handed poses (tools/tppose/gen-tppose.js, run it first): per gun the tpHandTransform solved on the seraph
@@ -70,6 +72,14 @@ function solvePinned({ hold, origin, pin, worldRot, scale, target }) {
   const t = [0, 1, 2].map(i => r3((q[i] - origin[i]) / scale - apPos[i] - d[i]));
   return { translation: { x: t[0], y: t[1], z: t[2] }, rotation: { x: r[0], y: r[1], z: r[2] }, origin: { x: r3(origin[0]), y: r3(origin[1]), z: r3(origin[2]) }, scale };
 }
+/** The same hand pose at another scale: the grip stays put in the hand (s*(ap+t) is constant), only the gun size changes. */
+function rescaleTp(tp, s2) {
+  const pose = E.seraphPose(E.fpAnims('holdinglanternrighthand', null));
+  const ap = pose.elems.ItemAnchor.attachmentpoints.find(a => a.code === 'RightHand');
+  const P = [+ap.posX / 16, +ap.posY / 16, +ap.posZ / 16], k = tp.scale / s2, t = [tp.translation.x, tp.translation.y, tp.translation.z];
+  const n = [0, 1, 2].map(i => r3((t[i] + P[i]) * k - P[i]));
+  return Object.assign({}, tp, { translation: { x: n[0], y: n[1], z: n[2] }, scale: s2 });
+}
 /** 3x4 matrix (row-major, 12 numbers) mapping SHAPE units -> eye space (right, up, forward), blocks. */
 function eyeMatrix(itemMat, eyeY) {
   const S16 = M.S(M.ident(), 1 / 16, 1 / 16, 1 / 16);
@@ -95,14 +105,19 @@ function deriveGun(id) {
   //      config/viewmodel.json (iron-sight post tip / scope axis, shape units) when present, else optic mount + sightH.
   const vmGun = (VMCFG.guns || {})[id] || {};
   const sight = vmGun.sight ? vmGun.sight.map(v => v / 16) : [mp.optic[0] / 16, (mp.optic[1] + C.sightH) / 16, mp.optic[2] / 16];
-  const ads = solvePinned({ hold, origin: grip, pin: sight, worldRot: S.gunWorldRot({ yaw: 0, pitch: 0 }), scale: C.scale, target: [0, eyeY, C.adsDist] });
+  // The held-item transform may be drawn larger than the first-person pose scale C.scale (third-person size, tools/tppose): the
+  //      first-person FX frames and the sight pose stay at C.scale (the custom view model), the legacy ADS offsets use the real scale.
+  const sTp = tp.scale || C.scale;
+  const tpFp = Math.abs(sTp - C.scale) > 1e-6 ? rescaleTp(tp, C.scale) : tp;
+  const adsFp = solvePinned({ hold, origin: grip, pin: sight, worldRot: S.gunWorldRot({ yaw: 0, pitch: 0 }), scale: C.scale, target: [0, eyeY, C.adsDist] });
+  const ads = solvePinned({ hold, origin: grip, pin: sight, worldRot: S.gunWorldRot({ yaw: 0, pitch: 0 }), scale: sTp, target: [0, eyeY, C.adsDist] });
   const dE = (a, b) => { let d = a - b; d = ((d + 180) % 360 + 360) % 360 - 180; return Math.round(d * 100) / 100; };
   const vm = Object.assign({}, item.attributes.firearm.viewModel || {}, {
     adsX: r3(ads.translation.x - tp.translation.x), adsY: r3(ads.translation.y - tp.translation.y), adsZ: r3(ads.translation.z - tp.translation.z),
     adsRotX: dE(ads.rotation.x, tp.rotation.x), adsRotY: dE(ads.rotation.y, tp.rotation.y), adsRotZ: dE(ads.rotation.z, tp.rotation.z),
   });
   // ---- GUI / ground
-  const gui = S.solveGui(tris, { tiltX: -8, tiltY: -18, fill: C.guiFill });
+  const gui = S.solveGui(tris, { tiltX: -8, tiltY: -18, tiltZ: C.guiTiltZ || 0, fill: C.guiFill });
   const ground = S.solveGround(tris, { size: C.ground });
   // ---- FX frames (MountPoints.cs): shape units -> eye space, first person hip / ADS, third person (body yaw, no pitch)
   //      (third person: the aim pose, which is also the pose while firing)
@@ -110,8 +125,8 @@ function deriveGun(id) {
   const tpPose = E.seraphPose(E.tpAnims(tpp ? tpp.aimAnimation : C.hold, null)), mmTp = E.playerModelMat({ fp: false });
   const view = {
     _note: 'Generated by tools/shapepreview/derive-transforms.js. 3x4 row-major matrices: shape units -> eye space (right, up, forward) in blocks; fp* are in the first-person hand-FOV frame.',
-    fpHip: eyeMatrix(E.heldItemMatrix(mmFp, fpPose, tp), eyeY),
-    fpAds: eyeMatrix(E.heldItemMatrix(mmFp, fpPose, ads), eyeY),
+    fpHip: eyeMatrix(E.heldItemMatrix(mmFp, fpPose, tpFp), eyeY),
+    fpAds: eyeMatrix(E.heldItemMatrix(mmFp, fpPose, adsFp), eyeY),
     tp: eyeMatrix(E.heldItemMatrix(mmTp, tpPose, tp), eyeY),
   };
   return { id, cat, C, mp, gui, tp, ground, ads, vm, view, grip, anims };
@@ -121,13 +136,13 @@ function deriveGun(id) {
 // key = shape path under item/; gui: 'iso' (3/4 like a block icon) or 'side'; size: max dimension in hand, blocks;
 // rot: world rotation in hand (yaw/pitch/roll on top of "model +X forward"); off: FP world offset from the hand
 const MISC = {
-  'item/attachment/reddot': { gui: 'iso', size: 0.16, ground: 3.2 },
-  'item/attachment/acog': { gui: 'iso', size: 0.2, ground: 3.0 },
-  'item/attachment/scope': { gui: 'side', size: 0.34, ground: 2.6 },
-  'item/attachment/suppressor': { gui: 'side', size: 0.24, ground: 2.6 },
-  'item/attachment/extmag': { gui: 'side', size: 0.22, ground: 2.8 },
-  'item/attachment/foregrip': { gui: 'side', size: 0.14, ground: 3.2 },
-  'item/attachment/laser': { gui: 'iso', size: 0.14, ground: 3.2 },
+  'item/attachment/reddot': { gui: 'iso', size: 0.16, groundBlocks: 0.3 },
+  'item/attachment/acog': { gui: 'iso', size: 0.2, groundBlocks: 0.3 },
+  'item/attachment/scope': { gui: 'side', size: 0.34, groundBlocks: 0.42 },
+  'item/attachment/suppressor': { gui: 'side', size: 0.24, groundBlocks: 0.3 },
+  'item/attachment/extmag': { gui: 'side', size: 0.22, groundBlocks: 0.3 },
+  'item/attachment/foregrip': { gui: 'side', size: 0.14, groundBlocks: 0.3 },
+  'item/attachment/laser': { gui: 'iso', size: 0.14, groundBlocks: 0.3 },
   'item/ammo/9mm': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/45acp': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/50ae': { gui: 'iso', size: 0.13, ground: 6 },
   'item/ammo/556': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x39': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x51': { gui: 'iso', size: 0.15, ground: 6 },
   'item/ammo/12ga': { gui: 'iso', size: 0.15, ground: 6 }, 'item/ammo/50bmg': { gui: 'iso', size: 0.17, ground: 6 }, 'item/ammo/rocket': { gui: 'side', size: 0.5, ground: 2.6 },
@@ -148,7 +163,8 @@ function deriveMisc(key, cfg) {
     : S.solveGui(tris, { tiltX: -10, tiltY: -22, fill: 0.92 });
   // hand: default "helditemready"; the item is held up in the palm, turned toward the camera, raised into view
   const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: [0.08, 0.12, 0.06] });
-  const ground = S.solveGround(tris, { size: cfg.ground });
+  // groundBlocks: dropped size of the longest side in blocks (the VS ground renderer multiplies the scale by 0.2); else a raw scale
+  const ground = S.solveGround(tris, { size: cfg.groundBlocks ? r3(cfg.groundBlocks * 16 / (dim * 16 * 0.2)) : cfg.ground });
   // long items lie on their side; boxes/rounds stand upright on the ground
   if (cfg.gui === 'iso') { ground.rotation = { x: 0, y: 0, z: 0 }; ground.origin = { x: r3(c[0]), y: r3(b.lo[1]), z: r3(c[2]) }; }
   return { bbox: { min: b.lo.map(v => r3(v * 16)), max: b.hi.map(v => r3(v * 16)) }, guiTransform: gui, tpHandTransform: tp, groundTransform: ground };

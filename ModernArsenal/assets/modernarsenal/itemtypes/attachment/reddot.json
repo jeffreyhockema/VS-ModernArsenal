@@ -46,7 +46,7 @@
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": 1.019,
+				"x": 1.016,
 				"y": 0.533,
 				"z": 0.972
 			},
@@ -97,7 +97,7 @@
 			"z": 0
 		},
 		"origin": {
-			"x": -0.009,
+			"x": -0.008,
 			"y": 0.061,
 			"z": 0.014
 		},
@@ -105,9 +105,9 @@
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.074,
-			"y": -0.061,
-			"z": 0.038
+			"x": -0.073,
+			"y": -0.059,
+			"z": 0.037
 		},
 		"rotation": {
 			"x": 146.76,
@@ -115,11 +115,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": -0.009,
+			"x": -0.008,
 			"y": 0.061,
 			"z": 0.014
 		},
-		"scale": 1.646
+		"scale": 1.676
 	},
 	"groundTransform": {
 		"translation": {
@@ -133,7 +133,7 @@
 			"z": 0
 		},
 		"origin": {
-			"x": -0.009,
+			"x": -0.008,
 			"y": -0.006,
 			"z": 0.014
 		},
@@ -148,12 +148,6 @@
 		},
 		"gunmetal": {
 			"base": "modernarsenal:item/gun/mat/gunmetal"
-		},
-		"reddotlens": {
-			"base": "modernarsenal:item/attachment/reddotlens"
-		},
-		"lensclear": {
-			"base": "modernarsenal:item/attachment/lensclear"
 		},
 		"turret": {
 			"base": "modernarsenal:item/attachment/turret"

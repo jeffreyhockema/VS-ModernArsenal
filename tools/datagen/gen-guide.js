@@ -217,7 +217,7 @@ function run() {
     for (const slot of ['optic', 'muzzle', 'magazine', 'underbarrel']) {
       if (!g.slots.includes(slot)) continue;
       const fit = atts.filter((a) => a.slot === slot && (!a.compat.length || a.compat.includes(g.cat)));
-      if (fit.length) lines.push(`<strong>${slotName[slot]}:</strong> ${join(fit.map((a) => item(a.code, name(a.code))))}`);
+      if (fit.length) lines.push(`<strong>${slotName[slot]}: </strong>${join(fit.map((a) => item(a.code, name(a.code))))}`);
     }
     if (g.integral) lines.push('Integral scope.');
     if (g.id === 'rpg7') lines.push('Takes no attachments.');
@@ -240,7 +240,7 @@ function run() {
   // ammo: shared (grouped handbook entry)
   const byCal = {};
   for (const g of guns) (byCal[g.cal] = byCal[g.cal] || []).push(g);
-  const calLines = Object.keys(byCal).map((c) => `<strong>${calName[c]}:</strong> ${join(byCal[c].map((g) => item(g.code, name(g.code))))}`);
+  const calLines = Object.keys(byCal).map((c) => `<strong>${calName[c]}: </strong>${join(byCal[c].map((g) => item(g.code, name(g.code))))}`);
   L['handbook-extra-firedby-ammo'] = calLines.join('<br>');
   const perTrader = {};
   for (const [c, v] of Object.entries(soldBy)) if (c.startsWith('ammo-')) for (const t of new Set(v)) (perTrader[t] = perTrader[t] || []).push(c);

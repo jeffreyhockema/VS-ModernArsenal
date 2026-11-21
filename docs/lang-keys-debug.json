@@ -89,5 +89,6 @@
 	"testmenu-creature-chicken-hen": "Hen",
 	"testmenu-creature-fox-red-adult-male": "Red fox",
 	"testmenu-creature-hare-european-adult-male": "Hare",
-	"testmenu-creature-raccoon-common-adult-male": "Raccoon"
+	"testmenu-creature-raccoon-common-adult-male": "Raccoon",
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
 }

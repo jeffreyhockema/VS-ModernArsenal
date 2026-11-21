@@ -5,8 +5,6 @@
   "anodized": "modernarsenal:item/attachment/anodized",
   "knurl": "modernarsenal:item/attachment/knurl",
   "gunmetal": "modernarsenal:item/gun/mat/gunmetal",
-  "reddotlens": "modernarsenal:item/attachment/reddotlens",
-  "lensclear": "modernarsenal:item/attachment/lensclear",
   "turret": "modernarsenal:item/attachment/turret"
  },
  "elements": [
@@ -425,10 +423,217 @@
    }
   },
   {
-   "name": "body",
+   "name": "body_floor",
    "from": [
     -1.25,
     0.5,
+    -0.44
+   ],
+   "to": [
+    0.75,
+    0.62,
+    0.47
+   ],
+   "faces": {
+    "north": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      5,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      5
+     ]
+    },
+    "down": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "name": "body_l",
+   "from": [
+    -1.25,
+    0.65,
+    -0.5
+   ],
+   "to": [
+    0.75,
+    1.25,
+    -0.43
+   ],
+   "faces": {
+    "north": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      1,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      1,
+      3
+     ]
+    },
+    "up": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "name": "body_r",
+   "from": [
+    -1.25,
+    0.65,
+    0.4
+   ],
+   "to": [
+    0.75,
+    1.25,
+    0.47
+   ],
+   "faces": {
+    "north": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      1,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      1,
+      3
+     ]
+    },
+    "up": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "name": "body_roof",
+   "from": [
+    -1.25,
+    1.25,
     -0.5
    ],
    "to": [
@@ -443,7 +648,7 @@
       0,
       0,
       10,
-      5
+      1.25
      ]
     },
     "east": {
@@ -452,7 +657,7 @@
       0,
       0,
       5,
-      5
+      1.25
      ]
     },
     "south": {
@@ -461,7 +666,7 @@
       0,
       0,
       10,
-      5
+      1.25
      ]
     },
     "west": {
@@ -470,7 +675,7 @@
       0,
       0,
       5,
-      5
+      1.25
      ]
     },
     "up": {
@@ -497,7 +702,7 @@
    "name": "hood_top",
    "from": [
     0.25,
-    1.25,
+    1.28,
     -0.57
    ],
    "to": [
@@ -640,8 +845,8 @@
    ],
    "to": [
     1.25,
-    1.5,
-    -0.4
+    1.44,
+    -0.46
    ],
    "faces": {
     "north": {
@@ -705,11 +910,11 @@
    "from": [
     0.5,
     0.53,
-    0.4
+    0.43
    ],
    "to": [
     1.25,
-    1.5,
+    1.44,
     0.6
    ],
    "faces": {
@@ -770,76 +975,7 @@
    }
   },
   {
-   "name": "lens_red",
-   "from": [
-    0.75,
-    0.65,
-    -0.4
-   ],
-   "to": [
-    0.85,
-    1.35,
-    0.4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#anodized",
-     "uv": [
-      0,
-      0,
-      1,
-      3.5
-     ]
-    },
-    "east": {
-     "texture": "#reddotlens",
-     "uv": [
-      0,
-      0,
-      32,
-      32
-     ]
-    },
-    "south": {
-     "texture": "#anodized",
-     "uv": [
-      0,
-      0,
-      1,
-      3.5
-     ]
-    },
-    "west": {
-     "texture": "#anodized",
-     "uv": [
-      0,
-      0,
-      4,
-      3.5
-     ]
-    },
-    "up": {
-     "texture": "#anodized",
-     "uv": [
-      0,
-      0,
-      1,
-      4
-     ]
-    },
-    "down": {
-     "texture": "#anodized",
-     "uv": [
-      0,
-      0,
-      1,
-      4
-     ]
-    }
-   }
-  },
-  {
-   "name": "eyering",
+   "name": "eyering_l",
    "from": [
     -1.5,
     0.53,
@@ -847,7 +983,76 @@
    ],
    "to": [
     -1,
-    1.5,
+    1.44,
+    -0.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      1,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      1,
+      5
+     ]
+    },
+    "up": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "name": "eyering_r",
+   "from": [
+    -1.5,
+    0.53,
+    0.43
+   ],
+   "to": [
+    -1,
+    1.44,
     0.5
    ],
    "faces": {
@@ -865,7 +1070,7 @@
      "uv": [
       0,
       0,
-      5,
+      1,
       5
      ]
     },
@@ -883,7 +1088,7 @@
      "uv": [
       0,
       0,
-      5,
+      1,
       5
      ]
     },
@@ -893,7 +1098,7 @@
       0,
       0,
       2.5,
-      5
+      1
      ]
     },
     "down": {
@@ -902,22 +1107,22 @@
       0,
       0,
       2.5,
-      5
+      1
      ]
     }
    }
   },
   {
-   "name": "lens_rear",
+   "name": "eyering_b",
    "from": [
-    -1.55,
-    0.65,
-    -0.35
+    -1.5,
+    0.53,
+    -0.4
    ],
    "to": [
-    -1.5,
-    1.35,
-    0.35
+    -1,
+    0.65,
+    0.4
    ],
    "faces": {
     "north": {
@@ -925,8 +1130,8 @@
      "uv": [
       0,
       0,
-      1,
-      3.5
+      2.5,
+      1
      ]
     },
     "east": {
@@ -934,8 +1139,8 @@
      "uv": [
       0,
       0,
-      3.5,
-      3.5
+      4,
+      1
      ]
     },
     "south": {
@@ -943,17 +1148,17 @@
      "uv": [
       0,
       0,
-      1,
-      3.5
+      2.5,
+      1
      ]
     },
     "west": {
-     "texture": "#lensclear",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
-      32,
-      32
+      4,
+      1
      ]
     },
     "up": {
@@ -961,8 +1166,8 @@
      "uv": [
       0,
       0,
-      1,
-      3.5
+      2.5,
+      4
      ]
     },
     "down": {
@@ -970,8 +1175,77 @@
      "uv": [
       0,
       0,
-      1,
-      3.5
+      2.5,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "eyering_t",
+   "from": [
+    -1.5,
+    1.28,
+    -0.4
+   ],
+   "to": [
+    -1,
+    1.5,
+    0.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      1.25
+     ]
+    },
+    "east": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      4,
+      1.25
+     ]
+    },
+    "south": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      1.25
+     ]
+    },
+    "west": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      4,
+      1.25
+     ]
+    },
+    "up": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      4
+     ]
+    },
+    "down": {
+     "texture": "#anodized",
+     "uv": [
+      0,
+      0,
+      2.5,
+      4
      ]
     }
    }
@@ -980,7 +1254,7 @@
    "name": "turret_top",
    "from": [
     -0.475,
-    1.25,
+    1.28,
     -0.225
    ],
    "to": [
@@ -1119,7 +1393,7 @@
    "from": [
     -0.475,
     0.775,
-    0.4
+    0.43
    ],
    "to": [
     -0.025,

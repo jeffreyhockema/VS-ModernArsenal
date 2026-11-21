@@ -61,7 +61,7 @@ namespace ModernArsenal.Debug
             string why = TestMenuGate.Check(player, Config.ArsenalConfig.Current);   // TestMenuMode: Off / Creative (default) / Always
             if (why != null) return TextCommandResult.Error(L(why));
             sapi.Network.GetChannel(TestMenuIds.Channel)?.SendPacket(new TestMenuOpenPacket(), player);
-            return TextCommandResult.Success();
+            return TextCommandResult.Success(L("cmd-menu-opened"));   // a bare Success() prints an empty chat line
         }
 
         private static TextCommandResult Kit(ICoreServerAPI sapi, TextCommandCallingArgs args)

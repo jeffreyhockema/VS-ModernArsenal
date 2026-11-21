@@ -134,6 +134,7 @@ namespace ModernArsenal.Firearms.Client
             vmFlash = new MuzzleFlashFx(capi, this);
             MuzzleFlashFx.Enabled = vmCfg.FlashSprite;
             Fx = new FirearmEffects(capi) { MuzzleLightEnabled = vmCfg.MuzzleLight };
+            Fx.OwnGunHidden = () => HideHeldGun && capi.World?.Player?.CameraMode == EnumCameraMode.FirstPerson;
             Mounts = new MountPoints(capi);
             overlay = new OverlayRenderer(capi);
 
@@ -314,6 +315,9 @@ namespace ModernArsenal.Firearms.Client
             overlay.ScopeAlpha = fpView && (stats.ScopeOverlay || VmOverlay != null) ? GameMath.Clamp((Ads.T - 0.85f) / 0.15f, 0f, 1f) : 0f;
 
             UpdateViewModel(plr, dt, sprinting, now);
+            float[] dotSpec = fpView && ViewModelActive ? VmSet?.OpticDot : null;
+            overlay.DotSpec = dotSpec;
+            overlay.DotAlpha = dotSpec != null ? GameMath.Clamp((Ads.T - 0.8f) / 0.2f, 0f, 1f) : 0f;
 
             bloom = Math.Max(0f, bloom - 4f * dt);
             HandleTrigger(now, lmb, sprinting);

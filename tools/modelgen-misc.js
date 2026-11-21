@@ -23,7 +23,7 @@ const TD = {
 for (const f of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga']) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
 // every optic's glass: only the face pointing out of the optic carries the lens texture, the other 5 faces take the housing material
 const LENS_TEX = new Set(['lens', 'lensclear', 'reddotlens', 'glass-lens', 'glass-red']);
-const LENS_OUT = [[/^lens_(front|red)$|^emitter/, 'east'], [/^lens_rear$/, 'west']];
+const LENS_OUT = [[/^lens_(front|red)(_[bc])?$|^emitter/, 'east'], [/^lens_rear(_[bc])?$/, 'west']];   // the stepped-octagon cylinder adds _b/_c slices that must follow the same rule
 class Shape {
   constructor(size, bench) { this.size = size; this.bench = bench; this.els = []; this.tex = {}; this.sx = 0; this.sy = 0; this.sz = 0; this.map = {}; this.nameMap = []; this.housing = 'black-paint'; }
   box(name, f, t, tex, rot) {
@@ -124,14 +124,20 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.box('base_notch', [-0.75, 0, -0.85], [0.75, 0.4, 0.85], 'black-paint');
   s.cyl('z', 'clamp_knob', [-0.5, 0.25, 0.7], 0.6, 0.35, 'knurl');
   s.box('clamp_lever', [-0.75, 0.0, 0.7], [-0.25, 0.25, 1.2], 'gunmetal');
-  s.box('body', [-1.25, 0.5, -0.5], [0.75, 1.5, 0.5], 'black-paint');
+  // open-frame sight: the view-model pass draws every texel opaque (alpha test only), so a glass pane would be a black wall.
+  // The window is an empty opening (y 0.65..1.25, z -0.4..0.4); the reticle dot is a screen overlay (viewmodel.json opticDot).
+  s.box('body_floor', [-1.25, 0.5, -0.5], [0.75, 0.65, 0.5], 'black-paint');
+  s.box('body_l', [-1.25, 0.65, -0.5], [0.75, 1.25, -0.4], 'black-paint');
+  s.box('body_r', [-1.25, 0.65, 0.4], [0.75, 1.25, 0.5], 'black-paint');
+  s.box('body_roof', [-1.25, 1.25, -0.5], [0.75, 1.5, 0.5], 'black-paint');
   s.box('hood_top', [0.25, 1.25, -0.6], [1.25, 1.55, 0.6], 'black-paint');
   s.box('hood_top_b', [0.25, 1.55, -0.45], [1.25, 1.75, 0.45], 'black-paint');
   s.box('hood_l', [0.5, 0.5, -0.6], [1.25, 1.5, -0.4], 'black-paint');
   s.box('hood_r', [0.5, 0.5, 0.4], [1.25, 1.5, 0.6], 'black-paint');
-  s.box('lens_red', [0.75, 0.65, -0.4], [0.85, 1.35, 0.4], 'glass-red');
-  s.box('eyering', [-1.5, 0.5, -0.5], [-1.0, 1.5, 0.5], 'black-paint');
-  s.box('lens_rear', [-1.55, 0.65, -0.35], [-1.5, 1.35, 0.35], 'glass-lens');
+  s.box('eyering_l', [-1.5, 0.5, -0.5], [-1.0, 1.5, -0.4], 'black-paint');
+  s.box('eyering_r', [-1.5, 0.5, 0.4], [-1.0, 1.5, 0.5], 'black-paint');
+  s.box('eyering_b', [-1.5, 0.5, -0.4], [-1.0, 0.65, 0.4], 'black-paint');
+  s.box('eyering_t', [-1.5, 1.25, -0.4], [-1.0, 1.5, 0.4], 'black-paint');
   s.cyl('y', 'turret_top', [-0.25, 1.25, 0], 0.75, 0.25, 'gunmetal');
   s.cyl('y', 'turret_top_cap', [-0.25, 1.9, 0], 0.15, 0.28, 'knurl');
   s.cyl('z', 'turret_side', [-0.25, 1.0, 0.4], 0.6, 0.25, 'gunmetal');

@@ -67,10 +67,10 @@ function gunWorldRot({ yaw = 0, pitch = 0, roll = 0 }) {
 }
 
 /** GUI: side view, right side up, muzzle right, fitted to the slot (RenderItemstackToGui math, Y down). */
-function solveGui(tris, { fill = 0.92, tiltY = 0, tiltX = 0, extra } = {}) {
+function solveGui(tris, { fill = 0.92, tiltY = 0, tiltX = 0, tiltZ = 0, extra } = {}) {
   const b = E.bounds(tris);
   const c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, (b.lo[2] + b.hi[2]) / 2];
-  const rot = [180 + tiltX, tiltY, 0];
+  const rot = [180 + tiltX, tiltY, tiltZ];
   // projected extent with this rotation, scale 1
   const tf0 = { t: [0, 0, 0], r: rot, o: c, s: [1, 1, 1] };
   const m0 = E.guiMatrix(tf0, 0, 0, 1, 1); let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];

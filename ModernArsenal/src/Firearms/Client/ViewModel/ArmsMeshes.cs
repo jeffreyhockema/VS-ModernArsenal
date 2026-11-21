@@ -177,6 +177,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 {
                     // the sleeve texture is a light grey (~0.8); scale so the result shows the garment's own colour
                     o.SleeveR = GameMath.Clamp(c[0] / 0.8f, 0.1f, 1f); o.SleeveG = GameMath.Clamp(c[1] / 0.8f, 0.1f, 1f); o.SleeveB = GameMath.Clamp(c[2] / 0.8f, 0.1f, 1f);
+                    ClampSleeve(ref o, cfg);
                 }
             }
             else if (upper != null || over != null) o.Bare = true;   // sleeveless garment only
@@ -185,8 +186,35 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 float[] c = TextureColour("game:textures/entity/humanoid/seraphskinparts/body/" + skin + ".png");
                 if (c != null) { o.SkinR = GameMath.Clamp(c[0] / 0.87f, 0.15f, 1f); o.SkinG = GameMath.Clamp(c[1] / 0.87f, 0.15f, 1f); o.SkinB = GameMath.Clamp(c[2] / 0.87f, 0.15f, 1f); }
             }
+            ClampSkin(ref o);
             Current = o;
             have = true;
+        }
+
+        /// <summary>
+        /// Keeps the sleeve readable: a white / very light garment (the default new character's shirt) tinted the grey sleeve texture
+        /// to a blank near-white. Cap the luminance and pull light colours towards the neutral field-jacket cloth.
+        /// </summary>
+        private static void ClampSleeve(ref ArmsOutfit o, VmArmsConfig cfg)
+        {
+            const float MaxLum = 0.56f;
+            float lum = 0.3f * o.SleeveR + 0.59f * o.SleeveG + 0.11f * o.SleeveB;
+            if (lum <= MaxLum) return;
+            float k = MaxLum / lum;
+            float w = GameMath.Clamp((lum - MaxLum) / 0.4f, 0f, 0.65f);   // the lighter the garment, the more neutral cloth
+            o.SleeveR = o.SleeveR * k * (1 - w) + cfg.OutfitSleeve[0] * w;
+            o.SleeveG = o.SleeveG * k * (1 - w) + cfg.OutfitSleeve[1] * w;
+            o.SleeveB = o.SleeveB * k * (1 - w) + cfg.OutfitSleeve[2] * w;
+        }
+
+        /// <summary>Pale skins read as a blank grey-white forearm under the glove: cap the luminance and keep a warm skin hue.</summary>
+        private static void ClampSkin(ref ArmsOutfit o)
+        {
+            const float MaxLum = 0.72f;
+            float lum = 0.3f * o.SkinR + 0.59f * o.SkinG + 0.11f * o.SkinB;
+            if (lum > MaxLum) { float k = MaxLum / lum; o.SkinR *= k; o.SkinG *= k; o.SkinB *= k; }
+            o.SkinG = Math.Min(o.SkinG, o.SkinR * 0.88f);
+            o.SkinB = Math.Min(o.SkinB, o.SkinR * 0.74f);
         }
 
         private static ItemStack Slot(IInventory inv, int i) => inv != null && i >= 0 && i < inv.Count ? inv[i]?.Itemstack : null;

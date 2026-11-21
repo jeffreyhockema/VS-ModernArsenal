@@ -28,6 +28,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[] Grip = new float[3], Sight = new float[3];
         /// <summary>Overlay texture of the mounted optic at full ADS (viewmodel.json opticOverlay), or null.</summary>
         public string OpticOverlay;
+        /// <summary>Reticle dot of the mounted optic (viewmodel.json opticDot: r, g, b, dotPx, glowPx), or null.</summary>
+        public float[] OpticDot;
         /// <summary>A foregrip attachment is mounted: the first-person left hand rests on it (anchor gripLfg).</summary>
         public bool Foregrip;
         /// <summary>CPU copy of the body mesh (positions xyz and triangle indices, mesh units) for placing blood flecks (gore system); null when unavailable.</summary>
@@ -218,6 +220,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 {
                     opticMounted = true;
                     if (cfg.OpticOverlay.TryGetValue(attItem.Code.Path, out string ov)) set.OpticOverlay = ov;
+                    if (cfg.OpticDot.TryGetValue(attItem.Code.Path, out float[] dot)) set.OpticDot = dot;
                     opticSight = h;
                 }
             }

@@ -802,5 +802,13 @@
 	"tips-on": "Подсказки включены.",
 	"tips-off": "Подсказки отключены. Введите .arsenal tips on, чтобы вернуть их.",
 	"tips-status": "Подсказки: {0}; уже показано: {1}. .arsenal tips reset|on|off меняет это.",
-	"bench-settings": "Настройки"
+	"bench-settings": "Настройки",
+	"cfg-opened": "Открытие настроек Modern Arsenal.",
+	"cfg-tab-aiming": "Прицеливание",
+	"cfg-tab-viewmodel": "Модель вида",
+	"cfg-tab-feedback": "Отклик",
+	"cfg-tab-hud": "HUD",
+	"cfg-tab-gore": "Расчленёнка",
+	"cfg-tab-access": "Доступность",
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
 }

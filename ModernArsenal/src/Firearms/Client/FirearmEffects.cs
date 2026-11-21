@@ -18,6 +18,15 @@ namespace ModernArsenal.Firearms.Client
         private readonly Random rand = new Random();
         private readonly SimpleParticleProperties flash, smoke, blood, casing, dust;
         private long lastCasingSoundMs;
+        /// <summary>True while the local gun is hidden behind the scope overlay: its flash, smoke and casings would be magnified into the scope view.</summary>
+        public Func<bool> OwnGunHidden;
+
+        private bool NearOwnHidden(Vec3d pos)
+        {
+            if (OwnGunHidden == null || !OwnGunHidden()) return false;
+            Vec3d cam = capi.World.Player?.Entity?.CameraPos;
+            return cam != null && cam.SquareDistanceTo(pos) < 16;
+        }
 
         // Line colours are MESH vertex colours (bytes r,g,b,a) -> ColorFromRgba. Particle colours use ToRgba (a,r,g,b).
         public static readonly int TracerColor = ColorUtil.ColorFromRgba(255, 214, 120, 255);
@@ -43,11 +52,13 @@ namespace ModernArsenal.Firearms.Client
                 WithTerrainCollision = false,
             };
 
-            smoke = new SimpleParticleProperties(3, 5, ColorUtil.ToRgba(90, 180, 180, 180), new Vec3d(), new Vec3d(),
-                new Vec3f(-0.15f, 0.05f, -0.15f), new Vec3f(0.15f, 0.35f, 0.15f), 0.9f, -0.02f, 0.25f, 0.5f, EnumParticleModel.Quad)
+            smoke = new SimpleParticleProperties(3, 5, ColorUtil.ToRgba(55, 185, 185, 185), new Vec3d(), new Vec3d(),
+                new Vec3f(-0.15f, 0.05f, -0.15f), new Vec3f(0.15f, 0.35f, 0.15f), 0.8f, -0.02f, 0.12f, 0.26f, EnumParticleModel.Quad)
             {
-                OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -90f),
-                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 0.8f),
+                // Many small faint puffs that grow and fade quickly read as a soft haze; the quad particle has no round texture,
+                // so big opaque quads (the old look) showed as flat squares against bright backgrounds.
+                OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -55f),
+                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 0.9f),
                 WindAffected = true,
                 WindAffectednes = 0.4f,
             };
@@ -74,6 +85,7 @@ namespace ModernArsenal.Firearms.Client
 
         public void MuzzleFlash(Vec3d pos, Vec3d dir, bool suppressed, bool big)
         {
+            if (NearOwnHidden(pos)) return;   // scoped: no flash sprite / glow / light / smoke from the (hidden) own gun
             float inten = Config.ArsenalClientConfig.Current.MuzzleFlashIntensity;   // client option: 0 = no flash, no light
             if (!suppressed && inten > 0.001f)
             {
@@ -99,15 +111,15 @@ namespace ModernArsenal.Firearms.Client
             // Own first-person shot: thin wisps only, so smoke never clouds the sights (and is not lit into orange boxes at night).
             Vec3d eye = capi.World.Player?.Entity?.CameraPos;
             bool near = eye != null && eye.SquareDistanceTo(pos) < 9;
-            smoke.MinQuantity = near ? 1 : suppressed ? 1 : 2;
-            smoke.AddQuantity = near ? 1 : suppressed ? 1 : 3;
-            smoke.Color = ColorUtil.ToRgba(near ? 45 : 90, 180, 180, 180);
-            smoke.MinSize = near ? 0.15f : 0.25f;
-            smoke.MaxSize = near ? 0.3f : 0.5f;
+            smoke.MinQuantity = near ? 2 : suppressed ? 2 : 3;
+            smoke.AddQuantity = near ? 2 : suppressed ? 2 : 3;
+            smoke.Color = ColorUtil.ToRgba(near ? 40 : 55, 185, 185, 185);
+            smoke.MinSize = near ? 0.08f : 0.12f;
+            smoke.MaxSize = near ? 0.16f : 0.26f;
             capi.World.SpawnParticles(smoke);
-            smoke.Color = ColorUtil.ToRgba(90, 180, 180, 180);
-            smoke.MinSize = 0.25f;
-            smoke.MaxSize = 0.5f;
+            smoke.Color = ColorUtil.ToRgba(55, 185, 185, 185);
+            smoke.MinSize = 0.12f;
+            smoke.MaxSize = 0.26f;
         }
 
         /// <summary>RPG backblast: a burst of smoke behind the shooter.</summary>
@@ -117,7 +129,11 @@ namespace ModernArsenal.Firearms.Client
             smoke.AddPos.Set(0.4, 0.4, 0.4);
             smoke.MinQuantity = 12;
             smoke.AddQuantity = 8;
+            smoke.MinSize = 0.25f; smoke.MaxSize = 0.5f;
+            smoke.Color = ColorUtil.ToRgba(80, 185, 185, 185);
             capi.World.SpawnParticles(smoke);
+            smoke.MinSize = 0.12f; smoke.MaxSize = 0.26f;
+            smoke.Color = ColorUtil.ToRgba(55, 185, 185, 185);
             flash.MinPos = pos.AddCopy(-0.1, -0.1, -0.1);
             flash.AddPos.Set(0.2, 0.2, 0.2);
             flash.MinVelocity.Set((float)-dir.X * 2f - 0.5f, (float)-dir.Y * 2f - 0.5f, (float)-dir.Z * 2f - 0.5f);
@@ -157,7 +173,7 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>Ejects one casing to the right of the gun; shotgun hulls are red. A tinkle plays where it lands (throttled).</summary>
         public void Casing(Vec3d ejectPos, double yaw, FirearmProps props)
         {
-            if (!props.EjectsCasings) return;
+            if (!props.EjectsCasings || NearOwnHidden(ejectPos)) return;
             Vec3d r = AimMath.Right(yaw);
             casing.Color = props.Category == "shotgun" ? ColorUtil.ToRgba(255, 170, 30, 25) : ColorUtil.ToRgba(255, 205, 165, 60);
             float big = props.Category == "sniper" || props.Category == "shotgun" ? 0.28f : 0.18f;

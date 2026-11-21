@@ -22,6 +22,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public readonly ViewModelAnimator Anim = new ViewModelAnimator();
         private readonly ViewModelConfig cfg;
         private VmGunConfig gun;
+        private FirearmProps rustedProps;   // rusted guns (L5): the donor gun's props, so the carry pose / anchors / arms are the real gun's
         private ItemStack lastStack;
         private int lastItemId;
         private bool cooking, throwing;
@@ -65,27 +66,41 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             IClientPlayer plr = capi.World?.Player;
             EntityPlayer ent = plr?.Entity;
             ItemStack stack = plr?.InventoryManager?.ActiveHotbarSlot?.Itemstack;
-            bool grenade = stack?.Collectible?.GetType().Name == "MAItemGrenade";
+            string cls = stack?.Collectible?.GetType().Name;
+            bool grenade = cls == "MAItemGrenade";
+            bool rusted = cls == "MAItemRustedGun";
             bool fp = plr != null && plr.CameraMode == EnumCameraMode.FirstPerson && !capi.Settings.Bool["immersiveFpMode"] && ent.Alive
                       && plr.WorldData?.CurrentGameMode != EnumGameMode.Spectator;
-            bool want = grenade && fp && cfg.Arms.Enabled && Anim.Arms != null && !Config.ArsenalClientConfig.Current.KeepFpHands && !ViewModelRenderer.Disabled;
+            bool want = (grenade || rusted) && fp && cfg.Arms.Enabled && Anim.Arms != null && !Config.ArsenalClientConfig.Current.KeepFpHands && !ViewModelRenderer.Disabled;
             if (!want) { if (Active || Set != null) Off(); return; }
 
             // new grenade type in hand -> (re)configure and raise
             if (stack.Collectible.Id != lastItemId || gun == null)
             {
                 lastItemId = stack.Collectible.Id;
-                gun = cfg.ForId("grenade-" + (stack.Collectible.Variant?["type"] ?? "frag"), "grenade");
+                rustedProps = null;
+                if (rusted)
+                {
+                    // rustedgun-<id> carries the real gun's pose: static carry (no firing, aiming or reload), arms on the grips
+                    string path = stack.Collectible.Code.Path;
+                    string gid = path.StartsWith("rustedgun-", StringComparison.Ordinal) ? path.Substring("rustedgun-".Length) : path;
+                    Item donor = capi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gid));
+                    rustedProps = donor != null ? FirearmProps.FromCollectible(donor) : null;
+                    gun = rustedProps != null && rustedProps.Valid ? cfg.For(rustedProps) : null;
+                    if (gun == null) { lastItemId = -1; Off(); return; }
+                }
+                else gun = cfg.ForId("grenade-" + (stack.Collectible.Variant?["type"] ?? "frag"), "grenade");
                 Anim.SetGun(gun);
                 cooking = throwing = false;
             }
             lastStack = stack;
-            Set = ViewModelMeshes.Get(capi, stack, null, gun, cfg, null);
+            Set = ViewModelMeshes.Get(capi, stack, rustedProps, gun, cfg, null);
             if (Set == null) { Active = false; return; }
 
             // ---- cook / throw from the vanilla use state (RMB held on MAItemGrenade), or the screenshot harness
-            bool use = ent.Controls.HandUse == EnumHandInteract.HeldItemInteract;
-            if (VmDebug.Enabled && VmDebug.ClipRequest != null && VmDebug.ClipRequest.StartsWith("grenade-", StringComparison.Ordinal))
+            bool use = !rusted && ent.Controls.HandUse == EnumHandInteract.HeldItemInteract;
+            if (rusted) { debugClip = null; cooking = throwing = false; }
+            else if (VmDebug.Enabled && VmDebug.ClipRequest != null && VmDebug.ClipRequest.StartsWith("grenade-", StringComparison.Ordinal))
             {
                 if (debugClip != VmDebug.ClipRequest) { debugClip = VmDebug.ClipRequest; PlayNamed(debugClip, VmDebug.ClipRequestSeconds); }
             }

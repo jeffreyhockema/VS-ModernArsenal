@@ -802,5 +802,13 @@
 	"tips-on": "提示已开启。",
 	"tips-off": "提示已关闭。输入 .arsenal tips on 可重新开启。",
 	"tips-status": "提示{0}；已显示{1}条。.arsenal tips reset|on|off 可更改。",
-	"bench-settings": "设置"
+	"bench-settings": "设置",
+	"cfg-opened": "正在打开 Modern Arsenal 设置。",
+	"cfg-tab-aiming": "瞄准",
+	"cfg-tab-viewmodel": "视角模型",
+	"cfg-tab-feedback": "反馈",
+	"cfg-tab-hud": "HUD",
+	"cfg-tab-gore": "血腥",
+	"cfg-tab-access": "无障碍",
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
 }

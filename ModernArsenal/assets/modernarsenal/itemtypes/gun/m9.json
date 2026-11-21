@@ -73,9 +73,9 @@
 			"sprintAnimation": "ma-sprint-pistol",
 			"reloadAnimation": "ma-reload-pistol",
 			"viewModel": {
-				"adsX": -0.59,
-				"adsY": -0.201,
-				"adsZ": 1.119,
+				"adsX": -0.42,
+				"adsY": -0.132,
+				"adsZ": 0.845,
 				"adsRotX": 4.26,
 				"adsRotY": -2.5,
 				"adsRotZ": -1.85
@@ -166,9 +166,9 @@
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.154,
-			"y": -0.298,
-			"z": -0.758
+			"x": -0.115,
+			"y": -0.223,
+			"z": -0.568
 		},
 		"rotation": {
 			"x": -163.13,
@@ -180,7 +180,7 @@
 			"y": 0.197,
 			"z": 0.5
 		},
-		"scale": 0.66
+		"scale": 0.88
 	},
 	"groundTransform": {
 		"translation": {

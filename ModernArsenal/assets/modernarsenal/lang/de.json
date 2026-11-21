@@ -802,5 +802,13 @@
 	"tips-on": "Tipps sind an.",
 	"tips-off": "Tipps sind aus. Gib .arsenal tips on ein, um sie zurückzuholen.",
 	"tips-status": "Tipps sind {0}; {1} bereits angezeigt. .arsenal tips reset|on|off ändert das.",
-	"bench-settings": "Einstellungen"
+	"bench-settings": "Einstellungen",
+	"cfg-opened": "Modern Arsenal-Einstellungen werden geöffnet.",
+	"cfg-tab-aiming": "Zielen",
+	"cfg-tab-viewmodel": "Ansichtsmodell",
+	"cfg-tab-feedback": "Rückmeldung",
+	"cfg-tab-hud": "HUD",
+	"cfg-tab-gore": "Gore",
+	"cfg-tab-access": "Barrierefreiheit",
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
 }

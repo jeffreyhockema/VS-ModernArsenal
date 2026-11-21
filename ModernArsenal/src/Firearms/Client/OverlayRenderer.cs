@@ -28,6 +28,10 @@ namespace ModernArsenal.Firearms.Client
         public float ScopeAlpha;
         /// <summary>Optional optic overlay texture instead of the scope (view-model adsOverlay, e.g. the RPG-7 PGO-7); null = scope.</summary>
         public string ScopeTexOverride;
+        /// <summary>Red-dot reticle (r, g, b, dotPx, glowPx) and its opacity 0..1, set by the controller every frame.</summary>
+        public float[] DotSpec;
+        public float DotAlpha;
+        private LoadedTexture dotTex;
         private readonly System.Collections.Generic.Dictionary<string, LoadedTexture> overrides = new System.Collections.Generic.Dictionary<string, LoadedTexture>();
 
         public double RenderOrder => 0.9;
@@ -66,9 +70,10 @@ namespace ModernArsenal.Firearms.Client
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
         {
-            if (ScopeAlpha <= 0.01f && hitLeft <= 0f) return;
+            if (ScopeAlpha <= 0.01f && hitLeft <= 0f && DotAlpha <= 0.01f) return;
             EnsureTextures();
             int w = capi.Render.FrameWidth, h = capi.Render.FrameHeight;
+            if (DotAlpha > 0.01f && DotSpec != null) DrawDot(w, h);
 
             LoadedTexture scopeTex = ScopeTexOverride != null ? Override(ScopeTexOverride) : scope;
             if (ScopeAlpha > 0.01f && scopeTex != null && scopeTex.TextureId != 0)
@@ -101,6 +106,35 @@ namespace ModernArsenal.Firearms.Client
             }
         }
 
+        /// <summary>Soft round white blob (alpha falloff), tinted at draw time: the core and the bloom of the reticle.</summary>
+        private void DrawDot(int w, int h)
+        {
+            if (dotTex == null)
+            {
+                dotTex = new LoadedTexture(capi, 0, 64, 64);
+                int[] px = new int[64 * 64];
+                for (int y = 0; y < 64; y++)
+                    for (int x = 0; x < 64; x++)
+                    {
+                        float d = (float)Math.Sqrt((x - 31.5) * (x - 31.5) + (y - 31.5) * (y - 31.5)) / 32f;
+                        float a = d >= 1f ? 0f : (float)Math.Pow(1f - d, 2.2);
+                        px[y * 64 + x] = (((int)(a * 255f)) << 24) | 0xFFFFFF;
+                    }
+                try { capi.Render.LoadOrUpdateTextureFromRgba(px, false, 0, ref dotTex); } catch (Exception e) { capi.Logger.Warning("[ModernArsenal] dot texture: {0}", e.Message); }
+            }
+            if (dotTex.TextureId == 0) return;
+            float sc = h / 1080f;
+            float glow = DotSpec[4] * sc * 1.6f, core = DotSpec[3] * sc * 1.6f;
+            float cx = w / 2f, cy = h / 2f;
+            var cg = new Vec4f(DotSpec[0], DotSpec[1], DotSpec[2], 0.55f * DotAlpha);
+            capi.Render.Render2DTexture(dotTex.TextureId, cx - glow / 2f, cy - glow / 2f, glow, glow, 45f, cg);
+            var cm = new Vec4f(DotSpec[0], DotSpec[1] * 0.6f + 0.2f, DotSpec[2] * 0.6f + 0.2f, 0.95f * DotAlpha);
+            float mid = core * 2.6f;
+            capi.Render.Render2DTexture(dotTex.TextureId, cx - mid / 2f, cy - mid / 2f, mid, mid, 46f, cg);
+            capi.Render.Render2DTexture(dotTex.TextureId, cx - core / 2f, cy - core / 2f, core, core, 47f, cm);
+            capi.Render.Render2DTexture(dotTex.TextureId, cx - core / 2f, cy - core / 2f, core, core, 48f, cm);
+        }
+
         private LoadedTexture Override(string path)
         {
             if (overrides.TryGetValue(path, out LoadedTexture t)) return t;
@@ -124,6 +158,7 @@ namespace ModernArsenal.Firearms.Client
             hit?.Dispose();
             kill?.Dispose();
             white?.Dispose();
+            dotTex?.Dispose();
         }
     }
 }

@@ -29,19 +29,22 @@ const BW = ARM_W / (ARM_W + 1);
 // ------------------------------------------------------------------ guns
 // group: animation set. scale: tpHandTransform scale (0.5 = true size; pistols 0.66 like before, readable in third person).
 // left: support-hand point on the gun [x, y] (shape units, bottom of the handguard / forend / tube); mag: magwell point.
+// Third-person size: shapes are modelled at 0.5 = true size, but the blocky seraph (big head, thick arms) makes true-size guns read as
+// toys, so every class is drawn about 1.3x (long guns less, they are already as long as the player is wide-shouldered).
+const PS = 0.88, SMG = 0.68, RIF = 0.64, SNP = 0.6, BAR = 0.54, LMG = 0.55, RPG = 0.58;
 const GUNS = {
-  m1911: { group: 'pistol', scale: 0.66 }, m9: { group: 'pistol', scale: 0.66 }, deagle: { group: 'pistol', scale: 0.66 },
-  mp5: { group: 'smg', scale: 0.5, left: [17.0, 6.2], mag: [13.4, 4.4] },
-  ump45: { group: 'smg', scale: 0.5, left: [17.0, 6.8], mag: [13.0, 5.7] },
-  m4a1: { group: 'rifle', scale: 0.5, left: [19.0, 6.5], mag: [14.7, 4.4] },
-  ak47: { group: 'rifle', scale: 0.5, left: [18.0, 4.8], mag: [13.1, 4.0] },
-  scarh: { group: 'rifle', scale: 0.5, left: [21.5, 5.3], mag: [15.0, 4.0] },
-  r870: { group: 'shotgun', scale: 0.5, left: [20.5, 5.3], mag: [13.0, 5.0] },
-  spas12: { group: 'shotgun', scale: 0.5, left: [19.5, 5.8], mag: [12.0, 5.8] },
-  m40a3: { group: 'sniper', scale: 0.5, left: [20.0, 3.0], mag: [17.3, 2.7] },
-  barrett: { group: 'barrett', scale: 0.5, left: [23.0, 5.6], mag: [15.6, 3.8] },
-  m249: { group: 'lmg', scale: 0.5, left: [24.5, 6.0], mag: [20.0, 3.4] },
-  rpg7: { group: 'rpg', scale: 0.5, left: [28.0, 4.3], mag: [36.0, 5.0], ref: [14.0, 4.0] },
+  m1911: { group: 'pistol', scale: PS }, m9: { group: 'pistol', scale: PS }, deagle: { group: 'pistol', scale: PS },
+  mp5: { group: 'smg', scale: SMG, left: [17.0, 6.2], mag: [13.4, 4.4] },
+  ump45: { group: 'smg', scale: SMG, left: [17.0, 6.8], mag: [13.0, 5.7] },
+  m4a1: { group: 'rifle', scale: RIF, left: [19.0, 6.5], mag: [14.7, 4.4] },
+  ak47: { group: 'rifle', scale: RIF, left: [18.0, 4.8], mag: [13.1, 4.0] },
+  scarh: { group: 'rifle', scale: RIF, left: [21.5, 5.3], mag: [15.0, 4.0] },
+  r870: { group: 'shotgun', scale: RIF, left: [20.5, 5.3], mag: [13.0, 5.0] },
+  spas12: { group: 'shotgun', scale: RIF, left: [19.5, 5.8], mag: [12.0, 5.8] },
+  m40a3: { group: 'sniper', scale: SNP, left: [20.0, 3.0], mag: [17.3, 2.7] },
+  barrett: { group: 'barrett', scale: BAR, left: [23.0, 5.6], mag: [15.6, 3.8] },
+  m249: { group: 'lmg', scale: LMG, left: [24.5, 6.0], mag: [20.0, 3.4] },
+  rpg7: { group: 'rpg', scale: RPG, left: [28.0, 4.3], mag: [36.0, 5.0], ref: [14.0, 4.0] },
 };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 
@@ -52,9 +55,9 @@ const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 // hand), null = the left arm is not keyed (free: the vanilla walk / sprint arm swing). add: Add-mode offsets (head, neck,
 // torso; rx = roll (+ left), ry = yaw (+ left), rz = pitch (+ down)).
 const LONG = {
-  aim: { ref: [0.115, 1.475, 0.13], yaw: 2, pitch: 0, roll: 0, poleR: [0.9, -0.7, -0.2], poleL: [-0.3, -1, 0], left: 'gun',
+  aim: { ref: [0.115, 1.475, 0.07], yaw: 2, pitch: 0, roll: 0, poleR: [0.9, -0.7, -0.2], poleL: [-0.3, -1, 0], left: 'gun',
          add: { Head: { rotationX: -10, rotationZ: 9 }, Neck: { rotationZ: 3 }, UpperTorso: { rotationY: -6 } } },
-  hold: { ref: [0.12, 1.43, 0.11], yaw: 14, pitch: -24, roll: 4, poleR: [0.6, -1, -0.2], poleL: [-0.2, -1, 0.1], left: 'gun',
+  hold: { ref: [0.12, 1.43, 0.06], yaw: 14, pitch: -24, roll: 4, poleR: [0.6, -1, -0.2], poleL: [-0.2, -1, 0.1], left: 'gun',
           add: { UpperTorso: { rotationY: -4 } } },
   sprint: { ref: [0.2, 1.3, 0.08], yaw: 48, pitch: -36, roll: -18, poleR: [0.6, -1, -0.4], poleL: [-0.4, -1, -0.2], left: 'gun',
             add: { UpperTorso: { rotationY: -10 } } },

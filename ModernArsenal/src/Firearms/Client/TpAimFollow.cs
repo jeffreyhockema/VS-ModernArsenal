@@ -21,9 +21,9 @@ namespace ModernArsenal.Firearms.Client
     public sealed class TpAimFollow : IHeadController
     {
         /// <summary>Fraction of the look pitch the torso follows (1 = the barrel stays on the aim line).</summary>
-        public const float Follow = 1f;
-        /// <summary>Clamp of the torso bend, degrees.</summary>
-        public const float MaxDeg = 65f;
+        public const float Follow = 0.9f;
+        /// <summary>Clamp of the torso bend, degrees (a full 65 degree fold read as a bow; the head and neck take the rest).</summary>
+        public const float MaxDeg = 38f;
         /// <summary>UpperTorso pivot relative to the eye (blocks: up, forward); MountPoints rotates third-person FX about it.</summary>
         public const double PivotUp = -0.45, PivotFwd = 0.016;
 
@@ -62,10 +62,13 @@ namespace ModernArsenal.Firearms.Client
             ElementPose torso = am.Animator.GetPosebyName("UpperTorso");
             if (torso == null) return;
             torso.degOffZ = (float)bend;   // vanilla resets it every frame (and only sets it in immersive first person)
-            // the head rides on the torso now: drop the head controller's own pitch so the eyes stay on the aim line
+            // the head rides on the torso: it keeps only the share of vanilla's own pitch the torso did not take, so the eyes stay
+            // near the aim line while the body bends less
+            double total = (entity.Pos.Pitch - Math.PI) * GameMath.RAD2DEG;
+            float rest = Math.Abs(total) < 0.5 ? 0f : (float)GameMath.Clamp(1.0 - bend / total, 0.0, 1.0);
             ElementPose neck = am.Animator.GetPosebyName("Neck"), head = am.Animator.GetPosebyName("Head");
-            if (neck != null) neck.degOffZ = 0f;
-            if (head != null) head.degOffZ = 0f;
+            if (neck != null) neck.degOffZ *= rest;
+            if (head != null) head.degOffZ *= rest;
         }
 
         private static bool HoldsGun(EntityPlayer e) => e.RightHandItemSlot?.Itemstack?.Collectible is MAItemFirearm;

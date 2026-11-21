@@ -74,17 +74,22 @@ const P = {
   moss: (x, y) => {
     const [wx, wy] = warp(x, y, 6, 4);
     const n = fbm(wx, wy, 5, 5, 21), sp = hash(x, y, 5);
-    let c = n < 0.34 ? '#3d4a24' : n < 0.52 ? '#56703a' : n < 0.66 ? '#5b4630' : '#82954f';
-    if (sp > 0.97) c = '#a9b86a'; else if (sp < 0.025) c = '#2a2214';
+    let c = n < 0.34 ? '#323d20' : n < 0.52 ? '#475930' : n < 0.66 ? '#53402c' : '#68764a';   // natural, slightly grey moss (the old light tone read as lime on pale wood)
+    if (sp > 0.97) c = '#7f8c58'; else if (sp < 0.025) c = '#241e12';
     return hx(c);
   },
   rustred: (x, y, mat) => {
     const [wx, wy] = warp(x, y, 5, 5);
     const n = fbm(wx, wy, 5, 5, 31), pit = vnoise(x, y, 24, 24, 33), sp = hash(x, y, 35);
-    let c = n < 0.3 ? '#43190c' : n < 0.5 ? '#7a3418' : n < 0.68 ? '#9d4a1f' : '#c0662a';
-    if (pit > 0.82) c = '#2c1109';
+    let c = n < 0.3 ? '#3a0f08' : n < 0.5 ? '#6e2412' : n < 0.68 ? '#962f16' : '#b84a22';   // deep oxide red (the old orange matched the factory walnut)
+    if (pit > 0.82) c = '#240b07';
     // rare temporal shimmer: metal / polymer only (cyan flecks on wood grain read as texture corruption), a quarter as dense as before
-    if (!/^wood/.test(mat || '')) { if (sp > 0.998) c = '#5fe0d0'; else if (sp > 0.9963) c = '#2f8f86'; }
+    if (!/^wood/.test(mat || '')) {
+      // temporal glint: thin cyan veins along a noise ridge plus a few bright flecks, so the finish has its own identity next to plain rust
+      const ridge = Math.abs(fbm(wx * 1.3 + 7, wy * 1.3, 6, 6, 37) - 0.5);
+      if (ridge < 0.0055) c = '#3fe3d4'; else if (ridge < 0.01) c = '#1f7f78';
+      if (sp > 0.998) c = '#a6fff4'; else if (sp > 0.9963) c = '#2f8f86';
+    }
     return hx(c);
   },
   cerakote: (x, y) => {
@@ -94,15 +99,13 @@ const P = {
   },
   // brushed gold: long horizontal streaks in three golds with a slow sheen
   gilded: (x, y, mat) => {
-    const streak = vnoise(x * 0.25, y, 4, 64, 51) * 0.6 + vnoise(x * 0.5, y, 8, 32, 52) * 0.4;
-    const sheen = vnoise(x, y, 2, 2, 53);
-    const k = streak * 0.7 + sheen * 0.3;
-    const lo = hx('#8a6420'), mid = hx('#c99f3c'), hi = hx('#f0d578');   // base gold desaturated ~15 %
-    const t = Math.max(0, Math.min(1, k));
-    const a = t < 0.5 ? lo : mid, b = t < 0.5 ? mid : hi, u = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
-    const c = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
-    const l = lum(c[0], c[1], c[2]);
-    return c.map((v) => l + (v - l) * 0.85);
+    // polished gold: warm, saturated, with a wide dark-to-glint ramp and bright specular bands so it reads as metal, not sand
+    const streak = vnoise(x * 0.2, y, 4, 64, 51) * 0.55 + vnoise(x * 0.5, y, 8, 32, 52) * 0.45;
+    const band = vnoise(x, y, 3, 3, 53);
+    const k = Math.max(0, Math.min(1, (streak * 0.65 + band * 0.35 - 0.5) * 1.7 + 0.5));
+    const stops = [hx('#4f3205'), hx('#9a6a0e'), hx('#e0a41c'), hx('#ffd84a'), hx('#fff3b8')];
+    const p = k * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(p)), u = p - i;
+    return stops[i].map((v, c) => v + (stops[i + 1][c] - v) * u);
   },
 };
 
@@ -123,11 +126,11 @@ function recolor(finish, matAvg, x, y, r, g, b, mat, px = x, py = y) {
   const ratio = lum(r, g, b) / matAvg;
   if (finish === 'gilded') {
     // metal value ramp: steeper curve and a wider range so edges and highlights flash, plus a brushed streak along x
-    const kk = Math.pow(Math.max(0.35, Math.min(1.8, ratio)), 1.6);
+    const kk = Math.pow(Math.max(0.4, Math.min(1.7, ratio)), 1.5) * 0.92;
     const brush = (hash(0, Math.floor(py), 77) - 0.5) * 16;
     return [clamp(base[0] * kk + brush), clamp(base[1] * kk + brush * 0.9), clamp(base[2] * kk + brush * 0.6)];
   }
-  const k = Math.max(0.55, Math.min(1.5, ratio));
+  const k = Math.max(0.55, Math.min(finish === 'moss' ? 1.2 : 1.5, ratio));
   const kk = Math.pow(k, 0.85);
   return [clamp(base[0] * kk), clamp(base[1] * kk), clamp(base[2] * kk)];
 }

@@ -76,12 +76,12 @@
 			"sprintAnimation": "ma-sprint-rifle",
 			"reloadAnimation": "ma-reload-rifle",
 			"viewModel": {
-				"adsX": -1.437,
-				"adsY": -0.452,
-				"adsZ": 1.142,
-				"adsRotX": 2.78,
-				"adsRotY": -2.84,
-				"adsRotZ": -2.54
+				"adsX": -1.112,
+				"adsY": -0.259,
+				"adsZ": 0.954,
+				"adsRotX": 2.87,
+				"adsRotY": -2.78,
+				"adsRotZ": -2.61
 			}
 		},
 		"rackable": true,
@@ -139,32 +139,32 @@
 		"rotation": {
 			"x": 172,
 			"y": -18,
-			"z": 0
+			"z": 32
 		},
 		"origin": {
 			"x": 0.844,
 			"y": 0.3,
 			"z": 0.5
 		},
-		"scale": 1.093
+		"scale": 1.261
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -1.27,
-			"y": -0.49,
-			"z": -1
+			"x": -0.992,
+			"y": -0.383,
+			"z": -0.781
 		},
 		"rotation": {
-			"x": -140.22,
-			"y": -166.78,
-			"z": 46.16
+			"x": -140.63,
+			"y": -165.77,
+			"z": 47.52
 		},
 		"origin": {
 			"x": 0.635,
 			"y": 0.245,
 			"z": 0.5
 		},
-		"scale": 0.5
+		"scale": 0.64
 	},
 	"groundTransform": {
 		"translation": {

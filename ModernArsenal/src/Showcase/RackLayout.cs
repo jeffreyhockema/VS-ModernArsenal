@@ -75,7 +75,21 @@ namespace ModernArsenal.Showcase
             float s = Math.Min((pistol ? MaxLenPistol : MaxLenLong) / len, MaxHeight / hgt);
             // Resting line: the lowest mesh point above each peg (not the bounding-box bottom, which is the magazine tip / grip
             // bottom and left rifles hovering 1-3 u over their pegs). Rest on the higher of the two, but let a low part sink at most MaxSink.
-            float cx = (minX + maxX) / 2f, restY = minY;
+            // A pistol is only ~4.6 u long once it fits the row, so it cannot span the two pegs (which are 8.2 u apart): it rested on
+            // neither and floated between them. Pistols sit on ONE peg instead (the left one, so every pistol row lines up), centred on it,
+            // with the frame / trigger guard on the felt pad and the grip hanging through the gap.
+            float cx = (minX + maxX) / 2f - (pistol ? -PegCentreDx / s / 16f : 0f), restY = minY;
+            if (pistol)
+            {
+                float low = float.MaxValue;
+                for (int i = 0; i < m.VerticesCount; i++)
+                {
+                    float dx = (xyz[i * 3] - cx) * s * 16f, y = xyz[i * 3 + 1];
+                    if (Math.Abs(dx + PegCentreDx) <= PegHalfSpan * 1.6f && y < low) low = y;   // lowest part over the peg (frame, trigger guard)
+                }
+                if (low != float.MaxValue) restY = Math.Min(low, minY + MaxSink * 2f / s / 16f);
+            }
+            else
             {
                 float lowL = float.MaxValue, lowR = float.MaxValue;
                 for (int i = 0; i < m.VerticesCount; i++)

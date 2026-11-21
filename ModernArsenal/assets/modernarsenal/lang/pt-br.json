@@ -802,5 +802,13 @@
 	"tips-on": "As dicas estão ativadas.",
 	"tips-off": "As dicas estão desativadas. Digite .arsenal tips on para reativá-las.",
 	"tips-status": "As dicas estão {0}; {1} já mostradas. .arsenal tips reset|on|off altera isso.",
-	"bench-settings": "Configurações"
+	"bench-settings": "Configurações",
+	"cfg-opened": "Abrindo as configurações do Modern Arsenal.",
+	"cfg-tab-aiming": "Mira",
+	"cfg-tab-viewmodel": "Modelo de visualização",
+	"cfg-tab-feedback": "Retornos",
+	"cfg-tab-hud": "HUD",
+	"cfg-tab-gore": "Violência",
+	"cfg-tab-access": "Acessibilidade",
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
 }

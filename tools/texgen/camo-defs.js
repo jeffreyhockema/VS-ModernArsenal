@@ -5,6 +5,7 @@
 // `mats` are the palette materials (textures/item/gun/mat/<name>.png) a finish replaces. Everything else (steel, chrome, brass,
 // glass, rubber, rails, knurling, leather) is kept. BASE_MATS = polymer + wood + paint + receiver finishes.
 const BASE_MATS = ['polymer-black', 'polymer-olive', 'polymer-tan', 'wood-walnut', 'wood-light', 'black-paint', 'parkerized', 'rpg-olive'];
+const RUST_MATS = BASE_MATS.concat(['gunmetal', 'blued-steel', 'steel-worn']);   // Temporal Rust also corrodes the bare metal (the AK receiver)
 const GILD_MATS = BASE_MATS.concat(['gunmetal', 'blued-steel', 'steel-worn', 'chrome', 'aluminum']);
 
 // cost: alternatives, the first one the player can afford is taken. code = vanilla item code, `*` wildcard allowed at the end.
@@ -20,7 +21,7 @@ const FINISHES = [
     cost: [[{ code: 'game:charcoal', qty: 2 }, { code: 'game:bonemeal', qty: 1 }]] },
   { id: 'moss', name: 'Forest Moss', desc: 'Moss green and bark brown, at home in a Vintage Story forest.', mats: BASE_MATS,
     cost: [[{ code: 'game:nugget-malachite', qty: 2 }, { code: 'game:nugget-hematite', qty: 1 }]] },
-  { id: 'rustred', name: 'Temporal Rust', desc: 'Rust-red finish flecked with a faint temporal shimmer.', mats: BASE_MATS,
+  { id: 'rustred', name: 'Temporal Rust', desc: 'Rust-red finish flecked with a faint temporal shimmer.', mats: RUST_MATS,
     cost: [[{ code: 'game:nugget-hematite', qty: 3 }]] },
   { id: 'cerakote', name: 'Cerakote Black', desc: 'Matte black ceramic coating.', mats: BASE_MATS,
     cost: [[{ code: 'game:charcoal', qty: 3 }, { code: 'game:beeswax', qty: 1 }]] },

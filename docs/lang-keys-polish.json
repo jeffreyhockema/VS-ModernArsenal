@@ -3,5 +3,12 @@
   "tooltip-disabled": "Disabled by the server (cannot be fired or crafted)",
   "testmenu-disabled": "The test menu is turned off on this server (setting TestMenuMode).",
   "cmd-menu-desc": "Opens the Modern Arsenal test menu (also on the F8 hotkey, rebindable in Controls). Needs the gamemode privilege and, by default, creative mode (setting TestMenuMode).",
-  "ViewModelFov": "Gun FOV (0 = default)"
+  "ViewModelFov": "Gun FOV (0 = default)",
+  "cfg-opened": "Opening Modern Arsenal settings.",
+  "cfg-tab-aiming": "Aiming",
+  "cfg-tab-viewmodel": "View model",
+  "cfg-tab-feedback": "Feedback",
+  "cfg-tab-hud": "HUD",
+  "cfg-tab-gore": "Gore",
+  "cfg-tab-access": "Accessibility"
 }

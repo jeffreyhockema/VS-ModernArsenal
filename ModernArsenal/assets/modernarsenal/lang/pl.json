@@ -802,5 +802,13 @@
 	"tips-on": "Wskazówki są włączone.",
 	"tips-off": "Wskazówki są wyłączone. Wpisz .arsenal tips on, aby je przywrócić.",
 	"tips-status": "Wskazówki: {0}; pokazano już: {1}. Zmienisz to poleceniem .arsenal tips reset|on|off.",
-	"bench-settings": "Ustawienia"
+	"bench-settings": "Ustawienia",
+	"cfg-opened": "Otwieranie ustawień Modern Arsenal.",
+	"cfg-tab-aiming": "Celowanie",
+	"cfg-tab-viewmodel": "Model widoku",
+	"cfg-tab-feedback": "Sygnalizacja",
+	"cfg-tab-hud": "HUD",
+	"cfg-tab-gore": "Krew",
+	"cfg-tab-access": "Dostępność",
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
 }

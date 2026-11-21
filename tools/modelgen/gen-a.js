@@ -387,8 +387,8 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   // HK rotary diopter: short base, two short ears (7.9..8.1 sight gap), lighter drum so it reads as a part, not a slab
   g.r('sight_rear_base', -14.4, 1.18, -13.4, 1.45, 7.65, 8.35, 'bp');
   g.r('sight_rear_drum', -14.3, 1.45, -13.5, 1.85, 7.75, 8.25, 'gm');
-  g.r('sight_rear_L', -14.2, 1.5, -13.6, 2.2, 7.6, 7.9, 'bp');
-  g.r('sight_rear_R', -14.2, 1.5, -13.6, 2.2, 8.1, 8.4, 'bp');
+  g.r('sight_rear_L', -14.2, 1.5, -13.7, 1.98, 7.72, 7.9, 'bp');
+  g.r('sight_rear_R', -14.2, 1.5, -13.7, 1.98, 8.1, 8.28, 'bp');
   g.r('charge_handle', -7.0, 0.4, -5.9, 1.0, 6.6, 7.2, 'gm', 0, 0, { up: 'chtop' });
   g.r('handguard', -6.3, -0.9, -2.2, 0.6, 7.1, 8.9, 'pb', 0, 0, { side: 'hguard' });
   g.r('accessory_rail', -6.0, -1.15, -2.4, -0.9, 7.6, 8.4, 'rail');

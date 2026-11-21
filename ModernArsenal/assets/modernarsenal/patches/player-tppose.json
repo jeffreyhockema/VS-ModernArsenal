@@ -66,14 +66,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": -2.29,
-       "rotationY": -11.17,
-       "rotationZ": -81.42
+       "rotationX": -0.77,
+       "rotationY": -9.77,
+       "rotationZ": -81.97
       },
       "LowerArmL": {
-       "rotationX": -0.19,
-       "rotationY": 10.13,
-       "rotationZ": -34.27
+       "rotationX": -0.23,
+       "rotationY": 11.62,
+       "rotationZ": -30.45
       },
       "Head": {
        "rotationX": 0,
@@ -159,14 +159,14 @@
        "rotationZ": 19.47
       },
       "UpperArmL": {
-       "rotationX": 5.61,
-       "rotationY": -24.69,
-       "rotationZ": -12.61
+       "rotationX": 5.16,
+       "rotationY": -23.04,
+       "rotationZ": -11.57
       },
       "LowerArmL": {
        "rotationX": -0.02,
-       "rotationY": 1.35,
-       "rotationZ": -76.73
+       "rotationY": 1.57,
+       "rotationZ": -75.22
       },
       "Head": {
        "rotationX": 0,
@@ -320,14 +320,14 @@
        "rotationZ": -18.68
       },
       "UpperArmL": {
-       "rotationX": 5.18,
-       "rotationY": -32.3,
-       "rotationZ": 19.21
+       "rotationX": 3.86,
+       "rotationY": -28.58,
+       "rotationZ": 23.27
       },
       "LowerArmL": {
        "rotationX": 0.07,
-       "rotationY": -5.09,
-       "rotationZ": -118.21
+       "rotationY": -4.52,
+       "rotationZ": -115.27
       },
       "Head": {
        "rotationX": 0,
@@ -355,22 +355,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 33.83,
-       "rotationY": -12.55,
-       "rotationZ": -51.02,
+       "rotationX": 34.41,
+       "rotationY": -12.1,
+       "rotationZ": -50.87,
        "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "offsetY": -1.06,
+       "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31,
-       "rotationZ": -8.14
+       "rotationX": 3.57,
+       "rotationY": -30.1,
+       "rotationZ": -8.05
       },
       "ItemAnchor": {
-       "rotationX": -49.95,
-       "rotationY": 37.43,
-       "rotationZ": -53.36
+       "rotationX": -48.03,
+       "rotationY": 36.27,
+       "rotationZ": -52.67
       }
      }
     }
@@ -393,14 +393,14 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 33.95,
-       "rotationY": 23.22,
-       "rotationZ": -27.12
+       "rotationX": 33.88,
+       "rotationY": 23.18,
+       "rotationZ": -30.95
       },
       "LowerArmR": {
-       "rotationX": -0.07,
-       "rotationY": 4.53,
-       "rotationZ": -115.33
+       "rotationX": -0.05,
+       "rotationY": 3.36,
+       "rotationZ": -108.73
       },
       "ItemAnchor": {
        "rotationX": 0,
@@ -408,14 +408,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": 3.81,
-       "rotationY": -17.57,
-       "rotationZ": -49.88
+       "rotationX": 8.17,
+       "rotationY": -11.81,
+       "rotationZ": -69.84
       },
       "LowerArmL": {
-       "rotationX": -0.04,
-       "rotationY": 2.47,
-       "rotationZ": -69.2
+       "rotationX": -0.17,
+       "rotationY": 9.29,
+       "rotationZ": -36.79
       },
       "Head": {
        "rotationX": -10,
@@ -453,22 +453,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 33.83,
-       "rotationY": -12.55,
-       "rotationZ": -51.02,
+       "rotationX": 34.41,
+       "rotationY": -12.1,
+       "rotationZ": -50.87,
        "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "offsetY": -1.06,
+       "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31,
-       "rotationZ": -8.14
+       "rotationX": 3.57,
+       "rotationY": -30.1,
+       "rotationZ": -8.05
       },
       "ItemAnchor": {
-       "rotationX": -49.95,
-       "rotationY": 37.43,
-       "rotationZ": -53.36
+       "rotationX": -48.03,
+       "rotationY": 36.27,
+       "rotationZ": -52.67
       }
      }
     }
@@ -491,29 +491,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 6.26,
-       "rotationY": 35.54,
-       "rotationZ": 0.48
+       "rotationX": 5.59,
+       "rotationY": 37.2,
+       "rotationZ": -3.06
       },
       "LowerArmR": {
-       "rotationX": 5.59,
-       "rotationY": 0.27,
-       "rotationZ": -116.74
+       "rotationX": 7.52,
+       "rotationY": -0.71,
+       "rotationZ": -107.04
       },
       "ItemAnchor": {
-       "rotationX": -17.08,
-       "rotationY": 0.23,
-       "rotationZ": 3.63
+       "rotationX": -15.06,
+       "rotationY": 1.43,
+       "rotationZ": 0.56
       },
       "UpperArmL": {
-       "rotationX": 8.29,
-       "rotationY": -15.22,
-       "rotationZ": -19.68
+       "rotationX": 10.77,
+       "rotationY": -5.34,
+       "rotationZ": -38.73
       },
       "LowerArmL": {
-       "rotationX": -0.02,
-       "rotationY": 1.37,
-       "rotationZ": -76.62
+       "rotationX": -0.12,
+       "rotationY": 7.1,
+       "rotationZ": -44.62
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -541,22 +541,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 33.83,
-       "rotationY": -12.55,
-       "rotationZ": -51.02,
+       "rotationX": 34.41,
+       "rotationY": -12.1,
+       "rotationZ": -50.87,
        "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "offsetY": -1.06,
+       "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31,
-       "rotationZ": -8.14
+       "rotationX": 3.57,
+       "rotationY": -30.1,
+       "rotationZ": -8.05
       },
       "ItemAnchor": {
-       "rotationX": -49.95,
-       "rotationY": 37.43,
-       "rotationZ": -53.36
+       "rotationX": -48.03,
+       "rotationY": 36.27,
+       "rotationZ": -52.67
       }
      }
     }
@@ -579,29 +579,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": -3.83,
-       "rotationY": 50.23,
-       "rotationZ": 22.08
+       "rotationX": -4.16,
+       "rotationY": 52.11,
+       "rotationZ": 9.5
       },
       "LowerArmR": {
-       "rotationX": 27.48,
-       "rotationY": -10.87,
-       "rotationZ": -105.18
+       "rotationX": 31.51,
+       "rotationY": -5.04,
+       "rotationZ": -89.76
       },
       "ItemAnchor": {
-       "rotationX": -52.88,
-       "rotationY": 15.1,
-       "rotationZ": -17.53
+       "rotationX": -48.04,
+       "rotationY": 15.91,
+       "rotationZ": -18.06
       },
       "UpperArmL": {
-       "rotationX": 5.93,
-       "rotationY": -16.72,
-       "rotationZ": 12.17
+       "rotationX": 1.65,
+       "rotationY": 1.67,
+       "rotationZ": -9.62
       },
       "LowerArmL": {
-       "rotationX": -0.02,
-       "rotationY": 1.26,
-       "rotationZ": -77.34
+       "rotationX": -0.13,
+       "rotationY": 7.74,
+       "rotationZ": -42.12
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -629,22 +629,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 33.83,
-       "rotationY": -12.55,
-       "rotationZ": -51.02,
+       "rotationX": 34.41,
+       "rotationY": -12.1,
+       "rotationZ": -50.87,
        "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "offsetY": -1.06,
+       "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31,
-       "rotationZ": -8.14
+       "rotationX": 3.57,
+       "rotationY": -30.1,
+       "rotationZ": -8.05
       },
       "ItemAnchor": {
-       "rotationX": -49.95,
-       "rotationY": 37.43,
-       "rotationZ": -53.36
+       "rotationX": -48.03,
+       "rotationY": 36.27,
+       "rotationZ": -52.67
       }
      }
     }
@@ -667,29 +667,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 6.2,
-       "rotationY": 33.97,
-       "rotationZ": -6.41
+       "rotationX": 7.09,
+       "rotationY": 33,
+       "rotationZ": -19.55
       },
       "LowerArmR": {
-       "rotationX": -1.45,
-       "rotationY": 4.51,
-       "rotationZ": -113.63
+       "rotationX": -2.59,
+       "rotationY": 1.66,
+       "rotationZ": -97.25
       },
       "ItemAnchor": {
-       "rotationX": -7.58,
-       "rotationY": 1.3,
-       "rotationZ": -9.88
+       "rotationX": -8.19,
+       "rotationY": 1.34,
+       "rotationZ": -10.98
       },
       "UpperArmL": {
-       "rotationX": 2.88,
-       "rotationY": -19.26,
-       "rotationZ": -13.3
+       "rotationX": 2.91,
+       "rotationY": -9.63,
+       "rotationZ": -31.15
       },
       "LowerArmL": {
-       "rotationX": 0.02,
-       "rotationY": -1.52,
-       "rotationZ": -96.93
+       "rotationX": -0.03,
+       "rotationY": 1.94,
+       "rotationZ": -72.77
       },
       "Head": {
        "rotationX": 0,
@@ -722,22 +722,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.26,
-       "rotationY": -13.8,
-       "rotationZ": -51.43,
+       "rotationX": 32.96,
+       "rotationY": -13.26,
+       "rotationZ": -51.24,
        "offsetX": 0.04,
-       "offsetY": -1.07,
+       "offsetY": -1.06,
        "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.81,
-       "rotationY": -29.08,
-       "rotationZ": -8.12
+       "rotationX": 3.86,
+       "rotationY": -28.85,
+       "rotationZ": -8.07
       },
       "ItemAnchor": {
-       "rotationX": -47.53,
-       "rotationY": 37.85,
-       "rotationZ": -54.46
+       "rotationX": -46.81,
+       "rotationY": 37.04,
+       "rotationZ": -53.85
       }
      }
     }
@@ -760,14 +760,14 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 34.46,
-       "rotationY": 21.51,
-       "rotationZ": -32.17
+       "rotationX": 34.35,
+       "rotationY": 21.89,
+       "rotationZ": -35.1
       },
       "LowerArmR": {
-       "rotationX": -0.05,
-       "rotationY": 3.6,
-       "rotationZ": -110.12
+       "rotationX": -0.04,
+       "rotationY": 2.84,
+       "rotationZ": -105.55
       },
       "ItemAnchor": {
        "rotationX": 0,
@@ -775,14 +775,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": 5.4,
-       "rotationY": -14.69,
-       "rotationZ": -61.38
+       "rotationX": 42.04,
+       "rotationY": -5.51,
+       "rotationZ": -86.15
       },
       "LowerArmL": {
-       "rotationX": -0.09,
-       "rotationY": 5.58,
-       "rotationZ": -51.36
+       "rotationX": -2.33,
+       "rotationY": 48.04,
+       "rotationZ": -4.17
       },
       "Head": {
        "rotationX": -10,
@@ -820,22 +820,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.26,
-       "rotationY": -13.8,
-       "rotationZ": -51.43,
+       "rotationX": 32.96,
+       "rotationY": -13.26,
+       "rotationZ": -51.24,
        "offsetX": 0.04,
-       "offsetY": -1.07,
+       "offsetY": -1.06,
        "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.81,
-       "rotationY": -29.08,
-       "rotationZ": -8.12
+       "rotationX": 3.86,
+       "rotationY": -28.85,
+       "rotationZ": -8.07
       },
       "ItemAnchor": {
-       "rotationX": -47.53,
-       "rotationY": 37.85,
-       "rotationZ": -54.46
+       "rotationX": -46.81,
+       "rotationY": 37.04,
+       "rotationZ": -53.85
       }
      }
     }
@@ -858,29 +858,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 7.08,
-       "rotationY": 34.74,
-       "rotationZ": -5.22
+       "rotationX": 6.13,
+       "rotationY": 36.76,
+       "rotationZ": -7.56
       },
       "LowerArmR": {
-       "rotationX": 6.48,
-       "rotationY": -0.35,
-       "rotationZ": -111.47
+       "rotationX": 8.08,
+       "rotationY": -0.88,
+       "rotationZ": -103.88
       },
       "ItemAnchor": {
-       "rotationX": -16.83,
-       "rotationY": 0.49,
-       "rotationZ": 3.35
+       "rotationX": -14.93,
+       "rotationY": 1.58,
+       "rotationZ": 0.44
       },
       "UpperArmL": {
-       "rotationX": 9.01,
-       "rotationY": -10.89,
-       "rotationZ": -30.42
+       "rotationX": 17.37,
+       "rotationY": 0.53,
+       "rotationZ": -51.44
       },
       "LowerArmL": {
-       "rotationX": -0.06,
-       "rotationY": 3.82,
-       "rotationZ": -60.83
+       "rotationX": -0.38,
+       "rotationY": 16.14,
+       "rotationZ": -22.07
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -908,22 +908,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.26,
-       "rotationY": -13.8,
-       "rotationZ": -51.43,
+       "rotationX": 32.96,
+       "rotationY": -13.26,
+       "rotationZ": -51.24,
        "offsetX": 0.04,
-       "offsetY": -1.07,
+       "offsetY": -1.06,
        "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.81,
-       "rotationY": -29.08,
-       "rotationZ": -8.12
+       "rotationX": 3.86,
+       "rotationY": -28.85,
+       "rotationZ": -8.07
       },
       "ItemAnchor": {
-       "rotationX": -47.53,
-       "rotationY": 37.85,
-       "rotationZ": -54.46
+       "rotationX": -46.81,
+       "rotationY": 37.04,
+       "rotationZ": -53.85
       }
      }
     }
@@ -946,29 +946,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": -4.53,
-       "rotationY": 51.57,
-       "rotationZ": 17.67
+       "rotationX": -5.16,
+       "rotationY": 53.33,
+       "rotationZ": 7.13
       },
       "LowerArmR": {
-       "rotationX": 29.47,
-       "rotationY": -9.61,
-       "rotationZ": -100.97
+       "rotationX": 32.31,
+       "rotationY": -4.02,
+       "rotationZ": -87.53
       },
       "ItemAnchor": {
-       "rotationX": -50.33,
-       "rotationY": 15.31,
-       "rotationZ": -17.54
+       "rotationX": -46.4,
+       "rotationY": 16.13,
+       "rotationZ": -18.41
       },
       "UpperArmL": {
-       "rotationX": 3.29,
-       "rotationY": -9.1,
-       "rotationZ": 4.41
+       "rotationX": 6.01,
+       "rotationY": 13.37,
+       "rotationZ": -25.56
       },
       "LowerArmL": {
-       "rotationX": -0.04,
-       "rotationY": 2.97,
-       "rotationZ": -65.97
+       "rotationX": -0.54,
+       "rotationY": 19.82,
+       "rotationZ": -17.48
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -996,22 +996,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.26,
-       "rotationY": -13.8,
-       "rotationZ": -51.43,
+       "rotationX": 32.96,
+       "rotationY": -13.26,
+       "rotationZ": -51.24,
        "offsetX": 0.04,
-       "offsetY": -1.07,
+       "offsetY": -1.06,
        "offsetZ": -0.14
       },
       "LowerArmR": {
-       "rotationX": 3.81,
-       "rotationY": -29.08,
-       "rotationZ": -8.12
+       "rotationX": 3.86,
+       "rotationY": -28.85,
+       "rotationZ": -8.07
       },
       "ItemAnchor": {
-       "rotationX": -47.53,
-       "rotationY": 37.85,
-       "rotationZ": -54.46
+       "rotationX": -46.81,
+       "rotationY": 37.04,
+       "rotationZ": -53.85
       }
      }
     }
@@ -1034,29 +1034,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 7.07,
-       "rotationY": 32.82,
-       "rotationZ": -12.37
+       "rotationX": 7.55,
+       "rotationY": 32.2,
+       "rotationZ": -23.69
       },
       "LowerArmR": {
-       "rotationX": -1.06,
-       "rotationY": 3.4,
-       "rotationZ": -108.75
+       "rotationX": -2.15,
+       "rotationY": 1.03,
+       "rotationZ": -94.22
       },
       "ItemAnchor": {
-       "rotationX": -7.01,
-       "rotationY": 1.16,
-       "rotationZ": -9.25
+       "rotationX": -7.89,
+       "rotationY": 1.37,
+       "rotationZ": -11.1
       },
       "UpperArmL": {
-       "rotationX": 2.64,
-       "rotationY": -17.21,
-       "rotationZ": -18.5
+       "rotationX": 3.05,
+       "rotationY": -9.25,
+       "rotationZ": -31.66
       },
       "LowerArmL": {
-       "rotationX": 0.01,
-       "rotationY": -0.81,
-       "rotationZ": -92.03
+       "rotationX": -0.03,
+       "rotationY": 2.29,
+       "rotationZ": -70.4
       },
       "Head": {
        "rotationX": 0,
@@ -1089,22 +1089,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 22.71,
-       "rotationY": -20.62,
-       "rotationZ": -54.56,
+       "rotationX": 22.31,
+       "rotationY": -20.89,
+       "rotationZ": -54.69,
        "offsetX": 0.05,
        "offsetY": -1.13,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 4.83,
-       "rotationY": -24.9,
-       "rotationZ": -8.64
+       "rotationX": 5.01,
+       "rotationY": -24.06,
+       "rotationZ": -8.68
       },
       "ItemAnchor": {
-       "rotationX": -45.27,
-       "rotationY": 44.86,
-       "rotationZ": -61.36
+       "rotationX": -44.09,
+       "rotationY": 44.59,
+       "rotationZ": -61.61
       }
      }
     }
@@ -1127,14 +1127,14 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 36.81,
-       "rotationY": 14.16,
-       "rotationZ": -37.72
+       "rotationX": 36.87,
+       "rotationY": 13.75,
+       "rotationZ": -40.28
       },
       "LowerArmR": {
-       "rotationX": -0.06,
-       "rotationY": 4.33,
-       "rotationZ": -114.26
+       "rotationX": -0.05,
+       "rotationY": 3.74,
+       "rotationZ": -110.99
       },
       "ItemAnchor": {
        "rotationX": 0,
@@ -1142,14 +1142,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": 5.85,
-       "rotationY": -14.07,
-       "rotationZ": -65.12
+       "rotationX": 56.29,
+       "rotationY": -7,
+       "rotationZ": -91.2
       },
       "LowerArmL": {
-       "rotationX": -0.1,
-       "rotationY": 6.42,
-       "rotationZ": -47.48
+       "rotationX": 0.41,
+       "rotationY": 98.17,
+       "rotationZ": -9.41
       },
       "Head": {
        "rotationX": -10,
@@ -1187,22 +1187,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 22.71,
-       "rotationY": -20.62,
-       "rotationZ": -54.56,
+       "rotationX": 22.31,
+       "rotationY": -20.89,
+       "rotationZ": -54.69,
        "offsetX": 0.05,
        "offsetY": -1.13,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 4.83,
-       "rotationY": -24.9,
-       "rotationZ": -8.64
+       "rotationX": 5.01,
+       "rotationY": -24.06,
+       "rotationZ": -8.68
       },
       "ItemAnchor": {
-       "rotationX": -45.27,
-       "rotationY": 44.86,
-       "rotationZ": -61.36
+       "rotationX": -44.09,
+       "rotationY": 44.59,
+       "rotationZ": -61.61
       }
      }
     }
@@ -1225,29 +1225,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 9.84,
-       "rotationY": 30.85,
-       "rotationZ": -14.26
+       "rotationX": 9.03,
+       "rotationY": 32.57,
+       "rotationZ": -15.67
       },
       "LowerArmR": {
-       "rotationX": 6.5,
-       "rotationY": -0.38,
-       "rotationZ": -115.35
+       "rotationX": 8.52,
+       "rotationY": -1.25,
+       "rotationZ": -109.75
       },
       "ItemAnchor": {
-       "rotationX": -18.46,
-       "rotationY": 0.26,
-       "rotationZ": 3.84
+       "rotationX": -17,
+       "rotationY": 1.51,
+       "rotationZ": 0.83
       },
       "UpperArmL": {
-       "rotationX": 9.29,
-       "rotationY": -9.81,
-       "rotationZ": -33.95
+       "rotationX": 28.18,
+       "rotationY": 7.64,
+       "rotationZ": -61.37
       },
       "LowerArmL": {
-       "rotationX": -0.07,
-       "rotationY": 4.39,
-       "rotationZ": -57.58
+       "rotationX": -1.07,
+       "rotationY": 29.53,
+       "rotationZ": -10.28
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -1275,22 +1275,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 22.71,
-       "rotationY": -20.62,
-       "rotationZ": -54.56,
+       "rotationX": 22.31,
+       "rotationY": -20.89,
+       "rotationZ": -54.69,
        "offsetX": 0.05,
        "offsetY": -1.13,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 4.83,
-       "rotationY": -24.9,
-       "rotationZ": -8.64
+       "rotationX": 5.01,
+       "rotationY": -24.06,
+       "rotationZ": -8.68
       },
       "ItemAnchor": {
-       "rotationX": -45.27,
-       "rotationY": 44.86,
-       "rotationZ": -61.36
+       "rotationX": -44.09,
+       "rotationY": 44.59,
+       "rotationZ": -61.61
       }
      }
     }
@@ -1313,29 +1313,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": -6.7,
-       "rotationY": 54.43,
-       "rotationZ": 16.62
+       "rotationX": -6.83,
+       "rotationY": 55.78,
+       "rotationZ": 6.35
       },
       "LowerArmR": {
-       "rotationX": 26.47,
-       "rotationY": -12.13,
-       "rotationZ": -109.4
+       "rotationX": 29.55,
+       "rotationY": -7.98,
+       "rotationZ": -97.2
       },
       "ItemAnchor": {
-       "rotationX": -51.76,
-       "rotationY": 14.82,
-       "rotationZ": -17.53
+       "rotationX": -48.59,
+       "rotationY": 15.97,
+       "rotationZ": -18.68
       },
       "UpperArmL": {
-       "rotationX": 2.34,
-       "rotationY": -6.29,
-       "rotationZ": 3.41
+       "rotationX": 11.51,
+       "rotationY": 24.99,
+       "rotationZ": -34.29
       },
       "LowerArmL": {
-       "rotationX": -0.05,
-       "rotationY": 3.03,
-       "rotationZ": -65.6
+       "rotationX": -1.23,
+       "rotationY": 31.83,
+       "rotationZ": -9.11
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -1363,22 +1363,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 22.71,
-       "rotationY": -20.62,
-       "rotationZ": -54.56,
+       "rotationX": 22.31,
+       "rotationY": -20.89,
+       "rotationZ": -54.69,
        "offsetX": 0.05,
        "offsetY": -1.13,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 4.83,
-       "rotationY": -24.9,
-       "rotationZ": -8.64
+       "rotationX": 5.01,
+       "rotationY": -24.06,
+       "rotationZ": -8.68
       },
       "ItemAnchor": {
-       "rotationX": -45.27,
-       "rotationY": 44.86,
-       "rotationZ": -61.36
+       "rotationX": -44.09,
+       "rotationY": 44.59,
+       "rotationZ": -61.61
       }
      }
     }
@@ -1401,29 +1401,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 9.99,
-       "rotationY": 26.44,
-       "rotationZ": -17.72
+       "rotationX": 10.4,
+       "rotationY": 25.76,
+       "rotationZ": -27.75
       },
       "LowerArmR": {
-       "rotationX": -0.92,
-       "rotationY": 4.32,
-       "rotationZ": -114
+       "rotationX": -1.67,
+       "rotationY": 2.17,
+       "rotationZ": -100.94
       },
       "ItemAnchor": {
-       "rotationX": -7.38,
-       "rotationY": 1.3,
-       "rotationZ": -9.56
+       "rotationX": -7.8,
+       "rotationY": 1.58,
+       "rotationZ": -12.15
       },
       "UpperArmL": {
-       "rotationX": 2.42,
-       "rotationY": -21.58,
-       "rotationZ": -18.85
+       "rotationX": 2.35,
+       "rotationY": -13.64,
+       "rotationZ": -28.46
       },
       "LowerArmL": {
-       "rotationX": 0.03,
-       "rotationY": -2.09,
-       "rotationZ": -100.74
+       "rotationX": 0,
+       "rotationY": 0.29,
+       "rotationZ": -84.22
       },
       "Head": {
        "rotationX": 0,
@@ -1456,22 +1456,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.58,
-       "rotationY": -13.5,
-       "rotationZ": -51.31,
+       "rotationX": 33.34,
+       "rotationY": -12.9,
+       "rotationZ": -51.1,
        "offsetX": 0.05,
-       "offsetY": -1.12,
-       "offsetZ": -0.15
+       "offsetY": -1.13,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31.14,
-       "rotationZ": -8.25
+       "rotationX": 3.19,
+       "rotationY": -31.89,
+       "rotationZ": -8.26
       },
       "ItemAnchor": {
-       "rotationX": -51.66,
-       "rotationY": 39.91,
-       "rotationZ": -55.45
+       "rotationX": -52.8,
+       "rotationY": 39.84,
+       "rotationZ": -55.17
       }
      }
     }
@@ -1494,14 +1494,14 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 34.81,
-       "rotationY": 23.43,
-       "rotationZ": -35.6
+       "rotationX": 34.71,
+       "rotationY": 24.46,
+       "rotationZ": -36.19
       },
       "LowerArmR": {
        "rotationX": -0.06,
-       "rotationY": 3.84,
-       "rotationZ": -111.52
+       "rotationY": 3.8,
+       "rotationZ": -111.29
       },
       "ItemAnchor": {
        "rotationX": 0,
@@ -1509,14 +1509,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": 6.71,
-       "rotationY": -14.31,
-       "rotationZ": -61.05
+       "rotationX": 15.45,
+       "rotationY": -10.21,
+       "rotationZ": -73.31
       },
       "LowerArmL": {
-       "rotationX": -0.11,
-       "rotationY": 6.88,
-       "rotationZ": -45.46
+       "rotationX": -0.4,
+       "rotationY": 16.73,
+       "rotationZ": -21.19
       },
       "Head": {
        "rotationX": -10,
@@ -1554,22 +1554,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.58,
-       "rotationY": -13.5,
-       "rotationZ": -51.31,
+       "rotationX": 33.34,
+       "rotationY": -12.9,
+       "rotationZ": -51.1,
        "offsetX": 0.05,
-       "offsetY": -1.12,
-       "offsetZ": -0.15
+       "offsetY": -1.13,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31.14,
-       "rotationZ": -8.25
+       "rotationX": 3.19,
+       "rotationY": -31.89,
+       "rotationZ": -8.26
       },
       "ItemAnchor": {
-       "rotationX": -51.66,
-       "rotationY": 39.91,
-       "rotationZ": -55.45
+       "rotationX": -52.8,
+       "rotationY": 39.84,
+       "rotationZ": -55.17
       }
      }
     }
@@ -1592,29 +1592,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 6.27,
-       "rotationY": 37.92,
-       "rotationZ": -7.08
+       "rotationX": 4.89,
+       "rotationY": 40.47,
+       "rotationZ": -6.39
       },
       "LowerArmR": {
-       "rotationX": 5.92,
-       "rotationY": 0.01,
-       "rotationZ": -113.18
+       "rotationX": 6.88,
+       "rotationY": -0.41,
+       "rotationZ": -110.08
       },
       "ItemAnchor": {
-       "rotationX": -16.24,
-       "rotationY": 0.37,
-       "rotationZ": 3.47
+       "rotationX": -14.87,
+       "rotationY": 1.3,
+       "rotationZ": 0.59
       },
       "UpperArmL": {
-       "rotationX": 9.38,
-       "rotationY": -10.7,
-       "rotationZ": -29.75
+       "rotationX": 13.33,
+       "rotationY": -3.47,
+       "rotationZ": -41.81
       },
       "LowerArmL": {
-       "rotationX": -0.07,
-       "rotationY": 4.75,
-       "rotationZ": -55.61
+       "rotationX": -0.22,
+       "rotationY": 11.37,
+       "rotationZ": -31.08
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -1642,22 +1642,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.58,
-       "rotationY": -13.5,
-       "rotationZ": -51.31,
+       "rotationX": 33.34,
+       "rotationY": -12.9,
+       "rotationZ": -51.1,
        "offsetX": 0.05,
-       "offsetY": -1.12,
-       "offsetZ": -0.15
+       "offsetY": -1.13,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31.14,
-       "rotationZ": -8.25
+       "rotationX": 3.19,
+       "rotationY": -31.89,
+       "rotationZ": -8.26
       },
       "ItemAnchor": {
-       "rotationX": -51.66,
-       "rotationY": 39.91,
-       "rotationZ": -55.45
+       "rotationX": -52.8,
+       "rotationY": 39.84,
+       "rotationZ": -55.17
       }
      }
     }
@@ -1680,29 +1680,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": -8.8,
-       "rotationY": 55.1,
-       "rotationZ": 23.3
+       "rotationX": -9.35,
+       "rotationY": 56.58,
+       "rotationZ": 15.89
       },
       "LowerArmR": {
-       "rotationX": 27.89,
-       "rotationY": -10.39,
-       "rotationZ": -104.04
+       "rotationX": 28.78,
+       "rotationY": -6.9,
+       "rotationZ": -95.01
       },
       "ItemAnchor": {
-       "rotationX": -50.74,
-       "rotationY": 14.93,
-       "rotationZ": -17.31
+       "rotationX": -49.42,
+       "rotationY": 15.36,
+       "rotationZ": -17.7
       },
       "UpperArmL": {
-       "rotationX": 4.51,
-       "rotationY": -11.03,
-       "rotationZ": 0.09
+       "rotationX": 8.14,
+       "rotationY": 9.36,
+       "rotationZ": -24.69
       },
       "LowerArmL": {
-       "rotationX": -0.07,
-       "rotationY": 4.63,
-       "rotationZ": -56.2
+       "rotationX": -0.62,
+       "rotationY": 21.6,
+       "rotationZ": -15.71
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -1730,22 +1730,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.58,
-       "rotationY": -13.5,
-       "rotationZ": -51.31,
+       "rotationX": 33.34,
+       "rotationY": -12.9,
+       "rotationZ": -51.1,
        "offsetX": 0.05,
-       "offsetY": -1.12,
-       "offsetZ": -0.15
+       "offsetY": -1.13,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 3.37,
-       "rotationY": -31.14,
-       "rotationZ": -8.25
+       "rotationX": 3.19,
+       "rotationY": -31.89,
+       "rotationZ": -8.26
       },
       "ItemAnchor": {
-       "rotationX": -51.66,
-       "rotationY": 39.91,
-       "rotationZ": -55.45
+       "rotationX": -52.8,
+       "rotationY": 39.84,
+       "rotationZ": -55.17
       }
      }
     }
@@ -1768,29 +1768,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 6.83,
-       "rotationY": 34.98,
-       "rotationZ": -14.43
+       "rotationX": 7.32,
+       "rotationY": 34.42,
+       "rotationZ": -22.49
       },
       "LowerArmR": {
-       "rotationX": -1.14,
-       "rotationY": 3.9,
-       "rotationZ": -111.14
+       "rotationX": -3.07,
+       "rotationY": 2.57,
+       "rotationZ": -101.26
       },
       "ItemAnchor": {
-       "rotationX": -6.94,
-       "rotationY": 1.14,
-       "rotationZ": -9.23
+       "rotationX": -8.35,
+       "rotationY": 1.38,
+       "rotationZ": -11.47
       },
       "UpperArmL": {
-       "rotationX": 2.83,
-       "rotationY": -11.68,
-       "rotationZ": -28.61
+       "rotationX": 4.56,
+       "rotationY": -5.61,
+       "rotationZ": -42.29
       },
       "LowerArmL": {
-       "rotationX": -0.02,
-       "rotationY": 1.54,
-       "rotationZ": -75.48
+       "rotationX": -0.08,
+       "rotationY": 5.39,
+       "rotationZ": -52.35
       },
       "Head": {
        "rotationX": 0,
@@ -1823,22 +1823,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 38.22,
-       "rotationY": -8.94,
-       "rotationZ": -49.98,
-       "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "rotationX": 40.11,
+       "rotationY": -7.31,
+       "rotationZ": -49.61,
+       "offsetX": 0.05,
+       "offsetY": -1.11,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 2.68,
-       "rotationY": -33.9,
-       "rotationZ": -8.18
+       "rotationX": 2.1,
+       "rotationY": -36.23,
+       "rotationZ": -8.35
       },
       "ItemAnchor": {
-       "rotationX": -52.91,
-       "rotationY": 35.2,
-       "rotationZ": -50.35
+       "rotationX": -56.35,
+       "rotationY": 34.52,
+       "rotationZ": -49.06
       }
      }
     }
@@ -1861,14 +1861,14 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 32.85,
-       "rotationY": 27.77,
-       "rotationZ": -27.2
+       "rotationX": 32.08,
+       "rotationY": 30.37,
+       "rotationZ": -22.15
       },
       "LowerArmR": {
-       "rotationX": -0.06,
-       "rotationY": 3.94,
-       "rotationZ": -112.11
+       "rotationX": -0.07,
+       "rotationY": 4.94,
+       "rotationZ": -117.45
       },
       "ItemAnchor": {
        "rotationX": 0,
@@ -1876,14 +1876,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": 59.9,
-       "rotationY": -2.9,
-       "rotationZ": -87.96
+       "rotationX": 44.34,
+       "rotationY": -4.72,
+       "rotationZ": -84.93
       },
       "LowerArmL": {
-       "rotationX": 0.01,
-       "rotationY": 90.98,
-       "rotationZ": -5.95
+       "rotationX": -2.5,
+       "rotationY": 52.19,
+       "rotationZ": -3.58
       },
       "Head": {
        "rotationX": -10,
@@ -1921,22 +1921,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 38.22,
-       "rotationY": -8.94,
-       "rotationZ": -49.98,
-       "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "rotationX": 40.11,
+       "rotationY": -7.31,
+       "rotationZ": -49.61,
+       "offsetX": 0.05,
+       "offsetY": -1.11,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 2.68,
-       "rotationY": -33.9,
-       "rotationZ": -8.18
+       "rotationX": 2.1,
+       "rotationY": -36.23,
+       "rotationZ": -8.35
       },
       "ItemAnchor": {
-       "rotationX": -52.91,
-       "rotationY": 35.2,
-       "rotationZ": -50.35
+       "rotationX": -56.35,
+       "rotationY": 34.52,
+       "rotationZ": -49.06
       }
      }
     }
@@ -1959,29 +1959,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 4.31,
-       "rotationY": 39.39,
-       "rotationZ": 3.02
+       "rotationX": 1.96,
+       "rotationY": 42.61,
+       "rotationZ": 9.37
       },
       "LowerArmR": {
-       "rotationX": 5.51,
-       "rotationY": 0.28,
-       "rotationZ": -113.81
+       "rotationX": 5.34,
+       "rotationY": 0.58,
+       "rotationZ": -115.97
       },
       "ItemAnchor": {
-       "rotationX": -15.67,
-       "rotationY": 0.39,
-       "rotationZ": 3.24
+       "rotationX": -14.34,
+       "rotationY": 0.97,
+       "rotationZ": 0.79
       },
       "UpperArmL": {
-       "rotationX": 15.02,
-       "rotationY": -3.22,
-       "rotationZ": -48.17
+       "rotationX": 17.6,
+       "rotationY": 0.11,
+       "rotationZ": -50.26
       },
       "LowerArmL": {
-       "rotationX": -0.27,
-       "rotationY": 13.08,
-       "rotationZ": -27.32
+       "rotationX": -0.4,
+       "rotationY": 16.73,
+       "rotationZ": -21.23
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -2009,22 +2009,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 38.22,
-       "rotationY": -8.94,
-       "rotationZ": -49.98,
-       "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "rotationX": 40.11,
+       "rotationY": -7.31,
+       "rotationZ": -49.61,
+       "offsetX": 0.05,
+       "offsetY": -1.11,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 2.68,
-       "rotationY": -33.9,
-       "rotationZ": -8.18
+       "rotationX": 2.1,
+       "rotationY": -36.23,
+       "rotationZ": -8.35
       },
       "ItemAnchor": {
-       "rotationX": -52.91,
-       "rotationY": 35.2,
-       "rotationZ": -50.35
+       "rotationX": -56.35,
+       "rotationY": 34.52,
+       "rotationZ": -49.06
       }
      }
     }
@@ -2048,28 +2048,28 @@
      "elements": {
       "UpperArmR": {
        "rotationX": -4.81,
-       "rotationY": 50.99,
-       "rotationZ": 24
+       "rotationY": 51.72,
+       "rotationZ": 20.84
       },
       "LowerArmR": {
-       "rotationX": 29.28,
-       "rotationY": -9.55,
-       "rotationZ": -100.79
+       "rotationX": 27.81,
+       "rotationY": -7.74,
+       "rotationZ": -97.25
       },
       "ItemAnchor": {
-       "rotationX": -51.75,
-       "rotationY": 15.31,
-       "rotationZ": -17.45
+       "rotationX": -53.34,
+       "rotationY": 14.5,
+       "rotationZ": -16.24
       },
       "UpperArmL": {
-       "rotationX": 3.26,
-       "rotationY": -0.3,
-       "rotationZ": -12.7
+       "rotationX": 10.78,
+       "rotationY": 18.83,
+       "rotationZ": -30.98
       },
       "LowerArmL": {
-       "rotationX": -0.17,
-       "rotationY": 9.37,
-       "rotationZ": -36.54
+       "rotationX": -1.04,
+       "rotationY": 28.91,
+       "rotationZ": -10.55
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -2097,22 +2097,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 38.22,
-       "rotationY": -8.94,
-       "rotationZ": -49.98,
-       "offsetX": 0.04,
-       "offsetY": -1.09,
-       "offsetZ": -0.15
+       "rotationX": 40.11,
+       "rotationY": -7.31,
+       "rotationZ": -49.61,
+       "offsetX": 0.05,
+       "offsetY": -1.11,
+       "offsetZ": -0.16
       },
       "LowerArmR": {
-       "rotationX": 2.68,
-       "rotationY": -33.9,
-       "rotationZ": -8.18
+       "rotationX": 2.1,
+       "rotationY": -36.23,
+       "rotationZ": -8.35
       },
       "ItemAnchor": {
-       "rotationX": -52.91,
-       "rotationY": 35.2,
-       "rotationZ": -50.35
+       "rotationX": -56.35,
+       "rotationY": 34.52,
+       "rotationZ": -49.06
       }
      }
     }
@@ -2135,29 +2135,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 4.42,
-       "rotationY": 38.35,
-       "rotationZ": -6.04
+       "rotationX": 4.7,
+       "rotationY": 38.27,
+       "rotationZ": -9.16
       },
       "LowerArmR": {
-       "rotationX": -1.41,
-       "rotationY": 3.88,
-       "rotationZ": -110.46
+       "rotationX": -4.38,
+       "rotationY": 4.09,
+       "rotationZ": -106.38
       },
       "ItemAnchor": {
-       "rotationX": -7.12,
-       "rotationY": 1.16,
-       "rotationZ": -9.51
+       "rotationX": -9.3,
+       "rotationY": 1.26,
+       "rotationZ": -10.6
       },
       "UpperArmL": {
-       "rotationX": 2.77,
-       "rotationY": -14.19,
-       "rotationZ": -19.86
+       "rotationX": 2.87,
+       "rotationY": -11.66,
+       "rotationZ": -23.98
       },
       "LowerArmL": {
-       "rotationX": 0,
-       "rotationY": 0.28,
-       "rotationZ": -84.31
+       "rotationX": -0.02,
+       "rotationY": 1.26,
+       "rotationZ": -77.44
       },
       "Head": {
        "rotationX": 0,
@@ -2190,22 +2190,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 31.41,
-       "rotationY": -14.44,
-       "rotationZ": -51.65,
+       "rotationX": 32.3,
+       "rotationY": -13.73,
+       "rotationZ": -51.4,
        "offsetX": 0.04,
-       "offsetY": -1.09,
+       "offsetY": -1.11,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 3.88,
-       "rotationY": -28.84,
-       "rotationZ": -8.18
+       "rotationX": 3.52,
+       "rotationY": -30.42,
+       "rotationZ": -8.21
       },
       "ItemAnchor": {
-       "rotationX": -47.82,
-       "rotationY": 38.93,
-       "rotationZ": -55.45
+       "rotationX": -50.17,
+       "rotationY": 39.23,
+       "rotationZ": -55.11
       }
      }
     }
@@ -2228,14 +2228,14 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 34.84,
-       "rotationY": 21.21,
-       "rotationZ": -35.82
+       "rotationX": 34.66,
+       "rotationY": 22.52,
+       "rotationZ": -32.8
       },
       "LowerArmR": {
-       "rotationX": -0.05,
-       "rotationY": 3.29,
-       "rotationZ": -108.29
+       "rotationX": -0.06,
+       "rotationY": 4.04,
+       "rotationZ": -112.67
       },
       "ItemAnchor": {
        "rotationX": 0,
@@ -2243,14 +2243,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": 45.5,
-       "rotationY": -12.52,
-       "rotationZ": -94.3
+       "rotationX": 17.03,
+       "rotationY": -14.78,
+       "rotationZ": -96.61
       },
       "LowerArmL": {
-       "rotationX": -0.26,
-       "rotationY": 101.08,
-       "rotationZ": -10.22
+       "rotationX": -6.9,
+       "rotationY": 107.33,
+       "rotationZ": -3.99
       },
       "Head": {
        "rotationX": -10,
@@ -2288,22 +2288,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 31.41,
-       "rotationY": -14.44,
-       "rotationZ": -51.65,
+       "rotationX": 32.3,
+       "rotationY": -13.73,
+       "rotationZ": -51.4,
        "offsetX": 0.04,
-       "offsetY": -1.09,
+       "offsetY": -1.11,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 3.88,
-       "rotationY": -28.84,
-       "rotationZ": -8.18
+       "rotationX": 3.52,
+       "rotationY": -30.42,
+       "rotationZ": -8.21
       },
       "ItemAnchor": {
-       "rotationX": -47.82,
-       "rotationY": 38.93,
-       "rotationZ": -55.45
+       "rotationX": -50.17,
+       "rotationY": 39.23,
+       "rotationZ": -55.11
       }
      }
     }
@@ -2326,29 +2326,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 7.21,
-       "rotationY": 35.38,
-       "rotationZ": -8.71
+       "rotationX": 5.71,
+       "rotationY": 37.94,
+       "rotationZ": -4.5
       },
       "LowerArmR": {
-       "rotationX": 6.7,
-       "rotationY": -0.46,
-       "rotationZ": -109.71
+       "rotationX": 7.05,
+       "rotationY": -0.51,
+       "rotationZ": -111.28
       },
       "ItemAnchor": {
-       "rotationX": -16.55,
-       "rotationY": 0.56,
-       "rotationZ": 3.29
+       "rotationX": -15.49,
+       "rotationY": 1.29,
+       "rotationZ": 0.73
       },
       "UpperArmL": {
-       "rotationX": 57.73,
-       "rotationY": 15.18,
-       "rotationZ": -81.07
+       "rotationX": 15.65,
+       "rotationY": -5.56,
+       "rotationZ": -70.93
       },
       "LowerArmL": {
-       "rotationX": 0.21,
-       "rotationY": 93.74,
-       "rotationZ": -7.7
+       "rotationX": -1.71,
+       "rotationY": 100.53,
+       "rotationZ": -8.78
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -2376,22 +2376,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 31.41,
-       "rotationY": -14.44,
-       "rotationZ": -51.65,
+       "rotationX": 32.3,
+       "rotationY": -13.73,
+       "rotationZ": -51.4,
        "offsetX": 0.04,
-       "offsetY": -1.09,
+       "offsetY": -1.11,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 3.88,
-       "rotationY": -28.84,
-       "rotationZ": -8.18
+       "rotationX": 3.52,
+       "rotationY": -30.42,
+       "rotationZ": -8.21
       },
       "ItemAnchor": {
-       "rotationX": -47.82,
-       "rotationY": 38.93,
-       "rotationZ": -55.45
+       "rotationX": -50.17,
+       "rotationY": 39.23,
+       "rotationZ": -55.11
       }
      }
     }
@@ -2414,29 +2414,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": -6.35,
-       "rotationY": 53.48,
-       "rotationZ": 17.5
+       "rotationX": -6.41,
+       "rotationY": 54.25,
+       "rotationZ": 13.27
       },
       "LowerArmR": {
-       "rotationX": 29.74,
-       "rotationY": -9.33,
-       "rotationZ": -100.33
+       "rotationX": 28.99,
+       "rotationY": -7.18,
+       "rotationZ": -95.49
       },
       "ItemAnchor": {
-       "rotationX": -49.4,
-       "rotationY": 15.22,
-       "rotationZ": -17.39
+       "rotationX": -49.87,
+       "rotationY": 15.46,
+       "rotationZ": -17.8
       },
       "UpperArmL": {
-       "rotationX": 0.82,
-       "rotationY": 8.65,
-       "rotationZ": -16.15
+       "rotationX": 35.88,
+       "rotationY": 46.09,
+       "rotationZ": -62.87
       },
       "LowerArmL": {
-       "rotationX": -0.17,
-       "rotationY": 9.52,
-       "rotationZ": -36.13
+       "rotationX": -0.65,
+       "rotationY": -83.19,
+       "rotationZ": 17.1
       },
       "UpperTorso": {
        "rotationX": 0,
@@ -2464,22 +2464,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 31.41,
-       "rotationY": -14.44,
-       "rotationZ": -51.65,
+       "rotationX": 32.3,
+       "rotationY": -13.73,
+       "rotationZ": -51.4,
        "offsetX": 0.04,
-       "offsetY": -1.09,
+       "offsetY": -1.11,
        "offsetZ": -0.15
       },
       "LowerArmR": {
-       "rotationX": 3.88,
-       "rotationY": -28.84,
-       "rotationZ": -8.18
+       "rotationX": 3.52,
+       "rotationY": -30.42,
+       "rotationZ": -8.21
       },
       "ItemAnchor": {
-       "rotationX": -47.82,
-       "rotationY": 38.93,
-       "rotationZ": -55.45
+       "rotationX": -50.17,
+       "rotationY": 39.23,
+       "rotationZ": -55.11
       }
      }
     }
@@ -2502,29 +2502,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 7.43,
-       "rotationY": 32.86,
-       "rotationZ": -15.94
+       "rotationX": 7.68,
+       "rotationY": 32.52,
+       "rotationZ": -20.07
       },
       "LowerArmR": {
-       "rotationX": -0.92,
-       "rotationY": 3.12,
-       "rotationZ": -107.45
+       "rotationX": -2.96,
+       "rotationY": 2.69,
+       "rotationZ": -102.01
       },
       "ItemAnchor": {
-       "rotationX": -6.76,
-       "rotationY": 1.1,
-       "rotationZ": -8.96
+       "rotationX": -8.4,
+       "rotationY": 1.41,
+       "rotationZ": -11.44
       },
       "UpperArmL": {
-       "rotationX": 3.86,
-       "rotationY": -8.01,
-       "rotationZ": -42.01
+       "rotationX": 6.19,
+       "rotationY": -4.56,
+       "rotationZ": -51.59
       },
       "LowerArmL": {
-       "rotationX": -0.07,
-       "rotationY": 4.26,
-       "rotationZ": -58.32
+       "rotationX": -0.13,
+       "rotationY": 7.76,
+       "rotationZ": -42.04
       },
       "Head": {
        "rotationX": 0,
@@ -2557,22 +2557,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 9.35,
-       "rotationY": -28.24,
-       "rotationZ": -61.15,
+       "rotationX": 11.24,
+       "rotationY": -27.34,
+       "rotationZ": -60.21,
        "offsetX": 0.04,
-       "offsetY": -1.05,
+       "offsetY": -1.03,
        "offsetZ": -0.13
       },
       "LowerArmR": {
-       "rotationX": 5.21,
-       "rotationY": -22.3,
-       "rotationZ": -8.55
+       "rotationX": 5.34,
+       "rotationY": -21.58,
+       "rotationZ": -8.41
       },
       "ItemAnchor": {
-       "rotationX": -38.76,
-       "rotationY": 38.93,
-       "rotationZ": -59.62
+       "rotationX": -37.27,
+       "rotationY": 36.99,
+       "rotationZ": -58.67
       }
      }
     }
@@ -2595,14 +2595,14 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 23.94,
-       "rotationY": 0.37,
-       "rotationZ": -24.98
+       "rotationX": 23.83,
+       "rotationY": 1.41,
+       "rotationZ": -30.64
       },
       "LowerArmR": {
-       "rotationX": -0.08,
-       "rotationY": 5.56,
-       "rotationZ": -120.68
+       "rotationX": -0.06,
+       "rotationY": 3.92,
+       "rotationZ": -112.11
       },
       "ItemAnchor": {
        "rotationX": 0,
@@ -2610,14 +2610,14 @@
        "rotationZ": 0
       },
       "UpperArmL": {
-       "rotationX": 3.2,
-       "rotationY": -36.79,
-       "rotationZ": -45.69
+       "rotationX": 3.13,
+       "rotationY": -31.81,
+       "rotationZ": -50.15
       },
       "LowerArmL": {
-       "rotationX": 0.02,
-       "rotationY": -1.47,
-       "rotationZ": -96.5
+       "rotationX": 0,
+       "rotationY": -0.06,
+       "rotationZ": -86.65
       },
       "Head": {
        "rotationX": -4,
@@ -2650,22 +2650,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 9.35,
-       "rotationY": -28.24,
-       "rotationZ": -61.15,
+       "rotationX": 11.24,
+       "rotationY": -27.34,
+       "rotationZ": -60.21,
        "offsetX": 0.04,
-       "offsetY": -1.05,
+       "offsetY": -1.03,
        "offsetZ": -0.13
       },
       "LowerArmR": {
-       "rotationX": 5.21,
-       "rotationY": -22.3,
-       "rotationZ": -8.55
+       "rotationX": 5.34,
+       "rotationY": -21.58,
+       "rotationZ": -8.41
       },
       "ItemAnchor": {
-       "rotationX": -38.76,
-       "rotationY": 38.93,
-       "rotationZ": -59.62
+       "rotationX": -37.27,
+       "rotationY": 36.99,
+       "rotationZ": -58.67
       }
      }
     }
@@ -2688,29 +2688,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 24.58,
-       "rotationY": -10.33,
-       "rotationZ": -35.56
+       "rotationX": 24.19,
+       "rotationY": -9.18,
+       "rotationZ": -41.5
       },
       "LowerArmR": {
-       "rotationX": -0.78,
-       "rotationY": 6.54,
-       "rotationZ": -121.98
+       "rotationX": -0.75,
+       "rotationY": 4.65,
+       "rotationZ": -113.47
       },
       "ItemAnchor": {
-       "rotationX": 2.5,
-       "rotationY": -0.18,
-       "rotationZ": -0.29
+       "rotationX": 2.05,
+       "rotationY": -0.16,
+       "rotationZ": 0.03
       },
       "UpperArmL": {
-       "rotationX": -3.11,
-       "rotationY": -36.92,
-       "rotationZ": -62.83
+       "rotationX": -2.17,
+       "rotationY": -31.8,
+       "rotationZ": -67.03
       },
       "LowerArmL": {
-       "rotationX": 0.02,
-       "rotationY": -1.47,
-       "rotationZ": -96.45
+       "rotationX": 0,
+       "rotationY": -0.05,
+       "rotationZ": -86.56
       }
      }
     }
@@ -2733,22 +2733,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 9.35,
-       "rotationY": -28.24,
-       "rotationZ": -61.15,
+       "rotationX": 11.24,
+       "rotationY": -27.34,
+       "rotationZ": -60.21,
        "offsetX": 0.04,
-       "offsetY": -1.05,
+       "offsetY": -1.03,
        "offsetZ": -0.13
       },
       "LowerArmR": {
-       "rotationX": 5.21,
-       "rotationY": -22.3,
-       "rotationZ": -8.55
+       "rotationX": 5.34,
+       "rotationY": -21.58,
+       "rotationZ": -8.41
       },
       "ItemAnchor": {
-       "rotationX": -38.76,
-       "rotationY": 38.93,
-       "rotationZ": -59.62
+       "rotationX": -37.27,
+       "rotationY": 36.99,
+       "rotationZ": -58.67
       }
      }
     }
@@ -2771,19 +2771,19 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 27.64,
-       "rotationY": -28.54,
-       "rotationZ": -51.94
+       "rotationX": 26.78,
+       "rotationY": -26.97,
+       "rotationZ": -58.75
       },
       "LowerArmR": {
-       "rotationX": -5.45,
-       "rotationY": 9.48,
-       "rotationZ": -118.52
+       "rotationX": -5.74,
+       "rotationY": 6.82,
+       "rotationZ": -110.09
       },
       "ItemAnchor": {
-       "rotationX": 10.95,
-       "rotationY": -2.06,
-       "rotationZ": -5.35
+       "rotationX": 9.68,
+       "rotationY": -1.88,
+       "rotationZ": -4.45
       }
      }
     }
@@ -2806,22 +2806,22 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 9.35,
-       "rotationY": -28.24,
-       "rotationZ": -61.15,
+       "rotationX": 11.24,
+       "rotationY": -27.34,
+       "rotationZ": -60.21,
        "offsetX": 0.04,
-       "offsetY": -1.05,
+       "offsetY": -1.03,
        "offsetZ": -0.13
       },
       "LowerArmR": {
-       "rotationX": 5.21,
-       "rotationY": -22.3,
-       "rotationZ": -8.55
+       "rotationX": 5.34,
+       "rotationY": -21.58,
+       "rotationZ": -8.41
       },
       "ItemAnchor": {
-       "rotationX": -38.76,
-       "rotationY": 38.93,
-       "rotationZ": -59.62
+       "rotationX": -37.27,
+       "rotationY": 36.99,
+       "rotationZ": -58.67
       }
      }
     }
@@ -2844,29 +2844,29 @@
      "frame": 0,
      "elements": {
       "UpperArmR": {
-       "rotationX": 4.07,
-       "rotationY": 31.17,
-       "rotationZ": -12.65
+       "rotationX": 4.83,
+       "rotationY": 30.49,
+       "rotationZ": -21.81
       },
       "LowerArmR": {
-       "rotationX": 28.76,
-       "rotationY": -5.73,
-       "rotationZ": -98.78
+       "rotationX": 26.97,
+       "rotationY": -3.18,
+       "rotationZ": -93.47
       },
       "ItemAnchor": {
-       "rotationX": 9.6,
-       "rotationY": -5.87,
-       "rotationZ": -62.93
+       "rotationX": 8.47,
+       "rotationY": -4.02,
+       "rotationZ": -57.46
       },
       "UpperArmL": {
-       "rotationX": -3,
-       "rotationY": -3.44,
-       "rotationZ": -49.78
+       "rotationX": -1.58,
+       "rotationY": 1.94,
+       "rotationZ": -65.1
       },
       "LowerArmL": {
-       "rotationX": -0.03,
-       "rotationY": 1.75,
-       "rotationZ": -74.08
+       "rotationX": -0.08,
+       "rotationY": 5.07,
+       "rotationZ": -53.97
       }
      }
     }

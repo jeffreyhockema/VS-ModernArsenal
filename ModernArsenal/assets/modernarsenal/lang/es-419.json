@@ -802,5 +802,13 @@
 	"tips-on": "Consejos activados.",
 	"tips-off": "Consejos desactivados. Escribe .arsenal tips on para recuperarlos.",
 	"tips-status": "Consejos: {0}; {1} ya mostrados. .arsenal tips reset|on|off lo cambia.",
-	"bench-settings": "Ajustes"
+	"bench-settings": "Ajustes",
+	"cfg-opened": "Abriendo los ajustes de Modern Arsenal.",
+	"cfg-tab-aiming": "Apuntado",
+	"cfg-tab-viewmodel": "Modelo de vista",
+	"cfg-tab-feedback": "Indicadores",
+	"cfg-tab-hud": "HUD",
+	"cfg-tab-gore": "Gore",
+	"cfg-tab-access": "Accesibilidad",
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
 }

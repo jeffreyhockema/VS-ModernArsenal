@@ -48,6 +48,10 @@
  "opticOverlay": {
   "attachment-acog": "modernarsenal:textures/gui/acog-overlay.png"
  },
+ "opticDot": {
+  "_doc": "Emissive reticle dot at the screen centre at full ADS (the ADS pose puts the sight line on the crosshair). color rgb 0..1, sizePx = core diameter at 1080p-ish, glowPx = soft bloom diameter.",
+  "attachment-reddot": { "color": [1.0, 0.1, 0.06], "sizePx": 12, "glowPx": 64 }
+ },
  "arms": {
   "_doc": "First-person gloved arms (Firearms/Client/ViewModel/ArmsRig.cs, tools/shapepreview/arms-emu.js). Rig + mesh: tools/modelgen/gen-arms.js (config/fparms.json, shapes/entity/fparms.json). Hand targets: guns.<id>.anchors (tools/shapepreview/derive-anchors.js, re-run after model changes) and clip 'hands' tracks. shoulderR/L: eye-space shoulder [right, up, forward] blocks (moves with sway/bob); poleR/L: elbow direction hint (same axes). Poses: finger [curl1, curl2, curl3, spread], thumb [yaw (spread), pitch (towards the palm), roll, curl2] in degrees; 'base' inherits.",
   "enabled": true,

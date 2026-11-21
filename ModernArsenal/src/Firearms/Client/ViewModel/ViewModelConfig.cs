@@ -243,6 +243,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public Dictionary<string, float> OpticSightHeight = new Dictionary<string, float>();
         /// <summary>Optic attachment code -> overlay texture shown at full ADS (magnified optics whose eyepiece is a solid lens).</summary>
         public Dictionary<string, string> OpticOverlay = new Dictionary<string, string>();
+        /// <summary>Optic attachment code -> emissive reticle dot drawn at the screen centre at full ADS (does not hide the gun): [r, g, b, dotPx, glowPx].</summary>
+        public Dictionary<string, float[]> OpticDot = new Dictionary<string, float[]>();
         public Dictionary<string, VmClip> Clips = new Dictionary<string, VmClip>();
         /// <summary>First-person arms (viewmodel.json "arms").</summary>
         public VmArmsConfig Arms = new VmArmsConfig();
@@ -298,6 +300,15 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 foreach (var p in os.Properties()) OpticSightHeight[p.Name] = Num(os, p.Name, 1f);
             if (o["opticOverlay"] is JObject oo)
                 foreach (var p in oo.Properties()) { string v = Json.S(p.Value); if (v != null) OpticOverlay[p.Name] = v; }
+            if (o["opticDot"] is JObject od)
+                foreach (var p in od.Properties())
+                    if (p.Value is JObject dj)
+                    {
+                        float[] d = { 1f, 0.12f, 0.08f, 5f, 28f };
+                        if (dj["color"] is JArray ca && ca.Count >= 3) for (int i = 0; i < 3; i++) d[i] = (float)ca[i];
+                        d[3] = Num(dj, "sizePx", d[3]); d[4] = Num(dj, "glowPx", d[4]);
+                        OpticDot[p.Name] = d;
+                    }
             if (o["arms"] is JObject ao) { try { Arms.Parse(ao, Bad); } catch (Exception e) { Bad("arms", e.Message); } }
             categories = o["categories"] as JObject ?? new JObject();
             guns = o["guns"] as JObject ?? new JObject();

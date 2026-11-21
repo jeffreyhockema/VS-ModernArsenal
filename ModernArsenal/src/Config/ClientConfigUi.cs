@@ -57,7 +57,7 @@ namespace ModernArsenal.Config
                 case "open":
                     dialog ??= new GuiDialogClientConfig(api);
                     dialog.TryOpen();
-                    return TextCommandResult.Success();
+                    return TextCommandResult.Success(Lang.Get("modernarsenal:cfg-opened"));
                 case "reload":
                     ArsenalClientConfig.Load(api);
                     dialog?.Refresh();
@@ -124,6 +124,18 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.BulletHoles), 0, 0, 0),
         };
 
+        // tab sections (keys of Rows); each tab lays its rows out in two columns
+        private static readonly (string title, string[] keys)[] Sections =
+        {
+            ("cfg-tab-aiming", new[] { nameof(ArsenalClientConfig.AdsToggle), nameof(ArsenalClientConfig.AdsSensitivityMult), nameof(ArsenalClientConfig.AdsSensitivityExponent), nameof(ArsenalClientConfig.AdsZoomStrength), nameof(ArsenalClientConfig.ScopeZoomAlways) }),
+            ("cfg-tab-viewmodel", new[] { nameof(ArsenalClientConfig.ViewModelBob), nameof(ArsenalClientConfig.ViewModelSway), nameof(ArsenalClientConfig.ViewModelFov), nameof(ArsenalClientConfig.KeepFpHands) }),
+            ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.WeaponVolume) }),
+            ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground) }),
+            ("cfg-tab-gore", new[] { nameof(ArsenalClientConfig.GoreLevel), nameof(ArsenalClientConfig.BloodOnGun), nameof(ArsenalClientConfig.MaxDecalsClient), nameof(ArsenalClientConfig.DecalLifetimeClient), nameof(ArsenalClientConfig.GoreLodDistance), nameof(ArsenalClientConfig.ShowWoundsOnPlayers), nameof(ArsenalClientConfig.BulletHoles) }),
+            ("cfg-tab-access", new[] { nameof(ArsenalClientConfig.MuzzleFlashIntensity), nameof(ArsenalClientConfig.FlashMaxOpacity), nameof(ArsenalClientConfig.ReducedFlash) }),
+        };
+        private static int selectedTab;
+
         public override string ToggleKeyCombinationCode => null;
         public override bool PrefersUngrabbedMouse => true;
 
@@ -140,27 +152,42 @@ namespace ModernArsenal.Config
             if (IsOpened()) Compose();
         }
 
+        private void OnTabClicked(int index)
+        {
+            selectedTab = index;
+            Compose();
+        }
+
         private static string L(string key) => Lang.Get(ArsenalIds.ModId + ":" + key);
 
         private void Compose()
         {
-            const double colW = 400, rowH = 34;
-            int perCol = (Rows.Length + 1) / 2;
+            const double colW = 380, rowH = 34;
+            var sec = Sections[Math.Min(selectedTab, Sections.Length - 1)];
+            var rows = new System.Collections.Generic.List<(string key, float min, float max, float step)>();
+            foreach (string k in sec.keys) foreach (var r0 in Rows) if (r0.key == k) rows.Add(r0);
+            int perCol = (rows.Count + 1) / 2;
             ElementBounds dlg = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterMiddle);
             ElementBounds bg = ElementStdBounds.DialogBackground().WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
             var children = new System.Collections.Generic.List<ElementBounds>();
+
+            var tabs = new GuiTab[Sections.Length];
+            for (int i = 0; i < tabs.Length; i++) tabs[i] = new GuiTab { Name = L(Sections[i].title), DataInt = i };
+            ElementBounds tabBounds = ElementBounds.Fixed(0, 36, colW * 2 + 20, 28);
+            children.Add(tabBounds);
+
             GuiComposer c = capi.Gui.CreateCompo("modernarsenal-clientcfg", dlg)
                 .AddShadedDialogBG(bg)
                 .AddDialogTitleBar(L("cfg-title"), () => TryClose())
-                .BeginChildElements(bg);
+                .BeginChildElements(bg)
+                .AddHorizontalTabs(tabs, tabBounds, OnTabClicked, CairoFont.WhiteSmallText().WithFontSize(14), CairoFont.WhiteSmallText().WithFontSize(14).WithColor(GuiStyle.ActiveButtonTextColor), "tabs");
 
             CairoFont font = CairoFont.WhiteSmallText();
-            for (int i = 0; i < Rows.Length; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                var r = Rows[i];
-                FieldInfo f = ArsenalClientConfig.FindKey(r.key);
-                double x = (i / perCol) * (colW + 20), y = 40 + (i % perCol) * rowH;
+                var r = rows[i];
+                double x = (i / perCol) * (colW + 20), y = 84 + (i % perCol) * rowH;
                 string label = L(r.key);
                 if (r.step == 0)
                 {
@@ -179,15 +206,16 @@ namespace ModernArsenal.Config
                      .AddSlider(v => { ArsenalClientConfig.Set(capi, key, (v * step).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)); return true; }, sb, "sl-" + key);
                 }
             }
-            ElementBounds note = ElementBounds.Fixed(0, 50 + perCol * rowH, colW * 2 + 20, 40);
+            ElementBounds note = ElementBounds.Fixed(0, 104 + perCol * rowH, colW * 2 + 20, 40);
             children.Add(note);
             c.AddStaticText(L("cfg-reset-hint"), CairoFont.WhiteDetailText(), note);
             bg.WithChildren(children.ToArray());
             SingleComposer = c.EndChildElements().Compose();
+            SingleComposer.GetHorizontalTabs("tabs").SetValue(selectedTab, false);
 
-            for (int i = 0; i < Rows.Length; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                var r = Rows[i];
+                var r = rows[i];
                 FieldInfo f = ArsenalClientConfig.FindKey(r.key);
                 object v = f.GetValue(ArsenalClientConfig.Current);
                 if (r.step == 0) SingleComposer.GetSwitch("sw-" + r.key)?.SetValue((bool)v);

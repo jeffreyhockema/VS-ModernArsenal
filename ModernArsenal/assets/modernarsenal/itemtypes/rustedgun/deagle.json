@@ -114,9 +114,9 @@
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.159,
-			"y": -0.291,
-			"z": -0.758
+			"x": -0.119,
+			"y": -0.218,
+			"z": -0.568
 		},
 		"rotation": {
 			"x": -163.13,
@@ -128,7 +128,7 @@
 			"y": 0.192,
 			"z": 0.5
 		},
-		"scale": 0.66
+		"scale": 0.88
 	},
 	"groundTransform": {
 		"translation": {

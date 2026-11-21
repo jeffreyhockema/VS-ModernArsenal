@@ -60,7 +60,7 @@ namespace ModernArsenal.Gunsmith
             ElementBounds gunLabel = ElementBounds.Fixed(0, 30, 60, 16);
             ElementBounds gunSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 48, 1, 1);
             ElementBounds attSlots = ElementStdBounds.SlotGrid(EnumDialogArea.None, 80, 48, 4, 1);
-            ElementBounds kitLabel = ElementBounds.Fixed(0, 140, 60, 16);
+            ElementBounds kitLabel = ElementBounds.Fixed(0, 140, 200, 16);
             ElementBounds kitSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 158, 1, 1);
             ElementBounds repairBtn = ElementBounds.Fixed(80, 164, 150, 30);
             ElementBounds hint = ElementBounds.Fixed(80, 202, 240, 40);

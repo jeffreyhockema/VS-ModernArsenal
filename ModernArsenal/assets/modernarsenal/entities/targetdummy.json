@@ -21,13 +21,15 @@
 		"behaviors": [
 			{ "code": "repulseagents", "movable": false },
 			{ "code": "controlledphysics", "stepHeight": 1.1251 },
-			{ "code": "interpolateposition" }
+			{ "code": "interpolateposition" },
+			{ "code": "magore" }
 		]
 	},
 	"server": {
 		"behaviors": [
 			{ "code": "repulseagents", "movable": false },
-			{ "code": "controlledphysics", "stepHeight": 1.1251 }
+			{ "code": "controlledphysics", "stepHeight": 1.1251 },
+			{ "code": "magore" }
 		]
 	},
 	"sounds": {}
