@@ -1,6 +1,6 @@
 # Modern Arsenal Sounds
 
-All sounds except `explosive/tinnitus` are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12. Full attribution and per-file edits: `ModernArsenal/assets/modernarsenal/sounds/CREDITS.md`.
+All sounds except `explosive/tinnitus` are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12. Full attribution and per-file edits: `ModernArsenal/CREDITS-SOUNDS.md`.
 
 `tools/soundgen/gen.js` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless `--overwrite-sourced` is passed.
 

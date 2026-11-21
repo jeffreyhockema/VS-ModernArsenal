@@ -51,6 +51,14 @@ if ($IncludePdb) {
 }
 $assets = Join-Path $projDir "assets"
 if (Test-Path $assets) { Copy-Item $assets (Join-Path $stage "assets") -Recurse }
+# Licence + credits ship at the zip root (never inside assets/*/sounds: VS decodes every file there as Ogg).
+foreach ($f in @((Join-Path $projDir "CREDITS-SOUNDS.md"), (Join-Path $root "LICENSE"), (Join-Path $root "LICENSE-CONTENT"))) {
+    if (Test-Path $f) { Copy-Item $f $stage }
+}
+# Guard: anything but .ogg under a sounds folder breaks VS's async sound loader for the whole mod.
+$badSound = Get-ChildItem (Join-Path $stage "assets") -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match '\\sounds\\' -and $_.Extension -ne '.ogg' }
+if ($badSound) { throw "Non-.ogg files under a sounds folder (VS would try to decode them): $($badSound.FullName -join ', ')" }
 
 $zipPath = Join-Path $distDir "${modid}_$version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }

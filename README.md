@@ -169,7 +169,7 @@ Build, tooling, asset generators, transforms and the test menu are documented in
 <!-- SOUND-CREDITS-START -->
 ## Sound credits
 
-All sounds are edited real recordings (CC0 / CC BY) except `explosive/tinnitus.ogg` (synthesized sine tone). Per-file source, author, license and the edits made are in [CREDITS.md](ModernArsenal/assets/modernarsenal/sounds/CREDITS.md) (also shipped inside the mod). Rebuild with `node tools/soundsrc/process.js` (downloads via `tools/soundsrc/fetch.sh`).
+All sounds are edited real recordings (CC0 / CC BY) except `explosive/tinnitus.ogg` (synthesized sine tone). Per-file source, author, license and the edits made are in [CREDITS.md](ModernArsenal/CREDITS-SOUNDS.md) (also shipped inside the mod). Rebuild with `node tools/soundsrc/process.js` (downloads via `tools/soundsrc/fetch.sh`).
 
 | Ref | Source | Author | License | Used for |
 |---|---|---|---|---|

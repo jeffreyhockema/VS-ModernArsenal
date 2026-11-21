@@ -64,10 +64,14 @@ function write(R, S, LIC, OUT) {
     c += `- Modifications: ${r.m.layers.map((x, i) => `clip ${i + 1}: ${x}`).join(' | ')}. Then: ${r.m.general}.\n\n`;
   }
   c += `### explosive/tinnitus.ogg\n- Synthesized (sine tone) by \`tools/soundgen/gen.js\`; no third-party material.\n`;
-  fs.writeFileSync(path.join(OUT, 'CREDITS.md'), c);
+  // NOT inside assets/.../sounds/: VS's sound loader decodes EVERY asset under sounds/ as Ogg, and a .md there
+  // crashes the async LoadSounds thread (csogg.Page.serialno NRE) so later sounds never load. Ship it at the mod root.
+  const extraPath = path.join(__dirname, 'credits-extra.md');
+  if (fs.existsSync(extraPath)) c += '\n' + fs.readFileSync(extraPath, 'utf8').replace(/^<!--[\s\S]*?-->\s*/, '');
+  fs.writeFileSync(path.join(ROOT, 'ModernArsenal', 'CREDITS-SOUNDS.md'), c);
 
   // ---------- README section ----------
-  let rd = `## Sound credits\n\nAll sounds are edited real recordings (CC0 / CC BY) except \`explosive/tinnitus.ogg\` (synthesized sine tone). Per-file source, author, license and the edits made are in [CREDITS.md](ModernArsenal/assets/modernarsenal/sounds/CREDITS.md) (also shipped inside the mod). Rebuild with \`node tools/soundsrc/process.js\` (downloads via \`tools/soundsrc/fetch.sh\`).\n\n| Ref | Source | Author | License | Used for |\n|---|---|---|---|---|\n`;
+  let rd = `## Sound credits\n\nAll sounds are edited real recordings (CC0 / CC BY) except \`explosive/tinnitus.ogg\` (synthesized sine tone). Per-file source, author, license and the edits made are in [CREDITS-SOUNDS.md](ModernArsenal/CREDITS-SOUNDS.md) (also shipped inside the mod). Rebuild with \`node tools/soundsrc/process.js\` (downloads via \`tools/soundsrc/fetch.sh\`).\n\n| Ref | Source | Author | License | Used for |\n|---|---|---|---|---|\n`;
   const usage = new Map();
   rows.forEach(r => r.used.forEach(u => { if (!usage.has(u.p.n)) usage.set(u.p.n, new Set()); usage.get(u.p.n).add(r.rc.out); }));
   const brief = set => { const a = [...set]; return a.length > 6 ? a.slice(0, 6).join(', ') + `, ... (${a.length} files)` : a.join(', '); };
