@@ -1,0 +1,47 @@
+{
+  "default": "blood",
+  "materials": {
+    "blood": { "fluid": [120, 8, 10], "fluidDark": [60, 2, 4], "mist": true, "splatSet": "splat-blood", "woundSet": "flesh", "chunkSet": "flesh" },
+    "ichor": { "fluid": [28, 20, 34], "fluidDark": [10, 6, 14], "glint": [90, 230, 255], "glintChance": 0.25, "mist": true,
+               "splatSet": "splat-ichor", "woundSet": "ichor", "chunkSet": "ichor", "hitSound": "modernarsenal:sounds/gore/ichor-hit" },
+    "oil":   { "fluid": [22, 19, 14], "fluidDark": [8, 7, 5], "sparks": true, "debris": "scrap", "mist": false,
+               "splatSet": "splat-oil", "woundSet": "metal", "chunkSet": "scrap", "hitSound": "modernarsenal:sounds/gore/metal-hit" },
+    "wood":  { "fluid": null, "debris": "splinters", "dismember": false, "trail": false, "splats": false, "mist": false,
+               "woundSet": "hole-wood", "hitSound": "modernarsenal:sounds/gore/wood-hit" },
+    "juice": { "fluid": [200, 40, 55], "fluidDark": [120, 20, 30], "dismember": false, "splatSet": "splat-juice" },
+    "gel":   { "fluid": [230, 215, 170], "fluidDark": [180, 160, 110], "dismember": false, "splatSet": "splat-gel" },
+    "none":  { "fluid": null, "dismember": false, "trail": false, "splats": false, "mist": false, "debris": "chips" }
+  },
+  "entities": [
+    { "match": "modernarsenal:targetdummy", "material": "wood" },
+    { "match": "game:drifter-*", "material": "ichor" },
+    { "match": "game:shiver-*", "material": "ichor" },
+    { "match": "game:bowtorn-*", "material": "ichor" },
+    { "match": "game:bell-*", "material": "ichor", "noDismember": true },
+    { "match": "game:locust-*", "material": "oil" },
+    { "match": "game:mechhelper*", "material": "oil", "noDismember": true },
+    { "match": "game:eidolon*", "material": "none", "noDismember": true },
+    { "match": "game:erel*", "material": "none", "noDismember": true },
+    { "match": "game:thunderlord*", "material": "none", "noDismember": true },
+    { "match": "game:fish-*", "ignore": true },
+    { "match": "game:butterfly-*", "ignore": true },
+    { "match": "game:bee*", "ignore": true },
+    { "match": "game:player", "material": "blood" }
+  ],
+  "blocks": {
+    "Stone":  { "hole": "hole-stone", "particles": "chips" },  "Ore": { "hole": "hole-stone", "particles": "chips" },
+    "Brick":  { "hole": "hole-stone", "particles": "chips" },  "Ceramic": { "hole": "hole-stone", "particles": "chips" },
+    "Mantle": { "hole": "hole-stone", "particles": "chips" },
+    "Wood":   { "hole": "hole-wood",  "particles": "splinters" },
+    "Soil":   { "hole": "hole-dirt",  "particles": "dirt", "holeScale": 0.8 },  "Gravel": { "hole": "hole-dirt", "particles": "dirt" },
+    "Sand":   { "hole": "hole-dirt",  "particles": "dirt", "holeScale": 0.6 },
+    "Snow":   { "hole": "hole-snow",  "particles": "snow", "holeScale": 0.7 },  "Ice": { "hole": "hole-ice", "particles": "glass" },
+    "Metal":  { "hole": "hole-metal", "particles": "sparks" },
+    "Glass":  { "hole": "hole-glass", "particles": "glass", "acceptsSplats": true },
+    "Cloth":  { "hole": "hole-cloth", "particles": "dust" },
+    "Leaves": { "hole": null, "particles": "leaves", "acceptsSplats": false },
+    "Plant":  { "hole": null, "particles": "leaves", "acceptsSplats": false },
+    "Liquid": { "hole": null, "particles": "splash", "acceptsSplats": false },
+    "Other":  { "hole": "hole-stone", "particles": "dust" }
+  }
+}

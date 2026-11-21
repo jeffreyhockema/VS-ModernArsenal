@@ -66,6 +66,21 @@ namespace ModernArsenal.Config
         /// <summary>Grey overlay (60 %) with a longer, gentler fade instead of pure white.</summary>
         public bool ReducedFlash = false;
 
+        // ---- gore (damage visuals; the server config can only cap these, never raise them, see docs/GORE_ARCHITECTURE.md section 7)
+        /// <summary>0 = off (no blood, no wounds, no severed parts), 1 = reduced, 2 = full.</summary>
+        public int GoreLevel = 2;
+        /// <summary>Blood flecks on the first-person gun and the scope lens after a point-blank kill (needs GoreLevel 2).</summary>
+        public bool BloodOnGun = true;
+        /// <summary>Your own cap of decals (splats, wounds, bullet holes) shown at once.</summary>
+        public int MaxDecalsClient = 200;
+        /// <summary>Seconds a decal stays before it fades (the server value is the ceiling).</summary>
+        public float DecalLifetimeClient = 60f;
+        /// <summary>Gore effects and wounds are skipped beyond this distance (blocks).</summary>
+        public float GoreLodDistance = 64f;
+        public bool ShowWoundsOnPlayers = true;
+        /// <summary>Bullet holes and scorch marks on blocks (not gore: also shown at GoreLevel 0).</summary>
+        public bool BulletHoles = true;
+
         // ------------------------------------------------------------------ runtime
 
         /// <summary>The active settings; never null (defaults until <see cref="Load"/> ran or when the file is unreadable).</summary>
@@ -91,6 +106,10 @@ namespace ModernArsenal.Config
             HudOffsetY = GameMath.Clamp(HudOffsetY, -2000, 2000);
             HudScale = GameMath.Clamp(HudScale, 0.6f, 2f);
             FlashMaxOpacity = GameMath.Clamp(FlashMaxOpacity, 0.05f, 1f);
+            GoreLevel = GameMath.Clamp(GoreLevel, 0, 2);
+            MaxDecalsClient = GameMath.Clamp(MaxDecalsClient, 0, 2000);
+            DecalLifetimeClient = GameMath.Clamp(DecalLifetimeClient, 1f, 3600f);
+            GoreLodDistance = GameMath.Clamp(GoreLodDistance, 8f, 256f);
         }
 
         private static string PathOf(ICoreClientAPI capi) => Path.Combine(GamePaths.ModConfig, FileName);

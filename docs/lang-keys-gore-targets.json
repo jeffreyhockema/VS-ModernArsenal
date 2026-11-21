@@ -1,0 +1,22 @@
+{
+  "handbook-targets-title": "Modern Arsenal: Targets",
+  "handbook-targets-text": "<strong>Steel plate</strong><br>A silhouette plate on a stand. Every hit rings and swings the plate on its hinge and leaves a lead mark; hits that carry enough punch (.50 BMG, slugs, rockets) knock it down. It stands itself up again after a few seconds, or right-click it to stand it up and repaint it. Craft it from 2 steel plates, an iron ingot and iron nails.<br><br><strong>Ballistic gel</strong><br>A block of gel that shows what a round does: pistol and rifle rounds leave a clean hole, heavy rounds (7.62x51, .50, slugs, buckshot at point-blank range) and explosions burst it. Craft it from 2 animal fat and 2 resin.<br><br><strong>Melon</strong><br>Stand-in for a head. It bursts after a few hits, or in one go from heavy rounds. Available from the test menu.<br><br><strong>Target dummy</strong><br>Hits leave bullet holes in the wooden dummy and splinters fly. Right-click it with an empty hand to patch the holes.<br>",
+  "target-help-reset": "Stand up and repaint",
+  "target-help-patch": "Patch up",
+  "testmenu-btn-steel": "Steel plate",
+  "testmenu-btn-gel": "Ballistic gel",
+  "testmenu-btn-melon": "Melon",
+  "testmenu-hint-targets": "Targets: click gives a stack; place them and shoot. The dummy: right-click with an empty hand patches its bullet holes.",
+  "block-steeltarget-north": "Steel Plate Target",
+  "blockdesc-steeltarget-north": "A silhouette plate that rings, swings and topples when shot.",
+  "block-steeltarget-east": "Steel Plate Target",
+  "blockdesc-steeltarget-east": "A silhouette plate that rings, swings and topples when shot.",
+  "block-steeltarget-south": "Steel Plate Target",
+  "blockdesc-steeltarget-south": "A silhouette plate that rings, swings and topples when shot.",
+  "block-steeltarget-west": "Steel Plate Target",
+  "blockdesc-steeltarget-west": "A silhouette plate that rings, swings and topples when shot.",
+  "block-geltarget": "Ballistic Gel",
+  "blockdesc-geltarget": "A block of gel. Holes for small rounds, bursts for big ones.",
+  "block-melontarget": "Melon Target",
+  "blockdesc-melontarget": "A melon on a block. Bursts when shot."
+}

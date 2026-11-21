@@ -1,0 +1,51 @@
+{
+  "_comment": "Mechanical: legs break off as scrap (material oil, chunk set scrap).",
+  "entities": [],
+  "shapes": [
+    "game:entity/lore/locust/locust-bronze",
+    "game:entity/lore/locust/locust-corrupt"
+  ],
+  "parts": [
+    {
+      "code": "leg1L",
+      "root": "leg 1 L",
+      "kind": "limb",
+      "harvestShare": 0.05
+    },
+    {
+      "code": "leg2L",
+      "root": "leg 2 L",
+      "kind": "limb",
+      "harvestShare": 0.05
+    },
+    {
+      "code": "leg3L",
+      "root": "leg 3 L",
+      "kind": "limb",
+      "harvestShare": 0.05
+    },
+    {
+      "code": "leg1R",
+      "root": "leg 1 R",
+      "kind": "limb",
+      "harvestShare": 0.05
+    },
+    {
+      "code": "leg2R",
+      "root": "leg 2 R",
+      "kind": "limb",
+      "harvestShare": 0.05
+    },
+    {
+      "code": "leg3R",
+      "root": "leg 3 R",
+      "kind": "limb",
+      "harvestShare": 0.05
+    }
+  ],
+  "torso": [
+    "body",
+    "abdomen"
+  ],
+  "gibChunks": 3
+}

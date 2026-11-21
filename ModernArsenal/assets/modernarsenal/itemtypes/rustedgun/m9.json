@@ -95,7 +95,7 @@
 			}
 		}
 	],
-	"heldTpIdleAnimation": "holdinglanternrighthand",
+	"heldTpIdleAnimation": "ma-hold-pistol",
 	"guiTransform": {
 		"translation": {
 			"x": 0,
@@ -116,14 +116,14 @@
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.233,
-			"y": -0.299,
-			"z": -0.777
+			"x": -0.154,
+			"y": -0.298,
+			"z": -0.758
 		},
 		"rotation": {
-			"x": 175.71,
-			"y": 172.23,
-			"z": 89.92
+			"x": -163.13,
+			"y": 179.4,
+			"z": 61.54
 		},
 		"origin": {
 			"x": 0.101,

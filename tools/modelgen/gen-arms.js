@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+// First-person arm rig (CoD-style gloved arms for the custom view model). Pure Node, deterministic.
+// Usage: node tools/modelgen/gen-arms.js
+// Writes:
+//   ModernArsenal/assets/modernarsenal/shapes/entity/fparms.json  - the RIGHT arm, every bone laid out separately ("exploded":
+//       no two bones overlap, so the z-fight check only sees real faces). The left arm is the same mesh mirrored (Z) at runtime.
+//   ModernArsenal/assets/modernarsenal/config/fparms.json        - the rig: per bone its parent, layout pivot (where the bone's
+//       origin sits in the shape), joint (bone origin in the parent's bone-local frame, fingers only; the arm chain is placed by
+//       IK), segment length; per element the bone, the tint channel (sleeve / cuff / skin / none) and the outfit variant
+//       (sleeve = long sleeves, bare = short sleeves / sleeveless, all).
+// Read by Firearms/Client/ViewModel/ArmsRig.cs and tools/shapepreview/viewmodel-emu.js.
+// Units: shape units, 32 u = 1 m (the guns' convention), rendered with the gun's view-model scale (0.5 = true size).
+// Bone frame: X = distal (towards the fingertips), Y = dorsal (back of the hand / outside of the arm), Z = X x Y, so on this
+// RIGHT arm the thumb is on -Z. Fingers flex about -Z (X turns towards -Y, the palm).
+'use strict';
+const fs = require('fs'), path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const A = path.join(ROOT, 'ModernArsenal/assets/modernarsenal');
+const SHAPE = path.join(A, 'shapes/entity/fparms.json');
+const RIG = path.join(A, 'config/fparms.json');
+const r3 = v => Math.round(v * 1000) / 1000;
+
+// ------------------------------------------------------------------ dimensions (shape units)
+const L_UPPER = 9.6, L_FORE = 8.6;           // shoulder->elbow 30 cm, elbow->wrist 27 cm
+// finger segments [proximal, middle, distal], width (Z), thickness (Y)
+const FINGERS = {
+  index: { seg: [1.42, 0.84, 0.68], w: 0.56, h: 0.54, joint: [3.2, 0.03, -0.95] },
+  middle: { seg: [1.55, 0.92, 0.72], w: 0.56, h: 0.54, joint: [3.3, 0.03, -0.31] },
+  ring: { seg: [1.46, 0.86, 0.68], w: 0.53, h: 0.51, joint: [3.22, 0.01, 0.31] },
+  pinky: { seg: [1.12, 0.66, 0.58], w: 0.46, h: 0.46, joint: [3.0, -0.03, 0.86] },
+};
+const THUMB = { seg: [1.5, 1.12], w: 0.68, h: 0.62, joint: [0.72, -0.14, -1.22] };
+
+// ------------------------------------------------------------------ builder
+const elements = [], rigElems = [], bones = [];
+let seed = 1;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+function uv(w, h) {
+  w = Math.max(0.25, Math.min(31.5, w)); h = Math.max(0.25, Math.min(31.5, h));
+  const u = Math.floor(rnd() * (32 - w) * 4) / 4, v = Math.floor(rnd() * (32 - h) * 4) / 4;
+  return [r3(u), r3(v), r3(u + w), r3(v + h)];
+}
+/**
+ * One cuboid of bone `bone` in BONE-LOCAL coordinates (from/to); it is written to the shape at the bone's layout pivot.
+ * tex: texture key for every face, or { all, down, up, ... } per face. tint: sleeve | cuff | skin | none. variant: all | sleeve | bare.
+ */
+function box(bone, name, from, to, tex, tint = 'none', variant = 'all') {
+  const b = bones.find(q => q.name === bone);
+  const f = from.map((v, i) => r3(v + b.layout[i])), t = to.map((v, i) => r3(v + b.layout[i]));
+  const dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
+  const T = typeof tex === 'string' ? { all: tex } : tex;
+  const face = (k, w, h) => ({ texture: '#' + (T[k] || T.all), uv: uv(w, h) });
+  const nm = bone + '_' + name;
+  if (elements.some(e => e.name === nm)) throw new Error('duplicate element ' + nm);
+  elements.push({ name: nm, from: f, to: t, faces: {
+    north: face('north', dx, dy), east: face('east', dz, dy), south: face('south', dx, dy),
+    west: face('west', dz, dy), up: face('up', dx, dz), down: face('down', dx, dz) } });
+  rigElems.push({ name: nm, bone, tint, variant });
+}
+function bone(name, parent, layout, joint, len, alias) { bones.push({ name, parent, layout, joint: joint || null, len: len || 0, alias: alias || null }); }
+
+// ------------------------------------------------------------------ bones (layout: exploded along X / rows along Z)
+bone('upper', null, [0, 0, 0], null, L_UPPER);
+bone('fore', 'upper', [14, 0, 0], null, L_FORE);
+// bare-arm variants (short sleeves) live in alias bones: own layout spot, same matrix as their twin at runtime
+bone('upperB', null, [0, 0, 8], null, L_UPPER, 'upper');
+bone('foreB', 'upper', [14, 0, 8], null, L_FORE, 'fore');
+bone('hand', 'fore', [26, 0, 0], null, 0);
+bone('thumb1', 'hand', [32, 0, -6], THUMB.joint, THUMB.seg[0]);
+bone('thumb2', 'thumb1', [35, 0, -6], [THUMB.seg[0], 0, 0], THUMB.seg[1]);
+let row = -3;
+for (const [fn, F] of Object.entries(FINGERS)) {
+  bone(fn + '1', 'hand', [32, 0, row], F.joint, F.seg[0]);
+  bone(fn + '2', fn + '1', [35, 0, row], [F.seg[0], 0, 0], F.seg[1]);
+  bone(fn + '3', fn + '2', [37.5, 0, row], [F.seg[1], 0, 0], F.seg[2]);
+  row += 2.5;
+}
+
+// ------------------------------------------------------------------ upper arm
+box('upper', 'sleeve', [-1.5, -1.55, -1.6], [10.3, 1.55, 1.6], 'sleeve', 'sleeve', 'sleeve');
+box('upper', 'fold', [7.5, -1.65, -1.7], [8.7, 1.65, 1.7], 'sleeve', 'sleeve', 'sleeve');
+box('upper', 'patch', [2.4, -1.1, 1.6], [5.6, 1.1, 1.7], 'patch', 'none', 'sleeve');
+box('upperB', 'bare', [-1.2, -1.3, -1.3], [10.1, 1.3, 1.3], 'skin', 'skin', 'bare');
+box('upperB', 'short', [-1.5, -1.6, -1.65], [3.6, 1.6, 1.65], 'sleeve', 'sleeve', 'bare');
+box('upperB', 'shortcuff', [3.2, -1.7, -1.75], [4.0, 1.7, 1.75], 'sleeve-cuff', 'cuff', 'bare');
+
+// ------------------------------------------------------------------ forearm (x 0 = elbow, 8.6 = wrist)
+box('fore', 'elbow', [-0.9, -1.38, -1.45], [3.1, 1.38, 1.45], 'sleeve', 'sleeve', 'sleeve');
+box('fore', 'mid', [3.1, -1.2, -1.3], [6.1, 1.2, 1.3], 'sleeve', 'sleeve', 'sleeve');
+box('fore', 'fold', [4.5, -1.27, -1.37], [5.3, 1.27, 1.37], 'sleeve', 'sleeve', 'sleeve');
+box('fore', 'cuff', [5.9, -1.3, -1.4], [6.75, 1.3, 1.4], 'sleeve-cuff', 'cuff', 'sleeve');
+box('fore', 'wrist', [6.6, -0.66, -0.92], [7.6, 0.66, 0.92], 'skin', 'skin', 'sleeve');
+box('foreB', 'elbow', [-0.9, -1.15, -1.25], [3.1, 1.15, 1.25], 'skin', 'skin', 'bare');
+box('foreB', 'mid', [3.1, -0.9, -1.08], [6.4, 0.9, 1.08], 'skin', 'skin', 'bare');
+box('foreB', 'wrist', [6.3, -0.68, -0.94], [7.6, 0.68, 0.94], 'skin', 'skin', 'bare');
+box('fore', 'gauntlet', [7.25, -0.78, -1.06], [8.75, 0.78, 1.06], 'glove-cuff');
+box('fore', 'strap', [7.45, 0.78, -0.88], [8.35, 0.9, 0.7], 'knuckle');
+box('fore', 'tab', [8.05, -0.36, 1.06], [8.55, 0.36, 1.16], 'knuckle');
+
+// ------------------------------------------------------------------ hand (x 0 = wrist, ~3.3 = knuckles)
+box('hand', 'wrist', [-0.6, -0.55, -1.03], [0.5, 0.53, 0.99], 'glove-cuff');
+box('hand', 'palm', [-0.15, -0.44, -1.25], [3.35, 0.42, 1.2], { all: 'glove', down: 'glove-palm' });
+box('hand', 'backpad', [0.5, 0.42, -1.0], [2.4, 0.53, 0.95], 'glove-pad');
+box('hand', 'knuckles', [2.55, 0.42, -1.2], [3.3, 0.64, 1.14], 'knuckle');
+box('hand', 'thenar', [0.05, -0.6, -1.52], [2.0, 0.22, -0.98], { all: 'glove', down: 'glove-palm' });
+box('hand', 'heel', [0.05, -0.57, 0.82], [1.7, 0.18, 1.28], { all: 'glove', down: 'glove-palm' });
+
+// ------------------------------------------------------------------ fingers (each segment from its own joint)
+const PALM = { all: 'glove', down: 'glove-palm' };
+for (const [fn, F] of Object.entries(FINGERS)) {
+  for (let s = 0; s < 3; s++) {
+    const len = F.seg[s], w = F.w - 0.035 * s, h = F.h - 0.04 * s;
+    box(fn + (s + 1), 'seg', [-0.14, -h / 2, -w / 2], [len + (s < 2 ? 0.08 : 0), h / 2, w / 2], PALM);
+    if (s === 0) box(fn + '1', 'pad', [0.22, h / 2, -w / 2 + 0.06], [Math.min(1.05, len - 0.15), h / 2 + 0.1, w / 2 - 0.06], 'knuckle');
+    if (s === 2) box(fn + '3', 'tip', [len - 0.3, -h / 2 - 0.05, -w / 2 + 0.04], [len - 0.02, h / 2 - 0.12, w / 2 - 0.04], 'glove-palm');
+  }
+}
+for (let s = 0; s < 2; s++) {
+  const len = THUMB.seg[s], w = THUMB.w - 0.05 * s, h = THUMB.h - 0.05 * s;
+  box('thumb' + (s + 1), 'seg', [-0.2, -h / 2, -w / 2], [len + (s < 1 ? 0.08 : 0), h / 2, w / 2], PALM);
+  if (s === 1) box('thumb2', 'tip', [len - 0.32, -h / 2 - 0.05, -w / 2 + 0.05], [len - 0.02, h / 2 - 0.12, w / 2 - 0.05], 'glove-palm');
+  else box('thumb1', 'pad', [0.25, h / 2, -w / 2 + 0.08], [1.1, h / 2 + 0.1, w / 2 - 0.08], 'knuckle');
+}
+
+// ------------------------------------------------------------------ write
+const shape = {
+  editor: { allAngles: false },
+  textureWidth: 32, textureHeight: 32,
+  textures: Object.fromEntries(['glove', 'glove-palm', 'knuckle', 'glove-pad', 'glove-cuff', 'sleeve', 'sleeve-cuff', 'skin', 'patch']
+    .map(k => [k, 'modernarsenal:entity/fparms/' + k])),
+  elements,
+};
+const rig = {
+  _doc: 'Generated by tools/modelgen/gen-arms.js (do not edit). First-person arm rig: the shape is the RIGHT arm with every bone laid out apart; ' +
+    'alias = drawn with the matrix of that bone (variant twins), layout = bone origin in the shape, joint = bone origin in the parent bone frame (fingers; the arm chain is placed by IK), len = segment length. ' +
+    'Shape units (32 u = 1 m). Bone frame: X distal, Y dorsal, Z = X x Y (thumb on -Z). Elements: tint channel and outfit variant.',
+  shape: 'modernarsenal:shapes/entity/fparms.json',
+  upperLen: L_UPPER, foreLen: L_FORE,
+  bones: bones.map(b => ({ name: b.name, parent: b.parent, layout: b.layout.map(r3), joint: b.joint && b.joint.map(r3), len: r3(b.len), alias: b.alias })),
+  elements: rigElems,
+};
+fs.mkdirSync(path.dirname(SHAPE), { recursive: true });
+fs.writeFileSync(SHAPE, JSON.stringify(shape, null, 1) + '\n');
+fs.writeFileSync(RIG, JSON.stringify(rig, null, 1) + '\n');
+
+// ------------------------------------------------------------------ checks: per-bone connectivity (AABB touch, like conn.js)
+const byBone = {};
+for (const e of rigElems) (byBone[e.bone] = byBone[e.bone] || []).push(elements.find(q => q.name === e.name));
+let bad = 0;
+for (const [b, es] of Object.entries(byBone)) {
+  for (const variant of ['sleeve', 'bare']) {
+    const list = es.filter(e => { const v = rigElems.find(q => q.name === e.name).variant; return v === 'all' || v === variant; });
+    const par = list.map((_, i) => i), find = i => par[i] === i ? i : (par[i] = find(par[i]));
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      let ok = true; for (let k = 0; k < 3; k++) if (list[i].from[k] > list[j].to[k] + 0.02 || list[j].from[k] > list[i].to[k] + 0.02) ok = false;
+      if (ok) par[find(i)] = find(j);
+    }
+    const comps = new Set(list.map((_, i) => find(i))).size;
+    if (comps > 1) { bad++; console.log('bone', b, variant, 'has', comps, 'components'); }
+  }
+}
+console.log('wrote', path.relative(ROOT, SHAPE), elements.length, 'elements,', bones.length, 'bones;', path.relative(ROOT, RIG), bad ? '' : '(every bone connected)');

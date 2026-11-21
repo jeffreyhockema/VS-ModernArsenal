@@ -76,7 +76,7 @@
 			}
 		}
 	],
-	"heldTpIdleAnimation": "holdinglanternrighthand",
+	"heldTpIdleAnimation": "ma-hold-smg",
 	"guiTransform": {
 		"translation": {
 			"x": 0,
@@ -102,9 +102,9 @@
 			"z": -1
 		},
 		"rotation": {
-			"x": 176.72,
-			"y": 172.2,
-			"z": 90.06
+			"x": -139.72,
+			"y": -168.54,
+			"z": 47.29
 		},
 		"origin": {
 			"x": 0.55,

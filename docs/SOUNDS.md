@@ -144,3 +144,7 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | P27 | Boom Pack 1 | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://opengameart.org/content/boom-pack-1 |
 | P28 | Grenade pin pull.flac | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/CGEffex/sounds/93837/ |
 | P29 | Rocket Flight Loop | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/qubodup/sounds/171106/ |
+
+## Gore sounds (`sounds/gore/`)
+
+Synthesized by `tools/gore/gen-sounds.js` (no third-party material; the sourced `weapon/impact-flesh*` stay in use elsewhere). Numbered variants, referenced without the number (`SoundUtil`): `flesh-hit` (4), `flesh-heavy` (3), `headshot-burst` (2), `sever` (2), `gib-splat` (3), `gib-land` (3), `ichor-hit` (3), `metal-hit` (3), `wood-hit` (3), `wood-splinter` (2), `steel-ding` (3, inharmonic plate modes), `steel-topple` (2), `gel-burst` (2), `melon-burst` (2), `drip` (3). Replace any file in place with a real recording if wanted.

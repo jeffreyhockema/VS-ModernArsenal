@@ -18,6 +18,7 @@ param(
     [int]$TimeoutMinutes = 60,
     [string]$World = "autoshot",
     [string]$VintageStoryPath = "G:\Games\Vintagestory",
+    [string]$BuildTag = "visual",   # own obj/bin dirs (obj/<tag>, bin/<tag>) so parallel agents never collide
     [switch]$SkipBuild,
     [switch]$PackOnly,
     [switch]$Cleanup
@@ -35,9 +36,9 @@ if ($Cleanup) {
 if (-not $ShotList -and -not $PackOnly) { throw "-ShotList is required" }
 
 # ---- build + package (own dirs)
-$out = Join-Path $proj "bin\visual"
+$out = Join-Path $proj ("bin\" + $BuildTag)
 if (-not $SkipBuild) {
-    & "C:\Program Files\dotnet\dotnet.exe" build (Join-Path $proj "ModernArsenal.csproj") -c Release "-p:BaseIntermediateOutputPath=obj/visual/" "-p:OutputPath=bin/visual/" "-p:VintageStoryPath=$VintageStoryPath" --nologo -v q
+    & "C:\Program Files\dotnet\dotnet.exe" build (Join-Path $proj "ModernArsenal.csproj") -c Release "-p:BaseIntermediateOutputPath=obj/$BuildTag/" "-p:OutputPath=bin/$BuildTag/" "-p:VintageStoryPath=$VintageStoryPath" --nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "build failed" }
 }
 $mods = Join-Path $DataPath "Mods"

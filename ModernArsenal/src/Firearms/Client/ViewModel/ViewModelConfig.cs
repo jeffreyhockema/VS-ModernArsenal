@@ -161,6 +161,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmEvent[] Events = Array.Empty<VmEvent>();
         /// <summary>Optional own duration in seconds (clips not driven by a gameplay timer, e.g. inspect); 0 = caller decides.</summary>
         public float Duration;
+        /// <summary>First-person arms: hand target tracks (clip "hands": { "L": [...], "R": [...] }); null = the hand stays at its rest grip.</summary>
+        public VmHandKey[] HandsL, HandsR;
+        /// <summary>"hold": true = the clip stays on its last frame until stopped (grenade cook).</summary>
+        public bool Hold;
 
         public VmTrack TrackFor(string part)
         {
@@ -199,6 +203,12 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public Dictionary<string, string[]> Parts = new Dictionary<string, string[]>();
         public Dictionary<string, string> Parents = new Dictionary<string, string>();
         public Dictionary<string, float[]> Pivots = new Dictionary<string, float[]>();
+        /// <summary>First-person arms: hand anchors (derived by tools/shapepreview/derive-anchors.js), by name (gripR, gripL, gripLfg, mag, charge...).</summary>
+        public Dictionary<string, VmAnchor> Anchors = new Dictionary<string, VmAnchor>();
+        /// <summary>Anchor the left hand rests on (null = gripL, or gripLfg with a foregrip mounted).</summary>
+        public string LeftRest;
+        /// <summary>Resolved arm settings of this gun's category (arms.categories.&lt;cat&gt; over arms).</summary>
+        public VmArmsCat Arms = new VmArmsCat();
 
         public string ClipName(string role) => Clips.TryGetValue(role, out string n) ? n : null;
 
@@ -234,6 +244,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// <summary>Optic attachment code -> overlay texture shown at full ADS (magnified optics whose eyepiece is a solid lens).</summary>
         public Dictionary<string, string> OpticOverlay = new Dictionary<string, string>();
         public Dictionary<string, VmClip> Clips = new Dictionary<string, VmClip>();
+        /// <summary>First-person arms (viewmodel.json "arms").</summary>
+        public VmArmsConfig Arms = new VmArmsConfig();
 
         private JObject categories = new JObject(), guns = new JObject();
         private ILogger log;
@@ -286,6 +298,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 foreach (var p in os.Properties()) OpticSightHeight[p.Name] = Num(os, p.Name, 1f);
             if (o["opticOverlay"] is JObject oo)
                 foreach (var p in oo.Properties()) { string v = Json.S(p.Value); if (v != null) OpticOverlay[p.Name] = v; }
+            if (o["arms"] is JObject ao) { try { Arms.Parse(ao, Bad); } catch (Exception e) { Bad("arms", e.Message); } }
             categories = o["categories"] as JObject ?? new JObject();
             guns = o["guns"] as JObject ?? new JObject();
             if (o["clips"] is JObject clips)
@@ -320,7 +333,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         private static VmClip ParseClip(string name, JObject o)
         {
-            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f) };
+            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f), Hold = o["hold"]?.Type == JTokenType.Boolean && (bool)o["hold"] };
             if (o["parts"] is JObject parts)
             {
                 var names = new List<string>();
@@ -328,6 +341,11 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 foreach (var p in parts.Properties()) { names.Add(p.Name); tracks.Add(VmTrack.Parse(p.Value)); }
                 c.PartNames = names.ToArray();
                 c.PartTracks = tracks.ToArray();
+            }
+            if (o["hands"] is JObject hands)
+            {
+                c.HandsL = VmHandKey.ParseTrack(hands["L"]);
+                c.HandsR = VmHandKey.ParseTrack(hands["R"]);
             }
             if (o["events"] is JArray ev)
             {
@@ -342,6 +360,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmClip Clip(string name) => name != null && Clips.TryGetValue(name, out VmClip c) ? c : null;
 
         /// <summary>Merged settings for a gun (category defaults, then guns.&lt;id&gt; overrides). Cached; .mavm edits the cached object.</summary>
+        /// <summary>Merged settings for a non-gun view-model item (grenades): guns.&lt;id&gt; over categories.&lt;category&gt;.</summary>
+        public VmGunConfig ForId(string id, string category)
+        {
+            if (gunCache.TryGetValue(id, out VmGunConfig g)) return g;
+            g = new VmGunConfig { GunId = id, Category = category };
+            try { Apply(g, categories[category] as JObject ?? new JObject()); } catch (Exception e) { Bad("categories." + category, e.Message); }
+            try { Apply(g, guns[id] as JObject ?? new JObject()); } catch (Exception e) { Bad("guns." + id, e.Message); }
+            g.Arms = Arms.ForCategory(category);
+            gunCache[id] = g;
+            return g;
+        }
+
         public VmGunConfig For(FirearmProps props)
         {
             string id = props?.GunId ?? "unknown";
@@ -351,6 +381,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             JObject gun = guns[id] as JObject ?? new JObject();
             try { Apply(g, cat); } catch (Exception e) { Bad("categories." + g.Category, e.Message); }
             try { Apply(g, gun); } catch (Exception e) { Bad("guns." + id, e.Message); }
+            g.Arms = Arms.ForCategory(g.Category);
             gunCache[id] = g;
             return g;
         }
@@ -388,6 +419,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 foreach (var p in par.Properties()) { string v = Json.S(p.Value); if (v != null) g.Parents[p.Name] = v; }
             if (o["pivots"] is JObject piv)
                 foreach (var p in piv.Properties()) { float[] v = Vec(p.Value); if (v != null) g.Pivots[p.Name] = v; }
+            if (o["anchors"] is JObject an)
+                foreach (var p in an.Properties()) { VmAnchor a = VmAnchor.Parse(p.Value as JObject); if (a != null) g.Anchors[p.Name] = a; }
+            g.LeftRest = Json.S(o["leftRest"]) ?? g.LeftRest;
         }
 
         private static float[] Vec(JToken t) => Json.Vec(t);

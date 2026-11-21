@@ -37,6 +37,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private readonly Vec4f lightOut = new Vec4f(1, 1, 1, 1);
         private readonly Vec4f tint = new Vec4f(1, 1, 1, 1);
         private float minLight;
+        private OutfitSampler outfit;
+        private readonly GrenadeViewModel grenade;
         private bool haveLight;
         private int errors;
         private long lastErrLog = -100000;
@@ -57,16 +59,20 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             this.fc = fc;
             Disabled = false;
             capi.Event.RegisterRenderer(this, EnumRenderStage.Opaque, "modernarsenal-viewmodel");
+            try { grenade = fc.VmAnim.Cfg != null ? new GrenadeViewModel(capi, fc.VmAnim.Cfg) : null; }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Grenade view model not available: {0}", e.Message); grenade = null; }
         }
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
         {
             if (Disabled) return;
             FlashPulse = Math.Max(0f, FlashPulse - dt / 0.07f);
-            if (!fc.ViewModelActive || fc.HideHeldGun) return; // scope overlay up at full ADS: no gun
             if (capi.HideGuis && !(VmDebug.Enabled && VmDebug.DrawWithHiddenGui)) return;
-            ViewModelAnimator a = fc.VmAnim;
-            VmMeshSet set = fc.VmSet;
+            ViewModelAnimator a;
+            VmMeshSet set;
+            if (fc.ViewModelActive && !fc.HideHeldGun) { a = fc.VmAnim; set = fc.VmSet; }   // scope overlay up at full ADS: no gun
+            else if (grenade != null && GrenadeViewModel.Active && !fc.ViewModelActive) { a = grenade.Anim; set = grenade.Set; }
+            else return;
             if (set?.Body == null || !a.HasPose) return;
 
             IRenderAPI rapi = capi.Render;
@@ -121,9 +127,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
                 rapi.GlDisableCullFace();
                 cullOff = true;
-                Draw(prog, set.Body, a.GunMat);
-                for (int i = 0; i < a.PartCount; i++)
-                    if (!a.PartHidden[i] && set.PartRefs[i] != null) Draw(prog, set.PartRefs[i], a.PartMats[i]);
+                if (!a.GunHidden)
+                {
+                    Draw(prog, set.Body, a.GunMat);
+                    for (int i = 0; i < a.PartCount; i++)
+                        if (!a.PartHidden[i] && set.PartRefs[i] != null) Draw(prog, set.PartRefs[i], a.PartMats[i]);
+                }
+                DrawArms(prog, a);
                 errors = 0;
             }
             catch (Exception e)
@@ -191,6 +201,31 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             }
         }
 
+        /// <summary>
+        /// True when the first-person gloved arms are drawn: the rig is posed, viewmodel.json arms.enabled, and the vanilla FP hands are
+        /// hidden (the player's KeepFpHands option keeps the vanilla hands instead and switches our arms off).
+        /// </summary>
+        public static bool ArmsVisible { get; private set; }
+
+        private void DrawArms(IShaderProgram prog, ViewModelAnimator a)
+        {
+            ArmsSolver arms = a.Arms;
+            ArmsVisible = arms != null && arms.Active && !Config.ArsenalClientConfig.Current.KeepFpHands && capi.Settings.Bool["hideFpHands"];
+            if (!ArmsVisible) return;
+            outfit ??= new OutfitSampler(capi);
+            ArmsOutfit o = outfit.Get(a.Cfg.Arms, capi.ElapsedMilliseconds / 1000.0);
+            MultiTextureMeshRef[] refs = ArmsMeshes.Get(capi, arms.Rig, o);
+            if (refs == null) { ArmsVisible = false; return; }
+            float ex = Pick(VmDebug.LightExposure, a.Cfg?.LightExposure ?? 1f) * a.Cfg.Arms.Exposure;
+            tint.Set(ex, ex, ex, 1f);
+            prog.Uniform("rgbaTint", tint);
+            for (int h = 0; h < 2; h++)
+            {
+                float[][] mats = arms.Mats[h];
+                for (int b = 0; b < refs.Length; b++) if (refs[b] != null) Draw(prog, refs[b], mats[b]);
+            }
+        }
+
         private void Draw(IShaderProgram prog, MultiTextureMeshRef mesh, float[] eyeMat)
         {
             Mat4f.Mul(model, invView, eyeMat);
@@ -200,6 +235,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         public void Dispose()
         {
+            grenade?.Dispose();
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Opaque);
         }
     }

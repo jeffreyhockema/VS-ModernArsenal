@@ -86,6 +86,8 @@ namespace ModernArsenal.Firearms.Server
             }
 
             var exclude = new HashSet<long>();
+            // gore system (damage visuals): null (no work, no allocation) when nobody listens
+            Gore.Shared.GoreShotContext gore = Gore.Fx.ShotGoreContext.Begin(sapi, player, stats, origin);
 
             // Block traces first; the entity candidates are then gathered ONCE for the whole shot (all pellets, all penetration steps).
             var traces = new BlockTraceResult[dirs.Length];
@@ -114,6 +116,7 @@ namespace ModernArsenal.Firearms.Server
                 EntitySelection first = null;
                 double firstDist = maxDist;
                 int hits = 1 + Math.Max(0, stats.Penetration);   // hollow points never penetrate (stats.Penetration is 0 for them)
+                int entHits = 0;
                 for (int k = 0; k < hits; k++)
                 {
                     EntitySelection esel = ShotTracer.TraceEntity(world, origin, dir, maxDist, shooter.EntityId, exclude, candidates);
@@ -138,6 +141,8 @@ namespace ModernArsenal.Firearms.Server
                     }
                     a.Damage += dmg;
                     a.Head |= head;
+                    entHits++;
+                    if (gore != null) Gore.Fx.ShotGoreContext.Pellet(gore, target, esel, hit, dir, head, k, dist, i, dmg);
                 }
 
                 if (first != null)
@@ -150,6 +155,8 @@ namespace ModernArsenal.Firearms.Server
                     outcome.Ends[i] = bt.End;
                     outcome.Types[i] = bt.BlockSel != null ? ShotHitType.Block : ShotHitType.None;
                 }
+
+                if (gore != null && bt.BlockSel != null && entHits < hits) Gore.Fx.ShotGoreContext.Block(gore, bt, dir, i);
 
                 if (bt.Glass != null)
                 {
@@ -188,7 +195,9 @@ namespace ModernArsenal.Firearms.Server
                     };
 
                     bool wasAlive = target.Alive;
-                    if (target.ReceiveDamage(src, dmg))
+                    bool accepted = target.ReceiveDamage(src, dmg);
+                    if (gore != null) Gore.Fx.ShotGoreContext.Result(gore, target, dmg, accepted, wasAlive);
+                    if (accepted)
                     {
                         outcome.AnyHit = true;
                         outcome.AnyHeadshot |= a.Head;
@@ -200,6 +209,14 @@ namespace ModernArsenal.Firearms.Server
                 {
                     SafeRun.Warn(sapi.Logger, "damage:" + target?.Code, "Damage to " + target?.Code + " failed (shot continues)", e);
                 }
+            }
+
+            // --- gore: corpse pass (dead bodies on the rays, they never stop the round), then one hand-off to the gore system
+            if (gore != null)
+            {
+                try { Gore.Fx.ShotGoreContext.CorpsePass(world, gore, origin, dirs, outcome, shooter.EntityId); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-corpses", "Gore corpse pass failed", e); }
+                Gore.Shared.GoreServerHooks.Shot(gore);
             }
 
             // --- glass

@@ -31,6 +31,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// <summary>Lighting overrides for A/B shots (NaN = use config/viewmodel.json "lighting").</summary>
         public static float LightShadow = float.NaN, LightExposure = float.NaN, LightMin = float.NaN;
 
+        // ---- grenade view model (GrenadeViewModel): the clip the harness asked for ("grenade-cook", "grenade-throw"), null = none
+        public static string ClipRequest;
+        public static float ClipRequestSeconds = 1f;
+
         public static void ResetAll()
         {
             ForceInWorld = false;
@@ -41,6 +45,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Kick = float.NaN;
             DrawWithHiddenGui = false;
             LightShadow = LightExposure = LightMin = float.NaN;
+            ClipRequest = null;
         }
     }
 }

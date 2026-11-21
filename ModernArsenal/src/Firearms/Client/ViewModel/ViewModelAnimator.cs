@@ -68,6 +68,14 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public int PartCount { get; private set; }
         public float Fov { get; private set; } = 54f;
         public bool HasPose { get; private set; }
+        /// <summary>The clip's gun track hides the item itself this frame ("hide" keys; a thrown grenade). Arms are still drawn.</summary>
+        public bool GunHidden { get; private set; }
+        /// <summary>First-person gloved arms (null when the rig failed to load). Bone matrices are valid while Arms.Active.</summary>
+        public ArmsSolver Arms { get; private set; }
+        /// <summary>Eye-space motion transform of this frame (sway, bob, breathing, landing dip): the arms' shoulders ride on it.</summary>
+        public readonly float[] MotionMat = Mat4f.Create();
+        private float lastDt = 1f / 60f;
+        private float sprintVis;
 
         // ---- scratch
         private readonly float[] tmp = Mat4f.Create();
@@ -83,6 +91,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         {
             this.capi = capi;
             Cfg = cfg;
+            try { ArmsRig rig = ArmsRig.Load(capi); Arms = rig != null ? new ArmsSolver(rig) : null; }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] First-person arms rig (config/fparms.json) not loaded, arms disabled: {0}", e.Message); Arms = null; }
         }
 
         /// <summary>New gun in hand: reset everything and start the raise (draw) motion.</summary>
@@ -107,6 +117,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             havePrev = false;
             raise = 1f;
             HasPose = false;
+            Arms?.Reset();
             Legacy.Reset();
         }
 
@@ -140,6 +151,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 return;
             }
             if (clip != null) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; }
+            Arms?.ClipChanged();
             clip = c;
             clipRole = role;
             clipStart = now;
@@ -177,7 +189,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         public void StopClip()
         {
-            if (clip != null) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; }
+            if (clip != null) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; Arms?.ClipChanged(); }
             clip = null;
             clipRole = null;
             clipLegacyPending = false;
@@ -263,6 +275,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public void Update(float dt, EntityPlayer ent, float adsT, bool sprinting)
         {
             now += dt;
+            lastDt = dt;
             Legacy.Update(dt);
             if (Cfg == null || gun == null || ent == null) return;
             VmMotion m = Cfg.Motion;
@@ -284,9 +297,11 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     if (ev.T > clipLastT && ev.T <= tc) PlaySound(gun.SoundPath(ev.Sound));
                 if (clipLegacyPending && clipLegacyAt <= tc) { clipLegacyPending = false; PlaySound(clipLegacy); }
                 clipLastT = tc;
-                if (t >= 1f)
+                if (t >= 1f && clip.Hold) { clipStart = now - clipDur; t = 1f; }
+                if (t >= 1f && !clip.Hold)
                 {
                     if (ReloadClipActive) reloadEndedAt = now;
+                    Arms?.ClipChanged();
                     clip = null;
                     clipRole = null;
                     curPx = curPy = curPz = curRx = curRy = curRz = 0f;
@@ -299,6 +314,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             // ---- blends
             bool sprintPose = sprinting && !ReloadClipActive && clipRole != "unjam" && adsT < 0.05f;
             sprintW = Approach(sprintW, sprintPose ? 1f : 0f, dt * m.SprintRate);
+            sprintVis = sprintW;
             bool sneak = VmDebug.Enabled && VmDebug.Crouch.HasValue ? VmDebug.Crouch.Value : ent.Controls.Sneak;
             crouchW = Approach(crouchW, sneak ? 1f : 0f, dt * 6f);
             raise = Approach(raise, 1f, dt / Math.Max(0.01f, m.RaiseSeconds));
@@ -400,10 +416,12 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 arx += g.ShellPose.Rot[0] * s; ary += g.ShellPose.Rot[1] * s; arz += g.ShellPose.Rot[2] * s;
             }
             float ct = 0f;
+            GunHidden = false;
             if (clip != null)
             {
                 ct = GameMath.Clamp((float)((now - clipStart) / clipDur), 0f, 1f);
-                clip.Gun.Sample(ct, out curPx, out curPy, out curPz, out curRx, out curRy, out curRz, out _);
+                clip.Gun.Sample(ct, out curPx, out curPy, out curPz, out curRx, out curRy, out curRz, out bool gunHide);
+                GunHidden = gunHide;
                 ax += curPx; ay += curPy; az += curPz; arx += curRx; ary += curRy; arz += curRz;
             }
             if (blendW > 0f)
@@ -425,6 +443,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             float mpx = swayX + bs * m.BobX * bobK;
             float mpy = swayY + b2 * m.BobY * 0.5f * bobK - Math.Abs(bs) * m.BobY * 0.5f * bobK + br * m.BreathY * breathK + land;
             float myaw = swayYaw, mpitch = swayPitch + br2 * m.BreathPitch * breathK, mroll = swayRoll + bs * m.BobRoll * bobK;
+
+            // ---- motion transform alone (the arms' shoulders ride on it)
+            Mat4f.Identity(MotionMat);
+            Mat4f.Translate(MotionMat, MotionMat, mpx, mpy, 0f);
+            Mat4f.RotateY(MotionMat, MotionMat, myaw * D2R);
+            Mat4f.RotateX(MotionMat, MotionMat, mpitch * D2R);
+            Mat4f.RotateZ(MotionMat, MotionMat, mroll * D2R);
 
             // ---- matrix (see class doc)
             float[] M = GunMat;
@@ -506,6 +531,17 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             float userFov = Config.ArsenalClientConfig.Current.ViewModelFov, fk = userFov > 1f && Cfg.Fov > 1f ? userFov / Cfg.Fov : 1f;
             Fov = Lerp(Cfg.Fov * fk, Cfg.AdsFov * fk, adsE);
             HasPose = true;
+
+            // ---- first-person arms (hands on the anchors / clip hand tracks, IK from the shoulders)
+            if (Arms != null)
+            {
+                var fr = new ArmsSolver.Frame
+                {
+                    Gun = g, Cfg = Cfg.Arms, Set = set, GunMat = M, MotionMat = MotionMat, PartMats = PartMats, PartCount = n,
+                    Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Dt = lastDt, Foregrip = set.Foregrip,
+                };
+                Arms.Solve(ref fr);
+            }
         }
 
         private void MapClipTracks(VmMeshSet set)

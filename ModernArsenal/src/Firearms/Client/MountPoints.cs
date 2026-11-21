@@ -128,7 +128,16 @@ namespace ModernArsenal.Firearms.Client
                 }
                 rt *= FpFovScale; uo *= FpFovScale;
             }
-            else pitch = Math.PI; // third-person arms do not follow the pitch
+            else
+            {
+                // Third person: the frame is the aim pose at level pitch; the upper torso (with the shouldered gun) bends with the
+                // look pitch about its own pivot below the eye (TpAimFollow), so rotate about that pivot, then use a level basis.
+                double bend = TpAimFollow.BendDeg(pitch) * GameMath.DEG2RAD;
+                double du = uo - TpAimFollow.PivotUp, df = fw - TpAimFollow.PivotFwd, c = Math.Cos(bend), s = Math.Sin(bend);
+                fw = TpAimFollow.PivotFwd + df * c + du * s;
+                uo = TpAimFollow.PivotUp - df * s + du * c;
+                pitch = Math.PI;
+            }
             Vec3d f = AimMath.Forward(pitch, yaw);
             Vec3d r = AimMath.Right(yaw);
             Vec3d u = AimMath.Cross(r, f);

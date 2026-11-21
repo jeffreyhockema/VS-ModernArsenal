@@ -1,0 +1,79 @@
+{
+	"code": "geltarget",
+	"class": "MABlockFruitTarget",
+	"entityClass": "MABEFruitTarget",
+	"attributes": {
+		"handbook": {
+			"groupBy": [
+				"geltarget-*"
+			]
+		},
+		"kind": "gel",
+		"hits": 24,
+		"goreHole": "hole-gel",
+		"goreMaterial": "gel"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"blockmaterial": "Other",
+	"lightAbsorption": 0,
+	"sidesolid": {
+		"all": false
+	},
+	"sideopaque": {
+		"all": false
+	},
+	"replaceable": 300,
+	"resistance": 1,
+	"maxStackSize": 16,
+	"shape": {
+		"base": "modernarsenal:block/target/geltarget"
+	},
+	"textures": {
+		"gel": {
+			"base": "block/target/gel"
+		}
+	},
+	"renderpass": "Transparent",
+	"collisionbox": {
+		"x1": 0.0625,
+		"y1": 0,
+		"z1": 0.0625,
+		"x2": 0.9375,
+		"y2": 0.875,
+		"z2": 0.9375
+	},
+	"selectionbox": {
+		"x1": 0.0625,
+		"y1": 0,
+		"z1": 0.0625,
+		"x2": 0.9375,
+		"y2": 0.875,
+		"z2": 0.9375
+	},
+	"sounds": {
+		"place": "game:block/plant",
+		"break": "game:block/plant",
+		"hit": "game:block/plant",
+		"walk": "game:walk/grass"
+	},
+	"guiTransform": {
+		"rotation": {
+			"x": -22,
+			"y": -45,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.4,
+			"z": 0.5
+		},
+		"scale": 1.15
+	}
+}

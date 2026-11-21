@@ -54,9 +54,7 @@ namespace ModernArsenal.Firearms.Server
 
         // --- movement stats currently applied (only re-set on change, Stats.Set is replicated)
         public bool Ads;
-        /// <summary>Third-person aim animation currently started for this player (null = none).</summary>
-        public string AimAnim;
-        /// <summary>Hold animation currently kept running by the server (FirearmServer.SetHoldAnimation).</summary>
+        /// <summary>Pose animation (hold / aim / sprint / reload, TpPose) currently kept running by the server (FirearmServer.SetHoldAnimation).</summary>
         public string HoldAnim;
         public float AppliedAdsMod;
         public float AppliedHeldMod;

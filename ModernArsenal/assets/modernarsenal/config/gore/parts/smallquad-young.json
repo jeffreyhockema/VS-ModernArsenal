@@ -1,0 +1,49 @@
+{
+  "_comment": "Young hyenas (single body element).",
+  "entities": [],
+  "shapes": [
+    "game:entity/animal/mammal/hyena/spotted-baby"
+  ],
+  "parts": [
+    {
+      "code": "head",
+      "root": "head",
+      "kind": "head",
+      "harvestShare": 0.08
+    },
+    {
+      "code": "legFL",
+      "root": "L front leg",
+      "kind": "limb",
+      "harvestShare": 0.07
+    },
+    {
+      "code": "legFR",
+      "root": "R front leg",
+      "kind": "limb",
+      "harvestShare": 0.07
+    },
+    {
+      "code": "legHL",
+      "root": "L back leg",
+      "kind": "limb",
+      "harvestShare": 0.07
+    },
+    {
+      "code": "legHR",
+      "root": "R back leg",
+      "kind": "limb",
+      "harvestShare": 0.07
+    },
+    {
+      "code": "tail",
+      "root": "tail",
+      "kind": "tail",
+      "harvestShare": 0.02
+    }
+  ],
+  "torso": [
+    "body"
+  ],
+  "gibChunks": 2
+}

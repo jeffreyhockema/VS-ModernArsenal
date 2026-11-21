@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "FR,RF",
+	"ingredients": {
+		"F": {
+			"type": "item",
+			"code": "game:fat"
+		},
+		"R": {
+			"type": "item",
+			"code": "game:resin"
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "block",
+		"code": "modernarsenal:geltarget",
+		"quantity": 1
+	}
+}

@@ -57,6 +57,9 @@ namespace ModernArsenal.Config
         /// <summary>Scales every rusted-loot chance (0 = none, 1 = default, 2 = twice as likely).</summary>
         public float RustedGunLootMult = 1f;
 
+        /// <summary>Damage visuals (blood, wounds, dismemberment, gibs). Server flags gate what the server does; each client can only show less. See docs/GORE_ARCHITECTURE.md section 7.</summary>
+        public ModernArsenal.Gore.Shared.GoreServerConfig Gore = new ModernArsenal.Gore.Shared.GoreServerConfig();
+
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;
@@ -106,6 +109,7 @@ namespace ModernArsenal.Config
         public ArsenalConfig Sanitize()
         {
             if (DisabledGuns == null) DisabledGuns = new List<string>();
+            Gore = (Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
             if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
             if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;
             var fixedOv = new Dictionary<string, Dictionary<string, float>>(StringComparer.OrdinalIgnoreCase);

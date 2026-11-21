@@ -120,6 +120,14 @@ namespace ModernArsenal.Shared
         public string HoldAnimation = "holdinglanternrighthand";
 
         /// <summary>
+        /// Third-person pose animations besides <see cref="HoldAnimation"/> (JSON <c>aimAnimation</c>, <c>sprintAnimation</c>,
+        /// <c>reloadAnimation</c>; generated per category by tools/tppose/gen-tppose.js, null = keep the hold pose). Selected by
+        /// <see cref="ModernArsenal.Firearms.TpPose"/> on both sides: aim while aiming or shortly after a shot, sprint while sprinting,
+        /// reload while reloading / clearing a jam. They all share the gun's tpHandTransform (the gun is rigid in the right hand).
+        /// </summary>
+        public string AimAnimation, SprintAnimation, ReloadAnimation;
+
+        /// <summary>
         /// Tactical (not empty) magazine reloads take ReloadTime x this (JSON <c>tacticalReloadMult</c>, default 0.8): the view model
         /// skips the charge, so the server shortens the reload to match. Empty reloads, shell reloads and single-round launchers use 1.
         /// </summary>
@@ -242,6 +250,9 @@ namespace ModernArsenal.Shared
             p.HoldAnimation = j["holdAnimation"].AsString(p.HoldAnimation);
             p.TacticalReloadMult = GameMathClamp(j["tacticalReloadMult"].AsFloat(p.TacticalReloadMult), 0.3f, 1f);
             if (string.IsNullOrWhiteSpace(p.HoldAnimation)) p.HoldAnimation = null;
+            p.AimAnimation = NullIfBlank(j["aimAnimation"].AsString(null));
+            p.SprintAnimation = NullIfBlank(j["sprintAnimation"].AsString(null));
+            p.ReloadAnimation = NullIfBlank(j["reloadAnimation"].AsString(null));
 
             JsonObject vm = j["viewModel"];
             if (vm != null && vm.Exists)
@@ -255,6 +266,8 @@ namespace ModernArsenal.Shared
 
             return p;
         }
+
+        private static string NullIfBlank(string v) => string.IsNullOrWhiteSpace(v) ? null : v;
 
         private static float GameMathClamp(float v, float lo, float hi) => v < lo ? lo : v > hi ? hi : v;
 

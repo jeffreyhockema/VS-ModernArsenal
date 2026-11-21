@@ -1,0 +1,89 @@
+using System;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Client
+{
+    /// <summary>
+    /// Third person: a player holding a gun bends the upper torso (and with it the shouldered gun, the arms and the head) with
+    /// the look pitch, so the barrel follows the aim line; vanilla only tilts the head. The local player's body also turns with
+    /// the camera at once while a gun is held (vanilla lets it lag up to 69 degrees when standing still), so the shouldered gun
+    /// points where the player looks. Other players' body yaw is synced from their own client, so they look the same.
+    ///
+    /// Done by wrapping the entity's head controller (AnimationManager.HeadController, called every frame right before the
+    /// animator): the wrapped vanilla controller runs first, then the torso pitch offset (ElementPose.degOffZ, reset by the
+    /// vanilla controller each frame) is added. Vanilla re-creates the controller when the player re-tesselates (clothes, skin),
+    /// so <see cref="Ensure"/> re-wraps it whenever needed. Only the third-person animation manager is wrapped: first person is
+    /// unaffected.
+    /// </summary>
+    public sealed class TpAimFollow : IHeadController
+    {
+        /// <summary>Fraction of the look pitch the torso follows (1 = the barrel stays on the aim line).</summary>
+        public const float Follow = 1f;
+        /// <summary>Clamp of the torso bend, degrees.</summary>
+        public const float MaxDeg = 65f;
+        /// <summary>UpperTorso pivot relative to the eye (blocks: up, forward); MountPoints rotates third-person FX about it.</summary>
+        public const double PivotUp = -0.45, PivotFwd = 0.016;
+
+        private readonly IHeadController inner;
+        private readonly EntityPlayer entity;
+        private readonly IAnimationManager am;
+        private readonly ICoreClientAPI capi;
+
+        private TpAimFollow(IHeadController inner, EntityPlayer entity, IAnimationManager am, ICoreClientAPI capi)
+        {
+            this.inner = inner; this.entity = entity; this.am = am; this.capi = capi;
+        }
+
+        public float YawOffset { get => inner.YawOffset; set => inner.YawOffset = value; }
+        public float PitchOffset { get => inner.PitchOffset; set => inner.PitchOffset = value; }
+
+        /// <summary>Torso bend (degrees, + = down) for a pose at look pitch <paramref name="pitch"/> (radians, PI = level).</summary>
+        public static double BendDeg(double pitch) => GameMath.Clamp((pitch - Math.PI) * GameMath.RAD2DEG * Follow, -MaxDeg, MaxDeg);
+
+        public void OnFrame(float dt)
+        {
+            inner.OnFrame(dt);
+            try { Apply(); }
+            catch (Exception e) { SafeRun.Warn(capi.Logger, "client.tpaim", "Third-person aim follow failed", e); }
+        }
+
+        private void Apply()
+        {
+            if (!HoldsGun(entity) || !entity.Alive || entity.MountedOn != null) return;
+            if (am.Animator == null) return;
+            // sprint carry: the gun is lowered across the chest, no aim follow
+            if (am.ActiveAnimationsByAnimCode.ContainsKey(SprintCodeOf(entity))) return;
+            bool self = entity.EntityId == capi.World.Player?.Entity?.EntityId;
+            if (self && capi.Input.MouseGrabbed) entity.BodyYaw = entity.Pos.Yaw;
+            double bend = BendDeg(entity.Pos.Pitch);
+            ElementPose torso = am.Animator.GetPosebyName("UpperTorso");
+            if (torso == null) return;
+            torso.degOffZ = (float)bend;   // vanilla resets it every frame (and only sets it in immersive first person)
+            // the head rides on the torso now: drop the head controller's own pitch so the eyes stay on the aim line
+            ElementPose neck = am.Animator.GetPosebyName("Neck"), head = am.Animator.GetPosebyName("Head");
+            if (neck != null) neck.degOffZ = 0f;
+            if (head != null) head.degOffZ = 0f;
+        }
+
+        private static bool HoldsGun(EntityPlayer e) => e.RightHandItemSlot?.Itemstack?.Collectible is MAItemFirearm;
+
+        private static string SprintCodeOf(EntityPlayer e)
+            => (e.RightHandItemSlot?.Itemstack?.Collectible as MAItemFirearm)?.Props?.SprintAnimation ?? "";
+
+        /// <summary>Wraps the third-person head controller of every player holding a gun (cheap when already wrapped).</summary>
+        public static void Ensure(ICoreClientAPI capi)
+        {
+            foreach (IPlayer p in capi.World.AllOnlinePlayers)
+            {
+                if (p?.Entity is not EntityPlayer e || !HoldsGun(e)) continue;
+                AnimationManager am = e.TpAnimManager;
+                IHeadController hc = am?.HeadController;
+                if (hc == null || hc is TpAimFollow) continue;
+                am.HeadController = new TpAimFollow(hc, e, am, capi);
+            }
+        }
+    }
+}

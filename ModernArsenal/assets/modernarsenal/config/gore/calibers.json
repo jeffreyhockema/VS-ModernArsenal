@@ -1,0 +1,24 @@
+{
+  "profiles": {
+    "9mm":    { "class": "Pistol", "sprayScale": 0.6, "woundSize": 0.06, "exitThickness": 0.45, "minSeverDamage": 99 },
+    "45acp":  { "class": "Pistol", "sprayScale": 0.6, "woundSize": 0.06, "exitThickness": 0.45, "minSeverDamage": 99 },
+    "9mm-hp":   { "class": "Pistol", "sprayScale": 0.72, "woundSize": 0.078, "exitThickness": 0.22, "minSeverDamage": 99 },
+    "45acp-hp": { "class": "Pistol", "sprayScale": 0.72, "woundSize": 0.078, "exitThickness": 0.22, "minSeverDamage": 99 },
+    "50ae":   { "class": "Magnum", "sprayScale": 1.0, "woundSize": 0.09, "exitThickness": 0.7, "severHeadOnKill": 0.35, "severOnCorpse": 0.1, "minSeverDamage": 10 },
+    "50ae-hp": { "class": "Magnum", "sprayScale": 1.2, "woundSize": 0.117, "exitThickness": 0.35, "severHeadOnKill": 0.35, "severOnCorpse": 0.1, "minSeverDamage": 10 },
+    "556":    { "class": "Intermediate", "sprayScale": 1.0, "woundSize": 0.07, "exitThickness": 0.9, "minSeverDamage": 99 },
+    "762x39": { "class": "Intermediate", "sprayScale": 1.0, "woundSize": 0.07, "exitThickness": 0.9, "minSeverDamage": 99 },
+    "556-hp":    { "class": "Intermediate", "sprayScale": 1.2, "woundSize": 0.091, "exitThickness": 0.45, "minSeverDamage": 99 },
+    "762x39-hp": { "class": "Intermediate", "sprayScale": 1.2, "woundSize": 0.091, "exitThickness": 0.45, "minSeverDamage": 99 },
+    "556-ap":    { "class": "Intermediate", "sprayScale": 1.0, "woundSize": 0.07, "exitThickness": 1.2, "minSeverDamage": 99 },
+    "762x39-ap": { "class": "Intermediate", "sprayScale": 1.0, "woundSize": 0.07, "exitThickness": 1.2, "minSeverDamage": 99 },
+    "762x51": { "class": "FullPower", "sprayScale": 1.4, "woundSize": 0.09, "exitThickness": 1.2, "severLimbOnKill": 0.5, "severHeadOnKill": 0.8, "severOnCorpse": 0.35, "minSeverDamage": 12 },
+    "762x51-hp": { "class": "FullPower", "sprayScale": 1.68, "woundSize": 0.117, "exitThickness": 0.6, "severLimbOnKill": 0.5, "severHeadOnKill": 0.8, "severOnCorpse": 0.35, "minSeverDamage": 12 },
+    "762x51-ap": { "class": "FullPower", "sprayScale": 1.4, "woundSize": 0.09, "exitThickness": 1.6, "severLimbOnKill": 0.5, "severHeadOnKill": 0.8, "severOnCorpse": 0.35, "minSeverDamage": 12 },
+    "50bmg":  { "class": "AntiMateriel", "sprayScale": 2.2, "woundSize": 0.14, "exitThickness": 3.0, "severLimbOnKill": 1.0, "severHeadOnKill": 1.0, "severOnCorpse": 0.8, "gibOnKill": 0.5, "minSeverDamage": 15 },
+    "12ga":   { "class": "Buckshot", "sprayScale": 0.5, "woundSize": 0.05, "exitThickness": 0.4, "severLimbOnKill": 0.4, "severHeadOnKill": 0.6, "severOnCorpse": 0.3, "minSeverDamage": 12, "maxSeverDistance": 4 },
+    "12ga-slug": { "class": "Slug", "sprayScale": 1.5, "woundSize": 0.12, "exitThickness": 1.0, "severLimbOnKill": 0.6, "severHeadOnKill": 0.8, "severOnCorpse": 0.4, "minSeverDamage": 12 },
+    "rocket": { "class": "Explosive", "sprayScale": 1.0, "woundSize": 0.1, "exitThickness": 0 }
+  },
+  "explosive": { "gibFalloff": 0.55, "severFalloff": 0.25, "maxSevered": 2, "gibChunks": 5, "scorchRadiusMult": 0.6 }
+}

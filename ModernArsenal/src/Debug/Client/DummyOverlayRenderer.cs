@@ -215,6 +215,7 @@ namespace ModernArsenal.Debug.Client
                 if (text != s.Text)
                 {
                     s.Text = text;
+                    s.Tex ??= new LoadedTexture(capi);   // GenOrUpdateTextTexture does not create it (NullReferenceException in LoadOrUpdateCairoTexture on the first dummy hit, found by the gore W1 in-game run)
                     capi.Gui.TextTexture.GenOrUpdateTextTexture(text, statsFont, ref s.Tex);
                 }
             }

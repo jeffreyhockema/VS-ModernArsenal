@@ -1,0 +1,290 @@
+{
+	"editor": {
+		"allAngles": false,
+		"entityTextureMode": false
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"rind": "modernarsenal:block/target/melon-rind",
+		"stem": "modernarsenal:block/target/melon-stem"
+	},
+	"elements": [
+		{
+			"name": "core",
+			"from": [
+				3,
+				0,
+				3
+			],
+			"to": [
+				13,
+				10,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						10,
+						10
+					]
+				},
+				"south": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						10,
+						10
+					]
+				},
+				"east": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						10,
+						10
+					]
+				},
+				"west": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						10,
+						10
+					]
+				},
+				"up": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						10,
+						10
+					]
+				},
+				"down": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						10,
+						10
+					]
+				}
+			}
+		},
+		{
+			"name": "bulgeX",
+			"from": [
+				2,
+				1,
+				4
+			],
+			"to": [
+				14,
+				9,
+				12
+			],
+			"faces": {
+				"north": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						12,
+						8
+					]
+				},
+				"south": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						12,
+						8
+					]
+				},
+				"east": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						8,
+						8
+					]
+				},
+				"west": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						8,
+						8
+					]
+				},
+				"up": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						12,
+						8
+					]
+				},
+				"down": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						12,
+						8
+					]
+				}
+			}
+		},
+		{
+			"name": "bulgeZ",
+			"from": [
+				4,
+				1.2,
+				2
+			],
+			"to": [
+				12,
+				8.8,
+				14
+			],
+			"faces": {
+				"north": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						8,
+						7.6000000000000005
+					]
+				},
+				"south": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						8,
+						7.6000000000000005
+					]
+				},
+				"east": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						12,
+						7.6000000000000005
+					]
+				},
+				"west": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						12,
+						7.6000000000000005
+					]
+				},
+				"up": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						8,
+						12
+					]
+				},
+				"down": {
+					"texture": "#rind",
+					"uv": [
+						0,
+						0,
+						8,
+						12
+					]
+				}
+			}
+		},
+		{
+			"name": "stem",
+			"from": [
+				7.5,
+				10,
+				7.5
+			],
+			"to": [
+				8.5,
+				11.5,
+				8.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#stem",
+					"uv": [
+						0,
+						0,
+						1,
+						1.5
+					]
+				},
+				"south": {
+					"texture": "#stem",
+					"uv": [
+						0,
+						0,
+						1,
+						1.5
+					]
+				},
+				"east": {
+					"texture": "#stem",
+					"uv": [
+						0,
+						0,
+						1,
+						1.5
+					]
+				},
+				"west": {
+					"texture": "#stem",
+					"uv": [
+						0,
+						0,
+						1,
+						1.5
+					]
+				},
+				"up": {
+					"texture": "#stem",
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					]
+				},
+				"down": {
+					"texture": "#stem",
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					]
+				}
+			}
+		}
+	]
+}

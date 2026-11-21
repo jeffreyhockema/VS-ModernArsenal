@@ -16,6 +16,7 @@ const readJson = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const CFG = readJson(path.join(A, 'config/viewmodel.json'));
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 const WORLD_FOV = 70;
+const ARMS = require('./arms-emu.js');
 
 // ------------------------------------------------------------------ config (same merge rules as ViewModelConfig.cs)
 function catCfg(cat) { return CFG.categories[cat] || CFG.categories.rifle; }
@@ -25,7 +26,7 @@ function gunCfg(id, cat) {
     scale: g.scale ?? c.scale ?? 0.5, sightHeight: g.sightHeight ?? c.sightHeight ?? 1, adsDist: g.adsDist ?? c.adsDist ?? 0.2,
     pivot: g.pivot || c.pivot || [0.1, 0, 0], hip: g.hip || c.hip, sprint: g.sprint || c.sprint, kick: Object.assign({}, c.kick, g.kick),
     shellPose: g.shellPose || c.shellPose, clips: Object.assign({}, c.clips, g.clips), sounds: Object.assign({}, c.sounds, g.sounds),
-    sight: g.sight || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
+    sight: g.sight || null, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
   };
 }
 
@@ -57,16 +58,17 @@ function sampleTrack(keys, t) {
 function clip(name) {
   const c = CFG.clips[name]; if (!c) return null;
   const parts = {}; for (const [k, v] of Object.entries(c.parts || {})) parts[k] = normTrack(v);
-  return { gun: normTrack(c.gun), parts, actionUnit: c.actionUnit, events: c.events || [] };
+  return { gun: normTrack(c.gun), parts, actionUnit: c.actionUnit, events: c.events || [], hands: c.hands || null };
 }
 
 // ------------------------------------------------------------------ gun setup (ViewModelMeshes.cs: part split, grip, sight)
 function gunSetup(id, atts = []) {
-  const item = readJson(path.join(A, 'itemtypes/gun', id + '.json'));
-  const cat = item.attributes.firearm.category, G = gunCfg(id, cat);
-  const mp = readJson(path.join(A, 'config/mountpoints', id + '.json'));
-  const tex = {}; for (const [k, v] of Object.entries(item.textures || {})) tex[k] = v.base || v;
-  const shape = E.loadShape('modernarsenal:item/gun/' + id);
+  const nade = id.startsWith('grenade-');   // grenade view model (GrenadeViewModel.cs): no mount points, category "grenade"
+  const item = readJson(path.join(A, nade ? 'itemtypes/grenade.json' : 'itemtypes/gun/' + id + '.json'));
+  const cat = nade ? 'grenade' : item.attributes.firearm.category, G = gunCfg(id, cat);
+  const mp = nade ? { optic: [8, 8, 8], muzzle: [8, 9.4, 8], eject: [8, 8, 8] } : readJson(path.join(A, 'config/mountpoints', id + '.json'));
+  const tex = {}; for (const [k, v] of Object.entries((nade ? item.texturesByType[id] : item.textures) || {})) tex[k] = v.base || v;
+  const shape = E.loadShape(nade ? 'modernarsenal:item/grenade/' + id.slice(8) : 'modernarsenal:item/gun/' + id);
   const all = E.tesselate(shape, { textures: tex, domain: 'modernarsenal' });
   const partOf = n => { for (const [p, names] of Object.entries(G.parts)) for (const s of names) if (s === n || (s.endsWith('*') && n.startsWith(s.slice(0, -1)))) return p; return null; };
   const meshes = { body: [] }; for (const p of Object.keys(G.parts)) meshes[p] = [];
@@ -92,7 +94,8 @@ function gunSetup(id, atts = []) {
     if (G.pivots[p]) pivots[p] = G.pivots[p].map(v => v / 16);
     else if (meshes[p].length) { const b = E.bounds(meshes[p]); pivots[p] = [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2); } else pivots[p] = [0, 0, 0];
   }
-  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject };
+  const foregrip = atts.includes('foregrip');
+  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip };
 }
 
 // ------------------------------------------------------------------ pose (ViewModelAnimator.ComputePose)
@@ -151,7 +154,7 @@ function evaluate(S, st) {
   };
   for (const p of Object.keys(S.G.parts)) partMat(p);
   const hidden = p => (parts[p] && parts[p].hidden) || (S.G.parents[p] && hidden(S.G.parents[p]));
-  return { m, partMats, hidden, fov: lerp(CFG.fov, CFG.adsFov, ae) };
+  return { m, partMats, hidden, fov: lerp(CFG.fov, CFG.adsFov, ae), C, mot };
 }
 /** ViewModelAnimator.EyePoint: shape point -> [right, up, forward] blocks in the WORLD-fov frame (what the FX code uses). */
 function fxPoint(ev, shapePt, worldFov = WORLD_FOV) {
@@ -165,11 +168,23 @@ function drawTile(cv, vp, S, st, label) {
   const ev = evaluate(S, st);
   for (let y = vp[1]; y < vp[1] + vp[3]; y++) { const c = y < vp[1] + vp[3] / 2 ? [122, 160, 205] : [92, 116, 70]; for (let x = vp[0]; x < vp[0] + vp[2]; x++) cv.px(x, y, c); }
   for (let i = vp[1]; i < vp[1] + vp[3]; i++) cv.z.fill(Infinity, i * cv.w + vp[0], i * cv.w + vp[0] + vp[2]);
-  const proj = M.perspective(ev.fov * D2R, vp[2] / vp[3], 0.069, 1000);
+  let proj = M.perspective(ev.fov * D2R, vp[2] / vp[3], 0.069, 1000);
+  if (st.cam) proj = M.mul(M.perspective((st.cam.fov || 50) * D2R, vp[2] / vp[3], 0.02, 100), M.lookAt(st.cam.eye, st.cam.at, st.cam.up || [0, 1, 0]));
   E.drawMesh(cv, S.meshes.body, ev.m, proj, { viewport: vp, backTint: true });
   for (const p of Object.keys(S.G.parts)) if (!ev.hidden(p)) E.drawMesh(cv, S.meshes[p], ev.partMats[p], proj, { viewport: vp, backTint: true });
-  const cx = vp[0] + vp[2] / 2 | 0, cy = vp[1] + vp[3] / 2 | 0; for (let d = -5; d <= 5; d++) { cv.px(cx + d, cy, [255, 255, 255]); cv.px(cx, cy + d, [255, 255, 255]); }
-  if (!st.noFx) { // muzzle-flash spawn point projected with the world FOV
+  if (CFG.arms && CFG.arms.enabled !== false && !st.noArms) {
+    const restL = S.G.leftRest || (S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL');
+    const motion = M.T(M.ident(), ev.mot.pos[0], ev.mot.pos[1], -ev.mot.pos[2]);
+    const res = ARMS.draw(cv, { CFG, cat: S.cat, gun: ev.m, partMats: ev.partMats, anchors: S.G.anchors, restL, scale: S.G.scale, motion, clip: ev.C, t: st.t || 0, sprint: smooth(st.sprint || 0) }, proj, vp, ARMS.OUTFITS[st.outfit || 'field']);
+    if (st.debugArms) for (const h of ['R', 'L']) { const c = M.pt(proj, res[h].elbow); E.text(cv, h + ' K' + res[h].stretch.toFixed(2) + ' GAP' + (res[h].reach * 100).toFixed(1), vp[0] + 4, vp[1] + vp[3] - (h === 'R' ? 14 : 26), [255, 255, 0], 1); void c; }
+  }
+  const cx = vp[0] + vp[2] / 2 | 0, cy = vp[1] + vp[3] / 2 | 0; if (!st.cam) for (let d = -5; d <= 5; d++) { cv.px(cx + d, cy, [255, 255, 255]); cv.px(cx, cy + d, [255, 255, 255]); }
+  if (st.cam) { // eye marker + view axis
+    const pt = q => { const c = M.pt(proj, q); return [vp[0] + (c[0] / c[3] + 1) / 2 * vp[2], vp[1] + (1 - c[1] / c[3]) / 2 * vp[3]]; };
+    const e = pt([0, 0, 0]); for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) cv.px(e[0] + dx, e[1] + dy, [255, 60, 60]);
+    for (let i = 1; i < 40; i++) { const q = pt([0, 0, -i * 0.02]); cv.px(q[0], q[1], [255, 255, 255]); }
+  }
+  if (!st.noFx && !st.cam) { // muzzle-flash spawn point projected with the world FOV
     const f = fxPoint(ev, S.muzzle); const wp = M.perspective(WORLD_FOV * D2R, vp[2] / vp[3], 0.05, 1000);
     const c = M.pt(wp, [f[0], f[1], -f[2]]); const sx = vp[0] + (c[0] / c[3] + 1) / 2 * vp[2], sy = vp[1] + (1 - c[1] / c[3]) / 2 * vp[3];
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cv.px(sx + dx, sy + dy, [255, 230, 0]);
@@ -220,11 +235,38 @@ function hipSheet() {
   const f = path.join(OUT, 'sheet-hip.png'); cv.save(f); return f;
 }
 
+/** Arms check: big FP tiles + external debug cameras (left side, top, front-left) for one gun / outfit. */
+function armSheet(id, atts, outfit, only) {
+  const S = gunSetup(id, atts), C = S.G.clips;
+  const side = { eye: [-1.1, 0.05, -0.35], at: [0.05, -0.12, -0.35], fov: 45 }, top = { eye: [0.05, 1.2, -0.3], at: [0.05, -0.1, -0.31], fov: 45 }, fl = { eye: [-0.6, 0.15, -1.2], at: [0.05, -0.12, -0.3], fov: 45 };
+  const tiles = [['HIP', {}], ['HIP SIDE', { cam: side }], ['HIP TOP', { cam: top }], ['HIP FRONT', { cam: fl }], ['ADS', { ads: 1 }], ['SPRINT', { sprint: 1 }]];
+  { // close-ups of both hands (camera 0.25 blocks from the held point, from the outside)
+    const ev = evaluate(S, { ammo: 5 }), rest = S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL';
+    const P = n => { const an = S.G.anchors[n]; if (!an) return null; const base = an.part ? ev.partMats[an.part] : ev.m; return M.pt(base, an.p.map(v => v / 16)).slice(0, 3); };
+    const pr = P('gripR'), pl = P(rest);
+    const gd = d => { const v = M.dir(ev.m, d); const l = Math.hypot(...v); return v.map(q => q / l); };
+    const cam = (p, d, label) => { const dir = gd(d), up = gd([0, 1, 0]); tiles.push([label, { cam: { eye: p.map((v, i) => v + dir[i] * 0.3), at: p, up, fov: 40 } }]); };
+    if (pr) { cam(pr, [0.15, 0.1, 1], 'R CLOSE RIGHT'); cam(pr, [0.15, 0.1, -1], 'R CLOSE LEFT'); }
+    if (pl) { cam(pl, [0.1, -0.5, -1], 'L CLOSE LEFT'); cam(pl, [0.1, -0.3, 1], 'L CLOSE RIGHT'); }
+  }
+  for (const [role, ts] of [['reloadEmpty', [0.1, 0.2, 0.3, 0.45, 0.55, 0.62, 0.72, 0.82, 0.9]], ['shellInsert', [0.1, 0.3, 0.5, 0.7]], ['cycle', [0.3, 0.45, 0.6]], ['inspect', [0.3, 0.6, 0.8]], ['firemode', [0.3]], ['unjam', [0.38]], ['cook', [0.2, 0.4, 1]], ['throw', [0.12, 0.25, 0.45]]])
+    if (C[role]) for (const t of ts) tiles.push([(C[role] + ' ' + t).toUpperCase(), { clip: C[role], t, shell: role === 'shellInsert' ? 1 : 0 }]);
+  if (only) { const re = new RegExp(only, 'i'); for (let i = tiles.length - 1; i >= 0; i--) if (!re.test(tiles[i][0])) tiles.splice(i, 1); }
+  const big = !!only, tw = big ? 960 : 640, th = big ? 540 : 360, cols = big ? 2 : 3, rows = Math.ceil(tiles.length / cols);
+  const cv = new E.Canvas(cols * tw + (cols + 1) * 6, rows * th + (rows + 1) * 6 + 20, [24, 26, 30]);
+  E.text(cv, id + (atts.length ? ' + ' + atts.join(' ') : '') + ' ARMS  OUTFIT ' + outfit, 6, 6, [230, 230, 230], 2);
+  tiles.forEach(([label, st], i) => drawTile(cv, [6 + (i % cols) * (tw + 6), 26 + Math.floor(i / cols) * (th + 6), tw, th], S, Object.assign({ ammo: 5, outfit, debugArms: true }, st), label));
+  const f = path.join(OUT, 'arms-' + id + (atts.length ? '-' + atts.join('-') : '') + '.png'); cv.save(f); return f;
+}
+
 if (require.main === module) {
   const args = process.argv.slice(2);
   const ai = args.indexOf('--att'); let atts = [];
   if (ai >= 0) { atts = args[ai + 1].split(','); args.splice(ai, 2); }
-  if (args[0] === 'sheet') console.log(hipSheet());
+  const oi = args.indexOf('--outfit'); let outfit = 'field'; if (oi >= 0) { outfit = args[oi + 1]; args.splice(oi, 2); }
+  const fi = args.indexOf('--only'); let only = null; if (fi >= 0) { only = args[fi + 1]; args.splice(fi, 2); }
+  if (args[0] === 'arms') for (const id of args.slice(1)) console.log(armSheet(id, atts, outfit, only));
+  else if (args[0] === 'sheet') console.log(hipSheet());
   else if (args[0] === 'attsheet') console.log(attSheet());
   else for (const id of (args.length ? args : ['m4a1', 'ak47', 'mp5', 'm1911', 'r870', 'm40a3', 'm249', 'rpg7'])) console.log(gunSheet(id, atts));
 }

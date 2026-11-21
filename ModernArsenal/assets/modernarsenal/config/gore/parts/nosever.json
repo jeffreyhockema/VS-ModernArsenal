@@ -1,0 +1,17 @@
+{
+  "_comment": "No severable parts (bosses and bells are also noDismember in materials.json). Wounds only.",
+  "entities": [],
+  "shapes": [
+    "game:block/clutter/mech-helper",
+    "game:entity/animal/invertebrate/earthworm",
+    "game:entity/animal/invertebrate/grub",
+    "game:entity/lore/bell/bell",
+    "game:entity/lore/bell/bellmini",
+    "game:entity/lore/eidolon/immobilized",
+    "game:entity/lore/erel/corrupted",
+    "game:entity/lore/erel/pristine"
+  ],
+  "parts": [],
+  "torso": [],
+  "gibChunks": 4
+}

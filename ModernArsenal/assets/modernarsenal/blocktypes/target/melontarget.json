@@ -1,0 +1,81 @@
+{
+	"code": "melontarget",
+	"class": "MABlockFruitTarget",
+	"entityClass": "MABEFruitTarget",
+	"attributes": {
+		"handbook": {
+			"groupBy": [
+				"melontarget-*"
+			]
+		},
+		"kind": "melon",
+		"hits": 3,
+		"goreHole": "hole-melon",
+		"goreMaterial": "juice"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"blockmaterial": "Other",
+	"lightAbsorption": 0,
+	"sidesolid": {
+		"all": false
+	},
+	"sideopaque": {
+		"all": false
+	},
+	"replaceable": 300,
+	"resistance": 1,
+	"maxStackSize": 16,
+	"shape": {
+		"base": "modernarsenal:block/target/melontarget"
+	},
+	"textures": {
+		"rind": {
+			"base": "block/target/melon-rind"
+		},
+		"stem": {
+			"base": "block/target/melon-stem"
+		}
+	},
+	"collisionbox": {
+		"x1": 0.125,
+		"y1": 0,
+		"z1": 0.125,
+		"x2": 0.875,
+		"y2": 0.625,
+		"z2": 0.875
+	},
+	"selectionbox": {
+		"x1": 0.125,
+		"y1": 0,
+		"z1": 0.125,
+		"x2": 0.875,
+		"y2": 0.625,
+		"z2": 0.875
+	},
+	"sounds": {
+		"place": "game:block/plant",
+		"break": "game:block/plant",
+		"hit": "game:block/plant",
+		"walk": "game:walk/grass"
+	},
+	"guiTransform": {
+		"rotation": {
+			"x": -22,
+			"y": -45,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.3,
+			"z": 0.5
+		},
+		"scale": 1.4
+	}
+}

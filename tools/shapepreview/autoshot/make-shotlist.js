@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Builds a shot list for the in-game AutoShot harness (src/Debug/Client/AutoShot*.cs).
 // Usage: node tools/shapepreview/autoshot/make-shotlist.js <out.json> <shotsDir> [preset] [gun,gun,...]
-//   presets: full (default; every gun, every state), quick (hip/ads/sprint/reload strip), lighting, tp, icons, anim, fire
+//   presets: full (default; every gun, every state), quick (hip/ads/sprint), lighting, tp, icons, anim, fire, gore
+//   gore: creatures, dummy and targets shot with a pistol, rifle and Barrett (spawn, setblock, per-shot cmds, waitMs, afterMs captures).
+//   Env SHOT_FILTER=<regex> keeps only the shots whose name matches.
 // See docs/DEVELOPMENT.md "In-game screenshot harness".
 'use strict';
 const fs = require('fs');
@@ -29,6 +31,65 @@ const ATT = {
 const RELOAD_T = [0.04, 0.12, 0.2, 0.28, 0.36, 0.44, 0.52, 0.6, 0.68, 0.76, 0.84, 0.92, 0.98];
 const STRIP_T = [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 0.97];
 const RELOAD_S = { pistol: 1.6, smg: 2.2, rifle: 2.4, shotgun: 0.55, sniper: 3.2, lmg: 5.5, launcher: 3.2 };
+
+const CREATURES = {
+  drifter: { code: 'game:drifter-normal', chest: 1.25, head: 1.72 },
+  wolf: { code: 'game:wolf-eurasian-adult-male', chest: 0.7, head: 0.95 },
+  locust: { code: 'game:locust-bronze', chest: 0.45, head: 0.55 },
+  bear: { code: 'game:bear-brown-adult-male', chest: 1.0, head: 1.3 },
+  dummy: { code: 'modernarsenal:targetdummy', chest: 1.1, head: 1.6 },
+};
+
+// Damage visuals (docs/GORE_ARCHITECTURE.md 9.0). Scene 'wall': target 6 blocks ahead, chalk wall 12 blocks ahead.
+function goreShots(add, gunsOnly) {
+  const AFTER = [150, 700, 2500];
+  const guns = gunsOnly || ['m1911', 'm4a1', 'barrett'];
+  const hit = (name, gun, mon, part, extra = {}) => {
+    const c = CREATURES[mon];
+    const dist = extra.dist || 4.5;
+    add({
+      name, scene: extra.scene || 'wall', gun, ammo: extra.ammo || -1,
+      aimAt: part || 'chest', aimEntity: c.code,
+      cmds: ['gore clear', `spawn ${c.code} ${dist} inert`, ...(extra.cmds || [])],
+      waitMs: 900, fire: 1, afterMs: extra.afterMs || AFTER,
+    });
+  };
+  // 1. every material x pistol / rifle / Barrett, chest
+  for (const g of guns) for (const m of ['drifter', 'wolf', 'locust', 'dummy', 'bear']) hit(`gore_${m}_${g}`, g, m);
+  // 2. headshots
+  for (const g of guns) for (const m of ['drifter', 'wolf']) hit(`gore_head_${m}_${g}`, g, m, 'head');
+  // 3. point blank kills (blood on the gun) and the scope lens
+  hit('gore_pb_wolf_m4a1', 'm4a1', 'wolf', 'chest', { dist: 1.8, afterMs: [200, 900, 3000] });
+  hit('gore_pb_drifter_barrett', 'barrett', 'drifter', 'chest', { dist: 2, afterMs: [200, 900, 3000] });
+  hit('gore_pb_wolf_barrett', 'barrett', 'wolf', 'chest', { dist: 2, afterMs: [200, 900, 3000] });
+  add({ name: 'gore_lens_wolf_m40a3', scene: 'wall', gun: 'm40a3', att: ['scope'], ads: true, aimAt: 'chest', aimEntity: 'game:wolf-*',
+        cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 2.5 inert'], waitMs: 900, fire: 1, afterMs: [300, 1000, 3000] });
+  add({ name: 'gore_lens_m40a3', scene: 'wall', gun: 'm40a3', att: ['scope'], ads: true, aimAt: 'chest',
+        cmds: ['gore clear', 'spawn game:drifter-normal 2 inert'], waitMs: 900, fire: 1, afterMs: [300, 1000, 3000] });
+  // 3b. wall splats: the target stands 2.5 blocks in front of the chalk wall, exit sprays and gibs paint it
+  hit('gore_wall_drifter_barrett', 'barrett', 'drifter', 'chest', { dist: 9.5, afterMs: [300, 1500, 4000] });
+  hit('gore_wall_wolf_m4a1', 'm4a1', 'wolf', 'chest', { dist: 9.5, afterMs: [300, 1500, 4000] });
+  hit('gore_wall_bear_barrett', 'barrett', 'bear', 'chest', { dist: 9.5, afterMs: [300, 1500, 4000] });
+  // 4. corpse shot, RPG, trail
+  add({ name: 'gore_corpse_m40a3', scene: 'wall', gun: 'm40a3', aimAt: 'chest',
+        cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 6 inert', 'kill 6'], waitMs: 3000, fire: 1, afterMs: AFTER });
+  add({ name: 'gore_rpg_drifter', scene: 'wall', gun: 'rpg7', aimAt: 'chest',
+        cmds: ['gore clear', 'spawn game:drifter-normal 10 inert'], waitMs: 900, fire: 1, afterMs: [200, 800, 2500] });
+  add({ name: 'gore_trail_wolf', scene: 'wall', gun: 'm4a1', aimAt: 'chest',
+        cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 6 passive'], waitMs: 900, fire: 1, afterMs: [800, 3000, 6000] });
+  // 4b. perf: 4 s of M249 full auto into 5 wolves, and the same without targets (frame-time probe, see "perf" lines in autoshot.log)
+  add({ name: 'gore_perf_m249_wolves', scene: 'wall', gun: 'm249', aimAt: 'chest', aimEntity: 'game:wolf-*', hold: 4,
+        cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 8 inert -4', 'spawn game:wolf-eurasian-adult-male 8 inert -2', 'spawn game:wolf-eurasian-adult-male 8 inert 0',
+               'spawn game:wolf-eurasian-adult-male 8 inert 2', 'spawn game:wolf-eurasian-adult-male 8 inert 4'], waitMs: 1200, afterMs: [500, 2500] });
+  add({ name: 'gore_perf_m249_baseline', scene: 'wall', gun: 'm249', cmds: ['gore clear'], waitMs: 600, hold: 4 });
+  // 5. lighting
+  for (const sc of ['night', 'cave']) hit(`gore_${sc}_drifter_m4a1`, 'm4a1', 'drifter', 'chest', { scene: sc, dist: sc === 'cave' ? 5 : 6 });
+  // 6. targets (W4 blocks, placed 6 blocks ahead = -Z of the player)
+  for (const [n, code] of [['steel', 'modernarsenal:steeltarget-south'], ['gel', 'modernarsenal:geltarget'], ['melon', 'modernarsenal:melontarget']])
+    for (const g of guns)
+      add({ name: `gore_target_${n}_${g}`, scene: 'wall', gun: g, aim: [6, 0.5], cmds: ['gore clear', `setblock ${code} 0 0 -6`],
+            waitMs: 700, fire: 1, afterMs: AFTER, post: ['setblock air 0 0 -6'] });
+}
 
 function main() {
   const [outFile, shotsDir, preset = 'full', only] = process.argv.slice(2);
@@ -115,6 +176,10 @@ function main() {
     add({ scene: 'wall', name: 'hotbar_2', hotbar: all.slice(7), hud: true, settle: 1.5 });
     for (const id of ids) add({ scene: 'wall', name: `${id}_ground`, hotbar: [], pitch: 38, drop: true, dropGun: id, dropDist: 3.2, hud: false, settle: 0.5 });
   }
+
+  if (preset === 'gore') goreShots(add, only ? only.split(',') : null);
+  const flt = process.env.SHOT_FILTER ? new RegExp(process.env.SHOT_FILTER) : null;
+  if (flt) for (let i = shots.length - 1; i >= 0; i--) if (!flt.test(shots[i].name || '')) shots.splice(i, 1);
 
   const list = {
     out: path.resolve(shotsDir),

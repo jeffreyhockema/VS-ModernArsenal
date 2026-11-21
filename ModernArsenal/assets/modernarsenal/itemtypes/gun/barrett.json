@@ -67,14 +67,17 @@
 				"jam": "modernarsenal:sounds/weapon/jam",
 				"unjam": "modernarsenal:sounds/weapon/unjam"
 			},
-			"holdAnimation": "holdinglanternrighthand",
+			"holdAnimation": "ma-hold-barrett",
+			"aimAnimation": "ma-aim-barrett",
+			"sprintAnimation": "ma-sprint-barrett",
+			"reloadAnimation": "ma-reload-barrett",
 			"viewModel": {
-				"adsX": -0.291,
-				"adsY": 0.881,
-				"adsZ": 1.452,
-				"adsRotX": 4.04,
-				"adsRotY": -0.12,
-				"adsRotZ": -1.45
+				"adsX": -1.127,
+				"adsY": -0.581,
+				"adsZ": 1.168,
+				"adsRotX": 3.04,
+				"adsRotY": -2.54,
+				"adsRotZ": -2.46
 			}
 		},
 		"rackable": true,
@@ -148,9 +151,9 @@
 			"z": -1
 		},
 		"rotation": {
-			"x": 176.72,
-			"y": 172.2,
-			"z": 90.06
+			"x": -138.93,
+			"y": -169.46,
+			"z": 52.17
 		},
 		"origin": {
 			"x": 0.576,

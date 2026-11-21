@@ -1,0 +1,31 @@
+{
+	"code": "gib",
+	"class": "MAEntityGib",
+	"tags": ["inanimate"],
+	"hitboxSize": {
+		"x": 0.35,
+		"y": 0.25
+	},
+	"attributes": {},
+	"behaviorConfigs": {
+		"passivephysics": {
+			"groundDragFactor": 2.5,
+			"airDragFactor": 0.35,
+			"gravityFactor": 1
+		}
+	},
+	"client": {
+		"size": 1,
+		"renderer": "MAGibRenderer",
+		"behaviors": [
+			{ "code": "passivephysics" },
+			{ "code": "interpolateposition" }
+		]
+	},
+	"server": {
+		"behaviors": [
+			{ "code": "passivephysics" }
+		]
+	},
+	"sounds": {}
+}

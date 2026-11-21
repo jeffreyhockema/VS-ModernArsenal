@@ -1,0 +1,655 @@
+using System;
+using System.Collections.Generic;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+using ModernArsenal.Gore.Shared;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Gore.Body
+{
+    /// <summary>
+    /// W3 (server, main thread). IGoreBodyServer: wound placement in bone space, exits, sever / gib decisions, gib spawning and
+    /// harvest shares (GORE_ARCHITECTURE §3.3, §3.4, §6.4). Players are never severed or gibbed (guard 2 of 3, see
+    /// <see cref="MayDismember"/>).
+    /// </summary>
+    internal sealed class BodyServer : IGoreBodyServer
+    {
+        private readonly ICoreServerAPI sapi;
+        private readonly ServerPose pose;
+        private readonly ElementRaycast ray = new ElementRaycast();
+        private float[] mats = new float[16 * 64];
+        private readonly float[] model = new float[16];
+        private bool[] skip = new bool[64];
+        private readonly List<WoundRecord> wounds = new List<WoundRecord>(32);
+        private readonly float[] m1 = new float[16], m2 = new float[16], q = new float[4];
+        private readonly List<BodyPart> partTmp = new List<BodyPart>();
+        public readonly GibRegistry Gibs;
+
+        /// <summary>
+        /// calibers.json WoundSize is the hole; the decal also shows the bruised, torn rim around it (W4 wound textures have a
+        /// wide soft rim), so the decal is drawn this much larger.
+        /// </summary>
+        private const float WoundDecalScale = 2.4f;
+
+        public BodyServer(ICoreServerAPI sapi)
+        {
+            this.sapi = sapi;
+            pose = new ServerPose(sapi.Logger);
+            Gibs = new GibRegistry(sapi);
+        }
+
+        public void Dispose()
+        {
+            pose.Clear();
+        }
+
+        public void Forget(long entityId) => pose.Forget(entityId);
+
+        // ================================================================== IGoreBodyServer
+
+        public GoreBodyOutcome OnBulletHit(GoreShotContext shot, GoreEntityHit hit, CaliberProfile profile, GoreMaterial material)
+        {
+            Entity e = hit?.Entity;
+            if (e == null || material == null || hit.Pellets.Count == 0) return GoreBodyOutcome.None;
+            if (e.GetBehavior<EntityBehaviorGore>() == null) return GoreBodyOutcome.None;   // not an injected type (gibs, items, ...)
+            GoreServerConfig cfg = GoreSettings.Server;
+            if (!cfg.GoreEnabled) return GoreBodyOutcome.None;
+            profile ??= CaliberProfileTable.Neutral;
+            if (!Prepare(e, hit.WasAlive, out BodyShapeInfo info)) return GoreBodyOutcome.None;   // W1 estimates the exits itself
+
+            var outcome = new GoreBodyOutcome { Exits = new Vec3d[hit.Pellets.Count] };
+            bool isPlayer = e is EntityPlayer;
+            bool woundsOn = cfg.WoundsEnabled && cfg.MaxWoundsPerEntity > 0 && (!isPlayer || cfg.PlayerWounds);
+            GoreAttr.GetWounds(e, wounds);
+            int before = wounds.Count;
+            bool hole = material.WoundSet != null && material.WoundSet.StartsWith("hole-", StringComparison.OrdinalIgnoreCase);
+            double hours = sapi.World.Calendar?.TotalHours ?? 0;
+            Random rand = sapi.World.Rand;
+
+            int struckElement = -1;
+            bool struckHead = false;
+            float minDist = float.MaxValue;
+            float pelletDamage = 0;
+            for (int i = 0; i < hit.Pellets.Count; i++)
+            {
+                GorePelletHit p = hit.Pellets[i];
+                if (p?.HitRel == null || p.Dir == null) continue;
+                pelletDamage += p.Damage;
+                minDist = Math.Min(minDist, (float)p.Distance);
+                double dx = p.Dir.X, dy = p.Dir.Y, dz = p.Dir.Z;
+                double ox = p.HitRel.X - dx * 3, oy = p.HitRel.Y - dy * 3, oz = p.HitRel.Z - dz * 3;
+                if (!ray.Cast(info, ox, oy, oz, dx, dy, dz, 6, skip, 0.25f, out ElementHit entry)) continue;
+
+                if (struckElement < 0 || (p.Head && !struckHead)) { struckElement = entry.Element; struckHead = p.Head; }
+                if (woundsOn)
+                {
+                    WoundKind kind = hole ? WoundKind.Hole : WoundKind.Entry;
+                    float cosInc = -(entry.DX * BodyMath.FaceN[entry.Face][0] + entry.DY * BodyMath.FaceN[entry.Face][1] + entry.DZ * BodyMath.FaceN[entry.Face][2]);
+                    if (!hole && !entry.Near && cosInc < 0.342f) kind = WoundKind.Graze;
+                    float size = profile.WoundSize * (0.8f + 0.4f * (float)rand.NextDouble());
+                    if (kind == WoundKind.Graze) size *= 0.9f;
+                    AddWound(MakeWound(info, e, entry.Element, entry.LX, entry.LY, entry.LZ, entry.Face, entry.DX, entry.DY, entry.DZ, size, kind, hours, rand), cfg);
+                }
+
+                // exit: from beyond the body back along the shot
+                double ex = entry.WX + dx * 4, ey = entry.WY + dy * 4, ez = entry.WZ + dz * 4;
+                if (ray.Cast(info, ex, ey, ez, -dx, -dy, -dz, 4.2, skip, 0f, out ElementHit back))
+                {
+                    double thickness = Math.Max(0, 4 - back.T);
+                    bool through = Penetrated(shot, hit, p) || (profile.ExitThickness > 0 && thickness < profile.ExitThickness);
+                    if (through && !hole)
+                    {
+                        outcome.Exits[i] = new Vec3d(back.WX, back.WY, back.WZ);
+                        if (woundsOn)
+                        {
+                            float size = profile.WoundSize * profile.ExitWoundMult * (0.8f + 0.4f * (float)rand.NextDouble());
+                            AddWound(MakeWound(info, e, back.Element, back.LX, back.LY, back.LZ, back.Face, -back.DX, -back.DY, -back.DZ, size, WoundKind.Exit, hours, rand), cfg);
+                        }
+                    }
+                }
+            }
+            outcome.WoundsAdded = Math.Max(0, wounds.Count - before);
+
+            // ------------------------------------------------ dismemberment (never players)
+            var severed = new List<string>(2);
+            if (MayDismember(e, info, cfg) && struckElement >= 0)
+            {
+                float mult = cfg.SeverChanceMult;
+                bool inRange = profile.MaxSeverDistance <= 0 || minDist <= profile.MaxSeverDistance;
+                BodyPart struck = info.PartOfElement(struckElement);
+                if (hit.Killed && hit.WasAlive && hit.Damage >= profile.MinSeverDamage && inRange)
+                {
+                    BodyPart headPart = struck != null && struck.IsHead ? struck : (struckHead ? NearestHead(info, struckElement) : null);
+                    if (headPart != null && !IsSevered(e, headPart) && Roll(rand, profile.SeverHeadOnKill * mult)) Sever(e, info, headPart, AvgDir(hit), profile.Class, severed);
+                    else if (struck != null && !struck.IsHead && !IsSevered(e, struck) && Roll(rand, profile.SeverLimbOnKill * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
+                    else if (struck == null && headPart == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * mult))
+                    {
+                        FullGib(e, info, AvgDir(hit), 0.6f, severed, material);
+                        outcome.Gibbed = true;
+                    }
+                }
+                else if (hit.Corpse && cfg.CorpseDismemberment && e.Attributes.GetInt(GoreIds.AttrSeverCount) < cfg.MaxSeversPerCorpse
+                         && Math.Max(pelletDamage, shot?.Stats?.Damage ?? 0) >= profile.MinSeverDamage && inRange)
+                {
+                    if (struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverOnCorpse * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
+                    else if (struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * 0.5f * mult))
+                    {
+                        FullGib(e, info, AvgDir(hit), 0.6f, severed, material);
+                        outcome.Gibbed = true;
+                    }
+                }
+            }
+            if (severed.Count > 0) outcome.Severed = severed.ToArray();
+            if (wounds.Count != before || severed.Count > 0 || outcome.Gibbed) GoreAttr.SetWounds(e, wounds);
+            return outcome;
+        }
+
+        public GoreBodyOutcome OnExplosionHit(GoreExplosionContext blast, GoreExplosionHit hit, GoreMaterial material)
+        {
+            Entity e = hit?.Entity;
+            if (e == null || material == null || blast?.Center == null) return GoreBodyOutcome.None;
+            if (e.GetBehavior<EntityBehaviorGore>() == null) return GoreBodyOutcome.None;
+            GoreServerConfig cfg = GoreSettings.Server;
+            if (!cfg.GoreEnabled) return GoreBodyOutcome.None;
+            if (!Prepare(e, hit.WasAlive, out BodyShapeInfo info)) return GoreBodyOutcome.None;
+            var outcome = new GoreBodyOutcome();
+            Random rand = sapi.World.Rand;
+            ExplosionGoreProfile prof = CaliberProfileTable.Current.Explosive ?? new ExplosionGoreProfile();
+
+            // direction from the blast to the body centre (entity-relative ray origin at the blast)
+            Cuboidf sb = e.SelectionBox;
+            float midY = sb != null ? (sb.Y1 + sb.Y2) * 0.5f : 0.5f;
+            double bx = blast.Center.X - e.Pos.X, by = blast.Center.Y - e.Pos.InternalY, bz = blast.Center.Z - e.Pos.Z;
+            double dx = -bx, dy = midY - by, dz = -bz;
+            double len = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            if (len < 1e-3) { dx = 0; dy = 1; dz = 0; len = 1; }
+            dx /= len; dy /= len; dz /= len;
+
+            bool isPlayer = e is EntityPlayer;
+            bool woundsOn = cfg.WoundsEnabled && cfg.MaxWoundsPerEntity > 0 && (!isPlayer || cfg.PlayerWounds);
+            GoreAttr.GetWounds(e, wounds);
+            int before = wounds.Count;
+            double hours = sapi.World.Calendar?.TotalHours ?? 0;
+            if (woundsOn)
+            {
+                int burns = hit.Falloff > 0.5f ? 3 : hit.Falloff > 0.2f ? 2 : 1;
+                for (int k = 0; k < burns; k++)
+                {
+                    double jx = dx + (rand.NextDouble() - 0.5) * 0.5, jy = dy + (rand.NextDouble() - 0.5) * 0.5, jz = dz + (rand.NextDouble() - 0.5) * 0.5;
+                    double jl = Math.Sqrt(jx * jx + jy * jy + jz * jz);
+                    jx /= jl; jy /= jl; jz /= jl;
+                    if (!ray.Cast(info, bx, by, bz, jx, jy, jz, len + 3, skip, 0.3f, out ElementHit h)) continue;
+                    float size = 0.12f + 0.16f * hit.Falloff;
+                    AddWound(MakeWound(info, e, h.Element, h.LX, h.LY, h.LZ, h.Face, h.DX, h.DY, h.DZ, size, WoundKind.Burn, hours, rand), cfg);
+                }
+            }
+
+            var severed = new List<string>(4);
+            if (hit.Killed && MayDismember(e, info, cfg))
+            {
+                float chance = GameMath.Clamp(cfg.SeverChanceMult, 0f, 1f);
+                var away = new Vec3d(dx, dy, dz);
+                if ((hit.Direct || hit.Falloff >= prof.GibFalloff) && cfg.GibbingEnabled && Roll(rand, chance))
+                {
+                    FullGib(e, info, away, 0.6f + 0.8f * hit.Falloff, severed, material);
+                    outcome.Gibbed = true;
+                }
+                else if (hit.Falloff >= prof.SeverFalloff && info.Parts.Length > 0 && Roll(rand, chance))
+                {
+                    // 1..MaxSevered parts on the side facing the blast
+                    partTmp.Clear();
+                    foreach (BodyPart p in info.Parts)
+                    {
+                        if (!p.Def.Severable || IsSevered(e, p)) continue;
+                        ray.ToWorld(p.Root, info.SizeX[p.Root] * 0.5, info.SizeY[p.Root] * 0.5, info.SizeZ[p.Root] * 0.5, out double px, out double py, out double pz);
+                        if ((px - bx) * dx + (py - by) * dy + (pz - bz) * dz <= len + 0.2) partTmp.Add(p);
+                    }
+                    int n = Math.Min(partTmp.Count, 1 + rand.Next(Math.Max(1, prof.MaxSevered)));
+                    for (int k = 0; k < n; k++)
+                    {
+                        int j = rand.Next(partTmp.Count);
+                        Sever(e, info, partTmp[j], away, CaliberClass.Explosive, severed);
+                        partTmp.RemoveAt(j);
+                    }
+                }
+            }
+            if (severed.Count > 0) outcome.Severed = severed.ToArray();
+            outcome.WoundsAdded = Math.Max(0, wounds.Count - before);
+            if (wounds.Count != before || severed.Count > 0 || outcome.Gibbed) GoreAttr.SetWounds(e, wounds);
+            return outcome;
+        }
+
+        // ================================================================== debug (/arsenal gore)
+
+        public string DebugSever(Entity e, string partCode)
+        {
+            if (e == null) return "no entity";
+            if (!Prepare(e, e.Alive, out BodyShapeInfo info)) return "no shape";
+            if (!MayDismember(e, info, GoreSettings.Server, ignoreConfig: true)) return "this entity cannot be dismembered";
+            var severed = new List<string>();
+            GoreAttr.GetWounds(e, wounds);
+            foreach (BodyPart p in info.Parts)
+            {
+                if (IsSevered(e, p)) continue;
+                if (partCode == "all" || partCode == "*" || string.Equals(p.Code, partCode, StringComparison.OrdinalIgnoreCase))
+                    Sever(e, info, p, new Vec3d(0, 0.3, 0), CaliberClass.AntiMateriel, severed);
+            }
+            GoreAttr.SetWounds(e, wounds);
+            return severed.Count == 0 ? "nothing severed (parts: " + PartList(info) + ")" : "severed " + string.Join(", ", severed);
+        }
+
+        public string DebugGib(Entity e)
+        {
+            if (e == null) return "no entity";
+            if (!Prepare(e, e.Alive, out BodyShapeInfo info)) return "no shape";
+            if (!MayDismember(e, info, GoreSettings.Server, ignoreConfig: true)) return "this entity cannot be gibbed";
+            var severed = new List<string>();
+            GoreAttr.GetWounds(e, wounds);
+            FullGib(e, info, new Vec3d(0, 1, 0), 0.8f, severed, GoreMaterialTable.Current.Resolve(e));
+            GoreAttr.SetWounds(e, wounds);
+            return "gibbed (" + severed.Count + " parts)";
+        }
+
+        public string DebugInfo(Entity e)
+        {
+            if (e == null) return "no entity";
+            if (!Prepare(e, e.Alive, out BodyShapeInfo info)) return "no shape";
+            GoreAttr.GetWounds(e, wounds);
+            return string.Format("{0}: {1} elements, parts [{2}], map {3}, wounds {4}, severed [{5}], harvestMult {6:0.00}, gibbed {7}",
+                e.Code, info.Count, PartList(info), info.Map != null ? "yes" : "heuristic", wounds.Count, string.Join(",", GoreAttr.GetSevered(e)),
+                GoreAttr.GetHarvestMult(e), GoreAttr.IsGibbed(e));
+        }
+
+        private static string PartList(BodyShapeInfo info)
+        {
+            var names = new List<string>();
+            foreach (BodyPart p in info.Parts) names.Add(p.Code + "=" + p.Def.Root);
+            return string.Join(", ", names);
+        }
+
+        // ================================================================== core
+
+        /// <summary>Pose + model + raycast buffers for one entity. <paramref name="justKilled"/>: the server poses are stale (use the shadow animator).</summary>
+        private bool Prepare(Entity e, bool justKilled, out BodyShapeInfo info)
+        {
+            info = null;
+            AnimatorBase anim = e.AnimManager?.Animator as AnimatorBase;
+            Shape loaded = e.Properties?.Client?.LoadedShapeForEntity;
+            ShapeElement[] roots = anim?.RootElements ?? loaded?.Elements;
+            info = BodyShapeInfo.For(e, roots, loaded?.Animations, sapi.Logger);
+            if (info == null) return false;
+            if (mats.Length < info.Count * 16) mats = new float[info.Count * 16];
+            if (skip.Length < info.Count) skip = new bool[info.Count];
+            if (justKilled && !e.Alive) PoseAsLiving(e, info);
+            else pose.Evaluate(e, info, mats, sapi.World.ElapsedMilliseconds);
+            BodyMath.EntityModelMatrix(e, model);
+            CompositeShape cs = e.Properties.Client.Shape;
+            ray.Prepare(info, mats, model, cs?.offsetX ?? 0, cs?.offsetY ?? 0, cs?.offsetZ ?? 0);
+            info.SeveredMask(GoreAttr.GetSevered(e), skip);
+            return true;
+        }
+
+        /// <summary>The entity died during this very event: its server matrices were never computed while it lived.</summary>
+        private void PoseAsLiving(Entity e, BodyShapeInfo info)
+        {
+            // Evaluate treats !Alive as "fresh live poses"; route through the shadow animator instead (it only reads the live
+            // running-animation state). Players keep their always-fresh server poses.
+            if (e.requirePosesOnServer) pose.Evaluate(e, info, mats, sapi.World.ElapsedMilliseconds);
+            else pose.EvaluateShadow(e, info, mats, sapi.World.ElapsedMilliseconds);
+        }
+
+        /// <summary>Guard 2 of 3: players and humanoid NPCs never come apart; config, material and part map must allow it.</summary>
+        private static bool MayDismember(Entity e, BodyShapeInfo info, GoreServerConfig cfg, bool ignoreConfig = false)
+        {
+            if (e is EntityPlayer || info == null || info.NoDismember) return false;
+            if (!ignoreConfig && !cfg.DismembermentEnabled) return false;
+            if (GoreAttr.IsGibbed(e)) return false;
+            return GoreMaterialTable.Current.CanDismember(e);
+        }
+
+        private static bool IsSevered(Entity e, BodyPart p) => GoreAttr.IsSevered(e, p.Code);
+
+        private static bool Roll(Random r, float chance) => chance > 0 && (chance >= 1f || r.NextDouble() < chance);
+
+        private static BodyPart NearestHead(BodyShapeInfo info, int element)
+        {
+            BodyPart best = null;
+            int bestDepth = int.MaxValue;
+            foreach (BodyPart p in info.Parts)
+            {
+                if (!p.IsHead) continue;
+                // prefer a head part whose root shares the closest ancestor with the hit element
+                int d = 0;
+                for (int a = p.Root; a >= 0 && !(a == element || info.IsDescendant(element, a)); a = info.Parent[a]) d++;
+                if (d < bestDepth) { bestDepth = d; best = p; }
+            }
+            return best;
+        }
+
+        private static Vec3d AvgDir(GoreEntityHit hit)
+        {
+            double x = 0, y = 0, z = 0;
+            foreach (GorePelletHit p in hit.Pellets) if (p?.Dir != null) { x += p.Dir.X; y += p.Dir.Y; z += p.Dir.Z; }
+            double l = Math.Sqrt(x * x + y * y + z * z);
+            return l < 1e-6 ? new Vec3d(0, 0, 1) : new Vec3d(x / l, y / l, z / l);
+        }
+
+        /// <summary>The round went on to hit something behind this body (the next pellet record in another entity).</summary>
+        private static bool Penetrated(GoreShotContext shot, GoreEntityHit hit, GorePelletHit p)
+        {
+            if (shot?.Entities == null) return false;
+            foreach (GoreEntityHit other in shot.Entities)
+            {
+                if (ReferenceEquals(other, hit)) continue;
+                foreach (GorePelletHit op in other.Pellets)
+                    if (op != null && op.Pellet == p.Pellet && op.PenetrationIndex > p.PenetrationIndex) return true;
+            }
+            return false;
+        }
+
+        private void AddWound(WoundRecord r, GoreServerConfig cfg)
+        {
+            if (r.Element == null) return;
+            int cap = Math.Max(1, cfg.MaxWoundsPerEntity);
+            // stumps are kept: drop the oldest non-stump first
+            while (wounds.Count >= cap)
+            {
+                int k = 0;
+                while (k < wounds.Count && wounds[k].Kind == WoundKind.Stump) k++;
+                if (k >= wounds.Count) k = 0;
+                wounds.RemoveAt(k);
+            }
+            wounds.Add(r);
+        }
+
+        /// <summary>A wound on one face of one element. <paramref name="worldSize"/> is the diameter in world blocks.</summary>
+        private static WoundRecord MakeWound(BodyShapeInfo info, Entity e, int el, float lx, float ly, float lz, int face, float dx, float dy, float dz, float worldSize, WoundKind kind, double hours, Random rand)
+        {
+            float scale = Math.Max(0.05f, e.Properties?.Client?.Size ?? 1f);
+            if (kind == WoundKind.Entry || kind == WoundKind.Exit || kind == WoundKind.Graze || kind == WoundKind.Hole) worldSize *= WoundDecalScale;
+            float size = worldSize / scale;
+            float sx = info.SizeX[el], sy = info.SizeY[el], sz = info.SizeZ[el];
+            float fu, fv;   // face extents along the face's tangent axes
+            int axis = face == 1 || face == 3 ? 0 : face == 4 || face == 5 ? 1 : 2;
+            if (axis == 0) { fu = sz; fv = sy; } else if (axis == 1) { fu = sx; fv = sz; } else { fu = sx; fv = sy; }
+            float minFace = Math.Max(0.01f, Math.Min(fu, fv));
+            if (kind == WoundKind.Burn) size = Math.Min(size, Math.Max(minFace * 1.0f, 0.04f / scale));   // scorch must not stick out of the body
+            else if (kind != WoundKind.Stump) size = Math.Min(size, Math.Max(minFace * 1.25f, 0.04f / scale));
+            float r = size * 0.5f;
+            // keep the mark on the face (the decal is not clipped to the element)
+            if (axis != 0) lx = ClampOnFace(lx, sx, r);
+            if (axis != 1) ly = ClampOnFace(ly, sy, r);
+            if (axis != 2) lz = ClampOnFace(lz, sz, r);
+            float rotDeg;
+            if (kind == WoundKind.Graze)
+            {
+                float[] u = BodyMath.FaceU[face], v = BodyMath.FaceV[face];
+                float du = dx * u[0] + dy * u[1] + dz * u[2], dv = dx * v[0] + dy * v[1] + dz * v[2];
+                rotDeg = (float)(Math.Atan2(dv, du) * GameMath.RAD2DEG);
+            }
+            else rotDeg = (float)rand.NextDouble() * 360f;
+            var w = new WoundRecord
+            {
+                Element = info.Elements[el].Name,
+                X = lx, Y = ly, Z = lz,
+                Face = (byte)face,
+                Kind = kind,
+                Variant = (byte)rand.Next(256),
+                TotalHours = hours,
+            };
+            w.SizeBlocks = GameMath.Clamp(size, 0.01f, 0.99f);
+            w.RotDeg = rotDeg;
+            return w;
+        }
+
+        private static float ClampOnFace(float v, float extent, float r)
+        {
+            float m = r * 0.4f;
+            if (extent <= 2 * m) return extent * 0.5f;
+            return GameMath.Clamp(v, m, extent - m);
+        }
+
+        // ================================================================== sever / gib
+
+        private void Sever(Entity e, BodyShapeInfo info, BodyPart part, Vec3d dir, CaliberClass cls, List<string> severed)
+        {
+            if (IsSevered(e, part)) return;
+            GoreAttr.AddSevered(e, part.Code);
+            e.Attributes.SetInt(GoreIds.AttrSeverCount, e.Attributes.GetInt(GoreIds.AttrSeverCount) + 1);
+            float share = Math.Max(0f, part.Def.HarvestShare);
+            float before = GoreAttr.GetHarvestMult(e);
+            float take = Math.Min(share, before);
+            GoreAttr.SetHarvestMult(e, before - take);
+            HarvestAdjuster.Apply(e);
+            severed.Add(part.Code);
+            sapi.Logger.VerboseDebug("[ModernArsenal] Gore: severed {0} ({1}) of {2} #{3}, share {4:0.000}, carcass keeps {5:0.000}", part.Code, part.Def.Root, e.Code, e.EntityId, take, before - take);
+
+            // wounds on the piece go with it; the stump gets a cap
+            for (int i = wounds.Count - 1; i >= 0; i--)
+                if (info.IndexByName.TryGetValue(wounds[i].Element ?? "", out int wi) && info.PartOf[wi] == part.Index) wounds.RemoveAt(i);
+            AddStump(e, info, part);
+            foreach (int el in part.Elements) skip[el] = true;
+
+            float speed = cls switch
+            {
+                CaliberClass.AntiMateriel => 5f, CaliberClass.Explosive => 6f, CaliberClass.Slug => 4f, CaliberClass.FullPower => 3.5f,
+                CaliberClass.Buckshot => 3f, CaliberClass.Magnum => 3f, _ => 2f,
+            };
+            SpawnPartGib(e, info, part, take, dir, speed);
+        }
+
+        private void AddStump(Entity e, BodyShapeInfo info, BodyPart part)
+        {
+            int s = part.Stump;
+            if (s < 0) return;
+            int root = part.Root, parent = info.Parent[root];
+            // root centre and stump centre in model space -> stump-local direction, exit point of the stump box along it
+            if (Mat4f.Invert(m1, Slice(mats, s, m2)) == null) return;
+            BodyMath.TransformPoint(Slice(mats, root, m2), info.SizeX[root] * 0.5, info.SizeY[root] * 0.5, info.SizeZ[root] * 0.5, out double rx, out double ry, out double rz);
+            float px = 0, py = 0, pz = 0;
+            if (parent >= 0) info.PivotInParent(root, out px, out py, out pz);
+            BodyMath.TransformPoint(Slice(mats, parent >= 0 ? parent : s, m2), px, py, pz, out double pvx, out double pvy, out double pvz);
+            BodyMath.TransformPoint(m1, rx, ry, rz, out double lrx, out double lry, out double lrz);
+            BodyMath.TransformPoint(m1, pvx, pvy, pvz, out double lpx, out double lpy, out double lpz);
+            double cx = info.SizeX[s] * 0.5, cy = info.SizeY[s] * 0.5, cz = info.SizeZ[s] * 0.5;
+            // direction: from the stump centre towards the pivot (fallback: towards the root centre)
+            double ddx = lpx - cx, ddy = lpy - cy, ddz = lpz - cz;
+            if (ddx * ddx + ddy * ddy + ddz * ddz < 1e-6) { ddx = lrx - cx; ddy = lry - cy; ddz = lrz - cz; }
+            if (ddx * ddx + ddy * ddy + ddz * ddz < 1e-6) { ddy = -1; }
+            double tBest = double.MaxValue;
+            int axis = 1; bool maxSide = false;
+            double[] half = { cx, cy, cz }, dd = { ddx, ddy, ddz };
+            for (int a = 0; a < 3; a++)
+            {
+                if (Math.Abs(dd[a]) < 1e-9) continue;
+                double t = half[a] / Math.Abs(dd[a]);
+                if (t < tBest) { tBest = t; axis = a; maxSide = dd[a] > 0; }
+            }
+            if (tBest == double.MaxValue) tBest = 0;
+            float lx = (float)(cx + ddx * tBest), ly = (float)(cy + ddy * tBest), lz = (float)(cz + ddz * tBest);
+            int face = BodyMath.FaceOf(axis, maxSide);
+            // cap size: the root's cross-section (two smallest box dims), never wider than the stump face
+            float a0 = info.SizeX[root], a1 = info.SizeY[root], a2 = info.SizeZ[root];
+            float mx = Math.Max(a0, Math.Max(a1, a2));
+            float cross = (a0 + a1 + a2 - mx) * 0.5f;
+            float faceA = axis == 0 ? info.SizeZ[s] : info.SizeX[s], faceB = axis == 1 ? info.SizeZ[s] : info.SizeY[s];
+            float size = Math.Min(cross * 1.25f, Math.Max(faceA, faceB) * 1.05f);
+            size = Math.Max(size, 0.04f);
+            var w = new WoundRecord
+            {
+                Element = info.Elements[s].Name,
+                X = lx, Y = ly, Z = lz,
+                Face = (byte)face,
+                Kind = WoundKind.Stump,
+                Variant = (byte)sapi.World.Rand.Next(256),
+                TotalHours = sapi.World.Calendar?.TotalHours ?? 0,
+            };
+            w.SizeBlocks = GameMath.Clamp(size, 0.02f, 0.99f);
+            w.RotDeg = (float)sapi.World.Rand.NextDouble() * 360f;
+            AddWound(w, GoreSettings.Server);
+        }
+
+        private static float[] Slice(float[] src, int idx, float[] into)
+        {
+            Array.Copy(src, idx * 16, into, 0, 16);
+            return into;
+        }
+
+        private void FullGib(Entity e, BodyShapeInfo info, Vec3d dir, float strength, List<string> severed, GoreMaterial material)
+        {
+            if (GoreAttr.IsGibbed(e)) return;
+            float mult = GoreAttr.GetHarvestMult(e);
+            float sumParts = 0;
+            foreach (BodyPart p in info.Parts) if (!IsSevered(e, p)) sumParts += Math.Max(0, p.Def.HarvestShare);
+            float partScale = sumParts > mult && sumParts > 0 ? mult / sumParts : 1f;
+            float speedBase = 3f + 5f * strength;
+            foreach (BodyPart p in info.Parts)
+            {
+                if (IsSevered(e, p)) continue;
+                GoreAttr.AddSevered(e, p.Code);
+                severed.Add(p.Code);
+                float share = Math.Max(0, p.Def.HarvestShare) * partScale;
+                SpawnPartGib(e, info, p, share, dir, speedBase * (0.6f + 0.6f * (float)sapi.World.Rand.NextDouble()));
+            }
+            // generic chunks split what is left of the corpse
+            Cuboidf sb = e.SelectionBox;
+            double vol = sb != null ? Math.Max(0.01, sb.XSize * sb.YSize * sb.ZSize) : 0.5;
+            int baseChunks = Math.Max(info.GibChunks, 1);
+            int n = GameMath.Clamp((int)Math.Round(baseChunks * Math.Sqrt(vol / 0.6)), 1, 10);
+            float left = Math.Max(0, mult - sumParts * partScale);
+            string set = material?.ChunkSet ?? "flesh";
+            for (int i = 0; i < n; i++) SpawnChunkGib(e, info, i, left / n, dir, speedBase, set);
+            GoreAttr.SetHarvestMult(e, 0f);
+            HarvestAdjuster.Apply(e);
+            GoreAttr.SetGibbed(e);
+            sapi.Logger.VerboseDebug("[ModernArsenal] Gore: gibbed {0} #{1}: {2} part(s) + {3} chunk(s) sharing {4:0.000}", e.Code, e.EntityId, severed.Count, n, mult);
+            wounds.Clear();
+            long id = e.EntityId;
+            sapi.Event.RegisterCallback(_ =>
+            {
+                try
+                {
+                    Entity c = sapi.World.GetEntityById(id);
+                    if (c != null && c.State != EnumEntityState.Despawned) sapi.World.DespawnEntity(c, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
+                }
+                catch (Exception ex) { SafeRun.Warn(sapi.Logger, "server.gore-gibdespawn", "Gore: removing a gibbed corpse failed", ex); }
+            }, 1000);
+        }
+
+        private void SpawnPartGib(Entity e, BodyShapeInfo info, BodyPart part, float share, Vec3d dir, float speed)
+        {
+            int root = part.Root;
+            // subtree bounding box in the root's element frame (pose-relative), then its world centre
+            if (Mat4f.Invert(m1, Slice(mats, root, m2)) == null) return;
+            double minX = double.MaxValue, minY = double.MaxValue, minZ = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue, maxZ = double.MinValue;
+            foreach (int el in part.Elements)
+            {
+                Mat4f.Mul(m2, m1, Slice(mats, el, m2));
+                for (int c = 0; c < 8; c++)
+                {
+                    double x = (c & 1) != 0 ? info.SizeX[el] : 0, y = (c & 2) != 0 ? info.SizeY[el] : 0, z = (c & 4) != 0 ? info.SizeZ[el] : 0;
+                    BodyMath.TransformPoint(m2, x, y, z, out double tx, out double ty, out double tz);
+                    if (tx < minX) minX = tx; if (ty < minY) minY = ty; if (tz < minZ) minZ = tz;
+                    if (tx > maxX) maxX = tx; if (ty > maxY) maxY = ty; if (tz > maxZ) maxZ = tz;
+                }
+            }
+            if (minX == double.MaxValue) return;
+            float cx = (float)((minX + maxX) * 0.5), cy = (float)((minY + maxY) * 0.5), cz = (float)((minZ + maxZ) * 0.5);
+            ray.WorldMatrix(root, m2);
+            BodyMath.TransformPoint(m2, cx, cy, cz, out double wx, out double wy, out double wz);
+            BodyMath.RotationToQuat(m2, q);
+            float size = e.Properties?.Client?.Size ?? 1f;
+            float ex = (float)(maxX - minX) * size, ey = (float)(maxY - minY) * size, ez = (float)(maxZ - minZ) * size;
+            var spec = new GibSpawn
+            {
+                Source = e,
+                Part = part.Code,
+                RootPath = RootPath(info, root),
+                Share = share,
+                World = new Vec3d(e.Pos.X + wx, e.Pos.InternalY + wy, e.Pos.Z + wz),
+                Quat = new[] { q[0], q[1], q[2], q[3] },
+                Center = new[] { cx, cy, cz },
+                Scale = size,
+                Extent = new[] { ex, ey, ez },
+            };
+            Fling(spec, dir, speed);
+            MAEntityGib.Spawn(sapi, spec, Gibs);
+        }
+
+        private void SpawnChunkGib(Entity e, BodyShapeInfo info, int i, float share, Vec3d dir, float speedBase, string set)
+        {
+            Random rand = sapi.World.Rand;
+            // a random point inside a random torso (or any) element
+            int el = -1;
+            for (int tries = 0; tries < 8 && el < 0; tries++)
+            {
+                int k = rand.Next(info.Count);
+                if (info.Hittable[k] && info.PartOf[k] < 0) el = k;
+            }
+            if (el < 0) el = 0;
+            ray.ToWorld(el, info.SizeX[el] * rand.NextDouble(), info.SizeY[el] * rand.NextDouble(), info.SizeZ[el] * rand.NextDouble(), out double wx, out double wy, out double wz);
+            float[] quat = new float[4];
+            BodyMath.QuatAxisAngle((float)rand.NextDouble() - 0.5f, (float)rand.NextDouble() - 0.5f, (float)rand.NextDouble() - 0.5f, (float)(rand.NextDouble() * Math.PI * 2), quat);
+            var spec = new GibSpawn
+            {
+                Source = e,
+                Part = "chunk:" + i,
+                RootPath = set,
+                Share = share,
+                World = new Vec3d(e.Pos.X + wx, e.Pos.InternalY + wy, e.Pos.Z + wz),
+                Quat = quat,
+                Center = new float[3],
+                Scale = 1f,
+                Extent = new[] { 0.25f, 0.2f, 0.25f },
+            };
+            // chunks fly outward from the body centre as well as along the push
+            Cuboidf sb = e.SelectionBox;
+            double ox = wx - 0, oy = wy - (sb != null ? (sb.Y1 + sb.Y2) * 0.5 : 0.5), oz = wz - 0;
+            double ol = Math.Sqrt(ox * ox + oy * oy + oz * oz);
+            Vec3d d2 = ol > 1e-3 ? new Vec3d(dir.X + ox / ol, dir.Y + oy / ol, dir.Z + oz / ol) : dir;
+            Fling(spec, d2.Normalize(), speedBase * (0.5f + (float)rand.NextDouble()));
+            MAEntityGib.Spawn(sapi, spec, Gibs);
+        }
+
+        private void Fling(GibSpawn spec, Vec3d dir, float speed)
+        {
+            Random r = sapi.World.Rand;
+            double vx = dir.X * speed + (r.NextDouble() - 0.5) * 1.6;
+            double vy = Math.Max(0, dir.Y) * speed + 2.6 + r.NextDouble() * 1.8;
+            double vz = dir.Z * speed + (r.NextDouble() - 0.5) * 1.6;
+            spec.Motion = new Vec3d(vx / 60.0, vy / 60.0, vz / 60.0);
+            spec.Seed = r.Next();
+        }
+
+        private static string RootPath(BodyShapeInfo info, int idx)
+        {
+            var names = new List<string>();
+            for (int i = idx; i >= 0; i = info.Parent[i]) names.Add(info.Elements[i].Name);
+            names.Reverse();
+            return string.Join("/", names);
+        }
+    }
+
+    /// <summary>Everything needed to spawn one gib entity (server).</summary>
+    internal sealed class GibSpawn
+    {
+        public Entity Source;
+        public string Part;
+        /// <summary>Element path of the part root, or the chunk set for chunks.</summary>
+        public string RootPath;
+        public float Share;
+        /// <summary>World position (InternalY) of the piece's centre.</summary>
+        public Vec3d World;
+        public Vec3d Motion;
+        /// <summary>Initial world orientation of the root element frame (unit quaternion x, y, z, w).</summary>
+        public float[] Quat;
+        /// <summary>Piece centre in the root element frame (block units, unscaled).</summary>
+        public float[] Center;
+        public float Scale = 1f;
+        /// <summary>Piece size in world blocks (bounding box in the root frame).</summary>
+        public float[] Extent;
+        public int Seed;
+    }
+}

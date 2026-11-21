@@ -33,6 +33,7 @@ set('boolSettings', 'hideFpHands', false);
 set('boolSettings', 'immersiveFpMode', false);
 set('boolSettings', 'startupErrorDialog', false);
 set('boolSettings', 'pauseGameOnLostFocus', false);   // the harness runs while the window is in the background
+set('boolSettings', 'multipleInstances', true);        // parallel dev clients (several agents / the user's own game) must not block on the "already running" dialog
 set('boolSettings', 'viewBobbing', true);
 // Clean HUD: no intro tip, minimap or coordinates box over the screenshots (the hotbar and the mod's ammo HUD stay).
 for (const k of ['showCreativeHelpDialog', 'showSurvivalHelpDialog', 'showMinimapHud', 'showCoordinateHud', 'showBlockInfoHud', 'showBlockInteractionHelp']) set('boolSettings', k, false);

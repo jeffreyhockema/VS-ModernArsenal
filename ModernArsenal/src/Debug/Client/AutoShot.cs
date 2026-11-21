@@ -124,6 +124,7 @@ namespace ModernArsenal.Debug.Client
                         ItemStack st = MakeGun(id, ammo, atts);
                         if (st == null) return TextCommandResult.Error("unknown gun " + id);
                         if (w.Length > 5 && w[5] != "-") st.Attributes.SetString(ArsenalAttr.Camo, w[5]);   // camo finish (showcase)
+                        if (w.Length > 6 && w[6] != "-") GunStackUtil.SetLoadedType(st, w[6]);   // ammo type in the chamber (W4: slug tests), shot list key "ammoType"
                         ItemSlot hs = plr.InventoryManager.GetHotbarInventory()[slot];
                         hs.Itemstack = st;
                         hs.MarkDirty();
@@ -140,6 +141,26 @@ namespace ModernArsenal.Debug.Client
                         hs.Itemstack = new ItemStack(co);
                         hs.MarkDirty();
                         return TextCommandResult.Success("given " + loc);
+                    }
+                case "wear":
+                    // wear <dressTypeIndex> <code|none>: puts clothing into the character inventory (first-person arms outfit shots)
+                    {
+                        IInventory cinv = plr.InventoryManager.GetOwnInventory(Vintagestory.API.Config.GlobalConstants.characterInvClassName);
+                        if (cinv == null || w.Length < 3 || !int.TryParse(w[1], out int ci) || ci < 0 || ci >= cinv.Count) return TextCommandResult.Error("usage: wear <slot> <code|none>");
+                        Item wi = w[2] == "none" ? null : sapi.World.GetItem(new AssetLocation(w[2]));
+                        if (w[2] != "none" && wi == null) return TextCommandResult.Error("unknown item " + w[2]);
+                        cinv[ci].Itemstack = wi == null ? null : new ItemStack(wi);
+                        cinv[ci].MarkDirty();
+                        return TextCommandResult.Success("wearing " + w[2]);
+                    }
+                case "skin":
+                    // skin <skinN>: the character's base skin colour (vanilla character customisation)
+                    {
+                        var tree = plr.Entity.WatchedAttributes.GetTreeAttribute("skinConfig")?.GetTreeAttribute("appliedParts");
+                        if (tree == null || w.Length < 2) return TextCommandResult.Error("no skin config");
+                        tree.SetString("baseskin", w[1]);
+                        plr.Entity.WatchedAttributes.MarkPathDirty("skinConfig");
+                        return TextCommandResult.Success("skin " + w[1]);
                     }
                 case "hotbar":
                     {
@@ -173,8 +194,92 @@ namespace ModernArsenal.Debug.Client
                         }
                         return TextCommandResult.Success("cleared " + n);
                     }
+                case "spawn": return Spawn(plr, w);
+                case "setblock": return SetBlockCmd(plr, w);
+                case "kill": return KillCmd(plr, w);
+                case "gore":
+                    if (w.Length > 1 && w[1] == "clear") return GoreClear(plr);
+                    return TextCommandResult.Error("usage: /mashot gore clear");
             }
             return TextCommandResult.Error("unknown /mashot subcommand " + w[0]);
+        }
+
+        // ------------------------------------------------------------------ gore / target test helpers (milestone 0)
+        private readonly List<long> spawnedIds = new List<long>();
+        private static float F(string s, float d) => float.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : d;
+
+        /// <summary>/mashot spawn &lt;entityCode&gt; [dist=6] [inert|passive|normal] [lateral=0] [adult|...ignored]: the creature stands dist blocks ahead
+        /// of the player (horizontal look direction), at the player's feet level, facing the player. Default mode inert (stands still).</summary>
+        private TextCommandResult Spawn(IServerPlayer plr, string[] w)
+        {
+            if (w.Length < 2) return TextCommandResult.Error("usage: /mashot spawn <entityCode> [dist] [inert|passive|normal] [lateral]");
+            EntityProperties type = sapi.World.GetEntityType(new AssetLocation(w[1]));
+            if (type == null) return TextCommandResult.Error("unknown entity " + w[1]);
+            double dist = w.Length > 2 ? F(w[2], 6f) : 6.0;
+            string mode = w.Length > 3 ? w[3] : "inert";
+            double lateral = w.Length > 4 ? F(w[4], 0f) : 0.0;
+            Entity player = plr.Entity;
+            double yaw = player.Pos.Yaw;
+            double fx = Math.Sin(yaw), fz = Math.Cos(yaw);
+            double x = player.Pos.X + fx * dist - fz * lateral;
+            double z = player.Pos.Z + fz * dist + fx * lateral;
+            Entity e = sapi.World.ClassRegistry.CreateEntity(type);
+            e.Pos.Dimension = player.Pos.Dimension;
+            e.Pos.SetPos(x, player.Pos.Y, z);
+            e.Pos.Yaw = (float)Math.Atan2(player.Pos.X - x, player.Pos.Z - z);
+            int m = mode == "passive" ? CreatureMode.Passive : mode == "normal" ? CreatureMode.Normal : CreatureMode.Inert;
+            // the test menu's CreatureModes picks marked entities up when they spawn (inert = every AI task vetoed)
+            CreatureModes.Mark(e, m, plr.PlayerUID);
+            sapi.World.SpawnEntity(e);
+            spawnedIds.Add(e.EntityId);
+            return TextCommandResult.Success("spawned " + e.Code + " #" + e.EntityId + " at " + x.ToString("0.0") + "," + player.Pos.Y.ToString("0.0") + "," + z.ToString("0.0") + " mode " + CreatureModes.ModeName(m));
+        }
+
+        /// <summary>/mashot setblock &lt;code|air&gt; dx dy dz: relative to the player's block position (world axes, not the look direction).</summary>
+        private TextCommandResult SetBlockCmd(IServerPlayer plr, string[] w)
+        {
+            if (w.Length < 5) return TextCommandResult.Error("usage: /mashot setblock <code> <dx> <dy> <dz>");
+            Block b = w[1] == "air" ? sapi.World.GetBlock(0) : sapi.World.GetBlock(new AssetLocation(w[1]));
+            if (b == null || (b.Id == 0 && w[1] != "air")) return TextCommandResult.Error("unknown block " + w[1]);
+            var p = new BlockPos((int)Math.Floor(plr.Entity.Pos.X) + (int)F(w[2], 0), (int)Math.Floor(plr.Entity.Pos.Y) + (int)F(w[3], 0), (int)Math.Floor(plr.Entity.Pos.Z) + (int)F(w[4], 0), plr.Entity.Pos.Dimension);
+            sapi.World.BlockAccessor.SetBlock(b.Id, p);
+            sapi.World.BlockAccessor.MarkBlockModified(p);
+            return TextCommandResult.Success("set " + w[1] + " at " + p);
+        }
+
+        /// <summary>/mashot kill [dist=6]: kills the creature nearest to the point dist blocks ahead (corpse tests).</summary>
+        private TextCommandResult KillCmd(IServerPlayer plr, string[] w)
+        {
+            double dist = w.Length > 1 ? F(w[1], 6f) : 6.0;
+            Entity player = plr.Entity;
+            var at = new Vec3d(player.Pos.X + Math.Sin(player.Pos.Yaw) * dist, player.Pos.Y + 0.5, player.Pos.Z + Math.Cos(player.Pos.Yaw) * dist);
+            Entity best = null;
+            double bd = double.MaxValue;
+            foreach (Entity e in sapi.World.GetEntitiesAround(at, 4, 4, e => e is EntityAgent && !(e is EntityPlayer) && e.Alive))
+            {
+                double d = e.Pos.DistanceTo(at);
+                if (d < bd) { bd = d; best = e; }
+            }
+            if (best == null) return TextCommandResult.Error("nothing to kill");
+            best.ReceiveDamage(new DamageSource { Source = EnumDamageSource.Unknown, Type = EnumDamageType.Injury }, 99999f);
+            return TextCommandResult.Success("killed " + best.Code + " alive=" + best.Alive);
+        }
+
+        /// <summary>/mashot gore clear: despawns the creatures this harness spawned, every gib entity and gore-wounded entity near the
+        /// player and clears the wounds. (The client runner also clears the client decals when it sees this command.)</summary>
+        private TextCommandResult GoreClear(IServerPlayer plr)
+        {
+            int n = 0;
+            foreach (long id in spawnedIds)
+                if (sapi.World.LoadedEntities.TryGetValue(id, out Entity e)) { e.Die(EnumDespawnReason.Removed); n++; }
+            spawnedIds.Clear();
+            foreach (Entity e in sapi.World.GetEntitiesAround(plr.Entity.Pos.XYZ, 120, 60, e => !(e is EntityPlayer)))
+            {
+                if (e.Attributes != null && e.Attributes.GetBool(TestMenuIds.AttrSpawned)) { e.Die(EnumDespawnReason.Removed); n++; }   // creatures of earlier runs persist in the world
+                else if (e.Code != null && e.Code.Path == "gib") { e.Die(EnumDespawnReason.Removed); n++; }
+                else if (e.WatchedAttributes.HasAttribute(Gore.Shared.GoreIds.AttrWounds)) { e.WatchedAttributes.RemoveAttribute(Gore.Shared.GoreIds.AttrWounds); e.WatchedAttributes.MarkPathDirty(Gore.Shared.GoreIds.AttrWounds); }
+            }
+            return TextCommandResult.Success("gore cleared (" + n + " entities removed)");
         }
 
         private ItemStack MakeGun(string id, int ammo, string atts)

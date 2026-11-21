@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
+
+namespace ModernArsenal.Firearms.Client.ViewModel
+{
+    /// <summary>
+    /// Finger pose of one hand (config/viewmodel.json arms.poses): 20 degrees, in this order:
+    /// thumb [yaw (spread), pitch (towards the palm), roll, curl2], then index, middle, ring, pinky [curl1, curl2, curl3, spread].
+    /// </summary>
+    public sealed class VmHandPose
+    {
+        public const int Count = 20;
+        public readonly float[] V = new float[Count];
+        public string Name;
+
+        public static readonly string[] Keys = { "thumb", "index", "middle", "ring", "pinky" };
+    }
+
+    /// <summary>
+    /// A hand anchor of one gun (guns.&lt;id&gt;.anchors, derived by tools/shapepreview/derive-anchors.js): the WRIST target and the hand
+    /// orientation (X = towards the knuckles, Y = back of the hand) in gun shape units, or in the frame of a moving part.
+    /// </summary>
+    public sealed class VmAnchor
+    {
+        public bool Right;
+        public float[] Pos = new float[3], X = { 1, 0, 0 }, Y = { 0, 1, 0 }, P;
+        public string Part, Pose;
+
+        public static VmAnchor Parse(JObject o)
+        {
+            if (o == null) return null;
+            float[] pos = Json.Vec(o["pos"]);
+            if (pos == null) return null;   // point-only entries (trigger, selector) are not hand targets
+            return new VmAnchor
+            {
+                Right = Json.S(o["hand"]) != "L",
+                Pos = pos,
+                X = Json.Vec(o["x"]) ?? new float[] { 1, 0, 0 },
+                Y = Json.Vec(o["y"]) ?? new float[] { 0, 1, 0 },
+                P = Json.Vec(o["p"]),
+                Part = Json.S(o["part"]),
+                Pose = Json.S(o["pose"]),
+            };
+        }
+    }
+
+    /// <summary>One key of a clip hand track. Target = an anchor ("at", "rest" = the hand's grip) + offset (shape units, in the anchor's
+    /// frame) + extra rotation (degrees about the hand axes), or an eye-space pose ("space": "eye"). Pose and ease apply to the
+    /// segment that ends at this key.</summary>
+    public sealed class VmHandKey
+    {
+        public float T;
+        public string At;
+        public float Ox, Oy, Oz, Rx, Ry, Rz;
+        public bool HasRot, Eye;
+        public float[] EyePos, EyeX, EyeY;
+        public string Pose;
+        public int Ease = VmEase.InOut;
+
+        public static VmHandKey[] ParseTrack(JToken tok)
+        {
+            if (tok is not JArray arr) return null;
+            var list = new List<VmHandKey>();
+            foreach (JToken jt in arr)
+            {
+                if (jt is not JObject o) continue;
+                var k = new VmHandKey { T = Json.F(o["t"], 0f), At = Json.S(o["at"]), Pose = Json.S(o["pose"]), Ease = VmEase.Parse(Json.S(o["ease"]) ?? "inout") };
+                float[] off = Json.Vec(o["off"]);
+                if (off != null) { k.Ox = off[0]; k.Oy = off[1]; k.Oz = off[2]; }
+                float[] rot = Json.Vec(o["rot"]);
+                if (rot != null) { k.Rx = rot[0]; k.Ry = rot[1]; k.Rz = rot[2]; k.HasRot = rot[0] != 0 || rot[1] != 0 || rot[2] != 0; }
+                if (Json.S(o["space"]) == "eye")
+                {
+                    k.EyePos = Json.Vec(o["pos"]); k.EyeX = Json.Vec(o["x"]); k.EyeY = Json.Vec(o["y"]);
+                    k.Eye = k.EyePos != null && k.EyeX != null && k.EyeY != null;
+                }
+                list.Add(k);
+            }
+            list.Sort((a, b) => a.T.CompareTo(b.T));
+            return list.Count > 0 ? list.ToArray() : null;
+        }
+    }
+
+    /// <summary>Arm settings resolved for one gun category.</summary>
+    public sealed class VmArmsCat
+    {
+        /// <summary>Eye-space shoulder [right, up, forward] (blocks) and elbow direction hint, per arm.</summary>
+        public float[] ShoulderR = { 0.21f, -0.3f, -0.02f }, ShoulderL = { -0.16f, -0.3f, 0.04f }, PoleR = { 0.9f, -0.8f, 0.1f }, PoleL = { -0.9f, -0.9f, 0.1f };
+        public float StretchMax = 1.2f;
+    }
+
+    /// <summary>config/viewmodel.json "arms": first-person gloved arms (ViewModelArms / ArmsSolver).</summary>
+    public sealed class VmArmsConfig
+    {
+        public bool Enabled = true;
+        /// <summary>Brightness of the arms relative to the gun's view-model exposure (the gun exposure lifts dark gun metal; skin and cloth need less).</summary>
+        public float Exposure = 0.88f;
+        public VmArmsCat Default = new VmArmsCat();
+        public readonly Dictionary<string, VmArmsCat> Categories = new Dictionary<string, VmArmsCat>();
+        public readonly Dictionary<string, VmHandPose> Poses = new Dictionary<string, VmHandPose>();
+        /// <summary>Fallback outfit tint (no upper-body clothing worn) and skin tint (skin not readable), linear 0..1 RGB.</summary>
+        public float[] OutfitSleeve = { 0.5f, 0.52f, 0.42f }, OutfitSkin = { 0.9f, 0.72f, 0.6f };
+        private static readonly VmHandPose Zero = new VmHandPose { Name = "zero" };
+
+        public VmArmsCat ForCategory(string cat) => cat != null && Categories.TryGetValue(cat, out VmArmsCat c) ? c : Default;
+
+        /// <summary>Pose by name; unknown names fall back to "grip" (or a flat hand).</summary>
+        public VmHandPose Pose(string name)
+        {
+            if (name != null && Poses.TryGetValue(name, out VmHandPose p)) return p;
+            return Poses.TryGetValue("grip", out p) ? p : Zero;
+        }
+
+        public void Parse(JObject o, Action<string, string> bad)
+        {
+            if (o["enabled"]?.Type == JTokenType.Boolean) Enabled = (bool)o["enabled"];
+            Exposure = Json.F(o["exposure"], Exposure);
+            ReadCat(Default, o);
+            if (o["categories"] is JObject cats)
+                foreach (var p in cats.Properties())
+                {
+                    var c = new VmArmsCat();
+                    ReadCat(c, o);                       // defaults first, then the category's own keys
+                    if (p.Value is JObject co) ReadCat(c, co); else bad("arms.categories." + p.Name, "not an object");
+                    Categories[p.Name] = c;
+                }
+            if (o["outfit"] is JObject of)
+            {
+                OutfitSleeve = Json.Vec(of["sleeve"]) ?? OutfitSleeve;
+                OutfitSkin = Json.Vec(of["skin"]) ?? OutfitSkin;
+            }
+            if (o["poses"] is JObject poses)
+            {
+                // two passes so "base" can reference any pose regardless of order (one level of inheritance per pass)
+                var raw = new Dictionary<string, JObject>();
+                foreach (var p in poses.Properties()) if (p.Value is JObject po) raw[p.Name] = po; else bad("arms.poses." + p.Name, "not an object");
+                foreach (var kv in raw) Poses[kv.Key] = Resolve(kv.Key, raw, 0, bad);
+            }
+        }
+
+        private static void ReadCat(VmArmsCat c, JObject o)
+        {
+            c.ShoulderR = Json.Vec(o["shoulderR"]) ?? c.ShoulderR;
+            c.ShoulderL = Json.Vec(o["shoulderL"]) ?? c.ShoulderL;
+            c.PoleR = Json.Vec(o["poleR"]) ?? c.PoleR;
+            c.PoleL = Json.Vec(o["poleL"]) ?? c.PoleL;
+            c.StretchMax = Json.F(o["stretchMax"], c.StretchMax);
+        }
+
+        private static VmHandPose Resolve(string name, Dictionary<string, JObject> raw, int depth, Action<string, string> bad)
+        {
+            var pose = new VmHandPose { Name = name };
+            JObject o = raw[name];
+            string bn = Json.S(o["base"]);
+            if (bn != null && depth < 8)
+            {
+                if (raw.ContainsKey(bn)) Array.Copy(Resolve(bn, raw, depth + 1, bad).V, pose.V, VmHandPose.Count);
+                else bad("arms.poses." + name + ".base", "unknown pose " + bn);
+            }
+            for (int i = 0; i < VmHandPose.Keys.Length; i++)
+            {
+                if (o[VmHandPose.Keys[i]] is not JArray a) continue;
+                for (int k = 0; k < 4 && k < a.Count; k++) if (Json.IsNum(a[k])) pose.V[i * 4 + k] = (float)a[k];
+            }
+            return pose;
+        }
+    }
+}

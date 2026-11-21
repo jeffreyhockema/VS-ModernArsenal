@@ -402,11 +402,12 @@ namespace ModernArsenal.Firearms.Server
 
             if (p.Action == (int)GunAction.Ads)
             {
-                ItemSlot aslot = null;
-                bool ads = p.Value == 1 && sameSlot && TryGetHeldGun(player, out aslot, out _);
+                FirearmProps aprops = null;
+                bool ads = p.Value == 1 && sameSlot && TryGetHeldGun(player, out _, out aprops);
                 st.Ads = ads;
                 ApplyMoveStats(player, st);
-                SetAimAnimation(player, st, ads ? MAItemFirearm.AimAnimationOf(aslot?.Itemstack?.Collectible) : null);
+                // raise the gun at once (the tick keeps the pose up to date afterwards)
+                if (ads && player.Entity.Alive) SetHoldAnimation(player, st, PoseFor(player, st, aprops, sapi.World.ElapsedMilliseconds));
                 return;
             }
 
@@ -584,8 +585,7 @@ namespace ModernArsenal.Firearms.Server
 
                 if (!holding) st.Ads = false;
                 ApplyMoveStats(player, st, holding ? props : null);
-                if (!st.Ads && st.AimAnim != null) SetAimAnimation(player, st, null);
-                SetHoldAnimation(player, st, holding && player.Entity.Alive ? props.HoldAnimation : null);
+                SetHoldAnimation(player, st, holding && player.Entity.Alive ? PoseFor(player, st, props, now) : null);
             }
         }
 
@@ -712,10 +712,24 @@ namespace ModernArsenal.Firearms.Server
         }
 
         /// <summary>
-        /// The gun's hold animation (FirearmProps.HoldAnimation), kept running while a gun is held. Server-started animations
-        /// are synced to every client. Vanilla's held-ready/idle keys are not used for guns: vanilla stops them whenever LMB or
-        /// RMB is down (firing / aiming), which would drop the hand and the gun posed on it. Re-asserted every tick so a vanilla
-        /// stop (slot change bookkeeping, death) cannot leave the gun unposed.
+        /// Third-person pose for the current state (TpPose.Select: reload / clearing a jam, aiming or just fired, sprinting, hold).
+        /// The server knows the real controls; FirearmClient picks the same pose locally for an instant response.
+        /// </summary>
+        private string PoseFor(IServerPlayer player, ShooterState st, FirearmProps props, long now)
+        {
+            EntityPlayer e = player.Entity;
+            EntityControls c = e.MountedOn == null ? e.Controls : null;
+            bool sprinting = c != null && c.Sprint && c.TriesToMove;
+            string code = TpPose.Select(props, st.Ads, now - st.LastShotMs < TpPose.FireRaiseMs, sprinting, st.Busy);
+            return TpPose.Resolve(e, code, sapi.Logger);
+        }
+
+        /// <summary>
+        /// The gun's pose animation (TpPose: hold / aim / sprint / reload, one at a time), kept running while a gun is held.
+        /// Server-started animations are synced to every client. Vanilla's held-ready/idle keys are not used for guns: vanilla
+        /// stops them whenever LMB or RMB is down (firing / aiming), which would drop the hands and the gun posed on them.
+        /// Re-asserted every tick so a vanilla stop (slot change bookkeeping, death) cannot leave the gun unposed; a pose change
+        /// stops the old animation (it eases out while the new one eases in).
         /// </summary>
         private static void SetHoldAnimation(IServerPlayer player, ShooterState st, string anim)
         {
@@ -736,20 +750,6 @@ namespace ModernArsenal.Firearms.Server
                 // change). The hold pose is cosmetic and re-asserted next tick, so never let it take down the server tick.
                 st.HoldAnim = null;
             }
-        }
-
-        /// <summary>Optional third-person aim animation (server-started animations are synced to every client).</summary>
-        private static void SetAimAnimation(IServerPlayer player, ShooterState st, string anim)
-        {
-            if (st.AimAnim == anim) return;
-            var am = player.Entity?.AnimManager;
-            try
-            {
-                if (st.AimAnim != null) am?.StopAnimation(st.AimAnim);
-                if (anim != null) am?.StartAnimation(anim);
-            }
-            catch (System.Exception) { /* see SetHoldAnimation */ }
-            st.AimAnim = anim;
         }
 
         private void OnSlotChanged(IServerPlayer player, ActiveSlotChangeEventArgs args)
@@ -775,11 +775,6 @@ namespace ModernArsenal.Firearms.Server
             {
                 try { player.Entity?.AnimManager?.StopAnimation(st.HoldAnim); } catch (Exception) { /* cosmetic */ }
                 st.HoldAnim = null;
-            }
-            if (st.AimAnim != null)
-            {
-                try { player.Entity?.AnimManager?.StopAnimation(st.AimAnim); } catch (Exception) { /* cosmetic */ }
-                st.AimAnim = null;
             }
             if (removeStats && player.Entity != null)
             {

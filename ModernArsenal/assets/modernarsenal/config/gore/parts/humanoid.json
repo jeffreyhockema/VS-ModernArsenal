@@ -1,0 +1,15 @@
+{
+  "_comment": "Humanoid NPCs (traders, villagers, bots) and dummies: wounds only, never severed or gibbed (same rule as players).",
+  "entities": [],
+  "shapes": [
+    "game:entity/humanoid/seraph-faceless",
+    "game:entity/humanoid/tobias/postmachine",
+    "game:entity/humanoid/trader-female",
+    "game:entity/humanoid/villager-female",
+    "game:entity/humanoid/villager-male",
+    "game:entity/nonliving/strawdummy"
+  ],
+  "parts": [],
+  "torso": [],
+  "gibChunks": 4
+}

@@ -1,0 +1,44 @@
+{
+  "_comment": "Rooster and chicks.",
+  "entities": [],
+  "shapes": [
+    "game:entity/animal/bird/chicken/chicken-baby",
+    "game:entity/animal/bird/chicken/chicken-rooster"
+  ],
+  "parts": [
+    {
+      "code": "head",
+      "root": "head",
+      "kind": "head",
+      "harvestShare": 0.06
+    },
+    {
+      "code": "legL",
+      "root": "L leg",
+      "kind": "limb",
+      "harvestShare": 0.06
+    },
+    {
+      "code": "legR",
+      "root": "R leg",
+      "kind": "limb",
+      "harvestShare": 0.06
+    },
+    {
+      "code": "wingL",
+      "root": "L wing",
+      "kind": "limb",
+      "harvestShare": 0.06
+    },
+    {
+      "code": "wingR",
+      "root": "R wing",
+      "kind": "limb",
+      "harvestShare": 0.06
+    }
+  ],
+  "torso": [
+    "body"
+  ],
+  "gibChunks": 2
+}

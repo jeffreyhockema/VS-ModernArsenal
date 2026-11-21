@@ -157,7 +157,7 @@ namespace ModernArsenal.Debug.Client
                 case 0: return 26 + Rows(guns, 7) * CellH(k) + Gap + BtnH;
                 case 1: return 26 + Rows(ammo, 6) * CellH(k);
                 case 2: return 26 + Rows(gear, 6) * CellH(k) + Gap + BtnH;
-                case 3: return 26 + Rows(creatures, 6) * CreatureCellH(k) + 12 + BtnH + 8 + BtnH + 8 + HintH;
+                case 3: return 26 + Rows(creatures, 6) * CreatureCellH(k) + 12 + BtnH + 8 + BtnH + 8 + BtnH + 8 + HintH;
                 default: return 6 + 134 + BtnH;
             }
         }
@@ -270,6 +270,11 @@ namespace ModernArsenal.Debug.Client
             y += BtnH + 8;
             c = c.AddSmallButton(L("testmenu-btn-dummy"), () => Act(TestOp.SpawnDummy, null, 0, Distances[distIdx]), Btn(0, y, bw), EnumButtonStyle.Normal, "b-dummy")
                 .AddSmallButton(L("testmenu-btn-clear"), () => ClearClicked(), Btn(bw + 8, y, bw), EnumButtonStyle.Normal, "b-clear");
+            y += BtnH + 8;
+            // Gore targets (W4): give the target blocks, place them and shoot.
+            c = c.AddSmallButton(L("testmenu-btn-steel"), () => Act(TestOp.GiveItem, "steeltarget-north", 1), Btn(0, y, bw), EnumButtonStyle.Normal, "b-steel")
+                .AddSmallButton(L("testmenu-btn-gel"), () => Act(TestOp.GiveItem, "geltarget", 1), Btn(bw + 8, y, bw), EnumButtonStyle.Normal, "b-gel")
+                .AddSmallButton(L("testmenu-btn-melon"), () => Act(TestOp.GiveItem, "melontarget", 1), Btn(2 * (bw + 8), y, bw), EnumButtonStyle.Normal, "b-melon");
             y += BtnH + 8;
             return c.AddStaticText(L("testmenu-hint-modes"), CairoFont.WhiteDetailText(), ElementBounds.Fixed(0, y, W, HintH));
         }

@@ -110,17 +110,6 @@ namespace ModernArsenal.Firearms
 
         public override void OnHeldInteractStop(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel) { }
 
-        /// <summary>
-        /// Optional attributes.firearm.aimAnimation (e.g. "bowaim"): a vanilla player animation played while aiming (started by the
-        /// server on the ADS packet, so everyone sees it). Off by default: vanilla aim animations also drive the first-person arms
-        /// ("-fp" variants) and the ItemAnchor, which would twist the view model; enable per gun after checking it in game.
-        /// </summary>
-        public static string AimAnimationOf(CollectibleObject gun)
-        {
-            var j = gun?.Attributes?["firearm"]?["aimAnimation"];
-            return j != null && j.Exists ? j.AsString(null) : null;
-        }
-
         public override float OnBlockBreaking(IPlayer player, BlockSelection blockSel, ItemSlot itemslot, float remainingResistance, float dt, int counter)
             => remainingResistance;
 
@@ -129,7 +118,8 @@ namespace ModernArsenal.Firearms
         // Vanilla held-ready / held-idle animations are disabled: EntityPlayer.HandleHandAnimations stops them whenever LMB or RMB
         // is down (StartHeldHitAnim/StartHeldUseAnim call StopHeldReadyAnim), which would drop the hand - and the gun, which
         // tpHandTransform poses relative to that hand - every time the player fires or aims. FirearmServer/FirearmClient keep
-        // FirearmProps.HoldAnimation running instead. (The default HeldRightReadyAnimation would be "helditemready".)
+        // the gun's pose animation (TpPose: hold / aim / sprint / reload) running instead. (The default HeldRightReadyAnimation
+        // would be "helditemready".)
         public override string GetHeldReadyAnimation(ItemSlot activeHotbarSlot, Entity forEntity, EnumHand hand) => null;
 
         public override string GetHeldTpIdleAnimation(ItemSlot activeHotbarSlot, Entity forEntity, EnumHand hand) => null;

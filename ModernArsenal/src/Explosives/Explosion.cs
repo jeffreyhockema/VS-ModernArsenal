@@ -19,16 +19,20 @@ namespace ModernArsenal.Explosives
         /// <param name="shooter">responsible entity (PvP rules apply through DamageSource.CauseEntity); may be null</param>
         /// <param name="projectile">the physical source (rocket/grenade); may be null</param>
         public static void Do(IWorldAccessor world, Vec3d pos, float injureRadius, float centerDamage, float destructionRadius,
-            Entity shooter, Entity projectile = null, string soundPath = null, string shooterUid = null)
+            Entity shooter, Entity projectile = null, string soundPath = null, string shooterUid = null, Entity directHit = null)
         {
             if (world == null || world.Side != EnumAppSide.Server) return;
             ArsenalConfig cfg = ArsenalConfig.Current;
             // A player-caused blast stays player-caused even when the player is offline (shooter == null, uid known).
             string uid = shooterUid ?? (shooter as EntityPlayer)?.PlayerUID;
 
+            // gore system (damage visuals): null (and free) when nobody listens
+            Gore.Shared.GoreExplosionContext gore = Gore.Fx.ExplosionGoreContext.Begin(world, pos, injureRadius, centerDamage, shooter, projectile);
+
             // 1) our own damage + knockback
-            try { DamageEntities(world, pos, injureRadius, centerDamage * cfg.ExplosionDamageMult * cfg.GlobalDamageMult, shooter, projectile, uid); }
+            try { DamageEntities(world, pos, injureRadius, centerDamage * cfg.ExplosionDamageMult * cfg.GlobalDamageMult, shooter, projectile, uid, gore); }
             catch (Exception e) { world.Logger.Warning("[ModernArsenal] Explosion damage failed: {0}", e.Message); }
+            if (gore != null) { Gore.Fx.ExplosionGoreContext.AddDirectHit(gore, directHit); Gore.Shared.GoreServerHooks.Explosion(gore); }
 
             // 2) vanilla visuals + sound (+ blocks if allowed). injureRadius 0 => the engine damages nobody.
             bool destroy = cfg.ExplosionsDestroyBlocks && destructionRadius > 0f && BlocksAllowed(world, pos, shooter, uid, destructionRadius);
@@ -77,7 +81,7 @@ namespace ModernArsenal.Explosives
             return null;
         }
 
-        private static void DamageEntities(IWorldAccessor world, Vec3d center, float radius, float centerDamage, Entity shooter, Entity projectile, string uid)
+        private static void DamageEntities(IWorldAccessor world, Vec3d center, float radius, float centerDamage, Entity shooter, Entity projectile, string uid, Gore.Shared.GoreExplosionContext gore = null)
         {
             if (radius <= 0f || centerDamage <= 0f) return;
             Vec3d origin = center.AddCopy(0, 0.1, 0);
@@ -88,7 +92,7 @@ namespace ModernArsenal.Explosives
             {
                 // players still joining have no initialised animation manager: damaging them throws in vanilla health code
                 if (e is EntityPlayer jp && !(jp.Player is IServerPlayer jsp && jsp.ConnectionState == EnumClientState.Playing)) continue;
-                try { DamageOne(world, e, center, origin, radius, centerDamage, shooter, projectile, uid); }
+                try { DamageOne(world, e, center, origin, radius, centerDamage, shooter, projectile, uid, gore); }
                 catch (Exception ex)
                 {
                     if (!warned) { warned = true; world.Logger.Warning("[ModernArsenal] Explosion damage on {0} failed: {1}", e.Code, ex.Message); }
@@ -96,7 +100,7 @@ namespace ModernArsenal.Explosives
             }
         }
 
-        private static void DamageOne(IWorldAccessor world, Entity e, Vec3d center, Vec3d origin, float radius, float centerDamage, Entity shooter, Entity projectile, string uid)
+        private static void DamageOne(IWorldAccessor world, Entity e, Vec3d center, Vec3d origin, float radius, float centerDamage, Entity shooter, Entity projectile, string uid, Gore.Shared.GoreExplosionContext gore = null)
         {
             {
                 if (e == projectile) return;
@@ -131,7 +135,9 @@ namespace ModernArsenal.Explosives
                 if (shooter == null && uid != null && e is EntityPlayer pt && pt.PlayerUID != uid
                     && !(world.Api as ICoreServerAPI).Server.Config.AllowPvP) return;
                 if (!e.ShouldReceiveDamage(src, dmg)) return;
-                e.ReceiveDamage(src, dmg);
+                bool wasAlive = e.Alive;
+                bool accepted = e.ReceiveDamage(src, dmg);
+                if (gore != null && accepted) Gore.Fx.ExplosionGoreContext.Record(gore, e, dmg, falloff, dist, wasAlive);
 
                 // Extra shove for non-players (player movement is client-authoritative, so only the built-in knockback applies to them).
                 if (!(e is EntityPlayer) && e.Alive)

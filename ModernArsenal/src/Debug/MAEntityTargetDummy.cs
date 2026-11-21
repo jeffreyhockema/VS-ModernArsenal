@@ -81,14 +81,24 @@ namespace ModernArsenal.Debug
                 (World as IServerWorldAccessor)?.DespawnEntity(this, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
                 return;
             }
+            // W4 (gore): right-click with an empty hand (no sneak) patches the bullet holes (the wounds the gore system stored on it).
+            if (World != null && World.Side == EnumAppSide.Server && mode == EnumInteractMode.Interact
+                && byEntity is EntityPlayer pp && pp.Player != null && !byEntity.Controls.ShiftKey && (itemslot == null || itemslot.Empty))
+            {
+                ModernArsenal.Gore.Shared.GoreAttr.ClearWounds(this);
+                World.PlaySoundAt(new AssetLocation("game:sounds/block/planks"), this, null, true, 16f, 0.6f);
+                return;
+            }
             base.OnInteract(byEntity, itemslot, hitPosition, mode);
         }
 
         public override WorldInteraction[] GetInteractionHelp(IClientWorldAccessor world, EntitySelection es, IClientPlayer player)
         {
-            if (player == null || !player.HasPrivilege(Privilege.gamemode)) return System.Array.Empty<WorldInteraction>();   // removal needs gamemode
+            var patch = new WorldInteraction { ActionLangCode = "modernarsenal:target-help-patch", MouseButton = EnumMouseButton.Right };
+            if (player == null || !player.HasPrivilege(Privilege.gamemode)) return new[] { patch };   // removal needs gamemode
             return new[]
             {
+                patch,
                 new WorldInteraction
                 {
                     ActionLangCode = ArsenalIdsLang.DummyRemove,

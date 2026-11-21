@@ -111,6 +111,13 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.HudBackground), 0, 0, 0),
             (nameof(ArsenalClientConfig.FlashMaxOpacity), 0.05f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ReducedFlash), 0, 0, 0),
+            (nameof(ArsenalClientConfig.GoreLevel), 0, 2, 1),
+            (nameof(ArsenalClientConfig.BloodOnGun), 0, 0, 0),
+            (nameof(ArsenalClientConfig.MaxDecalsClient), 0, 1000, 50),
+            (nameof(ArsenalClientConfig.DecalLifetimeClient), 5f, 180f, 5f),
+            (nameof(ArsenalClientConfig.GoreLodDistance), 16f, 256f, 8f),
+            (nameof(ArsenalClientConfig.ShowWoundsOnPlayers), 0, 0, 0),
+            (nameof(ArsenalClientConfig.BulletHoles), 0, 0, 0),
         };
 
         public override string ToggleKeyCombinationCode => null;

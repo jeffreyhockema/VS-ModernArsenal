@@ -28,6 +28,26 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[] Grip = new float[3], Sight = new float[3];
         /// <summary>Overlay texture of the mounted optic at full ADS (viewmodel.json opticOverlay), or null.</summary>
         public string OpticOverlay;
+        /// <summary>A foregrip attachment is mounted: the first-person left hand rests on it (anchor gripLfg).</summary>
+        public bool Foregrip;
+        /// <summary>CPU copy of the body mesh (positions xyz and triangle indices, mesh units) for placing blood flecks (gore system); null when unavailable.</summary>
+        public float[] BodyXyz;
+        public int[] BodyIdx;
+
+        /// <summary>Keeps the body triangles (additive; only stores what the build already produced).</summary>
+        public void CaptureBody(MeshData m)
+        {
+            try
+            {
+                int vc = m.VerticesCount, ic = m.IndicesCount;
+                if (vc <= 0 || ic < 3 || m.xyz == null || m.Indices == null) return;
+                BodyXyz = new float[vc * 3];
+                Array.Copy(m.xyz, BodyXyz, vc * 3);
+                BodyIdx = new int[ic];
+                Array.Copy(m.Indices, BodyIdx, ic);
+            }
+            catch (Exception) { BodyXyz = null; BodyIdx = null; }
+        }
 
         public int IndexOf(string part)
         {
@@ -97,6 +117,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             failed.Clear();
             lastStack = lastA0 = lastA1 = lastA2 = lastA3 = null;
             lastSet = null;
+            ArmsMeshes.Dispose();   // first-person arms meshes share the same lifetime
         }
 
         private static VmMeshSet Build(ICoreClientAPI capi, ItemStack stack, FirearmProps props, VmGunConfig gcfg, ViewModelConfig cfg, GunMounts mounts)
@@ -186,6 +207,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     _ => mounts?.Underbarrel,
                 };
                 if (p == null) continue;
+                if (slot == ArsenalAttr.SlotUnderbarrel && attItem.Code.Path.Contains("foregrip")) set.Foregrip = true;
                 capi.Tesselator.TesselateItem(attItem, out MeshData am);
                 if (am == null) continue;
                 am = am.Clone();
@@ -200,6 +222,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 }
             }
 
+            set.CaptureBody(body);
             set.Body = capi.Render.UploadMultiTextureMesh(body);
             for (int i = 0; i < partNames.Count; i++)
             {

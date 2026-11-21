@@ -61,7 +61,8 @@ namespace ModernArsenal.Debug
             if (code.Domain != ArsenalIds.ModId) return false;
             string p = code.Path;
             return p.StartsWith(ArsenalIds.GunCodePrefix) || p.StartsWith("ammo-") || p.StartsWith(ArsenalIds.AttachmentCodePrefix)
-                || p.StartsWith("grenade-") || p == "gunkit" || p.StartsWith("gunsmithbench-");
+                || p.StartsWith("grenade-") || p == "gunkit" || p.StartsWith("gunsmithbench-")
+                || p.StartsWith("steeltarget-") || p == "geltarget" || p == "melontarget";   // gore targets (W4)
         }
     }
 }

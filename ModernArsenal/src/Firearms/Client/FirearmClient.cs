@@ -9,6 +9,7 @@ using ModernArsenal.Config;
 using ModernArsenal.Firearms.Ballistics;
 using ModernArsenal.Firearms.Client.ViewModel;
 using ModernArsenal.Firearms.Net;
+using ModernArsenal.Gore.Shared;
 using ModernArsenal.Shared;
 
 namespace ModernArsenal.Firearms.Client
@@ -233,13 +234,16 @@ namespace ModernArsenal.Firearms.Client
 
             TrackHeld(plr);
             UpdateHoldAnimation(plr);
+            try { TpAimFollow.Ensure(capi); }   // third person: torso follows the look pitch while a gun is held (every player)
+            catch (Exception e) { SafeRun.Warn(capi.Logger, "client.tpaim.ensure", "Third-person aim follow setup failed", e); }
             MountPoints.UpdateFovScale(capi);
             Recoil.Update(dt);
 
             if (props == null)
             {
                 ViewModelActive = false;
-                fpHands.Update(false);
+                // first-person arms: the grenade view model also replaces the vanilla FP hands (ViewModel/GrenadeViewModel)
+                fpHands.Update(GrenadeViewModel.Active && vmCfg.HideFpHands && !devShowHands && !ArsenalClientConfig.Current.KeepFpHands);
                 if (Ads.T > 0f || Ads.Target) Ads.Update(dt, false, 1f, 0.2f, 1f);
                 overlay.ScopeAlpha = 0f;
                 DrawLasers(plr);   // other players' lasers are visible even without a gun in hand
@@ -299,14 +303,21 @@ namespace ModernArsenal.Firearms.Client
             DrawLasers(plr);
         }
 
-        // ------------------------------------------------------------------ hold animation
+        // ------------------------------------------------------------------ hold animation (third-person pose)
         private string holdAnim;
+        private FirearmProps poseProps;
+        private long poseShotMs = -100000;
+        /// <summary>Dev screenshot harness only (MA_AUTOSHOT, VmDebug.Enabled): forces the local pose state (hold|aim|sprint|reload).</summary>
+        internal static string DebugTpState;
 
         /// <summary>
-        /// Keeps the gun's hold animation (FirearmProps.HoldAnimation, e.g. "axeready") running on the local player while a gun is
-        /// held. Vanilla's held-ready/idle animations are disabled for guns (MAItemFirearm returns null) because vanilla stops them
-        /// whenever LMB or RMB is down, which would drop the hand - and the gun posed on it - every time you fire or aim. The
-        /// server does the same (FirearmServer tick) so other players see it; starting it here too gives an instant local pose.
+        /// Keeps the gun's pose animation running on the local player while a gun is held: TpPose picks hold / aim (also right
+        /// after a shot) / sprint / reload, one at a time, by the same rule as the server (FirearmServer tick, which makes other
+        /// players see it); starting it here too gives an instant local pose. Vanilla's held-ready/idle animations are disabled
+        /// for guns (MAItemFirearm returns null) because vanilla stops them whenever LMB or RMB is down, which would drop the
+        /// hands - and the gun posed on them - every time you fire or aim. The server's animation sync can re-add a pose the
+        /// local state has already left (it never removes animations from the own player), so the other poses of the gun are
+        /// stopped here whenever they show up.
         /// </summary>
         private void UpdateHoldAnimation(IClientPlayer plr)
         {
@@ -314,16 +325,36 @@ namespace ModernArsenal.Firearms.Client
             // holdAnim is cleared and the pose is simply retried next frame.
             try
             {
-                IAnimationManager am = plr.Entity?.AnimManager;
+                EntityPlayer ent = plr.Entity;
+                IAnimationManager am = ent?.AnimManager;
                 if (am == null) return;
-                string want = props != null && plr.Entity.Alive ? props.HoldAnimation : null;
+                string want = null;
+                if (props != null && ent.Alive)
+                {
+                    EntityControls c = ent.Controls;
+                    bool sprinting = c.Sprint && c.TriesToMove;
+                    if (VmDebug.Enabled && VmDebug.Sprint.HasValue) sprinting = VmDebug.Sprint.Value;   // dev screenshot harness only
+                    bool fired = capi.ElapsedMilliseconds - poseShotMs < TpPose.FireRaiseMs;
+                    bool aiming = Ads.Target, busy = reloading || unjamming;
+                    if (VmDebug.Enabled && DebugTpState != null)
+                    {
+                        aiming = DebugTpState == "aim"; busy = DebugTpState == "reload"; sprinting = DebugTpState == "sprint"; fired = false;
+                    }
+                    want = TpPose.Resolve(ent, TpPose.Select(props, aiming, fired, sprinting, busy), capi.Logger);
+                }
+                if (!ReferenceEquals(props, poseProps))
+                {
+                    StopPoses(am, poseProps, want);
+                    poseProps = props;
+                }
                 if (want != holdAnim)
                 {
                     if (holdAnim != null) am.StopAnimation(holdAnim);
                     holdAnim = want;
-                    if (want != null) ReadHandAttachPoint(plr.Entity);
+                    if (want != null) ReadHandAttachPoint(ent);
                 }
                 if (holdAnim != null && !am.IsAnimationActive(holdAnim)) am.StartAnimation(holdAnim);
+                StopPoses(am, props, holdAnim);
             }
             catch (Exception e)
             {
@@ -332,8 +363,19 @@ namespace ModernArsenal.Firearms.Client
             }
         }
 
+        /// <summary>Stops the pose animations of <paramref name="p"/> that are running but not <paramref name="keep"/>.</summary>
+        private static void StopPoses(IAnimationManager am, FirearmProps p, string keep)
+        {
+            if (p == null || am == null) return;
+            foreach (string code in new[] { p.HoldAnimation, p.AimAnimation, p.SprintAnimation, p.ReloadAnimation, TpPose.Fallback })
+                if (code != null && code != keep && am.IsAnimationActive(code)) am.StopAnimation(code);
+        }
+
         private void StopHoldAnimation()
         {
+            try { StopPoses(capi.World?.Player?.Entity?.AnimManager, poseProps, null); }
+            catch (Exception e) { SafeRun.Warn(capi.Logger, "client.holdanim.stop", "Stopping the gun poses failed", e); }
+            poseProps = null;
             if (holdAnim == null) return;
             try { capi.World?.Player?.Entity?.AnimManager?.StopAnimation(holdAnim); }
             catch (Exception e) { SafeRun.Warn(capi.Logger, "client.holdanim.stop", "Stopping the gun hold animation failed", e); }
@@ -401,6 +443,7 @@ namespace ModernArsenal.Firearms.Client
             if (Ads.Target) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = 0, HotbarSlot = slotNum });
             Ads.Reset();
             VmAnim.Reset();
+            GoreClientHooks.WipeGun();
             ViewModelActive = false;
             VmSet = null;
             overlay.ScopeAlpha = 0f;
@@ -561,6 +604,7 @@ namespace ModernArsenal.Firearms.Client
 
         private void FireOne(long now)
         {
+            poseShotMs = capi.ElapsedMilliseconds;   // third-person pose: hip fire raises the gun to the shoulder (TpPose)
             IClientPlayer plr = capi.World.Player;
             EntityPlayer ent = plr.Entity;
             Vec3d eye = ent.Pos.XYZ.Add(ent.LocalEyePos);
@@ -608,14 +652,21 @@ namespace ModernArsenal.Firearms.Client
             {
                 System.Func<BlockPos, bool> glass = ArsenalConfig.Current.BulletsBreakGlass ? (_ => true) : null;
                 Entity[] cands = ShotTracer.Candidates(capi.World, eye, fwd, System.Math.Min(stats.Range, 160.0) + 2.0, ent.EntityId);
+                CaliberClass goreCls = CaliberProfileTable.Current.For(props.Caliber, stats.Ammo?.Type).Class;   // gore FX (damage visuals)
                 for (int i = 0; i < pellets; i++)
                 {
                     BlockTraceResult bt = ShotTracer.TraceBlocks(capi.World, eye, dirs[i], stats.Range, glass);
                     EntitySelection es = ShotTracer.TraceEntity(capi.World, eye, dirs[i], System.Math.Min(bt.Distance, 160.0), ent.EntityId, null, cands);
                     Vec3d end = es != null ? ShotTracer.HitPoint(es) : bt.End;
                     Fx.Tracer(muzzle, end);
-                    if (es != null && es.Entity is not EntityPlayer) Fx.Blood(end, dirs[i], pellets == 1);
-                    else if (bt.BlockSel != null) Fx.BlockImpact(end, dirs[i]);
+                    if (es != null && es.Entity is not EntityPlayer)
+                    {
+                        if (!GoreClientHooks.PredictEntityHit(capi, es.Entity, end, dirs[i], goreCls, ShotTracer.IsHeadshot(es))) Fx.Blood(end, dirs[i], pellets == 1);
+                    }
+                    else if (bt.BlockSel != null)
+                    {
+                        if (!GoreClientHooks.BlockImpact(capi, end, dirs[i], bt.BlockSel.Position, bt.BlockSel.Face, goreCls)) Fx.BlockImpact(end, dirs[i]);
+                    }
                 }
             }
 
@@ -744,6 +795,7 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>Reload clip + component sounds (the single legacy reload sound only plays when no component file exists).</summary>
         private void StartReloadVisuals(bool empty, float seconds)
         {
+            GoreClientHooks.WipeGun();   // blood flecks on the gun are wiped when the reload starts
             reloadFromEmpty = empty;
             if (reloadSingle) VmAnim.BeginShells(empty, shellSeconds, props.Sounds.Reload);
             else VmAnim.StartReload(empty, seconds, props.Sounds.Reload);
@@ -776,6 +828,7 @@ namespace ModernArsenal.Firearms.Client
         {
             if (props == null || !capi.Input.MouseGrabbed) return false;
             if (reloading || unjamming || Ads.T > 0.05f) return true;
+            GoreClientHooks.WipeGun();   // inspecting wipes the blood flecks off the gun
             VmAnim.Inspect();
             return true;
         }
@@ -939,8 +992,16 @@ namespace ModernArsenal.Firearms.Client
                 Vec3d dir = AimMath.Normalized(end.SubCopy(origin));
                 Fx.Tracer(muzzle, end);
                 var type = (ShotHitType)p.HitTypes[i];
-                if (type == ShotHitType.Block) Fx.BlockImpact(end, dir);
-                else if (type == ShotHitType.Entity) Fx.Blood(end, dir, n == 1);
+                if (type == ShotHitType.Block)
+                {
+                    // gore system: needs the struck face, found with a short trace along the shot (the packet only has the end point)
+                    BlockTraceResult fbt = ShotTracer.TraceBlocks(capi.World, end.AddCopy(-dir.X * 0.5, -dir.Y * 0.5, -dir.Z * 0.5), dir, 0.7, null);
+                    if (fbt.BlockSel == null || !GoreClientHooks.BlockImpact(capi, end, dir, fbt.BlockSel.Position, fbt.BlockSel.Face, CaliberProfileTable.Current.For(fp.Caliber, null).Class)) Fx.BlockImpact(end, dir);
+                }
+                else if (type == ShotHitType.Entity)
+                {
+                    if (!GoreClientHooks.HandlesObservedEntityHits) Fx.Blood(end, dir, n == 1);   // otherwise the GoreFxPacket draws it
+                }
             }
             if (shooter != null && !fp.NeedsCycle)
                 Fx.Casing(MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp);

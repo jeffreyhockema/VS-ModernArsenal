@@ -1,0 +1,27 @@
+{
+  "_comment": "The tainted bowtorn left leg shares element names (chunk1..3) with its pelvis, so only the head and the right leg come off.",
+  "entities": [],
+  "shapes": [
+    "game:entity/lore/bowtorn/tainted"
+  ],
+  "parts": [
+    {
+      "code": "head",
+      "root": "Neck1",
+      "kind": "head",
+      "harvestShare": 0.1
+    },
+    {
+      "code": "legR",
+      "root": "R Thigh",
+      "kind": "limb",
+      "harvestShare": 0.08
+    }
+  ],
+  "torso": [
+    "Pelvis",
+    "Midsection",
+    "Chest"
+  ],
+  "gibChunks": 4
+}

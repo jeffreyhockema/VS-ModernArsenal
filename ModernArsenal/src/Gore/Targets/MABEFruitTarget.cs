@@ -1,0 +1,187 @@
+using System;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+using ModernArsenal.Gore.Shared;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Gore.Targets
+{
+    /// <summary>
+    /// Ballistic gel and melon target block entity. SERVER: small rounds leave a hole (client side) and a jiggle, heavy rounds
+    /// (class &gt;= FullPower, slugs, buckshot within 4 blocks, explosions) or enough small hits burst the block: it is removed
+    /// without drops and a burst packet is sent. CLIENT: a short scale wobble (extra copy of the block mesh) on hits.
+    /// </summary>
+    public class MABEFruitTarget : BlockEntity, IShotReactive, IExplosionReactive, ITargetFxReceiver
+    {
+        private int hits;
+        private int maxHits = 3;
+        private bool gel;
+        private FruitJiggleRenderer jiggle;
+        private ICoreClientAPI capi;
+
+        public override void Initialize(ICoreAPI api)
+        {
+            base.Initialize(api);
+            JsonObject at = Block?.Attributes;
+            gel = at?["kind"].AsString("melon") == "gel";
+            maxHits = at?["hits"].AsInt(3) ?? 3;
+            capi = api as ICoreClientAPI;
+        }
+
+        public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldForResolving)
+        {
+            base.FromTreeAttributes(tree, worldForResolving);
+            hits = tree.GetInt("hits");
+        }
+
+        public override void ToTreeAttributes(ITreeAttribute tree)
+        {
+            base.ToTreeAttributes(tree);
+            tree.SetInt("hits", hits);
+        }
+
+        public override void OnBlockRemoved()
+        {
+            DisposeJiggle();
+            base.OnBlockRemoved();
+        }
+
+        public override void OnBlockUnloaded()
+        {
+            DisposeJiggle();
+            base.OnBlockUnloaded();
+        }
+
+        private void DisposeJiggle()
+        {
+            if (jiggle == null || capi == null) return;
+            capi.Event.UnregisterRenderer(jiggle, EnumRenderStage.Opaque);
+            jiggle.Dispose();
+            jiggle = null;
+        }
+
+        // ------------------------------------------------------------------ server
+
+        public void OnShotHit(GoreShotContext shot, GoreBlockHit hit, CaliberProfile profile)
+        {
+            if (!(Api is ICoreServerAPI sapi) || hit?.HitWorld == null) return;
+            CaliberClass cls = profile?.Class ?? CaliberClass.Intermediate;
+            hits++;
+            bool heavy = TargetUtil.IsHeavy(cls) || (cls == CaliberClass.Buckshot && hit.Distance <= 4.0);
+            bool burst = heavy || hits >= maxHits;
+            Vec3d dir = hit.Dir ?? new Vec3d(0, 0, 1);
+            float impulse = TargetUtil.ImpulseFor(shot, profile);
+            var p = new TargetFxPacket
+            {
+                X = Pos.X, Y = Pos.Y, Z = Pos.Z,
+                Kind = burst ? (gel ? TargetKind.GelBurst : TargetKind.MelonBurst) : (gel ? TargetKind.GelHit : TargetKind.MelonHit),
+                HitX = (float)(hit.HitWorld.X - Pos.X), HitY = (float)(hit.HitWorld.Y - Pos.Y), HitZ = (float)(hit.HitWorld.Z - Pos.Z),
+                DirX = (float)dir.X, DirY = (float)dir.Y, DirZ = (float)dir.Z,
+                Impulse = burst ? GameMath.Clamp(impulse / 20f, 0.6f, 3f) : 0.3f,
+                Seed = sapi.World.Rand.Next(), Caliber = (byte)cls,
+            };
+            Finish(sapi, p, burst);
+        }
+
+        public void OnExplosionNear(GoreExplosionContext blast, float strength)
+        {
+            if (!(Api is ICoreServerAPI sapi) || strength < 0.15f) return;
+            var p = new TargetFxPacket
+            {
+                X = Pos.X, Y = Pos.Y, Z = Pos.Z, Kind = gel ? TargetKind.GelBurst : TargetKind.MelonBurst,
+                HitX = 0.5f, HitY = 0.4f, HitZ = 0.5f, DirX = 0f, DirY = 1f, DirZ = 0f,
+                Impulse = 1f + 2f * strength, Seed = sapi.World.Rand.Next(), Caliber = (byte)CaliberClass.Explosive,
+            };
+            if (blast?.Center != null)
+            {
+                double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.Y + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
+                p.DirX = (float)(dx / l); p.DirY = (float)(dy / l); p.DirZ = (float)(dz / l);
+            }
+            Finish(sapi, p, true);
+        }
+
+        private void Finish(ICoreServerAPI sapi, TargetFxPacket p, bool burst)
+        {
+            TargetUtil.SendFx(sapi, p);
+            if (burst) sapi.World.BlockAccessor.SetBlock(0, Pos);   // no drops: the target is destroyed (the packet carries the position, no BE needed)
+            else MarkDirty();
+        }
+
+        // ------------------------------------------------------------------ client (hit / jiggle; bursts are handled by TargetFx without the BE)
+
+        public void OnTargetFx(TargetFxPacket p)
+        {
+            if (capi == null || p == null) return;
+            try
+            {
+                if (jiggle == null)
+                {
+                    capi.Tesselator.TesselateBlock(Block, out MeshData mesh);
+                    jiggle = new FruitJiggleRenderer(capi, Pos, mesh, TargetUtil.AtlasTexId(capi, Block, gel ? "gel" : "rind"));
+                    capi.Event.RegisterRenderer(jiggle, EnumRenderStage.Opaque, "matarget-fruit");
+                }
+                jiggle.Start(gel ? 0.05f : 0.08f);
+                double wx = Pos.X + p.HitX, wy = Pos.Y + p.HitY, wz = Pos.Z + p.HitZ;
+                var rng = new GoreRng(p.Seed);
+                TargetFx.Droplets(capi, wx, wy, wz, -p.DirX, -p.DirY, -p.DirZ, gel, 4, ref rng);
+                TargetUtil.PlayAt(capi, GoreIds.SndFleshHit, wx, wy, wz, 0.5f, 24f);
+            }
+            catch (Exception e) { SafeRun.Warn(capi.Logger, "client.target.fruit.jiggle", "Fruit target jiggle failed", e); }
+        }
+    }
+
+    /// <summary>Draws a slightly larger copy of the block for 0.15 s after a hit (scale wobble). Registered on the first hit.</summary>
+    public sealed class FruitJiggleRenderer : IRenderer, IDisposable
+    {
+        private const float Duration = 0.15f;
+        private readonly ICoreClientAPI capi;
+        private readonly BlockPos pos;
+        private readonly int texId;
+        private MeshRef meshRef;
+        private readonly Matrixf mat = new Matrixf();
+        private float t = Duration, amp;
+
+        public double RenderOrder => GoreIds.RenderOrderTargets;
+        public int RenderRange => 40;
+
+        public FruitJiggleRenderer(ICoreClientAPI capi, BlockPos pos, MeshData mesh, int texId)
+        {
+            this.capi = capi;
+            this.pos = pos.Copy();
+            this.texId = texId;
+            if (mesh != null) meshRef = capi.Render.UploadMesh(mesh);
+        }
+
+        public void Start(float amplitude) { t = 0f; amp = amplitude; }
+
+        public void OnRenderFrame(float dt, EnumRenderStage stage)
+        {
+            if (meshRef == null || t >= Duration) return;
+            t += Math.Min(dt, 0.05f);
+            float k = 1f - t / Duration;
+            float s = 1f + amp * Math.Abs((float)Math.Sin(t / Duration * Math.PI * 3f)) * k;
+            IRenderAPI rpi = capi.Render;
+            Vec3d cam = capi.World.Player.Entity.CameraPos;
+            rpi.GlDisableCullFace();
+            rpi.GlToggleBlend(true, EnumBlendMode.Standard);
+            IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.Y, pos.Z, null);
+            prog.Tex2D = texId;
+            prog.ModelMatrix = mat.Identity()
+                .Translate((float)(pos.X - cam.X), (float)(pos.Y - cam.Y), (float)(pos.Z - cam.Z))
+                .Translate(0.5f, 0f, 0.5f).Scale(s, 1f + (s - 1f) * 0.6f, s).Translate(-0.5f, 0f, -0.5f).Values;
+            prog.ViewMatrix = rpi.CameraMatrixOriginf;
+            prog.ProjectionMatrix = rpi.CurrentProjectionMatrix;
+            rpi.RenderMesh(meshRef);
+            prog.Stop();
+        }
+
+        public void Dispose()
+        {
+            meshRef?.Dispose();
+            meshRef = null;
+        }
+    }
+}

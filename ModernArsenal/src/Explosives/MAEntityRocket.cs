@@ -128,7 +128,7 @@ namespace ModernArsenal.Explosives
                 Vec3d hit = esel.Position.AddCopy(esel.HitPosition);
                 try { DirectHit(esel.Entity, shooter); }
                 catch (Exception ex) { World.Logger.Warning("[ModernArsenal] Rocket direct hit failed: {0}", ex.Message); }
-                Detonate(BackOff(hit));
+                Detonate(BackOff(hit), esel.Entity);
             }
             else if (bsel != null)
             {
@@ -173,14 +173,14 @@ namespace ModernArsenal.Explosives
             if (target.ShouldReceiveDamage(src, dmg)) target.ReceiveDamage(src, dmg);
         }
 
-        private void Detonate(Vec3d at)
+        private void Detonate(Vec3d at, Entity directHit = null)
         {
             if (exploded) return;
             exploded = true;
             Pos.Motion.Set(0, 0, 0);
             try
             {
-                Explosion.Do(World, at, injureRadius, blastDamage, destructionRadius, ResolveShooter(), this, null, FiredByUid);
+                Explosion.Do(World, at, injureRadius, blastDamage, destructionRadius, ResolveShooter(), this, null, FiredByUid, directHit);
             }
             finally
             {

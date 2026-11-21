@@ -46,6 +46,7 @@ namespace ModernArsenal.Debug.Client
         private StreamWriter log;
         private IEnumerator<object> script;
         private double now, waitUntil, startAt = -1, deadline = double.MaxValue;
+        private float lastDt;
         private Capture pendingCapture;
         private WaitCmd pendingCmd;
         private bool finished, quitting;
@@ -96,6 +97,7 @@ namespace ModernArsenal.Debug.Client
         {
             if (finished) return;
             now += dt;
+            lastDt = dt;
             try { Drive(); }
             catch (Exception e)
             {
@@ -124,6 +126,7 @@ namespace ModernArsenal.Debug.Client
                 script = Script().GetEnumerator();
             }
             if (holdCam) ApplyCamera();
+            HoldMoveKeys();
             // The window may be in the background: never let the singleplayer game sit paused or behind the escape menu.
             if (capi.IsGamePaused) capi.PauseGame(false);
             foreach (GuiDialog d in capi.Gui.OpenedGuis)
@@ -253,11 +256,54 @@ namespace ModernArsenal.Debug.Client
             }
         }
 
+        // ---- third-person pose shots: "walk": true holds the walk-forward key (real movement: legs, server controls),
+        //      "walkSprint": true also the sprint key; "tpPose": hold|aim|sprint|reload forces the local pose state.
+        private int walkKey = -1, sprintKey = -1;
+
+        private void HoldMoveKeys()
+        {
+            try
+            {
+                bool[] ks = capi.Input.KeyboardKeyState;
+                if (walkKey >= 0 && walkKey < ks.Length) ks[walkKey] = true;
+                if (sprintKey >= 0 && sprintKey < ks.Length) ks[sprintKey] = true;
+            }
+            catch (Exception) { walkKey = sprintKey = -1; }
+        }
+
+        private void ReleaseMoveKeys()
+        {
+            try
+            {
+                bool[] ks = capi.Input.KeyboardKeyState;
+                if (walkKey >= 0 && walkKey < ks.Length) ks[walkKey] = false;
+                if (sprintKey >= 0 && sprintKey < ks.Length) ks[sprintKey] = false;
+            }
+            catch (Exception) { }
+            walkKey = sprintKey = -1;
+        }
+
+        private void SetupTpPoseShot(JObject s)
+        {
+            ReleaseMoveKeys();
+            FirearmClient.DebugTpState = S(s, "tpPose", null);
+            if (!B(s, "walk", false)) return;
+            try
+            {
+                walkKey = capi.Input.HotKeys["walkforward"].CurrentMapping.KeyCode;
+                if (B(s, "walkSprint", false)) sprintKey = capi.Input.HotKeys["sprint"].CurrentMapping.KeyCode;
+            }
+            catch (Exception e) { Log("  walk keys unavailable: " + e.Message); }
+        }
+
         private void ResetShotState()
         {
+            ReleaseMoveKeys();
+            FirearmClient.DebugTpState = null;
             VmDebug.Rmb = VmDebug.Lmb = VmDebug.Sprint = VmDebug.Crouch = null;
             VmDebug.BobPhase = VmDebug.BobAmp = -1f;
             VmDebug.ClipT = -1f;
+            VmDebug.ClipRequest = null;
             VmDebug.Kick = float.NaN;
             VmDebug.LightShadow = VmDebug.LightExposure = VmDebug.LightMin = float.NaN;
             VmDebug.FreezeMotion = true;
@@ -314,11 +360,12 @@ namespace ModernArsenal.Debug.Client
                 if (s["att"] is JArray aa) foreach (JToken t in aa) atts.Add((string)t);
                 int ammo = (int)J(s, "ammo", -1f);
                 string camo = S(s, "camo", "-");
-                string key = gun + "|" + string.Join(",", atts) + "|" + ammo + "|" + camo;
+                string ammoType = S(s, "ammoType", "-");
+                string key = gun + "|" + string.Join(",", atts) + "|" + ammo + "|" + camo + "|" + ammoType;
                 if (key != curGunKey)
                 {
                     curGunKey = key;
-                    foreach (object o in Cmd("/mashot give " + gun + " " + ammo + " " + (atts.Count > 0 ? string.Join(",", atts) : "-") + " 0 " + camo)) yield return o;
+                    foreach (object o in Cmd("/mashot give " + gun + " " + ammo + " " + (atts.Count > 0 ? string.Join(",", atts) : "-") + " 0 " + camo + " " + ammoType)) yield return o;
                     double until = now + 6;
                     while (now < until && !HoldsGun(gun, atts.Count)) yield return null;
                     if (!HoldsGun(gun, atts.Count)) Log("  WARNING: gun " + gun + " not in hand");
@@ -328,7 +375,14 @@ namespace ModernArsenal.Debug.Client
 
             // ---- camera
             camYaw = (float)(GameMath.DEG2RAD * J(s, "yaw", 180f));
-            camPitch = (float)(Math.PI + GameMath.DEG2RAD * J(s, "pitch", 0f));
+            float pitchDeg = J(s, "pitch", 0f);
+            if (s["aim"] is JArray aimArr && aimArr.Count >= 2)
+            {
+                // "aim": [distance, heightAboveFeet]: pitch so the crosshair hits that point on a target dist blocks ahead
+                double eyeY = capi.World.Player.Entity.LocalEyePos.Y;
+                pitchDeg += (float)(Math.Atan2(eyeY - (float)aimArr[1], (float)aimArr[0]) * GameMath.RAD2DEG);
+            }
+            camPitch = (float)(Math.PI + GameMath.DEG2RAD * pitchDeg);
             holdCam = true;
             ApplyCamera();
             SetCameraMode(S(s, "cam", "fp"), J(s, "tpDist", 2.6f));
@@ -343,12 +397,17 @@ namespace ModernArsenal.Debug.Client
             else { VmDebug.BobPhase = 0f; VmDebug.BobAmp = 0f; }
             if (s["kick"] != null) VmDebug.Kick = (float)s["kick"];
             ApplyPoseOverrides(s);
+            SetupTpPoseShot(s);
             if (s["light"] is JObject lt)
             {
                 VmDebug.LightShadow = J(lt, "shadow", float.NaN);
                 VmDebug.LightExposure = J(lt, "exposure", float.NaN);
                 VmDebug.LightMin = J(lt, "min", float.NaN);
             }
+
+            foreach (object o in RunCmds(s, "cmds", true)) yield return o;
+            if (s["waitMs"] != null && J(s, "waitMs", 0f) > 0f) yield return (double)(J(s, "waitMs", 0f) / 1000.0);
+            if (s["aimAt"] != null) { AimAtEntity(s); yield return 0.25; }   // after the spawn: look at the nearest creature
 
             if (B(s, "drop", false))
             {
@@ -380,6 +439,42 @@ namespace ModernArsenal.Debug.Client
                 }
             }
 
+            // "autoMs": hold the trigger that long (full auto), capturing a frame every "autoEveryMs" (default 150)
+            if (J(s, "autoMs", 0f) > 0f)
+            {
+                double until = now + J(s, "autoMs", 0f) / 1000.0, every = J(s, "autoEveryMs", 150f) / 1000.0;
+                VmDebug.Lmb = true;
+                for (int i = 0; now < until; i++)
+                {
+                    yield return new Capture { Name = name + "_auto" + i.ToString("00", CultureInfo.InvariantCulture) };
+                    yield return every;
+                }
+                VmDebug.Lmb = null;
+                yield return new Capture { Name = name + "_after" };
+                yield break;
+            }
+
+            // "hold": seconds of held trigger (full auto) with a frame-time probe: avg / worst frame, captures at 40 % and at the end
+            float hold = J(s, "hold", 0f);
+            if (hold > 0f)
+            {
+                VmDebug.Lmb = true;
+                double t0 = now, until = now + hold, sum = 0, worst = 0;
+                int frames = 0;
+                bool mid = false;
+                while (now < until)
+                {
+                    yield return null;
+                    frames++; sum += lastDt; worst = Math.Max(worst, lastDt);
+                    if (!mid && now > t0 + hold * 0.4) { mid = true; yield return new Capture { Name = name + "_mid" }; }
+                }
+                VmDebug.Lmb = null;
+                Log("  perf " + name + ": " + frames + " frames, avg " + (sum / Math.Max(1, frames) * 1000).ToString("0.0", CultureInfo.InvariantCulture) + " ms, worst " + (worst * 1000).ToString("0.0", CultureInfo.InvariantCulture) + " ms");
+                yield return new Capture { Name = name + "_end" };
+                foreach (object o in AfterFire(s, name)) yield return o;
+                yield break;
+            }
+
             int fire = (int)J(s, "fire", 0f);
             if (fire > 0)
             {
@@ -392,6 +487,7 @@ namespace ModernArsenal.Debug.Client
                     for (int k = 1; k < gap; k++) yield return null;
                 }
                 VmDebug.Lmb = null;
+                foreach (object o in AfterFire(s, name)) yield return o;
                 yield break;
             }
 
@@ -407,10 +503,87 @@ namespace ModernArsenal.Debug.Client
                     yield return new Capture { Name = name + "_s" + i.ToString("00", CultureInfo.InvariantCulture) };
                     yield return every;
                 }
+                foreach (object o in AfterFire(s, name)) yield return o;
                 yield break;
             }
 
             yield return new Capture { Name = name };
+            foreach (object o in AfterFire(s, name)) yield return o;
+        }
+
+        /// <summary>"cmds" / "post": lines run in order on the server ("/mashot ..." or any vanilla command; lines without a slash get "/mashot " in front).</summary>
+        private IEnumerable<object> RunCmds(JObject s, string key, bool pre)
+        {
+            if (s[key] is not JArray arr || arr.Count == 0) yield break;
+            if (pre) yield return 0.4;   // the server's copy of the player yaw (used by spawn / kill) follows the client camera within a few ticks
+            foreach (JToken t in arr)
+            {
+                string line = (string)t;
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                foreach (object o in Cmd(line.StartsWith("/") ? line : "/mashot " + line)) yield return o;
+            }
+        }
+
+        /// <summary>After the fired frames: "afterMs": [t1, t2, ...] captures a frame at each time (ms since the shot, sprays, drips, fades);
+        /// "waitMs2" waits at the end (gibs settle); "post": commands (cleanup).</summary>
+        private IEnumerable<object> AfterFire(JObject s, string name)
+        {
+            if (s["afterMs"] is JArray am)
+            {
+                double prev = 0;
+                foreach (JToken t in am)
+                {
+                    double ms = (double)t;
+                    if (ms > prev) yield return (ms - prev) / 1000.0;
+                    prev = Math.Max(prev, ms);
+                    yield return new Capture { Name = name + "_a" + ((int)ms).ToString("0000", CultureInfo.InvariantCulture) };
+                }
+            }
+            if (J(s, "waitMs2", 0f) > 0f) yield return (double)(J(s, "waitMs2", 0f) / 1000.0);
+            foreach (object o in RunCmds(s, "post", false)) yield return o;
+        }
+
+        /// <summary>"aimAt": "chest" | "head" | fraction of the selection box height (0..1) of the nearest creature (not the player, not items) within
+        /// 30 blocks; "aimEntity": optional entity code wildcard (e.g. "game:wolf-*"). Sets yaw and pitch so the crosshair is on that point.</summary>
+        private void AimAtEntity(JObject s)
+        {
+            try
+            {
+                string part = S(s, "aimAt", null);
+                float frac = part == "head" ? 0.9f : part == "chest" || part == null ? 0.55f : float.TryParse(part, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : (s["aimAt"].Type == JTokenType.Float ? (float)s["aimAt"] : 0.55f);
+                string want = S(s, "aimEntity", null);
+                var me = capi.World.Player.Entity;
+                Vintagestory.API.Common.Entities.Entity best = null;
+                double bd = 30 * 30;
+                foreach (var e in capi.World.LoadedEntities.Values)
+                {
+                    if (e == null || e == me || e is Vintagestory.API.Common.EntityPlayer || e is Vintagestory.API.Common.EntityItem || e.State == EnumEntityState.Despawned) continue;
+                    if (e.SelectionBox == null || e.Code == null) continue;
+                    if (want != null && !Vintagestory.API.Util.WildcardUtil.Match(new AssetLocation(want), e.Code)) continue;
+                    double d2 = e.Pos.SquareDistanceTo(me.Pos.XYZ);
+                    if (d2 < bd) { bd = d2; best = e; }
+                }
+                if (best == null) { Log("  aimAt: no creature found"); return; }
+                Cuboidf sb = best.SelectionBox;
+                double tx = best.Pos.X, ty = best.Pos.InternalY + sb.Y1 + frac * sb.YSize, tz = best.Pos.Z;
+                Vec3d eye = me.Pos.XYZ.Add(me.LocalEyePos);
+                double dx = tx - eye.X, dy = ty - eye.Y, dz = tz - eye.Z, h = Math.Sqrt(dx * dx + dz * dz);
+                camYaw = (float)Math.Atan2(dx, dz);
+                camPitch = (float)(Math.PI + Math.Atan2(-dy, h));
+                ApplyCamera();
+                Log("  aimAt " + best.Code + " frac " + frac.ToString("0.00", CultureInfo.InvariantCulture) + " dist " + Math.Sqrt(bd).ToString("0.0", CultureInfo.InvariantCulture));
+            }
+            catch (Exception e) { Log("  aimAt failed: " + e.Message); }
+        }
+
+        private void ClientGoreClear()
+        {
+            try
+            {
+                Gore.Shared.GoreClientServices.Decals?.ClearAll();
+                Log("  client decals cleared");
+            }
+            catch (Exception e) { Log("  client gore clear failed: " + e.Message); }
         }
 
         // ---- per-shot view-model pose overrides (A/B framing): mutate the cached VmGunConfig, restore after the shot
@@ -453,6 +626,7 @@ namespace ModernArsenal.Debug.Client
 
         private static void StartClip(FirearmClient fc, string clip, float secs)
         {
+            VmDebug.ClipRequest = clip; VmDebug.ClipRequestSeconds = secs;   // grenade view model clips (first-person arms)
             ViewModelAnimator a = fc.VmAnim;
             if (clip == "inspect") { a.Inspect(); return; }
             ViewModelConfig cfg = a.Cfg;
@@ -477,6 +651,7 @@ namespace ModernArsenal.Debug.Client
         private IEnumerable<object> Cmd(string line)
         {
             Log("  > " + line);
+            if (line.StartsWith("/mashot gore clear", StringComparison.Ordinal)) ClientGoreClear();
             int target = AutoShotServer.Done + 1;
             AutoShotServer.Queue.Enqueue(line);
             yield return new WaitCmd { Target = target, Timeout = now + 8 };

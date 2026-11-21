@@ -286,9 +286,32 @@ function seraph() {
   if (seraphCache) return seraphCache;
   const shape = loadShape('entity/humanoid/seraph-faceless');
   const player = readJsonLoose(path.join(VS, 'assets/game/entities/humanoid/player.json'));
+  // The mod's own JSON patches on the player shape / entity (third-person gun poses, patches/player-tppose.json) apply on load
+  // in game (ModJsonPatchLoader), so the emulator applies them too. Set VSEMU_NO_PATCHES=1 for the pure vanilla seraph.
+  if (!process.env.VSEMU_NO_PATCHES) applyModPatches({ 'game:shapes/entity/humanoid/seraph-faceless.json': shape, 'game:entities/humanoid/player.json': player });
   const metaByCode = {}; for (const a of player.client.animations) metaByCode[a.code] = a;
   const animByCode = {}; for (const a of shape.animations || []) animByCode[a.code] = a;
   return seraphCache = { shape, metaByCode, animByCode, eyeHeight: player.eyeHeight || 1.7 };
+}
+/** Minimal ModJsonPatchLoader: "add" / "addEach" / "replace" ops with JSON-pointer paths ("-" appends) on the given targets. */
+function applyModPatches(targets) {
+  const dir = path.join(ROOT, 'ModernArsenal/assets/modernarsenal/patches');
+  if (!fs.existsSync(dir)) return;
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.json')).sort()) {
+    let ops; try { ops = readJsonLoose(path.join(dir, f)); } catch (e) { continue; }
+    if (!Array.isArray(ops)) continue;
+    for (const op of ops) {
+      const doc = targets[op.file]; if (!doc || !op.path) continue;
+      const parts = op.path.split('/').slice(1).map(p => p.replace(/~1/g, '/').replace(/~0/g, '~'));
+      let o = doc; for (let i = 0; i < parts.length - 1; i++) { o = o[parts[i]]; if (o == null) break; }
+      if (o == null) continue;
+      const last = parts[parts.length - 1];
+      const put = (v) => { if (Array.isArray(o)) { if (last === '-') o.push(v); else o.splice(+last, 0, v); } else o[last] = v; };
+      if (op.op === 'add') put(op.value);
+      else if (op.op === 'addEach' && Array.isArray(op.value)) for (const v of op.value) put(v);
+      else if (op.op === 'replace') o[last] = op.value;
+    }
+  }
 }
 // keyframe value of one element at frame f (VS interpolates per element between the keyframes that contain it, wrapping)
 function elemPoseAt(anim, name, f) {

@@ -65,14 +65,17 @@
 				"unjam": "modernarsenal:sounds/weapon/unjam"
 			},
 			"launchSpeed": 32,
-			"holdAnimation": "holdinglanternrighthand",
+			"holdAnimation": "ma-hold-rpg",
+			"aimAnimation": "ma-aim-rpg",
+			"sprintAnimation": "ma-sprint-rpg",
+			"reloadAnimation": "ma-reload-rpg",
 			"viewModel": {
-				"adsX": -0.412,
-				"adsY": 0.589,
-				"adsZ": 1.371,
-				"adsRotX": 4.04,
-				"adsRotY": -0.12,
-				"adsRotZ": -1.45
+				"adsX": -1.072,
+				"adsY": -0.653,
+				"adsZ": 0.905,
+				"adsRotX": 2.05,
+				"adsRotY": -3.42,
+				"adsRotZ": -2.42
 			}
 		},
 		"rackable": true,
@@ -146,9 +149,9 @@
 			"z": -1
 		},
 		"rotation": {
-			"x": 176.72,
-			"y": 172.2,
-			"z": 90.06
+			"x": -155.75,
+			"y": -164.97,
+			"z": 32.98
 		},
 		"origin": {
 			"x": 1.581,

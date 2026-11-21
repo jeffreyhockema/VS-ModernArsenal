@@ -1,0 +1,226 @@
+{
+	"code": "steeltarget",
+	"class": "MABlockSteelTarget",
+	"entityClass": "MABESteelTarget",
+	"behaviors": [
+		{
+			"name": "HorizontalOrientable"
+		}
+	],
+	"variantgroups": [
+		{
+			"code": "side",
+			"states": [
+				"north",
+				"east",
+				"south",
+				"west"
+			]
+		}
+	],
+	"shapeByType": {
+		"*-north": {
+			"base": "modernarsenal:block/target/steeltarget-stand",
+			"rotateY": 0
+		},
+		"*-east": {
+			"base": "modernarsenal:block/target/steeltarget-stand",
+			"rotateY": 270
+		},
+		"*-south": {
+			"base": "modernarsenal:block/target/steeltarget-stand",
+			"rotateY": 180
+		},
+		"*-west": {
+			"base": "modernarsenal:block/target/steeltarget-stand",
+			"rotateY": 90
+		}
+	},
+	"textures": {
+		"stand": {
+			"base": "block/target/steel-stand"
+		},
+		"plate": {
+			"base": "block/target/steel-plate"
+		}
+	},
+	"attributes": {
+		"handbook": {
+			"groupBy": [
+				"steeltarget-*"
+			]
+		},
+		"reinforcable": true,
+		"toppleImpulse": 30,
+		"goreNoDecals": true,
+		"resetSeconds": 6,
+		"plate": [
+			3.5,
+			12.5,
+			3,
+			12,
+			7.5,
+			8.5,
+			8,
+			3.5,
+			8
+		],
+		"plateShape": "modernarsenal:shapes/block/target/steeltarget-plate.json"
+	},
+	"creativeinventory": {
+		"general": [
+			"*-north"
+		],
+		"modernarsenal": [
+			"*-north"
+		]
+	},
+	"blockmaterial": "Metal",
+	"lightAbsorption": 0,
+	"faceCullMode": "NeverCull",
+	"sidesolid": {
+		"all": false
+	},
+	"sideopaque": {
+		"all": false
+	},
+	"replaceable": 300,
+	"resistance": 3,
+	"maxStackSize": 8,
+	"collisionboxes": [
+		{
+			"x1": 0.0625,
+			"y1": 0,
+			"z1": 0.1875,
+			"x2": 0.9375,
+			"y2": 0.125,
+			"z2": 0.8125,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		},
+		{
+			"x1": 0.125,
+			"y1": 0.125,
+			"z1": 0.4375,
+			"x2": 0.21875,
+			"y2": 0.375,
+			"z2": 0.5625,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		},
+		{
+			"x1": 0.78125,
+			"y1": 0.125,
+			"z1": 0.4375,
+			"x2": 0.875,
+			"y2": 0.375,
+			"z2": 0.5625,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		},
+		{
+			"x1": 0.21875,
+			"y1": 0.1875,
+			"z1": 0.46875,
+			"x2": 0.78125,
+			"y2": 0.75,
+			"z2": 0.53125,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		}
+	],
+	"selectionboxes": [
+		{
+			"x1": 0.0625,
+			"y1": 0,
+			"z1": 0.1875,
+			"x2": 0.9375,
+			"y2": 0.125,
+			"z2": 0.8125,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		},
+		{
+			"x1": 0.125,
+			"y1": 0.125,
+			"z1": 0.4375,
+			"x2": 0.21875,
+			"y2": 0.375,
+			"z2": 0.5625,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		},
+		{
+			"x1": 0.78125,
+			"y1": 0.125,
+			"z1": 0.4375,
+			"x2": 0.875,
+			"y2": 0.375,
+			"z2": 0.5625,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		},
+		{
+			"x1": 0.21875,
+			"y1": 0.1875,
+			"z1": 0.46875,
+			"x2": 0.78125,
+			"y2": 0.75,
+			"z2": 0.53125,
+			"rotateYByType": {
+				"*-north": 0,
+				"*-east": 270,
+				"*-south": 180,
+				"*-west": 90
+			}
+		}
+	],
+	"sounds": {
+		"place": "game:block/anvil",
+		"break": "game:block/anvil",
+		"hit": "game:block/anvil",
+		"walk": "game:walk/stone"
+	},
+	"guiTransform": {
+		"rotation": {
+			"x": -22,
+			"y": -45,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.4,
+			"z": 0.5
+		},
+		"scale": 1.1
+	},
+	"heldTpIdleAnimation": "holdbothhandslarge"
+}

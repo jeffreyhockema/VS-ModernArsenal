@@ -1,0 +1,82 @@
+{
+	"editor": {
+		"allAngles": false,
+		"entityTextureMode": false
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"gel": "modernarsenal:block/target/gel"
+	},
+	"elements": [
+		{
+			"name": "gel",
+			"from": [
+				1,
+				0,
+				1
+			],
+			"to": [
+				15,
+				14,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#gel",
+					"uv": [
+						0,
+						0,
+						14,
+						14
+					]
+				},
+				"south": {
+					"texture": "#gel",
+					"uv": [
+						0,
+						0,
+						14,
+						14
+					]
+				},
+				"east": {
+					"texture": "#gel",
+					"uv": [
+						0,
+						0,
+						14,
+						14
+					]
+				},
+				"west": {
+					"texture": "#gel",
+					"uv": [
+						0,
+						0,
+						14,
+						14
+					]
+				},
+				"up": {
+					"texture": "#gel",
+					"uv": [
+						0,
+						0,
+						14,
+						14
+					]
+				},
+				"down": {
+					"texture": "#gel",
+					"uv": [
+						0,
+						0,
+						14,
+						14
+					]
+				}
+			}
+		}
+	]
+}

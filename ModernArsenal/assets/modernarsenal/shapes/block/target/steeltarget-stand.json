@@ -1,0 +1,289 @@
+{
+	"editor": {
+		"allAngles": false,
+		"entityTextureMode": false
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"stand": "modernarsenal:block/target/steel-stand"
+	},
+	"elements": [
+		{
+			"name": "rail",
+			"from": [
+				1,
+				0,
+				3
+			],
+			"to": [
+				15,
+				2,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						14,
+						2
+					]
+				},
+				"south": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						14,
+						2
+					]
+				},
+				"east": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						10,
+						2
+					]
+				},
+				"west": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						10,
+						2
+					]
+				},
+				"up": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						14,
+						10
+					]
+				},
+				"down": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						14,
+						10
+					]
+				}
+			}
+		},
+		{
+			"name": "postL",
+			"from": [
+				2,
+				2,
+				7
+			],
+			"to": [
+				3.5,
+				6,
+				9
+			],
+			"faces": {
+				"north": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						4
+					]
+				},
+				"south": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						4
+					]
+				},
+				"east": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						2,
+						4
+					]
+				},
+				"west": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						2,
+						4
+					]
+				},
+				"up": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						2
+					]
+				},
+				"down": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						2
+					]
+				}
+			}
+		},
+		{
+			"name": "postR",
+			"from": [
+				12.5,
+				2,
+				7
+			],
+			"to": [
+				14,
+				6,
+				9
+			],
+			"faces": {
+				"north": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						4
+					]
+				},
+				"south": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						4
+					]
+				},
+				"east": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						2,
+						4
+					]
+				},
+				"west": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						2,
+						4
+					]
+				},
+				"up": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						2
+					]
+				},
+				"down": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						1.5,
+						2
+					]
+				}
+			}
+		},
+		{
+			"name": "pin",
+			"from": [
+				2.2,
+				3,
+				7.6
+			],
+			"to": [
+				13.8,
+				4,
+				8.4
+			],
+			"faces": {
+				"north": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						11.600000000000001,
+						1
+					]
+				},
+				"south": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						11.600000000000001,
+						1
+					]
+				},
+				"east": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						0.8000000000000007,
+						1
+					]
+				},
+				"west": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						0.8000000000000007,
+						1
+					]
+				},
+				"up": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						11.600000000000001,
+						0.8000000000000007
+					]
+				},
+				"down": {
+					"texture": "#stand",
+					"uv": [
+						0,
+						0,
+						11.600000000000001,
+						0.8000000000000007
+					]
+				}
+			}
+		}
+	]
+}

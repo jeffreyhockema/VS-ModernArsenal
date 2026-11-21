@@ -1,6 +1,12 @@
+using System;
+using Newtonsoft.Json.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.Server;
+using ModernArsenal.Gore.Shared;
+using ModernArsenal.Shared;
 
 namespace ModernArsenal.Gore.Body
 {
@@ -12,12 +18,104 @@ namespace ModernArsenal.Gore.Body
     /// </summary>
     public sealed class GoreBodyModule : IArsenalModule
     {
-        public void Start(ICoreAPI api) { }
+        private ICoreServerAPI sapi;
+        private ICoreClientAPI capi;
+        private BodyServer server;
+        private BodyClient client;
 
-        public void StartServerSide(ICoreServerAPI sapi) { }
+        public void Start(ICoreAPI api)
+        {
+            api.RegisterEntityBehaviorClass(GoreIds.BehaviorCode, typeof(EntityBehaviorGore));
+            api.RegisterEntity(GoreIds.GibEntityClass, typeof(MAEntityGib));
+            if (api is ICoreServerAPI s)
+            {
+                // must be registered in Start: the finalizers run before StartServerSide (doc: GORE_ARCHITECTURE Q3)
+#pragma warning disable CS0618
+                s.Event.AssetsFinalizers += () =>
+                {
+                    try { GoreBehaviorInjector.Inject(s); }
+                    catch (Exception e) { s.Logger.Warning("[ModernArsenal] Gore: behaviour injection failed (no wounds / dismemberment this session): {0}", e); }
+                };
+#pragma warning restore CS0618
+            }
+        }
 
-        public void StartClientSide(ICoreClientAPI capi) { }
+        public void StartServerSide(ICoreServerAPI sapi)
+        {
+            this.sapi = sapi;
+            server = new BodyServer(sapi);
+            GoreServerServices.Body = server;
+            BodyServerHolder.ForgetHandler = id => server?.Forget(id);
+            sapi.Event.ServerRunPhase(EnumServerRunPhase.GameReady, () =>
+            {
+                try { GoreBodyCommands.Register(sapi, () => server); }
+                catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Gore: /arsenal gore could not be registered: {0}", e.Message); }
+            });
+        }
 
-        public void Dispose() { }
+        public void StartClientSide(ICoreClientAPI capi)
+        {
+            this.capi = capi;
+            capi.RegisterEntityRendererClass(GoreIds.GibRendererClass, typeof(MAGibRenderer));
+            client = new BodyClient(capi);
+            GoreClientServices.Body = client;
+            capi.Event.OnEntitySpawn += EnsureBehavior;
+            capi.Event.OnEntityLoaded += EnsureBehavior;
+            capi.Event.LeaveWorld += OnLeaveWorld;
+        }
+
+        /// <summary>Risk #3: another mod replaced the injected client behaviour list; add magore at runtime.</summary>
+        private void EnsureBehavior(Entity e)
+        {
+            try
+            {
+                if (!(e is EntityAgent) || e.GetBehavior<EntityBehaviorGore>() != null) return;
+                if (e.Properties?.Client?.Behaviors == null) return;
+                GoreEntityRule rule = GoreMaterialTable.Current.RuleFor(e.Code);
+                if (rule != null && rule.Ignore) return;
+                if (GoreMaterialTable.Current.Resolve(e) == null) return;
+                var b = new EntityBehaviorGore(e);
+                b.Initialize(e.Properties, new JsonObject(new JObject { ["code"] = GoreIds.BehaviorCode }));
+                e.AddBehavior(b);
+                if (GoreAttr.GetSevered(e).Length > 0 || GoreAttr.IsGibbed(e)) e.MarkShapeModified();
+            }
+            catch (Exception ex) { SafeRun.Warn(capi?.Logger, GoreIds.CtxClientBody, "Gore: adding the magore behaviour at runtime failed", ex); }
+        }
+
+        private void OnLeaveWorld()
+        {
+            try
+            {
+                GibMeshBuilder.ClearCaches();
+            }
+            catch (Exception) { }
+        }
+
+        public void Dispose()
+        {
+            try
+            {
+                if (capi != null)
+                {
+                    capi.Event.OnEntitySpawn -= EnsureBehavior;
+                    capi.Event.OnEntityLoaded -= EnsureBehavior;
+                    capi.Event.LeaveWorld -= OnLeaveWorld;
+                    if (GoreClientServices.Body == client) GoreClientServices.Body = null;
+                    client?.Dispose();
+                    client = null;
+                    GibMeshBuilder.ClearCaches();
+                }
+                if (sapi != null)
+                {
+                    if (GoreServerServices.Body == server) GoreServerServices.Body = null;
+                    BodyServerHolder.ForgetHandler = null;
+                    server?.Gibs.Dispose();
+                    server?.Dispose();
+                    server = null;
+                    MAEntityGib.ClearCaches();
+                }
+            }
+            catch (Exception) { /* disposal must continue */ }
+        }
     }
 }

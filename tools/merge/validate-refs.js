@@ -165,6 +165,49 @@ walk(path.join(MOD, 'patches'), (p) => {
   for (const op of readJson(p)) { if (!op.file) { err(rel(p) + ': patch without file'); continue; } const [d, f] = splitLoc(op.file, 'game'); if (!fileExists(d, f)) err(`${rel(p)}: patch target missing ${op.file}`); }
 });
 
+// ---------- player pose animations (patches/player-tppose.json, tools/tppose/gen-tppose.js) ----------
+// Every gun's hold/aim/sprint/reload animation (and rusted guns' heldTpIdleAnimation) must exist as player animation metadata
+// (game:entities/humanoid/player.json client.animations, vanilla or patched in) AND as a seraph shape animation; keyframed
+// elements must exist in the seraph; patched codes must not collide with vanilla ones.
+{
+  const VSA = path.join(VROOT, 'game');
+  const seraph = JSON.parse(fs.readFileSync(path.join(VSA, 'shapes/entity/humanoid/seraph-faceless.json'), 'utf8'));
+  let player = null;
+  try { player = readJson(path.join(VSA, 'entities/humanoid/player.json')); } catch (e) { warn('player.json not parsed: ' + e.message); }
+  const elems = new Set(); (function w(l) { for (const e of l || []) { elems.add(e.name); w(e.children); } })(seraph.elements);
+  const vanillaAnims = new Set((seraph.animations || []).map((a) => a.code));
+  const vanillaMeta = new Set(player ? player.client.animations.map((a) => a.code) : []);
+  const shapeAnims = new Set(vanillaAnims), meta = new Map(player ? player.client.animations.map((a) => [a.code, a]) : []);
+  walk(path.join(MOD, 'patches'), (p) => {
+    for (const op of readJson(p)) {
+      if (op.file === 'game:shapes/entity/humanoid/seraph-faceless.json' && op.path === '/animations/-' && op.value) {
+        const a = op.value;
+        if (vanillaAnims.has(a.code)) err(`${rel(p)}: shape animation '${a.code}' collides with a vanilla one`);
+        shapeAnims.add(a.code);
+        for (const kf of a.keyframes || []) for (const n of Object.keys(kf.elements || {})) if (!elems.has(n)) err(`${rel(p)}: animation '${a.code}' keys unknown element '${n}'`);
+      }
+      if (op.file === 'game:entities/humanoid/player.json' && op.path === '/client/animations/-' && op.value) {
+        if (vanillaMeta.has(op.value.code)) err(`${rel(p)}: animation metadata '${op.value.code}' collides with a vanilla one`);
+        meta.set(op.value.code, op.value);
+      }
+    }
+  });
+  const checkAnim = (where, code) => {
+    if (!code || !player) return;
+    const m = meta.get(code); if (!m) { err(`${where}: player animation '${code}' not registered in player.json client.animations`); return; }
+    if (!shapeAnims.has(m.animation || code)) err(`${where}: player animation '${code}' -> shape animation '${m.animation || code}' missing from the seraph`);
+    const fp = meta.get(code + '-fp'); if (fp && !shapeAnims.has(fp.animation || fp.code)) err(`${where}: '${code}-fp' -> shape animation '${fp.animation}' missing`);
+  };
+  for (const dir of ['gun', 'rustedgun']) {
+    const d = path.join(MOD, 'itemtypes', dir); if (!fs.existsSync(d)) continue;
+    for (const f of fs.readdirSync(d).filter((n) => n.endsWith('.json'))) {
+      const o = readJson(path.join(d, f)), fa = (o.attributes || {}).firearm || {};
+      for (const k of ['holdAnimation', 'aimAnimation', 'sprintAnimation', 'reloadAnimation']) checkAnim(`${dir}/${f} ${k}`, fa[k]);
+      checkAnim(`${dir}/${f} heldTpIdleAnimation`, o.heldTpIdleAnimation);
+    }
+  }
+}
+
 // ---------- first-person view model (config/viewmodel.json): clips, parts, component sounds ----------
 {
   const vp = path.join(MOD, 'config', 'viewmodel.json');
@@ -182,9 +225,10 @@ walk(path.join(MOD, 'patches'), (p) => {
     };
     for (const [id, cat] of Object.entries(vmc.categories || {})) checkGun('category ' + id, cat, {});
     for (const [id, g] of Object.entries(vmc.guns || {})) {
-      const ip = path.join(MOD, 'itemtypes', 'gun', id + '.json'), sp = path.join(MOD, 'shapes', 'item', 'gun', id + '.json');
-      if (!fs.existsSync(ip)) { err(`viewmodel.json guns.${id}: no itemtypes/gun/${id}.json`); continue; }
-      const cat = (vmc.categories || {})[readJson(ip).attributes.firearm.category] || {};
+      const nade = id.startsWith('grenade-');   // grenade view model (GrenadeViewModel.cs): itemtypes/grenade.json, shapes/item/grenade/<type>
+      const ip = nade ? path.join(MOD, 'itemtypes', 'grenade.json') : path.join(MOD, 'itemtypes', 'gun', id + '.json'), sp = nade ? path.join(MOD, 'shapes', 'item', 'grenade', id.slice(8) + '.json') : path.join(MOD, 'shapes', 'item', 'gun', id + '.json');
+      if (!fs.existsSync(ip) || !fs.existsSync(sp)) { err(`viewmodel.json guns.${id}: no item / shape for it`); continue; }
+      const cat = (vmc.categories || {})[nade ? 'grenade' : readJson(ip).attributes.firearm.category] || {};
       const names = []; (function w(l) { for (const e of l || []) { names.push(e.name); w(e.children); } })(readJson(sp).elements);
       for (const [part, pats] of Object.entries(g.parts || {})) for (const pat of pats) if (!names.some((n) => n === pat || (pat.endsWith('*') && n.startsWith(pat.slice(0, -1))))) err(`viewmodel.json guns.${id}.parts.${part}: element '${pat}' not in the shape`);
       if (Object.keys(g.sounds || {}).length || Object.keys(g.clips || {}).length) checkGun('guns.' + id, cat, g);

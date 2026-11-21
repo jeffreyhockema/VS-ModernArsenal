@@ -1,0 +1,242 @@
+{
+	"editor": {
+		"allAngles": false,
+		"entityTextureMode": false
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"tex": "modernarsenal:gore/chunk/bone"
+	},
+	"elements": [
+		{
+			"name": "core",
+			"from": [
+				7.19,
+				0.01,
+				5.77
+			],
+			"to": [
+				8.81,
+				1.6,
+				10.23
+			],
+			"faces": {
+				"north": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.62,
+						1.59
+					]
+				},
+				"south": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.62,
+						1.59
+					]
+				},
+				"east": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						4.46,
+						1.59
+					]
+				},
+				"west": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						4.46,
+						1.59
+					]
+				},
+				"up": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.62,
+						4.46
+					]
+				},
+				"down": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.62,
+						4.46
+					]
+				}
+			},
+			"rotationOrigin": [
+				8,
+				0.8,
+				8
+			],
+			"rotationY": -16.46276725223288
+		},
+		{
+			"name": "lump1",
+			"from": [
+				7.27,
+				0.49,
+				5.48
+			],
+			"to": [
+				8.52,
+				1.72,
+				8.1
+			],
+			"faces": {
+				"north": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.26,
+						1.23
+					]
+				},
+				"south": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.26,
+						1.23
+					]
+				},
+				"east": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						2.62,
+						1.23
+					]
+				},
+				"west": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						2.62,
+						1.23
+					]
+				},
+				"up": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.26,
+						2.62
+					]
+				},
+				"down": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.26,
+						2.62
+					]
+				}
+			},
+			"rotationOrigin": [
+				7.89,
+				1.1,
+				6.79
+			],
+			"rotationX": -13.593589582014829,
+			"rotationY": 0.9719087462872267,
+			"rotationZ": 14.172176208812743
+		},
+		{
+			"name": "lump2",
+			"from": [
+				6.6,
+				0.06,
+				8.16
+			],
+			"to": [
+				8.11,
+				1.44,
+				9.68
+			],
+			"faces": {
+				"north": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.51,
+						1.38
+					]
+				},
+				"south": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.51,
+						1.38
+					]
+				},
+				"east": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.52,
+						1.38
+					]
+				},
+				"west": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.52,
+						1.38
+					]
+				},
+				"up": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.51,
+						1.52
+					]
+				},
+				"down": {
+					"texture": "#tex",
+					"uv": [
+						0,
+						0,
+						1.51,
+						1.52
+					]
+				}
+			},
+			"rotationOrigin": [
+				7.36,
+				0.75,
+				8.92
+			],
+			"rotationX": 23.207485391758382,
+			"rotationY": 24.54484219662845,
+			"rotationZ": 9.11638120887801
+		}
+	]
+}

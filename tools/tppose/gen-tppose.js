@@ -1,0 +1,242 @@
+// Third-person two-handed gun poses (CoD / Battlefield look) for the seraph, solved with IK from per-category pose tables.
+//
+// Writes (with --write):
+//   ModernArsenal/assets/modernarsenal/patches/player-tppose.json  : JSON patch adding the keyframed animations to
+//        game:shapes/entity/humanoid/seraph-faceless.json (/animations/-) and their metadata to
+//        game:entities/humanoid/player.json (/client/animations/-). Additive only: never replaces vanilla arrays.
+//   tools/tppose/tppose.json : per gun: tpHandTransform (grip in the right hand of the aim pose), animation codes,
+//        third-person FX frame; read by tools/shapepreview/derive-transforms.js.
+// Without --write it prints the solve errors. `node tools/tppose/gen-tppose.js --render` also renders emulator previews into
+// tools/tppose/out/ (front / side / back / top for every state), see render.js.
+//
+// The gun is rigid in the right hand (one tpHandTransform per gun for every state), so every state solves the right arm for the
+// SAME hand-to-gun relation: the aim pose fixes it (position-only IK with a relaxed wrist), the other states solve position +
+// orientation (wrist = ItemAnchor rotation absorbs the rest). The left hand is solved for position only (the handguard, the
+// magwell during reloads, the right hand for pistols).
+'use strict';
+const fs = require('fs'), path = require('path');
+const L = require('./lib.js');
+const { E, SV, M, D2R } = L;
+const A = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal');
+const OUT = path.join(__dirname, 'out');
+const r3 = v => Math.round(v * 1000) / 1000, r2 = v => Math.round(v * 100) / 100;
+
+// Element weight of the arm elements (AddAverage). The idle animation (weight 1) still runs, so an arm gets W/(W+1) of the
+// keyframe; the solver bakes that factor in. Walk (1) / sprint (2) arm swings are suppressed to < 1 %.
+const ARM_W = 500;
+const BW = ARM_W / (ARM_W + 1);
+
+// ------------------------------------------------------------------ guns
+// group: animation set. scale: tpHandTransform scale (0.5 = true size; pistols 0.66 like before, readable in third person).
+// left: support-hand point on the gun [x, y] (shape units, bottom of the handguard / forend / tube); mag: magwell point.
+const GUNS = {
+  m1911: { group: 'pistol', scale: 0.66 }, m9: { group: 'pistol', scale: 0.66 }, deagle: { group: 'pistol', scale: 0.66 },
+  mp5: { group: 'smg', scale: 0.5, left: [17.0, 6.2], mag: [13.4, 4.4] },
+  ump45: { group: 'smg', scale: 0.5, left: [17.0, 6.8], mag: [13.0, 5.7] },
+  m4a1: { group: 'rifle', scale: 0.5, left: [19.0, 6.5], mag: [14.7, 4.4] },
+  ak47: { group: 'rifle', scale: 0.5, left: [18.0, 4.8], mag: [13.1, 4.0] },
+  scarh: { group: 'rifle', scale: 0.5, left: [21.5, 5.3], mag: [15.0, 4.0] },
+  r870: { group: 'shotgun', scale: 0.5, left: [20.5, 5.3], mag: [13.0, 5.0] },
+  spas12: { group: 'shotgun', scale: 0.5, left: [19.5, 5.8], mag: [12.0, 5.8] },
+  m40a3: { group: 'sniper', scale: 0.5, left: [20.0, 3.0], mag: [17.3, 2.7] },
+  barrett: { group: 'barrett', scale: 0.5, left: [23.0, 5.6], mag: [15.6, 3.8] },
+  m249: { group: 'lmg', scale: 0.5, left: [24.5, 6.0], mag: [20.0, 3.4] },
+  rpg7: { group: 'rpg', scale: 0.5, left: [28.0, 4.3], mag: [36.0, 5.0], ref: [14.0, 4.0] },
+};
+const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
+
+// ------------------------------------------------------------------ pose tables (body frame: [right, up, forward] blocks)
+// ref: where the gun's reference point goes (long guns: the butt pad centre; pistols: the grip; RPG: the tube bottom under
+//      the heat guard, i.e. the shoulder contact). yaw (+ = muzzle to the left), pitch (+ = up), roll (+ = cant top to the right).
+// poleR / poleL: preferred elbow directions. left: 'gun' (support point), 'mag' (magwell), 'grip' (pistols: over the right
+// hand), null = the left arm is not keyed (free: the vanilla walk / sprint arm swing). add: Add-mode offsets (head, neck,
+// torso; rx = roll (+ left), ry = yaw (+ left), rz = pitch (+ down)).
+const LONG = {
+  aim: { ref: [0.115, 1.475, 0.13], yaw: 2, pitch: 0, roll: 0, poleR: [0.9, -0.7, -0.2], poleL: [-0.3, -1, 0], left: 'gun',
+         add: { Head: { rotationX: -10, rotationZ: 9 }, Neck: { rotationZ: 3 }, UpperTorso: { rotationY: -6 } } },
+  hold: { ref: [0.12, 1.43, 0.11], yaw: 14, pitch: -24, roll: 4, poleR: [0.6, -1, -0.2], poleL: [-0.2, -1, 0.1], left: 'gun',
+          add: { UpperTorso: { rotationY: -4 } } },
+  sprint: { ref: [0.2, 1.3, 0.08], yaw: 48, pitch: -36, roll: -18, poleR: [0.6, -1, -0.4], poleL: [-0.4, -1, -0.2], left: 'gun',
+            add: { UpperTorso: { rotationY: -10 } } },
+  reload: { ref: [0.13, 1.4, 0.12], yaw: 16, pitch: -10, roll: 22, poleR: [0.6, -1, -0.2], poleL: [-0.3, -1, 0.1], left: 'mag',
+            add: { Head: { rotationZ: 12, rotationY: 4 }, UpperTorso: { rotationY: -4 } } },
+};
+const GROUPS = {
+  pistol: {
+    aim: { ref: [0.03, 1.56, 0.78], yaw: 1, pitch: 0, roll: 0, poleR: [0.5, -1, 0], poleL: [-0.5, -1, 0], left: 'grip',
+           add: { Head: { rotationZ: 6 }, UpperTorso: { rotationZ: 4 } } },
+    hold: { ref: [0.04, 1.16, 0.5], yaw: 4, pitch: -42, roll: 0, poleR: [0.4, -1, -0.2], poleL: [-0.4, -1, -0.2], left: 'grip', add: { Head: { rotationZ: 6 } } },
+    sprint: { ref: [0.17, 1.33, 0.2], yaw: 10, pitch: 68, roll: -10, poleR: [0.5, -1, -0.4], poleL: null, left: null, add: {} },
+    reload: { ref: [0.05, 1.35, 0.32], yaw: 18, pitch: 10, roll: 30, poleR: [0.5, -1, -0.3], poleL: [-0.5, -1, -0.2], left: 'mag',
+              add: { Head: { rotationZ: 12 } } },
+  },
+  smg: LONG, rifle: LONG, shotgun: LONG, sniper: LONG, barrett: LONG, lmg: LONG,
+  rpg: {
+    aim: { ref: [0.215, 1.585, 0.02], yaw: 2, pitch: 0, roll: 0, poleR: [0.8, -1, -0.2], poleL: [-0.3, -1, 0], left: 'gun',
+           add: { Head: { rotationX: -4, rotationZ: 5 }, UpperTorso: { rotationY: -4 } } },
+    hold: { ref: [0.215, 1.585, 0.0], yaw: 4, pitch: 16, roll: 0, poleR: [0.7, -1, -0.2], poleL: [-0.3, -1, 0.1], left: 'gun', add: {} },
+    sprint: { ref: [0.22, 1.585, -0.02], yaw: 4, pitch: 40, roll: 0, poleR: [0.6, -1, -0.2], poleL: null, left: null, add: {} },
+    reload: { ref: [0.16, 1.15, 0.15], yaw: 30, pitch: 30, roll: 0, poleR: [0.6, -1, -0.3], poleL: [-0.4, -1, 0], left: 'mag', add: {} },
+  },
+};
+const STATES = ['aim', 'hold', 'sprint', 'reload'];
+const animCode = (state, group) => `ma-${state}-${group}`;
+
+// ------------------------------------------------------------------ gun geometry (gun-local blocks after scale, rel. to ref)
+function gunGeo(id) {
+  const g = GUNS[id];
+  const tris = E.tesselate(E.loadShape('modernarsenal:item/gun/' + id), { domain: 'modernarsenal' });
+  const s = g.scale, u = v => v / 16 * s;      // shape units -> blocks at scale
+  let grip = null;
+  for (const n of GRIP_ELEMS) {
+    const sel = tris.filter(t => t.name === n); if (!sel.length) continue;
+    const b = E.bounds(sel); grip = [(b.lo[0] + b.hi[0]) / 2, b.lo[1] + (b.hi[1] - b.lo[1]) * 0.65, (b.lo[2] + b.hi[2]) / 2]; break;
+  }
+  const bb = E.bounds(tris);
+  const zc = (bb.lo[2] + bb.hi[2]) / 2;
+  // butt: centre of everything within 0.6 u of the rear
+  const rear = tris.filter(t => t.p.some(p => p[0] < bb.lo[0] + 0.6 / 16)); const rb = E.bounds(rear);
+  const butt = [bb.lo[0], (rb.lo[1] + rb.hi[1]) / 2, zc];
+  let ref = butt;
+  if (g.group === 'pistol') ref = grip;
+  if (g.ref) ref = [g.ref[0] / 16, g.ref[1] / 16, zc];
+  const gripB = grip;                                                        // shape blocks (unscaled)
+  // support hand: below the handguard and a little to its left (the forearm comes in from the left)
+  const left = g.left ? [g.left[0] / 16, (g.left[1] - 2.0) / 16, zc - 1.2 / 16]
+    : [grip[0] + 0.9 / 16, grip[1] - 1.2 / 16, zc - 1.6 / 16];              // pistols: wrapped over the right hand
+  const mag = g.mag ? [g.mag[0] / 16, (g.mag[1] - 1.5) / 16, zc - 1.2 / 16] : [grip[0] - 0.4 / 16, bb.lo[1] - 1.0 / 16, zc - 1.0 / 16];
+  const rel = p => [(p[0] - ref[0]) * s, (p[1] - ref[1]) * s, (p[2] - ref[2]) * s];
+  void u;
+  return { id, tris, s, refShape: ref, gripShape: gripB, grip: rel(grip), left: rel(left), mag: rel(mag), butt: rel(butt), muzzleX: bb.hi[0] };
+}
+const avg = (vs) => [0, 1, 2].map(i => vs.reduce((a, v) => a + v[i], 0) / vs.length);
+
+// ------------------------------------------------------------------ solve one group
+function solveGroup(group, guns) {
+  const T = GROUPS[group];
+  const geo = guns.map(gunGeo);
+  const G = { grip: avg(geo.map(g => g.grip)), left: avg(geo.map(g => g.left)), mag: avg(geo.map(g => g.mag)) };
+  const res = {}; let Rrel = null;
+  for (const st of STATES) {
+    const P = T[st];
+    const Gw = SV.gunWorldRot({ yaw: P.yaw, pitch: P.pitch, roll: P.roll });
+    const refW = L.bodyToWorld(P.ref);
+    const at = (local) => L.add(refW, M.dir(Gw, local));
+    const base = L.keysToPose({}, 1, P.add || {});
+    const poleR = M.dir(M.ident(), L.bodyToWorld(P.poleR));
+    let right;
+    if (!Rrel) {
+      right = L.solveArm('R', base, { hand: at(G.grip), pole: poleR, bw: BW, wristWeight: 4 });
+      Rrel = M.mul(L.T3(right.anchorRot), L.rotOnly(Gw));            // G = Ra * Rrel
+    } else {
+      const want = M.mul(L.rotOnly(Gw), L.T3(Rrel));                  // Ra = G * Rrel^T
+      right = L.solveArm('R', base, { hand: at(G.grip), rot: want, pole: poleR, bw: BW, wristWeight: 1 });
+    }
+    let left = null;
+    if (P.left) {
+      const tgt = P.left === 'mag' ? G.mag : G.left;                  // pistols: G.left is already "over the right hand"
+      left = L.solveArm('L', Object.assign({}, base, poseOf(right.keys)), { hand: at(tgt), pole: L.bodyToWorld(P.poleL), bw: BW, wristWeight: 1 });
+    }
+    // per-gun left-hand error (the animation is shared by the group)
+    const perGun = geo.map(g => { const tl = P.left === 'mag' ? g.mag : g.left; const d = L.len(L.sub(M.dir(Gw, L.sub(tl, g.grip)), M.dir(Gw, L.sub(P.left === 'mag' ? G.mag : G.left, G.grip)))); return { id: g.id, leftOff: r3(d) }; });
+    res[st] = { P, Gw, refW, right, left, perGun };
+  }
+  return { group, geo, G, Rrel, states: res, fp: solveFp(group, Rrel) };
+}
+// First-person variant ("<code>-fp", used by the vanilla FP animation set): the FP hands are hidden while the custom view
+// model draws the gun, but the vanilla held-item path still uses tpHandTransform in first person (rusted guns, the legacy
+// fallback). So the FP right arm is solved to put the gun exactly where the old lantern-based derivation put it in first
+// person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
+const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher' };
+const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
+function solveFp(group, Rrel) {
+  const C = require('../shapepreview/derive-transforms.js').CAT[FP_CAT[group]];
+  const mmFp = E.playerModelMat({ fp: true });
+  const pl = E.seraphPose(['idle-fp', 'holdinglanternrighthand-fp']);
+  const MA = M.mul(mmFp, pl.mats.ItemAnchor); const ap = L.apOf('ItemAnchor');
+  const hand = L.add(M.pt(MA, [+ap.posX / 16, +ap.posY / 16, +ap.posZ / 16]).slice(0, 3), [-C.off[0], C.off[1], C.off[2]]);
+  const want = M.mul(SV.gunWorldRot(C.hip), L.T3(Rrel));
+  // idle-fp offsets the arms sideways (offsetZ -7 / +7) at weight 1: negligible against ARM_W, so the base pose is empty
+  const sol = L.solveArm('R', {}, { hand, rot: want, pole: [-0.6, -1, -0.3], bw: BW, wristWeight: 0.5, offsets: true, elbowW: 0.3, x0: LANTERN_FP, mm: mmFp });
+  return sol;
+}
+function poseOf(keys) { return L.keysToPose(keys, BW); }
+
+// ------------------------------------------------------------------ outputs
+function animJson(group, st, r) {
+  const els = {};
+  const put = (keys) => { for (const [n, k] of Object.entries(keys)) els[n] = Object.fromEntries(Object.entries(k).map(([a, v]) => [a, r2(v)])); };
+  put(r.right.keys); if (r.left) put({ UpperArmL: r.left.keys.UpperArmL, LowerArmL: r.left.keys.LowerArmL });
+  for (const [n, k] of Object.entries(r.P.add || {})) els[n] = Object.assign({ rotationX: 0, rotationY: 0, rotationZ: 0 }, k);
+  return { name: `Modern Arsenal ${st} ${group}`, code: animCode(st, group), quantityframes: 30, onActivityStopped: 'EaseOut', onAnimationEnd: 'Repeat',
+    keyframes: [{ frame: 0, elements: els }] };
+}
+function metaJson(group, st, r) {
+  const ew = {}, eb = {};
+  const armEls = Object.keys(r.right.keys).concat(r.left ? ['UpperArmL', 'LowerArmL'] : []);
+  for (const n of armEls) { ew[n] = ARM_W; eb[n] = 'AddAverage'; }
+  // head / neck / torso offsets are pure Add (on top of walk, sprint, head look): not in elementWeight
+  return [
+    { code: animCode(st, group), animation: animCode(st, group), blendMode: 'Add', easeInSpeed: st === 'aim' ? 12 : 8, easeOutSpeed: 8, elementWeight: ew, elementBlendMode: eb },
+    // first person: one right-arm pose per group (see solveFp); the left arm stays vanilla
+    // (the shape animation code equals the meta code: PlayerAnimationManager.IsAnimationActive looks the "-fp" variant up by it)
+    { code: animCode(st, group) + '-fp', animation: animCode(st, group) + '-fp', blendMode: 'Add', easeInSpeed: 10, easeOutSpeed: 10,
+      elementWeight: { UpperArmR: ARM_W, LowerArmR: ARM_W, ItemAnchor: ARM_W }, elementBlendMode: { UpperArmR: 'AddAverage', LowerArmR: 'AddAverage', ItemAnchor: 'AddAverage' } },
+  ];
+}
+/** tpHandTransform for one gun: its own grip pinned to the RightHand point of the aim pose, rotation = the group's Rrel. */
+function handTransform(sol, g) {
+  const r = sol.states.aim;
+  const pose = Object.assign(L.keysToPose({}, 1, r.P.add || {}), poseOf(r.right.keys));
+  const m = L.chainMats(pose, 'ItemAnchor'); const MA = m.ItemAnchor;
+  const ap = L.apOf('ItemAnchor'); const apP = [+ap.posX / 16, +ap.posY / 16, +ap.posZ / 16], apR = [+ap.rotationX, +ap.rotationY, +ap.rotationZ];
+  const eul = SV.eulerXYZ(sol.Rrel);
+  const rot = [0, 1, 2].map(i => { let a = eul[i] - apR[i]; a = ((a + 180) % 360 + 360) % 360 - 180; return r2(a); });
+  // W*o = MA*(o + s*(ap + t)) with o = grip  ->  t = (MA^-1 * handWorld - o)/s - ap ; handWorld = MA*ap (grip in the hand)
+  const o = g.gripShape; const hw = M.pt(MA, apP);
+  const q = M.pt(SV.inv(MA), hw);
+  const t = [0, 1, 2].map(i => r3((q[i] - o[i]) / g.s - apP[i]));
+  return { translation: { x: t[0], y: t[1], z: t[2] }, rotation: { x: rot[0], y: rot[1], z: rot[2] }, origin: { x: r3(o[0]), y: r3(o[1]), z: r3(o[2]) }, scale: g.s };
+}
+
+function main() {
+  const write = process.argv.includes('--write');
+  const byGroup = {}; for (const [id, g] of Object.entries(GUNS)) (byGroup[g.group] = byGroup[g.group] || []).push(id);
+  const sols = {};
+  for (const [grp, ids] of Object.entries(byGroup)) {
+    const sol = sols[grp] = solveGroup(grp, ids);
+    for (const st of STATES) {
+      const r = sol.states[st];
+      console.log(`${grp.padEnd(8)} ${st.padEnd(7)} R hand ${(r.right.handErr * 100).toFixed(1)} cm rot ${r.right.rotErr.toFixed(1)} deg elbow ${(L.len(L.sub(r.right.elbow, r.right.elbowWant)) * 100).toFixed(1)} cm` +
+        (r.left ? ` | L hand ${(r.left.handErr * 100).toFixed(1)} cm elbow ${(L.len(L.sub(r.left.elbow, r.left.elbowWant)) * 100).toFixed(1)} cm` : ' | L free') +
+        `  wristR ${JSON.stringify(r.right.x.slice(6, 9))} perGun ${r.perGun.map(p => p.id + ' ' + (p.leftOff * 100).toFixed(1)).join(', ')}`);
+    }
+  }
+  for (const [grp, sol] of Object.entries(sols)) console.log(`${grp.padEnd(8)} fp      R hand ${(sol.fp.handErr * 100).toFixed(1)} cm rot ${sol.fp.rotErr.toFixed(1)} deg  x ${JSON.stringify(sol.fp.x)}`);
+  const out = { _note: 'Generated by tools/tppose/gen-tppose.js. Per gun: tpHandTransform (third-person two-handed pose), animation codes, TP FX frame.', guns: {} };
+  const shapeOps = [], metaOps = [];
+  for (const [grp, sol] of Object.entries(sols)) {
+    const fpEls = {}; for (const [n, k] of Object.entries(sol.fp.keys)) fpEls[n] = Object.fromEntries(Object.entries(k).map(([a, v]) => [a, r2(v)]));
+    // Shapes are loaded on both sides (Universal). Entity types only exist as assets on the server (clients receive them from
+    // the server), so the metadata patch is Server-side: a Universal one only adds "missing file" counts to the client log.
+    for (const st of STATES) {
+      shapeOps.push({ op: 'add', path: '/animations/-', value: { name: `Modern Arsenal ${st} ${grp} (first person)`, code: animCode(st, grp) + '-fp', quantityframes: 30, onActivityStopped: 'EaseOut', onAnimationEnd: 'Repeat', keyframes: [{ frame: 0, elements: fpEls }] }, file: 'game:shapes/entity/humanoid/seraph-faceless.json', side: 'Universal' });
+      shapeOps.push({ op: 'add', path: '/animations/-', value: animJson(grp, st, sol.states[st]), file: 'game:shapes/entity/humanoid/seraph-faceless.json', side: 'Universal' });
+      for (const m of metaJson(grp, st, sol.states[st])) metaOps.push({ op: 'add', path: '/client/animations/-', value: m, file: 'game:entities/humanoid/player.json', side: 'Server' });
+    }
+    for (const g of sol.geo) {
+      out.guns[g.id] = { group: grp, tpHandTransform: handTransform(sol, g), holdAnimation: animCode('hold', grp), aimAnimation: animCode('aim', grp),
+        sprintAnimation: animCode('sprint', grp), reloadAnimation: animCode('reload', grp) };
+    }
+  }
+  fs.mkdirSync(OUT, { recursive: true });
+  const patch = shapeOps.concat(metaOps);
+  if (write) {
+    fs.writeFileSync(path.join(A, 'patches/player-tppose.json'), JSON.stringify(patch, null, 1) + '\n');
+    fs.writeFileSync(path.join(__dirname, 'tppose.json'), JSON.stringify(out, null, 1) + '\n');
+    console.log('written: patches/player-tppose.json (' + patch.length + ' ops), tools/tppose/tppose.json');
+  }
+  return { sols, out, patch };
+}
+if (require.main === module) main();
+module.exports = { main, GUNS, GROUPS, STATES, animCode, solveGroup, gunGeo, handTransform, BW, ARM_W };

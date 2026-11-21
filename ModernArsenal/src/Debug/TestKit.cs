@@ -58,6 +58,12 @@ namespace ModernArsenal.Debug
                 AddItem(world, stacks, "gunkit", 1); // durability items do not stack
                 Block bench = world.GetBlock(new AssetLocation(Domain, "gunsmithbench-north"));
                 if (bench != null) stacks.Add(new ItemStack(bench));
+                // gore targets (W4)
+                foreach (string tc in new[] { "steeltarget-north", "geltarget", "melontarget" })
+                {
+                    Block tb = world.GetBlock(new AssetLocation(Domain, tc));
+                    if (tb != null) stacks.Add(new ItemStack(tb, 2));
+                }
             }
             return stacks;
         }
