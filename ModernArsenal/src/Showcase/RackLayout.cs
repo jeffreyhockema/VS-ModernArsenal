@@ -13,7 +13,7 @@ namespace ModernArsenal.Showcase
     /// Geometry of the gun rack (units of 1/16 block, "south" frame: wall plate at +z, guns hang in front of it at -z; the block's
     /// rotateY turns it). Numbers repeat tools/modelgen-rack.js (PEG_TOP, PEG_Z): keep them in sync.
     /// Every gun is posed from its REAL mesh bounds (composite mesh incl. attachments and camo): scaled to fit the row (long guns and
-    /// pistols have different length caps), horizontally centred on the pegs, bottom resting on the pegs, side plane centred on them.
+    /// pistols have different length caps), horizontally centred on the pegs, resting on the pegs at the lowest mesh point above them, side plane centred on them.
     /// </summary>
     public static class RackLayout
     {
@@ -25,6 +25,10 @@ namespace ModernArsenal.Showcase
         public const float ZCentre = 12.9f;       // centre of the gun's side plane (pegs span z 11.6..15.2)
         public const float MaxHeight = 3.2f;      // rows are 3.6 u apart
         public const float MaxLenLong = 14.2f, MaxLenPistol = 8.2f;
+        public const float PadHeight = 0.1f;      // felt pad on top of each peg (tools/modelgen-rack.js PAD_H)
+        public const float PegCentreDx = 4.1f;    // the two pegs sit this far left / right of the block centre (PEG_X)
+        public const float PegHalfSpan = 0.7f;    // gun mesh within this distance of a peg centre (along the gun) counts as resting on it
+        public const float MaxSink = 1.2f;        // a low part (magazine, grip) under a peg may poke through it by at most this much
 
         public static bool IsRackable(ItemStack st) => st?.Collectible is MAItemFirearm || st?.Collectible is MAItemRustedGun;
 
@@ -69,9 +73,29 @@ namespace ModernArsenal.Showcase
             }
             float len = Math.Max(0.01f, (maxX - minX) * 16f), hgt = Math.Max(0.01f, (maxY - minY) * 16f);
             float s = Math.Min((pistol ? MaxLenPistol : MaxLenLong) / len, MaxHeight / hgt);
-            m.Translate(-(minX + maxX) / 2f, -minY, -(minZ + maxZ) / 2f);
+            // Resting line: the lowest mesh point above each peg (not the bounding-box bottom, which is the magazine tip / grip
+            // bottom and left rifles hovering 1-3 u over their pegs). Rest on the higher of the two, but let a low part sink at most MaxSink.
+            float cx = (minX + maxX) / 2f, restY = minY;
+            {
+                float lowL = float.MaxValue, lowR = float.MaxValue;
+                for (int i = 0; i < m.VerticesCount; i++)
+                {
+                    float dx = (xyz[i * 3] - cx) * s * 16f, y = xyz[i * 3 + 1];
+                    if (Math.Abs(dx + PegCentreDx) <= PegHalfSpan && y < lowL) lowL = y;
+                    if (Math.Abs(dx - PegCentreDx) <= PegHalfSpan && y < lowR) lowR = y;
+                }
+                if (lowL != float.MaxValue && lowR != float.MaxValue)
+                {
+                    float hi = Math.Max(lowL, lowR), lo = Math.Min(lowL, lowR);
+                    restY = Math.Min(hi, lo + MaxSink / s / 16f);
+                }
+                else if (lowL != float.MaxValue || lowR != float.MaxValue) restY = Math.Min(lowL, lowR);
+            }
+            // never let the hanging part (magazine) poke out of the bottom of the block
+            restY = Math.Min(restY, minY + Math.Max(0f, PegTop[slot] + PadHeight - 0.3f) / s / 16f);
+            m.Translate(-cx, -restY, -(minZ + maxZ) / 2f);
             m.Scale(new Vec3f(0f, 0f, 0f), s, s, s);
-            m.Translate(0.5f, PegTop[slot] / 16f, ZCentre / 16f);
+            m.Translate(0.5f, (PegTop[slot] + PadHeight) / 16f, ZCentre / 16f);
             if (rotateYDeg != 0f) m.Rotate(new Vec3f(0.5f, 0f, 0.5f), 0f, rotateYDeg * GameMath.DEG2RAD, 0f);
             m.RenderPassesAndExtraBits?.Fill((short)2);   // same render pass flags vanilla BlockEntityDisplay gives its item meshes
             return m;

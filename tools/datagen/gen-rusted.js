@@ -1,8 +1,8 @@
 // Generates the "rusted guns in ruins" data (run AFTER tools/datagen/gen.js and tools/texgen/rust.js; it reads the generated gun items):
 //   itemtypes/rustedgun/<id>.json        one rusted variant per gun (class MAItemRustedGun, rust texture overrides)
 //   itemtypes/rustedpart.json            rusted mechanism / barrel (loot, accepted by the bench as iron-tier parts)
-//   config/rustedloot.json               loot rolls per loot-vessel type (read by MABlockLootVessel)
-//   patches/lootvessel.json              swaps the class of the vanilla ruin loot vessel to MABlockLootVessel
+//   config/rustedloot.json               loot rolls per loot-vessel type (read by MABlockBehaviorRustedLoot)
+//   patches/lootvessel.json              adds the MARustedLoot behaviour to the vanilla ruin loot vessel
 //   config/handbook/01-modernarsenal-rusted.json   handbook page
 //   docs/lang-keys-rusted.json           all lang keys (merged into lang/en.json by gen.js)
 // Run: node tools/datagen/gen-rusted.js
@@ -150,11 +150,11 @@ for (const [type, rolls] of Object.entries(VESSELS)) {
 }
 w('config/rustedloot.json', { vessels });
 
-// the vanilla vessel is only re-classed; vanilla loot is untouched (MABlockLootVessel adds the rolls above on top of base.GetDrops)
+// the vanilla vessel only gets a block behaviour (MARustedLoot adds the rolls above when a vessel is broken; an 'add' patch coexists with other mods)
 w('patches/lootvessel.json', [{
-  op: 'replace',
-  path: '/class',
-  value: 'MABlockLootVessel',
+  op: 'add',
+  path: '/behaviors/-',
+  value: { name: 'MARustedLoot' },
   file: 'game:blocktypes/clay/lootvessel.json',
   side: 'Universal',
   dependsOn: [{ modid: 'survival' }],

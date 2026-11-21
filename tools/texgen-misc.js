@@ -30,29 +30,29 @@ function metal(base, noise = 5) { return new Img(32).fill((x, y) => base.map(v =
 
 // ---------- attachments (64 px: 2x texel density, same 0..32 UV space) ----------
 const cyl64 = x => { const u = x / 63; return 18 * Math.exp(-Math.pow((u - 0.28) / 0.14, 2)) - 28 * Math.pow(Math.max(0, u - 0.55) / 0.45, 1.5) + 6; };
-{ // lens: blue glass, coating ring, glint, reticle + mil-dots, dark rim
+{ // lens glass: deep blue-green, soft diagonal highlight top-left, 1 px darker rim. No reticle (the ADS overlays draw those)
   const N = 64, im = new Img(N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const dx = x - 31.5, dy = y - 31.5, d = Math.sqrt(dx * dx + dy * dy), k = 1 - Math.min(1, d / 44);
-    let c = [26 + 54 * k, 64 + 76 * k, 100 + 96 * k], a = 225;
-    if (d > 26) { c = [14, 16, 19]; a = 255; }
-    else if (d > 23) { c = [60 + 30 * (d - 23) / 3, 40, 90 + 40 * (d - 23) / 3]; a = 235; } // purple coating ring
-    else if (d > 21.5) { c = [150, 160, 170]; a = 255; } // bevel
+    const dx = (x - 31.5) / 32, dy = (y - 31.5) / 32, d = Math.min(1, Math.sqrt(dx * dx + dy * dy)), k = 1 - d * d;
+    let c = [10 + 14 * k, 16 + 24 * k, 20 + 28 * k], a = 235;
+    const diag = (x + y) - 34;           // soft highlight band, top-left
+    if (diag > -4 && diag < 6 && x + y < 60) { const t = 1 - Math.abs(diag - 1) / 5; const hl = Math.max(0, t) * 0.6; c = c.map((v, q) => v + (190 - v + q * 8) * hl); a = Math.min(255, a + 15 * hl); }
+    if (x === 0 || y === 0 || x === N - 1 || y === N - 1) c = [5, 8, 10];
     im.set(x, y, c, a);
-  }
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const dx = x - 31.5, dy = y - 31.5, d = Math.sqrt(dx * dx + dy * dy);
-    if (Math.abs((x - 18) + (y - 18) * 0.9) < 2.2 && x > 12 && x < 36 && y < 36 && d < 21) im.set(x, y, [230, 245, 255], 240);
-    if (Math.abs((x - 28) + (y - 12) * 1.0) < 0.8 && x > 24 && x < 40 && y < 22 && d < 21) im.set(x, y, [200, 225, 245], 220);
-    if ((x === 32 || y === 32 || x === 31 && d > 3 || y === 31 && d > 3) && d < 20 && d > 2) im.add(x, y, -50); // reticle
-    for (const m of [8, 14]) if ((Math.abs(x - 31.5 - m) < 1.1 || Math.abs(x - 31.5 + m) < 1.1) && Math.abs(y - 31.5) < 1.1) im.add(x, y, -70); // mil dots
   }
   im.save('item/attachment/lens');
 }
-{ // red-dot lens
-  new Img(64).fill((x, y) => { const dx = x - 31.5, dy = y - 31.5, d = Math.sqrt(dx * dx + dy * dy); const g = Math.max(0, 1 - d / 28);
-    let c = [60 + 120 * g, 8 + 12 * g, 8 + 10 * g, 235]; if (d < 3.2) c = [255, 150, 130, 255]; else if (d < 5.5) c = [255, 60, 50, 255]; else if (d < 8) c = [200 + 40 * g, 30, 30, 240];
-    if (d > 28) c = [12, 12, 14, 255]; return c; }).edges(25, 30).save('item/attachment/reddotlens');
+{ // clear window for the red dot's rear lens: nearly transparent, faintly amber, one small glint
+  new Img(64).fill((x, y) => { let c = [30, 22, 12], a = 120; const diag = (x + y) - 30; if (diag > -2 && diag < 3 && x + y < 46) { c = [120, 100, 70]; a = 170; }
+    if (x === 0 || y === 0 || x === 63 || y === 63) { c = [8, 8, 8]; a = 255; } return [c[0], c[1], c[2], a]; }).save('item/attachment/lensclear');
+}
+{ // red-dot front lens: dark red-tinted glass, small glint (the dot itself is the HUD reticle)
+  new Img(64).fill((x, y) => { const dx = (x - 31.5) / 32, dy = (y - 31.5) / 32, d = Math.sqrt(dx * dx + dy * dy), k = Math.max(0, 1 - d);
+    let c = [34 + 60 * k, 8 + 8 * k, 8 + 6 * k], a = 225; const diag = (x + y) - 34; if (diag > -3 && diag < 4 && x + y < 56) { c = [200, 150, 140]; a = 235; }
+    if (x === 0 || y === 0 || x === 63 || y === 63) { c = [10, 8, 8]; a = 255; } return [c[0], c[1], c[2], a]; }).save('item/attachment/reddotlens');
+}
+{ // anodized aluminium: matte black with faint horizontal machining streaks (optics and laser bodies)
+  new Img(64).fill((x, y) => { const b = 30 + n(x, y) * 8 + n(0, y, 77) * 6; return [b, b + 1, b + 4]; }).save('item/attachment/anodized');
 }
 { // ACOG fibre strip: orange tube with bright core, end glints, coil rings
   new Img(64).fill((x, y) => { const m = 1 - Math.abs(y - 31.5) / 32; const ring = (x % 16 < 2) ? -30 : 0; return [215 + 40 * m + ring, 110 + 100 * m + ring, 15 + 70 * m + ring]; })
@@ -88,10 +88,16 @@ cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead
     if ((Math.abs(x - 15.5) < 1.2 && d > 10.5 && d < 13) || (Math.abs(y - 15.5) < 1.2 && d > 10.5 && d < 13)) im.add(x, y, -30); }
   im.save('item/ammo/headstamp');
 }
-{ // shotshell: red hull with ribs
-  cyl2([176, 38, 32], (x, y) => (x % 4 === 0 ? -22 : 0) + (y < 3 ? -20 : 0)).edges(25, 35).save('item/ammo/shell');
-  cyl2([205, 160, 60], (x, y) => (y > 27 ? -45 : y > 25 ? 20 : 0)).edges(25, 30).save('item/ammo/shellbase');
+{ // shotshell hull: red plastic, subtle vertical ribs, no cylinder shading (tile mode: each face shows a slice)
+  new Img(32).fill((x, y) => [176 + n(x, y) * 8 - (x % 4 === 0 ? 12 : 0), 38 + n(x, y, 3) * 4, 32 + n(x, y, 5) * 4]).save('item/ammo/shell');
+  new Img(32).fill((x, y) => { const b = n(x, y) * 8; return [205 + b, 160 + b, 60 + b]; }).edges(14, 20).save('item/ammo/shellbase');
+  // crimp: darker red with a 6-point star fold
+  new Img(32).fill((x, y) => { const dx = x - 15.5, dy = y - 15.5, ang = Math.atan2(dy, dx), d = Math.hypot(dx, dy); const star = Math.abs(Math.sin(ang * 3)) < 0.12 && d > 1.5; const c = star ? 60 : 118; return [c + n(x, y) * 6, c * 0.2 + 6, c * 0.18 + 6]; }).save('item/ammo/shellcrimp');
 }
+// ammo tray card, one tint per caliber (identity at icon size) + a white label strip
+const trayTint = { '9mm': [112, 124, 140], '45acp': [70, 100, 62], '50ae': [52, 52, 56], '556': [112, 122, 66], '762x39': [138, 76, 56], '762x51': [176, 156, 100], '50bmg': [74, 98, 66], '12ga': [168, 62, 52] };
+for (const [k, t] of Object.entries(trayTint)) new Img(64).fill((x, y) => { const f = n(x, y) * 10 + (x % 16 < 1 ? -6 : 0); return [t[0] + f, t[1] + f, t[2] + f]; }).save('item/ammo/tray-' + k);
+new Img(16).fill((x, y) => [232 + n(x, y) * 6, 228 + n(x, y) * 6, 212 + n(x, y) * 6]).shade((x, y) => (y === 0 || y === 15 ? -40 : 0)).save('item/ammo/traylabel');
 
 // ---------- grenades ----------
 { // frag: olive, segmented grid with highlighted cells
@@ -106,6 +112,7 @@ cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead
   im.save('item/grenade/flash');
 }
 metal([150, 154, 160], 5).edges(45, 40).save('item/grenade/metal');
+new Img(32).fill((x, y) => { const b = 14 + n(x, y) * 4; return [b, b, b + 2]; }).save('item/grenade/hole');   // vent holes: dark, not black paint
 
 // ---------- misc ----------
 { // rocket warhead: olive with seams and rivets
@@ -129,4 +136,9 @@ metal([150, 154, 160], 5).edges(45, 40).save('item/grenade/metal');
   for (let i = 0; i < 16; i++) { im.add(i, 0, 45); im.add(0, i, 25); im.add(i, 15, -50); im.add(15, i, -35); }
   for (let x = 3; x < 13; x++) im.add(x, 8, -22);
   im.save('block/gunsmithbench/detail');
+}
+{ // leather mat: brown pebbled leather with a stitched edge (1 px light dashes, 2 px in)
+  const im = new Img(32).fill((x, y) => [112 + n(x, y) * 10, 70 + n(x, y) * 8, 42 + n(x, y) * 6]);
+  for (let i = 3; i < 29; i++) if (i % 3 !== 0) for (const [x, y] of [[i, 2], [i, 29], [2, i], [29, i]]) im.set(x, y, [196, 160, 112]);
+  im.edges(10, 18).save('item/misc/leathermat');
 }

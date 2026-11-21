@@ -96,6 +96,21 @@ namespace ModernArsenal.Firearms.Net
         Entity = 2,
     }
 
+    /// <summary>Server -> nearby clients: play a gun sound locally (so the client's WeaponVolume option applies).</summary>
+    [ProtoContract]
+    public class GunSoundPacket
+    {
+        /// <summary>"modernarsenal:sounds/weapon/m4a1-fire" (resolved on the client: base name or numbered variants).</summary>
+        [ProtoMember(1)] public string Path;
+        [ProtoMember(2)] public double X;
+        [ProtoMember(3)] public double Y;
+        [ProtoMember(4)] public double Z;
+        [ProtoMember(5)] public float Range;
+        [ProtoMember(6)] public float Volume;
+
+        public GunSoundPacket() { }
+    }
+
     /// <summary>Server -> other nearby clients: draw another player's shot (muzzle flash, tracer, impacts, casing).</summary>
     [ProtoContract]
     public class ShotFxPacket

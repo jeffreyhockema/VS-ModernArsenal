@@ -49,8 +49,17 @@ namespace ModernArsenal.Config
         /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute. A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
         public Dictionary<string, Dictionary<string, float>> GunOverrides = new Dictionary<string, Dictionary<string, float>>();
 
-        /// <summary>Shows the test menu (F8 / <c>/arsenal menu</c>). Set false on production servers; <c>/arsenal kit</c> stays gated by its privilege.</summary>
-        public bool EnableTestMenu = true;
+        /// <summary>
+        /// Who may use the test / cheat menu (F8, <c>/arsenal menu</c> and every menu action; all also need the gamemode privilege):
+        /// "Off" = nobody, "Creative" (default) = only players currently in creative mode (an admin in survival must switch with
+        /// /gamemode first), "Always" = every player with the gamemode privilege, whatever their game mode.
+        /// <c>/arsenal kit</c> stays gated by its own privilege.
+        /// </summary>
+        public string TestMenuMode = "Creative";
+
+        /// <summary>Legacy (before 0.3): true meant "Creative", false "Off". Read once from old files, converted by <see cref="Sanitize"/>, never written back.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public bool? EnableTestMenu;
 
         /// <summary>Rusted guns, corroded ammo and rusted parts appear in vanilla ruin loot vessels (extra rolls, server side).</summary>
         public bool RustedGunLoot = true;
@@ -109,7 +118,9 @@ namespace ModernArsenal.Config
         public ArsenalConfig Sanitize()
         {
             if (DisabledGuns == null) DisabledGuns = new List<string>();
-            Gore = (Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
+            if (EnableTestMenu.HasValue) { TestMenuMode = EnableTestMenu.Value ? "Creative" : "Off"; EnableTestMenu = null; }   // old files
+            TestMenuMode = Debug.TestMenuGate.Normalize(TestMenuMode);
+            Gore =(Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
             if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
             if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;
             var fixedOv = new Dictionary<string, Dictionary<string, float>>(StringComparer.OrdinalIgnoreCase);

@@ -13,7 +13,7 @@ namespace ModernArsenal.Restoration
         public void Start(ICoreAPI api)
         {
             api.RegisterItemClass("MAItemRustedGun", typeof(MAItemRustedGun));
-            api.RegisterBlockClass("MABlockLootVessel", typeof(MABlockLootVessel));
+            api.RegisterBlockBehaviorClass(MABlockBehaviorRustedLoot.BehaviorName, typeof(MABlockBehaviorRustedLoot));   // added to the vanilla loot vessel by patches/lootvessel.json
         }
 
         public void StartServerSide(ICoreServerAPI sapi) { }

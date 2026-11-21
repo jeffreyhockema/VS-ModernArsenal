@@ -51,7 +51,38 @@ namespace ModernArsenal.Shared
         {
             AssetLocation loc = Resolve(world?.Api, path);
             if (loc == null) return;
+            // Client side: the player's WeaponVolume option scales every gun sound (the server never plays them, see GunSoundPacket).
+            if (world.Side == EnumAppSide.Client) volume *= Config.ArsenalClientConfig.Current.WeaponVolume;
+            if (volume <= 0.001f) return;
             world.PlaySoundAt(loc, x, y, z, exceptPlayer, randomizePitch, range, volume);
+        }
+
+        /// <summary>
+        /// Client only: a non-positional (listener-relative) UI sound such as the hitmarker tick. Scaled by <c>volume</c> and the
+        /// WeaponVolume option; fire and forget.
+        /// </summary>
+        public static void PlayUi(Vintagestory.API.Client.ICoreClientAPI capi, string path, float volume)
+        {
+            AssetLocation loc = Resolve(capi, path);
+            if (loc == null) return;
+            volume *= Config.ArsenalClientConfig.Current.WeaponVolume;
+            if (volume <= 0.001f) return;
+            try
+            {
+                Vintagestory.API.Client.ILoadedSound s = capi.World.LoadSound(new Vintagestory.API.Client.SoundParams
+                {
+                    Location = loc,
+                    ShouldLoop = false,
+                    RelativePosition = true,
+                    Position = new Vintagestory.API.MathTools.Vec3f(),
+                    DisposeOnFinish = true,
+                    SoundType = EnumSoundType.Sound,
+                    Volume = volume,
+                    Range = 8f,
+                });
+                s?.Start();
+            }
+            catch (System.Exception e) { capi.Logger.Warning("[ModernArsenal] UI sound failed: {0}", e.Message); }
         }
     }
 }

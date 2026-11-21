@@ -4,6 +4,7 @@
  "textures": {
   "polymer-black": "modernarsenal:item/gun/mat/polymer-black",
   "rubber-grip": "modernarsenal:item/gun/mat/rubber-grip",
+  "knurl": "modernarsenal:item/attachment/knurl",
   "steel-worn": "modernarsenal:item/gun/mat/steel-worn"
  },
  "elements": [
@@ -366,57 +367,57 @@
    ],
    "faces": {
     "north": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      11.929,
-      -7.341,
-      14.329,
-      -4.941
+      0,
+      0,
+      19.2,
+      19.2
      ]
     },
     "east": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      24.212,
-      -19.802,
-      24.312,
-      -17.402
+      0,
+      0,
+      1,
+      19.2
      ]
     },
     "south": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      26.374,
-      -21.786,
-      28.774,
-      -19.386
+      0,
+      0,
+      19.2,
+      19.2
      ]
     },
     "west": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      26.828,
-      -4.203,
-      26.928,
-      -1.803
+      0,
+      0,
+      1,
+      19.2
      ]
     },
     "up": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      22.644,
-      17.226,
-      25.044,
-      17.326
+      0,
+      0,
+      19.2,
+      1
      ]
     },
     "down": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      15.984,
-      -21.851,
-      18.384,
-      -21.751
+      0,
+      0,
+      19.2,
+      1
      ]
     }
    }
@@ -435,57 +436,57 @@
    ],
    "faces": {
     "north": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      0.385,
-      14.8,
-      2.785,
-      17.2
+      0,
+      0,
+      19.2,
+      19.2
      ]
     },
     "east": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      28.232,
-      -7.637,
-      28.332,
-      -5.237
+      0,
+      0,
+      1,
+      19.2
      ]
     },
     "south": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      14.83,
-      0.385,
-      17.23,
-      2.785
+      0,
+      0,
+      19.2,
+      19.2
      ]
     },
     "west": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      30.847,
-      -21.608,
-      30.947,
-      -19.208
+      0,
+      0,
+      1,
+      19.2
      ]
     },
     "up": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      15.718,
-      17.417,
-      18.118,
-      17.517
+      0,
+      0,
+      19.2,
+      1
      ]
     },
     "down": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      19.714,
-      -8.741,
-      22.114,
-      -8.641
+      0,
+      0,
+      19.2,
+      1
      ]
     }
    }
@@ -573,57 +574,57 @@
    ],
    "faces": {
     "north": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      17.791,
-      19.272,
-      18.191,
-      22.072
+      0,
+      0,
+      3.2,
+      22.4
      ]
     },
     "east": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      22.537,
-      -2.044,
-      23.537,
-      0.756
+      0,
+      0,
+      8,
+      22.4
      ]
     },
     "south": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      1.612,
-      -3.854,
-      2.012,
-      -1.054
+      0,
+      0,
+      3.2,
+      22.4
      ]
     },
     "west": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      25.079,
-      -15.856,
-      26.079,
-      -13.056
+      0,
+      0,
+      8,
+      22.4
      ]
     },
     "up": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      25.944,
-      28.303,
-      26.344,
-      29.303
+      0,
+      0,
+      3.2,
+      8
      ]
     },
     "down": {
-     "texture": "#rubber-grip",
+     "texture": "#knurl",
      "uv": [
-      16.053,
-      -2.666,
-      16.453,
-      -1.666
+      0,
+      0,
+      3.2,
+      8
      ]
     }
    }

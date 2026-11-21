@@ -251,7 +251,7 @@ namespace ModernArsenal.Firearms.Server
             // --- sound for everyone else (the shooter's client already played its own copy)
             string fireSound = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
             float range = stats.Suppressed ? FirearmProps.SuppressedSoundRange : props.SoundRange;
-            SoundUtil.PlayAt(sapi.World, fireSound, origin.X, origin.Y, origin.Z, player, range, 1f);
+            PlayRemote(fireSound, origin.X, origin.Y, origin.Z, player, range, 1f);
             if (props.NeedsCycle && props.Sounds.Cycle != null)
             {
                 string cyc = props.Sounds.Cycle;
@@ -260,7 +260,7 @@ namespace ModernArsenal.Firearms.Server
                     // A throwing callback is re-raised by the event manager: always catch.
                     try
                     {
-                        if (player.Entity != null) SoundUtil.PlayAt(sapi.World, cyc, player.Entity.Pos.X, player.Entity.Pos.Y + 1.4, player.Entity.Pos.Z, player, 16f, 0.8f);
+                        if (player.Entity != null) PlayRemote(cyc, player.Entity.Pos.X, player.Entity.Pos.Y + 1.4, player.Entity.Pos.Z, player, 16f, 0.8f);
                     }
                     catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.cyclesound", "Cycle sound failed", e); }
                 }, (int)(GunTiming.CycleSoundDelay * 1000));
@@ -272,7 +272,7 @@ namespace ModernArsenal.Firearms.Server
             if (jammedNow)
             {
                 SendEvent(player, GunEvent.Jammed);
-                SoundUtil.PlayAt(sapi.World, props.Sounds.Jam, origin.X, origin.Y, origin.Z, null, 16f, 1f);
+                PlayRemote(props.Sounds.Jam, origin.X, origin.Y, origin.Z, null, 16f, 1f);
             }
             if (brokeNow) SendEvent(player, GunEvent.Broken);
 
@@ -346,6 +346,30 @@ namespace ModernArsenal.Firearms.Server
             var m = new Vec3d();
             foreach (Vec3d d in dirs) m.Add(d);
             return AimMath.Normalized(m);
+        }
+
+        /// <summary>
+        /// Gun sound for everyone in range except <paramref name="except"/> (null = everyone, shooter included). It is NOT played by the
+        /// world on the server: each client plays it itself (GunSoundPacket) so the local WeaponVolume option applies.
+        /// </summary>
+        private void PlayRemote(string path, double x, double y, double z, IServerPlayer except, float range, float volume)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            try
+            {
+                float r2 = (range + 4f) * (range + 4f);
+                var pos = new Vec3d(x, y, z);
+                var targets = new List<IServerPlayer>();
+                foreach (IPlayer pl in sapi.World.AllOnlinePlayers)
+                {
+                    if (pl is not IServerPlayer sp || sp == except || sp.Entity == null) continue;
+                    if (sp.ConnectionState != EnumClientState.Playing) continue;
+                    if (sp.Entity.Pos.SquareDistanceTo(pos) <= r2) targets.Add(sp);
+                }
+                if (targets.Count == 0) return;
+                channel.SendPacket(new GunSoundPacket { Path = path, X = x, Y = y, Z = z, Range = range, Volume = volume }, targets.ToArray());
+            }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gunsound", "Gun sound broadcast failed", e); }
         }
 
         private void BroadcastFx(IServerPlayer shooter, ItemStack stack, Vec3d origin, Vec3d[] dirs, ShotOutcome outcome, bool suppressed, bool projectile, float radius)
@@ -507,7 +531,7 @@ namespace ModernArsenal.Firearms.Server
             if (!st.ReloadSingle)
             {
                 EntityPlayer e = player.Entity;
-                SoundUtil.PlayAt(sapi.World, props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+                PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
             }
         }
 
@@ -524,7 +548,7 @@ namespace ModernArsenal.Firearms.Server
             st.UnjamStack = slot.Itemstack;
             SendEvent(player, GunEvent.UnjamStart, UnjamMs / 1000f);
             EntityPlayer e = player.Entity;
-            SoundUtil.PlayAt(sapi.World, props.Sounds.Unjam, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+            PlayRemote(props.Sounds.Unjam, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
         }
 
         // ================================================================== tick: reload/unjam completion, movement stats
@@ -610,7 +634,7 @@ namespace ModernArsenal.Firearms.Server
                     slot.MarkDirty();
                     SendEvent(player, GunEvent.ShellLoaded, ammo: loaded + got);
                     EntityPlayer e = player.Entity;
-                    SoundUtil.PlayAt(sapi.World, props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.8f);
+                    PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.8f);
                 }
                 bool full = loaded + got >= stats.MagSize;
                 bool empty = !creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, rtype) <= 0;

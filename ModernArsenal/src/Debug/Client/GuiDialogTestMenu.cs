@@ -48,9 +48,10 @@ namespace ModernArsenal.Debug.Client
         public override bool TryOpen()
         {
             if (capi.World?.Player == null) return false;
-            if (!capi.World.Player.HasPrivilege(Privilege.gamemode))
+            string why = TestMenuGate.Check(capi.World.Player, Config.ArsenalConfig.Current);   // privilege + TestMenuMode (server setting)
+            if (why != null)
             {
-                capi.TriggerIngameError(this, "nopermission", L("testmenu-noperm"));
+                capi.TriggerIngameError(this, "nopermission", L(why));
                 return false;
             }
             return base.TryOpen();

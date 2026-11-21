@@ -99,11 +99,20 @@ namespace ModernArsenal.Restoration
         {
             RustedProps p = IsRustedGun(gun) ? RustedProps.FromStack(gun) : null;
             if (p == null) return "bench-err-restore-no-gun";
+            if (IsDisabled(p)) return "bench-err-restore-disabled";
             if (!(kit?.Collectible is Gunsmith.MAItemGunKit)) return "bench-err-no-kit";
             if (!MechanismOk(mech, p)) return "bench-err-restore-mech";
             if (!BarrelOk(barrel, p)) return "bench-err-restore-barrel";
             if (!FitsKind(fat, PartKind.Fat) || fat.StackSize < p.Fat) return "bench-err-restore-fat";
             return null;
+        }
+
+        /// <summary>True when the server disabled the gun this rusted gun turns into (DisabledGuns).</summary>
+        public static bool IsDisabled(RustedProps p)
+        {
+            if (p == null) return false;
+            string code = new AssetLocation(p.GunCode).Path;
+            return code.StartsWith(Shared.ArsenalIds.GunCodePrefix, StringComparison.Ordinal) && Config.ArsenalConfig.Current.IsGunDisabled(code.Substring(Shared.ArsenalIds.GunCodePrefix.Length));
         }
 
         public static string TierText(string[] tiers) => Lang.Get("modernarsenal:" + (Array.IndexOf(tiers, "iron") >= 0 ? "rusted-tier-iron" : "rusted-tier-steel"));

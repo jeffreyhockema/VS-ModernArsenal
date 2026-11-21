@@ -15,7 +15,7 @@ Vintage Story mod adding modern firearms, explosives, attachments and a gunsmith
 
 | Area | Decision |
 |---|---|
-| Roster | 15 guns (table in §3) + M67 frag + M84 flashbang |
+| Roster | 14 guns (table in §3) + M67 frag + M84 flashbang |
 | Progression | Late-game crafting: iron-tier (pistols, SMGs, shotguns) and steel-tier (rifles, snipers, LMG, RPG). Parts are smithed on the anvil, then assembled in the crafting grid. Ammo is crafted from metal + powder. |
 | Ammo | Real calibers. A gun holds a loaded-round count in its stack attributes. Reloading takes cartridges from the player's inventory over a timed reload. Magazine guns reload all at once; pump shotguns load shell by shell. |
 | Ballistics | **Hitscan** with a tracer, impact particles and a muzzle flash. RPG rockets and grenades are real projectile entities. |
@@ -25,7 +25,7 @@ Vintage Story mod adding modern firearms, explosives, attachments and a gunsmith
 | Explosions | Block damage **off by default** (config toggle) |
 | PvP | Follow the server's normal PvP rules (go through `ReceiveDamage` / `ShouldReceiveDamage`; do not bypass) |
 | Art | Agent-built cuboid shape JSON models + procedural textures (Node), editable later in VS Model Creator / Blockbench |
-| Sound | Synthesized placeholder .ogg files (Node DSP → WAV → ffmpeg → ogg). Filenames are documented so they can be swapped later. |
+| Sound | Originally synthesized placeholders; since 0.2.0 edited real recordings (CC0 / CC BY, see `ModernArsenal/CREDITS-SOUNDS.md`; the gore and tinnitus sounds are synthesized). Filenames are stable so files can be swapped. |
 
 ## 2. Repository layout & file ownership
 

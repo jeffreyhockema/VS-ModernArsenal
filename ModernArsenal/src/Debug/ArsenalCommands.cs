@@ -23,6 +23,8 @@ namespace ModernArsenal.Debug
             CommandArgumentParsers parsers = sapi.ChatCommands.Parsers;
             sapi.ChatCommands.Create("arsenal")
                 .WithDescription(L("cmd-arsenal-desc"))
+                // The server refuses every subcommand ("Incomplete command") when the ROOT has no privilege; each subcommand keeps its own.
+                .RequiresPrivilege(Privilege.chat)
                 .BeginSubCommand("kit")
                     .WithDescription(L("cmd-kit-desc"))
                     .RequiresPrivilege(Privilege.gamemode)
@@ -55,8 +57,9 @@ namespace ModernArsenal.Debug
         /// <summary>Asks the caller's client to open the test menu (works on a dedicated server too).</summary>
         private static TextCommandResult Menu(ICoreServerAPI sapi, TextCommandCallingArgs args)
         {
-            if (!Config.ArsenalConfig.Current.EnableTestMenu) return TextCommandResult.Error(L("testmenu-disabled"));
             if (!(args.Caller.Player is IServerPlayer player)) return TextCommandResult.Error(L("cmd-kit-noplayer"));
+            string why = TestMenuGate.Check(player, Config.ArsenalConfig.Current);   // TestMenuMode: Off / Creative (default) / Always
+            if (why != null) return TextCommandResult.Error(L(why));
             sapi.Network.GetChannel(TestMenuIds.Channel)?.SendPacket(new TestMenuOpenPacket(), player);
             return TextCommandResult.Success();
         }

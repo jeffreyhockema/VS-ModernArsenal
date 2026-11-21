@@ -120,6 +120,11 @@ namespace ModernArsenal.Firearms.Client
             channel.SetMessageHandler<HitConfirmPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnHitConfirm(pkt)));
             channel.SetMessageHandler<ShotFxPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnShotFx(pkt)));
 
+            channel.SetMessageHandler<GunSoundPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () =>
+            {
+                if (pkt != null) SoundUtil.PlayAt(capi.World, pkt.Path, pkt.X, pkt.Y, pkt.Z, null, Math.Min(pkt.Range, 128f), pkt.Volume);
+            }));
+
             Ads = new AdsController(capi);
             Recoil = new RecoilController(capi);
             vmCfg = ViewModelConfig.Load(capi);
@@ -163,7 +168,8 @@ namespace ModernArsenal.Firearms.Client
             capi.Event.ReloadTextures += ViewModelMeshes.Dispose;
             capi.Event.PlayerDeath += p => { if (p == capi.World?.Player) Teardown(); };
 
-            RegisterDevCommand();
+            // .mavm is a developer tool: only with MA_DEV=1 in the environment or DevTools in the client config.
+            if (ArsenalClientConfig.Current.DevTools || Environment.GetEnvironmentVariable("MA_DEV") == "1") RegisterDevCommand();
         }
 
         public void Dispose()
@@ -279,6 +285,17 @@ namespace ModernArsenal.Firearms.Client
             // The scope / zoom belong to the first-person sight: in third person (F5) cap the zoom and never show the overlay.
             bool fpView = plr.CameraMode == EnumCameraMode.FirstPerson;
             float zoom = fpView ? stats.AdsZoom : Math.Min(stats.AdsZoom, 1.3f);
+            {
+                // client option AdsZoomStrength: scales the magnification (1 + (zoom-1) * strength). Real scopes keep the full zoom
+                // while ScopeZoomAlways is on; otherwise they follow the strength but never drop below a mild 1.25x.
+                ArsenalClientConfig zc = ArsenalClientConfig.Current;
+                bool scoped = stats.ScopeOverlay || VmOverlay != null;
+                if (!(scoped && zc.ScopeZoomAlways) && zc.AdsZoomStrength < 0.999f)
+                {
+                    zoom = 1f + (zoom - 1f) * zc.AdsZoomStrength;
+                    if (scoped) zoom = Math.Max(zoom, Math.Min(stats.AdsZoom, 1.25f));
+                }
+            }
             // Hold or toggle aim (client option). Sneak + RMB on something is a block/entity use, not an aim input.
             ArsenalClientConfig ccfg = ArsenalClientConfig.Current;
             bool useIntent = c.ShiftKey && (plr.CurrentBlockSelection != null || plr.CurrentEntitySelection != null);
@@ -955,10 +972,10 @@ namespace ModernArsenal.Firearms.Client
             double x = e.Pos.X, y = e.Pos.Y + e.LocalEyePos.Y, z = e.Pos.Z;
             bool killSnd = p.Kill && cfg.KillSoundEnabled && cfg.KillSoundVolume > 0f;
             // the plain tick is replaced by the kill sound; the headshot ding is added on top of either
-            if (killSnd) SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/killconfirm", x, y, z, null, 4f, cfg.KillSoundVolume, false);
-            else if (cfg.HitmarkerVolume > 0f) SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/hitmarker", x, y, z, null, 4f, cfg.HitmarkerVolume, false);
+            if (killSnd) SoundUtil.PlayUi(capi, "modernarsenal:sounds/weapon/killconfirm", cfg.KillSoundVolume);
+            else if (cfg.HitmarkerVolume > 0f) SoundUtil.PlayUi(capi, "modernarsenal:sounds/weapon/hitmarker", cfg.HitmarkerVolume);
             if (p.Headshot && cfg.HeadshotSoundEnabled && cfg.HeadshotSoundVolume > 0f)
-                SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/headshot", x, y, z, null, 4f, cfg.HeadshotSoundVolume, false);
+                SoundUtil.PlayUi(capi, "modernarsenal:sounds/weapon/headshot", cfg.HeadshotSoundVolume);
             RefreshHud();
         }
 

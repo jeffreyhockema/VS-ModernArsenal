@@ -2,9 +2,9 @@
  "textureWidth": 32,
  "textureHeight": 32,
  "textures": {
-  "steel-worn": "modernarsenal:item/gun/mat/steel-worn",
-  "chrome": "modernarsenal:item/gun/mat/chrome",
   "gunmetal": "modernarsenal:item/gun/mat/gunmetal",
+  "chrome": "modernarsenal:item/gun/mat/chrome",
+  "steel-worn": "modernarsenal:item/gun/mat/steel-worn",
   "copper": "modernarsenal:item/gun/mat/copper",
   "brass": "modernarsenal:item/gun/mat/brass"
  },
@@ -23,7 +23,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       12.324,
       -21.975,
@@ -32,7 +32,7 @@
      ]
     },
     "east": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       13.948,
       5.801,
@@ -41,7 +41,7 @@
      ]
     },
     "south": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       25.012,
       -6.973,
@@ -50,7 +50,7 @@
      ]
     },
     "west": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       16.547,
       21.272,
@@ -59,7 +59,7 @@
      ]
     },
     "up": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       11.18,
       -21.651,
@@ -68,7 +68,7 @@
      ]
     },
     "down": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       5.746,
       5.769,
@@ -92,7 +92,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       9.88,
       -0.029,
@@ -101,7 +101,7 @@
      ]
     },
     "east": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       17.942,
       17.844,
@@ -110,7 +110,7 @@
      ]
     },
     "south": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       22.568,
       -14.328,
@@ -119,7 +119,7 @@
      ]
     },
     "west": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       20.542,
       4.014,
@@ -128,7 +128,7 @@
      ]
     },
     "up": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       5.096,
       -21.461,
@@ -137,7 +137,7 @@
      ]
     },
     "down": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       9.022,
       18.83,

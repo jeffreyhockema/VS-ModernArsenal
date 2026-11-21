@@ -266,7 +266,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (e == null || string.IsNullOrEmpty(path)) return;
             AssetLocation loc = SoundUtil.Resolve(capi, path, warn: false);
             if (loc == null) return;
-            capi.World.PlaySoundAt(loc, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, true, 16f, 0.9f);
+            float vol = 0.9f * Config.ArsenalClientConfig.Current.WeaponVolume;   // WeaponVolume client option
+            if (vol > 0.001f) capi.World.PlaySoundAt(loc, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, true, 16f, vol);
         }
 
         // ================================================================== per frame

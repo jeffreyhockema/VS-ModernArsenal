@@ -3483,6 +3483,282 @@
    }
   },
   {
+   "name": "heat_guard_shade1",
+   "from": [
+    13.5,
+    3.72,
+    6.75
+   ],
+   "to": [
+    13.75,
+    6.28,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53.5,
+      28.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53.5,
+      28.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "heat_guard_shade2",
+   "from": [
+    17,
+    3.72,
+    6.75
+   ],
+   "to": [
+    17.25,
+    6.28,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53.5,
+      28.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53.5,
+      28.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "optic_seam",
+   "from": [
+    23.5,
+    6.5,
+    5.75
+   ],
+   "to": [
+    23.75,
+    8.03,
+    7.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52.5,
+      27.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52.5,
+      27.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "optic_knob",
+   "from": [
+    22,
+    8,
+    6.25
+   ],
+   "to": [
+    22.5,
+    8.5,
+    6.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    }
+   }
+  },
+  {
    "name": "safety_lever",
    "from": [
     24.25,

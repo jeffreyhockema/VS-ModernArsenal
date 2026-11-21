@@ -36,6 +36,49 @@
       }
     },
     {
+      "code": "AdsZoomStrength",
+      "type": "float",
+      "default": 1,
+      "comment": "AdsZoomStrengthComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "ScopeZoomAlways",
+      "type": "boolean",
+      "default": true,
+      "comment": "ScopeZoomAlwaysComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Effects"
+    },
+    {
+      "code": "MuzzleFlashIntensity",
+      "type": "float",
+      "default": 1,
+      "comment": "MuzzleFlashIntensityComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "WeaponVolume",
+      "type": "float",
+      "default": 1,
+      "comment": "WeaponVolumeComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
       "type": "separator",
       "title": "cfg-sep-ViewModel"
     },
@@ -215,72 +258,6 @@
       "type": "boolean",
       "default": false,
       "comment": "ReducedFlashComment"
-    },
-    {
-      "type": "separator",
-      "title": "cfg-sep-Gore"
-    },
-    {
-      "code": "GoreLevel",
-      "type": "integer",
-      "default": 2,
-      "comment": "GoreLevelComment",
-      "range": {
-        "min": 0,
-        "max": 2,
-        "step": 1
-      }
-    },
-    {
-      "code": "BloodOnGun",
-      "type": "boolean",
-      "default": true,
-      "comment": "BloodOnGunComment"
-    },
-    {
-      "code": "MaxDecalsClient",
-      "type": "integer",
-      "default": 200,
-      "comment": "MaxDecalsClientComment",
-      "range": {
-        "min": 0,
-        "max": 1000,
-        "step": 50
-      }
-    },
-    {
-      "code": "DecalLifetimeClient",
-      "type": "float",
-      "default": 60,
-      "comment": "DecalLifetimeClientComment",
-      "range": {
-        "min": 5,
-        "max": 180,
-        "step": 5
-      }
-    },
-    {
-      "code": "GoreLodDistance",
-      "type": "float",
-      "default": 64,
-      "comment": "GoreLodDistanceComment",
-      "range": {
-        "min": 16,
-        "max": 256,
-        "step": 8
-      }
-    },
-    {
-      "code": "ShowWoundsOnPlayers",
-      "type": "boolean",
-      "default": true,
-      "comment": "ShowWoundsOnPlayersComment"
-    },
-    {
-      "code": "BulletHoles",
-      "type": "boolean",
-      "default": true,
-      "comment": "BulletHolesComment"
     }
   ]
 }

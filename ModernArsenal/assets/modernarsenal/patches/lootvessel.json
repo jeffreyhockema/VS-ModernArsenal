@@ -1,8 +1,8 @@
 [
 	{
-		"op": "replace",
-		"path": "/class",
-		"value": "MABlockLootVessel",
+		"op": "add",
+		"path": "/behaviors/-",
+		"value": { "name": "MARustedLoot" },
 		"file": "game:blocktypes/clay/lootvessel.json",
 		"side": "Universal",
 		"dependsOn": [

@@ -50,6 +50,7 @@ namespace ModernArsenal.Debug
             sapi.Event.PlayerNowPlaying += OnPlayerJoin;
             sapi.Event.PlayerDisconnect += OnPlayerLeave;
             sapi.Event.PlayerRespawn += OnPlayerRespawn;
+            sapi.Event.PlayerSwitchGameMode += OnGameModeSwitch;
         }
 
         private static string L(string key, params object[] args) => Lang.Get(ArsenalIds.ModId + ":" + key, args);
@@ -62,9 +63,11 @@ namespace ModernArsenal.Debug
         private void OnAction(IServerPlayer from, TestMenuActionPacket p)
         {
             if (from?.Entity == null || p == null) return;
-            if (!from.HasPrivilege(Privilege.gamemode))
+            string why = TestMenuGate.Check(from, Config.ArsenalConfig.Current);   // gamemode privilege + TestMenuMode, for every action
+            if (why != null)
             {
-                Reply(from, LFor(from, "testmenu-noperm"));
+                DropFlags(from);   // a cheat flag must not outlive the permission to set it
+                Reply(from, LFor(from, why));
                 return;
             }
 
@@ -400,14 +403,23 @@ namespace ModernArsenal.Debug
         /// <summary>Re-applies a remembered session's cheat flags, but only while the player still has the gamemode privilege.</summary>
         private void RestoreFlags(IServerPlayer pl)
         {
-            if (!pl.HasPrivilege(Privilege.gamemode))
+            if (TestMenuGate.Check(pl, Config.ArsenalConfig.Current) != null)
             {
-                ArsenalTestHooks.Set(pl.PlayerUID, ArsenalTestHooks.FlagInfiniteAmmo | ArsenalTestHooks.FlagNoDurability | ArsenalTestHooks.FlagGod, false);
-                ApplyGod(pl, false);
+                DropFlags(pl);
                 return;
             }
             if (ArsenalTestHooks.Has(pl.PlayerUID, ArsenalTestHooks.FlagGod)) ApplyGod(pl, true);
         }
+
+        private void DropFlags(IServerPlayer pl)
+        {
+            if (ArsenalTestHooks.Get(pl.PlayerUID) == 0 && !godHooks.ContainsKey(pl.PlayerUID)) return;
+            ArsenalTestHooks.Set(pl.PlayerUID, ArsenalTestHooks.FlagInfiniteAmmo | ArsenalTestHooks.FlagNoDurability | ArsenalTestHooks.FlagGod, false);
+            ApplyGod(pl, false);
+        }
+
+        /// <summary>Leaving creative mode under TestMenuMode "Creative" switches the cheats off again.</summary>
+        private void OnGameModeSwitch(IServerPlayer pl) => RestoreFlags(pl);
 
         private void OnPlayerLeave(IServerPlayer pl)
         {
@@ -457,6 +469,7 @@ namespace ModernArsenal.Debug
             sapi.Event.PlayerNowPlaying -= OnPlayerJoin;
             sapi.Event.PlayerDisconnect -= OnPlayerLeave;
             sapi.Event.PlayerRespawn -= OnPlayerRespawn;
+            sapi.Event.PlayerSwitchGameMode -= OnGameModeSwitch;
             foreach (GodHook h in godHooks.Values)
             {
                 if (h.Health != null) h.Health.onDamaged -= h.Delegate;

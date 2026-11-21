@@ -92,6 +92,7 @@ namespace ModernArsenal.Gunsmith
                     .AddStaticText(Lang.Get("modernarsenal:bench-repair-hint"), label, hint)
                     .AddRichtext(GunStatsText.Build(gun, kit, capi.World), text, stats, "stats");
             AddFinishControls(gun);   // Finish row (GuiDialogGunsmith.Finish.cs)
+            SingleComposer.AddSmallButton(Lang.Get("modernarsenal:bench-settings"), OnSettingsClicked, ElementBounds.Fixed(480, 304, 110, 24), EnumButtonStyle.Normal, "settingsbtn");   // opens .maconfig
             SingleComposer.EndChildElements().Compose();
 
             GuiElementTextButton btn = SingleComposer.GetButton("repairbtn");
@@ -123,6 +124,13 @@ namespace ModernArsenal.Gunsmith
                 names.Add(Lang.Get("modernarsenal:attach-slot-" + sl));
             }
             return Lang.Get("modernarsenal:bench-slots-supported", names.Count == 0 ? "-" : string.Join(", ", names));
+        }
+
+        /// <summary>"Settings" button: opens the client settings dialog (.maconfig; ConfigLib users get the same file through its own screen).</summary>
+        private bool OnSettingsClicked()
+        {
+            Shared.SafeRun.Guard(capi.Logger, "client.bench.settings", () => capi.TriggerChatMessage(".maconfig"));
+            return true;
         }
 
         private bool OnRepairClicked()

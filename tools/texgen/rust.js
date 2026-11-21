@@ -55,6 +55,8 @@ function decodePng(buf) {
   return { w, h, data: out };
 }
 
+const REGIONS = require('./camo-regions.js').extract();
+
 // ---------------------------------------------------------------- noise
 const hash = (i, j, s) => {
   let h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263) ^ Math.imul(s | 0, 1442695041);
@@ -99,17 +101,23 @@ function profileOf(name) {
   return { kind: 'metal', bias: 0.52 };
 }
 
-function rustify(img, name, seedName) {
+// ctx (detail atlases only): { map: Int16Array(w*h) region index per pixel or -1, regs: [{ prof, sc, ox, oy, x0, y0 }] } from camo-regions.js, so
+// every region is rusted according to the material it was painted from (metal rusts, polymer fades, rubber cracks, wood greys) and the
+// noise lattice is scaled by the region's texel density (patches are the same world size on a 12 px/u pistol decal and a 2 px/u rifle face).
+function rustify(img, name, seedName, ctx) {
   const { w, h, data } = img;
   const out = Buffer.from(data);
-  const P = profileOf(name), S = seedOf(seedName || name);
+  const P0 = profileOf(name), S = seedOf(seedName || name);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const o = (y * w + x) * 4, a = data[o + 3];
       if (a === 0) continue;
+      const ri = ctx ? ctx.map[y * w + x] : -1, rg = ri >= 0 ? ctx.regs[ri] : null;
+      const P = rg ? rg.prof : P0;
+      const nx = rg ? (x - rg.x0) * rg.sc + rg.ox : x, ny = rg ? (y - rg.y0) * rg.sc + rg.oy : y;
       const base = [data[o], data[o + 1], data[o + 2]];
       const lum = (0.3 * base[0] + 0.59 * base[1] + 0.11 * base[2]) / 255;
-      const big = fbm(x / 9, y / 9, S), mid = fbm(x / 4.5, y / 4.5, S + 7), fine = vnoise(x / 1.6, y / 1.6, S + 13);
+      const big = fbm(nx / 9, ny / 9, S), mid = fbm(nx / 4.5, ny / 4.5, S + 7), fine = vnoise(nx / 1.6, ny / 1.6, S + 13);
       const hh = hash(x, y, S + 31);
       const t = big * 0.62 + mid * 0.28 + fine * 0.10;
       const cover = smooth(1 - P.bias - 0.1, 1 - P.bias + 0.1, t);
@@ -134,7 +142,7 @@ function rustify(img, name, seedName) {
         }
         case 'paint': {
           // faded chalky paint, flaking away to bare rusty metal
-          const flakeN = fbm(x / 3.2, y / 3.2, S + 21) * 0.6 + big * 0.4;
+          const flakeN = fbm(nx / 3.2, ny / 3.2, S + 21) * 0.6 + big * 0.4;
           const flake = smooth(0.5, 0.58, flakeN + (cover - 0.5) * 0.35);
           const faded = mix3(base, grey(Math.min(255, lum * 255 * 1.05 + 50)), 0.3);
           const withDirt = mix3(faded, [74, 58, 44], smooth(0.55, 0.8, mid) * 0.35);
@@ -144,23 +152,23 @@ function rustify(img, name, seedName) {
         }
         case 'polymer': {
           // sun-faded, chalky, grimy plastic
-          const faded = mix3(base, grey(Math.min(255, lum * 255 * 1.1 + 42)), 0.35);
-          col = mix3(faded, [92, 78, 60], smooth(0.5, 0.75, big) * 0.35);
-          col = mix3(col, rust, cover * 0.4);   // rust stain from the metal next to it
+          // (+15 % luminance, -40 % saturation, grime, light scuffs; never orange: the rust stays on the metal)
+          const l255 = lum * 255, sat = mix3([l255, l255, l255], base, 0.6);
+          const faded = sat.map((v) => Math.min(255, v * 1.15 + 14));
+          col = mix3(faded, [92, 84, 72], smooth(0.5, 0.75, big) * 0.3);
+          if (fine > 0.74 && hh > 0.3) col = mix3(col, [Math.min(255, l255 * 1.5 + 50), Math.min(255, l255 * 1.5 + 48), Math.min(255, l255 * 1.5 + 44)], 0.35);   // scuffs
           break;
         }
         case 'rubber': {
           const dry = mix3(base, [78, 74, 68], 0.5);
           col = mix3(dry, [40, 38, 34], smooth(0.62, 0.7, fine) * 0.7);   // cracks
-          col = mix3(col, rust, cover * 0.35);
           break;
         }
         case 'wood': {
           const weathered = mix3(base, grey(lum * 255 * 0.9 + 34), 0.75);
           col = mix3(weathered, [58, 52, 44], smooth(0.5, 0.8, big) * 0.55);   // dark stains / rot
           col = mix3(col, [88, 96, 78], smooth(0.72, 0.85, mid) * 0.25);        // mildew
-          col = mix3(col, rust, cover * 0.1);
-          break;
+          break;   // grey weathering only, no orange
         }
         case 'leather': {
           col = mix3(base, [66, 50, 38], 0.4);
@@ -210,6 +218,22 @@ function rustify(img, name, seedName) {
   return { w, h, data: out };
 }
 
+function regionCtx(gun, img) {
+  const regs0 = REGIONS[gun];
+  if (!regs0) return null;
+  let uvSize = img.w;
+  try { const shape = JSON.parse(fs.readFileSync(path.join(TEX, '..', '..', '..', 'shapes', 'item', 'gun', gun + '.json'), 'utf8')); uvSize = (shape.textureSizes && shape.textureSizes.detail ? shape.textureSizes.detail[0] : shape.textureWidth) || 64; } catch (e) { return null; }
+  const scale = img.w / uvSize, map = new Int16Array(img.w * img.h).fill(-1), regs = [];
+  regs0.forEach((r, i) => {
+    const x0 = Math.floor(r.uv[0] * scale), y0 = Math.floor(r.uv[1] * scale), x1 = Math.ceil(r.uv[2] * scale), y1 = Math.ceil(r.uv[3] * scale);
+    const base = profileOf(r.mat), prof = base.kind === 'metal' ? { kind: 'detail', bias: 0.45 } : base;
+    const pxPerU = r.uvPerU ? r.uvPerU * scale : null;
+    regs.push({ prof, sc: pxPerU ? 2 / pxPerU : 1, ox: hash(i, 3, 93) * 64, oy: hash(i, 4, 94) * 64, x0, y0 });
+    for (let y = y0; y < y1 && y < img.h; y++) for (let x = x0; x < x1 && x < img.w; x++) map[y * img.w + x] = regs.length - 1;
+  });
+  return { map, regs };
+}
+
 function main() {
   let n = 0;
   const jobs = [];
@@ -217,11 +241,11 @@ function main() {
   for (const d of fs.readdirSync(TEX, { withFileTypes: true })) {
     if (!d.isDirectory() || d.name === 'mat' || d.name === 'rust') continue;
     const det = path.join(TEX, d.name, 'detail.png');
-    if (fs.existsSync(det)) jobs.push({ src: det, dst: path.join(TEX, 'rust', d.name, 'detail.png'), name: 'detail', seed: d.name + '/detail' });
+    if (fs.existsSync(det)) jobs.push({ src: det, dst: path.join(TEX, 'rust', d.name, 'detail.png'), name: 'detail', seed: d.name + '/detail', gun: d.name });
   }
   for (const j of jobs) {
     const img = decodePng(fs.readFileSync(j.src));
-    const res = rustify(img, j.name, j.seed);
+    const res = rustify(img, j.name, j.seed, j.gun ? regionCtx(j.gun, img) : null);
     fs.mkdirSync(path.dirname(j.dst), { recursive: true });
     fs.writeFileSync(j.dst, encodePNG(res.w, res.h, res.data));
     n++;

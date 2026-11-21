@@ -61,7 +61,7 @@ function matPix(key,x,y){
  const a=avg(key);let d=0,m=1;
  if(POLY.has(key)){d=(hash(x,y,1)-0.5)*9;}                                   // fine even matte stipple
  else if(METAL.has(key)){const st=(hash(0,y,2)-0.5)*(key==='steel'?9:6);d=st+(hash(x,y,3)-0.5)*3;}   // fine brushed / parkerized streaks
- else if(key==='wood'||key==='woodl'){const row=(hash(0,Math.floor(y/1),4)-0.5)*14,lowf=Math.sin(x*0.07+hash(0,y,5)*6)*3;d=row+lowf+(hash(x,y,6)-0.5)*3;if(hash(Math.floor(x/9),y,7)<0.05)d-=16;} // long clean grain along u
+ else if(key==='wood'||key==='woodl'){const row=(hash(0,Math.floor(y/1),4)-0.5)*8,lowf=Math.sin(x*0.07+hash(0,y,5)*6)*3+Math.sin(x*Math.PI*2/40)*4;d=row+lowf+(hash(x,y,6)-0.5)*3;if(hash(Math.floor(x/20),y,7)<0.03)d-=16;} // long clean grain along u
  else if(key==='rubber'){d=hash(x,y,8)<0.14?10:(hash(x,y,9)<0.3?-4:0);}       // stippled dots
  else if(key==='rail'||key==='knurl'){d=((x+y)&1)?5:-5;d+=(hash(x,y,10)-0.5)*3;}
  else d=(hash(x,y,11)-0.5)*6;
@@ -85,14 +85,22 @@ function swatches(g){
 }
 const _save=Gun.prototype.save;Gun.prototype.save=function(mp){fixZ(this);swatches(this);return _save.call(this,mp);};
 const G=(id)=>{const g=new Gun(id);g.AT=128;g.atlas=Buffer.alloc(g.AT*g.R*g.AT*g.R*4);return g;};
+// Lens rule (art triage): only the face pointing out of the optic keeps the glass texture; the other 5 faces take the housing material.
+function lensOnly(g,name,face,housing){const e=g.el.find(q=>q.name===name);if(!e)throw new Error('no '+name);
+ for(const fn of Object.keys(e.faces)){if(fn===face)continue;e.faces[fn]={texture:'#'+housing,uv:[0,0,1,1]};}g.used.add(housing);}
+// Fine rib row: ribs of width w every pitch p along x (name_rib0..), standing on a base plate made by the caller.
+function ribRow(g,name,tex,x0,x1,p,w,y,z){let i=0;for(let a=x0;a+w<=x1+1e-6;a+=p,i++)g.b(name+'_rib'+i,tex,[a,a+w],y,z);}
 const PORT=[30,31,34,255],BOLT=[105,108,114,255];
 const mk=(B)=>({B,Y:(a,b)=>[B+a,B+b],y:(v)=>B+v});
 
 // ============ SCAR-H ============ 965 mm = 31 u; (photo-measured heights relative to bore)
 (()=>{const {B,Y,y}=mk(6.2);const g=G('scarh');
  g.b('stock_pad','rubber',[0,0.5],Y(-3.8,1.0),1.0);
- g.d('stock_upper','tan',[0.5,8.6],Y(-1.0,1.2),0.85,[['r','sn',[4.5,4.8],Y(-1.0,1.2),C.seam],['r','sn',[6.6,6.9],Y(-1.0,1.2),C.seam],['r','sn',[0.5,8.6],Y(1.0,1.2),[255,255,255,25]]]);
+ g.d('stock_upper','tan',[0.5,6.9],Y(-1.0,1.2),0.85,[['r','sn',[4.5,4.8],Y(-1.0,1.2),C.seam],['r','sn',[6.6,6.9],Y(-1.0,1.2),C.seam],['r','sn',[0.5,6.9],Y(1.0,1.2),[255,255,255,25]],
+  ['r','sn',[1.2,3.8],Y(-0.6,0.6),[10,10,12,140]],['r','sn',[4.6,6.4],Y(-0.6,0.6),[10,10,12,140]]]); // lightening pockets
+ g.b('stock_upper_front','tan',[6.9,8.6],Y(-0.6,1.2),0.85); // tapered front of the stock
  g.b('stock_cheek','tan',[1.5,6],Y(1.2,1.5),0.5);
+ g.b('stock_comb_riser','tan',[1.5,5.5],Y(1.5,1.75),0.4);
  g.d('stock_lower','tan',[0.5,3.5],Y(-3.8,-1.0),0.85,[['r','sn',[1.0,2.8],Y(-3.4,-3.1),C.seam],['r','sn',[1.0,2.8],Y(-2.2,-1.9),C.seam]]);
  g.b('stock_strut_rear','tan',[3.5,6],Y(-2.4,-1.0),0.85);
  g.b('stock_strut_front','tan',[6,8.6],Y(-1.9,-1.0),0.85);
@@ -122,25 +130,26 @@ g.d('upper_receiver','tan',[8.6,27.7],Y(-0.8,1.2),1.05,[
   ['r','sn',[12.6,13.1],Y(-0.8,1.2),C.seam],['r','sn',[19.6,20.1],Y(-0.8,1.2),C.seam],['r','sn',[12.1,12.6],Y(-0.8,1.2),[255,255,255,22]],
   ['r','south',[13.8,18.2],Y(-0.15,0.95),PORT],['r','south',[14.6,17.4],Y(0.05,0.35),BOLT],['r','south',[14.0,18.0],Y(0.75,0.95),[255,255,255,40]],['r','south',[14.5,15.5],Y(0.2,0.6),C.brass],   // ejection port + brass
   ['r','north',[16.0,23.0],Y(0.5,0.85),PORT],['r','north',[16.0,23.0],Y(0.85,0.95),[255,255,255,40]],  // charging handle slot (left)
+  ['r','sn',[12,12.25],Y(0.0,1.2),C.seam],['r','sn',[19,19.25],Y(0.0,1.2),C.seam],['r','sn',[23,23.25],Y(0.0,1.2),C.seam],['r','south',[13.6,13.8],Y(-0.25,1.05),C.seam],['r','south',[18.2,18.4],Y(-0.25,1.05),C.seam],
   ['r','sn',[9.4,12.1],Y(0.55,0.8),C.seam],['r','sn',[9.6,10.1],Y(0.0,0.4),C.lt],['r','sn',[20.6,21.1],Y(-0.55,-0.3),C.seam],
   ['r','up',[12.6,13.1],[-1.05,1.05],C.seam],['r','up',[19.6,20.1],[-1.05,1.05],C.seam],
   ['grid','sn',[21.5,27.0],Y(-0.55,-0.4),1.0,1,0.5,0.25,C.seam]]);
 g.b('upper_rear','tan',[8.6,9.8],Y(-0.5,1.3),1.1);
-g.b('charging_handle','steel',[16.5,18.5],Y(0.5,0.8),[-1.9,-1.05]);
-g.b('charging_knob','poly',[17.4,18.6],Y(0.35,0.95),[-2.4,-1.8]);
- g.ribs('top_rail','rail',[8.6,28.2],Y(1.2,1.75),0.5,1.0,0.5,0.35);
+g.b('charging_handle','poly',[16.5,18.5],Y(0.5,0.8),[-1.7,-1.0]);
+g.b('charging_knob','poly',[17.5,18.25],Y(0.35,0.95),[-1.95,-1.55]);
+ g.b('top_rail','rail',[8.6,28.2],Y(1.2,1.55),0.5);ribRow(g,'top_rail','rail',9.75,28.2,0.5,0.25,Y(1.55,1.75),0.5);
  g.b('rail_rear_sight','park',[8.7,9.7],Y(1.55,2.2),0.4);
  g.b('rear_sight_ring','park',[9.1,9.4],Y(2.2,2.6),[-0.3,0.3]);
 g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0.4,0.8),1.5,1,0.75,1.2,C.hole],['r','sn',[19.5,27.7],Y(-0.95,-0.7),C.seam]]);
  g.b('handguard_lower','tan',[17.5,19.5],Y(-0.95,-0.8),0.9);
- g.ribs('rail_bottom','rail',[21,27.2],Y(-1.5,-0.95),0.5,1.0,0.5,0.25);
- g.b('rail_side_r','rail',[21,27.2],Y(0.1,0.6),[1.1,1.4]);
- g.b('rail_side_l','rail',[21,27.2],Y(0.1,0.6),[-1.4,-1.1]);
+ g.b('rail_bottom','rail',[21,27.2],Y(-1.25,-0.95),0.5);ribRow(g,'rail_bottom','rail',21,27.2,0.5,0.25,Y(-1.5,-1.25),0.5);
+ g.b('rail_side_r','rail',[21,27.2],Y(0.1,0.6),[1.1,1.4]);ribRow(g,'rail_side_r','rail',21,24,0.5,0.25,Y(0.1,0.6),[1.3,1.75]);
+ g.b('rail_side_l','rail',[21,27.2],Y(0.1,0.6),[-1.4,-1.1]);ribRow(g,'rail_side_l','rail',21,24,0.5,0.25,Y(0.1,0.6),[-1.75,-1.3]);
  g.r('barrel','gm',[27.7,29.8],B,0.33);
  g.b('gas_block','park',[26.4,27.9],Y(1.2,1.7),0.35);
  g.b('front_sight_post','park',[26.7,27.1],Y(1.7,2.7),0.15);
  g.r('flash_hider','park',[29.8,31.6],B,0.5);
- g.b('flash_slot_t','blued',[30.1,31.3],Y(0.5,0.65),0.15);
+ g.b('flash_slot_t','blued',[30.1,31.3],Y(0.5,0.65),0.15);g.b('flash_slot_b','blued',[30.1,31.3],Y(-0.65,-0.5),0.15);
  g.b('sling_loop','steel',[21,21.5],Y(-1.5,-0.9),0.25);g.b('sling_loop_a','steel',[21,22],Y(-1.75,-1.5),0.25);g.b('sling_loop_b','steel',[21.5,22],Y(-1.75,-0.9),0.25);
  g.b('mag_catch_pin','steel',[15.5,16.0],Y(-2.0,-1.5),[1.0,1.3]);g.b('selector_pad','poly',[10.4,10.9],Y(-1.3,-0.9),[1.4,1.7]);
  g.b('sling_loop_rear','steel',[8.7,9.3],Y(-0.5,0.5),[-1.3,-1.1]);
@@ -151,13 +160,15 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
 (()=>{const {B,Y,y}=mk(7.0);const g=G('r870');g.flat=new Set(['wood','blued']);
  const GR=(seed)=>[['grain','sn',seed,14,8,-20],['grain','sn',seed+3,8,6,12]];
  g.b('recoil_pad','rubber',[0,0.8],Y(-5.0,-1.5),0.65);
- g.d('stock_butt','wood',[0.8,3.2],Y(-5.0,-1.45),0.65,GR(3));
- g.d('stock_heel','wood',[3.2,6],Y(-3.5,-1.05),0.62,GR(5));
- g.d('stock_neck','wood',[6,8.4],Y(-2.9,-0.7),0.6,GR(8));
+ g.d('stock_butt','wood',[0.8,2.0],Y(-5.0,-1.45),0.65,GR(3));
+ // comb line drops toward the butt, belly rises to the wrist (rotationZ > 0 about the front pivot drops the rear end)
+ g.d('stock_comb','wood',[0.8,8.6],Y(-2.0,-0.7),0.6,GR(5),{rot:['z',6,[8.6,y(-0.7),8]]});
+ g.d('stock_belly','wood',[0.8,8.4],Y(-2.8,-1.8),0.55,GR(8),{rot:['z',17,[8.4,y(-1.8),8]]});
  g.d('stock_wrist','wood',[8.4,10.2],Y(-2.0,-0.45),0.55,GR(11));
  g.b('sling_stud','steel',[1.6,2.0],Y(-5.1,-4.7),0.15);
  g.d('receiver','gm',[10.2,16.2],Y(-1.3,0.4),0.55,[['r','west',[-0.2,0.2],Y(-0.8,0.1),C.dk],['r','west',[-0.45,-0.3],Y(-0.9,-0.75),C.lt],['r','west',[0.3,0.45],Y(-0.9,-0.75),C.lt],['r','up',[10.8,15.6],[-0.08,0.08],C.seam],['r','up',[12.4,12.6],[-0.5,0.5],C.seam],['r','up',[14.4,14.6],[-0.5,0.5],C.seam],
-  ['r','sn',[11.4,14.6],Y(-0.2,0.2),[0,0,0,170]],['r','sn',[10.2,16.2],Y(-1.3,-1.2),C.seam],['r','sn',[15.6,15.8],Y(-1.3,0.4),C.seam]]);
+  ['r','sn',[11.4,14.6],Y(-0.2,0.2),[0,0,0,170]],['r','sn',[10.2,16.2],Y(-1.3,-1.2),C.seam],['r','sn',[15.6,15.8],Y(-1.3,0.4),C.seam],
+  ['r','south',[11.6,14.4],Y(-0.55,0.0),PORT],['r','south',[12.4,13.6],Y(-0.4,-0.2),BOLT],['r','sn',[11.5,11.75],Y(-1.15,-1.0),C.lt],['r','sn',[13.0,13.25],Y(-1.15,-1.0),C.lt]]);
  g.b('receiver_top','blued',[10.6,15.8],Y(0.4,0.5),0.25);
  g.b('rear_sight','blued',[15.2,15.9],Y(0.5,0.75),0.15);
  g.b('loading_port','black',[11.8,14.8],Y(-1.35,-1.25),0.35);
@@ -177,6 +188,7 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
  g.b('action_bar_r','steel',[16.2,20.8],Y(-0.7,-0.4),[0.3,0.5]);
  g.b('action_bar_l','steel',[16.2,20.8],Y(-0.7,-0.4),[-0.5,-0.3]);
  g.r('barrel','blued',[16.2,32.5],B,0.3);
+ g.b('barrel_rib','blued',[16.5,32],Y(0.25,0.5),0.25);
  g.r('mag_tube','blued',[16.2,30],y(-0.85),0.27);
  g.b('mag_cap','steel',[30,30.7],Y(-1.3,-0.4),0.35);
  g.d('forend','wood',[17.4,24.2],Y(-1.7,-0.1),0.7,[
@@ -202,10 +214,10 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
  g.b('stock_brace_r','blued',[0.9,3.6],Y(-1.35,-0.8),[0.2,0.6]);
  g.b('stock_brace_l','blued',[0.9,3.6],Y(-1.35,-0.8),[-0.6,-0.2]);
  g.b('stock_cross','blued',[6.1,6.6],Y(-1.2,-0.3),0.6);
- g.b('arm_hook_post','blued',[0.2,0.8],Y(-4.8,-3.7),0.3);
- g.b('arm_hook','blued',[0.2,3.6],Y(-5.3,-4.8),0.3);
- g.b('arm_hook_tip','blued',[3.1,3.6],Y(-4.8,-3.7),0.3);
- g.b('stock_hinge','steel',[8.2,9.0],Y(-1.2,0.55),0.8);
+ g.b('arm_hook_post','blued',[0.2,0.8],Y(-4.0,-3.4),0.3);
+ g.b('arm_hook','blued',[0.2,3.6],Y(-4.0,-3.7),0.3);
+ g.b('arm_hook_tip','blued',[3.1,3.6],Y(-4.0,-3.4),0.3);
+ g.b('stock_hinge','blued',[8.2,9.0],Y(-0.9,0.4),0.8);
  g.d('receiver','poly',[8.9,15.3],Y(-0.9,0.55),0.8,[
   ['r','sn',[11.6,14.4],Y(-0.35,0.2),PORT],['r','sn',[12.4,13.6],Y(-0.2,0.0),BOLT],['r','sn',[12.0,12.5],Y(-0.2,0.0),C.brass],
   ['r','sn',[8.9,15.3],Y(0.35,0.45),C.seam],['r','sn',[14.6,14.9],Y(-0.9,0.35),C.seam]]);
@@ -231,7 +243,8 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
  g.b('mag_cap','steel',[31.4,32.0],Y(-1.2,-0.4),0.35);
  g.d('shield','alu',[18.0,25.4],Y(0.3,0.85),0.6,[
   ['grid','sn',[18.5,25.0],Y(0.45,0.75),0.9,0.3,0.45,0.2,C.hole],
-  ['grid','up',[18.5,25.0],[-0.4,0.4],0.9,0.5,0.45,0.25,C.hole]],{k:3});
+  ['grid','up',[18.5,25.0],[-0.4,0.4],0.9,0.5,0.45,0.25,C.hole],
+  ['grid','up',[18.95,24.5],[-0.15,0.15],0.9,0.5,0.45,0.25,C.hole]],{k:3});
  g.b('shield_rail','poly',[18.0,25.4],Y(0.1,0.3),0.4);
  g.b('shield_end','blued',[25.4,25.9],Y(-0.2,0.85),0.5);
  g.b('front_sight','blued',[28.3,28.8],Y(0.3,1.3),0.15);
@@ -241,13 +254,15 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
 
 // ============ M40A3 ============ 1124 mm = 36 u, McMillan A4-style stock, 3-12x scope ~0.36 m
 (()=>{const {B,Y,y}=mk(4.6);const g=G('m40a3');
- const fleck=[['noise','sn',11,0.12,16]];
+ const fleck=[['noise','sn',11,0.24,16],['noise','sn',13,0.1,-12]];const topw=(s)=>['noise','up',s,0.2,12];
  g.b('butt_pad','rubber',[0,1.0],Y(-3.2,1.3),0.9);
- g.d('stock_rear','olive',[1.0,5],Y(-2.7,1.1),0.9,[...fleck,['r','sn',[2.4,2.8],Y(-1,0),C.dk]]);
- g.b('stock_cheek','olive',[1.5,6.5],Y(1.1,1.5),0.5);
- g.d('stock_mid','olive',[5,13.5],Y(-1.9,0.3),0.85,fleck);
- g.b('pistol_grip','rubber',[8.6,11.6],Y(-4.0,-0.2),0.75,['z',-12,[10.1,y(-0.2),8]]);
- g.d('forend','olive',[13.5,27.5],Y(-1.7,-0.1),0.85,[...fleck,['r','sn',[17,21],Y(-1.2,-1.0),C.seam]]);
+ g.d('stock_rear','olive',[1.0,5],Y(-2.7,0.8),0.9,[...fleck,['r','sn',[2.4,2.8],Y(-1,0),C.dk]]);
+ g.d('stock_rear_belly','olive',[1.0,6.5],Y(-2.4,-1.4),0.85,fleck,{rot:['z',8,[6.5,y(-1.4),8]]}); // McMillan A4 drop: lower toe
+ g.d('stock_cheek','olive',[1.5,6.5],Y(0.6,1.5),0.5,[['sh','sn',[1.5,6.5],Y(0.85,1.5),10],['r','sn',[1.5,6.5],Y(0.6,0.85),C.seam],topw(17)]); // lighter adjustable cheek piece + dark seam under it
+ g.d('stock_mid','olive',[5,13.5],Y(-1.9,0.3),0.85,[...fleck,topw(19)]);
+ g.b('pistol_grip','olive',[8.6,11.6],Y(-4.0,-0.2),0.75,['z',-12,[10.1,y(-0.2),8]]);
+ g.b('grip_palm_swell','olive',[9.0,10.8],Y(-3.0,-1.0),0.85,['z',-12,[10.1,y(-0.2),8]]);
+ g.d('forend','olive',[13.5,27.5],Y(-1.7,-0.1),0.85,[...fleck,topw(23),['r','sn',[17,21],Y(-1.2,-1.0),C.seam]]);
  g.b('forend_taper','olive',[27.5,31],Y(-1.3,-0.2),0.65);
  g.ribs('forend_rail','rail',[16,26],Y(-2.2,-1.7),0.5,1.0,0.5,0.25);
  g.b('forend_pad','rubber',[13.5,27.5],Y(-1.85,-1.7),0.8);
@@ -279,6 +294,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.d('scope_ocular_lens','glass',[8.6,8.8],Y(sy-0.55,sy+0.55),0.55,[['r','west',[-0.5,0.5],Y(sy-0.5,sy+0.5),[70,110,160,255]],['r','west',[-0.03,0.03],Y(sy-0.5,sy+0.5),C.dk]],{k:2});
  g.d('scope_turret_top','black',[16.8,18],Y(sy+0.45,sy+0.95),0.4,[['grid','sn',[17,17.8],Y(sy+0.5,sy+0.9),0.4,0.4,0.2,0.4,C.tick]]);
  g.d('scope_turret_side','black',[16.8,18],Y(sy-0.3,sy+0.3),[0.45,0.95],[['grid','south',[17,17.8],Y(sy-0.2,sy+0.2),0.4,0.4,0.2,0.4,C.tick]]);
+ lensOnly(g,'scope_lens','east','black');lensOnly(g,'scope_ocular_lens','west','black');
  g.b('scope_power_ring','knurl',[12.6,13.4],Y(sy-0.58,sy+0.58),0.58);
  g.b('scope_band_front','knurl',[21.8,22.4],Y(sy-0.58,sy+0.58),0.58);
  g.b('scope_turret_cap','knurl',[17.0,17.8],Y(sy+0.95,sy+1.15),0.3);
@@ -296,7 +312,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.b('monopod_post','steel',[2,2.5],Y(-4.5,-2.9),0.25);
  g.b('monopod_foot','rubber',[1.6,2.9],Y(-5.0,-4.5),0.35);
  g.d('lower_receiver','park',[5.3,22.5],Y(-2.5,-0.9),1.1,[
-  ['r','sn',[5.3,22.5],Y(-1.0,-0.9),C.seam],['r','sn',[12.6,12.9],Y(-2.5,-0.9),C.seam],
+  ['r','sn',[5.3,22.5],Y(-1.0,-0.9),C.seam],['r','sn',[12.6,12.9],Y(-2.5,-0.9),C.seam],['sh','sn',[5.3,22.5],Y(-2.5,-1.0),-10],
   ['r','sn',[7,7.5],Y(-1.9,-1.4),C.dk],['r','sn',[17,17.5],Y(-1.9,-1.4),C.dk],['r','sn',[20,20.5],Y(-1.9,-1.4),C.dk],['r','sn',[7,7.5],Y(-2.4,-2.3),C.seam]]);
  g.b('pistol_grip','rubber',[8.8,10.8],Y(-6.4,-2.2),0.6,['z',-15,[9.8,y(-2.2),8]]);
  g.b('trigger_guard','poly',[11,14.5],Y(-3.2,-2.9),0.35);
@@ -307,7 +323,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.b('mag_base','poly',[13,18.3],Y(-6.5,-6.2),1.2);
  g.d('upper_receiver','park',[0.7,22.5],Y(-0.9,0.9),1.2,[
   ['r','sn',[9,14],Y(-0.4,0.5),PORT],['r','sn',[9.8,13.2],Y(-0.1,0.2),BOLT],['r','sn',[9,14],Y(0.5,0.6),[255,255,255,50]],['r','sn',[3.0,3.3],Y(-0.9,0.9),C.seam],['r','sn',[20.5,20.8],Y(-0.9,0.9),C.seam],
-  ['r','sn',[1.5,2.0],Y(-0.3,0.2),C.dk],['r','sn',[0.7,22.5],Y(0.8,0.9),C.seam]]);
+  ['r','sn',[1.5,2.0],Y(-0.3,0.2),C.dk],['r','sn',[0.7,22.5],Y(0.8,0.9),C.seam],['r','sn',[6.4,6.65],Y(-0.9,0.9),C.seam],['r','sn',[16.0,16.25],Y(-0.9,0.9),C.seam]]);
  g.b('upper_rear_cap','poly',[0,0.7],Y(0.9,1.1),0.9);
  for(let i=0;i<3;i++){const x=[6,11.5,19][i];g.b('receiver_pin_r'+i,'steel',[x,x+0.5],Y(-0.4,0.1),[1.2,1.45]);g.b('receiver_pin_l'+i,'steel',[x,x+0.5],Y(-0.4,0.1),[-1.45,-1.2]);}
  g.b('recoil_buffer','steel',[0.7,1.2],Y(-0.6,0.6),0.8);
@@ -325,7 +341,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.b('brake_baffle','steel',[44.0,44.5],Y(-1.0,1.0),1.0);
  g.d('brake_chamber2','steel',[45.0,46.3],Y(-1.0,1.0),1.0,[['r','sn',[45.2,46.1],Y(-0.5,0.5),C.hole]],{k:2});
  g.b('brake_side_r','steel',[43.5,45.0],Y(-1.0,1.0),[0.75,1.0]);g.b('brake_side_l','steel',[43.5,45.0],Y(-1.0,1.0),[-1.0,-0.75]);
- g.b('brake_top_fin','steel',[42.5,46],Y(1.0,1.25),0.4);
+ g.d('brake_top_fin','steel',[42.5,46],Y(1.0,1.25),0.4,[['r','up',[43.5,44.0],[-0.5,0.5],C.dk],['r','up',[44.5,45.0],[-0.5,0.5],C.dk]]);
  // carry handle hoop under the forward receiver
  g.b('handle_post_rear','steel',[20.8,21.2],Y(-2.6,-0.9),0.2);
  g.b('handle_post_front','steel',[24.5,24.9],Y(-2.6,-0.9),0.2);
@@ -346,6 +362,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.d('scope_ocular_lens','glass',[8.8,9.0],Y(sy-0.6,sy+0.6),0.6,[['r','west',[-0.55,0.55],Y(sy-0.55,sy+0.55),[70,110,160,255]],['r','west',[-0.03,0.03],Y(sy-0.55,sy+0.55),C.dk]],{k:2});
  g.d('scope_turret','black',[14,15],Y(sy+0.5,sy+1.0),0.4,[['grid','sn',[14.1,14.9],Y(sy+0.55,sy+0.95),0.4,0.4,0.2,0.4,C.tick]]);
  g.b('scope_turret_side','black',[14,15],Y(sy-0.3,sy+0.3),[0.55,1.15]);
+ lensOnly(g,'scope_lens','east','black');lensOnly(g,'scope_ocular_lens','west','black');
  g.b('scope_band','knurl',[12.6,13.2],Y(sy-0.68,sy+0.68),0.68);
  g.save({muzzle:[46.3,B,8],eject:[12,y(0.3),9.2],optic:[13,y(1.3),8],muzzleAttach:[46.3,B,8],underbarrel:[27,y(-1.7),8],magazine:[15.6,y(-6.5),8]});
 })();
@@ -353,7 +370,8 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
 // ============ M249 ============ 1040 mm = 33 u
 (()=>{const {B,Y,y}=mk(6.8);const g=G('m249');
  g.b('butt_pad','rubber',[0,0.7],Y(-5.3,-1.2),1.0);
- g.b('stock_top','poly',[0.7,4.2],Y(-5.2,-1.3),0.95);
+ g.d('stock_top','poly',[0.7,4.2],Y(-5.2,-1.3),0.95,[['r','sn',[2.0,3.5],Y(-3.4,-2.9),C.dk]]);
+ g.b('stock_belly','poly',[3.8,6.6],Y(-4.2,-3.4),0.85,['z',20,[6.6,y(-3.4),8]]);
  g.b('stock_bottom','poly',[4.2,6.4],Y(-4.3,-1.9),0.85);
  g.b('stock_rear_web','poly',[6.4,7.8],Y(-3.2,-1.2),0.8);
  g.b('stock_front_web','poly',[7.0,7.7],Y(-3.0,-1.0),0.8);
@@ -363,7 +381,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
   ['r','sn',[9.4,9.9],Y(-2.8,0.5),C.seam],['r','sn',[15.9,16.4],Y(-2.8,0.5),C.seam],['r','sn',[8.2,9.0],Y(-1.9,-1.4),C.dk],['r','sn',[7.6,17.7],Y(-2.8,-2.7),C.seam]]);
  g.b('receiver_rear','park',[7.6,8.8],Y(0.5,1.0),0.5);
  g.d('feed_cover','olive',[12.6,17.7],Y(0.5,1.0),0.95,[
-  ['r','sn',[13.4,13.7],Y(0.5,1.0),C.seam],['r','sn',[16.2,16.5],Y(0.5,1.0),C.seam],['r','up',[14.5,15.5],[-0.8,0.8],C.seam]]);
+  ['r','sn',[13.4,13.7],Y(0.5,1.0),C.seam],['r','sn',[16.2,16.5],Y(0.5,1.0),C.seam],['r','up',[14.5,15.5],[-0.8,0.8],C.seam],['r','up',[16.3,17.5],[-0.65,-0.35],C.lt],['r','up',[16.3,17.5],[0.35,0.65],C.lt]]);
  g.b('feed_cover_latch','steel',[17.7,18.4],Y(0.3,0.9),0.45);
  g.ribs('top_rail','rail',[12.5,16.5],Y(1.0,1.5),0.5,1.0,0.5,0.25);
  // Visual pass: real M249 leaf sight, tall enough to clear the top rail, with a 0.5 u notch on the sight line (y = B + 1.95; gen-b snaps to a 0.25 u grid).
@@ -398,7 +416,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.r('flash_hider','park',[31.8,33],B,0.42);
  g.b('front_sight_post','park',[26.2,26.9],Y(0.3,1.9),0.2);
  // The carry handle sits on the LEFT of the barrel (as on the real gun), so it no longer blocks the iron sight line.
- g.b('carry_handle_post_rear','steel',[17.5,17.8],Y(2.1,2.4),[-1.15,-0.75]);
+ g.b('carry_handle_post_rear','steel',[17.5,17.8],Y(0.95,2.4),[-1.15,-0.75]);
  g.b('carry_handle_bar','rubber',[17.5,20.8],Y(2.4,2.8),[-1.25,-0.65]);
  g.b('carry_handle_post_front','steel',[20.5,20.8],Y(0.4,2.6),[-1.15,-0.75]);
  g.b('swivel','steel',[25.2,25.7],Y(-1.2,-0.7),0.15);
@@ -444,6 +462,9 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.r('optic_eyecup','rubber',[19.0,19.6],y(2.3),0.75,-1.5);
  g.b('heat_guard_band','steel',[12.9,13.5],Y(-1.25,1.25),1.25);
  g.b('heat_guard_band2','steel',[16.4,17.0],Y(-1.25,1.25),1.25);
+ g.b('heat_guard_shade1','black',[13.5,13.75],Y(-1.2,1.2),1.2);g.b('heat_guard_shade2','black',[17.0,17.25],Y(-1.2,1.2),1.2);
+ g.b('optic_seam','black',[23.5,23.75],Y(1.6,3.0),[-2.2,-0.8]);
+ g.b('optic_knob','black',[22,22.5],Y(2.9,3.4),[-1.75,-1.25]);
  g.b('safety_lever','steel',[24.2,25.0],Y(-1.2,-0.9),[0.6,0.85]);
  g.d('optic_lens','glass',[26.8,27.1],Y(1.8,2.8),[-2.0,-1.0],[['r','east',[-1.9,-1.1],Y(1.9,2.7),[110,160,210,255]],['r','east',[-1.5,-1.45],Y(1.9,2.7),[40,40,60,255]],['r','east',[-1.9,-1.1],Y(2.3,2.35),[40,40,60,255]]],{k:2});
  // PG-7V warhead (prefix warhead)

@@ -4,12 +4,15 @@ Developer and tooling documentation. The player-facing description lives in the 
 
 ## Where things come from (source of truth)
 
-- `tools/datagen/gen.js` generates the item, block, entity and recipe JSON, `config/handbook/00-modernarsenal.json` and `lang/en.json` (it merges `docs/lang-keys-*.json`, which hold the code-side UI strings, and then runs `tools/merge/merge-transforms.js`). Change numbers, recipes, storage and text there, never in the generated JSON.
+- `tools/datagen/gen.js` generates the item, block, entity and recipe JSON and `lang/en.json` (it merges `docs/lang-keys-*.json`, which hold the code-side UI strings, through the shared `tools/datagen/merge-lang.js`; it then calls `gen-guide.js` and finally runs `tools/merge/merge-transforms.js`). Change numbers, recipes, storage and text there, never in the generated JSON.
+- **Lang-only merge (`node tools/datagen/merge-lang.js`)**: merges every `docs/lang-keys-*.json` into `lang/en.json` and touches nothing else, so it is safe to run while art or other generators are busy. Normal files are additive (they add missing keys and never change an existing value); the override files `lang-keys-guide.json` and `lang-keys-polish.json` replace values. Two normal files defining one key differently is an error. `--check` writes nothing and exits 1 when `en.json` is stale. Running it twice gives no diff. New strings from code go into a `docs/lang-keys-<area>.json`; then run this tool.
+- **Handbook guide, extraSections and hotkey names (`node tools/datagen/gen-guide.js`)**: writes the guide pages `config/handbook/00-modernarsenal.json` and `10..16-*.json`, the extraSections patch `patches/handbook-extra.json` (ammo links, attachment slots, "also found", "sold by"; derived from the item JSON and `patches/traders.json`) and `docs/lang-keys-guide.json`, then runs the lang merge. It never rewrites item JSON. The rusted, finishes and targets pages come from `gen-rusted.js`, `gen-showcase.js` and `tools/gore/gen-targets.js`; their titles get the `Modern Arsenal NN:` numbering from `lang-keys-guide.json`.
+- **Translations**: `lang/<code>.json` (de, fr, es, ru, pt-br, pl, zh-cn) are hand-maintained, not generated. Guide: [TRANSLATING.md](TRANSLATING.md); checker: `node tools/lang/lang-coverage.js`.
 - Transforms, hold animations and view-model offsets come from `tools/shapepreview/derive-transforms.js` (mount points in `config/mountpoints/`); shapes, textures and sounds have their own generators (below). `config/viewmodel.json` is tuned with `.mavm`.
 - Hand-written (not generated): `patches/creativetabs.json`, `patches/traders.json`, the `src/` C# code, `modinfo.json`.
 - Storage data (ground storage, tool rack, shelf, display case) is computed by `storage()` in `gen.js` from each shape's bounding box. Those transforms are a best effort: tune them in game with `.tfedit` and move the final numbers into `gen.js` (see `docs/reports/data-fixes.md` for the checklist).
 - Trader patches (`patches/traders.json`) add rows to the vanilla `game:config/tradelists/trader-{survivalgoods,commodities,treasurehunter}.json`. Prices are per stack in gears (vanilla: 8 tin bronze arrows 2, bronze pickaxe 11, steel ingot buys at 3).
-- Handbook: one guide page (`pageCode: modernarsenal-guide`) plus `attributes.handbook.groupBy` on ammo, parts, grenades and attachments so the handbook shows one entry per family.
+- Handbook: eleven numbered guide pages (`modernarsenal-guide`, `-controls`, `-ammo`, `-bench`, `-wear`, `-explosives`, `-gore`, `-rusted`, `-showcase`, `-targets`, `-server`) plus `attributes.handbook.groupBy` on ammo, parts, grenades and attachments so the handbook shows one entry per family. Hotkeys in the text are live `<hk>` tags (codes in `FirearmClient.cs`), item links are `<a href="handbook://item-modernarsenal:<code>">`.
 
 ## Config and commands
 
@@ -120,16 +123,16 @@ Item transforms are not hand-guessed: `tools/shapepreview/vsemu.js` reimplements
 ## Known limitations (technical)
 
 
-- Models, textures and sounds are procedurally generated placeholders. Replace any file in place (same name) with hand-made art.
+- Models and textures are procedurally generated (stylised, not hand-modelled); the sounds are edited real recordings (see `ModernArsenal/CREDITS-SOUNDS.md`). Replace any file in place (same name) with hand-made art.
 - Item transforms, ADS poses and muzzle-effect positions are computed from the VS render math (see "Item transforms") and checked in the emulator, not yet in game; small adjustments may still be wanted (`.mavm` / `.tfedit`, or the pose tables).
 - The first-person gun is drawn by the mod's own view-model renderer (see `docs/reports/viewmodel.md`); third person still uses `tpHandTransform`. While a gun is held in first person the vanilla first-person hands are hidden through the `hideFpHands` client setting (restored when you put the gun away, also after a crash), so off-hand items are not drawn in first person while a gun is held. Immersive first-person mode keeps the old vanilla held-item path.
 - Tactical reloads (rounds left in the magazine) take 80 % of the reload time (`tacticalReloadMult`); empty reloads take the full time and include the charge.
 - Other players hear the single `reload-<category>` sound for your reloads; only you hear the per-keyframe component sounds.
 - Third-person poses are per category (the left hand is solved for the category's average handguard, within 1-3.5 cm per gun). Another mod that replaces the player shape removes them: guns then fall back to the vanilla one-handed lantern pose (one warning in the log).
-- Game audio is not muffled during a flashbang (only tinnitus plays). No live fuse HUD while cooking a grenade.
+- Game audio is not muffled during a flashbang (only tinnitus plays). The cook countdown is shown by `GrenadeCookHud`.
 - ADS zoom works by changing the persisted `fieldOfView` setting; the original value is restored on every exit path and after a crash on next start.
 - Ammo recipe yields are static (no `ammoYieldMult`).
-- Muzzle flash is particle based (no dynamic light).
+- The muzzle flash is a sprite plus particles and a short dynamic light (`MuzzleLights.cs`).
 
 
 ## In-game screenshot harness (AutoShot, dev only)

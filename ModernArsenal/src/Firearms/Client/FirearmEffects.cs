@@ -74,22 +74,25 @@ namespace ModernArsenal.Firearms.Client
 
         public void MuzzleFlash(Vec3d pos, Vec3d dir, bool suppressed, bool big)
         {
-            if (!suppressed)
+            float inten = Config.ArsenalClientConfig.Current.MuzzleFlashIntensity;   // client option: 0 = no flash, no light
+            if (!suppressed && inten > 0.001f)
             {
                 flash.MinPos = pos.AddCopy(-0.04, -0.04, -0.04);
                 flash.AddPos.Set(0.08, 0.08, 0.08);
                 // A bright cone pushed forward along the barrel.
                 flash.MinVelocity.Set((float)dir.X * 1.5f - 0.4f, (float)dir.Y * 1.5f - 0.4f, (float)dir.Z * 1.5f - 0.4f);
                 flash.AddVelocity.Set(0.8f, 0.8f, 0.8f);
-                flash.MinSize = big ? 0.45f : 0.25f;
-                flash.MaxSize = big ? 0.8f : 0.5f;
+                float sk = 0.35f + 0.65f * inten;
+                flash.MinSize = (big ? 0.45f : 0.25f) * sk;
+                flash.MaxSize = (big ? 0.8f : 0.5f) * sk;
+                flash.Color = ColorUtil.ToRgba((int)(255 * (0.25f + 0.75f * inten)), 255, 220, 120);
                 Vec3d cam = capi.World.Player?.Entity?.CameraPos;
                 // Own first-person shot: the view-model sprite flash (star + side flames) replaces the square flash particles.
                 bool own = cam != null && cam.SquareDistanceTo(pos) < 9;
-                if (own && ViewModel.MuzzleFlashFx.Handles) ViewModel.MuzzleFlashFx.Trigger(big);
+                if (own && ViewModel.MuzzleFlashFx.Handles) ViewModel.MuzzleFlashFx.Trigger(big, inten);
                 else capi.World.SpawnParticles(flash);
-                Lights.Flash(pos, big);
-                if (Lights.Enabled && cam != null && cam.SquareDistanceTo(pos) < 9) ViewModel.ViewModelRenderer.FlashPulse = 1f;
+                Lights.Flash(pos, big, inten);
+                if (Lights.Enabled && cam != null && cam.SquareDistanceTo(pos) < 9) ViewModel.ViewModelRenderer.FlashPulse = inten;
             }
             smoke.MinPos = pos.AddCopy(-0.05, -0.05, -0.05);
             smoke.AddPos.Set(0.1, 0.1, 0.1);

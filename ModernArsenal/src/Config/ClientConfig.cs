@@ -30,6 +30,11 @@ namespace ModernArsenal.Config
         /// <summary>false: hold the right mouse button to aim; true: press once to aim, again to stop.</summary>
         public bool AdsToggle = false;
 
+        /// <summary>Strength of the aim-down-sights FOV zoom (0..1): 0 = no zoom at all, 1 = the full magnification. Applies to iron sights, red dots and optics.</summary>
+        public float AdsZoomStrength = 1f;
+        /// <summary>true (default): guns with a real scope (scope overlay: snipers, scoped rifles) keep their full zoom whatever AdsZoomStrength says. false: scopes follow AdsZoomStrength too (with a mild 1.25x floor so the overlay still makes sense).</summary>
+        public bool ScopeZoomAlways = true;
+
         // ---- first-person view model
         /// <summary>Walk bob intensity of the first-person gun (0 = off, 1 = default).</summary>
         public float ViewModelBob = 1f;
@@ -39,6 +44,14 @@ namespace ModernArsenal.Config
         public float ViewModelFov = 0f;
         /// <summary>Keep the vanilla first-person hands / off-hand items visible while a gun is held (they do not follow the gun).</summary>
         public bool KeepFpHands = false;
+
+        // ---- effects / audio
+        /// <summary>Muzzle flash strength (0..1): sprite size and brightness plus the dynamic light. 0 disables the flash and its light (photosensitivity).</summary>
+        public float MuzzleFlashIntensity = 1f;
+        /// <summary>Volume of every Modern Arsenal gun sound (0..1): shots (yours and other players'), reloads, hit ticks.</summary>
+        public float WeaponVolume = 1f;
+        /// <summary>Developer commands (.mavm view-model tuning). Also enabled by the environment variable MA_DEV=1.</summary>
+        public bool DevTools = false;
 
         // ---- hit feedback
         public bool HitmarkerEnabled = true;
@@ -94,6 +107,9 @@ namespace ModernArsenal.Config
         {
             AdsSensitivityMult = GameMath.Clamp(AdsSensitivityMult, 0.2f, 3f);
             AdsSensitivityExponent = GameMath.Clamp(AdsSensitivityExponent, 0f, 1.5f);
+            AdsZoomStrength = GameMath.Clamp(AdsZoomStrength, 0f, 1f);
+            MuzzleFlashIntensity = GameMath.Clamp(MuzzleFlashIntensity, 0f, 1f);
+            WeaponVolume = GameMath.Clamp(WeaponVolume, 0f, 1f);
             ViewModelBob = GameMath.Clamp(ViewModelBob, 0f, 1f);
             ViewModelSway = GameMath.Clamp(ViewModelSway, 0f, 1f);
             ViewModelFov = ViewModelFov <= 0f ? 0f : GameMath.Clamp(ViewModelFov, 30f, 90f);
@@ -185,7 +201,7 @@ namespace ModernArsenal.Config
         public static string Set(ICoreClientAPI capi, string key, string text)
         {
             FieldInfo f = FindKey(key);
-            if (f == null) return "Unknown key '" + key + "'. Use .maconfig to list the keys.";
+            if (f == null) return Lang.Get("modernarsenal:cfg-err-unknownkey", key);
             object boxed;
             try
             {
@@ -194,7 +210,7 @@ namespace ModernArsenal.Config
                     string t = text.ToLowerInvariant();
                     if (t is "true" or "on" or "1" or "yes") boxed = true;
                     else if (t is "false" or "off" or "0" or "no") boxed = false;
-                    else return "Expected true or false.";
+                    else return Lang.Get("modernarsenal:cfg-err-bool");
                 }
                 else if (f.FieldType == typeof(int))
                 {
@@ -204,7 +220,7 @@ namespace ModernArsenal.Config
                 }
                 else boxed = float.Parse(text, CultureInfo.InvariantCulture);
             }
-            catch (Exception) { return "'" + text + "' is not a valid value for " + f.Name + "."; }
+            catch (Exception) { return Lang.Get("modernarsenal:cfg-err-value", text, f.Name); }
             f.SetValue(Current, boxed);
             Current.Clamp();
             Version++;

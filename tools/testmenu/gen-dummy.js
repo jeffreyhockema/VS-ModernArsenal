@@ -42,10 +42,15 @@ function genWood() {
   }));
 }
 function genBurlap() {
-  const base = [196, 168, 112];
+  // 16 px weave tile: 2 px warp / weft bands, 3 tones (base +-14), a 1 px slub every ~6 px, darker seams on the tile edge
+  const base = [190, 160, 115];
   return png(16, 16, canvas(16, 16, (x, y) => {
-    const weave = ((x + y) % 2 ? 10 : -10) + ((x >> 1) + (y >> 1)) % 2 * 8;
-    return shade(base, weave + (rnd() - 0.5) * 16);
+    const bx = x >> 1, by = y >> 1, over = (bx + by) % 2 === 0;
+    let d = over ? 14 : (bx % 2 ? 0 : -14);
+    d += over ? ((x & 1) === 0 ? 3 : -2) : ((y & 1) === 0 ? 3 : -2);   // thread roundness inside the band
+    if (rnd() < 1 / 6) d += rnd() < 0.5 ? -11 : 9;                      // slub
+    if (x === 0 || y === 0) d -= 16;                                   // seam
+    return shade(base, d + (rnd() - 0.5) * 4);
   }));
 }
 function genTarget() {
@@ -103,6 +108,7 @@ function shape() {
     box('torso', [3, 14, 5.5], [13, 24, 10.5], T.wood, { faces: { north: T.target, south: T.target }, fullUv: ['north', 'south'] }),
     box('arm_l', [0, 18, 6.5], [3, 23, 9.5], T.burlap),
     box('arm_r', [13, 18, 6.5], [16, 23, 9.5], T.burlap),
+    box('neck_rope', [4.9, 23.7, 4.9], [11.1, 24.3, 11.1], T.wood),
     box('head', [4.5, 24, 4.5], [11.5, 31, 11.5], T.burlap, { faces: { north: T.face, south: T.face }, fullUv: ['north', 'south'] }),
   ];
   return {

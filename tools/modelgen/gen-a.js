@@ -53,6 +53,7 @@ for (const k of Object.keys(MAT)) {
   catch (e) { COL[k] = [70, 70, 70]; }
 }
 const lt = (c, n) => c.map(v => Math.max(0, Math.min(255, v + n)));
+let PLATE_N = 3; // decal noise cap (rifles/SMGs run at 2: smooth next to the 2 px/u palette faces)
 let seed = 1; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
 class Canvas {
@@ -60,7 +61,7 @@ class Canvas {
   set(x, y, c) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = [c[0], c[1], c[2], 255]; }
   get(x, y) { return this.d[y * this.w + x]; }
   rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c); }
-  plate(c, n = 3, hi = 16, lo = 14) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { let v = (rnd() - 0.5) * 2 * n - 9 * Math.pow(y / this.h, 2) + (x === 0 || x === this.w - 1 ? -3 : 0); if (y === 0) v += hi; if (y === this.h - 1 && this.h > 2) v -= lo; this.set(x, y, lt(c, Math.round(v))); } }
+  plate(c, n = 3, hi = 16, lo = 14) { n = Math.min(n, PLATE_N); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { let v = (rnd() - 0.5) * 2 * n - 9 * Math.pow(y / this.h, 2) + (x === 0 || x === this.w - 1 ? -3 : 0); if (y === 0) v += hi; if (y === this.h - 1 && this.h > 2) v -= lo; this.set(x, y, lt(c, Math.round(v))); } }
   shade(x, y, w, h, n) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = this.get(x + i, y + j); if (p && p[3]) this.set(x + i, y + j, lt(p, n)); } }
   vlines(x0, x1, y0, y1, step, n) { for (let x = x0; x <= x1; x += step) this.shade(x, y0, 1, y1 - y0 + 1, n); }
   hlines(x0, x1, y0, y1, step, n) { for (let y = y0; y <= y1; y += step) this.shade(x0, y, x1 - x0 + 1, 1, n); }
@@ -76,8 +77,8 @@ class Gun {
   b(name, x1, y1, z1, x2, y2, z2, t, rz, org, deco) {
     if (this.T) for (const [re, nk, ok] of this.T) if (re.test(name) && (!ok || ok === t)) { t = nk; break; }
     this.used.add(t);
-    const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1, cl = v => r2(Math.min(32, Math.max(0.25, v)));
-    const pal = (w, h) => ({ texture: '#' + KEY[t], uv: [0, 0, cl(w), cl(h)] });
+    const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1, cl = v => r2(Math.min(64, Math.max(0.25, v)));
+    const pal = (w, h) => ({ texture: '#' + KEY[t], uv: [0, 0, cl(w * 2), cl(h * 2)] }); // 2 px/u (= gen-b density)
     const e = { name, from: [r2(x1), r2(y1), r2(z1)], to: [r2(x2), r2(y2), r2(z2)] };
     if (rz) { e.rotationOrigin = (org || [(x1 + x2) / 2, (y1 + y2) / 2, 8]).map(r2); e.rotationZ = rz; }
     e.faces = { north: pal(dx, dy), east: pal(dz, dy), south: pal(dx, dy), west: pal(dz, dy), up: pal(dx, dz), down: pal(dx, dz) };
@@ -87,6 +88,7 @@ class Gun {
     if (D.R) put('south', D.R, 0, dx, dy, 'side');
     if (D.L) put('north', D.L, 1, dx, dy, 'side');
     if (D.up) put('up', D.up, 0, dx, dz, 'top');
+    if (D.W) put('west', D.W, 0, dz, dy, 'side');
     this.els.push(e); return e;
   }
   seg(name, px, py, w, len, z1, z2, t, ang, deco) { // rear-top corner pivot (curved mags)
@@ -110,6 +112,7 @@ class Gun {
     let minY = 1e9; for (const e of this.els) { const [x1, y1] = e.from, [x2, y2] = e.to; const pts = [[x1, y1], [x2, y1], [x1, y2], [x2, y2]]; for (const [x, y] of pts) { let py = y; if (e.rotationZ) { const a = e.rotationZ * Math.PI / 180, o = e.rotationOrigin; py = o[1] + (x - o[0]) * Math.sin(a) + (y - o[1]) * Math.cos(a); } minY = Math.min(minY, py); } }
     const sh = -minY; if (Math.abs(sh) > 1e-6) { for (const e of this.els) { e.from[1] = r2(e.from[1] + sh); e.to[1] = r2(e.to[1] + sh); if (e.rotationOrigin) e.rotationOrigin[1] = r2(e.rotationOrigin[1] + sh); } for (const k of Object.keys(mp)) if (Array.isArray(mp[k])) mp[k][1] = r2(mp[k][1] + sh); }
     this.zfixes = resolveZFight(this.els); // separate coplanar overlapping faces by 0.03 u (detail protrudes over host)
+    PLATE_N = this.S === 6 ? 2 : 3;
     // paint + pack decals
     const items = [];
     for (const [dn, r] of Object.entries(this.reg)) {
@@ -190,6 +193,7 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('barrel_tip', -0.25, -0.25, 0.0, 0.25, 7.75, 8.25, 'bp');
   g.r('recoil_plug', -1.2, -0.62, -0.6, -0.3, 7.75, 8.25, 'sw');
   g.r('sight_front', -0.95, 0.6, -0.5, 0.85, 7.875, 8.125, 'bl');
+  g.r('sight_rear_base', -5.9, 0.6, -5.4, 0.7, 7.65, 8.35, 'bl');
   g.r('sight_rear_L', -5.9, 0.6, -5.4, 0.85, 7.65, 7.9, 'bl');
   g.r('sight_rear_R', -5.9, 0.6, -5.4, 0.85, 8.1, 8.35, 'bl');
   g.r('hammer_stem', -6.5, -0.3, -6.0, 0.35, 7.85, 8.15, 'bp');
@@ -219,10 +223,11 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.P('wall_L', (c, { w, h }) => { c.plate(SL, 2); });
   g.P('frame_side', (c, { X, Y, w, h }) => { c.plate(BP, 2); c.shade(X(A(-3.5)), 1, X(A(-0.3)) - X(A(-3.5)), 1, 12); hgrooves(c, 2, h - 2, 2, X(A(-4.9)), X(A(-3.4)), -8); c.rect(X(A(-3.9)), 2, 3, 2, RIVET); });
   g.P('panel', panelDecal(COL.rg, 10));
+  g.P('rear_W', (c, { Z, X, Y, w, h }) => { c.plate(SL, 2); for (const z of [7.6, 7.7, 7.8, 8.2, 8.3, 8.4]) c.shade(Z(z), 1, 1, Math.max(1, h - 5), -22); c.shade(0, Y(B(0.15)), w, 1, -26); });
   g.P('ridge', (c) => { c.plate(SL, 2, 18, 0); });
   g.r('frame', -6.4, -0.95, -0.15, -0.5, 7.55, 8.45, 'bp', 0, 0, { side: 'frame_side' });
   g.r('frame_rear', -6.6, -1.35, -5.0, -0.95, 7.6, 8.4, 'bp');
-  g.r('slide_rear', -6.0, -0.5, -3.9, 0.3, 7.5, 8.5, 'bp', 0, 0, { R: 'rear_R', L: 'rear_L' });
+  g.r('slide_rear', -6.0, -0.5, -3.9, 0.3, 7.5, 8.5, 'bp', 0, 0, { R: 'rear_R', L: 'rear_L', W: 'rear_W' });
   g.r('wall_L', -3.9, -0.5, -1.0, 0.15, 7.5, 7.8, 'bp', 0, 0, { L: 'wall_L' });
   g.r('wall_R', -3.9, -0.5, -1.0, 0.15, 8.2, 8.5, 'bp', 0, 0, { R: 'wall_R' });
   g.r('slide_front', -1.0, -0.5, -0.1, 0.25, 7.5, 8.5, 'bp');
@@ -258,13 +263,14 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.P('shroud', (c, { w, h }) => { c.plate(COL.ch, 4); hgrooves(c, 2, h - 2, 4, 1, w - 2, -24); });
   g.P('rail_top', (c, { w, h }) => { c.plate(COL.rail, 2); grooves(c, 1, w - 2, 3, 0, h, -18); });
   g.P('panel', panelDecal(COL.rg, 12));
+  g.P('slide_W', (c, { Z, Y, w, h }) => { c.plate(COL.sw, 3); for (const z of [7.4, 7.55, 7.7, 8.3, 8.45, 8.6]) c.shade(Z(z), 2, 1, Math.max(1, h - 6), -24); c.shade(0, Y(B(0.2)), w, 1, -26); });
   g.P('frame_side', (c, { X, Y, w, h }) => { c.plate(COL.gm, 3); c.hlines(1, w - 2, h - 1, h - 1, 1, -10); screw(c, X(A(-5.0)), 3); });
   g.P('ridge', (c) => { c.plate(COL.sw, 3, 22, 0); });
   g.P('rib', (c) => { c.plate(COL.rail, 2, 14, 0); });
   g.r('frame', -7.0, -1.0, -4.5, -0.45, 7.4, 8.6, 'gm', 0, 0, { side: 'frame_side' });
   g.r('frame_front', -4.5, -0.75, -0.25, -0.45, 7.5, 8.5, 'gm', 0, 0, { side: 'frame_side' });
   g.r('frame_front_low', -4.2, -1.0, -0.4, -0.75, 7.8, 8.2, 'gm');
-  g.r('slide', -7.6, -0.45, -4.9, 0.35, 7.2, 8.8, 'gm', 0, 0, { R: 'slide_R', L: 'slide_L' });
+  g.r('slide', -7.6, -0.45, -4.9, 0.35, 7.2, 8.8, 'gm', 0, 0, { R: 'slide_R', L: 'slide_L', W: 'slide_W' });
   g.r('slide_serr_bevel', -7.6, 0.35, -4.9, 0.45, 7.4, 8.6, 'gm');
   g.r('slide_front', -4.9, -0.45, -0.8, 0.3, 7.3, 8.7, 'gm', 0, 0, { R: 'slide_R', L: 'slide_L' });
   g.r('shroud_upper', -0.9, -0.05, 0.0, 0.4, 7.45, 8.55, 'ch', 0, 0, { side: 'shroud' });
@@ -301,12 +307,12 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.P('recv_L', (c, { X, Y, w, h }) => { c.plate(PK, 3); c.hlines(1, w - 2, Y(B(0.3)), Y(B(0.3)), 1, -18); grooves(c, X(A(-12.6)), X(A(-11.6)), 2, 1, h - 1, -12); screw(c, X(A(-14.6)), h - 3); });
   g.P('hous_R', (c, { X, w, h }) => { c.plate(PB, 3); dot(c, X(A(-14.2)), 3, DOT.white); dot(c, X(A(-13.7)), 3, DOT.yellow); dot(c, X(A(-13.2)), 3, DOT.red); c.hlines(0, w - 1, h - 1, h - 1, 1, -10); });
   g.P('hous_L', (c, { X, w, h }) => { c.plate(PB, 3); dot(c, X(A(-14.2)), 3, DOT.white); dot(c, X(A(-13.7)), 3, DOT.yellow); dot(c, X(A(-13.2)), 3, DOT.red); });
-  g.P('hguard', (c, { X, Y, w, h }) => { c.plate(PB, 3); for (let y = 3; y < h - 3; y += 2) for (let x = 3; x < w - 3; x += 2) c.shade(x, y, 1, 1, -14); c.border(1, 1, w - 2, h - 2, 6); });
+  g.P('hguard', (c, { X, Y, w, h }) => { c.plate(PB, 3); for (let x = 3; x < w - 3; x += 3) { c.shade(x, 1, 1, 2, -20); c.shade(x, 3, 1, 2, -20); } c.border(0, 0, w, h, 6); }); // 2 rows of vertical slots
   g.P('tube', (c, { w, h }) => { c.plate(GM, 3); grooves(c, 2, w - 2, 4, 0, h, -10); });
   g.P('plate', (c, { w, h }) => { c.plate(COL.rg, 3); c.checker(1, 1, Math.max(1, w - 2), Math.max(1, h - 2), 9); });
   g.P('mag', (c, { w, h }) => { c.plate(COL.gm, 3); c.rect(w - 2, 1, 1, Math.max(1, h - 2), [20, 20, 24]); c.rect(2, 1, 1, Math.max(1, h - 2), lt(COL.gm, 14)); if (h > 5) { dot(c, w >> 1, 2, [210, 200, 170]); dot(c, w >> 1, h - 3, [210, 200, 170]); } });
   g.P('gripP', (c, { w, h }) => { c.plate(PB, 3); c.checker(1, 1, Math.max(1, w - 2), Math.max(1, h - 2), 10); });
-  g.P('topP', (c, { w, h }) => { c.plate(PK, 3); grooves(c, 1, w - 2, 4, 0, h, -12); });
+  g.P('topP', (c, { X, Z, w, h }) => { c.plate(PK, 3); grooves(c, 1, w - 2, 4, 0, h, -12); for (const dx of [-13.6, -11.6, -9.6, -7.6]) { c.shade(X(A(dx)), Z(7.75), 1, 1, -34); c.shade(X(A(dx)), Z(8.25), 1, 1, -34); } c.shade(0, 0, w, 1, 12); c.shade(0, h - 1, w, 1, 12); }); // HK claw-mount dimples + edge highlights
   g.P('rib', (c) => { c.plate(GM, 3, 16, 0); });
   g.r('buttpad', -21.3, -2.95, -20.8, 0.7, 7.3, 8.7, 'rg', 0, 0, { side: 'plate' });
   g.r('stock_hook', -20.8, 0.2, -20.2, 0.7, 7.5, 8.5, 'rg');
@@ -318,8 +324,9 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('trigger_housing', -15.1, -2.0, -7.2, -0.5, 7.3, 8.7, 'pb', 0, 0, { R: 'hous_R', L: 'hous_L' });
   g.r('rear_sight_base', -13.3, 1.15, -11.9, 1.4, 7.5, 8.5, 'gm');
   g.r('rear_sight_drum', -13.0, 1.4, -12.2, 1.85, 7.6, 8.4, 'gm');
-  g.r('rear_sight_hole_L', -12.9, 1.5, -12.3, 1.8, 7.5, 7.6, 'bp');
-  g.r('rear_sight_hole_R', -12.9, 1.5, -12.3, 1.8, 8.4, 8.5, 'bp');
+  g.r('rear_sight_drum_b', -12.9, 1.45, -12.3, 1.8, 7.45, 8.55, 'gm');
+  g.r('rear_sight_hole_L', -12.9, 1.5, -12.3, 1.8, 7.4, 7.5, 'sw');
+  g.r('rear_sight_hole_R', -12.9, 1.5, -12.3, 1.8, 8.5, 8.6, 'sw');
   g.r('cocking_tube', -10.0, 0.25, -6.5, 0.6, 6.9, 7.25, 'gm');
   g.r('cocking_handle', -10.1, 0.55, -9.4, 1.15, 6.5, 7.2, 'bl');
   g.r('handguard', -6.2, -0.45, -1.6, 0.6, 7.0, 9.0, 'pb', 0, 0, { side: 'hguard' });
@@ -352,32 +359,37 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
 // ===================================================== UMP45 (6 px/u)
 {
   const g = new Gun('ump45', 6); g.M = [21.6, 7.8]; const PB = COL.pb, UG = COL.gm; g.T = [[/^(receiver$|receiver_cover|handguard$|handguard_belly)/, 'gm'], [/./, 'gm', 'bl']]; const A = d => g.M[0] + d, B = d => g.M[1] + d;
-  g.P('recv_R', (c, { X, Y, w, h }) => { c.plate(UG, 3); dark(c, X(A(-11.4)), Y(B(0.9)), X(A(-8.4)) - X(A(-11.4)), Y(B(-0.1)) - Y(B(0.9)), true); c.hlines(1, w - 2, Y(B(0.0)), Y(B(0.0)), 1, -12); screw(c, X(A(-15.3)), 3); screw(c, X(A(-2.9)), 3); });
-  g.P('recv_L', (c, { X, Y, w, h }) => { c.plate(UG, 3); c.hlines(1, w - 2, Y(B(0.0)), Y(B(0.0)), 1, -12); screw(c, X(A(-15.3)), 3); });
+  const umpPanel = (c, X, Y) => { const x0 = X(A(-15.0)), y0 = Y(B(0.7)), pw = X(A(-12.0)) - x0, ph = Y(B(-0.3)) - y0; for (let i = 0; i < 3; i++) c.border(x0 + i, y0 + i, pw - 2 * i, ph - 2 * i, -12); }; // moulded panel
+  g.P('recv_R', (c, { X, Y, w, h }) => { c.plate(UG, 3); umpPanel(c, X, Y); dark(c, X(A(-11.4)), Y(B(0.9)), X(A(-8.4)) - X(A(-11.4)), Y(B(-0.1)) - Y(B(0.9)), true); c.hlines(1, w - 2, Y(B(0.0)), Y(B(0.0)), 1, -12); screw(c, X(A(-15.3)), 3); screw(c, X(A(-2.9)), 3); });
+  g.P('recv_L', (c, { X, Y, w, h }) => { c.plate(UG, 3); umpPanel(c, X, Y); c.hlines(1, w - 2, Y(B(0.0)), Y(B(0.0)), 1, -12); screw(c, X(A(-15.3)), 3); });
   g.P('hguard', (c, { X, Y, w, h }) => { c.plate(UG, 3); for (let x = X(A(-5.6)); x < X(A(-3.0)); x += 4) dark(c, x, Y(B(0.3)), 2, Y(B(-0.3)) - Y(B(0.3)), false); screw(c, 3, 3); });
   g.P('gripP', (c, { w, h }) => { c.plate(PB, 3); c.checker(1, 1, Math.max(1, w - 2), Math.max(1, h - 2), 10); });
-  g.P('mag', (c, { w, h }) => { c.plate(PB, 3); c.rect(2, 2, Math.max(1, w - 4), Math.max(1, h - 5), [56, 60, 64]); for (let y = 4; y < h - 4; y += 5) c.set(w - 3, y, [215, 205, 175]); });
+  g.P('mag', (c, { w, h }) => { c.plate(PB, 3); c.rect(2, 2, Math.max(1, w - 4), Math.max(1, h - 5), [56, 60, 64]); for (let y = 4; y < h - 4; y += 5) c.set(w - 3, y, [215, 205, 175]); for (const f of [1 / 3, 2 / 3]) c.shade(1, Math.round(h * f), Math.max(1, w - 2), 1, -14); c.rect(0, 0, 2, h, lt(PB, 10)); });
+  g.P('pad', (c, { w, h }) => { c.plate(COL.rg, 3); for (const f of [0.25, 0.5, 0.75]) c.shade(0, Math.round(h * f), w, 2, -18); });
+  g.P('chtop', (c, { w, h }) => { c.plate(UG, 3); c.rect(0, 0, w, 1, lt(UG, 22)); });
   g.P('topU', (c, { w, h }) => { c.plate(UG, 2, 20, 0); grooves(c, 3, w - 3, 6, 0, h, -10); });
   g.P('top', (c, { w, h }) => { c.plate(COL.rail, 2); });
   g.P('rib', (c) => { c.plate(COL.rail, 2, 16, 0); });
   g.P('arm', (c) => { c.plate(COL.gm, 3); });
   g.P('hood', (c, { w, h }) => { c.plate(COL.gm, 3); c.rect(w >> 1, h >> 1, 2, 2, BLACK); });
-  g.r('buttplate', -21.6, -2.5, -21.1, 0.65, 7.45, 8.55, 'rg');
+  g.r('buttplate', -21.6, -2.5, -21.1, 0.65, 7.45, 8.55, 'rg', 0, 0, { side: 'pad' });
   g.r('stock_arm_top', -21.1, 0.15, -16.0, 0.65, 7.6, 8.4, 'gm', 0, 0, { up: 'arm' });
   g.r('stock_arm_low', -21.1, -2.5, -18.0, -2.0, 7.6, 8.4, 'gm');
-  g.r('stock_strut1', -20.8, -2.0, -19.9, -1.35, 7.6, 8.4, 'gm');
-  g.r('stock_strut2', -19.9, -1.35, -19.0, -0.7, 7.6, 8.4, 'gm');
-  g.r('stock_strut3', -19.0, -0.7, -18.1, 0.15, 7.6, 8.4, 'gm');
+  g.r('stock_strut', -20.8, -2.25, -17.35, -1.75, 7.6, 8.4, 'gm', 38.5, [-20.8, -2.0]); // one diagonal strut (was 3 stair steps)
   g.r('stock_hinge', -17.2, -0.9, -15.9, 0.65, 7.4, 8.6, 'pb');
   g.r('receiver', -15.9, -0.5, -2.4, 1.0, 7.2, 8.8, 'pb', 0, 0, { R: 'recv_R', L: 'recv_L' });
   g.r('receiver_top', -15.9, 1.0, -2.4, 1.18, 7.5, 8.5, 'pb', 0, 0, { up: 'topU' });
+  g.r('receiver_rib_L', -15.5, 0.0, -7.6, 0.25, 7.08, 7.2, 'pb');
+  g.r('receiver_rib_R', -15.5, 0.0, -7.6, 0.25, 8.8, 8.92, 'pb');
   g.r('receiver_lower', -14.0, -1.8, -7.4, -0.5, 7.3, 8.7, 'pb');
   g.r('rail_base', -12.8, 1.18, -6.8, 1.35, 7.55, 8.45, 'rail', 0, 0, { up: 'top' });
   for (let i = 0; i < 12; i++) { const x = -12.7 + i * 0.5; g.r('rail_rib' + (i + 1), x, 1.35, x + 0.25, 1.6, 7.55, 8.45, 'rail', 0, 0, { up: 'rib' }); }
-  g.r('sight_rear_base', -14.6, 1.18, -13.0, 1.5, 7.6, 8.4, 'bp');
-  g.r('sight_rear_L', -14.6, 1.5, -13.0, 2.2, 7.6, 7.9, 'bp');
-  g.r('sight_rear_R', -14.6, 1.5, -13.0, 2.2, 8.1, 8.4, 'bp');
-  g.r('charge_handle', -7.0, 0.5, -5.9, 1.0, 6.6, 7.2, 'gm');
+  // HK rotary diopter: short base, two short ears (7.9..8.1 sight gap), lighter drum so it reads as a part, not a slab
+  g.r('sight_rear_base', -14.4, 1.18, -13.4, 1.45, 7.65, 8.35, 'bp');
+  g.r('sight_rear_drum', -14.3, 1.45, -13.5, 1.85, 7.75, 8.25, 'gm');
+  g.r('sight_rear_L', -14.2, 1.5, -13.6, 2.2, 7.6, 7.9, 'bp');
+  g.r('sight_rear_R', -14.2, 1.5, -13.6, 2.2, 8.1, 8.4, 'bp');
+  g.r('charge_handle', -7.0, 0.4, -5.9, 1.0, 6.6, 7.2, 'gm', 0, 0, { up: 'chtop' });
   g.r('handguard', -6.3, -0.9, -2.2, 0.6, 7.1, 8.9, 'pb', 0, 0, { side: 'hguard' });
   g.r('accessory_rail', -6.0, -1.15, -2.4, -0.9, 7.6, 8.4, 'rail');
   g.r('side_rail_R', -5.8, -0.2, -2.6, 0.2, 8.9, 9.2, 'rail');
@@ -402,8 +414,8 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('selector', -12.4, -1.0, -11.5, -0.5, 8.7, 8.95, 'bl');
   g.r('selector_L', -12.4, -1.0, -11.5, -0.5, 7.05, 7.3, 'bl');
   g.r('magwell', -9.9, -2.0, -7.4, -0.5, 7.3, 8.7, 'pb');
-  g.r('mag', -8.4, -7.7, -7.2, -1.2, 7.35, 8.65, 'pb', 0, 0, { side: 'mag' });
-  g.r('mag_floor', -8.55, -7.7, -7.05, -7.4, 7.3, 8.7, 'bp');
+  g.r('mag', -8.4, -6.0, -7.2, -1.2, 7.35, 8.65, 'pb', 0, 0, { side: 'mag' });
+  g.r('mag_floor', -8.55, -6.0, -7.05, -5.7, 7.3, 8.7, 'bp');
   g.write({ muzzle: [21.6, 7.8, 8], eject: [A(-9.0), B(0.5), 8.85], optic: [A(-9.8), B(1.6), 8], muzzleAttach: [21.6, 7.8, 8], underbarrel: [A(-4.2), B(-1.15), 8], magazine: [A(-7.8), B(-2.0), 8] });
 }
 // ===================================================== M4A1 (6 px/u)
@@ -413,18 +425,20 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.P('upper_L', (c, { X, Y, w, h }) => { c.plate(PK, 2); screw(c, X(A(-16.9)), Y(B(-0.8))); screw(c, X(A(-11.2)), Y(B(-0.5))); c.hlines(1, w - 2, h - 2, h - 2, 1, -12); });
   g.P('lower_R', (c, { X, Y, w, h }) => { c.plate(PK, 2); c.hlines(0, w - 1, 0, 0, 1, -18); screw(c, X(A(-16.6)), Y(B(-1.8))); screw(c, X(A(-11.6)), Y(B(-1.8))); dot(c, X(A(-16.0)), Y(B(-2.1)), DOT.white); dot(c, X(A(-15.4)), Y(B(-2.1)), DOT.red); });
   g.P('lower_L', (c, { X, Y, w, h }) => { c.plate(PK, 2); c.hlines(0, w - 1, 0, 0, 1, -18); screw(c, X(A(-16.6)), Y(B(-1.8))); screw(c, X(A(-11.6)), Y(B(-1.8))); });
-  g.P('stock', (c, { w, h }) => { c.plate(COL.pb, 3); hgrooves(c, 3, h - 3, 4, 2, w - 2, 7); if (w > 6) dark(c, w >> 1, h >> 1, Math.max(2, w >> 2), 2, false); });
+  const stockRibs = (c, w, h) => { for (const f of [1 / 3, 2 / 3]) c.shade(1, Math.round(h * f), Math.max(1, w - 2), 1, 10); };
+  g.P('stock', (c, { w, h }) => { c.plate(COL.pb, 3); stockRibs(c, w, h); });
+  g.P('stock_a', (c, { w, h }) => { c.plate(COL.pb, 3); stockRibs(c, w, h); dark(c, 4, h - 5, 4, 2, false); }); // sling slot near the butt
   g.P('tube', (c, { w, h }) => { c.plate(COL.gm, 3); grooves(c, 2, w - 2, 5, 0, h, -10); });
   g.P('gripP', (c, { w, h }) => { c.plate(COL.rg, 3); c.checker(1, 1, Math.max(1, w - 2), Math.max(1, h - 2), 10); });
   g.P('mag', (c, { w, h }) => { c.plate(COL.pb, 3); hgrooves(c, 3, h - 2, 4, 2, w - 2, -10); c.rect(w - 2, 0, 1, h, lt(COL.pb, -14)); });
   g.P('rail_s', (c, { w, h }) => { c.plate(COL.gm, 2); grooves(c, 2, w - 2, 3, 1, h - 1, -18); });
   g.P('hider', (c, { w, h }) => { c.plate(BP, 2); dark(c, Math.max(1, w - 6), 1, 4, Math.max(1, h - 3), false); });
-  g.P('hg_core', (c, { w, h }) => { c.plate(COL.pb, 2); for (let x = 3; x < w - 2; x += 7) dark(c, x, 2, 4, Math.max(1, h - 5), false); });
+  g.P('hg_core', (c, { w, h }) => { c.plate(COL.pb, 2); for (let x = 3; x < w - 2; x += 5) dark(c, x, 2, 3, Math.max(1, h - 5), false); });
   g.P('rib', (c) => { c.plate(COL.gm, 2, 16, 0); });
   g.r('buttpad', -27.0, -3.8, -26.5, 0.4, 7.2, 8.8, 'rg');
-  g.r('stock_a', -26.5, -3.7, -24.0, 0.3, 7.25, 8.75, 'pb', 0, 0, { side: 'stock' });
-  g.r('stock_b', -24.0, -3.3, -21.5, 0.3, 7.25, 8.75, 'pb', 0, 0, { side: 'stock' });
-  g.r('stock_c', -21.5, -2.0, -19.5, 0.3, 7.3, 8.7, 'pb', 0, 0, { side: 'stock' });
+  g.r('stock_a', -26.5, -3.7, -24.0, 0.3, 7.25, 8.75, 'pb', 0, 0, { side: 'stock_a' });
+  g.r('stock_body', -24.2, -1.5, -19.4, 0.3, 7.3, 8.7, 'pb', 0, 0, { side: 'stock' });
+  g.r('stock_belly', -24.2, -3.3, -20.2, -1.3, 7.3, 8.7, 'pb', 18, [-24.2, -3.3], { side: 'stock' });
   g.r('stock_cheek', -26.5, 0.3, -19.5, 0.4, 7.5, 8.5, 'pb');
   g.r('stock_latch', -21.0, -2.4, -19.8, -1.9, 7.7, 8.3, 'bp');
   g.r('buffer_tube', -19.5, -0.6, -17.9, 0.3, 7.5, 8.5, 'gm', 0, 0, { side: 'tube' });
@@ -436,15 +450,19 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('rail_base', -17.9, 0.7, -10.7, 0.85, 7.55, 8.45, 'rail');
   for (let i = 0; i < 14; i++) { const x = -17.8 + i * 0.5; g.r('rail_rib' + (i + 1), x, 0.85, x + 0.25, 1.1, 7.55, 8.45, 'rail', 0, 0, { up: 'rib' }); }
   g.r('ejection_cover', -15.3, -0.2, -12.8, 0.5, 8.65, 8.75, 'gm');
+  g.r('dc_hinge_rod', -15.3, -0.25, -12.8, -0.15, 8.72, 8.85, 'sw');
   g.r('ejection_deflector', -14.6, -0.5, -14.0, -0.1, 8.65, 8.95, 'bp');
   g.r('forward_assist', -12.3, 0.0, -11.5, 0.5, 8.65, 9.0, 'bp');
+  g.r('fwd_assist_cap', -12.2, 0.1, -11.6, 0.4, 8.97, 9.1, 'sw');
   g.r('charge_handle', -18.3, 1.05, -17.3, 1.35, 7.4, 8.6, 'bp');
   g.r('charge_latch', -18.0, 0.9, -17.3, 1.05, 7.75, 8.25, 'bp');
   g.r('sight_rear_base', -17.0, 1.05, -15.9, 1.3, 7.6, 8.4, 'bp');
   // Flip-up BUIS with a peep aperture (visual pass): the 0.3 u hole is centred on the sight line (B(1.9) = sight y 9.35), so at
   // ADS the front post sits inside a ring instead of behind a solid notch block.
-  g.r('sight_rear_L', -17.0, 1.3, -16.5, 2.3, 7.55, 7.85, 'bp');
-  g.r('sight_rear_R', -17.0, 1.3, -16.5, 2.3, 8.15, 8.45, 'bp');
+  g.r('sight_rear_L', -17.0, 1.3, -16.5, 2.05, 7.6, 7.85, 'bp');
+  g.r('sight_rear_R', -17.0, 1.3, -16.5, 2.05, 8.15, 8.4, 'bp');
+  g.r('sight_rear_cap_L', -17.0, 2.05, -16.5, 2.3, 7.75, 7.85, 'bp');
+  g.r('sight_rear_cap_R', -17.0, 2.05, -16.5, 2.3, 8.15, 8.25, 'bp');
   g.r('sight_rear_low', -17.0, 1.3, -16.5, 1.75, 7.85, 8.15, 'bp');
   g.r('sight_rear_top', -17.0, 2.05, -16.5, 2.3, 7.85, 8.15, 'bp');
   g.r('delta_ring', -10.7, -0.95, -10.0, 0.9, 7.0, 9.0, 'gm');
@@ -496,10 +514,12 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('stock_ferrule', -20.4, -2.4, -20.0, -0.2, 7.3, 8.7, 'bl');
   g.r('receiver', -20.2, -1.1, -11.5, 0.75, 7.3, 8.7, 'bl', 0, 0, { R: 'recv_R', L: 'recv_L' });
   g.r('dust_cover', -19.4, 0.75, -12.4, 1.0, 7.4, 8.6, 'bl', 0, 0, { up: 'dust_top', side: 'dust_side' });
-  g.r('dust_cover_rib', -19.0, 1.0, -13.0, 1.1, 7.7, 8.3, 'sw');
+  g.r('dust_cover_rib', -19.0, 1.0, -13.0, 1.05, 7.7, 8.3, 'gm');
   g.r('mag_trunk', -15.6, -1.9, -13.2, -1.1, 7.25, 8.75, 'bl');
   g.r('rear_sight_base', -12.3, 0.75, -10.3, 1.2, 7.6, 8.4, 'bl'); // merge fix: base reaches down onto the receiver (was floating 0.2 u)
-  g.r('rear_sight_leaf', -12.0, 1.2, -10.5, 1.5, 7.75, 8.25, 'bl');
+  g.r('rear_sight_leaf_L', -12.0, 1.2, -10.5, 1.5, 7.75, 7.875, 'bl');
+  g.r('rear_sight_leaf_R', -12.0, 1.2, -10.5, 1.5, 8.125, 8.25, 'bl');
+  g.r('rear_sight_leaf_base', -12.0, 1.2, -10.5, 1.3, 7.75, 8.25, 'bl');
   g.r('trunnion', -11.6, -1.0, -10.7, 0.8, 7.3, 8.7, 'bl');
   g.r('gas_tube_core', -6.7, 0.15, -4.4, 0.95, 7.65, 8.35, 'bl', 0, 0, { side: 'tube' });
   g.r('gas_tube_cap', -6.7, 0.95, -4.4, 1.1, 7.85, 8.15, 'bl');

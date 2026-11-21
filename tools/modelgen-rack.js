@@ -16,7 +16,8 @@ const R2 = (v) => Math.round(v * 100) / 100;
 // ---------------------------------------------------------------- layout (units)
 const PEG_TOP = [12.2, 8.6, 5.0, 1.4];   // top of the peg pair of slot 0..3 (slot 0 is the top row); a gun's bottom rests here
 const PEG_X = [[3.2, 4.6], [11.4, 12.8]];
-const PEG_Z = [11.6, 15.2];               // sticks out of the wall plate (z 14.5..16)
+const PEG_Z = [11.6, 15.2];
+const PAD_H = 0.1;                        // felt pad on each peg top (RackLayout.cs rests guns on PEG_TOP + PAD_H)               // sticks out of the wall plate (z 14.5..16)
 
 // ---------------------------------------------------------------- shape
 const els = [];
@@ -24,8 +25,9 @@ const TEXUV = 16; // UV space; textures are 32 px (2 px per unit, like the gun p
 function box(name, tex, from, to) {
   const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
   const c = (w, h) => [0, 0, Math.min(TEXUV, R2(w)), Math.min(TEXUV, R2(h))];
-  const f = (u) => ({ texture: '#' + tex, uv: u });
-  els.push({ name, from: from.map(R2), to: to.map(R2), faces: { north: f(c(d[0], d[1])), east: f(c(d[2], d[1])), south: f(c(d[0], d[1])), west: f(c(d[2], d[1])), up: f(c(d[0], d[2])), down: f(c(d[0], d[2])) } });
+  // iron: only the up faces sample the top highlight row (v 0); every other face is offset down to v 8
+  const f = (u, face) => ({ texture: '#' + tex, uv: tex === 'iron' && face !== 'up' ? [u[0], u[1] + 8, u[2], u[3] + 8] : u });
+  els.push({ name, from: from.map(R2), to: to.map(R2), faces: { north: f(c(d[0], d[1]), 'n'), east: f(c(d[2], d[1]), 'e'), south: f(c(d[0], d[1]), 's'), west: f(c(d[2], d[1]), 'w'), up: f(c(d[0], d[2]), 'up'), down: f(c(d[0], d[2]), 'd') } });
 }
 box('plate', 'wood', [0.2, 0.2, 14.5], [15.8, 15.8, 16]);
 box('rail_top', 'wood', [0, 14.8, 14], [16, 16, 15]);
@@ -35,11 +37,14 @@ box('post_r', 'wood', [14.8, 1.2, 14], [16, 14.8, 15]);
 PEG_TOP.forEach((top, i) => {
   PEG_X.forEach((x, k) => {
     const side = k === 0 ? 'l' : 'r';
-    box(`peg_${i}_${side}`, 'iron', [x[0], top - 0.8, PEG_Z[0]], [x[1], top, PEG_Z[1]]);
-    box(`lip_${i}_${side}`, 'iron', [x[0] + 0.15, top - 0.4, PEG_Z[0] + 0.1], [x[1] - 0.15, top + 0.6, PEG_Z[0] + 0.9]);
+    // slim hook: a 0.6 u wide bar with an upturned tip at the front and a felt pad on top (the gun rests on PEG_TOP + PAD_H)
+    const px0 = x[0] + 0.4, px1 = x[1] - 0.4;
+    box(`peg_${i}_${side}`, 'iron', [px0, top - 0.6, PEG_Z[0]], [px1, top, PEG_Z[1]]);
+    box(`lip_${i}_${side}`, 'iron', [px0 + 0.05, top - 0.2, PEG_Z[0] + 0.05], [px1 - 0.05, top + 0.7, PEG_Z[0] + 0.6]);
+    box(`pad_${i}_${side}`, 'felt', [px0, top, PEG_Z[0] + 0.6], [px1, top + PAD_H, PEG_Z[1]]);
   });
 });
-const shape = { editor: { allAngles: false }, textureWidth: TEXUV, textureHeight: TEXUV, textures: { wood: 'modernarsenal:block/gunrack/wood', iron: 'modernarsenal:block/gunrack/iron', particle: 'modernarsenal:block/gunrack/wood' }, elements: els };
+const shape = { editor: { allAngles: false }, textureWidth: TEXUV, textureHeight: TEXUV, textures: { wood: 'modernarsenal:block/gunrack/wood', iron: 'modernarsenal:block/gunrack/iron', felt: 'modernarsenal:block/gunrack/felt', particle: 'modernarsenal:block/gunrack/wood' }, elements: els };
 fs.mkdirSync(path.join(AS, 'shapes', 'block'), { recursive: true });
 fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack.json'), JSON.stringify(shape, null, 1));
 
@@ -72,15 +77,19 @@ write('wood', (x, y) => {
   const grain = (hash(Math.floor((x + board * 7) / 6), y, 9) - 0.5) * 16 + (hash(x, y, 3) - 0.5) * 7;
   let r = 112 + tint + grain, g = 82 + tint * 0.8 + grain * 0.8, b = 52 + tint * 0.6 + grain * 0.6;
   if (by === 0) { r -= 34; g -= 26; b -= 18; } else if (by === 7) { r -= 12; g -= 9; b -= 6; }
+  if (x === (board * 11 + 5) % 32) { r -= 30; g -= 23; b -= 15; }   // vertical plank seam (staggered per board)
   const kx = (board * 13 + 9) % 32, ky = board * 8 + 4;
   if ((x - kx) * (x - kx) + (y - ky) * (y - ky) < 3.2) { r -= 30; g -= 24; b -= 16; }
   return [r, g, b];
 });
+// blackened iron (avg ~55) with a 1 px top highlight row so the hooks recede behind the guns
 write('iron', (x, y) => {
-  const n = (hash(x, y, 21) - 0.5) * 14, s = (hash(Math.floor(x / 4), Math.floor(y / 4), 23) - 0.5) * 8;
-  const v = 62 + n + s;
+  const n = (hash(x, y, 21) - 0.5) * 10, s = (hash(Math.floor(x / 4), Math.floor(y / 4), 23) - 0.5) * 6;
+  let v = 52 + n + s;
+  if (y === 0) v += 26; else if (y === 31) v -= 10;
   return [v, v + 1, v + 4];
 });
+write('felt', (x, y) => { const n = (hash(x, y, 27) - 0.5) * 14; return [47 + n * 0.6, 74 + n, 47 + n * 0.6]; });   // #2f4a2f felt
 
 // ---------------------------------------------------------------- z-fight check (exit code 1 on any z-fight)
 const { spawnSync } = require('child_process');

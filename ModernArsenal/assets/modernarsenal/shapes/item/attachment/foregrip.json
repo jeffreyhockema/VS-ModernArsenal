@@ -298,7 +298,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       24.49,
       15.491,
@@ -307,7 +307,7 @@
      ]
     },
     "east": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       24.18,
       24.672,
@@ -316,7 +316,7 @@
      ]
     },
     "south": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       8.618,
       0.126,
@@ -325,7 +325,7 @@
      ]
     },
     "west": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       26.722,
       9.781,
@@ -334,7 +334,7 @@
      ]
     },
     "up": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       23.622,
       -7.254,
@@ -343,7 +343,7 @@
      ]
     },
     "down": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       17.391,
       23.777,
@@ -436,7 +436,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       2.852,
       12.872,
@@ -445,7 +445,7 @@
      ]
     },
     "east": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       25.482,
       18.488,
@@ -454,7 +454,7 @@
      ]
     },
     "south": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       17.98,
       29.026,
@@ -463,7 +463,7 @@
      ]
     },
     "west": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       28.024,
       3.597,
@@ -472,7 +472,7 @@
      ]
     },
     "up": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       21.204,
       -7.223,
@@ -481,7 +481,7 @@
      ]
     },
     "down": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
       18.693,
       17.67,
@@ -563,68 +563,68 @@
   {
    "name": "grip4",
    "from": [
-    -0.5,
+    -0.45,
     -3,
-    -0.5
+    -0.45
    ],
    "to": [
-    0.5,
+    0.45,
     -2.55,
-    0.5
+    0.45
    ],
    "faces": {
     "north": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
-      12.214,
+      12.253,
       -30.919,
-      13.214,
+      13.153,
       -30.469
      ]
     },
     "east": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
-      26.784,
+      26.87,
       12.305,
-      27.784,
+      27.77,
       12.755
      ]
     },
     "south": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
-      27.342,
+      27.43,
       -14.765,
-      28.342,
+      28.33,
       -14.315
      ]
     },
     "west": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
-      29.326,
+      29.421,
       28.931,
-      30.326,
+      30.321,
       29.381
      ]
     },
     "up": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
-      18.786,
-      -7.161,
-      19.786,
-      -6.161
+      18.847,
+      -7.184,
+      19.747,
+      -6.284
      ]
     },
     "down": {
-     "texture": "#rubber-grip",
+     "texture": "#polymer-black",
      "uv": [
-      19.995,
-      11.594,
-      20.995,
-      12.594
+      20.06,
+      11.631,
+      20.96,
+      12.531
      ]
     }
    }
@@ -632,68 +632,68 @@
   {
    "name": "grip5",
    "from": [
-    -0.4,
+    -0.35,
     -3.4,
-    -0.4
+    -0.35
    ],
    "to": [
-    0.4,
+    0.35,
     -2.95,
-    0.4
+    0.35
    ],
    "faces": {
     "north": {
      "texture": "#rubber-grip",
      "uv": [
-      17.004,
+      17.059,
       -0.694,
-      17.804,
+      17.759,
       -0.244
      ]
     },
     "east": {
      "texture": "#rubber-grip",
      "uv": [
-      12.012,
+      12.051,
       9.213,
-      12.812,
+      12.751,
       9.663
      ]
     },
     "south": {
      "texture": "#rubber-grip",
      "uv": [
-      1.03,
+      1.033,
       -16.091,
-      1.83,
+      1.733,
       -15.641
      ]
     },
     "west": {
      "texture": "#rubber-grip",
      "uv": [
-      14.57,
+      14.617,
       25.839,
-      15.37,
+      15.317,
       26.289
      ]
     },
     "up": {
      "texture": "#rubber-grip",
      "uv": [
-      17.69,
-      -7.176,
-      18.49,
-      -6.376
+      17.747,
+      -7.199,
+      18.447,
+      -6.499
      ]
     },
     "down": {
      "texture": "#rubber-grip",
      "uv": [
-      5.179,
-      8.611,
-      5.979,
-      9.411
+      5.196,
+      8.639,
+      5.896,
+      9.339
      ]
     }
    }
@@ -771,7 +771,7 @@
    "name": "front_groove",
    "from": [
     0.45,
-    -2.97,
+    -3,
     -0.3
    ],
    "to": [

@@ -2,7 +2,7 @@
  "textureWidth": 32,
  "textureHeight": 32,
  "textures": {
-  "supp": "modernarsenal:item/attachment/suppressor",
+  "anodized": "modernarsenal:item/attachment/anodized",
   "knurl": "modernarsenal:item/attachment/knurl",
   "gunmetal": "modernarsenal:item/gun/mat/gunmetal",
   "glass-red": "modernarsenal:item/gun/mat/glass-red",
@@ -24,7 +24,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -33,7 +33,7 @@
      ]
     },
     "east": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -42,7 +42,7 @@
      ]
     },
     "south": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -51,7 +51,7 @@
      ]
     },
     "west": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -60,7 +60,7 @@
      ]
     },
     "up": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -69,7 +69,7 @@
      ]
     },
     "down": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -162,7 +162,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -171,7 +171,7 @@
      ]
     },
     "east": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -180,7 +180,7 @@
      ]
     },
     "south": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -189,7 +189,7 @@
      ]
     },
     "west": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -198,7 +198,7 @@
      ]
     },
     "up": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -207,7 +207,7 @@
      ]
     },
     "down": {
-     "texture": "#supp",
+     "texture": "#anodized",
      "uv": [
       0,
       0,
@@ -300,12 +300,12 @@
    ],
    "faces": {
     "north": {
-     "texture": "#glass-red",
+     "texture": "#anodized",
      "uv": [
-      6.827,
-      1.612,
-      6.927,
-      2.012
+      0,
+      0,
+      1,
+      2
      ]
     },
     "east": {
@@ -318,39 +318,39 @@
      ]
     },
     "south": {
-     "texture": "#glass-red",
+     "texture": "#anodized",
      "uv": [
-      22.394,
-      17.822,
-      22.494,
-      18.222
+      0,
+      0,
+      1,
+      2
      ]
     },
     "west": {
-     "texture": "#glass-red",
+     "texture": "#anodized",
      "uv": [
-      12.83,
-      -12.956,
-      13.23,
-      -12.556
+      0,
+      0,
+      2,
+      2
      ]
     },
     "up": {
-     "texture": "#glass-red",
+     "texture": "#anodized",
      "uv": [
-      1.595,
-      -11.66,
-      1.695,
-      -11.26
+      0,
+      0,
+      1,
+      2
      ]
     },
     "down": {
-     "texture": "#glass-red",
+     "texture": "#anodized",
      "uv": [
-      3.35,
-      -30.115,
-      3.45,
-      -29.715
+      0,
+      0,
+      1,
+      2
      ]
     }
    }
@@ -369,12 +369,12 @@
    ],
    "faces": {
     "north": {
-     "texture": "#glass-lens",
+     "texture": "#anodized",
      "uv": [
-      0.128,
-      25.567,
-      0.228,
-      25.767
+      0,
+      0,
+      1,
+      1
      ]
     },
     "east": {
@@ -387,39 +387,39 @@
      ]
     },
     "south": {
-     "texture": "#glass-lens",
+     "texture": "#anodized",
      "uv": [
-      15.695,
-      10.049,
-      15.795,
-      10.249
+      0,
+      0,
+      1,
+      1
      ]
     },
     "west": {
-     "texture": "#glass-lens",
+     "texture": "#anodized",
      "uv": [
-      9.906,
-      -11.925,
-      10.156,
-      -11.725
+      0,
+      0,
+      1.25,
+      1
      ]
     },
     "up": {
-     "texture": "#glass-lens",
+     "texture": "#anodized",
      "uv": [
-      22.075,
-      11.081,
-      22.175,
-      11.331
+      0,
+      0,
+      1,
+      1.25
      ]
     },
     "down": {
-     "texture": "#glass-lens",
+     "texture": "#anodized",
      "uv": [
-      0.351,
-      -29.178,
-      0.451,
-      -28.928
+      0,
+      0,
+      1,
+      1.25
      ]
     }
    }

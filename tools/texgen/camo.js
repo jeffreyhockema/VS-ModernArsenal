@@ -7,7 +7,8 @@
 //                                                               and knurling survive)
 //         textures/item/gun/camo/<finish>/<gun>.png            the gun's detail atlas with the polymer / wood / paint / receiver
 //                                                               regions recoloured (regions found by camo-regions.js)
-// Patterns are drawn at the palette density (64 px tile = 32 shape-UV units). Deterministic.
+// Patterns are drawn at the palette density (64 px tile = 32 shape-UV units); on gun detail atlases they are resampled per region so the
+// blobs have the same world size whatever the region's texel density (camo-regions.js gives each region's uvPerU). Deterministic.
 
 const fs = require('fs');
 const path = require('path');
@@ -19,6 +20,7 @@ const AS = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'moder
 const MAT_DIR = path.join(AS, 'textures', 'item', 'gun', 'mat');
 const OUT = path.join(AS, 'textures', 'item', 'gun', 'camo');
 const T = 64;
+const TARGET_PX_PER_U = 2;   // palette density: the patterns are authored for 2 texels per model unit
 
 // ---------------------------------------------------------------- periodic noise (seamless on the 64 px torus)
 const hash = (i, j, s) => {
@@ -76,12 +78,13 @@ const P = {
     if (sp > 0.97) c = '#a9b86a'; else if (sp < 0.025) c = '#2a2214';
     return hx(c);
   },
-  rustred: (x, y) => {
+  rustred: (x, y, mat) => {
     const [wx, wy] = warp(x, y, 5, 5);
     const n = fbm(wx, wy, 5, 5, 31), pit = vnoise(x, y, 24, 24, 33), sp = hash(x, y, 35);
     let c = n < 0.3 ? '#43190c' : n < 0.5 ? '#7a3418' : n < 0.68 ? '#9d4a1f' : '#c0662a';
     if (pit > 0.82) c = '#2c1109';
-    if (sp > 0.992) c = '#5fe0d0'; else if (sp > 0.985) c = '#2f8f86';   // rare temporal shimmer
+    // rare temporal shimmer: metal / polymer only (cyan flecks on wood grain read as texture corruption), a quarter as dense as before
+    if (!/^wood/.test(mat || '')) { if (sp > 0.998) c = '#5fe0d0'; else if (sp > 0.9963) c = '#2f8f86'; }
     return hx(c);
   },
   cerakote: (x, y) => {
@@ -90,14 +93,16 @@ const P = {
     return [v, v + 0.5, v + 2];
   },
   // brushed gold: long horizontal streaks in three golds with a slow sheen
-  gilded: (x, y) => {
+  gilded: (x, y, mat) => {
     const streak = vnoise(x * 0.25, y, 4, 64, 51) * 0.6 + vnoise(x * 0.5, y, 8, 32, 52) * 0.4;
     const sheen = vnoise(x, y, 2, 2, 53);
     const k = streak * 0.7 + sheen * 0.3;
-    const lo = hx('#9a7421'), mid = hx('#d4a93a'), hi = hx('#f3d97a');
+    const lo = hx('#8a6420'), mid = hx('#c99f3c'), hi = hx('#f0d578');   // base gold desaturated ~15 %
     const t = Math.max(0, Math.min(1, k));
     const a = t < 0.5 ? lo : mid, b = t < 0.5 ? mid : hi, u = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
-    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    const c = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    const l = lum(c[0], c[1], c[2]);
+    return c.map((v) => l + (v - l) * 0.85);
   },
 };
 
@@ -112,9 +117,17 @@ function loadMat(name) {
   return (matCache[name] = { png, avg: Math.max(1, s / Math.max(1, n)) });
 }
 // pattern colour modulated by how much brighter/darker the original pixel is than its material's mean
-function recolor(finish, matAvg, x, y, r, g, b) {
-  const base = P[finish](mod(x, T), mod(y, T));
-  const k = Math.max(0.55, Math.min(1.5, lum(r, g, b) / matAvg));
+// (px, py) = pattern coordinates (default: the pixel itself); mat = palette material name
+function recolor(finish, matAvg, x, y, r, g, b, mat, px = x, py = y) {
+  const base = P[finish](mod(px, T), mod(py, T), mat);
+  const ratio = lum(r, g, b) / matAvg;
+  if (finish === 'gilded') {
+    // metal value ramp: steeper curve and a wider range so edges and highlights flash, plus a brushed streak along x
+    const kk = Math.pow(Math.max(0.35, Math.min(1.8, ratio)), 1.6);
+    const brush = (hash(0, Math.floor(py), 77) - 0.5) * 16;
+    return [clamp(base[0] * kk + brush), clamp(base[1] * kk + brush * 0.9), clamp(base[2] * kk + brush * 0.6)];
+  }
+  const k = Math.max(0.55, Math.min(1.5, ratio));
   const kk = Math.pow(k, 0.85);
   return [clamp(base[0] * kk), clamp(base[1] * kk), clamp(base[2] * kk)];
 }
@@ -131,7 +144,7 @@ for (const F of FINISHES) {
     const m = loadMat(mat), src = m.png, out = Buffer.alloc(src.w * src.h * 4);
     for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
       const o = (y * src.w + x) * 4;
-      const c = recolor(F.id, m.avg, x, y, src.data[o], src.data[o + 1], src.data[o + 2]);
+      const c = recolor(F.id, m.avg, x, y, src.data[o], src.data[o + 1], src.data[o + 2], mat);
       out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = src.data[o + 3];
     }
     fs.writeFileSync(path.join(dir, 'mat-' + mat + '.png'), encodePng(src.w, src.h, out));
@@ -145,14 +158,19 @@ for (const F of FINISHES) {
     const scale = atlas.w / uvSize;
     const out = Buffer.from(atlas.data);
     let changed = 0;
-    for (const r of regs) {
+    for (let ri = 0; ri < regs.length; ri++) {
+      const r = regs[ri];
       if (!F.mats.includes(r.mat)) continue;
+      if (r.size && r.size[0] < 0.5 && r.size[1] < 0.5) continue;   // tiny parts (sights, levers) keep their own colour
       const m = loadMat(r.mat);
+      // same pattern size in the world on every face: sample at TARGET_PX_PER_U regardless of the region's texel density, with a per-region offset
+      const pxPerU = r.uvPerU ? r.uvPerU * scale : null, sc = pxPerU ? TARGET_PX_PER_U / pxPerU : 1;
+      const ox = hash(ri, 1, 91) * T, oy = hash(ri, 2, 92) * T;
       const x0 = Math.floor(r.uv[0] * scale), y0 = Math.floor(r.uv[1] * scale), x1 = Math.ceil(r.uv[2] * scale), y1 = Math.ceil(r.uv[3] * scale);
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         const o = (y * atlas.w + x) * 4;
         if (atlas.data[o + 3] === 0) continue;
-        const c = recolor(F.id, m.avg, x, y, atlas.data[o], atlas.data[o + 1], atlas.data[o + 2]);
+        const c = recolor(F.id, m.avg, x, y, atlas.data[o], atlas.data[o + 1], atlas.data[o + 2], r.mat, (x - x0) * sc + ox, (y - y0) * sc + oy);
         out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2];
         changed++;
       }

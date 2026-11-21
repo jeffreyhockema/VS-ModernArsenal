@@ -2,9 +2,9 @@
  "textureWidth": 32,
  "textureHeight": 32,
  "textures": {
-  "steel-worn": "modernarsenal:item/gun/mat/steel-worn",
+  "gunmetal": "modernarsenal:item/gun/mat/gunmetal",
   "black-paint": "modernarsenal:item/gun/mat/black-paint",
-  "gunmetal": "modernarsenal:item/gun/mat/gunmetal"
+  "steel-worn": "modernarsenal:item/gun/mat/steel-worn"
  },
  "elements": [
   {
@@ -21,7 +21,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       17.732,
       1.897,
@@ -30,7 +30,7 @@
      ]
     },
     "east": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       11.89,
       -19.842,
@@ -39,7 +39,7 @@
      ]
     },
     "south": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       4.42,
       17.82,
@@ -48,7 +48,7 @@
      ]
     },
     "west": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       14.483,
       -3.452,
@@ -57,7 +57,7 @@
      ]
     },
     "up": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       25.116,
       29.282,
@@ -66,7 +66,7 @@
      ]
     },
     "down": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       4.082,
       -20.681,
@@ -90,7 +90,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       17.903,
       3.004,
@@ -99,7 +99,7 @@
      ]
     },
     "east": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       20.246,
       -10.467,
@@ -108,7 +108,7 @@
      ]
     },
     "south": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       4.561,
       19.195,
@@ -117,7 +117,7 @@
      ]
     },
     "west": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       22.796,
       -25.424,
@@ -126,7 +126,7 @@
      ]
     },
     "up": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       16.913,
       -25.253,
@@ -135,7 +135,7 @@
      ]
     },
     "down": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       11.258,
       -10.792,
@@ -159,7 +159,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       21.889,
       1.663,
@@ -168,7 +168,7 @@
      ]
     },
     "east": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       5.396,
       -13.458,
@@ -177,7 +177,7 @@
      ]
     },
     "south": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       8.515,
       17.724,
@@ -186,7 +186,7 @@
      ]
     },
     "west": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       7.968,
       -28.296,
@@ -195,7 +195,7 @@
      ]
     },
     "up": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       15.933,
       -25.441,
@@ -204,7 +204,7 @@
      ]
     },
     "down": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       24.892,
       -13.96,

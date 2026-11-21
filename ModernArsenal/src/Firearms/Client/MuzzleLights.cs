@@ -54,9 +54,9 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>Starts a flash light at <paramref name="pos"/> (world). big = sniper / shotgun / LMG / launcher.</summary>
-        public void Flash(Vec3d pos, bool big)
+        public void Flash(Vec3d pos, bool big, float intensity = 1f)
         {
-            if (!Enabled || pos == null) return;
+            if (!Enabled || pos == null || intensity <= 0.001f) return;
             try
             {
                 Light l = lights[0];
@@ -66,7 +66,7 @@ namespace ModernArsenal.Firearms.Client
                     if (lights[i].Born < l.Born) l = lights[i];
                 }
                 l.Pos.Set(pos.X, pos.Y, pos.Z);
-                l.Range = big ? 9f : 6.5f;
+                l.Range = (big ? 9f : 6.5f) * (0.3f + 0.7f * intensity);
                 l.Born = time;
                 SetColor(l, 1f);
                 if (!l.Added) { capi.Render.AddPointLight(l); l.Added = true; }

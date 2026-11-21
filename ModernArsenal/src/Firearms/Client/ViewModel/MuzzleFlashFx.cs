@@ -50,20 +50,23 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         }
 
         /// <summary>A local shot: start a flash at the view-model muzzle (no-op when the view model is not drawn).</summary>
-        public static void Trigger(bool big) => instance?.Start(big);
+        public static void Trigger(bool big, float intensity = 1f) => instance?.Start(big, intensity);
 
         /// <summary>True when the sprite will draw the local first-person flash (the particle flash is skipped then).</summary>
         public static bool Handles => Enabled && instance != null && instance.fc.ViewModelActive && !instance.fc.HideHeldGun;
 
-        private void Start(bool big)
+        private float intensity = 1f;
+
+        private void Start(bool big, float inten)
         {
-            if (!Enabled) return;
+            if (!Enabled || inten <= 0.001f) return;
+            intensity = inten;
             age = 0;
             shown = 0;
             variant = rand.Next(2);
             roll = (float)(rand.NextDouble() * Math.PI * 2);
             float j = 0.85f + (float)rand.NextDouble() * 0.3f;
-            size = (big ? 0.22f : 0.16f) * j;
+            size = (big ? 0.22f : 0.16f) * j * (0.4f + 0.6f * inten);   // MuzzleFlashIntensity
             length = (big ? 0.46f : 0.34f) * j;
             life = big ? 0.065f : 0.05f;
         }
@@ -106,7 +109,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     prog.Uniform("depthOffset", -0.3f - GameMath.Max(0f, capi.Settings.Int["fieldOfView"] / 90f - 1f) / 2f);
                     prog.Uniform("ssaoAttn", 0f);
                 }
-                tint.Set(k, k, k, k);
+                float ki = k * intensity;
+                tint.Set(ki, ki, ki, ki);
                 prog.Uniform("rgbaTint", tint);
                 prog.Uniform("rgbaAmbientIn", ambient);
                 prog.Uniform("rgbaLightIn", white);

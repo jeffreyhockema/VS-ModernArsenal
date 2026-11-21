@@ -436,12 +436,12 @@
    ],
    "faces": {
     "north": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      12.422,
+      0.624,
+      12.572,
+      2.924
      ]
     },
     "east": {
@@ -454,39 +454,39 @@
      ]
     },
     "south": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      27.964,
+      15.86,
+      28.114,
+      18.16
      ]
     },
     "west": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      17.761,
+      -12.355,
+      20.061,
+      -10.055
      ]
     },
     "up": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      27.837,
+      16.602,
+      27.987,
+      18.902
      ]
     },
     "down": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      9.459,
+      -28.482,
+      9.609,
+      -26.182
      ]
     }
    }
@@ -712,30 +712,30 @@
    ],
    "faces": {
     "north": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      21.15,
+      -22.106,
+      21.25,
+      -20.306
      ]
     },
     "east": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      9.755,
+      10.117,
+      11.555,
+      11.917
      ]
     },
     "south": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      4.817,
+      -6.614,
+      4.917,
+      -4.814
      ]
     },
     "west": {
@@ -748,21 +748,21 @@
      ]
     },
     "up": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      31.422,
+      29.143,
+      31.522,
+      30.943
      ]
     },
     "down": {
-     "texture": "#lens",
+     "texture": "#black-paint",
      "uv": [
-      0,
-      0,
-      32,
-      32
+      3.318,
+      9.634,
+      3.418,
+      11.434
      ]
     }
    }

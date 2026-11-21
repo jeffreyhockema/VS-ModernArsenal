@@ -12,13 +12,20 @@ const TD = {
   fibre: { p: 'modernarsenal:item/attachment/fibre', m: 's' }, turret: { p: 'modernarsenal:item/attachment/turret', m: 't', k: 8 },
   knurl: { p: 'modernarsenal:item/attachment/knurl', m: 't', k: 8 }, supp: { p: 'modernarsenal:item/attachment/suppressor', m: 't', k: 5 },
   case: { p: 'modernarsenal:item/ammo/case', m: 's' }, jacket: { p: 'modernarsenal:item/ammo/jacket', m: 's' }, leadj: { p: 'modernarsenal:item/ammo/lead', m: 's' },
-  headstamp: { p: 'modernarsenal:item/ammo/headstamp', m: 's' }, shell: { p: 'modernarsenal:item/ammo/shell', m: 's' }, shellbase: { p: 'modernarsenal:item/ammo/shellbase', m: 's' },
+  headstamp: { p: 'modernarsenal:item/ammo/headstamp', m: 's' }, shell: { p: 'modernarsenal:item/ammo/shell', m: 't', k: 8 }, shellbase: { p: 'modernarsenal:item/ammo/shellbase', m: 't', k: 8 },
   frag: { p: 'modernarsenal:item/grenade/frag', m: 't', k: 6 }, flash: { p: 'modernarsenal:item/grenade/flash', m: 't', k: 6 }, metalx: { p: 'modernarsenal:item/grenade/metal', m: 's' },
   warhead: { p: 'modernarsenal:item/misc/warhead', m: 't', k: 5 }, band: { p: 'modernarsenal:item/misc/band', m: 's' }, cloth: { p: 'modernarsenal:item/misc/cloth', m: 't', k: 6 },
-  detail: { p: 'modernarsenal:block/gunsmithbench/detail', m: 's' }
+  detail: { p: 'modernarsenal:block/gunsmithbench/detail', m: 's' },
+  lensclear: { p: 'modernarsenal:item/attachment/lensclear', m: 's' }, anodized: { p: 'modernarsenal:item/attachment/anodized', m: 't', k: 5 },
+  shellcrimp: { p: 'modernarsenal:item/ammo/shellcrimp', m: 's' }, flashhole: { p: 'modernarsenal:item/grenade/hole', m: 's' },
+  leathermat: { p: 'modernarsenal:item/misc/leathermat', m: 's' }, traylabel: { p: 'modernarsenal:item/ammo/traylabel', m: 's' }
 };
+for (const f of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga']) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
+// every optic's glass: only the face pointing out of the optic carries the lens texture, the other 5 faces take the housing material
+const LENS_TEX = new Set(['lens', 'lensclear', 'reddotlens', 'glass-lens', 'glass-red']);
+const LENS_OUT = [[/^lens_(front|red)$|^emitter/, 'east'], [/^lens_rear$/, 'west']];
 class Shape {
-  constructor(size, bench) { this.size = size; this.bench = bench; this.els = []; this.tex = {}; this.sx = 0; this.sy = 0; this.sz = 0; this.map = {}; this.nameMap = []; }
+  constructor(size, bench) { this.size = size; this.bench = bench; this.els = []; this.tex = {}; this.sx = 0; this.sy = 0; this.sz = 0; this.map = {}; this.nameMap = []; this.housing = 'black-paint'; }
   box(name, f, t, tex, rot) {
     const off = [this.sx, this.sy, this.sz];
     const from = [0, 1, 2].map(i => Math.min(f[i], t[i]) + off[i]);
@@ -26,21 +33,28 @@ class Shape {
     for (const [re, to2] of this.nameMap) if (re.test(name)) { tex = to2; break; }
     if (this.map[tex]) tex = this.map[tex];
     this.tex[tex] = true;
+    let lensOut = null, housing = null;
+    if (LENS_TEX.has(tex)) {
+      for (const [re, face] of LENS_OUT) if (re.test(name)) { lensOut = face; break; }
+      if (lensOut) { housing = this.map[this.housing] || this.housing; this.tex[housing] = true; }
+    }
     const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     const dims = { north: [d[0], d[1]], south: [d[0], d[1]], east: [d[2], d[1]], west: [d[2], d[1]], up: [d[0], d[2]], down: [d[0], d[2]] };
     const faces = {};
-    const S = this.size, td = TD[tex];
+    const S = this.size;
     for (const k of FACES) {
       let [w, h] = dims[k]; let uv;
+      let ftex = tex, td = TD[tex];
+      if (lensOut && k !== lensOut) { ftex = housing; td = TD[housing]; }
       if (td && td.m === 's') uv = [0, 0, S, S];
       else if (td) { const kk = td.k; w = Math.min(Math.max(w * kk, 1), S); h = Math.min(Math.max(h * kk, 1), S); uv = [0, 0, w, h]; }
       else {
         w = Math.min(Math.max(w, 0.1), S); h = Math.min(Math.max(h, 0.1), S);
         let ox = 0, oy = 0;
-        if (!this.bench) { const hh = this.hash(name + k); ox = (hh % 1000) / 1000 * (S - w); oy = ((hh >> 10) % 1000) / 1000 * (S - h); }
+        { const hh = this.hash(name + k); ox = (hh % 1000) / 1000 * (S - w); oy = ((hh >> 10) % 1000) / 1000 * (S - h); }   // hashed UV offset on every shape, bench included (no repeated streak on every leg)
         uv = [ox, oy, ox + w, oy + h];
       }
-      faces[k] = { texture: '#' + tex, uv: uv.map(r3) };
+      faces[k] = { texture: '#' + ftex, uv: uv.map(r3) };
     }
     const el = { name, from: from.map(r3), to: to.map(r3), faces };
     if (rot) {
@@ -105,13 +119,14 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
 
 // ===== ATTACHMENTS (real sizes at 32 u = 1 m; mount origins: optics bottom-centre, suppressor rear-centre, foregrip/laser/extmag top-centre) =====
 { // red dot (Aimpoint/EOTech class): 2.5 u long (8 cm), 1.75 u tall incl. mount, 1.25 u wide; lens axis y=1.1
-  const s = S(); s.map = { 'black-paint': 'supp' };
+  const s = S(); s.map = { 'black-paint': 'anodized' }; s.nameMap.unshift([/^lens_rear$/, 'lensclear']);
   s.box('base', [-1.25, 0, -0.75], [1.25, 0.5, 0.75], 'black-paint');
   s.box('base_notch', [-0.75, 0, -0.85], [0.75, 0.4, 0.85], 'black-paint');
   s.cyl('z', 'clamp_knob', [-0.5, 0.25, 0.7], 0.6, 0.35, 'knurl');
   s.box('clamp_lever', [-0.75, 0.0, 0.7], [-0.25, 0.25, 1.2], 'gunmetal');
   s.box('body', [-1.25, 0.5, -0.5], [0.75, 1.5, 0.5], 'black-paint');
-  s.box('hood_top', [0.25, 1.25, -0.6], [1.25, 1.75, 0.6], 'black-paint');
+  s.box('hood_top', [0.25, 1.25, -0.6], [1.25, 1.55, 0.6], 'black-paint');
+  s.box('hood_top_b', [0.25, 1.55, -0.45], [1.25, 1.75, 0.45], 'black-paint');
   s.box('hood_l', [0.5, 0.5, -0.6], [1.25, 1.5, -0.4], 'black-paint');
   s.box('hood_r', [0.5, 0.5, 0.4], [1.25, 1.5, 0.6], 'black-paint');
   s.box('lens_red', [0.75, 0.65, -0.4], [0.85, 1.35, 0.4], 'glass-red');
@@ -125,7 +140,7 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   save('item/attachment/reddot', s);
 }
 { // ACOG TA31: 4.75 u long (15 cm), 46 mm objective; lens axis y=1.25
-  const s = S(); s.map = { 'black-paint': 'supp' };
+  const s = S(); s.map = { 'black-paint': 'anodized' };
   s.box('mount_base', [-2.0, 0, -0.6], [2.0, 0.5, 0.6], 'black-paint');
   s.box('mount_notch', [-1.0, 0, -0.75], [1.0, 0.4, 0.75], 'black-paint');
   s.cyl('z', 'clamp_knob', [-1.5, 0.25, 0.55], 0.55, 0.3, 'knurl');
@@ -139,7 +154,7 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.cyl('x', 'eyepiece', [-2.4, 1.25, 0], 0.7, 0.6, 'rubber-grip');
   s.cyl('x', 'eyepiece_step', [-1.9, 1.25, 0], 0.4, 0.68, 'black-paint');
   s.cyl('x', 'lens_rear', [-2.45, 1.25, 0], 0.06, 0.42, 'glass-lens', true);
-  s.box('top_housing', [-1.5, 1.65, -0.35], [1.25, 2.0, 0.35], 'black-paint');
+  s.box('top_housing', [-1.5, 1.65, -0.3], [1.25, 2.0, 0.3], 'black-paint');
   s.box('fibre', [-1.25, 1.95, -0.2], [1.0, 2.15, 0.2], 'fibre');
   s.box('fibre_cap', [1.0, 1.7, -0.25], [1.4, 2.1, 0.25], 'fibre');
   s.cyl('y', 'turret_top', [-0.25, 1.65, 0], 0.6, 0.3, 'gunmetal');
@@ -149,10 +164,10 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   save('item/attachment/acog', s);
 }
 { // long-range scope: 10.5 u (33 cm), 30 mm tube (r 0.5), objective r 0.8, ocular r 0.65; axis y=1.5
-  const s = S(); s.map = { 'black-paint': 'supp' };
+  const s = S(); s.map = { 'black-paint': 'anodized' };
   s.box('base_rail', [-3.25, 0, -0.7], [3.25, 0.5, 0.7], 'black-paint');
-  s.box('ring_a', [-3.25, 0, -0.75], [-2.25, 2.25, 0.75], 'black-paint');
-  s.box('ring_b', [2.25, 0, -0.75], [3.25, 2.25, 0.75], 'black-paint');
+  s.box('ring_a', [-3.0, 0, -0.75], [-2.25, 2.25, 0.75], 'black-paint');
+  s.box('ring_b', [2.25, 0, -0.75], [3.0, 2.25, 0.75], 'black-paint');
   s.cyl('z', 'ring_a_screw', [-2.75, 0.9, 0.7], 0.35, 0.22, 'knurl');
   s.cyl('z', 'ring_b_screw', [2.75, 0.9, 0.7], 0.35, 0.22, 'knurl');
   s.cyl('x', 'tube', [-3.6, 1.5, 0], 7.0, 0.5, 'black-paint');
@@ -170,6 +185,7 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.cyl('z', 'turret_wind', [0.25, 1.5, 0.4], 0.6, 0.35, 'gunmetal');
   s.cyl('z', 'turret_wind_cap', [0.25, 1.5, 1.0], 0.25, 0.3, 'knurl');
   s.cyl('z', 'parallax', [1.25, 1.5, -1.0], 0.6, 0.3, 'gunmetal');
+  s.cyl('z', 'parallax_cap', [1.25, 1.5, -1.25], 0.25, 0.33, 'knurl');
   save('item/attachment/scope', s);
 }
 { // suppressor: rear-centre, +X; 5 u long (16 cm), 1.2 u diameter
@@ -193,14 +209,14 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.cyl('z', 'clamp_knob', [0, -0.25, 0.5], 0.5, 0.3, 'knurl');
   s.box('clamp_foot', [-0.6, -0.65, -0.45], [0.6, -0.4, 0.45], 'black-paint');
   s.box('neck', [-0.4, -1.0, -0.4], [0.4, -0.55, 0.4], 'polymer-black');
-  const w = [0.5, 0.4, 0.5, 0.4, 0.5, 0.4];
-  w.forEach((h, i) => s.box('grip' + i, [-h, -1.0 - (i + 1) * 0.4, -h], [h, -1.0 - i * 0.4 + 0.05, h], 'rubber-grip'));
+  const w = [0.5, 0.4, 0.5, 0.4, 0.45, 0.35];   // wide rings polymer, narrow rings dark rubber: finger grooves read as shadow, not stripes
+  w.forEach((h, i) => s.box('grip' + i, [-h, -1.0 - (i + 1) * 0.4, -h], [h, -1.0 - i * 0.4 + 0.05, h], i % 2 === 0 ? 'polymer-black' : 'rubber-grip'));
   s.box('cap', [-0.55, -3.7, -0.55], [0.55, -3.35, 0.55], 'polymer-black');
   s.box('front_groove', [0.45, -3.0, -0.3], [0.6, -1.2, 0.3], 'polymer-black');
   save('item/attachment/foregrip', s);
 }
 { // laser / light module: top-centre, -Y; 2 u (6 cm) long, 1.5 u tall incl. clamp
-  const s = S(); s.map = { 'black-paint': 'supp' };
+  const s = S(); s.map = { 'black-paint': 'anodized' };
   s.box('clamp', [-0.9, -0.5, -0.55], [0.9, 0, 0.55], 'black-paint');
   s.cyl('z', 'clamp_knob', [0.25, -0.25, 0.5], 0.5, 0.25, 'knurl');
   s.box('body', [-1.0, -1.5, -0.45], [1.0, -0.4, 0.45], 'black-paint');
@@ -215,13 +231,13 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
 { // generic extended magazine: top-centre, -Y; flush solid top face at y=0 (2.2 x 1.3 u), 7.5 u long
   const s = S();
   s.box('lips', [-1.1, -0.5, -0.65], [1.1, 0, 0.65], 'black-paint');
-  s.box('body_a', [-1.1, -3.0, -0.65], [1.1, -0.4, 0.65], 'polymer-black');
-  s.box('body_b', [-1.0, -5.2, -0.65], [1.2, -2.8, 0.65], 'polymer-black');
-  s.box('body_c', [-0.9, -7.0, -0.65], [1.3, -5.0, 0.65], 'polymer-black');
-  for (let i = 0; i < 5; i++) s.box('rib' + i, [-1.1 + i * 0.1 - 0.05, -1.0 - i * 1.2, 0.6], [1.1 + i * 0.1, -1.25 - i * 1.2, 0.75], 'rubber-grip');
+  s.map = { 'black-paint': 'anodized' };
+  s.box('body', [-1.1, -6.9, -0.65], [1.1, -0.4, 0.65], 'polymer-black');   // one straight body (no stair steps)
+  for (let i = 0; i < 5; i++) { s.box('rib' + i, [-1.05, -1.0 - i * 1.2, 0.6], [1.05, -1.25 - i * 1.2, 0.75], 'black-paint'); s.box('ribb' + i, [-1.05, -1.0 - i * 1.2, -0.75], [1.05, -1.25 - i * 1.2, -0.6], 'black-paint'); }
   s.box('window', [-0.3, -5.5, 0.6], [0.5, -3.5, 0.7], 'black-paint');
-  s.box('floorplate', [-1.0, -7.5, -0.75], [1.5, -6.9, 0.75], 'aluminum');
-  s.box('floor_tab', [0.9, -7.9, -0.45], [1.5, -7.2, 0.45], 'aluminum');
+  s.box('window_rounds', [-0.2, -5.3, 0.7], [0.4, -3.7, 0.75], 'brass');
+  s.box('floorplate', [-1.0, -7.5, -0.75], [1.5, -6.9, 0.75], 'gunmetal');
+  s.box('floor_tab', [0.9, -7.9, -0.45], [1.5, -7.2, 0.45], 'gunmetal');
   s.box('clip_link', [-0.3, -0.4, 0.5], [0.3, 0, 0.8], 'steel-worn');
   save('item/attachment/extmag', s);
 }
@@ -245,19 +261,22 @@ function cartridge(s, name, cx, cz, p) {
   s.cyl('y', name + '_nose1', [cx, by + body, cz], BL * 0.25, BD / 2 * 0.78, J(p.btex), true);
   s.cyl('y', name + '_nose2', [cx, by + body + BL * 0.25, cz], BL * 0.2, BD / 2 * 0.5, J(p.ntex), true);
 }
-function tray(s, W, Dp, wallH) {
+function tray(s, W, Dp, wallH, file) {
+  if (file) s.map = { cardboard: 'tray-' + file };
   s.box('tray_floor', [-W / 2 - 0.12, -0.35, -Dp / 2 - 0.12], [W / 2 + 0.12, -0.04, Dp / 2 + 0.12], 'cardboard');
   s.box('tray_front', [-W / 2 - 0.12, -0.04, -Dp / 2 - 0.12], [W / 2 + 0.12, wallH, -Dp / 2 - 0.02], 'cardboard');
   s.box('tray_back', [-W / 2 - 0.12, -0.04, Dp / 2 + 0.02], [W / 2 + 0.12, wallH, Dp / 2 + 0.12], 'cardboard');
   s.box('tray_left', [-W / 2 - 0.12, -0.04, -Dp / 2 - 0.02], [-W / 2 - 0.02, wallH, Dp / 2 + 0.02], 'cardboard');
   s.box('tray_right', [W / 2 + 0.02, -0.04, -Dp / 2 - 0.02], [W / 2 + 0.12, wallH, Dp / 2 + 0.02], 'cardboard');
+  const ly = wallH * 0.2, lh = Math.min(0.25, wallH * 0.6);   // white label strip on the front wall
+  s.box('label_strip', [-W / 2 + 0.08, ly, -Dp / 2 - 0.17], [W / 2 - 0.08, ly + lh, -Dp / 2 - 0.12], 'traylabel');
 }
 // neat cardboard tray holding a cols x rows grid of standing cartridges
 function cluster(file, cols, rows, p) {
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
   const pitch = mm(p.rim || p.dia) * 1.12 + 0.03;
   const W = cols * pitch, Dp = rows * pitch;
-  tray(s, W, Dp, Math.min(mm(p.len) * 0.45, 0.9));
+  tray(s, W, Dp, Math.min(mm(p.len) * 0.45, 0.9), file);
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++)
     cartridge(s, 'c' + i + '_' + j, -W / 2 + pitch * (i + 0.5), -Dp / 2 + pitch * (j + 0.5), p);
   save('item/ammo/' + file, s);
@@ -273,13 +292,13 @@ cluster('50bmg', 3, 2, rifle(99, 20.4, 38, 12.9, 18, 'copper', 'orange-tip'));
 { // 12ga shells
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
   const cols = 3, rows = 2, pitch = 0.95, W = cols * pitch, Dp = rows * pitch;
-  tray(s, W, Dp, 0.7);
+  tray(s, W, Dp, 0.7, '12ga');
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
     const cx = -W / 2 + pitch * (i + 0.5), cz = -Dp / 2 + pitch * (j + 0.5), r = 0.4, n = 's' + i + '_' + j;
     s.box(n + '_stamp', [cx - 0.42, -0.04, cz - 0.42], [cx + 0.42, 0, cz + 0.42], 'headstamp');
-    s.cyl('y', n + '_base', [cx, 0, cz], 0.55, r * 1.05, 'shellbase', true);
-    s.cyl('y', n + '_hull', [cx, 0.55, cz], 1.55, r, 'shell', true);
-    s.cyl('y', n + '_crimp', [cx, 2.1, cz], 0.12, r * 0.88, 'shell', true);
+    s.cyl('y', n + '_base', [cx, 0, cz], 0.55, r * 1.05, 'shellbase');
+    s.cyl('y', n + '_hull', [cx, 0.55, cz], 1.55, r, 'shell');
+    s.cyl('y', n + '_crimp', [cx, 2.1, cz], 0.12, r * 0.8, 'shellcrimp', true);
   }
   save('item/ammo/12ga', s);
 }
@@ -294,10 +313,10 @@ function rocket(s) {
   s.cyl('x', 'booster_band', [-5.2, 0, 0], 0.5, 1.0, 'black-paint');
   s.cyl('x', 'stem', [-4, 0, 0], 4, 0.7, 'steel-worn');
   s.cyl('x', 'collar', [0, 0, 0], 0.8, 1.05, 'black-paint');
-  s.box('fin_up', [-15, 0.5, -0.12], [-8, 3.3, 0.12], 'steel-worn');
-  s.box('fin_down', [-15, -3.3, -0.12], [-8, -0.5, 0.12], 'steel-worn');
-  s.box('fin_front', [-15, -0.12, 0.5], [-8, 0.12, 3.3], 'steel-worn');
-  s.box('fin_back', [-15, -0.12, -3.3], [-8, 0.12, -0.5], 'steel-worn');
+  s.box('fin_up', [-15, 0.5, -0.12], [-8, 3.3, 0.12], 'black-paint');
+  s.box('fin_down', [-15, -3.3, -0.12], [-8, -0.5, 0.12], 'black-paint');
+  s.box('fin_front', [-15, -0.12, 0.5], [-8, 0.12, 3.3], 'black-paint');
+  s.box('fin_back', [-15, -0.12, -3.3], [-8, 0.12, -0.5], 'black-paint');
   s.cyl('x', 'fin_ring', [-9.2, 0, 0], 0.4, 1.0, 'black-paint');
   s.cyl('x', 'warhead_base', [0.8, 0, 0], 2.6, 1.65, 'warhead-olive');
   s.cyl('x', 'warhead_mid', [3.4, 0, 0], 3.2, 2.0, 'warhead-olive');
@@ -341,7 +360,7 @@ function pinRing(s, x, y, z, tex) {
 { // M84 flash
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 5.5;
   s.map = { gunmetal: 'flash', 'steel-worn': 'metalx' };
-  const T = 'black-paint';
+  const T = 'black-paint', HOLE = 'flashhole';
   s.cyl('y', 'body', [0, 0, 0], 3.2, 0.78, 'gunmetal');
   s.cyl('y', 'cap_bot', [0, -0.15, 0], 0.15, 0.82, T);
   s.cyl('y', 'cap_top', [0, 3.2, 0], 0.35, 0.82, T);
@@ -353,12 +372,12 @@ function pinRing(s, x, y, z, tex) {
   s.box('pin', [-0.1, 3.9, -1.0], [0.3, 4.1, -0.1], 'steel-worn');
   pinRing(s, 0.2, 3.95, -1.0, 'steel-worn');
   [0.45, 1.35, 2.25].forEach((y, i) => {
-    s.box('hole_s' + i, [-0.25, y, -0.8], [0.25, y + 0.4, -0.7], T);
-    s.box('hole_n' + i, [-0.25, y, 0.7], [0.25, y + 0.4, 0.8], T);
-    s.box('hole_e' + i, [0.7, y, -0.25], [0.8, y + 0.4, 0.25], T);
-    s.box('hole_w' + i, [-0.8, y, -0.25], [-0.7, y + 0.4, 0.25], T);
+    s.box('hole_s' + i, [-0.25, y, -0.8], [0.25, y + 0.4, -0.7], HOLE);
+    s.box('hole_n' + i, [-0.25, y, 0.7], [0.25, y + 0.4, 0.8], HOLE);
+    s.box('hole_e' + i, [0.7, y, -0.25], [0.8, y + 0.4, 0.25], HOLE);
+    s.box('hole_w' + i, [-0.8, y, -0.25], [-0.7, y + 0.4, 0.25], HOLE);
   });
-  s.cyl('y', 'stripe', [0, 3.0, 0], 0.1, 0.84, 'chrome');
+  s.cyl('y', 'stripe', [0, 3.0, 0], 0.1, 0.84, 'black-paint');
   save('item/grenade/flash', s);
 }
 
@@ -366,7 +385,7 @@ function pinRing(s, x, y, z, tex) {
 const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
 { // barrelshort
   const s = P();
-  s.cyl('x', 'tube', [-3, 0, 0], 6, 0.45, 'steel-worn');
+  s.cyl('x', 'tube', [-3, 0, 0], 6, 0.45, 'gunmetal');
   s.cyl('x', 'bore_front', [3, 0, 0], 0.02, 0.2, 'black-paint', true);
   s.cyl('x', 'chamber', [-3.6, 0, 0], 1.2, 0.6, 'gunmetal');
   s.box('lug', [-2.6, -0.85, -0.3], [-1.2, -0.25, 0.3], 'gunmetal');
@@ -376,7 +395,7 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
 }
 { // barrellong
   const s = P();
-  s.cyl('x', 'tube', [-7, 0, 0], 14, 0.42, 'steel-worn');
+  s.cyl('x', 'tube', [-7, 0, 0], 14, 0.42, 'gunmetal');
   s.cyl('x', 'chamber', [-7.6, 0, 0], 2.0, 0.6, 'gunmetal');
   s.cyl('x', 'gas_block', [3.0, 0, 0], 1.2, 0.62, 'gunmetal');
   s.cyl('x', 'flash_hider', [5.6, 0, 0], 1.4, 0.55, 'black-paint');
@@ -418,7 +437,7 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   s.box('upper', [-6, 0.2, -1.0], [7, 2.0, 1.0], 'gunmetal');
   s.box('top_rail', [-6, 2.0, -0.6], [6, 2.3, 0.6], 'rail');
   s.box('ejection_port', [-1.0, 0.7, 1.0], [3.5, 1.7, 1.06], 'black-paint');
-  s.box('dust_cover', [-0.8, 0.8, 1.06], [3.3, 1.6, 1.12], 'steel-worn');
+  s.box('dust_cover', [-0.8, 0.8, 1.06], [3.3, 1.6, 1.12], 'gunmetal');
   s.box('mag_well', [-0.5, -3.4, -0.9], [2.5, -1.6, 0.9], 'gunmetal');
   s.box('grip_stub', [-3.8, -3.2, -0.6], [-2.4, -1.6, 0.6], 'gunmetal');
   s.box('trigger_guard', [-2.4, -2.0, -0.3], [-0.5, -1.4, 0.3], 'gunmetal');
@@ -432,8 +451,8 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
 }
 { // mechanism
   const s = P();
-  s.box('frame_l', [-3.0, -1.5, -1.1], [3.0, 1.2, -0.8], 'steel-worn');
-  s.box('frame_r', [-3.0, -1.5, 0.8], [3.0, 1.2, 1.1], 'steel-worn');
+  s.box('frame_l', [-3.0, -1.5, -1.1], [3.0, 1.2, -0.8], 'gunmetal');
+  s.box('frame_r', [-3.0, -1.5, 0.8], [3.0, 1.2, 1.1], 'gunmetal');
   s.box('bolt', [-1.0, 0.1, -0.5], [3.4, 0.9, 0.5], 'chrome');
   s.box('bolt_head', [3.4, 0.2, -0.4], [3.9, 0.8, 0.4], 'gunmetal');
   s.box('bolt_handle', [0.5, 0.5, 0.5], [1.2, 0.9, 1.8], 'steel-worn');
@@ -468,10 +487,10 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   s.box('mid', [-1.5, -2.2, -0.8], [1.2, -0.8, 0.8], 'polymer-black');
   s.box('low', [-1.8, -3.4, -0.8], [1.0, -2.2, 0.8], 'polymer-black');
   s.box('bottom', [-1.9, -3.7, -0.85], [1.1, -3.4, 0.85], 'rubber-grip');
-  s.box('panel_l', [-1.4, -3.0, -0.88], [1.0, -0.6, -0.8], 'rubber-grip');
-  s.box('panel_r', [-1.4, -3.0, 0.8], [1.0, -0.6, 0.88], 'rubber-grip');
+  s.box('panel_l', [-1.4, -3.0, -0.88], [1.0, -0.6, -0.8], 'knurl');
+  s.box('panel_r', [-1.4, -3.0, 0.8], [1.0, -0.6, 0.88], 'knurl');
   s.box('screw', [-0.2, -1.4, 0.88], [0.2, -1.0, 1.0], 'steel-worn');
-  s.box('backstrap', [-1.9, -3.4, -0.5], [-1.5, -0.6, 0.5], 'rubber-grip');
+  s.box('backstrap', [-1.9, -3.4, -0.5], [-1.5, -0.6, 0.5], 'knurl');
   save('item/gunpart/grip', s);
 }
 { // launchtube
@@ -501,7 +520,7 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
 
 // ================= GUN KIT =================
 { // tidy cleaning kit: canvas roll with straps + buckle, oil bottle and brush, all resting on a leather mat
-  const s = P(); s.sy = 6.5;
+  const s = P(); s.sy = 6.5; s.nameMap.unshift([/^mat$/, 'leathermat']);
   s.box('mat', [-3.6, -0.25, -2.8], [4.6, 0.0, 2.4], 'leather');
   s.map = { cardboard: 'cloth' };
   s.cyl('x', 'roll', [-3.2, 1.3, 0.1], 4.6, 1.3, 'cardboard');
@@ -523,7 +542,7 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
 
 // ================= BENCH (16u block) =================
 {
-  const s = new Shape(16, true); s.nameMap = [[/hammer_head|wrench|hang_(screwdriver|pliers|chisel)|toolbox_lid|vise_screw|vise_handle|peg_bar/, 'detail']];
+  const s = new Shape(16, true); s.nameMap = [[/hammer_head|wrench|vise_jaw|hang_(screwdriver|pliers|chisel)|toolbox_lid|vise_screw|vise_handle|peg_bar/, 'detail']];
   const W = 'top', SD = 'side', M = 'metal', F = 'front';
   [[0.5, 0.5], [13.5, 0.5], [0.5, 12.5], [13.5, 12.5]].forEach((p, i) => s.box('leg' + i, [p[0] + 0.5, 0, p[1] + 1.5], [p[0] + 2.5, 11, p[1] + 3.5], SD));
   s.box('shelf', [1, 3, 2], [15, 4, 14], SD);
@@ -543,11 +562,16 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   s.box('rest_b', [8.0, 13, 5], [9.5, 14.2, 8], SD);
   s.box('rest_b_notch', [8.0, 14.2, 5], [8.5, 14.8, 8], SD);
   s.box('rest_b_notch2', [9.0, 14.2, 5], [9.5, 14.8, 8], SD);
-  s.box('gun_barrel', [2.5, 14.3, 6.2], [10.5, 15.0, 6.8], M);
-  s.box('gun_receiver', [0.5, 13, 5.9], [2.8, 15.4, 7.1], M);
+  // rifle silhouette lying across the two rests
+  s.box('gun_receiver', [2.6, 14.8, 6.0], [5.6, 16.0, 7.0], M);
+  s.box('gun_barrel', [7.8, 14.9, 6.25], [11.6, 15.4, 6.75], M);
+  s.box('gun_handguard', [5.6, 14.8, 6.0], [8.0, 15.5, 7.0], SD);
+  s.box('gun_stock', [0.1, 13.8, 6.1], [2.6, 15.0, 6.9], SD);
+  s.box('gun_mag', [4.8, 13.6, 6.1], [5.6, 14.8, 6.9], M);
+  s.box('gun_sight', [11.0, 15.4, 6.4], [11.4, 15.9, 6.6], M);
   s.box('vise_base', [12.5, 13, 2.5], [15.5, 14.2, 6.5], M);
-  s.box('vise_jaw_fixed', [12.5, 14.2, 2.5], [13.5, 16, 6.5], M);
-  s.box('vise_jaw_move', [14.5, 14.2, 2.5], [15.5, 16, 6.5], M);
+  s.box('vise_jaw_fixed', [12.5, 14.2, 2.5], [13.25, 16, 6.5], M);
+  s.box('vise_jaw_move', [14.75, 14.2, 2.5], [15.5, 16, 6.5], M);
   s.box('vise_screw', [15.5, 14.6, 3.9], [16.0, 15.2, 5.1], M);
   s.box('vise_handle', [15.9, 14.7, 3.0], [16.0, 15.1, 6.0], M);
   s.box('hammer_handle', [4.5, 13, 10.5], [10.5, 13.5, 11.1], SD);

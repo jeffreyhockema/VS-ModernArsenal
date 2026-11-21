@@ -420,7 +420,24 @@ function genGunsmithBench() {
   const out = {};
   // top: worn planks along X with stains and scratches
   const top = wood('#9a6c44', '#5a3a20', { seed: 201, rings: 6, lineAmt: 0.7, sharp: 3, grain: 0.05, seam: 16, stains: true })();
-  scratchMarks(top, 202, 14, [200, 160, 120], true);
+  // art triage: cream streaks read as bird droppings. Now: at most 4 one-pixel scratches that only lift the local wood by ~18 value,
+  // plus 2 soft dark oil stains.
+  {
+    const rnd = mulberry(202 * 131 + 7);
+    for (let i = 0; i < 4; i++) {
+      const x0 = rnd() * 32, y0 = rnd() * 32, ang = (rnd() - 0.5) * 0.5, len = 5 + Math.floor(rnd() * 7);
+      for (let k = 0; k <= len; k++) {
+        const px = mod(Math.round(x0 + Math.cos(ang) * k), 32), py = mod(Math.round(y0 + Math.sin(ang) * k), 32), j = (py * 32 + px) * 4;
+        for (let q = 0; q < 3; q++) top.d[j + q] = Math.min(255, top.d[j + q] + 18);
+      }
+    }
+    for (const [ox, oy, rr] of [[9, 21, 3.4], [24, 8, 2.8]]) {
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+        const d = Math.hypot(wrapDist(x, ox, 32), wrapDist(y, oy, 32)), k = Math.max(0, 1 - d / rr), j = (y * 32 + x) * 4;
+        for (let q = 0; q < 3; q++) top.d[j + q] = Math.max(0, top.d[j + q] - 25 * k * k);
+      }
+    }
+  }
   out.top = top;
   // side: horizontal planks
   out.side = wood('#7a5030', '#4a2e1a', { seed: 211, rings: 4, lineAmt: 0.75, sharp: 4, grain: 0.05, seam: 8 })();

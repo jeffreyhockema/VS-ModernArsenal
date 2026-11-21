@@ -1,63 +1,87 @@
 # Modern Arsenal
 
-*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 14 guns from pistols to an anti-materiel rifle and a rocket launcher, grenades, weapon attachments and a gunsmith bench, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
+*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 14 guns from pistols to an anti-materiel rifle and a rocket launcher, grenades, weapon attachments, a gunsmith bench and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
 
-The mod must be installed on the server and on every client.
+**The mod must be installed on the server and on every client.** It has no required dependencies besides the game itself.
+
+Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Changelog](CHANGELOG.md) | [Translating](docs/TRANSLATING.md) | [Developer notes](docs/DEVELOPMENT.md)
 
 ## Features
 
 - **14 firearms in 9 calibers**: pistols (M1911, M9, Desert Eagle), SMGs (MP5, UMP45), rifles (M4A1, AK-47, SCAR-H), shotguns (Remington 870, SPAS-12), snipers (M40A3, Barrett M82), a light machine gun (M249) and a rocket launcher (RPG-7).
 - **Real ballistics**: hitscan with damage falloff, headshots, shotgun pellets, penetration for the .50 BMG, recoil, hip-fire bloom, aim down sights with per-gun zoom and scope overlays on the sniper rifles. Bullets pass through grass and water and can break glass.
 - **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions.
+- **Ammo types and armour**: FMJ, armour-piercing, hollow point, incendiary and shotgun slugs that interact with vanilla armour tiers.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
 - **Noise**: shots attract hostile creatures; suppressors cut the noise.
 - **Attachments**: red dot, ACOG sight, long-range scope, suppressor, extended magazine, foregrip, laser. Fitted and removed at the **Gunsmith Bench**, which also shows before/after stats and repairs guns with a **Gun Repair Kit**.
-- **Finishes and gun racks**: give a gun one of eight camos or paints (Woodland, Desert Tan, Arctic, Urban Digital, Forest Moss, Temporal Rust, Cerakote Black, Gilded) at the Gunsmith Bench for a little pigment; it shows in your hands, the inventory and on the new **Gun Rack**, a wall rack for three long guns or four pistols with their attachments and finish.
+- **Rusted guns**: ruin loot vessels now and then hold a rusted gun, old rounds and rusted parts; restore them at the bench.
+- **Finishes and gun racks**: eight camos and paints (Woodland, Desert Tan, Arctic, Urban Digital, Forest Moss, Temporal Rust, Cerakote Black, Gilded) applied at the bench; they show in your hands, the inventory and on the **Gun Rack**, a wall rack for three long guns or four pistols.
 - **Explosives**: frag grenades, flashbangs (hold right mouse to pull the pin and cook the fuse, release to throw) and the RPG rocket with a direct hit plus a blast. Block damage is off by default.
-- **First-person view model** with sway, bob, recoil and keyframed reload animations.
-- **Fits the world**: guns, ammo, parts, grenades and attachments can be stored on the ground, on tool racks, shelves and display cases; traders sell ammo, repair kits, lenses and a few sidearms; a guide page in the handbook explains it all.
+- **Graphic gore (optional, per player and per server)**: blood sprays, decals and bullet holes, persistent wounds on creatures, severed heads and limbs from big calibers, bodies blown apart by rockets, and harvestable gibs. Players are never dismembered. Steel plates, ballistic gel and melons make good targets.
+- **First-person view model** with gloved arms that load, charge and inspect the gun, plus sway, bob and recoil. The sleeves take the colour of what you wear.
+- **Third-person two-handed poses**: other players see long guns shouldered and pistols held in a two-handed grip, with hold, aim, sprint and reload variants.
+- **Fits the world**: guns, ammo, parts, grenades and attachments can be stored on the ground, on tool racks, shelves and display cases; traders sell ammo, repair kits, lenses and a few sidearms.
+- **A manual in the handbook**: eleven guide pages with live key bindings and links, plus ammunition, attachment and source sections on the item pages.
+- **Translations (machine-drafted, corrections welcome)**: German, French, Spanish, Russian, Brazilian Portuguese, Polish and Simplified Chinese.
+
+## Installation
+
+Put `modernarsenal_<version>.zip` into the `Mods` folder of the game (singleplayer) **and** of the server; every player on a server needs the same version. Requires Vintage Story 1.22.7. The optional **ConfigLib** mod adds the client settings to its settings screen. See [Updating](#updating) and [Removing the mod](#removing-the-mod).
 
 ## Getting started
 
-1. Install the mod on the server and on every client (put `modernarsenal_<version>.zip` into the `Mods` folder).
-2. Forge the metal parts on an anvil from iron or steel ingots, craft stocks, grips and lenses, and lay the parts out in the crafting grid like the gun (the recipe is in the handbook entry of each gun).
-3. Craft ammunition: a casing ingot, a lead ingot and blasting powder, shaped per caliber.
-4. Hold the gun, press **R** to load it, aim with the right mouse button and fire with the left one.
+Three ways to your first gun:
 
-To try everything quickly in creative or on a test world: `/arsenal kit` (needs the `gamemode` privilege) or the test menu on **F8**.
+1. **Buy one**: the survival goods trader sells an M1911 and 9mm, .45 and 12 gauge ammunition, the treasure hunter an M9 and flashbangs, the commodities trader Gun Repair Kits and lenses.
+2. **Dig one up**: ruin loot vessels hold rusted guns, old rounds and rusted parts. Restore them at a Gunsmith Bench (see the "Rusted guns" handbook page).
+3. **Build one**: forge the metal parts on an anvil from iron or steel ingots, craft stocks, grips and lenses, and lay the parts out in the crafting grid like the gun (the recipe is in the handbook entry of each gun). Craft ammunition from a casing ingot, a lead ingot and blasting powder.
+
+Then hold the gun, press **R** to load it, aim with the right mouse button and fire with the left one. The in-game handbook (H) has the whole manual: look for the "Modern Arsenal" guide pages.
+
+To try everything quickly on a test world: `/arsenal kit` (needs the `gamemode` privilege) or the test menu on **F8** (see `TestMenuMode` below).
 
 ## Controls
 
 | Action | Input |
 |---|---|
 | Fire | Left mouse button (hold for auto) |
-| Aim down sights | Right mouse button (hold) |
+| Aim down sights | Right mouse button (hold, or toggle in the settings) |
 | Reload (clears a jam when jammed) | `R` |
 | Cycle fire mode | `B` |
 | Cycle ammo type (next reload) | `N` |
+| Inspect the weapon | `I` |
+| Test menu (creative mode only by default) | `F8` |
 | Use a block or entity while holding a gun | Sneak + right mouse button |
 | Lean a gun against a wall / put it on the floor | Sneak + Ctrl + right mouse button |
 | Grenade: pull pin / throw | Hold right mouse button / release |
 
-`R`, `B` and `N` are rebindable under Settings > Controls. While a gun is held, the left mouse button never breaks blocks or melees.
+All five keys are rebindable under Settings > Controls; search for "Modern Arsenal" to find them together. The gun keys only act while a firearm is held and pass through to other mods otherwise. While a gun is held, the left mouse button never breaks blocks or melees.
 
 ## Client settings
 
-Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-client.json` (created on first start, never synced; camera recoil is deliberately not an option because it is server-controlled). Edit them in game with the chat command **`.maconfig`** (opens a settings dialog), `.maconfig list`, `.maconfig reload` and `.maconfig set <key> <value>`. Changes to the file on disk are picked up within a second. If the optional **ConfigLib** mod is installed, the same settings also appear on its settings screen (Modern Arsenal needs no hard dependency on it).
+Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-client.json` (created on first start, never synced; camera recoil is deliberately not an option because it is server-controlled). Edit them in game with the chat command **`.maconfig`** (opens a settings dialog), `.maconfig list`, `.maconfig reload` and `.maconfig set <key> <value>`. Changes to the file on disk are picked up within a second. If the optional **ConfigLib** mod is installed, the same settings also appear on its settings screen.
 
 | Option | Meaning |
 |---|---|
 | `AdsToggle` | Press the right mouse button once to aim instead of holding it |
+| `AdsZoomStrength`, `ScopeZoomAlways` | Strength of the aiming FOV zoom (0 = no zoom, 1 = full); whether real scopes keep their full zoom anyway |
 | `AdsSensitivityMult`, `AdsSensitivityExponent` | Mouse sensitivity while aiming (multiplier; how strongly zoom slows the mouse, 0 to 1.5) |
 | `ViewModelBob`, `ViewModelSway` | Walk bob and mouse sway/breathing of the first-person gun, 0 to 1 |
 | `ViewModelFov` | Field of view used to draw the first-person gun (30 to 90, 0 = default) |
-| `KeepFpHands` | Keep the vanilla hands / off-hand items visible while a gun is held |
+| `KeepFpHands` | Keep the vanilla hands / off-hand items visible while a gun is held (switches the gloved arms off) |
+| `MuzzleFlashIntensity` | Muzzle flash sprite and light strength, 0 to 1 (0 = off, for photosensitivity) |
+| `WeaponVolume` | Volume of all Modern Arsenal gun sounds, 0 to 1 |
 | `HitmarkerEnabled`, `HitmarkerVolume`, `HitmarkerScale` | Hitmarker (white X = hit, orange = headshot, large red X = kill) |
 | `KillSoundEnabled/Volume`, `HeadshotSoundEnabled/Volume` | Kill confirm and headshot ding sounds |
-| `HudCorner` (0 bottom right, 1 bottom left, 2 top right, 3 top left), `HudOffsetX/Y`, `HudScale` | Ammo display placement and size |
+| `HudCorner` (0 bottom right, 1 bottom left, 2 top right, 3 top left), `HudOffsetX/Y`, `HudScale`, `HudBackground` | Ammo display placement, size and optional dark box |
 | `FlashMaxOpacity`, `ReducedFlash` | Flashbang accessibility |
+| `GoreLevel` | 0 = off (no blood, wounds or severed parts), 1 = reduced, 2 = full. Never exceeds what the server allows |
+| `BloodOnGun`, `BulletHoles`, `ShowWoundsOnPlayers` | Blood flecks on your gun and scope after a point-blank kill; bullet holes and scorch marks on blocks (also at gore level 0); wounds on other players |
+| `MaxDecalsClient`, `DecalLifetimeClient`, `GoreLodDistance` | Your own cap of decals, how long they stay (seconds) and the distance beyond which gore effects are skipped |
+| `DevTools` | Developer commands (also `MA_DEV=1`); players never need it |
 
-The ammo display shows what to do: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: ammo type)`, `! BROKEN: repair at a gunsmith bench`, a reload progress bar, and a hint when you try to fire while sprinting. The interaction help under the crosshair lists the bound keys (including inspect and ammo type).
+Tips: first-time hints appear once as a small discovery toast (first held gun, first jam and so on) with your real key names; `.arsenal tips off|on|reset` controls them and `.arsenal settings` opens the settings dialog. `.maconfig list` always shows the full, current list. The ammo display shows what to do: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: ammo type)`, `! BROKEN: repair at a gunsmith bench`, a reload progress bar, and a hint when you try to fire while sprinting. The interaction help under the crosshair lists the bound keys.
 
 ## Crafting at a glance
 
@@ -119,9 +143,16 @@ The gun remembers the selected type. **N** selects the next type you carry for t
 - Guns hang on **tool racks** (sneak + right click on the rack) and lean against walls or lie on the floor with Sneak + Ctrl + right click. Pistols also fit shelves and display cases. Ammo, parts, grenades and attachments can be put on the ground (sneak + right click), on shelves and in display cases.
 - Vanilla traders stock the basics: the survival goods trader sells 9mm, .45 and 12 gauge ammo and an M1911, the commodities trader sells Gun Repair Kits, lenses and 9mm ammo, and the treasure hunter sells flashbangs and an M9. Several buy ammunition back. Rifles, snipers and launchers are craft-only.
 
-## Configuration
 
-The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APPDATA%\VintagestoryData\ModConfig\`, Linux: `~/.config/VintagestoryData/ModConfig/`) and syncs it to clients on join. Missing options are added to existing files automatically when the server starts, keeping your values. Admins with the `controlserver` privilege can apply edits without a restart with **`/arsenal reloadconfig`**.
+## Gore
+
+Damage looks like damage: bullets leave holes in blocks and bodies, creatures bleed (and leave blood trails when wounded), wounds stay on corpses, big calibers (.50 AE, 7.62x51, .50 BMG, slugs and buckshot at close range) can sever heads and limbs from creatures, and rockets and grenades can gib a body. Severed pieces and chunks can be harvested with right click for what the animal would have given. **Players are never dismembered.**
+
+It is optional at two levels: each player chooses `GoreLevel` (0 off, 1 reduced, 2 full) in the client settings, and the server can switch the whole system off or cap the level every client may use. The client can only ever show less than the server allows. Players who want bullet holes but no blood can set `GoreLevel` to 0 and leave `BulletHoles` on.
+
+## Configuration (server)
+
+The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APPDATA%\VintagestoryData\ModConfig\`, Linux: `~/.config/VintagestoryData/ModConfig/`) and syncs it to clients on join. Missing options are added to existing files automatically when the server starts, keeping your values. Admins with the `controlserver` privilege can apply edits without a restart with **`/arsenal reloadconfig`**. Other admin commands: **`/arsenal status`** (any player: version, enabled and disabled guns, key settings), **`/arsenal config <key> [value]`** (`controlserver`: show or change one option, saves the file and re-syncs clients) and **`/arsenal kit`** / **`/arsenal menu`** (`gamemode`: test kit and test menu). The server log prints a one-line summary of the effective settings at start.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -139,28 +170,78 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `FlashbangAffectsMobs` | true | Flashbangs stun nearby mobs |
 | `EnableAmmoTypes` | true | Special ammo (AP, HP, incendiary, slugs). When false only the standard rounds exist: the special recipes are disabled, special rounds in inventories are inert and the cycle key does nothing |
 | `IncendiaryIgnites` | true | Incendiary rounds set the target on fire (their damage bonus stays either way) |
-| `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too |
-| `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels (see "Rusted guns" in the in-game guide) |
+| `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too. Traders and ruin loot are static data and may still offer them (see the [FAQ](docs/FAQ.md)) |
+| `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels |
 | `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |
+| `TestMenuMode` | "Creative" | Who may use the test / cheat menu (F8, `/arsenal menu`): `"Off"` nobody, `"Creative"` only players currently in creative mode, `"Always"` everyone with the `gamemode` privilege. Old files with `EnableTestMenu` true/false still load (true = Creative, false = Off) |
 | `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult` |
+| `Gore` | (block) | The gore options below |
+
+The `Gore` block (all optional; a client can only show less than these allow):
+
+| Option | Default | Meaning |
+|---|---|---|
+| `GoreEnabled` | true | Master switch. false: no gore packets, wounds, dismemberment or gibs; clients show the old small blood particles |
+| `MaxGoreLevel` | 2 | Highest level any client may use (0 off, 1 reduced, 2 full) |
+| `WoundsEnabled` / `PlayerWounds` / `MaxWoundsPerEntity` | true / true / 16 | Persistent wounds on bodies; wounds on players; cap per entity |
+| `DismembermentEnabled` / `CorpseDismemberment` / `MaxSeversPerCorpse` | true / true / 4 | Big calibers sever heads and limbs (creatures only); shooting corpses can sever more; limit per corpse |
+| `SeverChanceMult` | 1.0 | Scale of the sever chances (0 = never) |
+| `GibbingEnabled` | true | Rockets and grenades can gib a creature |
+| `GibHarvestMult` / `MaxGibs` / `GibLifetimeSeconds` | 1.0 / 30 / 120 | Harvest yield of severed pieces; server-wide cap of gib entities; seconds a gib lies around |
+| `MaxDecals` / `DecalLifetime` | 200 / 60 | Server cap of client decals and of their lifetime in seconds |
+| `BloodTrails` | true | Wounded creatures drip and leave a blood trail |
+| `PointBlankDistance` | 2.5 | Kills closer than this (blocks) splatter the shooter's gun |
+| `FxBroadcastRange` | 96 | Gore effects are sent to players within this distance (blocks) |
 
 PvP servers: players have 15 HP (20 with the `playerHealthPoints` world setting), so the snipers, shotguns at close range, the RPG and frag grenades kill in one hit by default. Try `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` below 1, or disable the guns you do not want in `DisabledGuns`.
 
 Ammunition yields are fixed by the recipes (there is no yield multiplier).
 
+## Compatibility
+
+- **Vintage Story 1.22.7**, singleplayer and multiplayer. No required dependencies; ConfigLib is optional.
+- Guns are server-authoritative and go through the normal damage and PvP rules (`ReceiveDamage`), so land claims, PvP settings and other mods that react to damage apply.
+- Patches are additive (trader lists, creative tab, loot vessels, handbook sections, the seraph shape for the third-person poses). Another mod that **replaces the player shape** removes the third-person poses (guns then fall back to the vanilla one-handed pose, with one warning in the log).
+- The gun keys only act while a firearm is held, so other mods' keys on R, B, N or I keep working with empty hands. If a key clashes while you hold a gun, rebind it in Settings > Controls.
+- Combat Overhaul, XSkills and other armour or damage overhauls have not been tested in depth; the ammo tiers map onto vanilla armour tiers. Reports are welcome.
+- The first-person view model and the gore system draw their own meshes: shader or renderer replacement mods may need a look. See the [FAQ](docs/FAQ.md) for known issues.
+
+## Updating
+
+**Back up your world and the `ModConfig` folder before updating.** Replace the zip on the server and on every client. Item and block codes are stable (older stacks of `ammo-<caliber>` stay valid); new config options are added to your existing config file automatically, keeping your values. Every release in the [changelog](CHANGELOG.md) states whether saves stay compatible and whether the server and clients must update together.
+
+## Removing the mod
+
+Removing the zip deletes every Modern Arsenal item from inventories, and the Gunsmith Bench and Gun Rack blocks become unknown blocks (a rack's contents are lost). Loot vessels go back to vanilla behaviour. If the game crashed while you were aiming and you remove the mod before the next start, your field of view or mouse sensitivity setting can be left changed: reset it in the game settings. Back up your world first.
+
 ## Known limitations
 
-- Models, textures and sounds are placeholders generated procedurally (the sounds are edited real recordings, see the credits). Hand-made art can replace any file in place.
-- The tool rack, ground, shelf and display transforms of the guns were computed, not tuned by eye; small visual offsets are possible.
-- No third-person aiming animation by default; game audio is not muffled during a flashbang (only tinnitus plays).
-- ADS zoom changes the saved field-of-view setting while aiming; the original value is restored on every exit and after a crash on the next start.
+- Models and textures are procedurally generated and stylised (cuboids), not hand-modelled; the sounds are edited real recordings, the gore sounds are synthesized.
+- Tool rack, ground, shelf and display placement of the guns was computed, not tuned by eye; small visual offsets are possible.
+- Game audio is not muffled during a flashbang (only tinnitus plays).
+- Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.
+- While aiming, the zoom changes the saved field-of-view setting; the original value is restored on every exit and after a crash on the next start. Set `AdsZoomStrength` to 0 to avoid any FOV change.
+- Traders and ruin loot are static data; they can still offer a gun that `DisabledGuns` disables.
 
-## Credits and licence
+More in the [FAQ and known issues](docs/FAQ.md).
+
+## Translating
+
+The mod ships machine-drafted translations (German, French, Spanish, Russian, Brazilian Portuguese, Polish, Simplified Chinese). They are drafts: corrections from native speakers are very welcome. See [docs/TRANSLATING.md](docs/TRANSLATING.md); `node tools/lang/lang-coverage.js` reports missing keys and broken placeholders.
+
+## Credits
 
 - Mod by **eXception386**.
-- Sounds are edited recordings by the authors listed in the sound credits below (CC0 and CC BY); `explosive/tinnitus.ogg` is synthesized.
+- Sounds are edited recordings by the authors listed in the sound credits below (CC0 and CC BY); the tinnitus and gore sounds are synthesized.
 - Gun, brand and designation names are used descriptively only. No weapon manufacturer is affiliated with or endorses this mod.
-- Licence: to be announced; the sound files keep the licences of their original authors.
+
+## License
+
+- **Code**: [GNU GPL v3.0](LICENSE).
+- **Content** (models, textures, generated assets, handbook and lang text, documentation and screenshots): [Creative Commons Attribution-ShareAlike 4.0](LICENSE-CONTENT).
+- **Third-party sounds** (CC0 and CC BY recordings) keep their original licences, listed per file in [ModernArsenal/CREDITS-SOUNDS.md](ModernArsenal/CREDITS-SOUNDS.md) (also shipped inside the mod).
+- **Vintage Story** assets and the game itself remain the property of Anego Systems; this mod is unofficial.
+- **Real firearm names** and designations (Colt, Beretta, Heckler & Koch, Kalashnikov, Barrett, Remington and others) are trademarks of their owners; they are used descriptively only and imply no affiliation or endorsement.
 
 ## For developers
 
@@ -207,3 +288,4 @@ CC BY items (attribution): 249 single shot.wav by Baelphazoar (CC BY 4.0); Pisto
 
 Modifications for every file (trim, mono 44.1 kHz, pitch, filters, layers, normalize, Ogg Vorbis) are listed in CREDITS.md.
 <!-- SOUND-CREDITS-END -->
+

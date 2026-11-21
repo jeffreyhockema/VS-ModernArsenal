@@ -58,7 +58,37 @@ function extract() {
     seen.add(k);
     (out[r.gun] = out[r.gun] || []).push({ uv: r.uv, mat: r.mat });
   }
+  annotateSizes(out);
   return out;
+}
+
+// Adds to every region the world size of the faces that sample it, so camo.js / rust.js can make their noise the same size in the
+// world whatever the texel density is:  uvPerU = shape-UV units per model unit (median over the region's faces; atlas px/u =
+// uvPerU * atlasWidth / uvSize),  size = [w, h] in model units of the biggest face (null when no face of the shape uses the region).
+function annotateSizes(out) {
+  for (const [gun, regs] of Object.entries(out)) {
+    const file = path.join(MG, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal', 'shapes', 'item', 'gun', gun + '.json');
+    let faces = [];
+    try {
+      const shape = JSON.parse(fs.readFileSync(file, 'utf8'));
+      for (const e of shape.elements || []) {
+        const d = [e.to[0] - e.from[0], e.to[1] - e.from[1], e.to[2] - e.from[2]];
+        const dims = { north: [d[0], d[1]], south: [d[0], d[1]], east: [d[2], d[1]], west: [d[2], d[1]], up: [d[0], d[2]], down: [d[0], d[2]] };
+        for (const [k, fc] of Object.entries(e.faces || {})) if (fc && fc.texture === '#detail' && dims[k]) {
+          const u0 = Math.min(fc.uv[0], fc.uv[2]), u1 = Math.max(fc.uv[0], fc.uv[2]), v0 = Math.min(fc.uv[1], fc.uv[3]), v1 = Math.max(fc.uv[1], fc.uv[3]);
+          faces.push({ u0, u1, v0, v1, w: dims[k][0], h: dims[k][1] });
+        }
+      }
+    } catch (err) { faces = []; }
+    for (const r of regs) {
+      const tol = 0.02, inside = faces.filter((q) => q.u0 >= r.uv[0] - tol && q.u1 <= r.uv[2] + tol && q.v0 >= r.uv[1] - tol && q.v1 <= r.uv[3] + tol);
+      const ratios = [];
+      for (const q of inside) { if (q.w > 0.2 && q.u1 - q.u0 > 0.05) ratios.push((q.u1 - q.u0) / q.w); if (q.h > 0.2 && q.v1 - q.v0 > 0.05) ratios.push((q.v1 - q.v0) / q.h); }
+      ratios.sort((x, y) => x - y);
+      r.uvPerU = ratios.length ? ratios[ratios.length >> 1] : null;
+      r.size = inside.length ? [Math.max(...inside.map((q) => q.w)), Math.max(...inside.map((q) => q.h))] : null;
+    }
+  }
 }
 
 module.exports = { extract };

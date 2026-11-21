@@ -61,7 +61,7 @@ namespace ModernArsenal.Config
                 case "reload":
                     ArsenalClientConfig.Load(api);
                     dialog?.Refresh();
-                    return TextCommandResult.Success("Client settings reloaded.");
+                    return TextCommandResult.Success(Lang.Get("modernarsenal:cfg-reloaded"));
                 case "list":
                 {
                     var sb = new StringBuilder();
@@ -71,7 +71,7 @@ namespace ModernArsenal.Config
                 case "set":
                 {
                     string key = args[1] as string, val = (args[2] as string)?.Trim();
-                    if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(val)) return TextCommandResult.Error("Usage: .maconfig set <key> <value>");
+                    if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(val)) return TextCommandResult.Error(Lang.Get("modernarsenal:cfg-usage-set"));
                     string err = ArsenalClientConfig.Set(api, key, val);
                     if (err != null) return TextCommandResult.Error(err);
                     dialog?.Refresh();
@@ -79,7 +79,7 @@ namespace ModernArsenal.Config
                     return TextCommandResult.Success(f.Name + " = " + ArsenalClientConfig.ValueText(f));
                 }
                 default:
-                    return TextCommandResult.Error("Usage: .maconfig [list | reload | set <key> <value>]");
+                    return TextCommandResult.Error(Lang.Get("modernarsenal:cfg-usage"));
             }
         }
     }
@@ -93,6 +93,10 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.AdsToggle), 0, 0, 0),
             (nameof(ArsenalClientConfig.AdsSensitivityMult), 0.2f, 3f, 0.05f),
             (nameof(ArsenalClientConfig.AdsSensitivityExponent), 0f, 1.5f, 0.05f),
+            (nameof(ArsenalClientConfig.AdsZoomStrength), 0f, 1f, 0.05f),
+            (nameof(ArsenalClientConfig.ScopeZoomAlways), 0, 0, 0),
+            (nameof(ArsenalClientConfig.MuzzleFlashIntensity), 0f, 1f, 0.05f),
+            (nameof(ArsenalClientConfig.WeaponVolume), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ViewModelBob), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ViewModelSway), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ViewModelFov), 0f, 90f, 1f),

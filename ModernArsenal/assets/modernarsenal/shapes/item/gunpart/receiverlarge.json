@@ -298,7 +298,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       8.593,
       -17.035,
@@ -307,7 +307,7 @@
      ]
     },
     "east": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       2.999,
       -20.654,
@@ -316,7 +316,7 @@
      ]
     },
     "south": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       22.208,
       -1.061,
@@ -325,7 +325,7 @@
      ]
     },
     "west": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       5.614,
       -4.181,
@@ -334,7 +334,7 @@
      ]
     },
     "up": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       24.217,
       19.236,
@@ -343,7 +343,7 @@
      ]
     },
     "down": {
-     "texture": "#steel-worn",
+     "texture": "#gunmetal",
      "uv": [
       24.412,
       -21.628,
