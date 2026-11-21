@@ -203,7 +203,7 @@ namespace ModernArsenal.Gore.Body
             if (GoreSettings.EffectiveLevel == GoreLevel.Off) return;
             try
             {
-                capi.World.PlaySoundAt(new AssetLocation(GoreIds.SndGibLand), entity.Pos.X, entity.Pos.InternalY, entity.Pos.Z, null, true, 16f, 0.6f);
+                SoundUtil.PlayAt(capi.World, GoreIds.SndGibLand, entity.Pos.X, entity.Pos.InternalY, entity.Pos.Z, null, 16f, 0.6f, true);
                 IGoreFxClient fx = GoreClientServices.Fx;
                 if (fx != null && mesh != null && !builtAsBundle)
                 {

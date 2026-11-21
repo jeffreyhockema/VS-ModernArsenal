@@ -1,4 +1,5 @@
 using Vintagestory.API.Common;
+using Vintagestory.API.Server;
 
 namespace ModernArsenal.Explosives
 {
@@ -25,7 +26,39 @@ namespace ModernArsenal.Explosives
         {
             AssetLocation loc = Resolve(world.Api, path);
             if (loc == null) return;
-            world.PlaySoundAt(loc, x, y, z, null, randomPitch, range, volume);
+            if (world.Side == EnumAppSide.Client)
+            {
+                volume *= Config.ArsenalClientConfig.Current.WeaponVolume;   // client-played: the WeaponVolume option applies
+                if (volume <= 0.001f) return;
+                world.PlaySoundAt(loc, x, y, z, null, randomPitch, range, volume);
+                return;
+            }
+            // Server: the world would broadcast the sound with no way for a client to scale it, so every client in range plays its own
+            // copy (GunSoundPacket on the firearms channel) and the WeaponVolume option applies to explosions and grenades too.
+            if (world.Api is ICoreServerAPI sapi && BroadcastToClients(sapi, loc, x, y, z, range, volume, !randomPitch)) return;
+            world.PlaySoundAt(loc, x, y, z, null, randomPitch, range, volume);   // fallback (channel unavailable)
+        }
+
+        private static bool BroadcastToClients(ICoreServerAPI sapi, AssetLocation loc, double x, double y, double z, float range, float volume, bool fixedPitch)
+        {
+            try
+            {
+                IServerNetworkChannel channel = sapi.Network.GetChannel(Shared.ArsenalIds.ChannelFire);
+                if (channel == null) return false;
+                float r2 = (range + 8f) * (range + 8f);
+                var pos = new Vintagestory.API.MathTools.Vec3d(x, y, z);
+                var targets = new System.Collections.Generic.List<IServerPlayer>();
+                foreach (IPlayer pl in sapi.World.AllOnlinePlayers)
+                {
+                    if (pl is not IServerPlayer sp || sp.Entity == null || sp.ConnectionState != EnumClientState.Playing) continue;
+                    if (sp.Entity.Pos.SquareDistanceTo(pos) <= r2) targets.Add(sp);
+                }
+                if (targets.Count == 0) return true;
+                string path = loc.ToString();
+                channel.SendPacket(new Firearms.Net.GunSoundPacket { Path = path, X = x, Y = y, Z = z, Range = range, Volume = volume, FixedPitch = fixedPitch }, targets.ToArray());
+                return true;
+            }
+            catch (System.Exception e) { sapi.Logger.Warning("[ModernArsenal] Explosive sound broadcast failed: {0}", e.Message); return false; }
         }
 
         public static void PlayAt(IWorldAccessor world, string path, Vec3dLike p, float range, float volume = 1f, bool randomPitch = true)

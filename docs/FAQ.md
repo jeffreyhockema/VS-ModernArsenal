@@ -39,7 +39,7 @@ Check that the gun is not full, that you carry ammunition of the selected type (
 Guns wear with every shot and jam more as they wear; the AK-47 jams the most. Press R to clear a jam, repair at a Gunsmith Bench with a Gun Repair Kit. Servers can switch jamming off (`EnableJamming`).
 
 **Can I disable guns, or make PvP less deadly?**
-Yes. Put gun ids in `DisabledGuns` (for example `["barrett", "rpg7"]`) in `ModConfig/modernarsenal.json`; they cannot be fired and their recipes are disabled. Traders and ruin loot are static data and can still offer or drop a disabled gun, but it cannot be fired. For PvP, players have 15 HP, so snipers, close-range shotguns, the RPG and grenades kill in one hit by default. Recommended starting point: `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` 0.7, or disable the heaviest guns.
+Yes. Put gun ids in `DisabledGuns` (for example `["barrett", "rpg7"]`) in `ModConfig/modernarsenal.json`; they cannot be fired and their recipes are disabled. The guns are also taken out of trader stock and the rusted-gun loot roll at run time (`/arsenal reloadconfig` or `/arsenal config` applies a change; a trader already loaded shows a re-enabled gun again after a relog). Loot vessels destroyed by an explosion are not filtered, and such a gun cannot be fired anyway. For PvP, players have 15 HP, so snipers, close-range shotguns, the RPG and grenades kill in one hit by default. Recommended starting point: `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` 0.7, or disable the heaviest guns.
 
 **Do explosions break blocks?**
 Not by default. Set `ExplosionsDestroyBlocks` to true; they still never break blocks inside land claims the shooter cannot build in.
@@ -75,7 +75,7 @@ Modern Arsenal has no required dependencies and uses additive patches. Mods that
 - Game audio is not muffled during a flashbang (only the tinnitus plays).
 - Other players hear a single reload sound for your reloads; only you hear the per-step sounds.
 - Third-person poses are per weapon category: the left hand is a close fit per gun, not exact.
-- Traders and ruin loot are static data and can offer a gun that `DisabledGuns` disables.
+- `DisabledGuns` is applied to traders and ruin loot at run time; loot vessels destroyed by an explosion are not filtered (the gun still cannot be fired).
 - A shader or renderer replacement mod may not draw the first-person view model, the gloved arms or the decals correctly. Switch `KeepFpHands` on to use the vanilla hands.
 - The translations are machine-drafted. Corrections are welcome (see [TRANSLATING.md](TRANSLATING.md)).
 

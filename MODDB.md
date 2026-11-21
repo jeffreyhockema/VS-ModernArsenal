@@ -71,7 +71,7 @@ See [docs/FAQ.md](docs/FAQ.md): how to craft ammo, key clashes, the FOV while ai
 
 - Procedural, stylised models and textures.
 - Game audio is not muffled by flashbangs.
-- Traders and loot can still offer guns that `DisabledGuns` disables.
+- `DisabledGuns` filters traders and rusted loot at run time; vessels destroyed by an explosion are not filtered.
 - Shader and renderer replacement mods may affect the view model and decals.
 - Translations are drafts.
 

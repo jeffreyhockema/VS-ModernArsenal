@@ -92,14 +92,15 @@ function run() {
       hk('sneak'), ' + ', hk('rightmouse'), ': use a block or entity while holding a gun.' + BR +
       hk('sneak'), ' + ', hk('ctrl'), ' + ', hk('rightmouse'), ': lean the gun against a wall or put it on the floor.' + BR +
       'Grenade: hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, release to throw.') +
-    P('Every key can be rebound under Settings > Controls: search for "Modern Arsenal". The keys only act while you hold a firearm, so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
+    P('Every key can be rebound under Settings &gt; Controls: search for "Modern Arsenal". The keys only act while you hold a firearm, so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
     H('The ammo display') +
     P('Shows the rounds in the gun and what you carry, the fire mode and the loaded ammo type, plus what to do: a reload prompt, <strong>JAMMED</strong> with your reload key, a missing-ammo notice, <strong>BROKEN</strong> and a progress bar while reloading. The help under the crosshair lists the bound keys.') +
     H('Your hands') +
     P('Custom first-person arms hold the gun, load it and work the bolt. Their sleeves take the colour of the clothes you wear. Other players see you shoulder long guns with both hands. If you prefer the vanilla hands, turn on KeepFpHands in the settings.') +
     H('Settings') +
     P('Open the settings window with the chat command <strong>.maconfig</strong>, or from the Gunsmith Bench. It covers aiming sensitivity and toggle, view model bob and sway, hitmarkers and kill sounds, the HUD position and size, flash accessibility and the gore level. If the ConfigLib mod is installed the same options appear there. Camera recoil is controlled by the server and is deliberately not an option.') +
-    P('A key clash with another mod? Rebind either one in Settings > Controls.'));
+    P('More options: AdsZoomStrength and ScopeZoomAlways (how much aiming zooms), MuzzleFlashIntensity (0 turns the flash and its light off), WeaponVolume (all gun sounds) and DevTools (developer commands, not needed for play). <strong>.arsenal settings</strong> opens the same window; <strong>.arsenal tips status</strong>, <strong>reset</strong>, <strong>on</strong> or <strong>off</strong> controls the first-time hints.') +
+    P('A key clash with another mod? Rebind either one in Settings &gt; Controls.'));
 
   // ---------------- 03 ammunition and armour
   const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket'].map((c) => item('ammo-' + c, calName[c]));
@@ -164,11 +165,12 @@ function run() {
   addPage('16-modernarsenal-server.json', 'modernarsenal-server', 'server', T(11, 'Server settings'),
     H('Where') +
     P('The server writes <strong>ModConfig/modernarsenal.json</strong> on first start and syncs it to every client. Missing options are added to existing files, keeping your values. Admins with the controlserver privilege apply edits without a restart with <strong>/arsenal reloadconfig</strong>.') +
+    P('<strong>/arsenal status</strong> (any player) shows the version and the key settings; <strong>/arsenal config [key] [value]</strong> shows or changes one option and saves it; <strong>/arsenal loottest [count] [type]</strong> breaks real loot vessels and reports the rusted loot. The last two need the controlserver privilege.') +
     H('The options most servers touch') +
     P('GlobalDamageMult and PlayerDamageMult scale damage; HeadshotMult and EnableHeadshots the headshot bonus; EnableJamming and EnableDurability the wear system; NoiseAttractsMobs and NoiseRadiusMult how gunshots alert creatures; RecoilMult, SpreadMult and ReloadTimeMult handling; ExplosionsDestroyBlocks and BulletsBreakGlass block damage; EnableAmmoTypes the special rounds; DisabledGuns removes guns by id (for example barrett or rpg7); RustedGunLoot and RustedGunLootMult the ruin loot; GunOverrides per-gun stats; TestMenuMode who may open the creative test menu (Off, Creative or Always); and the Gore block for the damage visuals.') +
     H('PvP tip') +
     P('Players have 15 HP, so snipers, close-range shotguns, the RPG and frag grenades kill in one hit by default. Try PlayerDamageMult 0.5 and a PlayerHeadshotMult below 1, or disable the guns you do not want.') +
-    P('Traders are static data: a gun in DisabledGuns can still be seen in trader stock, but it cannot be fired.'));
+    P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.'));
 
   // ---------------- retitled pages owned by other generators (numbering only)
   L['handbook-rusted-title'] = T(8, 'Rusted guns');

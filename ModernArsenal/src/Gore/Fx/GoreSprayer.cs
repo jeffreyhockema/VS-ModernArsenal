@@ -136,7 +136,7 @@ namespace ModernArsenal.Gore.Fx
         /// <summary>Count after scaling: at least 1 while the scale is positive (so a far hit still shows something).</summary>
         private static int N(float count, float scale) => scale <= 0f ? 0 : Math.Max(1, (int)Math.Round(count * scale));
 
-        private void SpawnDrop(Vec3d p, float vx, float vy, float vz, int color, float sizeMin, float sizeMax, float lifeMin, float life, int qty, float jitter, ref GoreRng rng)
+        private void SpawnDrop(Vec3d p, float vx, float vy, float vz, int color, float sizeMin, float sizeMax, float lifeMin, float life, int qty, float jitter, ref GoreRng rng, bool exact = false)
         {
             drop.MinPos = p;
             drop.AddPos.Set(0.04, 0.04, 0.04);
@@ -145,11 +145,11 @@ namespace ModernArsenal.Gore.Fx
             drop.Color = color;
             drop.MinSize = sizeMin; drop.MaxSize = sizeMax;
             drop.LifeLength = lifeMin + (life - lifeMin) * rng.NextFloat();
-            drop.MinQuantity = qty; drop.AddQuantity = 1;
+            drop.MinQuantity = qty; drop.AddQuantity = exact ? 0 : 1;
             capi.World.SpawnParticles(drop);
         }
 
-        private void SpawnMist(Vec3d p, float vx, float vy, float vz, float sizeMin, float sizeMax, float life, int alpha, float spread, int qty = 1)
+        private void SpawnMist(Vec3d p, float vx, float vy, float vz, float sizeMin, float sizeMax, float life, int alpha, float spread, int qty = 1, bool exact = false)
         {
             if (mat != null && !mat.Mist) return;
             mist.MinPos = p;
@@ -159,7 +159,7 @@ namespace ModernArsenal.Gore.Fx
             mist.Color = Rgb(mat?.Fluid, reduced ? 0.6f : 0.95f, alpha);
             mist.MinSize = sizeMin; mist.MaxSize = sizeMax;
             mist.LifeLength = life;
-            mist.MinQuantity = qty; mist.AddQuantity = qty;
+            mist.MinQuantity = qty; mist.AddQuantity = exact ? 0 : qty;
             mist.OpacityEvolve = Fade(alpha / life);
             capi.World.SpawnParticles(mist);
         }
@@ -167,14 +167,14 @@ namespace ModernArsenal.Gore.Fx
         /// <summary>Linear fade-out (EvolvingNatFloat is a struct: no allocation).</summary>
         private static EvolvingNatFloat Fade(float slopePerSec) => new EvolvingNatFloat(EnumTransformFunction.LINEAR, -slopePerSec);
 
-        private void SpawnFine(Vec3d p, float vx, float vy, float vz, int qty, float spread, int color)
+        private void SpawnFine(Vec3d p, float vx, float vy, float vz, int qty, float spread, int color, bool exact = false)
         {
             fine.MinPos = p;
             fine.AddPos.Set(spread, spread, spread);
             fine.MinVelocity.Set(vx, vy, vz);
             fine.AddVelocity.Set(1.2f, 1.2f, 1.2f);
             fine.Color = color;
-            fine.MinQuantity = qty; fine.AddQuantity = qty;
+            fine.MinQuantity = qty; fine.AddQuantity = exact ? 0 : qty;
             capi.World.SpawnParticles(fine);
         }
 
@@ -264,7 +264,7 @@ namespace ModernArsenal.Gore.Fx
         /// A hit spray around <paramref name="p"/>. <paramref name="axis"/> is the direction the spray travels (entry: against the shot,
         /// exit: along the shot). <paramref name="streams"/> before scaling; predicts landing spots for the first few streams.
         /// </summary>
-        private void Fluid(Vec3d p, Vec3d axis, float coneDeg, int streams, float speedMin, float speedMax, float sizeScale, float scale, int predict, ref GoreRng rng, float splatSize, bool ground)
+        private void Fluid(Vec3d p, Vec3d axis, float coneDeg, int streams, float speedMin, float speedMax, float sizeScale, float scale, int predict, ref GoreRng rng, float splatSize, bool ground, bool exact = false)
         {
             int ns = N(streams, scale);
             for (int i = 0; i < ns; i++)
@@ -275,7 +275,7 @@ namespace ModernArsenal.Gore.Fx
                 bool dk = rng.NextFloat() < 0.35f;
                 int col = Vary(null, ref rng, dk, 255);
                 float s = rng.Range(0.09f, 0.19f) * sizeScale;
-                SpawnDrop(p, vx, vy, vz, col, s, s * 1.4f, 0.5f, 1.25f, 1, 0.3f, ref rng);
+                SpawnDrop(p, vx, vy, vz, col, s, s * 1.4f, 0.5f, 1.25f, 1, 0.3f, ref rng, exact);
                 if (mat.Glint != null && rng.NextFloat() < mat.GlintChance * (reduced ? 0.3f : 1f)) SpawnGlint(p, vx * 0.8f, vy * 0.8f, vz * 0.8f);
                 if (i < predict) Predict(p, vx, vy, vz, splatSize, ref rng, ground);
             }
@@ -291,12 +291,13 @@ namespace ModernArsenal.Gore.Fx
             var back = tmpDir; back.Set(-shotDir.X, -shotDir.Y, -shotDir.Z);
             // slightly offset out of the body so the spray does not start inside the entity box
             pos.Set(p.X + back.X * 0.04, p.Y + back.Y * 0.04, p.Z + back.Z * 0.04);
-            Fluid(pos, back, 34f, head ? 26 : 19, 2.2f, 7.5f, 1f + 0.25f * (sprayScale - 1f), sc, reduced ? 1 : 3, ref rng, 0.22f * sprayScale, false);
+            // particle budget (docs/PERFORMANCE.md B6): a rifle hit (entry + exit) stays <= 60 at Full. Few, big droplets (exact counts, 1.4x size) plus mist.
+            Fluid(pos, back, 34f, head ? 15 : 10, 2.2f, 7.5f, (1f + 0.25f * (sprayScale - 1f)) * 1.4f, sc, reduced ? 1 : 3, ref rng, 0.22f * sprayScale, false, true);
             if (!reduced)
             {
-                SpawnMist(pos, (float)back.X * 1.3f, (float)back.Y * 1.3f + 0.1f, (float)back.Z * 1.3f, 0.07f, 0.15f * Math.Max(0.8f, sprayScale), 0.34f, 95, 0.07f, N(9, lod));
+                SpawnMist(pos, (float)back.X * 1.3f, (float)back.Y * 1.3f + 0.1f, (float)back.Z * 1.3f, 0.09f, 0.2f * Math.Max(0.8f, sprayScale), 0.34f, 95, 0.07f, N(4, lod), true);
                 if (lod >= 0.5f)
-                    SpawnFine(pos, (float)back.X * 3.5f, (float)back.Y * 3.5f, (float)back.Z * 3.5f, N(4 * Math.Max(0.7f, sprayScale), lod), 0.07f, Rgb(mat.Fluid, 1.25f, 190));
+                    SpawnFine(pos, (float)back.X * 3.5f, (float)back.Y * 3.5f, (float)back.Z * 3.5f, N(3 * Math.Max(0.7f, sprayScale), lod), 0.07f, Rgb(mat.Fluid, 1.25f, 190), true);
             }
             if (m.Sparks) Debris(p, shotDir, k * sprayScale, ref rng, false);
         }
@@ -309,12 +310,12 @@ namespace ModernArsenal.Gore.Fx
             if (m.Fluid == null) { Debris(p, shotDir, k * sprayScale, ref rng, true); return; }
             float sc = k * Math.Max(0.6f, sprayScale);
             pos.Set(p.X + shotDir.X * 0.05, p.Y + shotDir.Y * 0.05, p.Z + shotDir.Z * 0.05);
-            Fluid(pos, shotDir, 28f, 30, 2.5f, 9.5f, 1.15f + 0.2f * (sprayScale - 1f), sc, 6, ref rng, 0.3f * sprayScale, true);
-            SpawnMist(pos, (float)shotDir.X * 2f, (float)shotDir.Y * 2f + 0.1f, (float)shotDir.Z * 2f, 0.08f, 0.2f * Math.Max(0.9f, sprayScale), 0.45f, 105, 0.12f, N(14, lod));
-            SpawnMist(pos, (float)shotDir.X * 0.9f, (float)shotDir.Y * 0.9f + 0.15f, (float)shotDir.Z * 0.9f, 0.07f, 0.14f, 0.4f, 75, 0.12f, N(7, lod));
-            if (lod >= 0.5f) SpawnFine(pos, (float)shotDir.X * 4f, (float)shotDir.Y * 4f, (float)shotDir.Z * 4f, N(6, lod), 0.1f, Rgb(mat.Fluid, 1.25f, 190));
+            Fluid(pos, shotDir, 28f, 14, 2.5f, 9.5f, (1.15f + 0.2f * (sprayScale - 1f)) * 1.5f, sc, 6, ref rng, 0.3f * sprayScale, true, true);
+            SpawnMist(pos, (float)shotDir.X * 2f, (float)shotDir.Y * 2f + 0.1f, (float)shotDir.Z * 2f, 0.1f, 0.26f * Math.Max(0.9f, sprayScale), 0.45f, 105, 0.12f, N(6, lod), true);
+            SpawnMist(pos, (float)shotDir.X * 0.9f, (float)shotDir.Y * 0.9f + 0.15f, (float)shotDir.Z * 0.9f, 0.09f, 0.18f, 0.4f, 75, 0.12f, N(3, lod), true);
+            if (lod >= 0.5f) SpawnFine(pos, (float)shotDir.X * 4f, (float)shotDir.Y * 4f, (float)shotDir.Z * 4f, N(4, lod), 0.1f, Rgb(mat.Fluid, 1.25f, 190), true);
             // the fast jet: a few thin high-speed streams that carry on to the wall behind the target (splats there)
-            if (sprayScale >= 0.9f) Fluid(pos, shotDir, 11f, 7, 9.5f, 15f, 0.9f, sc, 4, ref rng, 0.34f * sprayScale, true);
+            if (sprayScale >= 0.9f) Fluid(pos, shotDir, 11f, 5, 9.5f, 15f, 1.2f, sc, 4, ref rng, 0.34f * sprayScale, true, true);
             // a few heavier gobbets (darker, slower): the meat of a through-and-through
             int ng = N(3, sc);
             for (int i = 0; i < ng; i++)

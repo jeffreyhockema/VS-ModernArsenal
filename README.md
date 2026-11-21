@@ -60,7 +60,7 @@ All five keys are rebindable under Settings > Controls; search for "Modern Arsen
 
 ## Client settings
 
-Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-client.json` (created on first start, never synced; camera recoil is deliberately not an option because it is server-controlled). Edit them in game with the chat command **`.maconfig`** (opens a settings dialog), `.maconfig list`, `.maconfig reload` and `.maconfig set <key> <value>`. Changes to the file on disk are picked up within a second. If the optional **ConfigLib** mod is installed, the same settings also appear on its settings screen.
+Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-client.json` (created on first start, never synced; camera recoil is deliberately not an option because it is server-controlled). Edit them in game with the chat command **`.maconfig`** (opens a settings dialog), `.maconfig list`, `.maconfig reload` and `.maconfig set KEY VALUE`. Changes to the file on disk are picked up within a second. If the optional **ConfigLib** mod is installed, the same settings also appear on its settings screen.
 
 | Option | Meaning |
 |---|---|
@@ -81,7 +81,7 @@ Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-clie
 | `MaxDecalsClient`, `DecalLifetimeClient`, `GoreLodDistance` | Your own cap of decals, how long they stay (seconds) and the distance beyond which gore effects are skipped |
 | `DevTools` | Developer commands (also `MA_DEV=1`); players never need it |
 
-Tips: first-time hints appear once as a small discovery toast (first held gun, first jam and so on) with your real key names; `.arsenal tips off|on|reset` controls them and `.arsenal settings` opens the settings dialog. `.maconfig list` always shows the full, current list. The ammo display shows what to do: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: ammo type)`, `! BROKEN: repair at a gunsmith bench`, a reload progress bar, and a hint when you try to fire while sprinting. The interaction help under the crosshair lists the bound keys.
+Tips: first-time hints appear once as a small discovery toast (first held gun, first jam and so on) with your real key names; `.arsenal tips status|reset|on|off` controls them (status shows which were seen, reset shows them all again, off silences them) and `.arsenal settings` opens the settings dialog. `.maconfig list` always shows the full, current list. The ammo display shows what to do: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: ammo type)`, `! BROKEN: repair at a gunsmith bench`, a reload progress bar, and a hint when you try to fire while sprinting. The interaction help under the crosshair lists the bound keys.
 
 ## Crafting at a glance
 
@@ -152,7 +152,7 @@ It is optional at two levels: each player chooses `GoreLevel` (0 off, 1 reduced,
 
 ## Configuration (server)
 
-The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APPDATA%\VintagestoryData\ModConfig\`, Linux: `~/.config/VintagestoryData/ModConfig/`) and syncs it to clients on join. Missing options are added to existing files automatically when the server starts, keeping your values. Admins with the `controlserver` privilege can apply edits without a restart with **`/arsenal reloadconfig`**. Other admin commands: **`/arsenal status`** (any player: version, enabled and disabled guns, key settings), **`/arsenal config <key> [value]`** (`controlserver`: show or change one option, saves the file and re-syncs clients) and **`/arsenal kit`** / **`/arsenal menu`** (`gamemode`: test kit and test menu). The server log prints a one-line summary of the effective settings at start.
+The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APPDATA%\VintagestoryData\ModConfig\`, Linux: `~/.config/VintagestoryData/ModConfig/`) and syncs it to clients on join. Missing options are added to existing files automatically when the server starts, keeping your values. Admins with the `controlserver` privilege can apply edits without a restart with **`/arsenal reloadconfig`**. Other admin commands: **`/arsenal status`** (any player: version, enabled and disabled guns, key settings), **`/arsenal config [key] [value]`** (`controlserver`: without arguments lists the options, with a key shows it, with a value changes it, saves the file and re-syncs clients; nested options use a dot, e.g. `Gore.MaxGibs 10`, lists are comma separated, e.g. `DisabledGuns barrett,rpg7`), **`/arsenal loottest [count] [type]`** (`controlserver`: breaks real loot vessels above you and reports the rusted loot they dropped, to check `RustedGunLoot`, `RustedGunLootMult` and `DisabledGuns`) and **`/arsenal kit`** / **`/arsenal menu`** (`gamemode`: test kit and test menu). The server log prints a one-line summary of the effective settings at start.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -170,7 +170,7 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `FlashbangAffectsMobs` | true | Flashbangs stun nearby mobs |
 | `EnableAmmoTypes` | true | Special ammo (AP, HP, incendiary, slugs). When false only the standard rounds exist: the special recipes are disabled, special rounds in inventories are inert and the cycle key does nothing |
 | `IncendiaryIgnites` | true | Incendiary rounds set the target on fire (their damage bonus stays either way) |
-| `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too. Traders and ruin loot are static data and may still offer them (see the [FAQ](docs/FAQ.md)) |
+| `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too, and at run time they are taken out of trader stock (a trader loaded later shows them again once the gun is re-enabled) and out of the rusted-gun loot roll (the roll is made among the other guns). Applies with `/arsenal reloadconfig` or `/arsenal config`; blocks destroyed by an explosion are not covered (see the [FAQ](docs/FAQ.md)) |
 | `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels |
 | `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |
 | `TestMenuMode` | "Creative" | Who may use the test / cheat menu (F8, `/arsenal menu`): `"Off"` nobody, `"Creative"` only players currently in creative mode, `"Always"` everyone with the `gamemode` privilege. Old files with `EnableTestMenu` true/false still load (true = Creative, false = Off) |
@@ -221,7 +221,7 @@ Removing the zip deletes every Modern Arsenal item from inventories, and the Gun
 - Game audio is not muffled during a flashbang (only tinnitus plays).
 - Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.
 - While aiming, the zoom changes the saved field-of-view setting; the original value is restored on every exit and after a crash on the next start. Set `AdsZoomStrength` to 0 to avoid any FOV change.
-- Traders and ruin loot are static data; they can still offer a gun that `DisabledGuns` disables.
+- `DisabledGuns` is applied to traders and ruin loot at run time; the patched trade list itself stays static, and loot vessels destroyed by an explosion drop their loot unfiltered.
 
 More in the [FAQ and known issues](docs/FAQ.md).
 

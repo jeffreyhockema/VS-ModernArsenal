@@ -11,7 +11,7 @@ Status: v0.2.x tree of 2026-11-21. Numbers marked **measured** come from a run (
 | B3 | Network, gun core | <= 300 B per shot | **measured** (protobuf size, test `PacketBudgetTests`): 107 B rifle |
 | B4 | Network, shotgun volley (8 pellets) | <= 450 B | **measured**: 318 B |
 | B5 | Network, gore (`GORE_ARCHITECTURE.md` section 8) | <= 400 B per shot | **measured**: 135 B one hit, 148 B with a sever |
-| B6 | Gore particles per rifle body hit | <= 60 (Full) | gore W1 counted about 70-90 (entry ~40, exit ~80), headshot ~140 against the <= 150 budget: **rifle hit is over the Full budget** (see "Findings") |
+| B6 | Gore particles per rifle body hit (entry + exit spray) | <= 60 (Full) | **counted from the spray code** (`GoreSprayer.Entry/Exit`, 5.56 at distance < 16 blocks, expected values): entry 10 droplets + 4 mist + 3 fine = 17, exit 14 droplets + 6 + 3 mist + 4 fine + 5 jet + 3 gobbets = 35, total about 52 (was 70-90 before the 0.3.0 trim: fewer, 1.4-1.5x bigger droplets, exact counts, bigger mist quads). Headshot, .50 and gib bursts stay under the 150 budget |
 
 ## Measured
 
@@ -43,7 +43,7 @@ From `docs/reports/gore-w1.md`: M249, 4 s held trigger into 5 wolves at 8 blocks
 
 ## Findings
 
-1. **Rifle body hit particle count (about 70-90) exceeds the stated Full budget of 60** by gore W1's own count; only the headshot/.50/gib budget (150) is respected. Either relax the table to "<= 90" or trim the exit spray. Not changed here (gore files are owned elsewhere).
+1. ~~Rifle body hit particle count (about 70-90) exceeded the Full budget of 60~~ **Fixed in 0.3.0**: the entry and exit sprays use exact particle counts and fewer, bigger droplets (about 52 per rifle hit, see B6). Distance LOD (x0.5 beyond 16 blocks, x0.25 beyond 48) and gore level Reduced lower it further.
 2. Nothing in the packet sizes is a concern. The only scaling risk is the broadcast radius (`range + 32`) times player count on busy servers.
 3. The headless boot test shows no per-tick warnings from the mod (`errors=0`).
 

@@ -6,7 +6,7 @@
   "tip-bench": "Gunsmith Bench: fit attachments, repair, refinish or restore guns. The Settings button opens the mod settings.",
   "tip-rusted": "A rusted gun. Restore it at a Gunsmith Bench (handbook: Rusted Guns).",
   "tip-settings": "Mod settings (gore, hit markers, HUD): type .maconfig or use the Bench Settings button.",
-  "keyconflict": "Modern Arsenal: [{0}] is also bound to \"{1}\". Our \"{2}\" key only acts while you hold a firearm; rebind either one in Settings > Controls if they interfere.",
+  "keyconflict": "Modern Arsenal: [{0}] is also bound to \"{1}\". Our \"{2}\" key only acts while you hold a firearm; rebind either one in Settings &gt; Controls if they interfere.",
   "cmd-carsenal-desc": "Modern Arsenal client commands: .arsenal tips, .arsenal settings.",
   "cmd-tips-desc": "First-time tips: .arsenal tips [status|reset|on|off]. reset shows them all again, off hides them.",
   "cmd-csettings-desc": "Opens the Modern Arsenal settings dialog (same as .maconfig).",

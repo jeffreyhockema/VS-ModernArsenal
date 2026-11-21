@@ -122,7 +122,7 @@ namespace ModernArsenal.Firearms.Client
 
             channel.SetMessageHandler<GunSoundPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () =>
             {
-                if (pkt != null) SoundUtil.PlayAt(capi.World, pkt.Path, pkt.X, pkt.Y, pkt.Z, null, Math.Min(pkt.Range, 128f), pkt.Volume);
+                if (pkt != null) SoundUtil.PlayAt(capi.World, pkt.Path, pkt.X, pkt.Y, pkt.Z, null, Math.Min(pkt.Range, 128f), pkt.Volume, !pkt.FixedPitch);
             }));
 
             Ads = new AdsController(capi);

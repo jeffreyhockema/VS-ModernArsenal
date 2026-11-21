@@ -2,9 +2,9 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
-## [Unreleased] (0.3.0, in development)
+## [0.3.0] - 2026-11-21
 
-Game version: Vintage Story 1.22.7. Save compatible: yes (no item or block codes were removed or renamed; old stacks load). Server and clients must update together: **yes** (new network packets for gore and the third-person poses; `networkVersion` must be set to `0.3.0` at release).
+Game version: Vintage Story 1.22.7. Save compatible: yes (no item or block codes were removed or renamed; old stacks load). Server and clients must update together: **yes** (new network packets for gore, gun sounds and the third-person poses; `networkVersion` is `0.3.0`).
 
 ### Added
 - **Graphic gore** (optional per player and per server): blood sprays and decals, bullet holes and scorch marks, persistent wounds that follow creatures, severed heads and limbs from heavy calibers, gibbed bodies from rockets, harvestable gibs, blood trails and blood on your gun. Players are never dismembered. Client option `GoreLevel` (0 off, 1 reduced, 2 full) and more; server `Gore` block (master switch, level cap, wounds, dismemberment, gibbing, caps). Steel plate, ballistic gel and melon targets. See the README.
@@ -15,18 +15,28 @@ Game version: Vintage Story 1.22.7. Save compatible: yes (no item or block codes
 - **Client comfort options**: aiming zoom strength (`AdsZoomStrength`, `ScopeZoomAlways`), muzzle flash intensity, weapon volume.
 - **Test menu mode** (`TestMenuMode`: Off, Creative, Always; default Creative, so survival players no longer get a cheat menu on F8).
 - **First-time tips, hotkey-clash notice, admin commands** (`/arsenal status`, `/arsenal config`, startup summary line), a Settings button on the Gunsmith Bench and `.arsenal settings`.
+- **Admin and runtime tools**: `/arsenal status`, `/arsenal config [key] [value]`, `/arsenal loottest [count] [type]`; `DisabledGuns` now also removes the guns from trader stock and the rusted-gun loot roll at run time.
 - Licences: code under GPL-3.0, content under CC BY-SA 4.0; sound licences listed per file.
 - Documentation: ModDB description (`MODDB.md`), FAQ and known issues, this changelog, README rewritten as player documentation.
 
 ### Changed
 - Hotkey names are now grouped under "Modern Arsenal: ..." in Settings > Controls.
-- Art pass on guns, parts, attachments and the gun rack (in progress).
+- Art passes (batches A, B and C from the art triage) on guns, parts, attachments, ammunition, the gun rack and the gore, target and arm models and textures; proportion fixes and new hand, hold and view-model transforms for every gun.
+- Premium pass (workstreams A to D): handbook pages and their translations, onboarding tips, admin commands, test menu gating, rusted loot behaviour, client comfort options, `tools/release.ps1` (one-command release pipeline with 21 checks), unit tests, loudness check and a compatibility matrix.
+- Gore particle budget: a rifle hit now spawns at most about 60 particles at gore level Full (fewer, bigger droplets plus mist; headshots, gibs and large calibres keep their bursts).
+- `WeaponVolume` now also scales grenade, rocket and flashbang sounds and the gib impacts (the server sends those to each client to play locally).
 - Sound credits moved out of `assets/sounds` (the game tried to decode `CREDITS.md` as an Ogg file and stopped loading sounds); licences and credits are shipped at the zip root.
-- Rusted loot is added as a block behaviour instead of replacing the loot vessel class, so it coexists with other loot mods (in progress).
+- Rusted loot is added as a block behaviour instead of replacing the loot vessel class, so it coexists with other loot mods.
 - The mod no longer claims to be made of placeholders: docs corrected.
 
 ### Fixed
-- Stale documentation (placeholder claims, "15 guns", missing options).
+- Sound loader: `CREDITS.md` inside `assets/sounds` made the game stop loading sounds (see Changed); the build now fails when a non-Ogg file sits under `sounds/`.
+- `tools/datagen/gen.js` lost its tail (lang, guide and transform merge steps) in an earlier edit and silently dropped item data; restored, and `validate-completeness` now fails when a gun item lacks `textures`, `tpHandTransform` or `holdAnimation`.
+- The `.maconfig` command printed a VTML parse error ("Found closing tag char >"): bare `>` and `<key> <value>` in lang texts are escaped or reworded.
+- Stale documentation (placeholder claims, "15 guns", missing options, traders and loot ignoring `DisabledGuns`).
+
+### Tools
+- `tools/texgen/gen-killmarker.py` is now the Node script `gen-killmarker.js` (no Python needed).
 
 ## [0.2.0] - 2026-11-18
 

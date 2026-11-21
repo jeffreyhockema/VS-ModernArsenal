@@ -107,6 +107,14 @@ function attributesOf(e) {
 
 const report = { items: entries.length, guns: guns.length, checked: {} };
 
+// (guard) Every gun item must carry textures, tpHandTransform and holdAnimation (gen.js once lost its tail and silently dropped them).
+{
+  const hasKey = (o, k) => o && typeof o === 'object' && (k in o || Object.values(o).some((v) => hasKey(v, k)));
+  for (const g of guns) for (const k of ['textures', 'tpHandTransform', 'holdAnimation']) {
+    if (!hasKey(g.def, k)) err(g.code, `gun item JSON lacks "${k}" (truncated or mis-generated tools/datagen/gen.js?)`);
+  }
+}
+
 for (const e of entries) {
   const code = e.code, attr = attributesOf(e);
   // (a) name + description

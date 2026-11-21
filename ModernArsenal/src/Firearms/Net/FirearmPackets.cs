@@ -107,6 +107,8 @@ namespace ModernArsenal.Firearms.Net
         [ProtoMember(4)] public double Z;
         [ProtoMember(5)] public float Range;
         [ProtoMember(6)] public float Volume;
+        /// <summary>true: no random pitch variation (flashbang bang).</summary>
+        [ProtoMember(7)] public bool FixedPitch;
 
         public GunSoundPacket() { }
     }
