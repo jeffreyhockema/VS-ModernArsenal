@@ -459,7 +459,7 @@
 	"cmd-gore-harvesttest-desc": "Harvests every carcass and gib nearby as you and prints the totals per item.",
 	"cmd-gore-selftest-desc": "Checks on yourself that players get wounds but are never dismembered or gibbed.",
 	"cmd-gore-harvestsim-desc": "Monte-Carlo check that gib shares plus the reduced carcass give a normal harvest.",
-	"cfg-sep-Gore": "Casquería (efectos de daño)",
+	"cfg-sep-Gore": "Gore (efectos de daño)",
 	"cfg-GoreLevel": "Nivel de gore",
 	"cfg-GoreLevel-hint": "0 = desactivado (sin sangre, heridas ni miembros cercenados), 1 = reducido, 2 = completo. El servidor puede limitarlo.",
 	"cfg-BloodOnGun": "Sangre en el arma y la mira",
