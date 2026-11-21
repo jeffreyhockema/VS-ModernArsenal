@@ -197,14 +197,14 @@
 		"polymer": {
 			"base": "modernarsenal:item/gun/mat/polymer-black"
 		},
+		"steelworn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
 		"blackpaint": {
 			"base": "modernarsenal:item/gun/mat/black-paint"
 		},
 		"chrome": {
 			"base": "modernarsenal:item/gun/mat/chrome"
-		},
-		"steelworn": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
 		},
 		"detail": {
 			"base": "modernarsenal:item/gun/mp5/detail"

@@ -140,8 +140,8 @@
 		"scale": 3.2
 	},
 	"textures": {
-		"supp": {
-			"base": "modernarsenal:item/attachment/suppressor"
+		"anodized": {
+			"base": "modernarsenal:item/attachment/anodized"
 		},
 		"knurl": {
 			"base": "modernarsenal:item/attachment/knurl"
@@ -152,8 +152,8 @@
 		"reddotlens": {
 			"base": "modernarsenal:item/attachment/reddotlens"
 		},
-		"lens": {
-			"base": "modernarsenal:item/attachment/lens"
+		"lensclear": {
+			"base": "modernarsenal:item/attachment/lensclear"
 		},
 		"turret": {
 			"base": "modernarsenal:item/attachment/turret"

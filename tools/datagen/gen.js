@@ -477,4 +477,126 @@ smith('launchtube', ['steel'], [["###########", "###########"], ["###########", 
 
 // ---------------------------------------------------------------- handbook guide pages, extraSections and the unified hotkey names: tools/datagen/gen-guide.js (called after en.json is written, below)
 
+// ---------------------------------------------------------------- lang
+const lang = {};
+lang['game:tabname-modernarsenal'] = 'Modern Arsenal'; // Lang.Get("tabname-...") resolves in the game domain
+const catName = { pistol: 'Pistol', smg: 'Submachine Gun', rifle: 'Assault Rifle', shotgun: 'Shotgun', sniper: 'Sniper Rifle', lmg: 'Light Machine Gun', launcher: 'Rocket Launcher' };
+for (const [k, v] of Object.entries(catName)) lang[`gun-category-${k}`] = v;
+lang['gun-category-battle'] = 'Battle Rifle';
+const DESC = {
+  m1911: 'Classic .45 ACP semi-automatic pistol. Heavy hitting, 7-round magazine. Iron tier.',
+  m9: 'Reliable 9mm service pistol with a 15-round magazine. Iron tier.',
+  deagle: 'Massive .50 AE hand cannon. Brutal stopping power, heavy recoil and a loud report. Steel tier.',
+  mp5: 'Compact 9mm submachine gun with selectable fire modes. Iron tier.',
+  ump45: 'Hard-hitting .45 ACP submachine gun with selectable fire modes. Iron tier.',
+  m4a1: 'Accurate 5.56mm carbine. Full-auto, burst or semi. Steel tier.',
+  ak47: 'Rugged 7.62x39mm assault rifle built from iron parts. Hits hard but jams more often as it wears. Iron tier.',
+  scarh: 'Battle rifle chambered in 7.62x51mm NATO. Heavy recoil, long reach. Steel tier.',
+  r870: 'Pump-action 12 gauge shotgun. Loads shell by shell. Iron tier.',
+  spas12: 'Semi-automatic 12 gauge combat shotgun. Fast but less reliable than the pump. Steel tier.',
+  m40a3: 'Bolt-action 7.62x51mm sniper rifle with an integral scope. Headshots are devastating. Steel tier.',
+  barrett: 'Anti-materiel .50 BMG sniper rifle with an integral scope. Slow, loud and powerful; penetrates targets. Steel tier.',
+  m249: 'Belt-fed 5.56mm light machine gun with a 100-round box. Slows you down. Steel tier.',
+  rpg7: 'Shoulder-fired rocket launcher. Direct hit plus a large blast. Steel tier.',
+};
+for (const g of GUNS) { lang[`item-gun-${g[0]}`] = g[1]; lang[`itemdesc-gun-${g[0]}`] = DESC[g[0]]; }
+for (const it of AMMO_ITEMS) {
+  const [n] = CAL[it.cal];
+  const t = AT.TYPES[it.type];
+  const short = n.replace(/ (Rounds|Shells)$/, '');
+  let name = n, desc;
+  if (it.cal === 'rocket') desc = 'Ammunition for the RPG-7.';
+  else if (it.type === 'fmj') {
+    if (it.cal === '12ga') name = '12 Gauge Buckshot Shells';
+    desc = it.cal === '12ga' ? 'Buckshot for 12 Gauge firearms: eight pellets per shell. The standard shotgun round.' : `Standard full metal jacket ammunition for ${short} firearms.`;
+  } else if (it.type === 'slug') { name = '12 Gauge Slugs'; desc = 'A single heavy slug for 12 Gauge firearms: high damage, long range and a tight spread, but no spread of pellets.'; }
+  else if (it.type === 'inc' && it.cal === '12ga') { name = "12 Gauge Dragon's Breath"; desc = "Incendiary shotgun shells: slightly more damage, and the burning pellets set the target on fire. Costs sulfur."; }
+  else {
+    name = `${n.replace(/ (Rounds|Shells)$/, '')} ${t.name === 'Incendiary' ? 'Incendiary' : t.name} Rounds`;
+    desc = { ap: `Armor-piercing ${short} ammunition: a higher armor penetration tier, slightly less damage to flesh. Costs steel and brass.`,
+      hp: `Hollow point ${short} ammunition: more damage to unarmored targets, poor against armor, never passes through a second target.`,
+      inc: `Incendiary ${short} ammunition: slightly more damage, sets the target on fire. Costs sulfur.` }[it.type];
+  }
+  lang[`item-${it.code}`] = name;
+  lang[`itemdesc-${it.code}`] = desc;
+}
+lang['item-grenade-frag'] = 'M67 Fragmentation Grenade';
+lang['itemdesc-grenade-frag'] = 'Hold right mouse to pull the pin, release to throw. 3.5 second fuse; it starts when you pull the pin.';
+lang['item-grenade-flash'] = 'M84 Flashbang';
+lang['itemdesc-grenade-flash'] = 'Blinds and stuns nearby targets. 1.8 second fuse; it starts when you pull the pin.';
+const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic. Faster, tighter aim.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault and battle rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'Increases magazine capacity by 50%.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'], laser: ['Laser Sight', 'Greatly tightens hip-fire spread.'] };
+for (const [k, [n, d]] of Object.entries(ATTN)) { lang[`item-attachment-${k}`] = n; lang[`itemdesc-attachment-${k}`] = d + ' Install at a Gunsmith Bench.'; }
+const PARTN = { barrelshort: 'Short Barrel', barrellong: 'Long Barrel', barrelheavy: 'Heavy Barrel', receiversmall: 'Small Receiver', receiverlarge: 'Large Receiver', mechanism: 'Firing Mechanism', launchtube: 'Launch Tube', stock: 'Gun Stock', grip: 'Gun Grip', lens: 'Optical Lens' };
+for (const s of PARTS) {
+  const m = s.match(/^(.*)-(iron|steel)$/);
+  const base = m ? m[1] : s;
+  lang[`item-gunpart-${s}`] = m ? `${m[2][0].toUpperCase() + m[2].slice(1)} ${PARTN[base]}` : PARTN[base];
+}
+const PARTD = {
+  barrelshort: 'A short barrel for pistols and submachine guns.', barrellong: 'A long barrel for rifles and shotguns.',
+  barrelheavy: 'A heavy barrel for battle rifles, the Desert Eagle and sniper rifles. Steel only.',
+  receiversmall: 'A small receiver for pistols, submachine guns and shotguns.', receiverlarge: 'A large receiver for rifles, snipers and the machine gun.',
+  mechanism: 'A firing mechanism. Every firearm needs one.', launchtube: 'The launch tube of a rocket launcher. Steel only.',
+};
+for (const sx of PARTS) {
+  const m = sx.match(/^(.*)-(iron|steel)$/);
+  if (m) lang[`itemdesc-gunpart-${sx}`] = PARTD[m[1]] + (m[2] === 'steel' && m[1] !== 'barrelheavy' && m[1] !== 'launchtube' ? ' Steel parts also work in iron-tier recipes.' : '');
+}
+lang['itemdesc-gunpart-stock'] = 'A wooden gun stock. Part of most long guns.';
+lang['itemdesc-gunpart-grip'] = 'A wooden grip wrapped in leather. Part of every firearm.';
+lang['itemdesc-gunpart-lens'] = 'A ground optical lens. Used for scopes, sights and lasers.';
+lang['item-gunkit'] = 'Gun Repair Kit';
+lang['itemdesc-gunkit'] = 'Used at a Gunsmith Bench to repair a firearm and clear jams. 4 uses.';
+lang['block-gunsmithbench-north'] = 'Gunsmith Bench';
+for (const s of ['east', 'south', 'west']) lang[`block-gunsmithbench-${s}`] = 'Gunsmith Bench';
+for (const sd of ['north', 'east', 'south', 'west']) lang[`blockdesc-gunsmithbench-${sd}`] = 'Install attachments on firearms and repair them with a Gun Repair Kit.';
+lang['entity-rocket'] = 'Rocket';
+lang['entity-grenade-frag'] = 'Fragmentation Grenade';
+lang['entity-grenade-flash'] = 'Flashbang';
+Object.assign(lang, {
+  'attach-err-slot': 'This firearm has no slot for that attachment.',
+  'attach-err-incompatible': 'That attachment is not compatible with this firearm.',
+  'attach-err-occupied': 'That slot is already occupied.',
+  'hud-jammed': 'JAMMED',
+  'hud-broken': 'BROKEN',
+  'firemode-auto': 'AUTO',
+  'firemode-burst': 'BURST',
+  'firemode-semi': 'SEMI',
+  'bench-repair': 'Repair',
+  'bench-title': 'Gunsmith Bench',
+});
+// text fixes for keys owned by the docs/lang-keys-*.json files (these win because they are set before the merge below)
+Object.assign(lang, {
+  'tooltip-spread': 'Spread: {0}° hip, {1}° aimed',
+  'tooltip-recoil': 'Recoil: {0}°',
+  'heldhelp-ads': 'Aim down sights (sneak: use blocks)',
+  'bench-kit-slot': 'Gun Repair Kit',
+  'bench-repair-hint': 'Place a firearm and a Gun Repair Kit, then press Repair.',
+  'bench-err-no-kit': 'A Gun Repair Kit is required.',
+  'bench-err-kit-only': 'Only Gun Repair Kits fit here.',
+  'cmd-kit-desc': 'Gives you a test kit: every gun (loaded), 2 stacks of each ammo, every attachment, grenades, Gun Repair Kits, a Gunsmith Bench, and linen sacks in any empty bag slots. Optional part: guns, ammo, attachments or bags.',
+  'tooltip-reliability-low': 'Prone to jamming',
+  'tooltip-reliability-mid': 'Jams slightly more often than average',
+  'tooltip-noise': 'Noise: {0} blocks',
+  'tooltip-disabled': 'Disabled by the server',
+  'testmenu-disabled': 'The test menu is disabled on this server (EnableTestMenu).',
+  'gun-disabled': 'This firearm is disabled on this server.',
+  'cmd-reloadconfig-desc': 'Reloads ModConfig/modernarsenal.json and sends it to every player. Needs the controlserver privilege.',
+  'cmd-reloadconfig-ok': 'Modern Arsenal config reloaded and sent to {0} player(s).',
+  'cmd-reloadconfig-fail': 'Could not read ModConfig/modernarsenal.json ({0}). The previous settings stay active.',
+});
+// code agents' UI keys live in docs/lang-keys-*.json; merge-lang.js applies them (additive files first, override files
+// lang-keys-guide.json / lang-keys-polish.json last) so a regeneration gives the same result as the lang-only tool.
+{ const r = require('./merge-lang.js').applyLangKeys(lang); if (r && r.conflicts && r.conflicts.length) throw new Error('lang-keys conflicts: ' + JSON.stringify(r.conflicts)); }
+w('lang/en.json', lang);
 
+// ---------------------------------------------------------------- handbook guide pages + extraSections (WS-A)
+{ const r = require('./gen-guide.js').run(); console.log(`guide: ${r.pages} pages, ${r.keys} keys, ${r.patches} extraSections patches`);
+  const L = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal', 'lang', 'en.json'), 'utf8'));
+  require('./merge-lang.js').applyLangKeys(L); w('lang/en.json', L); }
+
+// ---------------------------------------------------------------- summary for the report
+fs.writeFileSync(path.join(__dirname, 'summary.json'), JSON.stringify({ gunCost, SMITHVOX, ammo: Object.fromEntries(Object.entries(AMMO).map(([k, v]) => [k, v[0]])) }, null, 1));
+console.log('done; grid recipes:', ALL_GRID.length);
+// re-apply the derived render data (transforms, hold animation, ADS view model, texture blocks)
+require('../merge/merge-transforms.js');

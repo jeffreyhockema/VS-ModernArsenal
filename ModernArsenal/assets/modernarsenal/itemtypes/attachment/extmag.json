@@ -45,7 +45,7 @@
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.347,
+				"x": 0.346,
 				"y": 0.224,
 				"z": 0.353
 			},
@@ -145,11 +145,14 @@
 		"polymer-black": {
 			"base": "modernarsenal:item/gun/mat/polymer-black"
 		},
-		"rubber-grip": {
-			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		"anodized": {
+			"base": "modernarsenal:item/attachment/anodized"
 		},
-		"aluminum": {
-			"base": "modernarsenal:item/gun/mat/aluminum"
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
 		},
 		"steel-worn": {
 			"base": "modernarsenal:item/gun/mat/steel-worn"

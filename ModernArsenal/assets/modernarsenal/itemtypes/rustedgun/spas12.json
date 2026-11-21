@@ -18,7 +18,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.628,
-				"y": -0.213,
+				"y": -0.233,
 				"z": 0
 			},
 			"rotation": {
@@ -32,7 +32,7 @@
 			"translation": {
 				"x": -0.299,
 				"y": -0.445,
-				"z": 0.082
+				"z": 0.065
 			},
 			"rotation": {
 				"x": 90,
@@ -136,9 +136,6 @@
 		"blued": {
 			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
 		},
-		"steel": {
-			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
-		},
 		"poly": {
 			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
 		},
@@ -147,6 +144,9 @@
 		},
 		"brass": {
 			"base": "modernarsenal:item/gun/rust/mat/brass"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"alu": {
 			"base": "modernarsenal:item/gun/rust/mat/aluminum"

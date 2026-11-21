@@ -141,11 +141,11 @@
 		"gunmetal": {
 			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
 		},
-		"steelworn": {
-			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
-		},
 		"blued": {
 			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+		},
+		"steelworn": {
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"parkerized": {
 			"base": "modernarsenal:item/gun/rust/mat/parkerized"

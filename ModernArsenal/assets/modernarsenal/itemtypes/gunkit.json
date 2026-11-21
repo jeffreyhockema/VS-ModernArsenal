@@ -119,14 +119,17 @@
 		"scale": 3
 	},
 	"textures": {
-		"leather": {
-			"base": "modernarsenal:item/gun/mat/leather"
+		"leathermat": {
+			"base": "modernarsenal:item/misc/leathermat"
 		},
 		"cloth": {
 			"base": "modernarsenal:item/misc/cloth"
 		},
 		"wood-light": {
 			"base": "modernarsenal:item/gun/mat/wood-light"
+		},
+		"leather": {
+			"base": "modernarsenal:item/gun/mat/leather"
 		},
 		"brass": {
 			"base": "modernarsenal:item/gun/mat/brass"

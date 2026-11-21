@@ -1500,47 +1500,47 @@
 	},
 	"texturesByType": {
 		"gunpart-barrelshort-iron": {
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			}
 		},
 		"gunpart-barrelshort-steel": {
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			}
 		},
 		"gunpart-barrellong-iron": {
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
-			},
 			"gunmetal": {
 				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			}
 		},
 		"gunpart-barrellong-steel": {
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
-			},
 			"gunmetal": {
 				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			}
 		},
 		"gunpart-barrelheavy-steel": {
@@ -1611,14 +1611,14 @@
 			}
 		},
 		"gunpart-mechanism-iron": {
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"chrome": {
 				"base": "modernarsenal:item/gun/mat/chrome"
 			},
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
 			"copper": {
 				"base": "modernarsenal:item/gun/mat/copper"
@@ -1628,14 +1628,14 @@
 			}
 		},
 		"gunpart-mechanism-steel": {
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"chrome": {
 				"base": "modernarsenal:item/gun/mat/chrome"
 			},
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
 			"copper": {
 				"base": "modernarsenal:item/gun/mat/copper"
@@ -1678,6 +1678,9 @@
 			},
 			"rubber-grip": {
 				"base": "modernarsenal:item/gun/mat/rubber-grip"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
 			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"

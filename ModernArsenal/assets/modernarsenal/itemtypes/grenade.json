@@ -295,8 +295,8 @@
 			"metalx": {
 				"base": "modernarsenal:item/grenade/metal"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"flashhole": {
+				"base": "modernarsenal:item/grenade/hole"
 			}
 		}
 	}

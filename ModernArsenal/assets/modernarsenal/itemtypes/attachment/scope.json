@@ -45,7 +45,7 @@
 			"translation": {
 				"x": 0.304,
 				"y": -0.18,
-				"z": 0.295
+				"z": 0.3
 			},
 			"rotation": {
 				"x": 0,
@@ -137,8 +137,8 @@
 		"scale": 2.6
 	},
 	"textures": {
-		"supp": {
-			"base": "modernarsenal:item/attachment/suppressor"
+		"anodized": {
+			"base": "modernarsenal:item/attachment/anodized"
 		},
 		"knurl": {
 			"base": "modernarsenal:item/attachment/knurl"
