@@ -172,6 +172,22 @@ namespace ModernArsenal.Firearms.Server
             // --- apply damage, one call per entity
             ApplyDamage(sapi, player, stats, acc.Values, gore, outcome);
 
+            // v06-smallwins: near-miss startle along each pellet's path, on the candidates gathered above (bodies that were hit are skipped)
+            if (cfg.NearMissStartles && (cfg.NoiseScaresAnimals || cfg.NoiseAttractsMobs))
+            {
+                try
+                {
+                    var startled = new HashSet<long>();
+                    for (int i = 0; i < dirs.Length; i++)
+                    {
+                        Vec3d end = outcome.Ends[i];
+                        if (end == null) continue;
+                        NoiseScare.CheckChord(world, shooter, candidates, acc.Keys, startled, origin.X, origin.Y, origin.Z, end.X, end.Y, end.Z, cfg.NoiseAttractsMobs, cfg.NoiseScaresAnimals);
+                    }
+                }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.nearmiss", "Near-miss check failed", e); }
+            }
+
             // --- gore: corpse pass (dead bodies on the rays, they never stop the round), then one hand-off to the gore system
             if (gore != null)
             {
@@ -200,6 +216,7 @@ namespace ModernArsenal.Firearms.Server
                 {
                     float dmg = a.Damage;
                     if (target is EntityPlayer) dmg *= cfg.PlayerDamageMult;
+                    dmg *= BossRules.Mult(target);   // v06-smallwins: BossDamageMult
                     // AP gets through armour better, hollow points worse (on top of the DamageTier gap VS armour applies itself)
                     if (stats.Ammo.ArmouredMult != 1f && IsArmoured(target)) dmg *= stats.Ammo.ArmouredMult;
                     if (dmg <= 0f) continue;

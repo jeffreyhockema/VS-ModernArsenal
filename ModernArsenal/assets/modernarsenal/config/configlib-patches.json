@@ -330,6 +330,21 @@
       "type": "boolean",
       "default": true,
       "comment": "BulletHolesComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Shake"
+    },
+    {
+      "code": "CameraShakeIntensity",
+      "type": "float",
+      "default": 1,
+      "comment": "CameraShakeIntensityComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
     }
   ]
 }

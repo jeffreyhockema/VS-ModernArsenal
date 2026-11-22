@@ -48,6 +48,9 @@ const S = [
   ['GoreLodDistance', 'float', 64.0, 16, 256, 8, 'Gore draw distance', 'Blood effects and wounds are skipped beyond this distance in blocks.'],
   ['ShowWoundsOnPlayers', 'boolean', true, 0, 0, 0, 'Wounds on players', 'Show bullet wounds on other players. Players are never dismembered.'],
   ['BulletHoles', 'boolean', true, 0, 0, 0, 'Bullet holes on blocks', 'Bullet holes and scorch marks on blocks. Not gore: shown at every gore level.'],
+  // v06-smallwins
+  ['sep:Shake', 'Camera shake'],
+  ['CameraShakeIntensity', 'float', 1.0, 0.0, 1.0, 0.05, 'Camera shake intensity', 'Scales every camera shake Modern Arsenal causes: rocket backblast, nearby block-destroying explosions and flashbang blasts. 0 = off. Gun recoil is not a shake and is server-controlled.'],
 ];
 
 const lang = {};

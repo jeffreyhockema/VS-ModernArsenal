@@ -1,0 +1,35 @@
+{
+	"note": "HP of the reference creatures, read from the vanilla survival entity JSON by gen-v06-smallwins.js; used when the game install is absent",
+	"bossFiles": [
+		"lore/boss/eidolon-immobilized.json",
+		"lore/boss/erel.json"
+	],
+	"hp": {
+		"wolf": 15,
+		"bear": 66,
+		"drifter": 12,
+		"deep": 16,
+		"tainted": 22,
+		"corrupt": 30,
+		"nightmare": 40,
+		"eidolon": 500,
+		"erel": 200,
+		"dhead": 54,
+		"deepsplit": 60,
+		"player": 15
+	},
+	"box": {
+		"wolf": 1.2,
+		"bear": 0.6,
+		"drifter": 0.6,
+		"deep": 0.6,
+		"tainted": 0.6,
+		"corrupt": 0.6,
+		"nightmare": 0.6,
+		"eidolon": 1.7,
+		"erel": 6,
+		"dhead": 0.6,
+		"deepsplit": 1.2,
+		"player": 0.6
+	}
+}

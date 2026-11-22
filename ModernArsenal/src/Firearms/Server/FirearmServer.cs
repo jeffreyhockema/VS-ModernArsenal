@@ -231,11 +231,13 @@ namespace ModernArsenal.Firearms.Server
                 foreach (Vec3d d in dirs) { double a = AimMath.AngleDeg(d, mean); ss += a * a; }
                 // the pattern (not the pointing cone) is what spreads the pellets of one shell
                 double patternDeg = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, dirs.Length);
-                double fullDeg = patternDeg > 0 ? patternDeg : stats.AdsSpread;
+                // v06-smallwins: a crouched shooter's own ADS cone is smaller (CrouchAim), so the plausibility floor shrinks with it
+                double crouch = CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, ArsenalConfig.Current.CrouchSpreadMult);
+                double fullDeg = patternDeg > 0 ? patternDeg : stats.AdsSpread * crouch;
                 double rms = Math.Sqrt(ss / dirs.Length), minRms = 0.35 * fullDeg / Math.Sqrt(2);
                 if (rms < minRms)
                 {
-                    for (int i = 0; i < dirs.Length; i++) dirs[i] = patternDeg > 0 ? ShotPattern.Sample(mean, patternDeg, sapi.World.Rand) : AimMath.SampleCone(mean, stats.AdsSpread, sapi.World.Rand);
+                    for (int i = 0; i < dirs.Length; i++) dirs[i] = patternDeg > 0 ? ShotPattern.Sample(mean, patternDeg, sapi.World.Rand) : AimMath.SampleCone(mean, stats.AdsSpread * crouch, sapi.World.Rand);
                 }
             }
 
@@ -305,10 +307,10 @@ namespace ModernArsenal.Firearms.Server
             if (brokeNow) SendEvent(player, GunEvent.Broken);
 
             // --- noise (throttled: one sweep per shooter per 0.5 s)
-            if (ArsenalConfig.Current.NoiseAttractsMobs && now - st.LastNoiseMs >= 500)
+            if ((ArsenalConfig.Current.NoiseAttractsMobs || ArsenalConfig.Current.NoiseScaresAnimals) && now - st.LastNoiseMs >= 500)   // v06-smallwins: also scares prey
             {
                 st.LastNoiseMs = now;
-                NoiseAggro.Alert(sapi.World, ent, origin, NoiseAggro.RadiusOf(stats, ballistic));
+                NoiseAggro.Alert(sapi.World, ent, origin, NoiseAggro.RadiusOf(stats, ballistic), ArsenalConfig.Current.NoiseAttractsMobs, ArsenalConfig.Current.NoiseScaresAnimals);
             }
         }
 

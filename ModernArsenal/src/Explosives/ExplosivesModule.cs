@@ -1,3 +1,4 @@
+using System;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
@@ -35,8 +36,17 @@ namespace ModernArsenal.Explosives
             cookHud = new GrenadeCookHud(capi);
             debris = new BlastDebrisFx(capi);
             capi.Network.GetChannel(ArsenalIds.ChannelExplosives)
-                .SetMessageHandler<FlashPacket>(p => flash?.Trigger(p.Intensity, p.Duration))
-                .SetMessageHandler<BlastFxPacket>(p => { try { debris?.Handle(p); } catch (System.Exception e) { capi.Logger.Warning("[ModernArsenal] blast fx failed: {0}", e.Message); } });
+                .SetMessageHandler<FlashPacket>(p => { flash?.Trigger(p.Intensity, p.Duration); CameraShakeUtil.Add(capi, 0.2f * Math.Min(1f, Math.Max(0f, p.Intensity))); })   // v06-smallwins: the bang shakes a little
+                .SetMessageHandler<BlastFxPacket>(p => { try { debris?.Handle(p); ShakeFromBlast(capi, p); } catch (System.Exception e) { capi.Logger.Warning("[ModernArsenal] blast fx failed: {0}", e.Message); } });
+        }
+
+        // v06-smallwins: block-destroying blasts shake the camera of players within 24 blocks (scaled by CameraShakeIntensity)
+        private static void ShakeFromBlast(ICoreClientAPI capi, BlastFxPacket p)
+        {
+            var e = capi.World?.Player?.Entity;
+            if (e == null || p == null) return;
+            double dx = e.Pos.X - p.X, dy = e.Pos.Y - p.Y, dz = e.Pos.Z - p.Z;
+            CameraShakeUtil.Add(capi, CameraShakeUtil.BlastStrength(p.Power, Math.Sqrt(dx * dx + dy * dy + dz * dz), 24.0));
         }
 
         public void Dispose()
