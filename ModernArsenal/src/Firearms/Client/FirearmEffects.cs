@@ -32,6 +32,10 @@ namespace ModernArsenal.Firearms.Client
         public static readonly int TracerColor = ColorUtil.ColorFromRgba(255, 214, 120, 255);
         public static readonly int LaserColor = ColorUtil.ColorFromRgba(255, 30, 30, 255);
 
+        /// <summary>v06-feedback: soft round smoke renderer and the far-impact / body-hit cues (also reachable through SoftSmoke.Current).</summary>
+        public Feedback.SoftSmoke Soft { get; }
+        public Feedback.ShotFeedback Shots { get; }
+
         public LineFxRenderer Lines { get; }
         /// <summary>Short-lived dynamic point lights at the muzzle (config/viewmodel.json "muzzleLight").</summary>
         public MuzzleLights Lights { get; }
@@ -42,6 +46,8 @@ namespace ModernArsenal.Firearms.Client
             this.capi = capi;
             Lines = new LineFxRenderer(capi);
             Lights = new MuzzleLights(capi);
+            Soft = new Feedback.SoftSmoke(capi);          // v06-feedback
+            Shots = new Feedback.ShotFeedback(capi);      // v06-feedback
 
             flash = new SimpleParticleProperties(5, 8, ColorUtil.ToRgba(255, 255, 220, 120), new Vec3d(), new Vec3d(),
                 new Vec3f(-0.4f, -0.4f, -0.4f), new Vec3f(0.4f, 0.4f, 0.4f), 0.06f, 0f, 0.25f, 0.55f, EnumParticleModel.Quad)
@@ -106,6 +112,7 @@ namespace ModernArsenal.Firearms.Client
                 Lights.Flash(pos, big, inten);
                 if (Lights.Enabled && cam != null && cam.SquareDistanceTo(pos) < 9) ViewModel.ViewModelRenderer.FlashPulse = inten;
             }
+            if (Soft.Ready) { SoftMuzzleSmoke(pos, dir, suppressed); return; }   // v06-feedback
             smoke.MinPos = pos.AddCopy(-0.05, -0.05, -0.05);
             smoke.AddPos.Set(0.1, 0.1, 0.1);
             // Own first-person shot: thin wisps only, so smoke never clouds the sights (and is not lit into orange boxes at night).
@@ -123,17 +130,47 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>RPG backblast: a burst of smoke behind the shooter.</summary>
+        /// <summary>v06-feedback: round soft muzzle smoke that drifts with the wind and lingers about two seconds, so sustained fire builds a thin haze.</summary>
+        private void SoftMuzzleSmoke(Vec3d pos, Vec3d dir, bool suppressed)
+        {
+            Vec3d eye = capi.World.Player?.Entity?.CameraPos;
+            bool near = eye != null && eye.SquareDistanceTo(pos) < 9;
+            int n = near || suppressed ? 1 : 2;
+            for (int i = 0; i < n; i++)
+            {
+                float sp = 0.5f + (float)rand.NextDouble() * 0.7f;
+                float s0 = (near ? 0.08f : 0.13f) + (float)rand.NextDouble() * 0.05f;
+                Soft.Spawn(pos.X + (rand.NextDouble() - 0.5) * 0.06, pos.Y + (rand.NextDouble() - 0.5) * 0.06, pos.Z + (rand.NextDouble() - 0.5) * 0.06,
+                    (float)dir.X * sp + (float)(rand.NextDouble() - 0.5) * 0.3f, (float)dir.Y * sp + 0.1f, (float)dir.Z * sp + (float)(rand.NextDouble() - 0.5) * 0.3f,
+                    s0, s0 * (near ? 3.2f : 4.2f) + 0.15f, 1.6f + (float)rand.NextDouble() * 0.9f, 0xB9B9B9, near ? 0.12f : suppressed ? 0.14f : 0.24f, 0.1f, 1.3f, 0.8f);
+            }
+        }
+
         public void Backblast(Vec3d pos, Vec3d dir)
         {
-            smoke.MinPos = pos.AddCopy(-0.2, -0.2, -0.2);
-            smoke.AddPos.Set(0.4, 0.4, 0.4);
-            smoke.MinQuantity = 12;
-            smoke.AddQuantity = 8;
-            smoke.MinSize = 0.25f; smoke.MaxSize = 0.5f;
-            smoke.Color = ColorUtil.ToRgba(80, 185, 185, 185);
-            capi.World.SpawnParticles(smoke);
-            smoke.MinSize = 0.12f; smoke.MaxSize = 0.26f;
-            smoke.Color = ColorUtil.ToRgba(55, 185, 185, 185);
+            if (Soft.Ready)   // v06-feedback
+            {
+                for (int i = 0; i < 9; i++)
+                {
+                    float sp = 1.5f + (float)rand.NextDouble() * 2.5f;
+                    float s0 = 0.25f + (float)rand.NextDouble() * 0.2f;
+                    Soft.Spawn(pos.X + (rand.NextDouble() - 0.5) * 0.3, pos.Y + (rand.NextDouble() - 0.5) * 0.3, pos.Z + (rand.NextDouble() - 0.5) * 0.3,
+                        (float)-dir.X * sp + (float)(rand.NextDouble() - 0.5) * 1.2f, (float)-dir.Y * sp + (float)(rand.NextDouble() - 0.2) * 0.8f, (float)-dir.Z * sp + (float)(rand.NextDouble() - 0.5) * 1.2f,
+                        s0, s0 * 3.5f + 0.4f, 1.8f + (float)rand.NextDouble() * 1.0f, 0xB9B9B9, 0.3f, 0.1f, 1.6f, 0.8f);
+                }
+            }
+            else
+            {
+                smoke.MinPos = pos.AddCopy(-0.2, -0.2, -0.2);
+                smoke.AddPos.Set(0.4, 0.4, 0.4);
+                smoke.MinQuantity = 12;
+                smoke.AddQuantity = 8;
+                smoke.MinSize = 0.25f; smoke.MaxSize = 0.5f;
+                smoke.Color = ColorUtil.ToRgba(80, 185, 185, 185);
+                capi.World.SpawnParticles(smoke);
+                smoke.MinSize = 0.12f; smoke.MaxSize = 0.26f;
+                smoke.Color = ColorUtil.ToRgba(55, 185, 185, 185);
+            }
             flash.MinPos = pos.AddCopy(-0.1, -0.1, -0.1);
             flash.AddPos.Set(0.2, 0.2, 0.2);
             flash.MinVelocity.Set((float)-dir.X * 2f - 0.5f, (float)-dir.Y * 2f - 0.5f, (float)-dir.Z * 2f - 0.5f);
@@ -197,6 +234,7 @@ namespace ModernArsenal.Firearms.Client
         {
             Lines.Dispose();
             Lights.Dispose();
+            Soft.Dispose();   // v06-feedback
         }
     }
 }

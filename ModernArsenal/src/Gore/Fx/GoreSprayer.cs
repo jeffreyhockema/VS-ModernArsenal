@@ -214,6 +214,20 @@ namespace ModernArsenal.Gore.Fx
         /// <summary>Soft grey puff (gore Off, and the dust of any hit on a non-fluid body).</summary>
         public void DustPuff(Vec3d p, Vec3d dir, int shade, int alpha, float size)
         {
+            // v06-feedback: fur / dust puff as round soft smoke (the quad particles below are the fallback)
+            Feedback.SoftSmoke soft = Feedback.SoftSmoke.Current;
+            if (soft != null && soft.Ready)
+            {
+                int rgb = (Math.Max(0, Math.Min(255, shade)) << 16) | (Math.Max(0, Math.Min(255, shade - 6)) << 8) | Math.Max(0, Math.Min(255, shade - 14));
+                for (int i = 0; i < 3; i++)
+                {
+                    float s0 = size * (0.9f + 0.25f * i);
+                    soft.Spawn(p.X + (i - 1) * 0.04, p.Y + 0.02 * i, p.Z + (1 - i) * 0.04,
+                        (float)-dir.X * 0.6f + (i - 1) * 0.25f, 0.2f + 0.1f * i, (float)-dir.Z * 0.6f + (1 - i) * 0.25f,
+                        s0, s0 * 2.6f + 0.1f, 0.8f + 0.15f * i, rgb, Math.Min(0.7f, alpha / 255f * 0.8f), 0.12f, 2.0f, 0.8f);
+                }
+                return;
+            }
             dust.MinPos = p;
             dust.AddPos.Set(0.08, 0.08, 0.08);
             dust.MinVelocity.Set((float)-dir.X * 0.6f - 0.15f, 0.1f, (float)-dir.Z * 0.6f - 0.15f);

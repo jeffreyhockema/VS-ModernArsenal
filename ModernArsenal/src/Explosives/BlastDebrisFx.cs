@@ -62,6 +62,20 @@ namespace ModernArsenal.Explosives
                 if (budget > 0 && (i & 1) == 0)
                 {
                     int dust = Lighten(col);
+                    // v06-feedback: round soft dust clouds instead of quads (the old branch below stays as the fallback)
+                    Feedback.SoftSmoke soft = Feedback.SoftSmoke.Current;
+                    if (soft != null && soft.Ready)
+                    {
+                        for (int k = 0; k < 2; k++)
+                        {
+                            float s0 = 0.5f + (float)rand.NextDouble() * 0.4f;
+                            soft.Spawn(at.X + (rand.NextDouble() - 0.5) * 0.8, at.Y + (rand.NextDouble() - 0.3) * 0.8, at.Z + (rand.NextDouble() - 0.5) * 0.8,
+                                (float)dir.X * 1.6f + (float)(rand.NextDouble() - 0.5) * 1.2f, 0.6f + (float)rand.NextDouble(), (float)dir.Z * 1.6f + (float)(rand.NextDouble() - 0.5) * 1.2f,
+                                s0, s0 * 3f + 0.5f, 2.0f + (float)rand.NextDouble() * 1.2f, dust & 0xFFFFFF, 0.45f, 0.15f, 1.0f, 0.9f);
+                        }
+                        budget -= 4;
+                        continue;
+                    }
                     // many small faint quads, not a few big ones (big quads read as flat squares)
                     var d = new SimpleParticleProperties(3, 3, dust, at.AddCopy(-0.4, -0.3, -0.4), at.AddCopy(0.4, 0.5, 0.4),
                         new Vec3f((float)dir.X * 1.2f - 0.4f, 0.4f, (float)dir.Z * 1.2f - 0.4f), new Vec3f((float)dir.X * 2.4f + 0.4f, 1.8f, (float)dir.Z * 2.4f + 0.4f),

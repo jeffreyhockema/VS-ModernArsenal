@@ -113,6 +113,14 @@ namespace ModernArsenal.Config
         /// <summary>Bullet holes and scorch marks on blocks (not gore: also shown at GoreLevel 0).</summary>
         public bool BulletHoles = true;
 
+        // --- v06-feedback ---
+        /// <summary>Soft round smoke and dust (muzzle, rocket trail, impacts) from our own billboard renderer. false: the old vanilla quad particles.</summary>
+        public bool SoftSmoke = true;
+        /// <summary>Dust / chips / splash puffs at bullet impacts that grow and linger with distance, so a miss at 200 m shows in a scope.</summary>
+        public bool ImpactPuffs = true;
+        /// <summary>Volume (0..1) of the quiet thud of your bullet striking a creature when the gore system plays no hit sound itself. 0 = off.</summary>
+        public float BodyHitSoundVolume = 0.5f;
+
         // ------------------------------------------------------------------ runtime
 
         /// <summary>The active settings; never null (defaults until <see cref="Load"/> ran or when the file is unreadable).</summary>
@@ -137,6 +145,7 @@ namespace ModernArsenal.Config
             HitmarkerScale = GameMath.Clamp(HitmarkerScale, 0.5f, 3f);
             KillSoundVolume = GameMath.Clamp(KillSoundVolume, 0f, 1f);
             HeadshotSoundVolume = GameMath.Clamp(HeadshotSoundVolume, 0f, 1f);
+            BodyHitSoundVolume = GameMath.Clamp(BodyHitSoundVolume, 0f, 1f);   // v06-feedback
             HudCorner = GameMath.Clamp(HudCorner, 0, 3);
             HudOffsetX = GameMath.Clamp(HudOffsetX, -2000, 2000);
             HudOffsetY = GameMath.Clamp(HudOffsetY, -2000, 2000);

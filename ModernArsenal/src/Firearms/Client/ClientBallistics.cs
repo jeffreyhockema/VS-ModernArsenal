@@ -339,12 +339,14 @@ namespace ModernArsenal.Firearms.Client
                         if (f.PenIndex == 0 && f.Entity is not EntityPlayer && f.Entity != null)
                         {
                             if (!GoreClientHooks.PredictEntityHit(capi, f.Entity, f.Pos, f.Dir, s.GoreCls, f.Head)) fx.Blood(f.Pos, f.Dir, s.P.Length == 1);
+                            fx.Shots.BodyHit(f.Entity, f.Pos, true);   // v06-feedback: quiet thud when the gore system plays no hit sound (only real MODEL hits reach here: a near miss through the hitbox is silent)
                         }
                     }
                     else if (!GoreClientHooks.HandlesObservedEntityHits) fx.Blood(f.Pos, f.Dir, s.P.Length == 1);
                     break;
                 case FxKind.Block:
                     if (!GoreClientHooks.BlockImpact(capi, f.Pos, f.Dir, f.Block, f.Face, s.GoreCls)) fx.BlockImpact(f.Pos, f.Dir);
+                    fx.Shots.FarImpact(f.Pos, f.Dir, f.Block, f.Face, s.GoreCls, s.P.Length);   // v06-feedback: distance-scaled puff, visible in a scope
                     break;
                 case FxKind.Exit:
                     // exit hole: debris thrown out of the far face, a decal on it
@@ -407,6 +409,7 @@ namespace ModernArsenal.Firearms.Client
                 {
                     BlockTraceResult bt = ShotTracer.TraceBlocks(capi.World, end.AddCopy(-dir.X * 0.5, -dir.Y * 0.5, -dir.Z * 0.5), dir, 0.8, null);
                     if (bt.BlockSel == null || !GoreClientHooks.BlockImpact(capi, end, dir, bt.BlockSel.Position, bt.BlockSel.Face, s.GoreCls)) fx.BlockImpact(end, dir);
+                    if (bt.BlockSel != null) fx.Shots.FarImpact(end, dir, bt.BlockSel.Position, bt.BlockSel.Face, s.GoreCls, s.P.Length);   // v06-feedback
                 }
                 else if (type == ShotHitType.Entity && (s.Local || !GoreClientHooks.HandlesObservedEntityHits))
                 {
