@@ -103,10 +103,10 @@
   }
  ],
  "sounds": {
-  "place": "game:block/anvil",
-  "break": "game:block/anvil",
-  "hit": "game:block/anvil",
-  "walk": "game:walk/stone*"
+  "place": "game:block/heavymetal-hit",
+  "break": "game:block/heavymetal-hit",
+  "hit": "game:block/heavymetal-hit",
+  "walk": "game:walk/stone"
  },
  "rainPermeable": true,
  "materialDensity": 3000,

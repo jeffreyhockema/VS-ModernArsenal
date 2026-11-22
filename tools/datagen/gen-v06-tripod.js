@@ -119,7 +119,7 @@ w('blocktypes/tripod-m192.json', {
   collisionbox: { x1: 0.36, y1: 0, z1: 0.36, x2: 0.64, y2: 0.3, z2: 0.64 },
   selectionbox: { x1: 0.1, y1: 0, z1: 0.0, x2: 0.9, y2: 0.45, z2: 0.95 },
   drops: [{ type: 'block', code: `${D}:tripod-m192-north`, quantity: { avg: 1 } }],
-  sounds: { place: 'game:block/anvil', break: 'game:block/anvil', hit: 'game:block/anvil', walk: 'game:walk/stone*' },
+  sounds: { place: 'game:block/heavymetal-hit', break: 'game:block/heavymetal-hit', hit: 'game:block/heavymetal-hit', walk: 'game:walk/stone' },
   rainPermeable: true,
   materialDensity: 3000,
   maxstacksize: 1,

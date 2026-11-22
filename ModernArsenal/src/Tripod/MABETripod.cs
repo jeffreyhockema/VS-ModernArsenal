@@ -278,7 +278,7 @@ namespace ModernArsenal.Tripod
                     Api.World.BlockAccessor.SetBlock(0, Pos);
                     Api.World.BlockAccessor.TriggerNeighbourBlockUpdate(Pos);
                     if (!sp.InventoryManager.TryGiveItemstack(st, true)) Api.World.SpawnItemEntity(st, Pos.ToVec3d().Add(0.5, 0.3, 0.5));
-                    Sound("game:sounds/block/anvil-hit", 0.4f);
+                    Sound("game:sounds/block/heavymetal-hit", 0.4f);
                     break;
                 }
                 case TripodAction.Man:
@@ -502,6 +502,7 @@ namespace ModernArsenal.Tripod
         {
             try
             {
+                if (!e.Alive) return;   // dead: the respawn places him
                 BlockFacing f = BlockFacing.FromCode(side) ?? BlockFacing.NORTH;
                 BlockPos behind = Pos.AddCopy(f.Opposite);
                 if (stance == TripodStance.Emplaced) behind = behind.DownCopy();
@@ -511,7 +512,9 @@ namespace ModernArsenal.Tripod
                 {
                     if (Api.World.CollisionTester.IsColliding(Api.World.BlockAccessor, e.CollisionBox, v, false)) continue;
                     if (v.DistanceTo(e.Pos.XYZ) < 0.05) return;
-                    e.TeleportTo(v);
+                    // a disconnecting player gets no teleport packet: only his saved position moves
+                    if (e is EntityPlayer ep && ep.Player is IServerPlayer sp && sp.ConnectionState != EnumClientState.Playing) e.Pos.SetPos(v);
+                    else e.TeleportTo(v);
                     return;
                 }
             }

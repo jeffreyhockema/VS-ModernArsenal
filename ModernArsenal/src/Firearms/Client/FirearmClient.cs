@@ -362,7 +362,7 @@ namespace ModernArsenal.Firearms.Client
                     bool sprinting = c.Sprint && c.TriesToMove;
                     if (VmDebug.Enabled && VmDebug.Sprint.HasValue) sprinting = VmDebug.Sprint.Value;   // dev screenshot harness only
                     bool fired = capi.ElapsedMilliseconds - poseShotMs < TpPose.FireRaiseMs;
-                    bool aiming = Ads.Target, busy = reloading || unjamming;
+                    bool aiming = Ads.Target || Tripod.TripodHooks.MannedTripod(ent) != null, busy = reloading || unjamming;   // v06-tripod: hands on the mounted gun
                     if (VmDebug.Enabled && DebugTpState != null)
                     {
                         aiming = DebugTpState == "aim"; busy = DebugTpState == "reload"; sprinting = DebugTpState == "sprint"; fired = false;
