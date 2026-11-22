@@ -15,7 +15,6 @@ const IMG_BASE = arg('--img-base', `https://raw.githubusercontent.com/${REPO}/ma
 const GH = `https://github.com/${REPO}`;
 const modinfo = JSON.parse(fs.readFileSync(path.join(ROOT, 'ModernArsenal', 'modinfo.json'), 'utf8'));
 const VERSION = modinfo.version;
-const BACKROOMS = 'https://mods.vintagestory.at/backrooms';
 const imgDir = path.join(ROOT, 'docs', 'moddb', 'img');
 const have = (f) => fs.existsSync(path.join(imgDir, f));
 
@@ -47,7 +46,7 @@ const grid = (cards, pad = '16px 20px') => `<div style="padding: ${pad}; display
 const para = (html) => `<div style="padding: 18px 20px 4px;">${html}</div>`;
 const p = (html, m = '0 0 12px') => `<p style="margin: ${m};">${html}</p>`;
 const tile = (big, small) => `<div style="flex: 1 1 calc(25% - 9px); min-width: 150px; background: ${C.dark}; color: ${C.brass}; border-radius: 12px; padding: 14px 16px; text-align: center;"><div style="font-size: 1.9em; font-weight: 800; line-height: 1.1;">${big}</div><div style="font-size: 0.9em; color: #e9e4d2; margin-top: 4px;">${small}</div></div>`;
-const btn = (href, label, primary) => `<a style="flex: 1 1 calc(25% - 8px); min-width: 180px; display: block; text-align: center; padding: 11px 14px; background: ${primary ? C.brass : C.brassSoft}; color: ${C.dark}; border-radius: 10px; font-weight: ${primary ? 700 : 600}; text-decoration: none; border: 1px solid ${C.brassLine};" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+const btn = (href, label, primary) => `<a style="flex: 1 1 calc(33.333% - 8px); min-width: 180px; display: block; text-align: center; padding: 11px 14px; background: ${primary ? C.brass : C.brassSoft}; color: ${C.dark}; border-radius: 10px; font-weight: ${primary ? 700 : 600}; text-decoration: none; border: 1px solid ${C.brassLine};" href="${href}" target="_blank" rel="noopener">${label}</a>`;
 const table = (head, rows, widths = []) => `<table style="border-collapse: collapse; width: 100%; font-size: 0.95em;">\n<thead><tr style="background: ${C.dark}; color: ${C.brass};">${head.map((h, i) => `<th style="text-align: left; padding: 10px 14px;${widths[i] ? ` width: ${widths[i]};` : ''}">${h}</th>`).join('')}</tr></thead>\n<tbody>\n${rows.map((r) => `<tr>${r.map((c) => `<td style="${S.td}">${c}</td>`).join('')}</tr>`).join('\n')}\n</tbody>\n</table>`;
 
 // ---------------------------------------------------------------- content
@@ -73,7 +72,7 @@ out.push(`<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16p
 out.push([tile('14', 'guns, pistols to an RPG'), tile('33', 'real, sourced loads'), tile('1 : 1', 'simulated ballistics'), tile('9', 'calibers, 9mm to .50 BMG')].join('\n'));
 out.push(`</div>`);
 out.push(`<div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px;">`);
-out.push([btn(`${GH}#readme`, 'Player guide', true), btn(`${GH}/blob/main/CHANGELOG.md`, 'Changelog'), btn(`${GH}/issues`, 'Report a bug'), btn(BACKROOMS, 'Backrooms: Survival Story')].join('\n'));
+out.push([btn(`${GH}#readme`, 'Player guide', true), btn(`${GH}/blob/main/CHANGELOG.md`, 'Changelog'), btn(`${GH}/issues`, 'Report a bug')].join('\n'));
 out.push(`</div>`);
 out.push(`<p style="margin: 10px 0 0; font-size: 0.92em; color: ${C.mute};"><strong>Requires Vintage Story 1.22.7.</strong> Install on the server and on every client, with the same version for everyone. No other mods required.</p>`);
 out.push(`</div>`);
@@ -152,17 +151,6 @@ out.push(section('Gore (optional)', [
     `<div style="${S.card2} padding: 12px 14px;"><p style="margin: 0 0 10px;">Blood, wounds and bullet holes, heads that burst under a .50 BMG and limbs taken by explosions, harvestable gibs. <strong>Creatures only: players bleed but are never dismembered.</strong></p><p style="margin: 0;">Every player picks a gore level (off, reduced or full) in the settings, and servers can cap or switch it off. Gore-free play is a first-class option; bullet holes in blocks stay either way.</p></div>`]),
 ].join('\n')));
 
-// ---- Backrooms
-out.push(`<div style="margin: 20px 32px; background: ${C.dark}; color: #efe9d6; border: 1px solid #14160f; border-radius: 12px; overflow: hidden;">`);
-out.push(`<div style="padding: 12px 20px; background: #f3d56b; color: #2b2722; font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em;">Also by us: Backrooms: Survival Story</div>`);
-out.push(`<div style="display: flex; flex-wrap: wrap; align-items: center;">`);
-if (have('18-backrooms.jpg')) out.push(`<img style="display: block; flex: 1 1 320px; max-width: 100%; height: auto;" src="${IMG_BASE}18-backrooms.jpg" alt="Modern Arsenal in the Backrooms" width="640">`);
-out.push(`<div style="flex: 1 1 320px; padding: 16px 20px;">`);
-out.push(p(`<strong>Wake up in the Backrooms with nothing.</strong> A complete survival game built on Vintage Story's own systems, moved into a building with no outside: dozens of levels, the creatures that live in them, and a world you learn to survive in.`));
-out.push(p(`The two mods work together. Every Backrooms creature has a Modern Arsenal body map: heads, limbs and weak spots for precise hits, and the right debris, so paper and clay creatures throw paper and clay instead of blood.`));
-out.push(`<p style="margin: 0 0 4px;"><a style="display: inline-block; padding: 9px 16px; background: #f3d56b; color: #2b2722; border-radius: 10px; font-weight: 700; text-decoration: none;" href="${BACKROOMS}" target="_blank" rel="noopener">Backrooms: Survival Story on ModDB</a></p>`);
-out.push(`</div></div></div>`);
-
 // ---- getting started
 out.push(section('Getting started', `<div style="padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
 <div style="flex: 1 1 320px; min-width: 260px;">
@@ -213,6 +201,6 @@ out.push(`</div>`);
 
 const html = out.filter(Boolean).join('\n');
 fs.writeFileSync(path.join(ROOT, 'docs', 'moddb-description.html'), html.replace(/\r?\n/g, '\n'));
-const missing = ['hero.jpg', ...['01-first-person', '02-long-range', '03-tracers', '04-penetration', '05-shotgun', '06-handloading', '07-ballistics-handbook', '08-gunsmith-bench', '09-gun-racks', '10-grenade', '11-rpg-reload', '12-blast-debris', '13-pistol-night', '14-third-person', '15-rusted-find', '16-gore', '17-ammunition', '18-backrooms'].map((n) => n + '.jpg')].filter((f) => !have(f));
+const missing = ['hero.jpg', ...['01-first-person', '02-long-range', '03-tracers', '04-penetration', '05-shotgun', '06-handloading', '07-ballistics-handbook', '08-gunsmith-bench', '09-gun-racks', '10-grenade', '11-rpg-reload', '12-blast-debris', '13-pistol-night', '14-third-person', '15-rusted-find', '16-gore', '17-ammunition'].map((n) => n + '.jpg')].filter((f) => !have(f));
 console.log(`docs/moddb-description.html: ${html.length} chars, version ${VERSION}, images from ${IMG_BASE}`);
 if (missing.length) console.log('images not in docs/moddb/img (their cards are left out): ' + missing.join(', '));
