@@ -8,7 +8,7 @@
   "admin-status-guns": "Guns: {0} enabled, {1} disabled{2}",
   "admin-status-combat": "Damage x{0} (players x{1}), headshots {2} (x{3}), recoil x{4}, spread x{5}, reload time x{6}",
   "admin-status-gameplay": "Jamming {0}, durability {1} (x{2}), noise attracts mobs {3} (radius x{4}), ammo types {5}",
-  "admin-status-world": "Explosions break blocks {0} (damage x{1}), bullets break glass {2}, rusted ruin loot {3} (x{4})",
+  "admin-status-world": "Explosion block damage: {0} (damage x{1}), bullets break glass {2}, rusted ruin loot {3} (x{4})",
   "admin-status-gore": "Gore {0} (max level {1}), active gibs {2}/{3}, decals {4}",
   "admin-status-decals-client": "per client (see .madecals)",
   "admin-status-players": "Players online {0}, holding a firearm {1}",

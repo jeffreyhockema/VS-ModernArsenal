@@ -205,6 +205,8 @@ namespace ModernArsenal.Debug.Client
                     }
                 case "spawn": return Spawn(plr, w);
                 case "setblock": return SetBlockCmd(plr, w);
+                case "fill": return FillCmd(plr, w);
+                case "blast": return BlastCmd(plr, w);
                 case "kill": return KillCmd(plr, w);
                 case "gore":
                     if (w.Length > 1 && w[1] == "clear") return GoreClear(plr);
@@ -254,6 +256,33 @@ namespace ModernArsenal.Debug.Client
             sapi.World.BlockAccessor.SetBlock(b.Id, p);
             sapi.World.BlockAccessor.MarkBlockModified(p);
             return TextCommandResult.Success("set " + w[1] + " at " + p);
+        }
+
+        /// <summary>/mashot fill &lt;code|air&gt; dx1 dy1 dz1 dx2 dy2 dz2 (offsets from the player's block, world axes).</summary>
+        private TextCommandResult FillCmd(IServerPlayer plr, string[] w)
+        {
+            if (w.Length < 8) return TextCommandResult.Error("usage: /mashot fill <code> dx1 dy1 dz1 dx2 dy2 dz2");
+            Block b = w[1] == "air" ? sapi.World.GetBlock(0) : sapi.World.GetBlock(new AssetLocation(w[1]));
+            if (b == null || (b.Id == 0 && w[1] != "air")) return TextCommandResult.Error("unknown block " + w[1]);
+            int px = (int)Math.Floor(plr.Entity.Pos.X), py = (int)Math.Floor(plr.Entity.Pos.Y), pz = (int)Math.Floor(plr.Entity.Pos.Z);
+            int x1 = (int)F(w[2], 0), y1 = (int)F(w[3], 0), z1 = (int)F(w[4], 0), x2 = (int)F(w[5], 0), y2 = (int)F(w[6], 0), z2 = (int)F(w[7], 0);
+            var p = new BlockPos(0, 0, 0, plr.Entity.Pos.Dimension);
+            int n = 0;
+            for (int x = Math.Min(x1, x2); x <= Math.Max(x1, x2); x++)
+                for (int y = Math.Min(y1, y2); y <= Math.Max(y1, y2); y++)
+                    for (int z = Math.Min(z1, z2); z <= Math.Max(z1, z2); z++)
+                    { p.Set(px + x, py + y, pz + z); sapi.World.BlockAccessor.SetBlock(b.Id, p); n++; }
+            sapi.World.BlockAccessor.Commit();
+            return TextCommandResult.Success("filled " + n);
+        }
+
+        /// <summary>/mashot blast &lt;destructionRadius&gt; dx dy dz: an explosion (no entity damage) at an offset from the player, caused by the player.</summary>
+        private TextCommandResult BlastCmd(IServerPlayer plr, string[] w)
+        {
+            if (w.Length < 5) return TextCommandResult.Error("usage: /mashot blast <power> dx dy dz");
+            var at = new Vec3d(plr.Entity.Pos.X + F(w[2], 0), plr.Entity.Pos.Y + F(w[3], 0), plr.Entity.Pos.Z + F(w[4], 0));
+            Explosives.Explosion.Do(sapi.World, at, 0f, 0f, F(w[1], 2f), plr.Entity);
+            return TextCommandResult.Success("blast at " + at);
         }
 
         /// <summary>/mashot kill [dist=6]: kills the creature nearest to the point dist blocks ahead (corpse tests).</summary>

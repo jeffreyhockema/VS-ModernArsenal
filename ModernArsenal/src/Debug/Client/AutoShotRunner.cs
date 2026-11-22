@@ -480,6 +480,7 @@ namespace ModernArsenal.Debug.Client
             {
                 VmDebug.Lmb = true;
                 int gap = Math.Max(1, (int)J(s, "fireGap", 1f));
+                if (s["fireCmd"] != null) foreach (object o in Cmd("/mashot " + S(s, "fireCmd", ""))) yield return o;
                 for (int i = 0; i < fire; i++)
                 {
                     yield return new Capture { Name = name + "_f" + i };

@@ -35,7 +35,9 @@ namespace ModernArsenal.Explosives
             if (gore != null) { Gore.Fx.ExplosionGoreContext.AddDirectHit(gore, directHit); Gore.Shared.GoreServerHooks.Explosion(gore); }
 
             // 2) vanilla visuals + sound (+ blocks if allowed). injureRadius 0 => the engine damages nobody.
-            bool destroy = cfg.ExplosionsDestroyBlocks && destructionRadius > 0f && BlocksAllowed(world, pos, shooter, uid, destructionRadius);
+            string blockMode = BlastRules.NormalizeMode(cfg.ExplosionBlockDamage);
+            // "all": the vanilla RockBlast (whole-blast land-claim check). "material": our own per-block crater below; the vanilla call stays cosmetic.
+            bool destroy = blockMode == BlastRules.ModeAll && destructionRadius > 0f && BlocksAllowed(world, pos, shooter, uid, destructionRadius);
             if (world is IServerWorldAccessor sw)
             {
                 try
@@ -46,6 +48,12 @@ namespace ModernArsenal.Explosives
                         0.0, 1f, uid);
                 }
                 catch (Exception e) { world.Logger.Warning("[ModernArsenal] CreateExplosion failed: {0}", e.Message); }
+            }
+
+            if (blockMode == BlastRules.ModeMaterial && destructionRadius > 0f && world is IServerWorldAccessor msw)
+            {
+                try { BlockDestruction.Apply(msw, pos, destructionRadius, shooter, uid); }
+                catch (Exception e) { world.Logger.Warning("[ModernArsenal] Block destruction failed: {0}", e.Message); }
             }
 
             // 3) our own boom (layered over the vanilla small explosion sound)
