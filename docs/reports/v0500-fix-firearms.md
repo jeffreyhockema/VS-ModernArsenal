@@ -90,8 +90,22 @@ code before it was fixed.
   the CasingRecovery line and the fallback headshot rule.
 
 ## Verification
-- Release build: 0 errors, 0 warnings. Unit tests: see the release run below (all pass).
-- In game: see below.
+- `tools/release.ps1`: every step passes (generators, validators, lang coverage, 280 unit tests, Release build with 0 warnings,
+  boot test errors=0).
+- In game: one AutoShot run (lock taken and released, `-Cleanup`), a fresh flat creative world in a scratch data path
+  (`%TEMP%\ma-fix-firearms\vsclient`, world `ffrange`, entity tracking range 10 chunks, view distance 384). Truly open air:
+  `/mashot range 300 50` puts the shooter on a granite pad 50 blocks above the ground; the targets stand on small granite pads
+  60 m and 200 m north, with nothing else in between. Shot list generator: `%TEMP%\ma-fix-firearms\mk.js`; screenshots in
+  `%TEMP%\ma-fix-firearms\out\r1\`; the server log has one "ballistic shot" line per pellet.
+  - **60 m, target dummy**: M4 (ACOG, zero 60) 3/3 hits, M40A3 1/1, Barrett 1/1, all "1 body hit" in the server log (the rounds
+    over-penetrated and flew on). `d60_view2.png`: five holes on the board; `m4_60_3_a0250.png`: the hit marker and the
+    dummy's damage readout through the sight.
+  - **200 m**: M40A3 on an elk 1/1, Barrett on the dummy 1/1 and on the elk 1/1 (the elk dies: `d200_view_e.png`, wound on its
+    flank), M4 on the dummy 1/3 (the two misses are the M4's 0.3 degree aimed spread: +-1 m at 200 m, the dummy is 0.5 m wide).
+    `m40_200_elk_a1200.png` (scope, "200 m" zero), `d200_view_d.png` (hole in the dummy's board).
+  - **Shotgun hip fire** (R870, not aiming, standing on the pad): five shells at wild boars 5, 6, 7, 8 and 6 m away: 45 of 45
+    pellets struck the boar (`hip_boar_*`). Two hip shells at a dummy 6 m away: 18 / 18 on the board, spread over about 0.35 m
+    (`hip_dummy_view.png`). One aimed shell at 8 m: 9 / 9 in a tight cluster of about 0.1 m (`ads_dummy_view.png`).
 
 ## Known limits / taste decisions
 - Seed (finding 7): a client can still pick a LARGER Seq to search for a favourable seed (penetration and ricochet rolls only). A
