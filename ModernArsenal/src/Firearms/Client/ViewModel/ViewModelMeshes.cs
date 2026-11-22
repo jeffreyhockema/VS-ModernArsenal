@@ -77,22 +77,23 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private static readonly HashSet<string> failed = new HashSet<string>();
 
         // fast path: last resolved stack
-        private static ItemStack lastStack, lastA0, lastA1, lastA2, lastA3;
+        private static ItemStack lastStack, lastA0, lastA1, lastA2, lastA3, lastA4;   // lastA4: v06-bayonet
         private static VmMeshSet lastSet;
 
         public static VmMeshSet Get(ICoreClientAPI capi, ItemStack stack, FirearmProps props, VmGunConfig gcfg, ViewModelConfig cfg, GunMounts mounts)
         {
             if (stack?.Item == null) return null;
             ITreeAttribute tree = stack.Attributes?.GetTreeAttribute(ArsenalAttr.Attach);
-            ItemStack a0 = null, a1 = null, a2 = null, a3 = null;
+            ItemStack a0 = null, a1 = null, a2 = null, a3 = null, a4 = null;
             if (tree != null && tree.Count > 0)
             {
                 a0 = tree.GetItemstack(ArsenalAttr.SlotOptic);
                 a1 = tree.GetItemstack(ArsenalAttr.SlotMuzzle);
                 a2 = tree.GetItemstack(ArsenalAttr.SlotMagazine);
                 a3 = tree.GetItemstack(ArsenalAttr.SlotUnderbarrel);
+                a4 = tree.GetItemstack(ArsenalAttr.SlotBayonet);   // v06-bayonet
             }
-            if (lastSet != null && stack == lastStack && a0 == lastA0 && a1 == lastA1 && a2 == lastA2 && a3 == lastA3) return lastSet;
+            if (lastSet != null && stack == lastStack && a0 == lastA0 && a1 == lastA1 && a2 == lastA2 && a3 == lastA3 && a4 == lastA4) return lastSet;
 
             string key = stack.Item.Code + "|" + AttachmentUtil.CacheKey(stack) + CamoUtil.CacheKeySuffix(stack);   // CAMO (showcase): finish is part of the mesh key
             if (!cache.TryGetValue(key, out VmMeshSet set))
@@ -107,7 +108,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (set == null) { failed.Add(key); return null; }
                 cache[key] = set;
             }
-            lastStack = stack; lastA0 = a0; lastA1 = a1; lastA2 = a2; lastA3 = a3; lastSet = set;
+            lastStack = stack; lastA0 = a0; lastA1 = a1; lastA2 = a2; lastA3 = a3; lastA4 = a4; lastSet = set;
             return set;
         }
 
@@ -117,7 +118,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             foreach (VmMeshSet s in cache.Values) s?.Dispose();
             cache.Clear();
             failed.Clear();
-            lastStack = lastA0 = lastA1 = lastA2 = lastA3 = null;
+            lastStack = lastA0 = lastA1 = lastA2 = lastA3 = lastA4 = null;
             lastSet = null;
             ArmsMeshes.Dispose();   // first-person arms meshes share the same lifetime
         }
@@ -206,6 +207,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     ArsenalAttr.SlotOptic => mounts?.Optic,
                     ArsenalAttr.SlotMuzzle => mounts?.MuzzleAttach,
                     ArsenalAttr.SlotMagazine => mounts?.Magazine,
+                    ArsenalAttr.SlotBayonet => mounts?.MuzzleAttach,   // v06-bayonet: shape origin at the muzzle tip
                     _ => mounts?.Underbarrel,
                 };
                 if (p == null) continue;

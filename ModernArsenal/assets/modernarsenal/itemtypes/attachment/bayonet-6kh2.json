@@ -1,0 +1,162 @@
+{
+	"code": "attachment-bayonet-6kh2",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"durability": 450,
+	"shape": {
+		"base": "modernarsenal:item/attachment/bayonet-6kh2"
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"attributes": {
+		"attachment": {
+			"slot": "bayonet",
+			"compatible": [
+				"rifle"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 1,
+			"adsSpreadMult": 1.05,
+			"recoilMult": 1,
+			"magMult": 1,
+			"noiseMult": 1,
+			"damageMult": 1,
+			"rangeMult": 1,
+			"adsTimeMult": 1.08,
+			"suppressed": false,
+			"laser": false,
+			"compatibleGuns": [
+				"ak47"
+			],
+			"blocksSlots": [
+				"muzzle"
+			],
+			"bayonet": {
+				"damage": 4,
+				"reach": 2.9,
+				"cooldown": 0.9,
+				"damageTier": 4,
+				"wearPerHit": 1
+			}
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.259,
+				"y": -0.096,
+				"z": 0.3
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.6
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 4,
+					"length": 11
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 170,
+			"y": -22,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.069,
+			"y": -0.041,
+			"z": 0
+		},
+		"scale": 2.699
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.249,
+			"y": 0.002,
+			"z": 0.096
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.069,
+			"y": -0.041,
+			"z": 0
+		},
+		"scale": 0.8
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.069,
+			"y": -0.041,
+			"z": 0.059
+		},
+		"scale": 2.6
+	},
+	"textures": {
+		"blued-steel": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"wood-walnut": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		}
+	}
+}

@@ -59,13 +59,13 @@ namespace ModernArsenal.Gunsmith
             // left block: gun slot on top, attachments to its right, kit + repair underneath
             ElementBounds gunLabel = ElementBounds.Fixed(0, 30, 76, 16);
             ElementBounds gunSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 48, 1, 1);
-            ElementBounds attSlots = ElementStdBounds.SlotGrid(EnumDialogArea.None, 80, 48, 4, 1);
+            ElementBounds attSlots = ElementStdBounds.SlotGrid(EnumDialogArea.None, 80, 48, 5, 1);   // v06-bayonet: five attachment slots
             ElementBounds kitLabel = ElementBounds.Fixed(0, 140, 200, 16);
             ElementBounds kitSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 158, 1, 1);
             ElementBounds repairBtn = ElementBounds.Fixed(80, 164, 150, 30);
             ElementBounds hint = ElementBounds.Fixed(80, 202, 240, 52);   // three lines in German / French / Polish
             ElementBounds slotInfo = ElementBounds.Fixed(80, 102, 250, 30);
-            ElementBounds stats = ElementBounds.Fixed(335, 30, 255, 270);
+            ElementBounds stats = ElementBounds.Fixed(342, 30, 248, 270);
 
             ClearComposers();
             SingleComposer = capi.Gui.CreateCompo("magunsmith" + BlockEntityPosition, dlgBounds)
@@ -84,7 +84,7 @@ namespace ModernArsenal.Gunsmith
             }
 
             SingleComposer
-                    .AddItemSlotGrid(Inventory, SendInvPacket, 4, new[] { 1, 2, 3, 4 }, attSlots, "attslots")
+                    .AddItemSlotGrid(Inventory, SendInvPacket, 5, new[] { 1, 2, 3, 4, InventoryGunsmith.BayonetSlotId }, attSlots, "attslots")
                     .AddStaticText(SlotsLine(gun), slotLabel, slotInfo)
                     .AddStaticText(Lang.Get("modernarsenal:bench-kit-slot"), label, kitLabel)
                     .AddItemSlotGrid(Inventory, SendInvPacket, 1, new[] { InventoryGunsmith.KitSlotId }, kitSlot, "kitslot")

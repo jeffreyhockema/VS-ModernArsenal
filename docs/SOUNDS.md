@@ -164,3 +164,12 @@ Built by `tools/soundgen/gen-hearing.js` (release.ps1 `-Sounds` runs it before t
 | `modernarsenal:sounds/weapon/ear-ring` | Ear ringing after loud enclosed shots (quiet, short; the flashbang keeps `explosive/tinnitus`) | 1.6 | synthesized |
 
 Loudness classes: distant pistol -33, rifle -30, heavy -27 LUFS-M (5 to 7 LU under the close counterpart; the engine attenuates them further by distance). `ear-ring` is left as authored.
+
+## Bayonet sounds (v0.6)
+Synthesized by `tools/ballistics/gen-bayonet-sounds.js` (release.ps1 `-Sounds`; no third-party material, CC0 like the rest of our generated audio). Not in the loudness ladder (left as authored).
+
+| Asset location | Purpose | Duration (s) | Source |
+|---|---|---|---|
+| `modernarsenal:sounds/weapon/bayonet-swish1..2` | Bayonet thrust (air whoosh) | 0.34 | synthesized |
+| `modernarsenal:sounds/weapon/bayonet-stab1..2` | Bayonet hit (thud + wet burst) | 0.32 | synthesized |
+| `modernarsenal:sounds/weapon/bayonet-break1` | Bayonet breaks (steel snap) | 0.70 | synthesized |

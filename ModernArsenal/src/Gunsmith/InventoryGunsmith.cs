@@ -11,7 +11,7 @@ using Vintagestory.API.MathTools;
 namespace ModernArsenal.Gunsmith
 {
     /// <summary>
-    /// Bench inventory: 0 = gun (or a rusted gun), 1..4 = optic/muzzle/magazine/underbarrel (live view of the gun's ma:attach tree), 5 = repair kit,
+    /// Bench inventory: 0 = gun (or a rusted gun), 1..4 = optic/muzzle/magazine/underbarrel and 9 = bayonet (live view of the gun's ma:attach tree), 5 = repair kit,
     /// 6..8 = restoration inputs (mechanism, barrel, fat).
     /// The same logic runs on both sides (client prediction); the server is authoritative and its slot updates overwrite the client.
     /// </summary>
@@ -24,7 +24,20 @@ namespace ModernArsenal.Gunsmith
         public const int PartMechSlotId = 6;
         public const int PartBarrelSlotId = 7;
         public const int PartFatSlotId = 8;
-        public const int SlotCount = 9;
+        /// <summary>v06-bayonet: the bayonet slot (an extra attachment slot kept after the restoration slots so no existing slot id moves).</summary>
+        public const int BayonetSlotId = 9;
+        public const int SlotCount = 10;
+
+        /// <summary>Bench slot id of attachment slot index <paramref name="i"/> (index in ArsenalAttr.Slots).</summary>
+        public static int SlotIdOf(int i) => i < 4 ? FirstAttachSlotId + i : BayonetSlotId + (i - 4);
+        /// <summary>Attachment slot name of a bench slot id (optic..underbarrel, bayonet), or null when the id is no attachment slot.</summary>
+        public static string SlotNameOf(int slotId)
+        {
+            if (slotId >= FirstAttachSlotId && slotId < KitSlotId) return ArsenalAttr.Slots[slotId - FirstAttachSlotId];
+            if (slotId == BayonetSlotId) return ArsenalAttr.SlotBayonet;
+            return null;
+        }
+        public static bool IsAttachSlotId(int slotId) => SlotNameOf(slotId) != null;
 
         private ItemSlot[] slots;
         private bool busy;
@@ -74,7 +87,7 @@ namespace ModernArsenal.Gunsmith
             if (i == PartMechSlotId) return new ItemSlotRestorePart(this, PartKind.Mechanism);
             if (i == PartBarrelSlotId) return new ItemSlotRestorePart(this, PartKind.Barrel);
             if (i == PartFatSlotId) return new ItemSlotRestorePart(this, PartKind.Fat);
-            return new ItemSlotAttachment(this, ArsenalAttr.Slots[i - FirstAttachSlotId]);
+            return new ItemSlotAttachment(this, SlotNameOf(i) ?? ArsenalAttr.Slots[0]);
         }
 
         /// <summary>The gun stack when slot 0 holds a valid firearm, else null.</summary>
@@ -116,6 +129,7 @@ namespace ModernArsenal.Gunsmith
         public override void DropAll(Vec3d pos, int maxStackSize = 0)
         {
             for (int i = FirstAttachSlotId; i < KitSlotId; i++) slots[i].Itemstack = null;
+            slots[BayonetSlotId].Itemstack = null;   // v06-bayonet
             base.DropAll(pos, maxStackSize);
         }
 
@@ -128,7 +142,7 @@ namespace ModernArsenal.Gunsmith
 
             int id = GetSlotId(slot);
             if (id == GunSlotId) SyncAttachmentSlotsFromGun();
-            else if (id >= FirstAttachSlotId && id < KitSlotId) OnAttachmentSlotChanged(id);
+            else if (IsAttachSlotId(id)) OnAttachmentSlotChanged(id);
         }
 
         /// <summary>Gun inserted/replaced/removed: populate or clear the attachment slots (the gun keeps its attachments).</summary>
@@ -140,7 +154,7 @@ namespace ModernArsenal.Gunsmith
             {
                 for (int i = 0; i < ArsenalAttr.Slots.Length; i++)
                 {
-                    ItemSlot slot = slots[FirstAttachSlotId + i];
+                    ItemSlot slot = slots[SlotIdOf(i)];
                     ItemStack want = gun == null ? null : AttachmentUtil.GetAttachment(gun, ArsenalAttr.Slots[i], Api.World);
                     ItemStack have = slot.Itemstack;
 
@@ -158,7 +172,7 @@ namespace ModernArsenal.Gunsmith
                         copy.StackSize = 1;
                         slot.Itemstack = copy;
                     }
-                    MarkSlotDirty(FirstAttachSlotId + i);
+                    MarkSlotDirty(SlotIdOf(i));
                 }
             }
             finally
@@ -173,7 +187,7 @@ namespace ModernArsenal.Gunsmith
             ItemStack gun = GunStack;
             if (gun == null) return;
 
-            string name = ArsenalAttr.Slots[slotId - FirstAttachSlotId];
+            string name = SlotNameOf(slotId);
             ItemStack now = slots[slotId].Itemstack;
             ItemStack old = AttachmentUtil.GetAttachment(gun, name, Api.World);
 
@@ -229,7 +243,7 @@ namespace ModernArsenal.Gunsmith
 
         private bool InstallAllowed(ItemStack gun, ItemStack att, bool replacing)
         {
-            if (AttachmentUtil.CanAttach(gun, att, out string reason)) return true;
+            if (AttachmentUtil.CanAttach(gun, att, out string reason, Api?.World)) return true;
             return replacing && reason == ArsenalIds.LangAttachErrOccupied;
         }
 
@@ -382,7 +396,7 @@ namespace ModernArsenal.Gunsmith
             if (!ap.Valid) return ArsenalIds.LangAttachErrIncompatible;
             if (ap.Slot != SlotName) return ArsenalIds.LangAttachErrSlot;
 
-            if (AttachmentUtil.CanAttach(gun, att, out string reason)) return null;
+            if (AttachmentUtil.CanAttach(gun, att, out string reason, inventory?.Api?.World)) return null;
             // swapping an installed attachment for another compatible one is fine
             if (reason == ArsenalIds.LangAttachErrOccupied && !Empty) return null;
             return reason;

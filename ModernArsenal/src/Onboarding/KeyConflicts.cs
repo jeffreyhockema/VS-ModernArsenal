@@ -21,6 +21,7 @@ namespace ModernArsenal.Onboarding
         private static readonly string[] OurCodes =
         {
             FirearmClient.HotkeyReload, FirearmClient.HotkeyFireMode, FirearmClient.HotkeyAmmoType, FirearmClient.HotkeyInspect, TestMenuIds.Hotkey,
+            FirearmClient.HotkeyBayonet,   // v06-bayonet (added at integration: V must report clashes too)
         };
 
         public struct Clash

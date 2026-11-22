@@ -152,6 +152,7 @@ namespace ModernArsenal.Firearms.Client
             capi.Input.SetHotKeyHandler(HotkeyAmmoType, k => GuardKey(OnAmmoTypeKey, k));
             capi.Input.RegisterHotKey(HotkeyInspect, Lang.Get("modernarsenal:hotkey-inspect"), GlKeys.I, HotkeyType.CharacterControls);
             capi.Input.SetHotKeyHandler(HotkeyInspect, k => GuardKey(OnInspectKey, k));
+            RegisterBayonetKey();   // v06-bayonet
             capi.Input.InWorldAction += OnInWorldAction;
 
             capi.Event.RegisterRenderer(this, EnumRenderStage.Before, "modernarsenal-firearms");
@@ -310,7 +311,7 @@ namespace ModernArsenal.Firearms.Client
             rmbPrev = rmb;
             if (ccfg.AdsToggle) { if (rmbEdge) adsToggled = !adsToggled; } else adsToggled = false;
             bool aimInput = ccfg.AdsToggle ? adsToggled : rmb;
-            bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming;
+            bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming && !BayonetBlocksAds(now);   // v06-bayonet: a thrust drops the sights
             if (ccfg.AdsToggle && (sprinting || (reloading && !reloadSingle) || unjamming || !inWorld)) adsToggled = false;
             if (Ads.Update(dt, adsWanted, zoom, stats.AdsTime, props.AdsMoveSpeedMult))
             {

@@ -493,3 +493,6 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### weapon/ear-ring.ogg (1.60 s)
 - Synthesized (four sine partials at 3150 / 3190 / 4800 / 6200 Hz with a slow beat, soft attack, exponential tail) by `tools/soundgen/gen-hearing.js`; no third-party material. Mono 44.1 kHz, peak -14 dBFS, Ogg Vorbis q5.
+
+### weapon/bayonet-swish1-2, bayonet-stab1-2, bayonet-break1 (v06 bayonet)
+- Synthesized (band-limited noise whoosh with a slight pitch glide; a dull low thud plus a short wet noise burst; a bright inharmonic ring plus a click) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact).

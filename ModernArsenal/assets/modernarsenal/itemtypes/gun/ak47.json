@@ -58,7 +58,8 @@
 				"optic",
 				"muzzle",
 				"magazine",
-				"underbarrel"
+				"underbarrel",
+				"bayonet"
 			],
 			"projectile": null,
 			"sounds": {

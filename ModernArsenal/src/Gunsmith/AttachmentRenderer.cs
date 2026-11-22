@@ -25,7 +25,7 @@ namespace ModernArsenal.Gunsmith
         private sealed class Entry
         {
             public int Generation = -1;
-            public ItemStack A0, A1, A2, A3;
+            public ItemStack A0, A1, A2, A3, A4;   // A4: v06-bayonet
             public string Camo;
             public MultiTextureMeshRef Ref;
         }
@@ -48,22 +48,23 @@ namespace ModernArsenal.Gunsmith
             ITreeAttribute tree = gun.Attributes.GetTreeAttribute(ArsenalAttr.Attach);
             if ((tree == null || tree.Count == 0) && camo == null) return;
 
-            ItemStack a0 = null, a1 = null, a2 = null, a3 = null;
+            ItemStack a0 = null, a1 = null, a2 = null, a3 = null, a4 = null;
             if (tree != null && tree.Count > 0)
             {
                 a0 = tree.GetItemstack(ArsenalAttr.SlotOptic);
                 a1 = tree.GetItemstack(ArsenalAttr.SlotMuzzle);
                 a2 = tree.GetItemstack(ArsenalAttr.SlotMagazine);
                 a3 = tree.GetItemstack(ArsenalAttr.SlotUnderbarrel);
+                a4 = tree.GetItemstack(ArsenalAttr.SlotBayonet);   // v06-bayonet
             }
-            if (a0 == null && a1 == null && a2 == null && a3 == null && camo == null) return;
+            if (a0 == null && a1 == null && a2 == null && a3 == null && a4 == null && camo == null) return;
 
             Entry e = entries.GetValue(gun, newEntry);
-            if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3 || e.Camo != camo)
+            if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3 || e.A4 != a4 || e.Camo != camo)
             {
                 // slow path: attachments / finish changed (or first frame for this stack object)
                 e.Generation = generation;
-                e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3; e.Camo = camo;
+                e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3; e.A4 = a4; e.Camo = camo;
 
                 string key = gun.Collectible?.Code + "|" + AttachmentUtil.CacheKey(gun) + CamoUtil.CacheKeySuffix(gun);
                 if (!cache.TryGetValue(key, out MultiTextureMeshRef mr))
@@ -167,6 +168,7 @@ namespace ModernArsenal.Gunsmith
             {
                 case ArsenalAttr.SlotOptic: return m.optic;
                 case ArsenalAttr.SlotMuzzle: return m.muzzleAttach;
+                case ArsenalAttr.SlotBayonet: return m.muzzleAttach;   // v06-bayonet: the bayonet shape has its origin at the muzzle tip
                 case ArsenalAttr.SlotMagazine: return m.magazine;
                 case ArsenalAttr.SlotUnderbarrel: return m.underbarrel;
             }

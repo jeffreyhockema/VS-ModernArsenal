@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal');
 const D = 'modernarsenal';
+const BAYONET = require('./gen-v06-bayonet.js');   // v06-bayonet
 
 function w(rel, obj) {
   const p = path.join(ROOT, rel);
@@ -145,7 +146,7 @@ for (const g of GUNS) {
         adsZoom: zoom, adsTime: c.adsTime, adsMoveSpeedMult: c.adsMove, heldMoveSpeedMult: c.held,
         integralScope: sniper, scopeOverlay: sniper,
         noiseRadius: NOISE[id] || c.noise, reliability: relia, barrelMm: BARREL_MM[id], patternInPerYd: PATTERN_IN_PER_YD[id],
-        attachmentSlots: c.slots,
+        attachmentSlots: BAYONET.slotsFor(id, c.slots),   // v06-bayonet: the AK-47 and M4A1 also get a bayonet slot
         projectile: id === 'rpg7' ? `${D}:rocket` : null,
         sounds: {
           fire: `${D}:sounds/weapon/${id}-fire`,
@@ -233,11 +234,12 @@ const ATT = {
   foregrip:   { slot: 'underbarrel', compatible: ['smg', 'rifle', 'battle', 'lmg', 'shotgun'], recoilMult: 0.75, hipSpreadMult: 0.9 },
   laser:      { slot: 'underbarrel', compatible: ['pistol', 'smg', 'rifle', 'battle', 'shotgun'], hipSpreadMult: 0.6, laser: true },
 };
+Object.assign(ATT, BAYONET.ATT);   // v06-bayonet: bayonet-6kh2, bayonet-m9
 for (const [n, a] of Object.entries(ATT)) {
   const att = { slot: a.slot, compatible: a.compatible, scopeOverlay: false, hipSpreadMult: 1.0, adsSpreadMult: 1.0, recoilMult: 1.0, magMult: 1.0, noiseMult: 1.0, damageMult: 1.0, rangeMult: 1.0, adsTimeMult: 1.0, suppressed: false, laser: false };
-  Object.assign(att, a);
+  Object.assign(att, a); delete att.durability;   // v06-bayonet: item-level durability, not an attachment attribute
   w(`itemtypes/attachment/${n}.json`, {
-    code: `attachment-${n}`, class: 'MAItemAttachment', maxstacksize: 1,
+    code: `attachment-${n}`, class: 'MAItemAttachment', maxstacksize: 1, durability: a.durability,
     shape: { base: `${D}:item/attachment/${n}` },
     behaviors: groundStorable('Quadrants'),
     attributes: Object.assign({ attachment: att }, storage(`item/attachment/${n}`, 'Quadrants', { shelf: true }).attributes),
@@ -466,6 +468,7 @@ G('attachment-scope', 'NSN,SSS', { N: LN(), S: INGOT('steel') }, out('attachment
 G('attachment-suppressor', 'S,B,S', { S: INGOT('steel'), B: part('barrelshort', STEEL) }, out('attachment-suppressor'));
 G('attachment-extmag', 'II,MI', { I: INGOT('iron'), M: partAny('mechanism') }, out('attachment-extmag'));
 G('attachment-foregrip', 'P,L,P', { P: PL, L: LEA }, out('attachment-foregrip'));
+BAYONET.recipes({ G, ing, INGOT, PL, part, out });   // v06-bayonet
 G('attachment-laser', 'N,C,G', { N: LN(), C: INGOT('copper'), G: ing('glass-plain', {}, 'block') }, out('attachment-laser'));
 
 // bench + kit

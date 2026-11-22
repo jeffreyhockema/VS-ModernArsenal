@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
@@ -59,7 +60,7 @@ namespace ModernArsenal.Shared
         /// Reasons (lang keys): attach-err-slot = gun has no such slot, attach-err-incompatible = not an attachment or
         /// wrong gun category, attach-err-occupied = that slot already holds an attachment.
         /// </summary>
-        public static bool CanAttach(ItemStack gun, ItemStack att, out string reasonLangKey)
+        public static bool CanAttach(ItemStack gun, ItemStack att, out string reasonLangKey, IWorldAccessor world = null)
         {
             reasonLangKey = null;
 
@@ -85,17 +86,46 @@ namespace ModernArsenal.Shared
                 return false;
             }
 
+            // v06-bayonet: some attachments only fit particular guns (the 6Kh2 bayonet the AK-47, the M9 bayonet the M4A1)
+            if (!BayonetRules.FitsGun(ap.CompatibleGuns, gp.GunId))
+            {
+                reasonLangKey = ArsenalIds.LangAttachErrIncompatible;
+                return false;
+            }
+
             ITreeAttribute tree = gun.Attributes?.GetTreeAttribute(ArsenalAttr.Attach);
             if (tree != null && tree.HasAttribute(ap.Slot))
             {
                 reasonLangKey = ArsenalIds.LangAttachErrOccupied;
                 return false;
             }
+
+            // v06-bayonet: a bayonet occupies the muzzle (ring over the flash hider), so it excludes a muzzle device and vice versa
+            if (BayonetRules.Conflict(ap.Slot, ap.BlocksSlots, InstalledBlocks(gun, world)) != null)
+            {
+                reasonLangKey = ArsenalIds.LangAttachErrConflict;
+                return false;
+            }
             return true;
         }
 
+        /// <summary>v06-bayonet: slot + blocked slots of every installed attachment.</summary>
+        private static List<SlotBlock> InstalledBlocks(ItemStack gun, IWorldAccessor world)
+        {
+            var list = new List<SlotBlock>();
+            ITreeAttribute tree = gun?.Attributes?.GetTreeAttribute(ArsenalAttr.Attach);
+            if (tree == null) return list;
+            foreach (string slot in ArsenalAttr.Slots)
+            {
+                ItemStack s = tree.HasAttribute(slot) ? GetAttachment(gun, slot, world) : null;
+                if (s?.Collectible == null) continue;
+                list.Add(new SlotBlock(slot, AttachmentProps.FromStack(s).BlocksSlots));
+            }
+            return list;
+        }
+
         /// <summary>
-        /// Stable key of the installed attachments for mesh caching, in slot order optic|muzzle|magazine|underbarrel,
+        /// Stable key of the installed attachments for mesh caching, in slot order optic|muzzle|magazine|underbarrel|bayonet,
         /// e.g. "acog|suppressor||foregrip" (empty slot = empty segment). Returns "" when nothing is installed.
         /// Does not need a world (falls back to the numeric id for unresolved stacks).
         /// </summary>
@@ -105,8 +135,11 @@ namespace ModernArsenal.Shared
             if (tree == null || tree.Count == 0) return "";
 
             var sb = new StringBuilder();
+            // v06-bayonet: the key keeps its four-slot shape for guns without a bayonet (the bayonet segment is appended only when present)
+            bool bayonet = tree.HasAttribute(ArsenalAttr.SlotBayonet) && tree.GetItemstack(ArsenalAttr.SlotBayonet) != null;
             for (int i = 0; i < ArsenalAttr.Slots.Length; i++)
             {
+                if (ArsenalAttr.Slots[i] == ArsenalAttr.SlotBayonet && !bayonet) continue;
                 if (i > 0) sb.Append('|');
                 ItemStack s = tree.HasAttribute(ArsenalAttr.Slots[i]) ? tree.GetItemstack(ArsenalAttr.Slots[i]) : null;
                 if (s == null) continue;

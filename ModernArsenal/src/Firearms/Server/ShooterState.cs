@@ -17,6 +17,8 @@ namespace ModernArsenal.Firearms.Server
         public const double RateTolerance = 0.15;
 
         public long LastShotMs;
+        /// <summary>v06-bayonet: the next bayonet thrust is allowed from this time (server clock, ms).</summary>
+        public long BayonetNextMs;
         public long LastNoiseMs = -100000;
         /// <summary>Firing is not allowed before this time (pump rack after an empty shell reload).</summary>
         public long NoFireUntilMs;

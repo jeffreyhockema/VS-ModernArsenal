@@ -71,6 +71,7 @@ if (-not $SkipGen) {
             Node-Step "gen models: gun shapes B (modelgen/gen-b)" "gen" "tools/modelgen/gen-b.js"
             Node-Step "gen models: misc shapes (modelgen-misc)" "gen" "tools/modelgen-misc.js"
             Node-Step "gen models: gun rack (modelgen-rack)" "gen" "tools/modelgen-rack.js"
+            Node-Step "gen models: bayonets (modelgen-bayonet)" "gen" "tools/modelgen-bayonet.js"   # v06-bayonet
             Node-Step "gen models: first-person arms (modelgen/gen-arms)" "gen" "tools/modelgen/gen-arms.js"
             Node-Step "gen models: target dummy (testmenu/gen-dummy)" "gen" "tools/testmenu/gen-dummy.js"
             Node-Step "gen models: gore chunks (gore/gen-chunks)" "gen" "tools/gore/gen-chunks.js"
@@ -90,6 +91,7 @@ if (-not $SkipGen) {
         if ($Sounds) {
             Node-Step "gen sounds: gore sounds (gore/gen-sounds)" "gen" "tools/gore/gen-sounds.js"
             Node-Step "gen sounds: bullet crack, whiz, ricochet (ballistics/gen-sounds)" "gen" "tools/ballistics/gen-sounds.js"
+            Node-Step "gen sounds: bayonet swish, stab, break (ballistics/gen-bayonet-sounds)" "gen" "tools/ballistics/gen-bayonet-sounds.js"   # v06-bayonet
             $dl = $env:SOUNDDL
             if ($dl -and (Test-Path $dl)) {
                 Node-Step "gen sounds: sourced recordings (soundsrc/process.js)" "gen" "tools/soundsrc/process.js" @("--docs")
@@ -108,6 +110,7 @@ if (-not $SkipGen) {
         Node-Step "gen: item transforms (shapepreview/derive-transforms --write)" "gen" "tools/shapepreview/derive-transforms.js" @("--write")
         Node-Step "gen: hand anchors (shapepreview/derive-anchors --write)" "gen" "tools/shapepreview/derive-anchors.js" @("--write")
         Node-Step "gen: ballistics loads.json (datagen/ballistics-data)" "gen" "tools/datagen/ballistics-data.js"
+        Node-Step "gen: bayonet handbook page + lang (datagen/gen-v06-bayonet)" "gen" "tools/datagen/gen-v06-bayonet.js"   # v06-bayonet, before gen.js (it merges the lang file)
         Node-Step "gen: items/blocks/recipes/lang/guide + merge-transforms (datagen/gen)" "gen" "tools/datagen/gen.js"
         Node-Step "gen: rusted guns (datagen/gen-rusted)" "gen" "tools/datagen/gen-rusted.js"
         Node-Step "gen: finishes + gun rack (datagen/gen-showcase --merge-lang)" "gen" "tools/datagen/gen-showcase.js" @("--merge-lang")

@@ -573,3 +573,10 @@ Singleplayer/LAN host: client and server share one process, so the static `Curre
 - `PlaySoundAt` (client) returns immediately when the listener is farther than `range` from the position, so a distant shot needs `range` = its distant range (we pass up to 320). The engine does not otherwise cap the range.
 - `IBlockAccessor.GetBlock(int,int,int)` is obsolete (use a reused `BlockPos`); `GetRainMapHeightAt(x,z)` is a cheap "open sky above" test. `Block.CollisionBoxes` non-empty is the solidity test used for the enclosure rays.
 - Speed of sound: 343 m/s, one block = one metre; delayed client sounds use `capi.Event.RegisterCallback(ms)`.
+
+## v06-bayonet findings
+- `G:\Games\Vintagestory\assets\survival\itemtypes\tool\spear.json` (1.22.7): `attackRange: 3.5`, `attackpowerbytype`: copper 2.75, tin bronze 3.75, black bronze 4, iron 4.2, steel 4.4. Melee damage in vanilla is scaled by the player stat `meleeWeaponsDamage` (`entity.Stats.GetBlended`). There is no melee cooldown in vanilla; the held-item hit animation (`spearhit`) paces it.
+- V is free as a plain hotkey (only Ctrl+V is bound); Z is the fallback.
+- The mod's shared scratch folder may be used by parallel agents: keep scripts in your own subfolder.
+- Server melee hit recipe that matches the gun code: `ShotTracer.TraceBlocks` (reach), `Candidates` + `TraceEntity` (precise hit test), `HitPoint(esel)`, `target.ReceiveDamage(new DamageSource{ Source = Player, SourceEntity = CauseEntity = shooter, Type = PiercingAttack, HitPosition = esel.HitPosition, DamageTier }, dmg)`; gore hand-off through `ShotGoreContext.Begin/Pellet/Result` + `GoreServerHooks.Shot` with a synthetic `FirearmStats` whose `Base.Caliber` names a profile of config/gore/calibers.json.
+- An attachment stack stored in the gun's `ma:attach` tree keeps its own attributes: the bayonet's wear is the vanilla `durability` int on that stack (`Collectible.GetRemainingDurability`); rewriting it needs `AttachmentUtil.SetAttachment` with a clone plus `slot.MarkDirty()`.

@@ -476,6 +476,142 @@
    "scale": 3.2
   }
  },
+ "item/attachment/bayonet-6kh2": {
+  "bbox": {
+   "min": [
+    -4.3,
+    -2.25,
+    -0.95
+   ],
+   "max": [
+    6.5,
+    0.95,
+    0.95
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 170,
+    "y": -22,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.069,
+    "y": -0.041,
+    "z": 0
+   },
+   "scale": 2.699
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.249,
+    "y": 0.002,
+    "z": 0.096
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.069,
+    "y": -0.041,
+    "z": 0
+   },
+   "scale": 0.8
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 90,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.069,
+    "y": -0.041,
+    "z": 0.059
+   },
+   "scale": 2.6
+  }
+ },
+ "item/attachment/bayonet-m9": {
+  "bbox": {
+   "min": [
+    -4.28,
+    -2.2,
+    -0.95
+   ],
+   "max": [
+    5.8,
+    0.95,
+    0.95
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 170,
+    "y": -22,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.047,
+    "y": -0.039,
+    "z": 0
+   },
+   "scale": 2.891
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.208,
+    "y": 0,
+    "z": 0.09
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.047,
+    "y": -0.039,
+    "z": 0
+   },
+   "scale": 0.857
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 90,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.047,
+    "y": -0.039,
+    "z": 0.059
+   },
+   "scale": 2.6
+  }
+ },
  "item/ammo/9mm": {
   "bbox": {
    "min": [

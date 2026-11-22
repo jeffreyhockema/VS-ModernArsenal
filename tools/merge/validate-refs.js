@@ -99,7 +99,7 @@ walk(MOD, (p) => {
   if (!/(blocktypes|itemtypes)/.test(p)) return;
   (function scan(x, key) { if (key === 'sounds' && x && typeof x === 'object') { for (const v of Object.values(x)) if (typeof v === 'string' && v.startsWith('game:') && !soundExists(v)) err(`${rel(p)}: vanilla sound missing ${v}`); } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) scan(v, k); })(readJson(p));
 });
-for (const s of ['optic', 'muzzle', 'magazine', 'underbarrel', 'gun', 'kit']) if (!fileExists('modernarsenal', `textures/gui/slot-${s}.png`)) err(`gui slot icon missing slot-${s}.png`);
+for (const s of ['optic', 'muzzle', 'magazine', 'underbarrel', 'bayonet', 'gun', 'kit']) if (!fileExists('modernarsenal', `textures/gui/slot-${s}.png`)) err(`gui slot icon missing slot-${s}.png`);
 for (const g of ['scope-overlay', 'hitmarker']) if (!fileExists('modernarsenal', `textures/gui/${g}.png`)) err(`gui texture missing ${g}`);
 
 // ---------- lang ----------
@@ -123,7 +123,7 @@ for (const [p, t] of Object.entries(srcText)) {
 for (const f of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket']) if (!hasLang('caliber-' + f)) err('lang caliber-' + f);
 for (const f of ['pistol', 'smg', 'rifle', 'battle', 'shotgun', 'sniper', 'lmg', 'launcher']) if (!hasLang('gun-category-' + f)) err('lang gun-category-' + f);
 for (const f of ['auto', 'burst', 'semi']) if (!hasLang('firemode-' + f)) err('lang firemode-' + f);
-for (const f of ['optic', 'muzzle', 'magazine', 'underbarrel']) if (!hasLang('attach-slot-' + f)) err('lang attach-slot-' + f);
+for (const f of ['optic', 'muzzle', 'magazine', 'underbarrel', 'bayonet']) if (!hasLang('attach-slot-' + f)) err('lang attach-slot-' + f);
 if (process.env.VERBOSE) for (const k of Object.keys(lang)) if (!used.has(k) && !/^(item|itemdesc|block|blockdesc|entity|game:)/.test(k)) warn(`lang key not referenced literally in src: ${k}`);
 
 // ---------- vanilla codes ----------

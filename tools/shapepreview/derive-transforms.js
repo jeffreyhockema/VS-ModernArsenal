@@ -144,6 +144,7 @@ const MISC = {
   'item/attachment/extmag': { gui: 'side', size: 0.22, ground: 2.8 },
   'item/attachment/foregrip': { gui: 'side', size: 0.14, ground: 3.2 },
   'item/attachment/laser': { gui: 'iso', size: 0.14, ground: 3.2 },
+  'item/attachment/bayonet-6kh2': { gui: 'side', size: 0.3, ground: 2.6 }, 'item/attachment/bayonet-m9': { gui: 'side', size: 0.3, ground: 2.6 },   // v06-bayonet
   'item/ammo/9mm': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/45acp': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/50ae': { gui: 'iso', size: 0.13, ground: 6 },
   'item/ammo/556': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x39': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x51': { gui: 'iso', size: 0.15, ground: 6 },
   'item/ammo/12ga': { gui: 'iso', size: 0.15, ground: 6 }, 'item/ammo/50bmg': { gui: 'iso', size: 0.17, ground: 6 }, 'item/ammo/rocket': { gui: 'side', size: 0.5, ground: 2.6 },

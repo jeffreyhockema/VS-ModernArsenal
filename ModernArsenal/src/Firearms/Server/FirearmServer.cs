@@ -492,6 +492,10 @@ namespace ModernArsenal.Firearms.Server
                     if (st.Reloading && st.ReloadSingle) { st.CancelReload(); SendEvent(player, GunEvent.ReloadCancel); }
                     break;
 
+                case GunAction.Bayonet:   // v06-bayonet (FirearmServer.Bayonet.cs)
+                    HandleBayonet(player, slot, props, st, now);
+                    break;
+
                 case GunAction.CycleAmmo:
                     CycleAmmo(player, slot, props, st);
                     break;
