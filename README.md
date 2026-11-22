@@ -183,6 +183,8 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `PlayerDamageMult` | 1.0 | Extra multiplier when the target is a player (needs PvP on the server) |
 | `EnableHeadshots` / `HeadshotMult` | true / 1.0 | Headshot bonus on/off and a global scale |
 | `PlayerHeadshotMult` | 1.0 | Extra scale on the headshot bonus against players (never drops a headshot below a body shot) |
+| `PreciseHits` | true | Bullets must strike the creature's animated model, not just its hitbox (a box that is often much bigger than the body: shots over a bear's back or past a boar's legs now fly on). Headshots count on the model's head. `false` = the hitbox rules of 0.4 |
+| `HitForgiveness` | 0.08 | With `PreciseHits`: how far (blocks, 0 to 0.5) a round may pass beside the model and still hit (covers small differences between the server's and your client's animation) |
 | `EnableJamming` | true | Jams on/off |
 | `EnableDurability` / `DurabilityMult` | true / 1.0 | Wear on/off; higher mult = more shots before wear-out |
 | `NoiseAttractsMobs` / `NoiseRadiusMult` | true / 1.0 | Gunshots alert creatures / scale of the radius |
