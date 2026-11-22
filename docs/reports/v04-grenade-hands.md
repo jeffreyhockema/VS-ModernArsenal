@@ -43,3 +43,16 @@ Changes:
 - `gen-arms.js`: thumb and finger segments charcoal (tan only on the tip pads); the palm's tan is now an inset `palmpad` element instead of the whole palm face, so palm edges read charcoal (added last, so existing UVs are unchanged).
 - `texgen/arms.js`: glove cuff darker (56 -> 45) and back-of-hand pad lighter (84 -> 96) so the backs of the hands separate from the wrist cuffs and the black gun.
 - Emulator kept in step (`arms-emu.js` handScale/armScale, `ARMS_DEBUG=1|palm` debug colours; `viewmodel-emu.js` exports `drawTile`).
+
+Verification:
+- Offline: `viewmodel-emu.js` / scratch study sheets (orbit views left / right / front / under / top, ADS and hip zooms, `ARMS_DEBUG=palm` to find every visible tan face). Non-pistol anchors unchanged (derive diff only touches m1911 / m9 / deagle).
+- In game (AutoShot, 4 rounds, `%TEMP%\ma-grenade-hands\p3a..p3d`): m9 / m1911 / deagle hip, ADS, sprint; m9 empty reload strip, m1911 tactical reload and inspect; grenade idle and cook; m4a1, ak47, mp5, r870, m40a3 hip and ADS (long guns look as before: `img/v04-pistol3-longguns-check.jpg`).
+- After: `img/v04-pistol3-m9-ads-full.png`, `v04-pistol3-m9-hip-full.png`, crops `v04-pistol3-{m9,m1911,deagle}-ads.png`, `v04-pistol3-m9-hip.png`, `v04-pistol3-deagle-hip.png`. Before (pass 2): `img/v04-pistol-m9-ads-full.png`, `v04-pistol-grip-{m9,deagle}-ads.png`, `v04-pistol-grip-m9-hip.png`.
+- Validators pass (validate-json, refs 0 errors, completeness 0 errors, lang-coverage, guide links); dotnet test 69/69; build 0 warnings; boot test errors=0.
+
+Honest assessment / known limits:
+- Better: no V of forearms (narrow A, slimmer), no stray tan leather, the hands sit high and wrap the grip (palm behind the backstrap, both thumbs over the top / along the frame), the backs of both hands (padded panel + knuckle ridge) face the camera at hip and partly at ADS; reload, inspect, sprint and grenade unchanged in behaviour.
+- Still not CoD quality: at ADS the two hands and the wrist cuffs read as one compact charcoal mass under the slide; individual fingers are not visible from behind (they are on the far side of the grip), and the cuboid hand cannot curve round the backstrap. The deagle's light grey backstrap still shows a thin strip between the hands. Getting further needs a dedicated pistol-hands mesh (rounded palm, separate visible web/thumb pads) or hand-authored pistol ADS art, not more anchor tuning.
+- Thumb, finger-front and palm texture changes and the cuff / pad tone apply to all guns (the long guns were re-shot and look as before; the finger fronts are now charcoal there too).
+
+Taste decisions to revisit: pistol `handScale` 0.85 / `armScale` 0.58, pistol hip pose raised to y 0 (the gun now sits a little higher at hip), glove cuff 45 / back pad 96 grey values, PISTOL yaw / pitch in `derive-anchors.js`.
