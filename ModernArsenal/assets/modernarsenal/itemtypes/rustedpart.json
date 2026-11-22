@@ -239,30 +239,30 @@
 	"texturesByType": {
 		"rustedpart-mechanism": {
 			"gunmetal": {
-				"base": "modernarsenal:item/gun/rust/mat/gunmetal"
+				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"chrome": {
-				"base": "modernarsenal:item/gun/rust/mat/chrome"
+				"base": "modernarsenal:item/gun/mat/chrome"
 			},
 			"steel-worn": {
-				"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
 			"copper": {
-				"base": "modernarsenal:item/gun/rust/mat/copper"
+				"base": "modernarsenal:item/gun/mat/copper"
 			},
 			"brass": {
-				"base": "modernarsenal:item/gun/rust/mat/brass"
+				"base": "modernarsenal:item/gun/mat/brass"
 			}
 		},
 		"rustedpart-barrel": {
 			"gunmetal": {
-				"base": "modernarsenal:item/gun/rust/mat/gunmetal"
+				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
 			"black-paint": {
-				"base": "modernarsenal:item/gun/rust/mat/black-paint"
+				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
 			"steel-worn": {
-				"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+				"base": "modernarsenal:item/gun/mat/steel-worn"
 			}
 		}
 	}

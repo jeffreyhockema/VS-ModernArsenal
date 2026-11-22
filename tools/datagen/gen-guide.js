@@ -37,7 +37,7 @@ function run() {
   });
   const atts = fs.readdirSync(path.join(MOD, 'itemtypes', 'attachment')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const o = readJ(path.join(MOD, 'itemtypes', 'attachment', f)); const a = o.attributes.attachment;
-    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [] };
+    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [], guns: a.compatibleGuns || [] };   // v06-bayonet: guns = only these guns
   });
   const ammoDef = readJ(path.join(MOD, 'itemtypes', 'ammo.json'));
   const ammoStates = ammoDef.variantgroups[0].states; // '9mm', '9mm-ap', ...
@@ -52,7 +52,7 @@ function run() {
     (soldBy[c] = soldBy[c] || []).push(t || p.file);
   }
   const catName = { pistol: 'pistols', smg: 'submachine guns', rifle: 'assault rifles', battle: 'battle rifles', shotgun: 'shotguns', sniper: 'sniper rifles', lmg: 'machine guns', launcher: 'launchers' };
-  const slotName = { optic: 'Optic', muzzle: 'Muzzle', magazine: 'Magazine', underbarrel: 'Underbarrel' };
+  const slotName = { optic: 'Optic', muzzle: 'Muzzle', magazine: 'Magazine', underbarrel: 'Underbarrel', bayonet: 'Bayonet' };   // v06-bayonet
   const join = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
   const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket' };
   const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased' };
@@ -128,7 +128,7 @@ function run() {
 
   // ---------------- 04 bench and attachments
   const attLines = atts.map((a) => {
-    const cats = a.compat.length ? join(a.compat.map((c) => catName[c] || c)) : 'every firearm with that slot';
+    const cats = a.guns.length ? join(a.guns.map((g) => name('gun-' + g))) : a.compat.length ? join(a.compat.map((c) => catName[c] || c)) : 'every firearm with that slot';
     return `${item(a.code, name(a.code))} (${slotName[a.slot] || a.slot}): ${cats}.`;
   });
   addPage('12-modernarsenal-bench.json', 'modernarsenal-bench', 'bench', T(4, 'Gunsmith Bench and attachments'),
@@ -280,9 +280,9 @@ function run() {
     const sections = [['handbook-extra-ammo-title', `handbook-extra-ammo-${g.id}`]];
     // slots
     const lines = [];
-    for (const slot of ['optic', 'muzzle', 'magazine', 'underbarrel']) {
+    for (const slot of ['optic', 'muzzle', 'magazine', 'underbarrel', 'bayonet']) {
       if (!g.slots.includes(slot)) continue;
-      const fit = atts.filter((a) => a.slot === slot && (!a.compat.length || a.compat.includes(g.cat)));
+      const fit = atts.filter((a) => a.slot === slot && (!a.compat.length || a.compat.includes(g.cat)) && (!a.guns.length || a.guns.includes(g.id)));
       if (fit.length) lines.push(`<strong>${slotName[slot]}: </strong>${join(fit.map((a) => item(a.code, name(a.code))))}`);
     }
     if (g.integral) lines.push('Integral scope.');

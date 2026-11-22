@@ -44,6 +44,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private float sprintW, crouchW, raise = 1f, shellW, shellTarget;
         private float kick, vKick, kickRollSign = 1f;
         private double blowStart = -10;
+        private double thrustStart = -10;   // v06-bayonet
+        private float thrustDur = 0.5f;
         private readonly Random rand = new Random();
 
         // ---- clip
@@ -125,6 +127,14 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public bool ReloadClipActive => clip != null && clipRole != null && clipRole.StartsWith("reload", StringComparison.Ordinal);
 
         // ================================================================== events (called by FirearmClient)
+
+        /// <summary>v06-bayonet: starts the bayonet lunge (the whole gun jabs forward and recovers over <paramref name="seconds"/>).</summary>
+        public void StartThrust(float seconds)
+        {
+            thrustStart = now;
+            thrustDur = Math.Max(0.1f, seconds);
+            if (clipRole == "inspect") StopClip();
+        }
 
         /// <summary>Shot fired: recoil spring impulse, random roll, pistol slide blowback.</summary>
         public void Kick(float strength = 1f)
@@ -430,6 +440,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 float b = Smooth(blendW);
                 ax += bPx * b; ay += bPy * b; az += bPz * b; arx += bRx * b; ary += bRy * b; arz += bRz * b;
             }
+            float tth = BayonetRules.ThrustCurve((float)((now - thrustStart) / thrustDur));   // v06-bayonet: lunge forward, muzzle dips a little
+            if (tth > 0f) { ax += 0.42f * tth; ay -= 0.04f * tth; arz -= 4f * tth; }
             float kk = GameMath.Clamp(kick, -0.5f, 1.6f);
             ax -= g.KickBack * kk * (1f - 0.4f * adsE);
             arz += g.KickPitch * kk * (1f - 0.6f * adsE);

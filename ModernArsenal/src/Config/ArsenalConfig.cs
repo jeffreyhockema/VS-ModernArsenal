@@ -94,6 +94,16 @@ namespace ModernArsenal.Config
         /// <summary>Scales every rusted-loot chance (0 = none, 1 = default, 2 = twice as likely).</summary>
         public float RustedGunLootMult = 1f;
 
+        // --- v06-bayonet ---
+        /// <summary>Bayonet thrust (key V) with a bayonet fitted to a gun. false = the key does nothing; bayonets can still be fitted.</summary>
+        public bool EnableBayonet = true;
+        /// <summary>Multiplies the damage of a bayonet thrust (item base 4.0 = about a steel spear; players also take PlayerDamageMult).</summary>
+        public float BayonetDamageMult = 1f;
+        /// <summary>Multiplies the cooldown between thrusts (item base 0.9 s; clamped to 0.25..4).</summary>
+        public float BayonetCooldownMult = 1f;
+        /// <summary>Multiplies the durability a landed thrust costs the bayonet (0 = bayonets never wear).</summary>
+        public float BayonetWearMult = 1f;
+
         /// <summary>Damage visuals (blood, wounds, dismemberment, gibs). Server flags gate what the server does; each client can only show less. See docs/GORE_ARCHITECTURE.md section 7.</summary>
         public ModernArsenal.Gore.Shared.GoreServerConfig Gore = new ModernArsenal.Gore.Shared.GoreServerConfig();
 

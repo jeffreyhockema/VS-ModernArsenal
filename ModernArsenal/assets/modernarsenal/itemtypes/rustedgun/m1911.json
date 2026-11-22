@@ -152,22 +152,22 @@
 	},
 	"textures": {
 		"steelworn": {
-			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+			"base": "modernarsenal:item/gun/mat/steel-worn"
 		},
 		"gunmetal": {
-			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
+			"base": "modernarsenal:item/gun/mat/gunmetal"
 		},
 		"blackpaint": {
-			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+			"base": "modernarsenal:item/gun/mat/black-paint"
 		},
 		"chrome": {
-			"base": "modernarsenal:item/gun/rust/mat/chrome"
+			"base": "modernarsenal:item/gun/mat/chrome"
 		},
 		"walnut": {
-			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/rust/m1911/detail"
+			"base": "modernarsenal:item/gun/m1911/detail"
 		}
 	}
 }

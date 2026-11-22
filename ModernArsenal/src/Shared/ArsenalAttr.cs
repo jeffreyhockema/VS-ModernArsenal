@@ -30,12 +30,13 @@ namespace ModernArsenal.Shared
         public const string SelectedType = "ma:stype";
 
         /// <summary>Attachment slots in canonical order (also used by AttachmentUtil.CacheKey).</summary>
-        public static readonly string[] Slots = { "optic", "muzzle", "magazine", "underbarrel" };
+        public static readonly string[] Slots = { "optic", "muzzle", "magazine", "underbarrel", "bayonet" /* v06-bayonet */ };
 
         public const string SlotOptic = "optic";
         public const string SlotMuzzle = "muzzle";
         public const string SlotMagazine = "magazine";
         public const string SlotUnderbarrel = "underbarrel";
+        public const string SlotBayonet = "bayonet";   // v06-bayonet
     }
 
     /// <summary>Shared identifiers.</summary>
@@ -56,5 +57,6 @@ namespace ModernArsenal.Shared
         public const string LangAttachErrSlot = "modernarsenal:attach-err-slot";
         public const string LangAttachErrIncompatible = "modernarsenal:attach-err-incompatible";
         public const string LangAttachErrOccupied = "modernarsenal:attach-err-occupied";
+        public const string LangAttachErrConflict = "modernarsenal:attach-err-conflict";   // v06-bayonet: a bayonet and a muzzle device exclude each other
     }
 }

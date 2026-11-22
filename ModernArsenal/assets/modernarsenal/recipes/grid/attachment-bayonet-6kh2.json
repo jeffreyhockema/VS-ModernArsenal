@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "S,S,P",
+	"ingredients": {
+		"S": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		}
+	},
+	"width": 1,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-bayonet-6kh2",
+		"quantity": 1
+	}
+}

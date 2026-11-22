@@ -23,7 +23,13 @@ namespace ModernArsenal.Gunsmith
             dsc.AppendLine();
             dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-slot", Lang.Get("modernarsenal:attach-slot-" + p.Slot)));
 
-            if (p.Compatible != null && p.Compatible.Length > 0)
+            if (p.CompatibleGuns != null && p.CompatibleGuns.Length > 0)   // v06-bayonet: fits particular guns only
+            {
+                var gunNames = new List<string>();
+                foreach (string g in p.CompatibleGuns) gunNames.Add(Lang.Get("modernarsenal:item-gun-" + g));
+                dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-guns", string.Join(", ", gunNames)));
+            }
+            else if (p.Compatible != null && p.Compatible.Length > 0)
             {
                 var names = new List<string>();
                 foreach (string c in p.Compatible) names.Add(Lang.Get("modernarsenal:gun-category-" + c));
@@ -34,6 +40,9 @@ namespace ModernArsenal.Gunsmith
             if (p.ScopeOverlay) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-overlay"));
             if (p.Suppressed) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-suppressed"));
             if (p.Laser) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-laser"));
+            if (p.Bayonet != null)   // v06-bayonet
+                dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-bayonet",
+                    p.Bayonet.Damage.ToString("0.0", CultureInfo.InvariantCulture), p.Bayonet.Reach.ToString("0.0", CultureInfo.InvariantCulture), p.Bayonet.CooldownSec.ToString("0.0", CultureInfo.InvariantCulture)));
 
             Mod(dsc, "attach-tt-hipspread", p.HipSpreadMult, false);
             Mod(dsc, "attach-tt-adsspread", p.AdsSpreadMult, false);

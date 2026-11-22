@@ -18,6 +18,7 @@
     "50bmg": { "class": "AntiMateriel", "sprayScale": 2.2, "woundSize": 0.14, "exitThickness": 3, "severLimbOnKill": 0.85, "severOnCorpse": 0.6, "gibOnKill": 0.5, "minSeverDamage": 15, "headBurstChance": 1, "headBurstRange": 0 },
     "12ga": { "class": "Buckshot", "sprayScale": 0.5, "woundSize": 0.05, "exitThickness": 0.4, "severLimbOnKill": 0.25, "severOnCorpse": 0.2, "minSeverDamage": 12, "maxSeverDistance": 3, "headBurstChance": 0.3, "headBurstRange": 3, "headBurstPointBlank": 1.5, "headBurstMinPellets": 3 },
     "12ga-slug": { "class": "Slug", "sprayScale": 1.5, "woundSize": 0.12, "exitThickness": 1, "severLimbOnKill": 0.4, "severOnCorpse": 0.3, "minSeverDamage": 12, "headBurstChance": 0.3, "headBurstRange": 6, "headBurstPointBlank": 2.5 },
+    "bayonet": { "class": "Pistol", "sprayScale": 0.4, "woundSize": 0.045, "exitThickness": 0, "minSeverDamage": 99 },
     "rocket": { "class": "Explosive", "sprayScale": 1, "woundSize": 0.1, "exitThickness": 0 }
   },
   "explosive": { "gibFalloff": 0.6, "severFalloff": 0.35, "maxSevered": 2, "gibChunks": 5, "scorchRadiusMult": 0.6 }

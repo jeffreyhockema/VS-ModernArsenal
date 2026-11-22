@@ -133,25 +133,25 @@
 	},
 	"textures": {
 		"blackpaint": {
-			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+			"base": "modernarsenal:item/gun/mat/black-paint"
 		},
 		"walnut": {
-			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
 		"gunmetal": {
-			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
+			"base": "modernarsenal:item/gun/mat/gunmetal"
 		},
 		"blued": {
-			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},
 		"steelworn": {
-			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+			"base": "modernarsenal:item/gun/mat/steel-worn"
 		},
 		"parkerized": {
-			"base": "modernarsenal:item/gun/rust/mat/parkerized"
+			"base": "modernarsenal:item/gun/mat/parkerized"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/rust/ak47/detail"
+			"base": "modernarsenal:item/gun/ak47/detail"
 		}
 	}
 }

@@ -131,40 +131,40 @@
 	},
 	"textures": {
 		"blued": {
-			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},
 		"steel": {
-			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+			"base": "modernarsenal:item/gun/mat/steel-worn"
 		},
 		"wood": {
-			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
 		"park": {
-			"base": "modernarsenal:item/gun/rust/mat/parkerized"
+			"base": "modernarsenal:item/gun/mat/parkerized"
 		},
 		"black": {
-			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+			"base": "modernarsenal:item/gun/mat/black-paint"
 		},
 		"rubber": {
-			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
 		},
 		"glass": {
-			"base": "modernarsenal:item/gun/rust/mat/glass-lens"
+			"base": "modernarsenal:item/gun/mat/glass-lens"
 		},
 		"orange": {
-			"base": "modernarsenal:item/gun/rust/mat/orange-tip"
+			"base": "modernarsenal:item/gun/mat/orange-tip"
 		},
 		"warhead": {
-			"base": "modernarsenal:item/gun/rust/mat/warhead-olive"
+			"base": "modernarsenal:item/gun/mat/warhead-olive"
 		},
 		"rpg": {
-			"base": "modernarsenal:item/gun/rust/mat/rpg-olive"
+			"base": "modernarsenal:item/gun/mat/rpg-olive"
 		},
 		"card": {
-			"base": "modernarsenal:item/gun/rust/mat/cardboard"
+			"base": "modernarsenal:item/gun/mat/cardboard"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/rust/rpg7/detail"
+			"base": "modernarsenal:item/gun/rpg7/detail"
 		}
 	}
 }

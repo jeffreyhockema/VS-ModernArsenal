@@ -150,25 +150,25 @@
 	},
 	"textures": {
 		"gunmetal": {
-			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
+			"base": "modernarsenal:item/gun/mat/gunmetal"
 		},
 		"steelworn": {
-			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+			"base": "modernarsenal:item/gun/mat/steel-worn"
 		},
 		"chrome": {
-			"base": "modernarsenal:item/gun/rust/mat/chrome"
+			"base": "modernarsenal:item/gun/mat/chrome"
 		},
 		"rail": {
-			"base": "modernarsenal:item/gun/rust/mat/rail"
+			"base": "modernarsenal:item/gun/mat/rail"
 		},
 		"blackpaint": {
-			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+			"base": "modernarsenal:item/gun/mat/black-paint"
 		},
 		"rubber": {
-			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/rust/deagle/detail"
+			"base": "modernarsenal:item/gun/deagle/detail"
 		}
 	}
 }

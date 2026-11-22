@@ -131,37 +131,37 @@
 	},
 	"textures": {
 		"rubber": {
-			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
 		},
 		"poly": {
-			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
+			"base": "modernarsenal:item/gun/mat/polymer-black"
 		},
 		"park": {
-			"base": "modernarsenal:item/gun/rust/mat/parkerized"
+			"base": "modernarsenal:item/gun/mat/parkerized"
 		},
 		"olive": {
-			"base": "modernarsenal:item/gun/rust/mat/polymer-olive"
+			"base": "modernarsenal:item/gun/mat/polymer-olive"
 		},
 		"steel": {
-			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+			"base": "modernarsenal:item/gun/mat/steel-worn"
 		},
 		"rail": {
-			"base": "modernarsenal:item/gun/rust/mat/rail"
+			"base": "modernarsenal:item/gun/mat/rail"
 		},
 		"leather": {
-			"base": "modernarsenal:item/gun/rust/mat/leather"
+			"base": "modernarsenal:item/gun/mat/leather"
 		},
 		"brass": {
-			"base": "modernarsenal:item/gun/rust/mat/brass"
+			"base": "modernarsenal:item/gun/mat/brass"
 		},
 		"knurl": {
-			"base": "modernarsenal:item/gun/rust/mat/knurled"
+			"base": "modernarsenal:item/gun/mat/knurled"
 		},
 		"blued": {
-			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},
 		"detail": {
-			"base": "modernarsenal:item/gun/rust/m249/detail"
+			"base": "modernarsenal:item/gun/m249/detail"
 		}
 	}
 }

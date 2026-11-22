@@ -559,3 +559,10 @@ Singleplayer/LAN host: client and server share one process, so the static `Curre
 ```
   The recipe is valid if the `#` voxel count matches what the workpiece can hold (a single ingot gives roughly 42 voxels, **unverified**); `ingredient.quantity` consumes more ingots. Read two or three vanilla files in `recipes/smithing` (axe, hammer, chisel) for layer conventions before authoring.
 - Item JSON tool-category hint for ammo/grenades: `maxstacksize`, `creativeinventory`, `attributes` as in DESIGN §3. Item class names: `"class": "MAItemFirearm"`.
+
+## v06-bayonet findings
+- `G:\Games\Vintagestory\assets\survival\itemtypes\tool\spear.json` (1.22.7): `attackRange: 3.5`, `attackpowerbytype`: copper 2.75, tin bronze 3.75, black bronze 4, iron 4.2, steel 4.4. Melee damage in vanilla is scaled by the player stat `meleeWeaponsDamage` (`entity.Stats.GetBlended`). There is no melee cooldown in vanilla; the held-item hit animation (`spearhit`) paces it.
+- V is free as a plain hotkey (only Ctrl+V is bound); Z is the fallback.
+- The mod's shared scratch folder may be used by parallel agents: keep scripts in your own subfolder.
+- Server melee hit recipe that matches the gun code: `ShotTracer.TraceBlocks` (reach), `Candidates` + `TraceEntity` (precise hit test), `HitPoint(esel)`, `target.ReceiveDamage(new DamageSource{ Source = Player, SourceEntity = CauseEntity = shooter, Type = PiercingAttack, HitPosition = esel.HitPosition, DamageTier }, dmg)`; gore hand-off through `ShotGoreContext.Begin/Pellet/Result` + `GoreServerHooks.Shot` with a synthetic `FirearmStats` whose `Base.Caliber` names a profile of config/gore/calibers.json.
+- An attachment stack stored in the gun's `ma:attach` tree keeps its own attributes: the bayonet's wear is the vanilla `durability` int on that stack (`Collectible.GetRemainingDurability`); rewriting it needs `AttachmentUtil.SetAttachment` with a clone plus `slot.MarkDirty()`.

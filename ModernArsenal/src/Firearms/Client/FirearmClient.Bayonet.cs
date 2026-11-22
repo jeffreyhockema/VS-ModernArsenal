@@ -1,0 +1,60 @@
+using System;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Config;
+using ModernArsenal.Config;
+using ModernArsenal.Firearms.Net;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Firearms.Client
+{
+    // v06-bayonet: key V thrusts with the bayonet fitted to the held gun. The client only predicts (view-model lunge, swish, local
+    // third-person pose, ADS drop); the server decides the hit (FirearmServer.Bayonet.cs).
+    public partial class FirearmClient
+    {
+        public const string HotkeyBayonet = "modernarsenal-bayonet";
+        /// <summary>Length of the first-person lunge animation (seconds).</summary>
+        private const float ThrustSeconds = 0.5f;
+
+        private long bayonetNextMs, noAdsUntilMs;
+
+        private void RegisterBayonetKey()
+        {
+            // V is free in vanilla 1.22 (only Ctrl+V is taken); rebindable in Settings > Controls. Fallback if it ever clashes: Z.
+            capi.Input.RegisterHotKey(HotkeyBayonet, Lang.Get("modernarsenal:hotkey-bayonet"), GlKeys.V, HotkeyType.CharacterControls);
+            capi.Input.SetHotKeyHandler(HotkeyBayonet, k => GuardKey(OnBayonetKey, k));
+        }
+
+        /// <summary>True while a thrust keeps the sights down (ADS is not re-entered until the lunge is over).</summary>
+        private bool BayonetBlocksAds(long now) => now < noAdsUntilMs;
+
+        private bool OnBayonetKey(KeyCombination comb)
+        {
+            if (props == null || stack == null || !capi.Input.MouseGrabbed) return false;   // no gun: the key passes through
+            ArsenalConfig cfg = ArsenalConfig.Current;
+            ItemStack bay = AttachmentUtil.GetAttachment(stack, ArsenalAttr.SlotBayonet, capi.World);
+            BayonetProps bp = AttachmentProps.FromStack(bay).Bayonet;
+            if (bp == null) return false;                                                   // no bayonet fitted: passes through
+            if (!cfg.EnableBayonet) return true;
+
+            long now = capi.ElapsedMilliseconds;
+            var plr = capi.World?.Player;
+            if (plr?.Entity == null || !plr.Entity.Alive) return true;
+            if (reloading || unjamming) return true;                                        // not while reloading / clearing a jam
+            if (now < bayonetNextMs) return true;
+            bayonetNextMs = now + BayonetRules.CooldownMs(bp.CooldownSec, cfg.BayonetCooldownMult);
+
+            // the thrust drops the sights
+            adsToggled = false;
+            noAdsUntilMs = now + (long)(ThrustSeconds * 1000f);
+            burstLeft = 0;
+            poseShotMs = now - (TpPose.FireRaiseMs - BayonetRules.PoseMs);   // third person: the gun is raised forward for a moment
+            VmAnim.StartThrust(ThrustSeconds);
+
+            var e = plr.Entity;
+            SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/bayonet-swish", e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 16f, 0.6f);
+            channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Bayonet, HotbarSlot = slotNum });
+            return true;
+        }
+    }
+}

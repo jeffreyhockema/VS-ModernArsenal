@@ -35,6 +35,8 @@ namespace ModernArsenal.Firearms.Net
         CycleAmmo = 6,
         /// <summary>Set the zero of the held gun's adjustable optic (Value = metres; the server keeps it in the stack, validated against the optic).</summary>
         Zero = 7,
+        /// <summary>v06-bayonet: thrust with the held gun's fitted bayonet (the server aims from the player's own look direction).</summary>
+        Bayonet = 8,
     }
 
     /// <summary>Client -> server: non-firing gun actions.</summary>

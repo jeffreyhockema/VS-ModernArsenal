@@ -5,13 +5,20 @@ using Vintagestory.API.Datastructures;
 
 namespace ModernArsenal.Shared
 {
+    /// <summary>v06-bayonet: <c>attributes.attachment.bayonet</c> of a bayonet item.</summary>
+    public class BayonetProps
+    {
+        public float Damage = BayonetRules.DefaultDamage, Reach = BayonetRules.DefaultReach, CooldownSec = BayonetRules.DefaultCooldownSec, WearPerHit = BayonetRules.DefaultWearPerHit;
+        public int DamageTier = BayonetRules.DefaultDamageTier;
+    }
+
     /// <summary>Static (JSON) properties of an attachment: every field of <c>attributes.attachment</c>.</summary>
     public class AttachmentProps
     {
         /// <summary>False when the collectible is not an attachment.</summary>
         public bool Valid;
 
-        /// <summary>"optic" | "muzzle" | "magazine" | "underbarrel"</summary>
+        /// <summary>"optic" | "muzzle" | "magazine" | "underbarrel" | "bayonet"</summary>
         public string Slot = "";
         /// <summary>Gun categories this attachment fits ("pistol","smg","rifle","shotgun","sniper","lmg").</summary>
         public string[] Compatible = Array.Empty<string>();
@@ -30,6 +37,13 @@ namespace ModernArsenal.Shared
         public float AdsTimeMult = 1f;
         public bool Suppressed;
         public bool Laser;
+
+        /// <summary>v06-bayonet: gun ids this attachment fits (empty = every gun of the compatible categories).</summary>
+        public string[] CompatibleGuns = Array.Empty<string>();
+        /// <summary>v06-bayonet: slots that must be empty while this one is fitted (a bayonet needs the muzzle free).</summary>
+        public string[] BlocksSlots = Array.Empty<string>();
+        /// <summary>v06-bayonet: thrust numbers of a bayonet (null = not a bayonet).</summary>
+        public BayonetProps Bayonet;
 
         public bool HasAdsZoom => AdsZoom > 0f;
 
@@ -77,6 +91,19 @@ namespace ModernArsenal.Shared
             p.AdsTimeMult = j["adsTimeMult"].AsFloat(1f);
             p.Suppressed = j["suppressed"].AsBool(false);
             p.Laser = j["laser"].AsBool(false);
+            // v06-bayonet
+            p.CompatibleGuns = j["compatibleGuns"].AsArray<string>(null) ?? Array.Empty<string>();
+            p.BlocksSlots = j["blocksSlots"].AsArray<string>(null) ?? Array.Empty<string>();
+            JsonObject bj = j["bayonet"];
+            if (bj != null && bj.Exists)
+                p.Bayonet = new BayonetProps
+                {
+                    Damage = bj["damage"].AsFloat(BayonetRules.DefaultDamage),
+                    Reach = bj["reach"].AsFloat(BayonetRules.DefaultReach),
+                    CooldownSec = bj["cooldown"].AsFloat(BayonetRules.DefaultCooldownSec),
+                    DamageTier = bj["damageTier"].AsInt(BayonetRules.DefaultDamageTier),
+                    WearPerHit = bj["wearPerHit"].AsFloat(BayonetRules.DefaultWearPerHit),
+                };
             return p;
         }
     }

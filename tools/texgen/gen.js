@@ -402,6 +402,8 @@ function genSlot(kind) {
       S.poly([[9, 2], [23, 2], [22, 20], [20, 29], [12, 29], [10, 20]])),
     underbarrel: S.union(
       S.rrect(11, 4, 21, 11, 1.5), S.poly([[12, 11], [20, 11], [19, 27], [13, 27]])),
+    bayonet: S.union(
+      S.rrect(2, 17, 12, 24, 1.5), S.rect(12, 14, 15, 26), S.poly([[15, 17], [28, 18], [31, 20], [15, 22]])),
     gun: S.union(
       S.poly([[1, 11], [9, 12], [10, 19], [2, 22]]),
       S.rrect(9, 10, 23, 18, 2),
@@ -571,7 +573,7 @@ function main() {
   const guiDir = path.join(TEX, 'gui');
   save(path.join(guiDir, 'scope-overlay.png'), genScope());
   save(path.join(guiDir, 'hitmarker.png'), genHitmarker());
-  for (const k of ['optic', 'muzzle', 'magazine', 'underbarrel', 'gun', 'kit']) {
+  for (const k of ['optic', 'muzzle', 'magazine', 'underbarrel', 'bayonet', 'gun', 'kit']) {
     save(path.join(guiDir, `slot-${k}.png`), genSlot(k));
   }
 

@@ -11,7 +11,7 @@ namespace ModernArsenal.Gunsmith
     public class GunsmithModule : IArsenalModule
     {
         public const string IconPrefix = "ma-";
-        private static readonly string[] IconNames = { "optic", "muzzle", "magazine", "underbarrel", "gun", "kit" };
+        private static readonly string[] IconNames = { "optic", "muzzle", "magazine", "underbarrel", "bayonet", "gun", "kit" };
 
         private readonly Dictionary<string, ImageSurface> iconSurfaces = new Dictionary<string, ImageSurface>();
         private ICoreClientAPI clientApi;
