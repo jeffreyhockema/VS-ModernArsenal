@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ModernArsenal.Restoration;
 using ModernArsenal.Shared;
 using Vintagestory.API.Client;
@@ -197,12 +198,15 @@ namespace ModernArsenal.Gunsmith
             AttachmentUtil.SetAttachment(gun, name, now);
             int magAfter = FirearmStats.Compute(gun, Api.World).MagSize;
 
-            int excess = 0;
+            List<(int tier, int count)> excess = null;
             int ammo = gun.Attributes.GetInt(ArsenalAttr.Ammo, 0);
             if (magAfter < magBefore && ammo > magAfter)
             {
-                excess = ammo - magAfter;
+                // the surplus is the last rounds loaded, each with its own case wear (v0.500: the tier used to be lost here)
+                List<(int tier, int count)> runs = GunStackUtil.GetLoadedRounds(gun);
+                excess = LoadedRounds.TakeBack(runs, ammo - magAfter);
                 gun.Attributes.SetInt(ArsenalAttr.Ammo, magAfter);
+                GunStackUtil.SetLoadedRounds(gun, runs);
             }
 
             busy = true;
@@ -214,7 +218,11 @@ namespace ModernArsenal.Gunsmith
 
             if (Api.Side == EnumAppSide.Server)
             {
-                if (excess > 0) ReturnRounds(gun, excess);
+                if (excess != null)
+                {
+                    int[] per = LoadedRounds.PerTier(excess);
+                    for (int t = 0; t < per.Length; t++) if (per[t] > 0) ReturnRounds(gun, per[t], t);
+                }
                 PlayBenchSound("modernarsenal:sounds/block/bench-attach");
             }
         }
@@ -225,7 +233,7 @@ namespace ModernArsenal.Gunsmith
             return replacing && reason == ArsenalIds.LangAttachErrOccupied;
         }
 
-        private void ReturnRounds(ItemStack gun, int count)
+        private void ReturnRounds(ItemStack gun, int count, int caseTier)
         {
             FirearmProps props = FirearmProps.FromStack(gun);
             Item ammo = AmmoUtil.AmmoItem(Api.World, props.Caliber, GunStackUtil.GetLoadedType(gun));   // the surplus keeps the type it was loaded as
@@ -237,6 +245,7 @@ namespace ModernArsenal.Gunsmith
                 int n = Math.Min(count, Math.Max(1, ammo.MaxStackSize));
                 count -= n;
                 var stack = new ItemStack(ammo, n);
+                if (caseTier > 0) stack.Attributes.SetInt(ArsenalAttr.CaseTier, Math.Min(CaseWear.MaxTier, caseTier));
                 bool given = Actor?.InventoryManager != null && Actor.InventoryManager.TryGiveItemstack(stack, true);
                 if ((!given || stack.StackSize > 0) && at != null) Api.World.SpawnItemEntity(stack, at);
             }

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
 using ModernArsenal.Config;
 
 namespace ModernArsenal.Shared
@@ -30,14 +32,42 @@ namespace ModernArsenal.Shared
             else stack.Attributes.SetString(ArsenalAttr.LoadedType, type);
         }
 
-        /// <summary>Case wear tier of the rounds in the gun (0 = fresh ammo). Server-written; the case of every shot is one tier older.</summary>
-        public static int GetLoadedTier(ItemStack stack) => stack?.Attributes?.GetInt(ArsenalAttr.LoadedTier, 0) ?? 0;
+        /// <summary>Case wear of the rounds in the gun: (tier, count) runs in firing order, summing to the ammo count (<see cref="LoadedRounds"/>).</summary>
+        public static List<(int tier, int count)> GetLoadedRounds(ItemStack stack)
+        {
+            int[] flat = (stack?.Attributes?[ArsenalAttr.LoadedTiers] as IntArrayAttribute)?.value;
+            return LoadedRounds.Read(flat, stack?.Attributes?.GetInt(ArsenalAttr.LoadedTier, 0) ?? 0, GetAmmo(stack));
+        }
 
-        public static void SetLoadedTier(ItemStack stack, int tier)
+        /// <summary>Stores the runs (server). Call it after any change of the rounds; the pre-v0.500 single tier attribute is removed.</summary>
+        public static void SetLoadedRounds(ItemStack stack, List<(int tier, int count)> runs)
         {
             if (stack?.Attributes == null) return;
-            if (tier <= 0) stack.Attributes.RemoveAttribute(ArsenalAttr.LoadedTier);
-            else stack.Attributes.SetInt(ArsenalAttr.LoadedTier, Math.Min(CaseWear.MaxTier, tier));
+            stack.Attributes.RemoveAttribute(ArsenalAttr.LoadedTier);
+            int[] flat = runs == null ? null : LoadedRounds.Write(runs);
+            if (flat == null) stack.Attributes.RemoveAttribute(ArsenalAttr.LoadedTiers);
+            else stack.Attributes[ArsenalAttr.LoadedTiers] = new IntArrayAttribute(flat);
+        }
+
+        /// <summary>Case wear tier of the round that fires next (0 = factory ammo).</summary>
+        public static int GetLoadedTier(ItemStack stack) => LoadedRounds.Next(GetLoadedRounds(stack));
+
+        /// <summary>Dev harness: every round in the gun gets this case tier.</summary>
+        public static void SetLoadedTier(ItemStack stack, int tier)
+        {
+            var runs = new List<(int tier, int count)>();
+            LoadedRounds.Append(runs, tier, GetAmmo(stack));
+            SetLoadedRounds(stack, runs);
+        }
+
+        /// <summary>SERVER: one round leaves the gun (a shot): the ammo count drops by one; returns the case tier of that round.</summary>
+        public static int ConsumeRound(ItemStack stack)
+        {
+            List<(int tier, int count)> runs = GetLoadedRounds(stack);
+            int tier = LoadedRounds.TakeFront(runs);
+            SetAmmo(stack, GetAmmo(stack) - 1);
+            SetLoadedRounds(stack, runs);
+            return tier;
         }
 
         /// <summary>Ammo type the next reload loads ("fmj" when never set). Server-written.</summary>

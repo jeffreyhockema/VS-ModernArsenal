@@ -238,10 +238,10 @@ namespace ModernArsenal.Firearms.Server
 
             // --- consume the round (authoritative)
             bool infinite = ArsenalTestHooks.InfiniteAmmo(player);
-            if (!infinite) GunStackUtil.SetAmmo(stack, GunStackUtil.GetAmmo(stack) - 1);   // test menu: infinite ammo
+            int roundTier = infinite ? 0 : GunStackUtil.ConsumeRound(stack);   // test menu: infinite ammo; the case wear of THIS round
             if (!infinite && props.EjectsCasings)
             {
-                try { Casings.OnShot(player, props.Caliber, ent.Pos.Yaw, GunStackUtil.GetLoadedType(stack), GunStackUtil.GetLoadedTier(stack)); }   // handloading: the spent case (batched)
+                try { Casings.OnShot(player, props.Caliber, ent.Pos.Yaw, GunStackUtil.GetLoadedType(stack), roundTier); }   // handloading: the spent case (batched)
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.casing", "Casing recovery failed", e); }
             }
             GunStackUtil.SetSeq(stack, p.Seq);
@@ -654,14 +654,12 @@ namespace ModernArsenal.Firearms.Server
 
             if (st.ReloadSingle)
             {
-                int gotTier = 0;
-                int got = want <= 0 ? 0 : (creative ? 1 : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, 1, rtype, out gotTier));
+                List<(int tier, int count)> gotTiers = null;
+                int got = want <= 0 ? 0 : (creative ? 1 : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, 1, rtype, out gotTiers));
                 if (got > 0)
                 {
                     SwapOut(player, stack, props, st, creative);
-                    GunStackUtil.SetLoadedTier(stack, loaded > 0 ? Math.Max(GunStackUtil.GetLoadedTier(stack), gotTier) : gotTier);   // case wear of the rounds in the gun
-                    GunStackUtil.SetLoadedType(stack, rtype);
-                    GunStackUtil.SetAmmo(stack, loaded + got);
+                    LoadRounds(stack, rtype, got, gotTiers);
                     slot.MarkDirty();
                     SendEvent(player, GunEvent.ShellLoaded, ammo: loaded + got);
                     EntityPlayer e = player.Entity;
@@ -686,29 +684,39 @@ namespace ModernArsenal.Firearms.Server
             }
 
             // Magazine: tactical reload keeps the rounds still in the gun (no +1 in the chamber).
-            int movedTier = 0;
-            int moved = want <= 0 ? 0 : (creative ? want : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, want, rtype, out movedTier));
+            List<(int tier, int count)> movedTiers = null;
+            int moved = want <= 0 ? 0 : (creative ? want : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, want, rtype, out movedTiers));
             if (moved > 0)
             {
                 SwapOut(player, stack, props, st, creative);
-                GunStackUtil.SetLoadedTier(stack, loaded > 0 ? Math.Max(GunStackUtil.GetLoadedTier(stack), movedTier) : movedTier);   // case wear of the rounds in the gun
-                GunStackUtil.SetLoadedType(stack, rtype);
-                GunStackUtil.SetAmmo(stack, loaded + moved);
+                LoadRounds(stack, rtype, moved, movedTiers);
                 slot.MarkDirty();
             }
             st.CancelReload();
             SendEvent(player, GunEvent.ReloadDone, ammo: GunStackUtil.GetAmmo(stack));
         }
 
-        /// <summary>Type swap: gives the rounds still in the gun back to the inventory as the type they are (nothing in creative: it is infinite there).</summary>
+        /// <summary>Adds <paramref name="count"/> rounds of the type behind the ones in the gun, each with its own case wear (<paramref name="tiers"/> null: factory rounds).</summary>
+        private static void LoadRounds(ItemStack stack, string type, int count, List<(int tier, int count)> tiers)
+        {
+            List<(int tier, int count)> runs = GunStackUtil.GetLoadedRounds(stack);
+            int tracked = 0;
+            if (tiers != null) foreach (var t in tiers) { LoadedRounds.Append(runs, t.tier, t.count); tracked += t.count; }
+            LoadedRounds.Append(runs, 0, count - tracked);
+            GunStackUtil.SetLoadedType(stack, type);
+            GunStackUtil.SetAmmo(stack, GunStackUtil.GetAmmo(stack) + count);
+            GunStackUtil.SetLoadedRounds(stack, runs);
+        }
+
+        /// <summary>Type swap: gives the rounds still in the gun back to the inventory as the type they are, one stack per case tier (nothing in creative: it is infinite there).</summary>
         private void SwapOut(IServerPlayer player, ItemStack stack, FirearmProps props, ShooterState st, bool creative)
         {
             if (!st.ReloadSwap) return;
             st.ReloadSwap = false;
-            int back = GunStackUtil.GetAmmo(stack);
-            if (!creative && back > 0) AmmoUtil.GiveAmmo(player.Entity, props.Caliber, back, GunStackUtil.GetLoadedType(stack), GunStackUtil.GetLoadedTier(stack));
+            if (!creative && GunStackUtil.GetAmmo(stack) > 0)
+                AmmoUtil.GiveRounds(player.Entity, props.Caliber, GunStackUtil.GetLoadedType(stack), GunStackUtil.GetLoadedRounds(stack));
             GunStackUtil.SetAmmo(stack, 0);
-            GunStackUtil.SetLoadedTier(stack, 0);
+            GunStackUtil.SetLoadedRounds(stack, null);
         }
 
         /// <summary>The next ammo type after <paramref name="current"/> (canonical order, wrapping) that has rounds in the inventory; null when there is none other than current.</summary>

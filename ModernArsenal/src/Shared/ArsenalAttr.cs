@@ -20,8 +20,10 @@ namespace ModernArsenal.Shared
 
         /// <summary>string: ammo type of the loaded rounds ("fmj" when absent). Written by the server only.</summary>
         public const string LoadedType = "ma:ltype";
-        /// <summary>int: case wear tier (0 fresh, 1..3) of the rounds in the gun (0 when absent). Written by the server only (handloading).</summary>
+        /// <summary>int: before v0.500, ONE case wear tier (0 fresh, 1..3) for all rounds in the gun. Read once as the legacy value of LoadedTiers, then removed.</summary>
         public const string LoadedTier = "ma:ltier";
+        /// <summary>int[]: case wear of the rounds in the gun as (tier, count) runs in firing order (absent = all factory rounds; v0.500, replaces LoadedTier). Server only.</summary>
+        public const string LoadedTiers = "ma:ltiers";
         /// <summary>ItemStack attribute of a reloaded ammo stack: wear tier (1 once-fired, 2 worn, 3 tired) of the case it was loaded in. Fresh ammo has none, so it keeps stacking.</summary>
         public const string CaseTier = "casetier";
         /// <summary>string: ammo type the next reload loads ("fmj" when absent). Written by the server only (cycle key).</summary>

@@ -75,11 +75,11 @@ namespace ModernArsenal.Shared
         /// <summary>SERVER: removes up to <paramref name="max"/> matching rounds and returns how many were taken.</summary>
         public static int TakeAmmo(EntityAgent agent, string caliber, int max, string type = null) => TakeAmmo(agent, caliber, max, type, out _);
 
-        /// <summary>As above; <paramref name="maxTier"/> is the highest case wear tier among the rounds taken (0 when all were fresh).</summary>
-        public static int TakeAmmo(EntityAgent agent, string caliber, int max, string type, out int maxTier)
+        /// <summary>As above; <paramref name="tiers"/> gets the case wear tier of the rounds taken, as (tier, count) runs in the order taken.</summary>
+        public static int TakeAmmo(EntityAgent agent, string caliber, int max, string type, out List<(int tier, int count)> tiers)
         {
-            int tierSeen = 0;
-            maxTier = 0;
+            var runs = new List<(int tier, int count)>();
+            tiers = runs;
             if (agent == null || max <= 0 || string.IsNullOrEmpty(caliber)) return 0;
             int taken = 0;
             WalkOwn(agent, slot =>
@@ -87,13 +87,12 @@ namespace ModernArsenal.Shared
                 if (taken >= max) return false;
                 if (!IsAmmoFor(slot?.Itemstack, caliber, type)) return true;
                 int n = Math.Min(max - taken, slot.Itemstack.StackSize);
-                tierSeen = Math.Max(tierSeen, CaseTierOf(slot.Itemstack));
+                LoadedRounds.Append(runs, CaseTierOf(slot.Itemstack), n);
                 slot.TakeOut(n);
                 slot.MarkDirty();
                 taken += n;
                 return taken < max;
             });
-            maxTier = tierSeen;
             return taken;
         }
 
@@ -115,6 +114,13 @@ namespace ModernArsenal.Shared
             foreach (string t in AmmoTypes.TypesFor(world, caliber))
                 if (creative || CountAmmo(agent, caliber, t) > 0) res.Add(t);
             return res;
+        }
+
+        /// <summary>SERVER: gives rounds back with their case wear: one stack per tier (factory rounds keep stacking with factory ammo).</summary>
+        public static void GiveRounds(EntityAgent agent, string caliber, string type, List<(int tier, int count)> runs)
+        {
+            int[] per = LoadedRounds.PerTier(runs);
+            for (int t = 0; t < per.Length; t++) if (per[t] > 0) GiveAmmo(agent, caliber, per[t], type, t);
         }
 
         /// <summary>
