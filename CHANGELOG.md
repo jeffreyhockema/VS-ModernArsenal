@@ -6,7 +6,7 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 
 **First public pre-release, for testers.** Expect bugs and balance changes, and back up your world. Versions below 0.500 were internal development builds and were never published; their entries are kept below for the record.
 
-Game version: Vintage Story 1.22.7. Server and clients must update together: **yes** (`networkVersion` is `0.500.0-pre.1`).
+Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed). Server and clients must update together: **yes** (`networkVersion` is `0.500.0-pre.1`).
 
 ### Added
 - **Simulated ballistics** (`BallisticsMode` "realistic", default; "hitscan" restores instant shots): every bullet and pellet flies with its real muzzle velocity, gravity and G1/G7 drag at true 1:1 scale (validated within about 1 % against published tables), arrives after its real time of flight, and does damage from the energy it still carries (short-range damage unchanged). Muzzle velocity follows each gun's real barrel length.
@@ -14,10 +14,10 @@ Game version: Vintage Story 1.22.7. Server and clients must update together: **y
 - **Sight zeroing and wind**: iron sights 100 m (pistols 25 m), red dot 50 m; ACOG and scope adjustable with PageUp / PageDown (Barrett to 1000 m), shown next to the ammo counter while aiming. Gentle world wind drifts bullets at range (`BallisticWind`).
 - **Supersonic crack and subsonic whiz** for near misses; subsonic rounds are quiet when suppressed.
 - **Real loads** (33, sourced): M855, M193, 77 gr OTM, M995 AP; M80, M118LR, M993; M33, M2 AP, M20 APIT; 00 and #4 buck, Foster slug; 9 mm 124 gr and 147 gr subsonic; .45 ACP 230 gr and +P; brass-cased 7.62x39 and more. Tracer rounds glow red (US) or green (Russian 7.62x39).
-- **Real shotgun patterns** (SPAS-12 cylinder, R870 modified choke, #4 wider than 00), separate from the aiming cone; 9 / 27 pellet shells.
-- **Handloading with real charges**: powder by real grain charges (1 blasting powder = 100 gr), lead by bullet weight, jackets and AP cores from metal bits, six primer sizes. Case wear tiers (once-fired, worn, tired) with real case life; split chance rises with wear. Steel-cased military 7.62x39 is Berdan-primed and not reloadable; the brass-cased load is.
+- **Real shotgun patterns** (SPAS-12 cylinder, R870 modified choke, #4 wider than 00), separate from the aiming cone; 9 / 27 pellet shells. Aimed shots keep the real, tight pattern; hip fire spreads the pattern wider (x3.5) and points it more steadily, so a hip shot up close reliably lands pellets.
+- **Handloading with real charges**: powder by real grain charges (1 blasting powder = 100 gr), lead by bullet weight, jackets and AP cores from metal bits, six primer sizes. Case wear tiers (once-fired, worn, tired) with real case life; split chance rises with wear. A gun remembers the wear of every round it holds, so mixing reloaded and factory rounds recovers the right cases, and a type swap or a smaller magazine at the bench returns each tier as its own stack. Steel-cased military 7.62x39 is Berdan-primed and not reloadable; the brass-cased load is.
 - **Handbook "Ballistics and loads"** page: per-load weight, velocity, energy, BC and drop tables.
-- **Precise hits** (`PreciseHits`, `HitForgiveness` 0.08): a bullet must strike the creature's posed model, not its oversized hitbox; misses fly on to whatever is behind; headshots are hits on the head part. Works for other mods' creatures. `/arsenal hittest` diagnostic.
+- **Precise hits** (`PreciseHits`, `HitForgiveness` 0.08): a bullet must strike the creature's posed model, not its oversized hitbox; misses fly on to whatever is behind; headshots are hits on the head part. Works for other mods' creatures. `/arsenal hittest` diagnostic. The server bends a gun-holding player's upper body with the look pitch exactly as everyone sees it, so head hits on players aiming up or down land.
 - Test menu: Gun parts and Misc tabs (every part, casings, primers, tools, rusted guns, rack).
 
 ### Changed
@@ -25,7 +25,10 @@ Game version: Vintage Story 1.22.7. Server and clients must update together: **y
 - M40A3 bolt cycle: the right hand works the bolt from the right side; the rifle no longer rolls left and no arm crosses the scope. Empty case ejects when the bolt is back.
 - Redesigned gun grip part; long barrels and the launch tube lie diagonally in their icons.
 - Fresh rifle ammo costs real powder amounts (5.56 6 powder per batch, .50 BMG 12).
-- Shotgun pointing cone tightened now that pellets follow a real pattern.
+- Shotgun pointing cone tightened now that pellets follow a real pattern (hip fire widens the pattern instead, see Added).
+- The target dummy faces the player it was spawned for with its target board (it used to show its flank, so bullet holes landed out of sight).
+- Recovered cases top up stacks of cases in your bags or hotbar and then fill empty bag slots, never an empty hotbar slot; with no room they land on the ground in one stack.
+- The zero keys (PageUp / PageDown) do nothing in hitscan mode, and a key press shows the zero for a moment even at the hip. Ammo tooltips leave out the damage and range multipliers in realistic mode (energy and the real flight decide those).
 
 ### Fixed
 - Blue, pink and wrong-material faces on 40 item models (gun parts, kit, bench, grenades, attachments, several ammo types, rocket): a signed shift sent UVs outside their texture. A new validator checks every face of every item, block and entity.

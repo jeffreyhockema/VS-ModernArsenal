@@ -394,8 +394,17 @@ namespace ModernArsenal.Firearms.Client
         private static void StopPoses(IAnimationManager am, FirearmProps p, string keep)
         {
             if (p == null || am == null) return;
-            foreach (string code in new[] { p.HoldAnimation, p.AimAnimation, p.SprintAnimation, p.ReloadAnimation, TpPose.Fallback })
-                if (code != null && code != keep && am.IsAnimationActive(code)) am.StopAnimation(code);
+            // called twice per frame: no array per call (v0.500)
+            StopPose(am, p.HoldAnimation, keep);
+            StopPose(am, p.AimAnimation, keep);
+            StopPose(am, p.SprintAnimation, keep);
+            StopPose(am, p.ReloadAnimation, keep);
+            StopPose(am, TpPose.Fallback, keep);
+        }
+
+        private static void StopPose(IAnimationManager am, string code, string keep)
+        {
+            if (code != null && code != keep && am.IsAnimationActive(code)) am.StopAnimation(code);
         }
 
         private void StopHoldAnimation()

@@ -65,7 +65,7 @@ namespace ModernArsenal.Config
         /// <summary>Incendiary rounds set the target on fire (the vanilla burning state). The damage bonus of the round stays either way.</summary>
         public bool IncendiaryIgnites = true;
         public bool FlashbangAffectsMobs = true;
-        /// <summary>Handloading: what happens to the spent case of a shot. "inventory" (default) = into the shooter's bags, then the hotbar, else dropped at the feet; "ground" = dropped next to the shooter; "off" = no cases.</summary>
+        /// <summary>Handloading: what happens to the spent case of a shot. "inventory" (default) = into existing case stacks (bags, then hotbar), then empty bag slots, else dropped beside the shooter; "ground" = dropped next to the shooter; "off" = no cases.</summary>
         public string CasingRecovery = Shared.CasingRules.ModeInventory;
         /// <summary>Chance per shot (0..1) that the spent case is recovered; the rest are lost or split.</summary>
         public float CasingRecoveryChance = Shared.CasingRules.DefaultChance;
@@ -74,7 +74,7 @@ namespace ModernArsenal.Config
         /// server too; players still see the item (tooltip says "Disabled by the server"). Applied at start and by /arsenal reloadconfig.
         /// </summary>
         public List<string> DisabledGuns = new List<string>();
-        /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute. A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
+        /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute (range, falloffStart and minDamageMult only matter in hitscan mode). A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
         public Dictionary<string, Dictionary<string, float>> GunOverrides = new Dictionary<string, Dictionary<string, float>>();
 
         /// <summary>

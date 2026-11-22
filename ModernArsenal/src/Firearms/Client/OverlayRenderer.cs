@@ -80,14 +80,12 @@ namespace ModernArsenal.Firearms.Client
             {
                 float size = h;
                 float x0 = (w - size) / 2f;
-                var tint = new Vec4f(1, 1, 1, ScopeAlpha);
-                capi.Render.Render2DTexture(scopeTex.TextureId, x0, 0, size, size, 40f, tint);
+                capi.Render.Render2DTexture(scopeTex.TextureId, x0, 0, size, size, 40f, Tint(1, 1, 1, ScopeAlpha));
                 // Black bars left/right of the square overlay.
                 if (x0 > 0 && white != null && white.TextureId != 0)
                 {
-                    var black = new Vec4f(0, 0, 0, ScopeAlpha);
-                    capi.Render.Render2DTexture(white.TextureId, 0, 0, x0 + 1, h, 40f, black);
-                    capi.Render.Render2DTexture(white.TextureId, x0 + size - 1, 0, x0 + 1, h, 40f, black);
+                    capi.Render.Render2DTexture(white.TextureId, 0, 0, x0 + 1, h, 40f, Tint(0, 0, 0, ScopeAlpha));
+                    capi.Render.Render2DTexture(white.TextureId, x0 + size - 1, 0, x0 + 1, h, 40f, Tint(0, 0, 0, ScopeAlpha));
                 }
             }
 
@@ -100,11 +98,15 @@ namespace ModernArsenal.Firearms.Client
                     float a = GameMath.Clamp(hitLeft / hitTotal, 0f, 1f);
                     float pop = hitKill ? 1f + 0.35f * (1f - a) * (1f - a) : 1f;   // the kill marker grows slightly as it fades
                     float s = (float)(28 * RuntimeEnvScale()) * hitScale * (hitKill ? 1.5f : hitHead ? 1.25f : 1f) * pop;
-                    var col = hitKill ? new Vec4f(1f, 0.1f, 0.08f, a) : hitHead ? new Vec4f(1f, 0.55f, 0.1f, a) : new Vec4f(1f, 1f, 1f, a);
+                    Vec4f col = hitKill ? Tint(1f, 0.1f, 0.08f, a) : hitHead ? Tint(1f, 0.55f, 0.1f, a) : Tint(1f, 1f, 1f, a);
                     capi.Render.Render2DTexture(tex.TextureId, (w - s) / 2f, (h - s) / 2f, s, s, 60f, col);
                 }
             }
         }
+
+        // one tint reused by every 2D draw of the frame (Render2DTexture reads it at once): no Vec4f per draw per frame (v0.500)
+        private readonly Vec4f tint = new Vec4f();
+        private Vec4f Tint(float r, float g, float b, float a) { tint.Set(r, g, b, a); return tint; }
 
         /// <summary>Soft round white blob (alpha falloff), tinted at draw time: the core and the bloom of the reticle.</summary>
         private void DrawDot(int w, int h)
@@ -126,11 +128,11 @@ namespace ModernArsenal.Firearms.Client
             float sc = h / 1080f;
             float glow = DotSpec[4] * sc * 1.6f, core = DotSpec[3] * sc * 1.6f;
             float cx = w / 2f, cy = h / 2f;
-            var cg = new Vec4f(DotSpec[0], DotSpec[1], DotSpec[2], 0.55f * DotAlpha);
+            Vec4f cg = Tint(DotSpec[0], DotSpec[1], DotSpec[2], 0.55f * DotAlpha);
             capi.Render.Render2DTexture(dotTex.TextureId, cx - glow / 2f, cy - glow / 2f, glow, glow, 45f, cg);
-            var cm = new Vec4f(DotSpec[0], DotSpec[1] * 0.6f + 0.2f, DotSpec[2] * 0.6f + 0.2f, 0.95f * DotAlpha);
             float mid = core * 2.6f;
             capi.Render.Render2DTexture(dotTex.TextureId, cx - mid / 2f, cy - mid / 2f, mid, mid, 46f, cg);
+            Vec4f cm = Tint(DotSpec[0], DotSpec[1] * 0.6f + 0.2f, DotSpec[2] * 0.6f + 0.2f, 0.95f * DotAlpha);
             capi.Render.Render2DTexture(dotTex.TextureId, cx - core / 2f, cy - core / 2f, core, core, 47f, cm);
             capi.Render.Render2DTexture(dotTex.TextureId, cx - core / 2f, cy - core / 2f, core, core, 48f, cm);
         }

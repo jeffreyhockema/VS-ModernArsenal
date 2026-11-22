@@ -15,6 +15,10 @@ namespace ModernArsenal.Firearms.Client
         private const float OtherLaserScanRange = 64f;
 
         private readonly List<long> otherLasers = new List<long>();
+        /// <summary>v0.500: the laser traces (block + precise entity) run at most every <see cref="LaserTraceMs"/> per beam; in between the
+        /// dot stays at the traced distance along the current aim line, so it never trails the crosshair.</summary>
+        private const long LaserTraceMs = 50;
+        private readonly Dictionary<long, (long ms, double dist)> laserDist = new Dictionary<long, (long, double)>();
         private SimpleParticleProperties laserDot;
 
         /// <summary>Every 500 ms: which other players currently hold a laser gun (FirearmStats.Compute is too costly per frame).</summary>
@@ -68,10 +72,21 @@ namespace ModernArsenal.Firearms.Client
 
         private Vec3d LaserEnd(Vec3d eye, Vec3d fwd, long ownerId, bool withEntities)
         {
-            BlockTraceResult bt = ShotTracer.TraceBlocks(capi.World, eye, fwd, LaserRange, null);
-            if (!withEntities) return bt.End;
-            EntitySelection es = ShotTracer.TraceEntity(capi.World, eye, fwd, bt.Distance, ownerId, null);
-            return es != null ? ShotTracer.HitPoint(es) : bt.End;
+            long now = capi.ElapsedMilliseconds;
+            if (!laserDist.TryGetValue(ownerId, out var c) || now - c.ms >= LaserTraceMs || now < c.ms)
+            {
+                BlockTraceResult bt = ShotTracer.TraceBlocks(capi.World, eye, fwd, LaserRange, null);
+                double dist = bt.Distance;
+                if (withEntities)
+                {
+                    EntitySelection es = ShotTracer.TraceEntity(capi.World, eye, fwd, bt.Distance, ownerId, null);
+                    if (es != null) dist = eye.DistanceTo(ShotTracer.HitPoint(es));
+                }
+                if (laserDist.Count > 64) laserDist.Clear();
+                c = (now, dist);
+                laserDist[ownerId] = c;
+            }
+            return eye.AddCopy(fwd.X * c.dist, fwd.Y * c.dist, fwd.Z * c.dist);
         }
 
         private void SpawnDot(Vec3d at, Vec3d fwd)

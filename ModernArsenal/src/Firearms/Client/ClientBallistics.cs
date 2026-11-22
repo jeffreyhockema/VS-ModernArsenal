@@ -185,6 +185,7 @@ namespace ModernArsenal.Firearms.Client
 
         private void Frame(float dt)
         {
+            vpoolUsed = 0;
             double now = Now;
             for (int i = shots.Count - 1; i >= 0; i--)
             {
@@ -256,7 +257,8 @@ namespace ModernArsenal.Firearms.Client
                 {
                     glow.Color = TracerParticleColor(s.TracerColor);
                     // a far tracer must still be a visible dot: grow the quad with the distance to the viewer (about 12 mrad)
-                    double gd = Math.Max(0.0, capi.World.Player.Entity.Pos.XYZ.DistanceTo(b));
+                    EntityPos vp = capi.World.Player.Entity.Pos;
+                    double gx = vp.X - b.X, gy = vp.Y - b.Y, gz = vp.Z - b.Z, gd = Math.Sqrt(gx * gx + gy * gy + gz * gz);
                     glow.MinSize = glow.MaxSize = (float)Math.Min(2.0, Math.Max(0.15, gd * 0.012));
                     glow.MinPos.Set(b.X, b.Y, b.Z);
                     glow.AddPos.Set(0, 0, 0);
@@ -281,7 +283,7 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>Position at flight time t (linear between the recorded points).</summary>
-        private static Vec3d At(Shot s, Pellet p, double t)
+        private Vec3d At(Shot s, Pellet p, double t)
         {
             var path = p.Path;
             if (t <= path[0].t) return Visual(s, path[0].p);
@@ -291,17 +293,36 @@ namespace ModernArsenal.Firearms.Client
                 var (t0, p0) = path[k - 1];
                 var (t1, p1) = path[k];
                 double u = t1 > t0 ? (t - t0) / (t1 - t0) : 1;
-                return Visual(s, new Vec3d(p0.X + (p1.X - p0.X) * u, p0.Y + (p1.Y - p0.Y) * u, p0.Z + (p1.Z - p0.Z) * u));
+                return Visual(s, p0.X + (p1.X - p0.X) * u, p0.Y + (p1.Y - p0.Y) * u, p0.Z + (p1.Z - p0.Z) * u);
             }
             return Visual(s, path[path.Count - 1].p);
         }
 
         /// <summary>The bullet leaves the gun's muzzle, not the eye: the drawn path blends from the muzzle onto the real one over 12 m.</summary>
-        private static Vec3d Visual(Shot s, Vec3d p)
+        private Vec3d Visual(Shot s, Vec3d p)
         {
-            double d = p.DistanceTo(s.Origin);
+            double d0 = p.DistanceTo(s.Origin);
+            if (d0 >= 12) return p;   // the recorded point itself (no copy)
+            return Visual(s, p.X, p.Y, p.Z);
+        }
+
+        // v0.500: the streak points of a frame come from a pool (a Vec3d per pellet per frame before); the line renderer keeps the
+        // references until it draws this frame, and the pool is only reused from the next frame on (Frame resets it)
+        private readonly List<Vec3d> vpool = new List<Vec3d>(64);
+        private int vpoolUsed;
+
+        private Vec3d Tmp(double x, double y, double z)
+        {
+            if (vpoolUsed == vpool.Count) vpool.Add(new Vec3d());
+            return vpool[vpoolUsed++].Set(x, y, z);
+        }
+
+        private Vec3d Visual(Shot s, double x, double y, double z)
+        {
+            double dx = x - s.Origin.X, dy = y - s.Origin.Y, dz = z - s.Origin.Z;
+            double d = Math.Sqrt(dx * dx + dy * dy + dz * dz);
             double k = d >= 12 ? 0 : 1 - d / 12;
-            return k <= 0 ? p : new Vec3d(p.X + s.MuzzleOffset.X * k, p.Y + s.MuzzleOffset.Y * k, p.Z + s.MuzzleOffset.Z * k);
+            return Tmp(x + s.MuzzleOffset.X * k, y + s.MuzzleOffset.Y * k, z + s.MuzzleOffset.Z * k);
         }
 
         // ================================================================== effects

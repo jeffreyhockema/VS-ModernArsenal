@@ -26,10 +26,12 @@ namespace ModernArsenal.Firearms
             if (caseTier > 0) dsc.AppendLine(L("tooltip-reloaded", L("casetier-" + caseTier)));
             dsc.AppendLine(L("tooltip-ammotype", a.Tag));
             dsc.AppendLine(L("tooltip-ammotier", a.Tier));
-            if (Math.Abs(a.DamageMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammodamage", a.DamageMult.ToString("0.##", ci)));
+            // realistic ballistics: damage follows the impact energy and construction, range the real flight; the hitscan multipliers do nothing (v0.500)
+            bool hitscan = !Config.ArsenalConfig.Current.RealisticBallistics;
+            if (hitscan && Math.Abs(a.DamageMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammodamage", a.DamageMult.ToString("0.##", ci)));
             if (Math.Abs(a.ArmouredMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammoarmoured", a.ArmouredMult.ToString("0.##", ci)));
             if (a.Pellets == 1) dsc.AppendLine(L("tooltip-ammoslug"));
-            if (Math.Abs(a.RangeMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammorange", a.RangeMult.ToString("0.##", ci)));
+            if (hitscan && Math.Abs(a.RangeMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammorange", a.RangeMult.ToString("0.##", ci)));
             if (Math.Abs(a.SpreadMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammospread", a.SpreadMult.ToString("0.##", ci)));
             if (!a.Penetrates) dsc.AppendLine(L("tooltip-ammonopen"));
             if (a.Incendiary) dsc.AppendLine(L("tooltip-ammoincendiary"));

@@ -36,7 +36,7 @@ Vintage Story mod adding modern firearms, explosives, attachments and a gunsmith
 Added since the spec above (each has a report in `docs/reports/`):
 - **Simulated ballistics, penetration, ricochets, zeroing, wind, real loads** (0.5): see "Ballistics (0.5)" below.
 - **Precise model-based hits** (0.5, `PreciseHits`): a bullet must strike the creature's posed model (elements grown by `HitForgiveness`, default 0.08), not its selection box; headshots are hits on the head part; works for other mods' creatures. `Firearms/Ballistics/EntityHitTest.cs`, `docs/reports/v05-hitbox.md`. Diagnostic: `/arsenal hittest`.
-- **Handloading with real charges and case wear** (0.4/0.5): spent cases are recovered, reloaded with primers, powder by grain charge and lead by bullet weight; cases wear (once-fired, worn, tired). `Shared/Handloading.cs`, `tools/datagen/gen-handloading.js`, `docs/reports/v04-handloading.md`, `v05-ammo.md`.
+- **Handloading with real charges and case wear** (0.4/0.5): spent cases are recovered, reloaded with primers, powder by grain charge and lead by bullet weight; cases wear (once-fired, worn, tired). The gun keeps the wear of every loaded round (`ma:ltiers`: (tier, count) runs in firing order, `Shared/LoadedRounds.cs`); each shot recovers the case of its own round, swaps and the bench's magazine surplus return one stack per tier. `Shared/Handloading.cs`, `tools/datagen/gen-handloading.js`, `docs/reports/v04-handloading.md`, `v05-ammo.md`.
 - **Material-based block destruction** (0.4): `Explosives/BlastRules.cs`, `BlockDestruction.cs`, `docs/reports/v04-destruction.md`.
 - **Animation and view model**: first-person gloved arms with a two-bone IK rig, bolt cycle (M40A3, `v05-bolt.md`), pump, RPG reload (`v04-rpg.md`), grenade hands (`v04-grenade-hands.md`); see `fp-arms.md`, `viewmodel.md`.
 - **Rusted guns** (ruin loot, restored at the bench; `src/Restoration/`, `feature-rusted.md`), **finishes (camo)** at the bench and a **gun rack** (`src/Showcase/`, `feature-showcase.md`), **gun parts** items.
@@ -51,7 +51,7 @@ Added since the spec above (each has a report in `docs/reports/`):
 - Damage = `baseDamage x DamageScale x (E_impact / E_muzzle)^0.6` (shotguns: energy share per pellet). Short-range damage of every standard load is as in the §3 table; the linear falloff / `range` fields are not used in realistic mode.
 - Terminal ballistics (`Terminal.cs`): energy-based block penetration with one resistance table, entry and exit holes, body over-penetration (hollow points never), ricochets off hard surfaces at grazing angles (up to two).
 - Zeroing: every sight has a zero (irons 100 m, pistols and shotguns 25 m, red dot 50 m, ACOG / scopes adjustable with PageUp / PageDown); stored as `ma:zero`. Wind: VS wind at the shooter, constant per shot (`BallisticWind`).
-- Shotgun patterns are separate from the aiming cone (`patternInPerYd`, `ShotPattern.cs`).
+- Shotgun patterns are separate from the aiming cone (`patternInPerYd`, `ShotPattern.cs`): the pointing cone places the shell's centre line once, the pellets scatter around it by the pattern. Aimed, the pattern is the real one (R870 about 0.6 degrees half angle, SPAS-12 about 0.8); at the hip `ShotPattern.Mix` widens it x3.5 and shrinks the pointing cone to x0.6 (R870 hip 3.0 -> 1.8 degrees), blended by the ADS weight.
 - Hitscan mode (`BallisticsMode "hitscan"`) keeps the original instant model (`ShotResolver.Resolve`) and is what the §4 "Authority" paragraph describes. Reports: `v05-ballistics.md`, `v05-fixup.md`, `v05-ammo.md`.
 
 ## 2. Repository layout & file ownership
@@ -267,7 +267,7 @@ A gun only accepts an attachment if the attachment's `slot` is in the gun's `att
 | `ma:ltype` | string | ammo type of the loaded rounds (absent = fmj), server-written |
 | `ma:stype` | string | ammo type the next reload loads (absent = fmj), server-written |
 | `ma:attach` | tree | slot name → ItemStack (`tree.SetItemstack(slot, stack)` / `GetItemstack` + `ResolveBlockOrItem`) |
-| `ma:worn`, `ma:camo`, `ma:seq`, `ma:ltier`, `ma:zero` | various | added later: wear state, finish (camo) code, shot sequence, tier of the loaded rounds, sight zero distance; `casetier` (no prefix) on ammo stacks marks the case wear tier it was loaded from. All keys: `Shared/ArsenalAttr.cs`. |
+| `ma:worn`, `ma:camo`, `ma:seq`, `ma:ltiers`, `ma:zero` | various | added later: wear state, finish (camo) code, shot sequence (the server drops a Seq that is not above it), case wear of the loaded rounds (int[] runs; `ma:ltier` is the pre-0.500 single tier, read once), sight zero distance; `casetier` (no prefix) on ammo stacks marks the case wear tier it was loaded from. All keys: `Shared/ArsenalAttr.cs`. |
 
 ### `Shared/` contracts (scaffold implements, core may extend without breaking)
 ```csharp
@@ -295,7 +295,7 @@ public static class AttachmentUtil {
 
 **Authority** (> Outdated (0.5): this is the hitscan model, still used in `BallisticsMode "hitscan"`. In realistic mode the client sends the same fire packet (origin, wire directions, seed), the server simulates the flight and resolves penetration, ricochets and hits as the bullets arrive, and sends the end points back; the client predicts with the same deterministic engine and the server wins): the client handles input timing, recoil camera, ADS FOV/view model and its own effects (so firing feels instant). For each shot the client sends `FirePacket { origin, direction(s) after spread, clientShotIndex, timestamp }` to the server. The server validates: holding the gun, not jammed, has ammo, fire-rate limit (allow ~15% tolerance), origin within ~1.5 blocks of the player's eye position. It then raytraces (blocks + entities, ignoring the shooter), applies damage via `entity.ReceiveDamage(new DamageSource{ Source=EnumDamageSource.Player/Entity, SourceEntity=player, CauseEntity=player, Type=EnumDamageType.PiercingAttack }, dmg)` so PvP rules apply, decrements ammo, damages durability by 1, rolls a jam, triggers noise aggro, and broadcasts `ShotFxPacket { shooterId, origin, hitPos, hitType(entity/block/none), suppressed }` to the other clients in range. Shot direction spread is computed on the client and sent; the server clamps it to within the gun's max cone.
 
-**Headshots** (> Outdated (0.5): with `PreciseHits` a headshot is a hit on the model's head part; the box rule below is the fallback for box hits): a hit counts as a headshot if the hit point is in the top ~20% of the entity's selection box height, or within 0.3 blocks of `entity.Pos.Y + EyeHeight`. Damage × `headshotMult` (config toggle). The client shows a distinct hitmarker, sent back via `HitConfirmPacket`.
+**Headshots** (> Outdated (0.5): with `PreciseHits` a headshot is a hit on the model's head part; the box rule below is the fallback for box hits): a hit counts as a headshot if the hit point is in the top ~20% of the entity's selection box height, or (upright bodies only: eyes in the top fifth of the box) within 0.15 blocks of `entity.Pos.Y + EyeHeight`. Damage × `headshotMult` (config toggle). The client shows a distinct hitmarker, sent back via `HitConfirmPacket`.
 
 **Jamming:** `chance = 0.002 * (1/reliability) + 0.06 * (1 - dur/maxDur)^2`. A jam blocks firing and plays the jam sound. Pressing R clears it (1.0s, unjam sound). A gun at 0 durability is not destroyed: it becomes "broken" and can't fire until repaired at the bench.
 
@@ -384,7 +384,7 @@ public class ArsenalConfig {
   public bool EnableAmmoTypes = true;         // AP / HP / incendiary / slug ammo
   public bool IncendiaryIgnites = true;       // incendiary rounds set the target on fire
   public bool FlashbangAffectsMobs = true;
-  public string CasingRecovery = "inventory"; // handloading: "inventory" (bags, then hotbar, else dropped), "ground" (dropped beside the shooter), "off"
+  public string CasingRecovery = "inventory"; // handloading: "inventory" (existing stacks, then empty bag slots, else dropped), "ground" (dropped beside the shooter), "off"
   public float CasingRecoveryChance = 0.8f;   // chance per shot that the spent case is recovered (0..1)
   public Dictionary<string, Dictionary<string, float>> GunOverrides = new(); // "m4a1": { "damage": 7, "rpm": 750 }; damage is still scaled by GlobalDamageMult
   public static ArsenalConfig Current;

@@ -319,13 +319,13 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `FlashbangAffectsMobs` | true | Flashbangs stun nearby mobs |
 | `EnableAmmoTypes` | true | Special ammo (AP, HP, incendiary, slugs). When false only the standard rounds exist: the special recipes are disabled, special rounds in inventories are inert and the cycle key does nothing |
 | `IncendiaryIgnites` | true | Incendiary rounds set the target on fire (their damage bonus stays either way) |
-| `CasingRecovery` | "inventory" | Spent cases (handloading): `inventory` = into the shooter's bags, then the hotbar, else dropped at the feet; `ground` = dropped next to the shooter (merged into nearby stacks); `off` = no cases |
+| `CasingRecovery` | "inventory" | Spent cases (handloading): `inventory` = into existing case stacks (bags, then hotbar), then empty bag slots (never an empty hotbar slot), else dropped beside the shooter; `ground` = dropped next to the shooter (merged into nearby stacks); `off` = no cases |
 | `CasingRecoveryChance` | 0.8 | Chance per shot (0 to 1) that the case is recovered |
 | `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too, and at run time they are taken out of trader stock (a trader loaded later shows them again once the gun is re-enabled) and out of the rusted-gun loot roll (the roll is made among the other guns). Applies with `/arsenal reloadconfig` or `/arsenal config`; blocks destroyed by an explosion are not covered (see the [FAQ](docs/FAQ.md)) |
 | `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels |
 | `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |
 | `TestMenuMode` | "Always" | Who may use the test / cheat menu (F8, `/arsenal menu`): `"Off"` nobody, `"Creative"` only players currently in creative mode, `"Always"` everyone with the `gamemode` privilege. Old files with `EnableTestMenu` true/false still load (true = Creative, false = Off) |
-| `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`, `cycleTime`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult` |
+| `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`, `cycleTime`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult`. `range`, `falloffStart` and `minDamageMult` apply only in `hitscan` mode (realistic bullets fly their real path and lose energy instead) |
 | `Gore` | (block) | The gore options below |
 
 The `Gore` block (all optional; a client can only show less than these allow):

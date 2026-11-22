@@ -23,6 +23,9 @@ namespace ModernArsenal.Firearms.Client
         // zero chosen with the keys, until the stack sync carries it
         private int zeroOverride = -1;
         private long zeroOverrideUntil;
+        /// <summary>A zero key press shows the zero for a moment even at the hip.</summary>
+        private long zeroShowUntil;
+        public const int ZeroShowMs = 1500;
 
         private void RegisterZeroKeys()
         {
@@ -46,11 +49,13 @@ namespace ModernArsenal.Firearms.Client
         private bool OnZeroKey(int delta)
         {
             if (props == null || stack == null || !capi.Input.MouseGrabbed) return false;
+            if (!ArsenalConfig.Current.RealisticBallistics) return false;   // hitscan mode has no drop: nothing to zero (v0.500)
             SightInfo sight = Zeroing.SightOf(stack, capi.World);
             if (!sight.Adjustable) return false;   // let the key through: nothing to adjust
             int z = sight.Step(CurrentZero(sight), delta);
             zeroOverride = z;
             zeroOverrideUntil = capi.ElapsedMilliseconds + 3000;
+            zeroShowUntil = capi.ElapsedMilliseconds + ZeroShowMs;
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Zero, Value = z, HotbarSlot = slotNum });
             var e = capi.World.Player.Entity;
             SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.35f);
@@ -58,10 +63,11 @@ namespace ModernArsenal.Firearms.Client
             return true;
         }
 
-        /// <summary>HUD: the zero ("300 m") only while aiming with an adjustable optic, else empty.</summary>
+        /// <summary>HUD: the zero ("300 m") while aiming with an adjustable optic (and for a moment after a zero key press), else empty.</summary>
         private string ZeroHudText()
         {
-            if (props == null || stack == null || Ads.T < 0.5f || !ArsenalConfig.Current.RealisticBallistics) return "";
+            bool shown = Ads.T >= 0.5f || capi.ElapsedMilliseconds < zeroShowUntil;
+            if (props == null || stack == null || !shown || !ArsenalConfig.Current.RealisticBallistics) return "";
             SightInfo sight = Zeroing.SightOf(stack, capi.World);
             return sight.Adjustable ? Lang.Get("modernarsenal:hud-zero", CurrentZero(sight)) : "";
         }
