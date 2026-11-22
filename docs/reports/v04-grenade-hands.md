@@ -1,5 +1,7 @@
 # 0.4 grenade hands and pistol support grip
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 ## Grenade (first person)
 - Idle, walk and sprint: only the right hand holds the grenade. The left arm is parked out of frame (new per-gun `leftIdle` hand track in `config/viewmodel.json`, used by `ArmsRig` while no clip plays; parsed in `ViewModelConfig.cs`).
 - Cook (RMB hold): `grenade-cook` now takes 0.8 s of visual time: the left hand rises (0.22 s), pulls the pin and ring away (about 0.25 s), drops out of frame, then the right arm winds back and holds. Clip speed only; server cook/throw timing is untouched.

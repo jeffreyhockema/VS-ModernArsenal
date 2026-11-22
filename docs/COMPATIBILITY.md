@@ -1,18 +1,23 @@
 # Modern Arsenal - Compatibility Matrix
 
-Target: Vintage Story 1.22.7. Modern Arsenal (MA) is standalone (no dependencies).
+Target: Vintage Story 1.22.7, Modern Arsenal (MA) 0.500.0-pre.1. MA is standalone (no dependencies). Status: research and a
+test plan; no combination below has been boot- or client-tested yet ("not run").
 
 Research date: 2026-11-21. Sources: mods.vintagestory.at listings and search snippets
 (some pages were cached/stale), the VS wiki. Anything not confirmed is marked
 "unverified". Version numbers below must be re-checked on the mod page before testing.
 
-MA inputs that can collide: R reload, B fire mode, N ammo type, I inspect, F8 test menu,
-client chat command .maconfig. MA handlers pass keys through when no gun is held.
+MA inputs that can collide: R reload, B fire mode, N ammo type, I inspect, PageUp / PageDown
+sight zero, F8 test menu, client chat commands .maconfig and .arsenal, server command /arsenal.
+MA handlers pass keys through when no gun is held.
 
 MA touches: first-person view-model renderer, third-person seraph animations (JSON patch of
 game:shapes/entity/humanoid/seraph-faceless.json and game:entities/humanoid/player.json),
-own server-side hit resolution (damage), loot-vessel loot, trader patches, gore on
-creatures, ConfigLib patch file config/configlib-patches.json.
+own server-side hit resolution (simulated bullets, damage, precise hits on the posed model of
+any creature, including other mods' creatures), block destruction by explosions
+(ExplosionBlockDamage, claims respected), loot-vessel loot, trader patches, gore on creatures
+(an entity behaviour injected at asset finalize), ConfigLib patch file
+config/configlib-patches.json.
 
 ## How to test
 
@@ -29,17 +34,7 @@ whatever the XSkills listing names) for XSkills.
 Client test: install our zip plus the mod(s) in the Mods folder, create a fresh creative
 and a fresh survival world, and run the per-mod checklist below. Record results in the log.
 
-Local state checked (read-only) on this machine:
-- Mods folder (AppData\Roaming\VintagestoryData\Mods): backroomsss_0.700.0-pre.14,
-  bedspawnv2_1.6.4, BetterProspecting_1.7.0, BetterRuinsv0.5.7, biomes_2.0.0-rc.1,
-  CommonLib_VS1.21.1_net8_v2.8.0, modernarsenal_0.2.0, PlayerCorpse_VS1.21.1_net8_v1.12.0,
-  retrocarnage_0.1.0-pre.1, th3dungeon_0.4.5, Th3DungonTopEntrance_0.4.2.
-- None of Combat Overhaul, Overhaul lib, XSkills, XLib, ConfigLib, Carry On, Primitive
-  Survival, Butchering, Radial Menu, Maltiez/Gearlock Firearms are installed locally.
-  BetterRuins 0.5.7 is installed (newer than the 0.4.1 seen on the cached listing).
-- %APPDATA%\VintagestoryData\ModsByServer: does not exist.
-- Note: the Mods folder also holds a Backrooms mod (user's other project); leave it alone,
-  and do not run boot tests against the live Mods folder.
+Never run these tests against your real Mods folder: use a scratch folder per combination.
 
 ## Summary matrix
 
@@ -51,7 +46,7 @@ Local state checked (read-only) on this machine:
 | Carry On | none yet (page shows 1.8.0-pre.1; 1.22 build unverified) | unverified (default key not found) | MEDIUM (hands/anim slots) | not run | not run | - |
 | Primitive Survival | none yet (5.1.4 per third-party wiki; 5.0.5 on cached page) | none known | LOW-MEDIUM (entity behaviours, loot, traps) | not run | not run | - |
 | Butchering | none yet (1.13.3 for 1.22.2; 1.14.0 referenced elsewhere) | none known | LOW-MEDIUM (animal death/gore) | not run | not run | - |
-| BetterRuins | 0.5.7 installed locally (0.4.1 on cached listing) | none known | MEDIUM (loot vessel contents) | not run | not run | - |
+| BetterRuins | none yet (0.5.7 seen locally; 0.4.1 on cached listing) | none known | MEDIUM (loot vessel contents) | not run | not run | - |
 | Radial Menu | none yet (1.0.3, listed for 1.21.0, flagged outdated) | R (hold) - CONFLICTS with MA reload | HIGH for keys | not run | not run | - |
 | Maltiez Firearms / Gearlock Firearms | none yet | unverified | HIGH (competing gun mod, shared CO/Overhaul lib) | not run | not run | - |
 
@@ -188,7 +183,7 @@ Client checklist:
 
 ## BetterRuins
 
-Version: 0.5.7 installed locally; cached listing showed 0.4.1. Game-version tag
+Version: 0.5.7 seen in a local install; cached listing showed 0.4.1. Game-version tag
 unverified. Its settings appear through ConfigLib. BR Extension Pack (durability) targets
 1.22.0..1.22.4.
 

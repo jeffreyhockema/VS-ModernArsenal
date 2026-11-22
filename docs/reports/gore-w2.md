@@ -1,5 +1,7 @@
 # Gore W2: decal system (report)
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 ## CONTRACT CHANGES
 
 None. Nothing under `src/Gore/Shared/` or `GoreModule.cs` was edited.

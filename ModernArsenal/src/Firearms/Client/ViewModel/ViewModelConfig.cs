@@ -165,12 +165,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmHandKey[] HandsL, HandsR;
         /// <summary>"hold": true = the clip stays on its last frame until stopped (grenade cook).</summary>
         public bool Hold;
-
-        public VmTrack TrackFor(string part)
-        {
-            for (int i = 0; i < PartNames.Length; i++) if (PartNames[i] == part) return PartTracks[i];
-            return null;
-        }
     }
 
     public class VmMotion

@@ -1,5 +1,7 @@
 # First-person gloved arms (CoD-style)
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 The custom view model now draws a pair of tactical gloved arms that hold every gun. The arms also do the reloads, the bolt and pump work, inspect, unjam and the fire-mode switch, and they throw grenades. They are posed by a two-bone IK rig on data-driven hand anchors that a script derives from the gun shapes. The sleeves take the colour of the worn clothing, and the wrist gap shows the character's skin colour.
 
 Status: built (0 warnings, 0 errors), `validate-json` OK, `validate-refs` 0 errors (64 warnings, none from this work), z-fight 0, headless boot test `errors=0`. Checked in the emulator and in **3 in-game AutoShot rounds** (301 + 230 + 290 captures). Not installed.
@@ -106,12 +108,12 @@ Status: built (0 warnings, 0 errors), `validate-json` OK, `validate-refs` 0 erro
 
 | | |
 |---|---|
-| ![](../screens/arms/m4a1_hip.jpg) M4 hip | ![](../screens/arms/m4a1_ads.jpg) M4 ADS |
-| ![](../screens/arms/m1911_hip.jpg) M1911 hip | ![](../screens/arms/m1911_ads.jpg) M1911 ADS |
-| ![](../screens/arms/r870_hip.jpg) 870 hip | ![](../screens/arms/r870_ads.jpg) 870 ADS |
-| ![](../screens/arms/ak47_hip.jpg) AK hip | ![](../screens/arms/m249_hip.jpg) M249 hip |
-| ![](../screens/arms/hunter_m4a1_hip.jpg) Hunter shirt (brown sleeve) | ![](../screens/arms/short_m4a1_hip.jpg) Short sleeves (bare forearm, grey seraph skin) |
-| ![](../screens/arms/grenade_hip.jpg) Grenade | |
+| *(screenshot removed in 0.500 cleanup)* M4 hip | *(screenshot removed in 0.500 cleanup)* M4 ADS |
+| *(screenshot removed in 0.500 cleanup)* M1911 hip | *(screenshot removed in 0.500 cleanup)* M1911 ADS |
+| *(screenshot removed in 0.500 cleanup)* 870 hip | *(screenshot removed in 0.500 cleanup)* 870 ADS |
+| *(screenshot removed in 0.500 cleanup)* AK hip | *(screenshot removed in 0.500 cleanup)* M249 hip |
+| *(screenshot removed in 0.500 cleanup)* Hunter shirt (brown sleeve) | *(screenshot removed in 0.500 cleanup)* Short sleeves (bare forearm, grey seraph skin) |
+| *(screenshot removed in 0.500 cleanup)* Grenade | |
 
 Sheets:
 - `sheet-hip-all.jpg`, `sheet-ads-all.jpg`, `sheet-sprint-all.jpg`: all 14 guns.

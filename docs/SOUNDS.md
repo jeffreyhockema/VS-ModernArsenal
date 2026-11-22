@@ -1,8 +1,8 @@
 # Modern Arsenal Sounds
 
-All sounds except `explosive/tinnitus` are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12 as built by process.js; then `tools/soundsrc/loudness.js --apply` sets each class to its loudness target (gain plus limiter; see the section below). Full attribution and per-file edits: `ModernArsenal/CREDITS-SOUNDS.md`.
+The weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12 as built by process.js; then `tools/soundsrc/loudness.js --apply` sets each class to its loudness target (gain plus limiter; see the section below). Full attribution and per-file edits: `ModernArsenal/CREDITS-SOUNDS.md`.
 
-`tools/soundgen/gen.js` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless `--overwrite-sourced` is passed.
+The synthesized sounds are listed in the sections after the source packs (gore, bullet flight) and in `CREDITS-SOUNDS.md`; `tools/soundgen/gen-feedback.js` makes the headshot and kill-confirm tones, and `tools/soundgen/gen.js` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless `--overwrite-sourced` is passed.
 
 ## Loudness
 Per-class targets (max momentary LUFS of one shot, mono) live in `tools/soundsrc/loudness.js`: pistol < SMG < rifle < shotgun < sniper < Barrett < RPG < explosion, suppressed shots 12 LU below their unsuppressed class, handling -30, UI -31. Run `node tools/soundsrc/loudness.js --apply` after process.js (delete `tools/soundsrc/loudness-orig/` first if process.js rebuilt the files), `--check` to verify (release.ps1 does), `--restore` to undo. Before/after table: docs/reports/ws-c.md.
@@ -150,7 +150,7 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 
 ## Gore sounds (`sounds/gore/`)
 
-Synthesized by `tools/gore/gen-sounds.js` (no third-party material; the sourced `weapon/impact-flesh*` stay in use elsewhere). Numbered variants, referenced without the number (`SoundUtil`): `flesh-hit` (4), `flesh-heavy` (3), `headshot-burst` (2), `sever` (2), `gib-splat` (3), `gib-land` (3), `ichor-hit` (3), `metal-hit` (3), `wood-hit` (3), `wood-splinter` (2), `steel-ding` (3, inharmonic plate modes), `steel-topple` (2), `gel-burst` (2), `melon-burst` (2), `drip` (3). Replace any file in place with a real recording if wanted.
+Synthesized by `tools/gore/gen-sounds.js` (no third-party material; they replaced the sourced `weapon/impact-flesh*`, which are no longer played). Numbered variants, referenced without the number (`SoundUtil`): `flesh-hit` (4), `flesh-heavy` (3), `headshot-burst` (2), `sever` (2), `gib-splat` (3), `gib-land` (3), `ichor-hit` (3), `metal-hit` (3), `wood-hit` (3), `wood-splinter` (2), `steel-ding` (3, inharmonic plate modes), `steel-topple` (2), `gel-burst` (2), `melon-burst` (2), `drip` (3). Replace any file in place with a real recording if wanted.
 
 ## Bullet flight sounds (`sounds/weapon/`)
 

@@ -48,7 +48,7 @@ Three ways to your first gun:
 
 1. **Buy one**: the survival goods trader may sell an M1911 and 9mm, .45 and 12 gauge ammunition, the treasure hunter an M9 and flashbangs, the commodities trader Gun Repair Kits and lenses. Vanilla traders offer a random pick of their list, so a given trader may not have the gun; check a few.
 2. **Dig one up**: ruin loot vessels hold rusted guns, old rounds and rusted parts. Restore them at a Gunsmith Bench (see the "Rusted guns" handbook page).
-3. **Build one**: forge the metal parts on an anvil from iron or steel ingots, craft stocks, grips and lenses, and lay the parts out in the crafting grid like the gun (the recipe is in the handbook entry of each gun). Craft ammunition from a copper or brass ingot (for the case), a lead ingot and blasting powder.
+3. **Build one**: forge the metal parts on an anvil from iron or steel ingots, craft stocks, grips and lenses, and lay the parts out in the crafting grid like the gun (the recipe is in the handbook entry of each gun). Craft ammunition from a copper or brass ingot (for the case), a lead ingot and blasting powder (12 gauge shells also take flax twine).
 
 Then hold the gun, press **R** to load it, aim with the right mouse button and fire with the left one. The in-game handbook (H) has the whole manual: look for the "Modern Arsenal" guide pages.
 
@@ -115,8 +115,8 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 1. **Metal parts** (smithing, iron or steel ingots): short, long and heavy barrels (heavy: steel only), small and large receivers, firing mechanism, launch tube (steel only).
 2. **Wood parts** (grid): stock (2 planks + saw), grip (2 planks + leather + flax twine), lens (2 clear quartz + glass).
 3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911, M9, MP5, UMP45, Remington 870, AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, M40A3, Barrett M82, M249, RPG-7.
-4. **Ammunition**: a copper or brass ingot (for the case) + lead ingot + blasting powder (12 gauge shells also take 2 flax twine), with the powder following the load's real charge (a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12; 9mm and .45 just 1). Copper or brass casings for 9mm, .45, .50 AE and 12 gauge; brass only for 5.56, 7.62x51 and .50 BMG; the standard 7.62x39 is military steel-cased ammunition made from an iron or steel ingot (its brass-cased load needs brass). The RPG rocket needs iron, steel and 4 blasting powder.
-   **Special ammo** (see below) adds one ingredient or another layout and yields fewer or different batches: AP needs a steel ingot (and a brass case for 9mm and .50 AE), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug and #4 buck an extra lead ingot. Subsonic, M193, match, +P and brass-cased loads use the standard ingredients in their own layout. Every recipe is in the handbook entry of its round.
+4. **Ammunition**: a copper or brass ingot (for the case) + lead ingot + blasting powder (12 gauge also flax twine), with the powder following the load's real charge (a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12; 9mm and .45 just 1). Copper or brass casings for 9mm, .45, .50 AE and 12 gauge; brass only for 5.56, 7.62x51 and .50 BMG; the standard 7.62x39 is military steel-cased ammunition made from an iron or steel ingot (its brass-cased load needs brass). The RPG rocket needs iron, steel and 4 blasting powder.
+   **Special ammo** (see below) adds one ingredient or another layout and yields fewer or different batches: AP needs a steel ingot (and brass casings for 9mm and .50 AE), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug and #4 buck an extra lead ingot. Subsonic, M193, match, +P and brass-cased loads use the standard ingredients in their own layout. Every recipe is in the handbook entry of its round.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat.
 6. **Handloading** (reloading spent cases, see below): press, mould, priming compound, primers, powder, lead and jacket metal.
 
@@ -143,7 +143,7 @@ Damage is in hit points (a player has 15, a drifter 12), for the gun's standard 
 
 **Shotguns**: a shell carries the same total damage as the old 8-pellet shot, divided over the real pellets of the load. 00 buck is 9 pellets (R870 3.1 each, SPAS-12 2.8 each), #4 buck 27 smaller pellets (about 1.2 and 1.1 each, roughly 32 and 30 per shell), and a slug is one projectile (about 26 and 24). Pellets scatter in a real choke pattern (SPAS-12 cylinder bore, R870 modified choke; #4 about 15 % wider), separate from your aiming error. In hitscan mode shells fire 8 pellets of the damage listed in the table.
 
-**Falloff / range** is meaningful in hitscan mode only: damage starts to fall off at the first number and nothing is hit beyond the second (blocks). In realistic mode there is no range setting: the bullet's real flight is the range, and it ends when it hits something, loses its energy or leaves the loaded terrain. Snipers have integral scopes. The AK-47 (reliability 0.5) jams the most; the Barrett, SPAS-12 and Desert Eagle are a little unreliable too.
+**Falloff / range** is meaningful in hitscan mode only: damage starts to fall off at the first number and nothing is hit beyond the second (blocks). In realistic mode there is no range setting: the bullet's real flight is the range, and it ends when it hits something, loses its energy or leaves the loaded terrain. Snipers have integral scopes. The AK-47 (reliability 0.5) jams the most; the Barrett, SPAS-12, Desert Eagle and M249 are a little unreliable too.
 
 ## How shots work
 
@@ -201,7 +201,7 @@ The gun remembers the selected type. **N** selects the next type you carry for t
 Every shot (except the RPG-7) leaves a spent case. The server recovers it with an 80% chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little. Reloading saves the brass, not the powder.
 
 - **Reloading Press** (3 iron or steel ingots + a firing mechanism + 3 planks) and **Bullet Mould** (2 copper, brass or iron ingots + 2 sticks): tools, worn by one point per reload.
-- **Priming Compound**: cinnabar ore + saltpeter + sulfur powder = 4 (without cinnabar: 2 saltpeter + 2 sulfur powder + charcoal = 2).
+- **Priming Compound**: cinnabar ore + saltpeter + sulfur powder = 4 (without cinnabar: 2 saltpeter + sulfur powder + charcoal = 2).
 - **Primers**: a metal bit (chisel + ingot = 20 bits) + priming compound; **six sizes**, each for its own cases, one per reloaded round:
 
 <!-- PRIMER-TABLE-START -->
@@ -287,7 +287,7 @@ Velocity and energy are at the load's reference barrel (see the handbook); a sho
 Damage looks like damage: bullets leave holes in blocks and bodies, creatures bleed (and leave blood trails when wounded), wounds stay on corpses, and rockets and grenades can gib a body. Severed pieces and chunks can be harvested with right click for what the animal would have given. **Players are never dismembered.**
 
 - **Heads burst, they do not fly off whole.** A killing hit on a creature's head from a heavy round bursts it into a spray of small bits. **9mm and .45 ACP never remove a head; neither do the intermediate rifle rounds (5.56 and 7.62x39), whatever the ammo type.** The 7.62x51 can burst a head within 8 blocks (25 % of the time, 35 % with hollow points), buckshot at close range (at least 3 pellets in the head: certain inside 1.5 blocks, 30 % inside 3), a slug (certain inside 2.5 blocks, 30 % inside 6), the .50 AE at point blank (2.5 blocks), and the .50 BMG always. A blast within about a block of a creature's head bursts it too.
-- **Limbs are rarer.** Limbs come off as intact pieces only from the heavy rounds on a kill (7.62x51, .50 AE, buckshot at close range, slugs, the .50 BMG most often), and the 7.62x51 needs a hit of at least 16 damage (a SCAR-H body hit never severs; the M40A3 can). Shooting a corpse can sever more, with lower chances.
+- **Limbs are rarer.** Limbs come off as intact pieces only from the heavy rounds on a kill (7.62x51, buckshot at close range, slugs, the .50 BMG most often; the .50 AE only on corpses), and the 7.62x51 needs a hit of at least 16 damage (a SCAR-H body hit never severs; the M40A3 can). Shooting a corpse can sever more, with lower chances.
 - Wounds go where the bullet really struck the model, on every hit.
 
 It is optional at two levels: each player chooses `GoreLevel` (0 off, 1 reduced, 2 full) in the client settings, and the server can switch the whole system off or cap the level every client may use. The client can only ever show less than the server allows. Bursting bits and severed parts are drawn at the full level only. Players who want bullet holes but no blood can set `GoreLevel` to 0 and leave `BulletHoles` on.
@@ -325,7 +325,7 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels |
 | `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |
 | `TestMenuMode` | "Always" | Who may use the test / cheat menu (F8, `/arsenal menu`): `"Off"` nobody, `"Creative"` only players currently in creative mode, `"Always"` everyone with the `gamemode` privilege. Old files with `EnableTestMenu` true/false still load (true = Always, false = Off) |
-| `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult` |
+| `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`, `cycleTime`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult` |
 | `Gore` | (block) | The gore options below |
 
 The `Gore` block (all optional; a client can only show less than these allow):
@@ -406,7 +406,7 @@ Build, tooling, asset generators, transforms and the test menu are documented in
 <!-- SOUND-CREDITS-START -->
 ## Sound credits
 
-All sounds are edited real recordings (CC0 / CC BY) except `explosive/tinnitus.ogg` (synthesized sine tone). Per-file source, author, license and the edits made are in [CREDITS.md](ModernArsenal/CREDITS-SOUNDS.md) (also shipped inside the mod). Rebuild with `node tools/soundsrc/process.js` (downloads via `tools/soundsrc/fetch.sh`).
+The weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY); the tinnitus, headshot and kill-confirm tones, the gore sounds and the bullet flight sounds are synthesized by the mod's own scripts. Per-file source, author, license and the edits made are in [CREDITS.md](ModernArsenal/CREDITS-SOUNDS.md) (also shipped inside the mod). Rebuild with `node tools/soundsrc/process.js` (downloads via `tools/soundsrc/fetch.sh`).
 
 | Ref | Source | Author | License | Used for |
 |---|---|---|---|---|

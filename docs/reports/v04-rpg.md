@@ -1,5 +1,7 @@
 # v0.4 workstream "rpg": PG-7V round, RPG-7 reload, rocket trail
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 User report: the reload showed only the tip of the rocket, and the smoke / burn trail did not match the flying rocket.
 
 ## Root causes found

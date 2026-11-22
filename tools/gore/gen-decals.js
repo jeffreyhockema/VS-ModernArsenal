@@ -2,7 +2,7 @@
 // Procedural gore decal atlas (pure Node, deterministic).
 // Output: ModernArsenal/assets/modernarsenal/textures/gore/decalatlas.png (1024x1024 RGBA, straight alpha, 4 px gutters)
 //         ModernArsenal/assets/modernarsenal/config/gore/decalatlas.json  { width, height, sets: { "<set>": [[x,y,w,h], ...] } }
-//         docs/screens/gore/atlas-{dark,chalk}.png  (contact sheets, magnified x2 where it fits)
+//         tools/gore/out/atlas-{dark,chalk}.png, sets-{dark,chalk}.png  (contact sheets with --sheets, magnified x2 where it fits; git-ignored)
 // Sets and variant counts are the contract in docs/GORE_ARCHITECTURE.md 5.4. Tile sizes differ from the doc's nominal 128 px
 // (splats are 96 px) so that everything fits one 1024x1024 texture: consumers must use the rects from the index.
 // Variant convention (every set): the first variants are FRESH (wet, glossy, saturated), the last one or two are DRIED
@@ -10,7 +10,7 @@
 // Usage: node tools/gore/gen-decals.js [--sheets]
 'use strict';
 const path = require('path');
-const { ASSETS, DOCS, clamp, smooth, mix, mixc, rng, noiser, Img, writeFile, writeJson } = require('./lib.js');
+const { ASSETS, clamp, smooth, mix, mixc, rng, noiser, Img, writeFile, writeJson } = require('./lib.js');
 
 const GUTTER = 4;
 const ATLAS = 1024;
@@ -578,14 +578,14 @@ function main() {
   writeJson(path.join(ASSETS, 'config', 'gore', 'decalatlas.json'), index);
   console.log('decalatlas.png written; ' + Object.keys(index.sets).length + ' sets, ' + Object.values(index.sets).reduce((a, v) => a + v.length, 0) + ' tiles, rows used ' + usedRows + '/' + ATLAS);
   if (process.argv.includes('--sheets')) {
-    const dir = path.join(DOCS, 'screens', 'gore');
+    const dir = path.join(__dirname, 'out');
     // the real atlas, as the shader will see it, on dark and chalk
     writeFile(path.join(dir, 'atlas-dark.png'), atlas.onto([24, 24, 28]).png());
     writeFile(path.join(dir, 'atlas-chalk.png'), atlas.onto([226, 222, 210]).png());
     const dk = sheet(sets, [24, 24, 28], 2), ch = sheet(sets, [226, 222, 210], 2);
     writeFile(path.join(dir, 'sets-dark.png'), dk.png());
     writeFile(path.join(dir, 'sets-chalk.png'), ch.png());
-    console.log('contact sheets -> docs/screens/gore/');
+    console.log('contact sheets -> tools/gore/out/');
   }
 }
 if (require.main === module) main();

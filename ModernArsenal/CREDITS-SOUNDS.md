@@ -1,6 +1,6 @@
 # Sound credits
 
-All sounds in this folder (except `explosive/tinnitus.ogg`, a synthesized sine tone) are edited versions of real recordings from openly licensed libraries. Modifications are listed per file below. Edits: trimmed, mono 44.1 kHz, filtered/pitched/layered as noted, normalized, loudness-matched per class (gain only), converted to Ogg Vorbis.
+The weapon, handling and explosion sounds are edited versions of real recordings from openly licensed libraries. The synthesized sounds (tinnitus, the headshot and kill-confirm tones, the gore sounds and the bullet flight sounds) contain no third-party material and are listed at the end. Modifications are listed per file below. Edits: trimmed, mono 44.1 kHz, filtered/pitched/layered as noted, normalized, loudness-matched per class (gain only), converted to Ogg Vorbis.
 
 Licenses: CC0 1.0 (public domain, no attribution required but given here), CC BY 3.0 and CC BY 4.0 (attribution required; this file provides it; the mod's sounds are adapted from the originals, changes are marked per file).
 
@@ -490,3 +490,6 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### gore/*.ogg (flesh-hit1-4, flesh-heavy1-3, headshot-burst1-2, sever1-2, gib-splat1-3, gib-land1-3, ichor-hit1-3, metal-hit1-3, wood-hit1-3, wood-splinter1-2, steel-ding1-3, steel-topple1-2, gel-burst1-2, melon-burst1-2, drip1-3)
 - Synthesized (filtered noise, swept sines, modal partials) by `tools/gore/gen-sounds.js`; no third-party material. Mono 44.1 kHz, peaks -3..-10 dBFS, Ogg Vorbis q5.
+
+### weapon/bullet-crack1-3, bullet-whiz1-2, ricochet1-3
+- Synthesized (shock-wave N-wave with ground slap-back, Doppler-falling hiss, impact tick with a falling tumbling whine) by `tools/ballistics/gen-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5, levelled by `tools/soundsrc/loudness.js`.

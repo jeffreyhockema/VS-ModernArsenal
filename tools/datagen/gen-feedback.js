@@ -40,13 +40,12 @@ const S = [
   ['sep:Flash', 'Flashbang accessibility'],
   ['FlashMaxOpacity', 'float', 0.95, 0.05, 1.0, 0.05, 'Flashbang max brightness', 'Highest opacity of the white-out. Lower it to keep the screen from whiting out completely.'],
   ['ReducedFlash', 'boolean', false, 0, 0, 0, 'Reduced flash', 'Gray instead of white, with a longer, gentler fade.'],
-  // gore client settings (the labels match docs/lang-keys-gore-fx.json, which merge-lang requires to agree)
   ['sep:Gore', 'Gore (damage visuals)'],
   ['GoreLevel', 'integer', 2, 0, 2, 1, 'Gore level', '0 = off (no blood, wounds or severed parts), 1 = reduced, 2 = full. The server can cap this.'],
   ['BloodOnGun', 'boolean', true, 0, 0, 0, 'Blood on the gun and scope', 'Flecks of blood on your first-person gun and scope lens after a point-blank kill. Needs gore level 2.'],
   ['MaxDecalsClient', 'integer', 200, 0, 1000, 50, 'Maximum decals', 'Your own cap of splats, wounds and bullet holes shown at once (the server value is the ceiling).'],
-  ['DecalLifetimeClient', 'float', 60.0, 5.0, 180.0, 5.0, 'Decal lifetime (seconds)', 'How long splats and holes stay before fading (the server value is the ceiling).'],
-  ['GoreLodDistance', 'float', 64.0, 16.0, 256.0, 8.0, 'Gore draw distance', 'Blood effects and wounds are skipped beyond this distance in blocks.'],
+  ['DecalLifetimeClient', 'float', 60.0, 5, 180, 5, 'Decal lifetime (seconds)', 'How long splats and holes stay before fading (the server value is the ceiling).'],
+  ['GoreLodDistance', 'float', 64.0, 16, 256, 8, 'Gore draw distance', 'Blood effects and wounds are skipped beyond this distance in blocks.'],
   ['ShowWoundsOnPlayers', 'boolean', true, 0, 0, 0, 'Wounds on players', 'Show bullet wounds on other players. Players are never dismembered.'],
   ['BulletHoles', 'boolean', true, 0, 0, 0, 'Bullet holes on blocks', 'Bullet holes and scorch marks on blocks. Not gore: shown at every gore level.'],
 ];
@@ -62,15 +61,12 @@ for (const row of S) {
   }
   const [code, type, def, min, max, step, label, comment] = row;
   const o = { code, type, default: def };
-  lang['cfg-' + code] = label;
-  if (comment) { o.comment = 'cfg-' + code + '-hint'; lang['cfg-' + code + '-hint'] = comment; }
+  // ConfigLib looks labels up by the setting code / title key itself (the demo mod has plain keys named like its codes); the
+  // built-in .maconfig dialog (src/Config/ClientConfigUi.cs) uses the same plain keys.
+  lang[code] = label;
+  if (comment) { o.comment = code + 'Comment'; lang[code + 'Comment'] = comment; }
   if (type !== 'boolean') o.range = { min, max, step };
   settings.push(o);
-}
-// ConfigLib looks labels up by the setting code / title key itself (the demo mod has plain keys named like its codes).
-for (const s of settings) {
-  if (s.code) { lang[s.code] = lang['cfg-' + s.code]; if (s.comment) { lang[s.code + 'Comment'] = lang[s.comment]; s.comment = s.code + 'Comment'; } }
-  else lang[s.title] = lang[s.title];
 }
 fs.writeFileSync(path.join(ROOT, 'ModernArsenal/assets/modernarsenal/config/configlib-patches.json'),
   JSON.stringify({ version: 1, file: 'modernarsenal-client.json', patches: {}, settings }, null, 2) + '\n');
@@ -82,7 +78,6 @@ Object.assign(lang, {
   'hud-broken-bench': '! BROKEN: repair at a gunsmith bench',
   'hud-sprint': 'Stop sprinting to fire',
   'err-sprinting': 'Stop sprinting to fire',
-  'hud-state-hold': 'HOLD',
   'heldhelp-ads-toggle': 'Aim down sights (toggle)',
   'heldhelp-unjam': 'Clear the jam',
   'heldhelp-ammotype': 'Cycle ammo type',
@@ -95,7 +90,6 @@ Object.assign(lang, {
   'cfg-HudCorner-2': 'top right',
   'cfg-HudCorner-3': 'top left',
   'cfg-title': 'Modern Arsenal: client settings',
-  'cfg-close': 'Close',
   'cfg-reloaded': 'Client settings reloaded.',
   'cfg-usage-set': 'Usage: .maconfig set KEY VALUE',
   'cfg-usage': 'Usage: .maconfig [list | reload | set KEY VALUE]',

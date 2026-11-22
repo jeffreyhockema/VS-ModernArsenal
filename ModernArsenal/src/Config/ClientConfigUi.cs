@@ -162,7 +162,7 @@ namespace ModernArsenal.Config
         private static string L(string key) => Lang.Get(ArsenalIds.ModId + ":" + key);
 
         /// <summary>"Ammo display corner: bottom right": the slider only shows a number, so the label names the corner.</summary>
-        private static string CornerLabel(int corner) => L("cfg-HudCorner") + ": " + L("cfg-HudCorner-" + Math.Max(0, Math.Min(3, corner)));
+        private static string CornerLabel(int corner) => L("HudCorner") + ": " + L("cfg-HudCorner-" + Math.Max(0, Math.Min(3, corner)));
 
         private void Compose()
         {
@@ -195,7 +195,7 @@ namespace ModernArsenal.Config
                 string label = L(r.key);
                 bool corner = r.key == nameof(ArsenalClientConfig.HudCorner);
                 if (corner) label = CornerLabel(ArsenalClientConfig.Current.HudCorner);
-                string hint = Lang.GetIfExists(ArsenalIds.ModId + ":cfg-" + r.key + "-hint");   // shown as a tooltip over the label
+                string hint = Lang.GetIfExists(ArsenalIds.ModId + ":" + r.key + "Comment");   // shown as a tooltip over the label
                 if (r.step == 0)
                 {
                     ElementBounds lb = ElementBounds.Fixed(x + 40, y + 4, colW - 40, 24), sb = ElementBounds.Fixed(x, y, 30, 30);

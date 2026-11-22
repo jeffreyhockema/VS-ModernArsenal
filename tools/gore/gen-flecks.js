@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Blood flecks for the first-person gun (textures/gore/gunflecks.png, 4x4 tiles of 32 px) and the scope lens
-// (textures/gore/lensflecks.png, 2x2 soft smears of 256 px). Pure Node. Usage: node tools/gore/gen-flecks.js
+// (textures/gore/lensflecks.png, 2x2 soft smears of 256 px), plus a preview sheet in tools/gore/out/flecks-dark.png (git-ignored).
+// Pure Node. Usage: node tools/gore/gen-flecks.js
 'use strict';
 const path = require('path');
-const { ASSETS, DOCS, clamp, smooth, mix, rng, noiser, Img, writeFile } = require('./lib.js');
+const { ASSETS, clamp, smooth, mix, rng, noiser, Img, writeFile } = require('./lib.js');
 const D = require('./gen-decals.js');
 
 // ---- gun flecks: 16 tiles; 0-9 fresh drops/splashes, 10-12 elongated streaks, 13-15 dried specks
@@ -42,5 +43,5 @@ for (let t = 0; t < 4; t++) {
   lens.blit(tile, (t % 2) * S, Math.floor(t / 2) * S, 0);
 }
 writeFile(path.join(ASSETS, 'textures', 'gore', 'lensflecks.png'), lens.png());
-writeFile(path.join(DOCS, 'screens', 'gore', 'flecks-dark.png'), (() => { const o = new Img(128 * 3 + 512, 512); const g = gun.onto([40, 40, 44]).scaled(3); const l = lens.onto([60, 70, 80]); for (let y = 0; y < 512; y++) for (let x = 0; x < 128 * 3 + 512; x++) { if (x < 384 && y < 384) { const q = (y * 384 + x) * 4; o.d.set(g.d.slice(q, q + 4), (y * o.w + x) * 4); } else if (x >= 384) { const q = (y * 512 + (x - 384)) * 4; o.d.set(l.d.slice(q, q + 4), (y * o.w + x) * 4); } } return o.png(); })());
+writeFile(path.join(__dirname, 'out', 'flecks-dark.png'), (() => { const o = new Img(128 * 3 + 512, 512); const g = gun.onto([40, 40, 44]).scaled(3); const l = lens.onto([60, 70, 80]); for (let y = 0; y < 512; y++) for (let x = 0; x < 128 * 3 + 512; x++) { if (x < 384 && y < 384) { const q = (y * 384 + x) * 4; o.d.set(g.d.slice(q, q + 4), (y * o.w + x) * 4); } else if (x >= 384) { const q = (y * 512 + (x - 384)) * 4; o.d.set(l.d.slice(q, q + 4), (y * o.w + x) * 4); } } return o.png(); })());
 console.log('gunflecks.png, lensflecks.png written');

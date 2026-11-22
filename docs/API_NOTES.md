@@ -2,7 +2,7 @@
 
 Everything here was checked by decompiling `VintagestoryAPI.dll`, `VintagestoryLib.dll`, `VSEssentials.dll`, `VSSurvivalMod.dll`
 (ilspycmd 11.2, with references so enums read correctly) and against the vanilla JSON under `G:\Games\Vintagestory\assets`.
-Decompiled reference sources are in `docs/reference/*.cs` (read-only). Items marked **(unverified in-game)** were derived from code only.
+The decompiled reference sources cited below (`docs/reference/*.cs`) are a local, git-ignored folder that is never published (the game code is not ours to share): regenerate them with a decompiler if you need them. This file holds only signatures, short usage sketches and notes. Items marked **(unverified in-game)** were derived from code only.
 
 Conventions: `capi` = `ICoreClientAPI`, `sapi` = `ICoreServerAPI`, `world` = `IWorldAccessor`.
 Many API members are nullable-annotated in 1.22; the project builds with `Nullable=disable`, so ignore the annotations.
@@ -400,7 +400,7 @@ renderinfo.ModelRef = mr;
 - Tesselator API (`capi.Tesselator`): `TesselateItem(Item, out MeshData)`, `TesselateItem(Item, CompositeShape, out MeshData)`, `TesselateItem(Item, out MeshData, ITexPositionSource)`, `TesselateShape(CollectibleObject textureSourceCollectible, Shape, out MeshData, Vec3f meshRotationDeg = null, int? quantityElements = null, string[] selectiveElements = null)`, `TesselateShape(string typeForLogging, Shape, out MeshData, ITexPositionSource texSource, Vec3f rotation = null, int generalGlowLevel = 0, byte climateColorMapId = 0, byte seasonColorMapId = 0, ...)`, `GetTextureSource(Item item, bool returnNullWhenMissing = false)`. Load a shape: `Shape.TryGet(capi, new AssetLocation("modernarsenal:shapes/item/attachment/reddot.json"))` (**needs `shapes/` prefix and `.json`**), or `capi.TesselatorManager.GetCachedShape(AssetLocation shapeBase)`.
 - Texture source for a shape that belongs to a different item: `TesselateShape(attItem, shape, out mesh)` uses that item's `textures` dictionary; or build `new ShapeTextureSource(capi, shape, "name")` (falls back to the shape's own `textures` map; resolves through the **block** atlas `capi.BlockTextureAtlas`) — for items prefer `capi.Tesselator.GetTextureSource(item)` (item atlas). Keep the gun and all attachments in the same atlas (all are items).
 - `MeshData`: `Translate(float x, float y, float z)`, `Scale(Vec3f origin, float x, float y, float z)`, `Rotate(Vec3f origin, float rx, float ry, float rz)`, `AddMeshData(MeshData)`, `Clone()`, `CompactBuffers()`. Always `Clone()` before modifying a mesh you didn't create.
-- `MultiTextureMeshRef.Dispose()` all cached refs on unload (`OnUnloaded`) / `capi.Event.LeaveWorld`. Vanilla example: `docs/reference`-adjacent `BlockLantern.OnBeforeRender` (dictionary of `MultiTextureMeshRef` by key, built lazily, disposed in `OnUnloaded`), `BlockCrate`/`BlockEntityDisplay` (per-itemstack mesh from `TesselateItem(item, out mesh, this /*ITexPositionSource*/)`).
+- `MultiTextureMeshRef.Dispose()` all cached refs on unload (`OnUnloaded`) / `capi.Event.LeaveWorld`. Vanilla example: `BlockLantern.OnBeforeRender` (dictionary of `MultiTextureMeshRef` by key, built lazily, disposed in `OnUnloaded`), `BlockCrate`/`BlockEntityDisplay` (per-itemstack mesh from `TesselateItem(item, out mesh, this /*ITexPositionSource*/)`).
 - Set `renderinfo.CullFaces = false` if faces vanish (shapes are not closed volumes).
 - Shapes can exceed 16 units; mesh bounds are not clamped.
 - Also available: `capi.Render.GetItemStackRenderInfo(ItemSlot, EnumItemRenderTarget, float dt)`.

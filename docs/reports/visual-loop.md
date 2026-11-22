@@ -1,5 +1,7 @@
 # Visual polish loop (in-game screenshots)
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Goal (user): "Do another detailed pass on the visuals ... launch the client and grab screenshots ... until we really have a polished AAA-quality product. Take a closer look at the animations, how the user sees the animations, the positions of the guns, etc."
 
 Method: the AutoShot harness (`src/Debug/Client/AutoShot*.cs`, env-gated, see `docs/DEVELOPMENT.md`) drives the real VS 1.22.7 client on a scratch data path and captures PNGs (1600x900, FOV 70, GUI scale default). Every round captures the shot list for all 14 guns, then every capture is reviewed (contact sheets per gun and per topic) and critiqued like an AAA FPS art/animation director (CoD / Battlefield reference). Fixes go into `config/viewmodel.json`, the view-model code and the model generators; then the round is re-captured.
