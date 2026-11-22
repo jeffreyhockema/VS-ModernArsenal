@@ -110,8 +110,8 @@ on a side hit at > 80° count as visible). Every row: hitbox hits → marks is n
 Offline, rest pose, 16 × 16 grid at three yaws (unit test): worst single direction now 97.2 % (drifter) to 100 %, totals
 99.5–100 %; v0.3 totals 35–75 %.
 
-Client side (`.mawounds` after real shots, client pose and the client's own ModelMat): 26 of 27 marks drawn on a visible,
-free side (96 %); the one exception was a polar bear exit wound that the shadow pose placed a few pixels inside a leg the
+Client side (`.mawounds` after real shots, client pose and the client's own ModelMat): 57 of 59 marks drawn on a visible,
+free side (96.6 %); the two exceptions were marks that the server pose placed a few pixels inside a neighbouring element the
 client had animated elsewhere (see limits).
 
 ## 4. Head bursts (Task 2)
@@ -156,7 +156,29 @@ gib cap. The client adds a big radial burst, a gib burst and a mist cloud in the
   (left to the lead, as allowed).
 - In game (AutoShot, `node tools/shapepreview/autoshot/make-shotlist.js <list> <dir> gorefaces`, 1600 × 900, scratch data
   path, login copy removed afterwards):
-SCREENSHOTS_PLACEHOLDER
+  three runs (65 / 79 / 79 shots; the second run was void: a world left over from the first one had the hotbar on slot 2,
+  so the guns were never in hand; the third run used a fresh world). Per creature and gun (M9 9mm, SCAR-H 7.62x51): one shot
+  from the front, the side and the back (the creature turned with `/mashot turn 90`), one from above at 1.2–2.1 blocks, then
+  five views of the marks, the raygrid and `.mawounds`. Plus head hits aimed at the head element (`aimPart`).
+  - `docs/screens/gore/v04-dummy-every-face.jpg`: dummy, both guns. Holes on the front target, the back target, both torso
+    sides and from above (the dummy never dies, so all four shots stay on one body).
+  - `docs/screens/gore/v04-polarbear-every-face.jpg`: polar bear, both guns. Marks on the forehead, both flanks, the rump and the
+    back (the bear's chest-height aim point is ABOVE its back, inside the 2.9-block selection box: every one of those shots now
+    marks the bear; in v0.3 they left nothing). SCAR exits visible on the far side.
+  - `docs/screens/gore/v04-boar-every-face.jpg`: boar, both guns (the boar dies after 1–2 rounds, so most marks land on the
+    corpse: side wounds, back wounds, grazes from above as stretched streaks).
+  - `docs/screens/gore/v04-head-burst-barrett-deagle.jpg`: .50 BMG (ADS, 10–12 blocks) on a boar, a polar bear and a wolf, and
+    the Deagle at 2.2 blocks on a boar: every one a burst (server log `head burst head ... by AntiMateriel / Magnum`), the
+    headless bodies afterwards with the neck stump.
+  - `docs/screens/gore/v04-burst_boar_deagle_a0120.jpg`, `_a0400.jpg`, `_a1200.jpg`: the Deagle burst close up: spray, bits in
+    flight (skin in the boar's texture, bone, flesh), then the headless corpse with the stump decal and the bits on the ground.
+    `v04-burst_wolf_barrett_view.jpg`: the headless wolf.
+  - `docs/screens/gore/v04-no-burst-9mm-m40a3.jpg`: a 9mm head hit (no burst, head stays) and four M40A3 head shots (no burst in
+    this sample, expected 25 % each; the heads stay on the corpses).
+  - `.mawounds` after the real shots (client pose): 57 of 59 marks drawn on a visible, free side (96.6 %); 2 were a few pixels
+    inside a neighbouring element in the client's pose (see limits).
+  - Logs: no `[ModernArsenal]` warning or error in any run. Every client exit logged the known vanilla
+    `GuiScreenRunningGame.RenderToPrimary` NullReferenceException after "Exiting game now" (harness shutdown, seen since W1).
 
 ## 6. Known limits
 
@@ -167,7 +189,7 @@ SCREENSHOTS_PLACEHOLDER
   uses the top 20 % of the selection box or ±0.3 of the eye height, so aiming at the air above a polar bear counts as a
   headshot for DAMAGE. The burst rule ignores that band and needs a real head element hit.
 - Living creatures are posed on the server by the shadow animator; when the client has animated a limb elsewhere, a mark can end
-  up a few pixels inside a neighbouring element (1 of 27 in the client check).
+  up a few pixels inside a neighbouring element (2 of 59 in the client check).
 - Marks are decals on element boxes and are not clipped: a mark at a box edge can overhang it (unchanged from v0.3).
 - `.mawounds` treats the client's element boxes as solid; fur planes / alpha-tested texels in front of a mark are not considered.
 
