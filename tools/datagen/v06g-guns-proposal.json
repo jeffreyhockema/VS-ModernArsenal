@@ -1,0 +1,439 @@
+{
+  "_about": "Phase-2 proposal of the 8 gun rows of the v0.6 \"1915+\" pack. Every row has exactly the GUNS fields of tools/datagen/gen.js (id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, fall, range, zoom, dur, hs, reliab, tier) plus barrelMm (BARREL_MM), noiseRadius (NOISE), patternInPerYd (PATTERN_IN_PER_YD), attachmentSlots and heldMoveSpeedMult overrides, a handbook description and the real specs with sources. The new action / rtype strings (lever, break, revolver, enbloc) are proposals for phase 2.",
+  "categories": {
+    "hunting": {
+      "gen_js_CAT": "hunting:  { slots: ['optic'], adsMove: 0.65, adsTime: 0.27, noise: 40, held: 1.0, fire: 'suppressed-rifle', reload: 'reload-rifle', anim: 'holdbothhandslarge' },",
+      "FirearmProps_cs": "case \"hunting\": p.AdsMoveSpeedMult = 0.65f; p.AdsTime = 0.27f; p.NoiseRadius = 40f; p.SoundRange = 96f; break;",
+      "attachmentCompat": {
+        "scope": "compatible gains \"hunting\" (8x scope on the Model 70 and the 336)",
+        "reddot": "compatible gains \"hunting\"",
+        "suppressor": "compatible gains \"hunting\" (marlin39a and model70 slot override adds muzzle)",
+        "acog": "unchanged",
+        "extmag": "unchanged (tube / internal magazines)",
+        "foregrip": "unchanged"
+      },
+      "reasons": "hunting rifles are rifle-class (ADS move 0.65) but a bolt or lever rifle is shouldered a little slower than an assault rifle (0.27 s, between the rifle 0.25 and the sniper 0.4); noise 40 and sound range 96 like rifle / battle. Per-gun overrides: marlin39a noise 24 / soundRange 56 (a .22 is loud but not a rifle), model70 noise 52, marlin336 noise 44. Optic only by default: no magazine slot (tube and internal magazines), no underbarrel (no rails)."
+    },
+    "garandBar": "the Garand (battle) keeps the category but overrides attachmentSlots to [\"optic\"], the BAR (lmg) to [] (the real guns had no accessory rails); noise 46 and 64.",
+    "revolverSw27": "the pistol category keeps adsTime 0.15 / noise 32 but the S&W overrides noise 40 / soundRange 64 and slots [\"underbarrel\"] (a laser; no magazine, no muzzle device on a revolver)."
+  },
+  "guns": [
+    {
+      "id": "marlin39a",
+      "name": "Marlin 39A",
+      "year": 1938,
+      "cat": "hunting",
+      "caliber": "22lr",
+      "dmg": 3.6,
+      "pellets": 1,
+      "rpm": 130,
+      "modes": [
+        "semi"
+      ],
+      "action": "lever",
+      "cycle": 0.45,
+      "mag": 19,
+      "reload": 0.4,
+      "rtype": "single",
+      "hip": 3.2,
+      "ads": 0.5,
+      "recP": 0.5,
+      "recY": 0.2,
+      "fall": 25,
+      "range": 60,
+      "zoom": 1.3,
+      "dur": 3000,
+      "hs": 2,
+      "reliab": 1,
+      "tier": "iron",
+      "barrelMm": 610,
+      "noiseRadius": 24,
+      "soundRange": 56,
+      "attachmentSlots": [
+        "optic",
+        "muzzle"
+      ],
+      "real": {
+        "barrel": "24 in (610 mm)",
+        "capacity": "19 .22 LR in a full-length tube under the barrel, loaded through the front",
+        "weight": "6.5 lb (2.9 kg)",
+        "action": "lever",
+        "year": "Model 1891 was the first lever .22 LR; the Model 39 appeared in 1921/22, the 39A in 1938/39 (sources disagree)"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Marlin_39A",
+        "https://www.guns.com/news/reviews/marlins-39a-a-true-american-rimfire-classic",
+        "https://gunvalues.gundigest.com/marlin-firearms-co/7955/model-39a"
+      ],
+      "balance": "3.6 damage: one clean body shot on a hare (3 HP) or a chicken (2.5 HP) out to about 50 m (3.1 at 50 yd, 2.8 at 100 yd), 6 shots for a deer (21 HP), 4 for a wolf. Headshot 2.0. The standard load is the 1235 fps high-velocity RN; the subsonic HP does about 80 % of the damage at the muzzle (energy 133 J against 184 J, hollow-point bonus included) and is silent when suppressed. rpm 130 = the 0.45 s lever stroke. Iron tier, the cheapest gun of the pack.",
+      "description": "Marlin Model 39A (1938): the lever-action .22 rifle that every farm kid learned on. A 24 inch barrel, 19 rounds of .22 Long Rifle in a tube under the barrel, loaded through the muzzle end of the magazine. It drops hares and birds cleanly out to about 60 meters and is quiet next to a centerfire, but it is a pest gun: a deer takes six hits. Pairs with subsonic rounds and a suppressor. Iron tier."
+    },
+    {
+      "id": "win21",
+      "name": "Winchester Model 21",
+      "year": 1931,
+      "cat": "shotgun",
+      "caliber": "12ga",
+      "dmg": 3.5,
+      "pellets": 8,
+      "rpm": 180,
+      "modes": [
+        "semi"
+      ],
+      "action": "break",
+      "cycle": 0,
+      "mag": 2,
+      "reload": 0.6,
+      "rtype": "break",
+      "hip": 3,
+      "ads": 0.8,
+      "recP": 3.6,
+      "recY": 0.9,
+      "fall": 8,
+      "range": 25,
+      "zoom": 1.15,
+      "dur": 2000,
+      "hs": 1.3,
+      "reliab": 1,
+      "tier": "iron",
+      "barrelMm": 711,
+      "patternInPerYd": 0.65,
+      "noiseRadius": 48,
+      "attachmentSlots": [
+        "optic",
+        "underbarrel"
+      ],
+      "patternNote": "right barrel modified (0.75 in/yd, as the R870), left barrel full (about 0.55): the two-barrel average 0.65 is used; a later per-barrel pattern could fire modified first, full second. Standard-grade guns were choked modified / full with ejectors.",
+      "real": {
+        "barrel": "26 to 32 in, 28 in (711 mm) used (a Chuck Hawks sample of custom-shop orders: 26 in 44 %, 28 in 35 %, 30 in 16 %)",
+        "capacity": "2 (side-by-side)",
+        "weight": "about 7.5 to 8 lb (not verified)",
+        "action": "break-open, boxlock, double triggers or single selective, top lever, selective ejectors",
+        "year": "made 1931 to 1959 (about 30,000), custom shop to 1991"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Winchester_Model_21",
+        "https://chuckhawks.com/win21.htm",
+        "https://gunvalues.gundigest.com/winchester-repeating-arms/16098/model-21-1931-to-1959/"
+      ],
+      "balance": "Same damage and pellet numbers as the R870 (shared shell formula, so a 00 shell is 8 x 3.5 at the muzzle). Two shells then a break-open reload (open, 2 x 0.6 s, close) against the pump's 6 shells: a fast but short burst, tighter ADS cone (0.8 against 1.0) because a side-by-side points like a shotgun. Full-choke barrel makes birdshot a bit denser at 25 m. Iron tier.",
+      "description": "Winchester Model 21 (1931): the best American side-by-side, built by Winchester to rival Parker and Fox. Two 28 inch barrels choked modified and full, double triggers and ejectors, about 30,000 made until 1959. It fires one barrel, then the other, and then you break it open and thumb in two more shells. With birdshot it is the classic hare and bird gun; with buckshot it clears a room twice. Iron tier."
+    },
+    {
+      "id": "sw27",
+      "name": "S&W .357 Magnum",
+      "year": 1935,
+      "cat": "pistol",
+      "caliber": "357",
+      "dmg": 7.8,
+      "pellets": 1,
+      "rpm": 160,
+      "modes": [
+        "semi"
+      ],
+      "action": "revolver",
+      "cycle": 0,
+      "mag": 6,
+      "reload": 0.5,
+      "rtype": "revolver",
+      "hip": 2.8,
+      "ads": 0.55,
+      "recP": 3.2,
+      "recY": 0.8,
+      "fall": 28,
+      "range": 65,
+      "zoom": 1.25,
+      "dur": 1500,
+      "hs": 1.7,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 127,
+      "noiseRadius": 40,
+      "soundRange": 64,
+      "attachmentSlots": [
+        "underbarrel"
+      ],
+      "reloadNote": "revolver: open (0.8 s), eject (0.5 s), then 0.5 s per round, close (0.4 s); `reload` is the per-round time like the shotgun's. Cases fall with the ejector rod (revolver-eject), so recovery happens at the reload, not at the shot (phase 2 may ignore this and recover per shot).",
+      "real": {
+        "barrel": "3.5, 5, 6, 6.5 and 8-3/8 in were offered; 5 in (127 mm) used",
+        "capacity": "6, swing-out cylinder, double action",
+        "weight": "37.6 oz (1.07 kg) per the infobox of the Model 27 article, heavier with the long barrels",
+        "action": "double-action revolver, N-frame",
+        "year": "1935 \"Registered Magnum\" (renamed .357 Magnum 1939, Model 27 in 1957)"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Smith_%26_Wesson_Model_27",
+        "https://gundigest.com/article/Smith-Wessons-Classic-Model-27-Part-II/"
+      ],
+      "balance": "7.8: 158 gr at 1240 fps carries 731 J from the 5 in barrel, 1.5 times the M1911 and 0.4 times the Desert Eagle, so (731 / 477)^0.6 x 6 = 7.8 against 14 for the Deagle (1770 J). Two body shots for a wolf (14 HP) or hyena (12), three for a deer (21). Slow DA trigger (160 rpm), six rounds, a long reload. Steel tier. The 38spl load is the cheap and soft option (about half the damage).",
+      "description": "Smith & Wesson .357 Magnum (1935): the first magnum handgun, made when Elmer Keith and Phil Sharpe pushed S&W to lengthen the .38 Special case. A six-shot double-action revolver on the big N-frame with a swing-out cylinder; every gun was sold with a registration certificate, later the Model 27. It hits harder than any service automatic of its day and also fires the milder .38 Special. Steel tier."
+    },
+    {
+      "id": "model70",
+      "name": "Winchester Model 70",
+      "year": 1936,
+      "cat": "hunting",
+      "caliber": "3006",
+      "dmg": 17,
+      "pellets": 1,
+      "rpm": 45,
+      "modes": [
+        "semi"
+      ],
+      "action": "bolt",
+      "cycle": 1.1,
+      "mag": 5,
+      "reload": 0.75,
+      "rtype": "single",
+      "hip": 5,
+      "ads": 0.2,
+      "recP": 4.2,
+      "recY": 0.7,
+      "fall": 90,
+      "range": 190,
+      "zoom": 1.35,
+      "dur": 1800,
+      "hs": 2.4,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 610,
+      "noiseRadius": 52,
+      "attachmentSlots": [
+        "optic",
+        "muzzle"
+      ],
+      "real": {
+        "barrel": "24 in (610 mm), the .30-06 pre-64 standard",
+        "capacity": "5 rounds in the internal box magazine for standard calibers, loaded from the top with the bolt open",
+        "weight": "6 to 8 lb depending on profile",
+        "action": "bolt, Mauser-type controlled-round feed (pre-64: two forward locking lugs, claw extractor, wing safety)",
+        "year": "introduced 1936; \"pre-64\" guns were made to 1963"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Winchester_Model_70",
+        "https://www.americanrifleman.org/content/the-model-70-story-the-early-years"
+      ],
+      "balance": "17.0 sits between the SCAR-H (9.5) and the M40A3 (28): a 24 in barrel, a bolt and 1.8 times the semi-auto damage of the same ball load. With the hunting soft point (180 gr, 3.95 kJ, soft-point construction x1.15) a body hit does 21.4 at the muzzle and 19.3 at 100 m: a deer or wolf dies to one hit up close and to a hit and a half beyond; a headshot (x2.4) always kills; two ball hits for a deer. No integral scope: the optic slot takes the existing scope and red dot (compat list gains `hunting`), irons zoom 1.35. Slow (45 rpm, 0.75 s per round loaded from the top). Steel tier.",
+      "description": "Winchester Model 70 (1936): \"the rifleman's rifle\". A Mauser-style bolt action in .30-06 with a controlled-round-feed claw extractor, a five-round magazine loaded from the top, and a 24 inch barrel. Out of the box it takes a scope, and with a soft-point round it drops deer-sized game with one hit out to 150 meters. Accurate, reliable and slow. Steel tier."
+    },
+    {
+      "id": "marlin336",
+      "name": "Marlin 336",
+      "year": 1948,
+      "cat": "hunting",
+      "caliber": "3030",
+      "dmg": 9,
+      "pellets": 1,
+      "rpm": 90,
+      "modes": [
+        "semi"
+      ],
+      "action": "lever",
+      "cycle": 0.6,
+      "mag": 6,
+      "reload": 0.6,
+      "rtype": "single",
+      "hip": 4,
+      "ads": 0.45,
+      "recP": 2.6,
+      "recY": 0.7,
+      "fall": 50,
+      "range": 110,
+      "zoom": 1.35,
+      "dur": 2200,
+      "hs": 1.8,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 508,
+      "noiseRadius": 44,
+      "attachmentSlots": [
+        "optic"
+      ],
+      "real": {
+        "barrel": "20 to 24 in; 20 in (508 mm) used",
+        "capacity": "6 in the tube (6+1 with one in the chamber), side loading gate",
+        "weight": "7 to 8 lb (3.2 to 3.6 kg)",
+        "action": "lever, solid-top forged receiver with side ejection (so a scope can be mounted over the receiver)",
+        "year": "1948, replacing the Model 36"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Marlin_Model_336",
+        "https://www.hornady.com/ammunition/rifle/30-30-win-150-gr-rn-interlock-american-whitetail"
+      ],
+      "balance": "9.0: the 150 gr .30-30 (2.58 kJ from 24 in, 2.38 kJ from this 20 in barrel) scales from the AK-47 (2.0 kJ, 8.5) to 9.4 by energy; 9.0 is chosen to keep the lever under the Garand. Deer take 3 body hits. Lever cycle 0.6 s and a 6 round tube make it half the fire rate of an AK; side loading gate with one round per 0.6 s. Short range (50 / 110) because the round nose sheds speed (1276 fps at 300 yd). Steel tier.",
+      "description": "Marlin Model 336 (1948): the .30-30 lever gun that took more deer in America than any other rifle. A forged solid-top receiver with side ejection, a six-round tube magazine under a 20 inch barrel and a side loading gate. The round-nose soft point is safe in the tube and good for about 150 meters. Handy, rugged and quick to the shoulder. Steel tier."
+    },
+    {
+      "id": "thompson",
+      "name": "Thompson M1928A1",
+      "year": 1928,
+      "cat": "smg",
+      "caliber": "45acp",
+      "dmg": 6,
+      "pellets": 1,
+      "rpm": 650,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "action": "auto",
+      "cycle": 0,
+      "mag": 20,
+      "reload": 2.6,
+      "rtype": "mag",
+      "hip": 3.4,
+      "ads": 0.95,
+      "recP": 1.3,
+      "recY": 0.5,
+      "fall": 25,
+      "range": 55,
+      "zoom": 1.35,
+      "dur": 1800,
+      "hs": 1.5,
+      "reliab": 0.95,
+      "tier": "steel",
+      "barrelMm": 267,
+      "noiseRadius": 40,
+      "attachmentSlots": [
+        "optic",
+        "magazine",
+        "underbarrel"
+      ],
+      "real": {
+        "barrel": "10.5 in (267 mm), finned, with a Cutts compensator",
+        "capacity": "20 or 30 round box (the 50 and 100 round drums were less reliable); the base 20 grows to 30 with the extended magazine",
+        "weight": "10.8 lb (4.9 kg) empty",
+        "action": "blowback, open bolt, selective fire, cocking knob on top, vertical foregrip on the M1928",
+        "year": "M1928 designation 1928 (US Navy 1928, Army 1938), the M1928A1 was the war model; 600 to 725 rpm cyclic"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Thompson_submachine_gun"
+      ],
+      "balance": "6.0 against the UMP45's 5.8 (same cartridge, a 267 mm against 200 mm barrel: .45 ACP gains only 0.10 m/s per mm, +7 m/s). 650 rpm is a little faster than the UMP45 (600) and slower than the MP5 (800); the gun is twice as heavy (4.9 kg against 2.5) and the compensator tames the kick: recoil 1.3 / 0.5 against the UMP45 1.1 / 0.4. Base magazine 20 (extended: 30, matching the real 30-round stick), hip 3.4 / ADS 0.95 are slightly worse than the MP5 / UMP. Reliability 0.95 (open bolt, a tight machining). Steel tier.",
+      "description": "Thompson M1928A1 (1928): the \"Tommy gun\". A .45 ACP open-bolt submachine gun with a finned barrel, a Cutts compensator, a vertical foregrip and a cocking knob on top, fed from a 20 or 30 round stick magazine. Heavy at 4.9 kilograms and slow at about 650 rounds a minute, it soaks up recoil and stays on target in short bursts. Steel tier."
+    },
+    {
+      "id": "garand",
+      "name": "M1 Garand",
+      "year": 1936,
+      "cat": "battle",
+      "caliber": "3006",
+      "dmg": 10.5,
+      "pellets": 1,
+      "rpm": 300,
+      "modes": [
+        "semi"
+      ],
+      "action": "semi",
+      "cycle": 0,
+      "mag": 8,
+      "reload": 1.7,
+      "rtype": "enbloc",
+      "hip": 3.8,
+      "ads": 0.35,
+      "recP": 2.3,
+      "recY": 0.7,
+      "fall": 60,
+      "range": 135,
+      "zoom": 1.5,
+      "dur": 2400,
+      "hs": 1.6,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 610,
+      "noiseRadius": 46,
+      "attachmentSlots": [
+        "optic"
+      ],
+      "reloadNote": "enbloc: loads only when empty (a full 8-round clip in one 1.7 s action; the bolt slams home), the clip is ejected with a ping after the last shot, and a partial clip cannot be topped up (the unload button drops it). Phase 2 decides how a partly loaded gun is reloaded.",
+      "real": {
+        "barrel": "24 in (610 mm)",
+        "capacity": "8 .30-06 in an en-bloc clip, internal box magazine",
+        "weight": "9.5 to 11.6 lb (4.3 to 5.3 kg)",
+        "action": "gas-operated, rotating bolt, semi-automatic, op-rod charging handle on the right",
+        "year": "adopted 9 January 1936, service until 1957; 40 to 50 rpm in the manual, effective range 500 yd, 2,800 fps"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/M1_Garand"
+      ],
+      "balance": "10.5: M2 ball 3.39 kJ from the 24 in barrel is 6 % over the SCAR-H's 7.62x51 (from 406 mm) -> (3390 / 3200)^0.6 x 9.5 = 9.8, rounded up to 10.5 for the battle-rifle slot and the rarer ammo. 300 rpm semi means about the speed of the user's finger, the hard limit is the 8 round clip. Same accuracy as the SCAR-H (hip 3.8 / ADS 0.35), more kick. Steel tier.",
+      "description": "M1 Garand (1936): \"the greatest battle implement ever devised\" said Patton. The first standard-issue semi-automatic infantry rifle, a gas-operated .30-06 fed from an eight-round en-bloc clip that is thumbed in from the top and pings out of the rifle after the last shot. Heavy, accurate and very hard hitting; it cannot be topped up, so count your rounds. Steel tier."
+    },
+    {
+      "id": "bar",
+      "name": "Browning Automatic Rifle",
+      "year": 1918,
+      "cat": "lmg",
+      "caliber": "3006",
+      "dmg": 10,
+      "pellets": 1,
+      "rpm": 550,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "action": "auto",
+      "cycle": 0,
+      "mag": 20,
+      "reload": 3,
+      "rtype": "mag",
+      "hip": 5.5,
+      "ads": 0.7,
+      "recP": 2.6,
+      "recY": 0.9,
+      "fall": 55,
+      "range": 125,
+      "zoom": 1.4,
+      "dur": 2600,
+      "hs": 1.4,
+      "reliab": 0.95,
+      "tier": "steel",
+      "barrelMm": 610,
+      "noiseRadius": 64,
+      "attachmentSlots": [],
+      "heldMoveSpeedMult": 0.88,
+      "real": {
+        "barrel": "24 in (610 mm)",
+        "capacity": "20 round detachable box (the 40 round AA magazine was withdrawn in 1927)",
+        "weight": "15.98 lb (7.25 kg)",
+        "action": "gas-operated, open bolt on the M1918, selector on the left (S, F = semi, A = auto)",
+        "year": "first issued to the AEF in September 1918; 500 to 650 rpm; muzzle velocity 860 m/s"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/M1918_Browning_Automatic_Rifle"
+      ],
+      "balance": "10.0 per shot: the same ball as the Garand, a hair less because the auto is the LMG slot (M249 6.0 vs the M4A1 6.5). 550 rpm gives 92 damage per second at the muzzle against the SCAR-H's 87 and the M249 at 70, but only 20 rounds per magazine and a 3.0 s reload, hip 5.5 / ADS 0.7. Held speed 0.88 (7.25 kg against the SAW 7.5 kg at 0.85). No attachments: the real gun had none. Steel tier.",
+      "description": "Browning Automatic Rifle M1918 (1918): the American \"walking fire\" rifle of the First World War, designed by John Browning and first issued in September 1918. A gas-operated .30-06 that fires semi or full auto at about 550 rounds a minute from a 20 round box magazine, with a charging handle on the left. At sixteen pounds it is a rifle-squad machine gun you can carry and fire from the shoulder. Steel tier."
+    }
+  ],
+  "genJsSplice": {
+    "note": "rows in the GUNS array order of gen.js, with BARREL_MM, NOISE and PATTERN_IN_PER_YD entries",
+    "BARREL_MM": {
+      "marlin39a": 610,
+      "win21": 711,
+      "sw27": 127,
+      "model70": 610,
+      "marlin336": 508,
+      "thompson": 267,
+      "garand": 610,
+      "bar": 610
+    },
+    "NOISE": {
+      "marlin39a": 24,
+      "win21": 48,
+      "sw27": 40,
+      "model70": 52,
+      "marlin336": 44,
+      "thompson": 40,
+      "garand": 46,
+      "bar": 64
+    },
+    "PATTERN_IN_PER_YD": {
+      "win21": 0.65
+    },
+    "SOUND_RANGE": {
+      "marlin39a": 56,
+      "sw27": 64
+    }
+  }
+}
