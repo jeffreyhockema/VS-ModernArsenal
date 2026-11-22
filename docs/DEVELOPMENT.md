@@ -49,6 +49,8 @@ An in-game test / cheat menu for trying the mod quickly. Open it with **F8** (re
 | Weapons | Click a gun: it comes loaded, plus 2 stacks of its ammo. Buttons: give all guns, refill the held gun (full magazine, unjam, full durability), max ammo for the held gun (up to 8 stacks that fit). |
 | Ammo & explosives | Every caliber, frag and flash grenades: click = one stack, shift-click = 4 stacks. |
 | Attachments & gear | All attachments, gun kit, gunsmith bench, linen sack. Buttons: equip bags (fills empty bag slots), give full kit (same as `/arsenal kit`). |
+| Gun parts | Every gun part variant (barrels, receivers, mechanism, launch tube, stock, grip, lens; iron and steel) and rusted parts. Click = one stack, placed in the backpack. |
+| Misc | Handloading items (spent cases, hulls, primers, priming compound, reloading press, bullet mould), the 14 rusted guns and the gun rack. |
 | Targets & creatures | **Target dummy** and a **creature spawner** (drifters of every tier, locusts, bowtorn, shivers, bell, wolf, hyena, bears, boar, deer, ... only codes that exist in the game). Options: count (1/3/5/10), distance in front of you (5/10/20/40 m), behaviour mode. "Clear spawned" removes everything the menu spawned. |
 | Utilities | Infinite ammo, no durability loss, god mode (per player, in memory only), time: day / night, clear weather. |
 

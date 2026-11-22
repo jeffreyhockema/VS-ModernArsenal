@@ -1,5 +1,7 @@
 # Modern Arsenal: FAQ and known issues
 
+> **Early pre-release 0.500.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
+
 For the full feature list and settings see the [README](../README.md); release notes are in the [changelog](../CHANGELOG.md).
 
 ## Getting started
@@ -8,7 +10,7 @@ For the full feature list and settings see the [README](../README.md); release n
 Three ways: buy an M1911 from the survival goods trader (or an M9 from the treasure hunter), find a rusted gun in a ruin's clay loot vessel and restore it at a Gunsmith Bench, or craft one. The handbook (H) has a "Modern Arsenal 01: Getting started" page and every gun's entry shows its recipe.
 
 **How do I craft ammunition?**
-A casing ingot (copper or brass; brass only for 5.56, 7.62x51 and .50 BMG), a lead ingot and blasting powder, laid out in the crafting grid. The recipe of each round is in its handbook entry. Special rounds (AP, HP, incendiary, slugs) cost one extra ingredient and yield fewer rounds. Rockets take iron, steel and four blasting powder.
+A casing ingot, a lead ingot and blasting powder, laid out in the crafting grid. The casing is copper or brass for 9mm, .45, .50 AE and 12 gauge, brass only for 5.56, 7.62x51 and .50 BMG, and an iron or steel ingot for the standard (steel-cased) 7.62x39. The powder follows the load's real charge: a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12. The recipe of each round is in its handbook entry. Special rounds (AP, HP, incendiary, slugs, #4 buck and so on) cost an extra ingredient or another layout and yield different batches. Rockets take iron, steel and four blasting powder.
 
 **I cannot smelt iron yet. Can I still get a gun?**
 Yes: the survival goods trader sells an M1911 with .45 and 9mm ammunition, and ruins hide rusted guns.
@@ -31,9 +33,12 @@ Aiming zooms by changing the game's field-of-view setting. The original value is
 This can only happen if the game crashed while you were aiming and you removed the mod before the next start. Reset the field of view and mouse sensitivity in the game settings.
 
 **The gun is in my hand but R does nothing.**
-Check that the gun is not full, that you carry ammunition of the selected type (the ammo display says what is missing), and that no other mod grabbed the key. A jammed gun is cleared with R too.
+Check that the gun is not full, that you carry ammunition of the selected type (the ammo counter flashes red with a dry click when there is none for the selected type), and that no other mod grabbed the key. A jammed gun is cleared with R too.
 
 ## Gameplay
+
+**Why is there almost no text on screen? How do I get the messages back?**
+Since 0.4 the HUD is minimal. Jams, empty and broken guns and fire modes are shown by sound, a short twitch of the gun, a coloured ammo counter (red: jammed, empty or broken; orange: nearly worn out), a warning triangle, a progress bar while you clear a jam, and fire-mode pips (1 semi, 3 burst, 5 auto). Only one short hint appears the first time you hold a gun. Set `HudTextFull` to true in the client settings (`.maconfig`) to get the old messages (`RELOAD [R]`, `! JAMMED [R] to clear` and the rest) and all first-use tips.
 
 **Why does my gun jam?**
 Guns wear with every shot and jam more as they wear; the AK-47 jams the most. Press R to clear a jam, repair at a Gunsmith Bench with a Gun Repair Kit. Servers can switch jamming off (`EnableJamming`).
@@ -50,11 +55,23 @@ Bullets are simulated with real muzzle velocity, drag and gravity (1 block = 1 m
 **Do bullets go through walls?**
 Through soft ones, depending on the energy left: rifles go through a plank wall or a glass pane, a 9 mm through glass but rarely through a whole plank block, a .50 BMG through several wooden blocks; nothing goes through stone, brick or metal. Bodies too: rifles can pass through one target into the next, hollow points never do. Shallow hits on stone and metal ricochet.
 
+**Why do the shotguns show 9 pellets, and what is #4 buck?**
+A 00 buck shell carries 9 pellets (27 for #4 buck, 1 for a slug), as in real life, with the same total damage as before spread over the pellets. They scatter in a real choke pattern (SPAS-12 cylinder, Remington 870 modified; #4 is about 15 % wider), apart from your aiming error. In hitscan mode shells still fire 8 pellets. The "Falloff / range" numbers of the guns only matter in hitscan mode; in realistic mode damage follows the energy the bullet still has and the range is its real flight.
+
+**Can I reload my spent brass?**
+Yes, see the handbook page "Handloading" and the README: a reloading press, a bullet mould, priming compound, primers (six sizes), blasting powder (1 = 100 grains), lead by bullet weight and, for jacketed or armour-piercing loads, copper, brass or steel bits. Cases wear from once-fired to worn to tired to scrap, and the worse the case, the more of a batch splits. The standard 7.62x39 (and its AP and tracer) is steel-cased and Berdan-primed and cannot be reloaded; the brass-cased 7.62x39 and its hollow point can.
+
+**Do heads still come off?**
+Heads burst into a spray of small bits; they no longer fly off whole. 9mm, .45 ACP, 5.56 and 7.62x39 never remove a head; the 7.62x51, slugs, close buckshot, the .50 AE at point blank and the .50 BMG can (the .50 BMG always). Limbs are rarer than in 0.3. Players are never dismembered.
+
 **Do explosions break blocks?**
 Yes, by material (default `ExplosionBlockDamage: "material"`): soil, gravel, sand, snow, wood, leaves and glass break and fly apart, brick only at the core of an RPG blast, stone, ore and metal never. Containers, reinforced blocks and land claims the shooter cannot build in are always safe. Set `ExplosionBlockDamage` to `off` to disable, or `all` for the vanilla rock blast.
 
 **What is the test menu (F8)?**
-A creative testing tool (spawner, god mode, infinite ammo, items). By default only players in creative mode can open it (`TestMenuMode`: `"Off"`, `"Creative"` or `"Always"`; on a survival server set `"Off"` if you prefer). `/arsenal kit` needs the `gamemode` privilege.
+A creative testing tool with seven tabs: Weapons, Ammo & explosives, Attachments & gear, Gun parts, Misc (handloading items, rusted guns, gun rack), Targets & creatures (target dummy and a creature spawner) and Utilities (infinite ammo, no durability loss, god mode, day / night, weather). Guns go to the hotbar, other items to the backpack. By default only players in creative mode can open it (`TestMenuMode`: `"Off"`, `"Creative"` or `"Always"`; on a survival server set `"Off"` if you prefer). `/arsenal kit` needs the `gamemode` privilege.
+
+**How do grenades work?**
+Hold the right mouse button: your left hand pulls the pin and the fuse starts (3.5 s for the frag grenade, 1.8 s for the flashbang). Release to throw. Do not hold it too long.
 
 **Can I turn the gore off?**
 Yes. Each player: `GoreLevel` 0 in `.maconfig`. Servers: `Gore.GoreEnabled` false, or `Gore.MaxGoreLevel` to cap what clients can use. Players are never dismembered.
@@ -79,6 +96,18 @@ All Modern Arsenal items vanish from inventories, the Gunsmith Bench and Gun Rac
 Modern Arsenal has no required dependencies and uses additive patches. Mods that replace the player shape remove the third-person gun poses; guns then use the vanilla one-handed pose. Armour and damage overhauls such as Combat Overhaul have not been tested in depth; ammo tiers map onto vanilla armour tiers. Tell us what you find.
 
 ## Known issues
+
+Early pre-release 0.500.0-pre.1:
+
+- Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise. Longer shots need loaded terrain.
+- Other players see your shots (flight, tracers) late by their own latency.
+- Very far hits (hundreds of metres) show debris but no bullet hole.
+- The scope overlay covers the whole screen, so the M40A3's bolt cycle is hidden while you are scoped.
+- Smoke puffs (muzzle, rocket, grenades) are square.
+- Multiplayer is barely tested: please report desync, lag with many shooters, and other players' poses.
+- Balance (damage, ranges, reload costs, drop rates) will change between pre-releases.
+
+Older, still open:
 
 - Models and textures are procedurally generated and stylised; some guns look blocky up close. Item placement on racks and shelves can be a little off.
 - Game audio is not muffled during a flashbang (only the tinnitus plays).
