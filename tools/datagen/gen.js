@@ -94,6 +94,8 @@ const CAT = {
 };
 // per-gun noise radius (blocks) where it differs from the category default (review2 B1/B3/B4/B9)
 const NOISE = { deagle: 44, spas12: 52, barrett: 90 };
+// real barrel length (mm): sets each load's muzzle velocity (Shared.Ballistics.MuzzleVelocity, v0.5 ballistics)
+const BARREL_MM = { m1911: 127, m9: 125, deagle: 152, mp5: 225, ump45: 200, m4a1: 368, ak47: 415, scarh: 406, r870: 470, spas12: 546, m40a3: 635, barrett: 737, m249: 465, rpg7: 950 };
 // id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, fall, range, zoom, dur, hs, reliab, tier
 const GUNS = [
   ['m1911', 'M1911', 'pistol', '45acp', 6.0, 1, 400, ['semi'], 'semi', 0, 7, 1.6, 'mag', 2.5, 0.6, 1.6, 0.5, 20, 50, 1.25, 800, 1.6, 1.0, 'iron'],
@@ -140,7 +142,7 @@ for (const g of GUNS) {
         falloffStart: fs0, range, minDamageMult: cat === 'shotgun' ? 0.2 : (cat === 'launcher' ? 1.0 : 0.5),
         adsZoom: zoom, adsTime: c.adsTime, adsMoveSpeedMult: c.adsMove, heldMoveSpeedMult: c.held,
         integralScope: sniper, scopeOverlay: sniper,
-        noiseRadius: NOISE[id] || c.noise, reliability: relia,
+        noiseRadius: NOISE[id] || c.noise, reliability: relia, barrelMm: BARREL_MM[id],
         attachmentSlots: c.slots,
         projectile: id === 'rpg7' ? `${D}:rocket` : null,
         sounds: {

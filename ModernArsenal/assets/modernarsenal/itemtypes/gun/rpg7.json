@@ -52,6 +52,7 @@
 			"scopeOverlay": false,
 			"noiseRadius": 64,
 			"reliability": 1,
+			"barrelMm": 950,
 			"attachmentSlots": [],
 			"projectile": "modernarsenal:rocket",
 			"sounds": {

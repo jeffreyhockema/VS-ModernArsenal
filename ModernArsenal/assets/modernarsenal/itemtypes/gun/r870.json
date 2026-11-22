@@ -52,6 +52,7 @@
 			"scopeOverlay": false,
 			"noiseRadius": 48,
 			"reliability": 1,
+			"barrelMm": 470,
 			"attachmentSlots": [
 				"optic",
 				"underbarrel"

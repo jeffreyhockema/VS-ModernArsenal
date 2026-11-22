@@ -52,6 +52,7 @@
 			"scopeOverlay": false,
 			"noiseRadius": 64,
 			"reliability": 0.9,
+			"barrelMm": 465,
 			"attachmentSlots": [
 				"optic",
 				"magazine",
