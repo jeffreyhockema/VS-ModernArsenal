@@ -43,8 +43,7 @@ namespace ModernArsenal.Explosives
             rocket.FiredBy = shooter;
             rocket.Pos.SetPosWithDimension(origin);
             rocket.Pos.Motion.Set(d.X * motion, d.Y * motion, d.Z * motion);
-            rocket.Pos.Yaw = (float)(Math.PI + Math.Atan2(d.X, d.Z));
-            rocket.Pos.Pitch = (float)Math.Asin(GameMath.Clamp(d.Y, -1, 1));
+            if (RocketGeometry.Orientation(d.X, d.Y, d.Z, out float yaw, out float roll)) { rocket.Pos.Yaw = yaw; rocket.Pos.Roll = roll; rocket.Pos.Pitch = 0f; }
             rocket.World = world;
             world.SpawnPriorityEntity(rocket);
         }

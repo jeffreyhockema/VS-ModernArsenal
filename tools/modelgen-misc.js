@@ -310,31 +310,26 @@ cluster('50bmg', 3, 2, rifle(99, 20.4, 38, 12.9, 18, 'copper', 'orange-tip'));
 }
 
 // ================= ROCKET (PG-7) =================
-function rocket(s) {
-  s.map = { 'warhead-olive': 'warhead', 'rpg-olive': 'warhead', 'steel-worn': 'metalx' };
+// Shared profile: tools/modelgen/pg7.js (the RPG-7's loaded round in gen-b.js uses the same one).
+//   item/ammo/rocket: the full round (warhead, motor, booster, folded fins), 950 mm at 32 u/m, nose +X.
+//   entity/rocket:    the flight body (booster burnt off, fins open) at true size for an entity shape (16 u per block, size 1), nose +X,
+//                     centred on the entity's rotation pivot (8, 1.6, 8) = Pos + half the 0.2 hitbox height (EntityShapeRenderer).
+const P7 = require('./modelgen/pg7');
+function rocket(s, kind, u, X) {
+  s.map = { 'warhead-olive': 'warhead', 'steel-worn': 'metalx' };
   s.nameMap = [[/band/, 'band']];
-  s.cyl('x', 'tail_tube', [-15, 0, 0], 6, 0.75, 'rpg-olive');
-  s.cyl('x', 'tail_cap', [-15.4, 0, 0], 0.4, 0.55, 'black-paint');
-  s.cyl('x', 'booster', [-9, 0, 0], 5, 0.95, 'rpg-olive');
-  s.cyl('x', 'booster_band', [-5.2, 0, 0], 0.5, 1.0, 'black-paint');
-  s.cyl('x', 'stem', [-4, 0, 0], 4, 0.7, 'steel-worn');
-  s.cyl('x', 'collar', [0, 0, 0], 0.8, 1.05, 'black-paint');
-  s.box('fin_up', [-15, 0.5, -0.12], [-8, 3.3, 0.12], 'black-paint');
-  s.box('fin_down', [-15, -3.3, -0.12], [-8, -0.5, 0.12], 'black-paint');
-  s.box('fin_front', [-15, -0.12, 0.5], [-8, 0.12, 3.3], 'black-paint');
-  s.box('fin_back', [-15, -0.12, -3.3], [-8, 0.12, -0.5], 'black-paint');
-  s.cyl('x', 'fin_ring', [-9.2, 0, 0], 0.4, 1.0, 'black-paint');
-  s.cyl('x', 'warhead_base', [0.8, 0, 0], 2.6, 1.65, 'warhead-olive');
-  s.cyl('x', 'warhead_mid', [3.4, 0, 0], 3.2, 2.0, 'warhead-olive');
-  s.cyl('x', 'warhead_band', [6.6, 0, 0], 0.5, 2.05, 'black-paint');
-  s.cyl('x', 'warhead_ogive1', [7.1, 0, 0], 2.8, 1.8, 'warhead-olive');
-  s.cyl('x', 'warhead_ogive2', [9.9, 0, 0], 2.0, 1.2, 'warhead-olive');
-  s.cyl('x', 'warhead_nose', [11.9, 0, 0], 1.4, 0.7, 'steel-worn');
-  s.cyl('x', 'warhead_tip', [13.3, 0, 0], 0.7, 0.4, 'orange-tip');
-  s.cyl('x', 'fuze_rod', [14.0, 0, 0], 1.0, 0.22, 'steel-worn', true);
+  const MAT = { orange: 'orange-tip', steel: 'steel-worn', warhead: 'warhead-olive', black: 'black-paint', rpg: 'rpg-olive', card: 'cardboard', band: 'band' };
+  const R = P7.body(kind);
+  for (const q of R.segments) s.cyl('x', q.n, [X(q.b), 0, 0], (q.b - q.a) * u, q.r * u, MAT[q.m]);
+  for (const q of R.bands) s.cyl('x', q.n, [X(q.b), 0, 0], (q.b - q.a) * u, q.r * u, MAT[q.m]);
+  const F = R.fins, t = F.t / 2 * u, r0 = F.r0 * u, r1 = F.r1 * u, x0 = X(F.b), x1 = X(F.a);
+  s.box('fin_up', [x0, r0, -t], [x1, r1, t], 'black-paint');
+  s.box('fin_down', [x0, -r1, -t], [x1, -r0, t], 'black-paint');
+  s.box('fin_front', [x0, -t, r0], [x1, t, r1], 'black-paint');
+  s.box('fin_back', [x0, -t, -r1], [x1, t, -r0], 'black-paint');
 }
-{ const s = S(); rocket(s); save('entity/rocket', s); }
-{ const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; rocket(s); save('item/ammo/rocket', s); }
+{ const s = S(); s.sx = 8; s.sy = 1.6; s.sz = 8; const u = P7.U_PER_MM / 2; rocket(s, 'flight', u, mm => (P7.LENGTH / 2 - mm) * u); save('entity/rocket', s); }
+{ const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; const u = P7.U_PER_MM; rocket(s, 'round', u, mm => 15 - mm * u); save('item/ammo/rocket', s); }
 
 // ================= GRENADES =================
 function pinRing(s, x, y, z, tex) {

@@ -13,6 +13,8 @@ namespace ModernArsenal.Explosives
     /// gravityFactor = "low gravity"). The SERVER decides everything gameplay related: it sweeps a ray from the previous to the
     /// current position every tick (the rocket moves ~1 block per tick, so plain collision callbacks would tunnel through
     /// entities), applies the 40 point direct hit and then the blast. The CLIENT only does the smoke trail and the looping sound.
+    /// The trail is spawned per render frame from the drawn position (<see cref="RocketTrail"/>), not per game tick: the client Pos
+    /// is interpolated in the render loop, so tick-time positions were up to a few blocks off the drawn rocket.
     /// </summary>
     public class MAEntityRocket : Entity
     {
@@ -33,10 +35,11 @@ namespace ModernArsenal.Explosives
         // client only
         private ILoadedSound loopSound;
         private bool soundTried;
-        private SimpleParticleProperties smoke, fire;
-        private Vec3d lastClientPos;
+        private RocketTrail trail;
 
         public override bool IsInteractable => false;
+        /// <summary>No sideways swivel from the shape renderer (it would bank the rocket in turns of the interpolated path).</summary>
+        public override bool CanSwivel => false;
 
         /// <summary>Set by <see cref="ExplosivesApi.LaunchRocket"/> before the entity is spawned.</summary>
         public Entity FiredBy
@@ -64,6 +67,12 @@ namespace ModernArsenal.Explosives
                 blastDamage = at["blastDamage"].AsFloat(blastDamage);
                 injureRadius = at["blastInjureRadius"].AsFloat(injureRadius);
                 destructionRadius = at["blastDestructionRadius"].AsFloat(destructionRadius);
+            }
+
+            if (api is ICoreClientAPI capi)
+            {
+                trail = new RocketTrail(capi, this);
+                capi.Event.RegisterRenderer(trail, EnumRenderStage.Opaque, "ma-rockettrail");
             }
         }
 
@@ -188,14 +197,14 @@ namespace ModernArsenal.Explosives
             }
         }
 
-        /// <summary>Nose points along the velocity. Shape nose is +X; vanilla shapes render with yaw 0 = looking along -Z (same convention as EntityProjectile).</summary>
+        /// <summary>Nose points along the velocity (yaw + roll, pitch 0, like vanilla arrows; see <see cref="RocketGeometry"/>).
+        /// The orientation syncs to clients with the position, where interpolateposition eases the drawn rotation towards it.</summary>
         private void Orient(Vec3d v)
         {
-            double h = Math.Sqrt(v.X * v.X + v.Z * v.Z);
-            double l = Math.Sqrt(h * h + v.Y * v.Y);
-            if (l < 1e-6) return;
-            Pos.Yaw = (float)(Math.PI + Math.Atan2(v.X, v.Z));
-            Pos.Pitch = (float)Math.Asin(GameMath.Clamp(v.Y / l, -1, 1));   // sign verified in-game (see report)
+            if (!RocketGeometry.Orientation(v.X, v.Y, v.Z, out float yaw, out float roll)) return;
+            Pos.Yaw = yaw;
+            Pos.Roll = roll;
+            Pos.Pitch = 0f;
         }
 
         // ------------------------------------------------------------------ client (visuals only)
@@ -204,18 +213,7 @@ namespace ModernArsenal.Explosives
         {
             var capi = Api as ICoreClientAPI;
             if (capi == null) return;
-
-            // Direction from the actual position delta (client Pos.Motion is not reliable with interpolation).
             Vec3d cur = Pos.XYZ;
-            Vec3d dir = null;
-            if (lastClientPos != null)
-            {
-                dir = cur.SubCopy(lastClientPos);
-                double l = dir.Length();
-                if (l > 1e-4) { dir.X /= l; dir.Y /= l; dir.Z /= l; Orient(dir); }
-                else dir = null;
-            }
-            lastClientPos = cur.Clone();
 
             // looping hiss, started lazily so a missing asset only means "no sound"
             if (!soundTried)
@@ -241,38 +239,13 @@ namespace ModernArsenal.Explosives
             {
                 loopSound.SetPosition((float)cur.X, (float)cur.Y, (float)cur.Z);
             }
-
-            if (dir == null) return;
-            if (smoke == null) InitParticles();
-
-            Vec3d tail = cur.AddCopy(-dir.X * 0.45, -dir.Y * 0.45, -dir.Z * 0.45);
-            smoke.MinPos.Set(tail.X - 0.05, tail.Y - 0.05, tail.Z - 0.05);
-            smoke.AddPos.Set(0.1, 0.1, 0.1);
-            capi.World.SpawnParticles(smoke);
-            fire.MinPos.Set(tail.X, tail.Y, tail.Z);
-            fire.MinVelocity.Set((float)(-dir.X * 1.5), (float)(-dir.Y * 1.5), (float)(-dir.Z * 1.5));
-            fire.AddVelocity.Set(0.4f, 0.4f, 0.4f);
-            capi.World.SpawnParticles(fire);
         }
 
-        private void InitParticles()
+        private void StopTrail()
         {
-            smoke = new SimpleParticleProperties(2, 3, ColorUtil.ToRgba(150, 200, 200, 200),
-                new Vec3d(), new Vec3d(), new Vec3f(-0.1f, 0.05f, -0.1f), new Vec3f(0.1f, 0.25f, 0.1f),
-                1.4f, -0.01f, 0.35f, 0.8f, EnumParticleModel.Quad)
-            {
-                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 1.8f),
-                OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -150f),
-                ShouldDieInLiquid = true
-            };
-            fire = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(255, 255, 170, 60),
-                new Vec3d(), new Vec3d(), new Vec3f(), new Vec3f(),
-                0.25f, 0f, 0.15f, 0.3f, EnumParticleModel.Quad)
-            {
-                VertexFlags = 255,
-                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -0.4f),
-                ShouldDieInLiquid = true
-            };
+            if (trail == null) return;
+            try { (Api as ICoreClientAPI)?.Event.UnregisterRenderer(trail, EnumRenderStage.Opaque); } catch (Exception) { }
+            trail = null;
         }
 
         private void StopSound()
@@ -287,6 +260,7 @@ namespace ModernArsenal.Explosives
         public override void OnEntityDespawn(EntityDespawnData despawn)
         {
             StopSound();
+            StopTrail();
             base.OnEntityDespawn(despawn);
         }
     }
