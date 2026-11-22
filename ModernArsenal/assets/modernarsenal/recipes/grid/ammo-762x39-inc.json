@@ -5,8 +5,8 @@
 			"type": "item",
 			"code": "game:ingot-*",
 			"allowedVariants": [
-				"brass",
-				"copper"
+				"iron",
+				"steel"
 			]
 		},
 		"L": {
@@ -15,7 +15,8 @@
 		},
 		"P": {
 			"type": "item",
-			"code": "game:blastingpowder"
+			"code": "game:blastingpowder",
+			"quantity": 2
 		},
 		"X": {
 			"type": "item",

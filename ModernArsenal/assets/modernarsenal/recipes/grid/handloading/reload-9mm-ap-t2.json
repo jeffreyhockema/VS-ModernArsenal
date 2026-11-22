@@ -1,0 +1,60 @@
+{
+	"ingredientPattern": "CRX,PLM,JS_",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-9mm-worn",
+			"quantity": 30
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer",
+			"quantity": 27
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 3
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:reloadingpress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"J": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			],
+			"quantity": 5
+		},
+		"S": {
+			"type": "item",
+			"code": "game:metalbit-steel",
+			"quantity": 8
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-9mm-ap",
+		"quantity": 27,
+		"attributes": {
+			"casetier": 2
+		}
+	}
+}

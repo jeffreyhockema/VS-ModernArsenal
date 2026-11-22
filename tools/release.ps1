@@ -102,6 +102,7 @@ if (-not $SkipGen) {
         Node-Step "gen: third-person poses (tppose/gen-tppose --write)" "gen" "tools/tppose/gen-tppose.js" @("--write")
         Node-Step "gen: item transforms (shapepreview/derive-transforms --write)" "gen" "tools/shapepreview/derive-transforms.js" @("--write")
         Node-Step "gen: hand anchors (shapepreview/derive-anchors --write)" "gen" "tools/shapepreview/derive-anchors.js" @("--write")
+        Node-Step "gen: ballistics loads.json (datagen/ballistics-data)" "gen" "tools/datagen/ballistics-data.js"
         Node-Step "gen: items/blocks/recipes/lang/guide + merge-transforms (datagen/gen)" "gen" "tools/datagen/gen.js"
         Node-Step "gen: rusted guns (datagen/gen-rusted)" "gen" "tools/datagen/gen-rusted.js"
         Node-Step "gen: finishes + gun rack (datagen/gen-showcase --merge-lang)" "gen" "tools/datagen/gen-showcase.js" @("--merge-lang")
@@ -116,6 +117,7 @@ Node-Step "validate: references + z-fight (merge/validate-refs)" "validate" "too
 Node-Step "validate: completeness (merge/validate-completeness)" "validate" "tools/merge/validate-completeness.js"
 if (Test-Path (Join-Path $root "tools/lang/lang-coverage.js")) { Node-Step "validate: translations (lang/lang-coverage)" "validate" "tools/lang/lang-coverage.js" }
 if (Test-Path (Join-Path $root "tools/lang/check-guide-links.js")) { Node-Step "validate: handbook links (lang/check-guide-links)" "validate" "tools/lang/check-guide-links.js" }
+Node-Step "validate: ballistics solver vs published data (datagen/test-ballistics)" "validate" "tools/datagen/test-ballistics.js"
 Node-Step "validate: sound loudness ladder (soundsrc/loudness --check)" "validate" "tools/soundsrc/loudness.js" @("--check")
 
 # ------------------------------------------------------------------ tests, build, boot

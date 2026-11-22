@@ -67,12 +67,24 @@ function tint(src, color) {
 
 const jacket = decode(fs.readFileSync(path.join(DIR, 'jacket.png')));
 const shell = decode(fs.readFileSync(path.join(DIR, 'shell.png')));
+const brassCase = decode(fs.readFileSync(path.join(DIR, 'case.png')));
 const JOBS = [
   ['tip-ap', jacket, '#2a2a30'],       // black tip
   ['tip-hp', jacket, '#c4743f'],       // copper hollow point
   ['tip-inc', jacket, '#d0301f'],      // red tip
   ['shell-slug', shell, '#4f6d2e'],    // olive hull
   ['shell-inc', shell, '#e0851f'],     // orange hull (dragon's breath)
+  ['tip-sub', jacket, '#4a6fa5'],      // 0.5: blue tip, subsonic
+  ['tip-m193', jacket, '#b9b4a6'],     // plain silver-grey, M193 ball
+  ['tip-match', jacket, '#e6e2d3'],    // white tip, match / OTM
+  ['tip-plusp', jacket, '#d6a82a'],    // yellow tip, +P
+  ['tip-brass', jacket, '#b8923a'],    // brass case (commercial 7.62x39)
+  ['shell-buck4', shell, '#2f4f8f'],
+  // 0.5 case wear tiers (casing-<cal>-worn / -tired, hull-12ga-worn / -tired): tarnished brass, faded hull
+  ['case-worn', brassCase, '#9c7f45'],
+  ['case-tired', brassCase, '#5f5a38'],
+  ['shell-worn', shell, '#b3453a'],
+  ['shell-tired', shell, '#7a4a44'],  // blue hull, #4 buck
 ];
 for (const [name, src, color] of JOBS) {
   const t = tint(src, color);

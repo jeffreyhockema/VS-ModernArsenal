@@ -5,7 +5,9 @@
 		{
 			"code": "gauge",
 			"states": [
-				"12ga"
+				"12ga",
+				"12ga-worn",
+				"12ga-tired"
 			]
 		}
 	],
@@ -29,42 +31,123 @@
 	"shape": {
 		"base": "modernarsenal:item/casing/12ga"
 	},
-	"attributes": {
-		"casing": {
-			"caliber": "12ga",
-			"ammo": "modernarsenal:ammo-12ga"
-		},
-		"groundStorageTransform": {
-			"translation": {
-				"x": -0.066,
-				"y": -0.226,
-				"z": 0.05
+	"attributesByType": {
+		"hull-12ga": {
+			"casing": {
+				"caliber": "12ga",
+				"tier": 1,
+				"ammo": "modernarsenal:ammo-12ga"
 			},
-			"rotation": {
-				"x": 0,
-				"y": 0,
-				"z": 0
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.066,
+					"y": -0.226,
+					"z": 0.05
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
 			},
-			"scale": 2
-		},
-		"shelvable": true,
-		"displaycaseable": true,
-		"displayable": {
-			"shelf": {
-				"size": {
-					"width": 3,
-					"height": 3,
-					"length": 3
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 3,
+						"height": 3,
+						"length": 3
+					}
 				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
 			}
 		},
-		"onDisplayTransform": {
-			"origin": {
-				"x": 0.5,
-				"y": 0,
-				"z": 0.5
+		"hull-12ga-worn": {
+			"casing": {
+				"caliber": "12ga",
+				"tier": 2,
+				"ammo": "modernarsenal:ammo-12ga"
 			},
-			"scale": 0.75
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.066,
+					"y": -0.226,
+					"z": 0.05
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 3,
+						"height": 3,
+						"length": 3
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			}
+		},
+		"hull-12ga-tired": {
+			"casing": {
+				"caliber": "12ga",
+				"tier": 3,
+				"ammo": "modernarsenal:ammo-12ga"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.066,
+					"y": -0.226,
+					"z": 0.05
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 3,
+						"height": 3,
+						"length": 3
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			}
 		}
 	},
 	"materialDensity": 900,
@@ -78,6 +161,42 @@
 	},
 	"guiTransformByType": {
 		"hull-12ga": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.533,
+				"y": 0.444,
+				"z": 0.475
+			},
+			"scale": 7.698
+		},
+		"hull-12ga-worn": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.533,
+				"y": 0.444,
+				"z": 0.475
+			},
+			"scale": 7.698
+		},
+		"hull-12ga-tired": {
 			"translation": {
 				"x": 0,
 				"y": 0,
@@ -114,6 +233,42 @@
 				"z": 0.475
 			},
 			"scale": 1.516
+		},
+		"hull-12ga-worn": {
+			"translation": {
+				"x": -0.437,
+				"y": -0.319,
+				"z": -0.263
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.533,
+				"y": 0.444,
+				"z": 0.475
+			},
+			"scale": 1.516
+		},
+		"hull-12ga-tired": {
+			"translation": {
+				"x": -0.437,
+				"y": -0.319,
+				"z": -0.263
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.533,
+				"y": 0.444,
+				"z": 0.475
+			},
+			"scale": 1.516
 		}
 	},
 	"groundTransformByType": {
@@ -134,20 +289,86 @@
 				"z": 0.475
 			},
 			"scale": 7.018
+		},
+		"hull-12ga-worn": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.533,
+				"y": 0.373,
+				"z": 0.475
+			},
+			"scale": 7.018
+		},
+		"hull-12ga-tired": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.533,
+				"y": 0.373,
+				"z": 0.475
+			},
+			"scale": 7.018
 		}
 	},
-	"textures": {
-		"shellbase": {
-			"base": "modernarsenal:item/ammo/shellbase"
+	"texturesByType": {
+		"hull-12ga": {
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		},
-		"shell": {
-			"base": "modernarsenal:item/ammo/shell"
+		"hull-12ga-worn": {
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		},
-		"black-paint": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
-		},
-		"headstamp": {
-			"base": "modernarsenal:item/ammo/headstamp"
+		"hull-12ga-tired": {
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		}
 	}
 }

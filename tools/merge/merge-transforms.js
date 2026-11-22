@@ -62,9 +62,11 @@ apply('ammo.json', Object.fromEntries(AMMO_TYPES.allItems().map((it) => [it.stat
 apply('grenade.json', { frag: 'item/grenade/frag', flash: 'item/grenade/flash' });
 apply('gunkit.json', { '': 'item/gunkit' });
 // handloading (v0.4)
-apply('handloading/casing.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/casing.json')).variantgroups[0].states.map((c) => [c, 'item/casing/' + c])));
-apply('handloading/hull.json', { '12ga': 'item/casing/12ga' });
+apply('handloading/casing.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/casing.json')).variantgroups[0].states.map((c) => [c, 'item/casing/' + c.split('-')[0]])));
+apply('handloading/hull.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/hull.json')).variantgroups[0].states.map((c) => [c, 'item/casing/12ga'])));
 for (const h of ['primer', 'primingcompound', 'reloadingpress', 'bulletmould']) apply('handloading/' + h + '.json', { '': 'item/handloading/' + h });
+// 0.5 primer sizes share the primer model
+for (const h of ['largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) apply('handloading/primer-' + h + '.json', { '': 'item/handloading/primer' });
 const gp = rd(path.join(A, 'itemtypes/gunpart.json'));
 apply('gunpart.json', Object.fromEntries(gp.variantgroups[0].states.map((s) => [s, 'item/gunpart/' + s.replace(/-(iron|steel)$/, '')])));
 // bench: block, only drop obsolete fp key (it has its own tpHandTransform)
@@ -85,6 +87,14 @@ function itemTextures(file) {
     for (const it of AMMO_TYPES.allItems()) {
       const ov = AMMO_TYPES.texOverrides(it.cal, it.type), entry = per.find((x) => x[0] === it.code);
       for (const [k, v] of Object.entries(ov)) entry[1][k] = { base: v };
+    }
+  }
+  if (/^handloading\/(casing|hull)\.json$/.test(file.split(path.sep).join('/'))) { // 0.5 case wear: tarnished brass / faded hull textures (tools/texgen/ammo-types.js)
+    for (const [code, tex] of per) {
+      const tier = /-(worn|tired)$/.exec(code);
+      if (!tier) continue;
+      const key = /casing/.test(file) ? 'case' : 'shell';
+      tex[key] = { base: 'modernarsenal:item/ammo/' + key + '-' + tier[1] };
     }
   }
   if (per.length === 1) o.textures = per[0][1];

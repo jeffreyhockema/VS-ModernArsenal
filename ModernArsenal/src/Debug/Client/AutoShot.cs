@@ -193,6 +193,31 @@ namespace ModernArsenal.Debug.Client
                         sapi.World.SpawnItemEntity(st, at, new Vec3d(0, 0, 0));
                         return TextCommandResult.Success("dropped");
                     }
+                case "stack":
+                    // stack <code> <count> [slot] [casetier]: a stack with a count and the reloaded-round case tier (0.5 handloading screenshots)
+                    {
+                        var loc = new AssetLocation(w.Length > 1 ? w[1] : "modernarsenal:ammo-556");
+                        CollectibleObject co = (CollectibleObject)sapi.World.GetItem(loc) ?? sapi.World.GetBlock(loc);
+                        if (co == null || co.Id == 0) return TextCommandResult.Error("unknown item " + loc);
+                        int n = w.Length > 2 && int.TryParse(w[2], out int cnt) ? cnt : 1;
+                        int slot = w.Length > 3 && int.TryParse(w[3], out int s3) ? s3 : plr.InventoryManager.ActiveHotbarSlotNumber;
+                        int tier = w.Length > 4 && int.TryParse(w[4], out int t4) ? t4 : 0;
+                        var st = new ItemStack(co, n);
+                        if (tier > 0) st.Attributes.SetInt(ArsenalAttr.CaseTier, tier);
+                        ItemSlot hs = plr.InventoryManager.GetHotbarInventory()[slot];
+                        hs.Itemstack = st;
+                        hs.MarkDirty();
+                        return TextCommandResult.Success("stack " + loc + " x" + n);
+                    }
+                case "tier":
+                    // tier <n>: sets the case wear tier of the rounds in the held gun
+                    {
+                        ItemSlot hs = plr.InventoryManager.ActiveHotbarSlot;
+                        if (hs?.Itemstack == null) return TextCommandResult.Error("no held item");
+                        GunStackUtil.SetLoadedTier(hs.Itemstack, w.Length > 1 && int.TryParse(w[1], out int t) ? t : 0);
+                        hs.MarkDirty();
+                        return TextCommandResult.Success("loaded tier " + GunStackUtil.GetLoadedTier(hs.Itemstack));
+                    }
                 case "clear":
                     {
                         int n = 0;

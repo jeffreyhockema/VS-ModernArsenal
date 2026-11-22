@@ -21,6 +21,9 @@ namespace ModernArsenal.Firearms
             AmmoProps a = AmmoProps.FromItem(stack.Collectible as Item, caliber, type);
             CultureInfo ci = CultureInfo.InvariantCulture;
             string L(string key, params object[] args) => Lang.Get("modernarsenal:" + key, args);
+            if (a.LoadName.Length > 0 && a.V0 > 0) dsc.AppendLine(L("tooltip-ammoload", a.LoadName, a.V0, a.EnergyJ));   // "<load> - <v0> m/s - <energy> J" (data: loads.json)
+            int caseTier = AmmoUtil.CaseTierOf(stack);
+            if (caseTier > 0) dsc.AppendLine(L("tooltip-reloaded", L("casetier-" + caseTier)));
             dsc.AppendLine(L("tooltip-ammotype", a.Tag));
             dsc.AppendLine(L("tooltip-ammotier", a.Tier));
             if (Math.Abs(a.DamageMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammodamage", a.DamageMult.ToString("0.##", ci)));

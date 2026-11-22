@@ -46,6 +46,47 @@ namespace ModernArsenal.Shared
         }
     }
 
+    /// <summary>
+    /// Case wear (0.5): three tiers (1 once-fired, 2 worn, 3 tired) as item variants. A round carries the tier of the case it was loaded
+    /// into (stack attribute <c>casetier</c>, 0 = factory ammo); firing it returns the case through <see cref="NextTier"/>. Tier lengths
+    /// (reloads spent in each tier) follow from the caliber's <c>maxReloads</c>, so on average a case lasts maxReloads reloads. The same
+    /// formula is in tools/datagen/gen-handloading.js (tierLengths).
+    /// </summary>
+    public static class CaseWear
+    {
+        public const int MaxTier = 3;
+        /// <summary>Result of <see cref="NextTier"/> when the case is scrap.</summary>
+        public const int Scrap = 0;
+
+        /// <summary>Reloads per tier (once-fired, worn, tired), each at least 1, summing to maxReloads (min 3).</summary>
+        public static int[] TierLengths(int maxReloads)
+        {
+            int m = Math.Max(3, maxReloads);
+            int l1 = Math.Max(1, (int)Math.Floor(m * 0.3 + 0.5));
+            int l2 = Math.Max(1, (int)Math.Floor(m * 0.4 + 0.5));
+            return new[] { l1, l2, Math.Max(1, m - l1 - l2) };
+        }
+
+        /// <summary>
+        /// Tier of the case a fired round leaves. <paramref name="roundTier"/> 0 (fresh) always gives tier 1; a tier t round advances the case with
+        /// probability 1 / length(t) (a tired case becomes scrap), else it stays in tier t. <paramref name="rand01"/> is uniform in [0, 1).
+        /// </summary>
+        public static int NextTier(int roundTier, int maxReloads, double rand01)
+        {
+            if (roundTier <= 0) return 1;
+            int t = Math.Min(MaxTier, roundTier);
+            int len = TierLengths(maxReloads)[t - 1];
+            if (rand01 >= 1.0 / len) return t;
+            return t >= MaxTier ? Scrap : t + 1;
+        }
+
+        /// <summary>Item code suffix of a tier: "" (once-fired), "-worn", "-tired".</summary>
+        public static string Suffix(int tier) => tier <= 1 ? "" : tier == 2 ? "-worn" : "-tired";
+
+        /// <summary>The case item code of a tier from the once-fired case code (e.g. modernarsenal:casing-9mm -> modernarsenal:casing-9mm-worn).</summary>
+        public static string CaseCode(string onceFiredCode, int tier) => onceFiredCode + Suffix(tier);
+    }
+
     /// <summary>One flushed batch: <see cref="Count"/> cases of item <see cref="Code"/> for player <see cref="Owner"/>.</summary>
     public readonly struct CasingBatch
     {

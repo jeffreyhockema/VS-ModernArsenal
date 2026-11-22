@@ -30,6 +30,9 @@ namespace ModernArsenal.Shared
             return AmmoTypes.Normalize(j["type"].AsString(AmmoTypes.Fmj));
         }
 
+        /// <summary>Wear tier of the case a stack of rounds was reloaded from (0 = factory fresh ammo).</summary>
+        public static int CaseTierOf(ItemStack stack) => Math.Max(0, Math.Min(CaseWear.MaxTier, stack?.Attributes?.GetInt(ArsenalAttr.CaseTier, 0) ?? 0));
+
         /// <summary>True when the stack is ammo of the caliber (and of the type when <paramref name="type"/> is not null).</summary>
         public static bool IsAmmoFor(ItemStack stack, string caliber, string type = null)
         {
@@ -70,8 +73,13 @@ namespace ModernArsenal.Shared
         }
 
         /// <summary>SERVER: removes up to <paramref name="max"/> matching rounds and returns how many were taken.</summary>
-        public static int TakeAmmo(EntityAgent agent, string caliber, int max, string type = null)
+        public static int TakeAmmo(EntityAgent agent, string caliber, int max, string type = null) => TakeAmmo(agent, caliber, max, type, out _);
+
+        /// <summary>As above; <paramref name="maxTier"/> is the highest case wear tier among the rounds taken (0 when all were fresh).</summary>
+        public static int TakeAmmo(EntityAgent agent, string caliber, int max, string type, out int maxTier)
         {
+            int tierSeen = 0;
+            maxTier = 0;
             if (agent == null || max <= 0 || string.IsNullOrEmpty(caliber)) return 0;
             int taken = 0;
             WalkOwn(agent, slot =>
@@ -79,11 +87,13 @@ namespace ModernArsenal.Shared
                 if (taken >= max) return false;
                 if (!IsAmmoFor(slot?.Itemstack, caliber, type)) return true;
                 int n = Math.Min(max - taken, slot.Itemstack.StackSize);
+                tierSeen = Math.Max(tierSeen, CaseTierOf(slot.Itemstack));
                 slot.TakeOut(n);
                 slot.MarkDirty();
                 taken += n;
                 return taken < max;
             });
+            maxTier = tierSeen;
             return taken;
         }
 
@@ -111,7 +121,7 @@ namespace ModernArsenal.Shared
         /// SERVER: gives <paramref name="count"/> rounds back to the agent (e.g. unloading, removing an extended mag).
         /// Whatever does not fit is dropped at the agent's feet. Returns false if the ammo item does not exist.
         /// </summary>
-        public static bool GiveAmmo(EntityAgent agent, string caliber, int count, string type = null)
+        public static bool GiveAmmo(EntityAgent agent, string caliber, int count, string type = null, int caseTier = 0)
         {
             if (agent?.World == null || count <= 0) return true;
             Item item = AmmoItem(agent.World, caliber, type);
@@ -123,6 +133,7 @@ namespace ModernArsenal.Shared
                 int n = Math.Min(count, maxStack);
                 count -= n;
                 var stack = new ItemStack(item, n);
+                if (caseTier > 0) stack.Attributes.SetInt(ArsenalAttr.CaseTier, Math.Min(CaseWear.MaxTier, caseTier));
                 if (!agent.TryGiveItemStack(stack) || stack.StackSize > 0)
                 {
                     if (stack.StackSize > 0) agent.World.SpawnItemEntity(stack, agent.Pos.XYZ.Add(0, 0.5, 0));

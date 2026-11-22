@@ -29,6 +29,12 @@ namespace ModernArsenal.Shared
         public int Pellets = 0;
         public bool Penetrates = true;
         public bool Incendiary = false;
+        /// <summary>Case life in reloads (data: attributes.ammo.reloads), 0 = no case.</summary>
+        public int Reloads = 0;
+        /// <summary>Real load name, muzzle velocity (m/s) and muzzle energy (J) for the tooltip (data: ballistics-data.js).</summary>
+        public string LoadName = "";
+        public int V0 = 0;
+        public int EnergyJ = 0;
 
         public static readonly AmmoProps Default = new AmmoProps();
 
@@ -63,6 +69,10 @@ namespace ModernArsenal.Shared
             p.Pellets = Math.Max(0, j["pellets"].AsInt(0));
             p.Penetrates = j["penetrates"].AsBool(true);
             p.Incendiary = j["incendiary"].AsBool(false);
+            p.Reloads = Math.Max(0, j["reloads"].AsInt(0));
+            p.LoadName = j["load"].AsString("");
+            p.V0 = Math.Max(0, j["v0"].AsInt(0));
+            p.EnergyJ = Math.Max(0, j["energyJ"].AsInt(0));
             return p;
         }
 
@@ -75,7 +85,7 @@ namespace ModernArsenal.Shared
     {
         public const string Fmj = "fmj";
         /// <summary>Canonical order used by the cycle key and the HUD.</summary>
-        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug" };
+        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass" };
 
         public static bool Enabled => ArsenalConfig.Current.EnableAmmoTypes;
 
