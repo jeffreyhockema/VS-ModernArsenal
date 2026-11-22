@@ -379,24 +379,28 @@ function spentHull(s, n, at, axis, dir = 1) {
   spentHull(s, 'h0', [0, 0, 0], 'y'); spentHull(s, 'h1', [0.95, 0, 0.25], 'y'); spentHull(s, 'h2', [-0.6, 0.42, -1.05], 'x', 1);
   save('item/casing/12ga', s); }
 
-// primers: a shallow tin of copper percussion caps (open), lid leaning beside it, three loose caps
+// primers: two round tins of copper percussion caps, a closed one (labelled lid) with an open one set askew on top showing its rows of
+// caps, plus three loose caps (a flat single tin reads as a disc in the slot)
 { const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
-  s.cyl('y', 'tin', [0, 0, 0], 0.32, 0.62, 'steel-worn');
-  s.cyl('y', 'caps', [0, 0.26, 0], 0.09, 0.52, 'copper', true);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; s.cyl('y', 'cap_top' + i, [Math.cos(a) * 0.26, 0.35, Math.sin(a) * 0.26], 0.05, 0.1, 'brass', true); }
-  s.cyl('x', 'lid', [0.75, 0.66, 0], 0.08, 0.66, 'steel-worn');
-  s.cyl('x', 'lid_rim', [0.83, 0.66, 0], 0.08, 0.6, 'gunmetal');
-  [[-0.95, 0.35], [-0.75, -0.5], [-0.3, 0.85]].forEach(([cx, cz], i) => s.cyl('y', 'loose' + i, [cx, 0, cz], 0.07, 0.1, 'copper', true));
+  s.cyl('y', 'tin_low', [0, 0, 0], 0.34, 0.62, 'aluminum');
+  s.cyl('y', 'lid_low', [0, 0.3, 0], 0.1, 0.66, 'aluminum');
+  s.cyl('y', 'label_low', [0, 0.4, 0], 0.03, 0.44, 'brass', true);
+  s.cyl('y', 'tin_top', [0.28, 0.43, 0.18], 0.32, 0.6, 'aluminum');
+  s.cyl('y', 'caps', [0.28, 0.69, 0.18], 0.08, 0.5, 'copper', true);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i * i + j * j < 2) s.cyl('y', 'cap' + (i + 1) + (j + 1), [0.28 + i * 0.28, 0.77, 0.18 + j * 0.28], 0.06, 0.09, 'copper', true);
+  [[-0.95, 0.35], [-0.75, -0.55], [-0.2, 0.95]].forEach(([cx, cz], i) => s.cyl('y', 'loose' + i, [cx, 0, cz], 0.07, 0.1, 'copper', true));
   save('item/handloading/primer', s); }
 
-// priming compound: a small turned-wood pillbox of grey fulminate paste, lid off, a brass scoop resting across it
+// priming compound: a turned-wood jar of grey fulminate paste, its lid off beside it, a brass scoop resting across the mouth
 { const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
-  s.cyl('y', 'box', [0, 0, 0], 0.62, 0.58, 'wood-light');
-  s.cyl('y', 'paste', [0, 0.5, 0], 0.15, 0.48, 'lead', true);
-  s.cyl('y', 'lid', [1.05, 0, 0.3], 0.16, 0.62, 'wood-light');
-  s.cyl('y', 'lid_top', [1.05, 0.16, 0.3], 0.05, 0.4, 'wood-walnut', true);
-  s.box('scoop', [-0.7, 0.68, -0.08], [0.5, 0.74, 0.08], 'brass');
-  s.box('scoop_bowl', [0.35, 0.62, -0.13], [0.62, 0.74, 0.13], 'brass');
+  s.cyl('y', 'jar', [0, 0, 0], 1.0, 0.55, 'wood-light');
+  s.cyl('y', 'jar_rim', [0, 0.85, 0], 0.15, 0.6, 'wood-walnut');
+  s.cyl('y', 'paste', [0, 0.9, 0], 0.13, 0.46, 'lead', true);
+  s.cyl('y', 'paste_heap', [0.05, 1.03, 0.05], 0.12, 0.3, 'lead', true);
+  s.cyl('y', 'lid', [1.15, 0, 0.25], 0.2, 0.62, 'wood-walnut');
+  s.cyl('y', 'lid_knob', [1.15, 0.2, 0.25], 0.15, 0.2, 'wood-light', true);
+  s.box('scoop', [-0.75, 1.06, -0.08], [0.45, 1.12, 0.08], 'brass');
+  s.box('scoop_bowl', [0.3, 1.0, -0.14], [0.58, 1.12, 0.14], 'brass');
   save('item/handloading/primingcompound', s); }
 
 // reloading press: bench-mounted cast "C" frame on a hardwood board, die in the head, ram with shell holder, side lever with a grip
@@ -418,20 +422,20 @@ function spentHull(s, n, at, axis, dir = 1) {
   s.box('lever_grip', [5.4, 2.3, -0.3], [7.0, 2.9, 0.3], 'rubber-grip', lev);
   save('item/handloading/reloadingpress', s); }
 
-// bullet mould: two-cavity iron block on long wooden handles (the halves part at a thin seam), sprue cutter on top
+// bullet mould: two-cavity iron block on wooden handles (the halves part at a thin seam), sprue cutter on top. Chunky so the icon reads.
 { const s = S(); s.sx = 8; s.sz = 8; s.sy = 7;
-  s.box('block_a', [1.0, 0, -0.62], [2.9, 1.1, -0.04], 'steel-worn');
-  s.box('block_b', [1.0, 0, 0.04], [2.9, 1.1, 0.62], 'steel-worn');
-  s.box('seam', [1.05, 0.05, -0.04], [2.85, 1.05, 0.04], 'black-paint');
-  s.box('sprue', [1.1, 1.1, -0.55], [2.6, 1.25, 0.55], 'gunmetal');
-  s.cyl('y', 'sprue_pin', [2.4, 1.25, 0.3], 0.18, 0.12, 'brass', true);
-  for (const [i, cx] of [[0, 1.5], [1, 2.2]]) s.cyl('y', 'cavity' + i, [cx, 1.22, 0], 0.05, 0.18, 'black-paint', true);
-  s.box('arm_a', [-0.4, 0.3, -0.5], [1.0, 0.7, -0.2], 'steel-worn');
-  s.box('arm_b', [-0.4, 0.3, 0.2], [1.0, 0.7, 0.5], 'steel-worn');
-  s.box('handle_a', [-5.8, 0.25, -0.58], [-0.4, 0.75, -0.16], 'wood-light');
-  s.box('handle_b', [-5.8, 0.25, 0.16], [-0.4, 0.75, 0.58], 'wood-light');
-  s.box('ferrule_a', [-0.75, 0.2, -0.62], [-0.35, 0.8, -0.12], 'brass');
-  s.box('ferrule_b', [-0.75, 0.2, 0.12], [-0.35, 0.8, 0.62], 'brass');
+  s.box('block_a', [0.6, 0, -0.85], [3.0, 1.4, -0.05], 'steel-worn');
+  s.box('block_b', [0.6, 0, 0.05], [3.0, 1.4, 0.85], 'steel-worn');
+  s.box('seam', [0.65, 0.05, -0.05], [2.95, 1.35, 0.05], 'black-paint');
+  s.box('sprue', [0.7, 1.4, -0.75], [2.7, 1.6, 0.75], 'gunmetal');
+  s.cyl('y', 'sprue_pin', [2.45, 1.6, 0.45], 0.2, 0.14, 'brass', true);
+  for (const [i, cx] of [[0, 1.2], [1, 2.0]]) s.cyl('y', 'cavity' + i, [cx, 1.58, 0], 0.05, 0.22, 'black-paint', true);
+  s.box('arm_a', [-0.6, 0.35, -0.7], [0.6, 0.95, -0.25], 'steel-worn');
+  s.box('arm_b', [-0.6, 0.35, 0.25], [0.6, 0.95, 0.7], 'steel-worn');
+  s.box('ferrule_a', [-1.0, 0.28, -0.78], [-0.55, 1.02, -0.17], 'brass');
+  s.box('ferrule_b', [-1.0, 0.28, 0.17], [-0.55, 1.02, 0.78], 'brass');
+  s.box('handle_a', [-5.2, 0.32, -0.74], [-1.0, 0.98, -0.21], 'wood-light');
+  s.box('handle_b', [-5.2, 0.32, 0.21], [-1.0, 0.98, 0.74], 'wood-light');
   save('item/handloading/bulletmould', s); }
 
 // ================= ROCKET (PG-7) =================

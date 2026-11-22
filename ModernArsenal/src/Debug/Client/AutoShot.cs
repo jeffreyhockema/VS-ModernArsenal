@@ -199,6 +199,7 @@ namespace ModernArsenal.Debug.Client
                     {
                         string pre = w.Length > 1 ? w[1] : "modernarsenal:casing-";
                         var per = new System.Collections.Generic.SortedDictionary<string, int>();
+                        var parts = new System.Collections.Generic.List<string>();
                         foreach (string cls in new[] { Vintagestory.API.Config.GlobalConstants.hotBarInvClassName, Vintagestory.API.Config.GlobalConstants.backpackInvClassName })
                         {
                             IInventory inv = plr.InventoryManager.GetOwnInventory(cls);
@@ -211,10 +212,15 @@ namespace ModernArsenal.Debug.Client
                                 per[cls + ":" + c] = had + sl.Itemstack.StackSize;
                             }
                         }
-                        int ground = 0;
+                        int ground = 0, stacks = 0;
+                        double sx = 0, sz = 0;
                         foreach (Entity e in sapi.World.GetEntitiesAround(plr.Entity.Pos.XYZ, 8, 4, e => e is EntityItem ei && (ei.Itemstack?.Collectible?.Code?.ToString() ?? "").StartsWith(pre, StringComparison.Ordinal)))
+                        {
                             ground += ((EntityItem)e).Itemstack.StackSize;
-                        var parts = new System.Collections.Generic.List<string>();
+                            stacks++; sx += e.Pos.X - plr.Entity.Pos.X; sz += e.Pos.Z - plr.Entity.Pos.Z;
+                        }
+                        if (stacks > 0) parts.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "ground stacks {0}, mean offset dx {1:0.0} dz {2:0.0}, player yaw {3:0}", stacks, sx / stacks, sz / stacks, plr.Entity.Pos.Yaw * 180 / Math.PI));
+
                         foreach (var kv in per) parts.Add(kv.Key + "=" + kv.Value);
                         return TextCommandResult.Success("count " + pre + ": " + (parts.Count > 0 ? string.Join(", ", parts) : "none") + "; on the ground " + ground);
                     }

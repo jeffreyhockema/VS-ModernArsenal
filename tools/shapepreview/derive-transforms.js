@@ -156,7 +156,7 @@ const MISC = {
   'item/casing/556': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/762x39': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/762x51': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   'item/casing/50bmg': { gui: 'iso', size: 0.16, groundBlocks: 0.3 }, 'item/casing/12ga': { gui: 'iso', size: 0.12, groundBlocks: 0.2 },
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
-  'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'side', size: 0.26, groundBlocks: 0.4 },
+  'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
 };
 function deriveMisc(key, cfg) {
   const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });

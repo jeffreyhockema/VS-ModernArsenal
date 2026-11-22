@@ -296,8 +296,27 @@ namespace ModernArsenal.Debug.Client
             catch (Exception e) { Log("  walk keys unavailable: " + e.Message); }
         }
 
+        /// <summary>Opens the vanilla handbook at a page through its "handbook://" link protocol (the same path as a clicked link).</summary>
+        private void OpenHandbook(string page)
+        {
+            try
+            {
+                if (capi.LinkProtocols != null && capi.LinkProtocols.TryGetValue("handbook", out var open))
+                    open(new LinkTextComponent(capi, "", CairoFont.WhiteSmallText(), null) { Href = "handbook://" + page });
+                else Log("  no handbook link protocol");
+            }
+            catch (Exception e) { Log("  handbook: " + e.Message); }
+        }
+
+        private void CloseHandbook()
+        {
+            try { foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.OpenedGuis)) if (d.ToggleKeyCombinationCode == "handbook") d.TryClose(); }
+            catch (Exception) { }
+        }
+
         private void ResetShotState()
         {
+            CloseHandbook();
             ReleaseMoveKeys();
             FirearmClient.DebugTpState = null;
             VmDebug.Rmb = VmDebug.Lmb = VmDebug.Sprint = VmDebug.Crouch = null;
@@ -406,6 +425,8 @@ namespace ModernArsenal.Debug.Client
             }
 
             foreach (object o in RunCmds(s, "cmds", true)) yield return o;
+            string hbPage = S(s, "handbook", null);   // "handbook": page code (e.g. "item-modernarsenal:casing-556", "modernarsenal-handloading")
+            if (hbPage != null) { OpenHandbook(hbPage); yield return 1.5; }
             if (s["waitMs"] != null && J(s, "waitMs", 0f) > 0f) yield return (double)(J(s, "waitMs", 0f) / 1000.0);
             if (s["aimAt"] != null) { AimAtEntity(s); yield return 0.25; }   // after the spawn: look at the nearest creature
 

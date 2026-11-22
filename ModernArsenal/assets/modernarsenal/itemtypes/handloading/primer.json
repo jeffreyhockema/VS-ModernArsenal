@@ -23,9 +23,9 @@
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.009,
+				"x": 0.011,
 				"y": -0.23,
-				"z": -0.018
+				"z": -0.024
 			},
 			"rotation": {
 				"x": 0,
@@ -40,7 +40,7 @@
 			"shelf": {
 				"size": {
 					"width": 2,
-					"height": 2,
+					"height": 1,
 					"length": 2
 				}
 			}
@@ -76,17 +76,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.496,
-			"y": 0.416,
-			"z": 0.509
+			"x": 0.495,
+			"y": 0.401,
+			"z": 0.512
 		},
-		"scale": 10.79
+		"scale": 12.337
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.532,
-			"y": -0.387,
-			"z": -0.368
+			"x": -0.524,
+			"y": -0.368,
+			"z": -0.365
 		},
 		"rotation": {
 			"x": 146.76,
@@ -94,11 +94,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.496,
-			"y": 0.416,
-			"z": 0.509
+			"x": 0.495,
+			"y": 0.401,
+			"z": 0.512
 		},
-		"scale": 1.176
+		"scale": 1.194
 	},
 	"groundTransform": {
 		"translation": {
@@ -112,24 +112,21 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.496,
+			"x": 0.495,
 			"y": 0.375,
-			"z": 0.509
+			"z": 0.512
 		},
-		"scale": 6.122
+		"scale": 6.218
 	},
 	"textures": {
-		"steel-worn": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
-		},
-		"copper": {
-			"base": "modernarsenal:item/gun/mat/copper"
+		"aluminum": {
+			"base": "modernarsenal:item/gun/mat/aluminum"
 		},
 		"brass": {
 			"base": "modernarsenal:item/gun/mat/brass"
 		},
-		"gunmetal": {
-			"base": "modernarsenal:item/gun/mat/gunmetal"
+		"copper": {
+			"base": "modernarsenal:item/gun/mat/copper"
 		}
 	}
 }

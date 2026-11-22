@@ -178,21 +178,21 @@ function run() {
   const reloadRows = Object.entries(HL.RELOAD).map(([k, r]) => {
     const cal = k.split('-')[0];
     const what = k === '12ga-slug' ? item(r.ammo, '12 gauge slugs') : k === '12ga' ? item(r.ammo, '12 gauge buckshot') : item(r.ammo, calName[cal] + ' rounds');
-    return `<strong>${what}</strong>: ${r.cases} ${casingLink(cal)}, ${r.out} primers, ${r.powder} blasting powder, ${r.lead} lead ingot${r.lead > 1 ? 's' : ''}${r.wad ? ', ' + r.wad + ' flax fibres' : ''} = ${r.out} rounds`;
+    return `<strong>${what}</strong>: ${r.cases} ${casingLink(cal)}, ${r.out} primers, ${r.powder} blasting powder, ${r.lead} lead ingot${r.lead > 1 ? 's' : ''}${r.wad ? ', ' + r.wad + ' flax fibers' : ''} = ${r.out} rounds`;
   });
   addPage('17-modernarsenal-handloading.json', 'modernarsenal-handloading', 'handloading', T(12, 'Handloading'),
     H('Why reload') +
     P('A fresh batch of cartridges needs a brass or copper ingot for the cases. Every shot leaves an empty case behind, and with a press, a mould and a few primers you can load it again. Powder and lead are still spent per round, so reloading is cheaper than new ammunition but never free.') +
     H('Spent cases') +
-    P('Every gun except the RPG-7 ejects a case per shot: ', join(Object.keys(HL.RELOAD).filter((k) => !k.includes('-')).map(casingLink)), '. The server recovers most of them (by default 80 %; the rest are lost or split). By default they go straight into your bags, then your hotbar, and are dropped at your feet when both are full. Servers can instead drop them on the ground next to you, or switch recovery off. Special rounds (AP, HP, incendiary, slug) leave the same case as the standard round. Ruin loot vessels sometimes hold a handful of old brass, and traders buy spent cases for a little money.') +
+    P('Every gun except the RPG-7 ejects a case per shot: ', join(Object.keys(HL.RELOAD).filter((k) => !k.includes('-')).map(casingLink)), '. The server recovers most of them (by default 80%; the rest are lost or split). By default they go straight into your bags, then your hotbar, and are dropped at your feet when both are full. Servers can instead drop them on the ground next to you, or switch recovery off. Special rounds (AP, HP, incendiary, slug) leave the same case as the standard round. Ruin loot vessels sometimes hold a handful of old brass, and traders buy spent cases for a little money.') +
     H('Tools') +
     P(item('reloadingpress', 'Reloading Press'), ': three iron (or steel) ingots, a firing mechanism and three planks. ', item('bulletmould', 'Bullet Mould'), ': two copper, brass or iron ingots and two sticks. Both are tools: every reloading recipe wears them by one point, and they stay in the grid.') +
     H('Components') +
     P(item('primingcompound', 'Priming compound'), ': cinnabar ore, saltpeter and sulfur powder make ', String(HL.COMPONENTS.primingcompound.yield), '. Without cinnabar, two saltpeter, two sulfur powder and charcoal make ', String(HL.COMPONENTS.primingcompound.altYield), '.' + BR +
       item('primer', 'Primers'), ': one copper or brass metal bit (a chisel splits an ingot into 20 bits) and one priming compound make ', String(HL.COMPONENTS.primer.yield), '. Every reloaded round needs one primer, shotgun shells too.' + BR +
-      'Powder is ', vanilla('blastingpowder', 'blasting powder'), ', the bullets and shot are cast from ', vanilla('ingot-lead', 'lead ingots'), ', and shotgun shells take ', vanilla('flaxfibers', 'flax fibres'), ' as the wad.') +
+      'Powder is ', vanilla('blastingpowder', 'blasting powder'), ', the bullets and shot are cast from ', vanilla('ingot-lead', 'lead ingots'), ', and shotgun shells take ', vanilla('flaxfibers', 'flax fibers'), ' as the wad.') +
     H('Recipes') +
-    P('Lay out the cases, primers, powder and lead with the press and the mould in the crafting grid. About one case in ten splits and is thrown away, so the batch gives 90 % of the cases as rounds:' + BR + reloadRows.join(BR)) +
+    P('Lay out the cases, primers, powder and lead with the press and the mould in the crafting grid. About one case in ten splits and is thrown away, so the batch gives 90% of the cases as rounds:' + BR + reloadRows.join(BR)) +
     P('Reloads are standard rounds (FMJ, buckshot) and slugs. AP, hollow point and incendiary rounds still need their own recipes.'));
 
   // ---------------- retitled pages owned by other generators (numbering only)

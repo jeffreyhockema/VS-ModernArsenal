@@ -141,12 +141,12 @@ The gun remembers the selected type. **N** selects the next type you carry for t
 
 ## Handloading (reloading spent cases)
 
-Every shot (except the RPG-7) leaves a spent case. The server recovers it with an 80 % chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber's standard round. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little.
+Every shot (except the RPG-7) leaves a spent case. The server recovers it with an 80% chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber's standard round. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little.
 
 - **Reloading Press** (3 iron or steel ingots + a firing mechanism + 3 planks) and **Bullet Mould** (2 copper, brass or iron ingots + 2 sticks): tools, worn by one point per reload.
 - **Priming Compound**: cinnabar ore + saltpeter + sulfur powder = 4 (without cinnabar: 2 saltpeter + 2 sulfur powder + charcoal = 2).
 - **Primers**: a copper or brass metal bit (chisel + ingot = 20 bits) + priming compound = 16. One per round.
-- **Reloads** (grid, press and mould as tools), 90 % of the cases come back as rounds:
+- **Reloads** (grid, press and mould as tools), 90% of the cases come back as rounds:
 
 | Round | Cases | Primers | Blasting powder | Lead ingots | Other | Rounds |
 |---|---|---|---|---|---|---|
@@ -156,8 +156,8 @@ Every shot (except the RPG-7) leaves a spent case. The server recovers it with a
 | 5.56 / 7.62x39 | 20 | 18 | 2 | 1 | | 18 |
 | 7.62x51 | 20 | 18 | 4 | 1 | | 18 |
 | .50 BMG | 10 | 9 | 5 | 2 | | 9 |
-| 12 gauge buckshot | 10 hulls | 9 | 2 | 1 | 1 flax fibres | 9 |
-| 12 gauge slug | 10 hulls | 9 | 2 | 2 | 1 flax fibres | 9 |
+| 12 gauge buckshot | 10 hulls | 9 | 2 | 1 | 1 flax fibers | 9 |
+| 12 gauge slug | 10 hulls | 9 | 2 | 2 | 1 flax fibers | 9 |
 
 Powder and lead per round are about what a fresh batch costs: reloading saves the brass, not the powder. AP, hollow point and incendiary rounds are not reloadable.
 

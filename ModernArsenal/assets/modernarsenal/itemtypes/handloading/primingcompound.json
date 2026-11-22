@@ -23,9 +23,9 @@
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
-				"x": -0.061,
+				"x": -0.064,
 				"y": -0.23,
-				"z": -0.021
+				"z": -0.017
 			},
 			"rotation": {
 				"x": 0,
@@ -40,7 +40,7 @@
 			"shelf": {
 				"size": {
 					"width": 2,
-					"height": 1,
+					"height": 2,
 					"length": 3
 				}
 			}
@@ -76,17 +76,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.53,
-			"y": 0.398,
-			"z": 0.511
+			"x": 0.532,
+			"y": 0.411,
+			"z": 0.508
 		},
-		"scale": 12.125
+		"scale": 11.64
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.68,
-			"y": -0.449,
-			"z": -0.446
+			"x": -0.725,
+			"y": -0.492,
+			"z": -0.472
 		},
 		"rotation": {
 			"x": 146.76,
@@ -94,11 +94,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.53,
-			"y": 0.398,
-			"z": 0.511
+			"x": 0.532,
+			"y": 0.411,
+			"z": 0.508
 		},
-		"scale": 0.972
+		"scale": 0.914
 	},
 	"groundTransform": {
 		"translation": {
@@ -112,21 +112,21 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.53,
+			"x": 0.532,
 			"y": 0.375,
-			"z": 0.511
+			"z": 0.508
 		},
-		"scale": 5.063
+		"scale": 4.762
 	},
 	"textures": {
 		"wood-light": {
 			"base": "modernarsenal:item/gun/mat/wood-light"
 		},
-		"lead": {
-			"base": "modernarsenal:item/gun/mat/lead"
-		},
 		"wood-walnut": {
 			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"lead": {
+			"base": "modernarsenal:item/gun/mat/lead"
 		},
 		"brass": {
 			"base": "modernarsenal:item/gun/mat/brass"

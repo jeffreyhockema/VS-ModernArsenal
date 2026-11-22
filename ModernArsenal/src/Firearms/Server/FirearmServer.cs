@@ -234,7 +234,7 @@ namespace ModernArsenal.Firearms.Server
             if (!infinite) GunStackUtil.SetAmmo(stack, GunStackUtil.GetAmmo(stack) - 1);   // test menu: infinite ammo
             if (!infinite && props.EjectsCasings)
             {
-                try { Casings.OnShot(player, props.Caliber, origin, ent.Pos.Yaw); }   // handloading: the spent case (batched)
+                try { Casings.OnShot(player, props.Caliber, ent.Pos.Yaw); }   // handloading: the spent case (batched)
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.casing", "Casing recovery failed", e); }
             }
             GunStackUtil.SetSeq(stack, p.Seq);

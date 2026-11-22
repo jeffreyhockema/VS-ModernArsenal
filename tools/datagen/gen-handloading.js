@@ -7,7 +7,7 @@
 //
 // Balance (grounded survival): reloading saves the casing metal (one brass / copper ingot per fresh batch) but not the powder or
 // the lead: every reload recipe uses at least ~85 % of the fresh recipe's powder and lead PER ROUND, plus one primer per round and
-// wear on the press and the mould. Yield = 90 % of the cases (split / cracked necks are culled before priming, so primers = yield).
+// wear on the press and the mould. Yield = 90% of the cases (split / cracked necks are culled before priming, so primers = yield).
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -23,7 +23,7 @@ const RELOAD = {
   '762x39':    { ammo: 'ammo-762x39',    cases: 20, out: 18, powder: 2, lead: 1, pattern: 'CRX,PLM' },
   '762x51':    { ammo: 'ammo-762x51',    cases: 20, out: 18, powder: 4, lead: 1, pattern: 'CRX,PLM' },
   '50bmg':     { ammo: 'ammo-50bmg',     cases: 10, out: 9,  powder: 5, lead: 2, pattern: 'CRX,PLM' },
-  // shotgun: shot cast from lead, a flax-fibre wad between powder and shot; the slug is cast in one piece (two lead cells)
+  // shotgun: shot cast from lead, a flax-fiber wad between powder and shot; the slug is cast in one piece (two lead cells)
   '12ga':      { ammo: 'ammo-12ga',      cases: 10, out: 9,  powder: 2, lead: 1, wad: 1, pattern: 'CRX,PLM,F__' },
   '12ga-slug': { ammo: 'ammo-12ga-slug', cases: 10, out: 9,  powder: 2, lead: 2, wad: 1, pattern: 'CRX,PLM,FL_' },
 };
@@ -135,10 +135,10 @@ function run(ctx) {
   for (const cal of CASING_CALS) {
     lang[`item-casing-${cal}`] = `Spent ${CAL_NAME[cal]} Cases`;
     const r = RELOAD[cal];
-    lang[`itemdesc-casing-${cal}`] = `Empty brass from fired ${CAL_NAME[cal]} rounds. Reload ${r.cases} of them with primers, blasting powder and lead at a reloading press for ${r.out} rounds.`;
+    lang[`itemdesc-casing-${cal}`] = `Empty brass from fired ${CAL_NAME[cal]} rounds. Reload ${r.cases} of them with primers, blasting powder and lead, using a reloading press and a bullet mould, into ${r.out} rounds.`;
   }
   lang['item-hull-12ga'] = 'Spent 12 Gauge Hulls';
-  lang['itemdesc-hull-12ga'] = `Fired shotgun hulls, crimp open. Reload ${RELOAD['12ga'].cases} of them with primers, blasting powder, lead and a flax-fibre wad into ${RELOAD['12ga'].out} buckshot shells or slugs.`;
+  lang['itemdesc-hull-12ga'] = `Fired shotgun hulls, crimp open. Reload ${RELOAD['12ga'].cases} of them with primers, blasting powder, lead and a flax-fiber wad into ${RELOAD['12ga'].out} buckshot shells or slugs.`;
   lang['item-primer'] = 'Primers';
   lang['itemdesc-primer'] = `Copper percussion caps charged with priming compound; one per reloaded round, shotgun shells included. ${COMPONENTS.primer.yield} from a copper or brass metal bit and one priming compound.`;
   lang['item-primingcompound'] = 'Priming Compound';

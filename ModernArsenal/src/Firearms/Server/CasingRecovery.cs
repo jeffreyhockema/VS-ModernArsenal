@@ -13,8 +13,8 @@ namespace ModernArsenal.Firearms.Server
 {
     /// <summary>
     /// SERVER: recovers the spent case of every shot (handloading, 0.4). Config <c>CasingRecovery</c>: "inventory" (default: the case goes
-    /// into the shooter's bags, then the hotbar, else it is dropped at the feet), "ground" (dropped next to the ejection port, merged into
-    /// a nearby stack of the same cases when there is one) or "off"; <c>CasingRecoveryChance</c> (default 0.8) is the chance per shot.
+    /// into the shooter's bags, then the hotbar, else it is dropped at the feet), "ground" (lands about 2 blocks right of the shooter, where
+    /// the ejected brass flies, merged into a nearby stack of the same cases when there is one) or "off"; <c>CasingRecoveryChance</c> (default 0.8) is the chance per shot.
     /// The case item comes from the ammo item (<c>attributes.ammo.casing</c>), so every type of a caliber gives the standard case and
     /// the rocket gives none. Cases are batched per player (<see cref="CasingLedger"/>, 0.5 s): full-auto fire costs at most two
     /// inventory updates (or one dropped stack) per second instead of one per shot.
@@ -26,7 +26,7 @@ namespace ModernArsenal.Firearms.Server
 
         private readonly ICoreServerAPI sapi;
         private readonly CasingLedger ledger = new CasingLedger();
-        private readonly Dictionary<string, Vec3d> ejectAt = new Dictionary<string, Vec3d>(StringComparer.Ordinal);
+        private readonly Dictionary<string, double> yawOf = new Dictionary<string, double>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> modeOf = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, Item> caseByCaliber = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
         private long tickId;
@@ -43,14 +43,14 @@ namespace ModernArsenal.Firearms.Server
             if (tickId != 0) sapi.Event.UnregisterGameTickListener(tickId);
             tickId = 0;
             ledger.Clear();
-            ejectAt.Clear();
+            yawOf.Clear();
             modeOf.Clear();
         }
 
         private void Forget(string uid)
         {
             ledger.Drop(uid);
-            ejectAt.Remove(uid);
+            yawOf.Remove(uid);
             modeOf.Remove(uid);
         }
 
@@ -67,7 +67,7 @@ namespace ModernArsenal.Firearms.Server
         }
 
         /// <summary>Called by <see cref="FirearmServer"/> once per round actually fired (not with the test menu's infinite ammo).</summary>
-        public void OnShot(IServerPlayer player, string caliber, Vec3d eye, double yaw)
+        public void OnShot(IServerPlayer player, string caliber, double yaw)
         {
             ArsenalConfig cfg = ArsenalConfig.Current;
             string mode = CasingRules.NormalizeMode(cfg.CasingRecovery);
@@ -78,9 +78,7 @@ namespace ModernArsenal.Firearms.Server
             string uid = player.PlayerUID;
             ledger.Add(uid, item.Code.ToString(), 1, sapi.World.ElapsedMilliseconds);
             modeOf[uid] = mode;
-            // ejection port: right of the eye, a little forward and below (where the client's casing particle starts)
-            Vec3d r = AimMath.Right(yaw);
-            ejectAt[uid] = new Vec3d(eye.X + r.X * 0.3 - Math.Sin(yaw) * 0.25, eye.Y - 0.3, eye.Z + r.Z * 0.3 - Math.Cos(yaw) * 0.25);
+            yawOf[uid] = yaw;   // ground mode: the brass flies out to the right of the direction the shooter faced
         }
 
         private void OnTick(float dt)
@@ -92,9 +90,7 @@ namespace ModernArsenal.Firearms.Server
                 Item item = sapi.World.GetItem(new AssetLocation(b.Code));
                 if (player?.Entity == null || !player.Entity.Alive || player.ConnectionState != EnumClientState.Playing || item == null) continue;   // the brass is lost
                 modeOf.TryGetValue(b.Owner, out string mode);
-                ejectAt.TryGetValue(b.Owner, out Vec3d at);
-                at ??= player.Entity.Pos.XYZ.Add(0, 1, 0);
-                if (mode == CasingRules.ModeGround) DropMerged(item, b.Count, at, player.Entity.Pos.Yaw);
+                if (mode == CasingRules.ModeGround) DropMerged(item, b.Count, player.Entity.Pos.XYZ, yawOf.TryGetValue(b.Owner, out double yaw) ? yaw : player.Entity.Pos.Yaw);
                 else
                 {
                     int left = GiveToInventory(player, item, b.Count);
@@ -132,10 +128,17 @@ namespace ModernArsenal.Firearms.Server
             return src.Empty ? 0 : src.StackSize;
         }
 
-        /// <summary>Ground mode: adds the cases to a nearby dropped stack of the same item when one has room, else spawns one stack.</summary>
-        private void DropMerged(Item item, int count, Vec3d at, double yaw)
+        /// <summary>
+        /// Ground mode: brass lands where it would after flying out of the port, to the right of the shooter and a little behind
+        /// (about 2 blocks away, outside the player's own pickup range). Tops up a dropped stack of the same cases there when one has
+        /// room, else spawns one stack.
+        /// </summary>
+        private void DropMerged(Item item, int count, Vec3d feet, double yaw)
         {
             int max = Math.Max(1, item.MaxStackSize);
+            Vec3d r = AimMath.Right(yaw);
+            double fx = -Math.Sin(yaw), fz = -Math.Cos(yaw), dist = 1.8 + sapi.World.Rand.NextDouble() * 0.7;
+            var at = new Vec3d(feet.X + r.X * dist - fx * 0.5, feet.Y + 0.5, feet.Z + r.Z * dist - fz * 0.5);
             foreach (Entity e in sapi.World.GetEntitiesAround(at, (float)MergeRadius, 2.5f, x => x is EntityItem ei && ei.Alive && ei.Itemstack?.Collectible == item && ei.Itemstack.StackSize < max))
             {
                 if (count <= 0) break;
@@ -146,8 +149,7 @@ namespace ModernArsenal.Firearms.Server
                 count -= add;
             }
             if (count <= 0) return;
-            Vec3d r = AimMath.Right(yaw);
-            var vel = new Vec3d(r.X * 0.12, 0.08, r.Z * 0.12);
+            var vel = new Vec3d(r.X * 0.03, 0.02, r.Z * 0.03);
             while (count > 0)
             {
                 int n = Math.Min(count, max);
