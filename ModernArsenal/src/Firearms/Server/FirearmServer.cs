@@ -126,6 +126,7 @@ namespace ModernArsenal.Firearms.Server
         private void HandleFire(IServerPlayer player, FirePacket p)
         {
             if (player?.Entity == null || !player.Entity.Alive || p == null) return;
+            if (player.ConnectionState != EnumClientState.Playing) return;   // v06-reliability: a joining player's entity is not wired up yet
             if (player.WorldData?.CurrentGameMode == EnumGameMode.Spectator) return;
             if (p.HotbarSlot != player.InventoryManager.ActiveHotbarSlotNumber) return; // stale packet from a previous slot
             if (!TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
@@ -449,7 +450,9 @@ namespace ModernArsenal.Firearms.Server
         private void HandleAction(IServerPlayer player, GunActionPacket p)
         {
             if (player?.Entity == null || p == null) return;
+            if (player.ConnectionState != EnumClientState.Playing) return;   // v06-reliability: no state / animation work for a player that is still joining
             ShooterState st = StateOf(player);
+            if (!st.AllowAction(sapi.World.ElapsedMilliseconds)) return;   // v06-reliability: flood guard (see ShooterState.AllowAction)
             bool sameSlot = p.HotbarSlot == player.InventoryManager.ActiveHotbarSlotNumber;
 
             if (p.Action == (int)GunAction.Ads)

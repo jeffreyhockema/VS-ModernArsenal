@@ -61,6 +61,19 @@ namespace ModernArsenal.Firearms.Server
 
         public bool Busy => Reloading || Unjamming;
 
+        // v06-reliability: GunActionPacket flood guard. Honest clients send a few per second at most (ADS edges, reload, fire mode);
+        // a modified client could spam ADS / CycleAmmo / FireMode and force a pose update or a slot sync per packet.
+        public const int MaxActionsPerSecond = 40;
+        private long actionWindowMs;
+        private int actionCount;
+
+        /// <summary>True when this action packet is within the per-second budget (fixed one-second window).</summary>
+        public bool AllowAction(long nowMs)
+        {
+            if (nowMs - actionWindowMs >= 1000) { actionWindowMs = nowMs; actionCount = 0; }
+            return ++actionCount <= MaxActionsPerSecond;
+        }
+
         /// <summary>Refills credit and tries to spend one shot.</summary>
         public bool TryConsumeShot(long nowMs, double intervalSec)
         {
