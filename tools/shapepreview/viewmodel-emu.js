@@ -270,4 +270,4 @@ if (require.main === module) {
   else if (args[0] === 'attsheet') console.log(attSheet());
   else for (const id of (args.length ? args : ['m4a1', 'ak47', 'mp5', 'm1911', 'r870', 'm40a3', 'm249', 'rpg7'])) console.log(gunSheet(id, atts));
 }
-module.exports = { gunSetup, evaluate, fxPoint, sampleTrack, normTrack, CFG };
+module.exports = { gunSetup, evaluate, fxPoint, sampleTrack, normTrack, CFG, drawTile };

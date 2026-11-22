@@ -26,3 +26,20 @@
 - Reload (all 3 pistols, strips in `%TEMP%\ma-grenade-hands\shots4`) and m1911 inspect still read fine; the magazine cup hand is slimmer.
 - Validators (validate-json, refs, completeness, lang-coverage, check-guide-links) pass; dotnet test 68/68.
 - Remaining limits: small brown glove-palm leather patches still show where the thumb and the right hand meet (art texture, not a skin gap; hiding them needs a model/texture change). The grip is a plausible thumbs-forward wrap but not a hand-modelled isosceles pose. The forearms at ADS are still fairly wide.
+
+## Pistol pass 3 (two-handed grip rebuilt)
+Problem (user + lead review of pass 2): at ADS two wide dark forearm blocks formed a "V", the hands were shapeless blobs at the bottom of the grip, brown palm leather poked out near the thumbs and the grip was hidden by forearms.
+
+Root causes found (offline emulator, `ARMS_DEBUG=1` colours each bone):
+- Pass 2's `handScale` shrank the hand about the WRIST while the anchors were still derived for a full-size hand, so the shrunken hand stopped short of the grip (fingers no longer reached round the front strap, palm floated off the panel).
+- The pistol arms used the rifle shoulders and elbow poles: elbows far out to the sides, bent ~100 degrees, forearms crossing the screen at shallow angles (the "V"); the big dark blocks were the forearms' glove gauntlets, not the hands.
+- Both hands sat beside the grip with their backs facing straight sideways, so from behind the backstrap showed as a bare black column between two slabs.
+- The tan glove-palm texture was on every face of the thumb and on the whole palm face, so it showed whenever a thumb or palm edge was seen edge-on.
+
+Changes:
+- `derive-anchors.js`: hand-scale aware (every hand-local distance x the category's `handScale`); pistol grips now come from one shared `PISTOL` spec (palm on the grip PANEL, not the frame; `yaw`/`pitch` knobs that swing the hand about the knuckles). Firing hand yaw -25 (palm wraps round behind the backstrap, web high under the slide) and pitch +28 (wrist lower, forearm runs down out of the sight picture); support hand higher on the grip (thumb along the frame under the slide), yaw +30 (its padded back turns towards the camera), pitch +28. Non-pistol anchors are byte-identical (checked).
+- `arms.categories.pistol` (`viewmodel.json`): `handScale` 0.85 (was 0.7), new `armScale` 0.58 (girth of the upper arm / forearm, separate from the hand), shoulders `[+-0.26, -0.5, -0.02]` and poles `[+-0.7, -1, 0]`: near-straight arms, elbows down, forearms converge as a narrow "A". Pistol hip pose raised (`pos` y -0.035 -> 0): with the lower wrists the hands sat behind the hotbar at hip (deagle almost completely).
+- `ArmsConfig.cs` / `ArmsRig.cs`: `VmArmsCat.ArmScale` (`armScale`, defaults to `handScale`) used for the upper arm and forearm girth. Unit test `ArmsConfigTests`.
+- `gen-arms.js`: thumb and finger segments charcoal (tan only on the tip pads); the palm's tan is now an inset `palmpad` element instead of the whole palm face, so palm edges read charcoal (added last, so existing UVs are unchanged).
+- `texgen/arms.js`: glove cuff darker (56 -> 45) and back-of-hand pad lighter (84 -> 96) so the backs of the hands separate from the wrist cuffs and the black gun.
+- Emulator kept in step (`arms-emu.js` handScale/armScale, `ARMS_DEBUG=1|palm` debug colours; `viewmodel-emu.js` exports `drawTile`).

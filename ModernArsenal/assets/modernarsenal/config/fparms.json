@@ -571,6 +571,12 @@
    "bone": "thumb2",
    "tint": "none",
    "variant": "all"
+  },
+  {
+   "name": "hand_palmpad",
+   "bone": "hand",
+   "tint": "none",
+   "variant": "all"
   }
  ]
 }

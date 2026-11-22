@@ -100,28 +100,37 @@ box('fore', 'tab', [8.05, -0.36, 1.06], [8.55, 0.36, 1.16], 'knuckle');
 
 // ------------------------------------------------------------------ hand (x 0 = wrist, ~3.3 = knuckles)
 box('hand', 'wrist', [-0.6, -0.55, -1.03], [0.5, 0.53, 0.99], 'glove-cuff');
-box('hand', 'palm', [-0.15, -0.44, -1.25], [3.35, 0.42, 1.2], { all: 'glove', down: 'glove-palm' });
+box('hand', 'palm', [-0.15, -0.44, -1.25], [3.35, 0.42, 1.2], 'glove');
 box('hand', 'backpad', [0.5, 0.42, -1.0], [2.4, 0.53, 0.95], 'glove-pad');
 box('hand', 'knuckles', [2.55, 0.42, -1.2], [3.3, 0.64, 1.14], 'knuckle');
 box('hand', 'thenar', [0.05, -0.6, -1.52], [2.0, 0.22, -0.98], { all: 'glove', down: 'glove-palm' });
 box('hand', 'heel', [0.05, -0.57, 0.82], [1.7, 0.18, 1.28], { all: 'glove', down: 'glove-palm' });
 
 // ------------------------------------------------------------------ fingers (each segment from its own joint)
-const PALM = { all: 'glove', down: 'glove-palm' };
+// charcoal all round with a tan pad on the tip: wrapped round a grip the finger fronts are only ever seen as thin edges, where
+// tan read as stray leather patches
+const PALM = 'glove';
 for (const [fn, F] of Object.entries(FINGERS)) {
   for (let s = 0; s < 3; s++) {
     const len = F.seg[s], w = F.w - 0.035 * s, h = F.h - 0.04 * s;
     box(fn + (s + 1), 'seg', [-0.14, -h / 2, -w / 2], [len + (s < 2 ? 0.08 : 0), h / 2, w / 2], PALM);
     if (s === 0) box(fn + '1', 'pad', [0.22, h / 2, -w / 2 + 0.06], [Math.min(1.05, len - 0.15), h / 2 + 0.1, w / 2 - 0.06], 'knuckle');
-    if (s === 2) box(fn + '3', 'tip', [len - 0.3, -h / 2 - 0.05, -w / 2 + 0.04], [len - 0.02, h / 2 - 0.12, w / 2 - 0.04], 'glove-palm');
+    if (s === 2) box(fn + '3', 'tip', [len - 0.3, -h / 2 - 0.05, -w / 2 + 0.04], [len - 0.02, h / 2 - 0.12, w / 2 - 0.04], { all: 'knuckle', down: 'glove-palm' });
   }
 }
+// thumb: charcoal all round (it lies along the frame of a pistol / the receiver in plain view; tan leather there read as stray
+// patches), tan only on the pad of the tip
 for (let s = 0; s < 2; s++) {
   const len = THUMB.seg[s], w = THUMB.w - 0.05 * s, h = THUMB.h - 0.05 * s;
-  box('thumb' + (s + 1), 'seg', [-0.2, -h / 2, -w / 2], [len + (s < 1 ? 0.08 : 0), h / 2, w / 2], PALM);
-  if (s === 1) box('thumb2', 'tip', [len - 0.32, -h / 2 - 0.05, -w / 2 + 0.05], [len - 0.02, h / 2 - 0.12, w / 2 - 0.05], 'glove-palm');
+  box('thumb' + (s + 1), 'seg', [-0.2, -h / 2, -w / 2], [len + (s < 1 ? 0.08 : 0), h / 2, w / 2], 'glove');
+  if (s === 1) box('thumb2', 'tip', [len - 0.32, -h / 2 - 0.05, -w / 2 + 0.05], [len - 0.02, h / 2 - 0.12, w / 2 - 0.05], { all: 'knuckle', down: 'glove-palm' });
   else box('thumb1', 'pad', [0.25, h / 2, -w / 2 + 0.08], [1.1, h / 2 + 0.1, w / 2 - 0.08], 'knuckle');
 }
+
+// (added last so the UVs of every element above stay as they were)
+// tan leather palm panel, inset from the edges: seen edge-on (pistol grip from behind, a hand beside a handguard) the palm reads
+// charcoal instead of showing a stray tan strip
+box('hand', 'palmpad', [0.25, -0.5, -0.95], [3.15, -0.38, 0.95], 'glove-palm');
 
 // ------------------------------------------------------------------ write
 const shape = {
