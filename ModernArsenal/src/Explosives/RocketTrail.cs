@@ -44,11 +44,12 @@ namespace ModernArsenal.Explosives
     /// behaviour moved Pos for this frame in the Before stage), so it reads the exact position and orientation the shape is drawn
     /// with: the nozzle point is the drawn tail. Smoke puffs are laid at a fixed spacing along the nozzle's path since the previous
     /// frame (same density at any frame rate and speed), the flame sits on the nozzle and inherits the rocket's speed so it stays
-    /// attached between particle ticks.
+    /// attached between particle ticks. Note: the engine multiplies a particle's LifeLength by 5 (ParticlePoolQuads), so 0.016 is
+    /// ~80 ms and the smoke's 0.9 is ~4.5 s.
     /// </summary>
     internal sealed class RocketTrail : IRenderer
     {
-        private const double Spacing = 0.28;        // blocks between smoke puffs (~115 puffs/s at 32 b/s)
+        private const double Spacing = 0.3;         // blocks between smoke puffs (~107 puffs/s at 32 b/s)
         private const int MaxPuffsPerFrame = 12;    // a long hitch never spawns a burst
         private const double MaxGap = 6.0;          // larger jumps (teleport, first sync) restart the trail
 
@@ -68,16 +69,16 @@ namespace ModernArsenal.Explosives
             this.rocket = rocket;
             smoke = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(140, 205, 205, 205),
                 new Vec3d(), new Vec3d(), new Vec3f(-0.08f, 0.04f, -0.08f), new Vec3f(0.16f, 0.2f, 0.16f),
-                1.5f, -0.01f, 0.3f, 0.65f, EnumParticleModel.Quad)
+                0.9f, -0.01f, 0.9f, 1.4f, EnumParticleModel.Quad)
             {
-                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 1.9f),
+                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 2.6f),
                 OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -140f),
                 ShouldDieInLiquid = true,
                 WithTerrainCollision = false
             };
             flame = new SimpleParticleProperties(2, 3, ColorUtil.ToRgba(255, 255, 180, 70),
                 new Vec3d(), new Vec3d(), new Vec3f(), new Vec3f(),
-                0.07f, 0f, 0.22f, 0.36f, EnumParticleModel.Quad)
+                0.016f, 0f, 0.55f, 0.85f, EnumParticleModel.Quad)
             {
                 VertexFlags = 255,
                 SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -0.5f),
@@ -86,7 +87,7 @@ namespace ModernArsenal.Explosives
             };
             glow = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(255, 255, 240, 200),
                 new Vec3d(), new Vec3d(), new Vec3f(), new Vec3f(),
-                0.04f, 0f, 0.12f, 0.16f, EnumParticleModel.Quad)
+                0.01f, 0f, 0.4f, 0.5f, EnumParticleModel.Quad)
             {
                 VertexFlags = 255,
                 ShouldDieInLiquid = true,
@@ -132,7 +133,7 @@ namespace ModernArsenal.Explosives
             float vx = (float)(dx * speed), vy = (float)(dy * speed), vz = (float)(dz * speed);
             flame.MinPos.Set(nozzle.X - 0.03, nozzle.Y - 0.03, nozzle.Z - 0.03);
             flame.AddPos.Set(0.06, 0.06, 0.06);
-            flame.MinVelocity.Set(vx * 0.8f - 0.2f, vy * 0.8f - 0.2f, vz * 0.8f - 0.2f);
+            flame.MinVelocity.Set(vx * 0.85f - 0.2f, vy * 0.85f - 0.2f, vz * 0.85f - 0.2f);
             flame.AddVelocity.Set(0.4f, 0.4f, 0.4f);
             capi.World.SpawnParticles(flame);
             glow.MinPos.Set(nozzle.X, nozzle.Y, nozzle.Z);
