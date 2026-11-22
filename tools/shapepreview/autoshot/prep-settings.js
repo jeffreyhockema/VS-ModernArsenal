@@ -32,6 +32,7 @@ for (const k of ['soundLevel', 'musicLevel', 'entitySoundLevel', 'ambientSoundLe
 // v06-reliability (tools/mp): a second test identity on a server that does not verify logins; a custom window size.
 if (process.env.MA_PLAYERNAME) { j.stringSettings = j.stringSettings || {}; j.stringSettings.playername = process.env.MA_PLAYERNAME; changed.push('stringSettings.playername'); }
 if (process.env.MA_PLAYERUID) { j.stringSettings = j.stringSettings || {}; j.stringSettings.playeruid = process.env.MA_PLAYERUID; changed.push('stringSettings.playeruid'); }
+if (process.env.MA_PLAYERNAME) set('boolSettings', 'disableModSafetyCheck', true);   // offline test client: do not wait for the (unreachable) blocked-mods list of the mod db
 if (process.env.MA_WINDOW) { const [ww, wh] = process.env.MA_WINDOW.split('x').map(n => parseInt(n, 10)); set('intSettings', 'screenWidth', ww); set('intSettings', 'screenHeight', wh); }
 if (process.env.MA_LANG) { j.stringSettings = j.stringSettings || {}; j.stringSettings.language = process.env.MA_LANG; changed.push('stringSettings.language'); }   // e.g. MA_LANG=de: check the translated dialogs
 set('boolSettings', 'hideFpHands', false);

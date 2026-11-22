@@ -111,6 +111,7 @@ namespace ModernArsenal.Debug.Client
             if (now > deadline) { Log("watchdog timeout"); Finish("timeout"); return; }
             var plr = capi.World?.Player;
             if (plr?.Entity == null || Game == null || !Game.BlocksReceivedAndLoaded) return;
+            if (list["mp"] is JObject mpHop && mpHop["hop"] != null && capi.IsSinglePlayer) { MpHopOnce((string)mpHop["hop"]); return; }   // v06-reliability: join the test server (AutoShotRunner.Mp.cs)
             if (startAt < 0)
             {
                 startAt = now + J(list, "startDelay", 10f);

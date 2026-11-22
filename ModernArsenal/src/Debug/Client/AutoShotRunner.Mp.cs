@@ -27,6 +27,40 @@ namespace ModernArsenal.Debug.Client
         private readonly List<string> mpLines = new List<string>();
         private bool mpWaitOk;
 
+        private static bool hopStarted;
+
+        /// <summary>
+        /// Joins the dedicated test server from a client that was started with --openWorld (a tiny singleplayer world). Why not --connect: a
+        /// second client started with --connect does not start at all, it forwards the address through a machine-wide named pipe to the
+        /// client that is already running (UriHandler "SingleInstanceVintageStoryWithUriScheme") and exits; that would also hijack the
+        /// user's own game. --openWorld has no such forwarding. The runner leaves the world the vanilla way (exitToMainMenu, handled by
+        /// GuiScreenRunningGame between frames) and asks the ScreenManager to connect once the main menu is back; the new game session
+        /// loads this mod again with the same shot list, now on a multiplayer connection, and plays the "mp" script.
+        /// </summary>
+        private void MpHopOnce(string host)
+        {
+            if (hopStarted) return;
+            hopStarted = true;
+            Log("hop: leaving the singleplayer world to join " + host);
+            Vintagestory.Client.ScreenManager sm = Vintagestory.Client.ClientProgram.screenManager;
+            Game.exitToMainMenu = true;
+            finished = true;   // this runner is done; its log must be released for the runner of the multiplayer session (same file)
+            try { log?.Flush(); log?.Dispose(); log = null; } catch (Exception) { }
+            Game.exitReason = "mp test: joining " + host;
+            var screenField = typeof(Vintagestory.Client.ScreenManager).GetField("CurrentScreen", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                // wait for the main menu (the singleplayer server shuts down first), then connect on the main thread
+                for (int i = 0; i < 600; i++)
+                {
+                    await System.Threading.Tasks.Task.Delay(100);
+                    if (screenField?.GetValue(sm)?.GetType().Name == "GuiScreenMainRight") break;
+                }
+                await System.Threading.Tasks.Task.Delay(1500);
+                Vintagestory.Client.ScreenManager.EnqueueMainThreadTask(() => sm.ConnectToMultiplayer(host, null));
+            });
+        }
+
         private void MpCheck(string what, bool ok, string detail = null)
         {
             if (ok) mpPass++; else mpFail++;
@@ -72,7 +106,7 @@ namespace ModernArsenal.Debug.Client
         private IPlayer MpPeer()
         {
             string me = capi.World.Player.PlayerUID;
-            foreach (IPlayer p in capi.World.AllOnlinePlayers) if (p.PlayerUID != me && p.Entity != null && p.PlayerName == mpPeerName) return p;
+            foreach (IPlayer p in capi.World.AllOnlinePlayers) if (p.PlayerUID != me && p.Entity != null && p.PlayerName == "Ma" + mpPeerName) return p;
             return null;
         }
 
@@ -100,11 +134,11 @@ namespace ModernArsenal.Debug.Client
         {
             try
             {
-                HotKey hk = capi.Input.HotKeys[FirearmClient.HotkeyReload];
-                hk.Handler?.Invoke(hk.CurrentMapping);
-                Log("  reload key");
+                var m = typeof(FirearmClient).GetMethod("TryStartReload", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                m.Invoke(FirearmClient.Instance, new object[] { capi.ElapsedMilliseconds });
+                Log("  reload started (TryStartReload, the end of the R hotkey path)");
             }
-            catch (Exception e) { Log("  reload key failed: " + e.Message); }
+            catch (Exception e) { Log("  reload failed: " + e.Message); }
         }
 
         private IEnumerable<object> MpPulseFire(double seconds)
@@ -115,6 +149,24 @@ namespace ModernArsenal.Debug.Client
             VmDebug.Lmb = false;
             yield return 0.15;
             VmDebug.Lmb = null;
+        }
+
+        /// <summary>One frame of trigger = one round (auto or semi), so a PvP exchange costs about 6 of the 15 health points.</summary>
+        private IEnumerable<object> MpPulseOneRound()
+        {
+            VmDebug.Lmb = true;
+            yield return null;
+            yield return null;
+            VmDebug.Lmb = false;
+            yield return 0.3;
+            VmDebug.Lmb = null;
+        }
+
+        private void MpAimUp()
+        {
+            camYaw = (float)Math.PI; camPitch = (float)(Math.PI - 0.9);   // well above the horizon: the first volley must not hit the other player (they spawn on the same block)
+            holdCam = true;
+            ApplyCamera();
         }
 
         private IEnumerable<object> MpSetup(string ammoArg)
@@ -129,13 +181,19 @@ namespace ModernArsenal.Debug.Client
             MpChat("/mashot stack modernarsenal:grenade-frag 4 1");
             yield return 1.5;
             try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select: " + e.Message); }
+            foreach (object o in MpWaitUntil(() => MpHeld()?.Collectible is ModernArsenal.Firearms.MAItemFirearm, 10)) yield return o;
+            MpCheck("holds the m4a1 after /mashot give", mpWaitOk);
             yield return 1.0;
-            MpCheck("holds the m4a1 after /mashot give", MpHeld()?.Collectible?.Code?.Path == "gun-m4a1" || HoldsGun("m4a1", 0));
+            if (mpName == "B")   // both spawn on the same block: B steps 8 blocks south
+            {
+                MpChat("/tp ~ ~ ~8");
+                yield return 3.0;
+            }
         }
 
         private IEnumerable<object> MpJoinChecks()
         {
-            foreach (object o in MpWaitUntil(() => MpPeer() != null, 60)) yield return o;
+            foreach (object o in MpWaitUntil(() => MpPeer() != null, 180)) yield return o;
             IPlayer peer = MpPeer();
             MpCheck("peer " + mpPeerName + " visible", peer != null);
             if (peer != null) MpCheck("peer in range of the m4a1", capi.World.Player.Entity.Pos.DistanceTo(peer.Entity.Pos.XYZ) < 80, "distance " + capi.World.Player.Entity.Pos.DistanceTo(peer.Entity.Pos.XYZ).ToString("0.0", CultureInfo.InvariantCulture));
@@ -192,10 +250,10 @@ namespace ModernArsenal.Debug.Client
             foreach (object o in MpBarrier("equipped")) yield return o;
 
             // ---- 1. both fire at once at the other player, ADS held
-            MpAimAtPeer(1.0);
+            MpAimUp();
             VmDebug.Rmb = true;
             yield return 1.0;
-            MpAimAtPeer(1.0);
+            MpAimUp();
             int ammo0 = MpAmmo();
             foreach (object o in MpPulseFire(0.5)) yield return o;
             yield return 0.8;
@@ -231,7 +289,7 @@ namespace ModernArsenal.Debug.Client
                     VmDebug.Rmb = true;
                     yield return 0.9;
                     MpAimAtPeer(1.1);
-                    foreach (object o in MpPulseFire(0.12)) yield return o;
+                    foreach (object o in MpPulseOneRound()) yield return o;
                     VmDebug.Rmb = null;
                 }
                 else yield return 2.2;
@@ -256,7 +314,7 @@ namespace ModernArsenal.Debug.Client
                     IPlayer p2 = MpPeer();
                     if (p2?.Entity != null)   // look away from the other player, a little upwards
                     {
-                        MpAimAtPeer(1.0);
+                        MpAimUp();
                         camYaw += (float)Math.PI; camPitch = (float)(Math.PI - 0.35); ApplyCamera();
                     }
                     int before = CountGrenades();
@@ -363,11 +421,11 @@ namespace ModernArsenal.Debug.Client
             yield return 1.5;
             MpCheck("fuzz: still connected after the malformed packets", capi.World.Player?.Entity != null && capi.World.Player.Entity.Alive);
             // a normal shot still works
-            MpAimAtPeer(1.0);
+            MpAimUp();
             VmDebug.Rmb = true;
             yield return 1.0;
             int a0 = MpAmmo();
-            foreach (object o in MpPulseFire(0.12)) yield return o;
+            foreach (object o in MpPulseFire(0.3)) yield return o;
             yield return 0.8;
             VmDebug.Rmb = null;
             MpCheck("fuzz: a normal shot still works afterwards (" + a0 + " -> " + MpAmmo() + ")", MpAmmo() < a0 || a0 <= 0);
@@ -389,11 +447,11 @@ namespace ModernArsenal.Debug.Client
             yield return 0.4;
             foreach (object o in MpWaitUntil(() => MpAmmo() >= 30, 12)) yield return o;
             MpCheck("relog: reload completes (ammo " + MpAmmo() + ")", mpWaitOk);
-            MpAimAtPeer(1.0);
+            MpAimUp();
             VmDebug.Rmb = true;
             yield return 1.0;
             int a0 = MpAmmo();
-            foreach (object o in MpPulseFire(0.12)) yield return o;
+            foreach (object o in MpPulseFire(0.3)) yield return o;
             yield return 0.8;
             VmDebug.Rmb = null;
             MpCheck("relog: fire works (" + a0 + " -> " + MpAmmo() + ")", MpAmmo() < a0);

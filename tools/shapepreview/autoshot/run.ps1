@@ -24,9 +24,9 @@ param(
     [switch]$Cleanup,
     [string[]]$ExtraMods = @(),   # other mods' zips to load next to the dev zip (copied into the scratch Mods folder; the originals are only read)
     [string]$PlayStyle = "",   # a new world only: the playstyle it is created with (e.g. surviveandbuild = real terrain, survival)
-    # v06-reliability (tools/mp): join a dedicated server instead of opening a world. -PlayerName / -PlayerUid rewrite the scratch settings copy so two
-    # clients can join one server that does not verify logins (VerifyPlayerAuth false); -Window "WxH" sets the window size.
-    [string]$Connect = "",
+    # v06-reliability (tools/mp): -PlayerName / -PlayerUid rewrite the scratch settings copy so two clients can join one server that does not
+    # verify logins (VerifyPlayerAuth false); -Window "WxH" sets the window size. The client still starts with --openWorld (never --connect: that
+    # forwards to an already running client, see AutoShotRunner.Mp.cs MpHopOnce); the shot list "mp.hop" makes it join the server from inside.
     [string]$PlayerName = "",
     [string]$PlayerUid = "",
     [string]$Window = ""
@@ -101,14 +101,13 @@ $env:MA_AUTOSHOT = (Resolve-Path $ShotList).Path
 $exe = Join-Path $VintageStoryPath "Vintagestory.exe"
 $vsArgs = @("--dataPath", "`"$DataPath`"", "--openWorld", $World)
 if ($PlayStyle) { $vsArgs += @("-p", $PlayStyle) }
-if ($Connect) { $vsArgs = @("--dataPath", "`"$DataPath`"", "--connect", $Connect) }   # v06-reliability: multiplayer test client
-# v06-reliability: a test client with another playeruid fails the online session check ("Bad" = login screen = a crash with --connect), so the
-# auth server (https://auth3.vintagestory.at) is made unreachable for THIS process only: the client then starts "offline", which is enough
+# v06-reliability: a test client with another playeruid fails the online session check ("Bad" = login screen, the client never reaches the world), so
+# the auth server (https://auth3.vintagestory.at) is made unreachable for THIS process only: the client then starts "offline", which is enough
 # to join a server with VerifyPlayerAuth false. (.NET honours HTTPS_PROXY; connections to the local server are not proxied.)
-if ($Connect) { $env:HTTPS_PROXY = "http://127.0.0.1:9"; $env:HTTP_PROXY = "http://127.0.0.1:9"; $env:NO_PROXY = "127.0.0.1,localhost" }
+if ($PlayerUid) { $env:HTTPS_PROXY = "http://127.0.0.1:9"; $env:HTTP_PROXY = "http://127.0.0.1:9"; $env:NO_PROXY = "127.0.0.1,localhost" }
 $p = Start-Process -FilePath $exe -ArgumentList $vsArgs -PassThru -WorkingDirectory $VintageStoryPath
 Remove-Item Env:\MA_AUTOSHOT
-if ($Connect) { Remove-Item Env:\HTTPS_PROXY, Env:\HTTP_PROXY, Env:\NO_PROXY -ErrorAction SilentlyContinue }
+if ($PlayerUid) { Remove-Item Env:\HTTPS_PROXY, Env:\HTTP_PROXY, Env:\NO_PROXY -ErrorAction SilentlyContinue }
 Write-Host ("Started Vintage Story pid " + $p.Id)
 $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
 while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }

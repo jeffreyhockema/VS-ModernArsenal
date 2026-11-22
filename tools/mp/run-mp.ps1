@@ -39,6 +39,10 @@ while ($true) {
     }
 }
 $server = $null
+# Safety: two clients on one machine need distinct --openWorld starts (see AutoShotRunner.Mp.cs MpHopOnce). Any other running client is left alone,
+# but its presence makes the run slower and unreliable, so say so.
+$others = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq "Vintagestory" }
+if ($others) { Write-Host "NOTE: other Vintage Story client processes are running (left alone): $($others.Id -join ', ')" }
 function Stop-ClientByData([string]$data) {
     # only the client started with THIS scratch data path
     Get-CimInstance Win32_Process -Filter "Name like 'Vintagestory%'" | Where-Object { $_.CommandLine -like "*$data*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Write-Host "killed client pid $($_.ProcessId) ($data)" }
@@ -46,7 +50,7 @@ function Stop-ClientByData([string]$data) {
 function Start-Client([string]$tag, [string]$name, [string]$uid, [string]$list) {
     $data = Join-Path $Work $tag
     $a = @("-NoProfile", "-File", "`"$run`"", "-DataPath", "`"$data`"", "-ShotList", "`"$list`"", "-BuildTag", $BuildTag, "-TimeoutMinutes", "14",
-        "-Connect", "127.0.0.1:$Port", "-PlayerName", $name, "-PlayerUid", $uid, "-Window", "800x450", "-SkipBuild")
+        "-PlayerName", $name, "-PlayerUid", $uid, "-Window", "800x450", "-SkipBuild")
     Start-Process powershell -ArgumentList $a -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $Work "$tag-run.txt")
 }
 function Wait-Marker([string]$file, [int]$seconds) {
@@ -60,11 +64,11 @@ try {
     if ($SkipBuild) { $pack.SkipBuild = $true }
     & $run @pack
     Copy-Item (Join-Path $Work "clientA\Mods\modernarsenal_dev.zip") $srvMods -Force
-    node (Join-Path $PSScriptRoot "make-mp-shotlists.js") $Work
+    node (Join-Path $PSScriptRoot "make-mp-shotlists.js") $Work $Port
 
     # ---- server
     $save = (Join-Path $srvData "Saves\mptest.vcdbs") -replace '\\', '/'
-    $cfg = "{ VerifyPlayerAuth: false, DefaultRoleCode: 'admin', AllowPvP: true, MaxClients: 8, WorldConfig: { PlayStyle: 'creativebuilding', WorldType: 'superflat', WorldName: 'mptest', Seed: '1', SaveFileLocation: '$save' } }"
+    $cfg = "{ VerifyPlayerAuth: false, DefaultRoleCode: 'admin', AllowPvP: true, MaxClients: 8, WorldConfig: { PlayStyle: 'creativebuilding', WorldType: 'superflat', WorldName: 'mptest', Seed: '1', WorldConfiguration: { spawnRadius: '0' }, SaveFileLocation: '$save' } }"
     $psi = New-Object Diagnostics.ProcessStartInfo
     $psi.FileName = Join-Path $Game "VintagestoryServer.exe"
     $psi.Arguments = "--dataPath `"$srvData`" --addModPath `"$srvMods`" --port $Port --withconfig `"$cfg`""
