@@ -2,6 +2,29 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.4.0] - 2026-11-21
+
+Game version: Vintage Story 1.22.7. Save compatible: yes (codes only added). Server and clients must update together: **yes** (new packets for blast debris, gun events and casing recovery; `networkVersion` is `0.4.0`). **Server owners:** explosions now break soft blocks by default (see Changed).
+
+### Added
+- **Handloading**: fired rounds leave spent cases (all calibers except the rocket) that are recovered into your inventory (`CasingRecovery`: inventory, ground or off; `CasingRecoveryChance` 0.8). Craft priming compound (cinnabar, saltpeter, sulfur; a no-cinnabar fallback exists), primers, a reloading press and a bullet mould, then reload cases with primers, blasting powder and lead (about 1 in 10 cases splits). New handbook page "Handloading"; traders buy brass; ruins hold some.
+- **Material-based block destruction**: `ExplosionBlockDamage` off / material / all (default material). Soil, sand, gravel, wood, leaves and glass blow out with flying block-coloured chunks and dust; brick only at the core of an RPG blast; stone, ore and metal never. Containers, land claims and reinforced blocks are protected. `ExplosionProtectContainers`, `ExplosionBlockDropChance` (0.3), `ExplosionMaxBlocks` (220).
+- Head bursts: a heavy direct head hit (.50 BMG, point-blank slug or .50 AE, some 7.62x51 and close buckshot, explosions) bursts the head into a spray and small bits instead of dropping it whole.
+- Client option `HudTextFull` (default off) to bring back the 0.3 on-screen messages.
+
+### Changed
+- **Minimal on-screen text**: jams, empty guns, broken guns and fire modes are shown with sounds, a gun twitch, a coloured ammo counter, a warning glyph and fire-mode pips instead of messages. One short first-use hint instead of seven tips. Bench success chat lines removed.
+- **Grenades**: only the throwing hand is visible; the left hand comes in to pull the pin when you start the throw.
+- **Pistol grip**: two-handed thumbs-forward grip; the support hand now holds the gun at hip and when aiming.
+- **RPG-7**: accurate PG-7V round (warhead, motor, fins, booster). Reload shows the full rocket going in from the muzzle; the flying rocket is true size and its smoke trail and flame come from its tail.
+- **Test menu**: icons fit their boxes; guns go to the hotbar, ammo and other items to the backpack (also for `/arsenal kit`).
+- Fewer heads and limbs come off: handgun and intermediate rifle rounds never remove a head; limb sever chances lowered.
+
+### Fixed
+- Wound marks on creatures and the target dummy appeared on only about half of the hits (hits outside the model, unseen sides, undrawn faces, client culling); every hit now leaves a visible mark.
+- The rocket's trail lagged 2 to 4 blocks behind it and the flying rocket was drawn off its real position and pointed wrongly except along one axis.
+- The release pipeline reverted the 0.3.0 dropped-attachment size fix.
+
 ## [0.3.0] - 2026-11-21
 
 Game version: Vintage Story 1.22.7. Save compatible: yes (no item or block codes were removed or renamed; old stacks load). Server and clients must update together: **yes** (new network packets for gore, gun sounds and the third-person poses; `networkVersion` is `0.3.0`).
