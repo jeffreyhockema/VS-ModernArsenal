@@ -2,9 +2,11 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
-## [0.5.0] - 2026-11-21
+## [0.500.0-pre.1] - 2026-11-21
 
-Game version: Vintage Story 1.22.7. Save compatible: yes (codes only added; old ammo and once-fired cases keep their codes). Server and clients must update together: **yes** (new shot and result packets; `networkVersion` is `0.5.0`).
+**First public pre-release, for testers.** Expect bugs and balance changes, and back up your world. Versions below 0.500 were internal development builds and were never published; their entries are kept below for the record.
+
+Game version: Vintage Story 1.22.7. Server and clients must update together: **yes** (`networkVersion` is `0.500.0-pre.1`).
 
 ### Added
 - **Simulated ballistics** (`BallisticsMode` "realistic", default; "hitscan" restores instant shots): every bullet and pellet flies with its real muzzle velocity, gravity and G1/G7 drag at true 1:1 scale (validated within about 1 % against published tables), arrives after its real time of flight, and does damage from the energy it still carries (short-range damage unchanged). Muzzle velocity follows each gun's real barrel length.
