@@ -74,13 +74,27 @@ namespace ModernArsenal.Debug
             if (item != null) into.Add(new ItemStack(item, Math.Min(qty, Math.Max(1, item.MaxStackSize))));
         }
 
-        /// <summary>Gives every stack; what does not fit is dropped at the receiver's feet. Returns how many stacks were dropped.</summary>
+        /// <summary>
+        /// Gives every stack: guns and grenades prefer an empty hotbar slot, everything else the backpack (see <see cref="GivePlacement"/>);
+        /// the other area is the fallback and what does not fit anywhere is dropped at the receiver's feet. Partial stacks are merged first.
+        /// Returns how many stacks were dropped.
+        /// </summary>
         public static int Give(IWorldAccessor world, Entity receiver, IEnumerable<ItemStack> stacks)
         {
             int dropped = 0;
+            IPlayer player = (receiver as EntityPlayer)?.Player;
             foreach (ItemStack stack in stacks)
             {
-                receiver.TryGiveItemStack(stack); // moves what fits; the remainder stays in "stack"
+                if (player?.InventoryManager != null)
+                {
+                    bool hot = GivePlacement.PrefersHotbar(GunStackUtil.IsGun(stack), stack.Collectible?.Code?.Path);
+                    foreach (GivePlacement.Area area in GivePlacement.Order(hot))
+                    {
+                        if (stack.StackSize <= 0) break;
+                        PutInArea(world, player, area, stack);
+                    }
+                }
+                if (stack.StackSize > 0) receiver.TryGiveItemStack(stack); // safety net: any other slot (e.g. offhand, bags)
                 if (stack.StackSize > 0)
                 {
                     world.SpawnItemEntity(stack, receiver.Pos.XYZ.Add(0, 0.25, 0));
@@ -88,6 +102,29 @@ namespace ModernArsenal.Debug
                 }
             }
             return dropped;
+        }
+
+        private static void PutInArea(IWorldAccessor world, IPlayer player, GivePlacement.Area area, ItemStack stack)
+        {
+            bool hot = area == GivePlacement.Area.Hotbar;
+            IInventory inv = player.InventoryManager.GetOwnInventory(hot ? GlobalConstants.hotBarInvClassName : GlobalConstants.backpackInvClassName);
+            if (inv == null) return;
+            int start = hot ? 0 : GivePlacement.BackpackFirstItemSlot;
+            int end = hot ? Math.Min(inv.Count, 10) : inv.Count;
+            var source = new DummySlot(stack);
+            // pass 0: merge into partial stacks, pass 1: empty slots
+            for (int pass = 0; pass < 2 && stack.StackSize > 0; pass++)
+            {
+                for (int i = start; i < end && stack.StackSize > 0; i++)
+                {
+                    ItemSlot slot = inv[i];
+                    if (slot == null || slot.Empty != (pass == 1)) continue;
+                    if (!slot.CanTakeFrom(source)) continue;
+                    var op = new ItemStackMoveOperation(world, EnumMouseButton.Left, 0, EnumMergePriority.AutoMerge, stack.StackSize);
+                    int moved = source.TryPutInto(slot, ref op);
+                    if (moved > 0) slot.MarkDirty();
+                }
+            }
         }
 
         /// <summary>

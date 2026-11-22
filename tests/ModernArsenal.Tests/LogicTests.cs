@@ -542,3 +542,31 @@ namespace ModernArsenal.Tests
         }
     }
 }
+
+namespace ModernArsenal.Tests
+{
+    public class GivePlacementTests
+    {
+        [Fact]
+        public void GunsAndGrenadesPreferHotbar()
+        {
+            Assert.True(GivePlacement.PrefersHotbar(true, "gun-ak"));
+            Assert.True(GivePlacement.PrefersHotbar(false, "grenade-frag"));
+        }
+
+        [Fact]
+        public void AmmoAttachmentsAndBlocksPreferBackpack()
+        {
+            Assert.False(GivePlacement.PrefersHotbar(false, "ammo-9mm"));
+            Assert.False(GivePlacement.PrefersHotbar(false, "gunkit"));
+            Assert.False(GivePlacement.PrefersHotbar(false, null));
+        }
+
+        [Fact]
+        public void OrderFallsBackToTheOtherArea()
+        {
+            Assert.Equal(new[] { GivePlacement.Area.Hotbar, GivePlacement.Area.Backpack }, GivePlacement.Order(true));
+            Assert.Equal(new[] { GivePlacement.Area.Backpack, GivePlacement.Area.Hotbar }, GivePlacement.Order(false));
+        }
+    }
+}

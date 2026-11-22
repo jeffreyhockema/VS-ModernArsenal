@@ -28,7 +28,7 @@ namespace ModernArsenal.Debug.Client
     /// </summary>
     public sealed class GuiElementCatalog : GuiElement
     {
-        private const double IconFraction = 0.6; // icon size relative to the cell height (item cells)
+        private const double IconSize = 30; // unscaled; vanilla slots draw items at 40 in a 48 slot, the guiTransforms are tuned for that ratio
 
         private readonly IList<CatalogEntry> entries;
         private readonly int cols;
@@ -128,7 +128,7 @@ namespace ModernArsenal.Debug.Client
 
                 ItemSlot slot = entries[i].Slot;
                 if (!icons || slot == null || slot.Empty) continue;
-                float size = (float)(ch * IconFraction);
+                float size = (float)scaled(IconSize);
                 double cx = x + cw / 2, cy = y + (ch - scaled(30)) / 2 + scaled(1);
                 api.Render.RenderItemstackToGui(slot, cx, cy, 100, size, ColorUtil.WhiteArgb, deltaTime, true, false, false);
             }
