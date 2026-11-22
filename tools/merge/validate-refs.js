@@ -249,5 +249,17 @@ walk(path.join(MOD, 'patches'), (p) => {
   } else warn('tools/modelgen/zfight.js missing, z-fighting not checked');
 }
 
+// ---------- every face texture key / file / UV / alpha of every item, block and entity variant (validate-shape-textures.js) ----------
+{
+  const st = path.join(PROJ, 'tools', 'merge', 'validate-shape-textures.js');
+  const r = require('child_process').spawnSync(process.execPath, [st], { encoding: 'utf8' });
+  const lines = (r.stdout || '').split('
+').filter((l) => /^ERROR|^WARN/.test(l));
+  for (const l of lines.filter((l) => l.startsWith('ERROR')).slice(0, 15)) err('shape-textures: ' + l.slice(6).trim());
+  if (r.status !== 0 && !lines.length) err('validate-shape-textures.js failed: ' + (r.stderr || r.stdout || '').trim().split('
+').slice(-3).join(' | '));
+  for (const l of lines.filter((l) => l.startsWith('WARN')).slice(0, 10)) warn('shape-textures: ' + l.slice(5).trim());
+}
+
 console.log(`\nvalidate-refs: ${errors} error(s), ${warns} warning(s)`);
 process.exit(errors ? 1 : 0);
