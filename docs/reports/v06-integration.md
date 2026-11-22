@@ -24,7 +24,7 @@ The rules for every merge:
 
 - **Handbook titles** (`gen-guide.js`, override keys in `lang-keys-guide.json`):
   - The "Modern Arsenal NN:" numbers set the display order and continue after 13 in file order: **14** Slings and holsters (file 20), **18** Bayonets (24), **19** Reading your shots (25), **20** Hearing and sound (26), **21** Shots to kill (27).
-  - **15, 16 and 17 are reserved** for launchers, sentry and tripod (files 21 to 23). Phase 2 only has to add three `T(15..17, ...)` lines in the "retitled pages" block of gen-guide.js. Until then the list has that gap.
+  - **15, 16 and 17 were reserved** for launchers, sentry and tripod (files 21 to 23). *Superseded in phase 2a: the sentry was dropped, so the final numbers are 14 holster, 15 launchers, 16 tripod (reserved), 17 bayonet, 18 feedback, 19 hearing, 20 shots to kill.*
 - **Controls page:** lists Z (draw / stow, with a page link), V (bayonet thrust, with a page link) and the crouch aim bonus. The sentence "keys only act while you hold a firearm" now mentions the holster exception. The new client options are named. `KEY` gained `holster` and `bayonet`.
 - **Server settings page:** a new "New in 0.6" section lists every new server option with its default and a link to its page:
   - smallwins: NoiseScaresAnimals, NearMissStartles, CrouchSpreadMult, BossDamageMult
@@ -102,7 +102,7 @@ The full generator chain on the final tree leaves no diff (only line-ending nois
   - `docs/reports/README.md` index (the six v0.6 reports are not listed)
   - README, CHANGELOG, FAQ and translations
 - **Changes the docs phase needs to make to the stream reports' proposed texts:**
-  - Use the new handbook numbers (14 / 18 / 19 / 20 / 21, not 20 / 24 / 25 / 26 / 27).
+  - Use the new handbook numbers (phase 2a: 14 holster, 15 launchers, 16 tripod, 17 bayonet, 18 feedback, 19 hearing, 20 shots to kill; not the file numbers 20 to 27).
   - BossDamageMult now defaults to 0.5, so smallwins' FAQ line "set BossDamageMult to 0.5" becomes "raise it to 1 for vanilla-strength guns, 0.35 for hardcore".
   - Feedback's "remove the square smoke limitation" still applies.
 - **No stream changed the same behaviour in two different ways.** The overlaps all fit together and build:
@@ -113,3 +113,46 @@ The full generator chain on the final tree leaves no diff (only line-ending nois
   - `ExplosivesModule` / `BlastDebrisFx` / `RocketTrail` (smallwins shake + feedback soft smoke)
 
   The one real interaction was the bayonet thrust during the holster draw, fixed above.
+
+## Phase 2a: launchers (sentry dropped)
+
+### Sentry: merged, then removed (user decision)
+`v06-sentry` (`f901561`) was merged first (`a3f16a5`: ArsenalConfig, validate-json, release.ps1, DESIGN/API_NOTES conflicts, credits added). The user then dropped sentries entirely. Nothing had been committed on top, so the branch was reset to `16e0c70` (the commit before the sentry merge) and `v06-launchers` was merged again from there. No sentry code, entity, worldgen pass, config option, lang key, handbook page (file 22), sound, test-menu entry, gore material or DESIGN / API_NOTES section is in the tree (checked with a case-insensitive grep over assets, src, lang-keys, release.ps1 and tests). networkVersion keeps the single phase 1 bump (`0.600.0-pre.1`); launchers changes no packet layout.
+
+### v06-launchers (`d434762`) -> `d03e1fe`
+Conflicts:
+- `FirearmClient.cs` ADS gate: bayonet's `!BayonetBlocksAds(now)` and launchers' `!glReloading` combined.
+- `ViewModelAnimator.cs` sway: smallwins' crouch `steadyK` and launchers' `SwayMult` multiplied together.
+- `ArsenalConfig.cs`: the `Launchers` block after holster. `validate-json.js`: holster gear rule, bayonets, `m203`, `entity/grenade40`.
+- `gen-guide.js` attachment gun filter (both streams had one): unified, see below. `DESIGN.md`: launchers' "§11" renumbered to **15**. `API_NOTES.md`: all sections kept.
+- Generated (`lang-keys-guide.json`, `lang/en.json`): regenerated with the release.ps1 generator chain.
+
+### Gun-restriction attribute: one name, **`compatibleGuns`**
+`attributes.attachment.compatibleGuns` (array of gun ids, e.g. `["m4a1"]`; empty or missing = every gun of the `compatible` categories) is the single attribute for restricting an attachment to particular guns. Used by the 6Kh2 (`ak47`), the M9 bayonet (`m4a1`) and now the M203 (`m4a1`; `gen-v06-launchers.js` switched from `guns`). One rule: `AttachmentProps.FitsGun(string gunId)` / static `AttachmentProps.FitsGun(string[] list, string gunId)` (case-insensitive), the one check in `AttachmentUtil.CanAttach`. Removed: `LauncherUtil.FitsGun`, `GlAttachmentProps.Guns`, `BayonetRules.FitsGun`. One test: `BayonetRulesTests.FitsGunRules` (now on `AttachmentProps.FitsGun`, plus a case-insensitivity case). The attachment tooltip ("fits: ...", from the bayonet stream) and the handbook slot lists (`gen-guide.js`) read the same attribute. **The gun pack session should use `compatibleGuns`.**
+
+### Bench slots (M4A1 with optic, magazine, M203 and bayonet)
+No new slot was needed: the M203 is an `underbarrel` attachment (slot id 4, excludes foregrip and laser by sharing the slot), the bayonet keeps slot id 9. The bench row is optic (1), muzzle (2), magazine (3), underbarrel (4), bayonet (9): five columns, every slot reachable. The M4A1 lists all five slots, so optic + magazine + M203 + bayonet fit at once; the only exclusion is bayonet vs muzzle device (the real M4 + M203 + M9 combination is allowed). Checked in data and code, not on screen.
+
+### Handbook, controls, settings
+Titles: **14** Slings and holsters, **15** Grenade launchers, **16** reserved for the tripod (file 23), **17** Bayonets, **18** Reading your shots, **19** Hearing and sound, **20** Shots to kill. Controls page: B adds GL with an M203 fitted, R loads and N picks the launcher's round in GL mode, PageUp / PageDown set the M79 / M203 leaf sight (50-350 m). Server page "New in 0.6": the `Launchers` block (Enabled, DamageMult, BlockDamageRadiusMult, ArmingMinM, ArmingMaxM) and `DisabledGuns` m79 / m203.
+
+### Cross-stream fixes (all `// v06-integration`)
+- **Holster x M203**: `HandleFire` routes GL fire before the holster draw check, so the M203 could fire during the draw lockout; `HandleGlFire` now rejects while `HolsterHooks.ServerDrawing` (client already waits on `nextShotMs`). Stow / draw moves the stack object, so the `ma:gl*` attributes stay with the gun; a GL reload in progress is cancelled by the existing `TickGl` stack-identity check, and the client resets its GL state in `Equip` (`ResetGl`). Slung M79 uses the sling's `launcher` category nudges (made for the RPG-7): not checked visually.
+- **Bayonet x M203**: no thrust while the M203 is being loaded (server `GlReloading`, client `glReloading`). Bayonet and M203 coexist on the M4A1.
+- **Audio x M203**: GL fire used `PlayRemote`; now `PlayShotRemote` (distant variant, speed-of-sound delay, ear-ring data) like every other shot. 40 mm ear-ring loudness 0.5 (between SMG 0.4 and rifle 0.65; low-pressure "thoomp", its fire sound is also levelled below the rifle class); its distant variant is the rifle class (rolling crack). Test: `V06IntegrationTests`.
+- **Smallwins x M203**: the GL noise sweep now matches HandleFire (prey flees with `NoiseScaresAnimals`, enclosed spaces carry further). 40 mm contact damage gets `BossDamageMult` (its blast already did through `Explosion.DamageOne`). **Crouch spread: deliberately left on for the launchers** (it is a stance effect on the aiming error of any shoulder weapon; the buckshot pattern itself is not scaled, as for the shotguns). `gen-v06-smallwins.js` crashed on the M79 (40 mm has no ballistic load): launchers (category `launcher`) are skipped like the RPG-7, so page 20 still has 13 guns.
+- **Feedback x launchers**: M79 and M203 muzzle FX go through the shared `FirearmEffects` path and the 40 mm blast through `Explosion.Do` / `BlastDebrisFx`, so both use the soft smoke (and smallwins' blast camera shake). Not seen in game.
+
+### README
+`node tools/soundsrc/process.js __none__ --docs` rewrites only the README sound-credit table: rows P3, P4 (M79 fire sounds) and P13 (M79 / M203 handling, grenade40 dud). Kept, because the credits must match the shipped sounds; no other README line changed.
+
+### Results (final tree `d03e1fe` + this report)
+- `dotnet build` 0 warnings / 0 errors; `dotnet test` **389 passed** (363 + 25 launcher tests + 1 integration test).
+- validate-json OK (258 refs); validate-refs 0 errors / 76 warnings; validate-completeness 0 errors / 17 warnings; check-guide-links 474 links, 0 broken; test-ballistics, loudness --check, merge-lang --check OK.
+- lang-coverage exit 1 (expected): 84 English-only keys per translation plus 6 link mismatches (`handbook-extra-firedby-ammo` gained the 40 mm links).
+- `build.ps1` OK (`dist/modernarsenal_0.500.0-pre.1.zip`, 7401 KB); `boot-test.ps1 -FailOnError` **errors=0**, "15 guns".
+
+### Open points
+- Nothing seen in a real client during integration: M4A1 with M203 + bayonet + optic on the bench, in first and third person and on the sling; M79 on the sling; soft smoke of the 40 mm.
+- Observers still see the M203 flash at the rifle's muzzle (launchers known gap). `GunOverrides["m79"]` also changes the M203 (launchers known gap).
+- Tripod (title 16) and reliability come in phase 2b.
