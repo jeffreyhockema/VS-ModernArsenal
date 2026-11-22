@@ -48,6 +48,13 @@ namespace ModernArsenal.Admin
                     .WithArgs(parsers.OptionalWord("key"), parsers.OptionalAll("value"))
                     .HandleWith(args => Config(sapi, args[0] as string, (args[1] as string)?.Trim()))
                 .EndSubCommand()
+                .BeginSubCommand("hittest")
+                    .WithDescription(L("cmd-hittest-desc"))
+                    .RequiresPrivilege(Privilege.controlserver)
+                    .RequiresPlayer()
+                    .WithArgs(parsers.OptionalInt("grid", 12), parsers.OptionalWordRange("target", "look", "self"))
+                    .HandleWith(args => Firearms.Ballistics.HitTestCommand.Run(sapi, args))
+                .EndSubCommand()
                 .BeginSubCommand("loottest")
                     .WithDescription(L("cmd-loottest-desc"))
                     .RequiresPrivilege(Privilege.controlserver)
@@ -99,6 +106,7 @@ namespace ModernArsenal.Admin
             sb.AppendLine(L("admin-status-head", ver));
             sb.AppendLine(L("admin-status-guns", total - disabled.Count, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : ""));
             sb.AppendLine(L("admin-status-combat", N(c.GlobalDamageMult), N(c.PlayerDamageMult), OnOff(c.EnableHeadshots), N(c.HeadshotMult), N(c.RecoilMult), N(c.SpreadMult), N(c.ReloadTimeMult)));
+            sb.AppendLine(L("admin-status-hits", OnOff(c.PreciseHits), N(c.HitForgiveness)));
             sb.AppendLine(L("admin-status-gameplay", OnOff(c.EnableJamming), OnOff(c.EnableDurability), N(c.DurabilityMult), OnOff(c.NoiseAttractsMobs), N(c.NoiseRadiusMult), OnOff(c.EnableAmmoTypes)));
             sb.AppendLine(L("admin-status-handloading", L("admin-casing-mode-" + CasingRules.NormalizeMode(c.CasingRecovery)), Math.Round(c.CasingRecoveryChance * 100f).ToString(CultureInfo.InvariantCulture) + " %"));
             sb.AppendLine(L("admin-status-world", c.ExplosionBlockDamage, N(c.ExplosionDamageMult), OnOff(c.BulletsBreakGlass), OnOff(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult)));
@@ -201,7 +209,13 @@ namespace ModernArsenal.Admin
                     if (long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out long l)) { result = new JValue(l); return null; }
                     return L("admin-config-err-number");
                 case JTokenType.Float:
-                    if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) && !float.IsNaN(f) && !float.IsInfinity(f)) { result = new JValue(f); return null; }
+                    if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) && !float.IsNaN(f) && !float.IsInfinity(f))
+                    {
+                        if (name == nameof(ArsenalConfig.HitForgiveness) && (f < 0f || f > ArsenalConfig.MaxHitForgiveness))
+                            return L("admin-config-err-forgiveness", N(ArsenalConfig.MaxHitForgiveness));
+                        result = new JValue(f);
+                        return null;
+                    }
                     return L("admin-config-err-number");
                 case JTokenType.String:
                     if (name == nameof(ArsenalConfig.CasingRecovery))

@@ -50,6 +50,7 @@ namespace ModernArsenal.Gore.Fx
                 Distance = dist,
                 Pellet = pellet,
                 Damage = dmg,
+                Model = (esel as PreciseEntitySelection)?.Model,
             });
         }
 
@@ -134,6 +135,7 @@ namespace ModernArsenal.Gore.Fx
                     Distance = origin.DistanceTo(hit),
                     Pellet = i,
                     Damage = 0f,
+                    Model = (esel as PreciseEntitySelection)?.Model,
                 });
             }
         }

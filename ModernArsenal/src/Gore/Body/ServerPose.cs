@@ -49,7 +49,9 @@ namespace ModernArsenal.Gore.Body
             {
                 if (e?.AnimManager?.Animator is AnimatorBase live && live.RootPoses != null)
                 {
-                    if (!forceShadow && (!e.Alive || e.requirePosesOnServer))
+                    // v0.5: on a client (shot prediction) the live animator is the one being drawn: always use it
+                    bool client = e.World?.Side == EnumAppSide.Client;
+                    if (!forceShadow && (client || !e.Alive || e.requirePosesOnServer))
                     {
                         if (CopyPoses(live.RootPoses, info, mats)) return Source.Live;
                     }

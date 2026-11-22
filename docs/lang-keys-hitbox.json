@@ -1,0 +1,5 @@
+{
+  "admin-status-hits": "Precise hits {0} (forgiveness {1} blocks): bullets must strike the creature model, headshots by its head",
+  "admin-config-err-forgiveness": "HitForgiveness must be between 0 and {0} blocks",
+  "cmd-hittest-desc": "Debug: fires a grid of test rays at the creature you look at (or yourself with self) and compares hitbox hits with model hits and headshots: /arsenal hittest [grid] [look|self]"
+}

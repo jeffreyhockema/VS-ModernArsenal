@@ -24,6 +24,12 @@ namespace ModernArsenal.Config
         /// <summary>Extra multiplier on the headshot bonus when the target is a player (final headshot mult = gun mult x HeadshotMult x this, never below 1).</summary>
         public float PlayerHeadshotMult = 1f;
         public bool EnableHeadshots = true;
+        /// <summary>v0.5: bullets must strike the creature's posed model, not just its (much larger, axis-aligned) selection box; headshots by the model's head. false = the box rules of 0.4.</summary>
+        public bool PreciseHits = true;
+        /// <summary>v0.5: with PreciseHits, how far (blocks, 0..0.5) a round may pass beside a model element and still hit it (covers the gap between the server's pose and the client's animation).</summary>
+        public float HitForgiveness = DefaultHitForgiveness;
+        public const float DefaultHitForgiveness = 0.08f;
+        public const float MaxHitForgiveness = 0.5f;
         public bool EnableJamming = true;
         public bool EnableDurability = true;
         /// <summary>Multiplies max shots before wear-out (applied to the durability cost per shot: cost = 1 / DurabilityMult).</summary>
@@ -149,6 +155,7 @@ namespace ModernArsenal.Config
             TestMenuMode = Debug.TestMenuGate.Normalize(TestMenuMode);
             Gore =(Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
             if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
+            HitForgiveness = float.IsNaN(HitForgiveness) || float.IsInfinity(HitForgiveness) ? DefaultHitForgiveness : Math.Max(0f, Math.Min(MaxHitForgiveness, HitForgiveness));
             if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;
             CasingRecovery = CasingRules.NormalizeMode(CasingRecovery);
             CasingRecoveryChance = CasingRules.NormalizeChance(CasingRecoveryChance);

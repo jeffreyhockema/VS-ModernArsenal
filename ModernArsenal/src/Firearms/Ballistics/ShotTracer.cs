@@ -93,12 +93,18 @@ namespace ModernArsenal.Firearms.Ballistics
         /// <summary>
         /// Nearest shootable entity along the ray within <paramref name="maxDist"/>, skipping <paramref name="exclude"/>.
         /// <paramref name="candidates"/> (from <see cref="Candidates"/>, covering at least this ray) avoids a lookup per ray.
+        /// v0.5: with the server option PreciseHits (default) the selection box is only the broad phase and the ray must strike the
+        /// posed model (<see cref="PreciseEntityTrace"/>); the result is then a <see cref="PreciseEntitySelection"/> with the struck
+        /// element, part, headshot zone, surface point and normal. A ray that misses every model flies on (the nearest real hit
+        /// among the candidates wins, or none). Entities without a usable shape keep the box test.
         /// </summary>
         public static EntitySelection TraceEntity(IWorldAccessor world, Vec3d origin, Vec3d dir, double maxDist, long shooterId, HashSet<long> exclude, Entity[] candidates = null)
         {
             if (maxDist <= 0.05) return null;
             candidates ??= Candidates(world, origin, dir, maxDist, shooterId);
             if (candidates.Length == 0) return null;
+            Config.ArsenalConfig cfg = Config.ArsenalConfig.Current;
+            if (cfg.PreciseHits) return PreciseEntityTrace.Trace(world, origin, dir, maxDist, exclude, candidates, cfg.HitForgiveness);
 
             var ray = new Ray(origin.Clone(), new Vec3d(dir.X * maxDist, dir.Y * maxDist, dir.Z * maxDist));
             var tester = new AABBIntersectionTest(world as IWorldIntersectionSupplier);
@@ -133,6 +139,7 @@ namespace ModernArsenal.Firearms.Ballistics
         }
 
         /// <summary>
+        /// Headshot of a hit. v0.5: precise hits use the model's head zone; the old rule below is the fallback for box hits:
         /// DESIGN section 4 headshot: top 20 % of the selection box, or within 0.3 blocks of the eye height.
         /// Quadrupeds' eyes are lower than their box top, so the 20 % rule is the main test there.
         /// </summary>
@@ -140,6 +147,10 @@ namespace ModernArsenal.Firearms.Ballistics
         {
             Entity e = esel?.Entity;
             if (e == null) return false;
+            // v0.5: a precise hit knows whether it struck the head zone of the model (part map / element names)
+            if (esel is PreciseEntitySelection pe && pe.Model != null && pe.Model.HeadByPart) return pe.Model.Head;
+            // callers that only have the hit point (the target dummy's damage source): the precise result of that very hit
+            if (EntityHitTest.RecentHead(e, esel.HitPosition, out bool recent)) return recent;
             Cuboidf box = e.SelectionBox;
             double y = esel.HitPosition.Y;
             if (box != null && box.YSize > 0.2f && y >= box.Y1 + 0.8f * box.YSize) return true;

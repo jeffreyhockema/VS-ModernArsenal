@@ -239,6 +239,12 @@ namespace ModernArsenal.Gore.Fx
                 case "scrap": c1 = ColorUtil.ToRgba(255, 120, 118, 112); c2 = ColorUtil.ToRgba(255, 74, 70, 64); break;
                 default: c1 = ColorUtil.ToRgba(255, 140, 140, 136); c2 = ColorUtil.ToRgba(255, 96, 96, 92); break;
             }
+            if (mat.DebrisColor != null && mat.DebrisColor.Length >= 3)
+            {
+                c1 = ColorUtil.ToRgba(255, mat.DebrisColor[0], mat.DebrisColor[1], mat.DebrisColor[2]);
+                int[] dk = mat.DebrisColorDark != null && mat.DebrisColorDark.Length >= 3 ? mat.DebrisColorDark : mat.DebrisColor;
+                c2 = ColorUtil.ToRgba(255, dk[0], dk[1], dk[2]);
+            }
             for (int i = 0; i < n; i++)
             {
                 ConeDir(ref rng, exit ? dir.X : -dir.X, exit ? dir.Y : -dir.Y, exit ? dir.Z : -dir.Z, 38f, out float dx, out float dy, out float dz);
