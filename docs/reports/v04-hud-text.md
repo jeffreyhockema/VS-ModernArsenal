@@ -1,5 +1,7 @@
 # v0.4 hud-text: on-screen text cut to the essentials
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Setting: `HudTextFull` (ClientConfig, row in gen-feedback.js, Ammo display tab). Default false = minimal. true = the 0.3.0 wording.
 
 ## Inventory (before -> after, default minimal mode)

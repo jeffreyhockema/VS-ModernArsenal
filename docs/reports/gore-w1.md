@@ -1,5 +1,7 @@
 # Gore W1 (FX pipeline) report
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 ## MILESTONE 0 READY: AutoShot harness extensions (built, and used for every run below)
 
 Everything the other workstreams need is in `src/Debug/Client/AutoShot.cs` (server half) and `AutoShotRunner.cs` (client), plus `tools/shapepreview/autoshot/make-shotlist.js` (`gore` preset), `run.ps1` (`-BuildTag`) and `prep-settings.js`.

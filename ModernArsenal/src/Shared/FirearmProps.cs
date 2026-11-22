@@ -16,8 +16,6 @@ namespace ModernArsenal.Shared
         public string Jam = "modernarsenal:sounds/weapon/jam";
         public string Unjam = "modernarsenal:sounds/weapon/unjam";
         public string Firemode = "modernarsenal:sounds/weapon/firemode";
-
-        public static AssetLocation Loc(string s) => string.IsNullOrEmpty(s) ? null : new AssetLocation(s);
     }
 
     /// <summary>

@@ -10,7 +10,7 @@ Fourteen modern firearms, grenades and a rocket launcher for Vintage Story 1.22.
 
 **Required on the server and on every client** (the same version for everyone). No other mods required.
 
-![M4A1 in first person, gloved arms](docs/screens/release/01-m4a1-hip.jpg)
+![M4A1 in first person, gloved arms](docs/moddb/img/01-first-person.jpg)
 
 ## What is in it
 
@@ -28,7 +28,7 @@ Fourteen modern firearms, grenades and a rocket launcher for Vintage Story 1.22.
 - **Optional gore**: wounds, blood, bullet holes, heads that burst under heavy calibers, rarer limbs, harvestable gibs; creatures only. Per-player and per-server levels.
 - **Test menu (F8)** for testers, on by default in this pre-release.
 
-![Gunsmith Bench](docs/screens/release/11-gunsmith-bench.jpg)
+![Gunsmith Bench](docs/moddb/img/08-gunsmith-bench.jpg)
 
 ## Getting started
 

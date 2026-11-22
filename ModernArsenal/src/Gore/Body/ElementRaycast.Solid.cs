@@ -97,9 +97,6 @@ namespace ModernArsenal.Gore.Body
             }
         }
 
-        /// <summary>The element may stop a bullet (solid and prepared).</summary>
-        public bool IsSolid(int i) => i >= 0 && i < count && solid[i];
-
         /// <summary>Box side (BlockFacing index) closest to the point; among near-equal ones, the one facing the ray (element space).</summary>
         private static int NearestSide(double qx, double qy, double qz, float sx, float sy, float sz, double ldx, double ldy, double ldz)
         {

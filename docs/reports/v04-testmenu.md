@@ -1,5 +1,7 @@
 # v0.4 testmenu
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 ## Changed
 - `ModernArsenal/src/Debug/Client/GuiElementCatalog.cs`: icons were drawn at 60% of the cell height (about 50 px), so long guns overhung the cell corners. They now use a fixed size of 30 unscaled px (vanilla draws slot items at 40 in a 48 slot; the cell icon area is about 54 px high). guiTransforms untouched.
 - `ModernArsenal/src/Debug/GivePlacement.cs` (new): pure decision. Guns and `grenade-*` prefer the hotbar, everything else the backpack, other area as fallback.

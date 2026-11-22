@@ -1,5 +1,7 @@
 # v0.4 gore: reliable wound marks on bodies, head bursts instead of flying heads
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 User report: *"the bullet splat marks aren't very consistent on the target dummies or animals like the polar bear and boar
 [...] maybe only on certain surfaces of the animal? [...] the heads popped off the boars seemingly too easy and it popped off
 as a whole piece."*

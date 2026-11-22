@@ -1,5 +1,7 @@
 # Final QA round before 0.3.0 (in-game, AutoShot)
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Real client, VS 1.22.7, 1600x900, FOV 70, scratch data path (`scratchpad\vsclient-qa`, login copy deleted afterwards with
 `run.ps1 -Cleanup`, `multipleInstances` on, nothing under `%APPDATA%\VintagestoryData` touched, no other process touched).
 Builds: `run.ps1 -BuildTag qa` from the current tree (it includes the leftovers fixes: version 0.3.0, the VTML escapes,

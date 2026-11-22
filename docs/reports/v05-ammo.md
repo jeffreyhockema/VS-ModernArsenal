@@ -1,5 +1,7 @@
 # 0.5 ammo: real loads, real handloading, case wear
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Branch `v05-ammo` (worktree MA-wt/ammo). Data contract: `brief-0.5-ballistics-contract.md` (loads.json).
 
 ## What changed

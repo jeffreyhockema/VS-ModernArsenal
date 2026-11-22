@@ -198,14 +198,6 @@ namespace ModernArsenal.Shared
             }
             return rows.ToArray();
         }
-
-        /// <summary>Tooltip line "124 gr FMJ · 360 m/s" (empty when the load is unknown).</summary>
-        public static string LoadLine(BallisticLoad load, double v0)
-        {
-            if (load == null) return "";
-            string name = string.IsNullOrEmpty(load.Name) ? load.Code : load.Name;
-            return name + " · " + Math.Round(v0).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " m/s";
-        }
     }
 }
 

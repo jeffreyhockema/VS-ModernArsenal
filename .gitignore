@@ -3,22 +3,18 @@ ModernArsenal/bin/
 ModernArsenal/obj/
 dist/
 
-# generated previews / scratch renders (regenerable)
+# tests
+tests/**/bin/
+tests/**/obj/
+
+# generated previews, contact sheets and scratch renders (regenerable)
 tools/**/out/
 *.preview.png
-tools/proportion/backup-pre-merge/
-tools/proportion/staged/
 
 # misc
 node_modules/
 *.log
 .vs/
-
-# tests
-tests/**/bin/
-tests/**/obj/
-tools/_old/proportion/backup-pre-merge/
-tools/_old/proportion/staged/
 
 # decompiled Vintage Story sources used as API reference: local only, never published (game code is not ours to share)
 docs/reference/

@@ -1,5 +1,7 @@
 # Modern Arsenal: premium-quality audit and plan (v0.2.0)
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Author: product/UX lead audit (read-only). Date: 2026-11-21. Scope: the whole mod as a new player, a server admin and a ModDB visitor would meet it, plus the code/tooling health that keeps it "premium" across updates.
 
 **Ground rules for the implementing agents**

@@ -1,5 +1,7 @@
 # 0.5 ballistics: simulated bullets
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Branch `v05-ballistics` (worktree MA-wt/ballistics). Data contract: `brief-0.5-ballistics-contract.md` (loads.json, barrelMm, damage).
 
 ## What it does

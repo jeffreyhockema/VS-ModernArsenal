@@ -1,5 +1,7 @@
 # v0.4 workstream: handloading (reloading spent cartridges)
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 User request: "Can we reload ammo after it's fired? ... In a survival scenario where you don't have modern tech or modern supplies of ammo,
 reloading would be essential because you could reuse the cartridges with relatively primitive technology."
 

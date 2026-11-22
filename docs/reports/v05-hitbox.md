@@ -1,5 +1,7 @@
 # v0.5 hitbox: precise, model-based entity hits
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Problem: a gun hit counted when the ray crossed the entity's selection box. VS selection boxes are axis-aligned, square in
 plan view and never yawed, so they are much bigger than the body (polar bear: a 2.1 × 2.9 box around a 2-block-tall bear
 model whose back is at ~1.3; the dummy: a 1-block box around a 3-pixel post). Headshots were "top 20 % of the box or ±0.3 of the
