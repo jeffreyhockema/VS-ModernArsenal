@@ -179,7 +179,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             for (int h = 0; h < 2; h++)
             {
                 bool right = h == 0;
-                VmHandKey[] keys = f.Clip == null ? null : (right ? f.Clip.HandsR : f.Clip.HandsL);
+                VmHandKey[] keys = f.Clip == null ? (right ? null : f.Gun.LeftIdle) : (right ? f.Clip.HandsR : f.Clip.HandsL);
                 if (!SampleHand(ref f, right, keys, f.ClipT, out Vector3 W, out Vector3 X, out Vector3 Y)) return;
                 if (right && keys == null && f.Clip == null && f.Sprint > 0f) LerpPose(pose, pose, f.Cfg.Pose("triggerOff").V, f.Sprint);
                 if (blend > 0f && haveLast[h])

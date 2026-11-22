@@ -207,6 +207,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public Dictionary<string, VmAnchor> Anchors = new Dictionary<string, VmAnchor>();
         /// <summary>Anchor the left hand rests on (null = gripL, or gripLfg with a foregrip mounted).</summary>
         public string LeftRest;
+        public VmHandKey[] LeftIdle;   // left-hand track while no clip plays (grenade: parked out of frame); null = rest anchor
         /// <summary>Resolved arm settings of this gun's category (arms.categories.&lt;cat&gt; over arms).</summary>
         public VmArmsCat Arms = new VmArmsCat();
 
@@ -433,6 +434,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (o["anchors"] is JObject an)
                 foreach (var p in an.Properties()) { VmAnchor a = VmAnchor.Parse(p.Value as JObject); if (a != null) g.Anchors[p.Name] = a; }
             g.LeftRest = Json.S(o["leftRest"]) ?? g.LeftRest;
+            if (o["leftIdle"] != null) g.LeftIdle = VmHandKey.ParseTrack(o["leftIdle"]) ?? g.LeftIdle;
         }
 
         private static float[] Vec(JToken t) => Json.Vec(t);

@@ -51,7 +51,7 @@ for (const o of ['hunter', 'short']) for (const id of ['m4a1', 'm1911', 'r870'].
 // ---- grenade view model: idle, sprint, cook (pin pull + wind-up), throw
 add(dress('field', { scene: 'day', name: 'grenade_hip', cmds: ['item modernarsenal:grenade-frag'], waitMs: 1500, settle: 1.2 }));
 add({ scene: 'day', name: 'grenade_sprint', sprint: true, settle: 0.9 });
-add({ scene: 'day', name: 'grenade_cook', clip: 'grenade-cook', clipSeconds: 0.5, clipT: [0.1, 0.25, 0.4, 0.6, 1.0] });
+add({ scene: 'day', name: 'grenade_cook', clip: 'grenade-cook', clipSeconds: 0.8, clipT: [0.1, 0.2, 0.3, 0.42, 0.52, 0.62, 0.78, 1.0] });
 add({ scene: 'day', name: 'grenade_throw', clip: 'grenade-throw', clipSeconds: 0.62, clipT: [0.1, 0.2, 0.28, 0.4, 0.6] });
 add({ scene: 'day', name: 'flash_hip', cmds: ['item modernarsenal:grenade-flash'], waitMs: 1500, settle: 1.2 });
 // ---- lighting sanity (night / cave)
