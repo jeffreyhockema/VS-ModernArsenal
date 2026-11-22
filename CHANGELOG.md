@@ -2,6 +2,33 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.5.0] - 2026-11-21
+
+Game version: Vintage Story 1.22.7. Save compatible: yes (codes only added; old ammo and once-fired cases keep their codes). Server and clients must update together: **yes** (new shot and result packets; `networkVersion` is `0.5.0`).
+
+### Added
+- **Simulated ballistics** (`BallisticsMode` "realistic", default; "hitscan" restores instant shots): every bullet and pellet flies with its real muzzle velocity, gravity and G1/G7 drag at true 1:1 scale (validated within about 1 % against published tables), arrives after its real time of flight, and does damage from the energy it still carries (short-range damage unchanged). Muzzle velocity follows each gun's real barrel length.
+- **Penetration and ricochets**: rounds pass through wood, glass, leaves and other soft blocks and through bodies by energy (hollow points never over-penetrate); shallow hits on stone and metal ricochet with sparks and a whine.
+- **Sight zeroing and wind**: iron sights 100 m (pistols 25 m), red dot 50 m; ACOG and scope adjustable with PageUp / PageDown (Barrett to 1000 m), shown next to the ammo counter while aiming. Gentle world wind drifts bullets at range (`BallisticWind`).
+- **Supersonic crack and subsonic whiz** for near misses; subsonic rounds are quiet when suppressed.
+- **Real loads** (33, sourced): M855, M193, 77 gr OTM, M995 AP; M80, M118LR, M993; M33, M2 AP, M20 APIT; 00 and #4 buck, Foster slug; 9 mm 124 gr and 147 gr subsonic; .45 ACP 230 gr and +P; brass-cased 7.62x39 and more. Tracer rounds glow red (US) or green (Russian 7.62x39).
+- **Real shotgun patterns** (SPAS-12 cylinder, R870 modified choke, #4 wider than 00), separate from the aiming cone; 9 / 27 pellet shells.
+- **Handloading with real charges**: powder by real grain charges (1 blasting powder = 100 gr), lead by bullet weight, jackets and AP cores from metal bits, six primer sizes. Case wear tiers (once-fired, worn, tired) with real case life; split chance rises with wear. Steel-cased military 7.62x39 is Berdan-primed and not reloadable; the brass-cased load is.
+- **Handbook "Ballistics and loads"** page: per-load weight, velocity, energy, BC and drop tables.
+- **Precise hits** (`PreciseHits`, `HitForgiveness` 0.08): a bullet must strike the creature's posed model, not its oversized hitbox; misses fly on to whatever is behind; headshots are hits on the head part. Works for other mods' creatures; part maps for all Backrooms Survival Story creatures (loaded only with that mod), including paper, clay and wooden debris instead of blood. `/arsenal hittest` diagnostic.
+- Test menu: Gun parts and Misc tabs (every part, casings, primers, tools, rusted guns, rack).
+
+### Changed
+- M40A3 bolt cycle: the right hand works the bolt from the right side; the rifle no longer rolls left and no arm crosses the scope. Empty case ejects when the bolt is back.
+- Redesigned gun grip part; long barrels and the launch tube lie diagonally in their icons.
+- Fresh rifle ammo costs real powder amounts (5.56 6 powder per batch, .50 BMG 12).
+- Shotgun pointing cone tightened now that pellets follow a real pattern.
+
+### Fixed
+- Blue, pink and wrong-material faces on 40 item models (gun parts, kit, bench, grenades, attachments, several ammo types, rocket): a signed shift sent UVs outside their texture. A new validator checks every face of every item, block and entity.
+- Creatures behind a wall could be hit through it.
+- Shots over, under or beside a creature counted as hits, and quadrupeds took headshots on the air above their backs.
+
 ## [0.4.0] - 2026-11-21
 
 Game version: Vintage Story 1.22.7. Save compatible: yes (codes only added). Server and clients must update together: **yes** (new packets for blast debris, gun events and casing recovery; `networkVersion` is `0.4.0`). **Server owners:** explosions now break soft blocks by default (see Changed).
