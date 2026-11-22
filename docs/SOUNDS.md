@@ -151,3 +151,7 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 ## Gore sounds (`sounds/gore/`)
 
 Synthesized by `tools/gore/gen-sounds.js` (no third-party material; the sourced `weapon/impact-flesh*` stay in use elsewhere). Numbered variants, referenced without the number (`SoundUtil`): `flesh-hit` (4), `flesh-heavy` (3), `headshot-burst` (2), `sever` (2), `gib-splat` (3), `gib-land` (3), `ichor-hit` (3), `metal-hit` (3), `wood-hit` (3), `wood-splinter` (2), `steel-ding` (3, inharmonic plate modes), `steel-topple` (2), `gel-burst` (2), `melon-burst` (2), `drip` (3). Replace any file in place with a real recording if wanted.
+
+## Bullet flight sounds (`sounds/weapon/`)
+
+Synthesized by `tools/ballistics/gen-sounds.js` (no third-party material, CC0 like the rest of our generated audio), then levelled by `tools/soundsrc/loudness.js` (classes `bullet crack`, `bullet whiz`, `ricochet`). `bullet-crack` (3): the N-wave snap of a supersonic bullet passing within about 4 m, with a short ground slap-back. `bullet-whiz` (2): a subsonic bullet passing within 2.5 m. `ricochet` (3): impact tick and the falling, wobbling whine of a tumbling bullet. Played on the client from its own flight simulation (realistic ballistics only).

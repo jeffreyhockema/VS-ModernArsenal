@@ -41,6 +41,12 @@ Guns wear with every shot and jam more as they wear; the AK-47 jams the most. Pr
 **Can I disable guns, or make PvP less deadly?**
 Yes. Put gun ids in `DisabledGuns` (for example `["barrett", "rpg7"]`) in `ModConfig/modernarsenal.json`; they cannot be fired and their recipes are disabled. The guns are also taken out of trader stock and the rusted-gun loot roll at run time (`/arsenal reloadconfig` or `/arsenal config` applies a change; a trader already loaded shows a re-enabled gun again after a relog). Loot vessels destroyed by an explosion are not filtered, and such a gun cannot be fired anyway. For PvP, players have 15 HP, so snipers, close-range shotguns, the RPG and grenades kill in one hit by default. Recommended starting point: `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` 0.7, or disable the heaviest guns.
 
+**Why do my shots land low at long range?**
+Bullets are simulated with real muzzle velocity, drag and gravity (1 block = 1 m). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m: beyond that the bullet drops. ACOGs and scopes can be zeroed from 100 to 600 m (the Barrett to 1000 m) with PageUp / PageDown while you hold the gun; the zero shows next to the ammo counter while you aim. Far shots also take time to arrive (about 0.4 s to 300 m with the M40A3), so lead moving targets. Servers that prefer instant shots set `BallisticsMode` to `"hitscan"`.
+
+**Do bullets go through walls?**
+Through soft ones, depending on the energy left: rifles go through a plank wall or a glass pane, a 9 mm through glass but rarely through a whole plank block, a .50 BMG through several wooden blocks; nothing goes through stone, brick or metal. Bodies too: rifles can pass through one target into the next, hollow points never do. Shallow hits on stone and metal ricochet.
+
 **Do explosions break blocks?**
 Yes, by material (default `ExplosionBlockDamage: "material"`): soil, gravel, sand, snow, wood, leaves and glass break and fly apart, brick only at the core of an RPG blast, stone, ore and metal never. Containers, reinforced blocks and land claims the shooter cannot build in are always safe. Set `ExplosionBlockDamage` to `off` to disable, or `all` for the vanilla rock blast.
 
