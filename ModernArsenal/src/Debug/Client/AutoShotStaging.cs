@@ -103,7 +103,7 @@ namespace ModernArsenal.Debug.Client
                     {
                         if (w.Length < 5) return TextCommandResult.Error("usage: rack dx dy dz side spec...");
                         BlockPos p = Rel(plr, w, 1);
-                        Block b = BlockOf(sapi, "modernarsenal:gunrack-" + w[4]);
+                        Block b = BlockOf(sapi, Shared.ArsenalIds.ModId + ":gunrack-" + w[4]);
                         if (b == null) return TextCommandResult.Error("no rack block");
                         Place(sapi, b, p);
                         if (!(sapi.World.BlockAccessor.GetBlockEntity(p) is Vintagestory.GameContent.BlockEntityContainer be)) return TextCommandResult.Error("no rack entity");
@@ -119,7 +119,7 @@ namespace ModernArsenal.Debug.Client
                     {
                         if (w.Length < 6) return TextCommandResult.Error("usage: bench dx dy dz side spec [slot5..8]");
                         BlockPos p = Rel(plr, w, 1);
-                        Block b = BlockOf(sapi, "modernarsenal:gunsmithbench-" + w[4]);
+                        Block b = BlockOf(sapi, Shared.ArsenalIds.ModId + ":gunsmithbench-" + w[4]);
                         if (b == null) return TextCommandResult.Error("no bench block");
                         Place(sapi, b, p);
                         if (!(sapi.World.BlockAccessor.GetBlockEntity(p) is Vintagestory.GameContent.BlockEntityOpenableContainer be)) return TextCommandResult.Error("no bench entity");

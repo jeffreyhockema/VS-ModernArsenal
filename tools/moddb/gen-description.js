@@ -97,7 +97,7 @@ out.push(section('Ballistics, for real', [
   grid([
     shotCard('02-long-range.jpg', 'Hold over, or dial it in', 'Iron sights are zeroed at 100 m, red dots at 50 m. Scopes and the ACOG dial their zero with PageUp / PageDown, out to 1,000 m on the Barrett. Gentle world wind drifts bullets at long range.'),
     shotCard('03-tracers.jpg', 'Tracers on the real arc', 'Tracer rounds glow red, or green for the Russian 7.62x39, and follow the true trajectory. Supersonic rounds crack past your ears; subsonic ones only whiz.'),
-    shotCard('04-penetration.jpg', 'Walls are not cover', 'Rounds pass through planks, glass, leaves and bodies by the energy they carry, and ricochet off stone and metal at shallow angles. A 9mm stops in a plank wall; a .50 BMG goes through several.'),
+    shotCard('04-penetration.jpg', 'Walls are not cover', 'A 5.56 burst through a leaded window, still going into the gel block behind it. Rounds pass through glass, planks, leaves and bodies by the energy they carry and ricochet off stone and metal at shallow angles; a 9mm stops in a plank wall, a .50 BMG goes through several.'),
     shotCard('05-shotgun.jpg', 'Real buckshot', '9 pellets of 00 or 27 of #4 per shell, in a real choke pattern: about 0.3 m at 10 m from the SPAS-12. Slugs fly as one.'),
   ]),
   para(p(`<strong>Hits are precise.</strong> Vintage Story's hitboxes are upright boxes, often far bigger than the creature: the polar bear's is 2.9 blocks tall. Here a bullet must strike the creature's actual model in its current pose, so a round over a bear's back flies on and hits what is behind it, and a headshot is a hit on the head. This works for creatures from other mods too.`, '0 0 12px') +

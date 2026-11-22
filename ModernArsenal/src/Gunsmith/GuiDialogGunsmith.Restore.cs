@@ -44,7 +44,7 @@ namespace ModernArsenal.Gunsmith
             ElementBounds gunLabel = ElementBounds.Fixed(0, 30, 60, 16);
             ElementBounds gunSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 48, 1, 1);
             ElementBounds partSlots = ElementStdBounds.SlotGrid(EnumDialogArea.None, 80, 48, 3, 1);
-            ElementBounds kitLabel = ElementBounds.Fixed(0, 140, 60, 16);
+            ElementBounds kitLabel = ElementBounds.Fixed(0, 140, 200, 16);   // same width as the attachment view (60 wrapped "Gun Repair Kit")
             ElementBounds kitSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 158, 1, 1);
             ElementBounds restoreBtn = ElementBounds.Fixed(80, 164, 150, 30);
             ElementBounds status = ElementBounds.Fixed(80, 202, 240, 40);
@@ -64,7 +64,7 @@ namespace ModernArsenal.Gunsmith
             {
                 SingleComposer.AddStaticText(Lang.Get("modernarsenal:bench-part-short-" + shortKeys[i]),
                     slotLabel.Clone().WithOrientation(EnumTextOrientation.Center),
-                    ElementBounds.Fixed(80 + i * SlotPitch - 2, 30, SlotPitch + 4, 16));
+                    ElementBounds.Fixed(80 + i * SlotPitch - 10, 30, SlotPitch + 20, 16));   // wide enough for "Mechanism" and its translations
             }
 
             SingleComposer
