@@ -164,7 +164,10 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `EnableDurability` / `DurabilityMult` | true / 1.0 | Wear on/off; higher mult = more shots before wear-out |
 | `NoiseAttractsMobs` / `NoiseRadiusMult` | true / 1.0 | Gunshots alert creatures / scale of the radius |
 | `RecoilMult`, `SpreadMult`, `ReloadTimeMult` | 1.0 | Global handling multipliers |
-| `ExplosionsDestroyBlocks` | false | Rockets and grenades damage blocks (never inside land claims the shooter cannot build in) |
+| `ExplosionBlockDamage` | "material" | `off`: explosions never break blocks. `material`: soft blocks (soil, gravel, sand, snow, wood, leaves, glass...) break by distance and power, brick only at the core of an RPG blast, stone/ore/metal never; chunks and dust fly. `all`: vanilla rock blast. Never inside land claims the shooter cannot build in, never reinforced blocks. Old 0.3 files: `ExplosionsDestroyBlocks` true becomes `all`, false becomes the new default `material` (set `off` to keep blocks intact) |
+| `ExplosionProtectContainers` | true | Material mode never destroys chests and other containers |
+| `ExplosionBlockDropChance` | 0.3 | Chance a destroyed block drops its normal drops (merged into a few stacks) |
+| `ExplosionMaxBlocks` | 220 | Hard cap on blocks one explosion may destroy |
 | `ExplosionDamageMult` | 1.0 | Scale of explosion damage (stacks with `GlobalDamageMult`) |
 | `BulletsBreakGlass` | true | Bullets shatter glass (not inside foreign land claims) |
 | `FlashbangAffectsMobs` | true | Flashbangs stun nearby mobs |

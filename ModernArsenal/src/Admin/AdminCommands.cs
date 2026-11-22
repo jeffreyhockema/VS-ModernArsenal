@@ -83,9 +83,9 @@ namespace ModernArsenal.Admin
             string ver = sapi.ModLoader.GetMod(ArsenalIds.ModId)?.Info?.Version ?? "?";
             string on(bool b) => b ? "on" : "off";
             return string.Format(CultureInfo.InvariantCulture,
-                "Modern Arsenal {0}: {1} guns ({2} disabled{3}), ammo types {4}, jamming {5}, durability {6}, damage x{7} (players x{8}), noise x{9}, explosions break blocks {10}, rusted loot {11} (x{12}), gore {13}, test menu {14}",
+                "Modern Arsenal {0}: {1} guns ({2} disabled{3}), ammo types {4}, jamming {5}, durability {6}, damage x{7} (players x{8}), noise x{9}, explosion block damage {10}, rusted loot {11} (x{12}), gore {13}, test menu {14}",
                 ver, total, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : "", on(c.EnableAmmoTypes), on(c.EnableJamming), on(c.EnableDurability),
-                N(c.GlobalDamageMult), N(c.PlayerDamageMult), c.NoiseAttractsMobs ? N(c.NoiseRadiusMult) : "off", on(c.ExplosionsDestroyBlocks),
+                N(c.GlobalDamageMult), N(c.PlayerDamageMult), c.NoiseAttractsMobs ? N(c.NoiseRadiusMult) : "off", c.ExplosionBlockDamage,
                 on(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult), c.Gore != null && c.Gore.GoreEnabled ? "on (max level " + c.Gore.MaxGoreLevel + ")" : "off",
                 TestMenuGate.Normalize(c.TestMenuMode));
         }
@@ -100,7 +100,7 @@ namespace ModernArsenal.Admin
             sb.AppendLine(L("admin-status-guns", total - disabled.Count, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : ""));
             sb.AppendLine(L("admin-status-combat", N(c.GlobalDamageMult), N(c.PlayerDamageMult), OnOff(c.EnableHeadshots), N(c.HeadshotMult), N(c.RecoilMult), N(c.SpreadMult), N(c.ReloadTimeMult)));
             sb.AppendLine(L("admin-status-gameplay", OnOff(c.EnableJamming), OnOff(c.EnableDurability), N(c.DurabilityMult), OnOff(c.NoiseAttractsMobs), N(c.NoiseRadiusMult), OnOff(c.EnableAmmoTypes)));
-            sb.AppendLine(L("admin-status-world", OnOff(c.ExplosionsDestroyBlocks), N(c.ExplosionDamageMult), OnOff(c.BulletsBreakGlass), OnOff(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult)));
+            sb.AppendLine(L("admin-status-world", c.ExplosionBlockDamage, N(c.ExplosionDamageMult), OnOff(c.BulletsBreakGlass), OnOff(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult)));
 
             int gibs = GibRegistry.Current?.Count ?? 0;
             string decals = GoreClientServices.Decals != null ? (GoreClientServices.Decals.BlockDecalCount + GoreClientServices.Decals.AttachedCount).ToString() : L("admin-status-decals-client");

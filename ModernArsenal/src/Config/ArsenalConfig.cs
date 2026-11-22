@@ -33,7 +33,19 @@ namespace ModernArsenal.Config
         public float RecoilMult = 1f;
         public float SpreadMult = 1f;
         public float ReloadTimeMult = 1f;
-        public bool ExplosionsDestroyBlocks = false;
+        /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 1 = current.</summary>
+        public int ConfigVersion = 0;
+        /// <summary>"off" = explosions never break blocks, "material" (default) = soft materials break, stone/ore/metal never (see BlastRules), "all" = vanilla rock blast of the explosive's radius.</summary>
+        public string ExplosionBlockDamage = "material";
+        /// <summary>Material mode: chests and other containers are never destroyed (default true).</summary>
+        public bool ExplosionProtectContainers = true;
+        /// <summary>Material mode: chance (0..1) that a destroyed block drops its normal drops; drops are merged into a few stacks.</summary>
+        public float ExplosionBlockDropChance = 0.3f;
+        /// <summary>Material mode: hard cap on blocks destroyed by one explosion.</summary>
+        public int ExplosionMaxBlocks = 220;
+        /// <summary>Legacy (before 0.4): true/false switch. Read once from old files, converted by <see cref="Sanitize"/> (true -> "all", false -> the new default "material": an old default file cannot be told from a deliberate false, set "off" to keep blocks intact), never written back.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public bool? ExplosionsDestroyBlocks;
         public float ExplosionDamageMult = 1f;
         public bool BulletsBreakGlass = true;
         /// <summary>Ammo types (AP, hollow point, incendiary, slugs). When false only the standard ammo exists: the special recipes are disabled, special rounds are inert and the cycle key does nothing.</summary>
@@ -117,6 +129,17 @@ namespace ModernArsenal.Config
         /// <summary>Replaces null/invalid parts after deserialisation so consumers never need null checks.</summary>
         public ArsenalConfig Sanitize()
         {
+            if (ConfigVersion < 1)
+            {
+                if (ExplosionsDestroyBlocks == true) ExplosionBlockDamage = "all";   // an admin who turned it on keeps the old behaviour
+                else ExplosionBlockDamage = "material";                              // false was the 0.3 default: the new default applies
+                ConfigVersion = 1;
+            }
+            ExplosionsDestroyBlocks = null;
+            ExplosionBlockDamage = Explosives.BlastRules.NormalizeMode(ExplosionBlockDamage);
+            ExplosionBlockDropChance = Explosives.BlastRules.DropChance(ExplosionBlockDropChance);
+            if (ExplosionMaxBlocks < 0) ExplosionMaxBlocks = 0;
+            if (ExplosionMaxBlocks > 2000) ExplosionMaxBlocks = 2000;
             if (DisabledGuns == null) DisabledGuns = new List<string>();
             if (EnableTestMenu.HasValue) { TestMenuMode = EnableTestMenu.Value ? "Creative" : "Off"; EnableTestMenu = null; }   // old files
             TestMenuMode = Debug.TestMenuGate.Normalize(TestMenuMode);
