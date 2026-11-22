@@ -422,3 +422,13 @@ Load with `api.LoadModConfig`/`StoreModConfig` on the server (create it if missi
 - Must not spam the logs. Must not crash when an asset is missing (log a warning and fall back).
 - Every JSON file must be valid JSON (VS tolerates JSON5 comments but keep it strict).
 - Historical: each agent finished by writing `docs/reports/<agent>.md` (done / deviations / open TODOs). The reports are kept as the record of why things are the way they are; index: `docs/reports/README.md`. Current checks (validators, unit tests, boot test) are in DEVELOPMENT.md.
+
+## 11. Grenade launchers (v06-launchers)
+
+Report and sources: `docs/reports/v06-launchers.md`. Code: `src/Launchers/` (rules, config, entity, module, tooltip), `Firearms/Server/FirearmServer.Launchers.cs`, `Firearms/Client/FirearmClient.Launchers.cs`; data: `tools/datagen/gen-v06-launchers.js`; models: `tools/modelgen/gen-v06-launchers*.js`.
+- **M79** (`gun-m79`, 15th gun, category `launcher`, caliber `40mm`, steel tier): break-action single shot (magSize 1, reload 3.0 s, view-model clip `m79-reload`), leaf sight 50-350 m in 25 m steps on the zero keys (`ma:zero`, `Zeroing.For` returns the "leaf" sight for the 40 mm caliber). Ammo is picked with the ammo key like any gun.
+- **M203** (`attachment-m203`, underbarrel slot, `guns: ["m4a1"]`, so no foregrip or laser with it): adds a fire mode index after the rifle's (`GlModes`): GL. In GL mode the trigger, reload key (one round, `reloadTime` 2.6 s), ammo key and zero keys act on the launcher; its round lives in `ma:gl`, `ma:gltype` (selected `ma:glstype`, leaf range `ma:glzero`), separate from `ma:ammo`. Weight: adsTimeMult 1.3, adsSpreadMult 1.1, recoilMult 0.9, view-model sway x1.35. Taking it off at the bench returns its round.
+- **Rounds** (`itemtypes/launcher/`): `ammo-40mm` = M406 HE (standard type, tag HE, `attributes.ammo.projectile`), `ammo-40mm-buck4` = M576 (20 pellets, a ballistic load in `config/ballistics/loads-40mm.json`). Not handloadable (no case item).
+- **Flight** (`Grenade40Flight`): 76 m/s, gravity 9.81, drag k = 0.00107 /m (fitted to the published 400 m maximum range). The client tilts the aim up by the leaf elevation for the selected range; the server flies `MAEntityGrenade40`.
+- **Fuze**: arms after a per-round distance in [14, 27] m (`Arming`); inside it the round is a dud (kinetic hit 9, breaks, sound `explosive/grenade40-dud`). Armed: contact 6 + `Explosion.Do` with blast 26 at the centre, injure radius 5, crater 1.5 (frag grenade: 30 / 5 / 2). Entity numbers in `entities/grenade40.json`.
+- **Config** (`Launchers` block): `Enabled`, `DamageMult`, `BlockDamageRadiusMult`, `ArmingMinM`, `ArmingMaxM`; `DisabledGuns` accepts `m79` and `m203`.
