@@ -137,8 +137,9 @@ namespace ModernArsenal.Firearms.Server
         {
             int max = Math.Max(1, item.MaxStackSize);
             Vec3d r = AimMath.Right(yaw);
+            // (fx, fz) points BEHIND the shooter: measured in game, -sin / -cos of the entity yaw is the facing direction negated
             double fx = -Math.Sin(yaw), fz = -Math.Cos(yaw), dist = 1.8 + sapi.World.Rand.NextDouble() * 0.7;
-            var at = new Vec3d(feet.X + r.X * dist - fx * 0.5, feet.Y + 0.5, feet.Z + r.Z * dist - fz * 0.5);
+            var at = new Vec3d(feet.X + r.X * dist + fx * 0.5, feet.Y + 0.5, feet.Z + r.Z * dist + fz * 0.5);
             foreach (Entity e in sapi.World.GetEntitiesAround(at, (float)MergeRadius, 2.5f, x => x is EntityItem ei && ei.Alive && ei.Itemstack?.Collectible == item && ei.Itemstack.StackSize < max))
             {
                 if (count <= 0) break;

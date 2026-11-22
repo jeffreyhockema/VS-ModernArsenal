@@ -10,8 +10,9 @@ reloading would be essential because you could reuse the cartridges with relativ
    5.56, 7.62x39, 7.62x51, .50 BMG, `hull-12ga` for 12 gauge. AP / HP / INC / slug share the standard round's case. Infinite-ammo test
    mode gives no cases (no round is consumed). Creative mode recovers them like survival.
 2. **Recovery modes** (`CasingRecovery`): `inventory` (default) puts them in the shooter's bags, then the 10 hotbar slots (merge into
-   existing stacks first, never the off-hand), else drops them at the feet; `ground` drops them next to the ejection port and tops up a
-   nearby dropped stack of the same case before spawning a new entity; `off`. Cases are batched per player and case code
+   existing stacks first, never the off-hand), else drops them at the feet; `ground` drops them where ejected brass lands, 1.8 to 2.5 blocks
+   to the right of the shooter and half a block back (outside the player's own pickup range), topping up a dropped stack of the
+   same case there before spawning a new entity; `off`. Cases are batched per player and case code
    (`CasingLedger`, 0.5 s from the first case of a batch): full auto costs at most 2 inventory updates (or 2 item entities) per second.
    A player who disconnects or dies before the flush loses the pending cases.
 3. **Components and tools** (all vanilla codes verified in `assets/survival` 1.22.7):
@@ -74,7 +75,30 @@ Shared files touched (merge hot spots):
 
 ## Verification
 
-SCREENSHOTS_PLACEHOLDER
+- Build (Release, `build.ps1`): 0 errors, 0 warnings. Unit tests: 79 passed (13 new in `HandloadingTests.cs`: modes, chance
+  clamp, the 80 % roll over 20 000 seeded samples, roll edges; ledger batching of full-auto fire, per-player / per-code split, drop /
+  flush-all; recipe invariants read from the generated JSON: every case-bearing caliber has a reload recipe for its standard round,
+  slug covered, yield below the cases and within 85..95 %, primers = yield, press + mould as tools, no two grid recipes in the mod
+  share a layout).
+- Generators: gen-feedback, gen.js (with its own invariants: yield < cases, powder / lead per round >= 85 % of fresh, every
+  reloadable caliber covered, no duplicate layout), gen-rusted, gen-showcase, gen-guide, merge-lang. Validators: validate-json OK,
+  validate-refs 0 errors (z-fight 0 in all shapes; the casings first had 20 coplanar rim pairs from touching square rims, fixed by
+  spacing), validate-completeness 0 errors, check-guide-links 0 broken (304 links), loudness OK. lang-coverage: see limits.
+- Boot test (`boot-test.ps1 -FailOnError`): `errors=0`, no warnings.
+- In game (AutoShot, 3 short runs, real client):
+  - Inventory mode: a 30-round M4A1 magazine fired full auto put **25** spent 5.56 cases into the hotbar (no bags equipped), logged
+    by `/mashot count`. `docs/screens/v04-handloading-casings-after-mag.jpg`.
+  - Ground mode: the first version dropped the brass at the port, inside the player's pickup range, so it was vacuumed straight back
+    into the inventory. Now it lands about 2 blocks to the right: 22 cases from one magazine in **one** merged item entity
+    (mean offset dx 2.7 for a north-facing player), `docs/screens/v04-handloading-ground-mode.jpg`.
+  - `/arsenal config CasingRecovery ground` / `inventory` applied live.
+  - Handbook: the 5.56 page shows the reload recipe (20 cases, 18 primers, press, 2 powder, lead, mould = 18), the guide page renders:
+    `docs/screens/v04-handloading-reload-recipe.jpg`, `docs/screens/v04-handloading-guide-page.jpg`.
+  - Icons: `docs/screens/v04-handloading-icons-a.jpg` (the 7 case piles, hulls, primers, compound),
+    `docs/screens/v04-handloading-icons-b.jpg` (press, mould, primers, compound next to the ammo trays). Iterated twice: the first
+    primer tin and compound box read as flat discs and the mould as a thin line; now two stacked tins with caps, a jar with a heap of
+    paste, and a chunkier mould shown 3/4 instead of side-on.
+  - Raw captures: `%TEMP%\ma-handloading\shots1..3` (not committed).
 
 ## Known limits
 
