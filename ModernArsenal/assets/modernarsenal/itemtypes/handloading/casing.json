@@ -2208,15 +2208,237 @@
 			"scale": 5.059
 		}
 	},
-	"textures": {
-		"case": {
-			"base": "modernarsenal:item/ammo/case"
+	"texturesByType": {
+		"casing-556": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		},
-		"black-paint": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
+		"casing-556-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		},
-		"headstamp": {
-			"base": "modernarsenal:item/ammo/headstamp"
+		"casing-556-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-9mm": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-9mm-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-9mm-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-45acp": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-45acp-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-45acp-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-50ae": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-50ae-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-50ae-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x39": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x39-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x39-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x51": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x51-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x51-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-50bmg": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-50bmg-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-50bmg-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		}
 	}
 }

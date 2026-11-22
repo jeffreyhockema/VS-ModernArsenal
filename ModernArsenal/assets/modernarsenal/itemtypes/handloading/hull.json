@@ -327,18 +327,48 @@
 			"scale": 7.018
 		}
 	},
-	"textures": {
-		"shellbase": {
-			"base": "modernarsenal:item/ammo/shellbase"
+	"texturesByType": {
+		"hull-12ga": {
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		},
-		"shell": {
-			"base": "modernarsenal:item/ammo/shell"
+		"hull-12ga-worn": {
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		},
-		"black-paint": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
-		},
-		"headstamp": {
-			"base": "modernarsenal:item/ammo/headstamp"
+		"hull-12ga-tired": {
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
 		}
 	}
 }

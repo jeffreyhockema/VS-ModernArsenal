@@ -44,7 +44,7 @@
 		"S": {
 			"type": "item",
 			"code": "game:metalbit-steel",
-			"quantity": 5
+			"quantity": 4
 		}
 	},
 	"width": 3,

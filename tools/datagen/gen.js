@@ -423,7 +423,7 @@ const SPECIAL = {   // cal -> type -> [pattern, ingredient overrides, yield]
   '9mm':    { ap: ['MLP,_S_',       { M: BRASS, S: STEELI }, 12], hp: ['MLP,_L_',       {}, 22], sub: ['MLP,L__', {}, 24] },
   '45acp':  { hp: ['PLM,_L_',       {}, 18], plusp: ['PLM,P__', {}, 20] },
   '50ae':   { ap: ['MP,LP,S_',      { M: BRASS, S: STEELI }, 5], hp: ['MP,LP,L_',      {}, 9] },
-  '556':    { ap: ['MLP,_P_,_S_',   { S: STEELI }, 10], hp: ['MLP,LP_',       {}, 18], inc: ['MLP,_P_,_X_', { X: SULFUR }, 12] },
+  '556':    { ap: ['MLP,_P_,_S_',   { S: STEELI }, 10], hp: ['MLP,LP_',       {}, 18], inc: ['MLP,_P_,_X_', { X: SULFUR }, 12], m193: ['MLP,P_P', {}, 28], match: ['MLP,_PL', { M: BRASS }, 12] },
   '762x39': { ap: ['MLP,__P,_S_',   { M: STEELCASE, S: STEELI }, 8], hp: ['MLP,L_P',       { M: BRASS }, 15], inc: ['MLP,__P,_X_', { M: STEELCASE, X: SULFUR }, 10], brass: ['MLP,P__', { M: BRASS }, 20] },
   '762x51': { ap: ['MLP,PP_,_S_',   { S: STEELI }, 6], hp: ['MLP,PL_',       {}, 12], inc: ['MLP,PP_,X__', { X: SULFUR }, 8], match: ['MLP,PP_,L__', {}, 10] },
   '12ga':   { slug: ['PLP,FMF,_L_', {}, 8], inc: ['PXP,FMF',      { X: SULFUR }, 8], buck4: ['PLP,FMF,L__', {}, 12] },

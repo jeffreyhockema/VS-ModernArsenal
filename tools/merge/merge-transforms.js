@@ -89,6 +89,14 @@ function itemTextures(file) {
       for (const [k, v] of Object.entries(ov)) entry[1][k] = { base: v };
     }
   }
+  if (/^handloading\/(casing|hull)\.json$/.test(file.split(path.sep).join('/'))) { // 0.5 case wear: tarnished brass / faded hull textures (tools/texgen/ammo-types.js)
+    for (const [code, tex] of per) {
+      const tier = /-(worn|tired)$/.exec(code);
+      if (!tier) continue;
+      const key = /casing/.test(file) ? 'case' : 'shell';
+      tex[key] = { base: 'modernarsenal:item/ammo/' + key + '-' + tier[1] };
+    }
+  }
   if (per.length === 1) o.textures = per[0][1];
   else { const first = JSON.stringify(per[0][1]); if (per.every((x) => JSON.stringify(x[1]) === first)) o.textures = per[0][1]; else o.texturesByType = Object.fromEntries(per); }
   wr(p, o);
