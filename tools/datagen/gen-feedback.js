@@ -51,6 +51,12 @@ const S = [
   // v06-smallwins
   ['sep:Shake', 'Camera shake'],
   ['CameraShakeIntensity', 'float', 1.0, 0.0, 1.0, 0.05, 'Camera shake intensity', 'Scales every camera shake Modern Arsenal causes: rocket backblast, nearby block-destroying explosions and flashbang blasts. 0 = off. Gun recoil is not a shake and is server-controlled.'],
+  // v06-audio
+  ['sep:Hearing', 'Hearing'],
+  ['EarRinging', 'boolean', true, 0, 0, 0, 'Ear ringing', 'A ringing in your ears after loud unsuppressed shots in enclosed spaces (caves, tunnels, small rooms), yours or fired right next to you. Only the first shots ring; you get used to it.'],
+  ['EarRingingVolume', 'float', 0.5, 0.0, 1.0, 0.05, 'Ear ringing volume', 'Volume of the ringing tone.'],
+  ['MuffleAudio', 'boolean', true, 0, 0, 0, 'Muffle sounds while ringing', 'Briefly muffle the other game sounds while your ears ring and after a flashbang. Temporary, nothing is saved to your settings.'],
+  ['DistantGunshotSounds', 'boolean', true, 0, 0, 0, 'Distant gunshot sounds', 'Far-away shots sound dull and rolling and arrive after the speed-of-sound delay (the server sets the range). Off: the close sound only.'],
 ];
 
 const lang = {};

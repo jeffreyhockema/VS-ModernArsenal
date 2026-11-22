@@ -124,7 +124,7 @@ namespace ModernArsenal.Firearms.Client
 
             channel.SetMessageHandler<GunSoundPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () =>
             {
-                if (pkt != null) SoundUtil.PlayAt(capi.World, pkt.Path, pkt.X, pkt.Y, pkt.Z, null, Math.Min(pkt.Range, 128f), pkt.Volume, !pkt.FixedPitch);
+                if (pkt != null) ModernArsenal.Audio.HearingClient.OnGunSound(capi, pkt);   // v06-audio: close/distant variant, speed-of-sound delay, ear ringing (was a plain PlayAt)
             }));
 
             Ads = new AdsController(capi);
@@ -727,6 +727,7 @@ namespace ModernArsenal.Firearms.Client
             string snd = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
             float range = Server.FirearmServer.SoundRangeOf(props, stats, ballistic);
             SoundUtil.PlayAt(capi.World, snd, eye.X, eye.Y, eye.Z, null, range, 1f);
+            ModernArsenal.Audio.HearingClient.OnOwnShot(capi, props, stats);   // v06-audio: ear ringing in enclosed spaces
 
             if (props.NeedsCycle)
             {

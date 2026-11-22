@@ -11,3 +11,12 @@
 
 ### weapon/bullet-crack1-3, bullet-whiz1-2, ricochet1-3
 - Synthesized (shock-wave N-wave with ground slap-back, Doppler-falling hiss, impact tick with a falling tumbling whine) by `tools/ballistics/gen-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5, levelled by `tools/soundsrc/loudness.js`.
+
+### weapon/distant-pistol1-2, distant-rifle1-2, distant-heavy1-2 (v06 distant gunshots)
+- Derived (no new third-party material) by `tools/soundgen/gen-hearing.js` from the mod's own gunshot masters: low-passed (about 0.4 to 1.5 kHz), pitched slightly down, a train of decaying echoes added, 12 ms attack, cosine fade-out, peak-normalized, then loudness-matched by `tools/soundsrc/loudness.js`. Mono 44.1 kHz, Ogg Vorbis q5.
+- distant-pistol1 from m1911-fire1 and distant-pistol2 from m9-fire1: The Free Firearm Sound Library, 1911 and Walther PPQ recordings (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney; uploaded to OpenGameArt by bart; CC0 1.0; https://opengameart.org/content/the-free-firearm-sound-library).
+- distant-rifle1 from m4a1-fire1 (AR-15) and distant-rifle2 from ak47-fire2 (AK-47): the same library, CC0 1.0.
+- distant-heavy1 from barrett-fire1 (Mosin Nagant and Springfield 1917 recordings of the same library, CC0 1.0). distant-heavy2 from rpg7-fire1: "cannon_01" of 25 CC0 bang / firework SFX (rubberduck, CC0 1.0, https://opengameart.org/node/92774), "Muffled Distant Explosion" (NenadSimic, CC0 1.0, https://opengameart.org/content/muffled-distant-explosion) and "swish-7" of the Swishes Sound Pack (artisticdude, CC0 1.0, https://opengameart.org/content/swishes-sound-pack).
+
+### weapon/ear-ring.ogg (1.60 s)
+- Synthesized (four sine partials at 3150 / 3190 / 4800 / 6200 Hz with a slow beat, soft attack, exponential tail) by `tools/soundgen/gen-hearing.js`; no third-party material. Mono 44.1 kHz, peak -14 dBFS, Ogg Vorbis q5.

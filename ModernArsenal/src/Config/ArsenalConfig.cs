@@ -106,6 +106,16 @@ namespace ModernArsenal.Config
         /// <summary>Scales every rusted-loot chance (0 = none, 1 = default, 2 = twice as likely).</summary>
         public float RustedGunLootMult = 1f;
 
+        // --- v06-audio ---
+        /// <summary>Noise radius (NoiseAggro) multiplier of an unsuppressed shot fired in an enclosed space (cave, tunnel, small room): sound carries further there. 1 = off, 1.4 default, max 4.</summary>
+        public float EnclosedNoiseMult = 1.4f;
+        /// <summary>Distant gunshot sounds: listeners beyond the near range (about 85 % of the gun sound range) hear a distant variant (dull pop, rolling crack, deep boom) and the audible range grows by DistantRangeMult. Suppressed shots have none.</summary>
+        public bool DistantGunshots = true;
+        /// <summary>Audible range of the distant variant relative to the close range (1..4, default 2.5; hard cap 320 blocks).</summary>
+        public float DistantRangeMult = 2.5f;
+        /// <summary>The distant sound arrives after the speed of sound delay (343 m/s: 300 m is 0.9 s).</summary>
+        public bool SpeedOfSoundDelay = true;
+
         /// <summary>Damage visuals (blood, wounds, dismemberment, gibs). Server flags gate what the server does; each client can only show less. See docs/GORE_ARCHITECTURE.md section 7.</summary>
         public ModernArsenal.Gore.Shared.GoreServerConfig Gore = new ModernArsenal.Gore.Shared.GoreServerConfig();
 
@@ -181,6 +191,9 @@ namespace ModernArsenal.Config
             if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
             HitForgiveness = float.IsNaN(HitForgiveness) || float.IsInfinity(HitForgiveness) ? DefaultHitForgiveness : Math.Max(0f, Math.Min(MaxHitForgiveness, HitForgiveness));
             if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;
+            // v06-audio
+            EnclosedNoiseMult = float.IsNaN(EnclosedNoiseMult) ? 1.4f : Math.Max(1f, Math.Min(4f, EnclosedNoiseMult));
+            DistantRangeMult = float.IsNaN(DistantRangeMult) ? 2.5f : Math.Max(1f, Math.Min(4f, DistantRangeMult));
             CasingRecovery = CasingRules.NormalizeMode(CasingRecovery);
             CasingRecoveryChance = CasingRules.NormalizeChance(CasingRecoveryChance);
             BallisticsMode = BallisticsModes.Normalize(BallisticsMode);

@@ -8,7 +8,7 @@ namespace ModernArsenal.Explosives
 {
     /// <summary>
     /// CLIENT: full-screen white overlay drawn at the Ortho stage plus the tinnitus sound. Purely visual; the server decided
-    /// whether and how strongly this player was flashed. Muffling vanilla sounds is not possible with the public API, so skipped.
+    /// whether and how strongly this player was flashed. v06-audio: the other game sounds are muffled for a while (HearingClient.MuffleFor).
     /// </summary>
     public class FlashEffect : IRenderer
     {
@@ -54,6 +54,7 @@ namespace ModernArsenal.Explosives
             intensity = GameMath.Clamp(intensity, 0f, 1f);
             seconds = GameMath.Clamp(seconds, 0.2f, 6f);
             PlayRinging(intensity);
+            ModernArsenal.Audio.HearingClient.MuffleFor(capi, Math.Min(seconds, 6f) * 0.8f * (0.4f + 0.6f * intensity));   // v06-audio: other game sounds are muffled while the ears ring
             if (c.ReducedFlash) seconds = Math.Min(seconds * 1.5f, 6f);
             intensity = Math.Min(intensity, c.FlashMaxOpacity);
             // a weaker second flash must not shorten a stronger one that is still running

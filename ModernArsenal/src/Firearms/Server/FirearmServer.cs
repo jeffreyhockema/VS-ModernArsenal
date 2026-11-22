@@ -278,7 +278,7 @@ namespace ModernArsenal.Firearms.Server
 
             // --- sound for everyone else (the shooter's client already played its own copy)
             string fireSound = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
-            PlayRemote(fireSound, origin.X, origin.Y, origin.Z, player, range, 1f);
+            PlayShotRemote(fireSound, origin, player, props, stats, range);   // v06-audio: distant variant, delay, ear-ring data (was PlayRemote)
             if (props.NeedsCycle && props.Sounds.Cycle != null)
             {
                 string cyc = props.Sounds.Cycle;
@@ -310,7 +310,8 @@ namespace ModernArsenal.Firearms.Server
             if ((ArsenalConfig.Current.NoiseAttractsMobs || ArsenalConfig.Current.NoiseScaresAnimals) && now - st.LastNoiseMs >= 500)   // v06-smallwins: also scares prey
             {
                 st.LastNoiseMs = now;
-                NoiseAggro.Alert(sapi.World, ent, origin, NoiseAggro.RadiusOf(stats, ballistic), ArsenalConfig.Current.NoiseAttractsMobs, ArsenalConfig.Current.NoiseScaresAnimals);
+                // v06-smallwins: seek/flee flags; v06-audio: radius x EnclosedNoiseMult in caves/tunnels/rooms
+                NoiseAggro.Alert(sapi.World, ent, origin, EnclosedNoiseRadius(NoiseAggro.RadiusOf(stats, ballistic), origin, stats), ArsenalConfig.Current.NoiseAttractsMobs, ArsenalConfig.Current.NoiseScaresAnimals);
             }
         }
 

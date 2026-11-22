@@ -53,6 +53,16 @@ namespace ModernArsenal.Config
         /// <summary>Developer commands (.mavm view-model tuning). Also enabled by the environment variable MA_DEV=1.</summary>
         public bool DevTools = false;
 
+        // --- v06-audio ---
+        /// <summary>Ear ringing after loud unsuppressed shots in enclosed spaces (first shots only; you get used to it). Yours and shots fired close to you.</summary>
+        public bool EarRinging = true;
+        /// <summary>Volume of the ear-ringing tone (0..1).</summary>
+        public float EarRingingVolume = 0.5f;
+        /// <summary>Briefly muffle the other game sounds while the ears ring (and after a flashbang). Per-sound filter, nothing persistent.</summary>
+        public bool MuffleAudio = true;
+        /// <summary>Play the distant gunshot variants (and their speed-of-sound delay) for far shots; off = the close sound only, as before 0.6.</summary>
+        public bool DistantGunshotSounds = true;
+
         /// <summary>Developer client commands (.mavm, .madecals, .magore, .mawounds) are only registered when this is true (DevTools or MA_DEV=1).</summary>
         public static bool DevCommandsEnabled => (Current != null && Current.DevTools) || Environment.GetEnvironmentVariable("MA_DEV") == "1";
 
@@ -119,6 +129,7 @@ namespace ModernArsenal.Config
             AdsZoomStrength = GameMath.Clamp(AdsZoomStrength, 0f, 1f);
             MuzzleFlashIntensity = GameMath.Clamp(MuzzleFlashIntensity, 0f, 1f);
             WeaponVolume = GameMath.Clamp(WeaponVolume, 0f, 1f);
+            EarRingingVolume = GameMath.Clamp(EarRingingVolume, 0f, 1f);   // v06-audio
             ViewModelBob = GameMath.Clamp(ViewModelBob, 0f, 1f);
             ViewModelSway = GameMath.Clamp(ViewModelSway, 0f, 1f);
             ViewModelFov = ViewModelFov <= 0f ? 0f : GameMath.Clamp(ViewModelFov, 30f, 90f);
