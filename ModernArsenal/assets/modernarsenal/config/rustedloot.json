@@ -146,6 +146,60 @@
 				]
 			},
 			{
+				"name": "spent brass",
+				"chance": 0.06,
+				"entries": [
+					{
+						"code": "modernarsenal:casing-556",
+						"weight": 10,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-9mm",
+						"weight": 28,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-45acp",
+						"weight": 20,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:hull-12ga",
+						"weight": 16,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-762x39",
+						"weight": 12,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-50ae",
+						"weight": 4,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-762x51",
+						"weight": 6,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-50bmg",
+						"weight": 1,
+						"min": 4,
+						"max": 12
+					}
+				]
+			},
+			{
 				"name": "rusted parts",
 				"chance": 0.05,
 				"entries": [
@@ -216,6 +270,60 @@
 						"weight": 1,
 						"min": 1,
 						"max": 2
+					}
+				]
+			},
+			{
+				"name": "spent brass",
+				"chance": 0.03,
+				"entries": [
+					{
+						"code": "modernarsenal:casing-556",
+						"weight": 10,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-9mm",
+						"weight": 28,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-45acp",
+						"weight": 20,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:hull-12ga",
+						"weight": 16,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-762x39",
+						"weight": 12,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-50ae",
+						"weight": 4,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-762x51",
+						"weight": 6,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-50bmg",
+						"weight": 1,
+						"min": 4,
+						"max": 12
 					}
 				]
 			},

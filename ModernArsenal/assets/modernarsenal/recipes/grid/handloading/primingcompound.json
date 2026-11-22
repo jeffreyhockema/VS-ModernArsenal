@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "XSZ",
+	"ingredients": {
+		"X": {
+			"type": "item",
+			"code": "game:ore-cinnabar"
+		},
+		"S": {
+			"type": "item",
+			"code": "game:saltpeter"
+		},
+		"Z": {
+			"type": "item",
+			"code": "game:powder-sulfur"
+		}
+	},
+	"width": 3,
+	"height": 1,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:primingcompound",
+		"quantity": 4
+	}
+}

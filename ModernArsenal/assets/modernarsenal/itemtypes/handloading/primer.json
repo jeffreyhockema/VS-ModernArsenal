@@ -1,0 +1,135 @@
+{
+	"code": "primer",
+	"class": "Item",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"shape": {
+		"base": "modernarsenal:item/handloading/primer"
+	},
+	"attributes": {
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.009,
+				"y": -0.23,
+				"z": -0.018
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 2
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 2,
+					"length": 2
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"maxstacksize": 64,
+	"materialDensity": 3000,
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.496,
+			"y": 0.416,
+			"z": 0.509
+		},
+		"scale": 10.79
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.532,
+			"y": -0.387,
+			"z": -0.368
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.496,
+			"y": 0.416,
+			"z": 0.509
+		},
+		"scale": 1.176
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.496,
+			"y": 0.375,
+			"z": 0.509
+		},
+		"scale": 6.122
+	},
+	"textures": {
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/mat/copper"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		}
+	}
+}

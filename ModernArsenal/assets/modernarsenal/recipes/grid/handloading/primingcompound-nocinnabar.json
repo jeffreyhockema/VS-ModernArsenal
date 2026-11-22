@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "SZ,SC",
+	"ingredients": {
+		"S": {
+			"type": "item",
+			"code": "game:saltpeter"
+		},
+		"Z": {
+			"type": "item",
+			"code": "game:powder-sulfur"
+		},
+		"C": {
+			"type": "item",
+			"code": "game:charcoal"
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:primingcompound",
+		"quantity": 2
+	}
+}

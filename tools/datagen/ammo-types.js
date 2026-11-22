@@ -29,6 +29,10 @@ const CAL_TYPES = {
   '556': ['ap', 'hp', 'inc'], '762x39': ['ap', 'hp', 'inc'], '762x51': ['ap', 'hp', 'inc'],
   '12ga': ['slug', 'inc'], '50bmg': ['ap', 'inc'], 'rocket': [],
 };
+// spent case each caliber leaves behind (handloading, tools/datagen/gen-handloading.js; read by the server's casing recovery from
+// attributes.ammo.casing). Every type of a caliber shares the case of its standard round; the rocket leaves none.
+const CASING = { '9mm': 'casing-9mm', '45acp': 'casing-45acp', '50ae': 'casing-50ae', '556': 'casing-556', '762x39': 'casing-762x39',
+  '762x51': 'casing-762x51', '50bmg': 'casing-50bmg', '12ga': 'hull-12ga' };
 // the 12 gauge standard round is buckshot
 const FMJ_TAG = { '12ga': 'BUCK' };
 
@@ -51,6 +55,7 @@ function allItems() {
       const props = { caliber: cal, type, tag: type === 'fmj' ? (FMJ_TAG[cal] || t.tag) : t.tag };
       if (cal !== 'rocket') {
         props.tier = t.tier !== undefined ? t.tier : BASE_TIER[cal] + (type === 'ap' ? (AP_DELTA[cal] || t.tierDelta) : (t.tierDelta || 0));
+        if (CASING[cal]) props.casing = 'modernarsenal:' + CASING[cal];
         for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary']) if (t[k] !== undefined) props[k] = t[k];
       }
       out.push({ cal, type, code: codeOf(cal, type), state: stateOf(cal, type), props });
@@ -69,4 +74,4 @@ function texOverrides(cal, type) {
   return o;
 }
 
-module.exports = { CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };
+module.exports = { CASING, CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };

@@ -1,0 +1,44 @@
+{
+	"ingredientPattern": "CRX,PLM",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-50ae",
+			"quantity": 20
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer",
+			"quantity": 18
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder",
+			"quantity": 3
+		},
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead",
+			"quantity": 2
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:reloadingpress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-50ae",
+		"quantity": 18
+	}
+}

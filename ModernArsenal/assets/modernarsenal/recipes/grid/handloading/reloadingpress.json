@@ -1,0 +1,33 @@
+{
+	"ingredientPattern": "III,_M_,PPP",
+	"ingredients": {
+		"I": {
+			"type": "item",
+			"code": "game:ingot-*",
+			"allowedVariants": [
+				"iron",
+				"meteoriciron",
+				"steel"
+			]
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
+		},
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:reloadingpress",
+		"quantity": 1
+	}
+}

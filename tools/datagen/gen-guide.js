@@ -117,7 +117,7 @@ function run() {
     P('Press ', hk(KEY.ammo), ' to select the next type you carry. It applies on the next reload; rounds already loaded keep their type, and reloading with another type returns them to your inventory. If the selected type runs out, an empty gun falls back to the next one you carry. The tag on the ammo display shows the loaded type.') +
     H('Armour') +
     P('Armour protects less the higher the <strong>tier</strong> of the round is above its own protection tier, and wears faster. Pistol and SMG rounds are tier 2, 5.56 and 7.62x39 tier 3, 7.62x51 tier 4, .50 BMG tier 5, buckshot tier 1. AP adds one or two tiers, HP removes one.') +
-    P('Where to get it: traders sell 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP). Everything else is craft-only. The tooltip of each round lists what it changes.'));
+    P('Where to get it: traders sell 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP). Everything else is craft-only. The tooltip of each round lists what it changes. Spent cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.'));
 
   // ---------------- 04 bench and attachments
   const attLines = atts.map((a) => {
@@ -167,10 +167,33 @@ function run() {
     P('The server writes <strong>ModConfig/modernarsenal.json</strong> on first start and syncs it to every client. Missing options are added to existing files, keeping your values. Admins with the controlserver privilege apply edits without a restart with <strong>/arsenal reloadconfig</strong>.') +
     P('<strong>/arsenal status</strong> (any player) shows the version and the key settings; <strong>/arsenal config [key] [value]</strong> shows or changes one option and saves it; <strong>/arsenal loottest [count] [type]</strong> breaks real loot vessels and reports the rusted loot. The last two need the controlserver privilege.') +
     H('The options most servers touch') +
-    P('GlobalDamageMult and PlayerDamageMult scale damage; HeadshotMult and EnableHeadshots the headshot bonus; EnableJamming and EnableDurability the wear system; NoiseAttractsMobs and NoiseRadiusMult how gunshots alert creatures; RecoilMult, SpreadMult and ReloadTimeMult handling; ExplosionsDestroyBlocks and BulletsBreakGlass block damage; EnableAmmoTypes the special rounds; DisabledGuns removes guns by id (for example barrett or rpg7); RustedGunLoot and RustedGunLootMult the ruin loot; GunOverrides per-gun stats; TestMenuMode who may open the creative test menu (Off, Creative or Always); and the Gore block for the damage visuals.') +
+    P('GlobalDamageMult and PlayerDamageMult scale damage; HeadshotMult and EnableHeadshots the headshot bonus; EnableJamming and EnableDurability the wear system; NoiseAttractsMobs and NoiseRadiusMult how gunshots alert creatures; RecoilMult, SpreadMult and ReloadTimeMult handling; ExplosionsDestroyBlocks and BulletsBreakGlass block damage; EnableAmmoTypes the special rounds; CasingRecovery (inventory, ground or off) and CasingRecoveryChance the spent cases for handloading; DisabledGuns removes guns by id (for example barrett or rpg7); RustedGunLoot and RustedGunLootMult the ruin loot; GunOverrides per-gun stats; TestMenuMode who may open the creative test menu (Off, Creative or Always); and the Gore block for the damage visuals.') +
     H('PvP tip') +
     P('Players have 15 HP, so snipers, close-range shotguns, the RPG and frag grenades kill in one hit by default. Try PlayerDamageMult 0.5 and a PlayerHeadshotMult below 1, or disable the guns you do not want.') +
     P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.'));
+
+  // ---------------- 12 handloading (v0.4; data: tools/datagen/gen-handloading.js)
+  const HL = require('./gen-handloading.js');
+  const casingLink = (cal) => item(HL.casingOf(cal), cal === '12ga' ? '12 gauge hulls' : calName[cal] + ' cases');
+  const reloadRows = Object.entries(HL.RELOAD).map(([k, r]) => {
+    const cal = k.split('-')[0];
+    const what = k === '12ga-slug' ? item(r.ammo, '12 gauge slugs') : k === '12ga' ? item(r.ammo, '12 gauge buckshot') : item(r.ammo, calName[cal] + ' rounds');
+    return `<strong>${what}</strong>: ${r.cases} ${casingLink(cal)}, ${r.out} primers, ${r.powder} blasting powder, ${r.lead} lead ingot${r.lead > 1 ? 's' : ''}${r.wad ? ', ' + r.wad + ' flax fibres' : ''} = ${r.out} rounds`;
+  });
+  addPage('17-modernarsenal-handloading.json', 'modernarsenal-handloading', 'handloading', T(12, 'Handloading'),
+    H('Why reload') +
+    P('A fresh batch of cartridges needs a brass or copper ingot for the cases. Every shot leaves an empty case behind, and with a press, a mould and a few primers you can load it again. Powder and lead are still spent per round, so reloading is cheaper than new ammunition but never free.') +
+    H('Spent cases') +
+    P('Every gun except the RPG-7 ejects a case per shot: ', join(Object.keys(HL.RELOAD).filter((k) => !k.includes('-')).map(casingLink)), '. The server recovers most of them (by default 80 %; the rest are lost or split). By default they go straight into your bags, then your hotbar, and are dropped at your feet when both are full. Servers can instead drop them on the ground next to you, or switch recovery off. Special rounds (AP, HP, incendiary, slug) leave the same case as the standard round. Ruin loot vessels sometimes hold a handful of old brass, and traders buy spent cases for a little money.') +
+    H('Tools') +
+    P(item('reloadingpress', 'Reloading Press'), ': three iron (or steel) ingots, a firing mechanism and three planks. ', item('bulletmould', 'Bullet Mould'), ': two copper, brass or iron ingots and two sticks. Both are tools: every reloading recipe wears them by one point, and they stay in the grid.') +
+    H('Components') +
+    P(item('primingcompound', 'Priming compound'), ': cinnabar ore, saltpeter and sulfur powder make ', String(HL.COMPONENTS.primingcompound.yield), '. Without cinnabar, two saltpeter, two sulfur powder and charcoal make ', String(HL.COMPONENTS.primingcompound.altYield), '.' + BR +
+      item('primer', 'Primers'), ': one copper or brass metal bit (a chisel splits an ingot into 20 bits) and one priming compound make ', String(HL.COMPONENTS.primer.yield), '. Every reloaded round needs one primer, shotgun shells too.' + BR +
+      'Powder is ', vanilla('blastingpowder', 'blasting powder'), ', the bullets and shot are cast from ', vanilla('ingot-lead', 'lead ingots'), ', and shotgun shells take ', vanilla('flaxfibers', 'flax fibres'), ' as the wad.') +
+    H('Recipes') +
+    P('Lay out the cases, primers, powder and lead with the press and the mould in the crafting grid. About one case in ten splits and is thrown away, so the batch gives 90 % of the cases as rounds:' + BR + reloadRows.join(BR)) +
+    P('Reloads are standard rounds (FMJ, buckshot) and slugs. AP, hollow point and incendiary rounds still need their own recipes.'));
 
   // ---------------- retitled pages owned by other generators (numbering only)
   L['handbook-rusted-title'] = T(8, 'Rusted guns');
@@ -245,13 +268,19 @@ function run() {
   const perTrader = {};
   for (const [c, v] of Object.entries(soldBy)) if (c.startsWith('ammo-')) for (const t of new Set(v)) (perTrader[t] = perTrader[t] || []).push(c);
   const tl = Object.entries(perTrader).map(([t, cs]) => `Sold by ${t}: ${join(cs.map((c) => item(c, name(c))))}.`);
-  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'Every round can be crafted from a casing ingot, a lead ingot and blasting powder.';
+  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'Every round can be crafted from a casing ingot, a lead ingot and blasting powder, or reloaded from spent cases: see ' + page('modernarsenal-handloading', 'Handloading') + '.';
   for (const s of ammoStates) addSections('itemtypes/ammo.json', `/attributesByType/ammo-${s}`, [['handbook-extra-firedby-title', 'handbook-extra-firedby-ammo'], ['handbook-extra-soldby-title', 'handbook-extra-soldby-ammo']]);
   // kit, lens, bench
   L['handbook-extra-soldby-kit'] = 'Sold by ' + join([...new Set(soldBy['gunkit'] || [])]) + '. Use it at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + ' to repair a gun, clear its wear and restore rusted guns.';
   addSections('itemtypes/gunkit.json', '/attributes', [['handbook-extra-soldby-title', 'handbook-extra-soldby-kit']]);
   L['handbook-extra-soldby-bench'] = 'Place it with a gun in your hand or open it to install attachments, repair, restore rusted guns and apply finishes. See ' + page('modernarsenal-bench', 'Gunsmith Bench and attachments') + '.';
   addSections('blocktypes/gunsmithbench.json', '/attributes', [['handbook-extra-use-title', 'handbook-extra-soldby-bench']]);
+  // handloading items: where they come from / what they are for
+  L['handbook-extra-use-casing'] = 'Recovered when you fire (server setting CasingRecovery) and found in ruin loot. Reload them with a ' + item('reloadingpress', 'Reloading Press') + ' and a ' + item('bulletmould', 'Bullet Mould') + ': see ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  for (const cal of HL.CASING_CALS) addSections('itemtypes/handloading/casing.json', '/attributesByType/casing-' + cal, [['handbook-extra-use-title', 'handbook-extra-use-casing']]);
+  addSections('itemtypes/handloading/hull.json', '/attributes', [['handbook-extra-use-title', 'handbook-extra-use-casing']]);
+  L['handbook-extra-use-reloading'] = 'Part of every reloading recipe. See ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  for (const c of ['primer', 'primingcompound', 'reloadingpress', 'bulletmould']) addSections(`itemtypes/handloading/${c}.json`, '/attributes', [['handbook-extra-use-title', 'handbook-extra-use-reloading']]);
   writeJ(path.join(MOD, 'patches', 'handbook-extra.json'), patches);
 
   writeJ(path.join(ROOT, 'docs', 'lang-keys-guide.json'), L);

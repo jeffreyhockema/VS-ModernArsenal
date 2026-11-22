@@ -1,0 +1,139 @@
+{
+	"code": "bulletmould",
+	"class": "Item",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"shape": {
+		"base": "modernarsenal:item/handloading/bulletmould"
+	},
+	"attributes": {
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.058,
+				"y": -0.44,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.644
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 2,
+					"length": 9
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"maxstacksize": 1,
+	"durability": 300,
+	"materialDensity": 7000,
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 170,
+			"y": -22,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.409,
+			"y": 0.482,
+			"z": 0.5
+		},
+		"scale": 3.241
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.627,
+			"y": -0.605,
+			"z": -0.492
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.409,
+			"y": 0.482,
+			"z": 0.5
+		},
+		"scale": 0.861
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.409,
+			"y": 0.482,
+			"z": 0.539
+		},
+		"scale": 3.678
+	},
+	"textures": {
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"wood-light": {
+			"base": "modernarsenal:item/gun/mat/wood-light"
+		}
+	}
+}

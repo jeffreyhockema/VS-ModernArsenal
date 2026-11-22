@@ -91,6 +91,7 @@ Tips: first-time hints appear once as a small discovery toast (first held gun, f
 4. **Ammunition**: casing ingot + lead ingot + blasting powder. Copper or brass casings for 9mm, .45, .50 AE, 7.62x39 and 12 gauge; brass only for 5.56, 7.62x51 and .50 BMG. The RPG rocket needs iron, steel and 4 blasting powder.
    **Special ammo** (see below) adds one ingredient and yields fewer rounds: AP needs a steel ingot (and brass casings), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug an extra lead ingot.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat.
+6. **Handloading** (reloading spent cases, see below).
 
 ### The guns
 
@@ -138,6 +139,28 @@ Vanilla armour reduces a hit by comparing the **tier of the round** with the arm
 
 The gun remembers the selected type. **N** selects the next type you carry for that caliber and takes effect on the next reload (the rounds in the gun keep their type; reloading with another type returns them to your inventory, which is also a full reload time). If the selected type runs out, an empty gun falls back to the next type you carry (with a short message). The ammo panel shows the loaded type (`FMJ`, `AP`, `HP`, `INC`, `SLUG`, `BUCK`) and `FMJ > AP` when another type is queued; tooltips list what a type changes. Older stacks of `ammo-<caliber>` are the standard round and stay valid.
 
+## Handloading (reloading spent cases)
+
+Every shot (except the RPG-7) leaves a spent case. The server recovers it with an 80 % chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber's standard round. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little.
+
+- **Reloading Press** (3 iron or steel ingots + a firing mechanism + 3 planks) and **Bullet Mould** (2 copper, brass or iron ingots + 2 sticks): tools, worn by one point per reload.
+- **Priming Compound**: cinnabar ore + saltpeter + sulfur powder = 4 (without cinnabar: 2 saltpeter + 2 sulfur powder + charcoal = 2).
+- **Primers**: a copper or brass metal bit (chisel + ingot = 20 bits) + priming compound = 16. One per round.
+- **Reloads** (grid, press and mould as tools), 90 % of the cases come back as rounds:
+
+| Round | Cases | Primers | Blasting powder | Lead ingots | Other | Rounds |
+|---|---|---|---|---|---|---|
+| 9mm | 30 | 27 | 1 | 1 | | 27 |
+| .45 ACP | 20 | 18 | 1 | 1 | | 18 |
+| .50 AE | 20 | 18 | 3 | 2 | | 18 |
+| 5.56 / 7.62x39 | 20 | 18 | 2 | 1 | | 18 |
+| 7.62x51 | 20 | 18 | 4 | 1 | | 18 |
+| .50 BMG | 10 | 9 | 5 | 2 | | 9 |
+| 12 gauge buckshot | 10 hulls | 9 | 2 | 1 | 1 flax fibres | 9 |
+| 12 gauge slug | 10 hulls | 9 | 2 | 2 | 1 flax fibres | 9 |
+
+Powder and lead per round are about what a fresh batch costs: reloading saves the brass, not the powder. AP, hollow point and incendiary rounds are not reloadable.
+
 ## Storage and trading
 
 - Guns hang on **tool racks** (sneak + right click on the rack) and lean against walls or lie on the floor with Sneak + Ctrl + right click. Pistols also fit shelves and display cases. Ammo, parts, grenades and attachments can be put on the ground (sneak + right click), on shelves and in display cases.
@@ -170,6 +193,8 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `FlashbangAffectsMobs` | true | Flashbangs stun nearby mobs |
 | `EnableAmmoTypes` | true | Special ammo (AP, HP, incendiary, slugs). When false only the standard rounds exist: the special recipes are disabled, special rounds in inventories are inert and the cycle key does nothing |
 | `IncendiaryIgnites` | true | Incendiary rounds set the target on fire (their damage bonus stays either way) |
+| `CasingRecovery` | "inventory" | Spent cases (handloading): `inventory` = into the shooter's bags, then the hotbar, else dropped at the feet; `ground` = dropped next to the shooter (merged into nearby stacks); `off` = no cases |
+| `CasingRecoveryChance` | 0.8 | Chance per shot (0 to 1) that the case is recovered |
 | `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too, and at run time they are taken out of trader stock (a trader loaded later shows them again once the gun is re-enabled) and out of the rusted-gun loot roll (the roll is made among the other guns). Applies with `/arsenal reloadconfig` or `/arsenal config`; blocks destroyed by an explosion are not covered (see the [FAQ](docs/FAQ.md)) |
 | `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels |
 | `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |
