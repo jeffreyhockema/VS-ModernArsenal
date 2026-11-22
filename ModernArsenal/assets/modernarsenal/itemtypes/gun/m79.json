@@ -1,0 +1,220 @@
+{
+	"code": "gun-m79",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 700,
+	"shape": {
+		"base": "modernarsenal:item/gun/m79"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "launcher",
+			"caliber": "40mm",
+			"damage": 1.1,
+			"pellets": 20,
+			"headshotMult": 1.3,
+			"penetration": 0,
+			"rpm": 60,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 1,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 1,
+			"reloadTime": 3,
+			"reloadType": "mag",
+			"hipSpread": 2.5,
+			"adsSpread": 0.6,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 5.5,
+			"recoilYaw": 1.2,
+			"falloffStart": 15,
+			"range": 40,
+			"minDamageMult": 0.2,
+			"adsZoom": 1.2,
+			"adsTime": 0.3,
+			"adsMoveSpeedMult": 0.65,
+			"heldMoveSpeedMult": 0.95,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 36,
+			"soundRange": 64,
+			"reliability": 1,
+			"barrelMm": 356,
+			"patternInPerYd": 1.6,
+			"attachmentSlots": [],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/m79-fire",
+				"fireSuppressed": null,
+				"reload": "modernarsenal:sounds/weapon/reload-m79",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "ma-hold-gl",
+			"aimAnimation": "ma-aim-gl",
+			"sprintAnimation": "ma-sprint-gl",
+			"reloadAnimation": "ma-reload-gl",
+			"viewModel": {
+				"adsX": -1.315,
+				"adsY": -0.548,
+				"adsZ": 0.726,
+				"adsRotX": 2,
+				"adsRotY": -3.42,
+				"adsRotZ": -2.3
+			}
+		},
+		"launcher": {
+			"leaf": {
+				"min": 50,
+				"max": 350,
+				"step": 25,
+				"def": 100
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.477,
+				"y": -0.109,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.955
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.171,
+				"y": -0.43,
+				"z": 0.17
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.808
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 0.712,
+			"y": 0.289,
+			"z": 0.5
+		},
+		"scale": 1.495
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.818,
+			"y": -0.452,
+			"z": -0.781
+		},
+		"rotation": {
+			"x": -137.82,
+			"y": -168.24,
+			"z": 32.55
+		},
+		"origin": {
+			"x": 0.523,
+			"y": 0.289,
+			"z": 0.5
+		},
+		"scale": 0.64
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.712,
+			"y": 0.289,
+			"z": 0.563
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"alu": {
+			"base": "modernarsenal:item/gun/mat/aluminum"
+		},
+		"warhead": {
+			"base": "modernarsenal:item/gun/mat/warhead-olive"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/m79/detail"
+		}
+	}
+}

@@ -45,6 +45,9 @@ const GUNS = {
   barrett: { group: 'barrett', scale: BAR, left: [23.0, 5.6], mag: [15.6, 3.8] },
   m249: { group: 'lmg', scale: LMG, left: [24.5, 6.0], mag: [20.0, 3.4] },
   rpg7: { group: 'rpg', scale: RPG, left: [28.0, 4.3], mag: [36.0, 5.0], ref: [14.0, 4.0] },
+  // v06-launchers: M79, a shouldered long gun with its own group (LONG tables) so the shotgun / rifle group averages stay as they are;
+  // left hand under the forend, reload hand at the breech (the round goes in from behind the tipped barrel)
+  m79: { group: 'gl', scale: RIF, left: [16.0, 3.75], mag: [12.0, 6.5] },
 };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 
@@ -73,7 +76,7 @@ const GROUPS = {
     reload: { ref: [0.05, 1.35, 0.32], yaw: 18, pitch: 10, roll: 30, poleR: [0.5, -1, -0.3], poleL: [-0.5, -1, -0.2], left: 'mag',
               add: { Head: { rotationZ: 12 } } },
   },
-  smg: LONG, rifle: LONG, shotgun: LONG, sniper: LONG, barrett: LONG, lmg: LONG,
+  smg: LONG, rifle: LONG, shotgun: LONG, sniper: LONG, barrett: LONG, lmg: LONG, gl: LONG,   // v06-launchers: gl
   rpg: {
     aim: { ref: [0.215, 1.585, 0.02], yaw: 2, pitch: 0, roll: 0, poleR: [0.8, -1, -0.2], poleL: [-0.3, -1, 0], left: 'gun',
            add: { Head: { rotationX: -4, rotationZ: 5 }, UpperTorso: { rotationY: -4 } } },
@@ -150,7 +153,7 @@ function solveGroup(group, guns) {
 // model draws the gun, but the vanilla held-item path still uses tpHandTransform in first person (rusted guns, the legacy
 // fallback). So the FP right arm is solved to put the gun exactly where the old lantern-based derivation put it in first
 // person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
-const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher' };
+const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher' };   // v06-launchers: gl
 const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
 function solveFp(group, Rrel) {
   const C = require('../shapepreview/derive-transforms.js').CAT[FP_CAT[group]];

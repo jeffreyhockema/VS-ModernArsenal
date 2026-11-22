@@ -477,3 +477,4 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
   for(const e of g.el)if(e.name.startsWith('warhead_')&&e.to[0]<=30.4)for(const k of [1,2]){e.from[k]=Math.round((e.from[k]+0.02)*1000)/1000;e.to[k]=Math.round((e.to[k]-0.02)*1000)/1000;}}
  g.save({muzzle:[41.5,B,8],eject:[0,B,8],optic:[23.4,y(1.7),6.3],muzzleAttach:[30.4,B,8],underbarrel:[21.5,y(-1.25),8],magazine:[30.4,B,8]});
 })();
+require('./gen-v06-launchers.js')({ G, mk, C, PORT, BOLT, ribRow, lensOnly }); // v06-launchers: M79

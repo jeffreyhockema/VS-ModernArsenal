@@ -1,0 +1,161 @@
+{
+	"code": "ammo-40mm-buck4",
+	"class": "MAItemAmmo",
+	"maxstacksize": 8,
+	"shape": {
+		"base": "modernarsenal:item/ammo/40mm-buck"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"ammo": {
+			"caliber": "40mm",
+			"type": "buck4",
+			"tag": "BUCK",
+			"noReload": true,
+			"tier": 1,
+			"pellets": 20,
+			"patternMult": 1,
+			"penetrates": true,
+			"load": "M576, 20 x 1.2 g pellets",
+			"v0": 269,
+			"energyJ": 867
+		},
+		"handbook": {
+			"groupBy": [
+				"ammo-40mm*"
+			],
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-firedby-title",
+					"text": "modernarsenal:handbook-extra-firedby-40mm"
+				}
+			]
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0,
+				"y": -0.225,
+				"z": 0.003
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 1.736
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 4,
+					"length": 4
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.453,
+			"z": 0.498
+		},
+		"scale": 5.908
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.543,
+			"y": -0.424,
+			"z": -0.363
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.453,
+			"z": 0.498
+		},
+		"scale": 1.161
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.353,
+			"z": 0.498
+		},
+		"scale": 5
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"textures": {
+		"cardboard": {
+			"base": "modernarsenal:item/gun/mat/cardboard"
+		},
+		"traylabel": {
+			"base": "modernarsenal:item/ammo/traylabel"
+		},
+		"aluminum": {
+			"base": "modernarsenal:item/gun/mat/aluminum"
+		},
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"polymer-olive": {
+			"base": "modernarsenal:item/gun/mat/polymer-olive"
+		}
+	}
+}

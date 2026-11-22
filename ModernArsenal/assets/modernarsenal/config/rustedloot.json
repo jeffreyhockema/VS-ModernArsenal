@@ -48,6 +48,12 @@
 						"max": 1
 					},
 					{
+						"code": "modernarsenal:rustedgun-m79",
+						"weight": 0.6,
+						"min": 1,
+						"max": 1
+					},
+					{
 						"code": "modernarsenal:rustedgun-m9",
 						"weight": 18,
 						"min": 1,

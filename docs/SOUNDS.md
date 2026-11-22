@@ -110,6 +110,16 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/explosive/rocket-loop` | Seamless looping rocket hiss | 2.70 | P28 Rocket Flight Loop (qubodup, CC0 1.0) |
 | `modernarsenal:sounds/block/bench-attach` | Gunsmith: attach part | 0.24 | P13 metal_hit_02.ogg (rubberduck, CC0 1.0) + P21 click12.wav (OwlishMedia, CC0 1.0) |
 | `modernarsenal:sounds/block/bench-repair` | Gunsmith: repair | 0.93 | P13 hammer_01.ogg (rubberduck, CC0 1.0) + P13 hammer_03.ogg (rubberduck, CC0 1.0) + P13 metal_spring_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-fire1` | Gunshot | 0.70 | P3 cannon_04.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-fire2` | Gunshot | 0.70 | P3 cannon_05.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-fire3` | Gunshot | 0.70 | P3 cannon_04.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-open` | M79 barrel open | 0.69 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-insert` | M79 round inserted | 0.53 | P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-close` | M79 barrel close | 0.43 | P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m203-open` | M203 launcher slide forward (open) | 0.78 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m203-close` | M203 launcher slide back (locked) | 0.61 | P13 metal_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/reload-m79` | Combined reload (sequence of the component sounds) | 2.27 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/explosive/grenade40-dud` | 40 mm dud impact | 0.90 | P13 metal_hit_03.ogg (rubberduck, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/explosive/tinnitus` | Ringing after flashbang/blast (quiet, -12 dB) | 3.20 | synthesized (tools/soundgen/gen.js) |
 
 ## Source packs

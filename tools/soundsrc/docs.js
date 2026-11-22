@@ -17,6 +17,7 @@ const PURPOSE = [
   [/weapon\/jam/, 'Jam'], [/unjam/, 'Clear jam'], [/casing/, 'Brass casing'], [/hitmarker/, 'Hit tick (quiet)'],
   [/explosion/, 'Explosion'], [/flashbang/, 'Flashbang bang'], [/tinnitus/, 'Ringing after flashbang/blast (quiet, -12 dB)'],
   [/rocket-loop/, 'Seamless looping rocket hiss'], [/pin/, 'Grenade pin pull'], [/bounce/, 'Grenade bounce'], [/grenade-throw/, 'Grenade throw whoosh'],
+  [/m79-fire/, 'Gunshot (40 mm launcher thoomp)'], [/m79-open/, 'M79 barrel open'], [/m79-insert/, 'M79 round inserted'], [/m79-close/, 'M79 barrel close'], [/m203-open/, 'M203 launcher slide forward (open)'], [/m203-close/, 'M203 launcher slide back (locked)'], [/grenade40-dud/, '40 mm dud impact'], // v06-launchers
   [/bench-attach/, 'Gunsmith: attach part'], [/bench-repair/, 'Gunsmith: repair'],
 ];
 const purpose = o => (PURPOSE.find(([re]) => re.test(o)) || [0, ''])[1];

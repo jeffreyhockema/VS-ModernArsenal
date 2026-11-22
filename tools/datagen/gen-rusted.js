@@ -32,7 +32,8 @@ const BY_CAT = {
 };
 const DUR_MIN = 0.4, DUR_MAX = 0.6;
 // loot: relative weight of each gun inside the "gun" roll (pistols and shotguns common, rifles rarer, Barrett/M249/RPG-7 very rare)
-const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, ump45: 7, ak47: 8, m4a1: 4, scarh: 2.5, m40a3: 2.5, m249: 0.8, barrett: 0.5, rpg7: 0.5 };
+const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, ump45: 7, ak47: 8, m4a1: 4, scarh: 2.5, m40a3: 2.5, m249: 0.8, barrett: 0.5, rpg7: 0.5,
+  m79: 0.6 };   // v06-launchers: M79 very rare
 // loot-vessel rolls: chance = probability per broken vessel of that type (multiplied by RustedGunLootMult)
 const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2] };
 // handloading (v0.4): a handful of spent cases to reload (same weights as the rounds; the hull is the 12 gauge's)

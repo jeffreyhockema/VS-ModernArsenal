@@ -141,4 +141,25 @@ def('explosive/rocket-loop', [{ s: 'fs:171106', t: 0, d: 3.2, hp: 60 }], { peak:
 def('block/bench-attach', [{ s: metal('metal_hit_02'), t: 0, d: 0.25, lp: 7000 }, { s: click(12), t: 0.02, d: 0.12, g: 0.7, at: 0.06, hp: 300 }], { ...MECH, max: 0.28, fade: 0.08 });
 def('block/bench-repair', [{ s: metal('hammer_01'), t: 0, d: 0.4 }, { s: metal('hammer_03'), t: 0, d: 0.4, at: 0.3, r: 1.05 }, { s: metal('metal_spring_01'), t: 0, d: 0.4, at: 0.55, g: 0.5 }], { ...MECH, max: 0.95, fade: 0.2 });
 
+// ---- v06-launchers: M79 / M203 40 mm grenade launcher sounds (rubberduck CC0 packs + NenadSimic CC0) ----
+// The thoomp: pitched-down, low-passed firework-cannon thump plus a very low muffled-explosion body, no crack, short tail.
+const m79 = (c, cr, ex, exr, o = {}) => [
+  { s: bang(c), t: 0, d: 1.2, r: cr, lp: 900, hp: 35, g: 1 },
+  { s: 'oga:muffled', t: 0, d: 1.2, r: exr, lp: 260, hp: 30, g: 0.9, at: 0.01 },
+  { s: bang('shot_02'), t: 0, d: 0.3, r: 0.55, lp: 600, hp: 50, g: 0.35, at: 0.005 }];
+const M79 = { peak: -1, sat: 1.2, max: 0.7, fade: 0.35, eq: 'bass=g=3:f=70' };
+def('weapon/m79-fire1', m79('cannon_04', 0.62, 0, 0.9), M79);
+def('weapon/m79-fire2', m79('cannon_05', 0.58, 0, 0.85), M79);
+def('weapon/m79-fire3', m79('cannon_04', 0.55, 0, 1.0), M79);
+const m79c = {
+  'm79-open': [{ s: metal('lock_open_01'), t: 0, d: 0.45, hp: 150 }, { s: metal('metal_open_01'), t: 0.1, d: 0.5, g: 0.8, at: 0.16, r: 0.9 }],
+  'm79-insert': [{ s: metal('metal_slam_01'), t: 0, d: 0.4, r: 0.7, lp: 3000, hp: 80 }, { s: metal('metal_hit_05'), t: 0, d: 0.25, g: 0.5, at: 0.12, r: 0.75, lp: 2500 }],
+  'm79-close': [{ s: metal('metal_close_01'), t: 0, d: 0.45, r: 0.95 }, { s: metal('metal_hit_01'), t: 0, d: 0.2, g: 0.6, at: 0.03, r: 1.1, hp: 300 }],
+  'm203-open': [{ s: metal('lock_open_01'), t: 0, d: 0.35, r: 1.1, hp: 200 }, { s: metal('metal_open_01'), t: 0.05, d: 0.6, g: 0.9, at: 0.1, r: 0.85 }],
+  'm203-close': [{ s: metal('metal_open_01'), t: 0, d: 0.5, r: 0.9, g: 0.6 }, { s: metal('metal_close_01'), t: 0, d: 0.4, at: 0.3, r: 1.05 }, { s: metal('metal_hit_01'), t: 0, d: 0.2, g: 0.6, at: 0.34, r: 1.1, hp: 300 }],
+};
+for (const [k, l] of Object.entries(m79c)) def('weapon/' + k, l, { ...MECH, max: 0.8, fade: 0.1 });
+def('weapon/reload-m79', seq(m79c['m79-open'].map(l => ({ ...l, at: (l.at || 0) + 0 })), m79c['m79-insert'].map(l => ({ ...l, at: (l.at || 0) + 0.85 })), m79c['m79-close'].map(l => ({ ...l, at: (l.at || 0) + 1.8 }))), { ...MECH, fade: 0.25, noTrim: true, max: 2.6 });
+def('explosive/grenade40-dud', [{ s: metal('metal_hit_03'), t: 0, d: 0.35, r: 0.6, lp: 4000 }, { s: metal('metal_falling_02'), t: 0, d: 0.9, g: 0.6, r: 0.8, at: 0.04, lp: 6000 }], { ...MECH, max: 0.9, fade: 0.3 });
+
 module.exports = { R };

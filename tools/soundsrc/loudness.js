@@ -40,6 +40,7 @@ const CLASSES = [
   ['^weapon/(m4a1|ak47)-fire', 'rifle', -25],
   ['^weapon/scarh-fire', 'battle rifle', -24],
   ['^weapon/(r870|spas12)-fire', 'shotgun', -23],
+  ['^weapon/m79-fire', 'grenade launcher', -27],   // v06-launchers: a low-pressure thoomp, no crack: a little below the rifle class (-25) and well below shotguns (-23)
   ['^weapon/m249-fire', 'lmg', -26],
   ['^weapon/m40a3-fire', 'sniper', -22],
   ['^weapon/barrett-fire', 'barrett', -20.5],
@@ -52,6 +53,8 @@ const CLASSES = [
   ['^weapon/bullet-whiz', 'bullet whiz', -36],
   ['^weapon/ricochet', 'ricochet', -30],
   ['^weapon/(hitmarker|killconfirm|headshot)$', 'ui', -31],
+  ['^explosive/grenade40-dud', 'dud impact', -32],   // v06-launchers: quiet metal thunk
+  ['^weapon/(m79-(open|insert|close)|m203-(open|close))$', 'handling', -30],   // v06-launchers
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],
   ['^block/', 'bench', -30],

@@ -470,6 +470,64 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Source: [P13] 100 CC0 metal and wood SFX, metal_spring_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 - Modifications: clip 1: 0s+0.4s | clip 2: 0s+0.4s, pitch x1.05, placed at 0.3s | clip 3: 0s+0.4s, gain 0.5, placed at 0.55s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
 
+### weapon/m79-fire1.ogg (0.70 s)
+- Source: [P3] 25 CC0 bang / firework SFX, cannon_04.ogg - rubberduck - CC0 1.0 - https://opengameart.org/node/92774
+- Source: [P4] Muffled Distant Explosion, Muffled Distant Explosion - NenadSimic - CC0 1.0 - https://opengameart.org/content/muffled-distant-explosion
+- Source: [P3] 25 CC0 bang / firework SFX, shot_02.ogg - rubberduck - CC0 1.0 - https://opengameart.org/node/92774
+- Modifications: clip 1: 0s+1.2s, pitch x0.62, HP 35 Hz, LP 900 Hz | clip 2: 0s+1.2s, pitch x0.9, HP 30 Hz, LP 260 Hz, gain 0.9, placed at 0.01s | clip 3: 0s+0.3s, pitch x0.55, HP 50 Hz, LP 600 Hz, gain 0.35, placed at 0.005s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.35s; EQ (bass=g=3:f=70); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/m79-fire2.ogg (0.70 s)
+- Source: [P3] 25 CC0 bang / firework SFX, cannon_05.ogg - rubberduck - CC0 1.0 - https://opengameart.org/node/92774
+- Source: [P4] Muffled Distant Explosion, Muffled Distant Explosion - NenadSimic - CC0 1.0 - https://opengameart.org/content/muffled-distant-explosion
+- Source: [P3] 25 CC0 bang / firework SFX, shot_02.ogg - rubberduck - CC0 1.0 - https://opengameart.org/node/92774
+- Modifications: clip 1: 0s+1.2s, pitch x0.58, HP 35 Hz, LP 900 Hz | clip 2: 0s+1.2s, pitch x0.85, HP 30 Hz, LP 260 Hz, gain 0.9, placed at 0.01s | clip 3: 0s+0.3s, pitch x0.55, HP 50 Hz, LP 600 Hz, gain 0.35, placed at 0.005s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.35s; EQ (bass=g=3:f=70); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/m79-fire3.ogg (0.70 s)
+- Source: [P3] 25 CC0 bang / firework SFX, cannon_04.ogg - rubberduck - CC0 1.0 - https://opengameart.org/node/92774
+- Source: [P4] Muffled Distant Explosion, Muffled Distant Explosion - NenadSimic - CC0 1.0 - https://opengameart.org/content/muffled-distant-explosion
+- Source: [P3] 25 CC0 bang / firework SFX, shot_02.ogg - rubberduck - CC0 1.0 - https://opengameart.org/node/92774
+- Modifications: clip 1: 0s+1.2s, pitch x0.55, HP 35 Hz, LP 900 Hz | clip 2: 0s+1.2s, HP 30 Hz, LP 260 Hz, gain 0.9, placed at 0.01s | clip 3: 0s+0.3s, pitch x0.55, HP 50 Hz, LP 600 Hz, gain 0.35, placed at 0.005s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.35s; EQ (bass=g=3:f=70); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/m79-open.ogg (0.69 s)
+- Source: [P13] 100 CC0 metal and wood SFX, lock_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.45s, HP 150 Hz | clip 2: 0.1s+0.5s, pitch x0.9, gain 0.8, placed at 0.16s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/m79-insert.ogg (0.53 s)
+- Source: [P13] 100 CC0 metal and wood SFX, metal_slam_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_05.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.4s, pitch x0.7, HP 80 Hz, LP 3000 Hz | clip 2: 0s+0.25s, pitch x0.75, LP 2500 Hz, gain 0.5, placed at 0.12s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/m79-close.ogg (0.43 s)
+- Source: [P13] 100 CC0 metal and wood SFX, metal_close_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.45s, pitch x0.95 | clip 2: 0s+0.2s, pitch x1.1, HP 300 Hz, gain 0.6, placed at 0.03s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/m203-open.ogg (0.78 s)
+- Source: [P13] 100 CC0 metal and wood SFX, lock_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.35s, pitch x1.1, HP 200 Hz | clip 2: 0.05s+0.6s, pitch x0.85, gain 0.9, placed at 0.1s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/m203-close.ogg (0.61 s)
+- Source: [P13] 100 CC0 metal and wood SFX, metal_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_close_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.5s, pitch x0.9, gain 0.6 | clip 2: 0s+0.4s, pitch x1.05, placed at 0.3s | clip 3: 0s+0.2s, pitch x1.1, HP 300 Hz, gain 0.6, placed at 0.34s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/reload-m79.ogg (2.27 s)
+- Source: [P13] 100 CC0 metal and wood SFX, lock_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_slam_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_05.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_close_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.45s, HP 150 Hz | clip 2: 0.1s+0.5s, pitch x0.9, gain 0.8, placed at 0.16s | clip 3: 0s+0.4s, pitch x0.7, HP 80 Hz, LP 3000 Hz, placed at 0.85s | clip 4: 0s+0.25s, pitch x0.75, LP 2500 Hz, gain 0.5, placed at 0.97s | clip 5: 0s+0.45s, pitch x0.95, placed at 1.8s | clip 6: 0s+0.2s, pitch x1.1, HP 300 Hz, gain 0.6, placed at 1.83s. Then: layered/sequenced 6 clips; converted to mono 44.1 kHz; not trimmed; cosine fade-out 0.25s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### explosive/grenade40-dud.ogg (0.90 s)
+- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_03.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_falling_02.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.35s, pitch x0.6, LP 4000 Hz | clip 2: 0s+0.9s, pitch x0.8, LP 6000 Hz, gain 0.6, placed at 0.04s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.3s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
 ### explosive/tinnitus.ogg
 - Synthesized (sine tone) by `tools/soundgen/gen.js`; no third-party material.
 

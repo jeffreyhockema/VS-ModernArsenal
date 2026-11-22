@@ -350,6 +350,31 @@
    "aimAnimation": "ma-aim-rpg",
    "sprintAnimation": "ma-sprint-rpg",
    "reloadAnimation": "ma-reload-rpg"
+  },
+  "m79": {
+   "group": "gl",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.818,
+     "y": -0.452,
+     "z": -0.781
+    },
+    "rotation": {
+     "x": -137.82,
+     "y": -168.24,
+     "z": 32.55
+    },
+    "origin": {
+     "x": 0.523,
+     "y": 0.289,
+     "z": 0.5
+    },
+    "scale": 0.64
+   },
+   "holdAnimation": "ma-hold-gl",
+   "aimAnimation": "ma-aim-gl",
+   "sprintAnimation": "ma-sprint-gl",
+   "reloadAnimation": "ma-reload-gl"
   }
  }
 }
