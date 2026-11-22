@@ -1,6 +1,6 @@
 # Modern Arsenal: performance baseline
 
-Status: v0.2.x tree of 2026-11-21. Numbers marked **measured** come from a run (command given); **derived** come from code constants; **pending** needs a human with the game window (the AutoShot harness starts a real client with a login copy, so it was not run unattended by this workstream, see "How to measure").
+Status: 0.500.0-pre.1 (packet sizes and the 0.5 benchmarks re-checked; the frame-time numbers are from 0.3.0). Numbers marked **measured** come from a run (command given); **derived** come from code constants; **pending** needs a human with the game window (the AutoShot harness starts a real client with a login copy, so it was not run unattended by this workstream, see "How to measure").
 
 ## Budgets
 
@@ -10,6 +10,7 @@ Status: v0.2.x tree of 2026-11-21. Numbers marked **measured** come from a run (
 | B2 | Server cost of a shot | <= 0.5 ms per shooter per tick (gun core) | **pending** (needs a live server with a shooter); structure derived below |
 | B3 | Network, gun core | <= 300 B per shot | **measured** (protobuf size, test `PacketBudgetTests`): 107 B rifle |
 | B4 | Network, shotgun volley (8 pellets) | <= 450 B | **measured**: 318 B |
+| B4b | Network, simulated (realistic) shot: launch fx + end-of-flight result | <= 200 B rifle, <= 400 B 9-pellet buckshot | **measured**: 144 B rifle, 393 B 00 buck |
 | B5 | Network, gore (`GORE_ARCHITECTURE.md` section 8) | <= 400 B per shot | **measured**: 135 B one hit, 148 B with a sever |
 | B6 | Gore particles per rifle body hit (entry + exit spray) | <= 60 (Full) | **counted from the spray code** (`GoreSprayer.Entry/Exit`, 5.56 at distance < 16 blocks, expected values): entry 10 droplets + 4 mist + 3 fine = 17, exit 14 droplets + 6 + 3 mist + 4 fine + 5 jet + 3 gobbets = 35, total about 52 (was 70-90 before the 0.3.0 trim: fewer, 1.4-1.5x bigger droplets, exact counts, bigger mist quads). Headshot, .50 and gib bursts stay under the 150 budget |
 
@@ -24,7 +25,8 @@ Run `"C:\Program Files\dotnet\dotnet.exe" test tests/ModernArsenal.Tests --logge
 | `FirePacket` (1 ray, ADS) | client to server | 49 |
 | `ShotFxPacket` (1 ray) | server to every client within range + 32 | 54 |
 | `HitConfirmPacket` | server to shooter | 4 |
-| **Rifle shot total (gun core)** | | **107** (budget 300: PASS) |
+| **Rifle shot total (gun core, hitscan mode)** | | **107** (budget 300: PASS) |
+| Realistic mode: `ShotFxPacket` launch (directions, v0, load, seed, wind) + `ShotResultPacket` (end points) | server to clients in range | rifle 144, 00 buck (9 pellets) 393 (budgets 200 / 400: PASS) |
 | Shotgun volley, 8 pellets (fire + fx) | | 318 (budget 450: PASS) |
 | `GoreFxPacket`, one hit | server to nearby clients | 135 (sever: 148) (budget 400: PASS) |
 
@@ -36,7 +38,9 @@ From `docs/reports/gore-w1.md`: M249, 4 s held trigger into 5 wolves at 8 blocks
 
 ## Derived (from code)
 
-- Server gun tick: `FirearmServer` runs a 50 ms tick that only walks players holding a gun; noise sweeps are throttled to 500 ms per shooter (`FirearmServer.cs`). Hit resolution happens per shot (a `FirePacket`), not per tick: one block raycast plus a per-entity selection test along the ray (`ShotTracer`/`ShotResolver`), up to `Penetration` extra bodies.
+- Server gun tick: `FirearmServer` runs a 50 ms tick that only walks players holding a gun; noise sweeps are throttled to 500 ms per shooter (`FirearmServer.cs`). In hitscan mode hit resolution happens per shot (a `FirePacket`): one block raycast plus a per-entity selection test along the ray (`ShotTracer`/`ShotResolver`).
+- Simulated bullets (0.5, the default): every bullet and pellet is a point mass on a server tick list (no entities), integrated in 2 ms steps and collided per 16 ms chord: one block trace per chord and one entity candidate lookup per pellet per tick (`ServerBallistics`, `Flight`). Unit benchmark (`BallisticsBenchmark`): 2800 projectiles (400 rifle bullets + 300 nine-pellet volleys, about 89 000 chords) cost 1.3 ms per 50 ms tick on average, 2.3 us per chord (see `docs/reports/v05-ballistics.md`). In game the VS block ray trace per chord dominates.
+- Precise hits (0.5): the model narrow phase runs only for candidates whose box the ray crosses, nearest first: 1-17 us per ray on vanilla bodies, about 27 us per pellet on a polar bear; the pose is evaluated once per creature per tick and shared by all pellets (`docs/reports/v05-hitbox.md`).
 - Server gore per shot: budget <= 0.2 ms typical (gore architecture section 8); the element raycast is capped at 150 OBBs per entity and the animator pose is forced only on hit entities.
 - Client HUD: 50 ms tick; view model renderer draws one mesh per held gun; caches are keyed by (gun, attachments, camo): bounded by the finite combinations.
 - Muzzle light: one dynamic light per shot (`MuzzleLights.cs`); `MuzzleFlashIntensity` scales it.
@@ -64,4 +68,4 @@ All commands from the repo root. Never run these while another game or the dev s
 
 ## Regression guard
 
-`PacketBudgetTests` fails when a packet grows past the budgets above (300 B rifle core, 450 B shotgun, 400 B gore), so a protocol change that blows the network budget is caught by `tools/release.ps1`.
+`PacketBudgetTests` fails when a packet grows past the budgets above (300 B rifle core, 450 B shotgun, 200 / 400 B simulated rifle / buckshot, 250 / 300 B gore hit / sever), so a protocol change that blows the network budget is caught by `tools/release.ps1`.

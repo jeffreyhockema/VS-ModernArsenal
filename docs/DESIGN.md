@@ -1,63 +1,111 @@
-# Modern Arsenal — Design Spec (source of truth)
+# Modern Arsenal: design spec and current design notes
 
 Vintage Story mod adding modern firearms, explosives, attachments and a gunsmith bench.
-**Every agent reads this file first.** If something here conflicts with the VS API, follow the API and note the deviation in your final report.
+
+**What this file is (0.500.0-pre.1):** the original design spec, written for 0.1 and patched since, plus notes on what the mod is now. It is a spec, not a changelog: the release history is in `CHANGELOG.md`. Sections that no longer match the code carry a short "Outdated" note pointing to the report that describes the current behaviour; the old text is kept as history. **When this file and the code disagree, the code wins.** §9b holds corrections made after the first API research and is more recent than the sections above it.
+
+- Build, release pipeline, generators, test commands: [DEVELOPMENT.md](DEVELOPMENT.md). Index of the per-feature reports: [reports/README.md](reports/README.md). Gore system: [GORE_ARCHITECTURE.md](GORE_ARCHITECTURE.md). API facts and gotchas: [API_NOTES.md](API_NOTES.md).
+- References to "agents" (CORE, DATA, MODEL, ...) and to ownership are from the original multi-agent build and are historical.
 
 - Mod name: **Modern Arsenal** — modid / asset domain: **`modernarsenal`**
 - Target game: **Vintage Story 1.22.7 (Stable)**, runtime **net10.0**
-- Game install: `G:\Games\Vintagestory` (DLLs: `VintagestoryAPI.dll`, `VintagestoryLib.dll`, `Mods\VSSurvivalMod.dll`, `Mods\VSEssentials.dll`, `Lib\*`). API XML docs: `G:\Games\Vintagestory\VintagestoryAPI.xml`. Vanilla assets: `G:\Games\Vintagestory\assets\{game,survival,creative}`.
+- Game install (the author's machine): `G:\Games\Vintagestory` (DLLs: `VintagestoryAPI.dll`, `VintagestoryLib.dll`, `Mods\VSSurvivalMod.dll`, `Mods\VSEssentials.dll`, `Lib\*`). API XML docs: `G:\Games\Vintagestory\VintagestoryAPI.xml`. Vanilla assets: `G:\Games\Vintagestory\assets\{game,survival,creative}`.
 - User data / mod install dir: `%APPDATA%\VintagestoryData\Mods`. Logs: `%APPDATA%\VintagestoryData\Logs`.
-- Use `"C:\Program Files\dotnet\dotnet.exe"` explicitly (the `dotnet` on PATH is an old x86 install). .NET 10 SDK is required.
-- No Python on this machine. **Node.js** (`node`) and **ffmpeg** are available for asset-generation scripts. Put generator scripts in `tools/`, never inside `ModernArsenal/assets`.
-- API research notes: **`docs/API_NOTES.md`** (verified API signatures, vanilla item codes, JSON formats). Decompiled vanilla reference code: `docs/reference/`.
+- The .NET 10 SDK is required. (On the author's machine the `dotnet` on PATH is an old x86 install, so `"C:\Program Files\dotnet\dotnet.exe"` is used explicitly.)
+- No Python is used. **Node.js** (`node`) and **ffmpeg** run the asset and data generators; generator scripts live in `tools/`, never inside `ModernArsenal/assets`.
+- API research notes: **`docs/API_NOTES.md`** (verified API signatures, vanilla item codes, JSON formats). Decompiled vanilla reference code was kept in `docs/reference/`, a LOCAL, git-ignored folder that is never published (game code is not ours to share); regenerate it with a decompiler if you need it.
 
 ## 1. Feature summary (decided with the user — do not change scope)
 
 | Area | Decision |
 |---|---|
-| Roster | 14 guns (table in §3) + M67 frag + M84 flashbang |
+| Roster | 14 guns (table in §3) + M67 frag + M84 flashbang; rusted guns, finishes, gun rack, targets and a test menu were added later (see "What the mod is now" below) |
 | Progression | Late-game crafting: iron-tier (pistols, SMGs, shotguns) and steel-tier (rifles, snipers, LMG, RPG). Parts are smithed on the anvil, then assembled in the crafting grid. Ammo is crafted from metal + powder. |
 | Ammo | Real calibers. A gun holds a loaded-round count in its stack attributes. Reloading takes cartridges from the player's inventory over a timed reload. Magazine guns reload all at once; pump shotguns load shell by shell. |
-| Ballistics | **Hitscan** with a tracer, impact particles and a muzzle flash. RPG rockets and grenades are real projectile entities. |
+| Ballistics | > Outdated (0.5): originally hitscan with a tracer. Bullets are now simulated point-mass projectiles (gravity, drag, time of flight, energy-based damage, zeroing, wind, penetration, ricochets); `BallisticsMode "hitscan"` restores the old instant model as a server option. See "Ballistics (0.5)" below and `docs/reports/v05-ballistics.md`. RPG rockets and grenades are projectile entities. |
 | Feel | ADS (RMB: FOV zoom, tighter spread, slower movement, scope overlay on snipers), recoil + spread bloom, fire modes (auto/burst/semi), headshots |
 | Balance | Strong but costly. 9mm kills a drifter in 2–3 hits; .50 BMG one-shots a bear. Balanced by ammo cost, durability, and gunfire noise that attracts hostile mobs. |
 | Extras | Durability + jamming, attachments via **Gunsmith Bench GUI** (optics, suppressor, extended mag, foregrip/laser), grenades, server config file |
-| Explosions | Block damage **off by default** (config toggle) |
+| Explosions | > Outdated (0.4): block damage was off by default. Now material-based (`ExplosionBlockDamage` "material" by default: soft blocks break, stone and ore never; see §5 and `docs/reports/v04-destruction.md`). |
 | PvP | Follow the server's normal PvP rules (go through `ReceiveDamage` / `ShouldReceiveDamage`; do not bypass) |
-| Art | Agent-built cuboid shape JSON models + procedural textures (Node), editable later in VS Model Creator / Blockbench |
+| Art | Cuboid shape JSON models and procedural textures generated by Node scripts in `tools/` (modelgen, texgen), editable in VS Model Creator / Blockbench |
 | Sound | Originally synthesized placeholders; since 0.2.0 edited real recordings (CC0 / CC BY, see `ModernArsenal/CREDITS-SOUNDS.md`; the gore and tinnitus sounds are synthesized). Filenames are stable so files can be swapped. |
+
+### What the mod is now (0.500.0-pre.1)
+
+Added since the spec above (each has a report in `docs/reports/`):
+- **Simulated ballistics, penetration, ricochets, zeroing, wind, real loads** (0.5): see "Ballistics (0.5)" below.
+- **Precise model-based hits** (0.5, `PreciseHits`): a bullet must strike the creature's posed model (elements grown by `HitForgiveness`, default 0.08), not its selection box; headshots are hits on the head part; works for other mods' creatures. `Firearms/Ballistics/EntityHitTest.cs`, `docs/reports/v05-hitbox.md`. Diagnostic: `/arsenal hittest`.
+- **Handloading with real charges and case wear** (0.4/0.5): spent cases are recovered, reloaded with primers, powder by grain charge and lead by bullet weight; cases wear (once-fired, worn, tired). `Shared/Handloading.cs`, `tools/datagen/gen-handloading.js`, `docs/reports/v04-handloading.md`, `v05-ammo.md`.
+- **Material-based block destruction** (0.4): `Explosives/BlastRules.cs`, `BlockDestruction.cs`, `docs/reports/v04-destruction.md`.
+- **Animation and view model**: first-person gloved arms with a two-bone IK rig, bolt cycle (M40A3, `v05-bolt.md`), pump, RPG reload (`v04-rpg.md`), grenade hands (`v04-grenade-hands.md`); see `fp-arms.md`, `viewmodel.md`.
+- **Rusted guns** (ruin loot, restored at the bench; `src/Restoration/`, `feature-rusted.md`), **finishes (camo)** at the bench and a **gun rack** (`src/Showcase/`, `feature-showcase.md`), **gun parts** items.
+- **Gore system** (`src/Gore/`): blood, wounds, dismemberment, gibs, bullet holes, steel / gel / melon targets. See GORE_ARCHITECTURE.md.
+- **Minimal HUD text** (0.4; the `HudTextFull` client setting restores the long wording): ammo counter, pips for the fire mode, glyphs instead of sentences. `v04-hud-text.md`.
+- **Test menu (F8)** and target dummy (`src/Debug/`; `TestMenuMode`, default "Always" in this pre-release), tips (`src/Onboarding/`), admin commands (`src/Admin/`), a client settings file and dialog (`ClientConfig`, ConfigLib patches), translations (de, es, fr, pl, pt-br, ru, zh-cn).
+- **Unit tests**: `tests/ModernArsenal.Tests/` (pure logic: ballistics, blast rules, handloading, hit tests, gore raycast).
+
+### Ballistics (0.5, current)
+- Every bullet and pellet is a point mass (real muzzle velocity from `barrelMm`, gravity, G1/G7 drag by the load's BC, 1 block = 1 m) integrated in fixed steps on the server and predicted by the shooter's client with the same deterministic engine (`Firearms/Ballistics/*`, `Shared/Ballistics.cs`). The server's result wins. Time of flight is real.
+- Loads: 33 sourced loads in 8 calibers, generated from `tools/datagen/ballistics-data.js` into `config/ballistics/loads.json`; items, recipes, lang, tooltips and the handbook all read that data. `tools/datagen/ballistics-solver.js` and `test-ballistics.js` pin the solver to published trajectory tables.
+- Damage = `baseDamage x DamageScale x (E_impact / E_muzzle)^0.6` (shotguns: energy share per pellet). Short-range damage of every standard load is as in the §3 table; the linear falloff / `range` fields are not used in realistic mode.
+- Terminal ballistics (`Terminal.cs`): energy-based block penetration with one resistance table, entry and exit holes, body over-penetration (hollow points never), ricochets off hard surfaces at grazing angles (up to two).
+- Zeroing: every sight has a zero (irons 100 m, pistols and shotguns 25 m, red dot 50 m, ACOG / scopes adjustable with PageUp / PageDown); stored as `ma:zero`. Wind: VS wind at the shooter, constant per shot (`BallisticWind`).
+- Shotgun patterns are separate from the aiming cone (`patternInPerYd`, `ShotPattern.cs`).
+- Hitscan mode (`BallisticsMode "hitscan"`) keeps the original instant model (`ShotResolver.Resolve`) and is what the §4 "Authority" paragraph describes. Reports: `v05-ballistics.md`, `v05-fixup.md`, `v05-ammo.md`.
 
 ## 2. Repository layout & file ownership
 
 ```
-VS Arsenal/
-  docs/DESIGN.md, docs/API_NOTES.md, docs/reference/*.cs (decompiled vanilla, read-only)
-  docs/lang-keys-<module>.json        # code agents put their UI lang keys here; integration merges them into en.json
-  docs/reports/<agent>.md             # every agent writes a short report: what was done, deviations, TODOs
-  tools/texgen/   (Node)              # texture generator
-  tools/soundgen/ (Node)              # sound generator
-  tools/merge/    (Node)              # integration helper scripts
-  build.ps1                           # build + package zip (+ -Install copies to %APPDATA%\VintagestoryData\Mods)
+<repo root>/
+  README.md, CHANGELOG.md, MODDB.md, LICENSE, LICENSE-CONTENT, build.ps1 (build + package zip, -Install copies to the Mods folder)
+  docs/
+    DESIGN.md, GORE_ARCHITECTURE.md, API_NOTES.md, DEVELOPMENT.md, COMPATIBILITY.md, FAQ.md, PERFORMANCE.md, SOUNDS.md, TRANSLATING.md
+    lang-keys-<area>.json      # code-side UI strings; tools/datagen/merge-lang.js merges them into lang/en.json
+    transforms-misc.json, moddb-description.html, moddb/img/, cover/
+    reports/                   # per-feature and per-agent reports (index: reports/README.md); the screenshots they mention were removed
+    reference/                 # LOCAL, git-ignored: decompiled vanilla sources, never published
+  tools/
+    datagen/    gen.js (items, blocks, entities, recipes, lang), ballistics-data.js, ballistics-solver.js, ammo-types.js, gen-handloading.js,
+                gen-rusted.js, gen-showcase.js, gen-guide.js, gen-feedback.js, merge-lang.js, test-ballistics.js
+    modelgen/ (+ modelgen-misc.js, modelgen-rack.js)   # cuboid shape generators (guns, arms, parts, grenades), z-fight check
+    texgen/ (+ texgen-misc.js)   # textures: palette, ammo tips, camo, rust, arms, killmarker
+    soundgen/, soundsrc/         # synthesized sounds; sourced recordings and the loudness originals
+    shapepreview/                # emulator, transform / anchor derivation, autoshot scripts
+    tppose/                      # third-person pose generator
+    gore/                        # decals, flecks, chunks, targets, part maps, sounds
+    ballistics/                  # bullet sounds, shot lists
+    merge/                       # validators (json, refs, completeness, shape textures), transforms merge, boot test
+    lang/                        # translation coverage and handbook link checks
+    moddb/, docs/, testmenu/     # ModDB page tooling, README tables, target dummy generator
+    release.ps1                  # the release pipeline (see DEVELOPMENT.md)
+  tests/ModernArsenal.Tests/     # xUnit tests of the pure logic
   ModernArsenal/
-    ModernArsenal.csproj
-    modinfo.json
-    modicon.png
+    ModernArsenal.csproj, modinfo.json, modicon.png, CREDITS-SOUNDS.md
     src/
-      ModernArsenalSystem.cs          # entry ModSystem; calls the modules (scaffold)
-      Config/ArsenalConfig.cs         # (scaffold, then core) config class + load/sync
-      Shared/                         # (scaffold, then core) contracts used by every module: attribute keys, FirearmProps, FirearmStats, AttachmentProps
-      Firearms/                       # CORE agent: ItemFirearm, fire logic, networking, HUD, ADS, recoil, reload, jam, noise
-      Explosives/                     # EXPLOSIVES agent: rocket entity, grenade item+entities, explosions, flashbang effect
-      Gunsmith/                       # GUNSMITH agent: bench block + BE + GUI, attachment install/remove, repair, composite attachment rendering
+      ModernArsenalSystem.cs     # entry ModSystem; creates and runs the modules
+      Config/                    # ArsenalConfig (server, synced), ClientConfig + ClientConfigUi (client)
+      Shared/                    # contracts: attribute keys, FirearmProps / FirearmStats, AmmoTypes, AttachmentProps, Ballistics, Handloading, CamoUtil, ...
+      Firearms/                  # MAItemFirearm, Server/ (fire, ShotResolver, noise, casing recovery), Client/ (input, ADS, recoil, HUD, effects,
+                                 #   ViewModel/ renderer, animator, arms rig), Ballistics/ (simulation, terminal, precise hits), Net/ (packets)
+      Explosives/                # rocket, grenades, Explosion, BlastRules, BlockDestruction, flashbang
+      Gunsmith/                  # bench block + BE + GUI (attachments, repair, finishes, restoration), attachment rendering
+      Restoration/               # rusted guns: item class, restore rules, loot, trader filter
+      Showcase/                  # gun rack block + BE
+      Gore/                      # Shared/, Fx/, Decals/, Body/, Targets/ (see GORE_ARCHITECTURE.md)
+      Debug/                     # test menu (F8), target dummy, /arsenal commands, AutoShot harness (Client/)
+      Onboarding/                # first-hold tips, key conflict check
+      Admin/                     # admin commands
     assets/modernarsenal/
-      itemtypes/  blocktypes/  entities/  recipes/grid/  recipes/smithing/  lang/en.json   # DATA agent
-      config/mountpoints/<gunid>.json                                                   # MODEL agents
-      shapes/...                                                                        # MODEL agents
-      textures/...                                                                      # TEXTURE agent
-      sounds/...                                                                        # SOUND agent
+      itemtypes/ (gun/, attachment/, handloading/, rustedgun/)  blocktypes/ (target/)  entities/  recipes/ (grid/, smithing/)  patches/  lang/
+      config/ (mountpoints/, ballistics/, gore/, handbook/, viewmodel.json, fparms.json, camo.json, rustedloot.json, configlib-patches.json)
+      shapes/  textures/  sounds/  shaders/
 ```
+Removed in the 0.500 cleanup (git history keeps them): `tools/_old/`, `tools/proportion/`, `tools/modelgen/*.old.js`, `docs/screens/` (screenshots) and `docs/reports/img/`. Report text that mentions screenshots, `docs/screens` or those tools refers to the removed files. `docs/reference/` is local only (see above).
 
-**Ownership rules:** only edit files inside your owned area. If you need something from another area, code against the contract in this spec and record the need in your report (`docs/reports/<you>.md`). Never edit `Shared/` or `Config/` unless you are the scaffold or core agent. Never edit `ModernArsenalSystem.cs` unless you are the scaffold or integration agent.
+> Outdated (0.5): the original layout had only `Config/`, `Shared/`, `Firearms/`, `Explosives/`, `Gunsmith/` under `src/`, `tools/texgen|soundgen|merge`, and every `assets/` folder was labelled with the agent that owned it. The module list below is still accurate for those three modules; Gore, Restoration, Showcase, Debug, Onboarding and Admin are additional modules (see `ModernArsenalSystem.cs`).
+
+> Historical (original multi-agent build): **Ownership rules:** only edit files inside your owned area. If you need something from another area, code against the contract in this spec and record the need in your report (`docs/reports/<you>.md`). Never edit `Shared/` or `Config/` unless you are the scaffold or core agent. Never edit `ModernArsenalSystem.cs` unless you are the scaffold or integration agent.
 
 ### Module wiring (written by scaffold)
 ```csharp
@@ -73,6 +121,8 @@ public interface IArsenalModule {
 Each module registers its own network channel: `modernarsenal-fire` (core), `modernarsenal-explosives`, `modernarsenal-gunsmith` (if needed beyond BE packets), `modernarsenal-config` (config sync, scaffold/core).
 
 ### Registered class names (the JSON uses these exact strings)
+Also registered since the spec: items `MAItemRustedGun`; blocks `MABlockGunRack`, `MABlockSteelTarget`, `MABlockFruitTarget` (gel and melon targets) with block entities `MABEGunRack`, `MABESteelTarget`, `MABEFruitTarget`; entities `MAEntityGib`, `MAEntityTargetDummy`; the behaviour `magore` (injected into creatures). Channels added: `modernarsenal-gore`, `modernarsenal-decals`, `modernarsenal-testmenu`.
+
 | Kind | Name | Owner |
 |---|---|---|
 | Item class | `MAItemFirearm` | core |
@@ -90,6 +140,8 @@ Each module registers its own network channel: `modernarsenal-fire` (core), `mod
 All guns use item class `MAItemFirearm`, item code `gun-<id>`, file `itemtypes/gun/<id>.json`, shape `modernarsenal:item/gun/<id>`.
 
 Balance pass 0.2.0 (see `docs/reports/review2-data.md` and `docs/reports/data-fixes.md`): Barrett retuned below the M40A3's niche, SPAS-12 moved to steel, AK-47 moved to iron (the jam-prone rifle), Deagle made a hand cannon, M249 slower and less accurate, M9 and M40A3 tuned. The SCAR-H has category `battle` ("Battle Rifle"; fits every attachment a rifle does). `tier` is the metal of the parts in its recipe; iron-tier recipes also accept steel parts.
+
+> Outdated (0.5): the table below is the 0.1 / 0.2.0 spec. The live numbers are generated by `tools/datagen/gen.js` (change them there, never in the item JSON) and have been retuned since; `barrelMm`, `patternInPerYd` and similar fields exist that the table does not list. In realistic ballistics mode `falloffStart`/`range`/`minDamageMult` are not used (damage follows bullet energy) and tooltips show the loaded load and its muzzle velocity instead. Treat the table as the design intent for relative gun roles.
 
 Units: damage = VS HP; rpm = rounds/min; reload in seconds; spread in degrees (cone half-angle); recoil in degrees of camera pitch per shot; range in blocks (no hit beyond range); durability = shots.
 
@@ -119,15 +171,16 @@ Additional per-category properties:
 - `spreadBloomPerShot`: 0.25° hip / 0.05° ADS, capped at 2× hipSpread, decays 4°/s.
 - `minDamageMult` at max range: 0.5 (shotguns 0.2).
 - `noiseRadius` (blocks; hostile mobs inside it are alerted to the shooter): pistol 32, smg 40, rifle 40, battle rifle 40, shotgun 48, sniper 60, lmg 64, launcher 64; per gun: Desert Eagle 44, SPAS-12 52, Barrett 90. Suppressor ×0.3.
-- Barrett `penetration`: 2 (the bullet continues through up to 2 additional entities with ×0.7 damage each). Everything else: 0.
+- Barrett `penetration`: 2 (the bullet continues through up to 2 additional entities with ×0.7 damage each). Everything else: 0. > Outdated (0.5): penetration is energy-based for every gun and load (blocks and bodies); `penetration` and the ×0.7 rule belong to hitscan mode.
 - Snipers have `integralScope: true` (zoom as listed, `scopeOverlay: true`, no `optic` slot).
-- RPG-7: `projectile: "modernarsenal:rocket"`, launch speed 1.6 blocks/tick (≈ 32 m/s, adjust if VS units differ), gravity 0.01/tick, blast injure radius 5, destruction radius 3 (only if config allows), blast damage 30 at the centre with linear falloff, plus 40 direct-hit damage.
+- RPG-7 (> Outdated for the numbers: rocket and blast values live in `entities/rocket.json`; see §9b for the speed units): `projectile: "modernarsenal:rocket"`, launch speed 1.6 blocks/tick (≈ 32 m/s, adjust if VS units differ), gravity 0.01/tick, blast injure radius 5, destruction radius 3 (only if config allows), blast damage 30 at the centre with linear falloff, plus 40 direct-hit damage.
 - Burst: 3 rounds at the gun's rpm, then a 0.25s lockout.
 - Bolt/pump: after each shot the gun can't fire again until `cycleTime` has passed, and plays the cycle sound. Pump shotguns load shell by shell: each shell takes `reloadTime`, the reload can be interrupted by firing, and the gun stops when it's full or you run out of shells.
 - Magazine reload: the gun is unusable for `reloadTime`. When it finishes, the server moves `min(magSize - loaded, available)` rounds from the player's inventory. A tactical reload keeps the current rounds. (No +1 in chamber, for simplicity.)
 - Ammo display per gun = loaded / total matching rounds in the player's inventory.
 
 ### Ammo types and armour penetration (0.2.1)
+> Outdated (0.5): the types, tiers and `armouredMult` below still apply, but the per-type damage multipliers now live in the energy damage model (`docs/reports/v05-ballistics.md`, "Damage model") and every type is backed by a real, sourced load (33 loads, `tools/datagen/ballistics-data.js`), including extra types (e.g. `sub`, `m193`, `match`, `plusp`, `buck4`, `brass`; ordered in `AmmoTypes.Order`). Loads carry weight, velocity, BC and tracer colour.
 Items: the standard round stays `ammo-<caliber>`; special rounds are `ammo-<caliber>-<type>` (`ap`, `hp`, `inc`, `slug`). They are variants of the single `ammo` item (variant state `"<caliber>-<type>"`); the real caliber and type are in `attributes.ammo` (`caliber, type, tag, tier, damageMult, armouredMult, rangeMult, spreadMult, minDamageMult, pellets, penetrates, incendiary`), read by `Shared/AmmoTypes.cs` (`AmmoProps`). `tier` is the final `DamageSource.DamageTier` of a shot (base tier of the caliber plus the type's bonus).
 
 VS armour (`ModSystemWearableStats.handleDamaged`, players only, for blunt / piercing / slashing damage): for every tier `1..DamageTier` the armour loses `perTier*Loss[0]` (tier within its `protectionTier`) or `[1]` (tier above it) of its flat reduction and relative protection, and the item wears faster by the gap. Vanilla armour has `protectionTier` 0 to 4 and loses only a few percent (typically 1.5 to 7.5 % relative protection and 0.05 to 0.2 flat) per tier above its own, so the tier gap alone is a modest effect; `armouredMult` adds the explicit AP / HP difference against any worn armour piece (head, body or legs slot) or a creature with `attributes.armoured: true`. Creatures have no armour tiers in vanilla.
@@ -146,9 +199,12 @@ VS armour (`ModSystemWearableStats.handleDamaged`, players only, for blunt / pie
 
 **Type multipliers** (data in `tools/datagen/ammo-types.js`, read from `attributes.ammo` of the ammo item): AP = x0.85 flesh damage, x1.15 against armoured targets, tier +1 (+2 for 7.62x51); HP = x1.25 flesh damage, x0.75 against armoured targets, tier -1, never penetrates a second target; Incendiary = x1.1 damage and `Entity.Ignite()` on a hit (config `IncendiaryIgnites`); Slug = one projectile, x7 per-pellet damage, x2.2 range, x0.4 spread, min damage 0.5 at max range, tier 3.
 
+> Outdated (0.5) for the flow: realistic mode resolves shots through `Firearms/Server/ServerBallistics.cs`; the selected / loaded type attributes and reload rules below still hold.
+
 Server flow: `FirearmStats.Compute` applies the type of the loaded rounds (the selected type while the gun is empty) last: damage, range, falloff, spread, minimum damage, pellet count (slug = 1), penetration (0 for HP) and `DamageTier`. `ShotResolver` uses those numbers, scales by `armouredMult` against armoured targets, sets `DamageTier` and ignites on a hit for incendiary rounds. The loaded type (`ma:ltype`) and the selected type (`ma:stype`) are stack attributes written only by the server (absent = fmj). Reload (`FirearmServer.StartReload/TickReload`): the target type is the selected one; an empty gun falls back to the next type in the inventory; a different type than the loaded one is a swap (full reload time, the old rounds go back to the inventory as their type when the first new round is loaded). `GunAction.CycleAmmo` (hotkey N, `modernarsenal-ammotype`) selects the next available type. Config: `EnableAmmoTypes`, `IncendiaryIgnites`.
 
-### Item JSON attribute schema (DATA writes it, CORE parses it in `Shared/FirearmProps`)
+### Item JSON attribute schema (generated by `tools/datagen/gen.js`, parsed in `Shared/FirearmProps`)
+The schema below is the original; fields were added (`barrelMm`, `patternInPerYd`, `holdAnimation`, zero and sight data, ...). `Shared/FirearmProps.cs` is the authority.
 ```json
 "attributes": {
   "firearm": {
@@ -176,7 +232,7 @@ Server flow: `FirearmStats.Compute` applies the type of the loaded rounds (the s
 ```
 Guns also set standard VS `durability`, `maxstacksize: 1`, `tool`? (no), `damagedby: ["attacking"]`?? (no — firing damages the gun via code), creative tab `modernarsenal`, plus `fpHandTransform`, `tpHandTransform`, `guiTransform`, `groundTransform` (the model agents supply these; integration merges them).
 
-Ammo (`itemtypes/ammo.json`, code `ammo` with variant `caliber`: `9mm, 45acp, 50ae, 556, 762x39, 762x51, 12ga, 50bmg, rocket`, class `MAItemAmmo`): `attributes.ammo: { "caliber": "<caliber>" }`, maxstacksize 64 (12ga 32, 50bmg 32, rocket 4).
+Ammo (`itemtypes/ammo.json`, code `ammo`; the original variant was `caliber`, now `<caliber>-<type>` as described above; original calibers: `9mm, 45acp, 50ae, 556, 762x39, 762x51, 12ga, 50bmg, rocket`, class `MAItemAmmo`): `attributes.ammo: { "caliber": "<caliber>" }`, maxstacksize 64 (12ga 32, 50bmg 32, rocket 4).
 
 ### Attachments (`itemtypes/attachment/*.json`, class `MAItemAttachment`)
 ```json
@@ -211,6 +267,7 @@ A gun only accepts an attachment if the attachment's `slot` is in the gun's `att
 | `ma:ltype` | string | ammo type of the loaded rounds (absent = fmj), server-written |
 | `ma:stype` | string | ammo type the next reload loads (absent = fmj), server-written |
 | `ma:attach` | tree | slot name → ItemStack (`tree.SetItemstack(slot, stack)` / `GetItemstack` + `ResolveBlockOrItem`) |
+| `ma:worn`, `ma:camo`, `ma:seq`, `ma:ltier`, `ma:zero` | various | added later: wear state, finish (camo) code, shot sequence, tier of the loaded rounds, sight zero distance; `casetier` (no prefix) on ammo stacks marks the case wear tier it was loaded from. All keys: `Shared/ArsenalAttr.cs`. |
 
 ### `Shared/` contracts (scaffold implements, core may extend without breaking)
 ```csharp
@@ -231,13 +288,14 @@ public static class AttachmentUtil {
 ```
 `FirearmStats.Compute` order: base → attachment multipliers → `ArsenalConfig` global multipliers and per-gun overrides. Removing an extended mag clamps `ma:ammo` to the new magSize and returns the extra rounds to the player (gunsmith handles that).
 
-## 4. Mechanics detail (CORE agent)
+## 4. Mechanics detail (originally the CORE agent's area)
+> Outdated where noted: the "Authority" shot model and the headshot rule below describe hitscan. Current behaviour: see "Ballistics (0.5)" and "What the mod is now" above; the HUD paragraph is superseded by the minimal HUD (0.4).
 
-**Input:** LMB = fire, RMB (hold) = ADS. Hotkeys registered via `capi.Input.RegisterHotKey` (rebindable): `modernarsenal-reload` default **R** (reload, or clear a jam), `modernarsenal-firemode` default **B**. Check API_NOTES for conflicts with default VS bindings; if a key is taken, pick a free one and document it. Suppress vanilla attack/interact while a gun is held (`handling = EnumHandHandling.PreventDefault*`). Guns must not break blocks or melee.
+**Input:** LMB = fire, RMB (hold) = ADS. Hotkeys registered via `capi.Input.RegisterHotKey` (rebindable): `modernarsenal-reload` default **R** (reload, or clear a jam), `modernarsenal-firemode` default **B**; later also `modernarsenal-ammotype` (N), `modernarsenal-inspect`, `modernarsenal-zeroup` / `modernarsenal-zerodown` (PageUp / PageDown) and the test menu (F8). Check API_NOTES for conflicts with default VS bindings; if a key is taken, pick a free one and document it. Suppress vanilla attack/interact while a gun is held (`handling = EnumHandHandling.PreventDefault*`). Guns must not break blocks or melee.
 
-**Authority:** the client handles input timing, recoil camera, ADS FOV/view model and its own effects (so firing feels instant). For each shot the client sends `FirePacket { origin, direction(s) after spread, clientShotIndex, timestamp }` to the server. The server validates: holding the gun, not jammed, has ammo, fire-rate limit (allow ~15% tolerance), origin within ~1.5 blocks of the player's eye position. It then raytraces (blocks + entities, ignoring the shooter), applies damage via `entity.ReceiveDamage(new DamageSource{ Source=EnumDamageSource.Player/Entity, SourceEntity=player, CauseEntity=player, Type=EnumDamageType.PiercingAttack }, dmg)` so PvP rules apply, decrements ammo, damages durability by 1, rolls a jam, triggers noise aggro, and broadcasts `ShotFxPacket { shooterId, origin, hitPos, hitType(entity/block/none), suppressed }` to the other clients in range. Shot direction spread is computed on the client and sent; the server clamps it to within the gun's max cone.
+**Authority** (> Outdated (0.5): this is the hitscan model, still used in `BallisticsMode "hitscan"`. In realistic mode the client sends the same fire packet (origin, wire directions, seed), the server simulates the flight and resolves penetration, ricochets and hits as the bullets arrive, and sends the end points back; the client predicts with the same deterministic engine and the server wins): the client handles input timing, recoil camera, ADS FOV/view model and its own effects (so firing feels instant). For each shot the client sends `FirePacket { origin, direction(s) after spread, clientShotIndex, timestamp }` to the server. The server validates: holding the gun, not jammed, has ammo, fire-rate limit (allow ~15% tolerance), origin within ~1.5 blocks of the player's eye position. It then raytraces (blocks + entities, ignoring the shooter), applies damage via `entity.ReceiveDamage(new DamageSource{ Source=EnumDamageSource.Player/Entity, SourceEntity=player, CauseEntity=player, Type=EnumDamageType.PiercingAttack }, dmg)` so PvP rules apply, decrements ammo, damages durability by 1, rolls a jam, triggers noise aggro, and broadcasts `ShotFxPacket { shooterId, origin, hitPos, hitType(entity/block/none), suppressed }` to the other clients in range. Shot direction spread is computed on the client and sent; the server clamps it to within the gun's max cone.
 
-**Headshots:** a hit counts as a headshot if the hit point is in the top ~20% of the entity's selection box height, or within 0.3 blocks of `entity.Pos.Y + EyeHeight`. Damage × `headshotMult` (config toggle). The client shows a distinct hitmarker, sent back via `HitConfirmPacket`.
+**Headshots** (> Outdated (0.5): with `PreciseHits` a headshot is a hit on the model's head part; the box rule below is the fallback for box hits): a hit counts as a headshot if the hit point is in the top ~20% of the entity's selection box height, or within 0.3 blocks of `entity.Pos.Y + EyeHeight`. Damage × `headshotMult` (config toggle). The client shows a distinct hitmarker, sent back via `HitConfirmPacket`.
 
 **Jamming:** `chance = 0.002 * (1/reliability) + 0.06 * (1 - dur/maxDur)^2`. A jam blocks firing and plays the jam sound. Pressing R clears it (1.0s, unjam sound). A gun at 0 durability is not destroyed: it becomes "broken" and can't fire until repaired at the bench.
 
@@ -249,20 +307,22 @@ public static class AttachmentUtil {
 
 **Recoil:** per shot, add camera pitch up `recoilPitch` and random yaw ±`recoilYaw`. Recover 60% over 0.3s after you stop firing. The view model kicks back procedurally.
 
-**Reload/unjam/cycle visuals:** procedural view-model offsets (dip and tilt), no skeletal animation needed. Third person uses vanilla held animations (pick suitable ones from API_NOTES; two-handed long guns should look aimed).
+**Reload/unjam/cycle visuals:** > Outdated: now keyframed clips and an arms rig in `config/viewmodel.json` (see §9b and `fp-arms.md`). Original text: procedural view-model offsets (dip and tilt), no skeletal animation needed. Third person uses vanilla held animations (pick suitable ones from API_NOTES; two-handed long guns should look aimed).
 
-**HUD (client):** bottom-right ammo panel `24 / 90  AUTO` (shows `JAMMED`/`BROKEN` in red), a hitmarker flash at the crosshair (white normal, red headshot, 0.15s) and the scope overlay. Lang keys in `docs/lang-keys-firearms.json`.
+**HUD (client)** (> Outdated (0.4): minimal text; `HudTextFull` restores the wording below. Jam / broken show as a red counter and warning glyph, the fire mode as pips, the zero distance next to the counter while aiming an adjustable optic): bottom-right ammo panel `24 / 90  AUTO` (shows `JAMMED`/`BROKEN` in red), a hitmarker flash at the crosshair (white normal, red headshot, 0.15s) and the scope overlay. Lang keys in `docs/lang-keys-firearms.json`.
 
 **Tooltip (`GetHeldItemInfo`):** caliber, damage, rpm, mag, modes, effective stats with attachments, installed attachments, durability.
 
-## 5. Explosives (EXPLOSIVES agent)
+## 5. Explosives (originally the EXPLOSIVES agent's area)
+> Outdated (0.4): block destruction. Config `ExplosionBlockDamage`: `material` (default: blocks break by material and exposure, walls shield, claims, containers and reinforced blocks are protected; cap `ExplosionMaxBlocks`), `all` (old vanilla path) or `off`; the older `ExplosionsDestroyBlocks` bool is read once and migrated. See `docs/reports/v04-destruction.md`. Blast debris is client-side (`BlastDebrisFx`). The RPG reload shows the whole PG-7V round (`v04-rpg.md`) and the rocket trail follows the interpolated position.
 
 - `MAEntityRocket`: launched by the RPG (the core calls `ExplosivesApi.LaunchRocket(IServerPlayer/EntityAgent shooter, Vec3d origin, Vec3d dir, float speed)`, a static the explosives agent implements in `Explosives/ExplosivesApi.cs`; the scaffold creates a stub with this signature). It flies with a smoke trail and a slight drop, and explodes on any block or entity collision or after 6s. Direct hit 40 dmg to the struck entity, then the blast.
-- `MAItemGrenade` (`grenade-frag`, `grenade-flash`): hold RMB to pull the pin and cook (the fuse starts at pin pull: frag 3.5s, flash 1.8s, and it explodes in hand if cooked too long), release to throw (power scales with hold time, up to 0.5s). Pin and throw sounds. `MAEntityGrenade` bounces with friction, makes a bounce sound, and rests. Frag: blast injure radius 5, 30 dmg at the centre with falloff, needs line of sight per entity, destruction radius 2 only if the config allows. Flash: no damage. Players within 14 blocks with line of sight get a white overlay; intensity depends on distance and how directly they face it (dot product), lasting up to 4s and fading, with a ringing sound and muffled other sounds if feasible. Mobs within 8 blocks are stunned (AI paused / movement stopped) for 3s if feasible.
+- `MAItemGrenade` (`grenade-frag`, `grenade-flash`): hold RMB to pull the pin and cook (the fuse starts at pin pull: frag 3.5s, flash 1.8s, and it explodes in hand if cooked too long), release to throw (power scales with hold time, up to 0.5s). Pin and throw sounds. `MAEntityGrenade` bounces with friction, makes a bounce sound, and rests. Frag: blast injure radius 5, 30 dmg at the centre with falloff, needs line of sight per entity, destruction radius 2 (material-based, see above). Flash: no damage. Players within 14 blocks with line of sight get a white overlay; intensity depends on distance and how directly they face it (dot product), lasting up to 4s and fading, with a ringing sound and muffled other sounds if feasible. Mobs within 8 blocks are stunned (AI paused / movement stopped) for 3s if feasible.
 - Shared `Explosion.Do(world, pos, injureRadius, centerDamage, destructionRadius, sourceEntity)`. Use the vanilla explosion API for particles/sound/block damage where possible (EntityBlast type when block damage is off). Damage goes through `ReceiveDamage` with `EnumDamageType.Explosion` and the source player (PvP rules apply).
 - Explosion sound `modernarsenal:sounds/explosive/explosion*` (variants), flashbang `modernarsenal:sounds/explosive/flashbang`, ringing `modernarsenal:sounds/explosive/tinnitus`.
 
-## 6. Gunsmith (GUNSMITH agent)
+## 6. Gunsmith (originally the GUNSMITH agent's area)
+> Since the spec the bench GUI also handles finishes (camo, `ma:camo`, costs from `config/camo.json`) and restoring rusted guns (`GuiDialogGunsmith.Finish.cs`, `.Restore.cs`); see `feature-showcase.md` and `feature-rusted.md`.
 
 - `MABlockGunsmithBench` + `MABEGunsmithBench`: a horizontally oriented block (variants north/east/south/west). Right-click opens the GUI (`GuiDialogBlockEntity`). The inventory has a **gun slot** plus 4 attachment slots (optic, muzzle, magazine, underbarrel) and a **repair kit slot**.
 - The GUI shows the gun's name, effective stats (FirearmStats; base → current, with arrows for better/worse), slot icons (`modernarsenal:textures/gui/slot-<slot>.png`), and disables slots the gun doesn't have.
@@ -274,7 +334,7 @@ public static class AttachmentUtil {
 
 ## 7. Assets
 
-### Models (MODEL agents) — VS shape JSON (`textureWidth/Height`, `elements` with `from/to/rotationOrigin/faces`), cuboids only
+### Models (generated by `tools/modelgen/`; originally the MODEL agents) — VS shape JSON (`textureWidth/Height`, `elements` with `from/to/rotationOrigin/faces`), cuboids only
 - Scale: **model at 32 units = 1 m** (2× VS's 16 units/block) for detail, then shrink in transforms. An M4A1 (≈0.84 m) is ≈27 units long. Keep proportions true to the real gun. Axis convention (all models): **muzzle toward +X**, up +Y, the gun's centreline at z=8. Grip/handle around x≈8–12 from the stock end so it sits in the hand.
 - Each gun is recognisable by silhouette: magazine shape (curved AK mag vs straight STANAG), carry handles, rails, stock shape, shrouds, etc. Aim for **30–80 elements** per gun. Name elements meaningfully (`barrel`, `mag`, `stock`, `rail`...).
 - Materials come from the shared texture palette (§7 Textures) as shape texture keys, e.g. `"textures": { "gunmetal": "modernarsenal:item/gun/mat/gunmetal", "polymer": "modernarsenal:item/gun/mat/polymer-black" }`. All palette textures are 32×32 seamless tiles, so any UV sub-rect is fine. Set `textureWidth/Height` 32 and use UVs within 0–32 sized to each face (keeping texel density consistent).
@@ -287,28 +347,29 @@ public static class AttachmentUtil {
   Coordinates are in shape units in the gun's model space. Attachment models are authored so their own **mount origin is (0,0,0)**: optic bottom-centre, muzzle attachment rear-centre, underbarrel top-centre. Transforms use the VS ModelTransform JSON format (`translation`, `rotation`, `origin`, `scale`). Base the values on vanilla items in API_NOTES (e.g. the crossbow/bow/spear) and note that the in-game `.tfedit` command can tune them.
 - Shape paths: `shapes/item/gun/<id>.json`, `shapes/item/attachment/<name>.json` (reddot, acog, scope, suppressor, extmag(*generic box mag addon*), foregrip, laser), `shapes/item/ammo/<caliber>.json` (a small cartridge cluster or box), `shapes/item/grenade/frag.json`, `shapes/item/grenade/flash.json`, `shapes/entity/rocket.json`, `shapes/item/gunpart/<part>.json`, `shapes/item/gunkit.json`, `shapes/block/gunsmithbench.json` (at 16 units = 1 block, a workbench with a vise and tools), `shapes/item/casing/<caliber>.json` (a loose pile of spent cases; `12ga` = fired hulls) and `shapes/item/handloading/{primer,primingcompound,reloadingpress,bulletmould}.json` (handloading, 0.4). For the RPG, the rocket warhead is visible in the launcher model as a separate element group named `warhead` (it's hidden when empty if feasible).
 
-### Textures (TEXTURE agent) — Node script `tools/texgen/` writes PNGs (pure Node, using zlib for PNG encoding; no npm deps unless unavoidable)
+### Textures (generated by `tools/texgen/`; originally the TEXTURE agent) — Node script `tools/texgen/` writes PNGs (pure Node, using zlib for PNG encoding; no npm deps unless unavoidable)
 Palette `textures/item/gun/mat/*.png` 32×32 seamless, subtle noise/wear (no hard seams), VS-style (slightly painterly, not photoreal):
 `gunmetal, blued-steel, steel-worn, parkerized, chrome, polymer-black, polymer-tan, polymer-olive, wood-walnut, wood-light, brass, copper, lead, rubber-grip (stippled), glass-lens (blue-tinted, semi-transparent alpha), glass-red (reddot emitter), rpg-olive, warhead-olive, shell-red (12ga hull), cardboard, leather, aluminum, rail (picatinny ridges pattern), knurled (checkered), black-paint, orange-tip`.
 Plus: `textures/gui/scope-overlay.png` (1024×1024: black with a transparent circle about 85% of the height, a thin black crosshair with mil-dots, soft vignette edge), `textures/gui/hitmarker.png` (64×64 white X with alpha), `textures/gui/slot-{optic,muzzle,magazine,underbarrel,gun,kit}.png` (32×32 faint white glyph silhouettes on transparent), `textures/block/gunsmithbench/*.png` (bench top wood, metal vise, side), the item ammo/box textures if needed, `ModernArsenal/modicon.png` (128×128 stylised rifle silhouette).
 
-### Sounds (SOUND agent) — Node DSP → 44.1 kHz mono 16-bit WAV → `ffmpeg -c:a libvorbis -q:a 5` → `.ogg`. **Mono** (VS positional audio). Normalise to about -1 dBFS peak, with short fades so nothing clicks.
+### Sounds (> Outdated: since 0.2.0 mostly edited real recordings, see §1 and `ModernArsenal/CREDITS-SOUNDS.md`; the gore, ballistic and tinnitus sounds are synthesized. Original text: SOUND agent) — Node DSP → 44.1 kHz mono 16-bit WAV → `ffmpeg -c:a libvorbis -q:a 5` → `.ogg`. **Mono** (VS positional audio). Normalise to about -1 dBFS peak, with short fades so nothing clicks.
 `sounds/weapon/`: `<id>-fire1..3` for each of the 14 guns (pistol: sharp crack; smg: fast tight pop; rifles: crack + boom body; AK lower/heavier; shotgun: big boom; sniper: very loud long tail; Barrett: huge; M249 like a rifle; rpg7-fire: whoosh + thump), `suppressed-pistol1..2`, `suppressed-rifle1..2`, `dryfire`, `reload-pistol`, `reload-smg`, `reload-rifle`, `reload-lmg` (box mag + belt rattle), `reload-sniper`, `reload-rpg`, `shell-insert1..2`, `pump`, `bolt-cycle`, `firemode`, `jam`, `unjam`, `casing1..3` (brass tinkle), `hitmarker`, `impact-flesh1..2`.
 `sounds/explosive/`: `explosion1..3`, `flashbang`, `tinnitus` (3s high sine ringing with fade), `pin`, `bounce1..2`, `rocket-loop` (looping hiss), `grenade-throw`.
 `sounds/block/`: `bench-attach`, `bench-repair`.
 Write `docs/SOUNDS.md` listing every file, its purpose, and how to replace it.
 
-## 8. Crafting (DATA agent; vanilla item codes verified in API_NOTES)
+## 8. Crafting (generated by `tools/datagen/gen.js`; originally the DATA agent; vanilla item codes verified in API_NOTES)
 - Gunpowder: use vanilla blasting powder if it exists (check API_NOTES), otherwise add `gunpowder` (grid: saltpeter + sulfur + charcoal → 4).
 - Parts (`itemtypes/gunpart.json`, variants): `gunpart-{barrelshort,barrellong,barrelheavy,receiversmall,receiverlarge,mechanism}-{iron,steel}` from **smithing recipes** on the anvil (design sensible voxel patterns, using vanilla smithing recipe format from API_NOTES; bits/ingots per vanilla convention). barrelheavy is steel only. Plus `gunpart-stock` (grid: planks + knife/saw tool per vanilla convention), `gunpart-grip` (wood + leather), `gunpart-launchtube` (steel smithing), `gunpart-lens` (glass + quartz grid).
 - Guns: grid recipes assembling parts. Iron tier: M1911, M9, MP5, UMP45, R870, AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, snipers, LMG, RPG. Iron-tier recipes take `gunpart-<part>-*` with `allowedVariants [iron, steel]`, so steel parts also work there. The Barrett needs two large receivers (`HHS,NRG,RM_`). The grip is `PL,PT` (planks, leather, flax twine). Every recipe must be unique (no two guns with identical ingredient patterns). Use shaped recipes that roughly resemble the gun's layout.
 - Ammo (grid, shapeless): brass or copper ingot + lead + powder → batch. Yields (0.2.0): 9mm 30, 45acp 24, 50ae 12, 556 24, 762x39 20, 762x51 16, 12ga 12 (with flax twine), 50bmg 5, rocket 1 (steel ingot + 4 powder + iron). Casings: copper or brass for 9mm, .45, .50 AE, 7.62x39 and 12ga; brass only for 5.56, 7.62x51 and .50 BMG. Frag grenades (x2) cost 2 blasting powder. There's a config `ammoYieldMult`, but recipes are static JSON, so the yield multiplier is applied in code (core: `GridRecipe` output scaling isn't needed; just document it as unused if impractical).
 - Attachments: grid recipes (optics need `gunpart-lens`, suppressor steel, extmag iron + spring/mechanism, foregrip wood, laser lens + redstone-equivalent? → use copper + glass). Gunsmith bench: planks + iron ingots + vanilla anvil? (no, too expensive) → planks + iron + hammer per vanilla tool-in-recipe convention. Gunkit: linen/cloth + fat/oil? + iron (check codes), durability 4.
-- Handloading (0.4, `tools/datagen/gen-handloading.js`): spent cases `casing-<caliber>` / `hull-12ga` come from shots (server casing recovery, see section 9) and ruin loot. Reload recipes (grid, `recipes/grid/handloading/reload-*`): N cases + one primer per round + blasting powder + lead ingot(s) (+ flax fibres for 12 ga) with the `reloadingpress` and `bulletmould` as tools (1 durability each) give 90 % of N rounds; powder and lead per round stay at 85 % or more of the fresh recipe, so only the casing metal is saved. Primers: copper or brass metal bit + priming compound -> 16; priming compound: cinnabar ore + saltpeter + sulfur powder -> 4 (fallback 2 saltpeter + 2 sulfur + charcoal -> 2). Standard rounds and slugs only.
+- > Outdated (0.5): handloading now uses real charges (1 blasting powder = 100 gr), six primer sizes and case wear tiers, and fresh rifle ammo costs real powder amounts; recipes are generated per load (`reload-*`, about 100 of them). See `docs/reports/v05-ammo.md`. Original 0.4 text: Handloading (0.4, `tools/datagen/gen-handloading.js`): spent cases `casing-<caliber>` / `hull-12ga` come from shots (server casing recovery, see section 9) and ruin loot. Reload recipes (grid, `recipes/grid/handloading/reload-*`): N cases + one primer per round + blasting powder + lead ingot(s) (+ flax fibres for 12 ga) with the `reloadingpress` and `bulletmould` as tools (1 durability each) give 90 % of N rounds; powder and lead per round stay at 85 % or more of the fresh recipe, so only the casing metal is saved. Primers: copper or brass metal bit + priming compound -> 16; priming compound: cinnabar ore + saltpeter + sulfur powder -> 4 (fallback 2 saltpeter + 2 sulfur + charcoal -> 2). Standard rounds and slugs only.
 - Creative tab: all items in a `modernarsenal` creative tab (`creativeinventory: { "general": ["*"], "modernarsenal": ["*"] }`).
 - Lang `lang/en.json`: names/descriptions for everything (item-<code>, block-<code>, creative tab `tabname-modernarsenal`), plus the merged keys from `docs/lang-keys-*.json` (integration does the merge if they don't exist yet when you finish).
 
 ## 9. Config (`ModConfig/modernarsenal.json`, server-authoritative, synced to clients)
+> Outdated (0.5): the class below is the 0.1 shape. `Config/ArsenalConfig.cs` is the authority. Added since: `ConfigVersion` (default migrations), `PreciseHits`, `HitForgiveness`, `BallisticsMode` ("realistic" or "hitscan"), `BallisticWind`, `ExplosionBlockDamage` ("material" / "all" / "off"; replaces `ExplosionsDestroyBlocks`), `ExplosionProtectContainers`, `ExplosionBlockDropChance`, `ExplosionMaxBlocks`, `TestMenuMode` ("Always" in this pre-release, "Creative" or "Off"), `RustedGunLoot`, `RustedGunLootMult`, and the `Gore` object (`GoreServerConfig`). Client-only settings live in `ModConfig/modernarsenal-client.json` (`ClientConfig`: ADS, view model, hitmarker and kill sounds, HUD corner / scale / `HudTextFull`, flash, gore level) with ConfigLib rows generated by `tools/datagen/gen-feedback.js`. `/arsenal status` and `/arsenal config <key> <value>` exist next to `reloadconfig`.
 ```csharp
 public class ArsenalConfig {
   public float GlobalDamageMult = 1f, PlayerDamageMult = 1f /*vs players*/, HeadshotMult = 1f;
@@ -345,6 +406,8 @@ Load with `api.LoadModConfig`/`StoreModConfig` on the server (create it if missi
 - Noise aggro: `entity.Notify("seekEntity", shooter)` after the `AiTaskSeekEntity.IsTargetableEntity` check.
 - Item transforms (fix after the first in-game test): GUI icons need a ~180 degree X rotation (VS draws items Y-down), and every transform is now derived from the VS render math by `tools/shapepreview/derive-transforms.js` (emulator: `tools/shapepreview/vsemu.js`), see `docs/reports/transforms-fix.md`. Guns are posed by a code-driven hold animation (`attributes.firearm.holdAnimation`), not by `heldRightReadyAnimation`/`heldTpIdleAnimation`.
 - First-person view model (CoD style, after the second in-game test): the local first-person gun is drawn by `Firearms/Client/ViewModel/ViewModelRenderer` (own projection with a fixed view-model FOV, vanilla `fpModeItemShader`), posed and animated by `ViewModelAnimator` from `config/viewmodel.json` (poses, motion, part element lists, keyframed clips with sound events). The vanilla held item is hidden in first person (`ModelRef = null`) and the FP hands through the `hideFpHands` setting (restored on every exit path). Third person and immersive first person are unchanged. Tactical magazine reloads take `tacticalReloadMult` (0.8) x reloadTime on both sides. See `docs/reports/viewmodel.md`.
+- Arms and animation (0.4/0.5): the view model draws gloved arms posed by a two-bone IK rig on hand anchors derived from the gun shapes (`config/fparms.json`, `tools/shapepreview/derive-anchors.js`); the bolt, pump, RPG reload, inspect, unjam and fire-mode switch are clips in `config/viewmodel.json`. `docs/reports/fp-arms.md`, `viewmodel.md`, `v05-bolt.md`, `v04-rpg.md`.
+- Ballistics units (0.5): 1 block = 1 m and muzzle velocities are real m/s; the motion-unit note above applies only to the rocket and other entities.
 - Full details: `docs/API_NOTES.md` (read its "top gotchas" first).
 
 ## 10. Quality bar
@@ -352,4 +415,4 @@ Load with `api.LoadModConfig`/`StoreModConfig` on the server (create it if missi
 - Multiplayer-safe: never trust the client for damage or ammo, no client-only state that changes gameplay, and protobuf packets.
 - Must not spam the logs. Must not crash when an asset is missing (log a warning and fall back).
 - Every JSON file must be valid JSON (VS tolerates JSON5 comments but keep it strict).
-- Each agent finishes by writing `docs/reports/<agent>.md` (done / deviations / open TODOs / anything other agents need).
+- Historical: each agent finished by writing `docs/reports/<agent>.md` (done / deviations / open TODOs). The reports are kept as the record of why things are the way they are; index: `docs/reports/README.md`. Current checks (validators, unit tests, boot test) are in DEVELOPMENT.md.
