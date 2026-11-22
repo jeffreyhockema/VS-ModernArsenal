@@ -38,12 +38,12 @@ namespace ModernArsenal.Firearms.Ballistics
         }
 
         /// <summary>Uniform random direction inside a cone of half-angle <paramref name="halfAngleDeg"/> around forward.</summary>
-        public static Vec3d SampleCone(Vec3d forward, double halfAngleDeg, Random rand)
+        public static Vec3d SampleCone(Vec3d forward, double halfAngleDeg, Random rand, double radialExp = 0.5)
         {
             if (halfAngleDeg <= 1e-4) return forward.Clone();
             Basis(forward, out Vec3d right, out Vec3d up);
             // sqrt for an even disc distribution (CoD-like: shots spread over the whole cone, not clumped at the centre)
-            double a = halfAngleDeg * GameMath.DEG2RAD * Math.Sqrt(rand.NextDouble());
+            double a = halfAngleDeg * GameMath.DEG2RAD * (radialExp == 0.5 ? Math.Sqrt(rand.NextDouble()) : Math.Pow(rand.NextDouble(), radialExp));
             double t = rand.NextDouble() * Math.PI * 2;
             double sa = Math.Sin(a), ca = Math.Cos(a);
             double ct = Math.Cos(t), st = Math.Sin(t);

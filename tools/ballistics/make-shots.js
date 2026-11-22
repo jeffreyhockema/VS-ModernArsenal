@@ -43,9 +43,24 @@ side('b_ricochet_side', -20, 10, [], 'day');
 
 // ---- shotgun patterns at 10 and 25 m (00 buck), then a close look at each wall
 for (const [d, lift] of [[10, 20], [25, 30]]) {
-  add({ name: `b_r870_${d}`, gun: 'r870', ads: true, cmds: ['trail on', 'gore clear', `range ${d} ${lift}`], waitMs: 1200, aim: [d, 1.5], fire: 1, afterMs: [100, 600] });
-  add({ name: `b_r870_${d}_wall`, gun: 'r870', cmds: [`rangeview ${d} ${lift} 3`], waitMs: 1200, aim: [3, 1.5] });
+  add({ name: `b_r870_${d}`, gun: 'r870', ads: true, cmds: ['trail on', 'gore clear', `range ${d} ${lift}`], waitMs: 1200, aim: [d, 3.2], fire: 1, afterMs: [100, 600] });
+  add({ name: `b_r870_${d}_wall`, gun: 'r870', cmds: ['trail off', `rangeview ${d} ${lift} 3`], waitMs: 9000, aim: [3, 2.6] });
 }
+
+// ---- v05-fixup: bodies behind walls (hitscan mode: wall only), tracer glow on a long shot
+add({ name: 'f_hitscan_planks', scene: 'wall', gun: 'm4a1', cmds: ['/arsenal config BallisticsMode hitscan', 'gore clear', planks(-5), 'spawn modernarsenal:targetdummy 8 inert'], waitMs: 1500, aim: [5, 1.3], fire: 1, afterMs: [80, 600], post: ['/arsenal config BallisticsMode realistic'] });
+side('f_hitscan_planks_side', -6, 12, [noPlanks(-5), 'kill 8']);
+add({ name: 'f_tracer_load', gun: 'm4a1', ammoType: 'inc', cmds: ['range 300 40'], waitMs: 9000 });
+add({ name: 'f_tracer_556', gun: 'm4a1', ammoType: 'inc', cmds: ['gore clear', 'range 300 40'], waitMs: 1500, aim: [200, 1.5], fire: 1, afterMs: [60, 150, 300, 600] });
+add({ name: 'f_tracer_556_fp', gun: 'm4a1', ammoType: 'inc', cmds: ['gore clear', 'range 300 40'], waitMs: 1500, aim: [200, 1.5], fire: 1, afterMs: [25, 45, 70, 110] });
+add({ name: 'f_tracer_762x39_green_fp', gun: 'ak47', ammoType: 'inc', cmds: ['gore clear', 'range 300 40'], waitMs: 1500, aim: [200, 1.5], fire: 1, afterMs: [25, 45, 70, 110] });
+add({ name: 'f_tracer_556_tp', gun: 'm4a1', ammoType: 'inc', cam: 'tp', tpDist: 2.2, cmds: ['gore clear', 'range 300 40'], waitMs: 1500, aim: [200, 1.5], fire: 1, afterMs: [60, 150, 300, 600] });
+add({ name: 'f_tracer_762x39_green_tp', gun: 'ak47', ammoType: 'inc', cam: 'tp', tpDist: 2.2, cmds: ['gore clear', 'range 300 40'], waitMs: 1500, aim: [200, 1.5], fire: 1, afterMs: [60, 150, 300, 600] });
+add({ name: 'f_dragon_tp', gun: 'r870', ammoType: 'inc', cam: 'tp', tpDist: 2.2, cmds: ['gore clear', 'range 25 30'], waitMs: 1500, aim: [25, 1.5], fire: 1, afterMs: [30, 80, 200] });
+add({ name: 'f_r870_25_buck4', gun: 'r870', ammoType: 'buck4', ads: true, cmds: ['gore clear', 'range 25 30'], waitMs: 1500, aim: [25, 3.2], fire: 1, afterMs: [100, 600] });
+add({ name: 'f_r870_25_buck4_wall', gun: 'r870', ammoType: 'buck4', cmds: ['trail off', 'rangeview 25 30 3'], waitMs: 9000, aim: [3, 2.6] });
+add({ name: 'f_spas_25', gun: 'spas12', ads: true, cmds: ['gore clear', 'range 25 30'], waitMs: 1500, aim: [25, 3.2], fire: 1, afterMs: [100, 600] });
+add({ name: 'f_spas_25_wall', gun: 'spas12', cmds: ['trail off', 'rangeview 25 30 3'], waitMs: 9000, aim: [3, 2.6] });
 
 const re = filter ? new RegExp(filter) : null;
 const list = { out: shotsDir.replace(/\\/g, '/'), width: 1600, height: 900, startDelay: 10, timeoutMinutes: 20,

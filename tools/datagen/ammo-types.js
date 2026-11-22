@@ -26,7 +26,7 @@ const TYPES = {
   m193:  { tag: 'M193', name: 'M193', tierDelta: 0, damageMult: 1.0, rangeMult: 1.1 },
   match: { tag: 'MATCH', name: 'Match', tierDelta: 0, damageMult: 1.05, rangeMult: 1.25, spreadMult: 0.8 },
   plusp: { tag: '+P', name: '+P', tierDelta: 0, damageMult: 1.15, rangeMult: 1.1 },
-  buck4: { tag: '#4', name: '#4 Buck', tierDelta: 0, damageMult: 0.75, spreadMult: 1.15 },
+  buck4: { tag: '#4', name: '#4 Buck', tierDelta: 0, damageMult: 0.75, patternMult: 1.15 },
   brass: { tag: 'BRASS', name: 'Brass-cased', tierDelta: 0 },
   slug: { tag: 'SLUG', name: 'Slug', tier: 3, damageMult: 7, rangeMult: 2.2, spreadMult: 0.4, minDamageMult: 0.5, pellets: 1 },
 };
@@ -71,7 +71,7 @@ function allItems() {
         else if (ld.steelCase) props.steelCase = true;
         props.reloads = BD.CALIBERS[cal].maxReloads;
         props.load = ld.name; props.v0 = Math.round(ld.v); props.energyJ = Math.round(BD.energyJ(ld));
-        for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary']) if (t[k] !== undefined) props[k] = t[k];
+        for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'patternMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary']) if (t[k] !== undefined) props[k] = t[k];
       }
       out.push({ cal, type, code: codeOf(cal, type), state: stateOf(cal, type), props });
     }

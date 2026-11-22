@@ -26,6 +26,7 @@ namespace ModernArsenal.Firearms.Ballistics
         /// <summary>Damage of one projectile at the muzzle as a multiple of the stats' base damage (Shared.Ballistics.MuzzleDamageScale x the construction multiplier).</summary>
         public double DamageScale = 1;
         public bool Tracer => Load.Tracer;
+        public string TracerColor => Load.TracerColor;
         public bool Subsonic => Shared.Ballistics.IsSubsonic(V0);
 
         public static ShotBallistics For(FirearmProps props, FirearmStats stats)

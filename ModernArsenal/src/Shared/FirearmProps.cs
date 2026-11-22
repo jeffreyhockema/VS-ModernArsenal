@@ -56,6 +56,8 @@ namespace ModernArsenal.Shared
 
         public float Damage = 5f;
         public int Pellets = 1;
+        /// <summary>Shotgun pattern: inches of pattern diameter per yard (cylinder 1.0, modified 0.75). 0 = none (pellets use the hip / ADS cone only).</summary>
+        public float PatternInPerYd = 0f;
         public float HeadshotMult = 1.5f;
         public int Penetration = 0;
 
@@ -192,6 +194,7 @@ namespace ModernArsenal.Shared
             p.Caliber = j["caliber"].AsString(p.Caliber);
             p.Damage = j["damage"].AsFloat(p.Damage);
             p.Pellets = Math.Max(1, j["pellets"].AsInt(p.Pellets));
+            p.PatternInPerYd = Math.Max(0f, j["patternInPerYd"].AsFloat(p.PatternInPerYd));
             p.HeadshotMult = j["headshotMult"].AsFloat(p.HeadshotMult);
             p.Penetration = Math.Max(0, j["penetration"].AsInt(p.Penetration));
 

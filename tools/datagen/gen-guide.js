@@ -118,7 +118,7 @@ function run() {
       '<strong>M193</strong> (5.56, 55 gr): faster and flatter than the standard M855 but lighter.' + BR +
       '<strong>Match</strong> (5.56 77 gr OTM and 7.62x51 175 gr M118LR): high ballistic coefficient and a tighter spread for long range.' + BR +
       '<strong>+P</strong> (.45 ACP): an overpressure load with more velocity.' + BR +
-      '<strong>#4 buck</strong> (12 gauge): more, smaller pellets than 00 buck.' + BR +
+      '<strong>#4 buck</strong> (12 gauge): more, smaller pellets than 00 buck, and a pattern about 15 % wider. Shotgun pellets scatter by the choke of the gun (SPAS-12: cylinder bore, about 1 inch of pattern per yard, 0.28 m wide at 10 m and 0.7 m at 25 m; Remington 870: modified choke, about 0.75 inch per yard); aiming error is separate, so a steady aim keeps the whole pattern on target. Slugs have no pattern.' + BR +
       '<strong>Brass-cased</strong> (7.62x39): the standard 7.62x39 is military steel-cased ammunition, which cannot be reloaded; this commercial brass-cased load can.') +
     H('Choosing a type') +
     P('Press ', hk(KEY.ammo), ' to select the next type you carry. It applies on the next reload; rounds already loaded keep their type, and reloading with another type returns them to your inventory. If the selected type runs out, an empty gun falls back to the next one you carry. The tag on the ammo display shows the loaded type.') +

@@ -1191,7 +1191,7 @@
 				"tier": 3,
 				"steelCase": true,
 				"reloads": 5,
-				"load": "122 gr API (BZ)",
+				"load": "122 gr API-T (BZT)",
 				"v0": 710,
 				"energyJ": 1993,
 				"damageMult": 1.1,
@@ -1714,7 +1714,7 @@
 				"v0": 404,
 				"energyJ": 2891,
 				"damageMult": 0.75,
-				"spreadMult": 1.15
+				"patternMult": 1.15
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -1864,9 +1864,9 @@
 				"tier": 5,
 				"casing": "modernarsenal:casing-50bmg",
 				"reloads": 10,
-				"load": "647 gr M8 API",
-				"v0": 903,
-				"energyJ": 17093,
+				"load": "619 gr M20 APIT",
+				"v0": 893,
+				"energyJ": 15997,
 				"damageMult": 1.1,
 				"incendiary": true
 			},

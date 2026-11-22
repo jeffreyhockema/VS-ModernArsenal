@@ -36,8 +36,8 @@
 			"magSize": 6,
 			"reloadTime": 0.55,
 			"reloadType": "single",
-			"hipSpread": 6,
-			"adsSpread": 4.5,
+			"hipSpread": 3,
+			"adsSpread": 1,
 			"moveSpreadMult": 1.8,
 			"recoilPitch": 4,
 			"recoilYaw": 1,
@@ -53,6 +53,7 @@
 			"noiseRadius": 48,
 			"reliability": 1,
 			"barrelMm": 470,
+			"patternInPerYd": 0.75,
 			"attachmentSlots": [
 				"optic",
 				"underbarrel"
