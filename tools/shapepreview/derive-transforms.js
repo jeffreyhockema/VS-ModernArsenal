@@ -136,13 +136,14 @@ function deriveGun(id) {
 // key = shape path under item/; gui: 'iso' (3/4 like a block icon) or 'side'; size: max dimension in hand, blocks;
 // rot: world rotation in hand (yaw/pitch/roll on top of "model +X forward"); off: FP world offset from the hand
 const MISC = {
-  'item/attachment/reddot': { gui: 'iso', size: 0.16, groundBlocks: 0.3 },
-  'item/attachment/acog': { gui: 'iso', size: 0.2, groundBlocks: 0.3 },
-  'item/attachment/scope': { gui: 'side', size: 0.34, groundBlocks: 0.42 },
-  'item/attachment/suppressor': { gui: 'side', size: 0.24, groundBlocks: 0.3 },
-  'item/attachment/extmag': { gui: 'side', size: 0.22, groundBlocks: 0.3 },
-  'item/attachment/foregrip': { gui: 'side', size: 0.14, groundBlocks: 0.3 },
-  'item/attachment/laser': { gui: 'iso', size: 0.14, groundBlocks: 0.3 },
+  // attachments: ground scales hand-tuned in-game in 0.3.0 QA (679f211), raw scale instead of groundBlocks
+  'item/attachment/reddot': { gui: 'iso', size: 0.16, ground: 3.2 },
+  'item/attachment/acog': { gui: 'iso', size: 0.2, ground: 3 },
+  'item/attachment/scope': { gui: 'side', size: 0.34, ground: 2.6 },
+  'item/attachment/suppressor': { gui: 'side', size: 0.24, ground: 2.6 },
+  'item/attachment/extmag': { gui: 'side', size: 0.22, ground: 2.8 },
+  'item/attachment/foregrip': { gui: 'side', size: 0.14, ground: 3.2 },
+  'item/attachment/laser': { gui: 'iso', size: 0.14, ground: 3.2 },
   'item/ammo/9mm': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/45acp': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/50ae': { gui: 'iso', size: 0.13, ground: 6 },
   'item/ammo/556': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x39': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x51': { gui: 'iso', size: 0.15, ground: 6 },
   'item/ammo/12ga': { gui: 'iso', size: 0.15, ground: 6 }, 'item/ammo/50bmg': { gui: 'iso', size: 0.17, ground: 6 }, 'item/ammo/rocket': { gui: 'side', size: 0.5, ground: 2.6 },
