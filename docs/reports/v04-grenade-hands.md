@@ -17,3 +17,12 @@
 
 ## Taste decisions
 - Cook length 0.8 s and parked hand location (eye [-0.25,-0.5,0.2]) are tunable.
+
+## Pistol ADS pass 2 (hand scale and support pose)
+- Root cause of the "hands cover the screen" look: the gloved arm model is full size while the pistols are small, and ADS pulls the camera close. Added `arms.categories.<cat>.handScale` (`VmArmsCat.HandScale`, `ArmsRig.SolveArm`): scales the girth of the upper arm, forearm and hand only; lengths and IK targets are unchanged, so the hands stay on their anchors. Pistols use 0.7.
+- Support pose (`arms.poses.support`, used only by the three pistols): thumb extended forward along the frame, fingers wrapped further (curl 70-80 deg) around the right-hand fingers.
+- `derive-anchors.js --write` reproduces the shifted `gripL` anchors exactly (re-run, no anchor diff).
+- Result: at ADS the slide and sights sit upper-centre and the hands low and centred (`v04-pistol-m9-ads-full.png`, crops `v04-pistol-grip-*-ads.png`).
+- Reload (all 3 pistols, strips in `%TEMP%\ma-grenade-hands\shots4`) and m1911 inspect still read fine; the magazine cup hand is slimmer.
+- Validators (validate-json, refs, completeness, lang-coverage, check-guide-links) pass; dotnet test 68/68.
+- Remaining limits: small brown glove-palm leather patches still show where the thumb and the right hand meet (art texture, not a skin gap; hiding them needs a model/texture change). The grip is a plausible thumbs-forward wrap but not a hand-modelled isosceles pose. The forearms at ADS are still fairly wide.

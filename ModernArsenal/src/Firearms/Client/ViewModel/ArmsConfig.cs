@@ -88,6 +88,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// <summary>Eye-space shoulder [right, up, forward] (blocks) and elbow direction hint, per arm.</summary>
         public float[] ShoulderR = { 0.21f, -0.3f, -0.02f }, ShoulderL = { -0.16f, -0.3f, 0.04f }, PoleR = { 0.9f, -0.8f, 0.1f }, PoleL = { -0.9f, -0.9f, 0.1f };
         public float StretchMax = 1.2f;
+        /// <summary>Girth of the arms and hands (1 = as modelled); lengths are unchanged. Pistols use a smaller hand so the gun is not swamped.</summary>
+        public float HandScale = 1f;
     }
 
     /// <summary>config/viewmodel.json "arms": first-person gloved arms (ViewModelArms / ArmsSolver).</summary>
@@ -146,6 +148,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             c.PoleR = Json.Vec(o["poleR"]) ?? c.PoleR;
             c.PoleL = Json.Vec(o["poleL"]) ?? c.PoleL;
             c.StretchMax = Json.F(o["stretchMax"], c.StretchMax);
+            c.HandScale = Json.F(o["handScale"], c.HandScale);
         }
 
         private static VmHandPose Resolve(string name, Dictionary<string, JObject> raw, int depth, Action<string, string> bad)

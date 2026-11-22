@@ -197,7 +197,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 float[] sh = right ? ac.ShoulderR : ac.ShoulderL, po = right ? ac.PoleR : ac.PoleL;
                 Vector3 S = Point(f.MotionMat, sh[0], sh[1], -sh[2]);
                 Vector3 P = Vector3.Normalize(Dir(f.MotionMat, po[0], po[1], -po[2]));
-                SolveArm(Mats[h], right, W, X, Y, pose, S, P, f.Gun.Scale, ac.StretchMax);
+                SolveArm(Mats[h], right, W, X, Y, pose, S, P, f.Gun.Scale, ac.StretchMax, ac.HandScale);
             }
             Active = true;
         }
@@ -298,7 +298,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         }
 
         // ------------------------------------------------------------------ IK + skeleton
-        private void SolveArm(float[][] M, bool right, Vector3 W, Vector3 Xh, Vector3 Yh, float[] ps, Vector3 S, Vector3 pole, float s, float stretchMax)
+        private void SolveArm(float[][] M, bool right, Vector3 W, Vector3 Xh, Vector3 Yh, float[] ps, Vector3 S, Vector3 pole, float s, float stretchMax, float hs = 1f)
         {
             ArmsRig R = Rig;
             float mirror = right ? 1f : -1f;
@@ -322,9 +322,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Vector3 Yu = Yf - Xu * Vector3.Dot(Yf, Xu);
             Yu = Yu.LengthSquared() < 1e-8f ? Vector3.Normalize(Vector3.Cross(p, Xu)) : Vector3.Normalize(Yu);
 
-            Basis(M[R.Upper], Xu, Yu, Vector3.Cross(Xu, Yu) * mirror, S, s * k, s);
-            Basis(M[R.Fore], Xf, Yf, Vector3.Cross(Xf, Yf) * mirror, E, s * k, s);
-            Basis(M[R.Hand], Xh, Yh, Vector3.Cross(Xh, Yh) * mirror, W, s, s);
+            float g = s * hs;
+            Basis(M[R.Upper], Xu, Yu, Vector3.Cross(Xu, Yu) * mirror, S, s * k, g);
+            Basis(M[R.Fore], Xf, Yf, Vector3.Cross(Xf, Yf) * mirror, E, s * k, g);
+            Basis(M[R.Hand], Xh, Yh, Vector3.Cross(Xh, Yh) * mirror, W, g, g);
 
             Child(M, R.Thumb1, ps[0], -ps[1], ps[2], 1);   // yaw (Y), pitch (Z, towards the palm), roll (X)
             Child(M, R.Thumb2, 0f, -ps[3], 0f, 2);
