@@ -592,7 +592,6 @@
 	"bench-slot-short-muzzle": "Mündung",
 	"bench-slot-short-magazine": "Mag.",
 	"bench-slot-short-underbarrel": "Unter",
-	"bench-repair-ok": "Die Feuerwaffe wurde repariert.",
 	"bench-help-open": "Öffnen",
 	"bench-help-open-armed": "Öffnen (mit Waffe in der Hand)",
 	"bench-part-short-mechanism": "Mechanismus",
@@ -605,7 +604,6 @@
 	"bench-restore-hint": "Lege die Teile, Fett und einen Waffenreparatursatz ein und drücke dann Wiederherstellen.",
 	"bench-restore-ready": "Bereit: drücke Wiederherstellen.",
 	"bench-restoring": "Stelle wieder her... {0} %",
-	"bench-restore-ok": "Die Waffe wurde wiederhergestellt. Repariere sie einmal vollständig, um die Abnutzung zu beseitigen.",
 	"tooltip-worn": "Abgenutzt: klemmt öfter, bis sie einmal vollständig an einer Büchsenmacher-Werkbank repariert wurde",
 	"bench-worn": "ABGENUTZT: klemmt öfter, bis einmal vollständig repariert",
 	"bench-err-restore-no-gun": "Lege zuerst eine verrostete Waffe auf die Werkbank.",
@@ -627,7 +625,6 @@
 	"bench-err-camo-same": "Die Waffe hat dieses Finish bereits.",
 	"bench-err-camo-unknown": "Unbekanntes Finish.",
 	"bench-err-camo-cost": "Du hast die Materialien für dieses Finish nicht dabei (Schnellleiste oder Rucksack).",
-	"bench-camo-ok": "Finish angewendet.",
 	"tooltip-finish": "Finish: {0}",
 	"finish-factory": "Werkseinstellung",
 	"rack-help-put": "Waffe an den Halter hängen",
@@ -810,5 +807,10 @@
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
 	"cfg-tab-access": "Barrierefreiheit",
-	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu.",
+	"cfg-HudTextFull": "Full HUD text",
+	"cfg-HudTextFull-hint": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"HudTextFull": "Full HUD text",
+	"HudTextFullComment": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"tip-firearm-short": "{0} reload, {1} fire mode, {2} ammo type. More: handbook."
 }

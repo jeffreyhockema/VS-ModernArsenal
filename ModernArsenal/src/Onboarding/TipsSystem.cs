@@ -137,16 +137,26 @@ namespace ModernArsenal.Onboarding
 
             ItemStack held = player.InventoryManager?.ActiveHotbarSlot?.Itemstack;
             CollectibleObject col = held?.Collectible;
+            // Minimal text mode (default): a single short first-use hint when a gun is first held, nothing else (the handbook covers the rest).
+            bool full = Config.ArsenalClientConfig.Current.HudTextFull;
             if (col is MAItemFirearm)
             {
                 Queue(mine, "firearm");
-                if (settingsTipAtMs == 0 && !Seen(mine, "settings")) settingsTipAtMs = now + SettingsTipDelayMs;
-                CheckGunProblems(player, held, mine);
+                if (full)
+                {
+                    if (settingsTipAtMs == 0 && !Seen(mine, "settings")) settingsTipAtMs = now + SettingsTipDelayMs;
+                    CheckGunProblems(player, held, mine);
+                }
             }
             else
             {
                 emptyTicks = 0;
-                if (col is MAItemGrenade) Queue(mine, "grenade");
+                if (full && col is MAItemGrenade) Queue(mine, "grenade");
+            }
+            if (!full)
+            {
+                if (pending.Count > 0 && now - lastShownMs >= MinGapMs) Show(mine, pending[0], now);
+                return;
             }
 
             if (settingsTipAtMs != 0 && now >= settingsTipAtMs) Queue(mine, "settings");
@@ -219,6 +229,8 @@ namespace ModernArsenal.Onboarding
             switch (id)
             {
                 case "firearm":
+                    if (!Config.ArsenalClientConfig.Current.HudTextFull)
+                        return Lang.Get("modernarsenal:tip-firearm-short", Key(Firearms.Client.FirearmClient.HotkeyReload), Key(Firearms.Client.FirearmClient.HotkeyFireMode), Key(Firearms.Client.FirearmClient.HotkeyAmmoType));
                     return Lang.Get("modernarsenal:tip-firearm", Key(Firearms.Client.FirearmClient.HotkeyReload), Key(Firearms.Client.FirearmClient.HotkeyFireMode),
                         Key(Firearms.Client.FirearmClient.HotkeyAmmoType), Key(Firearms.Client.FirearmClient.HotkeyInspect));
                 case "grenade": return Lang.Get("modernarsenal:tip-grenade");

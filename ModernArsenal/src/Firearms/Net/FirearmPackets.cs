@@ -61,6 +61,10 @@ namespace ModernArsenal.Firearms.Net
         Broken = 9,
         /// <summary>An unjam request was refused (busy / not jammed / slot race). Lets the client leave "CLEARING JAM".</summary>
         UnjamCancel = 10,
+        /// <summary>Notices the client words (full text mode) or turns into a click (minimal): out of the selected type / auto-switched to another type / no other type to cycle to. <see cref="GunEventPacket.Type"/> carries the type.</summary>
+        NoneLeft = 11,
+        Fallback = 12,
+        NoOtherType = 13,
     }
 
     /// <summary>Server -> shooter: authoritative state transitions the client mirrors for visuals/HUD.</summary>
@@ -75,6 +79,8 @@ namespace ModernArsenal.Firearms.Net
         [ProtoMember(4)] public int AckSeq;
         /// <summary>Authoritative loaded rounds at the time of the event (-1 = not sent). Arrives before the stack sync does.</summary>
         [ProtoMember(5)] public int Ammo = -1;
+        /// <summary>NoneLeft / Fallback: the ammo type concerned.</summary>
+        [ProtoMember(6)] public string Type;
 
         public GunEventPacket() { }
     }

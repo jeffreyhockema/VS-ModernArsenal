@@ -162,6 +162,15 @@ namespace ModernArsenal.Debug.Client
                         plr.Entity.WatchedAttributes.MarkPathDirty("skinConfig");
                         return TextCommandResult.Success("skin " + w[1]);
                     }
+                case "jam":
+                    // jam [0|1]: jams (default) or clears the held gun (HUD jam cue screenshots)
+                    {
+                        ItemSlot js = plr.InventoryManager.ActiveHotbarSlot;
+                        if (js?.Itemstack == null) return TextCommandResult.Error("no held item");
+                        GunStackUtil.SetJammed(js.Itemstack, !(w.Length > 1 && w[1] == "0"));
+                        js.MarkDirty();
+                        return TextCommandResult.Success("jam set");
+                    }
                 case "hotbar":
                     {
                         var inv = plr.InventoryManager.GetHotbarInventory();

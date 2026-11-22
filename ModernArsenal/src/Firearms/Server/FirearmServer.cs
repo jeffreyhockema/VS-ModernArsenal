@@ -78,11 +78,11 @@ namespace ModernArsenal.Firearms.Server
             return s;
         }
 
-        private void SendEvent(IServerPlayer p, GunEvent ev, float duration = 0f, int ammo = -1, int ackSeq = 0, int hotbarSlot = -1)
+        private void SendEvent(IServerPlayer p, GunEvent ev, float duration = 0f, int ammo = -1, int ackSeq = 0, int hotbarSlot = -1, string type = null)
         {
             channel.SendPacket(new GunEventPacket
             {
-                Event = (int)ev, Duration = duration, Ammo = ammo, AckSeq = ackSeq,
+                Event = (int)ev, Duration = duration, Ammo = ammo, AckSeq = ackSeq, Type = type,
                 HotbarSlot = hotbarSlot >= 0 ? hotbarSlot : p.InventoryManager.ActiveHotbarSlotNumber,
             }, p);
         }
@@ -498,13 +498,13 @@ namespace ModernArsenal.Firearms.Server
                 if (alt == null)
                 {
                     if (loaded > 0 && AmmoTypes.Enabled && AmmoUtil.CountAmmo(player.Entity, props.Caliber) > 0)
-                        sapi.SendIngameDiscovery(player, "modernarsenal-notype", "modernarsenal:ammo-none-left", AmmoTypes.Tag(sapi.World, props.Caliber, target));
+                        SendEvent(player, GunEvent.NoneLeft, type: target);
                     SendEvent(player, GunEvent.ReloadCancel);
                     return;
                 }
                 target = alt;
                 GunStackUtil.SetSelectedType(stack, target);
-                sapi.SendIngameDiscovery(player, "modernarsenal-fallback", "modernarsenal:ammo-fallback", AmmoTypes.Tag(sapi.World, props.Caliber, target));
+                SendEvent(player, GunEvent.Fallback, type: target);
             }
             bool swap = loaded > 0 && target != loadedType;   // the loaded rounds go back to the inventory, the magazine is refilled with the new type
             if ((loaded >= stats.MagSize && !swap) || (!creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, target) <= 0))
@@ -703,7 +703,7 @@ namespace ModernArsenal.Firearms.Server
             string next = NextAvailableType(player, props.Caliber, cur, IsCreative(player));
             if (next == null)
             {
-                sapi.SendIngameDiscovery(player, "modernarsenal-notype", "modernarsenal:ammo-no-other");
+                SendEvent(player, GunEvent.NoOtherType);
                 return;
             }
             GunStackUtil.SetSelectedType(stack, next);

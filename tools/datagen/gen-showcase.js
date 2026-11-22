@@ -86,7 +86,6 @@ const lang = {
   'bench-err-camo-same': 'The gun already has this finish.',
   'bench-err-camo-unknown': 'Unknown finish.',
   'bench-err-camo-cost': 'You do not carry the materials for this finish (hotbar or backpack).',
-  'bench-camo-ok': 'Finish applied.',
   'tooltip-finish': 'Finish: {0}',
   'finish-factory': 'Factory',
   'rack-help-put': 'Hang gun on rack',

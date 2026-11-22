@@ -14,5 +14,6 @@
   "tips-on": "Tips are on.",
   "tips-off": "Tips are off. Type .arsenal tips on to get them back.",
   "tips-status": "Tips are {0}; {1} already shown. .arsenal tips reset|on|off changes that.",
-  "bench-settings": "Settings"
+  "bench-settings": "Settings",
+  "tip-firearm-short": "{0} reload, {1} fire mode, {2} ammo type. More: handbook."
 }

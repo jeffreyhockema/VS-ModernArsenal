@@ -113,6 +113,7 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.HudOffsetY), -600, 600, 5),
             (nameof(ArsenalClientConfig.HudScale), 0.6f, 2f, 0.05f),
             (nameof(ArsenalClientConfig.HudBackground), 0, 0, 0),
+            (nameof(ArsenalClientConfig.HudTextFull), 0, 0, 0),
             (nameof(ArsenalClientConfig.FlashMaxOpacity), 0.05f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ReducedFlash), 0, 0, 0),
             (nameof(ArsenalClientConfig.GoreLevel), 0, 2, 1),
@@ -130,7 +131,7 @@ namespace ModernArsenal.Config
             ("cfg-tab-aiming", new[] { nameof(ArsenalClientConfig.AdsToggle), nameof(ArsenalClientConfig.AdsSensitivityMult), nameof(ArsenalClientConfig.AdsSensitivityExponent), nameof(ArsenalClientConfig.AdsZoomStrength), nameof(ArsenalClientConfig.ScopeZoomAlways) }),
             ("cfg-tab-viewmodel", new[] { nameof(ArsenalClientConfig.ViewModelBob), nameof(ArsenalClientConfig.ViewModelSway), nameof(ArsenalClientConfig.ViewModelFov), nameof(ArsenalClientConfig.KeepFpHands) }),
             ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.WeaponVolume) }),
-            ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground) }),
+            ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground), nameof(ArsenalClientConfig.HudTextFull) }),
             ("cfg-tab-gore", new[] { nameof(ArsenalClientConfig.GoreLevel), nameof(ArsenalClientConfig.BloodOnGun), nameof(ArsenalClientConfig.MaxDecalsClient), nameof(ArsenalClientConfig.DecalLifetimeClient), nameof(ArsenalClientConfig.GoreLodDistance), nameof(ArsenalClientConfig.ShowWoundsOnPlayers), nameof(ArsenalClientConfig.BulletHoles) }),
             ("cfg-tab-access", new[] { nameof(ArsenalClientConfig.MuzzleFlashIntensity), nameof(ArsenalClientConfig.FlashMaxOpacity), nameof(ArsenalClientConfig.ReducedFlash) }),
         };

@@ -81,7 +81,9 @@ namespace ModernArsenal.Firearms.Client
         private long cycleUntilMs, burstLockUntilMs, bufferedPressUntil, lastDryMs;
         private int burstLeft;
         private bool triggerPrev;
-        private long sprintCueUntil, lastSprintErrMs;
+        private long sprintCueUntil, lastSprintErrMs, dryFlashUntil;
+        /// <summary>Full wording on screen (client setting); off = icons, tints and sounds only.</summary>
+        private static bool FullText => ArsenalClientConfig.Current.HudTextFull;
         private float bloom;
         private bool rmbPrev, adsToggled;
 
@@ -549,7 +551,7 @@ namespace ModernArsenal.Firearms.Client
                 if (sprinting && pressEdge && !jammed && !broken && !unjamming)
                 {
                     sprintCueUntil = now + 900;
-                    if (now - lastSprintErrMs > 5000)
+                    if (FullText && now - lastSprintErrMs > 5000)
                     {
                         lastSprintErrMs = now;
                         capi.TriggerIngameError(this, "modernarsenal-sprint", Lang.Get("modernarsenal:err-sprinting"));
@@ -610,6 +612,7 @@ namespace ModernArsenal.Firearms.Client
         private void DryClick(long now)
         {
             lastDryMs = now;
+            dryFlashUntil = now + 450;
             var e = capi.World.Player.Entity;
             SoundUtil.PlayAt(capi.World, props.Sounds.Dry, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 8f, 0.8f, false);
         }
@@ -778,7 +781,8 @@ namespace ModernArsenal.Firearms.Client
             }
             if (GunStackUtil.IsBroken(stack))
             {
-                capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                if (FullText) capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                else DryClick(now);
                 return true;
             }
             TryStartReload(now);
@@ -793,7 +797,8 @@ namespace ModernArsenal.Firearms.Client
             if (loadedNow >= stats.MagSize && !swap) return;
             if (!HasReserve())
             {
-                if (loadedNow > 0 && AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber) > 0)
+                if (!FullText) DryClick(capi.ElapsedMilliseconds);   // click + the counter flashes (HUD)
+                else if (loadedNow > 0 && AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber) > 0)
                     capi.TriggerIngameError(this, "modernarsenal-notype", Lang.Get("modernarsenal:ammo-none-left", AmmoTypes.Tag(capi.World, props.Caliber, SelectedType)));
                 else
                     capi.TriggerIngameError(this, "modernarsenal-noammo", Lang.Get("modernarsenal:err-noammo", CaliberName(props.Caliber)));
@@ -940,7 +945,20 @@ namespace ModernArsenal.Firearms.Client
                     // The reply acknowledges the rejected shot(s): forget them and take the authoritative ammo it carries.
                     if (p.AckSeq > 0) pending.RemoveAll(x => x.seq <= p.AckSeq);
                     SetAmmoHint(p.Ammo, now);
-                    if ((GunEvent)p.Event == GunEvent.Broken) capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                    if ((GunEvent)p.Event == GunEvent.Broken && FullText) capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                    break;
+                case GunEvent.NoneLeft:
+                case GunEvent.Fallback:
+                case GunEvent.NoOtherType:
+                    // Minimal text: the HUD ammo-type line already shows the result; an unavailable choice is only a click.
+                    if ((GunEvent)p.Event != GunEvent.Fallback) DryClick(now);
+                    if (FullText && props != null)
+                    {
+                        GunEvent ev = (GunEvent)p.Event;
+                        string tag = AmmoTypes.Tag(capi.World, props.Caliber, p.Type);
+                        capi.TriggerIngameDiscovery(this, ev == GunEvent.Fallback ? "modernarsenal-fallback" : "modernarsenal-notype",
+                            ev == GunEvent.NoOtherType ? Lang.Get("modernarsenal:ammo-no-other") : Lang.Get(ev == GunEvent.Fallback ? "modernarsenal:ammo-fallback" : "modernarsenal:ammo-none-left", tag));
+                    }
                     break;
                 case GunEvent.UnjamCancel:
                     if (unjamming) { unjamming = false; VmAnim.StopClip(); }
@@ -952,6 +970,9 @@ namespace ModernArsenal.Firearms.Client
                 case GunEvent.Jammed:
                     localJamUntil = now + 1500; // until the stack sync carrying ma:jammed arrives
                     burstLeft = 0;
+                    // The jam cue is not a sentence: a click, a short stuck-slide twitch, and the HUD counter turns red with a warning glyph.
+                    DryClick(now);
+                    VmAnim.Kick(0.35f);
                     break;
                 case GunEvent.UnjamStart:
                     if (!unjamming) { unjamming = true; VmAnim.Unjam(p.Duration); }
@@ -962,7 +983,7 @@ namespace ModernArsenal.Firearms.Client
                     localJamUntil = 0;
                     break;
                 case GunEvent.Broken:
-                    capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                    if (FullText) capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
                     break;
             }
         }
@@ -1058,12 +1079,14 @@ namespace ModernArsenal.Firearms.Client
             int reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber, selType);
             if (reserve == 0 && loaded == 0) reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber);   // the reload falls back to another type
             string reserveText = creative ? "∞" : reserve.ToString();
-            string mode = Lang.Get("modernarsenal:firemode-" + CurrentMode);
+            bool full = FullText;
+            string mode = full ? Lang.Get("modernarsenal:firemode-" + CurrentMode) : "";
             bool multiType = AmmoTypes.Enabled && !props.HasProjectile && AmmoTypes.TypesFor(capi.World, props.Caliber).Length > 1;
 
             // Status line: words, not just colour; each names the thing the player has to do.
             string status = "";
-            if (GunStackUtil.IsBroken(stack)) status = Lang.Get("modernarsenal:hud-broken-bench");
+            if (!full) { }
+            else if (GunStackUtil.IsBroken(stack)) status = Lang.Get("modernarsenal:hud-broken-bench");
             else if (unjamming) status = Lang.Get("modernarsenal:hud-unjamming");
             else if (IsJammed(now)) status = Lang.Get("modernarsenal:hud-jammed-key", HotkeyName(HotkeyReload));
             else if (reloading) status = Lang.Get("modernarsenal:hud-reloading");
@@ -1089,8 +1112,22 @@ namespace ModernArsenal.Firearms.Client
             if (reloading && reloadNextMs > reloadStartMs && reloadStartMs > 0) progress = GameMath.Clamp((float)(now - reloadStartMs) / (reloadNextMs - reloadStartMs), 0f, 1f);
             else if (unjamming) progress = GameMath.Clamp(1f - (float)(unjamTimeoutMs - 2000 - now) / Server.FirearmServer.UnjamMs, 0f, 1f);
             hud.Set(loaded + " / " + reserveText, mode, status, typeText);
+            if (full) hud.SetCues(0, 0, TintWhite);
+            else
+            {
+                bool broken = GunStackUtil.IsBroken(stack), jam = IsJammed(now);
+                int glyph = broken || (jam && !unjamming) ? 1 : (unjamming ? 2 : 0);
+                double[] tint = TintWhite;
+                if (broken || jam) tint = TintRed;
+                else if (loaded == 0 && !reloading) tint = now < dryFlashUntil && ((now / 90) & 1) == 0 ? TintFlash : TintRed;
+                else if (GunStackUtil.DurabilityFraction(stack) < 0.25f) tint = TintOrange;
+                int pips = props.FireModes.Length <= 1 ? 0 : CurrentMode == "auto" ? 5 : CurrentMode == "burst" ? 3 : 1;
+                hud.SetCues(glyph, pips, tint);
+            }
             hud.SetProgress(progress);
         }
+
+        private static readonly double[] TintWhite = { 1, 1, 1, 1 }, TintRed = { 1, 0.3, 0.25, 1 }, TintOrange = { 1, 0.65, 0.2, 1 }, TintFlash = { 1, 0.85, 0.8, 1 };
 
         private string HotkeyName(string code)
         {

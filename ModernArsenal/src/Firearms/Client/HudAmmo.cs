@@ -20,6 +20,9 @@ namespace ModernArsenal.Firearms.Client
         private int cfgVersion = -1;
         private float progress = -1f;
         private int barPct = -2;
+        // Minimal-text cues: counter tint, warning glyph, fire-mode pips (no words).
+        private int glyph, pips;      // glyph: 0 none, 1 warning triangle (red), 2 warning triangle (yellow, clearing); pips: 0 none, 1 semi, 3 burst, 5 auto
+        private string lastTintKey;
 
         public override string ToggleKeyCombinationCode => null;
         public override bool Focusable => false;
@@ -35,7 +38,7 @@ namespace ModernArsenal.Firearms.Client
             if (cfgVersion == ArsenalClientConfig.Version && SingleComposer != null) return;
             cfgVersion = ArsenalClientConfig.Version;
             Compose(cfg);
-            lastAmmo = lastMode = lastStatus = lastType = null;   // texts are rebuilt by the next Set
+            lastAmmo = lastMode = lastStatus = lastType = lastTintKey = null;   // texts are rebuilt by the next Set
             barPct = -2;
         }
 
@@ -43,13 +46,15 @@ namespace ModernArsenal.Firearms.Client
         {
             double s = cfg.HudScale;
             ElementBounds statusB = ElementBounds.Fixed(0, 0, W * s, 22 * s);
+            ElementBounds glyphB = ElementBounds.Fixed(W * s - 22 * s, 0, 22 * s, 22 * s);
+            ElementBounds pipsB = ElementBounds.Fixed(196 * s, 30 * s, 124 * s, 24 * s);
             ElementBounds ammoB = ElementBounds.Fixed(0, 22 * s, 190 * s, 36 * s);
             ElementBounds modeB = ElementBounds.Fixed(196 * s, 30 * s, 124 * s, 24 * s);
             ElementBounds typeB = ElementBounds.Fixed(0, 58 * s, W * s, 20 * s);   // ammo type: "AP" or "FMJ  >  AP" (loaded > selected for the next reload)
             ElementBounds barB = ElementBounds.Fixed(0, 82 * s, W * s, BarH * s);
             ElementBounds bg = ElementBounds.Fixed(0, 0, W * s, 90 * s).WithFixedPadding(6);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(statusB, ammoB, modeB, typeB, barB);
+            bg.WithChildren(statusB, glyphB, ammoB, modeB, pipsB, typeB, barB);
 
             bool right = cfg.HudCorner == 0 || cfg.HudCorner == 2, bottom = cfg.HudCorner == 0 || cfg.HudCorner == 1;
             double pad = GuiStyle.DialogToScreenPadding;
@@ -89,10 +94,52 @@ namespace ModernArsenal.Firearms.Client
                     .AddDynamicText("", statusFont, statusB, "status")
                     .AddDynamicText("", ammoFont, ammoB, "ammo")
                     .AddDynamicText("", modeFont, modeB, "mode")
+                    .AddDynamicCustomDraw(glyphB, DrawGlyph, "glyph")
+                    .AddDynamicCustomDraw(pipsB, DrawPips, "pips")
                     .AddDynamicText("", typeFont, typeB, "type")
                     .AddDynamicCustomDraw(barB, DrawBar, "bar")
                 .EndChildElements()
                 .Compose();
+        }
+
+        private void DrawGlyph(Context ctx, ImageSurface surface, ElementBounds b)
+        {
+            if (glyph == 0) return;
+            double w = b.OuterWidth, h = b.OuterHeight, m = 2;
+            ctx.MoveTo(w / 2, m); ctx.LineTo(w - m, h - m); ctx.LineTo(m, h - m); ctx.ClosePath();
+            ctx.SetSourceRGBA(0, 0, 0, 0.7); ctx.LineWidth = 4; ctx.StrokePreserve();
+            if (glyph == 2) ctx.SetSourceRGBA(0.95, 0.8, 0.45, 1); else ctx.SetSourceRGBA(1, 0.3, 0.25, 1);
+            ctx.Fill();
+            ctx.SetSourceRGBA(0, 0, 0, 0.9);
+            ctx.Rectangle(w / 2 - w * 0.06, h * 0.38, w * 0.12, h * 0.28); ctx.Fill();
+            ctx.Rectangle(w / 2 - w * 0.06, h * 0.72, w * 0.12, h * 0.1); ctx.Fill();
+        }
+
+        private void DrawPips(Context ctx, ImageSurface surface, ElementBounds b)
+        {
+            if (pips <= 0) return;
+            double h = b.OuterHeight, r = pips == 5 ? h * 0.13 : h * 0.2, gap = pips == 5 ? r * 2.6 : r * 3.2;
+            double x = 2 + r;
+            for (int i = 0; i < pips; i++, x += gap)
+            {
+                ctx.Arc(x, h * 0.55, r + 1.5, 0, Math.PI * 2); ctx.SetSourceRGBA(0, 0, 0, 0.7); ctx.Fill();
+                ctx.Arc(x, h * 0.55, r, 0, Math.PI * 2); ctx.SetSourceRGBA(0.95, 0.8, 0.45, 0.95); ctx.Fill();
+            }
+        }
+
+        /// <summary>Minimal text mode: pips instead of the mode word, a warning glyph, and a tint on the counter.</summary>
+        public void SetCues(int newGlyph, int newPips, double[] newTint)
+        {
+            if (SingleComposer == null) return;
+            if (newGlyph != glyph) { glyph = newGlyph; SingleComposer.GetCustomDraw("glyph")?.Redraw(); }
+            if (newPips != pips) { pips = newPips; SingleComposer.GetCustomDraw("pips")?.Redraw(); }
+            string key = newTint[0] + "," + newTint[1] + "," + newTint[2];
+            if (key != lastTintKey)
+            {
+                lastTintKey = key;
+                var t = SingleComposer.GetDynamicText("ammo");
+                if (t != null) { t.Font.Color = newTint; t.SetNewText(lastAmmo ?? "", false, true); }
+            }
         }
 
         private void DrawBar(Context ctx, ImageSurface surface, ElementBounds b)
