@@ -1,0 +1,25 @@
+{
+	"ingredientPattern": "LT,LN",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "game:leather-normal-plain"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:flaxtwine"
+		},
+		"N": {
+			"type": "item",
+			"code": "game:metalnailsandstrips-*",
+			"name": "metal"
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunholster",
+		"quantity": 1
+	}
+}

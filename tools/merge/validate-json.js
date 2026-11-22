@@ -68,6 +68,7 @@ const soundOK = (p) => { // p like sounds/weapon/m4a1-fire ; DESIGN lists <id>-f
   return false;
 };
 const shapeOK = (p) => { const m = p.replace(/\{[^}]+\}/, '*');
+  if (p.startsWith('item/gear/')) return true;   // v06-holster: sling + holster (DESIGN "Slings and holsters")
   return /^item\/gun\/[a-z0-9]+$/.test(p) || /^item\/attachment\/(reddot|acog|scope|suppressor|extmag|foregrip|laser)$/.test(p) || /^item\/ammo\//.test(p) || /^item\/grenade\/(frag|flash|\{type\})$/.test(p) || p === 'entity/rocket' || p === 'entity/targetdummy' || /^item\/gunpart\//.test(p) || /^item\/(casing|handloading)\//.test(p) || p === 'item/gunkit' || p === 'block/gunsmithbench' || p === 'block/gunrack' || p.startsWith('block/target/'); };
 for (const [r, f] of refs) { const p = r.slice(14); if (p.startsWith('sounds/')) { if (!soundOK(p)) err(`${f}: sound ${r} not in DESIGN`); } else if (!shapeOK(p)) err(`${f}: shape ${r} not in DESIGN`); }
 console.log(refs.length, 'asset refs checked');

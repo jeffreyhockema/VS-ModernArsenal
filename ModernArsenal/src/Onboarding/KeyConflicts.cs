@@ -21,6 +21,7 @@ namespace ModernArsenal.Onboarding
         private static readonly string[] OurCodes =
         {
             FirearmClient.HotkeyReload, FirearmClient.HotkeyFireMode, FirearmClient.HotkeyAmmoType, FirearmClient.HotkeyInspect, TestMenuIds.Hotkey,
+            Holster.HolsterClient.Hotkey,   // v06-holster
         };
 
         public struct Clash

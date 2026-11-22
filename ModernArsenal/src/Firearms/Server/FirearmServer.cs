@@ -172,6 +172,7 @@ namespace ModernArsenal.Firearms.Server
             double interval = stats.SecondsPerRound;
             if (props.NeedsCycle) interval = Math.Max(interval, stats.CycleTime);
             if (now < st.NoFireUntilMs - 150) { Reject(GunEvent.ShotRejected); return; }   // pump rack after an empty shell reload
+            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now)) { Reject(GunEvent.ShotRejected); return; }   // v06-holster: the drawn gun is still coming up
             if (!st.TryConsumeShot(now, interval)) { Reject(GunEvent.ShotRejected); return; }
             if (GunStackUtil.GetAmmo(stack) <= 0) { Reject(GunEvent.ShotRejected); return; }
 

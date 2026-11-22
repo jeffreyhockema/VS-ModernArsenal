@@ -439,7 +439,7 @@ namespace ModernArsenal.Firearms.Client
                 if (props != null) Unequip();
                 return;
             }
-            if (props == null || num != slotNum || s.Itemstack.Id != heldItemId)
+            if (props == null || num != slotNum || s.Itemstack.Id != heldItemId || Holster.HolsterHooks.ClientRedraw(s.Itemstack, capi.ElapsedMilliseconds))   // v06-holster: a drawn gun of the same type is equipped again
             {
                 if (props != null) Unequip();
                 Equip(s, num);
@@ -466,10 +466,13 @@ namespace ModernArsenal.Firearms.Client
             localJamUntil = 0;
             // Can't fire instantly after drawing the gun (also stops slot-scroll spam).
             nextShotMs = capi.ElapsedMilliseconds + 180;
+            float drawSec = Holster.HolsterHooks.TakeClientDraw(stack, capi.ElapsedMilliseconds);   // v06-holster: drawn from the sling / holster
+            if (drawSec > 0f) nextShotMs = capi.ElapsedMilliseconds + Math.Max(180, (long)(drawSec * 1000f));
             triggerPrev = capi.Input.InWorldMouseButton.Left;
             ApplyHeldStat();
             vmGun = vmCfg.For(props);
             VmAnim.SetGun(vmGun);
+            if (drawSec > 0f) VmAnim.SetRaiseSeconds(drawSec);   // v06-holster: the raise from below lasts the draw
             if (hud != null && !hud.IsOpened()) hud.TryOpen();
         }
 

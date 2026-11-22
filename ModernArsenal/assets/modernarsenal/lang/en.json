@@ -866,5 +866,21 @@
 	"cfg-tab-feedback": "Feedback",
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
-	"cfg-tab-access": "Accessibility"
+	"cfg-tab-access": "Accessibility",
+	"handbook-holster-title": "Modern Arsenal 20: Slings and holsters",
+	"handbook-holster-text": "<strong>Slings and holsters</strong><br>Two pieces of leather gear for your bag slots: the <a href=\"handbook://item-modernarsenal:gunsling\">Leather Rifle Sling</a> carries one long gun (rifles, submachine guns, shotguns, sniper rifles, the machine gun and launchers) and has four pouch slots for ammunition and grenades; the <a href=\"handbook://item-modernarsenal:gunholster\">Leather Holster</a> carries one pistol and has two pouch slots for ammunition. Put them into one of the four bag slots of your inventory like a backpack. Reloading takes rounds from the pouches like from any bag.<br><br><strong>Draw and stow</strong><br>Press <hk>modernarsenal-holster</hk> (default Z). Holding a long gun, it goes onto the sling and your holstered pistol comes into your hand; holding the pistol, it goes into the holster and the slung long gun comes out. Holding anything else (or nothing), that item moves to a free bag or hotbar slot and the slung gun comes out (the pistol when nothing is slung). With a full sling or holster the two guns swap places. If nothing fits, nothing happens. A drawn pistol is ready after about 0.4 s, a long gun after about 0.8 s; a reload in progress is cancelled. Loaded rounds, jams, zero, fire mode, ammo type, attachments and finish stay with the gun.<br><br><strong>Seen by others</strong><br>Other players (and you in third person) see the slung gun across your back and the pistol in its holster on your right hip, with attachments and finish.<br><br><strong>Making them</strong><br>Sling: three leather, two flax twine and metal nails and strips (buckle and swivels). Holster: two leather, flax twine and metal nails and strips (rivets and the snap). When you die they drop with their contents like any bag.<br>",
+	"item-gunsling": "Leather Rifle Sling",
+	"itemdesc-gunsling": "Goes into a bag slot. Carries one long gun on your back and has four pouch slots for ammunition and grenades. Draw and stow with the holster key.",
+	"item-gunholster": "Leather Holster",
+	"itemdesc-gunholster": "Goes into a bag slot. Carries one pistol on your hip and has two pouch slots for ammunition. Draw and stow with the holster key.",
+	"hotkey-holster": "Modern Arsenal: draw / stow (sling and holster)",
+	"holster-tt-sling": "Holds 1 long gun and {0} ammunition or grenade stacks.",
+	"holster-tt-holster": "Holds 1 pistol and {0} ammunition stacks.",
+	"holster-tt-carrying": "Carrying: {0}",
+	"holster-tt-empty": "Carrying: nothing",
+	"holster-tt-key": "Draw / stow: {0}",
+	"holster-err-nothing": "Nothing to draw: the sling and the holster are empty.",
+	"holster-err-noroom": "No free slot for the item in your hand.",
+	"holster-err-busy": "Finish what you are doing first.",
+	"holster-err-disabled": "Slings and holsters are disabled on this server."
 }

@@ -1,0 +1,105 @@
+{
+	"code": "gunsling",
+	"maxstacksize": 1,
+	"storageFlags": 2,
+	"behaviors": [
+		{
+			"name": "MAGunBag"
+		}
+	],
+	"attributes": {
+		"backpack": {
+			"quantitySlots": 5,
+			"slotBgColor": "#5a4128"
+		},
+		"maGunBag": {
+			"kind": "sling",
+			"gunSlots": 1,
+			"pouch": [
+				"ammo",
+				"grenade"
+			]
+		}
+	},
+	"shape": {
+		"base": "modernarsenal:item/gear/gunsling"
+	},
+	"textures": {
+		"leather": {
+			"base": "game:item/bag/backpack/leather"
+		},
+		"strap": {
+			"base": "game:item/bag/backpack/straps"
+		},
+		"metal": {
+			"base": "game:block/metal/sheet/iron1"
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"combustibleProps": {
+		"burnTemperature": 600,
+		"burnDuration": 10
+	},
+	"materialDensity": 900,
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.391,
+			"y": 0.091,
+			"z": 0.273
+		},
+		"scale": 1.562
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.754,
+			"y": -0.187,
+			"z": -0.285
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.391,
+			"y": 0.091,
+			"z": 0.273
+		},
+		"scale": 0.691
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.391,
+			"y": 0,
+			"z": 0.273
+		},
+		"scale": 2.88
+	}
+}

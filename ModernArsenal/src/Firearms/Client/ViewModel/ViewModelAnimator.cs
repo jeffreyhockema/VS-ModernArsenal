@@ -103,6 +103,14 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             raise = 0f;
         }
 
+        /// <summary>v06-holster: restarts the raise (draw) motion with its own duration (a gun drawn from the sling / holster).</summary>
+        public void SetRaiseSeconds(float seconds)
+        {
+            raiseSeconds = Math.Max(0f, seconds);
+            raise = 0f;
+        }
+        private float raiseSeconds;   // v06-holster: 0 = the config RaiseSeconds
+
         public void Reset()
         {
             clip = null;
@@ -116,6 +124,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             land = vLand = 0f;
             havePrev = false;
             raise = 1f;
+            raiseSeconds = 0f;   // v06-holster
             HasPose = false;
             Arms?.Reset();
             Legacy.Reset();
@@ -318,7 +327,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             sprintVis = sprintW;
             bool sneak = VmDebug.Enabled && VmDebug.Crouch.HasValue ? VmDebug.Crouch.Value : ent.Controls.Sneak;
             crouchW = Approach(crouchW, sneak ? 1f : 0f, dt * 6f);
-            raise = Approach(raise, 1f, dt / Math.Max(0.01f, m.RaiseSeconds));
+            raise = Approach(raise, 1f, dt / Math.Max(0.01f, raiseSeconds > 0f ? raiseSeconds : m.RaiseSeconds));   // v06-holster: draw duration
             shellW = Approach(shellW, shellTarget, dt / 0.22f);
 
             // ---- mouse-look sway (the gun lags behind the camera, spring damped, clamped)
