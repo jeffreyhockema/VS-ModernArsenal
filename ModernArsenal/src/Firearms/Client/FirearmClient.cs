@@ -362,7 +362,8 @@ namespace ModernArsenal.Firearms.Client
                     bool sprinting = c.Sprint && c.TriesToMove;
                     if (VmDebug.Enabled && VmDebug.Sprint.HasValue) sprinting = VmDebug.Sprint.Value;   // dev screenshot harness only
                     bool fired = capi.ElapsedMilliseconds - poseShotMs < TpPose.FireRaiseMs;
-                    bool aiming = Ads.Target || Tripod.TripodHooks.MannedTripod(ent) != null, busy = reloading || unjamming;   // v06-tripod: hands on the mounted gun
+                    bool aiming = Ads.Target, busy = reloading || unjamming;
+                    Tripod.TripodHooks.GunnerPose(ent, ref aiming, ref fired);   // v06-tripod: a gunner's hands stay on the mounted gun
                     if (VmDebug.Enabled && DebugTpState != null)
                     {
                         aiming = DebugTpState == "aim"; busy = DebugTpState == "reload"; sprinting = DebugTpState == "sprint"; fired = false;
@@ -690,7 +691,7 @@ namespace ModernArsenal.Firearms.Client
             bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
             GunMounts m = Mounts.Get(props);
             Vec3d muzzle = GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp);
-            if (!fp && Tripod.TripodHooks.TryMuzzle(ent, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: third person, the gun on the tripod
+            if (!fp && Tripod.TripodHooks.TryGunPoint(ent, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: third person, the gun on the tripod
             bool big = props.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big);
 
@@ -748,7 +749,8 @@ namespace ModernArsenal.Firearms.Client
             }
             else
             {
-                Fx.Casing(GunPointWorld(m, eye, pitch, yaw, m.Eject, fp), yaw, props);
+                Vec3d ejectAt = !fp && Tripod.TripodHooks.TryGunPoint(ent, m.Eject, out Vec3d te) ? te : GunPointWorld(m, eye, pitch, yaw, m.Eject, fp);   // v06-tripod
+                Fx.Casing(ejectAt, yaw, props);
             }
 
             // ---------------- feel
@@ -1055,7 +1057,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d look = AimMath.Forward(pitch, yaw);
             GunMounts m = Mounts.Get(fp);
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
-            if (Tripod.TripodHooks.TryMuzzle(shooter, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
+            if (Tripod.TripodHooks.TryGunPoint(shooter, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big);
 
@@ -1090,7 +1092,7 @@ namespace ModernArsenal.Firearms.Client
                 }
             }
             if (shooter != null && !fp.NeedsCycle)
-                Fx.Casing(MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp);
+                Fx.Casing(Tripod.TripodHooks.TryGunPoint(shooter, m.Eject, out Vec3d te) ? te : MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp);   // v06-tripod
         }
 
         // ================================================================== HUD

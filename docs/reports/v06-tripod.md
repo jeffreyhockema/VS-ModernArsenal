@@ -48,7 +48,7 @@ Links: [Valor M192 data sheet](https://assets-global.website-files.com/64befc452
     gun's own third-person aim pose shoulders the stock (the seat is placed so the pose's butt-pad point meets the tripod gun's
     butt pad), the camera is on the sight line (1.50 m above his floor).
   - **Ground**: tripod on the gunner's floor. He sits on the ground behind it (vanilla floor-sit body pose, the gun's arm pose on
-    top), camera 0.8 m. The hands do not line up exactly with the low gun here (documented gap).
+    top), camera 0.8 m. The gun's hold (low ready) pose is used here so the hands reach down to the receiver; it is close, not exact.
 - **Pintle height 0.40 m** (pins; bore ~0.43 m): FM 3-22.68's 16 in for the M122A1; the M192 is 25.9 cm to the head, the cradle and
   the gun's pins add the rest.
 - **Model**: the tripod is generated (cuboids) from the real dimensions: front leg 0.45 m ahead, rear legs 0.34 m back and 0.29 m
@@ -86,13 +86,14 @@ Every hook is one line or a small block marked `// v06-tripod`:
 
 | File | Hook |
 |---|---|
-| `Firearms/Server/FirearmServer.cs` | `TryGetHeldGun`: manned tripod slot first; new `GunSlotNumber(player)` used for the packet slot check (fire, actions), `SendEvent` default, reload / unjam slot, tick; tick creates shooter state for a gunner; `OnSlotChanged` ignored while manning; **shots outside the arc (+4 degrees) are rejected** |
-| `Firearms/Client/FirearmClient.cs` | `TrackHeld`: manned tripod slot + `MountSlot`; `OnInWorldAction`: LMB/RMB never break/use while manning, the tripod keeps its plain right click; `CurrentSpread` x spread mult; `FireOne` recoil x mult, third-person muzzle = tripod muzzle; `OnShotFx`: observers' muzzle flash at the tripod |
-| `Firearms/MAItemFirearm.cs` | `OnHeldInteractStart`: plain right click on a tripod (like the gun rack) |
+| `Firearms/Server/FirearmServer.cs` | `TryGetHeldGun`: manned tripod slot first; new `GunSlotNumber(player)` used for the packet slot check (fire, actions), `SendEvent` default, reload / unjam slot, tick; tick creates shooter state for a gunner; `OnSlotChanged` ignored while manning; **shots outside the arc (+4 degrees) are rejected**; `PoseFor`: gunner pose |
+| `Firearms/Client/FirearmClient.cs` | `TrackHeld`: manned tripod slot + `MountSlot`; `OnInWorldAction`: LMB/RMB never break/use while manning, the tripod keeps its plain right click; `CurrentSpread` x spread mult; `FireOne` recoil x mult, third-person muzzle and casings from the tripod gun; `OnShotFx`: observers' muzzle flash and casings at the tripod; `UpdateHoldAnimation`: gunner pose (`TripodHooks.GunnerPose`) |
+| `Firearms/MAItemFirearm.cs` | `OnHeldInteractStart`: plain right click on a tripod (like the gun rack); `OnBeforeRender`: no gun drawn in the hand of a player who mans a tripod |
 | `Config/ArsenalConfig.cs` | `Tripod` section (`// --- v06-tripod ---`) |
 | `Debug/TestCatalog.cs`, `Debug/Client/GuiDialogTestMenu.cs` | giveable + gear tab entry |
 | `tools/release.ps1` | one step: `gen-v06-tripod.js` |
 | `tools/merge/validate-json.js` | one line: the tripod shapes are known ("not in DESIGN" check) |
+| `docs/DESIGN.md`, `docs/API_NOTES.md` | appended sections (v0.6 tripod; §23 mount seats on block entities) |
 
 New code is in `src/Tripod/` (own `TripodModSystem`, auto-discovered: the shared module list is untouched):
 `TripodArc` (limits, clamps; pure), `TripodGeometry` (stance, seat, gun points; pure), `TripodRules` (interaction / dismount /
@@ -141,7 +142,26 @@ Full suite: 318 passed.
   errors; lang-coverage: only the 21 new keys missing in the 8 translations, expected), `build.ps1`, boot test `-FailOnError`: 0 errors.
 - Offline renders: tripod alone and the composite tripod + cradle + M249 (see the AutoShot section for the in-game check).
 
-AUTOSHOT_RESULTS
+### In game (AutoShot, two short runs inside the lock; shot list `tools/shapepreview/autoshot/tripod-shots.js`)
+
+- **Fighting position** (`/matripod emplaced man`): the gunner stands one block lower behind the parapet with the stock in his
+  shoulder and both hands on the tripod gun (side and front views line up; the stock meets the shoulder within a few cm). The
+  legs, head and cradle render as in the offline preview (VS uses the same rotation conventions as tools/shapepreview/render.js).
+- **First person**: the normal view model (hip and ADS through the M249 sights), the tripod's world gun is hidden for the gunner
+  himself; full auto fires (100 -> 95 rounds in the HUD), muzzle flash at the sight.
+- **Third-person auto fire**: muzzle flash at the tripod gun's muzzle (checked in the ground stance next to a second tripod).
+  Casings came out of the gunner's head height in run 2; they now eject from the tripod gun's eject point (fixed after the run,
+  not re-shot).
+- **Arc**: looking 50 degrees right and up / 40 left and down keeps the body and gun at the clamped limits.
+- **Leaving**: `/matripod leave` (and sneak / move keys) stand the gunner up behind the tripod on free ground, gun stays mounted.
+- **Ground stance**: seated gunner. Run 1 used the aim pose (hands at chest height above the low gun); run 2 uses the hold pose
+  for the ground stance (TripodHooks.GunnerPose): hands at the receiver, close to the gun. A second M249 held in the hand while
+  manning is no longer drawn.
+- **Removal drops the gun once**: rebuilding the test position over a manned emplaced tripod removed the block; its M249 dropped
+  as an item (and was picked up), no duplicate.
+- Not verified in game: two real clients (observer view, contention for the seat, disconnect while manning), a death while
+  manning, claims, the R reload on the tripod (the harness has no key press; the code path is the normal reload with the tripod
+  slot), the casing fix.
 
 ## Known gaps and risks
 
@@ -149,7 +169,6 @@ AUTOSHOT_RESULTS
 - Only the M249 fits (block attribute `mountableGuns`; the M240 has no model in the mod).
 - A laser attachment on the tripod gun is not drawn (the laser code reads the hand slot). The grenade view model is not
   suppressed if a grenade is in the hand while manning (cosmetic).
-- Casings eject from the third-person mount frame of the gunner's eye, not from the tripod gun (close in the fighting position).
 - Shots originate at the gunner's eye (the server's origin check), so in the ground stance the bullets start 0.3 m above the low gun.
 - Each shot syncs the block entity to players in range (rounds and wear change every shot, like a held gun's slot sync).
 - The block entity packet and the player's mount attribute arrive separately: for one frame an observer can see the gunner in the
@@ -187,6 +206,6 @@ line one block high and stand behind it (that is how a dug-in machine-gun positi
 7. Claims: in someone else's claim you cannot mount, take, fold or man.
 8. Server config `Tripod.Enabled: false`: manning refused with a message, taking / folding still works.
 
-AutoShot shot-list ideas: `/matripod emplaced man` then tp side / front / back, clamped look right/up, fp hip / ADS / auto fire;
-`/matripod ground man` the same; `/matripod leave` (step off). The list used here: `tools`-less, see the scratch generator in the
-report history (shots: emp_*, gnd_*).
+AutoShot: `node tools/shapepreview/autoshot/tripod-shots.js <list.json> <shotsDir>` then `run.ps1` inside the lock (emp_* and
+gnd_* shots: third-person side / front / back, clamped look, first person hip / ADS / auto fire, stepping off). The AutoShot world
+is persistent: re-running builds a new test position next to the old one.

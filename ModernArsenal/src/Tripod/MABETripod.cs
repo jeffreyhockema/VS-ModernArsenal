@@ -388,11 +388,11 @@ namespace ModernArsenal.Tripod
             return arc.ClampYaw(op.Pos.Yaw);
         }
 
-        /// <summary>World position of the gun's muzzle (M249 shape point), for muzzle flash / tracer starts.</summary>
-        public Vec3d MuzzleWorld()
+        /// <summary>World position of a point of the mounted gun's shape (units), e.g. the muzzle / eject mount points (effects).</summary>
+        public Vec3d GunPointWorld(double sx, double sy, double sz)
         {
             double yaw = GunYaw(out double elev);
-            TripodGeometry.GunPoint(33.0, 6.8, 8.0, yaw, elev, out double x, out double y, out double z);
+            TripodGeometry.GunPoint(sx, sy, sz, yaw, elev, out double x, out double y, out double z);
             return new Vec3d(Pos.X + x, Pos.InternalY + y, Pos.Z + z);
         }
 

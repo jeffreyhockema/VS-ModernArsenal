@@ -799,8 +799,9 @@ namespace ModernArsenal.Firearms.Server
             EntityPlayer e = player.Entity;
             EntityControls c = e.MountedOn == null ? e.Controls : null;
             bool sprinting = c != null && c.Sprint && c.TriesToMove;
-            bool aim = st.Ads || Tripod.TripodHooks.MannedTripod(e) != null;   // v06-tripod: a gunner keeps his hands on the mounted gun (aim pose)
-            string code = TpPose.Select(props, aim, now - st.LastShotMs < TpPose.FireRaiseMs, sprinting, st.Busy);
+            bool aim = st.Ads, fired = now - st.LastShotMs < TpPose.FireRaiseMs;
+            Tripod.TripodHooks.GunnerPose(e, ref aim, ref fired);   // v06-tripod: a gunner's hands stay on the mounted gun
+            string code = TpPose.Select(props, aim, fired, sprinting, st.Busy);
             return TpPose.Resolve(e, code, sapi.Logger);
         }
 

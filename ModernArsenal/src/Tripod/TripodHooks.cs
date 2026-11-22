@@ -47,14 +47,30 @@ namespace ModernArsenal.Tripod
         /// <summary>Client: recoil multiplier of the held gun (1 unless the player mans a tripod).</summary>
         public static float RecoilMult(Entity e) => MannedTripod(e) != null ? TripodConfig.Current.Recoil : 1f;
 
-        /// <summary>World position of the muzzle of the gun this entity mans (effects: flash, tracer start). False when not manning.</summary>
-        public static bool TryMuzzle(Entity e, out Vec3d muzzle)
+        /// <summary>
+        /// World position of a point of the gun this entity mans (shape units, e.g. the mount points' muzzle / eject; effects:
+        /// flash, tracer start, casings). False when not manning.
+        /// </summary>
+        public static bool TryGunPoint(Entity e, Vec3f shapePoint, out Vec3d world)
         {
-            muzzle = null;
+            world = null;
             MABETripod be = MannedTripod(e);
-            if (be == null) return false;
-            muzzle = be.MuzzleWorld();
-            return muzzle != null;
+            if (be == null || shapePoint == null) return false;
+            world = be.GunPointWorld(shapePoint.X, shapePoint.Y, shapePoint.Z);
+            return true;
+        }
+
+        /// <summary>
+        /// Third-person pose of a gunner (both sides pick the gun's TpPose from these flags). Fighting position: always the aim pose,
+        /// which shoulders the tripod gun (the seat is placed for it). Ground: the gunner sits and the gun is low, so the hold
+        /// (low ready) pose is kept even while firing / aiming: its hands come closest to the low gun.
+        /// </summary>
+        public static void GunnerPose(Entity e, ref bool aiming, ref bool fired)
+        {
+            MABETripod be = MannedTripod(e);
+            if (be == null) return;
+            if (be.Stance == TripodStance.Ground) { aiming = false; fired = false; }
+            else aiming = true;
         }
 
         /// <summary>Right clicks on a tripod are block interactions (mount / man / take), never ADS.</summary>
