@@ -17,8 +17,8 @@
 		"rackable": true,
 		"toolrackTransform": {
 			"translation": {
-				"x": -0.686,
-				"y": -0.189,
+				"x": -0.69,
+				"y": -0.191,
 				"z": 0
 			},
 			"rotation": {
@@ -26,20 +26,20 @@
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.533
+			"scale": 0.523
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": -0.347,
-				"y": -0.424,
-				"z": 0.102
+				"x": -0.351,
+				"y": -0.425,
+				"z": 0.1
 			},
 			"rotation": {
 				"x": 90,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.451
+			"scale": 0.442
 		},
 		"heldItemPitchFollow": 1,
 		"rusted": {
@@ -87,11 +87,11 @@
 			"z": 32
 		},
 		"origin": {
-			"x": 1.271,
+			"x": 1.294,
 			"y": 0.273,
 			"z": 0.484
 		},
-		"scale": 0.828
+		"scale": 0.814
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -123,7 +123,7 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.271,
+			"x": 1.294,
 			"y": 0.273,
 			"z": 0.609
 		},
@@ -151,11 +151,17 @@
 		"glass": {
 			"base": "modernarsenal:item/gun/rust/mat/glass-lens"
 		},
+		"orange": {
+			"base": "modernarsenal:item/gun/rust/mat/orange-tip"
+		},
 		"warhead": {
 			"base": "modernarsenal:item/gun/rust/mat/warhead-olive"
 		},
-		"orange": {
-			"base": "modernarsenal:item/gun/rust/mat/orange-tip"
+		"rpg": {
+			"base": "modernarsenal:item/gun/rust/mat/rpg-olive"
+		},
+		"card": {
+			"base": "modernarsenal:item/gun/rust/mat/cardboard"
 		},
 		"detail": {
 			"base": "modernarsenal:item/gun/rust/rpg7/detail"

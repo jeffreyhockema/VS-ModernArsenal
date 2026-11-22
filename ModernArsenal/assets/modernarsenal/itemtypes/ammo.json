@@ -1388,7 +1388,7 @@
 			"groundStorageTransform": {
 				"translation": {
 					"x": 0.008,
-					"y": -0.356,
+					"y": -0.428,
 					"z": 0
 				},
 				"rotation": {
@@ -1403,8 +1403,8 @@
 			"displayable": {
 				"shelf": {
 					"size": {
-						"width": 7,
-						"height": 7,
+						"width": 3,
+						"height": 3,
 						"length": 16
 					}
 				}
@@ -1917,7 +1917,7 @@
 				"y": 0.5,
 				"z": 0.5
 			},
-			"scale": 0.947
+			"scale": 0.974
 		}
 	},
 	"tpHandTransformByType": {
@@ -2891,7 +2891,7 @@
 			"origin": {
 				"x": 0.488,
 				"y": 0.5,
-				"z": 0.706
+				"z": 0.587
 			},
 			"scale": 2.6
 		}
@@ -3388,20 +3388,26 @@
 			}
 		},
 		"ammo-rocket": {
+			"orange-tip": {
+				"base": "modernarsenal:item/gun/mat/orange-tip"
+			},
+			"metalx": {
+				"base": "modernarsenal:item/grenade/metal"
+			},
 			"warhead": {
 				"base": "modernarsenal:item/misc/warhead"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
+			"rpg-olive": {
+				"base": "modernarsenal:item/gun/mat/rpg-olive"
+			},
+			"cardboard": {
+				"base": "modernarsenal:item/gun/mat/cardboard"
+			},
 			"band": {
 				"base": "modernarsenal:item/misc/band"
-			},
-			"metalx": {
-				"base": "modernarsenal:item/grenade/metal"
-			},
-			"orange-tip": {
-				"base": "modernarsenal:item/gun/mat/orange-tip"
 			}
 		}
 	}

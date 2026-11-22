@@ -426,7 +426,7 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.save({muzzle:[33,B,8],eject:[13.5,y(-0.2),6.8],optic:[14.5,y(1.3),8],muzzleAttach:[33,B,8],underbarrel:[24.5,y(-0.9),8],magazine:[20,y(-3.4),8]});
 })();
 
-// ============ RPG-7 ============ launcher 950 mm = 30.4 u; PG-7V bulb 85 mm = 2.7 u vs 1.7 u tube
+// ============ RPG-7 ============ launcher 950 mm = 30.4 u; PG-7V bulb 85 mm = 2.7 u vs 1.5 u tube; full round 950 mm (pg7.js)
 (()=>{const {B,Y,y}=mk(5.0);const g=G('rpg7');
  g.r('venturi_1','blued',[0,1.6],B,1.6);
  g.r('venturi_2','blued',[1.6,3.4],B,1.25);
@@ -467,17 +467,13 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.b('optic_knob','black',[22,22.5],Y(2.9,3.4),[-1.75,-1.25]);
  g.b('safety_lever','steel',[24.2,25.0],Y(-1.2,-0.9),[0.6,0.85]);
  g.d('optic_lens','glass',[26.8,27.1],Y(1.8,2.8),[-2.0,-1.0],[['r','east',[-1.9,-1.1],Y(1.9,2.7),[110,160,210,255]],['r','east',[-1.5,-1.45],Y(1.9,2.7),[40,40,60,255]],['r','east',[-1.9,-1.1],Y(2.3,2.35),[40,40,60,255]]],{k:2});
- // PG-7V warhead (prefix warhead)
- g.r('warhead_stem','warhead',[30.0,31.6],B,0.45);
- g.r('warhead_taper','warhead',[31.6,32.5],B,0.9);
- g.r('warhead_body','warhead',[32.5,35.0],B,1.35);
- g.r('warhead_band','orange',[33.4,33.8],B,1.42);
- g.r('warhead_seam1','black',[32.5,32.7],B,1.4);
- g.r('warhead_seam2','black',[34.8,35.0],B,1.4);
- g.r('warhead_ogive1','warhead',[35.0,37.0],B,1.05);
- g.r('warhead_ogive2','warhead',[37.0,38.8],B,0.65);
- g.r('warhead_cone','warhead',[38.8,40.0],B,0.38);
- g.r('warhead_fuse_band','steel',[39.2,39.45],B,0.42);
- g.r('warhead_tip','orange',[40.0,40.8],B,0.25);
- g.save({muzzle:[40.8,B,8],eject:[0,B,8],optic:[23.4,y(1.7),6.3],muzzleAttach:[30.4,B,8],underbarrel:[21.5,y(-1.25),8],magazine:[30.4,B,8]});
+ // Loaded PG-7V round (tools/modelgen/pg7.js), every element prefixed "warhead": the view-model part "warhead" (reload) and the
+ // empty-launcher mesh (EmptyLauncherMesh.cs) take the whole round. Booster, motor and folded fins sit inside the tube (hidden when
+ // loaded); only the warhead and the nozzle ring stick out of the muzzle. The reload slides the full round in from the front.
+ {const P7=require('./pg7'),TIP=30.4+P7.MUZZLE_AT*P7.U_PER_MM,X=mm=>TIP-mm*P7.U_PER_MM,R=P7.body('round');
+  for(const q of R.segments)g.r('warhead_'+q.n,q.m,[X(q.b),X(q.a)],B,q.lr);
+  for(const q of R.bands)g.r('warhead_'+q.n,q.m==='band'?'orange':q.m,[X(q.b),X(q.a)],B,q.lr);
+  // parts inside the tube: 0.02 u under the 0.25 grid so no face is coplanar with a launcher face (rotated grip planes included)
+  for(const e of g.el)if(e.name.startsWith('warhead_')&&e.to[0]<=30.4)for(const k of [1,2]){e.from[k]=Math.round((e.from[k]+0.02)*1000)/1000;e.to[k]=Math.round((e.to[k]-0.02)*1000)/1000;}}
+ g.save({muzzle:[41.5,B,8],eject:[0,B,8],optic:[23.4,y(1.7),6.3],muzzleAttach:[30.4,B,8],underbarrel:[21.5,y(-1.25),8],magazine:[30.4,B,8]});
 })();

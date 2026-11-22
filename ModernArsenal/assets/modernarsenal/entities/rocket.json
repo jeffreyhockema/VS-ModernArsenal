@@ -38,20 +38,23 @@
 			}
 		],
 		"textures": {
+			"orange-tip": {
+				"base": "modernarsenal:item/gun/mat/orange-tip"
+			},
+			"metalx": {
+				"base": "modernarsenal:item/grenade/metal"
+			},
 			"warhead": {
 				"base": "modernarsenal:item/misc/warhead"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
+			"rpg-olive": {
+				"base": "modernarsenal:item/gun/mat/rpg-olive"
+			},
 			"band": {
 				"base": "modernarsenal:item/misc/band"
-			},
-			"metalx": {
-				"base": "modernarsenal:item/grenade/metal"
-			},
-			"orange-tip": {
-				"base": "modernarsenal:item/gun/mat/orange-tip"
 			}
 		}
 	},

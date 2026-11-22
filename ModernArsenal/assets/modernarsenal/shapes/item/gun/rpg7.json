@@ -15,8 +15,10 @@
   "black": "modernarsenal:item/gun/mat/black-paint",
   "rubber": "modernarsenal:item/gun/mat/rubber-grip",
   "glass": "modernarsenal:item/gun/mat/glass-lens",
-  "warhead": "modernarsenal:item/gun/mat/warhead-olive",
   "orange": "modernarsenal:item/gun/mat/orange-tip",
+  "warhead": "modernarsenal:item/gun/mat/warhead-olive",
+  "rpg": "modernarsenal:item/gun/mat/rpg-olive",
+  "card": "modernarsenal:item/gun/mat/cardboard",
   "detail": "modernarsenal:item/gun/rpg7/detail"
  },
  "elements": [
@@ -3485,14 +3487,14 @@
   {
    "name": "heat_guard_shade1",
    "from": [
-    13.5,
-    3.72,
-    6.75
+    13.47,
+    3.69,
+    6.72
    ],
    "to": [
     13.75,
-    6.28,
-    9.25
+    6.31,
+    9.28
    ],
    "faces": {
     "north": {
@@ -3897,14 +3899,152 @@
    }
   },
   {
-   "name": "warhead_stem",
+   "name": "warhead_tip",
    "from": [
-    30,
+    40.75,
+    4.75,
+    7.75
+   ],
+   "to": [
+    41.5,
+    5.25,
+    8.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.75,
+      26.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      26.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.75,
+      26.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      26.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.75,
+      26.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.75,
+      26.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_fuse",
+   "from": [
+    40,
+    4.75,
+    7.75
+   ],
+   "to": [
+    40.75,
+    5.25,
+    8.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      1,
+      101.75,
+      1.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      1,
+      101.5,
+      1.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      1,
+      101.75,
+      1.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      1,
+      101.5,
+      1.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      1,
+      101.75,
+      1.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      1,
+      101.75,
+      1.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_cone",
+   "from": [
+    38.25,
     4.47,
     7.5
    ],
    "to": [
-    31.5,
+    40,
     5.53,
     8.5
    ],
@@ -3912,193 +4052,331 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102.5,
-      27
+      1,
+      51,
+      2.75,
+      52
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      27
+      1,
+      51,
+      2,
+      52
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102.5,
-      27
+      1,
+      51,
+      2.75,
+      52
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      27
+      1,
+      51,
+      2,
+      52
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102.5,
-      27
+      1,
+      51,
+      2.75,
+      52
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102.5,
-      27
+      1,
+      51,
+      2.75,
+      52
      ]
     }
    }
   },
   {
-   "name": "warhead_taper",
+   "name": "warhead_ogive2",
    "from": [
-    31.47,
-    4,
+    36.75,
+    4.22,
+    7.5
+   ],
+   "to": [
+    38.25,
+    5.78,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      52.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2,
+      52.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      52.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2,
+      52.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      52
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      52
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_ogive2_b",
+   "from": [
+    37,
+    4.5,
     7.25
    ],
    "to": [
-    32.5,
-    6,
+    38.28,
+    5.5,
     8.75
    ],
    "faces": {
     "north": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      28
+      1,
+      51,
+      2.25,
+      52
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102.5,
-      28
+      1,
+      51,
+      2.5,
+      52
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      28
+      1,
+      51,
+      2.25,
+      52
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102.5,
-      28
+      1,
+      51,
+      2.5,
+      52
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      27.5
+      1,
+      51,
+      2.25,
+      52.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      27.5
+      1,
+      51,
+      2.25,
+      52.5
      ]
     }
    }
   },
   {
-   "name": "warhead_taper_b",
+   "name": "warhead_ogive1",
    "from": [
-    31.5,
-    4.25,
-    6.97
+    35.47,
+    3.97,
+    7.25
    ],
    "to": [
-    32.53,
-    5.75,
-    9.03
+    36.75,
+    6.03,
+    8.75
    ],
    "faces": {
     "north": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      27.5
+      1,
+      51,
+      2.25,
+      53
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103,
-      27.5
+      1,
+      51,
+      2.5,
+      53
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      27.5
+      1,
+      51,
+      2.25,
+      53
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103,
-      27.5
+      1,
+      51,
+      2.5,
+      53
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      28
+      1,
+      51,
+      2.25,
+      52.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      102,
-      28
+      1,
+      51,
+      2.25,
+      52.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_ogive1_b",
+   "from": [
+    35.5,
+    4.25,
+    7
+   ],
+   "to": [
+    36.78,
+    5.75,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.25,
+      52.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      3,
+      52.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.25,
+      52.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      3,
+      52.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.25,
+      53
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.25,
+      53
      ]
     }
    }
@@ -4106,12 +4384,12 @@
   {
    "name": "warhead_body",
    "from": [
-    32.47,
+    32.22,
     3.75,
     7
    ],
    "to": [
-    35,
+    35.5,
     6.25,
     9
    ],
@@ -4119,55 +4397,55 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28.5
+      1,
+      51,
+      4.25,
+      53.5
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103,
-      28.5
+      1,
+      51,
+      3,
+      53.5
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28.5
+      1,
+      51,
+      4.25,
+      53.5
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103,
-      28.5
+      1,
+      51,
+      3,
+      53.5
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28
+      1,
+      51,
+      4.25,
+      53
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28
+      1,
+      51,
+      4.25,
+      53
      ]
     }
    }
@@ -4175,12 +4453,12 @@
   {
    "name": "warhead_body_b",
    "from": [
-    32.5,
+    32.25,
     4,
     6.75
    ],
    "to": [
-    35.03,
+    35.53,
     6,
     9.25
    ],
@@ -4188,69 +4466,138 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28
+      1,
+      51,
+      4.25,
+      53
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28
+      1,
+      51,
+      3.5,
+      53
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28
+      1,
+      51,
+      4.25,
+      53
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28
+      1,
+      51,
+      3.5,
+      53
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28.5
+      1,
+      51,
+      4.25,
+      53.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      101,
-      26,
-      103.5,
-      28.5
+      1,
+      51,
+      4.25,
+      53.5
      ]
     }
    }
   },
   {
-   "name": "warhead_band",
+   "name": "warhead_base",
    "from": [
-    33.47,
-    3.5,
+    31.47,
+    4,
+    7.25
+   ],
+   "to": [
+    32.25,
+    6,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.75,
+      53
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      53
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.75,
+      53
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      53
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.75,
+      52.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.75,
+      52.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_base_b",
+   "from": [
+    31.5,
+    4.25,
     6.97
    ],
    "to": [
-    33.75,
-    6.5,
+    32.28,
+    5.75,
     9.03
    ],
    "faces": {
@@ -4259,8 +4606,8 @@
      "uv": [
       1,
       51,
-      1.5,
-      54
+      1.75,
+      52.5
      ]
     },
     "east": {
@@ -4269,7 +4616,7 @@
       1,
       51,
       3,
-      54
+      52.5
      ]
     },
     "south": {
@@ -4277,8 +4624,8 @@
      "uv": [
       1,
       51,
-      1.5,
-      54
+      1.75,
+      52.5
      ]
     },
     "west": {
@@ -4287,7 +4634,7 @@
       1,
       51,
       3,
-      54
+      52.5
      ]
     },
     "up": {
@@ -4295,7 +4642,7 @@
      "uv": [
       1,
       51,
-      1.5,
+      1.75,
       53
      ]
     },
@@ -4304,23 +4651,23 @@
      "uv": [
       1,
       51,
-      1.5,
+      1.75,
       53
      ]
     }
    }
   },
   {
-   "name": "warhead_band_b",
+   "name": "warhead_base2",
    "from": [
-    33.5,
-    3.97,
-    6.5
+    30.97,
+    4.25,
+    7.47
    ],
    "to": [
-    33.78,
-    6.03,
-    9.5
+    31.5,
+    5.75,
+    8.53
    ],
    "faces": {
     "north": {
@@ -4329,7 +4676,7 @@
       1,
       51,
       1.5,
-      53
+      52.5
      ]
     },
     "east": {
@@ -4337,8 +4684,8 @@
      "uv": [
       1,
       51,
-      4,
-      53
+      2,
+      52.5
      ]
     },
     "south": {
@@ -4347,7 +4694,7 @@
       1,
       51,
       1.5,
-      53
+      52.5
      ]
     },
     "west": {
@@ -4355,8 +4702,8 @@
      "uv": [
       1,
       51,
-      4,
-      53
+      2,
+      52.5
      ]
     },
     "up": {
@@ -4365,7 +4712,7 @@
       1,
       51,
       1.5,
-      54
+      52
      ]
     },
     "down": {
@@ -4374,7 +4721,421 @@
       1,
       51,
       1.5,
-      54
+      52
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_base2_b",
+   "from": [
+    31,
+    4.5,
+    7.22
+   ],
+   "to": [
+    31.53,
+    5.5,
+    8.78
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.5,
+      52
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      52
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.5,
+      52
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      2.5,
+      52
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.5,
+      52.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      1,
+      51,
+      1.5,
+      52.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_nozzles",
+   "from": [
+    30,
+    4.47,
+    7.5
+   ],
+   "to": [
+    31,
+    5.53,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_motor",
+   "from": [
+    22,
+    4.52,
+    7.52
+   ],
+   "to": [
+    30.06,
+    5.48,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      34,
+      52
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      27,
+      52
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      34,
+      52
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      27,
+      52
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      34,
+      52
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      26,
+      51,
+      34,
+      52
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_booster",
+   "from": [
+    13.5,
+    4.52,
+    7.52
+   ],
+   "to": [
+    22,
+    5.48,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      51,
+      59.5,
+      52
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      51,
+      52,
+      52
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      51,
+      59.5,
+      52
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      51,
+      52,
+      52
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      51,
+      59.5,
+      52
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      51,
+      59.5,
+      52
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_finroot",
+   "from": [
+    11.5,
+    4.49,
+    7.49
+   ],
+   "to": [
+    13.53,
+    5.51,
+    8.51
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53,
+      27
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53,
+      27
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53,
+      27
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      53,
+      27
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_tracer",
+   "from": [
+    11,
+    4.77,
+    7.77
+   ],
+   "to": [
+    11.5,
+    5.23,
+    8.23
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      26.5
      ]
     }
    }
@@ -4382,14 +5143,14 @@
   {
    "name": "warhead_seam1",
    "from": [
-    32.41,
+    35.22,
     3.5,
-    6.94
+    6.97
    ],
    "to": [
-    32.75,
+    35.56,
     6.5,
-    9.06
+    9.03
    ],
    "faces": {
     "north": {
@@ -4451,150 +5212,12 @@
   {
    "name": "warhead_seam1_b",
    "from": [
-    32.44,
-    3.97,
-    6.5
-   ],
-   "to": [
-    32.78,
-    6.03,
-    9.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      28
-     ]
-    },
-    "east": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      54,
-      28
-     ]
-    },
-    "south": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      28
-     ]
-    },
-    "west": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      54,
-      28
-     ]
-    },
-    "up": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      29
-     ]
-    },
-    "down": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      29
-     ]
-    }
-   }
-  },
-  {
-   "name": "warhead_seam2",
-   "from": [
-    34.72,
-    3.5,
-    6.97
-   ],
-   "to": [
-    35.06,
-    6.5,
-    9.03
-   ],
-   "faces": {
-    "north": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      29
-     ]
-    },
-    "east": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      53,
-      29
-     ]
-    },
-    "south": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      29
-     ]
-    },
-    "west": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      53,
-      29
-     ]
-    },
-    "up": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      28
-     ]
-    },
-    "down": {
-     "texture": "#detail",
-     "uv": [
-      51,
-      26,
-      51.5,
-      28
-     ]
-    }
-   }
-  },
-  {
-   "name": "warhead_seam2_b",
-   "from": [
-    34.75,
+    35.25,
     3.94,
     6.5
    ],
    "to": [
-    35.09,
+    35.59,
     6.06,
     9.5
    ],
@@ -4656,16 +5279,85 @@
    }
   },
   {
-   "name": "warhead_ogive1",
+   "name": "warhead_band",
    "from": [
-    34.97,
+    33.97,
+    3.5,
+    6.97
+   ],
+   "to": [
+    34.25,
+    6.5,
+    9.03
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      29
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      103,
+      29
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      29
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      103,
+      29
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      28
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      28
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_band_b",
+   "from": [
+    34,
     3.97,
-    7.25
+    6.5
    ],
    "to": [
-    37,
+    34.28,
     6.03,
-    8.75
+    9.5
    ],
    "faces": {
     "north": {
@@ -4673,467 +5365,329 @@
      "uv": [
       101,
       26,
-      103,
-      28
-     ]
-    },
-    "east": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.5,
-      28
-     ]
-    },
-    "south": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      28
-     ]
-    },
-    "west": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.5,
-      28
-     ]
-    },
-    "up": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      27.5
-     ]
-    },
-    "down": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      27.5
-     ]
-    }
-   }
-  },
-  {
-   "name": "warhead_ogive1_b",
-   "from": [
-    35,
-    4.25,
-    7
-   ],
-   "to": [
-    37.03,
-    5.75,
-    9
-   ],
-   "faces": {
-    "north": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      27.5
-     ]
-    },
-    "east": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      27.5
-     ]
-    },
-    "south": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      27.5
-     ]
-    },
-    "west": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      27.5
-     ]
-    },
-    "up": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      28
-     ]
-    },
-    "down": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      103,
-      28
-     ]
-    }
-   }
-  },
-  {
-   "name": "warhead_ogive2",
-   "from": [
-    36.97,
-    4.22,
-    7.5
-   ],
-   "to": [
-    38.75,
-    5.78,
-    8.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27.5
-     ]
-    },
-    "east": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102,
-      27.5
-     ]
-    },
-    "south": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27.5
-     ]
-    },
-    "west": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102,
-      27.5
-     ]
-    },
-    "up": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27
-     ]
-    },
-    "down": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27
-     ]
-    }
-   }
-  },
-  {
-   "name": "warhead_ogive2_b",
-   "from": [
-    37,
-    4.5,
-    7.25
-   ],
-   "to": [
-    38.78,
-    5.5,
-    8.75
-   ],
-   "faces": {
-    "north": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27
-     ]
-    },
-    "east": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.5,
-      27
-     ]
-    },
-    "south": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27
-     ]
-    },
-    "west": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.5,
-      27
-     ]
-    },
-    "up": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27.5
-     ]
-    },
-    "down": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.75,
-      27.5
-     ]
-    }
-   }
-  },
-  {
-   "name": "warhead_cone",
-   "from": [
-    38.75,
-    4.47,
-    7.5
-   ],
-   "to": [
-    40,
-    5.53,
-    8.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.25,
-      27
-     ]
-    },
-    "east": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102,
-      27
-     ]
-    },
-    "south": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.25,
-      27
-     ]
-    },
-    "west": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102,
-      27
-     ]
-    },
-    "up": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.25,
-      27
-     ]
-    },
-    "down": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      26,
-      102.25,
-      27
-     ]
-    }
-   }
-  },
-  {
-   "name": "warhead_fuse_band",
-   "from": [
-    39.25,
-    4.5,
-    7.47
-   ],
-   "to": [
-    39.5,
-    5.5,
-    8.53
-   ],
-   "faces": {
-    "north": {
-     "texture": "#detail",
-     "uv": [
-      101,
-      1,
       101.5,
-      2
+      28
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
       101,
-      1,
-      102,
-      2
+      26,
+      104,
+      28
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
       101,
-      1,
+      26,
       101.5,
-      2
+      28
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
       101,
-      1,
-      102,
-      2
+      26,
+      104,
+      28
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
       101,
-      1,
+      26,
       101.5,
-      2
+      29
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
       101,
-      1,
+      26,
       101.5,
-      2
+      29
      ]
     }
    }
   },
   {
-   "name": "warhead_tip",
+   "name": "warhead_seam2",
    "from": [
-    40,
-    4.75,
-    7.75
+    32.16,
+    3.5,
+    6.94
    ],
    "to": [
-    40.75,
-    5.25,
-    8.25
+    32.5,
+    6.5,
+    9.06
    ],
    "faces": {
     "north": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.75,
-      51.5
+      26,
+      51.5,
+      29
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
-      51.5
+      26,
+      53,
+      29
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.75,
-      51.5
+      26,
+      51.5,
+      29
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.5,
-      51.5
+      26,
+      53,
+      29
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.75,
-      51.5
+      26,
+      51.5,
+      28
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      1,
       51,
-      1.75,
-      51.5
+      26,
+      51.5,
+      28
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_seam2_b",
+   "from": [
+    32.19,
+    3.97,
+    6.5
+   ],
+   "to": [
+    32.53,
+    6.03,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      54,
+      28
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      28
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      54,
+      28
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      29
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      29
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_booster_ring",
+   "from": [
+    21.5,
+    4.49,
+    7.49
+   ],
+   "to": [
+    22.03,
+    5.51,
+    8.51
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      52,
+      27
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      51,
+      26,
+      51.5,
+      27
+     ]
+    }
+   }
+  },
+  {
+   "name": "warhead_booster_band",
+   "from": [
+    18.75,
+    4.49,
+    7.49
+   ],
+   "to": [
+    19,
+    5.51,
+    8.51
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      27
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      102,
+      27
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      27
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      102,
+      27
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      27
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      101,
+      26,
+      101.5,
+      27
      ]
     }
    }

@@ -173,7 +173,7 @@ Part names used by the clips:
 | `bolt-reload` (M40A3) | The bolt handle lifts, the bolt goes back, three round-insert dips, then the bolt closes. |
 | `bolt-cycle` (M40A3), `pump-cycle` (870) | Played after every shot over `cycleTime`. |
 | `shell-insert` + `shellPose` | Shotguns roll to show the loading port while shell-reloading (a blended pose), with one dip and insert sound per shell (driven by the server's ShellLoaded events). If the reload started empty, `pump-rack` plays at the end. Firing interrupts it with no rack. |
-| `rpg-reload` | The launcher lowers and pitches up, and the warhead slides onto the tube from the front. |
+| `rpg-reload` | The launcher is pulled in and tilted muzzle-up; the left hand brings the full PG-7V round up booster first in front of the muzzle, slides it in to half, regrips the warhead and seats it (only the warhead stays out). |
 | `unjam`, `unjam-pistol`, `bolt-unjam` | A tilt toward the ejection side and two charges (pistol: one slide rack; M40: a bolt cycle). |
 | `firemode` | A small twitch. It only plays when no other clip is running. |
 
