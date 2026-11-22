@@ -44,6 +44,8 @@ namespace ModernArsenal.Firearms.Server
             public Dictionary<long, ShotResolver.Accum> Acc;
             public Gore.Shared.GoreShotContext Gore;
             public HashSet<BlockPos> Glass;
+            // v06-smallwins: creatures this shot already startled (near miss)
+            public HashSet<long> Startled;
         }
 
         private readonly ICoreServerAPI sapi;
@@ -247,7 +249,20 @@ namespace ModernArsenal.Firearms.Server
 
         // ================================================================== flight events (cur = the run being stepped)
 
-        public void OnChord(Flight f, FlightPellet p, in BulletState a, in BulletState b) { }
+        public void OnChord(Flight f, FlightPellet p, in BulletState a, in BulletState b)
+        {
+            // v06-smallwins: near-miss startle, on the entity candidates the flight already gathered for this pellet (no extra lookup)
+            Run r = cur;
+            if (r == null || !(p.Candidates is Entity[] cands) || cands.Length == 0) return;
+            ArsenalConfig cfg = ArsenalConfig.Current;
+            if (!cfg.NearMissStartles || !(cfg.NoiseScaresAnimals || cfg.NoiseAttractsMobs)) return;
+            r.Startled ??= new HashSet<long>();
+            try
+            {
+                NoiseScare.CheckChord(sapi.World, r.Player.Entity, cands, p.HitEntities, r.Startled, a.X, a.Y, a.Z, b.X, b.Y, b.Z, cfg.NoiseAttractsMobs, cfg.NoiseScaresAnimals);
+            }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.nearmiss", "Near-miss check failed", e); }
+        }
 
         public void OnGlass(Flight f, FlightPellet p, List<BlockPos> glass, in BulletState at)
         {

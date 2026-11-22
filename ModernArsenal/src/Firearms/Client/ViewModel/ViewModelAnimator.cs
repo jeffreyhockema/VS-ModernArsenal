@@ -41,6 +41,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private float land, vLand;
         private bool wasOnGround = true;
         private float lastVy;
+        private float steadyK = 1f;   // v06-smallwins: CrouchAim factor of this frame
         private float sprintW, crouchW, raise = 1f, shellW, shellTarget;
         private float kick, vKick, kickRollSign = 1f;
         private double blowStart = -10;
@@ -330,7 +331,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 pitchRate = (pitch - prevPitch) / dt * GameMath.RAD2DEG;                   // + = looking down
             }
             prevYaw = yaw; prevPitch = pitch; havePrev = true;
-            float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway;   // client option ViewModelSway (feedback agent)
+            // v06-smallwins: a crouched shooter is steadier (CrouchAim, same factor as the spread; sway and breathing are scaled by it)
+            steadyK = Shared.CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, Config.ArsenalConfig.Current.CrouchSpreadMult);
+            float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway * steadyK;   // client option ViewModelSway (feedback agent)
             float max = m.SwayMaxDeg;
             float tYaw = GameMath.Clamp(yawRate * m.SwayYaw, -max, max) * swayK;            // turning left: muzzle lags right (−yaw)
             float tPitch = GameMath.Clamp(pitchRate * m.SwayPitch, -max, max) * swayK;      // looking down: muzzle lags up
@@ -439,7 +442,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             float bobK = Config.ArsenalClientConfig.Current.ViewModelBob * Lerp(1f, m.BobAds, adsE) * bobAmp *   // client option ViewModelBob (feedback agent)
                         (sprintW > 0.5f ? Lerp(1f, m.BobSprintMult, sw) : 1f);
             float bs = (float)Math.Sin(bobPhase), b2 = (float)Math.Sin(2 * bobPhase);
-            float breathK = Lerp(1f, m.BreathAds, adsE) * Config.ArsenalClientConfig.Current.ViewModelSway;   // client option (feedback agent)
+            float breathK = Lerp(1f, m.BreathAds, adsE) * Config.ArsenalClientConfig.Current.ViewModelSway * steadyK;   // client option (feedback agent)
             float br = (float)Math.Sin(breathT * GameMath.TWOPI * m.BreathFreq), br2 = (float)Math.Sin(breathT * GameMath.TWOPI * m.BreathFreq + 0.6);
             float mpx = swayX + bs * m.BobX * bobK;
             float mpy = swayY + b2 * m.BobY * 0.5f * bobK - Math.Abs(bs) * m.BobY * 0.5f * bobK + br * m.BreathY * breathK + land;

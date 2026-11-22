@@ -126,7 +126,7 @@ namespace ModernArsenal.Explosives
                     && !HasLineOfSight(world, origin, new Vec3d(mid.X, box.Y1 + 0.1, mid.Z))) return;
 
                 float falloff = 1f - (float)(dist / radius);   // linear: 1 at the blast, 0 at the edge
-                float dmg = centerDamage * falloff * (e is EntityPlayer ? ArsenalConfig.Current.PlayerDamageMult : 1f);
+                float dmg = centerDamage * falloff * (e is EntityPlayer ? ArsenalConfig.Current.PlayerDamageMult : 1f) * Shared.BossRules.Mult(e);   // v06-smallwins: BossDamageMult
                 if (dmg < 0.05f) return;
 
                 var src = new DamageSource

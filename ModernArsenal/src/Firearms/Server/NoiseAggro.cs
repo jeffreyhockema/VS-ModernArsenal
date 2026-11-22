@@ -25,27 +25,21 @@ namespace ModernArsenal.Firearms.Server
             return stats.NoiseRadius;
         }
 
-        public static void Alert(IWorldAccessor world, EntityAgent shooter, Vec3d origin, float radius)
+        /// <summary>v06-smallwins: <paramref name="seek"/> = hostile creatures turn towards the shooter (NoiseAttractsMobs), <paramref name="flee"/> = prey flees (NoiseScaresAnimals).</summary>
+        public static void Alert(IWorldAccessor world, EntityAgent shooter, Vec3d origin, float radius, bool seek = true, bool flee = false)
         {
             if (shooter == null || radius < 1f) return;
             Entity[] around = world.GetEntitiesAround(origin, radius, radius * 0.5f,
                 e => e is EntityAgent && e.Alive && !(e is EntityPlayer) && e.EntityId != shooter.EntityId);
 
+            int handled = 0;
             foreach (Entity e in around)
             {
+                if (++handled > NoiseScare.MaxPerSweep) break;
                 // Foreign AI tasks run here: one bad creature must not abort the shot (a throw would disconnect the shooter).
                 try
                 {
-                    AiTaskManager tm = e.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;
-                    if (tm == null) continue;
-                    foreach (AiTaskSeekEntity seek in tm.GetTasks<AiTaskSeekEntity>())
-                    {
-                        if (seek.IsTargetableEntity(shooter, radius))
-                        {
-                            e.Notify("seekEntity", shooter);
-                            break;
-                        }
-                    }
+                    NoiseScare.React(world, e, shooter, radius, seek, flee);   // v06-smallwins: hostile -> seek (as before), prey -> flee
                 }
                 catch (Exception ex)
                 {

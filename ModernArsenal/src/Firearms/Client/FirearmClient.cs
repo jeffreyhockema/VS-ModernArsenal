@@ -636,7 +636,9 @@ namespace ModernArsenal.Firearms.Client
             bool moving = ent.Controls.TriesToMove || !ent.OnGround;
             float hip = stats.HipSpread * (moving ? props.MoveSpreadMult : 1f);
             float e = Ads.T * Ads.T * (3f - 2f * Ads.T);
-            return GameMath.Lerp(hip, stats.AdsSpread, e) + bloom;
+            // v06-smallwins: crouching steadies hip and ADS spread (not the bloom): the same CrouchAim factor the server's checks use
+            float steady = CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, ArsenalConfig.Current.CrouchSpreadMult);
+            return GameMath.Lerp(hip, stats.AdsSpread, e) * steady + bloom;
         }
 
         private void FireOne(long now)
@@ -693,7 +695,7 @@ namespace ModernArsenal.Firearms.Client
             if (props.HasProjectile)
             {
                 Fx.Backblast(eye.AddCopy(-fwd.X * 0.9, -fwd.Y * 0.9 - 0.2, -fwd.Z * 0.9), fwd);
-                (capi.World as IClientWorldAccessor)?.AddCameraShake(0.25f);
+                CameraShakeUtil.Add(capi, 0.25f);   // v06-smallwins: scaled by CameraShakeIntensity
             }
             else if (ballistic != null)
             {

@@ -39,6 +39,18 @@ namespace ModernArsenal.Config
         public float RecoilMult = 1f;
         public float SpreadMult = 1f;
         public float ReloadTimeMult = 1f;
+
+        // --- v06-smallwins ---
+        /// <summary>Prey animals (any creature with a vanilla flee behaviour that is not hostile to the shooter) within the noise radius flee from gunfire. Suppressed subsonic shots stay quiet (tiny radius).</summary>
+        public bool NoiseScaresAnimals = true;
+        /// <summary>A bullet passing within about 1.5 blocks of a creature without hitting it startles it: prey flees, hostile creatures turn towards the shooter (even when suppressed).</summary>
+        public bool NearMissStartles = true;
+        /// <summary>Crouching steadies the aim: multiplier on hip spread, ADS spread and view-model sway while sneaking on the ground (0.2..1, 1 = off). Crouch-walking keeps half the bonus.</summary>
+        public float CrouchSpreadMult = Shared.CrouchAim.DefaultMult;
+        /// <summary>Multiplier on ALL Modern Arsenal damage (guns, grenades, rockets) to boss creatures (Eidolon, ...). 1 = as normal; lower = tougher bosses.</summary>
+        public float BossDamageMult = 1f;
+        // --- end v06-smallwins ---
+
         /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 1 = current.</summary>
         public int ConfigVersion = 0;
         /// <summary>"off" = explosions never break blocks, "material" (default) = soft materials break, stone/ore/metal never (see BlastRules), "all" = vanilla rock blast of the explosive's radius.</summary>
@@ -172,6 +184,8 @@ namespace ModernArsenal.Config
             CasingRecovery = CasingRules.NormalizeMode(CasingRecovery);
             CasingRecoveryChance = CasingRules.NormalizeChance(CasingRecoveryChance);
             BallisticsMode = BallisticsModes.Normalize(BallisticsMode);
+            CrouchSpreadMult = CrouchAim.Normalize(CrouchSpreadMult);   // v06-smallwins
+            BossDamageMult = float.IsNaN(BossDamageMult) || BossDamageMult < 0f ? 1f : Math.Min(BossDamageMult, 10f);
             var fixedOv = new Dictionary<string, Dictionary<string, float>>(StringComparer.OrdinalIgnoreCase);
             if (GunOverrides != null)
             {

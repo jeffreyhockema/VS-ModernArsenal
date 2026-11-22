@@ -33,6 +33,7 @@ namespace ModernArsenal.Firearms
 
         public void StartServerSide(ICoreServerAPI sapi)
         {
+            Shared.BossRules.Load(sapi);   // v06-smallwins: config/bosses.json
             Shared.Ballistics.Load(sapi);   // config/ballistics/loads.json (both sides; singleplayer shares the table)
             server = new FirearmServer(sapi);
         }

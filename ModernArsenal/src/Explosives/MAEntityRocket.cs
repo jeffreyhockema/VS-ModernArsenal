@@ -176,7 +176,8 @@ namespace ModernArsenal.Explosives
                 IgnoreInvFrames = true
             };
             float dmg = directDamage * Config.ArsenalConfig.Current.GlobalDamageMult
-                        * (target is EntityPlayer ? Config.ArsenalConfig.Current.PlayerDamageMult : 1f);
+                        * (target is EntityPlayer ? Config.ArsenalConfig.Current.PlayerDamageMult : 1f)
+                        * Shared.BossRules.Mult(target);   // v06-smallwins: BossDamageMult
             // Offline owner: no CauseEntity, so apply the PvP rule by hand. Own rocket always hurts the owner.
             if (shooter == null && FiredByUid != null && target is EntityPlayer tp && tp.PlayerUID != FiredByUid
                 && !(Api as ICoreServerAPI).Server.Config.AllowPvP) return;

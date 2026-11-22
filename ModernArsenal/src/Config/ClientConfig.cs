@@ -84,6 +84,10 @@ namespace ModernArsenal.Config
         /// <summary>Grey overlay (60 %) with a longer, gentler fade instead of pure white.</summary>
         public bool ReducedFlash = false;
 
+        // ---- v06-smallwins
+        /// <summary>Scales every camera shake Modern Arsenal causes (rocket backblast, nearby explosions, flashbang), 0..1; 0 = off. Not gun recoil (server-controlled).</summary>
+        public float CameraShakeIntensity = 1f;
+
         // ---- gore (damage visuals; the server config can only cap these, never raise them, see docs/GORE_ARCHITECTURE.md section 7)
         /// <summary>0 = off (no blood, no wounds, no severed parts), 1 = reduced, 2 = full.</summary>
         public int GoreLevel = 2;
@@ -127,6 +131,7 @@ namespace ModernArsenal.Config
             HudOffsetY = GameMath.Clamp(HudOffsetY, -2000, 2000);
             HudScale = GameMath.Clamp(HudScale, 0.6f, 2f);
             FlashMaxOpacity = GameMath.Clamp(FlashMaxOpacity, 0.05f, 1f);
+            CameraShakeIntensity = GameMath.Clamp(CameraShakeIntensity, 0f, 1f);   // v06-smallwins
             GoreLevel = GameMath.Clamp(GoreLevel, 0, 2);
             MaxDecalsClient = GameMath.Clamp(MaxDecalsClient, 0, 2000);
             DecalLifetimeClient = GameMath.Clamp(DecalLifetimeClient, 1f, 3600f);
