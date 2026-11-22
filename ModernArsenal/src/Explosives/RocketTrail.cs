@@ -57,6 +57,7 @@ namespace ModernArsenal.Explosives
         private readonly MAEntityRocket rocket;
         private readonly SimpleParticleProperties smoke, flame, glow;
         private readonly Vec3d prev = new Vec3d(), nozzle = new Vec3d();
+        private readonly System.Random rand = new System.Random();   // v06-feedback
         private bool hasPrev;
         private double carry, speed;
 
@@ -121,15 +122,27 @@ namespace ModernArsenal.Explosives
             if (len > 1e-6)
             {
                 int n = 0;
-                double d = Spacing - carry;
-                for (; d <= len && n < MaxPuffsPerFrame; d += Spacing, n++)
+                // v06-feedback: round soft smoke (bigger puffs, wider spacing) when the soft smoke renderer is available
+                Feedback.SoftSmoke soft = Feedback.SoftSmoke.Current;
+                bool useSoft = soft != null && soft.Ready;
+                double spacing = useSoft ? 0.5 : Spacing;
+                double d = spacing - carry;
+                for (; d <= len && n < MaxPuffsPerFrame; d += spacing, n++)
                 {
                     double f = d / len;
+                    if (useSoft)
+                    {
+                        float s0 = 0.32f + (float)rand.NextDouble() * 0.12f;
+                        soft.Spawn(prev.X + sx * f + (rand.NextDouble() - 0.5) * 0.12, prev.Y + sy * f + (rand.NextDouble() - 0.5) * 0.12, prev.Z + sz * f + (rand.NextDouble() - 0.5) * 0.12,
+                            (float)(rand.NextDouble() - 0.5) * 0.3f, 0.1f + (float)rand.NextDouble() * 0.15f, (float)(rand.NextDouble() - 0.5) * 0.3f,
+                            s0, s0 * 4.2f + 0.3f, 2.2f + (float)rand.NextDouble() * 0.8f, 0xD2D2D2, 0.32f, 0.12f, 0.9f, 0.9f);
+                        continue;
+                    }
                     smoke.MinPos.Set(prev.X + sx * f - 0.1, prev.Y + sy * f - 0.1, prev.Z + sz * f - 0.1);
                     smoke.AddPos.Set(0.2, 0.2, 0.2);
                     capi.World.SpawnParticles(smoke);
                 }
-                carry = n >= MaxPuffsPerFrame ? 0 : len - (d - Spacing);
+                carry = n >= MaxPuffsPerFrame ? 0 : len - (d - spacing);
             }
 
             // motor flame + hot core on the nozzle, moving with the rocket (slightly slower: a short tongue trails the nozzle)

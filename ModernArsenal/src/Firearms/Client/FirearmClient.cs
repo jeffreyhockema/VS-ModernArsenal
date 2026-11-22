@@ -717,6 +717,7 @@ namespace ModernArsenal.Firearms.Client
                     else if (bt.BlockSel != null)
                     {
                         if (!GoreClientHooks.BlockImpact(capi, end, dirs[i], bt.BlockSel.Position, bt.BlockSel.Face, goreCls)) Fx.BlockImpact(end, dirs[i]);
+                        Fx.Shots.FarImpact(end, dirs[i], bt.BlockSel.Position, bt.BlockSel.Face, goreCls, pellets);   // v06-feedback
                     }
                 }
             }

@@ -111,6 +111,7 @@ if (-not $SkipGen) {
         Node-Step "gen: rusted guns (datagen/gen-rusted)" "gen" "tools/datagen/gen-rusted.js"
         Node-Step "gen: finishes + gun rack (datagen/gen-showcase --merge-lang)" "gen" "tools/datagen/gen-showcase.js" @("--merge-lang")
         Node-Step "gen: guide + extraSections, second pass (datagen/gen-guide)" "gen" "tools/datagen/gen-guide.js"
+        Node-Step "gen: v06 feedback handbook page (datagen/gen-v06-feedback)" "gen" "tools/datagen/gen-v06-feedback.js"
         Node-Step "gen: lang merge (datagen/merge-lang)" "gen" "tools/datagen/merge-lang.js"
     }
 }

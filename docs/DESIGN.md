@@ -422,3 +422,9 @@ Load with `api.LoadModConfig`/`StoreModConfig` on the server (create it if missi
 - Must not spam the logs. Must not crash when an asset is missing (log a warning and fall back).
 - Every JSON file must be valid JSON (VS tolerates JSON5 comments but keep it strict).
 - Historical: each agent finished by writing `docs/reports/<agent>.md` (done / deviations / open TODOs). The reports are kept as the record of why things are the way they are; index: `docs/reports/README.md`. Current checks (validators, unit tests, boot test) are in DEVELOPMENT.md.
+
+## v0.6 Shot feedback (diegetic hit / miss cues, soft smoke)
+- No new HUD. Precise hits (PreciseHits) mean a bullet that crosses a creature's oversized selection box but misses its posed model flies on; the client flight reports an entity hit only for a model hit, so a near miss draws no blood, thud, spray or hitmarker (the hitmarker is server driven).
+- Every bullet / pellet that strikes a block also shows a distance-scaled soft puff (`Feedback/ShotFeedback.FarImpact`): from 18 m, size max(caliber base, 7 mrad of distance), life 1 s up to 3 s at 200 m+, material style from ImpactFx.StyleOf; bounded by an 8 puffs / 150 ms window and a merge ring (shotgun patterns). Up to 700 m. Option `ImpactPuffs`.
+- A bullet striking a creature (arrival time, shooter only) plays a quiet flesh thud only when the gore system plays none (`BodyHitSoundVolume`, off with HitmarkerEnabled false); otherwise the existing gore hit sound / spray / DustPuff (gore Off) is the cue.
+- Soft smoke: own billboard renderer (`Feedback/SoftSmoke`, shader `masmoke`) for muzzle smoke, backblast, rocket trail, blast dust, impact dust and the gore-Off fur puff; falls back to the vanilla quads when the shader fails or `SoftSmoke` is off. Handbook page 25 "Reading your shots".

@@ -108,6 +108,14 @@ namespace ModernArsenal.Gore.Decals
             }
         }
 
+        /// <summary>v06-feedback: the particle style ("chips", "dirt", "splash"...) of a block material, with the materials.json override (for the far impact puffs).</summary>
+        public static string StyleOf(EnumBlockMaterial mat)
+        {
+            string parts = DefaultParticles(mat, out _, out _);
+            GoreBlockSurface surf = GoreMaterialTable.Current.Surface(mat);
+            return surf?.Particles ?? parts;
+        }
+
         public void BulletImpact(Vec3d hit, Vec3d dir, BlockPos pos, BlockFacing face, CaliberClass cal)
         {
             if (hit == null || dir == null || pos == null || face == null) return;
@@ -269,6 +277,21 @@ namespace ModernArsenal.Gore.Decals
 
         private void Puff(double x, double y, double z, double dx, double dy, double dz, int n, int color, int alpha, float smin, float smax, float speed)
         {
+            // v06-feedback: round soft dust instead of translucent cubes (falls through to the cubes when the soft smoke is off)
+            Feedback.SoftSmoke soft = Feedback.SoftSmoke.Current;
+            if (soft != null && soft.Ready)
+            {
+                int cnt = Math.Min(3, Math.Max(1, (n + 1) / 2));
+                for (int i = 0; i < cnt; i++)
+                {
+                    float s0 = 0.16f + 0.07f * smin + (float)rand.NextDouble() * 0.06f;
+                    float sp = speed * (0.35f + (float)rand.NextDouble() * 0.45f);
+                    soft.Spawn(x + dx * 0.05 + (rand.NextDouble() - 0.5) * 0.08, y + dy * 0.05 + (rand.NextDouble() - 0.5) * 0.08, z + dz * 0.05 + (rand.NextDouble() - 0.5) * 0.08,
+                        (float)(dx * sp + (rand.NextDouble() - 0.5) * 0.5), (float)(dy * sp + (rand.NextDouble() - 0.5) * 0.4), (float)(dz * sp + (rand.NextDouble() - 0.5) * 0.5),
+                        s0, s0 * 2.4f + 0.1f, 0.9f + (float)rand.NextDouble() * 0.6f, color & 0xFFFFFF, Math.Min(0.75f, (alpha + 40) / 255f * 0.62f), 0.1f, 2.0f, 0.8f);
+                }
+                return;
+            }
             At(puff, x + dx * 0.05, y + dy * 0.05, z + dz * 0.05, 0.05);
             Cone(puff, dx, dy, dz, speed * 0.6f, speed * 1.6f, 0.45f);
             puff.Color = (color & 0x00FFFFFF) | (Math.Min(255, alpha + 40) << 24);

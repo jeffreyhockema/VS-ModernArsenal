@@ -559,3 +559,10 @@ Singleplayer/LAN host: client and server share one process, so the static `Curre
 ```
   The recipe is valid if the `#` voxel count matches what the workpiece can hold (a single ingot gives roughly 42 voxels, **unverified**); `ingredient.quantity` consumes more ingots. Read two or three vanilla files in `recipes/smithing` (axe, hammer, chisel) for layer conventions before authoring.
 - Item JSON tool-category hint for ammo/grenades: `maxstacksize`, `creativeinventory`, `attributes` as in DESIGN §3. Item class names: `"class": "MAItemFirearm"`.
+
+## v06 feedback (shot hit / miss cues, soft smoke)
+- **There is no round particle in VS 1.22.** `EnumParticleModel.Quad` is a camera-facing square; `particlesquad.fsh` samples no texture (the `particleTex` sampler is unused) and only feathers the outer 10 % of each edge (alpha `1 - length(uvdist)*10`), so vanilla smoke is a soft-edged square too. `EnumParticleModel.Cube` is the only other model. Soft round smoke therefore needs our own renderer: `Feedback/SoftSmoke.cs` (billboard mesh, `AfterOIT`, shader `shaders/masmoke.vsh/fsh`, the same include set and uniforms as `madecal`). The round shape is made in the fragment shader (radial falloff with a lumpy outline), no texture.
+- Particle colours: `ColorUtil.ToRgba(a,r,g,b)` is `a<<24|r<<16|g<<8|b` (ARGB); mesh vertex colours use `ColorFromRgba` (r low byte).
+- Wind: `capi.World.BlockAccessor.GetWindSpeedAt(Vec3d)` (about 0..1 per axis, more in storms); `SimpleParticleProperties.WindAffected` exists but SoftSmoke samples it twice a second and relaxes puff velocity toward it.
+- Light for custom meshes: `GetLightRGBsAsInt(x,y,z)` = block light rgb (low three bytes) + sun level (top byte). The post pass brightens custom-drawn output: grey 0xB9 looked near white against the sky, so SoftSmoke darkens by 0.72.
+- Dev: `MA_FEEDBACK_TRACE=1` logs impact puffs and the pool; `=2`/`3`/`4`/`5` draw puffs as flat magenta / uv / rgb / alpha.
