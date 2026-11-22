@@ -642,6 +642,7 @@ namespace ModernArsenal.Firearms.Client
             // the ammo type decides pellets / spread / range: refresh at once when the loaded type changed since the last 250 ms refresh
             if (!props.HasProjectile && stats.Ammo.Type != GunStackUtil.EffectiveType(stack)) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
             float spread = CurrentSpread();
+            float adsW = Ads.T * Ads.T * (3f - 2f * Ads.T);   // the same ADS blend as CurrentSpread
             // realistic ballistics (FirearmClient.Ballistics.cs): the bore starts below the sight line and is tilted up by the zero
             ShotBallistics ballistic = props.HasProjectile ? null : ShotBallistics.For(props, stats);
             Vec3d aim = fwd, shotOrigin = eye;
@@ -651,7 +652,9 @@ namespace ModernArsenal.Firearms.Client
             var raw = new float[pellets * 3];
             // pointing error (hip / ADS cone) places the shell's centre line ONCE; the pellets then scatter around it by the gun's pattern
             double patternDeg = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, pellets);
-            Vec3d centre = patternDeg > 0 ? AimMath.SampleCone(aim, spread, rand) : null;
+            double pointing = spread;
+            if (patternDeg > 0) ShotPattern.Mix(adsW, spread, patternDeg, out pointing, out patternDeg);   // hip fire: wider pattern, less pointing error
+            Vec3d centre = patternDeg > 0 ? AimMath.SampleCone(aim, pointing, rand) : null;
             for (int i = 0; i < pellets; i++)
             {
                 dirs[i] = centre != null ? ShotPattern.Sample(centre, patternDeg, rand) : AimMath.SampleCone(aim, spread, rand);
