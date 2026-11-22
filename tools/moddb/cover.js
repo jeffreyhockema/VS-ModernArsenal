@@ -4,7 +4,7 @@
  *   <out>/cover-1440.png, <out>/cover-480.png (the required 480x480 ModDB logo) and <out>/banner-1920x1080.png.
  *
  *   node tools/moddb/cover.js --src <screenshot> [--shift 0] [--banner-src <screenshot>] [--out docs/cover]
- *        [--title "MODERN ARSENAL"] [--sub "VINTAGE STORY · PRE-RELEASE"] [--font C:/Windows/Fonts/impact.ttf]
+ *        [--title "MODERN ARSENAL"] [--sub "PRE-RELEASE"] [--font C:/Windows/Fonts/impact.ttf]
  *        [--subfont ...] [--sample <dir>]   (--sample: one cover per candidate font, for picking)
  *
  * Layout as the Backrooms cover (tools/shotbot/cover.py in that repo): the square is cut from the middle of the frame (moved by
