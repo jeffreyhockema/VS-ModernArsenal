@@ -40,6 +40,54 @@ const CREATURES = {
   dummy: { code: 'modernarsenal:targetdummy', chest: 1.1, head: 1.6 },
 };
 
+// v0.4 wound marks from every side (docs/reports/v04-gore.md): per creature and gun, shots from the front, the side, the back
+// and from above (the creature is turned / moved with /mashot turn|place), then four views of the marks, the server raygrid and
+// the client wound check (/mawoundsdev, client log). Plus .50 BMG head bursts.
+function goreFaceShots(add, gunsOnly) {
+  const guns = gunsOnly || ['m9', 'scarh'];
+  const bodies = {
+    boar: { code: 'game:pig-eurasian-adult-male', dist: 4, view: 1.7, top: 1.2 },
+    polarbear: { code: 'game:bear-polar-adult-male', dist: 5.5, view: 3.2, top: 2.1 },
+    dummy: { code: 'modernarsenal:targetdummy', dist: 4, view: 1.8, top: 1.2 },
+  };
+  for (const [bn, b] of Object.entries(bodies)) for (const g of guns) {
+    const n = `faces_${bn}_${g}`, aimEntity = b.code;
+    const shot = (suffix, cmds, extra = {}) => add(Object.assign({ name: n + '_' + suffix, scene: 'wall', gun: g, ammo: -1, aimAt: 'chest', aimEntity, cmds, waitMs: 700, fire: 1, afterMs: [250] }, extra));
+    shot('front', ['gore clear', `spawn ${b.code} ${b.dist} inert`], { waitMs: 1200 });
+    shot('side', ['turn 90']);
+    shot('back', ['turn 90']);
+    shot('top', ['turn 90', `place ${bn === 'polarbear' ? 1.9 : 1.3}`], { aimAt: 0.45, waitMs: 900 });
+    const view = (suffix, cmds) => add({ name: n + '_view_' + suffix, scene: 'wall', gun: g, hud: false, aimAt: 0.45, aimEntity, cmds, waitMs: 900, settle: 0.5 });
+    view('front', [`place ${b.view}`, 'turn 90', '/arsenal gore raygrid 12 elements', '/mawoundsdev 16']);
+    view('side', ['turn 90']);
+    view('back', ['turn 90']);
+    view('otherside', ['turn 90']);
+    view('top', ['turn 90', `place ${b.top}`]);
+  }
+  // raygrid on the other required bodies (server log only) + the player
+  for (const [bn, code] of [['wolf', 'game:wolf-eurasian-adult-male'], ['deer', 'game:deer-whitetail-adult-male'], ['drifter', 'game:drifter-normal']]) {
+    add({ name: `faces_diag_${bn}`, scene: 'wall', gun: 'm9', hud: false, aimAt: 'chest', aimEntity: code,
+          cmds: ['gore clear', `spawn ${code} 4 inert`], waitMs: 1500, settle: 0.3 });
+    add({ name: `faces_diag_${bn}_grid`, scene: 'wall', gun: 'm9', hud: false, aimAt: 'chest', aimEntity: code, cmds: ['/arsenal gore raygrid 12 elements'], waitMs: 400, settle: 0.2 });
+  }
+  add({ name: 'faces_diag_player', scene: 'wall', gun: 'm9', hud: false, cmds: ['gore clear', '/arsenal gore raygrid 12 self'], waitMs: 400, settle: 0.2 });
+  // head hits (aimPart = the head element as the client draws it): .50 BMG / Deagle point blank burst the head (never an
+  // intact head); the 9mm never does; 7.62x51 sometimes (several boars). After each burst: a plain view of the headless body.
+  const heads = [
+    ['boar', 'game:pig-eurasian-adult-male', 'Head', 10, 'barrett'], ['polarbear', 'game:bear-polar-adult-male', 'head', 12, 'barrett'],
+    ['wolf', 'game:wolf-eurasian-adult-male', 'Head', 10, 'barrett'], ['boar', 'game:pig-eurasian-adult-male', 'Head', 2.2, 'deagle'],
+    ['boar', 'game:pig-eurasian-adult-male', 'Head', 3, 'm9'],
+    ['boar', 'game:pig-eurasian-adult-male', 'Head', 4, 'm40a3'], ['boar2', 'game:pig-eurasian-adult-male', 'Head', 4, 'm40a3'],
+    ['boar3', 'game:pig-eurasian-adult-male', 'Head', 4, 'm40a3'], ['boar4', 'game:pig-eurasian-adult-male', 'Head', 4, 'm40a3'],
+  ];
+  for (const [bn, code, part, dist, gun] of heads) {
+    const name = `burst_${bn}_${gun}`;
+    add({ name, scene: 'wall', gun, ads: gun === 'barrett', ammo: -1, aimAt: 0.5, aimPart: part, aimEntity: code,
+          cmds: ['gore clear', `spawn ${code} ${dist} inert`], waitMs: 1200, fire: 1, afterMs: gun === 'barrett' ? [120, 400] : [120, 400, 1200] });
+    add({ name: name + '_view', scene: 'wall', gun, hud: false, aimAt: 0.35, aimEntity: code, cmds: ['place 2.4', 'turn 60'], waitMs: 1200, settle: 0.3 });
+  }
+}
+
 // Damage visuals (docs/GORE_ARCHITECTURE.md 9.0). Scene 'wall': target 6 blocks ahead, chalk wall 12 blocks ahead.
 function goreShots(add, gunsOnly) {
   const AFTER = [150, 700, 2500];
@@ -178,6 +226,7 @@ function main() {
   }
 
   if (preset === 'gore') goreShots(add, only ? only.split(',') : null);
+  if (preset === 'gorefaces') goreFaceShots(add, only ? only.split(',') : null);
   const flt = process.env.SHOT_FILTER ? new RegExp(process.env.SHOT_FILTER) : null;
   if (flt) for (let i = shots.length - 1; i >= 0; i--) if (!flt.test(shots[i].name || '')) shots.splice(i, 1);
 

@@ -809,5 +809,6 @@
 	"cfg-tab-feedback": "Feedback",
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
-	"cfg-tab-access": "Accessibility"
+	"cfg-tab-access": "Accessibility",
+	"cmd-gore-raygrid-desc": "Fires a grid of test rays at the looked-at creature from 7 directions and reports how many hit its hitbox and would leave a visible wound mark (old v0.3 placement vs. now)."
 }

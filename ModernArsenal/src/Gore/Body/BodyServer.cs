@@ -142,30 +142,32 @@ namespace ModernArsenal.Gore.Body
                 // v0.4: a head never comes off as an intact piece. Only a direct, energetic head hit BURSTS it (HeadBurstRoll);
                 // anything else that struck the head (or the hitbox's "headshot" band) leaves wounds only.
                 bool headShot = headHit != null || struckHead || (struck != null && struck.IsHead);
-                if (hit.Killed && hit.WasAlive && hit.Damage >= profile.MinSeverDamage)
+                // (the head burst has its own energy rule per class / distance, so MinSeverDamage only gates limbs and gibs)
+                bool strong = hit.Damage >= profile.MinSeverDamage;
+                if (hit.Killed && hit.WasAlive)
                 {
                     if (headHit != null && !IsSevered(e, headHit) && HeadBurstRoll(profile, headDist, headPellets, mult, rand))
                     {
                         BurstHead(e, info, headHit, AvgDir(hit), profile.Class, severed, material);
                         outcome.HeadBurst = true;
                     }
-                    else if (!headShot && inRange && struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverLimbOnKill * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
-                    else if (!headShot && inRange && struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * mult))
+                    else if (strong && !headShot && inRange && struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverLimbOnKill * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
+                    else if (strong && !headShot && inRange && struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * mult))
                     {
                         FullGib(e, info, AvgDir(hit), 0.6f, severed, material);
                         outcome.Gibbed = true;
                     }
                 }
-                else if (hit.Corpse && cfg.CorpseDismemberment && e.Attributes.GetInt(GoreIds.AttrSeverCount) < cfg.MaxSeversPerCorpse
-                         && Math.Max(pelletDamage, shot?.Stats?.Damage ?? 0) >= profile.MinSeverDamage)
+                else if (hit.Corpse && cfg.CorpseDismemberment && e.Attributes.GetInt(GoreIds.AttrSeverCount) < cfg.MaxSeversPerCorpse)
                 {
+                    bool strongCorpse = Math.Max(pelletDamage, shot?.Stats?.Damage ?? 0) >= profile.MinSeverDamage;
                     if (headHit != null && !IsSevered(e, headHit) && HeadBurstRoll(profile, headDist, headPellets, mult, rand))
                     {
                         BurstHead(e, info, headHit, AvgDir(hit), profile.Class, severed, material);
                         outcome.HeadBurst = true;
                     }
-                    else if (!headShot && inRange && struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverOnCorpse * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
-                    else if (!headShot && inRange && struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * 0.5f * mult))
+                    else if (strongCorpse && !headShot && inRange && struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverOnCorpse * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
+                    else if (strongCorpse && !headShot && inRange && struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * 0.5f * mult))
                     {
                         FullGib(e, info, AvgDir(hit), 0.6f, severed, material);
                         outcome.Gibbed = true;
