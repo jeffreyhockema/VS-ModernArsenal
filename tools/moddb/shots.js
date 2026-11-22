@@ -1,0 +1,572 @@
+#!/usr/bin/env node
+/*
+ * ModDB release screenshots: AutoShot shot lists for the fixed-seed world made by make-world.ps1 (seed 421337, survival terrain).
+ *
+ *   node tools/moddb/shots.js <out.json> <shotsDir> <set>
+ *   powershell -File tools/moddb/run-shots.ps1 -ShotList <out.json>
+ *
+ * Sets (see SETS below) group shots by place and time so each run stays short. Candidates are captured per slot; the picks and their
+ * crops live in picks.json (finish.js turns them into docs/moddb/img). Positions are blocks from the world spawn (goto dx dz), yaw
+ * 0 = south (+Z), 90 = east, 180 = north, 270 = west; pitch > 0 looks down. Several sets may be joined with commas.
+ *
+ * The 0.500.0-pre.1 gallery was shot in this order (run folder: sets): r1 studio,scout2 / r2 land / r3 siteA,siteA2 (now siteC) /
+ * r4 siteB / r5 siteC / r6 siteB2 / r7 final1 / r8 gui2 / r9 final2 / r10 final3 / r11 final4 / r12 final5 / r13 final6.
+ * The sets build things in the world (walls, racks, a hut, targets) and mow grass, so a re-take on a fresh world should run them in
+ * that order, or at least run each set's own setup shot first. picks.json names the frames that were used.
+ * Known quirks: the sky at site A sometimes turns crimson / orange at 18:30-18:50 and sometimes stays blue (weather); creatures
+ * spawned 80+ blocks away never showed up on the client in these runs (aimAt found nothing), so the long-range shot uses blocks.
+ */
+'use strict';
+const fs = require('fs');
+
+const [outFile, shotsDir, setName] = process.argv.slice(2);
+const SETS = {};
+
+// The player's outfit: the first-person sleeves take the worn clothing's colour (the green spice merchant's coat), dark trousers,
+// boots and gloves for third person.
+const OUTFIT = [
+  'wear UpperBodyOver game:clothes-upperbodyover-spice-merchants-coat',
+  'wear UpperBody game:clothes-upperbody-woolen-shirt',
+  'wear LowerBody game:clothes-lowerbody-commoner-trousers',
+  'wear Foot game:clothes-foot-soldier-boots',
+  'wear Hand game:clothes-hand-heavy-leather-gloves',
+  'skin skin11',   // the seraph skins are fantasy tones; 11 is the closest to tan
+];
+// Clear sky everywhere that is loaded (the harness's own setir only changes the spawn region; setprecip -1 removes the rain clouds).
+const SKY = ['/weather setprecip -1', '/weather seti clearsky'];
+const BASE = ['/gamemode creative', 'fly off', ...SKY, ...OUTFIT];
+/** go to a spot (blocks from the spawn), hovering dy above the ground, then clear the sky of the regions loaded there */
+const go = (x, z, dy = 0) => ['fly on', `goto ${x} ${z} ${dy}`];
+
+SETS.land = () => {
+  const s = [{ name: 'setup', cmds: BASE, waitMs: 2000 }];
+  const sites = [
+    { x: -40, z: 120, dy: 0, yaws: [240, 270, 300] },
+    { x: 0, z: -200, dy: 6, yaws: [330, 0, 30] },
+    { x: 60, z: -60, dy: 3, yaws: [0, 200, 240] },
+    { x: -60, z: 30, dy: 3, yaws: [0, 200, 250] },
+  ];
+  for (const st of sites) {
+    const tag = `x${st.x}_z${st.z}`;
+    s.push({ name: `land_${tag}_load`, cmds: [...go(st.x, st.z, st.dy)], waitMs: 9000, yaw: st.yaws[0], time: '18:40', gun: 'm4a1', att: ['reddot'] });
+    s.push({ name: `land_${tag}_sky`, cmds: SKY, waitMs: 4000, yaw: st.yaws[0], time: '18:40', gun: 'm4a1', att: ['reddot'] });
+    for (const t of ['18:40', '19:20'])
+      for (const y of st.yaws) s.push({ name: `land_${tag}_${t.replace(':', '')}_h${y}`, time: t, yaw: y, pitch: -2, gun: 'm4a1', att: ['reddot'], settle: 2 });
+  }
+  return s;
+};
+
+// ---------------------------------------------------------------- site A: the grassland 200 blocks north of the spawn, facing the
+// big waterfall mesa to the south (yaw ~330 .. 0). The sky there goes crimson / orange at 18:40.
+const A = { x: 0, z: -200 };
+
+SETS.siteA = () => {
+  const s = [{ name: 'a_setup', cmds: BASE, waitMs: 1500 }];
+  const W = { gun: 'm4a1', att: ['reddot'] };
+  // ---- hero + first-person hero (hover 6 blocks up: a rise over the grass)
+  s.push({ name: 'a_load', cmds: [...go(A.x, A.z, 6)], waitMs: 9000, yaw: 330, time: '18:40', ...W });
+  s.push({ name: 'a_sky', cmds: SKY, waitMs: 3000, yaw: 330, time: '18:40', ...W });
+  for (const [gun, att] of [['m4a1', ['reddot']], ['scarh', ['acog']], ['m4a1', []], ['ak47', []]])
+    for (const t of ['18:30', '18:45'])
+      for (const y of [320, 335, 350])
+        s.push({ name: `hero_${gun}${att.length ? '_' + att[0] : ''}_${t.replace(':', '')}_h${y}`, time: t, yaw: y, pitch: -3, gun, att, settle: 1.5 });
+  // ---- third person, over the shoulder towards the mesa (on the ground, no hover)
+  s.push({ name: 'a_ground', cmds: ['fly off', `goto ${A.x} ${A.z} 0`], waitMs: 4000, time: '18:40', yaw: 335, ...W });
+  for (const cam of ['tp', 'tpside', 'tpfront'])
+    for (const pose of ['aim', 'hold'])
+      s.push({ name: `tp_${cam}_${pose}`, cam, tpPose: pose, time: '18:40', yaw: 335, pitch: -2, gun: 'm4a1', att: ['reddot'], settle: 1.5 });
+  s.push({ name: 'tp_scar_tp_aim', cam: 'tp', tpPose: 'aim', time: '18:40', yaw: 320, pitch: -4, gun: 'scarh', att: ['acog'], camo: 'desert', settle: 1.5 });
+  // ---- long range: M40A3 scope on a deer 150-250 m out (spawned at eye height, it drops to the ground), zero indicator in the HUD
+  s.push({ name: 'a_hover', cmds: [...go(A.x, A.z, 6)], waitMs: 3000, yaw: 345, time: '17:30', gun: 'm40a3' });
+  for (const d of [150, 220])
+    for (const hud of [true, false])
+      s.push({
+        name: `lr_m40a3_${d}_${hud ? 'hud' : 'nohud'}`, time: '17:30', yaw: 345, gun: 'm40a3', ads: true, hud,
+        cmds: hud ? ['gore clear', `spawn game:deer-elk-adult-male ${d} inert`, 'zero 200'] : ['zero 200'], waitMs: hud ? 6000 : 500,
+        aimAt: 'chest', aimEntity: 'game:deer-*', settle: 2,
+      });
+  s.push({ name: 'lr_barrett_220', time: '17:30', yaw: 345, gun: 'barrett', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimAt: 'chest', aimEntity: 'game:deer-*', settle: 2, post: ['gore clear'] });
+  // ---- tracers at dusk: M249 (red) and AK-47 API-T (green), full auto towards the mesa
+  for (const [gun, t] of [['m249', '19:40'], ['m249', '20:05'], ['ak47', '19:55']])
+    s.push({ name: `tr_${gun}_${t.replace(':', '')}`, time: t, yaw: 340, pitch: -2, gun, ammoType: 'inc', hud: false, autoMs: 1300, autoEveryMs: 60, settle: 1.2 });
+  return s;
+};
+
+// ---------------------------------------------------------------- site C: the grassland next to site A, mown (the tall grass hid
+// everything in first person). Look south, yaw 0: ahead = +Z; fill / blast offsets are world axes from the player's block.
+SETS.siteC = () => {
+  const s = [{ name: 'k_setup', cmds: [...BASE, 'fly off', `goto ${A.x + 12} ${A.z - 14} 0`], waitMs: 9000, yaw: 0, time: '17:45' }];
+  s.push({ name: 'k_mow', cmds: ['fill air -16 0 -10 16 2 30'], waitMs: 2500, yaw: 0, time: '17:45' });
+  const clear = 'fill air -4 0 2 4 5 18';
+  // ---- penetration: a .50 BMG through an oak plank wall (5 ahead) into the target dummy (7 ahead), then views of both
+  s.push({
+    name: 'pen_bmg', time: '17:45', yaw: 0, gun: 'barrett', hud: false,
+    cmds: ['gore clear', clear, 'fill game:planks-oak-ud -1 0 5 1 2 5', 'spawn modernarsenal:targetdummy 7 inert'], waitMs: 1500,
+    aim: [5, 1.25], fire: 2, fireGap: 40, afterMs: [60, 900],
+  });
+  for (const [n, dx, dz, yaw, pitch] of [['dummy34', 2, 5.2, 312, 14], ['behind', 2.5, 8.5, 225, 12], ['front34', 2.5, 2.5, 320, 8], ['dummyclose', 1.3, 5.6, 300, 18]])
+    s.push({ name: `pen_bmg_${n}`, cmds: [`/tp ~${dx} ~0 ~${dz}`], waitMs: 700, yaw, pitch, settle: 0.5, hud: false, post: [`/tp ~${-dx} ~0 ~${-dz}`] });
+  // 5.56 through a leaded glass pane into the dummy
+  s.push({
+    name: 'pen_glass', time: '17:45', yaw: 0, gun: 'm4a1', hud: false,
+    cmds: ['gore clear', clear, 'fill game:glasspane-leaded-aged-ew -1 0 4 1 2 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500,
+    aim: [4, 1.25], fire: 3, fireGap: 14, afterMs: [60, 900],
+  });
+  s.push({ name: 'pen_glass_34', cmds: ['/tp ~2 ~0 ~2.2'], waitMs: 700, yaw: 325, pitch: 10, settle: 0.5, hud: false, post: ['/tp ~-2 ~0 ~-2.2'] });
+  s.push({ name: 'pen_glass_dummy', cmds: ['/tp ~1.6 ~0 ~4.6'], waitMs: 700, yaw: 300, pitch: 16, settle: 0.5, hud: false, post: ['/tp ~-1.6 ~0 ~-4.6'] });
+  // ---- shotgun: 00 buck pattern on a birch plank wall 6 ahead, close view, and muzzle flashes at dusk
+  s.push({
+    name: 'sg_pattern', time: '17:45', yaw: 0, gun: 'r870', hud: false,
+    cmds: ['gore clear', clear, 'fill game:planks-birch-ud -2 0 6 2 3 6'], waitMs: 1200, aim: [6, 1.5], fire: 1, afterMs: [80, 900],
+  });
+  s.push({ name: 'sg_pattern_close', cmds: ['/tp ~0 ~0 ~3.3'], waitMs: 600, yaw: 0, pitch: 5, gun: 'r870', settle: 0.5, hud: false, post: ['/tp ~0 ~0 ~-3.3'] });
+  for (const t of ['19:20', '19:50'])
+    s.push({ name: `sg_fire_${t.replace(':', '')}`, time: t, yaw: 15, pitch: -2, gun: 'r870', hud: false, cmds: [clear], waitMs: 600, fire: 3, fireGap: 1 });
+  s.push({ name: 'sg_fire_spas', time: '19:20', yaw: 15, pitch: -2, gun: 'spas12', hud: false, fire: 3, fireGap: 1 });
+  // ---- RPG: a small plank shed 14 ahead, then the bare soil 10 ahead
+  const shed = ['fill game:planks-oak-ud -2 0 13 2 3 16', 'fill air -1 0 14 1 2 15', 'fill game:planks-oak-ud -2 4 13 2 4 16'];
+  s.push({ name: 'bl_shed_before', time: '17:45', yaw: 0, pitch: 2, gun: 'rpg7', hud: false, cmds: [clear, ...shed], waitMs: 1500 });
+  s.push({ name: 'bl_shed_rpg', time: '17:45', yaw: 0, gun: 'rpg7', hud: false, aim: [14, 1.5], fire: 1, afterMs: [150, 250, 350, 500, 700, 1000] });
+  s.push({ name: 'bl_ground_rpg', time: '17:45', yaw: 20, pitch: 10, gun: 'rpg7', hud: false, waitMs: 500, fire: 1, afterMs: [150, 250, 350, 500, 700] });
+  // ---- gore: one wolf, one 5.56 round, on the mown grass
+  s.push({
+    name: 'gore_wolf', time: '17:45', yaw: 340, gun: 'm4a1', hud: false,
+    cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 5 inert'], waitMs: 1500, aimAt: 'chest', aimEntity: 'game:wolf-*', fire: 1, afterMs: [150, 600, 1500, 3000],
+  });
+  s.push({ name: 'gore_wolf_turn', time: '17:45', yaw: 340, gun: 'm4a1', hud: false, cmds: ['turn 60'], waitMs: 900, aimAt: 'chest', aimEntity: 'game:wolf-*', post: ['gore clear'] });
+  // ---- third person (telephoto), shouldered rifle in the evening light
+  for (const [cam, yaw] of [['tp', 335], ['tpside', 335], ['tpfront', 335], ['tpside', 250]])
+    for (const fov of [40, 55])
+      s.push({ name: `tp_${cam}_${yaw}_f${fov}`, cam, tpPose: 'aim', fov, time: '18:35', yaw, pitch: -2, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, settle: 1.5 });
+  s.push({ name: 'tp_m4_tpside', cam: 'tpside', tpPose: 'aim', fov: 45, time: '18:35', yaw: 335, pitch: -2, gun: 'm4a1', att: ['reddot', 'foregrip'], hud: false, settle: 1.5 });
+  // ---- tracers at dusk, seen from the side / behind (the streak crosses the frame)
+  for (const [gun, cam] of [['m249', 'tpside'], ['m249', 'tp'], ['ak47', 'tpside']])
+    s.push({ name: `tr_${gun}_${cam}`, cam, tpPose: 'aim', fov: 55, time: '20:15', yaw: 335, pitch: -4, gun, ammoType: 'inc', hud: false, autoMs: 1400, autoEveryMs: 70, settle: 1.2 });
+  s.push({ name: 'tr_m249_fp', time: '20:15', yaw: 335, pitch: -6, gun: 'm249', ammoType: 'inc', hud: false, autoMs: 1400, autoEveryMs: 70, settle: 1.2 });
+  // ---- long range: a deer 130 / 190 m out over the grass; M40A3 scope (HUD on: the scope overlay and the zero by the ammo counter)
+  for (const d of [130, 190]) {
+    s.push({ name: `lr_spawn_${d}`, cmds: ['fly off', `goto ${A.x} ${A.z} 0`, 'gore clear'], waitMs: 3000, time: '17:30', yaw: 330, gun: 'm40a3' });
+    s.push({ name: `lr_spawn2_${d}`, cmds: [`spawn game:deer-elk-adult-male ${d} inert`], waitMs: 5000, time: '17:30', yaw: 330, gun: 'm40a3' });
+    s.push({
+      name: `lr_m40a3_${d}`, cmds: [...go(A.x, A.z, 12), 'zero 200'], waitMs: 3000, time: '17:30', gun: 'm40a3', ads: true, hud: true,
+      aimAt: 'chest', aimEntity: 'game:deer-*', aimRange: 300, settle: 2,
+    });
+    s.push({ name: `lr_barrett_${d}`, time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimAt: 'chest', aimEntity: 'game:deer-*', aimRange: 300, settle: 2 });
+  }
+  return s;
+};
+
+// ---------------------------------------------------------------- site B: the meadow at the foot of the mesa's north-east face
+// (120 blocks south of the spawn), golden haze behind the cliffs at 18:40 when looking west (yaw 240 .. 300)
+const B = { x: -40, z: 120 };
+
+SETS.siteB = () => {
+  const s = [{ name: 'c_setup', cmds: [...BASE, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '18:40' }];
+  // mow the tall grass round the player (it hides the gun and the hands in first person)
+  s.push({ name: 'c_mow', cmds: ['fill air -9 0 -9 9 1 9'], waitMs: 1500, yaw: 255, time: '18:40' });
+  s.push({ name: 'c_sky', cmds: SKY, waitMs: 2500, yaw: 255, time: '18:40' });
+  // ---- first-person clips against the golden cliffs
+  s.push({ name: 'gren_pin', time: '18:40', yaw: 255, pitch: -4, item: 'modernarsenal:grenade-frag', hud: false, clip: 'grenade-cook', clipSeconds: 0.8, clipT: [0.3, 0.32, 0.34, 0.38] });
+  s.push({ name: 'gren_pin_flash', time: '18:40', yaw: 255, pitch: -4, item: 'modernarsenal:grenade-flash', hud: false, clip: 'grenade-cook', clipSeconds: 0.8, clipT: [0.32] });
+  s.push({ name: 'rpg_rl', time: '18:40', yaw: 255, pitch: -4, gun: 'rpg7', ammo: 0, hud: false, clip: 'reloadEmpty', clipSeconds: 3.2, clipT: [0.38, 0.41, 0.44, 0.47, 0.5] });
+  for (const [gun, att] of [['m4a1', ['reddot']], ['scarh', ['acog']], ['ak47', []]])
+    for (const y of [245, 270])
+      s.push({ name: `fp_${gun}_h${y}`, time: '18:40', yaw: y, pitch: -3, gun, att, hud: false, settle: 1.2 });
+  // ---- ammunition lineup on a walnut plank floor, seen from above (north of the player, yaw 180)
+  const rows = [
+    ['ammo-9mm', 'ammo-45acp', 'ammo-50ae', 'ammo-556', 'ammo-762x39'],
+    ['ammo-556-ap', 'ammo-556-hp', 'ammo-556-inc', 'ammo-762x51-match', 'ammo-762x39-inc'],
+    ['ammo-12ga', 'ammo-12ga-slug', 'ammo-12ga-inc', 'ammo-50bmg', 'ammo-rocket'],
+    ['casing-556', 'casing-556-worn', 'primer-smallrifle', 'hull-12ga', 'casing-50bmg'],
+  ];
+  const drops = [];
+  rows.forEach((r, ri) => r.forEach((c, ci) => drops.push(`dropat ${c} ${((ci - 2) * 0.62).toFixed(2)} 0.05 ${(-1.5 - ri * 0.72).toFixed(2)}`)));
+  s.push({
+    name: 'ammo_floor', time: '17:30', yaw: 180, pitch: 52, hud: false,
+    cmds: ['clear', 'fill game:planks-walnut-ud -3 -1 -5 3 -1 -1', 'fill air -3 0 -5 3 2 -1', ...drops], waitMs: 2500, hotbar: [], settle: 1.5,
+  });
+  s.push({ name: 'ammo_floor_low', time: '17:30', yaw: 180, pitch: 38, hud: false, cmds: ['/tp ~0 ~-0.4 ~0.4'], waitMs: 600, settle: 0.8, post: ['clear', '/tp ~0 ~0.4 ~-0.4'] });
+  // ---- gun racks with camo finishes on a walnut wall 4 blocks north, with a short side wall
+  const racks = [
+    [-3, 1, ['m4a1@woodland', 'scarh@desert', 'ak47']],
+    [-1, 1, ['m40a3@arctic', 'm249@urban', 'r870@moss']],
+    [1, 1, ['ump45@cerakote', 'mp5', 'spas12@woodland']],
+    [3, 1, ['barrett@desert', 'ak47@rustred', 'm4a1@gilded']],
+    [0, 2, ['deagle@gilded', 'm1911@rustred', 'm9@cerakote', 'm1911']],
+  ];
+  s.push({
+    name: 'racks_wide', time: '17:30', yaw: 180, pitch: -2, hud: false, hotbar: [],
+    cmds: ['/tp ~0 ~0 ~8', 'fill game:planks-walnut-ud -6 0 -4 6 3 -4', 'fill game:planks-walnut-ud -6 0 -3 -6 3 0', 'fill air -5 0 -3 5 3 0',
+      ...racks.map(([dx, dy, g]) => `rack ${dx} ${dy} -3 north ${g.join(' ')}`), '/tp ~0 ~0 ~1.5'],
+    waitMs: 3000, settle: 1.5,
+  });
+  s.push({ name: 'racks_close', time: '17:30', yaw: 200, pitch: 4, hud: false, cmds: ['/tp ~0.8 ~0 ~-1.6'], waitMs: 800, settle: 1.0 });
+  s.push({ name: 'racks_close2', time: '17:30', yaw: 160, pitch: 4, hud: false, cmds: ['/tp ~-2.2 ~0 ~0'], waitMs: 800, settle: 1.0 });
+  s.push({ name: 'racks_held', time: '17:30', yaw: 190, pitch: 6, gun: 'ak47', camo: 'woodland', hud: false, cmds: ['/tp ~1.4 ~0 ~1'], waitMs: 800, settle: 1.0 });
+  // ---- night pistol, lit by its own muzzle flash, back on the meadow
+  s.push({ name: 'night_go', cmds: [`goto ${B.x} ${B.z} 0`], waitMs: 2500, time: '22:45', yaw: 255, gun: 'm1911', hud: false });
+  for (const gun of ['m1911', 'deagle', 'm9'])
+    s.push({ name: `night_${gun}`, time: '22:45', yaw: 255, pitch: -3, gun, hud: false, fire: 3, fireGap: 1, settle: 1.2 });
+  s.push({ name: 'night_m4_fire', time: '22:45', yaw: 255, pitch: -3, gun: 'm4a1', att: ['reddot'], hud: false, fire: 3, fireGap: 1, settle: 1.2 });
+  return s;
+};
+
+// ---------------------------------------------------------------- site B, second pass: ammunition on a plank table, gun racks in
+// the sun, GUI shots over the golden meadow, the night pistol after the twilight has gone
+SETS.siteB2 = () => {
+  const s = [{ name: 'e_setup', cmds: [...BASE, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '17:40' }];
+  s.push({ name: 'e_mow', cmds: ['fill air -9 0 -9 9 1 9', ...SKY], waitMs: 1500, yaw: 255, time: '17:40' });
+  // ---- ammunition: a 7 x 3 walnut table north of the player, the loads in rows, seen close (telephoto)
+  const rows = [
+    ['ammo-9mm', 'ammo-45acp', 'ammo-50ae', 'ammo-556', 'ammo-762x39', 'ammo-762x51'],
+    ['ammo-556-ap', 'ammo-556-hp', 'ammo-556-inc', 'ammo-762x51-match', 'ammo-762x39-inc', 'ammo-50bmg'],
+    ['ammo-12ga', 'ammo-12ga-slug', 'ammo-12ga-inc', 'ammo-12ga-buck4', 'casing-556', 'primer-smallrifle'],
+  ];
+  const drops = [];
+  rows.forEach((r, ri) => r.forEach((c, ci) => drops.push(`dropat ${c} ${((ci - 2.5) * 0.46).toFixed(2)} 1.05 ${(-1.25 - ri * 0.55).toFixed(2)}`)));
+  s.push({
+    name: 'ammo_table', time: '17:40', yaw: 180, pitch: 40, fov: 42, hud: false, hotbar: [],
+    cmds: ['clear', 'fill game:planks-walnut-ud -3 0 -3 3 0 -1', ...drops], waitMs: 3000, settle: 1.5,
+  });
+  s.push({ name: 'ammo_table_b', time: '17:40', yaw: 180, pitch: 32, fov: 36, hud: false, settle: 1.0 });
+  s.push({ name: 'ammo_table_c', time: '17:40', yaw: 200, pitch: 36, fov: 40, hud: false, cmds: ['/tp ~0.9 ~0 ~0.2'], waitMs: 600, settle: 1.0, post: ['/tp ~-0.9 ~0 ~-0.2', 'clear', 'fill air -3 0 -3 3 0 -1'] });
+  // ---- gun racks: a birch wall 3 north, three racks and a pistol rack, lit by the low sun from the west
+  const racks = [
+    [-2, 1, ['m4a1@woodland', 'scarh@desert', 'ak47']],
+    [0, 1, ['m40a3@arctic', 'm249@urban', 'r870@moss']],
+    [2, 1, ['ump45@cerakote', 'barrett@desert', 'm4a1@gilded']],
+    [0, 2, ['deagle@gilded', 'm1911@rustred', 'm9@cerakote', 'm1911']],
+  ];
+  s.push({
+    name: 'racks2', time: '16:30', yaw: 180, pitch: 2, fov: 60, hud: false,
+    cmds: ['fill air -6 0 -6 6 4 -1', 'fill game:planks-birch-ud -5 0 -4 5 3 -4', ...racks.map(([dx, dy, g]) => `rack ${dx} ${dy} -3 north ${g.join(' ')}`), '/tp ~0 ~0 ~0.4'],
+    waitMs: 3000, settle: 1.5,
+  });
+  s.push({ name: 'racks2_34', time: '16:30', yaw: 205, pitch: 4, fov: 55, hud: false, cmds: ['/tp ~1.6 ~0 ~0'], waitMs: 700, settle: 1.0 });
+  s.push({ name: 'racks2_close', time: '16:30', yaw: 180, pitch: 6, fov: 45, hud: false, cmds: ['/tp ~-1.6 ~0 ~0.6'], waitMs: 700, settle: 1.0, post: ['/tp ~0 ~0 ~-1'] });
+  // ---- GUI shots over the meadow (HUD on): bench, restoration, handloading grid, ballistics handbook page
+  s.push({ name: 'gui_bench', time: '17:40', yaw: 255, pitch: 25, hud: true, hotbar: ['m4a1', 'ak47', 'modernarsenal:attachment-acog', 'modernarsenal:attachment-suppressor', 'modernarsenal:gunkit'],
+    cmds: ['bench 1 0 0 east scarh@desert+acog,suppressor,foregrip,extmag gunkit'], waitMs: 1500, ui: 'bench', settle: 1.5 });
+  s.push({ name: 'gui_restore', time: '17:40', yaw: 255, pitch: 25, hud: true, hotbar: [],
+    cmds: ['bench 1 0 0 east rusted:ak47 gunkit rustedpart-mechanism rustedpart-barrel game:fat*4'], waitMs: 1500, ui: 'bench', settle: 1.5, post: ['placeblock air 1 0 0'] });
+  s.push({
+    name: 'gui_handloading', time: '17:40', yaw: 255, pitch: 10, hud: true,
+    cmds: ['/gamemode survival',
+      'grid modernarsenal:casing-556*20 modernarsenal:primer-smallrifle*19 modernarsenal:reloadingpress game:blastingpowder*5 game:metalbit-lead*4 modernarsenal:bulletmould game:metalbit-copper*3 - -',
+      'hotbar - modernarsenal:casing-556 modernarsenal:casing-556-worn modernarsenal:casing-762x51 modernarsenal:casing-9mm modernarsenal:hull-12ga modernarsenal:primer-smallrifle modernarsenal:ammo-556 modernarsenal:ammo-556-match game:blastingpowder',
+      'stack modernarsenal:casing-556 48 1', 'stack modernarsenal:casing-556-worn 21 2', 'stack modernarsenal:casing-762x51 32 3', 'stack modernarsenal:casing-9mm 57 4',
+      'stack modernarsenal:hull-12ga 14 5', 'stack modernarsenal:primer-smallrifle 64 6', 'stack modernarsenal:ammo-556 19 7 1', 'stack modernarsenal:ammo-556-match 30 8', 'stack game:blastingpowder 16 9'],
+    waitMs: 1500, ui: 'inventory', settle: 1.5,
+    post: ['grid - - - - - - - - -', '/gamemode creative', 'hotbar'],
+  });
+  s.push({ name: 'gui_handbook', time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-ballistics', settle: 1.5 });
+  // ---- night pistol (00:30: the twilight glow is gone)
+  for (const gun of ['m1911', 'deagle'])
+    s.push({ name: `night2_${gun}`, time: '00:30', yaw: 255, pitch: -3, gun, hud: false, fire: 3, fireGap: 1, settle: 1.5 });
+  s.push({ name: 'night2_m1911_h120', time: '00:30', yaw: 120, pitch: -3, gun: 'm1911', hud: false, fire: 3, fireGap: 1, settle: 1.5 });
+  return s;
+};
+
+// ---------------------------------------------------------------- final pass at site A (outfit as in OUTFIT): hero / cover, third
+// person (tpDist now honoured), dusk tracers from the side, long range on a steel target and a deer, penetration with a burst,
+// the wolf up close, the ammunition table and the racks close up
+const D = { x: A.x - 24, z: A.z - 22 };   // a fresh patch of grassland west of site C (mown before use)
+const TP_OUTFITS = {
+  coat: [],
+  herder: ['wear UpperBodyOver game:clothes-upperbodyover-emeraldreindeerherder'],
+  hunter: ['wear UpperBodyOver game:clothes-upperbodyover-arctichunter'],
+};
+SETS.final1 = () => {
+  const s = [{ name: 'f_setup', cmds: [...BASE, ...go(A.x, A.z, 6)], waitMs: 9000, yaw: 330, time: '18:35', gun: 'm4a1', att: ['reddot'] }];
+  s.push({ name: 'f_sky', cmds: SKY, waitMs: 2500, yaw: 330, time: '18:35', gun: 'm4a1', att: ['reddot'] });
+  // ---- hero, first-person hero and cover candidates (the sky there turns from blue to crimson over the minutes; several takes)
+  for (const t of ['18:30', '18:40', '18:50'])
+    for (const [gun, att, camo] of [['m4a1', ['reddot'], '-'], ['scarh', ['acog'], 'desert'], ['ak47', [], '-']])
+      for (const [y, p] of [[320, -3], [335, -3], [328, -9]])
+        s.push({ name: `h_${gun}_${t.replace(':', '')}_h${y}_p${-p}`, time: t, yaw: y, pitch: p, gun, att, camo, hud: false, settle: 1.2 });
+  // ---- ground work on the fresh patch: mow it first
+  s.push({ name: 'f_ground', cmds: ['fly off', `goto ${D.x} ${D.z} 0`, 'fill air -16 0 -12 16 2 24'], waitMs: 6000, yaw: 335, time: '18:40', gun: 'scarh', att: ['acog'], camo: 'desert' });
+  // ---- third person: three outfits, behind / side, close camera
+  for (const [k, cmds] of Object.entries(TP_OUTFITS))
+    for (const [cam, dist, fov] of [['tp', 2.2, 55], ['tpside', 2.6, 50]])
+      s.push({ name: `tp_${k}_${cam}`, cam, tpDist: dist, fov, tpPose: 'aim', time: '18:40', yaw: 335, pitch: -2, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, cmds, waitMs: cmds.length ? 1500 : 0, settle: 1.6 });
+  s.push({ name: 'tp_reset', cmds: [OUTFIT[0]], waitMs: 1200, yaw: 335, time: '18:40' });
+  // ---- tracers at dusk from the side, camera close
+  for (const t of ['19:45', '20:10'])
+    for (const gun of ['m249', 'ak47'])
+      s.push({ name: `tr_${gun}_${t.replace(':', '')}`, cam: 'tpside', tpDist: 3.2, fov: 60, tpPose: 'aim', time: t, yaw: 335, pitch: -5, gun, ammoType: 'inc', hud: false, autoMs: 1300, autoEveryMs: 65, settle: 1.2 });
+  // ---- penetration: an oak plank wall 4 ahead, the dummy 5.5 ahead; a burst of 5.56 through the wall; views
+  s.push({
+    name: 'pen2', time: '17:45', yaw: 0, gun: 'm4a1', hud: false,
+    cmds: ['gore clear', 'fill air -4 0 2 4 4 10', 'fill game:planks-oak-ud -1 0 4 0 2 4', 'spawn modernarsenal:targetdummy 5.5 inert -0.5'], waitMs: 1800,
+    aim: [4, 1.15], autoMs: 500, autoEveryMs: 250,
+  });
+  for (const [n, dx, dz, yaw, pitch] of [['34', 2.2, 2.6, 320, 10], ['side', 2.6, 4.8, 290, 14], ['close', 1.6, 4.9, 300, 18], ['wall', 0.6, 2.3, 350, 12]])
+    s.push({ name: `pen2_${n}`, cmds: [`/tp ~${dx} ~0 ~${dz}`], waitMs: 700, yaw, pitch, settle: 0.5, hud: false, post: [`/tp ~${-dx} ~0 ~${-dz}`] });
+  // ---- gore: the wolf at 4.5, two 5.56 rounds, then a close look
+  s.push({
+    name: 'gore2', time: '17:45', yaw: 300, gun: 'm4a1', hud: false,
+    cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 4.5 inert'], waitMs: 1500, aimAt: 'chest', aimEntity: 'game:wolf-*', fire: 2, fireGap: 20, afterMs: [300, 1500],
+  });
+  s.push({ name: 'gore2_close', time: '17:45', yaw: 300, gun: 'm4a1', hud: false, cmds: ['place 2.6 0'], waitMs: 900, aimAt: 'chest', aimEntity: 'game:wolf-*', settle: 0.6 });
+  s.push({ name: 'gore2_turn', time: '17:45', yaw: 300, gun: 'm4a1', hud: false, cmds: ['turn 50'], waitMs: 900, aimAt: 'chest', aimEntity: 'game:wolf-*', settle: 0.6, post: ['gore clear'] });
+  // ---- long range: a steel target 200 ahead and a deer 110 ahead on the ground, seen from 10 above through the M40A3 scope
+  s.push({ name: 'lr_place', time: '17:30', yaw: 0, gun: 'm40a3', hud: false, cmds: ['gore clear', 'placeground modernarsenal:steeltarget-north 0 200 0', 'placeground modernarsenal:steeltarget-north 0 200 1'], waitMs: 2500 });
+  s.push({ name: 'lr_steel', time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: [...go(D.x, D.z, 10), 'zero 200'], waitMs: 4000, aimMark: 0, settle: 2 });
+  s.push({ name: 'lr_steel_barrett', time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimMark: 0, settle: 2 });
+  s.push({ name: 'lr_deer_spawn', time: '17:30', yaw: 0, gun: 'm40a3', hud: false, cmds: ['groundspawn game:deer-elk-adult-male -6 110 inert 200'], waitMs: 3000 });
+  s.push({ name: 'lr_deer', time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: ['zero 100'], waitMs: 800, aimMark: 0, settle: 2 });
+  s.push({ name: 'lr_deer_nohud_hip', time: '17:30', gun: 'm40a3', hud: false, waitMs: 300, aimMark: 0, settle: 1 });
+  // ---- the ammunition table again, looked at from a better height, and the racks close up, built on the patch
+  const rows = [
+    ['ammo-9mm', 'ammo-45acp', 'ammo-50ae', 'ammo-556', 'ammo-762x39', 'ammo-762x51'],
+    ['ammo-556-ap', 'ammo-556-hp', 'ammo-556-inc', 'ammo-762x51-match', 'ammo-762x39-inc', 'ammo-50bmg'],
+    ['ammo-12ga', 'ammo-12ga-slug', 'ammo-12ga-inc', 'ammo-12ga-buck4', 'casing-556', 'primer-smallrifle'],
+  ];
+  const drops = [];
+  rows.forEach((r, ri) => r.forEach((c, ci) => drops.push(`dropat ${c} ${((ci - 2.5) * 0.46).toFixed(2)} 1.05 ${(1.6 + ri * 0.55).toFixed(2)}`)));
+  s.push({
+    name: 'ammo2', time: '17:40', yaw: 0, pitch: 24, fov: 36, hud: false, hotbar: [],
+    cmds: ['fly off', `goto ${D.x} ${D.z} 0`, 'clear', 'fill game:planks-walnut-ud -3 0 1 3 0 3', ...drops], waitMs: 3500, settle: 1.5,
+  });
+  s.push({ name: 'ammo2_b', time: '17:40', yaw: 0, pitch: 30, fov: 30, hud: false, settle: 1.0 });
+  s.push({ name: 'ammo2_c', time: '17:40', yaw: 20, pitch: 26, fov: 34, hud: false, cmds: ['/tp ~-0.9 ~0 ~0'], waitMs: 600, settle: 1.0, post: ['/tp ~0.9 ~0 ~0', 'clear', 'fill air -3 0 1 3 0 3'] });
+  const racks = [
+    [-2, 1, ['m4a1@woodland', 'scarh@desert', 'ak47']],
+    [0, 1, ['m40a3@arctic', 'm249@urban', 'r870@moss']],
+    [2, 1, ['ump45@cerakote', 'barrett@desert', 'm4a1@gilded']],
+    [0, 2, ['deagle@gilded', 'm1911@rustred', 'm9@cerakote', 'm1911']],
+  ];
+  s.push({
+    name: 'racks3', time: '16:30', yaw: 0, pitch: 3, fov: 50, hud: false,
+    cmds: ['fill air -6 0 1 6 4 6', 'fill game:planks-birch-ud -5 0 4 5 3 4', ...racks.map(([dx, dy, g]) => `rack ${dx} ${dy} 3 south ${g.join(' ')}`)],
+    waitMs: 3000, settle: 1.5,
+  });
+  s.push({ name: 'racks3_mid', time: '16:30', yaw: 0, pitch: 4, fov: 32, hud: false, settle: 1.0 });
+  s.push({ name: 'racks3_34', time: '16:30', yaw: 340, pitch: 4, fov: 38, hud: false, cmds: ['/tp ~1.3 ~0 ~0.6'], waitMs: 700, settle: 1.0 });
+  s.push({ name: 'racks3_held', time: '16:30', yaw: 350, pitch: 6, fov: 50, gun: 'ak47', camo: 'woodland', hud: false, settle: 1.0 });
+  return s;
+};
+
+// ---------------------------------------------------------------- GUI, second pass at site B: the handloading grid with full bags,
+// the ballistics page scrolled to the rifle loads
+SETS.gui2 = () => {
+  const s = [{ name: 'g_setup', cmds: [...BASE, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '17:40' }];
+  const bagItems = [
+    'modernarsenal:casing-556*64', 'modernarsenal:casing-556*37', 'modernarsenal:casing-556-worn*22', 'modernarsenal:casing-556-tired*9',
+    'modernarsenal:casing-762x51*40', 'modernarsenal:casing-762x51-worn*12', 'modernarsenal:casing-9mm*64', 'modernarsenal:casing-45acp*28',
+    'modernarsenal:hull-12ga*18', 'modernarsenal:hull-12ga-worn*7', 'modernarsenal:casing-50bmg*10', 'modernarsenal:casing-50ae*14',
+    'modernarsenal:primer-smallrifle*64', 'modernarsenal:primer-largerifle*48', 'modernarsenal:primer*64', 'modernarsenal:primer-shotshell*30',
+    'game:blastingpowder*32', 'game:metalbit-lead*40', 'game:metalbit-copper*24', 'game:metalbit-brass*16',
+    'modernarsenal:ammo-556*60*1', 'modernarsenal:ammo-556-match*30', 'modernarsenal:ammo-762x51*40', 'modernarsenal:ammo-9mm*64',
+  ];
+  s.push({
+    name: 'gui_handloading2', time: '17:40', yaw: 255, pitch: 10, hud: true,
+    cmds: ['/gamemode survival',
+      'grid modernarsenal:casing-556*20 modernarsenal:primer-smallrifle*19 modernarsenal:reloadingpress game:blastingpowder*5 game:metalbit-lead*4 modernarsenal:bulletmould game:metalbit-copper*3 - -',
+      'invset backpack 0 game:backpack-sturdy game:backpack-sturdy game:backpack-sturdy game:backpack-sturdy',
+      `invset backpack 4 ${bagItems.join(' ')}`,
+      'hotbar m4a1 modernarsenal:casing-556 modernarsenal:casing-556-worn modernarsenal:casing-762x51 modernarsenal:casing-9mm modernarsenal:hull-12ga modernarsenal:primer-smallrifle modernarsenal:ammo-556 modernarsenal:ammo-556-match game:blastingpowder',
+      'stack modernarsenal:casing-556 48 1', 'stack modernarsenal:casing-556-worn 21 2', 'stack modernarsenal:casing-762x51 32 3', 'stack modernarsenal:casing-9mm 57 4',
+      'stack modernarsenal:hull-12ga 14 5', 'stack modernarsenal:primer-smallrifle 64 6', 'stack modernarsenal:ammo-556 19 7 1', 'stack modernarsenal:ammo-556-match 30 8', 'stack game:blastingpowder 16 9'],
+    waitMs: 2500, ui: 'inventory', settle: 1.5,
+    post: ['grid - - - - - - - - -', 'invset backpack 0 - - - -', '/gamemode creative', 'hotbar'],
+  });
+  for (const y of [150, 300, 450, 600])
+    s.push({ name: `gui_handbook_s${y}`, time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-ballistics', hbScroll: y, settle: 1.0 });
+  return s;
+};
+
+// ---------------------------------------------------------------- final pass 2 on the patch D: third person and dusk tracers in the
+// dark herder coat, the wolf brought down (wounds and blood pool), long-range scope views over open ground in several directions
+const TP_LOOK = ['wear UpperBodyOver game:clothes-upperbodyover-emeraldreindeerherder'];
+SETS.final2 = () => {
+  const s = [{ name: 'q_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${D.x} ${D.z} 0`, 'fill air -16 0 -12 16 2 24'], waitMs: 9000, yaw: 335, time: '18:40', gun: 'scarh', att: ['acog'], camo: 'desert' }];
+  // ---- third person
+  for (const [cam, dist, fov, y] of [['tpside', 2.6, 50, 335], ['tpside', 2.2, 45, 300], ['tp', 2.0, 50, 335], ['tpfront', 2.4, 50, 150]])
+    s.push({ name: `tp2_${cam}_${y}_${dist}`, cam, tpDist: dist, fov, tpPose: 'aim', time: '18:40', yaw: y, pitch: -2, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, settle: 1.6 });
+  s.push({ name: 'tp2_m4_side', cam: 'tpside', tpDist: 2.4, fov: 48, tpPose: 'aim', time: '18:40', yaw: 335, pitch: -2, gun: 'm4a1', att: ['reddot', 'foregrip'], camo: 'woodland', hud: false, settle: 1.6 });
+  // ---- tracers at dusk, aimed a little up so the streaks cross the sky
+  for (const t of ['20:20', '20:45'])
+    for (const gun of ['m249', 'ak47'])
+      s.push({ name: `tr2_${gun}_${t.replace(':', '')}`, cam: 'tpside', tpDist: 3.0, fov: 60, tpPose: 'aim', time: t, yaw: 335, pitch: -9, gun, ammoType: 'inc', hud: false, autoMs: 1500, autoEveryMs: 50, settle: 1.2 });
+  // ---- the wolf brought down: four 5.56 rounds, then the body and the blood from closer
+  s.push({ name: 'q_fp', cmds: [OUTFIT[0]], waitMs: 1000, yaw: 300, time: '17:45' });
+  s.push({
+    name: 'gore3', time: '17:45', yaw: 300, gun: 'm4a1', hud: false,
+    cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 5 inert'], waitMs: 1500, aimAt: 'chest', aimEntity: 'game:wolf-*', fire: 4, fireGap: 8, afterMs: [400, 2500, 5000],
+  });
+  s.push({ name: 'gore3_near', time: '17:45', yaw: 300, pitch: 30, gun: 'm4a1', hud: false, cmds: ['/tp ~-1.7 ~0 ~1'], waitMs: 1500, aimAt: '0.3', aimEntity: 'game:wolf-*', settle: 0.8 });
+  s.push({ name: 'gore3_near_hud', time: '17:45', yaw: 300, pitch: 35, gun: 'm4a1', hud: false, settle: 0.5, post: ['gore clear'] });
+  // ---- long range: a steel target 200 out and a deer 150 out in several directions, scoped from 20 above
+  for (const yaw of [300, 330, 30, 60, 210]) {
+    const r = d => [Math.round(Math.sin(yaw * Math.PI / 180) * d), Math.round(Math.cos(yaw * Math.PI / 180) * d)];
+    const [tx, tz] = r(200), [dx, dz] = r(150);
+    s.push({ name: `lr2_${yaw}_place`, time: '17:30', yaw, gun: 'm40a3', hud: false, cmds: ['fly off', `goto ${D.x} ${D.z} 0`, `placeground modernarsenal:steeltarget-north ${tx} ${tz} 0`, `placeground modernarsenal:steeltarget-north ${tx} ${tz} 1`], waitMs: 2500 });
+    s.push({ name: `lr2_${yaw}_steel`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: [...go(D.x, D.z, 20), 'zero 200'], waitMs: 3000, aimMark: 0.5, settle: 2 });
+    s.push({ name: `lr2_${yaw}_deerspawn`, time: '17:30', yaw, gun: 'm40a3', hud: false, cmds: ['fly off', `goto ${D.x} ${D.z} 0`, `groundspawn game:deer-elk-adult-male ${dx} ${dz} inert ${(yaw + 120) % 360}`], waitMs: 2500 });
+    s.push({ name: `lr2_${yaw}_deer`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: [...go(D.x, D.z, 20), 'zero 200'], waitMs: 3000, aimMark: 0, settle: 2 });
+  }
+  return s;
+};
+
+// ---------------------------------------------------------------- final pass 3 on patch D: over-penetration made visible: a 7.62x51
+// round through a leaded glass pane into a melon target (it bursts), and a .50 BMG through an oak plank wall into one
+SETS.final3 = () => {
+  const s = [{ name: 'm_setup', cmds: [...BASE, 'fly off', `goto ${D.x} ${D.z} 0`, 'fill air -16 0 -12 16 2 24'], waitMs: 9000, yaw: 0, time: '17:45', gun: 'scarh' }];
+  const glass = ['gore clear', 'fill air -4 0 2 4 4 10', 'fill game:glasspane-leaded-aged-ew -1 0 4 1 2 4', 'fill game:planks-oak-ud 0 0 7 0 0 7', 'setblock modernarsenal:melontarget 0 1 7'];
+  for (const [cam, extra] of [['fp', {}], ['tp', { cam: 'tp', tpDist: 2.0, fov: 45, tpPose: 'aim' }]])
+    s.push({ name: `mel_glass_${cam}`, time: '17:45', yaw: 0, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, cmds: glass, waitMs: 1500, aim: [7, 1.5], fire: 1, afterMs: [40, 90, 160, 300, 700], ...extra });
+  const planks = ['gore clear', 'fill air -4 0 2 4 4 10', 'fill game:planks-oak-ud -1 0 4 0 2 4', 'fill game:planks-oak-ud 0 0 7 0 0 7', 'setblock modernarsenal:melontarget 0 1 7'];
+  for (const [cam, extra] of [['fp', {}], ['tp', { cam: 'tp', tpDist: 2.0, fov: 45, tpPose: 'aim' }]])
+    s.push({ name: `mel_planks_${cam}`, time: '17:45', yaw: 3, gun: 'barrett', hud: false, cmds: planks, waitMs: 1500, aim: [7, 1.5], fire: 1, afterMs: [40, 90, 160, 300, 700], ...extra });
+  // the gel block behind glass (holes stay visible in the translucent gel)
+  s.push({
+    name: 'gel_glass', time: '17:45', yaw: 0, gun: 'm4a1', hud: false,
+    cmds: ['gore clear', 'fill air -4 0 2 4 4 10', 'fill game:glasspane-leaded-aged-ew -1 0 4 1 2 4', 'fill game:planks-oak-ud 0 0 6 0 0 6', 'setblock modernarsenal:geltarget 0 1 6'],
+    waitMs: 1500, aim: [6, 1.5], fire: 4, fireGap: 10, afterMs: [600],
+  });
+  // a bigger plank hut 16 ahead for the RPG, first and third person
+  const hut = ['fill air -5 0 10 5 6 22', 'fill game:planks-oak-ud -3 0 14 3 4 19', 'fill air -2 0 15 2 3 18', 'fill game:planks-pine-ud -3 5 14 3 5 19', 'fill air -1 0 14 1 2 14'];
+  s.push({ name: 'hut_before', time: '17:45', yaw: 0, pitch: 2, gun: 'rpg7', hud: false, cmds: ['gore clear', ...hut], waitMs: 2000 });
+  s.push({ name: 'hut_rpg_fp', time: '17:45', yaw: 6, gun: 'rpg7', hud: false, aim: [14, 2.5], fire: 1, afterMs: [200, 300, 400, 500, 650, 850] });
+  s.push({ name: 'hut_rebuild', time: '17:45', yaw: 0, gun: 'rpg7', hud: false, cmds: hut, waitMs: 2000 });
+  s.push({ name: 'hut_rpg_tp', cam: 'tp', tpDist: 2.4, fov: 50, tpPose: 'aim', time: '17:45', yaw: 354, gun: 'rpg7', hud: false, aim: [14, 2.5], fire: 1, afterMs: [200, 300, 400, 500, 650, 850] });
+  s.push({ name: 'gel_glass_34', cmds: ['/tp ~2 ~0 ~2.6'], waitMs: 700, yaw: 330, pitch: 12, settle: 0.5, hud: false, post: ['/tp ~-2 ~0 ~-2.6'] });
+  return s;
+};
+
+// ---------------------------------------------------------------- final pass 4 at a clean mown patch E east of site A (the patch D
+// kept the racks' wall top): third person and dusk tracers in the herder coat, the wolf brought down by 7.62, and the long-range
+// scope from 25 above site A over its open grass towards the mesa
+const E = { x: A.x + 30, z: A.z + 10 };
+SETS.final4 = () => {
+  const s = [{ name: 'n_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 3 24'], waitMs: 9000, yaw: 335, time: '18:40', gun: 'scarh', att: ['acog'], camo: 'desert' }];
+  s.push({ name: 'n_sky', cmds: SKY, waitMs: 2000, yaw: 335, time: '18:40', gun: 'scarh', att: ['acog'], camo: 'desert' });
+  for (const [cam, dist, fov, y] of [['tpside', 2.2, 45, 300], ['tpside', 2.6, 50, 335], ['tpside', 2.2, 45, 250], ['tp', 2.0, 50, 335], ['tpfront', 2.4, 50, 150]])
+    s.push({ name: `tp3_${cam}_${y}_${dist}`, cam, tpDist: dist, fov, tpPose: 'aim', time: '18:40', yaw: y, pitch: -2, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, settle: 1.6 });
+  s.push({ name: 'tp3_m4_side', cam: 'tpside', tpDist: 2.2, fov: 45, tpPose: 'aim', time: '18:40', yaw: 300, pitch: -2, gun: 'm4a1', att: ['reddot', 'foregrip'], camo: 'woodland', hud: false, settle: 1.6 });
+  for (const t of ['19:50', '20:15'])
+    for (const gun of ['m249', 'ak47'])
+      s.push({ name: `tr3_${gun}_${t.replace(':', '')}`, cam: 'tpside', tpDist: 3.0, fov: 60, tpPose: 'aim', time: t, yaw: 300, pitch: -6, gun, ammoType: 'inc', hud: false, autoMs: 1500, autoEveryMs: 50, settle: 1.2 });
+  // ---- the wolf brought down by 7.62x51 rounds (first person), then a look at the body and the blood
+  s.push({ name: 'n_fp', cmds: [OUTFIT[0]], waitMs: 1000, yaw: 300, time: '17:45' });
+  s.push({
+    name: 'gore4', time: '17:45', yaw: 300, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false,
+    cmds: ['gore clear', 'spawn game:wolf-eurasian-adult-male 5 inert'], waitMs: 1500, aimAt: 'chest', aimEntity: 'game:wolf-*', fire: 5, fireGap: 10, afterMs: [500, 2500, 5000],
+  });
+  s.push({ name: 'gore4_near', time: '17:45', yaw: 300, pitch: 32, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, cmds: ['/tp ~-1.7 ~0 ~1'], waitMs: 1500, aimAt: '0.2', aimEntity: 'game:wolf-*', settle: 0.8, post: ['gore clear'] });
+  // ---- long range from 25 above site A: a deer and a steel target out on the open grass towards the mesa
+  for (const [yaw, d] of [[335, 120], [345, 150], [325, 160]]) {
+    const r = k => [Math.round(Math.sin(yaw * Math.PI / 180) * k), Math.round(Math.cos(yaw * Math.PI / 180) * k)];
+    const [dx, dz] = r(d), [tx, tz] = r(d + 8);
+    s.push({ name: `lr3_${yaw}_${d}_place`, time: '17:30', yaw, gun: 'm40a3', hud: false, cmds: ['gore clear', 'fly off', `goto ${A.x} ${A.z} 0`, `placeground modernarsenal:steeltarget-north ${tx + 3} ${tz} 0`, `groundspawn game:deer-elk-adult-male ${dx} ${dz} inert ${(yaw + 100) % 360}`], waitMs: 2500 });
+    s.push({ name: `lr3_${yaw}_${d}`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: [...go(A.x, A.z, 25), 'zero 200'], waitMs: 3000, aimMark: 0, settle: 2 });
+    s.push({ name: `lr3_${yaw}_${d}_wide`, time: '17:30', gun: 'm40a3', hud: false, waitMs: 300, aimMark: 0, settle: 1 });
+  }
+  return s;
+};
+
+// ---------------------------------------------------------------- final pass 5: long range on a chalk backstop with a steel plate on
+// the open grass 200 / 250 m out from 25 above site A (a deer closer in), and the gel block behind a window, close
+SETS.final5 = () => {
+  const s = [{ name: 'p_setup', cmds: [...BASE, 'fly off', `goto ${A.x} ${A.z} 0`], waitMs: 9000, yaw: 335, time: '17:30', gun: 'm40a3' }];
+  for (const [yaw, d] of [[335, 200], [345, 250], [325, 220]]) {
+    const r = k => [Math.round(Math.sin(yaw * Math.PI / 180) * k), Math.round(Math.cos(yaw * Math.PI / 180) * k)];
+    const [wx, wz] = r(d), [px, pz] = r(d - 2);
+    s.push({ name: `lr4_${yaw}_${d}_place`, time: '17:30', yaw, gun: 'm40a3', hud: false, cmds: ['fly off', `goto ${A.x} ${A.z} 0`, `placeground modernarsenal:steeltarget-north ${px} ${pz} 0`, `groundfill game:rock-chalk ${wx} ${wz} 2 3`], waitMs: 2500 });
+    s.push({ name: `lr4_${yaw}_${d}`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: [...go(A.x, A.z, 25), 'zero 200'], waitMs: 3500, aimMark: -0.8, settle: 2 });
+    s.push({ name: `lr4_${yaw}_${d}_barrett`, time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimMark: -0.8, settle: 2 });
+  }
+  s.push({ name: 'lr4_deer_place', time: '17:30', yaw: 335, gun: 'm40a3', hud: false, cmds: ['fly off', `goto ${A.x} ${A.z} 0`, 'groundspawn game:deer-elk-adult-male -30 75 inert 90'], waitMs: 2500 });
+  s.push({ name: 'lr4_deer', time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: [...go(A.x, A.z, 12), 'zero 100'], waitMs: 3000, aimMark: 0, settle: 2 });
+  // ---- the gel block behind a window, close
+  s.push({
+    name: 'gel2', time: '17:45', yaw: 0, gun: 'm4a1', hud: false,
+    cmds: ['fly off', `goto ${E.x} ${E.z} 0`, 'gore clear', 'fill air -4 0 1 4 4 8', 'fill game:glasspane-leaded-aged-ew -1 0 2 1 2 2', 'fill game:planks-oak-ud 0 0 4 0 0 4', 'setblock modernarsenal:geltarget 0 1 4'],
+    waitMs: 3000, aim: [4, 1.5], fire: 5, fireGap: 10, afterMs: [80, 800],
+  });
+  s.push({ name: 'gel2_34', cmds: ['/tp ~1.6 ~0 ~1'], waitMs: 700, yaw: 335, pitch: 14, settle: 0.5, hud: false, post: ['/tp ~-1.6 ~0 ~-1'] });
+  s.push({ name: 'gel2_close', cmds: ['/tp ~1.2 ~0 ~2.4'], waitMs: 700, yaw: 330, pitch: 22, settle: 0.5, hud: false, post: ['/tp ~-1.2 ~0 ~-2.4'] });
+  return s;
+};
+
+// ---------------------------------------------------------------- final pass 6: long range from the top of the mesa down onto the
+// mown patch E (~230 m): a steel plate in front of a small chalk backstop, scoped with the M40A3 and the Barrett, HUD on (zero)
+SETS.final6 = () => {
+  const s = [{ name: 'r_setup', cmds: [...BASE, 'fly off', `goto ${E.x} ${E.z} 0`], waitMs: 9000, yaw: 0, time: '17:30', gun: 'm40a3' }];
+  s.push({ name: 'r_place', time: '17:30', yaw: 0, gun: 'm40a3', hud: false, cmds: ['fill air -3 0 6 3 3 9', 'groundfill game:rock-chalk 0 8 2 3', 'placeground modernarsenal:steeltarget-north 0 6 0'], waitMs: 1500 });
+  for (const [n, mx, mz] of [['a', -126, -20], ['b', -110, 10], ['c', -140, -40]]) {
+    s.push({ name: `lr5_${n}`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: [...go(mx, mz, 2), 'zero 200'], waitMs: 6000, aimMark: 0, settle: 2 });
+    s.push({ name: `lr5_${n}_barrett`, time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimMark: 0, settle: 2 });
+    s.push({ name: `lr5_${n}_wide`, time: '17:30', gun: 'm40a3', hud: false, waitMs: 300, aimMark: 0, settle: 1 });
+  }
+  return s;
+};
+
+// ---------------------------------------------------------------- studio: tests and GUI shots near the spawn
+SETS.studio = () => {
+  const s = [];
+  s.push({ name: 'setup', cmds: BASE, waitMs: 2000 });
+  // outfit test (sleeve colour)
+  const outfits = {
+    nomad: 'game:clothes-upperbodyover-nomad-mantle',
+    arctic: 'game:clothes-upperbodyover-arctichunter',
+    fur: 'game:clothes-upperbodyover-fur-coat',
+    forgotten: 'game:clothes-upperbodyover-forgotten',
+  };
+  for (const [k, code] of Object.entries(outfits))
+    s.push({ name: `outfit_${k}`, gun: 'm4a1', att: ['acog'], cmds: [`wear UpperBodyOver ${code}`], waitMs: 2500, yaw: 0, pitch: -4 });
+  s.push({ name: 'outfit_back', cmds: [OUTFIT[0]], waitMs: 1500, yaw: 0 });
+  // time of day test, same view
+  for (const t of ['16:00', '17:30', '18:15', '19:00', '20:00', '22:00'])
+    s.push({ name: `time_${t.replace(':', '')}`, time: t, gun: 'm4a1', att: ['acog'], yaw: 0, pitch: -4, settle: 2.5 });
+  // GUI shots
+  s.push({ name: 'gui_handbook_ballistics', time: 'lunch', handbook: 'modernarsenal-ballistics', hud: true, settle: 1.5 });
+  s.push({
+    name: 'gui_handloading', hud: true, yaw: 0, pitch: 10,
+    cmds: ['/gamemode survival',
+      'grid modernarsenal:casing-556*20 modernarsenal:primer-smallrifle*19 modernarsenal:reloadingpress game:blastingpowder*5 game:metalbit-lead*4 modernarsenal:bulletmould game:metalbit-copper*3 - -',
+      'hotbar - modernarsenal:casing-556 modernarsenal:casing-556-worn modernarsenal:casing-762x51 modernarsenal:casing-9mm modernarsenal:hull-12ga modernarsenal:primer-smallrifle modernarsenal:ammo-556 modernarsenal:ammo-556-match game:blastingpowder',
+      'stack modernarsenal:casing-556 48 1', 'stack modernarsenal:casing-556-worn 21 2', 'stack modernarsenal:casing-762x51 32 3', 'stack modernarsenal:casing-9mm 57 4',
+      'stack modernarsenal:hull-12ga 14 5', 'stack modernarsenal:primer-smallrifle 64 6', 'stack modernarsenal:ammo-556 19 7 1', 'stack modernarsenal:ammo-556-match 30 8', 'stack game:blastingpowder 16 9'],
+    waitMs: 1500, ui: 'inventory', settle: 1.5,
+    post: ['grid - - - - - - - - -', '/gamemode creative', 'hotbar'],
+  });
+  s.push({
+    name: 'gui_bench', hud: true, yaw: 180, pitch: 30,
+    cmds: ['bench 0 0 -2 north m4a1@woodland+acog,suppressor,foregrip,extmag gunkit'], waitMs: 1500, ui: 'bench', settle: 1.5,
+  });
+  s.push({
+    name: 'gui_bench_restore', hud: true, yaw: 180, pitch: 30,
+    cmds: ['bench 0 0 -2 north rusted:ak47 gunkit rustedpart-mechanism rustedpart-barrel game:fat*4'], waitMs: 1500, ui: 'bench', settle: 1.5,
+    post: ['placeblock air 0 0 -2'],
+  });
+  // first-person clips
+  s.push({ name: 'grenade_pin', item: 'modernarsenal:grenade-frag', yaw: 0, pitch: -2, clip: 'grenade-cook', clipSeconds: 0.8, clipT: [0.29, 0.32, 0.34, 0.4, 0.46] });
+  s.push({ name: 'rpg_reload', gun: 'rpg7', ammo: 0, yaw: 0, pitch: -2, clip: 'reloadEmpty', clipSeconds: 3.2, clipT: [0.38, 0.42, 0.46, 0.5] });
+  return s;
+};
+
+// ---------------------------------------------------------------- scout2: eye-level candidates at golden hour
+SETS.scout2 = () => {
+  const s = [];
+  const spots = [[-60, 30], [-100, -20], [-141, -141], [-220, -220], [141, 141], [0, -200], [60, -60], [-40, 120]];
+  for (const [x, z] of spots) {
+    s.push({ name: `g_x${x}_z${z}_h0`, time: 'sunset', gun: 'm4a1', att: ['acog'], cmds: ['fly on', `goto ${x} ${z} 2`], waitMs: 9000, yaw: 0, pitch: -3 });
+    for (const h of [90, 180, 270]) s.push({ name: `g_x${x}_z${z}_h${h}`, time: 'sunset', gun: 'm4a1', att: ['acog'], yaw: h, pitch: -3, settle: 1.2 });
+  }
+  return s;
+};
+
+if (require.main === module) {
+  if (!outFile || !shotsDir || !setName || setName.split(',').some(n => !SETS[n])) { console.error('usage: shots.js <out.json> <shotsDir> <' + Object.keys(SETS).join('|') + '>'); process.exit(2); }
+  const shots = [].concat(...setName.split(',').map(n => SETS[n]()));
+  fs.writeFileSync(outFile, JSON.stringify({
+    out: shotsDir, width: 1920, height: 1080, startDelay: 15, timeoutMinutes: 35,
+    defaults: { scene: 'day', time: 'lunch', hud: false, settle: 1.0 },
+    shots,
+  }, null, 1));
+  console.log(shots.length + ' shots (' + setName + ') -> ' + outFile);
+}
+module.exports = { SETS, OUTFIT };

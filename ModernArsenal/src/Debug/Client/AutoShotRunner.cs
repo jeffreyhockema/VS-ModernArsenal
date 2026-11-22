@@ -324,6 +324,68 @@ namespace ModernArsenal.Debug.Client
             catch (Exception) { }
         }
 
+        private bool uiOpened;
+        private int savedFov = -1;
+
+        private void OpenUi(string what)
+        {
+            try
+            {
+                if (what == "inventory")
+                {
+                    foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.LoadedGuis))
+                        if (d.ToggleKeyCombinationCode == "inventorydialog") { Log("  inventory TryOpen=" + d.TryOpen()); return; }
+                    Log("  no inventory dialog");
+                    return;
+                }
+                if (what == "bench")
+                {
+                    BlockPos p0 = capi.World.Player.Entity.Pos.AsBlockPos;
+                    for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) for (int dy = -2; dy <= 2; dy++)
+                    {
+                        BlockPos p = p0.AddCopy(dx, dy, dz);
+                        Block b = capi.World.BlockAccessor.GetBlock(p);
+                        if (b?.Code == null || !b.Code.Path.StartsWith("gunsmithbench", StringComparison.Ordinal)) continue;
+                        var sel = new BlockSelection { Position = p, Face = BlockFacing.UP, HitPosition = new Vec3d(0.5, 1, 0.5) };
+                        Log("  bench at " + p + " interact=" + b.OnBlockInteractStart(capi.World, capi.World.Player, sel));
+                        return;
+                    }
+                    Log("  no bench found");
+                    return;
+                }
+                Log("  unknown ui " + what);
+            }
+            catch (Exception e) { Log("  ui " + what + ": " + e.Message); }
+        }
+
+        private void CloseUi()
+        {
+            if (!uiOpened) return;
+            uiOpened = false;
+            try { foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.OpenedGuis)) if (d.DialogType == EnumDialogType.Dialog) d.TryClose(); }
+            catch (Exception) { }
+        }
+
+        private void ScrollHandbook(float y)
+        {
+            try
+            {
+                foreach (GuiDialog d in capi.Gui.OpenedGuis)
+                {
+                    if (d.ToggleKeyCombinationCode != "handbook") continue;
+                    foreach (var kv in d.Composers)
+                    {
+                        GuiElementScrollbar sb = kv.Value.GetScrollbar("scrollbar");
+                        if (sb == null) continue;
+                        sb.CurrentYPosition = y;
+                        sb.TriggerChanged();
+                        Log("  handbook scrolled (" + kv.Key + ") to " + y);
+                    }
+                }
+            }
+            catch (Exception e) { Log("  handbook scroll: " + e.Message); }
+        }
+
         private void CloseHandbook()
         {
             try { foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.OpenedGuis)) if (d.ToggleKeyCombinationCode == "handbook") d.TryClose(); }
@@ -334,6 +396,7 @@ namespace ModernArsenal.Debug.Client
         {
             CloseHandbook();
             CloseTestMenu();
+            CloseUi();
             ReleaseMoveKeys();
             FirearmClient.DebugTpState = null;
             VmDebug.Rmb = VmDebug.Lmb = VmDebug.Sprint = VmDebug.Crouch = null;
@@ -347,6 +410,7 @@ namespace ModernArsenal.Debug.Client
             FirearmClient.Instance?.VmAnim.StopClip();
             RestorePoseOverrides();
             if (Game != null) Game.ShouldRender2DOverlays = true;
+            if (savedFov >= 0) { capi.Settings.Int["fieldOfView"] = savedFov; savedFov = -1; }
         }
 
         private IEnumerable<object> RunShot(JObject s, string name)
@@ -424,6 +488,7 @@ namespace ModernArsenal.Debug.Client
             ApplyCamera();
             SetCameraMode(S(s, "cam", "fp"), J(s, "tpDist", 2.6f));
             Game.ShouldRender2DOverlays = B(s, "hud", true);
+            if (s["fov"] != null) { if (savedFov < 0) savedFov = capi.Settings.Int["fieldOfView"]; capi.Settings.Int["fieldOfView"] = (int)J(s, "fov", 70f); }   // "fov": world field of view for this shot (telephoto third person)
 
             // ---- state overrides
             VmDebug.FreezeMotion = !B(s, "motion", false);
@@ -445,8 +510,12 @@ namespace ModernArsenal.Debug.Client
             foreach (object o in RunCmds(s, "cmds", true)) yield return o;
             string hbPage = S(s, "handbook", null);   // "handbook": page code (e.g. "item-modernarsenal:casing-556", "modernarsenal-handloading")
             if (hbPage != null) { OpenHandbook(hbPage); yield return 1.5; }
+            if (hbPage != null && s["hbScroll"] != null) { ScrollHandbook(J(s, "hbScroll", 0f)); yield return 0.6; }   // "hbScroll": scrollbar position in pixels
+            string ui = S(s, "ui", null);   // "ui": "bench" (open the nearest Gunsmith Bench) | "inventory" (the player inventory + crafting grid)
+            if (ui != null) { OpenUi(ui); uiOpened = true; yield return 1.2; }
             if (s["waitMs"] != null && J(s, "waitMs", 0f) > 0f) yield return (double)(J(s, "waitMs", 0f) / 1000.0);
-            if (s["aimAt"] != null) { AimAtEntity(s); yield return 0.25; }   // after the spawn: look at the nearest creature
+            if (s["aimAt"] != null) { AimAtEntity(s); yield return 0.25; }
+            if (s["aimMark"] != null) { AimAtMark(J(s, "aimMark", 0f)); yield return 0.25; }   // "aimMark": dy; look at the block / creature the last placeground / groundspawn marked   // after the spawn: look at the nearest creature
 
             if (B(s, "drop", false))
             {
@@ -594,7 +663,7 @@ namespace ModernArsenal.Debug.Client
                 string want = S(s, "aimEntity", null);
                 var me = capi.World.Player.Entity;
                 Vintagestory.API.Common.Entities.Entity best = null;
-                double bd = 30 * 30;
+                double range = J(s, "aimRange", 30f), bd = range * range;   // "aimRange": search radius in blocks (long-range shots)
                 foreach (var e in capi.World.LoadedEntities.Values)
                 {
                     if (e == null || e == me || e is Vintagestory.API.Common.EntityPlayer || e is Vintagestory.API.Common.EntityItem || e.State == EnumEntityState.Despawned) continue;
@@ -640,6 +709,19 @@ namespace ModernArsenal.Debug.Client
                 Log("  aimAt " + best.Code + " frac " + frac.ToString("0.00", CultureInfo.InvariantCulture) + " dist " + Math.Sqrt(bd).ToString("0.0", CultureInfo.InvariantCulture));
             }
             catch (Exception e) { Log("  aimAt failed: " + e.Message); }
+        }
+
+        private void AimAtMark(float dy)
+        {
+            Vec3d m = AutoShotServer.LastMark;
+            if (m == null) { Log("  aimMark: nothing marked"); return; }
+            var me = capi.World.Player.Entity;
+            Vec3d eye = me.Pos.XYZ.Add(me.LocalEyePos);
+            double dx = m.X - eye.X, ddy = m.Y + dy - eye.Y, dz = m.Z - eye.Z, h = Math.Sqrt(dx * dx + dz * dz);
+            camYaw = (float)Math.Atan2(dx, dz);
+            camPitch = (float)(Math.PI + Math.Atan2(-ddy, h));
+            ApplyCamera();
+            Log("  aimMark dist " + Math.Sqrt(h * h + ddy * ddy).ToString("0.0", CultureInfo.InvariantCulture));
         }
 
         private void ClientGoreClear()
@@ -743,6 +825,21 @@ namespace ModernArsenal.Debug.Client
             cam.CameraOffset.EnsureDefaultValues();
             cam.CameraOffset.Rotation.Y = mode == "tpfront" ? GameMath.PI : mode == "tpside" ? -GameMath.PIHALF : 0f;
             cam.Tppcameradistance = dist;
+            // the distance the camera eases to lives in private fields (targetCameraDistance / curtppcameradistance, on the camera or the
+            // game); set them too so "tpDist" is honoured
+            foreach (object o in new object[] { cam, Game })
+                foreach (string f in new[] { "targetCameraDistance", "curtppcameradistance", "TppCameraDistanceMin" })
+                {
+                    var t = o.GetType();
+                    while (t != null)
+                    {
+                        var fi = t.GetField(f, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly);
+                        if (fi != null && fi.FieldType == typeof(float)) { fi.SetValue(o, f == "TppCameraDistanceMin" ? Math.Min(dist, 1f) : dist); break; }
+                        var pi = t.GetProperty(f, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly);
+                        if (pi != null && pi.CanWrite && pi.PropertyType == typeof(float)) { pi.SetValue(o, f == "TppCameraDistanceMin" ? Math.Min(dist, 1f) : dist); break; }
+                        t = t.BaseType;
+                    }
+                }
         }
 
         // ================================================================== json helpers

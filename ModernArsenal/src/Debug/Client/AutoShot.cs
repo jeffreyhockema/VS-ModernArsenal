@@ -63,6 +63,8 @@ namespace ModernArsenal.Debug.Client
         private static int done;
         public static int Done => Volatile.Read(ref done);
         public static volatile string LastResult = "";
+        /// <summary>World position marked by the last placeground / groundspawn (the runner's "aimMark" looks at it).</summary>
+        public static Vec3d LastMark;
 
         public AutoShotServer(ICoreServerAPI sapi) { this.sapi = sapi; }
 
@@ -146,7 +148,10 @@ namespace ModernArsenal.Debug.Client
                     // wear <dressTypeIndex> <code|none>: puts clothing into the character inventory (first-person arms outfit shots)
                     {
                         IInventory cinv = plr.InventoryManager.GetOwnInventory(Vintagestory.API.Config.GlobalConstants.characterInvClassName);
-                        if (cinv == null || w.Length < 3 || !int.TryParse(w[1], out int ci) || ci < 0 || ci >= cinv.Count) return TextCommandResult.Error("usage: wear <slot> <code|none>");
+                        // the slot is an index or a dress type name (UpperBody, UpperBodyOver, Hand, LowerBody, Foot, ...)
+                        int ci = -1;
+                        if (w.Length >= 3 && !int.TryParse(w[1], out ci) && Enum.TryParse(w[1], true, out EnumCharacterDressType dt)) ci = (int)dt;
+                        if (cinv == null || w.Length < 3 || ci < 0 || ci >= cinv.Count) return TextCommandResult.Error("usage: wear <slot|DressType> <code|none>");
                         Item wi = w[2] == "none" ? null : sapi.World.GetItem(new AssetLocation(w[2]));
                         if (w[2] != "none" && wi == null) return TextCommandResult.Error("unknown item " + w[2]);
                         cinv[ci].Itemstack = wi == null ? null : new ItemStack(wi);
@@ -266,6 +271,7 @@ namespace ModernArsenal.Debug.Client
                 case "turn": return TurnCmd(plr, w);
                 case "place": return PlaceCmd(plr, w);
                 case "range": case "rangeview": case "zero": case "trail": return AutoShotBallistics.Handle(sapi, plr, w);   // v0.5 ballistics scenes
+                case "goto": case "groundfill": case "invset": case "placeground": case "groundspawn": case "placeblock": case "rack": case "bench": case "grid": case "dropat": case "fly": return AutoShotStaging.Handle(sapi, plr, w);   // release screenshots (tools/moddb)
                 case "gore":
                     if (w.Length > 1 && w[1] == "clear") return GoreClear(plr);
                     return TextCommandResult.Error("usage: /mashot gore clear");
