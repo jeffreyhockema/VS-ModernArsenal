@@ -504,6 +504,240 @@ SETS.final6 = () => {
   return s;
 };
 
+// ---------------------------------------------------------------- re-take 1 (after 0.500.0-pre.1), on patch E: over-penetration into the
+// target dummy (through oak planks with the .50 BMG, through a leaded window with 5.56, and a direct hit as the control), the RPG on
+// a plank shed to the north, the long-range scope from the mesa top onto a brown bear and an elk standing on patch E (spawned while
+// the player is near, then kept on the client by run-shots.ps1 -TrackingRange), gun racks on a west-facing wall in the low sun and
+// lantern light, and night tracers. Needs the world of the earlier passes (patch E mown by final4).
+SETS.reshoot1 = () => {
+  const s = [{ name: 'x_setup', cmds: [...BASE, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 3 24'], waitMs: 9000, yaw: 0, time: '17:45', gun: 'barrett' }];
+  const clean = ['gore clear', 'fill air -4 0 1 4 4 10'];
+  // views after a penetration shot: from the side (the wall and the dummy), behind the wall in front of the dummy, and close
+  const views = (n) => [
+    { name: `${n}_side`, cmds: ['/tp ~2.4 ~0 ~1.6'], waitMs: 700, yaw: 328, pitch: 9, settle: 0.5, hud: false, post: ['/tp ~-2.4 ~0 ~-1.6'] },
+    { name: `${n}_behind`, cmds: ['/tp ~1.4 ~0 ~4.9'], waitMs: 700, yaw: 308, pitch: 16, settle: 0.5, hud: false, post: ['/tp ~-1.4 ~0 ~-4.9'] },
+    { name: `${n}_close`, cmds: ['/tp ~0.9 ~0 ~4.7'], waitMs: 700, yaw: 330, pitch: 22, settle: 0.5, hud: false, post: ['/tp ~-0.9 ~0 ~-4.7'] },
+  ];
+  // ---- control: 5.56 straight into the dummy 6 ahead
+  s.push({ name: 'dd_direct', time: '17:45', yaw: 0, gun: 'm4a1', hud: false, cmds: [...clean, 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500, aim: [6, 1.1], fire: 3, fireGap: 14, afterMs: [800] });
+  s.push(...views('dd_direct'));
+  // ---- .50 BMG through a one-block oak plank column 4 ahead into the dummy 6 ahead
+  s.push({ name: 'dd_bmg', time: '17:45', yaw: 0, gun: 'barrett', hud: false, cmds: [...clean, 'fill game:planks-oak-ud 0 0 4 0 2 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500, aim: [4, 1.2], fire: 2, fireGap: 40, afterMs: [800] });
+  s.push(...views('dd_bmg'));
+  s.push({ name: 'dd_bmg_tp', cam: 'tpside', tpDist: 3.0, fov: 50, tpPose: 'aim', time: '17:45', yaw: 0, gun: 'barrett', hud: false, settle: 1.0 });
+  // ---- 5.56 through a leaded glass pane 4 ahead into the dummy 6 ahead
+  s.push({ name: 'dd_glass', time: '17:45', yaw: 0, gun: 'm4a1', hud: false, cmds: [...clean, 'fill game:glasspane-leaded-aged-ew -1 0 4 1 2 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500, aim: [4, 1.2], fire: 3, fireGap: 14, afterMs: [800] });
+  s.push(...views('dd_glass'));
+  // ---- RPG on a plank shed 13..16 north, first person (crosshair on the right half of the shed: the launcher covers the right of
+  // the frame) and third person from the side
+  const shed = ['fill air -5 0 -17 5 6 -2', 'fill game:planks-oak-ud -2 0 -16 2 3 -13', 'fill air -1 0 -15 1 2 -14', 'fill game:planks-oak-ud -2 4 -16 2 4 -13'];
+  const after = [100, 160, 240, 330, 450, 600, 800, 1050, 1400, 1900, 2600];
+  s.push({ name: 'rp_before', time: '17:45', yaw: 174, pitch: 2, gun: 'rpg7', hud: false, cmds: [...clean, ...shed], waitMs: 2000 });
+  s.push({ name: 'rp_fp', time: '17:45', yaw: 174, gun: 'rpg7', hud: false, aim: [13, 1.6], fire: 1, afterMs: after });
+  s.push({ name: 'rp_rebuild', time: '17:45', yaw: 174, gun: 'rpg7', hud: false, cmds: shed, waitMs: 2000 });
+  s.push({ name: 'rp_tpside', cam: 'tpside', tpDist: 3.2, fov: 55, tpPose: 'aim', time: '17:45', yaw: 178, gun: 'rpg7', hud: false, aim: [13, 1.6], fire: 1, afterMs: after });
+  s.push({ name: 'rp_rebuild2', time: '17:30', yaw: 174, gun: 'rpg7', hud: false, cmds: shed, waitMs: 2000 });
+  s.push({ name: 'rp_fp_1730', time: '17:30', yaw: 172, gun: 'rpg7', hud: false, aim: [13, 2.2], fire: 1, afterMs: after });
+  // ---- long range: a brown bear and an elk on patch E (south, 13..15 out), the steel plate beside them; scoped from the mesa top
+  // (~230 m), hovering above the canopy
+  s.push({
+    name: 'lr_place', time: '17:30', yaw: 0, gun: 'm40a3', hud: false,
+    cmds: ['gore clear', 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -8 0 10 8 3 18', 'placeground modernarsenal:steeltarget-north -3 15 0',
+      'groundspawn game:deer-elk-adult-male 4 14 inert 40', 'groundspawn game:bear-brown-adult-male 0 13 inert 220'],
+    waitMs: 3000,
+  });
+  for (const [n, mx, mz, dy] of [['c', -140, -40, 12], ['d', -130, -30, 14], ['e', -150, -55, 12]]) {
+    s.push({ name: `lr_${n}_m40`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: ['fly on', `goto ${mx} ${mz} ${dy}`, 'zero 200'], waitMs: 7000, aimMark: 0, settle: 2 });
+    s.push({ name: `lr_${n}_barrett`, time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimMark: 0, settle: 2 });
+    s.push({ name: `lr_${n}_wide`, time: '17:30', gun: 'm40a3', hud: false, waitMs: 300, aimMark: 0, settle: 1 });
+  }
+  // ---- gun racks on a birch wall 4 east of the player (it faces west: the low sun lights it), lanterns between and under the racks
+  const racks = [
+    [3, 1, -2, ['m4a1@woodland', 'scarh@desert', 'm4a1@gilded']],
+    [3, 1, 0, ['m40a3@arctic', 'm249@urban', 'r870@moss']],
+    [3, 1, 2, ['ump45@cerakote', 'barrett@desert', 'ak47']],
+    [3, 2, 0, ['deagle@gilded', 'm1911@rustred', 'm9@cerakote', 'm1911']],
+  ];
+  s.push({
+    name: 'rk_build', time: '18:35', yaw: 90, pitch: 3, fov: 50, hud: false,
+    cmds: ['gore clear', 'fly off', `goto ${E.x - 8} ${E.z} 0`, 'fill air -1 0 -7 5 5 7', 'fill game:planks-birch-ud 4 0 -5 4 3 5',
+      ...racks.map(([dx, dy, dz, g]) => `rack ${dx} ${dy} ${dz} east ${g.join(' ')}`),
+      'placeblock game:lantern-large-east 3 2 -1', 'placeblock game:lantern-large-east 3 2 1', 'placeblock game:lantern-large-up 3 0 -1', 'placeblock game:lantern-large-up 3 0 1'],
+    waitMs: 3000, settle: 1.5,
+  });
+  for (const t of ['18:35', '19:05', '19:35', '20:10'])
+    for (const [n, yaw, fov, tp] of [['w', 90, 50, null], ['m', 90, 34, null], ['a', 72, 40, ['/tp ~0 ~0 ~-1.3', '/tp ~0 ~0 ~1.3']]])
+      s.push({ name: `rk_${t.replace(':', '')}_${n}`, time: t, yaw, pitch: 4, fov, hud: false, cmds: tp ? [tp[0]] : [], waitMs: tp ? 700 : 0, settle: 1.2, post: tp ? [tp[1]] : [] });
+  // ---- night tracers: M249 and AK-47 incendiary tracers in a burst, first person and from the side, aimed a little up
+  s.push({ name: 'tn_go', cmds: ['fly off', `goto ${E.x} ${E.z} 0`], waitMs: 2500, time: '21:00', yaw: 335, gun: 'm249', hud: false });
+  for (const t of ['20:40', '21:30'])
+    for (const [gun, cam] of [['m249', 'fp'], ['ak47', 'fp'], ['m249', 'tpside']])
+      s.push({ name: `tn_${gun}_${cam}_${t.replace(':', '')}`, cam, tpDist: 3.0, fov: cam === 'fp' ? 70 : 55, tpPose: 'aim', time: t, yaw: 335, pitch: -7, gun, ammoType: 'inc', hud: false, autoMs: 1600, autoEveryMs: 60, settle: 1.2 });
+  return s;
+};
+
+// ---------------------------------------------------------------- re-take 2 on patch E (after reshoot1): over-penetration shot with
+// the sights (hip fire spreads ~3.5 degrees with the M4 and ~12 with the Barrett, which is why the dummy behind a wall was missed in
+// the earlier passes), the long-range scope on a bear and two elk on re-grassed ground, the RPG on a wider shed (first person and
+// from the side), and the gun racks without a gun in hand or lanterns.
+SETS.reshoot2 = () => {
+  const s = [{ name: 'y_setup', cmds: [...BASE, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 3 24'], waitMs: 9000, yaw: 0, time: '17:45', gun: 'barrett' }];
+  const clean = ['gore clear', 'fill air -4 0 1 4 4 10'];
+  const views = (n) => [
+    { name: `${n}_v1`, cmds: ['/tp ~3.5 ~0 ~2.5'], waitMs: 800, yaw: 315, pitch: 8, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-3.5 ~0 ~-2.5'] },
+    { name: `${n}_v2`, cmds: ['/tp ~2.6 ~0 ~1.2'], waitMs: 800, yaw: 324, pitch: 9, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-2.6 ~0 ~-1.2'] },
+    { name: `${n}_v3`, cmds: ['/tp ~2.2 ~0 ~4.6'], waitMs: 800, yaw: 302, pitch: 14, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-2.2 ~0 ~-4.6'] },
+    { name: `${n}_v4`, cmds: ['/tp ~1.6 ~0 ~0.4'], waitMs: 800, yaw: 340, pitch: 8, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-1.6 ~0 ~-0.4'] },
+  ];
+  // ---- 5.56 through a leaded window (3 x 3 panes, 4 ahead) into the dummy 6 ahead, aimed down the sights at its chest
+  s.push({ name: 'pg_1', time: '17:45', yaw: 0, gun: 'm4a1', ads: true, hud: false, cmds: [...clean, 'fill game:glasspane-leaded-aged-ew -1 0 4 1 2 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500, aim: [6, 1.05], fire: 1, afterMs: [300] });
+  s.push({ name: 'pg_2', time: '17:45', yaw: 1.2, gun: 'm4a1', ads: true, hud: false, waitMs: 300, aim: [6, 1.2], fire: 1, afterMs: [300] });
+  s.push({ name: 'pg_3', time: '17:45', yaw: 358.8, gun: 'm4a1', ads: true, hud: false, waitMs: 300, aim: [6, 0.92], fire: 1, afterMs: [800] });
+  s.push(...views('pg'));
+  // ---- .50 BMG through an oak plank wall (3 wide, 2 high, 4 ahead) into the dummy 6 ahead, through the scope
+  s.push({ name: 'pb_1', time: '17:45', yaw: 0, gun: 'barrett', ads: true, hud: false, cmds: [...clean, 'fill game:planks-oak-ud -1 0 4 1 1 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500, aim: [6, 1.05], fire: 1, afterMs: [300] });
+  s.push({ name: 'pb_2', time: '17:45', yaw: 1.0, gun: 'barrett', ads: true, hud: false, waitMs: 600, aim: [6, 1.22], fire: 1, afterMs: [800] });
+  s.push(...views('pb'));
+  s.push({ name: 'pb_tp', cam: 'tpside', tpDist: 3.0, fov: 50, tpPose: 'aim', time: '17:45', yaw: 0, pitch: 4, gun: 'barrett', hud: false, settle: 1.0 });
+  // ---- RPG on a wider plank shed 11..14 north (x -4..2: it fills the left of the frame, beside the launcher)
+  const shed = ['fill air -7 0 -16 5 6 -2', 'fill game:planks-oak-ud -4 0 -14 2 3 -11', 'fill air -3 0 -13 1 2 -12', 'fill game:planks-oak-ud -4 4 -14 2 4 -11'];
+  const after = [120, 200, 280, 360, 450, 560, 700, 900];
+  s.push({ name: 'rq_before', time: '17:45', yaw: 180, pitch: 2, gun: 'rpg7', hud: false, cmds: [...clean, ...shed], waitMs: 2000 });
+  s.push({ name: 'rq_fp', time: '17:45', yaw: 180, gun: 'rpg7', hud: false, aim: [11, 1.7], fire: 1, afterMs: after });
+  s.push({ name: 'rq_rebuild', time: '17:45', yaw: 180, gun: 'rpg7', ammo: 1, hud: false, cmds: shed, waitMs: 2000 });
+  s.push({ name: 'rq_tpside', cam: 'tpside', tpDist: 3.2, fov: 55, tpPose: 'aim', time: '17:45', yaw: 180, gun: 'rpg7', ammo: 1, hud: false, aim: [11, 1.7], fire: 1, afterMs: after });
+  s.push({ name: 'rq_rebuild2', time: '17:45', yaw: 180, gun: 'rpg7', hud: false, cmds: shed, waitMs: 2000 });
+  s.push({ name: 'rq_fp_low', time: '17:45', yaw: 182, gun: 'rpg7', hud: false, aim: [11, 0.9], fire: 1, afterMs: after });
+  s.push({ name: 'rq_rebuild3', time: '18:40', yaw: 180, gun: 'rpg7', ammo: 1, hud: false, cmds: shed, waitMs: 2000 });
+  s.push({ name: 'rq_tpside_1840', cam: 'tpside', tpDist: 3.4, fov: 55, tpPose: 'aim', time: '18:40', yaw: 180, gun: 'rpg7', ammo: 1, hud: false, aim: [11, 1.7], fire: 1, afterMs: after });
+  // ---- long range: re-grass the ground on patch E south, then a bear between two elk; scoped from the mesa top (~250 m)
+  s.push({
+    name: 'ls_place', time: '17:30', yaw: 0, gun: 'm40a3', hud: false,
+    cmds: ['gore clear', 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -8 0 8 8 3 20', 'fill game:soil-medium-normal -8 -1 8 8 -1 20',
+      'groundspawn game:deer-elk-adult-male -3 14 inert 60', 'groundspawn game:deer-elk-adult-female 4 15 inert 250', 'groundspawn game:bear-brown-adult-male 0 13 inert 300'],
+    waitMs: 3000,
+  });
+  for (const [n, mx, mz, dy] of [['e', -150, -55, 12], ['f', -155, -50, 14], ['g', -146, -62, 12]]) {
+    s.push({ name: `ls_${n}_m40`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: ['fly on', `goto ${mx} ${mz} ${dy}`, 'zero 200'], waitMs: 7000, aimMark: 0, settle: 2 });
+    s.push({ name: `ls_${n}_barrett`, time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimMark: 0, settle: 2 });
+  }
+  // ---- gun racks (built by reshoot1 8 west of patch E): no gun in hand, the lanterns removed, the low sun on the wall
+  s.push({
+    name: 'rr_go', time: '18:20', yaw: 90, pitch: 3, fov: 50, hud: false, hotbar: [],
+    cmds: ['fly off', `goto ${E.x - 8} ${E.z} 0`, 'placeblock air 3 2 -1', 'placeblock air 3 2 1', 'placeblock air 3 0 -1', 'placeblock air 3 0 1', 'clear'],
+    waitMs: 2500, settle: 1.5,
+  });
+  for (const t of ['18:20', '18:40'])
+    for (const [n, fov, dx] of [['w', 50, 0], ['m', 38, 0], ['b', 45, -1]])
+      s.push({ name: `rr_${t.replace(':', '')}_${n}`, time: t, yaw: 90, pitch: 3, fov, hud: false, hotbar: [], cmds: dx ? [`/tp ~${dx} ~0 ~0`] : [], waitMs: dx ? 700 : 0, settle: 1.2, post: dx ? [`/tp ~${-dx} ~0 ~0`] : [] });
+  return s;
+};
+
+// ---------------------------------------------------------------- re-take 3 (the picks of the 0.500 re-take): the target dummy now
+// faces the player it was spawned for (targetdummy.json rotateY 90), so over-penetration through planks / glass leaves its holes on
+// the board; the RPG with the softer rocket trail and blast dust; the long-range bear and elk spread across the view; the gun racks
+// rebuilt without a gun in hand.
+SETS.reshoot3 = () => {
+  const s = [{ name: 'z_setup', cmds: [...BASE, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 3 24'], waitMs: 9000, yaw: 0, time: '17:45', gun: 'barrett' }];
+  const clean = ['gore clear', 'fill air -5 0 1 5 4 10'];
+  // looking south (+Z) east (+X) is on the left of the frame; the views stand east of the wall, beyond its edge
+  const views = (n) => [
+    { name: `${n}_v1`, cmds: ['/tp ~4 ~0 ~1.5'], waitMs: 800, yaw: 313, pitch: 9, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-4 ~0 ~-1.5'] },
+    { name: `${n}_v2`, cmds: ['/tp ~3.2 ~0 ~2.6'], waitMs: 800, yaw: 309, pitch: 11, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-3.2 ~0 ~-2.6'] },
+    { name: `${n}_v3`, cmds: ['/tp ~2.2 ~0 ~4.6'], waitMs: 800, yaw: 300, pitch: 13, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-2.2 ~0 ~-4.6'] },
+    { name: `${n}_v4`, cmds: ['/tp ~1.2 ~0 ~1.0'], waitMs: 800, yaw: 348, pitch: 9, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-1.2 ~0 ~-1.0'] },
+    { name: `${n}_v5`, cmds: ['/tp ~4.8 ~0 ~0.5'], waitMs: 800, yaw: 318, pitch: 7, fov: 55, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-4.8 ~0 ~-0.5'] },
+  ];
+  const burst = (n, gun, aims) => aims.map(([yaw, h], i) => ({ name: `${n}_${i + 1}`, time: '17:45', yaw, gun, ads: true, hud: false, waitMs: i ? 500 : 0, aim: [6, h], fire: 1, afterMs: [i === aims.length - 1 ? 800 : 250] }));
+  // ---- .50 BMG through an oak plank wall (3 wide, 2 high, 4 ahead) into the dummy 6 ahead
+  s.push({ name: 'qb_set', time: '17:45', yaw: 0, gun: 'barrett', hud: false, cmds: [...clean, 'fill game:planks-oak-ud -1 0 4 1 1 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500 });
+  s.push(...burst('qb', 'barrett', [[0, 1.12], [1.4, 1.25], [358.8, 0.98]]));
+  s.push(...views('qb'));
+  // ---- 5.56 through a leaded window (3 x 3 panes, 4 ahead) into the dummy 6 ahead
+  s.push({ name: 'qg_set', time: '17:45', yaw: 0, gun: 'm4a1', hud: false, cmds: [...clean, 'fill game:glasspane-leaded-aged-ew -1 0 4 1 2 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500 });
+  s.push(...burst('qg', 'm4a1', [[0, 1.1], [1.3, 1.22], [358.7, 1.0], [0.6, 0.92]]));
+  s.push(...views('qg'));
+  // ---- RPG on the wide plank shed 11..14 north (softer trail smoke and blast dust)
+  const shed = ['fill air -7 0 -16 5 6 -2', 'fill game:planks-oak-ud -4 0 -14 2 3 -11', 'fill air -3 0 -13 1 2 -12', 'fill game:planks-oak-ud -4 4 -14 2 4 -11'];
+  const after = [120, 200, 280, 360, 450, 560, 700, 900, 1200];
+  s.push({ name: 'rz_before', time: '17:45', yaw: 180, pitch: 2, gun: 'rpg7', hud: false, cmds: [...clean, 'gore clear', ...shed], waitMs: 2000 });
+  s.push({ name: 'rz_fp', time: '17:45', yaw: 180, gun: 'rpg7', hud: false, aim: [11, 1.7], fire: 1, afterMs: after });
+  s.push({ name: 'rz_rebuild', time: '17:45', yaw: 180, gun: 'rpg7', ammo: 1, hud: false, cmds: shed, waitMs: 2000 });
+  s.push({ name: 'rz_tpside', cam: 'tpside', tpDist: 3.2, fov: 55, tpPose: 'aim', time: '17:45', yaw: 180, gun: 'rpg7', ammo: 1, hud: false, aim: [11, 1.7], fire: 1, afterMs: after });
+  s.push({ name: 'rz_rebuild2', time: '17:45', yaw: 180, gun: 'rpg7', hud: false, cmds: shed, waitMs: 2000 });
+  s.push({ name: 'rz_fp2', time: '17:45', yaw: 183, gun: 'rpg7', hud: false, aim: [11, 1.2], fire: 1, afterMs: after });
+  // the old 5 x 4 shed 13..16 south of the player, looking south towards the mesa (the first gallery's framing)
+  const shedS = ['fill air -5 0 11 5 6 18', 'fill game:planks-oak-ud -2 0 13 2 3 16', 'fill air -1 0 14 1 2 15', 'fill game:planks-oak-ud -2 4 13 2 4 16'];
+  s.push({ name: 'rz_s_before', time: '17:45', yaw: 0, pitch: 2, gun: 'rpg7', ammo: 1, hud: false, cmds: shedS, waitMs: 2000 });
+  s.push({ name: 'rz_s', time: '17:45', yaw: 354, gun: 'rpg7', ammo: 1, hud: false, aim: [13, 1.5], fire: 1, afterMs: after });
+  // ---- long range: a brown bear between two elk, spread across the line of sight from the mesa top, broadside
+  s.push({
+    name: 'lz_place', time: '17:30', yaw: 0, gun: 'm40a3', hud: false,
+    cmds: ['gore clear', 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -8 0 6 8 3 22', 'fill game:soil-medium-normal -8 -1 6 8 -1 22',
+      'groundspawn game:deer-elk-adult-male -3 9 inert 37', 'groundspawn game:deer-elk-adult-female 4 18 inert 217', 'groundspawn game:bear-brown-adult-male 0 13 inert 37'],
+    waitMs: 3000,
+  });
+  for (const [n, mx, mz, dy] of [['e', -150, -55, 12], ['g', -146, -62, 12], ['h', -152, -64, 10]]) {
+    s.push({ name: `lz_${n}_barrett`, time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['fly on', `goto ${mx} ${mz} ${dy}`, 'zero 200'], waitMs: 7000, aimMark: 0, settle: 2 });
+    s.push({ name: `lz_${n}_m40`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimMark: 0, settle: 2 });
+  }
+  // ---- gun racks on a birch wall 4 east of the player (faces west, into the low sun), no gun in hand
+  const racks = [
+    [3, 1, -2, ['m4a1@woodland', 'scarh@desert', 'm4a1@gilded']],
+    [3, 1, 0, ['m40a3@arctic', 'm249@urban', 'r870@moss']],
+    [3, 1, 2, ['ump45@cerakote', 'barrett@desert', 'ak47']],
+    [3, 2, 0, ['deagle@gilded', 'm1911@rustred', 'm9@cerakote', 'm1911']],
+  ];
+  s.push({
+    name: 'rs_build', time: '18:20', yaw: 90, pitch: 3, fov: 50, hud: false, hotbar: [],
+    cmds: ['gore clear', 'fly off', `goto ${E.x - 8} ${E.z} 0`, 'clear', 'fill air -2 0 -7 5 5 7', 'fill game:planks-birch-ud 4 0 -5 4 3 5',
+      ...racks.map(([dx, dy, dz, g]) => `rack ${dx} ${dy} ${dz} east ${g.join(' ')}`)],
+    waitMs: 3000, settle: 1.5,
+  });
+  for (const t of ['18:10', '18:30', '18:45'])
+    for (const [n, fov, dx, yaw] of [['w', 50, 0, 90], ['b', 48, -1, 90], ['a', 42, 0, 78]])
+      s.push({ name: `rs_${t.replace(':', '')}_${n}`, time: t, yaw, pitch: 3, fov, hud: false, hotbar: [], cmds: dx ? [`/tp ~${dx} ~0 ~0`] : [], waitMs: dx ? 700 : 0, settle: 1.2, post: dx ? [`/tp ~${-dx} ~0 ~0`] : [] });
+  return s;
+};
+
+// ---------------------------------------------------------------- re-take 4: the over-penetration shot with the re-authored dummy
+// (board on the side that faces the player it is spawned for), and the long-range bear between two elk with the RPG shed cleared
+SETS.reshoot4 = () => {
+  const s = [{ name: 'w_setup', cmds: [...BASE, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 8 24'], waitMs: 9000, yaw: 0, time: '17:45', gun: 'barrett' }];
+  const clean = ['gore clear', 'fill air -5 0 1 5 4 10'];
+  // looking south (+Z); the wall is one block wide (x -0.5..0.5), so the views from the east see past its edge to the dummy
+  const views = (n) => [
+    { name: `${n}_v1`, cmds: ['/tp ~2.5 ~0 ~1.5'], waitMs: 800, yaw: 322, pitch: 10, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-2.5 ~0 ~-1.5'] },
+    { name: `${n}_v2`, cmds: ['/tp ~3.2 ~0 ~1.0'], waitMs: 800, yaw: 318, pitch: 8, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-3.2 ~0 ~-1.0'] },
+    { name: `${n}_v3`, cmds: ['/tp ~1.9 ~0 ~2.4'], waitMs: 800, yaw: 326, pitch: 12, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-1.9 ~0 ~-2.4'] },
+    { name: `${n}_v4`, cmds: ['/tp ~1.6 ~0 ~4.9'], waitMs: 800, yaw: 304, pitch: 14, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~-1.6 ~0 ~-4.9'] },
+    { name: `${n}_v5`, cmds: ['/tp ~-2.5 ~0 ~1.5'], waitMs: 800, yaw: 38, pitch: 10, settle: 0.5, hud: false, hotbar: [], post: ['/tp ~2.5 ~0 ~-1.5'] },
+    { name: `${n}_tp`, cam: 'tp', tpDist: 2.2, fov: 55, tpPose: 'aim', time: '17:45', yaw: 0, pitch: 6, gun: n === 'xb' ? 'barrett' : 'm4a1', hud: false, settle: 1.0 },
+  ];
+  const burst = (n, gun, aims) => aims.map(([yaw, h], i) => ({ name: `${n}_${i + 1}`, time: '17:45', yaw, gun, ads: true, hud: false, waitMs: i ? 500 : 0, aim: [6, h], fire: 1, afterMs: [i === aims.length - 1 ? 800 : 250] }));
+  // ---- .50 BMG through an oak plank column (1 wide, 2 high, 4 ahead) into the dummy 6 ahead
+  s.push({ name: 'xb_set', time: '17:45', yaw: 0, gun: 'barrett', hud: false, cmds: [...clean, 'fill game:planks-oak-ud 0 0 4 0 1 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500 });
+  s.push(...burst('xb', 'barrett', [[0, 1.12], [2.0, 1.26], [358.2, 1.0]]));
+  s.push(...views('xb'));
+  // ---- 5.56 through a leaded window (3 x 3 panes, 4 ahead) into the dummy 6 ahead
+  s.push({ name: 'xg_set', time: '17:45', yaw: 0, gun: 'm4a1', hud: false, cmds: [...clean, 'fill game:glasspane-leaded-aged-ew -1 0 4 1 2 4', 'spawn modernarsenal:targetdummy 6 inert'], waitMs: 1500 });
+  s.push(...burst('xg', 'm4a1', [[0, 1.1], [2.0, 1.24], [358.0, 1.0], [1.0, 0.94]]));
+  s.push(...views('xg'));
+  // ---- long range: a brown bear between two elk on patch E south, broadside to the mesa top
+  s.push({
+    name: 'lw_place', time: '17:30', yaw: 0, gun: 'm40a3', hud: false,
+    cmds: ['gore clear', 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -8 0 6 8 3 22', 'fill game:soil-medium-normal -8 -1 6 8 -1 22',
+      'groundspawn game:deer-elk-adult-male -3 9 inert 37', 'groundspawn game:deer-elk-adult-male 4 18 inert 217', 'groundspawn game:bear-brown-adult-male 0 13 inert 37'],
+    waitMs: 3000,
+  });
+  for (const [n, mx, mz, dy] of [['e', -150, -55, 12], ['g', -146, -62, 12]]) {
+    s.push({ name: `lw_${n}_barrett`, time: '17:30', gun: 'barrett', ads: true, hud: true, cmds: ['fly on', `goto ${mx} ${mz} ${dy}`, 'zero 200'], waitMs: 7000, aimMark: 0, settle: 2 });
+    s.push({ name: `lw_${n}_m40`, time: '17:30', gun: 'm40a3', ads: true, hud: true, cmds: ['zero 200'], waitMs: 800, aimMark: 0, settle: 2 });
+    s.push({ name: `lw_${n}_barrett_1715`, time: '17:15', gun: 'barrett', ads: true, hud: true, waitMs: 800, aimMark: 0, settle: 2 });
+  }
+  return s;
+};
+
 // ---------------------------------------------------------------- studio: tests and GUI shots near the spawn
 SETS.studio = () => {
   const s = [];

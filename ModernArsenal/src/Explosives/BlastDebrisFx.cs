@@ -62,15 +62,16 @@ namespace ModernArsenal.Explosives
                 if (budget > 0 && (i & 1) == 0)
                 {
                     int dust = Lighten(col);
-                    var d = new SimpleParticleProperties(2, 3, dust, at.AddCopy(-0.4, -0.3, -0.4), at.AddCopy(0.4, 0.5, 0.4),
+                    // many small faint quads, not a few big ones (big quads read as flat squares)
+                    var d = new SimpleParticleProperties(3, 3, dust, at.AddCopy(-0.4, -0.3, -0.4), at.AddCopy(0.4, 0.5, 0.4),
                         new Vec3f((float)dir.X * 1.2f - 0.4f, 0.4f, (float)dir.Z * 1.2f - 0.4f), new Vec3f((float)dir.X * 2.4f + 0.4f, 1.8f, (float)dir.Z * 2.4f + 0.4f),
-                        1.6f + (float)rand.NextDouble(), -0.02f, 0.5f, 1.1f, EnumParticleModel.Quad)
+                        1.6f + (float)rand.NextDouble(), -0.02f, 0.3f, 0.6f, EnumParticleModel.Quad)
                     {
-                        OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -150f),
-                        SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 1.2f)
+                        OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -100f),
+                        SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 0.9f)
                     };
                     capi.World.SpawnParticles(d);
-                    budget -= 2;
+                    budget -= 4;
                 }
             }
         }
@@ -85,7 +86,7 @@ namespace ModernArsenal.Explosives
         {
             int r = (argb >> 16) & 0xFF, g = (argb >> 8) & 0xFF, b = argb & 0xFF;
             r = Math.Min(255, (r * 3 + 255) / 4 - 10); g = Math.Min(255, (g * 3 + 255) / 4 - 10); b = Math.Min(255, (b * 3 + 255) / 4 - 10);
-            return ColorUtil.ToRgba(170, Math.Max(r, 0), Math.Max(g, 0), Math.Max(b, 0));
+            return ColorUtil.ToRgba(110, Math.Max(r, 0), Math.Max(g, 0), Math.Max(b, 0));
         }
     }
 }
