@@ -188,7 +188,7 @@ if (want('marlin39a')) (() => {
   g.b('receiver_r_top', 'blued', [11.25, 13.75], Y(0.25, 0.4), [0.25, 0.5]);
   g.b('hammer', 'blued', [9.6, 10.1], Y(-0.25, 0.5), 0.12);
   g.b('hammer_spur', 'blued', [9.25, 9.85], Y(0.4, 0.7), 0.15);
-  g.b('trigger', 'steel', [11.15, 11.4], Y(-1.9, -1.15), 0.12);
+  g.b('trigger', 'brass', [11.15, 11.4], Y(-1.9, -1.15), 0.12);   // Golden 39A: gold-plated trigger
   g.part('bolt', [12.1, B, 0], 'slides straight back 1.6 u (rear end comes out of the receiver over the tang) when the lever opens');
   g.dx('bolt', 'steel', [10.5, 13.73], Y(-0.48, 0.23), [-0.2, 0.45], [['r', 'south', [10.5, 13.73], Y(-0.15, -0.05), C.seam], ['r', 'south', [13.3, 13.73], Y(0.0, 0.2), C.dk]], { nograime: true });
   g.end();
@@ -489,10 +489,10 @@ if (want('garand')) (() => {
   g.d('forend', 'wood', [17.5, 24.25], Y(-1.5, -0.4), 0.55, [...GR(15), ['r', 'sn', [17.5, 24.25], Y(-1.5, -1.4), C.seam]]);
   // receiver
   g.d('receiver_heel', 'parkd', [10.0, 11.4], Y(-0.75, 0.5), 0.5, [['r', 'sn', [10.0, 11.4], Y(-0.75, -0.65), C.seam]], { nograime: true });
-  g.d('receiver_l', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [-0.5, -0.25], [['r', 'north', [11.4, 16.4], Y(0.4, 0.5), C.lt], ['r', 'north', [12.0, 12.6], Y(-0.6, -0.35), C.dk]], { nograime: true });
-  g.d('receiver_r', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [0.25, 0.5], [['r', 'south', [11.4, 16.4], Y(0.4, 0.5), C.lt]], { nograime: true });
+  g.d('receiver_l', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [-0.5, -0.25], [['r', 'north', [11.4, 16.4], Y(0.44, 0.5), [255, 255, 255, 40]], ['r', 'north', [12.0, 12.6], Y(-0.6, -0.35), C.dk]], { nograime: true, k: 4 });
+  g.d('receiver_r', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [0.25, 0.5], [['r', 'south', [11.4, 16.4], Y(0.44, 0.5), [255, 255, 255, 40]]], { nograime: true, k: 4 });
   g.ro('receiver_ring', 'parkd', [16.4, 18.3], B, 0.55);
-  g.x('clip_latch', 'parkd', [11.5, 12.1], [y(-0.6), y(-0.3)], [-0.62, -0.5]);
+  g.x('receiver_latch', 'parkd', [11.5, 12.1], [y(-0.6), y(-0.3)], [-0.62, -0.5]);
   g.b('trigger_housing', 'parkd', [10.25, 14.75], Y(-1.25, -0.75), 0.5);
   g.x('guard_bottom', 'parkd', [10.6, 12.8], [y(-2.2), y(-1.95)], 0.2);
   g.x('guard_front', 'parkd', [12.55, 12.8], [y(-2.2), y(-1.75)], 0.2);
