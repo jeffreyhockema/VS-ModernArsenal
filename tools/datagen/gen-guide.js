@@ -74,7 +74,7 @@ function run() {
       '<strong>2. Dig one up.</strong> Clay loot vessels in ruins now and then hold a rusted gun, old rounds and rusted parts. Restore them at a ', block('gunsmithbench-north', 'Gunsmith Bench'), ': see ', page('modernarsenal-rusted', 'Rusted guns'), '.' + BR +
       '<strong>3. Build one.</strong> Forge the metal parts on an anvil, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. The recipe is shown in the entry of every gun.') +
     H('Materials checklist') +
-    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a copper or brass ingot for the casing, a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch.') +
+    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a casing ingot (copper or brass; iron or steel for military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch. Later you can reload your spent brass: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
     H('Which tier?') +
     P('Iron tier: ', join(['m1911', 'm9', 'mp5', 'ump45', 'r870', 'ak47'].map((g) => item('gun-' + g, name('gun-' + g)))), '. Everything else is steel tier, and iron-tier recipes also accept steel parts.') +
     H('Where to read next') +
@@ -95,7 +95,7 @@ function run() {
       'Grenade: hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, release to throw.') +
     P('Every key can be rebound under Settings &gt; Controls: search for "Modern Arsenal". The keys only act while you hold a firearm, so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
     H('The ammo display') +
-    P('Shows the rounds in the gun and what you carry, the fire mode and the loaded ammo type, plus what to do: a reload prompt, <strong>JAMMED</strong> with your reload key, a missing-ammo notice, <strong>BROKEN</strong> and a progress bar while reloading. The help under the crosshair lists the bound keys.') +
+    P('Shows the rounds in the gun and what you carry, the fire mode and the loaded ammo type, with almost no text: a red counter and a warning sign mean jammed or broken, a flashing red counter means empty, an orange counter means worn, and dots show the fire mode (1 semi, 3 burst, 5 auto). A bar shows reload and jam-clearing progress. The client setting HudTextFull brings back written messages.') +
     H('Your hands') +
     P('Custom first-person arms hold the gun, load it and work the bolt. Their sleeves take the colour of the clothes you wear. Other players see you shoulder long guns with both hands. If you prefer the vanilla hands, turn on KeepFpHands in the settings.') +
     H('Settings') +
@@ -107,7 +107,7 @@ function run() {
   const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket'].map((c) => item('ammo-' + c, calName[c]));
   addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armour'),
     H('Calibers') +
-    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a copper or brass casing ingot, a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber. 5.56, 7.62x51 and .50 BMG need brass. Rockets take iron, steel and four blasting powder.') +
+    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a casing ingot (copper or brass; iron or steel for the steel-cased military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber, with the real powder charge of each load. 5.56, 7.62x51 and .50 BMG need brass. Rockets take iron, steel and four blasting powder.') +
     H('Ammo types') +
     P('Besides the standard round (FMJ; buckshot for the 12 gauge) some calibers have special rounds that cost an extra ingredient and yield fewer rounds.' + BR +
       '<strong>AP</strong> (armour-piercing, needs steel and brass): penetrates armour better, a little less damage to flesh.' + BR +
@@ -145,7 +145,7 @@ function run() {
     H('Wear') +
     P('Guns lose durability with every shot and jam more often as they wear. Some designs are less reliable from the start: the AK-47 jams the most, and the Barrett, SPAS-12 and Desert Eagle are a little temperamental. The tooltip shows the condition and the reliability.') +
     H('Jams') +
-    P('A jammed gun stops firing and the ammo display says <strong>JAMMED</strong>. Press ', hk(KEY.reload), ' to clear the jam; it takes a moment. Jamming can be switched off by the server.') +
+    P('A jammed gun stops firing and the gun clicks dry, twitches, and the ammo counter turns red with a warning sign. Press ', hk(KEY.reload), ' to clear the jam; it takes a moment. Jamming can be switched off by the server.') +
     H('Repair') +
     P('A broken gun will not fire, but it is never destroyed. Put it on a ', block('gunsmithbench-north', 'Gunsmith Bench'), ' with a ', item('gunkit', 'Gun Repair Kit'), ' (flax twine, fat and an iron ingot; four uses) and press Repair. A restored rusted gun stays worn until you repair it fully once.') +
     H('Noise') +
@@ -154,7 +154,7 @@ function run() {
   // ---------------- 06 explosives
   addPage('14-modernarsenal-explosives.json', 'modernarsenal-explosives', 'explosives', T(6, 'Explosives'),
     H('Grenades') +
-    P('The ', item('grenade-frag', 'M67 fragmentation grenade'), ' (3.5 second fuse) damages everything with line of sight to the blast. The ', item('grenade-flash', 'M84 flashbang'), ' (1.8 seconds) blinds and deafens players and stuns nearby creatures. Hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, which a HUD countdown shows, and release to throw. Do not hold it too long.') +
+    P('The ', item('grenade-frag', 'M67 fragmentation grenade'), ' (3.5 second fuse) damages everything with line of sight to the blast. The ', item('grenade-flash', 'M84 flashbang'), ' (1.8 seconds) blinds and deafens players and stuns nearby creatures. Hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, which a shrinking bar shows, and release to throw. Do not hold it too long.') +
     H('RPG-7') +
     P('The ', item('gun-rpg7', 'RPG-7'), ' fires a rocket with a direct hit plus a large blast. The rocket is ', item('ammo-rocket', 'ammunition'), ' made from iron, steel and four blasting powder.') +
     H('Blocks and claims') +

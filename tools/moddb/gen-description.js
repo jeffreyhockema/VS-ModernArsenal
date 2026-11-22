@@ -148,7 +148,7 @@ out.push(section('Grounded survival', grid([
 
 out.push(section('Gore (optional)', [
   grid([shotCard('16-gore.jpg', 'Wounds that stay', 'Bullet wounds stay where they hit, on every creature, with blood in each creature\'s own fluid.', S.card2),
-    `<div style="${S.card2} padding: 12px 14px;"><p style="margin: 0 0 10px;">Blood, wounds and bullet holes, heads that burst under a .50 BMG and limbs taken by explosions, harvestable gibs. <strong>Creatures only: players bleed but are never dismembered.</strong></p><p style="margin: 0;">Every player picks a gore level (off, reduced or full) in the settings, and servers can cap or switch it off. Gore-free play is a first-class option; bullet holes in blocks stay either way.</p></div>`]),
+    `<div style="${S.card2} padding: 12px 14px;"><p style="margin: 0 0 10px;">Blood, wounds and bullet holes, heads that burst under heavy rounds, limbs taken by big calibers and explosions, harvestable gibs. <strong>Creatures only: players bleed but are never dismembered.</strong></p><p style="margin: 0;">Every player picks a gore level (off, reduced or full) in the settings, and servers can cap or switch it off. Gore-free play is a first-class option; bullet holes in blocks stay either way.</p></div>`]),
 ].join('\n')));
 
 // ---- getting started
@@ -157,7 +157,7 @@ out.push(section('Getting started', `<div style="padding: 18px 20px; display: fl
 <ol style="margin: 0; padding-left: 22px;">
 <li style="margin-bottom: 8px;">Install on the server and every client (same version for everyone).</li>
 <li style="margin-bottom: 8px;"><strong>Get a gun:</strong> buy an M1911 from a survival goods trader, restore a rusted gun from a ruin at a Gunsmith Bench, or forge the parts and craft one.</li>
-<li style="margin-bottom: 8px;"><strong>Feed it:</strong> a casing ingot, a lead ingot and blasting powder make a batch of rounds; later, reload your own brass.</li>
+<li style="margin-bottom: 8px;"><strong>Feed it:</strong> a casing ingot, a lead ingot and blasting powder make a batch of rounds (each load uses its real powder charge); later, reload your own brass.</li>
 <li style="margin-bottom: 8px;">Press <strong>H</strong> and read the <strong>Modern Arsenal</strong> guide pages. Testers in creative mode can open the test menu with <strong>F8</strong> to try everything at once.</li>
 </ol>
 </div>
