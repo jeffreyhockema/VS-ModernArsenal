@@ -308,6 +308,22 @@ namespace ModernArsenal.Debug.Client
             catch (Exception e) { Log("  handbook: " + e.Message); }
         }
 
+        private void OpenTestMenu(int tab)
+        {
+            try
+            {
+                foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.LoadedGuis))
+                    if (d is GuiDialogTestMenu m) { if (!m.IsOpened()) m.TryOpen(); m.ShowTab(tab); }
+            }
+            catch (Exception e) { Log("  test menu: " + e.Message); }
+        }
+
+        private void CloseTestMenu()
+        {
+            try { foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.OpenedGuis)) if (d is GuiDialogTestMenu) d.TryClose(); }
+            catch (Exception) { }
+        }
+
         private void CloseHandbook()
         {
             try { foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.OpenedGuis)) if (d.ToggleKeyCombinationCode == "handbook") d.TryClose(); }
@@ -317,6 +333,7 @@ namespace ModernArsenal.Debug.Client
         private void ResetShotState()
         {
             CloseHandbook();
+            CloseTestMenu();
             ReleaseMoveKeys();
             FirearmClient.DebugTpState = null;
             VmDebug.Rmb = VmDebug.Lmb = VmDebug.Sprint = VmDebug.Crouch = null;
@@ -365,6 +382,7 @@ namespace ModernArsenal.Debug.Client
                 curGunKey = null;
                 yield return 1.0;
             }
+            if (s["menuTab"] != null) OpenTestMenu((int)J(s, "menuTab", 0f));   // "menuTab": open the test menu on that tab (0 weapons .. 6 utilities)
             string item = S(s, "item", null);
             if (item != null)
             {

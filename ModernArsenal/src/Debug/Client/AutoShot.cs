@@ -176,7 +176,7 @@ namespace ModernArsenal.Debug.Client
                         var inv = plr.InventoryManager.GetHotbarInventory();
                         for (int i = 0; i < 10 && i < inv.Count; i++)
                         {
-                            ItemStack st = i + 1 < w.Length ? MakeGun(w[i + 1], -1, "") : null;
+                            ItemStack st = i + 1 < w.Length ? (MakeGun(w[i + 1], -1, "") ?? MakeItem(w[i + 1])) : null;   // a gun id, or any item/block code (gun parts etc.)
                             inv[i].Itemstack = st;
                             inv[i].MarkDirty();
                         }
@@ -184,7 +184,7 @@ namespace ModernArsenal.Debug.Client
                     }
                 case "drop":
                     {
-                        ItemStack st = MakeGun(w.Length > 1 ? w[1] : "m4a1", -1, w.Length > 2 ? w[2] : "");
+                        ItemStack st = MakeGun(w.Length > 1 ? w[1] : "m4a1", -1, w.Length > 2 ? w[2] : "") ?? MakeItem(w.Length > 1 ? w[1] : "");
                         if (st == null) return TextCommandResult.Error("unknown gun");
                         EntityPos p = plr.Entity.Pos;
                         double yaw = p.Yaw;
@@ -380,6 +380,15 @@ namespace ModernArsenal.Debug.Client
                 else if (e.WatchedAttributes.HasAttribute(Gore.Shared.GoreIds.AttrWounds)) { e.WatchedAttributes.RemoveAttribute(Gore.Shared.GoreIds.AttrWounds); e.WatchedAttributes.MarkPathDirty(Gore.Shared.GoreIds.AttrWounds); }
             }
             return TextCommandResult.Success("gore cleared (" + n + " entities removed)");
+        }
+
+        /// <summary>Any item or block by code (a bare code means this mod's domain); null when unknown.</summary>
+        private ItemStack MakeItem(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return null;
+            var loc = new AssetLocation(code.IndexOf(':') >= 0 ? code : ArsenalIds.ModId + ":" + code);
+            CollectibleObject co = (CollectibleObject)sapi.World.GetItem(loc) ?? sapi.World.GetBlock(loc);
+            return co == null || co.Id == 0 ? null : new ItemStack(co);
         }
 
         private ItemStack MakeGun(string id, int ammo, string atts)

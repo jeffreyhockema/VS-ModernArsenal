@@ -225,6 +225,18 @@ function main() {
     for (const id of ids) add({ scene: 'wall', name: `${id}_ground`, hotbar: [], pitch: 38, drop: true, dropGun: id, dropDist: 3.2, hud: false, settle: 0.5 });
   }
 
+  // ---- parts (v0.5 gunparts): test menu tabs, hotbar icons, ground close-ups of every gun part variant and the grip in hand
+  if (preset === 'parts') {
+    const PARTS = ['barrelshort-iron', 'barrelshort-steel', 'barrellong-iron', 'barrellong-steel', 'barrelheavy-steel', 'receiversmall-iron', 'receiversmall-steel',
+      'receiverlarge-iron', 'receiverlarge-steel', 'mechanism-iron', 'mechanism-steel', 'launchtube-steel', 'stock', 'grip', 'lens'].map((x) => 'gunpart-' + x);
+    const ALL = [...PARTS, 'rustedpart-mechanism', 'rustedpart-barrel', 'gunkit'];
+    add({ scene: 'wall', name: 'menu_parts', menuTab: 3, hud: true, settle: 1.2 });
+    add({ scene: 'wall', name: 'menu_misc', menuTab: 4, hud: true, settle: 1.2 });
+    for (let i = 0; i < ALL.length; i += 9) add({ scene: 'wall', name: 'hotbar_parts' + (i / 9 + 1), hotbar: ALL.slice(i, i + 9).map((c) => 'modernarsenal:' + c), hud: true, settle: 1.5 });
+    for (const c of ALL) add({ scene: 'wall', name: 'ground_' + c, hotbar: [], pitch: 55, drop: true, dropGun: c, dropDist: 1.5, hud: false, settle: 0.6 });
+    add({ scene: 'wall', name: 'hand_grip', item: 'modernarsenal:gunpart-grip', hud: true, settle: 1.2 });
+    add({ scene: 'wall', name: 'hand_grip_tp', item: 'modernarsenal:gunpart-grip', cam: 'tpfront', tpDist: 1.6, settle: 1.2 });
+  }
   if (preset === 'gore') goreShots(add, only ? only.split(',') : null);
   if (preset === 'gorefaces') goreFaceShots(add, only ? only.split(',') : null);
   const flt = process.env.SHOT_FILTER ? new RegExp(process.env.SHOT_FILTER) : null;

@@ -51,7 +51,7 @@ class Shape {
       else {
         w = Math.min(Math.max(w, 0.1), S); h = Math.min(Math.max(h, 0.1), S);
         let ox = 0, oy = 0;
-        { const hh = this.hash(name + k); ox = (hh % 1000) / 1000 * (S - w); oy = ((hh >> 10) % 1000) / 1000 * (S - h); }   // hashed UV offset on every shape, bench included (no repeated streak on every leg)
+        { const hh = this.hash(name + k); ox = (hh % 1000) / 1000 * (S - w); oy = ((hh >>> 10) % 1000) / 1000 * (S - h); }   // hashed UV offset on every shape, bench included (no repeated streak on every leg)
         uv = [ox, oy, ox + w, oy + h];
       }
       faces[k] = { texture: '#' + ftex, uv: uv.map(r3) };
@@ -610,17 +610,19 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   s.box('hole', [-2.5, -0.9, 0.7], [-1.0, -0.3, 0.8], 'wood-light');
   save('item/gunpart/stock', s);
 }
-{ // grip
-  const s = P();
-  s.box('top', [-1.0, 0.8, -0.8], [1.6, 1.4, 0.8], 'polymer-black');
-  s.box('upper', [-1.2, -0.8, -0.8], [1.4, 0.8, 0.8], 'polymer-black');
-  s.box('mid', [-1.5, -2.2, -0.8], [1.2, -0.8, 0.8], 'polymer-black');
-  s.box('low', [-1.8, -3.4, -0.8], [1.0, -2.2, 0.8], 'polymer-black');
-  s.box('bottom', [-1.9, -3.7, -0.85], [1.1, -3.4, 0.85], 'rubber-grip');
-  s.box('panel_l', [-1.4, -3.0, -0.88], [1.0, -0.6, -0.8], 'knurl');
-  s.box('panel_r', [-1.4, -3.0, 0.8], [1.0, -0.6, 0.88], 'knurl');
-  s.box('screw', [-0.2, -1.4, 0.88], [0.2, -1.0, 1.0], 'steel-worn');
-  s.box('backstrap', [-1.9, -3.4, -0.5], [-1.5, -0.6, 0.5], 'knurl');
+{ // grip: AR-style pistol grip, handle raked back 16 deg (one rotated frame), finger ridges, knurled side panels, rubber backstrap + butt cap, top tang with retaining screw
+  const s = P(); const R = { axis: 'z', a: -16, o: [0.3, 1.0, 0] };
+  s.box('core', [-0.95, -4.0, -0.8], [0.95, 1.0, 0.8], 'polymer-black', R);
+  s.box('backstrap', [-1.12, -3.7, -0.55], [-0.95, 0.5, 0.55], 'rubber-grip', R);
+  for (let i = 0; i < 3; i++) s.box('ridge' + i, [0.95, -0.5 - i * 1.0, -0.62], [1.12, -0.95 - i * 1.0, 0.62], 'rubber-grip', R);
+  s.box('panel_l', [-0.8, -3.5, -0.9], [0.8, -0.5, -0.8], 'knurl', R);
+  s.box('panel_r', [-0.8, -3.5, 0.8], [0.8, -0.5, 0.9], 'knurl', R);
+  s.box('butt_cap', [-1.2, -4.35, -0.92], [1.2, -4.0, 0.92], 'rubber-grip', R);
+  s.box('lanyard', [-0.5, -4.35, -0.25], [0.5, -4.2, 0.25], 'black-paint', R);
+  s.box('tang', [-1.05, 1.0, -0.72], [1.5, 1.5, 0.72], 'polymer-black');
+  s.box('beavertail', [-1.6, 0.35, -0.78], [-0.9, 1.0, 0.78], 'polymer-black');
+  s.box('screw', [-0.1, 1.5, -0.3], [0.5, 1.62, 0.3], 'steel-worn');
+  s.box('pin', [-0.2, 0.3, 0.8], [0.25, 0.75, 0.97], 'steel-worn', R);
   save('item/gunpart/grip', s);
 }
 { // launchtube

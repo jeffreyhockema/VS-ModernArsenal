@@ -9,14 +9,14 @@ using ModernArsenal.Shared;
 namespace ModernArsenal.Debug.Client
 {
     /// <summary>
-    /// The test / cheat menu (CLIENT). Five tabs: Weapons, Ammo and explosives, Attachments and gear, Targets and creatures, Utilities.
+    /// The test / cheat menu (CLIENT). Seven tabs: Weapons, Ammo and explosives, Attachments and gear, Gun parts, Misc items, Targets and creatures, Utilities.
     /// Every click is one <see cref="TestMenuActionPacket"/>; the server validates the privilege and the parameters and answers with a
     /// <see cref="TestMenuReplyPacket"/> (toggle state and a feedback line, shown in the footer).
     /// Opened by a rebindable hotkey (F8 by default) or <c>/arsenal menu</c>; needs the gamemode privilege.
     /// </summary>
     public sealed class GuiDialogTestMenu : GuiDialog
     {
-        private const double MaxW = 640, MinW = 480;
+        private const double MaxW = 700, MinW = 480;
         /// <summary>Content width of the current layout (shrinks on small windows / large GUI scale).</summary>
         private double W = MaxW;
         /// <summary>Vertical layout factor (cell heights) so the tallest tab fits the window.</summary>
@@ -32,7 +32,7 @@ namespace ModernArsenal.Debug.Client
         private bool infAmmo, noDura, god;
         private string status = "";
 
-        private List<CatalogEntry> guns, ammo, gear, creatures;
+        private List<CatalogEntry> guns, ammo, gear, parts, misc, creatures;
         private readonly List<GuiElementCatalog> catalogs = new List<GuiElementCatalog>();
 
         public override string ToggleKeyCombinationCode => TestMenuIds.Hotkey;
@@ -68,6 +68,14 @@ namespace ModernArsenal.Debug.Client
         {
             ClearHovers();
             base.OnGuiClosed();
+        }
+
+        /// <summary>Switches to a tab (0 weapons, 1 ammo, 2 gear, 3 gun parts, 4 misc, 5 targets, 6 utilities); used by the AutoShot harness.</summary>
+        public void ShowTab(int index)
+        {
+            tab = Math.Clamp(index, 0, 6);
+            status = "";
+            if (IsOpened()) Compose();
         }
 
         /// <summary>Server reply: toggle state plus feedback line.</summary>
@@ -115,8 +123,10 @@ namespace ModernArsenal.Debug.Client
                 new GuiTab { Name = L("testmenu-tab-weapons"), DataInt = 0 },
                 new GuiTab { Name = L("testmenu-tab-ammo"), DataInt = 1 },
                 new GuiTab { Name = L("testmenu-tab-gear"), DataInt = 2 },
-                new GuiTab { Name = L("testmenu-tab-targets"), DataInt = 3 },
-                new GuiTab { Name = L("testmenu-tab-utility"), DataInt = 4 },
+                new GuiTab { Name = L("testmenu-tab-parts"), DataInt = 3 },
+                new GuiTab { Name = L("testmenu-tab-misc"), DataInt = 4 },
+                new GuiTab { Name = L("testmenu-tab-targets"), DataInt = 5 },
+                new GuiTab { Name = L("testmenu-tab-utility"), DataInt = 6 },
             };
 
             GuiComposer c = capi.Gui.CreateCompo("matestmenu", dlg)
@@ -124,14 +134,16 @@ namespace ModernArsenal.Debug.Client
                 .AddDialogTitleBar(L("testmenu-title"), () => TryClose())
                 .BeginChildElements(bg)
                 .AddHorizontalTabs(tabs, ElementBounds.Fixed(0, tb + 2, W, 28), OnTabClicked,
-                    CairoFont.WhiteSmallText().WithWeight(Cairo.FontWeight.Bold), CairoFont.WhiteSmallText().WithWeight(Cairo.FontWeight.Bold), "tabs");
+                    CairoFont.WhiteSmallText().WithFontSize(13f).WithWeight(Cairo.FontWeight.Bold), CairoFont.WhiteSmallText().WithFontSize(13f).WithWeight(Cairo.FontWeight.Bold), "tabs");
 
             switch (tab)
             {
                 case 0: c = ComposeWeapons(c, contentTop); break;
                 case 1: c = ComposeAmmo(c, contentTop); break;
                 case 2: c = ComposeGear(c, contentTop); break;
-                case 3: c = ComposeTargets(c, contentTop); break;
+                case 3: c = ComposeParts(c, contentTop); break;
+                case 4: c = ComposeMisc(c, contentTop); break;
+                case 5: c = ComposeTargets(c, contentTop); break;
                 default: c = ComposeUtility(c, contentTop); break;
             }
 
@@ -158,7 +170,9 @@ namespace ModernArsenal.Debug.Client
                 case 0: return 26 + Rows(guns, 7) * CellH(k) + Gap + BtnH;
                 case 1: return 26 + Rows(ammo, 6) * CellH(k);
                 case 2: return 26 + Rows(gear, 6) * CellH(k) + Gap + BtnH;
-                case 3: return 26 + Rows(creatures, 6) * CreatureCellH(k) + 12 + BtnH + 8 + BtnH + 8 + BtnH + 8 + HintH;
+                case 3: return 26 + Rows(parts, 6) * CellH(k);
+                case 4: return 26 + Rows(misc, 6) * CellH(k);
+                case 5: return 26 + Rows(creatures, 6) * CreatureCellH(k) + 12 + BtnH + 8 + BtnH + 8 + BtnH + 8 + HintH;
                 default: return 6 + 134 + BtnH;
             }
         }
@@ -176,7 +190,7 @@ namespace ModernArsenal.Debug.Client
             {
                 K = k;
                 double worst = 0;
-                for (int t = 0; t < 5; t++) worst = Math.Max(worst, Bottom(t, k));
+                for (int t = 0; t < 7; t++) worst = Math.Max(worst, Bottom(t, k));
                 if (contentTop + worst + 8 + 26 <= availH) break;
             }
         }
@@ -256,7 +270,23 @@ namespace ModernArsenal.Debug.Client
                 .AddSmallButton(L("testmenu-btn-kit"), () => Act(TestOp.FullKit), Btn(bw + 8, y, bw), EnumButtonStyle.Normal, "b-kit");
         }
 
-        // ---- tab 3
+        // ---- tab 3: gun parts (click = one stack; non-wieldable, so it lands in the backpack)
+        private GuiComposer ComposeParts(GuiComposer c, double top)
+        {
+            c = Hint(c, top, L("testmenu-hint-parts"));
+            return AddCatalog(c, ElementBounds.Fixed(0, top + 26, 0, 0), parts, 6, Math.Floor(W / 6), CellH(K), true,
+                (i, shift) => client.Send(TestOp.GiveItem, parts[i].Id, 1), "parts");
+        }
+
+        // ---- tab 4: handloading items, spent casings, rusted guns, gun rack
+        private GuiComposer ComposeMisc(GuiComposer c, double top)
+        {
+            c = Hint(c, top, L("testmenu-hint-misc"));
+            return AddCatalog(c, ElementBounds.Fixed(0, top + 26, 0, 0), misc, 6, Math.Floor(W / 6), CellH(K), true,
+                (i, shift) => client.Send(TestOp.GiveItem, misc[i].Id, 1), "misc");
+        }
+
+        // ---- tab 5
         private GuiComposer ComposeTargets(GuiComposer c, double top)
         {
             c = Hint(c, top, L("testmenu-hint-creatures"));
@@ -288,7 +318,7 @@ namespace ModernArsenal.Debug.Client
             return true;
         }
 
-        // ---- tab 4
+        // ---- tab 6
         private GuiComposer ComposeUtility(GuiComposer c, double top)
         {
             double y = top + 6;
@@ -340,6 +370,15 @@ namespace ModernArsenal.Debug.Client
             if (bench != null) gear.Add(ItemEntry(new ItemStack(bench), bench.Code.ToString()));
             Item sack = world.GetItem(new AssetLocation("game", "linensack"));
             if (sack != null) gear.Add(ItemEntry(new ItemStack(sack), sack.Code.ToString()));
+
+            parts = new List<CatalogEntry>();
+            foreach (Item it in TestCatalog.Parts(world)) parts.Add(ItemEntry(new ItemStack(it), it.Code.ToString()));
+            if (kit != null) parts.Add(ItemEntry(new ItemStack(kit), kit.Code.ToString()));
+
+            misc = new List<CatalogEntry>();
+            foreach (Item it in TestCatalog.MiscItems(world)) misc.Add(ItemEntry(new ItemStack(it), it.Code.ToString()));
+            Block rack = world.GetBlock(new AssetLocation(ArsenalIds.ModId, "gunrack-north"));
+            if (rack != null) misc.Add(ItemEntry(new ItemStack(rack), rack.Code.ToString()));
 
             creatures = new List<CatalogEntry>();
             foreach (string code in TestCatalog.Creatures)

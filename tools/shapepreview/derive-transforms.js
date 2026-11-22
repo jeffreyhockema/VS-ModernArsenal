@@ -148,9 +148,9 @@ const MISC = {
   'item/ammo/556': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x39': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x51': { gui: 'iso', size: 0.15, ground: 6 },
   'item/ammo/12ga': { gui: 'iso', size: 0.15, ground: 6 }, 'item/ammo/50bmg': { gui: 'iso', size: 0.17, ground: 6 }, 'item/ammo/rocket': { gui: 'side', size: 0.5, ground: 2.6 },
   'item/grenade/frag': { gui: 'iso', size: 0.12, ground: 5 }, 'item/grenade/flash': { gui: 'iso', size: 0.13, ground: 5 },
-  'item/gunpart/barrelshort': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/barrellong': { gui: 'side', size: 0.42, ground: 2.6 }, 'item/gunpart/barrelheavy': { gui: 'side', size: 0.46, ground: 2.6 },
+  'item/gunpart/barrelshort': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/barrellong': { gui: 'side', size: 0.42, ground: 2.6, guiTiltZ: GZ }, 'item/gunpart/barrelheavy': { gui: 'side', size: 0.46, ground: 2.6, guiTiltZ: GZ },
   'item/gunpart/receiversmall': { gui: 'side', size: 0.28, ground: 3 }, 'item/gunpart/receiverlarge': { gui: 'side', size: 0.36, ground: 2.8 }, 'item/gunpart/mechanism': { gui: 'iso', size: 0.2, ground: 3 },
-  'item/gunpart/stock': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/grip': { gui: 'side', size: 0.15, ground: 3.4 }, 'item/gunpart/launchtube': { gui: 'side', size: 0.5, ground: 2.6 },
+  'item/gunpart/stock': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/grip': { gui: 'side', size: 0.15, ground: 3.4 }, 'item/gunpart/launchtube': { gui: 'side', size: 0.5, ground: 2.6, guiTiltZ: GZ },
   'item/gunpart/lens': { gui: 'iso', size: 0.12, ground: 3.6 }, 'item/gunkit': { gui: 'iso', size: 0.26, ground: 3 },
   // handloading (v0.4): spent-case piles, primer tin, compound box, press, mould
   'item/casing/9mm': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/45acp': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/50ae': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
@@ -167,7 +167,7 @@ function deriveMisc(key, cfg) {
   const scale = r3(1.8 * cfg.size / dim); // in-hand size: 1.8x life size, comparable to vanilla small items
   const gui = cfg.gui === 'iso'
     ? S.solveGui(tris, { tiltX: -22, tiltY: -40, fill: 0.78 })
-    : S.solveGui(tris, { tiltX: -10, tiltY: -22, fill: 0.92 });
+    : S.solveGui(tris, { tiltX: -10, tiltY: -22, tiltZ: cfg.guiTiltZ || 0, fill: 0.92 });   // guiTiltZ: long parts lie on the slot diagonal like long guns
   // hand: default "helditemready"; the item is held up in the palm, turned toward the camera, raised into view
   const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: [0.08, 0.12, 0.06] });
   // groundBlocks: dropped size of the longest side in blocks (the VS ground renderer multiplies the scale by 0.2); else a raw scale
