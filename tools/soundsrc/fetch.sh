@@ -22,3 +22,13 @@ fs MaximBomba 432141; fs nioczkus 396331; fs SecureSubset 787669; fs Zott820 370
 fs ngphil22 233320; fs unfa 609587; fs qubodup 171106; fs FlashTrauma 398283; fs ricexzeeb 262598; fs rammbostein 263459
 fs Nox_Sound 490309; fs Kodack 256912; fs nettimato 387240; fs natures.secret 685445; fs CGEffex 93837
 fs Patrick_Corra 466453; fs ryanconway 161622; fs Baelphazoar 568007; fs Baelphazoar 568008; fs CosmicEmbers 387482; fs Dpoggioli 213607
+
+# ---- v06g gun pack: extra Freesound clips (CC0 / CC BY 4.0), into $SOUNDDL_V06G (default %TEMP%/ma-v06g-sounddl) ----
+# Usage: SOUNDDL_V06G=... bash fetch.sh  (re-runs the whole script; to fetch only these, source the fs helper and run the lines below)
+DLG="${SOUNDDL_V06G:-${TEMP:-/tmp}/ma-v06g-sounddl}"; mkdir -p "$DLG/freesound"
+fsg(){ u=$1; id=$2; p=$(curl -sL -A "Mozilla/5.0" "https://freesound.org/people/$u/sounds/$id/" | grep -oE 'previews/[^"]+hq\.mp3' | head -1); curl -sL "https://cdn.freesound.org/$p" -o "$DLG/freesound/$id.mp3"; }
+SERO='ser%C3%B8ut%C5%8Dnin--depriv%C9%99d'
+fsg smill.and.welson 698492; fsg smill.and.welson 698487; fsg smill.and.welson 858556; fsg smill.and.welson 858557
+fsg smill.and.welson 880305; fsg smill.and.welson 880302; fsg C-V 523402; fsg JesterWhoo 706980
+fsg $SERO 725398; fsg $SERO 725399; fsg Dredile 177863; fsg $SERO 693125; fsg ajoyce86 240698
+fsg sentryx86 52202; fsg rammbostein 436070; fsg MrGungus 773860; fsg moosegravy 431830

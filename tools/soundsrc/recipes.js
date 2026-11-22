@@ -141,4 +141,70 @@ def('explosive/rocket-loop', [{ s: 'fs:171106', t: 0, d: 3.2, hp: 60 }], { peak:
 def('block/bench-attach', [{ s: metal('metal_hit_02'), t: 0, d: 0.25, lp: 7000 }, { s: click(12), t: 0.02, d: 0.12, g: 0.7, at: 0.06, hp: 300 }], { ...MECH, max: 0.28, fade: 0.08 });
 def('block/bench-repair', [{ s: metal('hammer_01'), t: 0, d: 0.4 }, { s: metal('hammer_03'), t: 0, d: 0.4, at: 0.3, r: 1.05 }, { s: metal('metal_spring_01'), t: 0, d: 0.4, at: 0.55, g: 0.5 }], { ...MECH, max: 0.95, fade: 0.2 });
 
+// ---------------- v06g gun pack (1915+): Marlin 39A, Win 21, S&W .357, Model 70, Marlin 336, Thompson, Garand, BAR ----------------
+// Real recordings only (Free Firearm Sound Library + Freesound CC0 / CC BY, see sources.js). Clip offsets measured with onsets.js.
+{
+  const fire = (id, layers, o) => [1, 2, 3].forEach(i => def('weapon/' + id + '-fire' + i, layers[i - 1], { ...SHOT, ...o }));
+  // .22 LR: small dry crack, short tail (Ruger Single Six / Mark III, high-passed so there is no body)
+  fire('marlin39a', [
+    [gun('Ruger Single Six', 'S_14P', 0.663, { hp: 250, r: 1.1, d: 0.6 })],
+    [gun('Ruger Single Six', 'S_11P', 4.909, { hp: 220, r: 1.05, d: 0.6 })],
+    [gun('Ruger Mark III', 'R_35P', 0.479, { hp: 250, r: 1.12, d: 0.6 })]], { max: 0.45, fade: 0.18 });
+  // 12 ga side-by-side: Mossberg 190 + Model 12 stacked, low end added, long boom tail
+  fire('win21', [
+    [gun('Mossberg', 'N_30P', 1.696, { hp: 40 }), gun('Model 12', 'K_22P', 0.838, { hp: 40, g: 0.6, r: 0.9 })],
+    [gun('Mossberg', 'N_30P', 4.959, { hp: 40, r: 0.97 }), gun('Model 12', 'K_22P', 7.443, { hp: 40, g: 0.6, r: 0.88 })],
+    [gun('Mossberg', 'N_26P', 0.783, { hp: 40 }), gun('Model 12', 'K_17P', 0.903, { hp: 40, g: 0.6, r: 0.9 })]], { max: 1.8, fade: 0.8, eq: 'bass=g=4:f=90' });
+  // .357 Magnum: the .38 revolver pitched down a little plus a 1911 layer for body: sharp and loud
+  fire('sw27', [
+    [gun('Smith & Wesson 642', 'V_27P', 0.803, { hp: 45, r: 0.95 }), gun('1911', 'A_34P', 1.541, { hp: 120, g: 0.45, r: 1.12 })],
+    [gun('Smith & Wesson 642', 'V_27P', 6.216, { hp: 45, r: 0.93 }), gun('1911', 'A_42P', 0.938, { hp: 120, g: 0.45, r: 1.1 })],
+    [gun('Smith & Wesson 642', 'V_22P', 0.668, { hp: 45, r: 0.97 }), gun('1911', 'A_34P', 6.655, { hp: 120, g: 0.45, r: 1.1 })]], { max: 1.0, fade: 0.45, eq: 'bass=g=3:f=120' });
+  // .30-06 hunting rifle: the real Springfield 1917 (.30-06) as is
+  fire('model70', [
+    [gun('1917', 'B_24P', 1.307, { hp: 40 })],
+    [gun('1917', 'B_24P', 6.730, { hp: 40, r: 0.98 })],
+    [gun('1917', 'B_16P', 0.604, { hp: 40 })]], { max: 1.5, fade: 0.7 });
+  // .30-30: the real Marlin 336 recording, a little lighter than the .30-06
+  fire('marlin336', [
+    [gun('Marlin 336', 'I_22P', 0.738, { hp: 50 })],
+    [gun('Marlin 336', 'I_22P', 6.999, { hp: 50, r: 0.98 })],
+    [gun('Marlin 336', 'I_17P', 0.599, { hp: 50 })]], { max: 1.2, fade: 0.5 });
+  // M1 Garand (.30-06): the Arisaka recording (labelled .30-06 in the library), plain
+  fire('garand', [
+    [gun('Arisaka', 'E_25P', 0.524, { hp: 50 })],
+    [gun('Arisaka', 'E_25P', 4.026, { hp: 50, r: 0.98 })],
+    [gun('Arisaka', 'E_18P', 4.485, { hp: 50, r: 1.02 })]], { max: 1.3, fade: 0.55 });
+  // BAR (.30-06, full auto): Tikka .30-06 + Arisaka, higher high-pass and a short tail so the shots do not smear at 550 rpm
+  fire('bar', [
+    [gun('Tikka', 'W_29P', 0.574, { hp: 70, r: 1.04, d: 1.0 }), gun('Arisaka', 'E_25P', 0.524, { hp: 70, g: 0.5, d: 1.0 })],
+    [gun('Tikka', 'W_29P', 5.662, { hp: 70, r: 1.02, d: 1.0 }), gun('Arisaka', 'E_25P', 4.026, { hp: 70, g: 0.5, d: 1.0 })],
+    [gun('Tikka', 'W_24P', 5.373, { hp: 70, r: 1.05, d: 1.0 }), gun('Arisaka', 'E_18P', 4.485, { hp: 70, g: 0.5, d: 1.0 })]], { max: 0.65, fade: 0.22 });
+  // Thompson (.45 ACP, about 700 rpm): 1911 thump with a PPSh rattle layer, short tail
+  fire('thompson', [
+    [gun('1911', 'A_34P', 6.655, { hp: 60, r: 0.96, d: 0.8 }), gun('PPSh', 'P_30P', 11.419, { hp: 90, g: 0.4, r: 0.95, d: 0.8 })],
+    [gun('1911', 'A_42P', 4.999, { hp: 60, r: 0.93, d: 0.8 }), gun('PPSh', 'P_30P', 15.086, { hp: 90, g: 0.4, r: 0.97, d: 0.8 })],
+    [gun('1911', 'A_34P', 1.541, { hp: 60, r: 0.95, d: 0.8 }), gun('PPSh', 'P_32P', 4.440, { hp: 90, g: 0.4, r: 0.96, d: 0.8 })]], { max: 0.6, fade: 0.22, eq: 'bass=g=2:f=100' });
+}
+// mechanics
+def('weapon/lever-open', [{ s: 'fs:698492', t: 0, d: 0.26 }, { s: 'fs:523402', t: 0.30, d: 0.22, g: 0.5 }], { ...MECH, max: 0.3, fade: 0.06 });
+def('weapon/lever-close', [{ s: 'fs:698487', t: 0, d: 0.28 }, { s: 'fs:523402', t: 0.70, d: 0.22, g: 0.5 }], { ...MECH, max: 0.3, fade: 0.06 });
+def('weapon/lever-cycle', [{ s: 'fs:698492', t: 0, d: 0.26 }, { s: 'fs:523402', t: 0.30, d: 0.22, g: 0.5 }, { s: 'fs:698487', t: 0, d: 0.28, at: 0.26 }, { s: 'fs:523402', t: 0.70, d: 0.22, g: 0.5, at: 0.26 }], { ...MECH, max: 0.6, fade: 0.1 });
+def('weapon/round-insert1', [{ s: 'fs:706980', t: 1.86, d: 0.3 }], { ...MECH, max: 0.3, fade: 0.06 });
+def('weapon/round-insert2', [{ s: 'fs:706980', t: 3.16, d: 0.32, r: 1.03 }], { ...MECH, max: 0.32, fade: 0.06 });
+def('weapon/round-insert3', [{ s: 'fs:431830', t: 2.78, d: 0.3 }], { ...MECH, max: 0.3, fade: 0.06 });
+def('weapon/break-open', [{ s: 'fs:52202', t: 0.30, d: 0.5 }, { s: 'fs:858556', t: 0, d: 0.07, g: 0.6 }], { ...MECH, max: 0.5, fade: 0.1 });
+def('weapon/break-close', [{ s: 'fs:858557', t: 0, d: 0.25 }, { s: 'fs:52202', t: 3.58, d: 0.35, g: 0.6 }], { ...MECH, max: 0.4, fade: 0.08 });
+def('weapon/hull-eject1', [{ s: 'fs:436070', t: 1.56, d: 0.7, hp: 300 }], { peak: -9, thr: 0.03, max: 0.7, fade: 0.2 });
+def('weapon/hull-eject2', [{ s: 'fs:773860', t: 0.22, d: 0.8, hp: 300, r: 0.95 }], { peak: -9, thr: 0.03, max: 0.8, fade: 0.2 });
+def('weapon/revolver-open', [{ s: 'fs:177863', t: 0.27, d: 0.35 }], { ...MECH, max: 0.35, fade: 0.08 });
+def('weapon/revolver-close', [{ s: 'fs:177863', t: 2.80, d: 0.45 }], { ...MECH, max: 0.45, fade: 0.1 });
+def('weapon/revolver-eject', [{ s: 'fs:693125', t: 0, d: 1.3 }], { ...MECH, max: 1.3, fade: 0.3 });
+def('weapon/revolver-cock', [{ s: 'fs:240698', t: 0.28, d: 0.35 }], { ...MECH, max: 0.35, fade: 0.08 });
+def('weapon/enbloc-insert', [{ s: 'fs:725399', t: 3.15, d: 0.45 }, { s: 'fs:725399', t: 5.55, d: 0.6, at: 0.5 }], { ...MECH, max: 1.1, fade: 0.15 });
+def('weapon/enbloc-ping', [{ s: 'fs:725398', t: 0, d: 1.1 }], { ...MECH, max: 1.1, fade: 0.4, noTrim: true });
+// real M1928 Thompson magazine sounds (clearly better than the generic SMG ones)
+def('weapon/thompson-magout', [{ s: 'fs:880305', t: 0.07, d: 0.5 }], { ...MECH, max: 0.5, fade: 0.08 });
+def('weapon/thompson-magin', [{ s: 'fs:880302', t: 0.40, d: 0.6 }], { ...MECH, max: 0.6, fade: 0.08 });
+
 module.exports = { R };

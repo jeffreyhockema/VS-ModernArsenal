@@ -36,6 +36,23 @@ Licenses: CC0 1.0 (public domain, no attribution required but given here), CC BY
 | P26 | Boom Pack 1 | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://opengameart.org/content/boom-pack-1 |
 | P27 | Grenade pin pull.flac | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/CGEffex/sounds/93837/ |
 | P28 | Rocket Flight Loop | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/qubodup/sounds/171106/ |
+| P29 | Marlin 1894 Lever Open Empty (2).ogg | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/698492/ |
+| P30 | Lever action cocking 2.wav | C-V | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/C-V/sounds/523402/ |
+| P31 | Marlin 1894 Lever Close (2).ogg | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/698487/ |
+| P32 | Realoding a 30-30 Rifle. OWI.wav | JesterWhoo | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/JesterWhoo/sounds/706980/ |
+| P33 | Loading bullets into Sauer 404 mag.wav | moosegravy | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/moosegravy/sounds/431830/ |
+| P34 | Single Barreled Shotgun Loading.wav | sentryx86 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/sentryx86/sounds/52202/ |
+| P35 | Stoeger Coach Gun Break (2) Release | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/858556/ |
+| P36 | Stoeger Coach Gun Break (3) Close | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/858557/ |
+| P37 | 12 Gauge Shell drop | rammbostein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/rammbostein/sounds/436070/ |
+| P38 | 12 guage shotgun shell drop | MrGungus | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/MrGungus/sounds/773860/ |
+| P39 | Clean Revolver Reload | Dredile | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/Dredile/sounds/177863/ |
+| P40 | 22lr Revolver ejecting bullets from cylinder | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/693125/ |
+| P41 | Revolver Cocking.wav | ajoyce86 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ajoyce86/sounds/240698/ |
+| P42 | An M1 Garand being reloaded while empty; full sequence | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725399/ |
+| P43 | An M1 Garand clip being ejected w/ ping | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725398/ |
+| P44 | M1928 Mag Out (2) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/880305/ |
+| P45 | M1928 Mag In (3) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/880302/ |
 
 Freesound items were taken from the public HQ preview files; OpenGameArt items from the original downloads.
 
@@ -469,6 +486,192 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Source: [P13] 100 CC0 metal and wood SFX, hammer_03.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 - Source: [P13] 100 CC0 metal and wood SFX, metal_spring_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 - Modifications: clip 1: 0s+0.4s | clip 2: 0s+0.4s, pitch x1.05, placed at 0.3s | clip 3: 0s+0.4s, gain 0.5, placed at 0.55s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/marlin39a-fire1.ogg (0.45 s)
+- Source: [P1] The Free Firearm Sound Library, Ruger Single Six/S_14P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.643s+0.6s, pitch x1.1, HP 250 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.18s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/marlin39a-fire2.ogg (0.45 s)
+- Source: [P1] The Free Firearm Sound Library, Ruger Single Six/S_11P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 4.889s+0.6s, pitch x1.05, HP 220 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.18s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/marlin39a-fire3.ogg (0.45 s)
+- Source: [P1] The Free Firearm Sound Library, Ruger Mark III/R_35P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.45899999999999996s+0.6s, pitch x1.12, HP 250 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.18s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/win21-fire1.ogg (1.80 s)
+- Source: [P1] The Free Firearm Sound Library, Mossberg/N_30P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, Model 12/K_22P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 1.676s+3s, HP 40 Hz | clip 2: 0.818s+3s, pitch x0.9, HP 40 Hz, gain 0.6. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.8s; EQ (bass=g=4:f=90); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/win21-fire2.ogg (1.80 s)
+- Source: [P1] The Free Firearm Sound Library, Mossberg/N_30P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, Model 12/K_22P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 4.939s+3s, pitch x0.97, HP 40 Hz | clip 2: 7.423s+3s, pitch x0.88, HP 40 Hz, gain 0.6. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.8s; EQ (bass=g=4:f=90); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/win21-fire3.ogg (1.80 s)
+- Source: [P1] The Free Firearm Sound Library, Mossberg/N_26P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, Model 12/K_17P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.763s+3s, HP 40 Hz | clip 2: 0.883s+3s, pitch x0.9, HP 40 Hz, gain 0.6. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.8s; EQ (bass=g=4:f=90); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/sw27-fire1.ogg (1.00 s)
+- Source: [P1] The Free Firearm Sound Library, Smith & Wesson 642/V_27P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, 1911/A_34P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.783s+3s, pitch x0.95, HP 45 Hz | clip 2: 1.521s+3s, pitch x1.12, HP 120 Hz, gain 0.45. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.45s; EQ (bass=g=3:f=120); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/sw27-fire2.ogg (1.00 s)
+- Source: [P1] The Free Firearm Sound Library, Smith & Wesson 642/V_27P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, 1911/A_42P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 6.196000000000001s+3s, pitch x0.93, HP 45 Hz | clip 2: 0.9179999999999999s+3s, pitch x1.1, HP 120 Hz, gain 0.45. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.45s; EQ (bass=g=3:f=120); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/sw27-fire3.ogg (1.00 s)
+- Source: [P1] The Free Firearm Sound Library, Smith & Wesson 642/V_22P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, 1911/A_34P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.648s+3s, pitch x0.97, HP 45 Hz | clip 2: 6.635000000000001s+3s, pitch x1.1, HP 120 Hz, gain 0.45. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.45s; EQ (bass=g=3:f=120); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/model70-fire1.ogg (1.50 s)
+- Source: [P1] The Free Firearm Sound Library, 1917/B_24P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 1.287s+3s, HP 40 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.7s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/model70-fire2.ogg (1.50 s)
+- Source: [P1] The Free Firearm Sound Library, 1917/B_24P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 6.710000000000001s+3s, pitch x0.98, HP 40 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.7s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/model70-fire3.ogg (1.50 s)
+- Source: [P1] The Free Firearm Sound Library, 1917/B_16P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.584s+3s, HP 40 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.7s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/marlin336-fire1.ogg (1.20 s)
+- Source: [P1] The Free Firearm Sound Library, Marlin 336/I_22P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.718s+3s, HP 50 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.5s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/marlin336-fire2.ogg (1.20 s)
+- Source: [P1] The Free Firearm Sound Library, Marlin 336/I_22P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 6.979s+3s, pitch x0.98, HP 50 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.5s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/marlin336-fire3.ogg (1.20 s)
+- Source: [P1] The Free Firearm Sound Library, Marlin 336/I_17P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.579s+3s, HP 50 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.5s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/garand-fire1.ogg (1.30 s)
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_25P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.504s+3s, HP 50 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.55s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/garand-fire2.ogg (1.30 s)
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_25P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 4.006s+3s, pitch x0.98, HP 50 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.55s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/garand-fire3.ogg (1.30 s)
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_18P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 4.465000000000001s+3s, pitch x1.02, HP 50 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.55s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/bar-fire1.ogg (0.65 s)
+- Source: [P1] The Free Firearm Sound Library, Tikka/W_29P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_25P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.5539999999999999s+1s, pitch x1.04, HP 70 Hz | clip 2: 0.504s+1s, HP 70 Hz, gain 0.5. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/bar-fire2.ogg (0.65 s)
+- Source: [P1] The Free Firearm Sound Library, Tikka/W_29P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_25P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 5.642s+1s, pitch x1.02, HP 70 Hz | clip 2: 4.006s+1s, HP 70 Hz, gain 0.5. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/bar-fire3.ogg (0.65 s)
+- Source: [P1] The Free Firearm Sound Library, Tikka/W_24P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_18P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 5.353000000000001s+1s, pitch x1.05, HP 70 Hz | clip 2: 4.465000000000001s+1s, HP 70 Hz, gain 0.5. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/thompson-fire1.ogg (0.60 s)
+- Source: [P1] The Free Firearm Sound Library, 1911/A_34P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, PPSh/P_30P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 6.635000000000001s+0.8s, pitch x0.96, HP 60 Hz | clip 2: 11.399000000000001s+0.8s, pitch x0.95, HP 90 Hz, gain 0.4. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; EQ (bass=g=2:f=100); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/thompson-fire2.ogg (0.60 s)
+- Source: [P1] The Free Firearm Sound Library, 1911/A_42P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, PPSh/P_30P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 4.979s+0.8s, pitch x0.93, HP 60 Hz | clip 2: 15.066s+0.8s, pitch x0.97, HP 90 Hz, gain 0.4. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; EQ (bass=g=2:f=100); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/thompson-fire3.ogg (0.60 s)
+- Source: [P1] The Free Firearm Sound Library, 1911/A_34P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, PPSh/P_32P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 1.521s+0.8s, pitch x0.95, HP 60 Hz | clip 2: 4.420000000000001s+0.8s, pitch x0.96, HP 90 Hz, gain 0.4. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; EQ (bass=g=2:f=100); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/lever-open.ogg (0.24 s)
+- Source: [P29] Marlin 1894 Lever Open Empty (2).ogg, Marlin 1894 Lever Open Empty (2).ogg - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/698492/
+- Source: [P30] Lever action cocking 2.wav, Lever action cocking 2.wav - C-V - CC0 1.0 - https://freesound.org/people/C-V/sounds/523402/
+- Modifications: clip 1: 0s+0.26s | clip 2: 0.3s+0.22s, gain 0.5. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.06s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/lever-close.ogg (0.27 s)
+- Source: [P31] Marlin 1894 Lever Close (2).ogg, Marlin 1894 Lever Close (2).ogg - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/698487/
+- Source: [P30] Lever action cocking 2.wav, Lever action cocking 2.wav - C-V - CC0 1.0 - https://freesound.org/people/C-V/sounds/523402/
+- Modifications: clip 1: 0s+0.28s | clip 2: 0.7s+0.22s, gain 0.5. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.06s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/lever-cycle.ogg (0.52 s)
+- Source: [P29] Marlin 1894 Lever Open Empty (2).ogg, Marlin 1894 Lever Open Empty (2).ogg - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/698492/
+- Source: [P30] Lever action cocking 2.wav, Lever action cocking 2.wav - C-V - CC0 1.0 - https://freesound.org/people/C-V/sounds/523402/
+- Source: [P31] Marlin 1894 Lever Close (2).ogg, Marlin 1894 Lever Close (2).ogg - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/698487/
+- Modifications: clip 1: 0s+0.26s | clip 2: 0.3s+0.22s, gain 0.5 | clip 3: 0s+0.28s, placed at 0.26s | clip 4: 0.7s+0.22s, gain 0.5, placed at 0.26s. Then: layered/sequenced 4 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/round-insert1.ogg (0.23 s)
+- Source: [P32] Realoding a 30-30 Rifle. OWI.wav, Realoding a 30-30 Rifle. OWI.wav - JesterWhoo - CC0 1.0 - https://freesound.org/people/JesterWhoo/sounds/706980/
+- Modifications: clip 1: 1.86s+0.3s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.06s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/round-insert2.ogg (0.24 s)
+- Source: [P32] Realoding a 30-30 Rifle. OWI.wav, Realoding a 30-30 Rifle. OWI.wav - JesterWhoo - CC0 1.0 - https://freesound.org/people/JesterWhoo/sounds/706980/
+- Modifications: clip 1: 3.16s+0.32s, pitch x1.03. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.06s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/round-insert3.ogg (0.30 s)
+- Source: [P33] Loading bullets into Sauer 404 mag.wav, Loading bullets into Sauer 404 mag.wav - moosegravy - CC0 1.0 - https://freesound.org/people/moosegravy/sounds/431830/
+- Modifications: clip 1: 2.78s+0.3s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.06s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/break-open.ogg (0.49 s)
+- Source: [P34] Single Barreled Shotgun Loading.wav, Single Barreled Shotgun Loading.wav - sentryx86 - CC0 1.0 - https://freesound.org/people/sentryx86/sounds/52202/
+- Source: [P35] Stoeger Coach Gun Break (2) Release, Stoeger Coach Gun Break (2) Release - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/858556/
+- Modifications: clip 1: 0.3s+0.5s | clip 2: 0s+0.07s, gain 0.6. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/break-close.ogg (0.34 s)
+- Source: [P36] Stoeger Coach Gun Break (3) Close, Stoeger Coach Gun Break (3) Close - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/858557/
+- Source: [P34] Single Barreled Shotgun Loading.wav, Single Barreled Shotgun Loading.wav - sentryx86 - CC0 1.0 - https://freesound.org/people/sentryx86/sounds/52202/
+- Modifications: clip 1: 0s+0.25s | clip 2: 3.58s+0.35s, gain 0.6. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.08s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/hull-eject1.ogg (0.65 s)
+- Source: [P37] 12 Gauge Shell drop, 12 Gauge Shell drop - rammbostein - CC0 1.0 - https://freesound.org/people/rammbostein/sounds/436070/
+- Modifications: clip 1: 1.56s+0.7s, HP 300 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; peak-normalized to -9 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/hull-eject2.ogg (0.80 s)
+- Source: [P38] 12 guage shotgun shell drop, 12 guage shotgun shell drop - MrGungus - CC0 1.0 - https://freesound.org/people/MrGungus/sounds/773860/
+- Modifications: clip 1: 0.22s+0.8s, pitch x0.95, HP 300 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; peak-normalized to -9 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/revolver-open.ogg (0.32 s)
+- Source: [P39] Clean Revolver Reload, Clean Revolver Reload - Dredile - CC0 1.0 - https://freesound.org/people/Dredile/sounds/177863/
+- Modifications: clip 1: 0.27s+0.35s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.08s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/revolver-close.ogg (0.36 s)
+- Source: [P39] Clean Revolver Reload, Clean Revolver Reload - Dredile - CC0 1.0 - https://freesound.org/people/Dredile/sounds/177863/
+- Modifications: clip 1: 2.8s+0.45s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/revolver-eject.ogg (1.29 s)
+- Source: [P40] 22lr Revolver ejecting bullets from cylinder, 22lr Revolver ejecting bullets from cylinder - serøutōnin--deprivəd - CC0 1.0 - https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/693125/
+- Modifications: clip 1: 0s+1.3s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.3s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/revolver-cock.ogg (0.28 s)
+- Source: [P41] Revolver Cocking.wav, Revolver Cocking.wav - ajoyce86 - CC0 1.0 - https://freesound.org/people/ajoyce86/sounds/240698/
+- Modifications: clip 1: 0.28s+0.35s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.08s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/enbloc-insert.ogg (0.92 s)
+- Source: [P42] An M1 Garand being reloaded while empty; full sequence, An M1 Garand being reloaded while empty; full sequence - serøutōnin--deprivəd - CC0 1.0 - https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725399/
+- Modifications: clip 1: 3.15s+0.45s | clip 2: 5.55s+0.6s, placed at 0.5s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.15s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/enbloc-ping.ogg (1.10 s)
+- Source: [P43] An M1 Garand clip being ejected w/ ping, An M1 Garand clip being ejected w/ ping - serøutōnin--deprivəd - CC0 1.0 - https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725398/
+- Modifications: clip 1: 0s+1.1s. Then: single clip; converted to mono 44.1 kHz; not trimmed; cosine fade-out 0.4s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/thompson-magout.ogg (0.46 s)
+- Source: [P44] M1928 Mag Out (2), M1928 Mag Out (2) - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/880305/
+- Modifications: clip 1: 0.07s+0.5s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.08s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/thompson-magin.ogg (0.53 s)
+- Source: [P45] M1928 Mag In (3), M1928 Mag In (3) - smill.and.welson - CC BY 4.0 - https://freesound.org/people/smill.and.welson/sounds/880302/
+- Modifications: clip 1: 0.4s+0.6s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.08s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/tinnitus.ogg
 - Synthesized (sine tone) by `tools/soundgen/gen.js`; no third-party material.
