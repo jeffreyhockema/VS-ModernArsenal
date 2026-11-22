@@ -239,6 +239,7 @@ namespace ModernArsenal.Firearms.Ballistics
             if (rig.Skip.Length < info.Count) rig.Skip = new bool[info.Count];
             st.Pose ??= new ServerPose(e.Api?.Logger);
             rig.Pose = st.Pose.Evaluate(e, info, rig.Mats, now);
+            AimBend.ApplyServer(e, info, rig.Mats);   // v0.500: a player aiming up / down bends the torso on the server as every client draws it
             BodyMath.EntityModelMatrix(e, rig.Model);
             CompositeShape cs = e.Properties.Client.Shape;
             rig.Ray.Prepare(info, rig.Mats, rig.Model, cs?.offsetX ?? 0, cs?.offsetY ?? 0, cs?.offsetZ ?? 0);

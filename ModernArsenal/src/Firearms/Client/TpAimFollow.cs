@@ -50,12 +50,20 @@ namespace ModernArsenal.Firearms.Client
             catch (Exception e) { SafeRun.Warn(capi.Logger, "client.tpaim", "Third-person aim follow failed", e); }
         }
 
+        /// <summary>
+        /// True when a player's torso follows the aim (holding a gun, alive, not mounted, not in the sprint carry). Both sides use it:
+        /// the server bends its pose the same way for precise hits (<see cref="Ballistics.AimBend"/>).
+        /// </summary>
+        public static bool Bends(EntityPlayer e, IAnimationManager am)
+        {
+            if (e == null || am == null || !HoldsGun(e) || !e.Alive || e.MountedOn != null) return false;
+            // sprint carry: the gun is lowered across the chest, no aim follow
+            return am.ActiveAnimationsByAnimCode == null || !am.ActiveAnimationsByAnimCode.ContainsKey(SprintCodeOf(e));
+        }
+
         private void Apply()
         {
-            if (!HoldsGun(entity) || !entity.Alive || entity.MountedOn != null) return;
-            if (am.Animator == null) return;
-            // sprint carry: the gun is lowered across the chest, no aim follow
-            if (am.ActiveAnimationsByAnimCode.ContainsKey(SprintCodeOf(entity))) return;
+            if (am.Animator == null || !Bends(entity, am)) return;
             bool self = entity.EntityId == capi.World.Player?.Entity?.EntityId;
             if (self && capi.Input.MouseGrabbed) entity.BodyYaw = entity.Pos.Yaw;
             double bend = BendDeg(entity.Pos.Pitch);
