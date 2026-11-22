@@ -21,7 +21,8 @@ param(
     [string]$BuildTag = "visual",   # own obj/bin dirs (obj/<tag>, bin/<tag>) so parallel agents never collide
     [switch]$SkipBuild,
     [switch]$PackOnly,
-    [switch]$Cleanup
+    [switch]$Cleanup,
+    [string[]]$ExtraMods = @()   # other mods' zips to load next to the dev zip (copied into the scratch Mods folder; the originals are only read)
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..\..")
@@ -62,6 +63,14 @@ try {
 }
 finally { $z.Dispose() }
 Write-Host "Dev zip: $zip"
+foreach ($em in $ExtraMods) {
+    foreach ($emz in ($em -split ',')) {
+        if (-not $emz) { continue }
+        if (-not (Test-Path $emz)) { throw "extra mod not found: $emz" }
+        Copy-Item $emz $mods -Force
+        Write-Host ("Extra mod: " + (Split-Path $emz -Leaf))
+    }
+}
 if ($PackOnly) { return }
 
 # ---- scratch settings (local copy of the login session; never printed)

@@ -350,6 +350,7 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
 - **Server, per pellet hit on an accepted / corpse target:**
   1. Ensure the pose (Q2).
   2. Ray → element (OBB slab test in posed model space). The model matrix on the server is built the same way as `loadModelMatrix`, without camera, swivel or step pitch, plus `compositeShape.offset`.
+     **v0.5 (precise hits, `PreciseHits`):** the bullet trace itself (`Firearms/Ballistics/EntityHitTest.cs`, `PreciseEntityTrace.cs`) now does this test: a round only hits when it strikes a solid element of the posed model (each grown by `HitForgiveness`), and the pellet carries the result (`GorePelletHit.Model`: element, side, surface point). The wound is placed from it directly (no second raycast; the pose of that tick is reused through `EntityHitTest.TryCopyPose`). The old 3-block snap to the nearest drawn side is only used for box hits (PreciseHits off, creatures without a usable shape); a precise hit whose surface cannot be reused snaps at most 0.25 blocks.
   3. Write the `WoundRecord`:
      - kind Entry, or Hole for `material.WoundSet` hole sets;
      - size = calibre `WoundSize` × (`0.8`–`1.2` from `world.Rand`);

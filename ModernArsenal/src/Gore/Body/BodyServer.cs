@@ -87,7 +87,8 @@ namespace ModernArsenal.Gore.Body
                 // the round crossed the hitbox at HitRel: find the drawn surface along it. A ray that passes the model (the
                 // hitbox is an axis-aligned box, much bigger than the body in places) snaps to the closest side that faces the
                 // shooter, so every hit leaves a mark (v0.4).
-                if (!PlaceEntry(info, p.HitRel, dx, dy, dz, out ElementHit entry)) continue;
+                // v0.5 precise hits: the bullet trace already found the exact surface (same pose, same shape): use it as is
+                if (!(p.Model != null && p.Model.TryGetSurface(info, out ElementHit entry)) && !PlaceEntry(info, p.HitRel, dx, dy, dz, p.Model != null, out entry)) continue;
                 // sprays, drips and the exit estimate start on the body, not in the air at the hitbox face
                 p.HitRel = new Vec3d(entry.WX, entry.WY, entry.WZ);
 
@@ -350,7 +351,9 @@ namespace ModernArsenal.Gore.Body
             if (info == null) return false;
             if (mats.Length < info.Count * 16) mats = new float[info.Count * 16];
             if (skip.Length < info.Count) skip = new bool[info.Count];
-            if (justKilled && !e.Alive) PoseAsLiving(e, info);
+            // v0.5: the bullet trace posed this entity a moment ago (same tick): reuse that pose instead of evaluating it again
+            if (Firearms.Ballistics.EntityHitTest.TryCopyPose(e, info, mats, out ServerPose.Source reused)) lastPose = reused;
+            else if (justKilled && !e.Alive) PoseAsLiving(e, info);
             else lastPose = pose.Evaluate(e, info, mats, sapi.World.ElapsedMilliseconds);
             BodyMath.EntityModelMatrix(e, model);
             CompositeShape cs = e.Properties.Client.Shape;
@@ -386,11 +389,21 @@ namespace ModernArsenal.Gore.Body
         /// side along the shot, else the closest drawn side facing the shooter (<see cref="ElementHit.Near"/>). The cast starts 3
         /// blocks before the hitbox point, because the model sticks out of the axis-aligned hitbox in places (heads, rumps).
         /// </summary>
-        private bool PlaceEntry(BodyShapeInfo info, Vec3d hitRel, double dx, double dy, double dz, out ElementHit entry)
+        private bool PlaceEntry(BodyShapeInfo info, Vec3d hitRel, double dx, double dy, double dz, bool precise, out ElementHit entry)
         {
+            // v0.5: a precise hit point is ON the model, so only a few centimetres of snap are needed (the pose changed / a margin
+            // hit next to an undrawn side); the 3-block snap is only for box hits (PreciseHits off, creatures without a shape)
+            if (precise)
+            {
+                double px = hitRel.X - dx * 0.3, py = hitRel.Y - dy * 0.3, pz = hitRel.Z - dz * 0.3;
+                return ray.Cast(info, px, py, pz, dx, dy, dz, 0.8, skip, PreciseSnapDistance, out entry);
+            }
             double ox = hitRel.X - dx * 3, oy = hitRel.Y - dy * 3, oz = hitRel.Z - dz * 3;
             return ray.Cast(info, ox, oy, oz, dx, dy, dz, 6, skip, RayGridDiagnostic.SnapDistance, out entry);
         }
+
+        /// <summary>v0.5: snap of the wound of a precise hit whose surface could not be reused (blocks).</summary>
+        internal const float PreciseSnapDistance = 0.25f;
 
         /// <summary>
         /// v0.4 head rules (calibers.json HeadBurst*), for a KILLING (or corpse) hit whose round(s) struck a head element directly:

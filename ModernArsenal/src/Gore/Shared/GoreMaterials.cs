@@ -27,6 +27,9 @@ namespace ModernArsenal.Gore.Shared
         public bool Sparks;
         /// <summary>Solid debris on hit: "splinters" (wood), "scrap" (metal), "chips" (stone), null = none.</summary>
         public string Debris;
+        /// <summary>v0.5: optional debris particle colours [r, g, b] (paper, clay, bone...); null = the colours of the Debris kind.</summary>
+        public int[] DebrisColor;
+        public int[] DebrisColorDark;
         /// <summary>Decal-atlas cell prefixes (W2/W4): splats "splat-blood-*", wounds "wound-flesh-*", holes "hole-wood-*".</summary>
         public string SplatSet = "blood";
         public string WoundSet = "flesh";

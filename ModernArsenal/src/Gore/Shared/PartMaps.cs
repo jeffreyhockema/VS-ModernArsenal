@@ -40,6 +40,14 @@ namespace ModernArsenal.Gore.Shared
         /// is distributed: every not-yet-severed part keeps its HarvestShare, the chunks split the remainder (1 - sum) equally.
         /// </summary>
         public int GibChunks = 4;
+        /// <summary>
+        /// v0.5 (precise hits): element names whose whole subtrees are the HEADSHOT zone. null = the elements of the "head" parts,
+        /// minus their neck elements (names starting with "neck"); no head part either = the element-name heuristic
+        /// (head / skull and everything below; nothing found = the old hitbox rule). [] = no weak spot (never a headshot).
+        /// </summary>
+        public string[] Headshot;
+        /// <summary>v0.5: mod id this map belongs to (maps for other mods' creatures); the map is skipped unless that mod is loaded.</summary>
+        public string RequiresMod;
 
         public GorePart Part(string code)
         {
@@ -55,6 +63,8 @@ namespace ModernArsenal.Gore.Shared
         public static GorePartMapTable Current { get; private set; } = new GorePartMapTable();
 
         public readonly List<GorePartMap> Maps = new List<GorePartMap>();
+        /// <summary>Maps skipped because their RequiresMod is not loaded (info for /arsenal status and the boot log).</summary>
+        public int SkippedForMissingMods;
         private readonly Dictionary<string, GorePartMap> cache = new Dictionary<string, GorePartMap>();
         private readonly object cacheLock = new object();
 
@@ -71,7 +81,9 @@ namespace ModernArsenal.Gore.Shared
                     try
                     {
                         GorePartMap m = a.ToObject<GorePartMap>();
-                        if (m?.Parts != null) t.Maps.Add(m);
+                        if (m?.Parts == null) continue;
+                        if (!string.IsNullOrEmpty(m.RequiresMod) && api.ModLoader?.IsModEnabled(m.RequiresMod) != true) { t.SkippedForMissingMods++; continue; }
+                        t.Maps.Add(m);
                     }
                     catch (Exception e) { api.Logger.Warning("[ModernArsenal] Gore part map {0} skipped: {1}", a.Location, e.Message); }
                 }
@@ -91,12 +103,19 @@ namespace ModernArsenal.Gore.Shared
                 if (cache.TryGetValue(key, out GorePartMap hit)) return hit;
                 GorePartMap found = null;
                 AssetLocation shape = e.Properties?.Client?.Shape?.Base;
+                // v0.5: entity-code maps first across ALL maps (a mod creature that reuses a vanilla shape gets its own map), then shapes
                 foreach (GorePartMap m in Maps)
                 {
                     if (m.Entities != null) foreach (string w in m.Entities) if (WildcardUtil.Match(new AssetLocation(w), e.Code)) { found = m; break; }
                     if (found != null) break;
-                    if (shape != null && m.Shapes != null) foreach (string w in m.Shapes) if (WildcardUtil.Match(new AssetLocation(w), shape)) { found = m; break; }
-                    if (found != null) break;
+                }
+                if (found == null && shape != null)
+                {
+                    foreach (GorePartMap m in Maps)
+                    {
+                        if (m.Shapes != null) foreach (string w in m.Shapes) if (WildcardUtil.Match(new AssetLocation(w), shape)) { found = m; break; }
+                        if (found != null) break;
+                    }
                 }
                 cache[key] = found;
                 return found;

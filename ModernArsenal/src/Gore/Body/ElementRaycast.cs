@@ -26,11 +26,15 @@ namespace ModernArsenal.Gore.Body
     /// M_e = Model * AnimModelMatrix(e) (+ the shape offset term), slab test in element space against [0, (To - From) / 16].
     /// All buffers are owned by the instance (one per server, main thread only): no allocation per call.
     /// </summary>
-    internal sealed class ElementRaycast
+    internal sealed partial class ElementRaycast
     {
         private float[] world = new float[16 * 64];
         private float[] inv = new float[16 * 64];
         private bool[] valid = new bool[64];
+        /// <summary>v0.5: the element may stop a bullet (<see cref="BodyShapeInfo.Solid"/>, invertible).</summary>
+        private bool[] solid = new bool[64];
+        /// <summary>v0.5: world length of one element-local block along x / y / z (3 per element), for the hit forgiveness margin.</summary>
+        private float[] axisScale = new float[3 * 64];
         private readonly float[] tmp = new float[16];
         private readonly float[] tmp2 = new float[16];
         private int count;
@@ -39,7 +43,7 @@ namespace ModernArsenal.Gore.Body
         public void Prepare(BodyShapeInfo info, float[] poseMats, float[] model, float offX, float offY, float offZ)
         {
             count = info.Count;
-            if (world.Length < count * 16) { world = new float[count * 16]; inv = new float[count * 16]; valid = new bool[count]; }
+            if (world.Length < count * 16) { world = new float[count * 16]; inv = new float[count * 16]; valid = new bool[count]; solid = new bool[count]; axisScale = new float[count * 3]; }
             bool offset = offX != 0 || offY != 0 || offZ != 0;
             for (int i = 0; i < count; i++)
             {
@@ -58,8 +62,13 @@ namespace ModernArsenal.Gore.Body
                 }
                 Mat4f.Mul(tmp2, model, tmp);
                 Array.Copy(tmp2, 0, world, i * 16, 16);
-                valid[i] = info.Hittable[i] && Mat4f.Invert(tmp2, tmp2) != null;
-                if (valid[i]) Array.Copy(tmp2, 0, inv, i * 16, 16);
+                for (int a = 0; a < 3; a++)
+                    axisScale[i * 3 + a] = (float)Math.Sqrt(tmp2[a * 4] * tmp2[a * 4] + tmp2[a * 4 + 1] * tmp2[a * 4 + 1] + tmp2[a * 4 + 2] * tmp2[a * 4 + 2]);
+                bool isSolid = info.Solid != null && info.Solid[i];
+                bool inverted = (info.Hittable[i] || isSolid) && Mat4f.Invert(tmp2, tmp2) != null;
+                valid[i] = inverted && info.Hittable[i];
+                solid[i] = inverted && isSolid;
+                if (inverted) Array.Copy(tmp2, 0, inv, i * 16, 16);
             }
         }
 

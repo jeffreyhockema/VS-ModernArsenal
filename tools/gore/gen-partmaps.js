@@ -4,6 +4,14 @@
 //   node tools/gore/gen-partmaps.js --check    -> only validates (exit 1 on any problem)
 //   node tools/gore/gen-partmaps.js --dump <shape-substring>   -> prints the element tree of matching shapes
 //   node tools/gore/gen-partmaps.js --list     -> every creature entity code -> resolved shape(s)
+//   node tools/gore/gen-partmaps.js --backrooms-list | --backrooms-dump <code-substring>   -> the same for the Backrooms mod
+//
+// v0.5 (hitbox): an optional per-family "headshot" list (element names whose subtrees are the headshot zone; default = the
+// head-kind parts minus their neck elements) is validated too. A second family list, partmaps-backrooms.js, covers the
+// creatures of the "Backrooms: Survival Story" mod (mod id backroomsss, asset domain backrooms), read from BACKROOMS_ASSETS
+// (default: the author's checkout, READ ONLY). Those maps match by entity code ("backrooms:hound"), carry requiresMod
+// "backroomsss" (the game skips them unless that mod is loaded) and are written as backrooms-<family>.json. Without the
+// Backrooms assets the generator leaves the existing backrooms-*.json files alone and --check only checks their structure.
 //
 // How it works: every vanilla entity type under assets/survival/entities is expanded into its variants (variantgroups,
 // skipVariants / allowedVariants, shapeByType wildcards, {placeholder} substitution, shape alternates). Each FAMILY below
@@ -83,10 +91,41 @@ function listCreatures() {
   return out;
 }
 
+// ------------------------------------------------------------------ Backrooms mod (read only)
+const BACKROOMS = process.env.BACKROOMS_ASSETS || 'C:/Users/icebu/Documents/~Projects/VS Backrooms/assets/backrooms';
+const BACKROOMS_MODID = 'backroomsss';
+/** Every Backrooms entity variant with a Shape renderer (health or not: an EntityAgent is shootable either way). */
+function listBackroomsCreatures() {
+  const out = [];
+  for (const f of walk(path.join(BACKROOMS, 'entities'))) {
+    let et;
+    try { et = readJsonLoose(f); } catch (e) { continue; }
+    if (!et || !et.code) continue;
+    if (/projectile/i.test(path.relative(BACKROOMS, f)) || /projectile/i.test(et.class || '')) continue;
+    for (const v of expandVariants(et)) {
+      let cl = et.client;
+      if (!cl && et.clientByType) for (const k of Object.keys(et.clientByType)) if (wild(k, v.code)) { cl = et.clientByType[k]; break; }
+      cl = cl || {};
+      const shape = byType(cl, 'shape', v.code);
+      if (!shape || !shape.base) continue;
+      const bases = [shape.base].concat((shape.alternates || []).map(a => a.base)).map(b => subst(b, v.vars));
+      out.push({ code: 'backrooms:' + v.code, renderer: cl.renderer || '', file: path.relative(BACKROOMS, f), shapes: bases.map(b => (b.includes(':') ? b : 'backrooms:' + b)) });
+    }
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ shapes
 const shapeCache = new Map();
 function loadShape(loc) {
   if (shapeCache.has(loc)) return shapeCache.get(loc);
+  if (loc.startsWith('backrooms:')) {
+    const bf = path.join(BACKROOMS, 'shapes', loc.slice('backrooms:'.length) + '.json');
+    let bs = null;
+    if (fs.existsSync(bf)) { try { bs = readJsonLoose(bf); } catch (e) { bs = null; } }
+    shapeCache.set(loc, bs);
+    return bs;
+  }
   const p = loc.replace(/^game:/, '');
   let f = path.join(SURV, 'shapes', p + '.json');
   if (!fs.existsSync(f)) f = path.join(VS, 'assets/game/shapes', p + '.json');
@@ -157,6 +196,9 @@ function validateFamily(fam, shapes, problems) {
     for (const t of fam.torso || []) {
       if (!idx.byName.has(t.toLowerCase())) { problems.push(`${fam.family}: ${loc}: torso element "${t}" missing`); bad = true; }
     }
+    for (const hs of fam.headshot || []) {
+      if (!idx.byName.has(hs.toLowerCase())) { problems.push(`${fam.family}: ${loc}: headshot element "${hs}" missing`); bad = true; }
+    }
     for (const p of fam.parts) {
       const hits = idx.byName.get(p.root.toLowerCase());
       if (!hits) { problems.push(`${fam.family}: ${loc}: part ${p.code} root "${p.root}" missing`); bad = true; continue; }
@@ -178,8 +220,84 @@ function validateFamily(fam, shapes, problems) {
   return ok;
 }
 
+/**
+ * Backrooms families (partmaps-backrooms.js): each names entity code wildcards; every matching creature's shape(s) must
+ * validate, and every Backrooms creature must be claimed by exactly one family (first match in file order wins).
+ */
+function runBackrooms(check) {
+  const problems = [];
+  const famFile = path.join(__dirname, 'partmaps-backrooms.js');
+  if (!fs.existsSync(path.join(BACKROOMS, 'entities'))) {
+    // no Backrooms checkout here: structural check of what was generated before
+    let n = 0;
+    for (const f of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) {
+      if (!/^backrooms-.*\.json$/.test(f)) continue;
+      n++;
+      try {
+        const m = JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8'));
+        if (m.requiresMod !== BACKROOMS_MODID) problems.push(`${f}: requiresMod must be "${BACKROOMS_MODID}"`);
+        if (!Array.isArray(m.entities) || !m.entities.length || m.entities.some(e => !String(e).startsWith('backrooms:'))) problems.push(`${f}: entities must be backrooms: codes`);
+        if (!Array.isArray(m.parts)) problems.push(`${f}: parts missing`);
+      } catch (e) { problems.push(`${f}: ${e.message}`); }
+    }
+    console.log(`backrooms: assets not found at ${BACKROOMS} (set BACKROOMS_ASSETS); structural check of ${n} existing backrooms-*.json map(s)`);
+    return problems;
+  }
+  const FAMS = require(famFile)(Q);
+  const creatures = listBackroomsCreatures();
+  const claimed = new Map();
+  const perFamily = new Map(FAMS.map(f => [f.family, { codes: [], shapes: new Set() }]));
+  for (const c of creatures) {
+    const fam = FAMS.find(f => f.entities.some(w => wild(w, c.code)));
+    if (!fam) { problems.push(`backrooms: ${c.code} (${c.shapes.join(', ')}) is not covered by any family`); continue; }
+    const p = [];
+    const ok = validateFamily(fam, c.shapes, p);
+    if (ok.length !== c.shapes.length) { problems.push(...p.map(x => 'backrooms ' + c.code + ': ' + x)); continue; }
+    claimed.set(c.code, fam.family);
+    perFamily.get(fam.family).codes.push(c.code);
+    for (const s of c.shapes) perFamily.get(fam.family).shapes.add(s);
+  }
+  for (const fam of FAMS) if (!perFamily.get(fam.family).codes.length) problems.push(`backrooms ${fam.family}: claims no creature`);
+  if (problems.length) console.error('BACKROOMS PROBLEMS:\n  ' + problems.join('\n  '));
+  console.log(`backrooms: creatures: ${creatures.length}, covered: ${claimed.size}, families: ${FAMS.length}`);
+  if (check) return problems;
+  for (const fam of FAMS) {
+    const r = perFamily.get(fam.family);
+    if (!r.codes.length) continue;
+    const map = {
+      _comment: (fam.comment ? fam.comment + ' ' : '') + 'Generated by tools/gore/gen-partmaps.js from partmaps-backrooms.js (Backrooms: Survival Story creatures; only loaded when that mod is). Covers: ' + r.codes.join(', ') + '.',
+      requiresMod: BACKROOMS_MODID,
+      entities: fam.entities,
+      shapes: [],
+      parts: fam.parts,
+      torso: fam.torso || [],
+      gibChunks: fam.gibChunks === undefined ? 4 : fam.gibChunks,
+    };
+    if (fam.headshot) map.headshot = fam.headshot;
+    fs.writeFileSync(path.join(OUT, 'backrooms-' + fam.family + '.json'), JSON.stringify(map, null, 2) + '\n');
+  }
+  console.log('wrote ' + FAMS.filter(f => perFamily.get(f.family).codes.length).length + ' Backrooms part maps');
+  return problems;
+}
+
 function main() {
   const args = process.argv.slice(2);
+  if (args[0] === '--backrooms-list') {
+    for (const c of listBackroomsCreatures()) console.log(c.code.padEnd(36), c.renderer.padEnd(8), c.shapes.join(', '));
+    return;
+  }
+  if (args[0] === '--backrooms-dump') {
+    const needle = (args[1] || '').toLowerCase();
+    const seen = new Set();
+    for (const c of listBackroomsCreatures()) for (const s of c.shapes) {
+      if (seen.has(s) || !(c.code.toLowerCase().includes(needle) || s.toLowerCase().includes(needle))) continue;
+      seen.add(s);
+      const sh = loadShape(s);
+      console.log('==== ' + s + '   (' + c.code + ')');
+      console.log(sh ? dumpTree(sh, +(args[2] || 99)) : '  (missing)');
+    }
+    return;
+  }
   if (args[0] === '--list') {
     for (const c of listCreatures()) console.log(c.code.padEnd(48), c.shapes.join(', '));
     return;
@@ -224,6 +342,7 @@ function main() {
   }
   console.log(`creature types: ${creatures.length}, shapes: ${allShapes.length}, families: ${results.length}, uncovered shapes: ${uncovered.length}`);
   for (const s of uncovered) console.log('  uncovered: ' + s + '  <- ' + codesFor(s).slice(0, 3).join(', '));
+  problems.push(...runBackrooms(check));
   if (check) { process.exit(problems.length ? 1 : 0); }
   fs.mkdirSync(OUT, { recursive: true });
   for (const r of results) {
@@ -237,6 +356,7 @@ function main() {
       torso: r.fam.torso || [],
       gibChunks: r.fam.gibChunks || 4,
     };
+    if (r.fam.headshot) map.headshot = r.fam.headshot;
     fs.writeFileSync(file, JSON.stringify(map, null, 2) + '\n');
   }
   console.log('wrote ' + results.filter(r => r.shapes.length).length + ' part maps to ' + path.relative(ROOT, OUT));

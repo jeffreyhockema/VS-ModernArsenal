@@ -298,9 +298,36 @@ namespace ModernArsenal.Debug.Client
             int m = mode == "passive" ? CreatureMode.Passive : mode == "normal" ? CreatureMode.Normal : CreatureMode.Inert;
             // the test menu's CreatureModes picks marked entities up when they spawn (inert = every AI task vetoed)
             CreatureModes.Mark(e, m, plr.PlayerUID);
+            PrepareForeignDirector(e, plr.Entity);
             sapi.World.SpawnEntity(e);
             spawnedIds.Add(e.EntityId);
             return TextCommandResult.Success("spawned " + e.Code + " #" + e.EntityId + " at " + x.ToString("0.0") + "," + player.Pos.Y.ToString("0.0") + "," + z.ToString("0.0") + " mode " + CreatureModes.ModeName(m));
+        }
+
+        /// <summary>
+        /// v0.5 hitbox (dev only): the Backrooms mod despawns its creatures at once unless its entity director prepared them
+        /// (EntityBehaviorMenace.Prepare, as its own harvesttest command does). Called by reflection, only for backrooms: codes.
+        /// </summary>
+        private void PrepareForeignDirector(Entity e, Entity target)
+        {
+            if (e?.Code?.Domain != "backrooms") return;
+            try
+            {
+                Type t = null;
+                foreach (System.Reflection.Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+                    if ((t = a.GetType("Backrooms.Entities.EntityBehaviorMenace", false)) != null) break;
+                System.Reflection.MethodInfo prep = t?.GetMethod("Prepare", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (prep == null) return;
+                System.Reflection.ParameterInfo[] ps = prep.GetParameters();
+                var args = new object[ps.Length];
+                args[0] = e; args[1] = target;
+                args[2] = Enum.Parse(ps[2].ParameterType, "Ambient");
+                args[3] = true;
+                args[4] = sapi.World.ElapsedMilliseconds;
+                for (int i = 5; i < ps.Length; i++) args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue : null;
+                prep.Invoke(null, args);
+            }
+            catch (Exception ex) { sapi.Logger.Notification("[ModernArsenal] AutoShot: Backrooms director prepare failed: " + ex.Message); }
         }
 
         /// <summary>/mashot setblock &lt;code|air&gt; dx dy dz: relative to the player's block position (world axes, not the look direction).</summary>
@@ -354,8 +381,10 @@ namespace ModernArsenal.Debug.Client
         {
             Entity e = LastSpawned();
             if (e == null) return TextCommandResult.Error("nothing spawned");
-            float deg = w.Length > 1 ? F(w[1], 90f) : 90f;
-            e.Pos.Yaw = GameMath.Mod(e.Pos.Yaw + deg * GameMath.DEG2RAD, GameMath.TWOPI);
+            // "turn abs <deg>": absolute yaw (v0.5 hitbox shots; inert creatures still drift after spawning)
+            bool abs = w.Length > 2 && w[1] == "abs";
+            float deg = abs ? F(w[2], 0f) : w.Length > 1 ? F(w[1], 90f) : 90f;
+            e.Pos.Yaw = GameMath.Mod((abs ? 0f : e.Pos.Yaw) + deg * GameMath.DEG2RAD, GameMath.TWOPI);
             if (e is EntityAgent ag) ag.BodyYaw = e.Pos.Yaw;
             return TextCommandResult.Success("turned " + e.Code + " to yaw " + e.Pos.Yaw.ToString("0.00"));
         }

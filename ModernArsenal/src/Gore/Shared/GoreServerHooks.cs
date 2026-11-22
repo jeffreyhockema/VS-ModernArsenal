@@ -34,6 +34,11 @@ namespace ModernArsenal.Gore.Shared
         public int Pellet;
         /// <summary>Damage this pellet contributed (before player / armour multipliers).</summary>
         public float Damage;
+        /// <summary>
+        /// v0.5 precise hits: the bullet trace's model hit (struck element, side, surface point), or null (box hit / PreciseHits
+        /// off). The body code places the wound from it directly instead of raycasting again.
+        /// </summary>
+        public ModernArsenal.Firearms.Ballistics.EntityModelHit Model;
     }
 
     public sealed class GoreEntityHit

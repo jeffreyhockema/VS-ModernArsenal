@@ -40,6 +40,11 @@ namespace ModernArsenal.Gore.Body
         /// <summary>Elements a bullet can hit / a wound can sit on: non-trivial volume and a name unique in the shape.</summary>
         public bool[] Hittable;
         /// <summary>
+        /// v0.5 (precise hits): elements a BULLET can strike: a box or a plane (at most one size below 0.02 blocks) with at least one
+        /// drawn side (invisible helper boxes do not stop rounds). Unlike <see cref="Hittable"/> the name need not be unique.
+        /// </summary>
+        public bool[] Solid;
+        /// <summary>
         /// Per element, bit f (BlockFacing index 0 N, 1 E, 2 S, 3 W, 4 U, 5 D) = that box side is RENDERED (a face with a texture
         /// that is enabled). Rays only stop on rendered sides: a mark on a disabled side would sit inside the body or float in the
         /// air (v0.4 fix: e.g. the polar bear's missing bottoms, the pig's buried Midsection side, fur fringes with three faces).
@@ -70,9 +75,12 @@ namespace ModernArsenal.Gore.Body
 
         /// <summary>The info for an element tree + the entity's part map (null when the tree is empty).</summary>
         public static BodyShapeInfo For(Entity e, ShapeElement[] roots, Animation[] animations, ILogger log)
+            => For(e, roots, animations, GorePartMapTable.Current.For(e), log);
+
+        /// <summary>Like <see cref="For(Entity, ShapeElement[], Animation[], ILogger)"/> with an explicit part map (unit tests; null = the name heuristic).</summary>
+        internal static BodyShapeInfo For(Entity e, ShapeElement[] roots, Animation[] animations, GorePartMap map, ILogger log)
         {
             if (roots == null || roots.Length == 0) return null;
-            GorePartMap map = GorePartMapTable.Current.For(e);
             lock (buildLock)
             {
                 if (cache.TryGetValue(roots, out Holder h) && h.Map == map && h.Info != null) return h.Info;
@@ -94,6 +102,7 @@ namespace ModernArsenal.Gore.Body
             info.Parent = par.ToArray();
             info.SizeX = new float[n]; info.SizeY = new float[n]; info.SizeZ = new float[n];
             info.Hittable = new bool[n];
+            info.Solid = new bool[n];
             info.FaceMask = new byte[n];
             System.Collections.Generic.IReadOnlyDictionary<string, byte> assetMasks = null;
             bool needAsset = false;
@@ -127,6 +136,8 @@ namespace ModernArsenal.Gore.Body
                 else if (assetMasks != null && nm.Length > 0 && assetMasks.TryGetValue(nm, out fm)) { info.FaceMask[i] = fm; fromAsset++; }
                 else info.FaceMask[i] = AllFaces;
                 info.PartOf[i] = -1;
+                bool sized = f != null && t != null && f.Length == 3 && t.Length == 3;
+                info.Solid[i] = sized && small < 2 && info.FaceMask[i] != 0;
             }
             info.FaceSource = fromShape > 0 ? "shape" : fromAsset > 0 ? "asset" : "none";
             info.AnimVersion = animations != null && animations.Length > 0 ? animations[0].Version : 0;
