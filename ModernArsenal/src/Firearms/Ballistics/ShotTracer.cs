@@ -85,9 +85,18 @@ namespace ModernArsenal.Firearms.Ballistics
         public static Entity[] Candidates(IWorldAccessor world, Vec3d origin, Vec3d dir, double maxDist, long shooterId)
         {
             if (maxDist <= 0.05) return System.Array.Empty<Entity>();
-            Vec3d mid = origin.AddCopy(dir.X * maxDist * 0.5, dir.Y * maxDist * 0.5, dir.Z * maxDist * 0.5);
-            float r = (float)(maxDist * 0.5 + 4.0);
-            return world.GetEntitiesAround(mid, r, r, e => IsShootable(e, shooterId));
+            CandidateVolume(origin, dir, maxDist, out Vec3d mid, out double r);
+            return world.GetEntitiesAround(mid, (float)r, (float)r, e => IsShootable(e, shooterId));
+        }
+
+        /// <summary>
+        /// The candidate volume of <see cref="Candidates"/>: around the segment midpoint, radius half the length + 4 m (entity size, and
+        /// the pellets of a cone around the mean direction: ShotResolver and the client's hip-fire check pass one lookup for all of them).
+        /// </summary>
+        public static void CandidateVolume(Vec3d origin, Vec3d dir, double maxDist, out Vec3d mid, out double r)
+        {
+            mid = origin.AddCopy(dir.X * maxDist * 0.5, dir.Y * maxDist * 0.5, dir.Z * maxDist * 0.5);
+            r = maxDist * 0.5 + 4.0;
         }
 
         /// <summary>

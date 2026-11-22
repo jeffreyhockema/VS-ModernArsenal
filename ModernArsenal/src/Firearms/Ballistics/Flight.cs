@@ -76,7 +76,10 @@ namespace ModernArsenal.Firearms.Ballistics
     /// <summary>World queries of a flight (server: authoritative world; client: the local copy). Implemented by <see cref="VsFlightWorld"/>.</summary>
     public interface IFlightWorld
     {
-        /// <summary>Called before a run of chords of one pellet: entity candidates for the straight segment from -> to.</summary>
+        /// <summary>
+        /// Called before a run of chords of one pellet: entity candidates for the straight segment from -> to (keep them per pellet, in
+        /// <see cref="FlightPellet.Candidates"/>). Called again whenever the pellet flies past the prepared stretch or touches something.
+        /// </summary>
         void Prepare(FlightPellet p, Vec3d from, Vec3d to);
         /// <summary>Nearest block or entity on [a, a + dir * len] (entities in p.HitEntities are skipped). False when clear.</summary>
         bool Trace(FlightPellet p, Vec3d a, Vec3d dir, double len, FlightHit hit);
@@ -109,8 +112,12 @@ namespace ModernArsenal.Firearms.Ballistics
         public int Events;
         public int Ricochets, Penetrations, EntityHits;
         public readonly HashSet<long> HitEntities = new HashSet<long>();
-        /// <summary>Entity candidates are gathered again before the next chord (after a contact or a new batch).</summary>
+        /// <summary>Entity candidates are gathered again before the next chord (after a contact; see also <see cref="PreparedUntil"/>).</summary>
         public bool NeedPrepare = true;
+        /// <summary>Flight time up to which the last <see cref="IFlightWorld.Prepare"/> covers this pellet's path; a chord that ends later prepares again.</summary>
+        public double PreparedUntil;
+        /// <summary>The world's entity candidates for this pellet (VsFlightWorld: an Entity[]). Per pellet: pellets of one shot never share them.</summary>
+        public object Candidates;
         /// <summary>Free use by the server / client (gore index, visual path ...).</summary>
         public object Tag;
         public Vec3d Pos => new Vec3d(S.X, S.Y, S.Z);
@@ -129,6 +136,11 @@ namespace ModernArsenal.Firearms.Ballistics
         public const double MinSpeed = 45;
         public const double MinEnergy = 3;
         public const int MaxEvents = 32;
+        /// <summary>
+        /// Longest flight time (s) one entity candidate lookup covers. Long advances (a server stall, the MaxActive flush) prepare again
+        /// every span instead of querying a radius of kilometres; normally every tick / frame prepares its own short stretch.
+        /// </summary>
+        public const double MaxPrepareSpan = 0.25;
         /// <summary>Dev harness only: one line per contact (null = off).</summary>
         public static System.Action<string> DebugLog;
 
@@ -187,14 +199,17 @@ namespace ModernArsenal.Firearms.Ballistics
             BulletState a = p.S, b = a;
             for (int k = 0; k < BallisticSim.ChordSteps; k++) BallisticSim.StepOnce(ref b, Params);
 
-            if (p.NeedPrepare)
+            if (p.NeedPrepare || a.T + BallisticSim.ChordTime > p.PreparedUntil)
             {
-                // one candidate lookup for everything this pellet can reach before untilT (plus one chord): straight-line estimate
-                double span = Math.Max(untilT - a.T, 0) + BallisticSim.ChordTime;
+                // one candidate lookup for what this pellet can reach before untilT plus one chord (at most MaxPrepareSpan): straight-line
+                // estimate. v0.500 fix: this used to run only on the first chord and after a contact, so in open air the candidates of the
+                // first 46 ms (20-45 m) were all a bullet ever had, and every body further away was flown through.
+                double span = Math.Min(Math.Max(untilT - a.T, 0), MaxPrepareSpan) + BallisticSim.ChordTime;
                 var from = new Vec3d(a.X, a.Y, a.Z);
                 var to = new Vec3d(a.X + a.Vx * span, a.Y + a.Vy * span, a.Z + a.Vz * span);
                 world.Prepare(p, from, to);
                 p.NeedPrepare = false;
+                p.PreparedUntil = a.T + span;
             }
 
             double sx = b.X - a.X, sy = b.Y - a.Y, sz = b.Z - a.Z;

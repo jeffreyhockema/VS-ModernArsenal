@@ -16,7 +16,6 @@ namespace ModernArsenal.Firearms.Ballistics
         private readonly IWorldAccessor world;
         private readonly System.Func<BlockPos, bool> glassRule;
         private readonly long shooterId;
-        private Entity[] candidates = Array.Empty<Entity>();
         private readonly BlockPos tmpPos = new BlockPos(0, 0, 0);
         /// <summary>Entity candidates of the current batch must include corpses etc.? No: shootable (living) entities only.</summary>
         public bool TraceEntities = true;
@@ -35,9 +34,9 @@ namespace ModernArsenal.Firearms.Ballistics
         {
             if (!TraceEntities) return;
             double len = from.DistanceTo(to);
-            if (len < 0.05) { candidates = Array.Empty<Entity>(); return; }
+            if (len < 0.05) { p.Candidates = Array.Empty<Entity>(); return; }
             Vec3d dir = new Vec3d((to.X - from.X) / len, (to.Y - from.Y) / len, (to.Z - from.Z) / len);
-            candidates = ShotTracer.Candidates(world, from, dir, len + 2.0, shooterId);
+            p.Candidates = ShotTracer.Candidates(world, from, dir, len + 2.0, shooterId);   // per pellet (v0.500: was one field for the whole shot)
         }
 
         public bool Trace(FlightPellet p, Vec3d a, Vec3d dir, double len, FlightHit hit)
@@ -45,7 +44,8 @@ namespace ModernArsenal.Firearms.Ballistics
             BlockTraceResult bt = ShotTracer.TraceBlocks(world, a, dir, len, glassRule);
             double blockDist = ShotTracer.EntityReach(bt, len);
             EntitySelection es = null;
-            if (TraceEntities && candidates.Length > 0)
+            Entity[] candidates = p.Candidates as Entity[];
+            if (TraceEntities && candidates != null && candidates.Length > 0)
                 es = ShotTracer.TraceEntity(world, a, dir, blockDist, shooterId, p.HitEntities, candidates);
 
             double stop = len;
