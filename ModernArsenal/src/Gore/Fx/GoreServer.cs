@@ -46,7 +46,7 @@ namespace ModernArsenal.Gore.Fx
         private void OnShot(GoreShotContext ctx)
         {
             GoreServerConfig cfg = GoreSettings.Server;
-            if (!cfg.GoreEnabled || ctx == null || ctx.Stats == null) return;
+            if (ctx == null || ctx.Stats == null) return;   // not gated on GoreEnabled: steel / gel / melon targets are not gore (the docs say so)
             CaliberProfile profile = CaliberProfileTable.Current.For(ctx.Stats.Base?.Caliber, ctx.Stats.Ammo?.Type);
             GoreMaterialTable materials = GoreMaterialTable.Current;
             if (Debug.Client.AutoShotSystem.Active)   // dev harness only: what the resolver handed over
@@ -61,6 +61,8 @@ namespace ModernArsenal.Gore.Fx
                     catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-target", "Target hit handling failed", e); }
                 }
             }
+
+            if (!cfg.GoreEnabled) return;   // everything below is blood, wounds and dismemberment
 
             IGoreBodyServer body = GoreServerServices.Body;
             var hits = new List<GoreHitFx>(ctx.Entities.Count);
@@ -178,13 +180,14 @@ namespace ModernArsenal.Gore.Fx
         private void OnExplosion(GoreExplosionContext ctx)
         {
             GoreServerConfig cfg = GoreSettings.Server;
-            if (!cfg.GoreEnabled || ctx == null) return;
+            if (ctx == null) return;
             IGoreTargetsServer tg = GoreServerServices.Targets;
-            if (tg != null)
+            if (tg != null)   // targets and scorch are not gore: they work with GoreEnabled false too
             {
                 try { tg.OnExplosion(ctx); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-target-blast", "Target explosion handling failed", e); }
             }
+            if (!cfg.GoreEnabled) return;
 
             IGoreBodyServer body = GoreServerServices.Body;
             GoreMaterialTable materials = GoreMaterialTable.Current;

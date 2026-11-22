@@ -20,7 +20,7 @@ const S = [
   ['sep:ViewModel', 'First-person gun'],
   ['ViewModelBob', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun walk bob', '0 turns the walking bob of the first-person gun off.'],
   ['ViewModelSway', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun sway', 'Mouse-look sway and breathing of the first-person gun. 0 = off.'],
-  ['ViewModelFov', 'float', 0.0, 0.0, 90.0, 1.0, 'Gun field of view (0 = default)', 'Field of view used to draw the first-person gun, 30 to 90. Larger makes the gun look smaller. 0 uses the default.'],
+  ['ViewModelFov', 'float', 0.0, 0.0, 90.0, 1.0, 'Gun field of view (0 = default)', 'Field of view used to draw the first-person gun: 0 (use the default) or 30 to 90. Larger makes the gun look smaller.'],
   ['KeepFpHands', 'boolean', false, 0, 0, 0, 'Keep vanilla hands', 'Keep the vanilla first-person hands and off-hand items visible while holding a gun (they do not follow the gun).'],
   ['sep:Hits', 'Hit feedback'],
   ['HitmarkerEnabled', 'boolean', true, 0, 0, 0, 'Hitmarker', 'Show a marker at the crosshair when you hit something.'],
@@ -36,10 +36,19 @@ const S = [
   ['HudOffsetY', 'integer', 0, -600, 600, 5, 'Ammo display offset Y', 'Moves the display away from its corner (positive = inwards).'],
   ['HudScale', 'float', 1.0, 0.6, 2.0, 0.05, 'Ammo display scale', ''],
   ['HudBackground', 'boolean', false, 0, 0, 0, 'Ammo display background', 'Draw a dark box behind the ammo display. Off (default): outlined text only, so the gun stays visible behind it.'],
-  ['HudTextFull', 'boolean', false, 0, 0, 0, 'Full HUD text', 'Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.'],
+  ['HudTextFull', 'boolean', false, 0, 0, 0, 'Full HUD text', 'Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colors and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.'],
   ['sep:Flash', 'Flashbang accessibility'],
   ['FlashMaxOpacity', 'float', 0.95, 0.05, 1.0, 0.05, 'Flashbang max brightness', 'Highest opacity of the white-out. Lower it to keep the screen from whiting out completely.'],
-  ['ReducedFlash', 'boolean', false, 0, 0, 0, 'Reduced flash', 'Grey instead of white, with a longer, gentler fade.'],
+  ['ReducedFlash', 'boolean', false, 0, 0, 0, 'Reduced flash', 'Gray instead of white, with a longer, gentler fade.'],
+  // gore client settings (the labels match docs/lang-keys-gore-fx.json, which merge-lang requires to agree)
+  ['sep:Gore', 'Gore (damage visuals)'],
+  ['GoreLevel', 'integer', 2, 0, 2, 1, 'Gore level', '0 = off (no blood, wounds or severed parts), 1 = reduced, 2 = full. The server can cap this.'],
+  ['BloodOnGun', 'boolean', true, 0, 0, 0, 'Blood on the gun and scope', 'Flecks of blood on your first-person gun and scope lens after a point-blank kill. Needs gore level 2.'],
+  ['MaxDecalsClient', 'integer', 200, 0, 1000, 50, 'Maximum decals', 'Your own cap of splats, wounds and bullet holes shown at once (the server value is the ceiling).'],
+  ['DecalLifetimeClient', 'float', 60.0, 5.0, 180.0, 5.0, 'Decal lifetime (seconds)', 'How long splats and holes stay before fading (the server value is the ceiling).'],
+  ['GoreLodDistance', 'float', 64.0, 16.0, 256.0, 8.0, 'Gore draw distance', 'Blood effects and wounds are skipped beyond this distance in blocks.'],
+  ['ShowWoundsOnPlayers', 'boolean', true, 0, 0, 0, 'Wounds on players', 'Show bullet wounds on other players. Players are never dismembered.'],
+  ['BulletHoles', 'boolean', true, 0, 0, 0, 'Bullet holes on blocks', 'Bullet holes and scorch marks on blocks. Not gore: shown at every gore level.'],
 ];
 
 const lang = {};
@@ -68,7 +77,7 @@ fs.writeFileSync(path.join(ROOT, 'ModernArsenal/assets/modernarsenal/config/conf
 
 Object.assign(lang, {
   'hud-noammo-cal': '! NO {0} AMMO',
-  'hud-noammo-cal-type': '! NO {0} AMMO  ({1}: ammo type)',
+  'hud-noammo-cal-type': '! NO {0} AMMO  ({1}: type)',
   'hud-jammed-key': '! JAMMED  [{0}] to clear',
   'hud-broken-bench': '! BROKEN: repair at a gunsmith bench',
   'hud-sprint': 'Stop sprinting to fire',
@@ -81,6 +90,10 @@ Object.assign(lang, {
   'heldhelp-use': 'Use block or entity',
   'heldhelp-broken': 'Broken: repair at a Gunsmith Bench with a Gun Repair Kit',
   'cmd-maconfig-desc': 'Client settings of Modern Arsenal: .maconfig (open the settings), .maconfig list, .maconfig reload, .maconfig set KEY VALUE.',
+  'cfg-HudCorner-0': 'bottom right',
+  'cfg-HudCorner-1': 'bottom left',
+  'cfg-HudCorner-2': 'top right',
+  'cfg-HudCorner-3': 'top left',
   'cfg-title': 'Modern Arsenal: client settings',
   'cfg-close': 'Close',
   'cfg-reloaded': 'Client settings reloaded.',

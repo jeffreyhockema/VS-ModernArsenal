@@ -68,6 +68,7 @@ namespace ModernArsenal.Gore.Body
             capi.Event.OnEntityLoaded += EnsureBehavior;
             capi.Event.LeaveWorld += OnLeaveWorld;
             devClient = capi;
+            if (Config.ArsenalClientConfig.DevCommandsEnabled)   // .mawounds is a developer tool (DevTools or MA_DEV=1)
             try
             {
                 capi.ChatCommands.Create("mawounds")

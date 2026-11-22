@@ -7,13 +7,13 @@ For the full feature list and settings see the [README](../README.md); release n
 ## Getting started
 
 **How do I get my first gun?**
-Three ways: buy an M1911 from the survival goods trader (or an M9 from the treasure hunter), find a rusted gun in a ruin's clay loot vessel and restore it at a Gunsmith Bench, or craft one. The handbook (H) has a "Modern Arsenal 01: Getting started" page and every gun's entry shows its recipe.
+Three ways: try the traders (the survival goods trader may sell an M1911 and the treasure hunter an M9; a trader's stock is a random pick), find a rusted gun in a ruin's clay loot vessel and restore it at a Gunsmith Bench, or craft one. The handbook (H) has a "Modern Arsenal 01: Getting started" page and every gun's entry shows its recipe.
 
 **How do I craft ammunition?**
-A casing ingot, a lead ingot and blasting powder, laid out in the crafting grid. The casing is copper or brass for 9mm, .45, .50 AE and 12 gauge, brass only for 5.56, 7.62x51 and .50 BMG, and an iron or steel ingot for the standard (steel-cased) 7.62x39. The powder follows the load's real charge: a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12. The recipe of each round is in its handbook entry. Special rounds (AP, HP, incendiary, slugs, #4 buck and so on) cost an extra ingredient or another layout and yield different batches. Rockets take iron, steel and four blasting powder.
+A copper or brass ingot (for the case), a lead ingot and blasting powder, laid out in the crafting grid (12 gauge shells also take 2 flax twine). The case ingot is copper or brass for 9mm, .45, .50 AE and 12 gauge, brass only for 5.56, 7.62x51 and .50 BMG, and an iron or steel ingot for the standard (steel-cased) 7.62x39. The powder follows the load's real charge: a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12. The recipe of each round is in its handbook entry. Special rounds (AP, HP, incendiary, slugs, #4 buck and so on) cost an extra ingredient or another layout and yield different batches. Rockets take iron, steel and four blasting powder.
 
 **I cannot smelt iron yet. Can I still get a gun?**
-Yes: the survival goods trader sells an M1911 with .45 and 9mm ammunition, and ruins hide rusted guns.
+Yes: the survival goods trader may sell an M1911 with .45 and 9mm ammunition (traders stock a random pick of their list), and ruins hide rusted guns.
 
 **Do I need ConfigLib?**
 No. ConfigLib is optional: if it is installed, the client settings also appear on its screen. Everything is also available through `.maconfig`.
@@ -38,7 +38,7 @@ Check that the gun is not full, that you carry ammunition of the selected type (
 ## Gameplay
 
 **Why is there almost no text on screen? How do I get the messages back?**
-Since 0.4 the HUD is minimal. Jams, empty and broken guns and fire modes are shown by sound, a short twitch of the gun, a coloured ammo counter (red: jammed, empty or broken; orange: nearly worn out), a warning triangle, a progress bar while you clear a jam, and fire-mode pips (1 semi, 3 burst, 5 auto). Only one short hint appears the first time you hold a gun. Set `HudTextFull` to true in the client settings (`.maconfig`) to get the old messages (`RELOAD [R]`, `! JAMMED [R] to clear` and the rest) and all first-use tips.
+Since 0.4 the HUD is minimal. Jams, empty and broken guns and fire modes are shown by sound, a short twitch of the gun, a colored ammo counter (red: jammed, empty or broken; orange: nearly worn out), a warning triangle, a progress bar while you clear a jam, and fire-mode pips (1 semi, 3 burst, 5 auto). Only one short hint appears the first time you hold a gun. Set `HudTextFull` to true in the client settings (`.maconfig`) to get the old messages (`RELOAD [R]`, `! JAMMED [R] to clear` and the rest) and all first-use tips.
 
 **Why does my gun jam?**
 Guns wear with every shot and jam more as they wear; the AK-47 jams the most. Press R to clear a jam, repair at a Gunsmith Bench with a Gun Repair Kit. Servers can switch jamming off (`EnableJamming`).
@@ -59,13 +59,13 @@ Through soft ones, depending on the energy left: rifles go through a plank wall 
 A 00 buck shell carries 9 pellets (27 for #4 buck, 1 for a slug), as in real life, with the same total damage as before spread over the pellets. They scatter in a real choke pattern (SPAS-12 cylinder, Remington 870 modified; #4 is about 15 % wider), apart from your aiming error. In hitscan mode shells still fire 8 pellets. The "Falloff / range" numbers of the guns only matter in hitscan mode; in realistic mode damage follows the energy the bullet still has and the range is its real flight.
 
 **Can I reload my spent brass?**
-Yes, see the handbook page "Handloading" and the README: a reloading press, a bullet mould, priming compound, primers (six sizes), blasting powder (1 = 100 grains), lead by bullet weight and, for jacketed or armour-piercing loads, copper, brass or steel bits. Cases wear from once-fired to worn to tired to scrap, and the worse the case, the more of a batch splits. The standard 7.62x39 (and its AP and tracer) is steel-cased and Berdan-primed and cannot be reloaded; the brass-cased 7.62x39 and its hollow point can.
+Yes, see the handbook page "Handloading" and the README: a reloading press, a bullet mould, priming compound, primers (six sizes), blasting powder (1 = 100 grains), lead by bullet weight and, for jacketed or armor-piercing loads, copper, brass or steel bits. Cases wear from once-fired to worn to tired to scrap, and the worse the case, the more of a batch splits. The standard 7.62x39 (and its AP and tracer) is steel-cased and Berdan-primed and cannot be reloaded; the brass-cased 7.62x39 and its hollow point can.
 
 **Do heads still come off?**
 Heads burst into a spray of small bits; they no longer fly off whole. 9mm, .45 ACP, 5.56 and 7.62x39 never remove a head; the 7.62x51, slugs, close buckshot, the .50 AE at point blank and the .50 BMG can (the .50 BMG always). Limbs are rarer than in 0.3. Players are never dismembered.
 
 **Do explosions break blocks?**
-Yes, by material (default `ExplosionBlockDamage: "material"`): soil, gravel, sand, snow, wood, leaves and glass break and fly apart, brick only at the core of an RPG blast, stone, ore and metal never. Containers, reinforced blocks and land claims the shooter cannot build in are always safe. Set `ExplosionBlockDamage` to `off` to disable, or `all` for the vanilla rock blast.
+Yes, by material (default `ExplosionBlockDamage: "material"`): soil, gravel, sand, snow, wood, leaves and glass break and fly apart, brick only at the core of an RPG blast, stone, ore and metal never. Containers, reinforced blocks and land claims the shooter cannot build in are always safe. Set `ExplosionBlockDamage` to `off` to disable, or `all` for the vanilla rock blast (which skips the whole blast when it reaches a container or reinforced block).
 
 **What is the test menu (F8)?**
 A testing tool with seven tabs: Weapons, Ammo & explosives, Attachments & gear, Gun parts, Misc (handloading items, rusted guns, gun rack), Targets & creatures (target dummy and a creature spawner) and Utilities (infinite ammo, no durability loss, god mode, day / night, weather). Guns go to the hotbar, other items to the backpack. In this pre-release it is on by default for anyone with the `gamemode` privilege, which in singleplayer is you and on a server only admins (`TestMenuMode`: `"Off"`, `"Creative"` or `"Always"`, the default; set `"Creative"` or `"Off"` on a survival server if you prefer). `/arsenal kit` needs the `gamemode` privilege.
@@ -93,7 +93,7 @@ All Modern Arsenal items vanish from inventories, the Gunsmith Bench and Gun Rac
 ## Compatibility
 
 **Which mods work with it?**
-Modern Arsenal has no required dependencies and uses additive patches. Mods that replace the player shape remove the third-person gun poses; guns then use the vanilla one-handed pose. Armour and damage overhauls such as Combat Overhaul have not been tested in depth; ammo tiers map onto vanilla armour tiers. Tell us what you find.
+Modern Arsenal has no required dependencies and uses additive patches. Mods that replace the player shape remove the third-person gun poses; guns then use the vanilla one-handed pose. Armor and damage overhauls such as Combat Overhaul have not been tested in depth; ammo tiers map onto vanilla armor tiers. Tell us what you find.
 
 ## Known issues
 

@@ -161,6 +161,9 @@ namespace ModernArsenal.Config
 
         private static string L(string key) => Lang.Get(ArsenalIds.ModId + ":" + key);
 
+        /// <summary>"Ammo display corner: bottom right": the slider only shows a number, so the label names the corner.</summary>
+        private static string CornerLabel(int corner) => L("cfg-HudCorner") + ": " + L("cfg-HudCorner-" + Math.Max(0, Math.Min(3, corner)));
+
         private void Compose()
         {
             const double colW = 380, rowH = 34;
@@ -190,21 +193,32 @@ namespace ModernArsenal.Config
                 var r = rows[i];
                 double x = (i / perCol) * (colW + 20), y = 84 + (i % perCol) * rowH;
                 string label = L(r.key);
+                bool corner = r.key == nameof(ArsenalClientConfig.HudCorner);
+                if (corner) label = CornerLabel(ArsenalClientConfig.Current.HudCorner);
+                string hint = Lang.GetIfExists(ArsenalIds.ModId + ":cfg-" + r.key + "-hint");   // shown as a tooltip over the label
                 if (r.step == 0)
                 {
                     ElementBounds lb = ElementBounds.Fixed(x + 40, y + 4, colW - 40, 24), sb = ElementBounds.Fixed(x, y, 30, 30);
                     children.Add(lb); children.Add(sb);
                     string key = r.key;
-                    c.AddStaticText(label, font, lb)
+                    c.AddStaticText(label, font, lb, "lb-" + key)
                      .AddSwitch(on => { ArsenalClientConfig.Set(capi, key, on ? "true" : "false"); }, sb, "sw-" + key);
+                    if (!string.IsNullOrEmpty(hint)) c.AddHoverText(hint, CairoFont.WhiteDetailText(), 320, lb.FlatCopy());
                 }
                 else
                 {
-                    ElementBounds lb = ElementBounds.Fixed(x, y + 4, colW * 0.5, 24), sb = ElementBounds.Fixed(x + colW * 0.5, y, colW * 0.5, 30);
+                    // wide label column: "Ammo display corner: bottom right" and the longer translations must fit
+                    ElementBounds lb = ElementBounds.Fixed(x, y + 4, colW * 0.62, 24), sb = ElementBounds.Fixed(x + colW * 0.64, y, colW * 0.36, 30);
                     children.Add(lb); children.Add(sb);
                     string key = r.key; float step = r.step;
-                    c.AddStaticText(label, font, lb)
-                     .AddSlider(v => { ArsenalClientConfig.Set(capi, key, (v * step).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)); return true; }, sb, "sl-" + key);
+                    c.AddStaticText(label, font, lb, "lb-" + key)
+                     .AddSlider(v =>
+                     {
+                         ArsenalClientConfig.Set(capi, key, (v * step).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
+                         if (key == nameof(ArsenalClientConfig.HudCorner)) SingleComposer?.GetStaticText("lb-" + key)?.SetValue(CornerLabel(v));
+                         return true;
+                     }, sb, "sl-" + key);
+                    if (!string.IsNullOrEmpty(hint)) c.AddHoverText(hint, CairoFont.WhiteDetailText(), 320, lb.FlatCopy());
                 }
             }
             ElementBounds note = ElementBounds.Fixed(0, 104 + perCol * rowH, colW * 2 + 20, 40);

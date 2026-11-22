@@ -142,6 +142,43 @@ namespace ModernArsenal.Explosives
             return destroyed.Count;
         }
 
+        /// <summary>
+        /// "all" mode uses the vanilla rock blast, which cannot spare single blocks: when any reinforced block, protected container or other
+        /// mod's block entity lies inside the blast cube (vanilla rays reach 1.2 x radius), the caller skips the destruction altogether.
+        /// Same rules as <see cref="CanDestroy"/> (land claims are checked separately).
+        /// </summary>
+        public static bool BlastReachesProtected(IServerWorldAccessor world, Vec3d center, float radius, bool protectContainers)
+        {
+            try
+            {
+                IBlockAccessor ba = world.BlockAccessor;
+                ModSystemBlockReinforcement reinforcement = null;
+                try { reinforcement = (world.Api as ICoreServerAPI)?.ModLoader.GetModSystem<ModSystemBlockReinforcement>(); } catch { }
+                int r = (int)Math.Ceiling(radius * 1.2f);
+                BlockPos c = center.AsBlockPos;
+                var empty = new List<LandClaim>();
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dy = -r; dy <= r; dy++)
+                        for (int dz = -r; dz <= r; dz++)
+                        {
+                            if (dx * dx + dy * dy + dz * dz > r * r) continue;
+                            var pos = new BlockPos(c.X + dx, c.Y + dy, c.Z + dz, c.dimension);
+                            if (pos.Y <= 0 || pos.Y >= ba.MapSizeY) continue;
+                            Block block = ba.GetBlock(pos);
+                            if (block.Id == 0) continue;
+                            bool reinforced = reinforcement != null && reinforcement.IsReinforced(pos);
+                            if (!reinforced && block.EntityClass == null) continue;
+                            if (!CanDestroy(world, ba, reinforcement, pos, block, empty, false, null, protectContainers)) return true;
+                        }
+            }
+            catch (Exception e)
+            {
+                world.Logger.Warning("[ModernArsenal] Protected-block scan failed, the blast destroys nothing: {0}", e.Message);
+                return true;
+            }
+            return false;
+        }
+
         private static long Key(int x, int y, int z) => ((long)(x + 512) << 40) | ((long)(y + 512) << 20) | (long)(z + 512);
 
         private static bool CanDestroy(IServerWorldAccessor world, IBlockAccessor ba, ModSystemBlockReinforcement reinforcement, BlockPos pos, Block block,

@@ -51,6 +51,8 @@ namespace ModernArsenal.Debug.Client
             string why = TestMenuGate.Check(capi.World.Player, Config.ArsenalConfig.Current);   // privilege + TestMenuMode (server setting)
             if (why != null)
             {
+                // F8 is bound for everybody: a player without the gamemode privilege never meant to use the menu, so no toast for them
+                if (!capi.World.Player.HasPrivilege(Privilege.gamemode)) return false;
                 capi.TriggerIngameError(this, "nopermission", L(why));
                 return false;
             }
@@ -377,6 +379,11 @@ namespace ModernArsenal.Debug.Client
 
             misc = new List<CatalogEntry>();
             foreach (Item it in TestCatalog.MiscItems(world)) misc.Add(ItemEntry(new ItemStack(it), it.Code.ToString()));
+            foreach (string vanilla in new[] { "blastingpowder", "metalbit-lead" })   // vanilla inputs, so testers can try handloading
+            {
+                Item vi = world.GetItem(new AssetLocation("game", vanilla));
+                if (vi != null) misc.Add(ItemEntry(new ItemStack(vi), vi.Code.ToString()));
+            }
             Block rack = world.GetBlock(new AssetLocation(ArsenalIds.ModId, "gunrack-north"));
             if (rack != null) misc.Add(ItemEntry(new ItemStack(rack), rack.Code.ToString()));
 

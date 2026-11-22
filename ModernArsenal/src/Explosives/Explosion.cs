@@ -36,8 +36,9 @@ namespace ModernArsenal.Explosives
 
             // 2) vanilla visuals + sound (+ blocks if allowed). injureRadius 0 => the engine damages nobody.
             string blockMode = BlastRules.NormalizeMode(cfg.ExplosionBlockDamage);
-            // "all": the vanilla RockBlast (whole-blast land-claim check). "material": our own per-block crater below; the vanilla call stays cosmetic.
-            bool destroy = blockMode == BlastRules.ModeAll && destructionRadius > 0f && BlocksAllowed(world, pos, shooter, uid, destructionRadius);
+            // "all": the vanilla RockBlast (whole-blast land-claim check, and no blast at all when it reaches a reinforced block or a protected container). "material": our own per-block crater below; the vanilla call stays cosmetic.
+            bool destroy = blockMode == BlastRules.ModeAll && destructionRadius > 0f && BlocksAllowed(world, pos, shooter, uid, destructionRadius)
+                && !(world is IServerWorldAccessor psw && BlockDestruction.BlastReachesProtected(psw, pos, destructionRadius, cfg.ExplosionProtectContainers));
             if (world is IServerWorldAccessor sw)
             {
                 try

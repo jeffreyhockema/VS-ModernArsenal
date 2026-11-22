@@ -538,7 +538,14 @@ for (const it of AMMO_ITEMS) {
     name = `${n.replace(/ (Rounds|Shells)$/, '')} ${t.name === 'Incendiary' ? 'Incendiary' : t.name} Rounds`;
     desc = { ap: `Armor-piercing ${short} ammunition: a higher armor penetration tier, slightly less damage to flesh. Costs steel and brass.`,
       hp: `Hollow point ${short} ammunition: more damage to unarmored targets, poor against armor, never passes through a second target.`,
-      inc: `Incendiary ${short} ammunition: slightly more damage, sets the target on fire. Costs sulfur.` }[it.type];
+      inc: `Incendiary ${short} ammunition: slightly more damage, sets the target on fire, and the rounds double as tracers. Costs sulfur.`,
+      sub: `147 gr subsonic ${short}: below the speed of sound, nearly silent with a suppressor, shorter reach.`,
+      m193: '55 gr M193 ball: faster and flatter than M855, but lighter.',
+      match: 'High-BC match load: tighter spread at long range.',
+      plusp: 'Overpressure .45 ACP load with more velocity.',
+      brass: 'Commercial brass-cased 7.62x39. Unlike the military steel-cased round, its cases can be reloaded.',
+      buck4: '27 smaller #4 pellets per shell, a pattern about 15% wider than 00.' }[it.type];
+    if (it.type === 'ap' && it.cal === '762x39') desc = desc.replace('Costs steel and brass.', 'Costs an iron or steel ingot and a steel ingot.');
   }
   lang[`item-${it.code}`] = name;
   lang[`itemdesc-${it.code}`] = desc;
@@ -547,7 +554,7 @@ lang['item-grenade-frag'] = 'M67 Fragmentation Grenade';
 lang['itemdesc-grenade-frag'] = 'Hold right mouse to pull the pin, release to throw. 3.5 second fuse; it starts when you pull the pin.';
 lang['item-grenade-flash'] = 'M84 Flashbang';
 lang['itemdesc-grenade-flash'] = 'Blinds and stuns nearby targets. 1.8 second fuse; it starts when you pull the pin.';
-const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic. Faster, tighter aim.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault and battle rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'Increases magazine capacity by 50%.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'], laser: ['Laser Sight', 'Greatly tightens hip-fire spread.'] };
+const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic with a clear aiming point: tighter aimed spread.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault and battle rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'Increases magazine capacity by 50%.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'], laser: ['Laser Sight', 'Greatly tightens hip-fire spread.'] };
 for (const [k, [n, d]] of Object.entries(ATTN)) { lang[`item-attachment-${k}`] = n; lang[`itemdesc-attachment-${k}`] = d + ' Install at a Gunsmith Bench.'; }
 const PARTN = { barrelshort: 'Short Barrel', barrellong: 'Long Barrel', barrelheavy: 'Heavy Barrel', receiversmall: 'Small Receiver', receiverlarge: 'Large Receiver', mechanism: 'Firing Mechanism', launchtube: 'Launch Tube', stock: 'Gun Stock', grip: 'Gun Grip', lens: 'Optical Lens' };
 for (const s of PARTS) {

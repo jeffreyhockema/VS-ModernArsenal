@@ -386,7 +386,7 @@ namespace ModernArsenal.Debug
             var hook = new GodHook
             {
                 Health = health,
-                Delegate = (float dmg, DamageSource src) => src != null && src.Type == EnumDamageType.Heal ? dmg : 0f,
+                Delegate = (float dmg, DamageSource src) => src != null && src.Type == EnumDamageType.Heal ? dmg : (ArsenalTestHooks.StillAllowed(pl) ? 0f : dmg),   // re-checks the gate: Off / revoked privilege ends god mode
             };
             health.onDamaged += hook.Delegate;
             godHooks[uid] = hook;

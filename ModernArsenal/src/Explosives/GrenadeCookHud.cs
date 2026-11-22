@@ -15,6 +15,7 @@ namespace ModernArsenal.Explosives
 
         private readonly ICoreClientAPI capi;
         private LoadedTexture white;
+        private readonly Vec4f backTint = new Vec4f(0f, 0f, 0f, 0.55f), barTint = new Vec4f(1f, 1f, 0.1f, 1f);
         private float used, fuse;
         private long lastUpdateMs;
         private bool visible;
@@ -54,11 +55,12 @@ namespace ModernArsenal.Explosives
             float x = capi.Render.FrameWidth / 2f - w / 2f;
             float y = capi.Render.FrameHeight / 2f + 40f * scale;
 
-            capi.Render.Render2DTexture(white.TextureId, x - 2, y - 2, w + 4, h + 4, 50f, new Vec4f(0f, 0f, 0f, 0.55f));
+            capi.Render.Render2DTexture(white.TextureId, x - 2, y - 2, w + 4, h + 4, 50f, backTint);
             // green -> red as the fuse runs down; blink in the last second
             float r = 1f - left, g = left * 0.9f + 0.1f;
             float a = (used > fuse - 1f && ((int)(used * 8f) & 1) == 0) ? 0.55f : 0.95f;
-            capi.Render.Render2DTexture(white.TextureId, x, y, w * left, h, 51f, new Vec4f(r, g, 0.1f, a));
+            barTint.X = r; barTint.Y = g; barTint.Z = 0.1f; barTint.W = a;
+            capi.Render.Render2DTexture(white.TextureId, x, y, w * left, h, 51f, barTint);
         }
 
         public void Dispose()

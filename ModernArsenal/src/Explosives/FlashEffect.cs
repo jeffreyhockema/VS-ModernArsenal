@@ -16,6 +16,7 @@ namespace ModernArsenal.Explosives
         private float peak, duration, elapsed;
         private ILoadedSound ringing;
         private LoadedTexture white;
+        private readonly Vec4f tint = new Vec4f(1f, 1f, 1f, 1f);
         /// <summary>Client flash options (the flash keys of the consolidated client config); never null.</summary>
         private ArsenalClientConfig cfg => ArsenalClientConfig.Current;
 
@@ -101,7 +102,9 @@ namespace ModernArsenal.Explosives
                 return;
             }
             if (white == null || white.TextureId == 0) return;
-            capi.Render.Render2DTexture(white.TextureId, 0, 0, capi.Render.FrameWidth, capi.Render.FrameHeight, 200f, cfg.ReducedFlash ? new Vec4f(0.6f, 0.6f, 0.6f, a) : new Vec4f(1f, 1f, 1f, a));
+            float lum = cfg.ReducedFlash ? 0.6f : 1f;   // one cached colour: no allocation per frame
+            tint.X = lum; tint.Y = lum; tint.Z = lum; tint.W = a;
+            capi.Render.Render2DTexture(white.TextureId, 0, 0, capi.Render.FrameWidth, capi.Render.FrameHeight, 200f, tint);
         }
 
         private void Reset()

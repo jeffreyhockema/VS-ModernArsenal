@@ -24,6 +24,30 @@ namespace ModernArsenal.Gore.Targets
     {
         public const double FxRange = 96.0;
 
+        /// <summary>
+        /// False when a land claim at <paramref name="pos"/> denies <paramref name="cause"/> (build or break), or when the cause is unknown
+        /// (null) and the block is claimed at all: a shot or blast must not destroy a gel or melon target inside someone else's claim.
+        /// </summary>
+        public static bool MayBreak(ICoreServerAPI sapi, BlockPos pos, IPlayer cause)
+        {
+            try
+            {
+                var one = new Cuboidi(pos.X, pos.Y, pos.Z, pos.X, pos.Y, pos.Z);
+                foreach (LandClaim claim in sapi.World.Claims.All.ToArray())
+                {
+                    if (!claim.Intersects(one)) continue;
+                    if (cause == null) return false;
+                    if (claim.TestPlayerAccess(cause, EnumBlockAccessFlags.BuildOrBreak) == EnumPlayerAccessResult.Denied) return false;
+                }
+                return true;
+            }
+            catch (Exception e)
+            {
+                SafeRun.Warn(sapi.Logger, "gore.targets.claim", "Claim check failed, target not destroyed", e);
+                return false;
+            }
+        }
+
         /// <summary>How hard a round hits a target, in "impulse units": damage times a small class factor (Barrett 45 x 1.2, slug, rocket topple the plate at 30).</summary>
         public static float ImpulseFor(GoreShotContext shot, CaliberProfile profile)
         {

@@ -31,7 +31,7 @@ namespace ModernArsenal.Gore.Targets
                 float radius = Math.Min(Math.Max(blast.InjureRadius, 2f), 12f);
                 int r = (int)Math.Ceiling(radius);
                 var ba = blast.Sapi.World.BlockAccessor;
-                var pos = new BlockPos(0);
+                var pos = new BlockPos(blast.Dimension);
                 int cx = (int)Math.Floor(blast.Center.X), cy = (int)Math.Floor(blast.Center.Y), cz = (int)Math.Floor(blast.Center.Z);
                 for (int x = -r; x <= r; x++)
                     for (int y = -r; y <= r; y++)

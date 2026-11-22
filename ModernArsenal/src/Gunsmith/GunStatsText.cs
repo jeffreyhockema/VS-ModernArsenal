@@ -36,9 +36,14 @@ namespace ModernArsenal.Gunsmith
             Row(sb, "stat-hipspread", bas.HipSpread, cur.HipSpread, false, "0.0", "°");
             Row(sb, "stat-adsspread", bas.AdsSpread, cur.AdsSpread, false, "0.00", "°");
             Row(sb, "stat-recoil", bas.RecoilPitch, cur.RecoilPitch, false, "0.0", "°");
-            Row(sb, "stat-range", bas.Range, cur.Range, true, "0", " m");
+            // Realistic mode: the standard load's muzzle velocity (as the tooltip does); Range only means something for hitscan and launchers.
+            Firearms.Ballistics.BallisticLoad std = cur.Base != null && !cur.Base.HasProjectile && ArsenalConfig.Current.RealisticBallistics ? Shared.Ballistics.StandardLoad(cur.Base.Caliber) : null;
+            if (std != null && std.Valid)
+                Row(sb, "stat-velocity", (float)Shared.Ballistics.MuzzleVelocity(cur.Base, std, bas.Suppressed), (float)Shared.Ballistics.MuzzleVelocity(cur.Base, std, cur.Suppressed), true, "0", " m/s");
+            else
+                Row(sb, "stat-range", bas.Range, cur.Range, true, "0", " m");
             Row(sb, "stat-zoom", bas.AdsZoom, cur.AdsZoom, true, "0.0", "x");
-            Row(sb, "stat-noise", bas.NoiseRadius, cur.NoiseRadius, false, "0", " m");
+            Row(sb, "stat-noise", bas.NoiseRadius, cur.NoiseRadius, false, "0", " " + Lang.Get("modernarsenal:stat-unit-blocks"));   // same unit as the tooltip
 
             int max = gun.Collectible.GetMaxDurability(gun);
             int dur = gun.Collectible.GetRemainingDurability(gun);

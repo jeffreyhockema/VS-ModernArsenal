@@ -35,6 +35,8 @@
   "stat-adsspread": "Aimed spread",
   "stat-recoil": "Recoil",
   "stat-range": "Range",
+  "stat-velocity": "Muzzle velocity",
+  "stat-unit-blocks": "blocks",
   "stat-zoom": "Zoom",
   "stat-noise": "Noise radius",
   "stat-durability": "Durability"

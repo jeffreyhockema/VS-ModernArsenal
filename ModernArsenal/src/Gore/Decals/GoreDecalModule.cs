@@ -80,7 +80,7 @@ namespace ModernArsenal.Gore.Decals
             capi.Event.LeaveWorld += leaveWorld;
 
             devCommands = new DecalCommands(capi, service, renderer, blocks, attached, atlas);
-            devCommands.Register();
+            if (Config.ArsenalClientConfig.DevCommandsEnabled) devCommands.Register();   // .madecals is a developer tool (DevTools or MA_DEV=1)
             devClient = capi;
             devBridge = devCommands;
             DecalNet.StartClient(capi);

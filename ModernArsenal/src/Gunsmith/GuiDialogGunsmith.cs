@@ -48,7 +48,7 @@ namespace ModernArsenal.Gunsmith
             CairoFont slotLabel = CairoFont.WhiteDetailText().WithFontSize(11);
             CairoFont text = CairoFont.WhiteSmallText().WithFontSize(15);
 
-            ElementBounds inner = ElementBounds.Fixed(0, 0, 590, 330);
+            ElementBounds inner = ElementBounds.Fixed(0, 0, 590, 342);
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
             bg.WithChildren(inner);
@@ -57,13 +57,13 @@ namespace ModernArsenal.Gunsmith
                 .WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, 0);
 
             // left block: gun slot on top, attachments to its right, kit + repair underneath
-            ElementBounds gunLabel = ElementBounds.Fixed(0, 30, 60, 16);
+            ElementBounds gunLabel = ElementBounds.Fixed(0, 30, 76, 16);
             ElementBounds gunSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 48, 1, 1);
             ElementBounds attSlots = ElementStdBounds.SlotGrid(EnumDialogArea.None, 80, 48, 4, 1);
             ElementBounds kitLabel = ElementBounds.Fixed(0, 140, 200, 16);
             ElementBounds kitSlot = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 158, 1, 1);
             ElementBounds repairBtn = ElementBounds.Fixed(80, 164, 150, 30);
-            ElementBounds hint = ElementBounds.Fixed(80, 202, 240, 40);
+            ElementBounds hint = ElementBounds.Fixed(80, 202, 240, 52);   // three lines in German / French / Polish
             ElementBounds slotInfo = ElementBounds.Fixed(80, 102, 250, 30);
             ElementBounds stats = ElementBounds.Fixed(335, 30, 255, 270);
 
@@ -80,7 +80,7 @@ namespace ModernArsenal.Gunsmith
                 string shortKey = "modernarsenal:bench-slot-short-" + ArsenalAttr.Slots[i];
                 SingleComposer.AddStaticText(Lang.Get(shortKey),
                     slotLabel.Clone().WithOrientation(EnumTextOrientation.Center),
-                    ElementBounds.Fixed(80 + i * SlotPitch - 2, 30, SlotPitch + 4, 16));
+                    ElementBounds.Fixed(80 + i * SlotPitch - 10, 30, SlotPitch + 20, 16));
             }
 
             SingleComposer
@@ -92,7 +92,7 @@ namespace ModernArsenal.Gunsmith
                     .AddStaticText(Lang.Get("modernarsenal:bench-repair-hint"), label, hint)
                     .AddRichtext(GunStatsText.Build(gun, kit, capi.World), text, stats, "stats");
             AddFinishControls(gun);   // Finish row (GuiDialogGunsmith.Finish.cs)
-            SingleComposer.AddSmallButton(Lang.Get("modernarsenal:bench-settings"), OnSettingsClicked, ElementBounds.Fixed(480, 304, 110, 24), EnumButtonStyle.Normal, "settingsbtn");   // opens .maconfig
+            SingleComposer.AddSmallButton(Lang.Get("modernarsenal:bench-settings"), OnSettingsClicked, ElementBounds.Fixed(460, 316, 130, 24), EnumButtonStyle.Normal, "settingsbtn");   // opens .maconfig
             SingleComposer.EndChildElements().Compose();
 
             GuiElementTextButton btn = SingleComposer.GetButton("repairbtn");

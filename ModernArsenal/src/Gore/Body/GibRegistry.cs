@@ -50,6 +50,8 @@ namespace ModernArsenal.Gore.Body
                 try
                 {
                     Entity e = sapi.World.GetEntityById(oldest);
+                    // a harvestable piece pushed out by the cap gives its share back as items on the ground (burst bits have none)
+                    if (e is MAEntityGib eg && !eg.IsBurstBit) eg.DropHarvestOnGround();
                     if (e != null && e.State != EnumEntityState.Despawned) sapi.World.DespawnEntity(e, new EntityDespawnData { Reason = EnumDespawnReason.Expire });
                 }
                 catch (Exception ex) { SafeRun.Warn(sapi.Logger, "server.gore-gibcap", "Gore: removing the oldest gib failed", ex); }

@@ -13,7 +13,7 @@ namespace ModernArsenal.Debug
     /// </summary>
     public static class TestMenuGate
     {
-        /// <summary>Canonical spelling of a configured value ("off", "CREATIVE" ...); anything unknown or empty becomes the default "Creative".</summary>
+        /// <summary>Canonical spelling of a configured value ("off", "CREATIVE" ...); anything unknown or empty becomes the default "Always".</summary>
         public static string Normalize(string value)
         {
             if (value != null)
