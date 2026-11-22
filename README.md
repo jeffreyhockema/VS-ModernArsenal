@@ -1,28 +1,41 @@
 # Modern Arsenal
 
+> **Early pre-release 0.500.0-pre.1, for testers.** This is the first public build and very few people have played it.
+>
+> - **Back up your worlds** (and the `ModConfig` folder) before adding it.
+> - Expect bugs, rough edges and **balance changes** between pre-releases.
+> - **Multiplayer has had little testing.** Everything is server-authoritative and built for it, but please report anything odd on servers.
+> - The translations (German, French, Spanish, Russian, Brazilian Portuguese, Polish, Simplified Chinese) are **machine-drafted**.
+>
+> Bug reports and balance opinions shape the next versions: see [Reporting bugs](docs/FAQ.md#reporting-bugs).
+
 *Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 14 guns from pistols to an anti-materiel rifle and a rocket launcher, grenades, weapon attachments, a gunsmith bench and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
 
 **The mod must be installed on the server and on every client.** It has no required dependencies besides the game itself.
+
 
 Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Changelog](CHANGELOG.md) | [Translating](docs/TRANSLATING.md) | [Developer notes](docs/DEVELOPMENT.md)
 
 ## Features
 
 - **14 firearms in 9 calibers**: pistols (M1911, M9, Desert Eagle), SMGs (MP5, UMP45), rifles (M4A1, AK-47, SCAR-H), shotguns (Remington 870, SPAS-12), snipers (M40A3, Barrett M82), a light machine gun (M249) and a rocket launcher (RPG-7).
-- **Real ballistics**: every bullet and buckshot pellet is simulated with its real muzzle velocity (from the gun's barrel length), gravity and G1/G7 drag, so it drops, slows and takes time to arrive: lead your targets at range, zero your ACOG or scope (PageUp / PageDown). Damage follows the energy the bullet still carries. Rifles punch through plank walls and glass, a .50 BMG through several wooden blocks, nothing through stone; shallow hits on stone and metal ricochet with sparks and a whine. Supersonic near misses crack past your ear. Headshots, recoil, hip-fire bloom, ADS zoom and scope overlays. Bullets pass through grass and water and can break glass. Servers can switch back to instant hitscan shots (`BallisticsMode`).
+- **Real ballistics**: every bullet and buckshot pellet is simulated with its real muzzle velocity (from the gun's barrel length), gravity and G1/G7 drag at 1 block = 1 m, so it drops, slows and takes time to arrive: lead your targets at range, zero your ACOG or scope (PageUp / PageDown) and mind the gentle wind. Damage follows the energy the bullet still carries. Rifles punch through plank walls and glass, a .50 BMG through several wooden blocks, nothing through stone; shallow hits on stone and metal ricochet with sparks and a whine. Supersonic near misses crack past your ear, subsonic ones whiz. Headshots, recoil, hip-fire bloom, ADS zoom and scope overlays. Bullets pass through grass and water and can break glass. Servers can switch back to instant hitscan shots (`BallisticsMode`). See [How shots work](#how-shots-work).
+- **Precise hits**: a bullet must strike the creature's actual posed model, not its much bigger hitbox: a round over a bear's back flies on and hits what is behind, and a headshot is a hit on the head part. It works for other mods' creatures too.
 - **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions.
-- **Ammo types and armour**: FMJ, armour-piercing, hollow point, incendiary and shotgun slugs that interact with vanilla armour tiers.
+- **Ammo types and armour**: 33 real, sourced loads in 9 calibers (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, 00 and #4 buckshot, the Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more): FMJ, armour-piercing, hollow point, incendiary, match, subsonic, +P and slug types that interact with vanilla armour tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
+- **Handloading**: fired rounds leave spent cases that you reload with a press, a mould, primers in six sizes, real powder charges and lead by bullet weight. Cases wear out (once-fired, worn, tired, scrap); steel-cased military 7.62x39 cannot be reloaded.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
 - **Noise**: shots attract hostile creatures; suppressors cut the noise.
 - **Attachments**: red dot, ACOG sight, long-range scope, suppressor, extended magazine, foregrip, laser. Fitted and removed at the **Gunsmith Bench**, which also shows before/after stats and repairs guns with a **Gun Repair Kit**.
 - **Rusted guns**: ruin loot vessels now and then hold a rusted gun, old rounds and rusted parts; restore them at the bench.
 - **Finishes and gun racks**: eight camos and paints (Woodland, Desert Tan, Arctic, Urban Digital, Forest Moss, Temporal Rust, Cerakote Black, Gilded) applied at the bench; they show in your hands, the inventory and on the **Gun Rack**, a wall rack for three long guns or four pistols.
-- **Explosives**: frag grenades, flashbangs (hold right mouse to pull the pin and cook the fuse, release to throw) and the RPG rocket with a direct hit plus a blast. Block damage is off by default.
-- **Graphic gore (optional, per player and per server)**: blood sprays, decals and bullet holes, persistent wounds on creatures, severed heads and limbs from big calibers, bodies blown apart by rockets, and harvestable gibs. Players are never dismembered. Steel plates, ballistic gel and melons make good targets.
+- **Explosives**: frag grenades, flashbangs (hold right mouse to pull the pin and cook the fuse, release to throw) and the RPG rocket with a direct hit plus a blast. Explosions break soft blocks (soil, sand, wood, leaves, glass) by default and never stone, ore or metal (`ExplosionBlockDamage`).
+- **Graphic gore (optional, per player and per server)**: blood sprays, decals and bullet holes, persistent wounds on creatures, heads that burst under heavy calibers, limbs taken by the heaviest rounds, bodies blown apart by rockets, and harvestable gibs. Players are never dismembered. Steel plates, ballistic gel and melons make good targets.
 - **First-person view model** with gloved arms that load, charge and inspect the gun, plus sway, bob and recoil. The sleeves take the colour of what you wear.
 - **Third-person two-handed poses**: other players see long guns shouldered and pistols held in a two-handed grip, with hold, aim, sprint and reload variants.
 - **Fits the world**: guns, ammo, parts, grenades and attachments can be stored on the ground, on tool racks, shelves and display cases; traders sell ammo, repair kits, lenses and a few sidearms.
-- **A manual in the handbook**: eleven guide pages with live key bindings and links, plus ammunition, attachment and source sections on the item pages.
+- **A manual in the handbook**: thirteen guide pages with live key bindings and links (getting started, controls, ammunition, bench, wear, explosives, gore, server settings, handloading, ballistics and loads, rusted guns, finishes and racks, targets), plus ammunition, attachment and source sections on the item pages.
+- **Test menu (F8)** for testers: weapons, ammo, attachments, gun parts, misc items, targets and creatures, utilities. Creative mode only by default.
 - **Translations (machine-drafted, corrections welcome)**: German, French, Spanish, Russian, Brazilian Portuguese, Polish and Simplified Chinese.
 
 ## Installation
@@ -39,7 +52,19 @@ Three ways to your first gun:
 
 Then hold the gun, press **R** to load it, aim with the right mouse button and fire with the left one. The in-game handbook (H) has the whole manual: look for the "Modern Arsenal" guide pages.
 
-To try everything quickly on a test world: `/arsenal kit` (needs the `gamemode` privilege) or the test menu on **F8** (see `TestMenuMode` below).
+To try everything quickly on a test world: `/arsenal kit` (needs the `gamemode` privilege) or the test menu on **F8** (see `TestMenuMode` below). The test menu has seven tabs:
+
+| Tab | Contents |
+|---|---|
+| Weapons | Click a gun and it comes loaded with 2 stacks of its ammo; buttons: give all guns, refill the held gun, max ammo for it |
+| Ammo & explosives | Every caliber, frag and flash grenades (click = one stack, shift-click = 4) |
+| Attachments & gear | Attachments, gun kit, Gunsmith Bench, bags; button: give full kit (same as `/arsenal kit`) |
+| Gun parts | Every gun part (barrels, receivers, mechanism, launch tube, stock, grip, lens; iron and steel) and rusted parts |
+| Misc | Handloading items (spent cases, hulls, primers, priming compound, reloading press, bullet mould), the 14 rusted guns and the Gun Rack |
+| Targets & creatures | Target dummy (shows damage numbers, headshots in red) and a creature spawner with count, distance and behaviour (inert, passive, normal, aggressive); "Clear spawned" |
+| Utilities | Infinite ammo, no durability loss, god mode, day / night, clear weather |
+
+Guns go to the hotbar, everything else to the backpack.
 
 ## Controls
 
@@ -55,9 +80,9 @@ To try everything quickly on a test world: `/arsenal kit` (needs the `gamemode` 
 | Test menu (creative mode only by default) | `F8` |
 | Use a block or entity while holding a gun | Sneak + right mouse button |
 | Lean a gun against a wall / put it on the floor | Sneak + Ctrl + right mouse button |
-| Grenade: pull pin / throw | Hold right mouse button / release |
+| Grenade: pull the pin and cook the fuse / throw | Hold right mouse button / release |
 
-All seven keys are rebindable under Settings > Controls; search for "Modern Arsenal" to find them together. The gun keys only act while a firearm is held and pass through to other mods otherwise. While a gun is held, the left mouse button never breaks blocks or melees.
+Grenades: only your throwing hand is visible; when you start the pull, your left hand comes in, pulls the pin and drops out of frame while the right arm winds back and holds the fuse. All seven keys are rebindable under Settings > Controls; search for "Modern Arsenal" to find them together. The gun keys only act while a firearm is held and pass through to other mods otherwise. While a gun is held, the left mouse button never breaks blocks or melees.
 
 ## Client settings
 
@@ -75,6 +100,7 @@ Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-clie
 | `WeaponVolume` | Volume of all Modern Arsenal gun sounds, 0 to 1 |
 | `HitmarkerEnabled`, `HitmarkerVolume`, `HitmarkerScale` | Hitmarker (white X = hit, orange = headshot, large red X = kill) |
 | `KillSoundEnabled/Volume`, `HeadshotSoundEnabled/Volume` | Kill confirm and headshot ding sounds |
+| `HudTextFull` | Default off: the screen stays quiet (see the minimal on-screen text paragraph below). On brings back the 0.3 on-screen wording |
 | `HudCorner` (0 bottom right, 1 bottom left, 2 top right, 3 top left), `HudOffsetX/Y`, `HudScale`, `HudBackground` | Ammo display placement, size and optional dark box |
 | `FlashMaxOpacity`, `ReducedFlash` | Flashbang accessibility |
 | `GoreLevel` | 0 = off (no blood, wounds or severed parts), 1 = reduced, 2 = full. Never exceeds what the server allows |
@@ -82,21 +108,21 @@ Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-clie
 | `MaxDecalsClient`, `DecalLifetimeClient`, `GoreLodDistance` | Your own cap of decals, how long they stay (seconds) and the distance beyond which gore effects are skipped |
 | `DevTools` | Developer commands (also `MA_DEV=1`); players never need it |
 
-Tips: first-time hints appear once as a small discovery toast (first held gun, first jam and so on) with your real key names; `.arsenal tips status|reset|on|off` controls them (status shows which were seen, reset shows them all again, off silences them) and `.arsenal settings` opens the settings dialog. `.maconfig list` always shows the full, current list. The ammo display shows what to do: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: ammo type)`, `! BROKEN: repair at a gunsmith bench`, a reload progress bar, and a hint when you try to fire while sprinting. The interaction help under the crosshair lists the bound keys.
+Minimal on-screen text: with `HudTextFull` off (the default) the game does not print messages for jams, empty or broken guns, fire modes or sprint-firing. You get sounds, a short twitch of the gun, a coloured ammo counter (red: jammed, empty or broken; orange: nearly worn out), a warning triangle (red when jammed or broken, yellow with a progress bar while you clear a jam), and fire-mode pips (1 semi, 3 burst, 5 auto; hidden on single-mode guns). The loaded ammo type tag (`FMJ`, `AP`, `HP`, `INC`, `SUB`, `M193`, `MATCH`, `+P`, `#4`, `BRASS`, `BUCK`, `SLUG`) and `FMJ > AP` when another type is queued stay, and a reload shows a progress bar. One short hint ("R reload, B fire mode, N ammo type. More: handbook.") appears the first time you hold a gun; `.arsenal tips status|reset|on|off` controls the hints (`.arsenal settings` opens the settings dialog). With `HudTextFull` on you get the 0.3 wording back: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: ammo type)`, `! BROKEN: repair at a gunsmith bench`, the fire-mode name, the ammo fallback notices and all the first-use tips. `.maconfig list` always shows the full, current list of settings. The interaction help under the crosshair lists the bound keys.
 
 ## Crafting at a glance
 
 1. **Metal parts** (smithing, iron or steel ingots): short, long and heavy barrels (heavy: steel only), small and large receivers, firing mechanism, launch tube (steel only).
 2. **Wood parts** (grid): stock (2 planks + saw), grip (2 planks + leather + flax twine), lens (2 clear quartz + glass).
 3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911, M9, MP5, UMP45, Remington 870, AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, M40A3, Barrett M82, M249, RPG-7.
-4. **Ammunition**: casing ingot + lead ingot + blasting powder. Copper or brass casings for 9mm, .45, .50 AE, 7.62x39 and 12 gauge; brass only for 5.56, 7.62x51 and .50 BMG. The RPG rocket needs iron, steel and 4 blasting powder.
-   **Special ammo** (see below) adds one ingredient and yields fewer rounds: AP needs a steel ingot (and brass casings), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug an extra lead ingot.
+4. **Ammunition**: casing ingot + lead ingot + blasting powder, with the powder following the load's real charge (a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12; 9mm and .45 just 1). Copper or brass casings for 9mm, .45, .50 AE and 12 gauge; brass only for 5.56, 7.62x51 and .50 BMG; the standard 7.62x39 is military steel-cased ammunition made from an iron or steel ingot (its brass-cased load needs brass). The RPG rocket needs iron, steel and 4 blasting powder.
+   **Special ammo** (see below) adds one ingredient or another layout and yields fewer or different batches: AP needs a steel ingot (and brass casings for 9mm and .50 AE), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug and #4 buck an extra lead ingot. Subsonic, M193, match, +P and brass-cased loads use the standard ingredients in their own layout. Every recipe is in the handbook entry of its round.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat.
-6. **Handloading** (reloading spent cases, see below).
+6. **Handloading** (reloading spent cases, see below): press, mould, priming compound, primers, powder, lead and jacket metal.
 
 ### The guns
 
-| Gun | Type | Caliber | Tier | Damage | RPM | Mag | Falloff / range | Headshot | Noise |
+| Gun | Type | Caliber | Tier | Damage (standard load, muzzle) | RPM | Mag | Hitscan falloff / range | Headshot | Noise |
 |---|---|---|---|---|---|---|---|---|---|
 | M1911 | Pistol | .45 ACP | iron | 6 | 400 | 7 | 20 / 50 | x1.6 | 32 |
 | M9 Beretta | Pistol | 9mm | iron | 5 | 450 | 15 | 20 / 50 | x1.6 | 32 |
@@ -106,25 +132,55 @@ Tips: first-time hints appear once as a small discovery toast (first held gun, f
 | M4A1 | Rifle | 5.56x45 | steel | 6.5 | 800 | 30 | 50 / 110 | x1.6 | 40 |
 | AK-47 | Rifle | 7.62x39 | iron | 8.5 | 600 | 30 | 45 / 100 | x1.6 | 40 |
 | SCAR-H | Battle rifle | 7.62x51 | steel | 9.5 | 550 | 20 | 60 / 130 | x1.6 | 40 |
-| Remington 870 | Shotgun | 12 gauge | iron | 3.5 x 8 pellets | 70 | 6 | 8 / 25 | x1.3 | 48 |
-| SPAS-12 | Shotgun | 12 gauge | steel | 3.2 x 8 pellets | 140 | 8 | 8 / 25 | x1.3 | 52 |
+| Remington 870 | Shotgun | 12 gauge | iron | 28 per shell (9 x 3.1) | 70 | 6 | 8 / 25 | x1.3 | 48 |
+| SPAS-12 | Shotgun | 12 gauge | steel | 25.6 per shell (9 x 2.8) | 140 | 8 | 8 / 25 | x1.3 | 52 |
 | M40A3 | Sniper | 7.62x51 | steel | 28 | 40 | 5 | 150 / 220 | x2.5 | 60 |
 | Barrett M82 | Sniper | .50 BMG | steel | 45 | 60 | 5 | 200 / 280 | x2 | 90 |
 | M249 SAW | LMG | 5.56x45 | steel | 6 | 700 | 100 | 55 / 120 | x1.4 | 64 |
 | RPG-7 | Launcher | PG-7V rocket | steel | 40 + 30 blast | 30 | 1 | - | - | 64 |
 
-Damage is in hit points (a player has 15, a drifter 12). Falloff / range is in blocks: damage starts to fall off at the first number and nothing is hit beyond the second. Snipers have integral scopes. The AK-47 (reliability 0.5) jams the most; the Barrett, SPAS-12 and Desert Eagle are a little unreliable too.
+Damage is in hit points (a player has 15, a drifter 12), for the gun's standard load at the muzzle. In the default realistic mode it follows the energy the bullet still carries, so it falls with distance (see [How shots work](#how-shots-work)), and other loads differ by their own energy and bullet type.
+
+**Shotguns**: a shell carries the same total damage as the old 8-pellet shot, divided over the real pellets of the load. 00 buck is 9 pellets (R870 3.1 each, SPAS-12 2.8 each), #4 buck 27 smaller pellets (about 1.2 and 1.1 each, roughly 32 and 30 per shell), and a slug is one projectile (about 26 and 24). Pellets scatter in a real choke pattern (SPAS-12 cylinder bore, R870 modified choke; #4 about 15 % wider), separate from your aiming error. In hitscan mode shells fire 8 pellets of the damage listed in the table.
+
+**Falloff / range** is meaningful in hitscan mode only: damage starts to fall off at the first number and nothing is hit beyond the second (blocks). In realistic mode there is no range setting: the bullet's real flight is the range, and it ends when it hits something, loses its energy or leaves the loaded terrain. Snipers have integral scopes. The AK-47 (reliability 0.5) jams the most; the Barrett, SPAS-12 and Desert Eagle are a little unreliable too.
+
+## How shots work
+
+In realistic mode (`BallisticsMode`, the default) every shot is flown by the server and predicted by your client:
+
+- **Flight**: real muzzle velocity (from the gun's barrel length; a suppressor lowers it a little), gravity and air drag, 1 block = 1 m. Bullets arrive after their real flight time (about 0.4 s to 300 m with the M40A3), so lead moving targets. A bullet ends when it hits something, drops below about 45 m/s, flies 1500 m or 8 s, or reaches unloaded chunks (about 380 m in singleplayer, a server's view distance otherwise).
+- **Zeroing**: iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m. ACOGs and scopes are dialled with **PageUp** / **PageDown** from 100 to 600 m (the Barrett's scope to 1000 m); the zero is shown next to the ammo counter while you aim and is stored per gun. Closer than the zero the bullet is a little low (the sights sit above the barrel), farther it drops.
+- **Wind**: the world wind at the shooter drifts bullets sideways by up to 6 m/s of wind, constant for one shot and noticeable only at long range (`BallisticWind`).
+- **Damage**: the energy the bullet still carries sets the damage; at short range it is the table value. Rifle rounds keep about 99 % at 10 m, 94 % at 50 m and 77 % at 200 m; 9mm 97 / 88 / 70 %; 00 buck 92 / 72 / 44 %. Bullet construction adjusts it (hollow point x1.25, match and incendiary x1.1, armour-piercing x0.85, slug x0.7). Headshots, armour tiers and the multipliers in the config apply as before.
+- **Penetration**: a bullet loses energy in everything it passes. Leaves, cloth, snow, glass, planks and other wood let rounds through; soil, gravel and sand stop most within a block; brick, stone, ore and metal stop everything, even AP. Every rifle passes a plank block or a glass pane; a 9mm passes glass but rarely a plank block (never from the M9); a .45 ACP does not pass planks; a .50 BMG passes about 8 plank blocks or 5 logs; buckshot stops in planks. Rifles and the .50 BMG can pass through a body into the next target; pistols, buckshot and hollow points never do. Rounds never hit creatures behind a wall.
+- **Ricochet**: a shallow hit on stone, ore (about 12 degrees), brick (10), metal (18) or ice (8) can glance off with sparks and a whine; the shallower the angle, the likelier. The bullet keeps 45 to 85 % of its speed, and ricochets come off blocks only (at most 2 per bullet).
+- **Precise hits** (`PreciseHits`, `HitForgiveness` 0.08): vanilla hitboxes are upright boxes, often far bigger than the creature (the polar bear's is 2.9 blocks tall). A hit must strike the creature's model in its current pose, within `HitForgiveness` blocks; misses fly on to whatever is behind. Headshots are hits on the head part. Creatures whose model cannot be used keep their hitbox. Admins can compare the two with `/arsenal hittest [grid] [look|self]` (`controlserver`): it reports, for the creature you look at, how many box hits the model accepts or rejects and how headshots differ.
+- **Sound**: supersonic rounds crack past your ear, subsonic ones whiz; ricochets whine. Subsonic ammunition from a suppressed gun is very quiet.
+
 
 ## Ammo types and armour
 
-Each caliber has the standard round (**FMJ**; buckshot for the 12 gauge) and, where it makes sense, special rounds: **AP** (armour-piercing), **HP** (hollow point), **INC** (incendiary; "dragon's breath" for the 12 gauge) and the 12 gauge **SLUG**. Special rounds cost an extra ingredient and yield fewer rounds, so they are for the fights that need them.
+Every load is modelled on a real cartridge, with its real bullet weight, velocity and ballistic coefficient. Each caliber has a standard round (**FMJ**; buckshot for the 12 gauge) and, where it makes sense, other types. The handbook page "Ballistics and loads" has drop and energy tables for every load.
 
-- **AP**: higher armour tier, 0.85x damage to flesh, 1.15x extra against armoured targets. Steel ingot + brass.
-- **HP**: 1.25x damage to flesh, a lower tier and 0.75x against armoured targets, never passes through a second target.
-- **INC**: 1.1x damage and sets the target on fire. Sulfur.
-- **SLUG**: a single projectile, high damage, 2.2x range, tight spread.
+| Type (tag) | What it is |
+|---|---|
+| FMJ | The standard round: 9mm and .45 ACP ball, .50 AE FMJ, 5.56 **M855**, 7.62x39 **M43** (steel-cased), 7.62x51 **M80**, .50 BMG **M33**; 00 buckshot for the 12 gauge |
+| AP | Armour-piercing: higher armour tier, 0.85x damage to flesh, 1.15x against armoured targets. 9mm 7N21, 5.56 **M995**, 7.62x39 BP, 7.62x51 **M993**, .50 BMG **M2 AP**, .50 AE (a stand-in). Steel ingot, plus brass for 9mm and .50 AE |
+| HP | Hollow point: 1.25x damage to flesh, a lower tier and 0.75x against armoured targets, never passes through a second target. Extra lead |
+| INC | Incendiary: 1.1x damage and sets the target on fire. Sulfur. These are the **tracers**: they glow red, or green for the Russian 7.62x39 API-T (BZT), orange for the 12 gauge dragon's breath, and follow the true arc. M20 APIT is the real .50 BMG one; the 5.56 and 7.62x51 versions are stand-ins |
+| SUB | 9mm 147 gr **subsonic**: below the speed of sound, so quiet when suppressed, with less reach |
+| M193 | 5.56 55 gr **M193**: faster and flatter than M855, but lighter |
+| MATCH | 5.56 77 gr **OTM (Mk 262)** and 7.62x51 175 gr **M118LR**: high ballistic coefficient, tighter spread, built for range |
+| +P | .45 ACP 230 gr **+P**: an overpressure load with more velocity |
+| BRASS | 7.62x39 124 gr brass-cased: the commercial load that, unlike the steel-cased military round, can be reloaded |
+| #4 | 12 gauge **#4 buck**: 27 smaller pellets instead of 9, in a pattern about 15 % wider |
+| SLUG | 12 gauge **Foster slug**: one projectile, high damage, 2.2x range, tight spread |
+| (rocket) | The RPG-7's PG-7V, a single HEAT type |
 
-Vanilla armour reduces a hit by comparing the **tier of the round** with the armour's protection tier (0 to 4 in vanilla): every tier above its own makes the armour protect less and wear faster. The tier of each round:
+In realistic mode a load's damage comes from its own energy plus the bullet construction (see [How shots work](#how-shots-work)); the multipliers above still describe AP and HP against armour. A few loads have no real-world equivalent (5.56 and 7.62x51 incendiary, .50 AE armour-piercing, dragon's breath) and are marked as estimates in the data files.
+
+Vanilla armour reduces a hit by comparing the **tier of the round** with the armour's protection tier (0 to 4 in vanilla): every tier above its own makes the armour protect less and wear faster. The tier of each round (subsonic, M193, match, +P, brass-cased and #4 loads have their caliber's standard tier):
 
 | Caliber (guns) | Standard (FMJ) tier | AP | HP | Incendiary | Other |
 |---|---|---|---|---|---|
@@ -138,45 +194,107 @@ Vanilla armour reduces a hit by comparing the **tier of the round** with the arm
 | 12 gauge (R870, SPAS-12) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3 |
 | Rocket (RPG-7) | - | - | - | - | single HEAT type |
 
-The gun remembers the selected type. **N** selects the next type you carry for that caliber and takes effect on the next reload (the rounds in the gun keep their type; reloading with another type returns them to your inventory, which is also a full reload time). If the selected type runs out, an empty gun falls back to the next type you carry (with a short message). The ammo panel shows the loaded type (`FMJ`, `AP`, `HP`, `INC`, `SLUG`, `BUCK`) and `FMJ > AP` when another type is queued; tooltips list what a type changes. Older stacks of `ammo-<caliber>` are the standard round and stay valid.
+The gun remembers the selected type. **N** selects the next type you carry for that caliber and takes effect on the next reload (the rounds in the gun keep their type; reloading with another type returns them to your inventory, which is also a full reload time). If the selected type runs out, an empty gun falls back to the next type you carry (the type tag on the ammo display shows the result; with `HudTextFull` a notice appears too). The ammo panel shows the loaded type and `FMJ > AP` when another type is queued; tooltips list the load, its velocity and energy, and what a type changes. Older stacks of `ammo-<caliber>` are the standard round and stay valid.
 
 ## Handloading (reloading spent cases)
 
-Every shot (except the RPG-7) leaves a spent case. The server recovers it with an 80% chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber's standard round. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little.
+Every shot (except the RPG-7) leaves a spent case. The server recovers it with an 80% chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little. Reloading saves the brass, not the powder.
 
 - **Reloading Press** (3 iron or steel ingots + a firing mechanism + 3 planks) and **Bullet Mould** (2 copper, brass or iron ingots + 2 sticks): tools, worn by one point per reload.
 - **Priming Compound**: cinnabar ore + saltpeter + sulfur powder = 4 (without cinnabar: 2 saltpeter + 2 sulfur powder + charcoal = 2).
-- **Primers**: a copper or brass metal bit (chisel + ingot = 20 bits) + priming compound = 16. One per round.
-- **Reloads** (grid, press and mould as tools), 90% of the cases come back as rounds:
+- **Primers**: a metal bit (chisel + ingot = 20 bits) + priming compound; **six sizes**, each for its own cases, one per reloaded round:
 
-| Round | Cases | Primers | Blasting powder | Lead ingots | Other | Rounds |
+<!-- PRIMER-TABLE-START -->
+| Primer | Used for | Yield | Metal bits per recipe |
+|---|---|---|---|
+| Small Pistol Primers | 9mm | 16 | 1 copper or brass |
+| Small Rifle Primers | 5.56x45mm | 16 | 2 copper or brass |
+| Large Pistol Primers | .45 ACP, .50 AE | 12 | 1 copper or brass |
+| Large Rifle Primers | 7.62x39mm, 7.62x51mm | 12 | 2 copper or brass |
+| Shotshell Primers | 12 gauge | 8 | 1 brass |
+| .50 BMG Primers | .50 BMG | 6 | 2 brass |
+<!-- PRIMER-TABLE-END -->
+
+- **Real charges**: every load uses its real powder charge from reloading manuals. **1 blasting powder = 100 grains**; a batch needs its total charge, rounded to whole units (a 9mm round is about 4 grains, a .50 BMG round 236). Bullets are made from metal bits, **1 bit = 150 grains**: **lead** follows the bullet weight, a **jacket** needs copper or brass bits, and loads with a steel core (M855, AP, incendiary and the .50 BMG rounds) need **core** bits. Incendiary loads take sulfur, shotshells flax fibers as wads. The charges are typical mid-range figures from the cited manuals: a measure of cost, not load advice.
+- **Case wear**: a recovered case is **once-fired**; each reload and shot moves it on average towards **worn**, then **tired**, and a tired case is eventually **scrap**. Each tier is its own item (cases of one tier stack together), and rounds you reload remember the tier. The worse the case, the more of a batch splits at the press and is lost.
+
+<!-- WEAR-TABLE-START -->
+| Caliber | Case life | Reloads per tier (once-fired / worn / tired) | Split at the press | Rounds per batch (once-fired / worn / tired) | Primer |
+|---|---|---|---|---|---|
+| 5.56x45mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | small rifle |
+| 9mm | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | small pistol |
+| .45 ACP | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 19 / 18 / 16 of 20 | large pistol |
+| .50 AE | about 8 | 2 / 3 / 3 | 4% / 10% / 22% | 19 / 18 / 15 of 20 | large pistol |
+| 7.62x39mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | large rifle |
+| 7.62x51mm | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | large rifle |
+| 12 gauge | about 4 | 1 / 2 / 1 | 6% / 15% / 35% | 9 / 8 / 6 of 10 | shotshell |
+| .50 BMG | about 10 | 3 / 4 / 3 | 3% / 8% / 18% | 9 / 9 / 8 of 10 | .50 BMG |
+<!-- WEAR-TABLE-END -->
+
+- **Steel-cased 7.62x39 cannot be reloaded**: the military round (M43), its AP (BP) and its API-T tracer are Berdan-primed in steel cases and leave scrap. The brass-cased 7.62x39 and its hollow point can be reloaded.
+- **Recipe layout** (grid, press and mould as tools): cases, primers and the press in the top row; blasting powder, lead bits and the mould in the middle row; the bullet row at the bottom (jacket, core, sulfur or wad, different for every load so each recipe is unique). The table gives the batch for once-fired cases; worn and tired cases give fewer rounds (see above).
+
+All 33 loads, with the batch that reloads them:
+
+<!-- LOADS-TABLE-START -->
+| Caliber | Load (tag) | Bullet | Velocity | Energy | Tracer | Reload batch from once-fired cases |
 |---|---|---|---|---|---|---|
-| 9mm | 30 | 27 | 1 | 1 | | 27 |
-| .45 ACP | 20 | 18 | 1 | 1 | | 18 |
-| .50 AE | 20 | 18 | 3 | 2 | | 18 |
-| 5.56 / 7.62x39 | 20 | 18 | 2 | 1 | | 18 |
-| 7.62x51 | 20 | 18 | 4 | 1 | | 18 |
-| .50 BMG | 10 | 9 | 5 | 2 | | 9 |
-| 12 gauge buckshot | 10 hulls | 9 | 2 | 1 | 1 flax fibers | 9 |
-| 12 gauge slug | 10 hulls | 9 | 2 | 2 | 1 flax fibers | 9 |
+| 9mm | 124 gr FMJ (FMJ) | 124 gr | 351 m/s | 494 J |  | 30 cases, 29 primers, 1 powder (3.7 gr/round), 21 lead, 4 jacket = 29 rounds |
+| 9mm | 124 gr JHP (HP) | 124 gr | 351 m/s | 494 J |  | 30 cases, 29 primers, 1 powder (3.7 gr/round), 21 lead, 4 jacket = 29 rounds |
+| 9mm | 5.2 g steel-core AP (7N21) (AP) | 80.2 gr | 460 m/s | 550 J |  | 30 cases, 29 primers, 1 powder (4 gr/round), 4 lead, 5 jacket, 8 core = 29 rounds |
+| 9mm | 147 gr FMJ subsonic (SUB) | 147 gr | 305 m/s | 443 J |  | 30 cases, 29 primers, 1 powder (3.8 gr/round), 25 lead, 5 jacket = 29 rounds |
+| .45 ACP | 230 gr FMJ (FMJ) | 230 gr | 271 m/s | 548 J |  | 20 cases, 19 primers, 1 powder (4.2 gr/round), 25 lead, 5 jacket = 19 rounds |
+| .45 ACP | 230 gr JHP (HP) | 230 gr | 271 m/s | 548 J |  | 20 cases, 19 primers, 1 powder (4.2 gr/round), 25 lead, 5 jacket = 19 rounds |
+| .45 ACP | 230 gr FMJ +P (+P) | 230 gr | 290 m/s | 625 J |  | 20 cases, 19 primers, 1 powder (7.2 gr/round), 25 lead, 5 jacket = 19 rounds |
+| .50 AE | 300 gr FMJ (FMJ) | 300 gr | 482 m/s | 2254 J |  | 20 cases, 19 primers, 6 powder (34 gr/round), 33 lead, 6 jacket = 19 rounds |
+| .50 AE | 300 gr JHP (HP) | 300 gr | 450 m/s | 1965 J |  | 20 cases, 19 primers, 6 powder (34 gr/round), 33 lead, 6 jacket = 19 rounds |
+| .50 AE | 300 gr steel-core AP (stand-in) (AP) | 300 gr | 412 m/s | 1646 J |  | 20 cases, 19 primers, 6 powder (33 gr/round), 13 lead, 7 jacket, 19 core = 19 rounds |
+| 5.56x45mm | 62 gr M855 FMJ-SS (FMJ) | 62 gr | 921 m/s | 1702 J |  | 20 cases, 19 primers, 5 powder (24 gr/round), 4 lead, 3 jacket, 2 core = 19 rounds |
+| 5.56x45mm | 55 gr M193 FMJ (M193) | 55 gr | 965 m/s | 1658 J |  | 20 cases, 19 primers, 5 powder (24 gr/round), 6 lead, 2 jacket = 19 rounds |
+| 5.56x45mm | 77 gr OTM (Mk 262) (MATCH) | 77 gr | 799 m/s | 1591 J |  | 20 cases, 19 primers, 4 powder (23 gr/round), 9 lead, 2 jacket = 19 rounds |
+| 5.56x45mm | 55 gr BTHP (HP) | 55 gr | 951 m/s | 1611 J |  | 20 cases, 19 primers, 5 powder (24 gr/round), 6 lead, 2 jacket = 19 rounds |
+| 5.56x45mm | 52 gr M995 AP (AP) | 52 gr | 1030 m/s | 1787 J |  | 20 cases, 19 primers, 5 powder (26 gr/round), 1 lead, 2 jacket, 5 core = 19 rounds |
+| 5.56x45mm | 55 gr incendiary (stand-in) (INC) | 55 gr | 965 m/s | 1658 J | red | 20 cases, 19 primers, 5 powder (24 gr/round), 4 lead, 2 jacket, 2 core, 4 sulfur = 19 rounds |
+| 7.62x39mm | 123 gr FMJ steel-cased (M43) (FMJ) | 123 gr | 710 m/s | 2009 J |  | steel case, not reloadable |
+| 7.62x39mm | 124 gr FMJ brass-cased (BRASS) | 124 gr | 714 m/s | 2047 J |  | 20 cases, 19 primers, 5 powder (24.5 gr/round), 13 lead, 4 jacket = 19 rounds |
+| 7.62x39mm | 123 gr JHP/SP brass-cased (HP) | 123 gr | 692 m/s | 1909 J |  | 20 cases, 19 primers, 5 powder (24.5 gr/round), 13 lead, 3 jacket = 19 rounds |
+| 7.62x39mm | 123 gr steel-core AP (BP) (AP) | 123 gr | 710 m/s | 2009 J |  | steel case, not reloadable |
+| 7.62x39mm | 122 gr API-T (BZT) (INC) | 122 gr | 710 m/s | 1993 J | green | steel case, not reloadable |
+| 7.62x51mm | 147 gr M80 FMJ (FMJ) | 147 gr | 838 m/s | 3346 J |  | 20 cases, 19 primers, 8 powder (44.5 gr/round), 14 lead, 6 jacket = 19 rounds |
+| 7.62x51mm | 175 gr M118LR OTM (MATCH) | 175 gr | 793 m/s | 3561 J |  | 20 cases, 19 primers, 8 powder (41.5 gr/round), 18 lead, 5 jacket = 19 rounds |
+| 7.62x51mm | 168 gr BTHP (HP) | 168 gr | 808 m/s | 3551 J |  | 20 cases, 19 primers, 8 powder (44 gr/round), 18 lead, 5 jacket = 19 rounds |
+| 7.62x51mm | 128 gr M993 AP (AP) | 128 gr | 930 m/s | 3587 J |  | 20 cases, 19 primers, 9 powder (45 gr/round), 1 lead, 4 jacket, 12 core = 19 rounds |
+| 7.62x51mm | 147 gr incendiary (stand-in) (INC) | 147 gr | 838 m/s | 3346 J | red | 20 cases, 19 primers, 8 powder (44.5 gr/round), 11 lead, 6 jacket, 3 core, 4 sulfur = 19 rounds |
+| 12 gauge | 00 buckshot, 9 x .33 in (BUCK) | 9 x 54 gr | 404 m/s | 2569 J |  | 10 cases, 9 primers, 3 powder (36 gr/round), 30 lead, 9 flax fibers = 9 rounds |
+| 12 gauge | #4 buckshot, 27 x .24 in (#4) | 27 x 20.3 gr | 404 m/s | 2891 J |  | 10 cases, 9 primers, 3 powder (29.5 gr/round), 33 lead, 9 flax fibers = 9 rounds |
+| 12 gauge | 1 oz Foster slug (SLUG) | 437.5 gr | 491 m/s | 3413 J |  | 10 cases, 9 primers, 3 powder (36 gr/round), 27 lead, 9 flax fibers = 9 rounds |
+| 12 gauge | Dragon's breath (stand-in) (INC) | 12 x 20.8 gr | 381 m/s | 1176 J | orange | 10 cases, 9 primers, 2 powder (20 gr/round), 15 lead, 9 flax fibers, 2 sulfur = 9 rounds |
+| .50 BMG | 661 gr M33 ball (FMJ) | 661 gr | 887 m/s | 16849 J |  | 10 cases, 9 primers, 21 powder (236 gr/round), 6 lead, 14 jacket, 21 core = 9 rounds |
+| .50 BMG | 707 gr M2 AP (AP) | 707 gr | 857 m/s | 16804 J |  | 10 cases, 9 primers, 21 powder (236 gr/round), 2 lead, 12 jacket, 30 core = 9 rounds |
+| .50 BMG | 619 gr M20 APIT (INC) | 619 gr | 893 m/s | 15997 J | red | 10 cases, 9 primers, 21 powder (236 gr/round), 5 lead, 11 jacket, 23 core, 2 sulfur = 9 rounds |
+<!-- LOADS-TABLE-END -->
 
-Powder and lead per round are about what a fresh batch costs: reloading saves the brass, not the powder. AP, hollow point and incendiary rounds are not reloadable.
+Velocity and energy are at the load's reference barrel (see the handbook); a shorter gun barrel is slower. The tables above are generated from `config/ballistics/loads.json` and the handloading data by `node tools/docs/gen-readme-tables.js`.
 
 ## Storage and trading
 
 - Guns hang on **tool racks** (sneak + right click on the rack) and lean against walls or lie on the floor with Sneak + Ctrl + right click. Pistols also fit shelves and display cases. Ammo, parts, grenades and attachments can be put on the ground (sneak + right click), on shelves and in display cases.
-- Vanilla traders stock the basics: the survival goods trader sells 9mm, .45 and 12 gauge ammo and an M1911, the commodities trader sells Gun Repair Kits, lenses and 9mm ammo, and the treasure hunter sells flashbangs and an M9. Several buy ammunition back. Rifles, snipers and launchers are craft-only.
+- Vanilla traders stock the basics: the survival goods trader sells 9mm (also AP, HP and subsonic), .45 (also +P) and 12 gauge (also #4 buck) ammo and an M1911, the commodities trader sells Gun Repair Kits, lenses and 9mm ammo, and the treasure hunter sells flashbangs and an M9. Several buy ammunition back. Rifles, snipers and launchers are craft-only.
 
 
 ## Gore
 
-Damage looks like damage: bullets leave holes in blocks and bodies, creatures bleed (and leave blood trails when wounded), wounds stay on corpses, big calibers (.50 AE, 7.62x51, .50 BMG, slugs and buckshot at close range) can sever heads and limbs from creatures, and rockets and grenades can gib a body. Severed pieces and chunks can be harvested with right click for what the animal would have given. **Players are never dismembered.**
+Damage looks like damage: bullets leave holes in blocks and bodies, creatures bleed (and leave blood trails when wounded), wounds stay on corpses, and rockets and grenades can gib a body. Severed pieces and chunks can be harvested with right click for what the animal would have given. **Players are never dismembered.**
 
-It is optional at two levels: each player chooses `GoreLevel` (0 off, 1 reduced, 2 full) in the client settings, and the server can switch the whole system off or cap the level every client may use. The client can only ever show less than the server allows. Players who want bullet holes but no blood can set `GoreLevel` to 0 and leave `BulletHoles` on.
+- **Heads burst, they do not fly off whole.** A killing hit on a creature's head from a heavy round bursts it into a spray of small bits. **9mm and .45 ACP never remove a head; neither do the intermediate rifle rounds (5.56 and 7.62x39), whatever the ammo type.** The 7.62x51 can burst a head within 8 blocks (25 % of the time, 35 % with hollow points), buckshot at close range (at least 3 pellets in the head: certain inside 1.5 blocks, 30 % inside 3), a slug (certain inside 2.5 blocks, 30 % inside 6), the .50 AE at point blank (2.5 blocks), and the .50 BMG always. A blast within about a block of a creature's head bursts it too.
+- **Limbs are rarer.** Limbs come off as intact pieces only from the heavy rounds on a kill (7.62x51, .50 AE, buckshot at close range, slugs, the .50 BMG most often), and the 7.62x51 needs a hit of at least 16 damage (a SCAR-H body hit never severs; the M40A3 can). Shooting a corpse can sever more, with lower chances.
+- Wounds go where the bullet really struck the model, on every hit.
+
+It is optional at two levels: each player chooses `GoreLevel` (0 off, 1 reduced, 2 full) in the client settings, and the server can switch the whole system off or cap the level every client may use. The client can only ever show less than the server allows. Bursting bits and severed parts are drawn at the full level only. Players who want bullet holes but no blood can set `GoreLevel` to 0 and leave `BulletHoles` on.
 
 ## Configuration (server)
 
-The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APPDATA%\VintagestoryData\ModConfig\`, Linux: `~/.config/VintagestoryData/ModConfig/`) and syncs it to clients on join. Missing options are added to existing files automatically when the server starts, keeping your values. Admins with the `controlserver` privilege can apply edits without a restart with **`/arsenal reloadconfig`**. Other admin commands: **`/arsenal status`** (any player: version, enabled and disabled guns, key settings), **`/arsenal config [key] [value]`** (`controlserver`: without arguments lists the options, with a key shows it, with a value changes it, saves the file and re-syncs clients; nested options use a dot, e.g. `Gore.MaxGibs 10`, lists are comma separated, e.g. `DisabledGuns barrett,rpg7`), **`/arsenal loottest [count] [type]`** (`controlserver`: breaks real loot vessels above you and reports the rusted loot they dropped, to check `RustedGunLoot`, `RustedGunLootMult` and `DisabledGuns`) and **`/arsenal kit`** / **`/arsenal menu`** (`gamemode`: test kit and test menu). The server log prints a one-line summary of the effective settings at start.
+The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APPDATA%\VintagestoryData\ModConfig\`, Linux: `~/.config/VintagestoryData/ModConfig/`) and syncs it to clients on join. Missing options are added to existing files automatically when the server starts, keeping your values. Admins with the `controlserver` privilege can apply edits without a restart with **`/arsenal reloadconfig`**. Other admin commands: **`/arsenal hittest [grid] [look|self]`** (`controlserver`: compares the hitbox with the model hit zones of the creature you look at, see [How shots work](#how-shots-work)), **`/arsenal status`** (any player: version, enabled and disabled guns, key settings), **`/arsenal config [key] [value]`** (`controlserver`: without arguments lists the options, with a key shows it, with a value changes it, saves the file and re-syncs clients; nested options use a dot, e.g. `Gore.MaxGibs 10`, lists are comma separated, e.g. `DisabledGuns barrett,rpg7`), **`/arsenal loottest [count] [type]`** (`controlserver`: breaks real loot vessels above you and reports the rusted loot they dropped, to check `RustedGunLoot`, `RustedGunLootMult` and `DisabledGuns`) and **`/arsenal kit`** / **`/arsenal menu`** (`gamemode`: test kit and test menu). The server log prints a one-line summary of the effective settings at start.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -216,9 +334,9 @@ The `Gore` block (all optional; a client can only show less than these allow):
 |---|---|---|
 | `GoreEnabled` | true | Master switch. false: no gore packets, wounds, dismemberment or gibs; clients show the old small blood particles |
 | `MaxGoreLevel` | 2 | Highest level any client may use (0 off, 1 reduced, 2 full) |
-| `WoundsEnabled` / `PlayerWounds` / `MaxWoundsPerEntity` | true / true / 16 | Persistent wounds on bodies; wounds on players; cap per entity |
-| `DismembermentEnabled` / `CorpseDismemberment` / `MaxSeversPerCorpse` | true / true / 4 | Big calibers sever heads and limbs (creatures only); shooting corpses can sever more; limit per corpse |
-| `SeverChanceMult` | 1.0 | Scale of the sever chances (0 = never) |
+| `WoundsEnabled` / `PlayerWounds` / `MaxWoundsPerEntity` | true / true / 24 | Persistent wounds on bodies; wounds on players; cap per entity |
+| `DismembermentEnabled` / `CorpseDismemberment` / `MaxSeversPerCorpse` | true / true / 4 | Heavy calibers burst heads and sever limbs (creatures only); shooting corpses can sever more; limit per corpse |
+| `SeverChanceMult` | 1.0 | Scale of the sever and head-burst chances (0 = never) |
 | `GibbingEnabled` | true | Rockets and grenades can gib a creature |
 | `GibHarvestMult` / `MaxGibs` / `GibLifetimeSeconds` | 1.0 / 30 / 120 | Harvest yield of severed pieces; server-wide cap of gib entities; seconds a gib lies around |
 | `MaxDecals` / `DecalLifetime` | 200 / 60 | Server cap of client decals and of their lifetime in seconds |
@@ -254,6 +372,11 @@ Removing the zip deletes every Modern Arsenal item from inventories, and the Gun
 - Game audio is not muffled during a flashbang (only tinnitus plays).
 - Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.
 - While aiming, the zoom changes the saved field-of-view setting; the original value is restored on every exit and after a crash on the next start. Set `AdsZoomStrength` to 0 to avoid any FOV change.
+- Multiplayer has had little testing. Remote players see your shots (flight, tracers) late by their latency.
+- Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise.
+- Very far hits (hundreds of metres) show debris but no bullet hole.
+- The scope overlay covers the screen, so the M40A3's bolt cycle is hidden while you are scoped.
+- Smoke puffs (muzzle, rocket, grenades) are square.
 - `DisabledGuns` is applied to traders and ruin loot at run time; the patched trade list itself stays static, and loot vessels destroyed by an explosion drop their loot unfiltered.
 
 More in the [FAQ and known issues](docs/FAQ.md).

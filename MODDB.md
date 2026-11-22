@@ -2,108 +2,49 @@
 
 *Steel, powder and patience.*
 
-Fourteen modern firearms, grenades and a gunsmith's workshop for Vintage Story, crafted from the iron, steel, brass and blasting powder you already know. Server-authoritative, so it is safe for multiplayer, with recoil, jams, wear, attachments, camo finishes and optional graphic gore.
+> **Early pre-release 0.500.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, multiplayer has had little testing, and the translations are machine-drafted.
 
-**Required on the server and on every client** (the same version for everyone). Vintage Story 1.22.7. No other mods required.
+The ModDB page is generated from [tools/moddb/gen-description.js](tools/moddb/gen-description.js) into [docs/moddb-description.html](docs/moddb-description.html). This file is a short summary for GitHub readers; the full player guide is the [README](README.md).
+
+Fourteen modern firearms, grenades and a rocket launcher for Vintage Story 1.22.7, forged from the iron, steel, brass and blasting powder you already know. Every round is a real round: real bullet weights, muzzle velocities, drop and drag at 1 block = 1 m, and spent brass you can reload by hand. A late-game tool you build, feed and maintain.
+
+**Required on the server and on every client** (the same version for everyone). No other mods required.
 
 ![M4A1 in first person, gloved arms](docs/screens/release/01-m4a1-hip.jpg)
 
-## Features
+## What is in it
 
-- **14 guns, 9 calibers**: M1911, M9, Desert Eagle; MP5, UMP45; M4A1, AK-47, SCAR-H; Remington 870, SPAS-12; M40A3, Barrett M82; M249; RPG-7.
-- **Real ballistics**: damage falloff, headshots, shotgun pellets, penetration, recoil, spread, aim down sights with scope overlays.
-- **Ammo types and armour**: FMJ, armour-piercing, hollow point, incendiary and slugs against vanilla armour tiers.
-- **Wear and jams**: guns wear out and jam more as they age; a broken gun is never destroyed.
-- **Gunsmith Bench**: attachments (red dot, ACOG, scope, suppressor, extended magazine, foregrip, laser), before/after stats, repairs, restoration of rusted ruin finds and eight camo finishes. Show them off on the wall-mounted **Gun Rack**.
-- **Explosives**: frag grenades, flashbangs (cook the fuse) and the RPG.
-- **First-person gloved arms** that load, charge and inspect each gun, with sleeves that match your clothes. **Third-person two-handed poses** that other players see.
-- **Optional graphic gore**, per player and per server (see below).
-- **A full manual in the handbook**, live key bindings, translations (German, French, Spanish, Russian, Brazilian Portuguese, Polish, Simplified Chinese; machine-drafted, corrections welcome).
+- **14 guns, 9 calibers**: M1911, M9, Desert Eagle; MP5, UMP45; M4A1, AK-47, SCAR-H; Remington 870, SPAS-12; M40A3, Barrett M82; M249; RPG-7. Plus frag grenades, flashbangs and seven attachments.
+- **Simulated ballistics**: every bullet and buckshot pellet flies with its real velocity, gravity and drag, arrives after its flight time, and does damage from the energy it still carries. Iron sights zeroed at 100 m, red dots at 50 m, ACOG and scopes dialled with PageUp / PageDown, gentle wind. Servers can switch back to instant hitscan shots.
+- **Penetration and ricochets**: rounds pass through planks, glass, leaves and bodies by their energy and glance off stone and metal.
+- **Precise hits**: bullets must strike the creature's posed model, not its oversized hitbox; headshots are hits on the head. Works for creatures from other mods.
+- **33 real, sourced loads**: M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, 00 and #4 buck, Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more, with tracers (red, green for the Russian 7.62x39).
+- **Handloading**: recover spent cases, reload them with a press, a mould, six primer sizes, real powder charges (1 blasting powder = 100 grains) and lead by bullet weight. Cases wear (once-fired, worn, tired, scrap); steel-cased 7.62x39 cannot be reloaded.
+- **Wear, jams and noise**: guns wear and jam, shots draw creatures, suppressors and subsonic rounds keep you quiet.
+- **Gunsmith Bench and Gun Rack**: attachments, repairs, rusted ruin finds, eight camo finishes.
+- **Gloved first-person arms** and shouldered third-person poses; grenade pin pulled with the left hand.
+- **Minimal on-screen text**: jams, empty guns and fire modes show on the ammo counter and through sound; `HudTextFull` brings the messages back.
+- **Explosions break soft blocks** (soil, sand, wood, leaves, glass) by default, never stone, ore or metal; containers and claims are safe.
+- **Optional gore**: wounds, blood, bullet holes, heads that burst under heavy calibers, rarer limbs, harvestable gibs; creatures only. Per-player and per-server levels.
+- **Test menu (F8)** for testers, creative mode only by default.
 
 ![Gunsmith Bench](docs/screens/release/11-gunsmith-bench.jpg)
 
-## Controls
-
-| Action | Default |
-|---|---|
-| Fire / aim | Left / right mouse button |
-| Reload, clear a jam | `R` |
-| Fire mode | `B` |
-| Ammo type (next reload) | `N` |
-| Inspect | `I` |
-| Use a block while holding a gun | Sneak + right mouse |
-| Put the gun on the floor | Sneak + Ctrl + right mouse |
-| Grenade | Hold right mouse to pull the pin, release to throw |
-
-All keys are rebindable (Settings > Controls, search "Modern Arsenal") and only act while you hold a firearm.
-
 ## Getting started
 
-1. **Get a gun**: buy an M1911 from the survival goods trader, restore a rusted gun found in a ruin's loot vessel at a Gunsmith Bench, or craft one.
-2. **Ammunition**: a casing ingot, a lead ingot and blasting powder per batch.
-3. **Load and fire**: hold the gun, `R` to load, right mouse to aim, left mouse to fire. Open the handbook (`H`) and read the "Modern Arsenal" guide pages.
+1. Get a gun: buy an M1911 from the survival goods trader, restore a rusted ruin find at a Gunsmith Bench, or forge the parts and craft one.
+2. Ammunition: a casing ingot, a lead ingot and blasting powder per batch; later, reload your own brass.
+3. Hold the gun, `R` to load, right mouse to aim, left mouse to fire. Press `H` and read the "Modern Arsenal" guide pages.
 
-## Crafting and progression
+## Pre-release notes
 
-Forge metal parts (barrels, receivers, firing mechanism) from iron or steel ingots, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. Iron tier: M1911, M9, MP5, UMP45, Remington 870, AK-47. Steel tier: everything else. Special ammunition costs an extra ingredient; attachments and finishes are applied at the bench.
+- Back up your world; saves and settings are meant to carry over, but there is no promise before 1.0.
+- Multiplayer is server-authoritative but barely tested.
+- Translations (German, French, Spanish, Russian, Brazilian Portuguese, Polish, Simplified Chinese) are machine-drafted.
+- Known issues are listed in the [FAQ](docs/FAQ.md#known-issues).
 
-![Gun racks](docs/screens/release/10-gun-racks.jpg)
+## More
 
-## Gore (optional)
-
-Bullet holes, blood, persistent wounds, severed heads and limbs from heavy calibers and harvestable gibs, for creatures only: players are never dismembered. Every player picks `GoreLevel` 0 (off), 1 or 2 in the client settings; servers can cap or disable the whole system. Gore-free play is a first-class option.
-
-![A wounded wolf](docs/screens/release/16-gore-wolf-hit.jpg)
-
-## Configuration
-
-Server: `ModConfig/modernarsenal.json` (damage, headshots, jamming, noise, explosions, ammo types, disabled guns, per-gun overrides, ruin loot, gore, test menu). `/arsenal reloadconfig`, `/arsenal config` and `/arsenal status` for admins. Client: `.maconfig` in chat or the ConfigLib screen (aiming, zoom strength, view model, flash intensity, volume, HUD, gore). The README has the full tables.
-
-## Compatibility
-
-No required dependencies; ConfigLib is optional. Guns respect the server's PvP rules and land claims. Patches are additive, but a mod that replaces the player shape removes the third-person poses. Armour and damage overhauls (Combat Overhaul and similar) are not tested in depth: tell us what you find. Back up your world before updating; removing the mod deletes its items and turns its blocks into unknown blocks.
-
-## FAQ
-
-See [docs/FAQ.md](docs/FAQ.md): how to craft ammo, key clashes, the FOV while aiming, PvP settings, disabling guns, the test menu and reporting bugs.
-
-## Known issues
-
-- Procedural, stylised models and textures.
-- Game audio is not muffled by flashbangs.
-- `DisabledGuns` filters traders and rusted loot at run time; vessels destroyed by an explosion are not filtered.
-- Shader and renderer replacement mods may affect the view model and decals.
-- Translations are drafts.
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md).
-
-## Credits and licence
+[README (player guide)](README.md) | [FAQ and known issues](docs/FAQ.md) | [Changelog](CHANGELOG.md)
 
 Mod by **eXception386**. Sounds are edited CC0 and CC BY recordings credited per file in `CREDITS-SOUNDS.md`. Code: GPL-3.0. Content: CC BY-SA 4.0. Vintage Story assets remain the property of Anego Systems. Real firearm names are trademarks of their owners and are used descriptively only; no manufacturer is affiliated with this mod.
-
----
-
-### Upload checklist for the ModDB page (maintainer only)
-
-Release screenshots from the final QA round (`docs/reports/qa-final.md`): real client, survival HUD with real ammo counts, 1600x900. The third-person, bench and ammunition images are 2x crops. Exactly one gore image is used on purpose.
-
-| Slot | File | Shows |
-|---|---|---|
-| Header / first image | `docs/screens/release/01-m4a1-hip.jpg` | M4A1 at the hip, gloved arms, survival HUD (30 / 64) |
-| ACOG | `docs/screens/release/02-m4a1-acog-ads.jpg` | ACOG reticle on a wolf |
-| Muzzle flash | `docs/screens/release/03-ak47-fire.jpg` | AK-47 firing |
-| Night | `docs/screens/release/04-m1911-night-fire.jpg` | M1911 muzzle flash and light at night |
-| Reload | `docs/screens/release/05-r870-shell-reload.jpg` | Remington 870 shell feeding |
-| Reload | `docs/screens/release/06-m249-reload.jpg` | M249 feed cover open, box by hand |
-| Bolt action | `docs/screens/release/07-m40a3-bolt.jpg` | M40A3 bolt cycle |
-| Torchlight | `docs/screens/release/08-deagle-inspect-cave.jpg` | Desert Eagle inspect in a torch-lit cave |
-| Finishes | `docs/screens/release/09-scarh-temporal-rust.jpg` | SCAR-H with the Temporal Rust finish |
-| Racks | `docs/screens/release/10-gun-racks.jpg` | Gun racks along a plank wall (pistols, SMGs, rifles, shotguns, sniper rifles) |
-| Bench | `docs/screens/release/11-gunsmith-bench.jpg` | Gunsmith Bench |
-| Third person | `docs/screens/release/12-third-person-m4a1.jpg` | Shouldered M4A1 (other players see this) |
-| Third person | `docs/screens/release/13-third-person-rpg7.jpg` | RPG-7 on the shoulder |
-| Ammunition | `docs/screens/release/14-ammunition.jpg` | Every caliber and ammo type on the ground |
-| Handbook | `docs/screens/release/15-handbook.jpg` | The in-game manual (Modern Arsenal guide page) |
-| Gore (the only one) | `docs/screens/release/16-gore-wolf-hit.jpg` | A wolf hit by a 5.56 round |
