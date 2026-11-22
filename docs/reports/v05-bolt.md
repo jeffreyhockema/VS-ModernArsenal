@@ -32,3 +32,10 @@ User report: on the M40A3 the gun tilted left and the right arm reached over the
 - The pulled-back hand clips slightly at the right screen edge at the back of the stroke (6 u stroke).
 - The reload still pitches and yaws the gun (roll is now clockwise 8) to open the port to the left hand; left-arm reach was only checked visually.
 - Casing timing was not captured (the harness does not fire).
+
+## Second pass (review: glove still read as reaching over the scope)
+- Model check: the knob in `gen-b.js` is already at receiver height (bore level, z +2.2 to +3.0 right) and the scope axis is 1.9 above the bore, so the model is right. The fault was the 70 degree lift plus a hand riding above the knob. No model change.
+- Handle lift 70 -> 55 degrees in all three bolt clips (the knob stays about 0.6 u clear of the scope turret); hand lift offset `[0, 2.27, -1.18]` matches the arc.
+- New `bolt` anchor (derive-anchors.js): the hand cups the knob from BELOW and the right, palm up, fingers pointing left and up, wrist about 1.4 u below the knob. In frames the glove sits right of the receiver, below the scope line, with the forearm coming in from the lower right at a shallow angle.
+- Cycle gun track nudges the gun left and slightly forward during the pull (pos `[0.02, -0.01, -0.07]`), so the pulled-back hand stays on screen (it was clipped at the right edge).
+- Strips: `m40a3_cycle_pass1_hand_over_scope.jpg` (first pass), `m40a3_cycle_before.jpg` (original), `m40a3_cycle_after.jpg` (final), `m40a3_reload_after.jpg`.
