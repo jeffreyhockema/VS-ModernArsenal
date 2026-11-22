@@ -20,7 +20,7 @@ namespace ModernArsenal.Firearms.Client
 
         private void RegisterBayonetKey()
         {
-            // V is free in vanilla 1.22 (only Ctrl+V is taken); rebindable in Settings > Controls. Fallback if it ever clashes: Z.
+            // V is free in vanilla 1.22 (only Ctrl+V is taken); rebindable in Settings > Controls. (Z, the old fallback, is now the v06-holster draw / stow key.)
             capi.Input.RegisterHotKey(HotkeyBayonet, Lang.Get("modernarsenal:hotkey-bayonet"), GlKeys.V, HotkeyType.CharacterControls);
             capi.Input.SetHotKeyHandler(HotkeyBayonet, k => GuardKey(OnBayonetKey, k));
         }
