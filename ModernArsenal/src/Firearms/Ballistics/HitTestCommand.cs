@@ -57,7 +57,7 @@ namespace ModernArsenal.Firearms.Ballistics
             Entity sel = plr.CurrentEntitySelection?.Entity;
             if (sel != null) return sel;
             EntityPlayer pe = plr.Entity;
-            Vec3d eye = pe.Pos.XYZ.Add(pe.LocalEyePos);
+            Vec3d eye = new Vec3d(pe.Pos.X, pe.Pos.InternalY, pe.Pos.Z).Add(pe.LocalEyePos);
             Vec3d dir = Vec3d.Zero.AheadCopy(1.0, pe.Pos.Pitch, pe.Pos.Yaw);
             Entity best = null;
             double bestD = 2.0;
