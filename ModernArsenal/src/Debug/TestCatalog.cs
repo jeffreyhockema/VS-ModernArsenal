@@ -78,14 +78,14 @@ namespace ModernArsenal.Debug
                 .OrderBy(i => i.Code.Path.StartsWith("rustedgun-") ? 1 : 0).ThenBy(i => i.Code.Path);
 
         public static bool IsMiscPath(string p) =>
-            p.StartsWith("rustedgun-") || p.StartsWith("casing-") || p.StartsWith("hull-") || p == "primer" || p == "primingcompound"
+            p.StartsWith("rustedgun-") || p.StartsWith("casing-") || p.StartsWith("hull-") || p.StartsWith("primer") || p == "primingcompound"
             || p == "bulletmould" || p == "reloadingpress";
 
-        /// <summary>True for the codes the GiveItem op accepts: this mod's guns, ammo, attachments, grenades, gun kit and bench, gun parts, rusted parts and guns, handloading items, gun rack, plus the vanilla linen sack.</summary>
+        /// <summary>True for the codes the GiveItem op accepts: this mod's guns, ammo, attachments, grenades, gun kit and bench, gun parts, rusted parts and guns, handloading items, gun rack, plus the vanilla linen sack, blasting powder and lead bits (handloading inputs).</summary>
         public static bool IsGiveable(AssetLocation code)
         {
             if (code == null) return false;
-            if (code.Domain == "game" && code.Path == "linensack") return true;
+            if (code.Domain == "game" && (code.Path == "linensack" || code.Path == "blastingpowder" || code.Path == "metalbit-lead")) return true;   // + handloading inputs
             if (code.Domain != ArsenalIds.ModId) return false;
             string p = code.Path;
             return p.StartsWith(ArsenalIds.GunCodePrefix) || p.StartsWith("ammo-") || p.StartsWith(ArsenalIds.AttachmentCodePrefix)

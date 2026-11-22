@@ -70,15 +70,15 @@ function run() {
     H('Modern Arsenal') + '<i>Steel, powder and patience.</i>' + BR + BR +
     P('Modern firearms, grenades and a gunsmith\'s workshop for the world of Vintage Story. Hold a gun, press ', hk(KEY.reload), ' to load it, hold ', hk('rightmouse'), ' to aim and press ', hk('leftmouse'), ' to fire. Everything that matters is decided by the server, so it is safe for multiplayer.') +
     H('Three ways to your first gun') +
-    P('<strong>1. Buy one.</strong> The survival goods trader sells an ', item('gun-m1911', 'M1911'), ' with 9mm, .45 and 12 gauge ammunition; the treasure hunter sells an ', item('gun-m9', 'M9'), ' and flashbangs; the commodities trader sells ', item('gunkit', 'Gun Repair Kits'), ' and lenses. This is the fastest start if you cannot smelt iron yet.' + BR +
+    P('<strong>1. Buy one.</strong> Traders may stock them: the survival goods trader may sell an ', item('gun-m1911', 'M1911'), ' with 9mm, .45 and 12 gauge ammunition; the treasure hunter may sell an ', item('gun-m9', 'M9'), ' and flashbangs; the commodities trader may sell ', item('gunkit', 'Gun Repair Kits'), ' and lenses. Each trader offers a random pick of its list, so check a few and come back later. This is the fastest start if you cannot smelt iron yet.' + BR +
       '<strong>2. Dig one up.</strong> Clay loot vessels in ruins now and then hold a rusted gun, old rounds and rusted parts. Restore them at a ', block('gunsmithbench-north', 'Gunsmith Bench'), ': see ', page('modernarsenal-rusted', 'Rusted guns'), '.' + BR +
       '<strong>3. Build one.</strong> Forge the metal parts on an anvil, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. The recipe is shown in the entry of every gun.') +
     H('Materials checklist') +
-    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a casing ingot (copper or brass; iron or steel for military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch. Later you can reload your spent brass: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
+    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a copper or brass ingot for the case (iron or steel for military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch. Later you can reload your spent brass: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
     H('Which tier?') +
     P('Iron tier: ', join(['m1911', 'm9', 'mp5', 'ump45', 'r870', 'ak47'].map((g) => item('gun-' + g, name('gun-' + g)))), '. Everything else is steel tier, and iron-tier recipes also accept steel parts.') +
     H('Where to read next') +
-    P(page('modernarsenal-controls', 'Controls and HUD'), ', ', page('modernarsenal-ammo', 'Ammunition and armour'), ', ', page('modernarsenal-bench', 'Gunsmith Bench and attachments'), ', ', page('modernarsenal-wear', 'Wear, jams and repair'), '.'));
+    P(page('modernarsenal-controls', 'Controls and HUD'), ', ', page('modernarsenal-ammo', 'Ammunition and armor'), ', ', page('modernarsenal-bench', 'Gunsmith Bench and attachments'), ', ', page('modernarsenal-wear', 'Wear, jams and repair'), '.'));
 
   // ---------------- 02 controls and HUD
   addPage('10-modernarsenal-controls.json', 'modernarsenal-controls', 'controls', T(2, 'Controls and HUD'),
@@ -97,21 +97,21 @@ function run() {
     H('The ammo display') +
     P('Shows the rounds in the gun and what you carry, the fire mode and the loaded ammo type, with almost no text: a red counter and a warning sign mean jammed or broken, a flashing red counter means empty, an orange counter means worn, and dots show the fire mode (1 semi, 3 burst, 5 auto). A bar shows reload and jam-clearing progress. The client setting HudTextFull brings back written messages.') +
     H('Your hands') +
-    P('Custom first-person arms hold the gun, load it and work the bolt. Their sleeves take the colour of the clothes you wear. Other players see you shoulder long guns with both hands. If you prefer the vanilla hands, turn on KeepFpHands in the settings.') +
+    P('Custom first-person arms hold the gun, load it and work the bolt. Their sleeves take the color of the clothes you wear. Other players see you shoulder long guns with both hands. If you prefer the vanilla hands, turn on KeepFpHands in the settings.') +
     H('Settings') +
     P('Open the settings window with the chat command <strong>.maconfig</strong>, or from the Gunsmith Bench. It covers aiming sensitivity and toggle, view model bob and sway, hitmarkers and kill sounds, the HUD position and size, flash accessibility and the gore level. If the ConfigLib mod is installed the same options appear there. Camera recoil is controlled by the server and is deliberately not an option.') +
     P('More options: AdsZoomStrength and ScopeZoomAlways (how much aiming zooms), MuzzleFlashIntensity (0 turns the flash and its light off), WeaponVolume (all gun sounds) and DevTools (developer commands, not needed for play). <strong>.arsenal settings</strong> opens the same window; <strong>.arsenal tips status</strong>, <strong>reset</strong>, <strong>on</strong> or <strong>off</strong> controls the first-time hints.') +
     P('A key clash with another mod? Rebind either one in Settings &gt; Controls.'));
 
-  // ---------------- 03 ammunition and armour
+  // ---------------- 03 ammunition and armor
   const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket'].map((c) => item('ammo-' + c, calName[c]));
-  addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armour'),
+  addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armor'),
     H('Calibers') +
-    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a casing ingot (copper or brass; iron or steel for the steel-cased military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber, with the real powder charge of each load. 5.56, 7.62x51 and .50 BMG need brass. Rockets take iron, steel and four blasting powder.') +
+    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a copper or brass ingot for the case (iron or steel for the steel-cased military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber, with the real powder charge of each load. 5.56, 7.62x51 and .50 BMG need brass. Rockets take iron, steel and four blasting powder. 12 gauge shells also take 2 flax twine.') +
     H('Ammo types') +
     P('Besides the standard round (FMJ; buckshot for the 12 gauge) some calibers have special rounds that cost an extra ingredient and yield fewer rounds.' + BR +
-      '<strong>AP</strong> (armour-piercing, needs steel and brass): penetrates armour better, a little less damage to flesh.' + BR +
-      '<strong>HP</strong> (hollow point, extra lead): about a quarter more damage to unarmoured targets, much worse against armour, never passes through a second target.' + BR +
+      '<strong>AP</strong> (armor-piercing, needs an extra steel ingot; the 9mm and .50 AE versions need a brass case): penetrates armor better, a little less damage to flesh.' + BR +
+      '<strong>HP</strong> (hollow point, extra lead): about a quarter more damage to unarmored targets, much worse against armor, never passes through a second target.' + BR +
       '<strong>Incendiary</strong> (sulfur): a bit more damage and sets the target on fire. The 12 gauge version is dragon\'s breath.' + BR +
       '<strong>Slug</strong> (12 gauge, extra lead): one projectile, high damage, long range, tight spread.' + BR +
       '<strong>Subsonic</strong> (9mm 147 gr): below the speed of sound, so almost silent from a suppressed gun, with less reach.' + BR +
@@ -122,9 +122,9 @@ function run() {
       '<strong>Brass-cased</strong> (7.62x39): the standard 7.62x39 is military steel-cased ammunition, which cannot be reloaded; this commercial brass-cased load can.') +
     H('Choosing a type') +
     P('Press ', hk(KEY.ammo), ' to select the next type you carry. It applies on the next reload; rounds already loaded keep their type, and reloading with another type returns them to your inventory. If the selected type runs out, an empty gun falls back to the next one you carry. The tag on the ammo display shows the loaded type.') +
-    H('Armour') +
-    P('Armour protects less the higher the <strong>tier</strong> of the round is above its own protection tier, and wears faster. Pistol and SMG rounds are tier 2, 5.56 and 7.62x39 tier 3, 7.62x51 tier 4, .50 BMG tier 5, buckshot tier 1. AP adds one or two tiers, HP removes one.') +
-    P('Where to get it: traders sell 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP, 9mm subsonic, .45 +P and #4 buck). Everything else is craft-only. The tooltip of each round shows its load, muzzle velocity and energy, and what the type changes. Every load is modelled on a real cartridge: see ', page('modernarsenal-ballistics', 'Ballistics and loads'), ' for the numbers. Spent cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.'));
+    H('Armor') +
+    P('Armor protects less the higher the <strong>tier</strong> of the round is above its own protection tier, and wears faster. Pistol and SMG rounds are tier 2, 5.56 and 7.62x39 tier 3, 7.62x51 tier 4, .50 BMG tier 5, buckshot tier 1. AP adds one or two tiers, HP removes one.') +
+    P('Where to get it: traders may stock 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP, 9mm subsonic, .45 +P and #4 buck). Everything else is craft-only. The tooltip of each round shows its load, muzzle velocity and energy, and what the type changes. Every load is modelled on a real cartridge: see ', page('modernarsenal-ballistics', 'Ballistics and loads'), ' for the numbers. Spent cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.'));
 
   // ---------------- 04 bench and attachments
   const attLines = atts.map((a) => {
@@ -133,7 +133,7 @@ function run() {
   });
   addPage('12-modernarsenal-bench.json', 'modernarsenal-bench', 'bench', T(4, 'Gunsmith Bench and attachments'),
     H('The Gunsmith Bench') +
-    P('Craft a ', block('gunsmithbench-north', 'Gunsmith Bench'), ' from planks, an iron ingot and a hammer. Place it and use it with a gun in your hand, or open it and put the gun in the firearm slot. The bench shows the gun\'s stats before and after, and is where you install and remove attachments, repair with a ', item('gunkit', 'Gun Repair Kit'), ', restore ', page('modernarsenal-rusted', 'rusted guns'), ' and apply ', page('modernarsenal-showcase', 'finishes'), '. A Settings button opens the client settings.') +
+    P('Craft a ', block('gunsmithbench-north', 'Gunsmith Bench'), ' from five planks, two iron ingots and a hammer. Place it and use it with a gun in your hand, or open it and put the gun in the firearm slot. The bench shows the gun\'s stats before and after, and is where you install and remove attachments, repair with a ', item('gunkit', 'Gun Repair Kit'), ', restore ', page('modernarsenal-rusted', 'rusted guns'), ' and apply ', page('modernarsenal-showcase', 'finishes'), '. A Settings button opens the client settings.') +
     H('Attachments') +
     P('Put the attachment next to the gun and click the slot. Each gun only accepts the slots and categories that make sense for it. The sniper rifles have integral scopes, and the RPG-7 takes no attachments.') +
     P(attLines.join(BR)) +
@@ -163,7 +163,7 @@ function run() {
   // ---------------- 07 gore
   addPage('15-modernarsenal-gore.json', 'modernarsenal-gore', 'gore', T(7, 'Gore and damage effects'),
     H('What it does') +
-    P('Hits leave bullet holes in blocks and blood on creatures, the ground and, at close range, your own gun. Wounds stay on bodies and corpses and follow them as they move. Large calibres and explosions can sever heads and limbs from creatures, and a rocket can blow a body apart. Severed pieces and chunks can be harvested for what the animal would give. Players are never dismembered.') +
+    P('Hits leave bullet holes in blocks and blood on creatures, the ground and, at close range, your own gun. Wounds stay on bodies and corpses and follow them as they move. Large calibers and explosions can sever heads and limbs from creatures, and a rocket can blow a body apart. Severed pieces and chunks can be harvested for what the animal would give. Players are never dismembered.') +
     H('Turning it down or off') +
     P('Every player decides what <strong>they</strong> see: GoreLevel in the settings (<strong>.maconfig</strong>) is 0 (off: no blood, wounds or severed parts), 1 (reduced) or 2 (full). More options: BloodOnGun, BulletHoles, ShowWoundsOnPlayers, the decal limit and lifetime and the draw distance. Bullet holes in blocks can stay on at level 0.') +
     P('Servers can switch the whole system off, cap the level every client may use, and turn wounds, dismemberment, gibbing and blood trails on or off separately. See ', page('modernarsenal-server', 'Server settings'), '. The client can only ever show less than the server allows.'));
@@ -236,7 +236,7 @@ function run() {
     calList.map((cal) => `<strong>${BD.CALIBERS[cal].name}</strong> (test barrel ${BD.derive(BD.LOADS.find((l) => l.cal === cal)).refBarrelMm} mm)` + BR + loadRows(cal).join(BR) + BR + BR).join('') +
     H('Sources and stand-ins') +
     P('Weights and velocities come from manufacturer data (Federal, Hornady, Sierra, Barrett, Lake City), military data (TM 43-0001-27 and public reference data) and published reloading manuals. Loads marked stand-in have no real counterpart (for example a 5.56 incendiary, or the dragon’s breath shell) and are modelled on the nearest real round. Some ballistic coefficients are estimates. The full list, with a source per load, is the file config/ballistics/loads.json of the mod.') +
-    P('Reloading these loads yourself: see ', page('modernarsenal-handloading', 'Handloading'), '. The ammunition types and armour tiers are explained on ', page('modernarsenal-ammo', 'Ammunition and armour'), '.'));
+    P('Reloading these loads yourself: see ', page('modernarsenal-handloading', 'Handloading'), '. The ammunition types and armor tiers are explained on ', page('modernarsenal-ammo', 'Ammunition and armor'), '.'));
 
   // ---------------- retitled pages owned by other generators (numbering only)
   L['handbook-rusted-title'] = T(8, 'Rusted guns');
@@ -248,7 +248,7 @@ function run() {
   L['hotkey-firemode'] = 'Modern Arsenal: switch fire mode';
   L['hotkey-ammotype'] = 'Modern Arsenal: cycle ammo type';
   L['hotkey-inspect'] = 'Modern Arsenal: inspect weapon';
-  L['hotkey-testmenu'] = 'Modern Arsenal: test menu';
+  L['hotkey-testmenu'] = 'Modern Arsenal: test menu (testers)';
 
   // ---------------- write pages
   for (const [file, code, short] of pages) writeJ(path.join(MOD, 'config', 'handbook', file), { pageCode: code, title: `${D}:handbook-${short}-title`, text: `${D}:handbook-${short}-text` });
@@ -311,7 +311,7 @@ function run() {
   const perTrader = {};
   for (const [c, v] of Object.entries(soldBy)) if (c.startsWith('ammo-')) for (const t of new Set(v)) (perTrader[t] = perTrader[t] || []).push(c);
   const tl = Object.entries(perTrader).map(([t, cs]) => `Sold by ${t}: ${join(cs.map((c) => item(c, name(c))))}.`);
-  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'Every round can be crafted from a casing ingot, a lead ingot and blasting powder, or reloaded from spent cases: see ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'Every round can be crafted from a copper or brass ingot (for the case), a lead ingot and blasting powder, or reloaded from spent cases: see ' + page('modernarsenal-handloading', 'Handloading') + '.';
   for (const s of ammoStates) addSections('itemtypes/ammo.json', `/attributesByType/ammo-${s}`, [['handbook-extra-firedby-title', 'handbook-extra-firedby-ammo'], ['handbook-extra-soldby-title', 'handbook-extra-soldby-ammo']]);
   // kit, lens, bench
   L['handbook-extra-soldby-kit'] = 'Sold by ' + join([...new Set(soldBy['gunkit'] || [])]) + '. Use it at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + ' to repair a gun, clear its wear and restore rusted guns.';

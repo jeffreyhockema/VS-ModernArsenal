@@ -79,10 +79,9 @@ namespace ModernArsenal.Config
 
         /// <summary>
         /// Who may use the test / cheat menu (F8, <c>/arsenal menu</c> and every menu action; all also need the gamemode privilege):
-        /// "Off" = nobody, "Creative" = only players currently in creative mode (an admin in survival must switch with /gamemode
-        /// first), "Always" (the pre-release default; also what an unknown value means) = every player with the gamemode privilege,
-        /// whatever their game mode.
-        /// <c>/arsenal kit</c> stays gated by its own privilege.
+        /// "Off" = nobody, "Creative" = only players currently in creative mode (an admin in survival must switch with
+        /// /gamemode first), "Always" = every player with the gamemode privilege, whatever their game mode.
+        /// <c>/arsenal kit</c> uses the same gate (<see cref="Debug.TestMenuGate.Check"/>).
         /// </summary>
         public string TestMenuMode = "Always";   // pre-release default: testers get F8 everywhere (still needs the gamemode privilege)
 

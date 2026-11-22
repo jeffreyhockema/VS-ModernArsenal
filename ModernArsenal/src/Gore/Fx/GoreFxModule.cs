@@ -72,6 +72,7 @@ namespace ModernArsenal.Gore.Fx
             GoreClientServices.Fx = client;
             capi.Network.GetChannel(GoreIds.Channel)
                 .SetMessageHandler<GoreFxPacket>(pkt => SafeRun.Guard(capi.Logger, GoreIds.CtxClientFx, () => client?.OnPacket(pkt)));
+            if (ArsenalClientConfig.DevCommandsEnabled)   // .magore is a developer tool (DevTools or MA_DEV=1)
             try
             {
                 var parsers = capi.ChatCommands.Parsers;

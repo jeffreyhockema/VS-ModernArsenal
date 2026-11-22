@@ -10,6 +10,7 @@ using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 using ModernArsenal.Config;
 using ModernArsenal.Debug;
+using ModernArsenal.Explosives;
 using ModernArsenal.Firearms;
 using ModernArsenal.Gore.Body;
 using ModernArsenal.Gore.Shared;
@@ -142,6 +143,7 @@ namespace ModernArsenal.Admin
             if (!TryFind(file, key, out JObject owner, out JProperty prop)) return TextCommandResult.Error(L("admin-config-unknown", key, string.Join(", ", ValidKeys(file))));
             if (string.IsNullOrEmpty(value)) return TextCommandResult.Success(L("admin-config-value", prop.Name, Show(prop.Value)));
 
+            if (prop.Name == nameof(ArsenalConfig.ConfigVersion)) return TextCommandResult.Error(L("admin-config-unknown", key, string.Join(", ", ValidKeys(file))));
             string err = Coerce(prop.Value, prop.Name, value, out JToken parsed);
             if (err != null) return TextCommandResult.Error(L("admin-config-badvalue", prop.Name, value, err));
 
@@ -167,6 +169,7 @@ namespace ModernArsenal.Admin
         {
             foreach (JProperty p in file.Properties())
             {
+                if (p.Name == nameof(ArsenalConfig.ConfigVersion)) continue;   // migration counter, not a setting
                 if (p.Value is JObject nested && p.Name != nameof(ArsenalConfig.GunOverrides))
                     foreach (JProperty q in nested.Properties()) yield return p.Name + "." + q.Name;
                 else yield return p.Name;
@@ -238,6 +241,14 @@ namespace ModernArsenal.Admin
                         string norm = TestMenuGate.Normalize(text);
                         if (!string.Equals(norm, text.Trim(), StringComparison.OrdinalIgnoreCase)) return L("admin-config-err-mode");
                         result = new JValue(norm);
+                        return null;
+                    }
+                    if (name == nameof(ArsenalConfig.ExplosionBlockDamage))
+                    {
+                        string t = text.Trim();
+                        if (!(t.Equals(BlastRules.ModeOff, StringComparison.OrdinalIgnoreCase) || t.Equals(BlastRules.ModeMaterial, StringComparison.OrdinalIgnoreCase) || t.Equals(BlastRules.ModeAll, StringComparison.OrdinalIgnoreCase)))
+                            return L("admin-config-err-blastmode");   // NormalizeMode would silently turn a typo into "material"
+                        result = new JValue(BlastRules.NormalizeMode(t));
                         return null;
                     }
                     result = new JValue(text);

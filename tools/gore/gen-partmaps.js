@@ -354,7 +354,7 @@ function main() {
       shapes: r.shapes,
       parts: r.fam.parts,
       torso: r.fam.torso || [],
-      gibChunks: r.fam.gibChunks || 4,
+      gibChunks: r.fam.gibChunks === undefined ? 4 : r.fam.gibChunks,
     };
     if (r.fam.headshot) map.headshot = r.fam.headshot;
     fs.writeFileSync(file, JSON.stringify(map, null, 2) + '\n');

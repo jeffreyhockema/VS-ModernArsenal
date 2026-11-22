@@ -22,6 +22,7 @@
   "admin-config-err-bool": "expected true or false",
   "admin-config-err-number": "expected a number",
   "admin-config-err-mode": "expected Off, Creative or Always",
+  "admin-config-err-blastmode": "expected off, material or all",
   "admin-config-err-complex": "this is a complex setting; edit the file and use /arsenal reloadconfig",
   "admin-loot-badtype": "Unknown vessel type \"{0}\" (try tool, ore, forage, food, seed, farming or arcticsupplies).",
   "admin-loot-nospace": "There is something in the way 4 blocks above you; move to open ground and try again.",

@@ -573,7 +573,7 @@ namespace ModernArsenal.Tests
     {
         [Theory]
         [InlineData("gunpart-grip")] [InlineData("gunpart-barrelheavy-steel")] [InlineData("rustedpart-barrel")] [InlineData("rustedgun-ak47")]
-        [InlineData("casing-9mm")] [InlineData("hull-12ga")] [InlineData("primer")] [InlineData("bulletmould")] [InlineData("gunrack-north")]
+        [InlineData("casing-9mm")] [InlineData("hull-12ga")] [InlineData("primer")] [InlineData("primer-largerifle")] [InlineData("primer-50bmg")] [InlineData("bulletmould")] [InlineData("gunrack-north")]
         public void PartsAndMiscItemsAreGiveableAndGoToTheBackpack(string path)
         {
             Assert.True(TestCatalog.IsGiveable(new Vintagestory.API.Common.AssetLocation("modernarsenal", path)));
@@ -585,6 +585,9 @@ namespace ModernArsenal.Tests
         {
             Assert.False(TestCatalog.IsGiveable(new Vintagestory.API.Common.AssetLocation("modernarsenal", "targetdummy")));
             Assert.False(TestCatalog.IsGiveable(new Vintagestory.API.Common.AssetLocation("game", "gunpart-grip")));
+            Assert.True(TestCatalog.IsGiveable(new Vintagestory.API.Common.AssetLocation("game", "blastingpowder")));
+            Assert.True(TestCatalog.IsGiveable(new Vintagestory.API.Common.AssetLocation("game", "metalbit-lead")));
+            Assert.False(TestCatalog.IsGiveable(new Vintagestory.API.Common.AssetLocation("game", "metalbit-gold")));
         }
 
         [Fact]

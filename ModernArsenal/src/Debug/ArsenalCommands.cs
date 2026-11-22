@@ -68,6 +68,11 @@ namespace ModernArsenal.Debug
         {
             Entity caller = args.Caller.Entity;
             if (caller == null) return TextCommandResult.Error(L("cmd-kit-noplayer"));
+            if (args.Caller.Player is IServerPlayer kitPlayer)
+            {
+                string why = TestMenuGate.Check(kitPlayer, Config.ArsenalConfig.Current);   // TestMenuMode Off means off for the kit too
+                if (why != null) return TextCommandResult.Error(L(why));
+            }
             string part = (args.Parsers[0].IsMissing ? "all" : (string)args[0])?.ToLowerInvariant() ?? "all";
             bool all = part == "all";
             IWorldAccessor world = sapi.World;

@@ -14,7 +14,8 @@ Modern Arsenal ships machine-drafted translations for German (`de`), French (`fr
 - Do not translate gun names and designations (M1911, AK-47 ...), config option names (`GoreLevel`), commands (`.maconfig`, `/arsenal reloadconfig`) or paths.
 - Reuse the game's own vocabulary (ingot, plank, anvil, handbook, gears ...): search `assets/game/lang/<code>.json`.
 - Keep HUD and button texts short.
-- `testmenu-*` and `cmd-*` (developer and admin texts) may stay English.
+- `testmenu-*` and `cmd-*` (developer and admin texts) may stay English: they are English in de, ru, fr and pl for now, and translations are welcome but not a priority.
+- English text uses American spelling (armor, color, gray, calibers); the translations are not affected.
 
 ## Checking your work
 

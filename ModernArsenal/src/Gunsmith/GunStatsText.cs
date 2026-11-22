@@ -36,9 +36,14 @@ namespace ModernArsenal.Gunsmith
             Row(sb, "stat-hipspread", bas.HipSpread, cur.HipSpread, false, "0.0", "°");
             Row(sb, "stat-adsspread", bas.AdsSpread, cur.AdsSpread, false, "0.00", "°");
             Row(sb, "stat-recoil", bas.RecoilPitch, cur.RecoilPitch, false, "0.0", "°");
-            Row(sb, "stat-range", bas.Range, cur.Range, true, "0", " m");
+            // Realistic mode: the standard load's muzzle velocity (as the tooltip does); Range only means something for hitscan and launchers.
+            Firearms.Ballistics.BallisticLoad std = cur.Base != null && !cur.Base.HasProjectile && ArsenalConfig.Current.RealisticBallistics ? Shared.Ballistics.StandardLoad(cur.Base.Caliber) : null;
+            if (std != null && std.Valid)
+                Row(sb, "stat-velocity", (float)Shared.Ballistics.MuzzleVelocity(cur.Base, std, bas.Suppressed), (float)Shared.Ballistics.MuzzleVelocity(cur.Base, std, cur.Suppressed), true, "0", " m/s");
+            else
+                Row(sb, "stat-range", bas.Range, cur.Range, true, "0", " m");
             Row(sb, "stat-zoom", bas.AdsZoom, cur.AdsZoom, true, "0.0", "x");
-            Row(sb, "stat-noise", bas.NoiseRadius, cur.NoiseRadius, false, "0", " m");
+            Row(sb, "stat-noise", bas.NoiseRadius, cur.NoiseRadius, false, "0", " " + Lang.Get("modernarsenal:stat-unit-blocks"));   // same unit as the tooltip
 
             int max = gun.Collectible.GetMaxDurability(gun);
             int dur = gun.Collectible.GetRemainingDurability(gun);
@@ -47,8 +52,10 @@ namespace ModernArsenal.Gunsmith
             if (durOn)
             {
                 string durCol = dur <= 0 ? MAItemAttachment.Bad : dur < max * 0.25f ? "#e0b050" : "#ffffff";
-                sb.Append("<font color=\"" + Dim + "\">").Append(Lang.Get("modernarsenal:stat-durability")).Append(":</font>\u00A0");   // VTML drops a plain space between two font tags
-                sb.Append("<font color=\"" + durCol + "\">").Append(dur).Append(" / ").Append(max).Append("</font>");
+                // VTML drops a space between two font tags (even a no-break one), but keeps one between a closing tag and plain text:
+                // the value's colour is the outer font, the dim label an inner one, so the space follows the label's closing tag
+                sb.Append("<font color=\"" + durCol + "\"><font color=\"" + Dim + "\">").Append(Lang.Get("modernarsenal:stat-durability")).Append(":</font> ")
+                  .Append(dur).Append(" / ").Append(max).Append("</font>");
             }
             if (durOn && dur <= 0) sb.Append("  <font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-broken")).Append("</font>");
             else if (jammed) sb.Append(durOn ? "  " : "").Append("<font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-jammed")).Append("</font>");

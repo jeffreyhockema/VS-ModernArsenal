@@ -32,7 +32,7 @@ namespace ModernArsenal.Gunsmith
 
             CairoFont label = CairoFont.WhiteDetailText().WithFontSize(13);
             CairoFont name = CairoFont.WhiteSmallText().WithFontSize(15).WithOrientation(EnumTextOrientation.Center);
-            const double y = 256;
+            const double y = 268;
 
             SingleComposer
                 .AddStaticText(Lang.Get("modernarsenal:bench-finish"), label, ElementBounds.Fixed(0, y - 18, 100, 16))

@@ -147,7 +147,7 @@ namespace ModernArsenal.Gore.Fx
         public static GoreExplosionContext Begin(IWorldAccessor world, Vec3d pos, float radius, float centerDamage, Entity shooter, Entity projectile)
         {
             if (!GoreServerHooks.Active || !(world.Api is ICoreServerAPI sapi)) return null;
-            return new GoreExplosionContext { Sapi = sapi, Center = pos.Clone(), InjureRadius = radius, CenterDamage = centerDamage, Shooter = shooter, Projectile = projectile };
+            return new GoreExplosionContext { Sapi = sapi, Center = pos.Clone(), Dimension = (projectile ?? shooter)?.Pos?.Dimension ?? 0, InjureRadius = radius, CenterDamage = centerDamage, Shooter = shooter, Projectile = projectile };
         }
 
         public static void Record(GoreExplosionContext ctx, Entity e, float dmg, float falloff, double dist, bool wasAlive)

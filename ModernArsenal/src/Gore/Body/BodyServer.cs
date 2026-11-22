@@ -381,6 +381,8 @@ namespace ModernArsenal.Gore.Body
         {
             if (e is EntityPlayer || info == null || info.NoDismember) return false;
             if (!ignoreConfig && !cfg.DismembermentEnabled) return false;
+            // MaxGibs 0: every piece would be evicted the moment it spawns and take its harvest share with it, so leave the body whole
+            if (!ignoreConfig && cfg.MaxGibs <= 0) return false;
             if (GoreAttr.IsGibbed(e)) return false;
             return GoreMaterialTable.Current.CanDismember(e);
         }

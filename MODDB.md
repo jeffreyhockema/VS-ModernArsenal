@@ -18,7 +18,7 @@ Fourteen modern firearms, grenades and a rocket launcher for Vintage Story 1.22.
 - **Simulated ballistics**: every bullet and buckshot pellet flies with its real velocity, gravity and drag, arrives after its flight time, and does damage from the energy it still carries. Iron sights zeroed at 100 m, red dots at 50 m, ACOG and scopes dialled with PageUp / PageDown, gentle wind. Servers can switch back to instant hitscan shots.
 - **Penetration and ricochets**: rounds pass through planks, glass, leaves and bodies by their energy and glance off stone and metal.
 - **Precise hits**: bullets must strike the creature's posed model, not its oversized hitbox; headshots are hits on the head. Works for creatures from other mods.
-- **33 real, sourced loads**: M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, 00 and #4 buck, Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more, with tracers (red, green for the Russian 7.62x39).
+- **33 real, sourced loads**: M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, 00 and #4 buck, Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more, with incendiary rounds that double as tracers (red, green in 7.62x39).
 - **Handloading**: recover spent cases, reload them with a press, a mould, six primer sizes, real powder charges (1 blasting powder = 100 grains) and lead by bullet weight. Cases wear (once-fired, worn, tired, scrap); steel-cased 7.62x39 cannot be reloaded.
 - **Wear, jams and noise**: guns wear and jam, shots draw creatures, suppressors and subsonic rounds keep you quiet.
 - **Gunsmith Bench and Gun Rack**: attachments, repairs, rusted ruin finds, eight camo finishes.

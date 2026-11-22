@@ -83,7 +83,7 @@ namespace ModernArsenal.Gore.Targets
                 Impulse = burst ? GameMath.Clamp(impulse / 20f, 0.6f, 3f) : 0.3f,
                 Seed = sapi.World.Rand.Next(), Caliber = (byte)cls,
             };
-            Finish(sapi, p, burst);
+            Finish(sapi, p, burst, shot?.Shooter);
         }
 
         public void OnExplosionNear(GoreExplosionContext blast, float strength)
@@ -100,11 +100,18 @@ namespace ModernArsenal.Gore.Targets
                 double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.Y + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
                 p.DirX = (float)(dx / l); p.DirY = (float)(dy / l); p.DirZ = (float)(dz / l);
             }
-            Finish(sapi, p, true);
+            Finish(sapi, p, true, (blast?.Shooter as EntityPlayer)?.Player);
         }
 
-        private void Finish(ICoreServerAPI sapi, TargetFxPacket p, bool burst)
+        private void Finish(ICoreServerAPI sapi, TargetFxPacket p, bool burst, IPlayer cause)
         {
+            if (burst && !TargetUtil.MayBreak(sapi, Pos, cause))
+            {
+                // inside somebody else's land claim: the target takes the hit but is not destroyed
+                burst = false;
+                p.Kind = gel ? TargetKind.GelHit : TargetKind.MelonHit;
+                p.Impulse = 0.3f;
+            }
             TargetUtil.SendFx(sapi, p);
             if (burst) sapi.World.BlockAccessor.SetBlock(0, Pos);   // no drops: the target is destroyed (the packet carries the position, no BE needed)
             else MarkDirty();

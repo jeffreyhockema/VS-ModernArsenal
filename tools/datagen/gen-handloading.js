@@ -77,7 +77,7 @@ function reloads() {
         key: `${l.code.replace(/^ammo-/, '')}-t${T.tier}`, load: l, cal, type: l.type, ammo: l.code, tier: T.tier,
         casing: caseCode(cal, T.tier), cases: batch, out, split: c.split[T.tier - 1],
         primer: c.primer, powder: powderUnits(out, l.powder), powderGr: l.powder,
-        leadBits: bits(out, lead), jacketBits: shell ? 0 : bits(out, jacket), coreBits: shell ? 0 : bits(out, core),
+        leadBits: bits(out, lead), jacketBits: shell ? 0 : bits(out, jacket), coreBits: shell || !(ROW3[l.type] || '').includes('S') ? 0 : bits(out, core),   // only the AP layout has a steel cell: other loads' core bits would mislead
         sulfur: l.type === 'inc' ? Math.max(1, Math.ceil(out / 6)) : 0,
         wad: shell ? out : 0,
         row3: (shell ? ROW3_SHELL : ROW3)[l.type],
@@ -203,7 +203,7 @@ function run(ctx) {
   for (const [code, p] of Object.entries(PRIMERS)) {
     lang[`item-${code}`] = p.name;
     const bits2 = p.pattern.split(',')[0].split('').filter((c) => c === 'B').length;
-    lang[`itemdesc-${code}`] = `${PRIMER_WHY[code]} ${p.yield} from ${bits2 > 1 ? 'two' : 'one'} ${p.bit.length === 1 ? 'brass' : 'copper or brass'} metal bit${bits2 > 1 ? 's' : ''} and priming compound; one per reloaded round.`;
+    lang[`itemdesc-${code}`] = `${PRIMER_WHY[code]} ${p.yield} from ${bits2 > 1 ? 'two' : 'one'} ${p.bit.length === 1 ? 'brass' : 'copper or brass'} metal bit${bits2 > 1 ? 's' : ''} and ${p.pattern.split(',').join('').split('').filter((c) => c === 'C').length} priming compound; one per reloaded round.`;
   }
   lang['item-primingcompound'] = 'Priming Compound';
   lang['itemdesc-primingcompound'] = 'A shock-sensitive paste of ground cinnabar, saltpeter and sulfur that fires the primer. Without cinnabar, a weaker saltpeter, sulfur and charcoal mix works too.';

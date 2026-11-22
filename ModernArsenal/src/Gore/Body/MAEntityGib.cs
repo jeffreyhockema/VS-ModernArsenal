@@ -229,6 +229,15 @@ namespace ModernArsenal.Gore.Body
             return result;
         }
 
+        /// <summary>Gib cap eviction: the piece's harvest is rolled for nobody in particular and dropped where it lies, so the carcass's share is not lost.</summary>
+        internal void DropHarvestOnGround()
+        {
+            if (World?.Side != EnumAppSide.Server || Attributes.GetBool(AttrHarvested) || State == EnumEntityState.Despawned) return;
+            Attributes.SetBool(AttrHarvested, true);
+            try { foreach (ItemStack st in RollHarvest(null, null)) Give(null, st); }
+            catch (Exception ex) { SafeRun.Warn(World.Logger, "server.gore-gibcap-drop", "Gore: dropping an evicted gib's harvest failed", ex); }
+        }
+
         /// <summary>Debug (/arsenal gore harvesttest): harvests the piece as the player (items given) and returns what it gave.</summary>
         internal List<ItemStack> HarvestForTest(EntityPlayer byEntity)
         {

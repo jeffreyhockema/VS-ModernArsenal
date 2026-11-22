@@ -46,7 +46,23 @@ namespace ModernArsenal.Gore.Body
             position.Set(entity.Pos.X, entity.Pos.InternalY + (sb != null ? (sb.Y1 + sb.Y2) * 0.5 : 0.5), entity.Pos.Z);
         }
 
-        public Vec3d Position => position;
+        /// <summary>
+        /// Culling point. Follows the entity every call unless this frame's wound matrix has just refreshed it: the matrix is only
+        /// computed for wounds that survive the culling, so a wound that was off screen used to keep its old position while the
+        /// creature walked away or turned, and stayed culled (invisible) after the camera came back.
+        /// </summary>
+        public Vec3d Position
+        {
+            get
+            {
+                if (lastFrame < 0 || capi.InWorldEllapsedMilliseconds - lastFrame > 60)
+                {
+                    Cuboidf sb = entity.SelectionBox;
+                    position.Set(entity.Pos.X, entity.Pos.InternalY + (sb != null ? (sb.Y1 + sb.Y2) * 0.5 : 0.5), entity.Pos.Z);
+                }
+                return position;
+            }
+        }
 
         public bool Dead => dead || entity == null || entity.State == EnumEntityState.Despawned;
 

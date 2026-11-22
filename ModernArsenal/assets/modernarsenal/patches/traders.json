@@ -55,8 +55,8 @@
 			"type": "item",
 			"stacksize": 12,
 			"stock": {
-				"avg": 24,
-				"var": 6
+				"avg": 36,
+				"var": 8
 			},
 			"price": {
 				"avg": 4,
@@ -151,8 +151,8 @@
 			"type": "item",
 			"stacksize": 1,
 			"stock": {
-				"avg": 1,
-				"var": 0.5
+				"avg": 2,
+				"var": 1
 			},
 			"price": {
 				"avg": 30,

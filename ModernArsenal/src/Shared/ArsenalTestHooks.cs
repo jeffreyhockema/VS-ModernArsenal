@@ -21,10 +21,16 @@ namespace ModernArsenal.Shared
         private static readonly ConcurrentDictionary<string, int> flags = new ConcurrentDictionary<string, int>();
 
         /// <summary>True when the player enabled "Infinite ammo" in the test menu: shots do not consume rounds.</summary>
-        public static bool InfiniteAmmo(IServerPlayer player) => Has(player?.PlayerUID, FlagInfiniteAmmo);
+        public static bool InfiniteAmmo(IServerPlayer player) => Has(player?.PlayerUID, FlagInfiniteAmmo) && StillAllowed(player);
 
         /// <summary>True when the player enabled "No durability loss" in the test menu: shots do not wear the gun.</summary>
-        public static bool NoDurabilityLoss(IServerPlayer player) => Has(player?.PlayerUID, FlagNoDurability);
+        public static bool NoDurabilityLoss(IServerPlayer player) => Has(player?.PlayerUID, FlagNoDurability) && StillAllowed(player);
+
+        /// <summary>
+        /// The flags are re-checked against the test menu gate every time they are used: setting TestMenuMode to Off (or revoking the
+        /// gamemode privilege) must stop the cheats at once, not at the player's next menu action.
+        /// </summary>
+        public static bool StillAllowed(IServerPlayer player) => player != null && Debug.TestMenuGate.Check(player, Config.ArsenalConfig.Current) == null;
 
         public static bool Has(string uid, int flag) => uid != null && flags.TryGetValue(uid, out int f) && (f & flag) != 0;
 

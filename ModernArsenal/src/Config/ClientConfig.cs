@@ -53,6 +53,9 @@ namespace ModernArsenal.Config
         /// <summary>Developer commands (.mavm view-model tuning). Also enabled by the environment variable MA_DEV=1.</summary>
         public bool DevTools = false;
 
+        /// <summary>Developer client commands (.mavm, .madecals, .magore, .mawounds) are only registered when this is true (DevTools or MA_DEV=1).</summary>
+        public static bool DevCommandsEnabled => (Current != null && Current.DevTools) || Environment.GetEnvironmentVariable("MA_DEV") == "1";
+
         // ---- hit feedback
         public bool HitmarkerEnabled = true;
         public float HitmarkerVolume = 0.6f;

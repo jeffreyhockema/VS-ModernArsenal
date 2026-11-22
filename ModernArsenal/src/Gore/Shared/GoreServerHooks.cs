@@ -100,6 +100,8 @@ namespace ModernArsenal.Gore.Shared
     {
         public ICoreServerAPI Sapi;
         public Vec3d Center;
+        /// <summary>Dimension of the blast (the rocket's or the shooter's); block scans must look there, not in dimension 0.</summary>
+        public int Dimension;
         public float InjureRadius;
         public float CenterDamage;
         /// <summary>Responsible entity (may be null), and the rocket / grenade (may be null).</summary>
@@ -167,8 +169,8 @@ namespace ModernArsenal.Gore.Shared
         public static Action<GoreShotContext> ShotHandler;
         public static Action<GoreExplosionContext> ExplosionHandler;
 
-        /// <summary>True when somebody listens (the gun code skips building the context otherwise).</summary>
-        public static bool Active => ShotHandler != null && GoreSettings.Server.GoreEnabled;
+        /// <summary>True when somebody listens (the gun code skips building the context otherwise). Not tied to GoreEnabled: the same context feeds the steel / gel / melon targets, which are not gore.</summary>
+        public static bool Active => ShotHandler != null;
 
         public static void Shot(GoreShotContext ctx)
         {

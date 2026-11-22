@@ -57,7 +57,7 @@ namespace ModernArsenal.Explosives
         public override void Initialize(EntityProperties properties, ICoreAPI api, long InChunkIndex3d)
         {
             base.Initialize(properties, api, InChunkIndex3d);
-            launchMs = World.ElapsedMilliseconds;
+            launchMs = World.ElapsedMilliseconds - Attributes.GetLong("ma:rocketAgeMs", 0);   // a rocket whose chunk reloads keeps its age
             lastPos = Pos.XYZ.Clone();
 
             JsonObject at = properties?.Attributes;
@@ -115,6 +115,7 @@ namespace ModernArsenal.Explosives
             Orient(velocity);
 
             long age = World.ElapsedMilliseconds - launchMs;
+            Attributes.SetLong("ma:rocketAgeMs", age);
             if (age >= LifetimeMs) { Detonate(cur); return; }
 
             double vlen = velocity.Length();

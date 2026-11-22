@@ -29,6 +29,7 @@ set('intSettings', 'viewDistance', parseInt(process.env.MA_VIEWDIST || '128', 10
 set('intSettings', 'maxDynamicLights', 10);
 // Silent: the harness fires guns and plays reloads; do not blast the user's speakers.
 for (const k of ['soundLevel', 'musicLevel', 'entitySoundLevel', 'ambientSoundLevel', 'weatherSoundLevel']) set('intSettings', k, 0);
+if (process.env.MA_LANG) { j.stringSettings = j.stringSettings || {}; j.stringSettings.language = process.env.MA_LANG; changed.push('stringSettings.language'); }   // e.g. MA_LANG=de: check the translated dialogs
 set('boolSettings', 'hideFpHands', false);
 set('boolSettings', 'immersiveFpMode', false);
 set('boolSettings', 'startupErrorDialog', false);

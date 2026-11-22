@@ -54,7 +54,14 @@ namespace ModernArsenal.Gore.Decals
                 int i = (searchFrom + n) % Cap;
                 if (slots[i].Anchor == null) { idx = i; break; }
             }
-            if (idx < 0) return 0;
+            if (idx < 0)
+            {
+                // full: evict the oldest mark (like BlockDecalStore.Commit), so a busy range keeps showing the newest hits
+                float oldest = float.MaxValue;
+                for (int i = 0; i < Cap; i++) if (slots[i].Birth < oldest) { oldest = slots[i].Birth; idx = i; }
+                if (idx < 0) return 0;
+                Free(slots[idx]);
+            }
             searchFrom = (idx + 1) % Cap;
             Slot s = slots[idx];
             s.Anchor = anchor;
