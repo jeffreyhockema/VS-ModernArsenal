@@ -22,7 +22,8 @@ param(
     [switch]$SkipBuild,
     [switch]$PackOnly,
     [switch]$Cleanup,
-    [string[]]$ExtraMods = @()   # other mods' zips to load next to the dev zip (copied into the scratch Mods folder; the originals are only read)
+    [string[]]$ExtraMods = @(),   # other mods' zips to load next to the dev zip (copied into the scratch Mods folder; the originals are only read)
+    [string]$PlayStyle = ""   # a new world only: the playstyle it is created with (e.g. surviveandbuild = real terrain, survival)
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..\..")
@@ -90,7 +91,9 @@ $shotsDir = (Get-Content $ShotList -Raw | ConvertFrom-Json).out
 if ($shotsDir) { New-Item -ItemType Directory -Force $shotsDir | Out-Null; Remove-Item (Join-Path $shotsDir "DONE") -ErrorAction SilentlyContinue }
 $env:MA_AUTOSHOT = (Resolve-Path $ShotList).Path
 $exe = Join-Path $VintageStoryPath "Vintagestory.exe"
-$p = Start-Process -FilePath $exe -ArgumentList @("--dataPath", "`"$DataPath`"", "--openWorld", $World) -PassThru -WorkingDirectory $VintageStoryPath
+$vsArgs = @("--dataPath", "`"$DataPath`"", "--openWorld", $World)
+if ($PlayStyle) { $vsArgs += @("-p", $PlayStyle) }
+$p = Start-Process -FilePath $exe -ArgumentList $vsArgs -PassThru -WorkingDirectory $VintageStoryPath
 Remove-Item Env:\MA_AUTOSHOT
 Write-Host ("Started Vintage Story pid " + $p.Id)
 $deadline = (Get-Date).AddMinutes($TimeoutMinutes)

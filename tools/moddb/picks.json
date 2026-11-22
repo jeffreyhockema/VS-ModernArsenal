@@ -1,0 +1,123 @@
+{
+  "_comment": "Picked captures for docs/moddb/img (finish.js). src is relative to the shots root (%TEMP%/ma-shots/out by default): <run>/<capture>.png. Runs: r3 = siteA, r4 = siteB, r5 = siteC, r6 = siteB2, r7 = final1, r8 = gui2, r9 = final2, r10 = final3, r11 = final4, r12 = final5, r13 = final6 (sets in shots.js).",
+  "hero.jpg": {
+    "src": "r3/hero_m4a1_reddot_1830_h320.png",
+    "crop": [
+      0,
+      160,
+      1920,
+      540
+    ],
+    "height": 360,
+    "contrast": 1.04,
+    "saturation": 1.02
+  },
+  "01-first-person.jpg": {
+    "src": "r4/fp_scarh_h245.png"
+  },
+  "02-long-range.jpg": {
+    "src": "r13/lr5_c.png",
+    "crop": [
+      360,
+      0,
+      1340,
+      945
+    ],
+    "sharpen": 0.35
+  },
+  "03-tracers.jpg": {
+    "src": "r11/tr3_ak47_1950_auto05.png",
+    "brightness": 0.02
+  },
+  "04-penetration.jpg": {
+    "src": "r12/gel2_a0800.png",
+    "crop": [
+      380,
+      40,
+      1280,
+      720
+    ]
+  },
+  "05-shotgun.jpg": {
+    "src": "r5/sg_fire_1920_f1.png",
+    "crop": [
+      160,
+      90,
+      1760,
+      990
+    ],
+    "brightness": 0.02
+  },
+  "06-handloading.jpg": {
+    "src": "r8/gui_handloading2.png",
+    "crop": [
+      320,
+      170,
+      1600,
+      910
+    ],
+    "sharpen": 0.3
+  },
+  "07-ballistics-handbook.jpg": {
+    "src": "r6/gui_handbook.png",
+    "crop": [
+      300,
+      90,
+      1320,
+      990
+    ],
+    "sharpen": 0.3
+  },
+  "08-gunsmith-bench.jpg": {
+    "src": "r6/gui_bench.png",
+    "crop": [
+      300,
+      230,
+      1500,
+      850
+    ],
+    "sharpen": 0.3
+  },
+  "09-gun-racks.jpg": {
+    "src": "r7/racks3.png"
+  },
+  "10-grenade.jpg": {
+    "src": "r4/gren_pin_t34.png"
+  },
+  "11-rpg-reload.jpg": {
+    "src": "r4/rpg_rl_t41.png"
+  },
+  "12-blast-debris.jpg": {
+    "src": "r5/bl_shed_rpg_a0500.png",
+    "crop": [
+      240,
+      0,
+      1440,
+      810
+    ]
+  },
+  "13-pistol-night.jpg": {
+    "src": "r6/night2_m1911_f0.png",
+    "contrast": 1.03,
+    "saturation": 1
+  },
+  "14-third-person.jpg": {
+    "src": "r11/tp3_tpside_250_2.2.png"
+  },
+  "15-rusted-find.jpg": {
+    "src": "r6/gui_restore.png",
+    "crop": [
+      300,
+      230,
+      1500,
+      850
+    ],
+    "sharpen": 0.3
+  },
+  "16-gore.jpg": {
+    "src": "r11/gore4_near.png"
+  },
+  "17-ammunition.jpg": {
+    "src": "r7/ammo2_c.png"
+  }
+}

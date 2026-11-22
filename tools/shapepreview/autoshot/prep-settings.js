@@ -37,5 +37,33 @@ set('boolSettings', 'multipleInstances', true);        // parallel dev clients (
 set('boolSettings', 'viewBobbing', true);
 // Clean HUD: no intro tip, minimap or coordinates box over the screenshots (the hotbar and the mod's ammo HUD stay).
 for (const k of ['showCreativeHelpDialog', 'showSurvivalHelpDialog', 'showMinimapHud', 'showCoordinateHud', 'showBlockInfoHud', 'showBlockInteractionHelp']) set('boolSettings', k, false);
+// MA_GFX=high: release screenshots (tools/moddb): the game's best graphics, window size from MA_SCREEN ("1920x1080").
+if (process.env.MA_GFX === 'high') {
+  const [sw, sh] = (process.env.MA_SCREEN || '1920x1080').split('x').map(n => parseInt(n, 10));
+  set('intSettings', 'screenWidth', sw);
+  set('intSettings', 'screenHeight', sh);
+  set('intSettings', 'ssaoQuality', 2);
+  set('intSettings', 'shadowMapQuality', 4);
+  set('intSettings', 'godRays', 1);
+  set('boolSettings', 'bloom', true);
+  set('floatSettings', 'ambientBloomLevel', 0.35);
+  set('boolSettings', 'fxaa', true);
+  set('floatSettings', 'ssaa', parseFloat(process.env.MA_SSAA || '1.5'));
+  set('boolSettings', 'smoothShadows', true);
+  set('boolSettings', 'wavingStuff', true);
+  set('boolSettings', 'dynamicColorGrading', true);
+  set('boolSettings', 'liquidFoamAndShinyEffect', true);
+  set('boolSettings', 'highQualityAnimations', true);
+  set('intSettings', 'cloudRenderMode', 1);
+  set('floatSettings', 'lodBias', 0.5);
+  set('floatSettings', 'lodBiasFar', 1);
+  set('intSettings', 'particleLevel', 100);
+  set('boolSettings', 'selectedBlockOutline', false);
+  // The mod's one-time tip toasts (ModConfig/modernarsenal-tips.json, Enabled false), beside the scratch settings.
+  const mc = path.join(path.dirname(path.resolve(file)), 'ModConfig');
+  fs.mkdirSync(mc, { recursive: true });
+  fs.writeFileSync(path.join(mc, 'modernarsenal-tips.json'), JSON.stringify({ Enabled: false, Players: {} }, null, 2));
+  changed.push('ModConfig/modernarsenal-tips.json');
+}
 fs.writeFileSync(file, JSON.stringify(j, null, 2));
 console.log('scratch settings prepared (' + changed.length + ' keys): ' + changed.join(', '));
