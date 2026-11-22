@@ -111,7 +111,7 @@ const LOADS = [
     powder: 26.0, powderName: 'factory ball powder',
     source: 'M995 5.56 mm AP: bullet 3.4 g (52 gr), tungsten core, V0 1030 m/s, 12 mm RHA at 100 m (Nammo product page); G1 0.260 and V0m 1030 +/- 12 m/s to MIL-PRF-71208 (Yugoimport datasheet). Test barrel not stated (20 in reference assumed). Factory-only load, no handloading data',
     bcBasis: 'published (Yugoimport datasheet)', powderBasis: 'none (factory-only load)', verified: 'web' }),
-  L('556', 'inc', { name: '55 gr incendiary (stand-in)', bulletGr: 55, bc: 0.243, drag: 'G1', v: fps(3165), construction: 'inc', pen: 0.9, comp: [30, 12, 13],
+  L('556', 'inc', { tracer: 'red', name: '55 gr incendiary (stand-in)', bulletGr: 55, bc: 0.243, drag: 'G1', v: fps(3165), construction: 'inc', pen: 0.9, comp: [30, 12, 13],
     powder: 24.0, powderName: 'Hodgdon H335',
     source: 'No incendiary 5.56x45mm exists in NATO or commercial catalogues (searched Nammo, BAE, Hornady, Arsenal: only tracers and the Mk 255 frangible). Closest real product: the M856 / M856A1 tracer (63.7 gr, about 2,900 fps), whose burning tracer composition ignites tinder as a side effect. Stand-in keeps the M193 ballistics and a red-tip incendiary core. Powder as M193 (Nosler 55 gr, H335 24.0 gr)',
     bcBasis: 'class (M193)', powderBasis: 'Nosler Version 9.0 223 Rem 55 gr sheet', verified: 'est', note: 'stand-in' }),
@@ -132,9 +132,9 @@ const LOADS = [
     powder: 26.0, powderName: 'factory (Berdan primed)',
     source: 'Russian 7.62x39 BP armour-piercing, hardened steel core, 7.9 g (122 gr), longer bullet than the PS ball; muzzle velocity about the ball load (about 710 m/s). No manufacturer datasheet with a BC or test barrel was found (only the Arsenal Bulgaria API sheet below), so BC 0.28 G1 is an estimate. Steel case',
     bcBasis: 'estimate (no published BC)', powderBasis: 'none (factory steel-case load)', verified: 'est', steelCase: true }),
-  L('762x39', 'inc', { name: '122 gr API (BZ)', bulletGr: 122, bc: 0.270, drag: 'G1', v: 710, construction: 'apinc', pen: 1.3, comp: [20, 23, 79],
+  L('762x39', 'inc', { tracer: 'green', name: '122 gr API-T (BZT)', bulletGr: 122, bc: 0.270, drag: 'G1', v: 710, construction: 'apinc', pen: 1.3, comp: [20, 23, 79],
     powder: 26.0, powderName: 'factory (Berdan primed)',
-    source: 'Arsenal Bulgaria 7.62x39 API (bimetal jacket, steel core, incendiary): 112 to 122 gr, 725 to 740 m/s (Arsenal spec sheet via search snippet; the page itself refused automated access); 122 gr and the 710 m/s AK-barrel velocity used. No BC is published: 0.27 G1 is an estimate. Steel case',
+    source: 'BZT is the tracer-fitted version of the Russian BZ API bullet (Russian tracers burn green; US ones red). No separate BZT datasheet was found, so the Arsenal Bulgaria 7.62x39 API figures (bimetal jacket, steel core, incendiary): 112 to 122 gr, 725 to 740 m/s (Arsenal spec sheet via search snippet; the page itself refused automated access); 122 gr and the 710 m/s AK-barrel velocity used. No BC is published: 0.27 G1 is an estimate. Steel case',
     bcBasis: 'estimate (no published BC)', powderBasis: 'none (factory steel-case load)', verified: 'est', steelCase: true }),
   // ---------------------------------------------------------------- 7.62x51mm NATO (24 in / 610 mm test barrel, 78 ft)
   L('762x51', 'fmj', { name: '147 gr M80 FMJ', bulletGr: 147, bc: 0.398, drag: 'G1', v: fps(2750), construction: 'fmj', pen: 1.2, comp: [105, 42, 0],
@@ -153,7 +153,7 @@ const LOADS = [
     powder: 45.0, powderName: 'factory ball powder',
     source: 'M993 7.62 mm AP: bullet 8.3 g (128 gr), 930 m/s, 18 mm RHA at 100 m (Nammo product page); Yugoimport M993 datasheet: 8.20 g (126.6 gr), 910 +/- 10 m/s at 24 m, G1 0.419 to MIL-PRF-32317. Test barrel not stated (24 in reference assumed). Factory-only load, no handloading data',
     bcBasis: 'published (Yugoimport datasheet)', powderBasis: 'none (factory-only load)', verified: 'web' }),
-  L('762x51', 'inc', { name: '147 gr incendiary (stand-in)', bulletGr: 147, bc: 0.398, drag: 'G1', v: fps(2750), construction: 'inc', pen: 1.0, comp: [85, 42, 20],
+  L('762x51', 'inc', { tracer: 'red', name: '147 gr incendiary (stand-in)', bulletGr: 147, bc: 0.398, drag: 'G1', v: fps(2750), construction: 'inc', pen: 1.0, comp: [85, 42, 20],
     powder: 44.5, powderName: 'Hodgdon Varget',
     source: 'No current NATO 7.62x51 incendiary is standard issue (historical: the US M1 / M23 incendiary and Soviet-pattern API are not in current catalogues); closest real product is the M62 tracer, whose tracer composition has a secondary incendiary effect. Stand-in keeps the M80 ballistics (G1 0.398) with an incendiary core; powder as M80 (Nosler 150 gr, Varget 44.5 gr)',
     bcBasis: 'class (M80)', powderBasis: 'Nosler Version 9.0 308 Win 150/155 gr sheet', verified: 'est', note: 'stand-in' }),
@@ -170,7 +170,7 @@ const LOADS = [
     pellets: 1, powder: 36.0, powderName: 'Alliant Herco', wad: true,
     source: 'Federal Power-Shok rifled slug F127 RS, 2 3/4 in, 1 oz (438 gr): 1,610 fps from a 30 in test barrel, 1,467 / 1,340 / 1,229 / 1,139 fps at 25 to 100 yd, G1 BC 0.11 (Federal LE page le.vistaoutdoor.com/ammunition/federal/slug/details.aspx?id=126). Powder: Alliant Reloaders Guide, 12 ga 2 3/4 in 1 oz Lee slug, Herco 36.0 gr = 1,587 fps (Winchester AA hull)',
     bcBasis: 'published (Federal)', powderBasis: 'Alliant Reloaders Guide (1 oz slug, Herco)', verified: 'web' }),
-  L('12ga', 'inc', { name: "Dragon's breath (stand-in)", bulletGr: 250, bc: 0, drag: 'G1', v: fps(1250), construction: 'inc', pen: 0.4, comp: [250, 0, 0],
+  L('12ga', 'inc', { tracer: 'fire', name: "Dragon's breath (stand-in)", bulletGr: 250, bc: 0, drag: 'G1', v: fps(1250), construction: 'inc', pen: 0.4, comp: [250, 0, 0],
     pellets: 12, pelletDiameterMm: 6.1, powder: 20.0, powderName: 'Hodgdon Universal', wad: true,
     source: "Dragon's breath is a magnesium / zirconium-based pyrotechnic payload in a 12 gauge shell. Closest real products: Holey S Ranch Dragon Breath and Steinel Ammunition dragon's breath; neither publishes velocity, payload weight or pellet count (checked: product pages say 'muzzle velocity not provided' / no specs), and no hand-load data exists. Modelled as 12 light #4-size pellets at about 1250 fps; remains an estimate because no published figure exists",
     bcBasis: 'derived (sphere drag, form factor 1.85)', powderBasis: 'none (no published data)', verified: 'est', note: 'stand-in' }),
@@ -183,9 +183,9 @@ const LOADS = [
     powder: 236.0, powderName: 'Hodgdon H50BMG',
     source: 'M2 AP: 706.7 gr (45.8 g), 2,810 fps (856 m/s) from a 45 in barrel (US military reference data). No BC is published; DERIVED from the M33 G7 0.350 by sectional density (706.7 / 661 same bullet family, form factor 1.037 -> G7 0.374). Powder: same Hodgdon 655 gr FMJ data (236 gr), the 707 gr AP is loaded to the same pressure at a slightly lower velocity',
     bcBasis: 'derived (M33 G7 scaled by sectional density)', powderBasis: 'Hodgdon 655 gr ADI FMJ data via xxlreloading.com', verified: 'web' }),
-  L('50bmg', 'inc', { name: '647 gr M8 API', bulletGr: 647, bc: 0.342, drag: 'G7', v: 903, construction: 'apinc', pen: 1.8, comp: [75, 190, 382],
+  L('50bmg', 'inc', { tracer: 'red', name: '619 gr M20 APIT', bulletGr: 619, bc: 0.328, drag: 'G7', v: fps(2930), construction: 'apinc', pen: 1.8, comp: [70, 180, 369],
     powder: 236.0, powderName: 'Hodgdon H50BMG',
-    source: 'M8 armour-piercing incendiary: 647 gr (Lake City M8; Nammo 12.7x99 API 42 g = 648 gr), V24 903 m/s (Nammo product page); the US acceptance spec is 887 +/- 9 m/s. No BC is published; DERIVED from the M33 G7 0.350 by sectional density (647 / 661 -> G7 0.342). Powder: Hodgdon 655 gr FMJ data, H50BMG 236 gr',
+    source: 'M20 armour-piercing incendiary tracer (APIT), a real tracer (red): Lake City M20, 619 gr, about 2,930 fps (retail listing of the Lake City data, kirammo.com); Nammo 12.7x99 API-T datasheet: 40 g (617 gr), 903 m/s. No BC is published; DERIVED from the M33 G7 0.350 by sectional density (619 / 661 -> G7 0.328). Powder: Hodgdon 655 gr FMJ data, H50BMG 236 gr',
     bcBasis: 'derived (M33 G7 scaled by sectional density)', powderBasis: 'Hodgdon 655 gr ADI FMJ data via xxlreloading.com', verified: 'web' }),
 ];
 // ---------------------------------------------------------------- derived values
@@ -196,7 +196,7 @@ function derive(l) {
     bc: l.bc, dragModel: l.drag, refVelocity: Math.round(l.v * 10) / 10, refBarrelMm: REF_BARREL[l.cal],
     velPerMm: VEL_PER_MM[l.cal], construction: l.construction, penetration: l.pen,
     pellets: l.pellets || 1, pelletGr: 0, pelletDiameterMm: 0, pelletBc: 0, pelletDragModel: 'G1',
-    tracer: false, powderGr: l.powder, source: l.source,
+    tracer: !!l.tracer, tracerColor: l.tracer || '', powderGr: l.powder, source: l.source,
   };
   if (l.pellets > 1) {
     const d = l.pelletDiameterMm, volCm3 = (4 / 3) * Math.PI * Math.pow(d / 20, 3);

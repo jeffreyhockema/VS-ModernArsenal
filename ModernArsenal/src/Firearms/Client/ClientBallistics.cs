@@ -29,7 +29,13 @@ namespace ModernArsenal.Firearms.Client
         public const double CrackRadius = 4.0, WhizRadius = 2.5;
         /// <summary>A server end further than this (m) from the predicted one is redrawn.</summary>
         public const double MismatchM = 1.5;
-        public static readonly int TracerGlowColor = ColorUtil.ColorFromRgba(255, 120, 60, 255);
+        public static readonly int TracerGlowColor = ColorUtil.ColorFromRgba(255, 50, 40, 255);   // red: US tracers
+        public static readonly int TracerGreenColor = ColorUtil.ColorFromRgba(60, 255, 70, 255);   // Russian tracers
+        public static readonly int TracerFireColor = ColorUtil.ColorFromRgba(255, 150, 30, 255);   // dragon's breath
+
+        /// <summary>Line colour (RGBA int as the line renderer takes it) of a load's tracer colour name.</summary>
+        public static int TracerLineColor(string name) => name == "green" ? TracerGreenColor : name == "fire" ? TracerFireColor : TracerGlowColor;
+        private static int TracerParticleColor(string name) => name == "green" ? ColorUtil.ToRgba(255, 60, 255, 70) : name == "fire" ? ColorUtil.ToRgba(255, 255, 150, 30) : ColorUtil.ToRgba(255, 255, 50, 40);
         private const string Ctx = "client.ballistics";
 
         private enum FxKind : byte { Entity, Block, Exit, Ricochet, Crack, Whiz }
@@ -68,6 +74,7 @@ namespace ModernArsenal.Firearms.Client
             public int ShotId;
             public bool Local;
             public bool Tracer;
+            public string TracerColor = "";
             public Vec3d Origin, MuzzleOffset;
             public CaliberClass GoreCls;
             public Pellet[] P;
@@ -130,7 +137,7 @@ namespace ModernArsenal.Firearms.Client
         {
             int seed = BallisticRng.ShotSeed(shooterId, seq);
             Flight f = sb.CreateFlight(seed, shooterId, origin, wireDirs, windX, windZ, overPen);
-            Add(new Shot { F = f, ShooterId = shooterId, ShotId = seq, Local = true, Tracer = sb.Tracer, Origin = origin.Clone(),
+            Add(new Shot { F = f, ShooterId = shooterId, ShotId = seq, Local = true, Tracer = sb.Tracer, TracerColor = sb.TracerColor, Origin = origin.Clone(),
                 MuzzleOffset = muzzle.SubCopy(origin), GoreCls = goreCls }, wireDirs.Length);
         }
 
@@ -149,7 +156,7 @@ namespace ModernArsenal.Firearms.Client
             f.Construction = load.Construction;
             f.Hardness = load.Penetration;
             f.CanOverPenetrate = !p.NoOverPen;
-            Add(new Shot { F = f, ShooterId = p.ShooterId, ShotId = p.ShotId, Local = false, Tracer = load.Tracer, Origin = origin,
+            Add(new Shot { F = f, ShooterId = p.ShooterId, ShotId = p.ShotId, Local = false, Tracer = load.Tracer, TracerColor = load.TracerColor, Origin = origin,
                 MuzzleOffset = muzzle.SubCopy(origin), GoreCls = goreCls }, n);
             return true;
         }
@@ -234,7 +241,7 @@ namespace ModernArsenal.Firearms.Client
                 double tail = Math.Max(0, head - span);
                 if (head <= tail) continue;
                 Vec3d a = At(s, p, tail), b = At(s, p, head);
-                int color = s.Tracer ? TracerGlowColor : FirearmEffects.TracerColor;
+                int color = s.Tracer ? TracerLineColor(s.TracerColor) : FirearmEffects.TracerColor;
                 // polyline through the path points between tail and head (curved arcs, ricochet corners)
                 Vec3d prev = a;
                 foreach (var (pt, pp) in p.Path)
@@ -247,6 +254,10 @@ namespace ModernArsenal.Firearms.Client
                 fx.Lines.AddSegment(prev, b, color);
                 if (s.Tracer && t < p.EndT)
                 {
+                    glow.Color = TracerParticleColor(s.TracerColor);
+                    // a far tracer must still be a visible dot: grow the quad with the distance to the viewer (about 12 mrad)
+                    double gd = Math.Max(0.0, capi.World.Player.Entity.Pos.XYZ.DistanceTo(b));
+                    glow.MinSize = glow.MaxSize = (float)Math.Min(2.0, Math.Max(0.15, gd * 0.012));
                     glow.MinPos.Set(b.X, b.Y, b.Z);
                     glow.AddPos.Set(0, 0, 0);
                     capi.World.SpawnParticles(glow);

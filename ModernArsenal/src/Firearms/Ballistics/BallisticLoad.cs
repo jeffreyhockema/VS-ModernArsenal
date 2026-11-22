@@ -34,6 +34,8 @@ namespace ModernArsenal.Firearms.Ballistics
         public double PelletGr, PelletDiameterMm, PelletBc;
         public DragModel PelletDrag = DragModel.G1;
         public bool Tracer;
+        /// <summary>Tracer glow colour name: red (US tracers), green (Russian tracers), fire (dragon's breath). Empty = red.</summary>
+        public string TracerColor = "";
         public double PowderGr;
         public string Source = "";
 
@@ -170,6 +172,7 @@ namespace ModernArsenal.Firearms.Ballistics
                 PelletBc = Num(o, "pelletBc", 0),
                 PelletDrag = DragTables.Parse((string)o["pelletDragModel"]),
                 Tracer = (bool?)o["tracer"] ?? false,
+                TracerColor = ((string)o["tracerColor"] ?? "").Trim().ToLowerInvariant(),
                 PowderGr = Num(o, "powderGr", 0),
                 Source = (string)o["source"] ?? "",
             };

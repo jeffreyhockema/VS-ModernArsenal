@@ -649,9 +649,12 @@ namespace ModernArsenal.Firearms.Client
             int pellets = props.HasProjectile ? 1 : (ballistic?.Pellets ?? Math.Max(1, stats.Pellets));
             var dirs = new Vec3d[pellets];
             var raw = new float[pellets * 3];
+            // pointing error (hip / ADS cone) places the shell's centre line ONCE; the pellets then scatter around it by the gun's pattern
+            double patternDeg = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, pellets);
+            Vec3d centre = patternDeg > 0 ? AimMath.SampleCone(aim, spread, rand) : null;
             for (int i = 0; i < pellets; i++)
             {
-                dirs[i] = AimMath.SampleCone(aim, spread, rand);
+                dirs[i] = centre != null ? ShotPattern.Sample(centre, patternDeg, rand) : AimMath.SampleCone(aim, spread, rand);
                 raw[i * 3] = (float)dirs[i].X;
                 raw[i * 3 + 1] = (float)dirs[i].Y;
                 raw[i * 3 + 2] = (float)dirs[i].Z;

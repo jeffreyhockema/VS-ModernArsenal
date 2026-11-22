@@ -97,6 +97,8 @@ const NOISE = { deagle: 44, spas12: 52, barrett: 90 };
 // real barrel length (mm): sets each load's muzzle velocity (Shared.Ballistics.MuzzleVelocity, v0.5 ballistics)
 const BARREL_MM = { m1911: 127, m9: 125, deagle: 152, mp5: 225, ump45: 200, m4a1: 368, ak47: 415, scarh: 406, r870: 470, spas12: 546, m40a3: 635, barrett: 737, m249: 465, rpg7: 950 };
 // id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, fall, range, zoom, dur, hs, reliab, tier
+// shotgun pattern (inches of diameter per yard; docs/reports/v05-fixup.md): R870 modified choke, SPAS-12 cylinder bore
+const PATTERN_IN_PER_YD = { r870: 0.75, spas12: 1.0 };
 const GUNS = [
   ['m1911', 'M1911', 'pistol', '45acp', 6.0, 1, 400, ['semi'], 'semi', 0, 7, 1.6, 'mag', 2.5, 0.6, 1.6, 0.5, 20, 50, 1.25, 800, 1.6, 1.0, 'iron'],
   ['m9', 'M9 Beretta', 'pistol', '9mm', 5.0, 1, 450, ['semi'], 'semi', 0, 15, 1.5, 'mag', 2.2, 0.5, 1.2, 0.4, 20, 50, 1.25, 900, 1.6, 1.0, 'iron'],
@@ -106,8 +108,8 @@ const GUNS = [
   ['m4a1', 'M4A1', 'rifle', '556', 6.5, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.4, 'mag', 3.5, 0.3, 1.1, 0.4, 50, 110, 1.5, 2000, 1.6, 1.0, 'steel'],
   ['ak47', 'AK-47', 'rifle', '762x39', 8.5, 1, 600, ['auto', 'semi'], 'auto', 0, 30, 2.6, 'mag', 4.0, 0.4, 1.6, 0.6, 45, 100, 1.5, 2400, 1.6, 0.5, 'iron'],
   ['scarh', 'SCAR-H', 'battle', '762x51', 9.5, 1, 550, ['auto', 'semi'], 'auto', 0, 20, 2.6, 'mag', 3.8, 0.3, 1.9, 0.6, 60, 130, 1.5, 2000, 1.6, 1.0, 'steel'],
-  ['r870', 'Remington 870', 'shotgun', '12ga', 3.5, 8, 70, ['semi'], 'pump', 0.75, 6, 0.55, 'single', 6.0, 4.5, 4.0, 1.0, 8, 25, 1.15, 1200, 1.3, 1.0, 'iron'],
-  ['spas12', 'SPAS-12', 'shotgun', '12ga', 3.2, 8, 140, ['semi'], 'semi', 0, 8, 0.5, 'single', 6.5, 5.0, 3.5, 1.0, 8, 25, 1.15, 1200, 1.3, 0.8, 'steel'],
+  ['r870', 'Remington 870', 'shotgun', '12ga', 3.5, 8, 70, ['semi'], 'pump', 0.75, 6, 0.55, 'single', 3.0, 1.0, 4.0, 1.0, 8, 25, 1.15, 1200, 1.3, 1.0, 'iron'],
+  ['spas12', 'SPAS-12', 'shotgun', '12ga', 3.2, 8, 140, ['semi'], 'semi', 0, 8, 0.5, 'single', 3.0, 1.2, 3.5, 1.0, 8, 25, 1.15, 1200, 1.3, 0.8, 'steel'],
   ['m40a3', 'M40A3', 'sniper', '762x51', 28.0, 1, 40, ['semi'], 'bolt', 1.2, 5, 2.6, 'mag', 8.0, 0.0, 5.0, 0.8, 150, 220, 6.0, 1200, 2.5, 1.0, 'steel'],
   ['barrett', 'Barrett M82', 'sniper', '50bmg', 45.0, 1, 60, ['semi'], 'semi', 0, 5, 4.2, 'mag', 12.0, 0.05, 9.0, 1.5, 200, 280, 8.0, 800, 2.0, 0.8, 'steel'],
   ['m249', 'M249 SAW', 'lmg', '556', 6.0, 1, 700, ['auto'], 'auto', 0, 100, 6.0, 'mag', 6.0, 0.9, 1.0, 0.5, 55, 120, 1.4, 3000, 1.4, 0.9, 'steel'],
@@ -142,7 +144,7 @@ for (const g of GUNS) {
         falloffStart: fs0, range, minDamageMult: cat === 'shotgun' ? 0.2 : (cat === 'launcher' ? 1.0 : 0.5),
         adsZoom: zoom, adsTime: c.adsTime, adsMoveSpeedMult: c.adsMove, heldMoveSpeedMult: c.held,
         integralScope: sniper, scopeOverlay: sniper,
-        noiseRadius: NOISE[id] || c.noise, reliability: relia, barrelMm: BARREL_MM[id],
+        noiseRadius: NOISE[id] || c.noise, reliability: relia, barrelMm: BARREL_MM[id], patternInPerYd: PATTERN_IN_PER_YD[id],
         attachmentSlots: c.slots,
         projectile: id === 'rpg7' ? `${D}:rocket` : null,
         sounds: {

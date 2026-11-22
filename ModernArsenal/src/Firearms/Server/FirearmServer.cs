@@ -226,10 +226,13 @@ namespace ModernArsenal.Firearms.Server
             {
                 double ss = 0;
                 foreach (Vec3d d in dirs) { double a = AimMath.AngleDeg(d, mean); ss += a * a; }
-                double rms = Math.Sqrt(ss / dirs.Length), minRms = 0.35 * stats.AdsSpread / Math.Sqrt(2);
+                // the pattern (not the pointing cone) is what spreads the pellets of one shell
+                double patternDeg = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, dirs.Length);
+                double fullDeg = patternDeg > 0 ? patternDeg : stats.AdsSpread;
+                double rms = Math.Sqrt(ss / dirs.Length), minRms = 0.35 * fullDeg / Math.Sqrt(2);
                 if (rms < minRms)
                 {
-                    for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.SampleCone(mean, stats.AdsSpread, sapi.World.Rand);
+                    for (int i = 0; i < dirs.Length; i++) dirs[i] = patternDeg > 0 ? ShotPattern.Sample(mean, patternDeg, sapi.World.Rand) : AimMath.SampleCone(mean, stats.AdsSpread, sapi.World.Rand);
                 }
             }
 

@@ -104,7 +104,11 @@ namespace ModernArsenal.Firearms.Ballistics
             candidates ??= Candidates(world, origin, dir, maxDist, shooterId);
             if (candidates.Length == 0) return null;
             Config.ArsenalConfig cfg = Config.ArsenalConfig.Current;
-            if (cfg.PreciseHits) return PreciseEntityTrace.Trace(world, origin, dir, maxDist, exclude, candidates, cfg.HitForgiveness);
+            if (cfg.PreciseHits)
+            {
+                EntitySelection ps = PreciseEntityTrace.Trace(world, origin, dir, maxDist, exclude, candidates, cfg.HitForgiveness);
+                return ps != null && !Reaches(origin.DistanceTo(HitPoint(ps)), maxDist) ? null : ps;   // belt and braces: never beyond maxDist
+            }
 
             var ray = new Ray(origin.Clone(), new Vec3d(dir.X * maxDist, dir.Y * maxDist, dir.Z * maxDist));
             var tester = new AABBIntersectionTest(world as IWorldIntersectionSupplier);
@@ -130,6 +134,16 @@ namespace ModernArsenal.Firearms.Ballistics
             }
             return best;
         }
+
+        /// <summary>
+        /// THE rule for bodies behind blocks: an entity hit counts only when it is strictly in front of the first blocking block
+        /// (<paramref name="maxDist"/> = that block hit distance, or the segment length when nothing blocks). Penetrating a block is the
+        /// caller's decision: after it passes the block it traces again from the exit with the next maxDist.
+        /// </summary>
+        public static bool Reaches(double hitDist, double maxDist) => hitDist <= maxDist + 0.02;
+
+        /// <summary>Max entity distance along a ray for a block trace result: the first block hit, else <paramref name="openLen"/>.</summary>
+        public static double EntityReach(BlockTraceResult bt, double openLen) => bt?.BlockSel != null ? System.Math.Min(bt.Distance, openLen) : openLen;
 
         /// <summary>World position of an entity hit (esel.HitPosition is relative to entity.Pos, using InternalY like the ray does).</summary>
         public static Vec3d HitPoint(EntitySelection esel)

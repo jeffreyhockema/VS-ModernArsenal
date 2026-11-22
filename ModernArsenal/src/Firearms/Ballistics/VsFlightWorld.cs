@@ -43,14 +43,12 @@ namespace ModernArsenal.Firearms.Ballistics
         public bool Trace(FlightPellet p, Vec3d a, Vec3d dir, double len, FlightHit hit)
         {
             BlockTraceResult bt = ShotTracer.TraceBlocks(world, a, dir, len, glassRule);
-            double blockDist = bt.BlockSel != null ? bt.Distance : len;
+            double blockDist = ShotTracer.EntityReach(bt, len);
             EntitySelection es = null;
             if (TraceEntities && candidates.Length > 0)
                 es = ShotTracer.TraceEntity(world, a, dir, blockDist, shooterId, p.HitEntities, candidates);
 
             double stop = len;
-            // TraceEntity tests the selection boxes along the whole line: keep only a body in front of the block (and on this chord)
-            if (es != null && a.DistanceTo(ShotTracer.HitPoint(es)) > blockDist + 0.05) es = null;
             if (es != null)
             {
                 Vec3d hp = ShotTracer.HitPoint(es);

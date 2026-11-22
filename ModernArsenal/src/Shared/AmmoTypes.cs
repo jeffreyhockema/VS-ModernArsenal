@@ -23,6 +23,8 @@ namespace ModernArsenal.Shared
         public float ArmouredMult = 1f;
         public float RangeMult = 1f;
         public float SpreadMult = 1f;
+        /// <summary>Shotgun pattern width multiplier (#4 buck 1.15, wider than 00).</summary>
+        public float PatternMult = 1f;
         /// <summary>0 = keep the value of the stats.</summary>
         public float MinDamageMult = 0f;
         /// <summary>0 = the gun's own pellet count; 1 = slug.</summary>
@@ -65,6 +67,7 @@ namespace ModernArsenal.Shared
             p.ArmouredMult = Math.Max(0f, j["armouredMult"].AsFloat(1f));
             p.RangeMult = Math.Max(0.05f, j["rangeMult"].AsFloat(1f));
             p.SpreadMult = Math.Max(0f, j["spreadMult"].AsFloat(1f));
+            p.PatternMult = Math.Max(0f, j["patternMult"].AsFloat(1f));
             p.MinDamageMult = Math.Max(0f, j["minDamageMult"].AsFloat(0f));
             p.Pellets = Math.Max(0, j["pellets"].AsInt(0));
             p.Penetrates = j["penetrates"].AsBool(true);

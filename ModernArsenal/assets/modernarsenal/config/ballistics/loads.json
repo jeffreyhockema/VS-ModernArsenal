@@ -25,6 +25,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 3.7,
 			"source": "Federal American Eagle AE9AP 124 gr FMJ: 1150 fps from a 4 in test barrel, BC 0.15 G1, 977 fps at 100 yd (Federal LE product page, le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=93). Powder: Nosler Reloading Guide 9mm Luger 124 gr, Titegroup 3.2-4.2 gr (3.7 gr = mid, 980 fps from a 4 in barrel) [verified online]"
 		},
@@ -46,6 +47,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 3.7,
 			"source": "Speer LE Gold Dot 9mm Luger 124 gr GDHP (53618): 1150 fps from a 4 in test barrel, BC 0.134 G1, 963 fps at 100 yd (Speer LE product page, le.vistaoutdoor.com/ammunition/speer/handgun/details.aspx?id=53618). Powder: Nosler Reloading Guide 9mm 124 gr JHP, Titegroup 3.7 gr mid-range [verified online]"
 		},
@@ -67,6 +69,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 4,
 			"source": "Russian 7N21 9x19mm armour-piercing: bullet 5.2 g (80.2 gr), 460 m/s, 561 J (Wikipedia 9x19mm Parabellum, specification table; the earlier 410 m/s belonged to the 9x21mm 7N29). Test barrel is not published (4 in reference assumed). No BC is published: 0.14 G1 is an estimate. Factory-only load, no handloading data exists [estimate / stand-in]"
 		},
@@ -88,6 +91,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 3.8,
 			"source": "Federal American Eagle 9mm 147 gr FMJ subsonic: 1000 fps from a 4 in barrel (retail listings of the Federal spec); G1 0.157 for a 147 gr FMJ (retail listing; Nosler lists 0.156 for its 147 gr JHP). Powder: Nosler Reloading Guide 9mm 147 gr, Power Pistol 3.3-4.3 gr (3.8 gr = mid, 856 fps from 4 in; the factory 1000 fps is reached with other powders and bullets) [verified online]"
 		},
@@ -109,6 +113,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 4.2,
 			"source": "Federal American Eagle AE45A 230 gr FMJ: 890 fps from a 5 in test barrel, BC 0.19 G1, 824 fps at 100 yd (Federal LE product page, le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=88). Powder: Nosler Reloading Guide .45 Auto 230 gr FMJ, Titegroup 3.7-4.7 gr (4.2 gr = mid; Nosler lists BC 0.175 for the bullet) [verified online]"
 		},
@@ -130,6 +135,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 4.2,
 			"source": "Federal Tactical HST 230 gr JHP (P45HST2): 890 fps from a 5 in test barrel, BC 0.19 G1, 824 fps at 100 yd (Federal LE product page, le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=574). Powder: Nosler .45 Auto 230 gr, Titegroup 4.2 gr mid-range [verified online]"
 		},
@@ -151,6 +157,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 7.2,
 			"source": "Buffalo Bore .45 ACP +P 230 gr FMJ-FN: 950 fps nominal from a 5 in barrel (Buffalo Bore chronographs 981 fps from a 5 in Gold Cup); Federal HST +P 230 gr is also 950 fps from 5 in (le.vistaoutdoor.com id=573). BC: Federal 0.19 G1 for the 230 gr ball class (Buffalo Bore publishes none). Powder: Sierra Reloading Manual 6th ed., .45 Auto +P 230 gr, Power Pistol 7.2 gr = 950 fps from 5 in (a +P maximum load). SAAMI +P limit 23,000 psi vs 21,000 psi [verified online]"
 		},
@@ -172,6 +179,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 34,
 			"source": "Underwood .50 AE 300 gr FMJ flat nose: 1580 fps, 1663 ft-lb (maker rating via retailers; barrel not stated, 6 in assumed). BC 0.157 G1: Speer 300 gr TMJ-FN (Speer part 4490, reloadingdata.speer.com). Powder: Speer .50 Action Express data, 300 gr TMJ-FN, H110 / Winchester 296 33.5-34.5 gr (start 1466-1482, max 1482-1566 fps) [verified online]"
 		},
@@ -193,6 +201,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 34,
 			"source": "Hornady Custom .50 AE 300 gr XTP: 1475 fps from a 6 in test barrel, 1251 fps at 50 yd, 1092 fps at 100 yd (hornady.com product page); G1 BC 0.120 (Hornady spec as listed by retailers, consistent with the 50 and 100 yd velocities). Powder: Speer .50 AE 300 gr data, H110 / W296 34.0 gr mid-range [verified online]"
 		},
@@ -214,6 +223,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 33,
 			"source": "No real .50 AE armour-piercing load exists (nobody sells one). Stand-in: the Underwood / Speer 300 gr FMJ-FN with a hardened steel core, loaded about 230 fps slower for the same pressure; BC from the Speer 300 gr TMJ-FN (0.157), powder from the same Speer data (33.0 gr, near the start charge). Closest real product: Underwood 300 gr FMJ-FN [estimate / stand-in]"
 		},
@@ -235,6 +245,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 24,
 			"source": "M855 / SS109: 62 gr, 3,020 fps at 78 ft from a 20 in barrel (public reference data; TM 43-0001-27 lists M855 ball). G1 0.344 reproduces the published Winchester M855 velocities (2,529 fps at 200 yd, 2,285 at 300 yd) within 1 %; the G7 0.151 quoted elsewhere under-predicts retention with the G7 table. Powder: Nosler Reloading Guide .223 Rem 60 gr, H335 23.0-25.0 gr (24.0 gr mid, 3,008 fps from a 24 in barrel); no 62 gr sheet is published by Nosler [verified online]"
 		},
@@ -256,6 +267,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 24,
 			"source": "M193: 55 gr, about 3,165 fps at 78 ft from a 20 in barrel, G1 0.243 (AR15.com ammo oracle / military spec; TM 43-0001-27). Powder: Nosler Reloading Guide .223 Rem 55 gr, H335 23.0-25.0 gr (24.0 gr mid, 3,030 fps from a 24 in barrel) [verified online]"
 		},
@@ -277,6 +289,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 23,
 			"source": "Federal Gold Medal Match GM223M3 (Sierra MatchKing 77 gr BTHP, the Mk 262 bullet): 2,720 fps from a 24 in test barrel, 2,481 fps at 100 yd, G1 0.372, G7 0.188 (Federal LE page le.vistaoutdoor.com id=147; Sierra lists G7 0.182). Velocity is taken to the 20 in reference barrel with 0.30 m/s per mm (798 m/s). Powder: Nosler Reloading Guide .223 Rem 77 gr HPBT, Varget 22.0-24.0 gr (23.0 gr mid, 2,553 fps from a 20 in barrel) [verified online]"
 		},
@@ -298,6 +311,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 24,
 			"source": "Federal Tactical TRU T223E (Sierra GameKing 55 gr BTHP): 3,220 fps from a 24 in test barrel, 2,829 fps at 100 yd, 2,138 at 300 yd, BC 0.25 G1 (Federal LE page le.vistaoutdoor.com id=681). Velocity is taken to the 20 in reference barrel with 0.30 m/s per mm (951 m/s). Powder: Nosler .223 Rem 55 gr, H335 24.0 gr mid-range [verified online]"
 		},
@@ -319,6 +333,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 26,
 			"source": "M995 5.56 mm AP: bullet 3.4 g (52 gr), tungsten core, V0 1030 m/s, 12 mm RHA at 100 m (Nammo product page); G1 0.260 and V0m 1030 +/- 12 m/s to MIL-PRF-71208 (Yugoimport datasheet). Test barrel not stated (20 in reference assumed). Factory-only load, no handloading data [verified online]"
 		},
@@ -339,7 +354,8 @@
 			"pelletDiameterMm": 0,
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
-			"tracer": false,
+			"tracer": true,
+			"tracerColor": "red",
 			"powderGr": 24,
 			"source": "No incendiary 5.56x45mm exists in NATO or commercial catalogues (searched Nammo, BAE, Hornady, Arsenal: only tracers and the Mk 255 frangible). Closest real product: the M856 / M856A1 tracer (63.7 gr, about 2,900 fps), whose burning tracer composition ignites tinder as a side effect. Stand-in keeps the M193 ballistics and a red-tip incendiary core. Powder as M193 (Nosler 55 gr, H335 24.0 gr) [estimate / stand-in]"
 		},
@@ -361,6 +377,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 26,
 			"source": "Soviet M43 57-N-231 ball: 7.97 +/- 0.10 g (123 gr) bullet, 715 +/- 10 m/s at 24 m from a 600 mm proof barrel (Yugoimport M43 datasheet); Russian references list 710 to 725 m/s from the 415 mm AK barrel, 710 m/s used. No BC is published for the M43; 0.286 G1 is the S&B 124 gr FMJ value (Federal AE 124 gr: 0.298). Steel case, Berdan primer [verified online]"
 		},
@@ -382,6 +399,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 24.5,
 			"source": "Sellier & Bellot SB76239A 7.62x39 FMJ 124 gr (labelled; weighed 123 gr): 2,421 fps muzzle, 2,127 at 100 yd, 1,854 at 200 yd from a 20 in test barrel, G1 0.286, G7 0.143 (S&B US product sheet; Federal AE 124 gr is 2,350 fps and 0.298). Velocity is taken to the 415 mm reference barrel with 0.26 m/s per mm (714 m/s). Powder: Nosler Reloading Guide 7.62x39 123 gr, H4198 23.5-25.5 gr (24.5 gr mid, 2,334 fps from a 22 in barrel); H335 is not tabulated by Nosler [verified online]"
 		},
@@ -403,6 +421,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 24.5,
 			"source": "Federal Fusion 7.62x39 123 gr soft point (F76239FS1): 2,350 fps, G1 0.297 (retailers quoting Federal; Hornady BLACK 123 gr SST 2,350 fps from 20 in, G1 0.295). Velocity is taken from the 20 in test barrel to the 415 mm reference with 0.26 m/s per mm (692 m/s). Powder: Nosler Reloading Guide 7.62x39 123 gr, H4198 24.5 gr mid-range [verified online]"
 		},
@@ -424,12 +443,13 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 26,
 			"source": "Russian 7.62x39 BP armour-piercing, hardened steel core, 7.9 g (122 gr), longer bullet than the PS ball; muzzle velocity about the ball load (about 710 m/s). No manufacturer datasheet with a BC or test barrel was found (only the Arsenal Bulgaria API sheet below), so BC 0.28 G1 is an estimate. Steel case [estimate / stand-in]"
 		},
 		"ammo-762x39-inc": {
 			"caliber": "762x39",
-			"name": "122 gr API (BZ)",
+			"name": "122 gr API-T (BZT)",
 			"bulletGr": 122,
 			"diameterMm": 7.92,
 			"bc": 0.27,
@@ -444,9 +464,10 @@
 			"pelletDiameterMm": 0,
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
-			"tracer": false,
+			"tracer": true,
+			"tracerColor": "green",
 			"powderGr": 26,
-			"source": "Arsenal Bulgaria 7.62x39 API (bimetal jacket, steel core, incendiary): 112 to 122 gr, 725 to 740 m/s (Arsenal spec sheet via search snippet; the page itself refused automated access); 122 gr and the 710 m/s AK-barrel velocity used. No BC is published: 0.27 G1 is an estimate. Steel case [estimate / stand-in]"
+			"source": "BZT is the tracer-fitted version of the Russian BZ API bullet (Russian tracers burn green; US ones red). No separate BZT datasheet was found, so the Arsenal Bulgaria 7.62x39 API figures (bimetal jacket, steel core, incendiary): 112 to 122 gr, 725 to 740 m/s (Arsenal spec sheet via search snippet; the page itself refused automated access); 122 gr and the 710 m/s AK-barrel velocity used. No BC is published: 0.27 G1 is an estimate. Steel case [estimate / stand-in]"
 		},
 		"ammo-762x51": {
 			"caliber": "762x51",
@@ -466,6 +487,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 44.5,
 			"source": "M80 ball: 147 gr (Nammo 146 gr, V>810 m/s), 2,750 fps from a 24 in barrel at 78 ft (TM 43-0001-27); Magtech M80 147 gr 2,740 fps from 22 in. G1 0.398 (Magtech M80 listing); published values range 0.398 to 0.421 (JBM, Winchester Q3130) and Federal lists 0.463 for its 149 gr XM80CS, which is high. Powder: Nosler Reloading Guide .308 Win 150 gr, Varget 42.5-46.5 gr (44.5 gr mid, 2,777 fps from a 24 in barrel) [verified online]"
 		},
@@ -487,6 +509,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 41.5,
 			"source": "M118LR = Sierra 175 gr MatchKing HPBT; Sierra trajectory chart at 2600 fps lists G1 0.485-0.505, G7 0.250 (retail listing). Powder: Nosler Reloading Guide .308 Win 175 gr HPBT, Varget 41.5-43.5 gr (41.5 gr = 2,475 fps, 43.5 max 2,599 fps, 24 in barrel) [verified online]"
 		},
@@ -508,6 +531,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 44,
 			"source": "Federal Gold Medal Match GM308M (Sierra MatchKing 168 gr BTHP): 2,650 fps from a 24 in test barrel, 2,460 / 2,277 / 2,103 / 1,936 / 1,778 fps at 100 to 500 yd (Federal LE page le.vistaoutdoor.com id=150); G1 0.462, G7 0.224 (retail listing of the Federal data; Sierra lists G7 0.218). Powder: Nosler Reloading Guide .308 Win 165/168 gr, Varget 42.0-46.0 gr (44.0 gr mid, 2,747 fps from a 24 in barrel) [verified online]"
 		},
@@ -529,6 +553,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 45,
 			"source": "M993 7.62 mm AP: bullet 8.3 g (128 gr), 930 m/s, 18 mm RHA at 100 m (Nammo product page); Yugoimport M993 datasheet: 8.20 g (126.6 gr), 910 +/- 10 m/s at 24 m, G1 0.419 to MIL-PRF-32317. Test barrel not stated (24 in reference assumed). Factory-only load, no handloading data [verified online]"
 		},
@@ -549,7 +574,8 @@
 			"pelletDiameterMm": 0,
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
-			"tracer": false,
+			"tracer": true,
+			"tracerColor": "red",
 			"powderGr": 44.5,
 			"source": "No current NATO 7.62x51 incendiary is standard issue (historical: the US M1 / M23 incendiary and Soviet-pattern API are not in current catalogues); closest real product is the M62 tracer, whose tracer composition has a secondary incendiary effect. Stand-in keeps the M80 ballistics (G1 0.398) with an incendiary core; powder as M80 (Nosler 150 gr, Varget 44.5 gr) [estimate / stand-in]"
 		},
@@ -571,6 +597,7 @@
 			"pelletBc": 0.038,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 36,
 			"source": "Federal Power-Shok F127 00 Buck, 2 3/4 in, 9 pellets of 00 (.33 in = 8.38 mm), 1325 fps (Federal LE page le.vistaoutdoor.com/ammunition/federal/buckshot/details.aspx?id=1012; the test barrel is not published, 30 in assumed). Pellet mass 54 gr = a .33 in soft-lead sphere (retailers quote 1 3/16 oz for the whole load, which does not fit nine .33 in pellets). Pellet BC DERIVED, no published value exists: smooth-sphere drag (Hoerner / Bailey and Hiatt) integrated at 1325 fps, fitted to a G1 BC over 0 to 45 m gives form factor 1.85 (see PELLET_FORM). Powder: Alliant Reloaders Guide, 12 ga 3 in Federal 00 buckshot, 1,275 fps, Blue Dot 35.5-37.0 gr (36 gr) [verified online]"
 		},
@@ -592,6 +619,7 @@
 			"pelletBc": 0.027,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 29.5,
 			"source": "Federal Power-Shok F127 4B #4 Buck, 2 3/4 in, 27 pellets of #4 buck (.24 in = 6.1 mm), 1325 fps, 1 1/4 oz = 547 gr (20.3 gr per pellet; retailers quoting Federal). Pellet BC DERIVED from smooth-sphere drag, form factor 1.85 (see PELLET_FORM). Powder: Alliant Reloaders Guide, 12 ga Rem 97 unibody, 33 #4 buckshot, 1,250 fps, Unique 29.5 gr [verified online]"
 		},
@@ -613,6 +641,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 36,
 			"source": "Federal Power-Shok rifled slug F127 RS, 2 3/4 in, 1 oz (438 gr): 1,610 fps from a 30 in test barrel, 1,467 / 1,340 / 1,229 / 1,139 fps at 25 to 100 yd, G1 BC 0.11 (Federal LE page le.vistaoutdoor.com/ammunition/federal/slug/details.aspx?id=126). Powder: Alliant Reloaders Guide, 12 ga 2 3/4 in 1 oz Lee slug, Herco 36.0 gr = 1,587 fps (Winchester AA hull) [verified online]"
 		},
@@ -633,7 +662,8 @@
 			"pelletDiameterMm": 6.1,
 			"pelletBc": 0.028,
 			"pelletDragModel": "G1",
-			"tracer": false,
+			"tracer": true,
+			"tracerColor": "fire",
 			"powderGr": 20,
 			"source": "Dragon's breath is a magnesium / zirconium-based pyrotechnic payload in a 12 gauge shell. Closest real products: Holey S Ranch Dragon Breath and Steinel Ammunition dragon's breath; neither publishes velocity, payload weight or pellet count (checked: product pages say 'muzzle velocity not provided' / no specs), and no hand-load data exists. Modelled as 12 light #4-size pellets at about 1250 fps; remains an estimate because no published figure exists [estimate / stand-in]"
 		},
@@ -655,6 +685,7 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 236,
 			"source": "Lake City M33 ball, 660-661 gr, 2,910 fps nominal from the 45 in M2HB barrel; Barrett lists 661 gr at 2,750 fps from 29 in (consistent with 0.12 m/s per mm). BC: Federal XM33C 660 gr, G7 0.350 / G1 0.707 (retail listing of the Federal data; forum values 0.65 to 0.68 G1); the G7 value is used because the boat-tail G1 figures are inflated. Powder: Hodgdon data for a 655 gr FMJ, H50BMG 224-248 gr (236 gr mid), as tabulated by xxlreloading.com [verified online]"
 		},
@@ -676,17 +707,18 @@
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
 			"tracer": false,
+			"tracerColor": "",
 			"powderGr": 236,
 			"source": "M2 AP: 706.7 gr (45.8 g), 2,810 fps (856 m/s) from a 45 in barrel (US military reference data). No BC is published; DERIVED from the M33 G7 0.350 by sectional density (706.7 / 661 same bullet family, form factor 1.037 -> G7 0.374). Powder: same Hodgdon 655 gr FMJ data (236 gr), the 707 gr AP is loaded to the same pressure at a slightly lower velocity [verified online]"
 		},
 		"ammo-50bmg-inc": {
 			"caliber": "50bmg",
-			"name": "647 gr M8 API",
-			"bulletGr": 647,
+			"name": "619 gr M20 APIT",
+			"bulletGr": 619,
 			"diameterMm": 12.98,
-			"bc": 0.342,
+			"bc": 0.328,
 			"dragModel": "G7",
-			"refVelocity": 903,
+			"refVelocity": 893.1,
 			"refBarrelMm": 1143,
 			"velPerMm": 0.12,
 			"construction": "apinc",
@@ -696,9 +728,10 @@
 			"pelletDiameterMm": 0,
 			"pelletBc": 0,
 			"pelletDragModel": "G1",
-			"tracer": false,
+			"tracer": true,
+			"tracerColor": "red",
 			"powderGr": 236,
-			"source": "M8 armour-piercing incendiary: 647 gr (Lake City M8; Nammo 12.7x99 API 42 g = 648 gr), V24 903 m/s (Nammo product page); the US acceptance spec is 887 +/- 9 m/s. No BC is published; DERIVED from the M33 G7 0.350 by sectional density (647 / 661 -> G7 0.342). Powder: Hodgdon 655 gr FMJ data, H50BMG 236 gr [verified online]"
+			"source": "M20 armour-piercing incendiary tracer (APIT), a real tracer (red): Lake City M20, 619 gr, about 2,930 fps (retail listing of the Lake City data, kirammo.com); Nammo 12.7x99 API-T datasheet: 40 g (617 gr), 903 m/s. No BC is published; DERIVED from the M33 G7 0.350 by sectional density (619 / 661 -> G7 0.328). Powder: Hodgdon 655 gr FMJ data, H50BMG 236 gr [verified online]"
 		}
 	},
 	"calibers": {
