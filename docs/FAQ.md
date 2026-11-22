@@ -44,6 +44,12 @@ Yes. Put gun ids in `DisabledGuns` (for example `["barrett", "rpg7"]`) in `ModCo
 **My shot went straight through a creature / did not count as a headshot. Why?**
 Since 0.5 a bullet has to strike the creature's model (`PreciseHits`, on by default), not just its hitbox, which in vanilla is an upright, unrotated box that can be much bigger than the body (the polar bear's is 2.9 blocks tall). A round over a bear's back, between legs or beside a thin target flies on and can hit what is behind. Headshots count where the model's head is, not in the top of the box. Rounds that pass within `HitForgiveness` (0.08 blocks) of the model still hit. Server admins can switch back to the old hitbox rules with `/arsenal config PreciseHits false`, and `/arsenal hittest` compares both on the creature you look at. Creatures of other mods work too; ones whose model cannot be used keep their hitbox.
 
+**Why do my shots land low at long range?**
+Bullets are simulated with real muzzle velocity, drag and gravity (1 block = 1 m). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m: beyond that the bullet drops. ACOGs and scopes can be zeroed from 100 to 600 m (the Barrett to 1000 m) with PageUp / PageDown while you hold the gun; the zero shows next to the ammo counter while you aim. Far shots also take time to arrive (about 0.4 s to 300 m with the M40A3), so lead moving targets. Servers that prefer instant shots set `BallisticsMode` to `"hitscan"`.
+
+**Do bullets go through walls?**
+Through soft ones, depending on the energy left: rifles go through a plank wall or a glass pane, a 9 mm through glass but rarely through a whole plank block, a .50 BMG through several wooden blocks; nothing goes through stone, brick or metal. Bodies too: rifles can pass through one target into the next, hollow points never do. Shallow hits on stone and metal ricochet.
+
 **Do explosions break blocks?**
 Yes, by material (default `ExplosionBlockDamage: "material"`): soil, gravel, sand, snow, wood, leaves and glass break and fly apart, brick only at the core of an RPG blast, stone, ore and metal never. Containers, reinforced blocks and land claims the shooter cannot build in are always safe. Set `ExplosionBlockDamage` to `off` to disable, or `all` for the vanilla rock blast.
 

@@ -88,6 +88,7 @@ function run() {
       hk(KEY.mode), ': switch fire mode (auto, burst, semi).' + BR +
       hk(KEY.ammo), ': select the next ammo type (applies on the next reload).' + BR +
       hk(KEY.inspect), ': inspect the weapon.' + BR +
+      hk('modernarsenal-zeroup'), ' / ', hk('modernarsenal-zerodown'), ': zero an ACOG or a scope (100 to 600 m; the Barrett to 1000 m). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m.' + BR +
       hk(KEY.menu), ': the creative test menu (only where the server allows it).' + BR +
       hk('sneak'), ' + ', hk('rightmouse'), ': use a block or entity while holding a gun.' + BR +
       hk('sneak'), ' + ', hk('ctrl'), ' + ', hk('rightmouse'), ': lean the gun against a wall or put it on the floor.' + BR +
@@ -174,6 +175,7 @@ function run() {
     P('<strong>/arsenal status</strong> (any player) shows the version and the key settings; <strong>/arsenal config [key] [value]</strong> shows or changes one option and saves it; <strong>/arsenal loottest [count] [type]</strong> breaks real loot vessels and reports the rusted loot. The last two need the controlserver privilege.') +
     H('The options most servers touch') +
     P('GlobalDamageMult and PlayerDamageMult scale damage; HeadshotMult and EnableHeadshots the headshot bonus; PreciseHits (bullets must strike the creature model, headshots on its head) and HitForgiveness (how near a miss still hits, 0.08 blocks); EnableJamming and EnableDurability the wear system; NoiseAttractsMobs and NoiseRadiusMult how gunshots alert creatures; RecoilMult, SpreadMult and ReloadTimeMult handling; ExplosionBlockDamage (off, material or all), ExplosionProtectContainers, ExplosionBlockDropChance, ExplosionMaxBlocks and BulletsBreakGlass block damage; EnableAmmoTypes the special rounds; CasingRecovery (inventory, ground or off) and CasingRecoveryChance the spent cases for handloading; DisabledGuns removes guns by id (for example barrett or rpg7); RustedGunLoot and RustedGunLootMult the ruin loot; GunOverrides per-gun stats; TestMenuMode who may open the creative test menu (Off, Creative or Always); and the Gore block for the damage visuals.') +
+    P('BallisticsMode: <strong>realistic</strong> (default) simulates every bullet with its real muzzle velocity, drop, drag and time of flight, energy-based damage, penetration through soft blocks and ricochets off stone and metal; <strong>hitscan</strong> restores the old instant shots. BallisticWind (default on) lets the world wind drift bullets at long range.') +
     H('PvP tip') +
     P('Players have 15 HP, so snipers, close-range shotguns, the RPG and frag grenades kill in one hit by default. Try PlayerDamageMult 0.5 and a PlayerHeadshotMult below 1, or disable the guns you do not want.') +
     P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.'));

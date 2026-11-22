@@ -90,11 +90,11 @@ namespace ModernArsenal.Admin
             string ver = sapi.ModLoader.GetMod(ArsenalIds.ModId)?.Info?.Version ?? "?";
             string on(bool b) => b ? "on" : "off";
             return string.Format(CultureInfo.InvariantCulture,
-                "Modern Arsenal {0}: {1} guns ({2} disabled{3}), ammo types {4}, jamming {5}, durability {6}, damage x{7} (players x{8}), noise x{9}, explosion block damage {10}, rusted loot {11} (x{12}), gore {13}, test menu {14}",
+                "Modern Arsenal {0}: {1} guns ({2} disabled{3}), ammo types {4}, jamming {5}, durability {6}, damage x{7} (players x{8}), noise x{9}, explosion block damage {10}, rusted loot {11} (x{12}), gore {13}, test menu {14}, ballistics {15}",
                 ver, total, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : "", on(c.EnableAmmoTypes), on(c.EnableJamming), on(c.EnableDurability),
                 N(c.GlobalDamageMult), N(c.PlayerDamageMult), c.NoiseAttractsMobs ? N(c.NoiseRadiusMult) : "off", c.ExplosionBlockDamage,
                 on(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult), c.Gore != null && c.Gore.GoreEnabled ? "on (max level " + c.Gore.MaxGoreLevel + ")" : "off",
-                TestMenuGate.Normalize(c.TestMenuMode));
+                TestMenuGate.Normalize(c.TestMenuMode), c.BallisticsMode + (c.RealisticBallistics ? " (wind " + on(c.BallisticWind) + ")" : ""));
         }
 
         private static string Status(ICoreServerAPI sapi)
@@ -109,6 +109,7 @@ namespace ModernArsenal.Admin
             sb.AppendLine(L("admin-status-hits", OnOff(c.PreciseHits), N(c.HitForgiveness)));
             sb.AppendLine(L("admin-status-gameplay", OnOff(c.EnableJamming), OnOff(c.EnableDurability), N(c.DurabilityMult), OnOff(c.NoiseAttractsMobs), N(c.NoiseRadiusMult), OnOff(c.EnableAmmoTypes)));
             sb.AppendLine(L("admin-status-handloading", L("admin-casing-mode-" + CasingRules.NormalizeMode(c.CasingRecovery)), Math.Round(c.CasingRecoveryChance * 100f).ToString(CultureInfo.InvariantCulture) + " %"));
+            sb.AppendLine(L("admin-status-ballistics", c.BallisticsMode, OnOff(c.BallisticWind), Firearms.Server.ServerBallistics.InFlight));
             sb.AppendLine(L("admin-status-world", c.ExplosionBlockDamage, N(c.ExplosionDamageMult), OnOff(c.BulletsBreakGlass), OnOff(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult)));
 
             int gibs = GibRegistry.Current?.Count ?? 0;
@@ -223,6 +224,13 @@ namespace ModernArsenal.Admin
                         string mode = CasingRules.ParseMode(text);
                         if (mode == null) return L("admin-config-err-casingmode");
                         result = new JValue(mode);
+                        return null;
+                    }
+                    if (name == nameof(ArsenalConfig.BallisticsMode))
+                    {
+                        string bm = BallisticsModes.Parse(text);
+                        if (bm == null) return L("admin-config-err-ballistics");
+                        result = new JValue(bm);
                         return null;
                     }
                     if (name == nameof(ArsenalConfig.TestMenuMode))

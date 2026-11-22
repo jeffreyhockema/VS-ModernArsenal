@@ -138,6 +138,9 @@ namespace ModernArsenal.Firearms.Client
             Fx = new FirearmEffects(capi) { MuzzleLightEnabled = vmCfg.MuzzleLight };
             Fx.OwnGunHidden = () => HideHeldGun && capi.World?.Player?.CameraMode == EnumCameraMode.FirstPerson;
             Mounts = new MountPoints(capi);
+            Ballistic = new ClientBallistics(capi, Fx);   // simulated bullets (realistic mode)
+            channel.SetMessageHandler<ShotResultPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => Ballistic.OnResult(pkt)));
+            RegisterZeroKeys();
             overlay = new OverlayRenderer(capi);
 
             capi.Input.RegisterHotKey(HotkeyReload, Lang.Get("modernarsenal:hotkey-reload"), GlKeys.R, HotkeyType.CharacterControls);
@@ -190,6 +193,7 @@ namespace ModernArsenal.Firearms.Client
             if (hudTickId != 0) capi.Event.UnregisterGameTickListener(hudTickId);
             if (laserTickId != 0) capi.Event.UnregisterGameTickListener(laserTickId);
             overlay.Dispose();
+            Ballistic.Dispose();
             Fx.Dispose();
             hud?.TryClose();
             hud?.Dispose();
@@ -638,12 +642,16 @@ namespace ModernArsenal.Firearms.Client
             // the ammo type decides pellets / spread / range: refresh at once when the loaded type changed since the last 250 ms refresh
             if (!props.HasProjectile && stats.Ammo.Type != GunStackUtil.EffectiveType(stack)) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
             float spread = CurrentSpread();
-            int pellets = props.HasProjectile ? 1 : Math.Max(1, stats.Pellets);
+            // realistic ballistics (FirearmClient.Ballistics.cs): the bore starts below the sight line and is tilted up by the zero
+            ShotBallistics ballistic = props.HasProjectile ? null : ShotBallistics.For(props, stats);
+            Vec3d aim = fwd, shotOrigin = eye;
+            if (ballistic != null) BallisticAim(ballistic, eye, fwd, out shotOrigin, out aim);
+            int pellets = props.HasProjectile ? 1 : (ballistic?.Pellets ?? Math.Max(1, stats.Pellets));
             var dirs = new Vec3d[pellets];
             var raw = new float[pellets * 3];
             for (int i = 0; i < pellets; i++)
             {
-                dirs[i] = AimMath.SampleCone(fwd, spread, rand);
+                dirs[i] = AimMath.SampleCone(aim, spread, rand);
                 raw[i * 3] = (float)dirs[i].X;
                 raw[i * 3 + 1] = (float)dirs[i].Y;
                 raw[i * 3 + 2] = (float)dirs[i].Z;
@@ -654,7 +662,7 @@ namespace ModernArsenal.Firearms.Client
             channel.SendPacket(new FirePacket
             {
                 Seq = seq,
-                OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z,
+                OriginX = shotOrigin.X, OriginY = shotOrigin.Y, OriginZ = shotOrigin.Z,
                 Dirs = raw,
                 Ads = Ads.T > 0.5f,
                 HotbarSlot = slotNum,
@@ -671,6 +679,10 @@ namespace ModernArsenal.Firearms.Client
             {
                 Fx.Backblast(eye.AddCopy(-fwd.X * 0.9, -fwd.Y * 0.9 - 0.2, -fwd.Z * 0.9), fwd);
                 (capi.World as IClientWorldAccessor)?.AddCameraShake(0.25f);
+            }
+            else if (ballistic != null)
+            {
+                StartBallistic(ballistic, ent, seq, shotOrigin, raw, muzzle);
             }
             else
             {
@@ -696,7 +708,7 @@ namespace ModernArsenal.Firearms.Client
 
             // ---------------- sound, casing, cycle
             string snd = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
-            float range = stats.Suppressed ? FirearmProps.SuppressedSoundRange : props.SoundRange;
+            float range = Server.FirearmServer.SoundRangeOf(props, stats, ballistic);
             SoundUtil.PlayAt(capi.World, snd, eye.X, eye.Y, eye.Z, null, range, 1f);
 
             if (props.NeedsCycle)
@@ -1027,7 +1039,12 @@ namespace ModernArsenal.Firearms.Client
                 return;
             }
 
-            int n = Math.Min(p.Ends?.Length / 3 ?? 0, p.HitTypes?.Length ?? 0);
+            if (p.Ballistic)
+            {
+                // realistic mode: simulate the flight here (tracer, impacts, crack); the casing below still flies
+                Ballistic.StartRemote(p, muzzle, CaliberProfileTable.Current.For(fp.Caliber, null).Class);
+            }
+            int n = p.Ballistic ? 0 : Math.Min(p.Ends?.Length / 3 ?? 0, p.HitTypes?.Length ?? 0);
             for (int i = 0; i < n; i++)
             {
                 var end = new Vec3d(origin.X + p.Ends[i * 3], origin.Y + p.Ends[i * 3 + 1], origin.Z + p.Ends[i * 3 + 2]);
@@ -1112,6 +1129,7 @@ namespace ModernArsenal.Firearms.Client
             if (reloading && reloadNextMs > reloadStartMs && reloadStartMs > 0) progress = GameMath.Clamp((float)(now - reloadStartMs) / (reloadNextMs - reloadStartMs), 0f, 1f);
             else if (unjamming) progress = GameMath.Clamp(1f - (float)(unjamTimeoutMs - 2000 - now) / Server.FirearmServer.UnjamMs, 0f, 1f);
             hud.Set(loaded + " / " + reserveText, mode, status, typeText);
+            hud.SetZero(ZeroHudText());
             if (full) hud.SetCues(0, 0, TintWhite);
             else
             {

@@ -9,7 +9,7 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 ## Features
 
 - **14 firearms in 9 calibers**: pistols (M1911, M9, Desert Eagle), SMGs (MP5, UMP45), rifles (M4A1, AK-47, SCAR-H), shotguns (Remington 870, SPAS-12), snipers (M40A3, Barrett M82), a light machine gun (M249) and a rocket launcher (RPG-7).
-- **Real ballistics**: hitscan with damage falloff, headshots, shotgun pellets, penetration for the .50 BMG, recoil, hip-fire bloom, aim down sights with per-gun zoom and scope overlays on the sniper rifles. Bullets pass through grass and water and can break glass.
+- **Real ballistics**: every bullet and buckshot pellet is simulated with its real muzzle velocity (from the gun's barrel length), gravity and G1/G7 drag, so it drops, slows and takes time to arrive: lead your targets at range, zero your ACOG or scope (PageUp / PageDown). Damage follows the energy the bullet still carries. Rifles punch through plank walls and glass, a .50 BMG through several wooden blocks, nothing through stone; shallow hits on stone and metal ricochet with sparks and a whine. Supersonic near misses crack past your ear. Headshots, recoil, hip-fire bloom, ADS zoom and scope overlays. Bullets pass through grass and water and can break glass. Servers can switch back to instant hitscan shots (`BallisticsMode`).
 - **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions.
 - **Ammo types and armour**: FMJ, armour-piercing, hollow point, incendiary and shotgun slugs that interact with vanilla armour tiers.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
@@ -51,12 +51,13 @@ To try everything quickly on a test world: `/arsenal kit` (needs the `gamemode` 
 | Cycle fire mode | `B` |
 | Cycle ammo type (next reload) | `N` |
 | Inspect the weapon | `I` |
+| Zero an ACOG or scope up / down (shown next to the ammo counter while aiming) | `PageUp` / `PageDown` |
 | Test menu (creative mode only by default) | `F8` |
 | Use a block or entity while holding a gun | Sneak + right mouse button |
 | Lean a gun against a wall / put it on the floor | Sneak + Ctrl + right mouse button |
 | Grenade: pull pin / throw | Hold right mouse button / release |
 
-All five keys are rebindable under Settings > Controls; search for "Modern Arsenal" to find them together. The gun keys only act while a firearm is held and pass through to other mods otherwise. While a gun is held, the left mouse button never breaks blocks or melees.
+All seven keys are rebindable under Settings > Controls; search for "Modern Arsenal" to find them together. The gun keys only act while a firearm is held and pass through to other mods otherwise. While a gun is held, the left mouse button never breaks blocks or melees.
 
 ## Client settings
 
@@ -195,6 +196,8 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `ExplosionMaxBlocks` | 220 | Hard cap on blocks one explosion may destroy |
 | `ExplosionDamageMult` | 1.0 | Scale of explosion damage (stacks with `GlobalDamageMult`) |
 | `BulletsBreakGlass` | true | Bullets shatter glass (not inside foreign land claims) |
+| `BallisticsMode` | "realistic" | `realistic`: simulated bullets (real muzzle velocity, drop, drag, time of flight, energy-based damage, penetration, ricochets). `hitscan`: the pre-0.5 instant shots with linear damage falloff |
+| `BallisticWind` | true | Realistic mode: the world wind drifts bullets (noticeable only at long range) |
 | `FlashbangAffectsMobs` | true | Flashbangs stun nearby mobs |
 | `EnableAmmoTypes` | true | Special ammo (AP, HP, incendiary, slugs). When false only the standard rounds exist: the special recipes are disabled, special rounds in inventories are inert and the cycle key does nothing |
 | `IncendiaryIgnites` | true | Incendiary rounds set the target on fire (their damage bonus stays either way) |

@@ -75,6 +75,9 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>Laser beams are re-submitted every frame by the controller; cleared after drawing.</summary>
         public void AddLaser(Vec3d from, Vec3d to, int color) => lasers.Add((from, to, color));
 
+        /// <summary>One segment for this frame only (simulated bullet streaks, re-submitted every frame like the lasers).</summary>
+        public void AddSegment(Vec3d from, Vec3d to, int color) => lasers.Add((from, to, color));
+
         public void OnRenderFrame(float dt, EnumRenderStage stage)
         {
             timeSec += dt;

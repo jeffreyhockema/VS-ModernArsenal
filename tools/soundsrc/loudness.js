@@ -46,6 +46,11 @@ const CLASSES = [
   ['^weapon/rpg7-fire', 'rpg', -19],
   ['^explosive/explosion', 'explosion', -15],
   ['^explosive/rocket-loop', 'rocket loop', -18],
+  // bullet flight (tools/ballistics/gen-sounds.js): a supersonic crack at the ear is as sharp as a rifle report but shorter;
+  // the subsonic whiz is faint; a ricochet whine sits with the handling sounds
+  ['^weapon/bullet-crack', 'bullet crack', -34],   // a 0.4 ms impulse: sounds far louder than its LUFS
+  ['^weapon/bullet-whiz', 'bullet whiz', -36],
+  ['^weapon/ricochet', 'ricochet', -30],
   ['^weapon/(hitmarker|killconfirm|headshot)$', 'ui', -31],
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],

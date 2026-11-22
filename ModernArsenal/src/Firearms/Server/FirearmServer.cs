@@ -17,7 +17,7 @@ namespace ModernArsenal.Firearms.Server
     /// SERVER authority for every gun: validates and resolves shots, reload / unjam timing, fire mode, ADS and held movement
     /// speed, durability, jamming and noise. The client only predicts visuals.
     /// </summary>
-    public class FirearmServer
+    public partial class FirearmServer
     {
         public const string StatAds = "maads";
         public const string StatHeld = "maheld";
@@ -62,6 +62,7 @@ namespace ModernArsenal.Firearms.Server
             // until VS shuts the server down.
             tickId = sapi.Event.RegisterGameTickListener(OnTick, SafeRun.ErrorHandler(sapi.Logger, CtxTick), 50);
             Casings = new CasingRecovery(sapi);
+            Ballistic = new ServerBallistics(sapi, channel);   // realistic bullet flights (FirearmServer.Ballistics.cs)
         }
 
         public void Dispose()
@@ -69,6 +70,7 @@ namespace ModernArsenal.Firearms.Server
             if (tickId != 0) sapi.Event.UnregisterGameTickListener(tickId);
             tickId = 0;
             Casings?.Dispose();
+            Ballistic?.Dispose();
             states.Clear();
         }
 
@@ -206,7 +208,9 @@ namespace ModernArsenal.Firearms.Server
 
             // --- directions: pellets clamped to the gun's maximum cone around their mean; mean must be roughly where the player looks.
             Vec3d look = AimMath.Forward(ent.Pos.Pitch, ent.Pos.Yaw);
-            Vec3d[] dirs = ParseDirs(p.Dirs, stats.Pellets);   // slugs: one projectile, decided by the loaded ammo type
+            ShotBallistics ballistic = ShotBallistics.For(props, stats);   // null: hitscan (config, launcher, or no load data)
+            // pellets: realistic mode takes them from the load (00 buck 9, #4 buck 27, slug 1), hitscan from the gun / ammo type
+            Vec3d[] dirs = ParseDirs(p.Dirs, ballistic?.Pellets ?? stats.Pellets);   // slugs: one projectile, decided by the loaded ammo type
             if (dirs == null) dirs = new[] { look };
             Vec3d mean = Mean(dirs);
             if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) { mean = look; }
@@ -244,12 +248,18 @@ namespace ModernArsenal.Firearms.Server
 
             // --- the shot
             ShotOutcome outcome = null;
+            float range = SoundRangeOf(props, stats, ballistic);
             if (props.HasProjectile)
             {
                 Vec3d launch = origin.AddCopy(mean.X * 1.2, mean.Y * 1.2, mean.Z * 1.2);
                 if (!ClearPath(sapi.World, origin, launch)) launch = origin.Clone();   // hugging a wall: do not spawn past it
                 try { ExplosivesApi.LaunchRocket(ent, launch, mean, props.LaunchSpeed); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.rocket", "LaunchRocket failed", e); }
+            }
+            else if (ballistic != null)
+            {
+                try { FireBallistic(player, stack, stats, ballistic, origin, dirs, p, range + 32f); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.ballistic", "Simulated shot failed", e); }
             }
             else
             {
@@ -260,7 +270,6 @@ namespace ModernArsenal.Firearms.Server
 
             // --- sound for everyone else (the shooter's client already played its own copy)
             string fireSound = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
-            float range = stats.Suppressed ? FirearmProps.SuppressedSoundRange : props.SoundRange;
             PlayRemote(fireSound, origin.X, origin.Y, origin.Z, player, range, 1f);
             if (props.NeedsCycle && props.Sounds.Cycle != null)
             {
@@ -276,8 +285,11 @@ namespace ModernArsenal.Firearms.Server
                 }, (int)(GunTiming.CycleSoundDelay * 1000));
             }
 
-            try { BroadcastFx(player, stack, origin, dirs, outcome, stats.Suppressed, props.HasProjectile, range + 32f); }
-            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.fx", "Shot FX broadcast failed", e); }
+            if (ballistic == null)
+            {
+                try { BroadcastFx(player, stack, origin, dirs, outcome, stats.Suppressed, props.HasProjectile, range + 32f); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.fx", "Shot FX broadcast failed", e); }
+            }
 
             if (jammedNow)
             {
@@ -290,7 +302,7 @@ namespace ModernArsenal.Firearms.Server
             if (ArsenalConfig.Current.NoiseAttractsMobs && now - st.LastNoiseMs >= 500)
             {
                 st.LastNoiseMs = now;
-                NoiseAggro.Alert(sapi.World, ent, origin, stats.NoiseRadius);
+                NoiseAggro.Alert(sapi.World, ent, origin, NoiseAggro.RadiusOf(stats, ballistic));
             }
         }
 
@@ -473,6 +485,10 @@ namespace ModernArsenal.Firearms.Server
 
                 case GunAction.CycleAmmo:
                     CycleAmmo(player, slot, props, st);
+                    break;
+
+                case GunAction.Zero:
+                    SetZero(slot, p.Value);
                     break;
 
                 case GunAction.FireMode:

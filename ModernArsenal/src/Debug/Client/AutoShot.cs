@@ -265,6 +265,7 @@ namespace ModernArsenal.Debug.Client
                 case "kill": return KillCmd(plr, w);
                 case "turn": return TurnCmd(plr, w);
                 case "place": return PlaceCmd(plr, w);
+                case "range": case "rangeview": case "zero": case "trail": return AutoShotBallistics.Handle(sapi, plr, w);   // v0.5 ballistics scenes
                 case "gore":
                     if (w.Length > 1 && w[1] == "clear") return GoreClear(plr);
                     return TextCommandResult.Error("usage: /mashot gore clear");

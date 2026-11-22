@@ -90,6 +90,8 @@ namespace ModernArsenal.Shared
         public bool ScopeOverlay;
 
         public float NoiseRadius = 56f;
+        /// <summary>Real barrel length (mm, JSON <c>barrelMm</c>): sets the muzzle velocity of every load (Shared.Ballistics.MuzzleVelocity). 0 = the load's reference velocity.</summary>
+        public float BarrelMm = 0f;
         public float Reliability = 1f;
 
         public string[] AttachmentSlots = Array.Empty<string>();
@@ -223,6 +225,7 @@ namespace ModernArsenal.Shared
             p.ScopeOverlay = j["scopeOverlay"].AsBool(false);
 
             p.NoiseRadius = Math.Max(0f, j["noiseRadius"].AsFloat(p.NoiseRadius));
+            p.BarrelMm = Math.Max(0f, j["barrelMm"].AsFloat(p.BarrelMm));
             p.Reliability = Math.Max(0.05f, j["reliability"].AsFloat(p.Reliability));
 
             string[] slots = j["attachmentSlots"].AsArray<string>(null);

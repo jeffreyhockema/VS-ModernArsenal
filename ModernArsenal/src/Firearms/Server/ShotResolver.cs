@@ -30,7 +30,7 @@ namespace ModernArsenal.Firearms.Server
     /// </summary>
     public static class ShotResolver
     {
-        private class Accum
+        internal sealed class Accum
         {
             public Entity Entity;
             public float Damage;
@@ -63,7 +63,7 @@ namespace ModernArsenal.Firearms.Server
         }
 
         /// <summary>Headshot multiplier for this target: players get the extra PlayerHeadshotMult (never below 1, so a headshot is never worse than a body shot).</summary>
-        private static float HeadshotFactor(float mult, Entity target, ArsenalConfig cfg)
+        internal static float HeadshotFactor(float mult, Entity target, ArsenalConfig cfg)
             => target is EntityPlayer ? System.Math.Max(1f, mult * cfg.PlayerHeadshotMult) : mult;
 
         public static ShotOutcome Resolve(ICoreServerAPI sapi, IServerPlayer player, FirearmStats stats, Vec3d origin, Vec3d[] dirs)
@@ -169,9 +169,31 @@ namespace ModernArsenal.Firearms.Server
                 }
             }
 
-            // --- apply damage, one call per entity. ReceiveDamage runs every entity behavior of every installed mod: isolate each
+            // --- apply damage, one call per entity
+            ApplyDamage(sapi, player, stats, acc.Values, gore, outcome);
+
+            // --- gore: corpse pass (dead bodies on the rays, they never stop the round), then one hand-off to the gore system
+            if (gore != null)
+            {
+                try { Gore.Fx.ShotGoreContext.CorpsePass(world, gore, origin, dirs, outcome, shooter.EntityId); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-corpses", "Gore corpse pass failed", e); }
+                Gore.Shared.GoreServerHooks.Shot(gore);
+            }
+
+            // --- glass
+            BreakGlass(sapi, player, glassToBreak);
+
+            return outcome;
+        }
+
+        /// <summary>Applies the summed damage of one shot (or one arrival batch of a simulated shot): one ReceiveDamage per entity.</summary>
+        internal static void ApplyDamage(ICoreServerAPI sapi, IServerPlayer player, FirearmStats stats, IEnumerable<Accum> accs, Gore.Shared.GoreShotContext gore, ShotOutcome outcome)
+        {
+            EntityPlayer shooter = player.Entity;
+            ArsenalConfig cfg = ArsenalConfig.Current;
+            // ReceiveDamage runs every entity behavior of every installed mod: isolate each
             // call so one misbehaving creature cannot abort the shot (on a dedicated server a throw here disconnects the shooter).
-            foreach (Accum a in acc.Values)
+            foreach (Accum a in accs)
             {
                 Entity target = a.Entity;
                 try
@@ -210,16 +232,12 @@ namespace ModernArsenal.Firearms.Server
                     SafeRun.Warn(sapi.Logger, "damage:" + target?.Code, "Damage to " + target?.Code + " failed (shot continues)", e);
                 }
             }
+        }
 
-            // --- gore: corpse pass (dead bodies on the rays, they never stop the round), then one hand-off to the gore system
-            if (gore != null)
-            {
-                try { Gore.Fx.ShotGoreContext.CorpsePass(world, gore, origin, dirs, outcome, shooter.EntityId); }
-                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-corpses", "Gore corpse pass failed", e); }
-                Gore.Shared.GoreServerHooks.Shot(gore);
-            }
-
-            // --- glass
+        /// <summary>Breaks the glass blocks a shot passed (they are re-checked: only glass is broken).</summary>
+        internal static void BreakGlass(ICoreServerAPI sapi, IServerPlayer player, IEnumerable<BlockPos> glassToBreak)
+        {
+            IWorldAccessor world = sapi.World;
             if (glassToBreak != null)
             {
                 foreach (BlockPos gp in glassToBreak)
@@ -235,8 +253,6 @@ namespace ModernArsenal.Firearms.Server
                     }
                 }
             }
-
-            return outcome;
         }
     }
 }

@@ -52,6 +52,7 @@
 			"scopeOverlay": false,
 			"noiseRadius": 44,
 			"reliability": 0.8,
+			"barrelMm": 152,
 			"attachmentSlots": [
 				"muzzle",
 				"magazine",
