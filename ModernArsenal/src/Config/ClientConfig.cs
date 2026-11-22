@@ -72,6 +72,8 @@ namespace ModernArsenal.Config
         public float HudScale = 1f;
         /// <summary>Dark box behind the ammo display. Off by default: at hip the box covered the gun's receiver, so the text is outlined instead.</summary>
         public bool HudBackground = false;
+        /// <summary>false (default): the HUD and in-game notices use icons, tints and sounds instead of sentences (jam, empty, fire mode, broken) and only one short first-use hint is shown. true: the full wording (status line, mode name, toasts, all tips).</summary>
+        public bool HudTextFull = false;
 
         // ---- flashbang accessibility (original keys, kept compatible)
         /// <summary>Highest overlay opacity (0.05..1). Lower it to keep flashbangs from whiting the screen out completely.</summary>

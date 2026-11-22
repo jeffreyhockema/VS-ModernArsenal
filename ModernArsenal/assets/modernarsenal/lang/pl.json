@@ -592,7 +592,6 @@
 	"bench-slot-short-muzzle": "Wylot",
 	"bench-slot-short-magazine": "Magaz.",
 	"bench-slot-short-underbarrel": "Spód",
-	"bench-repair-ok": "Broń została naprawiona.",
 	"bench-help-open": "Otwórz",
 	"bench-help-open-armed": "Otwórz (z bronią w ręku)",
 	"bench-part-short-mechanism": "Mechanizm",
@@ -605,7 +604,6 @@
 	"bench-restore-hint": "Dodaj części, tłuszcz i zestaw naprawczy do broni, a następnie naciśnij Odnów.",
 	"bench-restore-ready": "Gotowe: naciśnij Odnów.",
 	"bench-restoring": "Odnawianie... {0}%",
-	"bench-restore-ok": "Broń została odnowiona. Napraw ją raz w pełni, aby usunąć zużycie.",
 	"tooltip-worn": "Zużyta: zacina się częściej, dopóki nie zostanie raz w pełni naprawiona na stole rusznikarskim",
 	"bench-worn": "ZUŻYTA: zacina się częściej do czasu jednej pełnej naprawy",
 	"bench-err-restore-no-gun": "Najpierw połóż zardzewiałą broń na stole.",
@@ -627,7 +625,6 @@
 	"bench-err-camo-same": "Broń ma już to wykończenie.",
 	"bench-err-camo-unknown": "Nieznane wykończenie.",
 	"bench-err-camo-cost": "Nie masz materiałów na to wykończenie (pasek skrótów lub plecak).",
-	"bench-camo-ok": "Wykończenie zastosowane.",
 	"tooltip-finish": "Wykończenie: {0}",
 	"finish-factory": "Fabryczne",
 	"rack-help-put": "Powieś broń na stojaku",
@@ -810,5 +807,10 @@
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Krew",
 	"cfg-tab-access": "Dostępność",
-	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu.",
+	"cfg-HudTextFull": "Full HUD text",
+	"cfg-HudTextFull-hint": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"HudTextFull": "Full HUD text",
+	"HudTextFullComment": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"tip-firearm-short": "{0} reload, {1} fire mode, {2} ammo type. More: handbook."
 }

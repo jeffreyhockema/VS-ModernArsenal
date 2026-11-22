@@ -239,6 +239,12 @@
       "comment": "HudBackgroundComment"
     },
     {
+      "code": "HudTextFull",
+      "type": "boolean",
+      "default": false,
+      "comment": "HudTextFullComment"
+    },
+    {
       "type": "separator",
       "title": "cfg-sep-Flash"
     },

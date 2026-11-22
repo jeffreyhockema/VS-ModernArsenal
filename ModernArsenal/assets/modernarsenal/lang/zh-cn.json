@@ -592,7 +592,6 @@
 	"bench-slot-short-muzzle": "枪口",
 	"bench-slot-short-magazine": "弹匣",
 	"bench-slot-short-underbarrel": "下挂",
-	"bench-repair-ok": "枪械已修复。",
 	"bench-help-open": "打开",
 	"bench-help-open-armed": "打开（手持枪械时）",
 	"bench-part-short-mechanism": "击发机构",
@@ -605,7 +604,6 @@
 	"bench-restore-hint": "放入零件、脂肪块和枪械维修包，然后点击修复。",
 	"bench-restore-ready": "已就绪：点击修复。",
 	"bench-restoring": "修复中……{0}%",
-	"bench-restore-ok": "枪械已修复。请再完全修理一次以消除磨损。",
 	"tooltip-worn": "磨损：在枪匠工作台完全修理一次前卡壳更频繁",
 	"bench-worn": "磨损：完全修理一次前卡壳更频繁",
 	"bench-err-restore-no-gun": "请先将锈蚀的枪械放在工作台上。",
@@ -627,7 +625,6 @@
 	"bench-err-camo-same": "枪械已是此涂装。",
 	"bench-err-camo-unknown": "未知涂装。",
 	"bench-err-camo-cost": "你没有携带此涂装所需的材料（快捷栏或背包）。",
-	"bench-camo-ok": "涂装已应用。",
 	"tooltip-finish": "涂装：{0}",
 	"finish-factory": "出厂",
 	"rack-help-put": "将枪械挂到枪架上",
@@ -810,5 +807,10 @@
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "血腥",
 	"cfg-tab-access": "无障碍",
-	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu.",
+	"cfg-HudTextFull": "Full HUD text",
+	"cfg-HudTextFull-hint": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"HudTextFull": "Full HUD text",
+	"HudTextFullComment": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"tip-firearm-short": "{0} reload, {1} fire mode, {2} ammo type. More: handbook."
 }

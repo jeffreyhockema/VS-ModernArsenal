@@ -177,7 +177,6 @@ namespace ModernArsenal.Gunsmith
             gunSlot.MarkDirty();
             kitSlot.MarkDirty();
             inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
-            try { splayer.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-repair-ok"); } catch (Exception) { }
             Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
         }
 
@@ -221,7 +220,6 @@ namespace ModernArsenal.Gunsmith
 
             gunSlot.MarkDirty();
             inventory.PlayBenchSound("modernarsenal:sounds/block/bench-attach");
-            try { splayer.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-camo-ok"); } catch (Exception) { }
             Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
         }
 
@@ -334,7 +332,6 @@ namespace ModernArsenal.Gunsmith
                 inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
                 if (who != null)
                 {
-                    try { who.SendLocalisedMessage(GlobalConstants.InfoLogChatGroup, "modernarsenal:bench-restore-ok"); } catch (Exception) { }
                 }
                 Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
             }

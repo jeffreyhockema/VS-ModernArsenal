@@ -592,7 +592,6 @@
 	"bench-slot-short-muzzle": "Boca",
 	"bench-slot-short-magazine": "Carg.",
 	"bench-slot-short-underbarrel": "Bajo",
-	"bench-repair-ok": "El arma de fuego ha sido reparada.",
 	"bench-help-open": "Abrir",
 	"bench-help-open-armed": "Abrir (con un arma en la mano)",
 	"bench-part-short-mechanism": "Mecanismo",
@@ -605,7 +604,6 @@
 	"bench-restore-hint": "Añade las piezas, la grasa y un kit de reparación de armas y pulsa Restaurar.",
 	"bench-restore-ready": "Listo: pulsa Restaurar.",
 	"bench-restoring": "Restaurando... {0}%",
-	"bench-restore-ok": "El arma ha sido restaurada. Repárala por completo una vez para eliminar el desgaste.",
 	"tooltip-worn": "Desgastada: se atasca más hasta que se repare por completo una vez en un banco de armero",
 	"bench-worn": "DESGASTADA: se atasca más hasta repararla por completo una vez",
 	"bench-err-restore-no-gun": "Primero coloca un arma oxidada en el banco.",
@@ -627,7 +625,6 @@
 	"bench-err-camo-same": "El arma ya tiene este acabado.",
 	"bench-err-camo-unknown": "Acabado desconocido.",
 	"bench-err-camo-cost": "No llevas los materiales para este acabado (barra de acceso rápido o mochila).",
-	"bench-camo-ok": "Acabado aplicado.",
 	"tooltip-finish": "Acabado: {0}",
 	"finish-factory": "De fábrica",
 	"rack-help-put": "Colgar arma en el soporte",
@@ -810,5 +807,10 @@
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
 	"cfg-tab-access": "Accesibilidad",
-	"cmd-menu-opened": "Opening the Modern Arsenal test menu."
+	"cmd-menu-opened": "Opening the Modern Arsenal test menu.",
+	"cfg-HudTextFull": "Full HUD text",
+	"cfg-HudTextFull-hint": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"HudTextFull": "Full HUD text",
+	"HudTextFullComment": "Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colours and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.",
+	"tip-firearm-short": "{0} reload, {1} fire mode, {2} ammo type. More: handbook."
 }
