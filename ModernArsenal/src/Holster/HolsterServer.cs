@@ -89,6 +89,14 @@ namespace ModernArsenal.Holster
             catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.holster", "Holster request from " + player?.PlayerName + " failed", e); }
         }
 
+        /// <summary>Dev harness (/maholster press): the holster key for this player, without the rate limit.</summary>
+        internal void DevPress(IServerPlayer player)
+        {
+            if (player?.PlayerUID == null) return;
+            lastPress.Remove(player.PlayerUID);
+            OnRequest(player, new HolsterRequestPacket { HotbarSlot = player.InventoryManager.ActiveHotbarSlotNumber });
+        }
+
         private void Reply(IServerPlayer player, bool ok, HolsterFail why, int drawMs = 0)
         {
             channel.SendPacket(new HolsterResultPacket { Ok = ok, Reason = (int)why, DrawMs = drawMs }, player);
@@ -148,7 +156,7 @@ namespace ModernArsenal.Holster
         internal static void FindGear(IPlayer player, out ItemSlotGunBag sling, out ItemSlotGunBag holster)
         {
             sling = holster = null;
-            IInventory inv = player?.InventoryManager?.GetOwnInventory(GlobalConstantsBackpack);
+            IInventory inv = player?.InventoryManager?.GetOwnInventory(BackpackInv);
             if (inv == null) return;
             foreach (ItemSlot s in inv)
             {
@@ -158,12 +166,12 @@ namespace ModernArsenal.Holster
             }
         }
 
-        private const string GlobalConstantsBackpack = "backpack";
+        private const string BackpackInv = "backpack";
 
         /// <summary>A free bag slot that can take the hand's item (gun slots of our bags excluded), else a free other hotbar slot.</summary>
         private static ItemSlot FindFreeSlot(IServerPlayer player, ItemSlot hand)
         {
-            IInventory bags = player.InventoryManager.GetOwnInventory(GlobalConstantsBackpack);
+            IInventory bags = player.InventoryManager.GetOwnInventory(BackpackInv);
             if (bags != null)
             {
                 foreach (ItemSlot s in bags)

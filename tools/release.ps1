@@ -110,7 +110,7 @@ if (-not $SkipGen) {
         Node-Step "gen: items/blocks/recipes/lang/guide + merge-transforms (datagen/gen)" "gen" "tools/datagen/gen.js"
         Node-Step "gen: rusted guns (datagen/gen-rusted)" "gen" "tools/datagen/gen-rusted.js"
         Node-Step "gen: finishes + gun rack (datagen/gen-showcase --merge-lang)" "gen" "tools/datagen/gen-showcase.js" @("--merge-lang")
-        Node-Step "gen: v06 slings + holsters (datagen/gen-v06-holster)" "gen" "tools/datagen/gen-v06-holster.js"   # v06-holster
+        Node-Step "gen: v06 slings + holsters (datagen/gen-v06-holster --merge-lang)" "gen" "tools/datagen/gen-v06-holster.js" @("--merge-lang")   # v06-holster
         Node-Step "gen: guide + extraSections, second pass (datagen/gen-guide)" "gen" "tools/datagen/gen-guide.js"
         Node-Step "gen: lang merge (datagen/merge-lang)" "gen" "tools/datagen/merge-lang.js"
     }

@@ -31,6 +31,8 @@ namespace ModernArsenal.Holster
         {
             try { server = new HolsterServer(api); }
             catch (Exception e) { api.Logger.Error("[ModernArsenal] Holster server failed to start: {0}", e); }
+            try { HolsterDevCommand.Register(api); }   // only with MA_AUTOSHOT (screenshot harness)
+            catch (Exception e) { api.Logger.Warning("[ModernArsenal] /maholster not registered: {0}", e.Message); }
         }
 
         public override void StartClientSide(ICoreClientAPI api)
