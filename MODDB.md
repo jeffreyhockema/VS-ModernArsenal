@@ -26,7 +26,7 @@ Fourteen modern firearms, grenades and a rocket launcher for Vintage Story 1.22.
 - **Minimal on-screen text**: jams, empty guns and fire modes show on the ammo counter and through sound; `HudTextFull` brings the messages back.
 - **Explosions break soft blocks** (soil, sand, wood, leaves, glass) by default, never stone, ore or metal; containers and claims are safe.
 - **Optional gore**: wounds, blood, bullet holes, heads that burst under heavy calibers, rarer limbs, harvestable gibs; creatures only. Per-player and per-server levels.
-- **Test menu (F8)** for testers, creative mode only by default.
+- **Test menu (F8)** for testers, on by default in this pre-release.
 
 ![Gunsmith Bench](docs/screens/release/11-gunsmith-bench.jpg)
 

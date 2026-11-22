@@ -158,7 +158,7 @@ out.push(section('Getting started', `<div style="padding: 18px 20px; display: fl
 <li style="margin-bottom: 8px;">Install on the server and every client (same version for everyone).</li>
 <li style="margin-bottom: 8px;"><strong>Get a gun:</strong> buy an M1911 from a survival goods trader, restore a rusted gun from a ruin at a Gunsmith Bench, or forge the parts and craft one.</li>
 <li style="margin-bottom: 8px;"><strong>Feed it:</strong> a casing ingot, a lead ingot and blasting powder make a batch of rounds (each load uses its real powder charge); later, reload your own brass.</li>
-<li style="margin-bottom: 8px;">Press <strong>H</strong> and read the <strong>Modern Arsenal</strong> guide pages. Testers in creative mode can open the test menu with <strong>F8</strong> to try everything at once.</li>
+<li style="margin-bottom: 8px;">Press <strong>H</strong> and read the <strong>Modern Arsenal</strong> guide pages. Testers can open the test menu with <strong>F8</strong> to try everything at once.</li>
 </ol>
 </div>
 <div style="flex: 1 1 320px; min-width: 260px; background: ${C.brassSoft}; border-left: 5px solid ${C.brass}; border-radius: 10px; padding: 12px 16px;">

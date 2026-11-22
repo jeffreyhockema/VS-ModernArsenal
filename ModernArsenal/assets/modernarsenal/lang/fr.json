@@ -242,7 +242,7 @@
 	"cmd-kit-empty": "Nothing to give.",
 	"cmd-kit-bags": "Equipped {0} linen sack(s) into empty bag slots.",
 	"cmd-kit-noplayer": "This command must be run by a player.",
-	"cmd-menu-desc": "Opens the Modern Arsenal test menu (also on the F8 hotkey, rebindable in Controls). Needs the gamemode privilege and, by default, creative mode (setting TestMenuMode).",
+	"cmd-menu-desc": "Opens the Modern Arsenal test menu (also on the F8 hotkey, rebindable in Controls). Needs the gamemode privilege; the server setting TestMenuMode can limit it to creative mode or turn it off.",
 	"hotkey-testmenu": "Modern Arsenal : menu de test (créatif)",
 	"item-creature-targetdummy": "Mannequin de tir",
 	"testmenu-title": "Modern Arsenal test menu",

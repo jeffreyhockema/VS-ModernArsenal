@@ -24,7 +24,7 @@ namespace ModernArsenal.Debug
                 if (string.Equals(v, "true", StringComparison.OrdinalIgnoreCase)) return "Creative";
                 if (string.Equals(v, "false", StringComparison.OrdinalIgnoreCase)) return "Off";
             }
-            return "Creative";
+            return "Always";
         }
 
         public static TestMenuModeKind Mode(ArsenalConfig cfg)

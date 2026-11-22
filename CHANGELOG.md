@@ -21,6 +21,7 @@ Game version: Vintage Story 1.22.7. Server and clients must update together: **y
 - Test menu: Gun parts and Misc tabs (every part, casings, primers, tools, rusted guns, rack).
 
 ### Changed
+- **Test menu (F8) on by default** for this pre-release (`TestMenuMode` "Always": anyone with the gamemode privilege, so you in singleplayer and admins on servers). Config files that still hold the old default "Creative" switch to it; "Off" is kept.
 - M40A3 bolt cycle: the right hand works the bolt from the right side; the rifle no longer rolls left and no arm crosses the scope. Empty case ejects when the bolt is back.
 - Redesigned gun grip part; long barrels and the launch tube lie diagonally in their icons.
 - Fresh rifle ammo costs real powder amounts (5.56 6 powder per batch, .50 BMG 12).

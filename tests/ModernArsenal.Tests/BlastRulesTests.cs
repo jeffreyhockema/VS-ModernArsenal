@@ -73,7 +73,7 @@ namespace ModernArsenal.Tests
         {
             var c = Load("{\"ExplosionsDestroyBlocks\": false, \"GlobalDamageMult\": 1.0}");
             Assert.Equal("material", c.ExplosionBlockDamage);
-            Assert.Equal(1, c.ConfigVersion);
+            Assert.Equal(2, c.ConfigVersion);
             Assert.Null(c.ExplosionsDestroyBlocks);
             Assert.DoesNotContain("ExplosionsDestroyBlocks", JsonConvert.SerializeObject(c));
         }

@@ -259,7 +259,7 @@ namespace ModernArsenal.Tests
         public void LegacyEnableTestMenuConverts()
         {
             var on = JsonConvert.DeserializeObject<ArsenalConfig>("{\"EnableTestMenu\":true}").Sanitize();
-            Assert.Equal("Creative", on.TestMenuMode);
+            Assert.Equal("Always", on.TestMenuMode);   // legacy true = the old default, migrated to the 0.500 default
             Assert.Null(on.EnableTestMenu);
             var off = JsonConvert.DeserializeObject<ArsenalConfig>("{\"EnableTestMenu\":false}").Sanitize();
             Assert.Equal("Off", off.TestMenuMode);
@@ -270,10 +270,20 @@ namespace ModernArsenal.Tests
         [InlineData(" OFF ", "Off")]
         [InlineData("true", "Creative")]
         [InlineData("false", "Off")]
-        [InlineData("nonsense", "Creative")]
-        [InlineData(null, "Creative")]
+        [InlineData("nonsense", "Always")]
+        [InlineData(null, "Always")]
+        [InlineData("creative", "Creative")]
         public void TestMenuModeNormalises(string input, string expected)
             => Assert.Equal(expected, TestMenuGate.Normalize(input));
+
+        [Fact]
+        public void TestMenuDefaultsOnAndMigratesOldDefault()
+        {
+            Assert.Equal("Always", new ArsenalConfig().Sanitize().TestMenuMode);
+            Assert.Equal("Always", JsonConvert.DeserializeObject<ArsenalConfig>("{\"ConfigVersion\":1,\"TestMenuMode\":\"Creative\"}").Sanitize().TestMenuMode);
+            Assert.Equal("Off", JsonConvert.DeserializeObject<ArsenalConfig>("{\"ConfigVersion\":1,\"TestMenuMode\":\"Off\"}").Sanitize().TestMenuMode);
+            Assert.Equal("Creative", JsonConvert.DeserializeObject<ArsenalConfig>("{\"ConfigVersion\":2,\"TestMenuMode\":\"Creative\"}").Sanitize().TestMenuMode);
+        }
 
         [Fact]
         public void GoreServerConfigClamps()

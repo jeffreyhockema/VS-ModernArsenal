@@ -58,7 +58,7 @@ namespace ModernArsenal.Debug
         private static TextCommandResult Menu(ICoreServerAPI sapi, TextCommandCallingArgs args)
         {
             if (!(args.Caller.Player is IServerPlayer player)) return TextCommandResult.Error(L("cmd-kit-noplayer"));
-            string why = TestMenuGate.Check(player, Config.ArsenalConfig.Current);   // TestMenuMode: Off / Creative (default) / Always
+            string why = TestMenuGate.Check(player, Config.ArsenalConfig.Current);   // TestMenuMode: Off / Creative / Always (default)
             if (why != null) return TextCommandResult.Error(L(why));
             sapi.Network.GetChannel(TestMenuIds.Channel)?.SendPacket(new TestMenuOpenPacket(), player);
             return TextCommandResult.Success(L("cmd-menu-opened"));   // a bare Success() prints an empty chat line

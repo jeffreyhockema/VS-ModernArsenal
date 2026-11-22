@@ -83,7 +83,7 @@ namespace ModernArsenal.Config
         /// /gamemode first), "Always" = every player with the gamemode privilege, whatever their game mode.
         /// <c>/arsenal kit</c> stays gated by its own privilege.
         /// </summary>
-        public string TestMenuMode = "Creative";
+        public string TestMenuMode = "Always";   // pre-release default: testers get F8 everywhere (still needs the gamemode privilege)
 
         /// <summary>Legacy (before 0.3): true meant "Creative", false "Off". Read once from old files, converted by <see cref="Sanitize"/>, never written back.</summary>
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -151,13 +151,19 @@ namespace ModernArsenal.Config
                 else ExplosionBlockDamage = "material";                              // false was the 0.3 default: the new default applies
                 ConfigVersion = 1;
             }
+            if (EnableTestMenu.HasValue) { TestMenuMode = EnableTestMenu.Value ? "Creative" : "Off"; EnableTestMenu = null; }   // old files
+            if (ConfigVersion < 2)
+            {
+                // 0.500 pre-release: the test menu is on by default; a file still holding the old default "Creative" follows it
+                if (string.Equals(Debug.TestMenuGate.Normalize(TestMenuMode), "Creative", StringComparison.Ordinal)) TestMenuMode = "Always";
+                ConfigVersion = 2;
+            }
             ExplosionsDestroyBlocks = null;
             ExplosionBlockDamage = Explosives.BlastRules.NormalizeMode(ExplosionBlockDamage);
             ExplosionBlockDropChance = Explosives.BlastRules.DropChance(ExplosionBlockDropChance);
             if (ExplosionMaxBlocks < 0) ExplosionMaxBlocks = 0;
             if (ExplosionMaxBlocks > 2000) ExplosionMaxBlocks = 2000;
             if (DisabledGuns == null) DisabledGuns = new List<string>();
-            if (EnableTestMenu.HasValue) { TestMenuMode = EnableTestMenu.Value ? "Creative" : "Off"; EnableTestMenu = null; }   // old files
             TestMenuMode = Debug.TestMenuGate.Normalize(TestMenuMode);
             Gore =(Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
             if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
