@@ -199,7 +199,6 @@ const lang = {
   'testmenu-btn-steel': 'Steel plate',
   'testmenu-btn-gel': 'Ballistic gel',
   'testmenu-btn-melon': 'Melon',
-  'testmenu-hint-targets': 'Targets: click gives a stack; place them and shoot. The dummy: right-click with an empty hand patches its bullet holes.',
 };
 for (const s of Object.keys(SIDES)) { lang[`block-steeltarget-${s}`] = 'Steel Plate Target'; lang[`blockdesc-steeltarget-${s}`] = 'A silhouette plate that rings, swings and topples when shot.'; }
 lang['block-geltarget'] = 'Ballistic Gel';
