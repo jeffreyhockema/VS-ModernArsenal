@@ -253,6 +253,8 @@ namespace ModernArsenal.Tests
             List<HitGridDiagnostic.DirStats> st = grid.Run(b.Info, b.Ray, null, -b.W / 2, 0, -b.W / 2, b.W / 2, b.H, b.W / 2, b.Eye, 0, 16, Margin);
             int bh = st.Sum(s => s.BoxHits), mh = st.Sum(s => s.ModelHits), mg = st.Sum(s => s.MarginHits), rj = st.Sum(s => s.Rejected), ob = st.Sum(s => s.OutsideBox);
             int bhd = st.Sum(s => s.BoxHeads), phd = st.Sum(s => s.PartHeads), fbh = st.Sum(s => s.FalseBoxHeads);
+            EntityHitTest.ComputeExtent(b.Info, b.Info.RestMats, b.Model, out double er, out double ey1, out double ey2);
+            output.WriteLine($"  ({b.Name}: model reach {er:0.00}, height {ey1:0.00}..{ey2:0.00}; box {b.W:0.00} x {b.H:0.00})");
             output.WriteLine($"| {b.Name} | {bh} | {mh + mg} ({mg}) | {rj} ({(bh == 0 ? 0 : 100.0 * rj / bh):0}%) | {ob} | {bhd} | {phd} | {fbh} | {grid.MicrosPerTest:0.0} |");
             Assert.True(mh > 0, b.Name + ": no model hit at all");
             Assert.True(grid.MicrosPerTest < 200, b.Name + ": narrow phase too slow (" + grid.MicrosPerTest.ToString("0.0") + " us/ray)");

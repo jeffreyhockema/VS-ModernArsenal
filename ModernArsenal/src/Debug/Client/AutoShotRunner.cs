@@ -608,6 +608,13 @@ namespace ModernArsenal.Debug.Client
                     else Log("  aimPart " + elName + ": no pose");
                 }
                 Vec3d eye = me.Pos.XYZ.Add(me.LocalEyePos);
+                // "aimLateral": blocks to the right (+) / left (-) of the target point, across the view (v0.5 hitbox grazes)
+                float lat = J(s, "aimLateral", 0f);
+                if (lat != 0f)
+                {
+                    double hx = tx - eye.X, hz = tz - eye.Z, hl = Math.Sqrt(hx * hx + hz * hz);
+                    if (hl > 1e-6) { tx += -hz / hl * lat; tz += hx / hl * lat; }
+                }
                 double dx = tx - eye.X, dy = ty - eye.Y, dz = tz - eye.Z, h = Math.Sqrt(dx * dx + dz * dz);
                 camYaw = (float)Math.Atan2(dx, dz);
                 camPitch = (float)(Math.PI + Math.Atan2(-dy, h));
