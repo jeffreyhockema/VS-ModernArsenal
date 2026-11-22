@@ -27,7 +27,7 @@ const SRC = args.src;
 if (!SRC) { console.error('usage: cover.js --src <screenshot> [--shift px] [--banner-src img] [--out dir]'); process.exit(2); }
 const OUT = path.resolve(args.out || path.join(REPO, 'docs', 'cover'));
 const TITLE = args.title || 'MODERN ARSENAL';
-const SUB = args.sub || 'VINTAGE STORY \u00B7 PRE-RELEASE';
+const SUB = args.sub || 'PRE-RELEASE';
 const FONT = args.font || 'C:/Windows/Fonts/AGENCYB.TTF';   // Agency FB Bold: tall, condensed, technical
 const SUBFONT = args.subfont || 'C:/Windows/Fonts/FRADMCN.TTF';
 const TITLE_COL = args.titlecol || '0xF3EEE4';
