@@ -132,6 +132,10 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.GoreLodDistance), 16f, 256f, 8f),
             (nameof(ArsenalClientConfig.ShowWoundsOnPlayers), 0, 0, 0),
             (nameof(ArsenalClientConfig.BulletHoles), 0, 0, 0),
+            (nameof(ArsenalClientConfig.EarRinging), 0, 0, 0),   // v06-audio
+            (nameof(ArsenalClientConfig.EarRingingVolume), 0f, 1f, 0.05f),
+            (nameof(ArsenalClientConfig.MuffleAudio), 0, 0, 0),
+            (nameof(ArsenalClientConfig.DistantGunshotSounds), 0, 0, 0),
         };
 
         // tab sections (keys of Rows); each tab lays its rows out in two columns
@@ -139,7 +143,7 @@ namespace ModernArsenal.Config
         {
             ("cfg-tab-aiming", new[] { nameof(ArsenalClientConfig.AdsToggle), nameof(ArsenalClientConfig.AdsSensitivityMult), nameof(ArsenalClientConfig.AdsSensitivityExponent), nameof(ArsenalClientConfig.AdsZoomStrength), nameof(ArsenalClientConfig.ScopeZoomAlways) }),
             ("cfg-tab-viewmodel", new[] { nameof(ArsenalClientConfig.ViewModelBob), nameof(ArsenalClientConfig.ViewModelSway), nameof(ArsenalClientConfig.ViewModelFov), nameof(ArsenalClientConfig.KeepFpHands) }),
-            ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.WeaponVolume) }),
+            ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.WeaponVolume), nameof(ArsenalClientConfig.EarRinging), nameof(ArsenalClientConfig.EarRingingVolume), nameof(ArsenalClientConfig.MuffleAudio), nameof(ArsenalClientConfig.DistantGunshotSounds) }),
             ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground), nameof(ArsenalClientConfig.HudTextFull) }),
             ("cfg-tab-gore", new[] { nameof(ArsenalClientConfig.GoreLevel), nameof(ArsenalClientConfig.BloodOnGun), nameof(ArsenalClientConfig.MaxDecalsClient), nameof(ArsenalClientConfig.DecalLifetimeClient), nameof(ArsenalClientConfig.GoreLodDistance), nameof(ArsenalClientConfig.ShowWoundsOnPlayers), nameof(ArsenalClientConfig.BulletHoles) }),
             ("cfg-tab-access", new[] { nameof(ArsenalClientConfig.MuzzleFlashIntensity), nameof(ArsenalClientConfig.FlashMaxOpacity), nameof(ArsenalClientConfig.ReducedFlash) }),

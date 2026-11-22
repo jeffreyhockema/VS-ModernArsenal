@@ -330,6 +330,39 @@
       "type": "boolean",
       "default": true,
       "comment": "BulletHolesComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Hearing"
+    },
+    {
+      "code": "EarRinging",
+      "type": "boolean",
+      "default": true,
+      "comment": "EarRingingComment"
+    },
+    {
+      "code": "EarRingingVolume",
+      "type": "float",
+      "default": 0.5,
+      "comment": "EarRingingVolumeComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "MuffleAudio",
+      "type": "boolean",
+      "default": true,
+      "comment": "MuffleAudioComment"
+    },
+    {
+      "code": "DistantGunshotSounds",
+      "type": "boolean",
+      "default": true,
+      "comment": "DistantGunshotSoundsComment"
     }
   ]
 }

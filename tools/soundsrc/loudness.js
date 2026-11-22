@@ -41,6 +41,10 @@ const CLASSES = [
   ['^weapon/scarh-fire', 'battle rifle', -24],
   ['^weapon/(r870|spas12)-fire', 'shotgun', -23],
   ['^weapon/m249-fire', 'lmg', -26],
+  // v06-audio: distant variants (played from afar, the engine attenuates them further): 5-7 LU below their close counterpart, same ladder
+  ['^weapon/distant-pistol', 'distant pistol', -33],
+  ['^weapon/distant-rifle', 'distant rifle', -30],
+  ['^weapon/distant-heavy', 'distant heavy', -27],
   ['^weapon/m40a3-fire', 'sniper', -22],
   ['^weapon/barrett-fire', 'barrett', -20.5],
   ['^weapon/rpg7-fire', 'rpg', -19],
@@ -147,6 +151,8 @@ if (!filter) {
   lt('sniper', 'barrett', 'sniper is not quieter than the Barrett');
   lt('shotgun', 'barrett', 'shotguns are not quieter than the Barrett');
   lt('rifle', 'rpg', 'rifles are not quieter than the RPG');
+  lt('distant pistol', 'distant rifle', 'distant pistols are not quieter than distant rifles');   // v06-audio
+  lt('distant rifle', 'distant heavy', 'distant rifles are not quieter than the distant boom');
 }
 for (const r of rows) {
   const v = r.after !== undefined ? r.after : r.before;

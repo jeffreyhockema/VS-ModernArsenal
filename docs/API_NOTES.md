@@ -559,3 +559,10 @@ Singleplayer/LAN host: client and server share one process, so the static `Curre
 ```
   The recipe is valid if the `#` voxel count matches what the workpiece can hold (a single ingot gives roughly 42 voxels, **unverified**); `ingredient.quantity` consumes more ingots. Read two or three vanilla files in `recipes/smithing` (axe, hammer, chisel) for layer conventions before authoring.
 - Item JSON tool-category hint for ammo/grenades: `maxstacksize`, `creativeinventory`, `attributes` as in DESIGN §3. Item class names: `"class": "MAItemFirearm"`.
+
+## Hearing and sound (v06-audio)
+- **No public "muffle all sounds" call.** Vanilla muffles everything only for "eyes under water", inside `SystemSoundEngine.OnGameTick100ms` (internal): it walks `ClientMain.ActiveSounds` (an internal `Queue<ILoadedSound>`, max 250) and calls `ILoadedSound.SetLowPassfiltering(0.06f)` / `(1f)`. The same field is reachable by reflection (`capi.World.GetType().GetField("ActiveSounds", Instance|NonPublic)`), main thread only. `SoundParams.LowPassFilter` holds the last value per sound; a newly started sound gets 1 (or 0.06 when the eyes are in water).
+- **Caveat:** `SetLowPassfiltering(v)` with v < 1 attaches ONE shared OpenAL filter object (`AudioOpenAl.EchoFilterId`) to the source; the filter's strength is only set when that object is first created (by whoever calls first with v < 1), later values merely switch it on (v < 1) or off (1). So the strength cannot be chosen per call; the muffle is on/off for a short time.
+- `PlaySoundAt` (client) returns immediately when the listener is farther than `range` from the position, so a distant shot needs `range` = its distant range (we pass up to 320). The engine does not otherwise cap the range.
+- `IBlockAccessor.GetBlock(int,int,int)` is obsolete (use a reused `BlockPos`); `GetRainMapHeightAt(x,z)` is a cheap "open sky above" test. `Block.CollisionBoxes` non-empty is the solidity test used for the enclosure rays.
+- Speed of sound: 343 m/s, one block = one metre; delayed client sounds use `capi.Event.RegisterCallback(ms)`.

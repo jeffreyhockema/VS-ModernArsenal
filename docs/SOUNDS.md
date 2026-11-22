@@ -152,3 +152,15 @@ Synthesized by `tools/gore/gen-sounds.js` (no third-party material; they replace
 ## Bullet flight sounds (`sounds/weapon/`)
 
 Synthesized by `tools/ballistics/gen-sounds.js` (no third-party material, CC0 like the rest of our generated audio), then levelled by `tools/soundsrc/loudness.js` (classes `bullet crack`, `bullet whiz`, `ricochet`). `bullet-crack` (3): the N-wave snap of a supersonic bullet passing within about 4 m, with a short ground slap-back. `bullet-whiz` (2): a subsonic bullet passing within 2.5 m. `ricochet` (3): impact tick and the falling, wobbling whine of a tumbling bullet. Played on the client from its own flight simulation (realistic ballistics only).
+
+## Hearing and sound (v0.6)
+Built by `tools/soundgen/gen-hearing.js` (release.ps1 `-Sounds` runs it before the loudness pass); credits in `ModernArsenal/CREDITS-SOUNDS.md`.
+
+| Asset location | Purpose | Duration (s) | Source |
+|---|---|---|---|
+| `modernarsenal:sounds/weapon/distant-pistol1..2` | Far pistol / SMG shot: dull pop (low-passed about 1 kHz, short echoes) | 1.3 / 1.2 | derived from m1911-fire1 / m9-fire1 (CC0, Free Firearm Sound Library) |
+| `modernarsenal:sounds/weapon/distant-rifle1..2` | Far rifle / shotgun / LMG shot: rolling crack (low-passed about 1.4 kHz, five reflections over 1.1 s) | 2.6 | derived from m4a1-fire1 / ak47-fire2 (CC0) |
+| `modernarsenal:sounds/weapon/distant-heavy1..2` | Far Barrett / RPG shot: deep boom (low-passed about 500 Hz, bass boost, reflections over 2 s) | 3.6 | derived from barrett-fire1 / rpg7-fire1 (CC0) |
+| `modernarsenal:sounds/weapon/ear-ring` | Ear ringing after loud enclosed shots (quiet, short; the flashbang keeps `explosive/tinnitus`) | 1.6 | synthesized |
+
+Loudness classes: distant pistol -33, rifle -30, heavy -27 LUFS-M (5 to 7 LU under the close counterpart; the engine attenuates them further by distance). `ear-ring` is left as authored.

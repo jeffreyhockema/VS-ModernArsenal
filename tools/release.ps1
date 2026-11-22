@@ -97,6 +97,7 @@ if (-not $SkipGen) {
             } else {
                 Add-Step "gen sounds: soundsrc/process.js SKIPPED (set SOUNDDL to the downloads, see tools/soundsrc/fetch.sh)" "gen" { Write-Host "  (downloads not available: keeping the shipped masters)" }
             }
+            Node-Step "gen sounds: distant gunshots + ear ring (soundgen/gen-hearing)" "gen" "tools/soundgen/gen-hearing.js"   # v06-audio: before the loudness pass
             Node-Step "gen sounds: loudness pass (soundsrc/loudness --apply)" "gen" "tools/soundsrc/loudness.js" @("--apply")
         }
         # always: data generators, in dependency order
@@ -110,6 +111,7 @@ if (-not $SkipGen) {
         Node-Step "gen: items/blocks/recipes/lang/guide + merge-transforms (datagen/gen)" "gen" "tools/datagen/gen.js"
         Node-Step "gen: rusted guns (datagen/gen-rusted)" "gen" "tools/datagen/gen-rusted.js"
         Node-Step "gen: finishes + gun rack (datagen/gen-showcase --merge-lang)" "gen" "tools/datagen/gen-showcase.js" @("--merge-lang")
+        Node-Step "gen: hearing handbook page 26 (datagen/gen-v06-audio)" "gen" "tools/datagen/gen-v06-audio.js"   # v06-audio
         Node-Step "gen: guide + extraSections, second pass (datagen/gen-guide)" "gen" "tools/datagen/gen-guide.js"
         Node-Step "gen: lang merge (datagen/merge-lang)" "gen" "tools/datagen/merge-lang.js"
     }

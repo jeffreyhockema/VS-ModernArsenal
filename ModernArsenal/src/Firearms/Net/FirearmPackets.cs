@@ -117,6 +117,16 @@ namespace ModernArsenal.Firearms.Net
         [ProtoMember(6)] public float Volume;
         /// <summary>true: no random pitch variation (flashbang bang).</summary>
         [ProtoMember(7)] public bool FixedPitch;
+        // --- v06-audio (all optional: an old sender leaves them at 0 / null and the sound plays as before)
+        /// <summary>Beyond this distance (blocks) the listener hears <see cref="DistantPath"/> instead of <see cref="Path"/>; 0 = no distant variant.</summary>
+        [ProtoMember(8)] public float NearRange;
+        [ProtoMember(9)] public string DistantPath;
+        /// <summary>Audible range of the distant variant (blocks).</summary>
+        [ProtoMember(10)] public float DistantRange;
+        /// <summary>Ear-ring loudness 0..1 of an unsuppressed gun report (0 = never rings); the client checks distance and enclosure.</summary>
+        [ProtoMember(11)] public float Ring;
+        /// <summary>Speed of sound (m/s) for the distant delay; 0 = no delay.</summary>
+        [ProtoMember(12)] public float SoundSpeed;
 
         public GunSoundPacket() { }
     }
