@@ -1,0 +1,25 @@
+{
+	"ingredientPattern": "LTL,_NL",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "game:leather-normal-plain"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:flaxtwine"
+		},
+		"N": {
+			"type": "item",
+			"code": "game:metalnailsandstrips-*",
+			"name": "metal"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunsling",
+		"quantity": 1
+	}
+}

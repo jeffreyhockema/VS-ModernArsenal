@@ -1,0 +1,491 @@
+{
+	"textureWidth": 32,
+	"textureHeight": 32,
+	"textures": {
+		"leather": "game:item/bag/backpack/leather",
+		"strap": "game:item/bag/backpack/straps",
+		"metal": "game:block/metal/sheet/iron1"
+	},
+	"elements": [
+		{
+			"name": "Body",
+			"from": [
+				3.3,
+				3.2,
+				6.8
+			],
+			"to": [
+				11.2,
+				6.3,
+				9.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						11,
+						11,
+						18.9,
+						14.1
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						11,
+						11,
+						18.9,
+						14.1
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						4,
+						4,
+						6.4,
+						7.1
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						4,
+						4,
+						6.4,
+						7.1
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						2,
+						2,
+						9.9,
+						4.4
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						8,
+						8,
+						15.9,
+						10.4
+					]
+				}
+			}
+		},
+		{
+			"name": "Guard",
+			"from": [
+				3.3,
+				2.1,
+				6.8
+			],
+			"to": [
+				6.4,
+				3.2,
+				9.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						12,
+						12,
+						15.1,
+						13.1
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						12,
+						12,
+						15.1,
+						13.1
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						8,
+						8,
+						10.4,
+						9.1
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						8,
+						8,
+						10.4,
+						9.1
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						9,
+						9,
+						12.1,
+						11.4
+					]
+				}
+			}
+		},
+		{
+			"name": "Toe",
+			"from": [
+				11.2,
+				3.6,
+				7.1
+			],
+			"to": [
+				11.7,
+				5.9,
+				8.9
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						1,
+						1,
+						1.5,
+						3.3
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						1,
+						1,
+						1.5,
+						3.3
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						27,
+						27,
+						28.8,
+						29.3
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						21,
+						21,
+						21.5,
+						22.8
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						27,
+						27,
+						27.5,
+						28.8
+					]
+				}
+			}
+		},
+		{
+			"name": "Welt",
+			"from": [
+				3.8,
+				6.3,
+				8.6
+			],
+			"to": [
+				11,
+				6.55,
+				9
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						11,
+						11,
+						18.2,
+						11.5
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						11,
+						11,
+						18.2,
+						11.5
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						1,
+						1,
+						1.5,
+						1.5
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						1,
+						1,
+						1.5,
+						1.5
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						2,
+						2,
+						9.2,
+						2.5
+					]
+				}
+			}
+		},
+		{
+			"name": "BeltLoop",
+			"from": [
+				3.2,
+				0.6,
+				6.3
+			],
+			"to": [
+				5.4,
+				8.6,
+				6.8
+			],
+			"faces": {
+				"north": {
+					"texture": "#strap",
+					"uv": [
+						7,
+						7,
+						9.2,
+						15
+					]
+				},
+				"east": {
+					"texture": "#strap",
+					"uv": [
+						4,
+						4,
+						4.5,
+						12
+					]
+				},
+				"west": {
+					"texture": "#strap",
+					"uv": [
+						4,
+						4,
+						4.5,
+						12
+					]
+				},
+				"up": {
+					"texture": "#strap",
+					"uv": [
+						17,
+						17,
+						19.2,
+						17.5
+					]
+				},
+				"down": {
+					"texture": "#strap",
+					"uv": [
+						23,
+						23,
+						25.2,
+						23.5
+					]
+				}
+			}
+		},
+		{
+			"name": "Retention",
+			"from": [
+				1.5,
+				6.25,
+				7
+			],
+			"to": [
+				2.9,
+				6.75,
+				9
+			],
+			"faces": {
+				"north": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						1.4,
+						0.5
+					]
+				},
+				"south": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						1.4,
+						0.5
+					]
+				},
+				"east": {
+					"texture": "#strap",
+					"uv": [
+						27,
+						27,
+						29,
+						27.5
+					]
+				},
+				"west": {
+					"texture": "#strap",
+					"uv": [
+						27,
+						27,
+						29,
+						27.5
+					]
+				},
+				"up": {
+					"texture": "#strap",
+					"uv": [
+						21,
+						21,
+						22.4,
+						23
+					]
+				}
+			}
+		},
+		{
+			"name": "RetentionTab",
+			"from": [
+				2.9,
+				5.2,
+				8.95
+			],
+			"to": [
+				3.6,
+				6.75,
+				9.35
+			],
+			"faces": {
+				"south": {
+					"texture": "#strap",
+					"uv": [
+						15,
+						15,
+						15.7,
+						16.55
+					]
+				},
+				"east": {
+					"texture": "#strap",
+					"uv": [
+						12,
+						12,
+						12.5,
+						13.55
+					]
+				},
+				"up": {
+					"texture": "#strap",
+					"uv": [
+						4,
+						4,
+						4.7,
+						4.5
+					]
+				},
+				"down": {
+					"texture": "#strap",
+					"uv": [
+						10,
+						10,
+						10.7,
+						10.5
+					]
+				}
+			}
+		},
+		{
+			"name": "Snap",
+			"from": [
+				3,
+				5.6,
+				9.35
+			],
+			"to": [
+				3.5,
+				6.1,
+				9.5
+			],
+			"faces": {
+				"south": {
+					"texture": "#metal",
+					"uv": [
+						4,
+						4,
+						4.5,
+						4.5
+					]
+				},
+				"east": {
+					"texture": "#metal",
+					"uv": [
+						1,
+						1,
+						1.5,
+						1.5
+					]
+				},
+				"west": {
+					"texture": "#metal",
+					"uv": [
+						1,
+						1,
+						1.5,
+						1.5
+					]
+				},
+				"up": {
+					"texture": "#metal",
+					"uv": [
+						26,
+						26,
+						26.5,
+						26.5
+					]
+				},
+				"down": {
+					"texture": "#metal",
+					"uv": [
+						1,
+						1,
+						1.5,
+						1.5
+					]
+				}
+			}
+		}
+	]
+}

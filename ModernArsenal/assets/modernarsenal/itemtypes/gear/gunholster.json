@@ -1,0 +1,104 @@
+{
+	"code": "gunholster",
+	"maxstacksize": 1,
+	"storageFlags": 2,
+	"behaviors": [
+		{
+			"name": "MAGunBag"
+		}
+	],
+	"attributes": {
+		"backpack": {
+			"quantitySlots": 3,
+			"slotBgColor": "#4a3422"
+		},
+		"maGunBag": {
+			"kind": "holster",
+			"gunSlots": 1,
+			"pouch": [
+				"ammo"
+			]
+		}
+	},
+	"shape": {
+		"base": "modernarsenal:item/gear/gunholster"
+	},
+	"textures": {
+		"leather": {
+			"base": "game:item/bag/backpack/leather"
+		},
+		"strap": {
+			"base": "game:item/bag/backpack/straps"
+		},
+		"metal": {
+			"base": "game:block/metal/sheet/iron1"
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"combustibleProps": {
+		"burnTemperature": 600,
+		"burnDuration": 10
+	},
+	"materialDensity": 900,
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 170,
+			"y": -22,
+			"z": -65
+		},
+		"origin": {
+			"x": 0.413,
+			"y": 0.288,
+			"z": 0.494
+		},
+		"scale": 2.597
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.641,
+			"y": -0.385,
+			"z": -0.492
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.413,
+			"y": 0.288,
+			"z": 0.494
+		},
+		"scale": 0.847
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.413,
+			"y": 0.288,
+			"z": 0.594
+		},
+		"scale": 3.137
+	}
+}

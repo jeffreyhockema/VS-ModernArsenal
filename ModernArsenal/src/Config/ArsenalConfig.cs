@@ -129,6 +129,12 @@ namespace ModernArsenal.Config
         /// <summary>Damage visuals (blood, wounds, dismemberment, gibs). Server flags gate what the server does; each client can only show less. See docs/GORE_ARCHITECTURE.md section 7.</summary>
         public ModernArsenal.Gore.Shared.GoreServerConfig Gore = new ModernArsenal.Gore.Shared.GoreServerConfig();
 
+        // --- v06-holster ---
+        /// <summary>Slings and holsters: the draw / stow key works (the gear still stores its gun and pouch contents when off).</summary>
+        public bool EnableHolster = true;
+        /// <summary>Scales the time until a drawn gun can fire (pistol 0.4 s, long gun 0.8 s; clamped 0..5 where it is used).</summary>
+        public float HolsterDrawTimeMult = 1f;
+
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;

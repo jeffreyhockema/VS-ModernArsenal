@@ -1,0 +1,19 @@
+[
+	{
+		"op": "add",
+		"path": "/elements/0/children/0/attachmentpoints",
+		"value": [
+			{
+				"code": "MaHolster",
+				"posX": "3.2",
+				"posY": "1.6",
+				"posZ": "-1.05",
+				"rotationX": "0.0",
+				"rotationY": "0.0",
+				"rotationZ": "0.0"
+			}
+		],
+		"file": "game:shapes/entity/humanoid/seraph-faceless.json",
+		"side": "Universal"
+	}
+]

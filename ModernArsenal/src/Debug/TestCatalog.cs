@@ -91,7 +91,8 @@ namespace ModernArsenal.Debug
             return p.StartsWith(ArsenalIds.GunCodePrefix) || p.StartsWith("ammo-") || p.StartsWith(ArsenalIds.AttachmentCodePrefix)
                 || p.StartsWith("grenade-") || p == "gunkit" || p.StartsWith("gunsmithbench-")
                 || p.StartsWith("gunpart-") || p.StartsWith("rustedpart-") || IsMiscPath(p) || p.StartsWith("gunrack-")   // parts + misc tabs
-                || p.StartsWith("steeltarget-") || p == "geltarget" || p == "melontarget";   // gore targets (W4)
+                || p.StartsWith("steeltarget-") || p == "geltarget" || p == "melontarget"   // gore targets (W4)
+                || p == "gunsling" || p == "gunholster";   // v06-holster
         }
     }
 }

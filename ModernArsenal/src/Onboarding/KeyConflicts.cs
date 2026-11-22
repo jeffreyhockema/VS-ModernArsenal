@@ -22,6 +22,7 @@ namespace ModernArsenal.Onboarding
         {
             FirearmClient.HotkeyReload, FirearmClient.HotkeyFireMode, FirearmClient.HotkeyAmmoType, FirearmClient.HotkeyInspect, TestMenuIds.Hotkey,
             FirearmClient.HotkeyBayonet,   // v06-bayonet (added at integration: V must report clashes too)
+            Holster.HolsterClient.Hotkey,   // v06-holster
         };
 
         public struct Clash

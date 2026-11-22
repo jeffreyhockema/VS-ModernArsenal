@@ -372,6 +372,11 @@ namespace ModernArsenal.Debug.Client
             if (bench != null) gear.Add(ItemEntry(new ItemStack(bench), bench.Code.ToString()));
             Item sack = world.GetItem(new AssetLocation("game", "linensack"));
             if (sack != null) gear.Add(ItemEntry(new ItemStack(sack), sack.Code.ToString()));
+            foreach (string g in new[] { "gunsling", "gunholster" })   // v06-holster: sling and holster
+            {
+                Item gi = world.GetItem(new AssetLocation(ArsenalIds.ModId, g));
+                if (gi != null) gear.Add(ItemEntry(new ItemStack(gi), gi.Code.ToString()));
+            }
 
             parts = new List<CatalogEntry>();
             foreach (Item it in TestCatalog.Parts(world)) parts.Add(ItemEntry(new ItemStack(it), it.Code.ToString()));
