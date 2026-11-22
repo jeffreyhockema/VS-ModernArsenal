@@ -19,23 +19,32 @@ namespace ModernArsenal.Gore.Body
         /// </summary>
         public static void EntityModelMatrix(Entity e, float[] m)
         {
-            Mat4f.Identity(m);
             CompositeShape cs = e.Properties?.Client?.Shape;
             float rx = cs?.rotateX ?? 0f, ry = cs?.rotateY ?? 0f, rz = cs?.rotateZ ?? 0f;
             float size = e.Properties?.Client?.Size ?? 1f;
-            if (e is EntityPlayer ep)
+            if (e is EntityPlayer ep) ModelMatrix(m, true, ep.BodyYaw, 0f, e.Pos.Roll, rx, ry, rz, size, 0f);
+            else ModelMatrix(m, false, e.Pos.Yaw, e.Pos.Pitch, e.Pos.Roll, rx, ry, rz, size, e.SelectionBox?.Y2 ?? 1f);
+        }
+
+        /// <summary>
+        /// The pure part of <see cref="EntityModelMatrix(Entity, float[])"/> (unit tests, the raygrid diagnostic): yaw / pitch / roll
+        /// in radians, the shape's rotateX/Y/Z in degrees, the client size and the selection box height.
+        /// </summary>
+        public static void ModelMatrix(float[] m, bool player, float yaw, float pitch, float roll, float rx, float ry, float rz, float size, float y2)
+        {
+            Mat4f.Identity(m);
+            if (player)
             {
-                Mat4f.RotateX(m, m, e.Pos.Roll + rx * GameMath.DEG2RAD);
-                Mat4f.RotateY(m, m, ep.BodyYaw + (90f + ry) * GameMath.DEG2RAD);
+                Mat4f.RotateX(m, m, roll + rx * GameMath.DEG2RAD);
+                Mat4f.RotateY(m, m, yaw + (90f + ry) * GameMath.DEG2RAD);
                 Mat4f.RotateZ(m, m, rz * GameMath.DEG2RAD);
             }
             else
             {
-                float y2 = e.SelectionBox?.Y2 ?? 1f;
                 Mat4f.Translate(m, m, 0f, y2 / 2f, 0f);
-                Mat4f.RotateX(m, m, e.Pos.Pitch + rx * GameMath.DEG2RAD);
-                Mat4f.RotateY(m, m, e.Pos.Yaw + (ry + 90f) * GameMath.DEG2RAD);
-                Mat4f.RotateZ(m, m, e.Pos.Roll + rz * GameMath.DEG2RAD);
+                Mat4f.RotateX(m, m, pitch + rx * GameMath.DEG2RAD);
+                Mat4f.RotateY(m, m, yaw + (ry + 90f) * GameMath.DEG2RAD);
+                Mat4f.RotateZ(m, m, roll + rz * GameMath.DEG2RAD);
                 Mat4f.Translate(m, m, 0f, -y2 / 2f, 0f);
             }
             Mat4f.Scale(m, m, size, size, size);

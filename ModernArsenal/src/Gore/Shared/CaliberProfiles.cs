@@ -23,8 +23,22 @@ namespace ModernArsenal.Gore.Shared
         public float ExitThickness = 0.9f;
         /// <summary>Chance a KILLING hit on a limb element severs that limb.</summary>
         public float SeverLimbOnKill;
-        /// <summary>Chance a killing HEADSHOT removes the head.</summary>
+        /// <summary>
+        /// Up to v0.3: chance a killing headshot cut the head off as an intact piece. Ignored since v0.4 (heads never come off
+        /// whole; see the HeadBurst* fields). Kept so old calibers.json files still load.
+        /// </summary>
         public float SeverHeadOnKill;
+        /// <summary>
+        /// v0.4. Chance a killing round that strikes a head element directly BURSTS the head (head hidden, skull / meat bits, blood,
+        /// neck stump) instead of leaving only wounds. Pistol and Intermediate classes never burst a head, whatever the file says.
+        /// </summary>
+        public float HeadBurstChance;
+        /// <summary>HeadBurstChance only applies within this distance (blocks); 0 = any distance.</summary>
+        public float HeadBurstRange;
+        /// <summary>Within this distance (blocks) a killing direct head hit always bursts the head (0 = no point-blank rule).</summary>
+        public float HeadBurstPointBlank;
+        /// <summary>Pellets that must strike the head in the same shot (buckshot); 1 for single projectiles.</summary>
+        public int HeadBurstMinPellets = 1;
         /// <summary>Chance a hit on a corpse severs the struck part (corpse shooting).</summary>
         public float SeverOnCorpse;
         /// <summary>Chance a killing torso hit bursts the body into chunks (.50 BMG).</summary>

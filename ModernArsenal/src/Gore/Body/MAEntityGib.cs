@@ -30,11 +30,29 @@ namespace ModernArsenal.Gore.Body
         internal const string AttrAge = "ma:gibAge";
         internal const string AttrDropMult = "ma:gibDropMult";
         internal const string AttrHarvested = "ma:gibHarvested";
+        /// <summary>Lifetime override in seconds (server Attributes; burst bits).</summary>
+        internal const string AttrLife = "ma:gibLife";
         internal const float FadeSeconds = 2.5f;
 
         private bool registered;
 
-        public override bool IsInteractable => true;
+        public override bool IsInteractable => !IsBurstBit;
+
+        private int burstState;   // 0 unknown, 1 burst bit, 2 normal gib
+        /// <summary>A small head-burst bit (part "burst:k"): cosmetic, short-lived, nothing to harvest.</summary>
+        internal bool IsBurstBit
+        {
+            get
+            {
+                if (burstState == 0)
+                {
+                    string part = WatchedAttributes?.GetString(GoreIds.AttrGibPart);
+                    if (part == null) return false;
+                    burstState = part.StartsWith("burst", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+                }
+                return burstState == 1;
+            }
+        }
         public override bool ApplyGravity => true;
 
         public override void Initialize(EntityProperties properties, ICoreAPI api, long InChunkIndex3d)
@@ -44,7 +62,7 @@ namespace ModernArsenal.Gore.Body
             if (api.Side == EnumAppSide.Server && !registered)
             {
                 registered = true;
-                GibRegistry.Current?.Add(this);
+                GibRegistry.Current?.Add(this, IsBurstBit);
             }
         }
 
@@ -65,7 +83,8 @@ namespace ModernArsenal.Gore.Body
             if (World.Side != EnumAppSide.Server || State == EnumEntityState.Despawned) return;
             float age = Attributes.GetFloat(AttrAge) + dt;
             Attributes.SetFloat(AttrAge, age);
-            float life = GoreSettings.Server.GibLifetimeSeconds;
+            float own = Attributes.GetFloat(AttrLife);
+            float life = own > 0 ? Math.Min(own, GoreSettings.Server.GibLifetimeSeconds) : GoreSettings.Server.GibLifetimeSeconds;
             if (age >= life - FadeSeconds && !WatchedAttributes.GetBool(AttrFade))
             {
                 WatchedAttributes.SetBool(AttrFade, true);
@@ -309,6 +328,7 @@ namespace ModernArsenal.Gore.Body
             wa[AttrBox] = new FloatArrayAttribute(new[] { boxLen, boxH });
 
             gib.Attributes.SetFloat(GoreIds.AttrGibShare, s.Share);
+            if (s.Life > 0) gib.Attributes.SetFloat(AttrLife, s.Life);
             gib.Attributes.SetFloat(GoreIds.AttrGibAnimalWeight, src.WatchedAttributes.GetFloat("animalWeight", 1f));
             gib.Attributes.SetFloat(AttrDropMult, DeathDropMult(src));
 

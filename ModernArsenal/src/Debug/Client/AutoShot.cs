@@ -238,6 +238,8 @@ namespace ModernArsenal.Debug.Client
                 case "fill": return FillCmd(plr, w);
                 case "blast": return BlastCmd(plr, w);
                 case "kill": return KillCmd(plr, w);
+                case "turn": return TurnCmd(plr, w);
+                case "place": return PlaceCmd(plr, w);
                 case "gore":
                     if (w.Length > 1 && w[1] == "clear") return GoreClear(plr);
                     return TextCommandResult.Error("usage: /mashot gore clear");
@@ -313,6 +315,36 @@ namespace ModernArsenal.Debug.Client
             var at = new Vec3d(plr.Entity.Pos.X + F(w[2], 0), plr.Entity.Pos.Y + F(w[3], 0), plr.Entity.Pos.Z + F(w[4], 0));
             Explosives.Explosion.Do(sapi.World, at, 0f, 0f, F(w[1], 2f), plr.Entity);
             return TextCommandResult.Success("blast at " + at);
+        }
+
+        private Entity LastSpawned()
+        {
+            for (int i = spawnedIds.Count - 1; i >= 0; i--)
+                if (sapi.World.LoadedEntities.TryGetValue(spawnedIds[i], out Entity e) && e.State != EnumEntityState.Despawned) return e;
+            return null;
+        }
+
+        /// <summary>/mashot turn &lt;deg&gt;: turns the last spawned creature by deg degrees (gore v0.4: shoot / view it from every side).</summary>
+        private TextCommandResult TurnCmd(IServerPlayer plr, string[] w)
+        {
+            Entity e = LastSpawned();
+            if (e == null) return TextCommandResult.Error("nothing spawned");
+            float deg = w.Length > 1 ? F(w[1], 90f) : 90f;
+            e.Pos.Yaw = GameMath.Mod(e.Pos.Yaw + deg * GameMath.DEG2RAD, GameMath.TWOPI);
+            if (e is EntityAgent ag) ag.BodyYaw = e.Pos.Yaw;
+            return TextCommandResult.Success("turned " + e.Code + " to yaw " + e.Pos.Yaw.ToString("0.00"));
+        }
+
+        /// <summary>/mashot place &lt;dist&gt; [lateral]: moves the last spawned creature dist blocks ahead of the player (keeps its yaw).</summary>
+        private TextCommandResult PlaceCmd(IServerPlayer plr, string[] w)
+        {
+            Entity e = LastSpawned();
+            if (e == null) return TextCommandResult.Error("nothing spawned");
+            double dist = w.Length > 1 ? F(w[1], 2f) : 2.0, lateral = w.Length > 2 ? F(w[2], 0f) : 0.0;
+            Entity player = plr.Entity;
+            double fx = Math.Sin(player.Pos.Yaw), fz = Math.Cos(player.Pos.Yaw);
+            e.TeleportToDouble(player.Pos.X + fx * dist - fz * lateral, e.Pos.Y, player.Pos.Z + fz * dist + fx * lateral);
+            return TextCommandResult.Success("placed " + e.Code + " " + dist.ToString("0.0") + " ahead");
         }
 
         /// <summary>/mashot kill [dist=6]: kills the creature nearest to the point dist blocks ahead (corpse tests).</summary>

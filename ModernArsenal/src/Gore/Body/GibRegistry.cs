@@ -17,6 +17,8 @@ namespace ModernArsenal.Gore.Body
         private readonly ICoreServerAPI sapi;
         private readonly LinkedList<long> order = new LinkedList<long>();
         private readonly Dictionary<long, LinkedListNode<long>> nodes = new Dictionary<long, LinkedListNode<long>>();
+        /// <summary>Short-lived cosmetic pieces (head-burst bits): removed before any harvestable gib when the cap is reached.</summary>
+        private readonly HashSet<long> transient = new HashSet<long>();
 
         public static GibRegistry Current { get; private set; }
 
@@ -28,15 +30,22 @@ namespace ModernArsenal.Gore.Body
 
         public int Count => nodes.Count;
 
-        public void Add(Entity gib)
+        public void Add(Entity gib, bool isTransient = false)
         {
             if (gib == null || nodes.ContainsKey(gib.EntityId)) return;
             nodes[gib.EntityId] = order.AddLast(gib.EntityId);
+            if (isTransient) transient.Add(gib.EntityId);
             int cap = Math.Max(0, GoreSettings.Server.MaxGibs);
             int guard = 0;
             while (nodes.Count > cap && order.First != null && guard++ < 64)
             {
                 long oldest = order.First.Value;
+                if (transient.Count > 0)
+                {
+                    // the oldest transient bit goes first (harvestable pieces stay as long as possible)
+                    for (LinkedListNode<long> n = order.First; n != null; n = n.Next)
+                        if (transient.Contains(n.Value)) { oldest = n.Value; break; }
+                }
                 Remove(oldest);
                 try
                 {
@@ -53,6 +62,7 @@ namespace ModernArsenal.Gore.Body
             {
                 order.Remove(n);
                 nodes.Remove(id);
+                transient.Remove(id);
             }
         }
 
@@ -62,6 +72,7 @@ namespace ModernArsenal.Gore.Body
         {
             order.Clear();
             nodes.Clear();
+            transient.Clear();
             if (Current == this) Current = null;
         }
     }

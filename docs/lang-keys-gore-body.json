@@ -20,5 +20,6 @@
 	"cmd-gore-pose-desc": "Server pose of living creatures at hit time: shadow animator (default) or rest pose.",
 	"cmd-gore-harvesttest-desc": "Harvests every carcass and gib nearby as you and prints the totals per item.",
 	"cmd-gore-selftest-desc": "Checks on yourself that players get wounds but are never dismembered or gibbed.",
-	"cmd-gore-harvestsim-desc": "Monte-Carlo check that gib shares plus the reduced carcass give a normal harvest."
+	"cmd-gore-harvestsim-desc": "Monte-Carlo check that gib shares plus the reduced carcass give a normal harvest.",
+	"cmd-gore-raygrid-desc": "Fires a grid of test rays at the looked-at creature from 7 directions and reports how many hit its hitbox and would leave a visible wound mark (old v0.3 placement vs. now)."
 }

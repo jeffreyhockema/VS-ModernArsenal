@@ -203,7 +203,9 @@ namespace ModernArsenal.Gore.Body
             if (GoreSettings.EffectiveLevel == GoreLevel.Off) return;
             try
             {
-                SoundUtil.PlayAt(capi.World, GoreIds.SndGibLand, entity.Pos.X, entity.Pos.InternalY, entity.Pos.Z, null, 16f, 0.6f, true);
+                // head-burst bits: a tiny splat, no thud each (several land at once)
+                bool bit = (entity as MAEntityGib)?.IsBurstBit == true;
+                if (!bit) SoundUtil.PlayAt(capi.World, GoreIds.SndGibLand, entity.Pos.X, entity.Pos.InternalY, entity.Pos.Z, null, 16f, 0.6f, true);
                 IGoreFxClient fx = GoreClientServices.Fx;
                 if (fx != null && mesh != null && !builtAsBundle)
                 {
@@ -213,9 +215,9 @@ namespace ModernArsenal.Gore.Body
                         Dir = new Vec3d(0, 1, 0),
                         ConeDeg = 70,
                         Material = entity.WatchedAttributes.GetString(GoreIds.AttrGibMaterial) ?? "blood",
-                        Count = 5,
+                        Count = bit ? 2 : 5,
                         Speed = 1.2f,
-                        Size = 0.06f,
+                        Size = bit ? 0.045f : 0.06f,
                         Splats = true,
                         Seed = entity.WatchedAttributes.GetInt(GoreIds.AttrGibSeed),
                     });

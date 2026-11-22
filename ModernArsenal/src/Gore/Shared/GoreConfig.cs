@@ -19,7 +19,8 @@ namespace ModernArsenal.Gore.Shared
         public bool WoundsEnabled = true;
         /// <summary>Wounds on players (blood sprays on players are always allowed while GoreEnabled). Players are NEVER dismembered.</summary>
         public bool PlayerWounds = true;
-        public int MaxWoundsPerEntity = 16;
+        /// <summary>Wound marks kept per body (ring, oldest dropped first). v0.4: 16 -> 24 (a rifle hit with an exit uses two).</summary>
+        public int MaxWoundsPerEntity = 24;
         /// <summary>Large calibres / explosions can sever heads and limbs (creatures only; never players).</summary>
         public bool DismembermentEnabled = true;
         /// <summary>Rocket / grenade kills can gib the body into pieces (creatures only).</summary>

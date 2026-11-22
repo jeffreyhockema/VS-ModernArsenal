@@ -588,6 +588,25 @@ namespace ModernArsenal.Debug.Client
                 if (best == null) { Log("  aimAt: no creature found"); return; }
                 Cuboidf sb = best.SelectionBox;
                 double tx = best.Pos.X, ty = best.Pos.InternalY + sb.Y1 + frac * sb.YSize, tz = best.Pos.Z;
+                // "aimPart": "<element name>": the centre of that shape element as the client draws it this frame (gore v0.4 head tests)
+                string elName = S(s, "aimPart", null);
+                if (elName != null && best.Properties?.Client?.Renderer is Vintagestory.GameContent.EntityShapeRenderer esr && esr.ModelMat != null)
+                {
+                    ElementPose pose = best.AnimManager?.Animator?.GetPosebyName(elName);
+                    double[] fr = pose?.ForElement?.From, to = pose?.ForElement?.To;
+                    Vec3d cam = me.CameraPos;
+                    if (pose?.AnimModelMatrix != null && fr != null && to != null && cam != null)
+                    {
+                        float[] m = new float[16];
+                        Mat4f.Mul(m, esr.ModelMat, pose.AnimModelMatrix);
+                        double lx = Math.Abs(to[0] - fr[0]) / 32.0, ly = Math.Abs(to[1] - fr[1]) / 32.0, lz = Math.Abs(to[2] - fr[2]) / 32.0;
+                        tx = m[0] * lx + m[4] * ly + m[8] * lz + m[12] + cam.X;
+                        ty = m[1] * lx + m[5] * ly + m[9] * lz + m[13] + cam.Y;
+                        tz = m[2] * lx + m[6] * ly + m[10] * lz + m[14] + cam.Z;
+                        Log("  aimPart " + elName + " at " + tx.ToString("0.00", CultureInfo.InvariantCulture) + "," + ty.ToString("0.00", CultureInfo.InvariantCulture) + "," + tz.ToString("0.00", CultureInfo.InvariantCulture));
+                    }
+                    else Log("  aimPart " + elName + ": no pose");
+                }
                 Vec3d eye = me.Pos.XYZ.Add(me.LocalEyePos);
                 double dx = tx - eye.X, dy = ty - eye.Y, dz = tz - eye.Z, h = Math.Sqrt(dx * dx + dz * dz);
                 camYaw = (float)Math.Atan2(dx, dz);

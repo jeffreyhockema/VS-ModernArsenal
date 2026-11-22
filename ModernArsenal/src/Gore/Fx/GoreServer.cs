@@ -117,6 +117,7 @@ namespace ModernArsenal.Gore.Fx
                 if (eh.Killed) flags |= GoreHitFlags.Killed;
                 if (eh.AnyHead) flags |= GoreHitFlags.Headshot;
                 if (outcome.Gibbed) flags |= GoreHitFlags.Gibbed;
+                if (outcome.HeadBurst) flags |= GoreHitFlags.HeadBurst;
                 if (eh.Corpse) flags |= GoreHitFlags.Corpse;
                 if (eh.Entity is EntityPlayer) flags |= GoreHitFlags.Player;
                 hf.Flags = (byte)flags;
@@ -207,6 +208,7 @@ namespace ModernArsenal.Gore.Fx
                 GoreHitFlags flags = GoreHitFlags.None;
                 if (eh.Killed) flags |= GoreHitFlags.Killed;
                 if (outcome.Gibbed) flags |= GoreHitFlags.Gibbed;
+                if (outcome.HeadBurst) flags |= GoreHitFlags.HeadBurst;
                 if (ent is EntityPlayer) flags |= GoreHitFlags.Player;
                 float strength = Math.Max(0.15f, eh.Falloff);
                 hits.Add(new GoreHitFx

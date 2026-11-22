@@ -25,6 +25,7 @@ namespace ModernArsenal.Gore.Body
         private readonly List<WoundRecord> wounds = new List<WoundRecord>(32);
         private readonly float[] m1 = new float[16], m2 = new float[16], q = new float[4];
         private readonly List<BodyPart> partTmp = new List<BodyPart>();
+        private ServerPose.Source lastPose = ServerPose.Source.Rest;
         public readonly GibRegistry Gibs;
 
         /// <summary>
@@ -72,6 +73,10 @@ namespace ModernArsenal.Gore.Body
             bool struckHead = false;
             float minDist = float.MaxValue;
             float pelletDamage = 0;
+            // direct hits on a head part's elements (snapped marks do not count): the head burst rules (HeadBurst*)
+            BodyPart headHit = null;
+            int headPellets = 0;
+            float headDist = float.MaxValue;
             for (int i = 0; i < hit.Pellets.Count; i++)
             {
                 GorePelletHit p = hit.Pellets[i];
@@ -79,10 +84,25 @@ namespace ModernArsenal.Gore.Body
                 pelletDamage += p.Damage;
                 minDist = Math.Min(minDist, (float)p.Distance);
                 double dx = p.Dir.X, dy = p.Dir.Y, dz = p.Dir.Z;
-                double ox = p.HitRel.X - dx * 3, oy = p.HitRel.Y - dy * 3, oz = p.HitRel.Z - dz * 3;
-                if (!ray.Cast(info, ox, oy, oz, dx, dy, dz, 6, skip, 0.25f, out ElementHit entry)) continue;
+                // the round crossed the hitbox at HitRel: find the drawn surface along it. A ray that passes the model (the
+                // hitbox is an axis-aligned box, much bigger than the body in places) snaps to the closest side that faces the
+                // shooter, so every hit leaves a mark (v0.4).
+                if (!PlaceEntry(info, p.HitRel, dx, dy, dz, out ElementHit entry)) continue;
+                // sprays, drips and the exit estimate start on the body, not in the air at the hitbox face
+                p.HitRel = new Vec3d(entry.WX, entry.WY, entry.WZ);
 
                 if (struckElement < 0 || (p.Head && !struckHead)) { struckElement = entry.Element; struckHead = p.Head; }
+                if (!entry.Near)
+                {
+                    BodyPart hp = info.PartOfElement(entry.Element);
+                    if (hp != null && hp.IsHead)
+                    {
+                        headHit ??= hp;
+                        if (ReferenceEquals(hp, headHit)) { headPellets++; headDist = Math.Min(headDist, (float)p.Distance); }
+                        struckElement = entry.Element;
+                        struckHead = true;
+                    }
+                }
                 if (woundsOn)
                 {
                     WoundKind kind = hole ? WoundKind.Hole : WoundKind.Entry;
@@ -119,22 +139,35 @@ namespace ModernArsenal.Gore.Body
                 float mult = cfg.SeverChanceMult;
                 bool inRange = profile.MaxSeverDistance <= 0 || minDist <= profile.MaxSeverDistance;
                 BodyPart struck = info.PartOfElement(struckElement);
-                if (hit.Killed && hit.WasAlive && hit.Damage >= profile.MinSeverDamage && inRange)
+                // v0.4: a head never comes off as an intact piece. Only a direct, energetic head hit BURSTS it (HeadBurstRoll);
+                // anything else that struck the head (or the hitbox's "headshot" band) leaves wounds only.
+                bool headShot = headHit != null || struckHead || (struck != null && struck.IsHead);
+                // (the head burst has its own energy rule per class / distance, so MinSeverDamage only gates limbs and gibs)
+                bool strong = hit.Damage >= profile.MinSeverDamage;
+                if (hit.Killed && hit.WasAlive)
                 {
-                    BodyPart headPart = struck != null && struck.IsHead ? struck : (struckHead ? NearestHead(info, struckElement) : null);
-                    if (headPart != null && !IsSevered(e, headPart) && Roll(rand, profile.SeverHeadOnKill * mult)) Sever(e, info, headPart, AvgDir(hit), profile.Class, severed);
-                    else if (struck != null && !struck.IsHead && !IsSevered(e, struck) && Roll(rand, profile.SeverLimbOnKill * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
-                    else if (struck == null && headPart == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * mult))
+                    if (headHit != null && !IsSevered(e, headHit) && HeadBurstRoll(profile, headDist, headPellets, mult, rand))
+                    {
+                        BurstHead(e, info, headHit, AvgDir(hit), profile.Class, severed, material);
+                        outcome.HeadBurst = true;
+                    }
+                    else if (strong && !headShot && inRange && struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverLimbOnKill * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
+                    else if (strong && !headShot && inRange && struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * mult))
                     {
                         FullGib(e, info, AvgDir(hit), 0.6f, severed, material);
                         outcome.Gibbed = true;
                     }
                 }
-                else if (hit.Corpse && cfg.CorpseDismemberment && e.Attributes.GetInt(GoreIds.AttrSeverCount) < cfg.MaxSeversPerCorpse
-                         && Math.Max(pelletDamage, shot?.Stats?.Damage ?? 0) >= profile.MinSeverDamage && inRange)
+                else if (hit.Corpse && cfg.CorpseDismemberment && e.Attributes.GetInt(GoreIds.AttrSeverCount) < cfg.MaxSeversPerCorpse)
                 {
-                    if (struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverOnCorpse * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
-                    else if (struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * 0.5f * mult))
+                    bool strongCorpse = Math.Max(pelletDamage, shot?.Stats?.Damage ?? 0) >= profile.MinSeverDamage;
+                    if (headHit != null && !IsSevered(e, headHit) && HeadBurstRoll(profile, headDist, headPellets, mult, rand))
+                    {
+                        BurstHead(e, info, headHit, AvgDir(hit), profile.Class, severed, material);
+                        outcome.HeadBurst = true;
+                    }
+                    else if (strongCorpse && !headShot && inRange && struck != null && !IsSevered(e, struck) && Roll(rand, profile.SeverOnCorpse * mult)) Sever(e, info, struck, AvgDir(hit), profile.Class, severed);
+                    else if (strongCorpse && !headShot && inRange && struck == null && cfg.GibbingEnabled && Roll(rand, profile.GibOnKill * 0.5f * mult))
                     {
                         FullGib(e, info, AvgDir(hit), 0.6f, severed, material);
                         outcome.Gibbed = true;
@@ -198,11 +231,23 @@ namespace ModernArsenal.Gore.Body
                 }
                 else if (hit.Falloff >= prof.SeverFalloff && info.Parts.Length > 0 && Roll(rand, chance))
                 {
-                    // 1..MaxSevered parts on the side facing the blast
+                    // v0.4: a blast right at the head bursts it (never an intact head flying off)
+                    foreach (BodyPart p in info.Parts)
+                    {
+                        if (!p.IsHead || IsSevered(e, p)) continue;
+                        PartCentre(info, p, out double hx, out double hy, out double hz);
+                        double hd = Math.Sqrt((hx - bx) * (hx - bx) + (hy - by) * (hy - by) + (hz - bz) * (hz - bz));
+                        if (hd <= HeadBlastRadius * Math.Max(1f, e.Properties?.Client?.Size ?? 1f))
+                        {
+                            BurstHead(e, info, p, away, CaliberClass.Explosive, severed, material);
+                            outcome.HeadBurst = true;
+                        }
+                    }
+                    // 1..MaxSevered limbs on the side facing the blast (heads are never cut off whole)
                     partTmp.Clear();
                     foreach (BodyPart p in info.Parts)
                     {
-                        if (!p.Def.Severable || IsSevered(e, p)) continue;
+                        if (!p.Def.Severable || p.IsHead || IsSevered(e, p)) continue;
                         ray.ToWorld(p.Root, info.SizeX[p.Root] * 0.5, info.SizeY[p.Root] * 0.5, info.SizeZ[p.Root] * 0.5, out double px, out double py, out double pz);
                         if ((px - bx) * dx + (py - by) * dy + (pz - bz) * dz <= len + 0.2) partTmp.Add(p);
                     }
@@ -252,6 +297,29 @@ namespace ModernArsenal.Gore.Body
             return "gibbed (" + severed.Count + " parts)";
         }
 
+        /// <summary>
+        /// /arsenal gore raygrid: the deterministic wound-placement check on a live body (its real server pose and face masks):
+        /// an n x n grid of parallel rays from 7 directions, only those that cross the selection box (like bullets), each run
+        /// through the v0.3 and the current raycast. Per direction: hitbox hits, marks, marks a player can see (drawn side,
+        /// facing the shooter, not buried in another element); with <paramref name="verbose"/> also the struck elements and a few
+        /// examples of invisible marks. Nothing is written to the entity.
+        /// </summary>
+        public string DebugRayGrid(Entity e, int n, bool verbose)
+        {
+            if (e == null) return "no entity";
+            if (!Prepare(e, false, out BodyShapeInfo info)) return "no shape";
+            Cuboidf sb = e.SelectionBox;
+            if (sb == null) return "no selection box";
+            float yaw = e is EntityPlayer ep ? ep.BodyYaw : e.Pos.Yaw;
+            var grid = new RayGridDiagnostic();
+            List<RayGridDiagnostic.DirStats> st = grid.Run(info, ray, skip, sb.X1, sb.Y1, sb.Z1, sb.X2, sb.Y2, sb.Z2, yaw, GameMath.Clamp(n, 4, 40));
+            string label = string.Format("raygrid {0} #{1}: {2} elements, pose {3}, faces {4}, yaw {5:0.00}, box {6:0.00}x{7:0.00}x{8:0.00}, grid {9}",
+                e.Code, e.EntityId, info.Count, lastPose, info.FaceSource, yaw, sb.XSize, sb.YSize, sb.ZSize, GameMath.Clamp(n, 4, 40));
+            string res = RayGridDiagnostic.Format(label, st, verbose);
+            sapi.Logger.Notification("[ModernArsenal] Gore " + res);
+            return res;
+        }
+
         public string DebugInfo(Entity e)
         {
             if (e == null) return "no entity";
@@ -283,7 +351,7 @@ namespace ModernArsenal.Gore.Body
             if (mats.Length < info.Count * 16) mats = new float[info.Count * 16];
             if (skip.Length < info.Count) skip = new bool[info.Count];
             if (justKilled && !e.Alive) PoseAsLiving(e, info);
-            else pose.Evaluate(e, info, mats, sapi.World.ElapsedMilliseconds);
+            else lastPose = pose.Evaluate(e, info, mats, sapi.World.ElapsedMilliseconds);
             BodyMath.EntityModelMatrix(e, model);
             CompositeShape cs = e.Properties.Client.Shape;
             ray.Prepare(info, mats, model, cs?.offsetX ?? 0, cs?.offsetY ?? 0, cs?.offsetZ ?? 0);
@@ -296,8 +364,8 @@ namespace ModernArsenal.Gore.Body
         {
             // Evaluate treats !Alive as "fresh live poses"; route through the shadow animator instead (it only reads the live
             // running-animation state). Players keep their always-fresh server poses.
-            if (e.requirePosesOnServer) pose.Evaluate(e, info, mats, sapi.World.ElapsedMilliseconds);
-            else pose.EvaluateShadow(e, info, mats, sapi.World.ElapsedMilliseconds);
+            if (e.requirePosesOnServer) lastPose = pose.Evaluate(e, info, mats, sapi.World.ElapsedMilliseconds);
+            else lastPose = pose.EvaluateShadow(e, info, mats, sapi.World.ElapsedMilliseconds);
         }
 
         /// <summary>Guard 2 of 3: players and humanoid NPCs never come apart; config, material and part map must allow it.</summary>
@@ -313,19 +381,32 @@ namespace ModernArsenal.Gore.Body
 
         private static bool Roll(Random r, float chance) => chance > 0 && (chance >= 1f || r.NextDouble() < chance);
 
-        private static BodyPart NearestHead(BodyShapeInfo info, int element)
+        /// <summary>
+        /// Where a round that crossed the hitbox at <paramref name="hitRel"/> (entity-relative) marks the body: the first drawn
+        /// side along the shot, else the closest drawn side facing the shooter (<see cref="ElementHit.Near"/>). The cast starts 3
+        /// blocks before the hitbox point, because the model sticks out of the axis-aligned hitbox in places (heads, rumps).
+        /// </summary>
+        private bool PlaceEntry(BodyShapeInfo info, Vec3d hitRel, double dx, double dy, double dz, out ElementHit entry)
         {
-            BodyPart best = null;
-            int bestDepth = int.MaxValue;
-            foreach (BodyPart p in info.Parts)
-            {
-                if (!p.IsHead) continue;
-                // prefer a head part whose root shares the closest ancestor with the hit element
-                int d = 0;
-                for (int a = p.Root; a >= 0 && !(a == element || info.IsDescendant(element, a)); a = info.Parent[a]) d++;
-                if (d < bestDepth) { bestDepth = d; best = p; }
-            }
-            return best;
+            double ox = hitRel.X - dx * 3, oy = hitRel.Y - dy * 3, oz = hitRel.Z - dz * 3;
+            return ray.Cast(info, ox, oy, oz, dx, dy, dz, 6, skip, RayGridDiagnostic.SnapDistance, out entry);
+        }
+
+        /// <summary>
+        /// v0.4 head rules (calibers.json HeadBurst*), for a KILLING (or corpse) hit whose round(s) struck a head element directly:
+        /// pistols and intermediate rifles never remove a head; otherwise a burst within HeadBurstPointBlank blocks is certain, and
+        /// within HeadBurstRange (0 = any range) it happens with HeadBurstChance. Buckshot needs HeadBurstMinPellets in the head.
+        /// Everything is scaled by SeverChanceMult (0 = never).
+        /// </summary>
+        internal static bool HeadBurstRoll(CaliberProfile profile, float dist, int headPellets, float mult, Random rand)
+        {
+            if (profile == null || mult <= 0 || headPellets <= 0) return false;
+            if (profile.Class == CaliberClass.Pistol || profile.Class == CaliberClass.Intermediate || profile.Class == CaliberClass.None) return false;
+            if (headPellets < Math.Max(1, profile.HeadBurstMinPellets)) return false;
+            if (profile.HeadBurstPointBlank > 0 && dist <= profile.HeadBurstPointBlank) return true;
+            if (profile.HeadBurstChance <= 0) return false;
+            if (profile.HeadBurstRange > 0 && dist > profile.HeadBurstRange) return false;
+            return Roll(rand, profile.HeadBurstChance * mult);
         }
 
         private static Vec3d AvgDir(GoreEntityHit hit)
@@ -440,6 +521,106 @@ namespace ModernArsenal.Gore.Body
             SpawnPartGib(e, info, part, take, dir, speed);
         }
 
+        /// <summary>A killing blast whose centre is within this many blocks (x creature size) of the head bursts it.</summary>
+        internal const float HeadBlastRadius = 1.1f;
+        /// <summary>Seconds a burst bit lies around (short: they are spray, not loot).</summary>
+        internal const float BurstBitLifeSeconds = 7f;
+
+        /// <summary>
+        /// v0.4. The head comes apart instead of coming off: the head subtree is hidden exactly like a sever (AddSevered: the
+        /// clients drop it through willDeleteElements), its harvest share is destroyed (no piece carries it), the neck gets a stump
+        /// wound, and a few small, short-lived skull / skin / meat bits fly out (<see cref="SpawnBurstBits"/>). The clients add the
+        /// strong spray (GoreHitFlags.HeadBurst) and the stump fountain (Severed).
+        /// </summary>
+        private void BurstHead(Entity e, BodyShapeInfo info, BodyPart part, Vec3d dir, CaliberClass cls, List<string> severed, GoreMaterial material)
+        {
+            if (IsSevered(e, part)) return;
+            GoreAttr.AddSevered(e, part.Code);
+            e.Attributes.SetInt(GoreIds.AttrSeverCount, e.Attributes.GetInt(GoreIds.AttrSeverCount) + 1);
+            float share = Math.Max(0f, part.Def.HarvestShare);
+            float before = GoreAttr.GetHarvestMult(e);
+            float take = Math.Min(share, before);
+            GoreAttr.SetHarvestMult(e, before - take);
+            HarvestAdjuster.Apply(e);
+            severed.Add(part.Code);
+            for (int i = wounds.Count - 1; i >= 0; i--)
+                if (info.IndexByName.TryGetValue(wounds[i].Element ?? "", out int wi) && info.PartOf[wi] == part.Index) wounds.RemoveAt(i);
+            AddStump(e, info, part);
+            SpawnBurstBits(e, info, part, dir, cls, material);
+            foreach (int el in part.Elements) skip[el] = true;
+            sapi.Logger.VerboseDebug("[ModernArsenal] Gore: head burst {0} ({1}) of {2} #{3} by {4}, share {5:0.000} destroyed", part.Code, part.Def.Root, e.Code, e.EntityId, cls, take);
+        }
+
+        /// <summary>Volume-weighted centre of a part's elements (entity-relative world), with the current pose.</summary>
+        private void PartCentre(BodyShapeInfo info, BodyPart part, out double x, out double y, out double z)
+        {
+            double sx = 0, sy = 0, sz = 0, sw = 0;
+            foreach (int el in part.Elements)
+            {
+                double w = Math.Max(1e-6, (double)info.SizeX[el] * info.SizeY[el] * info.SizeZ[el]);
+                ray.ToWorld(el, info.SizeX[el] * 0.5, info.SizeY[el] * 0.5, info.SizeZ[el] * 0.5, out double px, out double py, out double pz);
+                sx += px * w; sy += py * w; sz += pz * w; sw += w;
+            }
+            if (sw <= 0) { ray.ToWorld(part.Root, 0, 0, 0, out x, out y, out z); return; }
+            x = sx / sw; y = sy / sw; z = sz / sw;
+        }
+
+        /// <summary>
+        /// 4..8 small bits (part code "burst:k", RootPath = skin | bone | flesh: GibMeshBuilder makes a little cuboid in the
+        /// creature's texture or the W4 chunk texture) from random points of the head's elements, flung outward and along the shot.
+        /// They carry no harvest share, cannot be interacted with, live <see cref="BurstBitLifeSeconds"/> and are the first to go
+        /// when the gib cap is reached (GibRegistry transient).
+        /// </summary>
+        private void SpawnBurstBits(Entity e, BodyShapeInfo info, BodyPart part, Vec3d dir, CaliberClass cls, GoreMaterial material)
+        {
+            GoreServerConfig cfg = GoreSettings.Server;
+            if (cfg.MaxGibs <= 0 || part.Elements.Length == 0) return;
+            Random r = sapi.World.Rand;
+            PartCentre(info, part, out double cx, out double cy, out double cz);
+            double vol = 0;
+            foreach (int el in part.Elements) vol += (double)info.SizeX[el] * info.SizeY[el] * info.SizeZ[el];
+            float size = e.Properties?.Client?.Size ?? 1f;
+            vol *= size * size * size;
+            int n = GameMath.Clamp((int)Math.Round(4 + 40 * vol), 4, 8);
+            n = Math.Min(n, Math.Max(2, cfg.MaxGibs / 4));
+            bool fluid = material?.Fluid != null;
+            string meat = fluid ? (material.ChunkSet ?? "flesh") : (material?.ChunkSet ?? "scrap");
+            float speed = cls == CaliberClass.AntiMateriel || cls == CaliberClass.Explosive ? 5.5f : 4f;
+            for (int k = 0; k < n; k++)
+            {
+                // a random point of a random (volume-weighted) head element
+                int el = part.Elements[0];
+                double pick = r.NextDouble() * Math.Max(1e-9, vol / (size * size * size)), acc = 0;
+                foreach (int c in part.Elements)
+                {
+                    acc += (double)info.SizeX[c] * info.SizeY[c] * info.SizeZ[c];
+                    if (acc >= pick) { el = c; break; }
+                }
+                ray.ToWorld(el, info.SizeX[el] * r.NextDouble(), info.SizeY[el] * r.NextDouble(), info.SizeZ[el] * r.NextDouble(), out double wx, out double wy, out double wz);
+                string set = !fluid ? meat : (k % 3 == 0 ? "skin" : k % 3 == 1 ? "bone" : meat);
+                float[] quat = new float[4];
+                BodyMath.QuatAxisAngle((float)r.NextDouble() - 0.5f, (float)r.NextDouble() - 0.5f, (float)r.NextDouble() - 0.5f, (float)(r.NextDouble() * Math.PI * 2), quat);
+                var spec = new GibSpawn
+                {
+                    Source = e,
+                    Part = "burst:" + k,
+                    RootPath = set,
+                    Share = 0f,
+                    World = new Vec3d(e.Pos.X + wx, e.Pos.InternalY + wy, e.Pos.Z + wz),
+                    Quat = quat,
+                    Center = new float[3],
+                    Scale = 1f,
+                    Extent = new[] { 0.12f, 0.08f, 0.12f },
+                    Life = BurstBitLifeSeconds * (0.8f + 0.4f * (float)r.NextDouble()),
+                };
+                double ox = wx - cx, oy = wy - cy, oz = wz - cz;
+                double ol = Math.Sqrt(ox * ox + oy * oy + oz * oz);
+                Vec3d d2 = ol > 1e-3 ? new Vec3d(dir.X * 0.8 + ox / ol, dir.Y * 0.8 + oy / ol + 0.3, dir.Z * 0.8 + oz / ol) : dir.Clone();
+                Fling(spec, d2.Normalize(), speed * (0.6f + 0.8f * (float)r.NextDouble()));
+                MAEntityGib.Spawn(sapi, spec, Gibs);
+            }
+        }
+
         private void AddStump(Entity e, BodyShapeInfo info, BodyPart part)
         {
             int s = part.Stump;
@@ -502,7 +683,7 @@ namespace ModernArsenal.Gore.Body
             if (GoreAttr.IsGibbed(e)) return;
             float mult = GoreAttr.GetHarvestMult(e);
             float sumParts = 0;
-            foreach (BodyPart p in info.Parts) if (!IsSevered(e, p)) sumParts += Math.Max(0, p.Def.HarvestShare);
+            foreach (BodyPart p in info.Parts) if (!IsSevered(e, p) && !p.IsHead) sumParts += Math.Max(0, p.Def.HarvestShare);
             float partScale = sumParts > mult && sumParts > 0 ? mult / sumParts : 1f;
             float speedBase = 3f + 5f * strength;
             foreach (BodyPart p in info.Parts)
@@ -510,6 +691,8 @@ namespace ModernArsenal.Gore.Body
                 if (IsSevered(e, p)) continue;
                 GoreAttr.AddSevered(e, p.Code);
                 severed.Add(p.Code);
+                // v0.4: the head bursts into bits (its meat goes to the generic chunks below), it never flies off whole
+                if (p.IsHead) { SpawnBurstBits(e, info, p, dir, CaliberClass.Explosive, material); continue; }
                 float share = Math.Max(0, p.Def.HarvestShare) * partScale;
                 SpawnPartGib(e, info, p, share, dir, speedBase * (0.6f + 0.6f * (float)sapi.World.Rand.NextDouble()));
             }
@@ -651,5 +834,7 @@ namespace ModernArsenal.Gore.Body
         /// <summary>Piece size in world blocks (bounding box in the root frame).</summary>
         public float[] Extent;
         public int Seed;
+        /// <summary>Lifetime override in seconds (burst bits); 0 = GoreServerConfig.GibLifetimeSeconds.</summary>
+        public float Life;
     }
 }

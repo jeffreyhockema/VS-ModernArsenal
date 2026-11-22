@@ -39,6 +39,16 @@ namespace ModernArsenal.Gore.Body
         public float[] SizeX, SizeY, SizeZ;
         /// <summary>Elements a bullet can hit / a wound can sit on: non-trivial volume and a name unique in the shape.</summary>
         public bool[] Hittable;
+        /// <summary>
+        /// Per element, bit f (BlockFacing index 0 N, 1 E, 2 S, 3 W, 4 U, 5 D) = that box side is RENDERED (a face with a texture
+        /// that is enabled). Rays only stop on rendered sides: a mark on a disabled side would sit inside the body or float in the
+        /// air (v0.4 fix: e.g. the polar bear's missing bottoms, the pig's buried Midsection side, fur fringes with three faces).
+        /// The server's shapes lose their faces (ShapeElement.FreeRAMServer), so there the masks come from the shape asset
+        /// (<see cref="ShapeFaceMasks"/>), matched by element name; unknown elements count as closed boxes.
+        /// </summary>
+        public byte[] FaceMask;
+        /// <summary>Where the face masks came from: "shape" (the live elements), "asset" (re-read shape file), "none" (all closed).</summary>
+        public string FaceSource = "none";
         /// <summary>Element index -> part index (-1 = torso / not severable).</summary>
         public int[] PartOf;
         public BodyPart[] Parts = Array.Empty<BodyPart>();
@@ -84,6 +94,12 @@ namespace ModernArsenal.Gore.Body
             info.Parent = par.ToArray();
             info.SizeX = new float[n]; info.SizeY = new float[n]; info.SizeZ = new float[n];
             info.Hittable = new bool[n];
+            info.FaceMask = new byte[n];
+            System.Collections.Generic.IReadOnlyDictionary<string, byte> assetMasks = null;
+            bool needAsset = false;
+            for (int i = 0; i < n && !needAsset; i++) needAsset = info.Elements[i].FacesResolved == null;
+            if (needAsset) assetMasks = ShapeFaceMasks.For(e);
+            int fromShape = 0, fromAsset = 0;
             info.PartOf = new int[n];
             var nameCount = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < n; i++)
@@ -107,13 +123,36 @@ namespace ModernArsenal.Gore.Body
                 float sx = info.SizeX[i], sy = info.SizeY[i], sz = info.SizeZ[i];
                 int small = (sx < 0.02f ? 1 : 0) + (sy < 0.02f ? 1 : 0) + (sz < 0.02f ? 1 : 0);
                 info.Hittable[i] = unique && sx * sy * sz > 1e-7f && small < 2;
+                if (TryMaskOf(el, out byte fm)) { info.FaceMask[i] = fm; fromShape++; }
+                else if (assetMasks != null && nm.Length > 0 && assetMasks.TryGetValue(nm, out fm)) { info.FaceMask[i] = fm; fromAsset++; }
+                else info.FaceMask[i] = AllFaces;
                 info.PartOf[i] = -1;
             }
+            info.FaceSource = fromShape > 0 ? "shape" : fromAsset > 0 ? "asset" : "none";
             info.AnimVersion = animations != null && animations.Length > 0 ? animations[0].Version : 0;
             info.RestMats = new float[16 * n];
             info.ComputeRest();
             info.ResolveParts(e, map, nameCount, log);
             return info;
+        }
+
+        public const byte AllFaces = 0x3F;
+
+        /// <summary>The rendered-sides mask of an element that still has its faces (client, tests, asset shapes).</summary>
+        internal static bool TryMaskOf(ShapeElement el, out byte mask)
+        {
+            mask = 0;
+            if (el == null) return false;
+            if (el.FacesResolved != null && el.FacesResolved.Length >= 6)
+            {
+                for (int f = 0; f < 6; f++)
+                {
+                    ShapeElementFace face = el.FacesResolved[f];
+                    if (face != null && face.Enabled && face.Texture != null) mask |= (byte)(1 << f);
+                }
+                return true;
+            }
+            return false;
         }
 
         private static void Flatten(ShapeElement[] els, int parent, List<ShapeElement> into, List<int> par)

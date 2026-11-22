@@ -207,6 +207,7 @@ namespace ModernArsenal.Gore.Fx
                 p.Set(hit.PosX, hit.PosY + 0.7, hit.PosZ);
                 Sprayer.GibBurst(p, (float)d.X, (float)d.Y, (float)d.Z, sc, ref rng, m, level);
             }
+            if ((flags & GoreHitFlags.HeadBurst) != 0 && level == GoreLevel.Full) HeadBurstFx(hit, m, mainPoint, d, sc, ref rng);
             if (hit.Severed != null && level == GoreLevel.Full) Fountains(hit, m, mainPoint, d, ref rng);
 
             // blood on the shooter's gun and scope lens after a point-blank kill
@@ -241,8 +242,42 @@ namespace ModernArsenal.Gore.Fx
             // a body caught by the blast: an exit-like spray away from the centre, scaled by how close it was
             Sprayer.Exit(p, d, Math.Max(0.6f, strength * 1.4f), ref rng, m, level);
             if (level == GoreLevel.Reduced) Sprayer.Entry(p, d, 0.8f, false, ref rng, m, level);
+            if ((flags & GoreHitFlags.HeadBurst) != 0 && level == GoreLevel.Full) HeadBurstFx(hit, m, p.Clone(), d.Clone(), 1.4f, ref rng);
             if (hit.Severed != null && level == GoreLevel.Full) Fountains(hit, m, p, d, ref rng);
             if (killed && m.Fluid != null && m.Trail) Trails.Pool(hit.PosX, hit.PosY, hit.PosZ, m, rng.Range(0.8f, 1.3f), 1.2f, rng.Next(1 << 30));
+        }
+
+        // ================================================================== head burst (v0.4)
+
+        /// <summary>
+        /// The head burst: at the struck head (the pellet point closest to the neck stump, else the first pellet), a big radial
+        /// burst + a gib burst + a mist cloud in the creature's own fluid, and the burst sounds. The stump fountain comes from
+        /// Severed; the skull / meat bits are gib entities (server).
+        /// </summary>
+        private void HeadBurstFx(GoreHitFx hit, GoreMaterial m, Vec3d fallback, Vec3d dir, float sc, ref GoreRng rng)
+        {
+            Vec3d at = fallback;
+            Entity e = capi.World.GetEntityById(hit.EntityId);
+            IGoreBodyClient body = GoreClientServices.Body;
+            if (e != null && body != null && body.TryGetStump(e, "head", out Vec3d sp, out Vec3d sd))
+            {
+                // the head sat just beyond the stump; prefer the closest pellet point (the actual impact) when it is near
+                at = new Vec3d(sp.X + sd.X * 0.15, sp.Y + sd.Y * 0.15, sp.Z + sd.Z * 0.15);
+                int n = hit.PelletFlags?.Length ?? 0;
+                double best = 0.6 * 0.6;
+                for (int i = 0; i < n && hit.Pellets != null && i * 6 + 2 < hit.Pellets.Length; i++)
+                {
+                    double px = hit.PosX + hit.Pellets[i * 6], py = hit.PosY + hit.Pellets[i * 6 + 1], pz = hit.PosZ + hit.Pellets[i * 6 + 2];
+                    double dd = (px - sp.X) * (px - sp.X) + (py - sp.Y) * (py - sp.Y) + (pz - sp.Z) * (pz - sp.Z);
+                    if (dd < best) { best = dd; at = new Vec3d(px, py, pz); }
+                }
+            }
+            float k = Math.Max(1.2f, sc * 1.4f);
+            Sprayer.HeadBurst(at, dir, k, ref rng, m, GoreLevel.Full);
+            Sprayer.GibBurst(at, (float)dir.X * 0.7f, (float)dir.Y * 0.7f + 0.2f, (float)dir.Z * 0.7f, Math.Max(0.8f, sc * 0.8f), ref rng, m, GoreLevel.Full);
+            Sprayer.KillCloud(at, Math.Max(1f, sc), ref rng, m, GoreLevel.Full);
+            PlaySnd(GoreIds.SndHeadshot, at, 0.95f, 32f);
+            PlaySnd(m.GibSound ?? GoreIds.SndGib, at, 0.8f, 28f);
         }
 
         // ================================================================== stump fountains

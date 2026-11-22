@@ -43,12 +43,17 @@ namespace ModernArsenal.Gore.Body
         public void StartServerSide(ICoreServerAPI sapi)
         {
             this.sapi = sapi;
+            ShapeFaceMasks.Init(sapi);   // the server's shapes have no faces: the raycast re-reads them from the assets
             server = new BodyServer(sapi);
             GoreServerServices.Body = server;
             BodyServerHolder.ForgetHandler = id => server?.Forget(id);
             sapi.Event.ServerRunPhase(EnumServerRunPhase.GameReady, () =>
             {
-                try { GoreBodyCommands.Register(sapi, () => server); }
+                try
+                {
+                    GoreBodyCommands.Register(sapi, () => server);
+                    if (Debug.Client.AutoShotSystem.Active) RegisterDevBridge(sapi);
+                }
                 catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Gore: /arsenal gore could not be registered: {0}", e.Message); }
             });
         }
@@ -62,6 +67,41 @@ namespace ModernArsenal.Gore.Body
             capi.Event.OnEntitySpawn += EnsureBehavior;
             capi.Event.OnEntityLoaded += EnsureBehavior;
             capi.Event.LeaveWorld += OnLeaveWorld;
+            devClient = capi;
+            try
+            {
+                capi.ChatCommands.Create("mawounds")
+                    .WithDescription("Gore debug: are the wound marks of nearby creatures drawn on a visible side (client pose)?")
+                    .WithArgs(capi.ChatCommands.Parsers.OptionalInt("range", 16))
+                    .HandleWith(a => TextCommandResult.Success(client?.CheckWounds((int)a[0]) ?? "gore body client not running"));
+            }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Gore: .mawounds could not be registered: {0}", e.Message); }
+        }
+
+        private static ICoreClientAPI devClient;
+
+        /// <summary>
+        /// DEV ONLY (MA_AUTOSHOT set): the harness can only queue server commands, so /mawoundsdev [range] runs the client check of
+        /// the same singleplayer process on the client main thread (result in the client log).
+        /// </summary>
+        private static void RegisterDevBridge(ICoreServerAPI sapi)
+        {
+            sapi.ChatCommands.Create("mawoundsdev")
+                .WithDescription("dev: run .mawounds on the local client (AutoShot)")
+                .RequiresPrivilege(Privilege.controlserver)
+                .WithArgs(sapi.ChatCommands.Parsers.OptionalInt("range", 16))
+                .HandleWith(args =>
+                {
+                    ICoreClientAPI capi = devClient;
+                    if (capi == null) return TextCommandResult.Error("no local client");
+                    int range = (int)args[0];
+                    capi.Event.EnqueueMainThreadTask(() =>
+                    {
+                        try { BodyClient.Instance?.CheckWounds(range); }
+                        catch (Exception e) { capi.Logger.Warning("[ModernArsenal] mawoundsdev failed: {0}", e.Message); }
+                    }, "mawoundsdev");
+                    return TextCommandResult.Success("queued");
+                });
         }
 
         /// <summary>Risk #3: another mod replaced the injected client behaviour list; add magore at runtime.</summary>
@@ -112,6 +152,7 @@ namespace ModernArsenal.Gore.Body
                     server?.Gibs.Dispose();
                     server?.Dispose();
                     server = null;
+                    ShapeFaceMasks.Dispose();
                     MAEntityGib.ClearCaches();
                 }
             }

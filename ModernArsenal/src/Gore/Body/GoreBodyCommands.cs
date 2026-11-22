@@ -80,6 +80,22 @@ namespace ModernArsenal.Gore.Body
                         .RequiresPlayer()
                         .HandleWith(a => SelfTest(sapi, body(), a))
                     .EndSubCommand()
+                    .BeginSubCommand("raygrid")
+                        .WithDescription(L("cmd-gore-raygrid-desc"))
+                        .RequiresPrivilege(Privilege.controlserver)
+                        .RequiresPlayer()
+                        .WithArgs(p.OptionalInt("grid", 12), p.OptionalWordRange("detail", "brief", "elements", "self"))
+                        .HandleWith(a =>
+                        {
+                            // "self": the calling player's own body (players are a required target too)
+                            if ((a[1] as string) == "self")
+                            {
+                                Entity me = (a.Caller.Player as IServerPlayer)?.Entity;
+                                return me == null ? TextCommandResult.Error("no player") : TextCommandResult.Success(body()?.DebugRayGrid(me, (int)a[0], true) ?? "gore body system not running");
+                            }
+                            return Run(a, e => body()?.DebugRayGrid(e, (int)a[0], (a[1] as string) == "elements") ?? "gore body system not running", sapi);
+                        })
+                    .EndSubCommand()
                     .BeginSubCommand("harvestsim")
                         .WithDescription(L("cmd-gore-harvestsim-desc"))
                         .RequiresPrivilege(Privilege.controlserver)

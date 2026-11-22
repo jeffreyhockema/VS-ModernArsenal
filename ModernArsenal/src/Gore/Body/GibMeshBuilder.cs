@@ -39,6 +39,8 @@ namespace ModernArsenal.Gore.Body
         public static GibMesh Build(ICoreClientAPI capi, Entity gib, bool bundle)
         {
             string part = gib.WatchedAttributes.GetString(GoreIds.AttrGibPart) ?? "";
+            // head-burst bits are pure gore: nothing at all below the Full level (no bundle either)
+            if (part.StartsWith("burst", StringComparison.OrdinalIgnoreCase)) return bundle ? null : BuildBurstBit(capi, gib);
             if (bundle) return BuildChunk(capi, gib, "modernarsenal:shapes/entity/gore/chunk-bundle.json");
             if (part.StartsWith("chunk", StringComparison.OrdinalIgnoreCase))
             {
@@ -248,6 +250,61 @@ namespace ModernArsenal.Gore.Body
                 }
                 chunkShapes[path] = s;
                 return s;
+            }
+        }
+
+        /// <summary>
+        /// v0.4 head-burst bit: one small seeded cuboid (1-3.5 px a side). RootPath "skin" uses a random window of the creature's
+        /// own texture (fur, hide, plating), "bone" / "flesh" / "ichor" / "scrap" the W4 chunk textures.
+        /// </summary>
+        private static GibMesh BuildBurstBit(ICoreClientAPI capi, Entity gib)
+        {
+            string set = gib.WatchedAttributes.GetString(GoreIds.AttrGibRootPath);
+            if (string.IsNullOrEmpty(set)) set = "flesh";
+            var rng = new GoreRng(gib.WatchedAttributes.GetInt(GoreIds.AttrGibSeed));
+            TextureAtlasPosition pos = null;
+            if (set == "skin")
+            {
+                string code = gib.WatchedAttributes.GetString(GoreIds.AttrGibSourceCode);
+                EntityProperties type = code != null ? capi.World.GetEntityType(new AssetLocation(code)) : null;
+                pos = new GibTexSource(capi, type?.Client?.Textures, gib.WatchedAttributes.GetInt(GoreIds.AttrGibTexIndex)).First;
+                if (pos == null) set = "flesh";
+            }
+            if (pos == null) pos = ChunkTexPos(capi, "modernarsenal:gore/chunk/" + set) ?? ChunkTexPos(capi, "modernarsenal:gore/chunk/flesh");
+            if (pos == null) return null;
+            float sx = rng.Range(1.4f, 3.4f), sy = rng.Range(0.9f, 2.4f), sz = rng.Range(1.4f, 3.4f);
+            var shape = new Shape { TextureWidth = 16, TextureHeight = 16, TextureSizes = new Dictionary<string, int[]>() };
+            var el = new ShapeElement { Name = "bit", From = new double[] { 8 - sx / 2, 0, 8 - sz / 2 }, To = new double[] { 8 + sx / 2, sy, 8 + sz / 2 }, FacesResolved = new ShapeElementFace[6] };
+            float u0 = rng.Range(0f, 12f), v0 = rng.Range(0f, 12f);
+            for (int i = 0; i < 6; i++)
+            {
+                float w = i == 1 || i == 3 ? sz : sx, h = i >= 4 ? sz : sy;
+                el.FacesResolved[i] = new ShapeElementFace { Texture = "bit", Enabled = true, Uv = new float[] { u0, v0, Math.Min(16f, u0 + w), Math.Min(16f, v0 + h) } };
+            }
+            shape.Elements = new[] { el };
+            MeshData md;
+            try { capi.Tesselator.TesselateShape("gore burst bit", shape, out md, new SingleTex(pos, capi.EntityTextureAtlas.Size)); }
+            catch (Exception) { return null; }
+            if (md == null || md.VerticesCount == 0) return null;
+            var res = new GibMesh { Mesh = md };
+            Bounds(res);
+            float cx = (res.MinX + res.MaxX) / 2, cy = (res.MinY + res.MaxY) / 2, cz = (res.MinZ + res.MaxZ) / 2;
+            md.Translate(-cx, -cy, -cz);
+            Bounds(res);
+            return res;
+        }
+
+        /// <summary>A W4 chunk texture (domain:gore/chunk/set) in the entity atlas, inserted on first use; null when missing.</summary>
+        private static TextureAtlasPosition ChunkTexPos(ICoreClientAPI capi, string code)
+        {
+            lock (chunkTex)
+            {
+                if (chunkTex.TryGetValue(code, out TextureAtlasPosition p)) return p;
+                AssetLocation full = new AssetLocation(code).WithPathAppendixOnce(".png");
+                if (capi.Assets.TryGet(full.Clone().WithPathPrefixOnce("textures/")) == null) p = null;
+                else if (!capi.EntityTextureAtlas.GetOrInsertTexture(full, out _, out p)) p = null;
+                chunkTex[code] = p;
+                return p;
             }
         }
 

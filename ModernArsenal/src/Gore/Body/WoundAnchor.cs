@@ -39,7 +39,11 @@ namespace ModernArsenal.Gore.Body
             // lift off the face a hair (more for big marks, they span more of a possibly uneven surface)
             float lift = 0.003f + 0.01f * Math.Min(1f, size);
             BodyMath.WoundLocal(local, rec.X, rec.Y, rec.Z, rec.Face, rec.RotDeg * GameMath.DEG2RAD, sx, sy, lift);
-            position.Set(entity.Pos.X, entity.Pos.InternalY, entity.Pos.Z);
+            // until the first matrix: the body's middle, not its feet. The attached-decal store culls by this point (frustum
+            // sphere of 1.5 blocks) BEFORE it asks for the matrix, so a feet position that is off screen (close up, scoped, a big
+            // bear) used to hide every new wound for good (v0.4 fix).
+            Cuboidf sb = entity.SelectionBox;
+            position.Set(entity.Pos.X, entity.Pos.InternalY + (sb != null ? (sb.Y1 + sb.Y2) * 0.5 : 0.5), entity.Pos.Z);
         }
 
         public Vec3d Position => position;

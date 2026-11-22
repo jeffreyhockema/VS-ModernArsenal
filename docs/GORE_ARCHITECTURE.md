@@ -378,14 +378,25 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
 
 - **Server decisions** after damage, only for `CanDismember(e)` entities, only when `DismembermentEnabled`, **never `EntityPlayer`**:
   - **Bullet kill**, `hit.Killed` and damage ≥ `MinSeverDamage`:
-    - headshot → roll `SeverHeadOnKill` → sever the `head` part;
-    - hit element inside a limb part → roll `SeverLimbOnKill` → sever it;
+    - **v0.4: a head never comes off as an intact piece.** A round that strikes a head element directly (not a snapped mark,
+      not only the hitbox's "headshot" band) **bursts** the head when `BodyServer.HeadBurstRoll` says so: never for the Pistol
+      and Intermediate classes; certain within `HeadBurstPointBlank`; else `HeadBurstChance` within `HeadBurstRange` (0 = any
+      range); buckshot needs `HeadBurstMinPellets` pellets in the head. Any other head hit leaves wounds only.
+      (`SeverHeadOnKill` is ignored since v0.4.)
+    - hit element inside a limb part → roll `SeverLimbOnKill` → sever it (intact piece);
     - torso hit → roll `GibOnKill` → full gib (if `GibbingEnabled`).
-  - **Corpse hit** (`CorpseDismemberment`, `ma:severCount` < `MaxSeversPerCorpse`): roll `SeverOnCorpse` on the struck part.
+  - **Corpse hit** (`CorpseDismemberment`, `ma:severCount` < `MaxSeversPerCorpse`): a direct head hit uses the burst rule; else
+    roll `SeverOnCorpse` on the struck limb.
   - **Explosion kill:**
-    - falloff ≥ `GibFalloff` or a direct rocket hit → full gib;
-    - ≥ `SeverFalloff` → sever 1..`MaxSevered` random limbs facing the blast.
+    - falloff ≥ `GibFalloff` or a direct rocket hit → full gib (the head bursts into bits, every limb is a piece);
+    - ≥ `SeverFalloff` → the head bursts when the blast centre is within `HeadBlastRadius` (1.1 blocks × size) of it, and
+      1..`MaxSevered` random limbs facing the blast are severed.
   - All chances × `SeverChanceMult`.
+- **Head burst (v0.4):** `AddSevered(head)` (hidden exactly like a sever), the head's harvest share is destroyed, a neck stump
+  wound, 4–8 small bits (`MAEntityGib`, part `burst:k`, set `skin` = a window of the creature's texture, `bone` / `flesh` / `ichor`
+  / `scrap` = W4 chunk textures; share 0, not interactable, 7 s life, evicted first at `MaxGibs`), and `GoreHitFlags.HeadBurst`
+  in the packet (clients: big burst + gib burst + mist in the creature's fluid; the stump fountain comes from `Severed`). Below
+  the Full level the bits are not drawn at all.
 - **Sever:**
   1. `GoreAttr.AddSevered`.
   2. Corpse `harvestMult -= share`.
@@ -550,17 +561,19 @@ Check the exact vanilla entity codes with the test menu's creature list (`TestCa
 
 Lookup key: `"<caliber>-<ammoType>"`, then `"<caliber>"`. Calibres in the mod: 9mm, 45acp, 50ae, 556, 762x39, 762x51, 50bmg, 12ga, rocket. Ammo types: fmj, ap, hp, inc, slug.
 
-| key | class | sprayScale | woundSize | exitThickness | severLimbOnKill | severHeadOnKill | severOnCorpse | gibOnKill | minSeverDamage | maxSeverDistance |
+v0.4 values (`severHeadOnKill` is gone: heads burst instead, see §3.4; headBurst = chance / range / point blank / min pellets):
+
+| key | class | sprayScale | woundSize | exitThickness | severLimbOnKill | severOnCorpse | gibOnKill | minSeverDamage | maxSeverDistance | headBurst |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 9mm, 45acp | Pistol | 0.6 | 0.06 | 0.45 | 0 | 0 | 0 | 0 | 99 | 0 |
-| 50ae | Magnum | 1.0 | 0.09 | 0.7 | 0 | 0.35 | 0.1 | 0 | 10 | 0 |
-| 556, 762x39 | Intermediate | 1.0 | 0.07 | 0.9 | 0 | 0 | 0 | 0 | 99 | 0 |
-| 762x51 | FullPower | 1.4 | 0.09 | 1.2 | 0.5 | 0.8 | 0.35 | 0 | 12 | 0 |
-| 50bmg | AntiMateriel | 2.2 | 0.14 | 3.0 | 1.0 | 1.0 | 0.8 | 0.5 | 15 | 0 |
-| 12ga (buck) | Buckshot | 0.5 per pellet | 0.05 | 0.4 | 0.4 | 0.6 | 0.3 | 0 | 12 | 4 |
-| 12ga-slug | Slug | 1.5 | 0.12 | 1.0 | 0.6 | 0.8 | 0.4 | 0 | 12 | 0 |
+| 9mm, 45acp | Pistol | 0.6 | 0.06 | 0.45 | 0 | 0 | 0 | 99 | 0 | never |
+| 50ae | Magnum | 1.0 | 0.09 | 0.7 | 0 | 0.05 | 0 | 10 | 0 | 0 / - / 2.5 |
+| 556, 762x39 | Intermediate | 1.0 | 0.07 | 0.9 | 0 | 0 | 0 | 99 | 0 | never |
+| 762x51 | FullPower | 1.4 | 0.09 | 1.2 | 0.3 | 0.25 | 0 | 16 | 0 | 0.25 / 8 / - (hp 0.35) |
+| 50bmg | AntiMateriel | 2.2 | 0.14 | 3.0 | 0.85 | 0.6 | 0.5 | 15 | 0 | 1.0 / any |
+| 12ga (buck) | Buckshot | 0.5 per pellet | 0.05 | 0.4 | 0.25 | 0.2 | 0 | 12 | 3 | 0.3 / 3 / 1.5, 3 pellets |
+| 12ga-slug | Slug | 1.5 | 0.12 | 1.0 | 0.4 | 0.3 | 0 | 12 | 0 | 0.3 / 6 / 2.5 |
 | 762x51-hp, 556-hp | (same class) | ×1.2 | ×1.3 | ×0.5 | (same) | | | | | |
-| `explosive` | gibFalloff 0.55, severFalloff 0.25, maxSevered 2, gibChunks 5, scorchRadiusMult 0.6 | | | | | | | | | |
+| `explosive` | gibFalloff 0.6, severFalloff 0.35, maxSevered 2, gibChunks 5, scorchRadiusMult 0.6 | | | | | | | | | |
 
 Damage values for reference: Barrett 45, M40A3 28, Deagle 14, SCAR-H 9.5, rifles 5.8–8.5, pistols 4.5–6.5.
 
@@ -757,6 +770,20 @@ Clients: W2 scorch (`OnExplosion`), W1 gib bursts and splats.
    - elements smaller than 0.02 blocks in two axes (teeth, claws).
 4. The nearest hit gives `local = hit point in element space` and `face = the box side hit`.
 
+**v0.4 changes (docs/reports/v04-gore.md):**
+- Step 2 is per SIDE, not per box: a ray stops only on a side that is drawn (`BodyShapeInfo.FaceMask`: an enabled face with a
+  texture) and that it runs into (against the outward normal). Vanilla shapes leave many sides undrawn (buried joints, fur
+  fringes with three faces, the polar bear's bottoms drawn by separate planes); v0.3 put marks on them, where they were hidden
+  inside the body or floated. The server's shapes have no faces any more (`FreeRAMServer`), so `ShapeFaceMasks` re-reads them
+  from the shape asset (base + alternates + overlays, by element name).
+- No more "no element → no wound": the hitbox is an axis-aligned box that is much bigger than the body in places (the polar
+  bear's selection box is 2.9 blocks tall). A ray that crosses it but misses every drawn side SNAPS to the closest drawn side
+  facing the shooter (cosine ≥ 0.26 preferred), within 3 blocks, skipping points buried in another element. Every bullet that
+  hits the hitbox now leaves a mark, and the pellet's hit point (sprays, drips) moves onto that surface.
+- `/arsenal gore raygrid [n] [elements|self]` (server) fires an n×n grid from 7 directions at a live body and reports hits /
+  marks / visible marks for the v0.3 and the current placement; `.mawounds [range]` (client) checks every live wound anchor in
+  the client's own pose (drawn this frame, on a drawn side, not buried).
+
 ### 6.5 Harvest
 
 ```
@@ -782,7 +809,7 @@ See Q5, §3.5 and §3.6.
 | `MaxGoreLevel` | 2 | cap for clients: 0 Off, 1 Reduced, 2 Full |
 | `WoundsEnabled` | true | persistent wounds |
 | `PlayerWounds` | true | wounds on players (players are never dismembered, not configurable) |
-| `MaxWoundsPerEntity` | 16 | ring size |
+| `MaxWoundsPerEntity` | 24 (16 before v0.4) | ring size |
 | `DismembermentEnabled` | true | sever heads / limbs (creatures) |
 | `GibbingEnabled` | true | explosion / .50 gibs |
 | `GibHarvestMult` | 1.0 | fraction of its share a gib yields (the corpse always loses the full share) |
