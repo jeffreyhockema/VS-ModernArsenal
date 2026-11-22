@@ -33,6 +33,12 @@ function rotXYZ(v, rx, ry, rz) { // VS ShapeElement: R = Rx * Ry * Rz (applied t
   return [x, y, z];
 }
 
+/** rotate v about the unit axis a by deg (right-handed) */
+function rotAxis(v, a, deg) {
+  const c = Math.cos(deg * D2R), s = Math.sin(deg * D2R), d = dot(a, v), cr = cross(a, v);
+  return v.map((q, i) => q * c + cr[i] * s + a[i] * d * (1 - c));
+}
+
 // ------------------------------------------------------------------ shape access
 function loadShape(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 function flat(shape) {
@@ -86,9 +92,9 @@ const S = {
 // ------------------------------------------------------------------ per gun (element names only; positions come from the shape)
 const C = { pistolSupport: true };
 const SPECS = {
-  m1911: { gripR: S.gripR('grip_frame'), support: 'grip_frame', mag: S.magPistolL(['mag_baseplate']), slide: 'slide', trigger: 'trigger', selector: 'thumb_safety' },
-  m9: { gripR: S.gripR('grip_frame'), support: 'grip_frame', mag: S.magPistolL(['mag_baseplate']), slide: 'slide_rear', trigger: 'trigger', selector: 'decocker_L' },
-  deagle: { gripR: S.gripR('grip_frame'), support: 'grip_frame', mag: S.magPistolL(['mag_baseplate']), slide: 'slide', trigger: 'trigger', selector: 'safety_L' },
+  m1911: { support: 'grip_frame', mag: S.magPistolL(['mag_baseplate']), slide: 'slide', trigger: 'trigger', selector: 'thumb_safety' },
+  m9: { support: 'grip_frame', mag: S.magPistolL(['mag_baseplate']), slide: 'slide_rear', trigger: 'trigger', selector: 'decocker_L' },
+  deagle: { support: 'grip_frame', mag: S.magPistolL(['mag_baseplate']), slide: 'slide', trigger: 'trigger', selector: 'safety_L' },
   mp5: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['handguard'], 0.5), magwell: ['magwell'], mag: S.magL(['mag1', 'mag2', 'mag3']), charge: S.hookL(['cocking_handle'], -1, { at: [0.5, 0.5, 0.3] }), trigger: 'trigger', selector: 'selector_L' },
   ump45: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['handguard'], 0.55), magwell: ['magwell'], mag: S.magL(['mag']), charge: S.hookL(['charge_handle'], -1), trigger: 'trigger', selector: 'selector_L' },
   m4a1: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['handguard_core'], 0.5), magwell: ['magwell'], mag: S.magL(['mag1', 'mag2']), charge: S.hookL(['charge_handle'], -1, { at: [0.6, 0.6, 0.1], y: [-0.25, 0.9, -0.35], x: [0.1, -0.35, 0.93] }), boltcatch: 'bolt_release', trigger: 'trigger', selector: 'selector' },
@@ -104,37 +110,62 @@ const SPECS = {
 void C;
 
 // ------------------------------------------------------------------ solve one anchor
-function solve(spec, E, extra = {}) {
+function solveAt(spec, E, extra = {}, hs = 1) {
   const els = spec.elems.map(n => { if (!E[n]) throw new Error('missing element ' + n); return E[n]; });
   const F = spec.frame === 'elem' ? elemFrame(els[0]) : boxFrame(els);
   const P = F.point(spec.at);
   let Y = F.dir(spec.y), X = F.dir(spec.x);
   X = norm(sub(X, mul(Y, dot(X, Y))));                                     // orthonormalize X against Y
   const Zm = spec.hand === 'R' ? cross(X, Y) : mul(cross(X, Y), -1);       // mesh +Z (thumb is on -Z)
-  const r = spec.r ?? (F.half(spec.frame === 'elem' ? spec.y : Y) + 0.45);
+  // hs = hand scale of the gun's category (arms.categories.<cat>.handScale): the hand is drawn hs times its modelled size about
+  // the wrist, so every hand-local distance (palm thickness, knuckle distance, finger offsets) scales with it
+  const r = spec.r != null ? spec.r * hs : F.half(spec.frame === 'elem' ? spec.y : Y) + (spec.pad || 0) + 0.45 * hs;
   // palm: 'front' = knuckles at the front face of the held part (pistol grip style); number = hand-local x of P
-  const palm = spec.palm === 'front' ? 3.3 - F.half(spec.frame === 'elem' ? spec.x : X) - 0.05 : spec.palm;
-  let z = spec.z || 0;
-  if (spec.zAlign === 'trigger' && extra.trigger) z += dot(sub(extra.trigger, P), Zm) + 0.95 + (spec.zShift || 0);
-  const wrist = add(add(add(P, mul(Y, r)), mul(X, -palm)), mul(Zm, z));
-  const a = { hand: spec.hand, pos: wrist.map(r3), x: X.map(r3), y: Y.map(r3), p: P.map(r3), pose: spec.pose };
+  const palm = spec.palm === 'front' ? 3.3 * hs - F.half(spec.frame === 'elem' ? spec.x : X) - 0.05 : spec.palm * hs;
+  let z = (spec.z || 0) * hs;
+  if (spec.zAlign === 'trigger' && extra.trigger) z += dot(sub(extra.trigger, P), Zm) + (0.95 + (spec.zShift || 0)) * hs;
+  let wrist = add(add(add(P, mul(Y, r)), mul(X, -palm)), mul(Zm, z));
+  // swing the hand about the knuckles: yaw = about the held part's up axis (wrap the palm round the back of a grip),
+  // pitch = about its right axis (+ turns the fingers up, so the wrist end drops)
+  for (const [deg, ax] of [[spec.yaw, [0, 1, 0]], [spec.pitch, [0, 0, 1]]]) {
+    if (!deg) continue;
+    const K = add(wrist, mul(X, 3.3 * hs)), rot = v => rotAxis(v, F.dir(ax), deg);
+    wrist = add(K, rot(sub(wrist, K))); X = rot(X); Y = rot(Y);
+  }
+  const a ={ hand: spec.hand, pos: wrist.map(r3), x: X.map(r3), y: Y.map(r3), p: P.map(r3), pose: spec.pose };
   if (spec.part) a.part = spec.part;
   return a;
 }
 const centre = (E, names) => boxFrame(names.map(n => E[n])).point([0.5, 0.5, 0.5]);
 
-function derive(id) {
+// Pistol two-handed grip (thumbs-forward isosceles), shared by the three pistols. Directions in the grip_frame element's own
+// frame: x = front-back across the grip (towards the front strap), y = up the (raked) grip, z = right side.
+const PISTOL = {
+  // firing hand: palm on the right grip panel, web high on the backstrap, fingers round the front strap, index on the trigger
+  // yaw -25: the palm wraps round behind the backstrap (wrist behind the grip, not beside it); pitch 28: metacarpals nearer the
+  // bore line, so the wrist sits lower and the forearm runs down out of the sight picture instead of over the grip
+  gripR: { at: [0.5, 0.62, 0.5], x: [1, 0, 0], y: [0, 0, 1], pad: 0.25, yaw: -25, pitch: 28, pose: 'trigger' },
+  // support hand: palm on the left grip panel under the right thumb, fingers over the right fingers, thumb forward on the frame
+  // (pitch / yaw as above, mirrored; 'at' high enough that the thumb lies along the frame under the slide)
+  support: { at: [0.62, 0.55, 0.5], y: [0, -0.3, -0.95], x: [1, -0.5, 0], palm: 2.55, pad: 0.25, shift: [0, 0, 0.3], yaw: 30, pitch: 28, pose: 'support' },
+};
+
+/** opt.hs: hand scale override (default: the category's arms handScale); opt.pistol: PISTOL overrides (tuning). */
+function derive(id, opt = {}) {
   const shape = loadShape(path.join(A, 'shapes/item/gun', id + '.json')), E = flat(shape);
   const mp = JSON.parse(fs.readFileSync(path.join(A, 'config/mountpoints', id + '.json'), 'utf8'));
-  const sp = SPECS[id], out = {};
+  const sp = SPECS[id], out = {}, hs = opt.hs ?? handScale(cat(id));
+  const solve = (spec, E2, extra) => solveAt(spec, E2, extra, hs);
   const trig = sp.trigger && E[sp.trigger] ? boxFrame([E[sp.trigger]]).point([0.5, 0.12, 0.5]) : null;
-  out.gripR = solve(sp.gripR, E, { trigger: trig });
+  const PS = { gripR: { ...PISTOL.gripR, ...(opt.pistol || {}).gripR }, support: { ...PISTOL.support, ...(opt.pistol || {}).support } };
+  out.gripR = sp.support ? solve(S.gripR(sp.support, PS.gripR), E, { trigger: trig }) : solve(sp.gripR, E, { trigger: trig });
   if (trig) out.trigger = { p: trig.map(r3) };
   if (sp.selector && E[sp.selector]) out.selector = { p: centre(E, [sp.selector]).map(r3) };
   if (sp.gripL) out.gripL = solve(sp.gripL, E);
   if (sp.support) { // pistol support hand: left palm on the left side of the grip, below the right thumb, fingers over the right fingers
-    out.gripL = solve({ hand: 'L', elems: [sp.support], frame: 'elem', at: [0.62, 0.38, 0.5], y: [0, -0.3, -0.95], x: [1, -0.5, 0], r: undefined, palm: 2.55, pose: 'support' }, E);
-    const g = elemFrame(E[sp.support]); out.gripL.pos = add(out.gripL.pos, mul(g.dir([0, 0, -1]), 0.55)).map(r3); // over the right fingertips
+    const q = PS.support;
+    out.gripL = solve({ hand: 'L', elems: [sp.support], frame: 'elem', ...q }, E);
+    const g = elemFrame(E[sp.support]); out.gripL.pos = add(out.gripL.pos, mul(g.dir(q.shift), hs * Math.hypot(...q.shift))).map(r3); // shift in the grip frame (x hand scale)
   }
   if (sp.magwell) out.magwell = solve(S.magL(sp.magwell, { at: [0.5, 0.25, 0.5], part: undefined, pose: 'grip' }), E);
   if (sp.mag) out.mag = solve(sp.mag, E);
@@ -165,10 +196,11 @@ function deriveGrenade(id) {
   const body = Object.keys(E).filter(n => /^body(_mid)?(_b)?$/.test(n) && (type !== 'frag' || n.startsWith('body_mid')));
   const ring = Object.keys(E).filter(n => /^ring_/.test(n));
   return {
-    gripR: solve({ hand: 'R', elems: body, frame: 'box', at: [0.5, 0.5, 0.5], y: [1, 0, 0.25], x: [0, 0.2, -1], palm: 1.75, pose: 'ball' }, E),
-    pin: solve({ hand: 'L', elems: ring, frame: 'box', at: [0.5, 0.5, 0.5], y: [-0.2, 0.75, -0.65], x: [0.65, -0.45, 0.6], palm: 2.85, pose: 'hook', part: 'pin' }, E),
+    gripR: solveAt({ hand: 'R', elems: body, frame: 'box', at: [0.5, 0.5, 0.5], y: [1, 0, 0.25], x: [0, 0.2, -1], palm: 1.75, pose: 'ball' }, E),
+    pin: solveAt({ hand: 'L', elems: ring, frame: 'box', at: [0.5, 0.5, 0.5], y: [-0.2, 0.75, -0.65], x: [0.65, -0.45, 0.6], palm: 2.85, pose: 'hook', part: 'pin' }, E),
   };
 }
+function handScale(c) { const a = VM.load().arms || {}; return ((a.categories || {})[c] || {}).handScale ?? a.handScale ?? 1; }
 function cat(id) { return JSON.parse(fs.readFileSync(path.join(A, 'itemtypes/gun', id + '.json'), 'utf8')).attributes.firearm.category; }
 
 if (require.main === module) {
@@ -183,4 +215,4 @@ if (require.main === module) {
   }
   if (write) { VM.save(vm); console.log('wrote anchors into', path.relative(ROOT, VM.FILE)); }
 }
-module.exports = { derive, SPECS };
+module.exports = { derive, SPECS, PISTOL };

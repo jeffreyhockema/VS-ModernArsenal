@@ -75,7 +75,7 @@ function knuckle() {
 }
 /** Back-of-hand padding: dark grey quilted panel. */
 function glovePad() {
-  const t = new Tex(37).fill([84, 86, 90]).blotch(3, 12).grain(3);
+  const t = new Tex(37).fill([96, 98, 102]).blotch(3, 12).grain(3);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const qx = x % 10, qy = y % 10;
     if (qx === 0 || qy === 0) t.mul(x, y, 0.62); else if (qx === 1 || qy === 1) t.add(x, y, 10);
@@ -84,7 +84,7 @@ function glovePad() {
 }
 /** Glove cuff: neoprene with a velcro strap band (hook texture) and a rubber pull tab line. */
 function gloveCuff() {
-  const t = new Tex(41).fill([56, 57, 60]).grain(4).blotch(3, 8);
+  const t = new Tex(41).fill([45, 46, 49]).grain(4).blotch(3, 8);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if ((y % 32) < 3) t.add(x, y, 14); if ((y % 32) === 3) t.mul(x, y, 0.6); }
   const r = rng(9); for (let i = 0; i < 900; i++) t.add(r() * N | 0, r() * N | 0, (r() - 0.5) * 30);
   return t;

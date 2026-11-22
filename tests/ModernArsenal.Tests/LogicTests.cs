@@ -541,6 +541,20 @@ namespace ModernArsenal.Tests
             Assert.Equal("9MM", t.For("9mm", null).Code);
         }
     }
+
+    public class ArmsConfigTests
+    {
+        [Fact]
+        public void CategoryArmScaleFallsBackToHandScale()
+        {
+            var c = new ModernArsenal.Firearms.Client.ViewModel.VmArmsConfig();
+            c.Parse(Newtonsoft.Json.Linq.JObject.Parse("{\"categories\":{\"pistol\":{\"handScale\":0.85,\"armScale\":0.7},\"smg\":{\"handScale\":0.9}}}"), (k, m) => { });
+            Assert.Equal(0.85f, c.ForCategory("pistol").HandScale, 3);
+            Assert.Equal(0.7f, c.ForCategory("pistol").ArmGirth, 3);
+            Assert.Equal(0.9f, c.ForCategory("smg").ArmGirth, 3);
+            Assert.Equal(1f, c.ForCategory("rifle").ArmGirth, 3);
+        }
+    }
 }
 
 namespace ModernArsenal.Tests

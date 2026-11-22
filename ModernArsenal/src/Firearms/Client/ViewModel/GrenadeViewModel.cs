@@ -107,7 +107,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             else
             {
                 debugClip = null;
-                if (use && !cooking) { cooking = true; throwing = false; PlayNamed("grenade-cook", 0.5f); }
+                if (use && !cooking) { cooking = true; throwing = false; PlayNamed("grenade-cook", 0.8f); }
                 else if (!use && cooking)
                 {
                     cooking = false; throwing = true;

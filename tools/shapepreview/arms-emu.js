@@ -30,6 +30,8 @@ function tinted(tex, c) {
   const t = { w: tex.w, h: tex.h, data: d }; m.set(key, t); return t;
 }
 let shapeTris = null;
+const DBG = { upper: [120, 120, 120], fore: [60, 90, 200], hand: [210, 50, 50], thumb: [240, 220, 40], index: [40, 200, 60], middle: [40, 200, 200], ring: [170, 60, 220], pinky: [250, 250, 250] };
+function debugCol(el) { if (el.name === 'hand_wrist') return [240, 140, 40]; const k = Object.keys(DBG).find(q => el.bone.startsWith(q)); return k ? DBG[k] : [255, 0, 255]; }
 /** bone name -> triangles in bone-local mesh units, for an outfit { bare, sleeve: [r,g,b], skin: [r,g,b] } */
 function boneMeshes(outfit) {
   if (!shapeTris) shapeTris = E.tesselate(E.loadShape(RIG.shape.replace('shapes/', '').replace('.json', '')), { domain: 'modernarsenal' });
@@ -40,7 +42,9 @@ function boneMeshes(outfit) {
     if (el.variant !== 'all' && el.variant !== variant) continue;
     const b = RIG.bones.find(q => q.name === el.bone), o = b.layout.map(v => v / 16);
     const col = el.tint === 'sleeve' ? outfit.sleeve : el.tint === 'cuff' ? outfit.sleeve.map(v => v * 0.78) : el.tint === 'skin' ? outfit.skin : null;
-    for (const t of shapeTris) if (t.name === el.name) out[b.alias || b.name].push({ ...t, p: t.p.map(p => sub(p, o)), tex: tinted(t.tex, col) });
+    const dbg = process.env.ARMS_DEBUG === '1' ? debugCol(el) : null; // ARMS_DEBUG=1: flat colour per bone; =palm: palm leather magenta (hand study)
+    const palmTex = process.env.ARMS_DEBUG === 'palm' ? E.loadTexture('modernarsenal:entity/fparms/glove-palm', 'modernarsenal') : null;
+    for (const t of shapeTris) if (t.name === el.name) out[b.alias || b.name].push({ ...t, p: t.p.map(p => sub(p, o)), tex: dbg || (palmTex && t.tex === palmTex) ? null : tinted(t.tex, col), col: dbg || (palmTex && t.tex === palmTex ? [255, 0, 200] : t.col) });
   }
   return out;
 }
@@ -49,7 +53,7 @@ function boneMeshes(outfit) {
 function armsCfg(CFG, cat) {
   const a = CFG.arms || {}, c = (a.categories || {})[cat] || {};
   const g = k => c[k] ?? a[k];
-  return { shoulderR: g('shoulderR'), shoulderL: g('shoulderL'), poleR: g('poleR'), poleL: g('poleL'), stretchMax: g('stretchMax') ?? 1.2, poses: a.poses || {} };
+  return { shoulderR: g('shoulderR'), shoulderL: g('shoulderL'), poleR: g('poleR'), poleL: g('poleL'), stretchMax: g('stretchMax') ?? 1.2, handScale: g('handScale') ?? 1, armScale: g('armScale') ?? g('handScale') ?? 1, poses: a.poses || {} };
 }
 function pose(cfg, name) {
   const p = cfg.poses[name] || cfg.poses.grip || {};
@@ -110,7 +114,7 @@ function sampleHand(ctx, cfg, hand, keys, t, defPose) {
 
 // ------------------------------------------------------------------ IK + skeleton
 /** returns { bone: matrix } (eye space) for one arm */
-function solveArm(hand, tg, P, shoulder, pole, s, stretchMax) {
+function solveArm(hand, tg, P, shoulder, pole, s, stretchMax, hs = 1, as = hs) {
   const mirror = hand === 'L' ? -1 : 1;
   const L1 = RIG.upperLen / 16 * s, L2 = RIG.foreLen / 16 * s;
   const S = shoulder, W = tg.W;
@@ -124,11 +128,11 @@ function solveArm(hand, tg, P, shoulder, pole, s, stretchMax) {
   const Xf = norm(sub(Wr, El)); let Yf = sub(tg.Y, mul(Xf, dot(tg.Y, Xf))); Yf = len(Yf) < 1e-4 ? norm(cross(p, Xf)) : norm(Yf);
   const Xu = norm(sub(El, S)); let Yu = sub(Yf, mul(Xu, dot(Yf, Xu))); Yu = len(Yu) < 1e-4 ? norm(cross(p, Xu)) : norm(Yu);
   const Z = (X, Y) => mul(cross(X, Y), mirror);
-  const sc = (m, kx) => M.S(m, s * kx, s, s);
+  const g = s * hs, sc = (m, kx) => M.S(m, s * kx, s * as, s * as);
   const mats = {};
   mats.upper = sc(basis(Xu, Yu, Z(Xu, Yu), S), k);
   mats.fore = sc(basis(Xf, Yf, Z(Xf, Yf), El), k);
-  mats.hand = sc(basis(tg.X, tg.Y, Z(tg.X, tg.Y), W), 1);
+  mats.hand = M.S(basis(tg.X, tg.Y, Z(tg.X, tg.Y), W), g, g, g);
   // fingers
   const ps = P, child = (parent, b, rot) => { let m = M.T(mats[parent], b.joint[0] / 16, b.joint[1] / 16, b.joint[2] / 16); for (const [ax, deg] of rot) m = M['R' + ax](m, deg * D2R); return m; };
   const B = n => RIG.bones.find(q => q.name === n);
@@ -163,7 +167,7 @@ function solve(ctx) {
     if (hand === 'R' && !keys && ctx.sprint) ps = lerpPose(ps, pose(cfg, 'triggerOff'), ctx.sprint);
     const sh = hand === 'R' ? cfg.shoulderR : cfg.shoulderL, po = hand === 'R' ? cfg.poleR : cfg.poleL;
     const S = M.pt(ctx.motion, [sh[0], sh[1], -sh[2]]).slice(0, 3), Pl = norm(M.dir(ctx.motion, [po[0], po[1], -po[2]]));
-    res[hand] = solveArm(hand, tg, ps, S, Pl, s, cfg.stretchMax);
+    res[hand] = solveArm(hand, tg, ps, S, Pl, s, cfg.stretchMax, cfg.handScale, cfg.armScale);
   }
   return res;
 }
