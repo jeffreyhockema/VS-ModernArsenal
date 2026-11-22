@@ -101,6 +101,7 @@ namespace ModernArsenal.Firearms
             }
             // The gunsmith bench always gets a plain right click (otherwise the gun would go into ADS next to the bench).
             if (blockSel?.Block is MABlockGunsmithBench || blockSel?.Block is Showcase.MABlockGunRack) return;   // gun rack: plain right click puts the gun on it
+            if (Tripod.TripodHooks.IsTripod(blockSel?.Block)) return;   // v06-tripod: plain right click mounts the gun / mans the tripod
             handling = EnumHandHandling.PreventDefault;
         }
 

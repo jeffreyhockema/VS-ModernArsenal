@@ -89,18 +89,26 @@ namespace ModernArsenal.Firearms.Server
             channel.SendPacket(new GunEventPacket
             {
                 Event = (int)ev, Duration = duration, Ammo = ammo, AckSeq = ackSeq, Type = type,
-                HotbarSlot = hotbarSlot >= 0 ? hotbarSlot : p.InventoryManager.ActiveHotbarSlotNumber,
+                HotbarSlot = hotbarSlot >= 0 ? hotbarSlot : GunSlotNumber(p),   // v06-tripod: TripodHooks.MountSlot while manning
             }, p);
         }
 
         private static bool TryGetHeldGun(IServerPlayer p, out ItemSlot slot, out FirearmProps props)
         {
-            slot = p?.InventoryManager?.ActiveHotbarSlot;
+            // v06-tripod: while the player mans a tripod its gun (in the block entity) is the held gun (Tripod/TripodHooks.cs)
+            slot = Tripod.TripodHooks.MannedGunSlot(p?.Entity) ?? p?.InventoryManager?.ActiveHotbarSlot;
             props = null;
             if (slot?.Itemstack?.Collectible is not MAItemFirearm) return false;
             props = FirearmProps.FromStack(slot.Itemstack);
             return props.Valid;
         }
+
+        /// <summary>
+        /// v06-tripod: the slot number gun packets / events must carry for this player: the active hotbar slot, or
+        /// Tripod.TripodHooks.MountSlot while he mans a tripod (its gun lives in the block entity, not in a hotbar slot).
+        /// </summary>
+        private static int GunSlotNumber(IServerPlayer p)
+            => Tripod.TripodHooks.MannedGunSlot(p?.Entity) != null ? Tripod.TripodHooks.MountSlot : p.InventoryManager.ActiveHotbarSlotNumber;
 
         /// <summary>True when no collidable block lies between a and b.</summary>
         private static bool ClearPath(IWorldAccessor world, Vec3d a, Vec3d b)
@@ -127,7 +135,7 @@ namespace ModernArsenal.Firearms.Server
         {
             if (player?.Entity == null || !player.Entity.Alive || p == null) return;
             if (player.WorldData?.CurrentGameMode == EnumGameMode.Spectator) return;
-            if (p.HotbarSlot != player.InventoryManager.ActiveHotbarSlotNumber) return; // stale packet from a previous slot
+            if (p.HotbarSlot != GunSlotNumber(player)) return; // stale packet from a previous slot (v06-tripod: or the tripod)
             if (!TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
 
             ItemStack stack = slot.Itemstack;
@@ -217,6 +225,7 @@ namespace ModernArsenal.Firearms.Server
             if (dirs == null) dirs = new[] { look };
             Vec3d mean = Mean(dirs);
             if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) { mean = look; }
+            if (Tripod.TripodHooks.OutsideArc(ent, mean)) { Reject(GunEvent.ShotRejected); return; }   // v06-tripod: beyond the tripod's traverse / elevation
             // The real maximum cone the client can legitimately produce: spread while moving (or ADS if larger) plus the bloom cap
             // (2 x hip spread), with a little slack for the pellet mean not being exactly the aim axis.
             double baseCone = Math.Max(stats.HipSpread * Math.Max(1f, props.MoveSpreadMult), stats.AdsSpread);
@@ -450,7 +459,7 @@ namespace ModernArsenal.Firearms.Server
         {
             if (player?.Entity == null || p == null) return;
             ShooterState st = StateOf(player);
-            bool sameSlot = p.HotbarSlot == player.InventoryManager.ActiveHotbarSlotNumber;
+            bool sameSlot = p.HotbarSlot == GunSlotNumber(player);   // v06-tripod: MountSlot while manning
 
             if (p.Action == (int)GunAction.Ads)
             {
@@ -551,7 +560,7 @@ namespace ModernArsenal.Firearms.Server
             st.ReloadSingle = props.ReloadsSingly;
             st.ShellSeconds = stats.ReloadTime;
             st.ReloadEndMs = now + (long)(seconds * 1000);
-            st.ReloadSlot = player.InventoryManager.ActiveHotbarSlotNumber;
+            st.ReloadSlot = GunSlotNumber(player);   // v06-tripod
             st.ReloadStack = stack;
             st.ReloadFromEmpty = loaded <= 0 || swap;
             st.ReloadType = target;
@@ -576,7 +585,7 @@ namespace ModernArsenal.Firearms.Server
             }
             st.Unjamming = true;
             st.UnjamEndMs = now + UnjamMs;
-            st.UnjamSlot = player.InventoryManager.ActiveHotbarSlotNumber;
+            st.UnjamSlot = GunSlotNumber(player);   // v06-tripod
             st.UnjamStack = slot.Itemstack;
             SendEvent(player, GunEvent.UnjamStart, UnjamMs / 1000f);
             EntityPlayer e = player.Entity;
@@ -610,12 +619,13 @@ namespace ModernArsenal.Firearms.Server
                 if (!states.TryGetValue(player.PlayerUID, out ShooterState st))
                 {
                     // Only create state for players that actually hold a gun.
-                    if (player.InventoryManager?.ActiveHotbarSlot?.Itemstack?.Collectible is not MAItemFirearm) return;
+                    if (player.InventoryManager?.ActiveHotbarSlot?.Itemstack?.Collectible is not MAItemFirearm
+                        && Tripod.TripodHooks.MannedGunSlot(player.Entity) == null) return;   // v06-tripod: or a manned tripod gun
                     st = StateOf(player);
                 }
 
                 bool holding = TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props);
-                int slotNum = player.InventoryManager.ActiveHotbarSlotNumber;
+                int slotNum = GunSlotNumber(player);   // v06-tripod
 
                 if (st.RejectSeq >= 0) FlushReject(player, st, holding ? slot.Itemstack : null, now);   // trailing edge of coalesced rejects
 
@@ -824,6 +834,7 @@ namespace ModernArsenal.Firearms.Server
         private void OnSlotChanged(IServerPlayer player, ActiveSlotChangeEventArgs args)
         {
             if (!states.TryGetValue(player.PlayerUID, out ShooterState st)) return;
+            if (Tripod.TripodHooks.MannedGunSlot(player.Entity) != null) return;   // v06-tripod: the tripod gun does not change with the hotbar
             st.CancelReload();
             st.CancelUnjam();
             st.Ads = false;

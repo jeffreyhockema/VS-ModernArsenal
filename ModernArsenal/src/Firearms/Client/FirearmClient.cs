@@ -432,6 +432,9 @@ namespace ModernArsenal.Firearms.Client
         {
             ItemSlot s = plr.InventoryManager?.ActiveHotbarSlot;
             int num = plr.InventoryManager?.ActiveHotbarSlotNumber ?? -1;
+            // v06-tripod: while manning a tripod its gun (in the block entity) is the held gun; packets carry TripodHooks.MountSlot
+            ItemSlot manned = Tripod.TripodHooks.MannedGunSlot(plr.Entity);
+            if (manned != null) { s = manned; num = Tripod.TripodHooks.MountSlot; }
             bool isGun = s?.Itemstack?.Collectible is MAItemFirearm && FirearmProps.FromStack(s.Itemstack).Valid;
 
             if (!isGun)
@@ -636,7 +639,7 @@ namespace ModernArsenal.Firearms.Client
             bool moving = ent.Controls.TriesToMove || !ent.OnGround;
             float hip = stats.HipSpread * (moving ? props.MoveSpreadMult : 1f);
             float e = Ads.T * Ads.T * (3f - 2f * Ads.T);
-            return GameMath.Lerp(hip, stats.AdsSpread, e) + bloom;
+            return (GameMath.Lerp(hip, stats.AdsSpread, e) + bloom) * Tripod.TripodHooks.SpreadMult(ent);   // v06-tripod: the mount steadies the gun
         }
 
         private void FireOne(long now)
@@ -687,6 +690,7 @@ namespace ModernArsenal.Firearms.Client
             bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
             GunMounts m = Mounts.Get(props);
             Vec3d muzzle = GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp);
+            if (!fp && Tripod.TripodHooks.TryMuzzle(ent, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: third person, the gun on the tripod
             bool big = props.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big);
 
@@ -748,9 +752,9 @@ namespace ModernArsenal.Firearms.Client
             }
 
             // ---------------- feel
-            float adsRecoil = Ads.T > 0.5f ? 0.8f : 1f;
+            float adsRecoil = (Ads.T > 0.5f ? 0.8f : 1f) * Tripod.TripodHooks.RecoilMult(ent);   // v06-tripod: the tripod and T&E take the recoil
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
-            VmAnim.Kick(props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f);
+            VmAnim.Kick((props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f) * Math.Max(0.35f, Tripod.TripodHooks.RecoilMult(ent)));
             bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
             RefreshHud();
         }
@@ -913,10 +917,17 @@ namespace ModernArsenal.Firearms.Client
             try
             {
                 var plr = capi.World?.Player;
+                // v06-tripod: manning a tripod, LMB fires and RMB aims the mounted gun (never vanilla breaking / use)
+                if (Tripod.TripodHooks.MannedGunSlot(plr?.Entity) != null)
+                {
+                    if (action == EnumEntityAction.InWorldLeftMouseDown || action == EnumEntityAction.InWorldRightMouseDown) handled = EnumHandling.PreventDefault;
+                    return;
+                }
                 if (plr?.InventoryManager?.ActiveHotbarSlot?.Itemstack?.Collectible is not MAItemFirearm) return;
                 if (action == EnumEntityAction.InWorldLeftMouseDown) handled = EnumHandling.PreventDefault;
                 else if (action == EnumEntityAction.InWorldRightMouseDown && !plr.Entity.Controls.ShiftKey
-                         && plr.CurrentBlockSelection?.Block is not Gunsmith.MABlockGunsmithBench) handled = EnumHandling.PreventDefault;   // the bench keeps its plain right click
+                         && plr.CurrentBlockSelection?.Block is not Gunsmith.MABlockGunsmithBench
+                         && !Tripod.TripodHooks.IsTripod(plr.CurrentBlockSelection?.Block)) handled = EnumHandling.PreventDefault;   // the bench (and v06-tripod: the tripod) keep their plain right click
             }
             catch (Exception e) { SafeRun.Warn(capi.Logger, "client.inworldaction", "In-world action hook failed", e); }
         }
@@ -1044,6 +1055,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d look = AimMath.Forward(pitch, yaw);
             GunMounts m = Mounts.Get(fp);
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
+            if (Tripod.TripodHooks.TryMuzzle(shooter, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big);
 

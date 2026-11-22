@@ -1,0 +1,161 @@
+{
+ "code": "tripod-m192",
+ "class": "MABlockTripod",
+ "entityClass": "MABETripod",
+ "variantgroups": [
+  {
+   "code": "side",
+   "states": [
+    "north",
+    "east",
+    "south",
+    "west"
+   ]
+  }
+ ],
+ "shapeByType": {
+  "*-north": {
+   "base": "modernarsenal:block/tripod-m192",
+   "rotateY": 0
+  },
+  "*-east": {
+   "base": "modernarsenal:block/tripod-m192",
+   "rotateY": 270
+  },
+  "*-south": {
+   "base": "modernarsenal:block/tripod-m192",
+   "rotateY": 180
+  },
+  "*-west": {
+   "base": "modernarsenal:block/tripod-m192",
+   "rotateY": 90
+  }
+ },
+ "textures": {
+  "metal": {
+   "base": "modernarsenal:item/gun/mat/parkerized"
+  },
+  "dark": {
+   "base": "modernarsenal:item/gun/mat/black-paint"
+  },
+  "rubber": {
+   "base": "modernarsenal:item/gun/mat/rubber-grip"
+  },
+  "steel": {
+   "base": "modernarsenal:item/gun/mat/gunmetal"
+  }
+ },
+ "attributes": {
+  "handbook": {
+   "groupBy": [
+    "tripod-m192-*"
+   ]
+  },
+  "mountableGuns": [
+   "m249"
+  ]
+ },
+ "creativeinventory": {
+  "general": [
+   "*-north"
+  ],
+  "modernarsenal": [
+   "*-north"
+  ]
+ },
+ "blockmaterial": "Metal",
+ "resistance": 2.5,
+ "lightAbsorption": 0,
+ "faceCullMode": "NeverCull",
+ "sidesolid": {
+  "all": false
+ },
+ "sideopaque": {
+  "all": false
+ },
+ "emitSideAo": {
+  "all": false
+ },
+ "replaceable": 90,
+ "collisionbox": {
+  "x1": 0.36,
+  "y1": 0,
+  "z1": 0.36,
+  "x2": 0.64,
+  "y2": 0.3,
+  "z2": 0.64
+ },
+ "selectionbox": {
+  "x1": 0.1,
+  "y1": 0,
+  "z1": 0,
+  "x2": 0.9,
+  "y2": 0.45,
+  "z2": 0.95
+ },
+ "drops": [
+  {
+   "type": "block",
+   "code": "modernarsenal:tripod-m192-north",
+   "quantity": {
+    "avg": 1
+   }
+  }
+ ],
+ "sounds": {
+  "place": "game:block/anvil",
+  "break": "game:block/anvil",
+  "hit": "game:block/anvil",
+  "walk": "game:walk/stone*"
+ },
+ "rainPermeable": true,
+ "materialDensity": 3000,
+ "maxstacksize": 1,
+ "guiTransform": {
+  "rotation": {
+   "x": -22,
+   "y": -135,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.25,
+   "z": 0.5
+  },
+  "scale": 1.7
+ },
+ "groundTransform": {
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 2.2
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -1,
+   "y": -0.6,
+   "z": -0.6
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": -10
+  },
+  "scale": 0.7
+ },
+ "fpHandTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0.1,
+   "z": 0.4
+  },
+  "rotation": {
+   "x": 0,
+   "y": -45,
+   "z": 0
+  },
+  "scale": 1.4
+ }
+}

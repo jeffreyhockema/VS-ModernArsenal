@@ -97,6 +97,10 @@ namespace ModernArsenal.Config
         /// <summary>Damage visuals (blood, wounds, dismemberment, gibs). Server flags gate what the server does; each client can only show less. See docs/GORE_ARCHITECTURE.md section 7.</summary>
         public ModernArsenal.Gore.Shared.GoreServerConfig Gore = new ModernArsenal.Gore.Shared.GoreServerConfig();
 
+        // --- v06-tripod ---
+        /// <summary>M192 tripod for the M249 (Tripod/): on/off, spread and recoil multipliers on the tripod, traverse / elevation limits. Getters clamp (Tripod/TripodConfig.cs).</summary>
+        public ModernArsenal.Tripod.TripodConfig Tripod = new ModernArsenal.Tripod.TripodConfig();
+
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;
