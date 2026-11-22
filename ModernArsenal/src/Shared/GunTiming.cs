@@ -5,6 +5,8 @@ namespace ModernArsenal.Shared
     {
         /// <summary>Delay of the legacy single pump/bolt cycle sound after the shot.</summary>
         public const float CycleSoundDelay = 0.3f;
+        /// <summary>Bolt guns: the empty case leaves the port this fraction into the bolt-cycle clip (the bolt is all the way back, ~0.4 of bolt-cycle).</summary>
+        public const float BoltCasingAt = 0.4f;
         /// <summary>Default time to clear a jam.</summary>
         public const int UnjamMs = 1000;
         /// <summary>Client-only pause after a burst, on top of one round interval.</summary>

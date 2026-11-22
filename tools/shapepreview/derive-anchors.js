@@ -175,7 +175,9 @@ function derive(id, opt = {}) {
   // AR-15 bolt catch: left palm slaps the bolt release on the left side of the receiver
   if (sp.boltcatch) out.boltcatch = solve({ hand: 'L', elems: [sp.boltcatch], frame: 'box', at: [0.5, 0.5, 0], y: [0, 0.15, -1], x: [0.75, 0.65, 0], palm: 1.7, r: 0.5, pose: 'open' }, E);
   if (sp.slide) out.slide = solve({ hand: 'L', elems: [sp.slide], frame: 'box', at: [0.18, 0.85, 0.5], y: [-0.2, 0.92, -0.35], x: [0.15, -0.4, 0.9], palm: 2.1, pose: 'rack', part: 'action' }, E);
-  if (sp.bolt) out.bolt = solve({ hand: 'R', elems: [sp.bolt], frame: 'box', at: [0.5, 0.6, 0.6], y: [-0.1, 0.55, 0.83], x: [0.35, -0.8, 0.45], palm: 2.75, pose: 'pinch', part: 'boltHandle' }, E);
+  // bolt handle (right side of the receiver): the RIGHT hand reaches up and out from the grip, palm down, fingers pointing left onto the
+  // knob. Rides the 'action' part (slides back with the bolt) but NOT the handle's roll: the clip keys lift the hand along the knob arc.
+  if (sp.bolt) out.bolt = solve({ hand: 'R', elems: [sp.bolt], frame: 'box', at: [0.5, 0.5, 0.7], y: [0.08, 0.99, -0.13], x: [0.5, -0.15, -0.85], palm: 2.75, pose: 'pinch', part: 'action' }, E);
   if (sp.port) out.port = solve({ hand: 'L', elems: [sp.port], frame: 'box', at: [0.62, 1.0, 0.62], y: [-0.2, 0.9, -0.4], x: [0.3, -0.35, 0.89], palm: 2.6, pose: 'pinch' }, E);
   if (sp.shell) out.shell = solve({ hand: 'L', elems: [sp.shell], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, -0.45], x: [0.55, 0.1, 0.85], palm: 2.45, pose: 'pinch', part: 'shell' }, E);
   if (sp.warhead) out.warhead = solve({ hand: 'L', elems: sp.warhead, frame: 'box', at: [0.45, 0.45, 0.5], y: [0, -0.62, -0.78], x: [0.5, -0.62, 0.6], palm: 1.9, pose: 'grip', part: 'warhead' }, E);
