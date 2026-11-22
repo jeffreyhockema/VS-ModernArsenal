@@ -39,6 +39,15 @@ namespace ModernArsenal.Config
             catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Could not register .maconfig: {0}", e.Message); }
         }
 
+        /// <summary>Dev harness (AutoShot "ui": "config"): opens the settings dialog on the given tab.</summary>
+        internal static void OpenOnTab(int tab)
+        {
+            if (api == null) return;
+            GuiDialogClientConfig.SelectTab(tab);
+            dialog ??= new GuiDialogClientConfig(api);
+            if (dialog.IsOpened()) dialog.Refresh(); else dialog.TryOpen();
+        }
+
         public static void Dispose(ICoreClientAPI capi)
         {
             if (tickId != 0) capi.Event.UnregisterGameTickListener(tickId);
@@ -148,6 +157,8 @@ namespace ModernArsenal.Config
             Compose();
         }
 
+        internal static void SelectTab(int tab) => selectedTab = Math.Max(0, Math.Min(Sections.Length - 1, tab));
+
         public void Refresh()
         {
             if (IsOpened()) Compose();
@@ -166,7 +177,7 @@ namespace ModernArsenal.Config
 
         private void Compose()
         {
-            const double colW = 380, rowH = 34;
+            const double colW = 380, rowH = 44;   // two label lines fit (long translations, "Ammo display corner: bottom right")
             var sec = Sections[Math.Min(selectedTab, Sections.Length - 1)];
             var rows = new System.Collections.Generic.List<(string key, float min, float max, float step)>();
             foreach (string k in sec.keys) foreach (var r0 in Rows) if (r0.key == k) rows.Add(r0);

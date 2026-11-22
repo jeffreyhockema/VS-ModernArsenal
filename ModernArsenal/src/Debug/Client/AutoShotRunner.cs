@@ -338,6 +338,7 @@ namespace ModernArsenal.Debug.Client
                     Log("  no inventory dialog");
                     return;
                 }
+                if (what.StartsWith("config")) { int.TryParse(what.Length > 7 ? what.Substring(7) : "4", out int tab); Config.ClientConfigUi.OpenOnTab(tab); return; }   // the .maconfig dialog: "config:4" = tab index (3 hud, 4 gore)
                 if (what == "bench")
                 {
                     BlockPos p0 = capi.World.Player.Entity.Pos.AsBlockPos;

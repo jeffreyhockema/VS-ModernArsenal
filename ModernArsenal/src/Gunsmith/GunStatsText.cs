@@ -52,8 +52,10 @@ namespace ModernArsenal.Gunsmith
             if (durOn)
             {
                 string durCol = dur <= 0 ? MAItemAttachment.Bad : dur < max * 0.25f ? "#e0b050" : "#ffffff";
-                sb.Append("<font color=\"" + Dim + "\">").Append(Lang.Get("modernarsenal:stat-durability")).Append(":</font>\u00A0");   // VTML drops a plain space between two font tags
-                sb.Append("<font color=\"" + durCol + "\">").Append(dur).Append(" / ").Append(max).Append("</font>");
+                // VTML drops a space between two font tags (even a no-break one), but keeps one between a closing tag and plain text:
+                // the value's colour is the outer font, the dim label an inner one, so the space follows the label's closing tag
+                sb.Append("<font color=\"" + durCol + "\"><font color=\"" + Dim + "\">").Append(Lang.Get("modernarsenal:stat-durability")).Append(":</font> ")
+                  .Append(dur).Append(" / ").Append(max).Append("</font>");
             }
             if (durOn && dur <= 0) sb.Append("  <font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-broken")).Append("</font>");
             else if (jammed) sb.Append(durOn ? "  " : "").Append("<font color=\"" + MAItemAttachment.Bad + "\">").Append(Lang.Get("modernarsenal:hud-jammed")).Append("</font>");
