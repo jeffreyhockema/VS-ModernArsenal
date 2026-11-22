@@ -14,6 +14,17 @@ namespace ModernArsenal.Firearms.Server
     /// </summary>
     public static class NoiseAggro
     {
+        /// <summary>Noise radius (blocks) of a suppressed SUBSONIC shot (realistic ballistics): no supersonic crack, so only the action is heard.</summary>
+        public const float SubsonicSuppressedRadius = 6f;
+
+        /// <summary>The shot's noise radius: the gun's (with attachments and config), or the small subsonic-suppressed radius.</summary>
+        public static float RadiusOf(ModernArsenal.Shared.FirearmStats stats, ModernArsenal.Firearms.Ballistics.ShotBallistics b)
+        {
+            if (stats.Suppressed && b != null && b.Subsonic)
+                return System.Math.Min(stats.NoiseRadius, SubsonicSuppressedRadius * ModernArsenal.Config.ArsenalConfig.Current.NoiseRadiusMult);
+            return stats.NoiseRadius;
+        }
+
         public static void Alert(IWorldAccessor world, EntityAgent shooter, Vec3d origin, float radius)
         {
             if (shooter == null || radius < 1f) return;

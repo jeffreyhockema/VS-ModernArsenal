@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using ModernArsenal.Shared;
 
@@ -38,6 +39,26 @@ namespace ModernArsenal.Firearms.Ballistics
     /// </summary>
     public static class Zeroing
     {
+        /// <summary>Stack attribute with the chosen zero (m) of an adjustable optic.</summary>
+        public const string StackAttr = "ma:zero";
+
+        /// <summary>The sight of a gun stack as mounted (its optic attachment, else iron sights / the integral scope).</summary>
+        public static SightInfo SightOf(ItemStack gun, IWorldAccessor world)
+        {
+            FirearmProps props = FirearmProps.FromStack(gun);
+            string optic = null;
+            if (gun != null && world != null && props.HasAttachmentSlot(ArsenalAttr.SlotOptic))
+            {
+                string path = AttachmentUtil.GetAttachment(gun, ArsenalAttr.SlotOptic, world)?.Collectible?.Code?.Path;
+                if (path != null && path.StartsWith(ArsenalIds.AttachmentCodePrefix)) optic = path.Substring(ArsenalIds.AttachmentCodePrefix.Length);
+            }
+            return For(props, optic);
+        }
+
+        /// <summary>The zero in use: the stack's stored zero when the sight offers it, else the sight's default.</summary>
+        public static int ZeroOf(ItemStack gun, SightInfo sight)
+            => sight.Resolve(gun?.Attributes?.GetInt(StackAttr, sight.DefaultZero) ?? sight.DefaultZero);
+
         public static readonly int[] ScopeZeros = { 100, 200, 300, 400, 500, 600 };
         public static readonly int[] ScopeZeros50 = { 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 };
         public static readonly int[] AcogZeros = { 100, 200, 300, 400, 500, 600 };

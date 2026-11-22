@@ -48,7 +48,7 @@ namespace ModernArsenal.Firearms.Ballistics
                 case BallisticMaterial.Cloth: return 120;
                 case BallisticMaterial.Snow: return 400;
                 case BallisticMaterial.Glass: return 300;
-                case BallisticMaterial.Planks: return 500;
+                case BallisticMaterial.Planks: return 450;
                 case BallisticMaterial.Wood: return 900;
                 case BallisticMaterial.Ice: return 2200;
                 case BallisticMaterial.Other: return 3000;

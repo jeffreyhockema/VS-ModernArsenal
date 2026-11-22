@@ -62,7 +62,8 @@ namespace ModernArsenal.Shared
         /// <summary>The load of an ammo item code ("ammo-9mm", "modernarsenal:ammo-9mm-hp"); null when unknown.</summary>
         public static BallisticLoad GetLoad(string code) => Table.Get(code);
 
-        public static BallisticLoad GetLoad(string caliber, string type) => Table.Get(AmmoCode(caliber, AmmoTypes.Normalize(type))) ?? null;
+        public static BallisticLoad GetLoad(string caliber, string type)
+            => Table.Get(AmmoCode(caliber, type?.ToLowerInvariant())) ?? Table.Get(AmmoCode(caliber, AmmoTypes.Normalize(type)));
 
         /// <summary>The caliber's standard load (calibers[cal].standardLoad, else "ammo-&lt;cal&gt;").</summary>
         public static BallisticLoad StandardLoad(string caliber) => Table.Standard(caliber);
@@ -86,17 +87,63 @@ namespace ModernArsenal.Shared
             return v;
         }
 
-        /// <summary>
-        /// E_ref of the damage formula: muzzle energy of the gun's STANDARD load from this gun (unsuppressed), per projectile.
-        /// Exception: a load with another projectile count than the standard one (a slug against buckshot) uses its own muzzle
-        /// energy, because its ammo damageMult already balances it against the standard load.
-        /// </summary>
+        /// <summary>E_ref of the damage formula: muzzle energy of ONE projectile of the gun's standard load from this gun (unsuppressed).</summary>
         public static double ReferenceEnergy(FirearmProps gun, BallisticLoad load)
         {
             if (load == null) return 0;
             BallisticLoad std = StandardLoad(gun?.Caliber ?? load.Caliber) ?? load;
-            if (std.IsShot != load.IsShot) std = load;
             return std.Energy(MuzzleVelocity(gun, std, false));
+        }
+
+        /// <summary>
+        /// Damage of one projectile at the muzzle, as a multiple of the gun's damage number:
+        /// <list type="bullet">
+        /// <item>bullets: <c>(E_muzzle / E_ref)^k</c> (capped), the contract formula; the standard load gives exactly 1;</item>
+        /// <item>shotguns (the standard load is shot): the gun's damage x its JSON pellet count is today's damage of a full standard shell,
+        /// and every projectile of any load gets its ENERGY SHARE of it: <c>pellets_gun x E_projectile / (E_pellet_std x pellets_std)</c>.
+        /// A full 00 pattern (9 pellets) therefore equals today's 8 x 3.5; #4 buck spreads a little more energy over 27 light pellets;
+        /// a slug carries the energy of a whole shell in one piece.</item>
+        /// </list>
+        /// </summary>
+        public static double MuzzleDamageScale(FirearmProps gun, BallisticLoad load, double v0)
+        {
+            if (load == null) return 1;
+            BallisticLoad std = StandardLoad(gun?.Caliber ?? load.Caliber) ?? load;
+            double eStd = std.Energy(MuzzleVelocity(gun, std, false));
+            double e = load.Energy(v0);
+            if (std.IsShot)
+            {
+                double shell = eStd * Math.Max(1, std.Pellets);
+                return shell > 0 ? Math.Max(1, gun?.Pellets ?? 1) * e / shell : 1;
+            }
+            return EnergyFactor(e, eStd);
+        }
+
+        /// <summary>
+        /// Terminal effect of the bullet construction (the old per-type HP / AP multipliers moved here): hollow points 1.25, match OTM
+        /// 1.1, incendiary 1.1, AP 0.85, API 0.95, slug 0.7 (keeps today's slug balance against a full buckshot pattern), else 1.
+        /// </summary>
+        public static double ConstructionMult(string construction)
+        {
+            switch (construction)
+            {
+                case "hp": return 1.25;
+                case "match": return 1.1;
+                case "inc": return 1.1;
+                case "ap": return 0.85;
+                case "apinc": return 0.95;
+                case "slug": return 0.7;
+                default: return 1.0;
+            }
+        }
+
+        /// <summary><c>(E_impact / E_muzzle)^k</c> (0..1): the energy a projectile kept since the muzzle, as a damage factor.</summary>
+        public static double Retained(double impactJ, double muzzleJ)
+        {
+            if (!(muzzleJ > 0)) return 1;
+            if (!(impactJ > 0)) return 0;
+            double r = impactJ / muzzleJ;
+            return r >= 1 ? 1 : Math.Pow(r, DamageExponent);
         }
 
         /// <summary><c>clamp((E_impact / E_ref)^k, 0, 1.25)</c>.</summary>
@@ -158,6 +205,28 @@ namespace ModernArsenal.Shared
             if (load == null) return "";
             string name = string.IsNullOrEmpty(load.Name) ? load.Code : load.Name;
             return name + " · " + Math.Round(v0).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " m/s";
+        }
+    }
+}
+
+namespace ModernArsenal.Shared
+{
+    /// <summary>Values of the server config BallisticsMode.</summary>
+    public static class BallisticsModes
+    {
+        public const string Realistic = "realistic";
+        public const string Hitscan = "hitscan";
+
+        /// <summary>"Hitscan" / "HITSCAN" -> "hitscan"; anything else (null, typos) -> "realistic".</summary>
+        public static string Normalize(string mode)
+            => mode != null && mode.Trim().Equals(Hitscan, System.StringComparison.OrdinalIgnoreCase) ? Hitscan : Realistic;
+
+        /// <summary>Parses a command argument: null when it is neither mode.</summary>
+        public static string Parse(string mode)
+        {
+            if (mode == null) return null;
+            string m = mode.Trim().ToLowerInvariant();
+            return m == Realistic || m == Hitscan ? m : null;
         }
     }
 }

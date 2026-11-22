@@ -33,6 +33,8 @@ namespace ModernArsenal.Firearms.Net
         CancelReload = 5,
         /// <summary>Select the next ammo type available in the inventory for the held gun (takes effect on the next reload).</summary>
         CycleAmmo = 6,
+        /// <summary>Set the zero of the held gun's adjustable optic (Value = metres; the server keeps it in the stack, validated against the optic).</summary>
+        Zero = 7,
     }
 
     /// <summary>Client -> server: non-firing gun actions.</summary>
@@ -137,6 +139,42 @@ namespace ModernArsenal.Firearms.Net
         /// <summary>True for launchers (no tracer/casing; muzzle smoke instead).</summary>
         [ProtoMember(9)] public bool Projectile;
 
+        // ---- realistic ballistics (BallisticsMode "realistic"): the observer simulates the flight itself; Ends / HitTypes stay empty
+        /// <summary>True: simulate from Dirs / V0 / Load / Seed / wind (same deterministic engine as the server).</summary>
+        [ProtoMember(10)] public bool Ballistic;
+        /// <summary>The shooter's fire sequence number (pairs this packet with its ShotResultPacket).</summary>
+        [ProtoMember(11)] public int ShotId;
+        /// <summary>Unit launch directions, xyz per pellet (zero and spread already applied).</summary>
+        [ProtoMember(12)] public float[] Dirs;
+        /// <summary>Muzzle velocity, m/s.</summary>
+        [ProtoMember(13)] public float V0;
+        /// <summary>Load code ("ammo-556"), see config/ballistics/loads.json.</summary>
+        [ProtoMember(14)] public string Load;
+        [ProtoMember(15)] public int Seed;
+        /// <summary>Wind the server used (m/s, horizontal).</summary>
+        [ProtoMember(16)] public float WindX;
+        [ProtoMember(17)] public float WindZ;
+
         public ShotFxPacket() { }
+    }
+
+    /// <summary>
+    /// Server -> shooter and observers: where each pellet of a simulated shot really ended (sent when the last pellet stops). Clients
+    /// compare it with their own simulation and redraw the impact at the server's point when they differ noticeably.
+    /// </summary>
+    [ProtoContract]
+    public class ShotResultPacket
+    {
+        [ProtoMember(1)] public long ShooterId;
+        [ProtoMember(2)] public int ShotId;
+        [ProtoMember(3)] public double OriginX;
+        [ProtoMember(4)] public double OriginY;
+        [ProtoMember(5)] public double OriginZ;
+        /// <summary>End points relative to the origin, xyz per pellet.</summary>
+        [ProtoMember(6)] public float[] Ends;
+        /// <summary>ShotHitType per pellet (Block / Entity / None).</summary>
+        [ProtoMember(7)] public byte[] Types;
+
+        public ShotResultPacket() { }
     }
 }

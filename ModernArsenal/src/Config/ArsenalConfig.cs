@@ -48,6 +48,12 @@ namespace ModernArsenal.Config
         public bool? ExplosionsDestroyBlocks;
         public float ExplosionDamageMult = 1f;
         public bool BulletsBreakGlass = true;
+        /// <summary>"realistic" (default) = simulated bullets: real muzzle velocity, drop, drag, time of flight, penetration and ricochets; "hitscan" = the pre-0.5 instant shots (safety valve).</summary>
+        public string BallisticsMode = BallisticsModes.Realistic;
+        /// <summary>Realistic mode: the world wind drifts bullets (only noticeable at long range).</summary>
+        public bool BallisticWind = true;
+        /// <summary>True when bullets are simulated (BallisticsMode "realistic").</summary>
+        [JsonIgnore] public bool RealisticBallistics => BallisticsMode == BallisticsModes.Realistic;
         /// <summary>Ammo types (AP, hollow point, incendiary, slugs). When false only the standard ammo exists: the special recipes are disabled, special rounds are inert and the cycle key does nothing.</summary>
         public bool EnableAmmoTypes = true;
         /// <summary>Incendiary rounds set the target on fire (the vanilla burning state). The damage bonus of the round stays either way.</summary>
@@ -152,6 +158,7 @@ namespace ModernArsenal.Config
             if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;
             CasingRecovery = CasingRules.NormalizeMode(CasingRecovery);
             CasingRecoveryChance = CasingRules.NormalizeChance(CasingRecoveryChance);
+            BallisticsMode = BallisticsModes.Normalize(BallisticsMode);
             var fixedOv = new Dictionary<string, Dictionary<string, float>>(StringComparer.OrdinalIgnoreCase);
             if (GunOverrides != null)
             {

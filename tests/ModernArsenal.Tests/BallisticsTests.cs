@@ -125,6 +125,12 @@ namespace ModernArsenal.Tests
             return FirearmProps.FromStack(Make.Gun(id, fa.ToString()));
         }
 
+        public static ItemStack GunStack(string id)
+        {
+            string json = File.ReadAllText(Path.Combine(AssetDir(), "itemtypes", "gun", id + ".json"));
+            return Make.Gun(id, ((JObject)JObject.Parse(json)["attributes"]["firearm"]).ToString());
+        }
+
         public static readonly string[] GunIds = { "m1911", "m9", "deagle", "mp5", "ump45", "m4a1", "ak47", "scarh", "r870", "spas12", "m40a3", "barrett", "m249" };
 
         /// <summary>Level shot (x forward, y up) from y = -sightHeight with the given elevation; samples at the ranges (m).</summary>
@@ -360,18 +366,23 @@ namespace ModernArsenal.Tests
         {
             BallisticLoad m855 = BTest.Table.Get("ammo-556");
             double m4 = Ballistics.MuzzleVelocity(368, m855, false);
-            Assert.Equal(945 + 0.30 * (368 - 508), m4, 6);
+            Assert.Equal(m855.RefVelocity + m855.VelPerMm * (368 - m855.RefBarrelMm), m4, 6);
             Assert.Equal(m4 * 1.015, Ballistics.MuzzleVelocity(368, m855, true), 6);
-            Assert.Equal(945, Ballistics.MuzzleVelocity(0, m855, false), 6);              // no barrel data: the reference
+            Assert.Equal(m855.RefVelocity, Ballistics.MuzzleVelocity(0, m855, false), 6);              // no barrel data: the reference
             var hot = new BallisticLoad { RefVelocity = 500, RefBarrelMm = 500, VelPerMm = 5 };
             Assert.Equal(300, Ballistics.MuzzleVelocity(10, hot, false), 6);      // clamped to 0.6 x reference
             Assert.Equal(700, Ballistics.MuzzleVelocity(2000, hot, false), 6);    // and 1.4 x
             FirearmProps barrett = BTest.Gun("barrett");
             Assert.Equal(737, barrett.BarrelMm);
-            Assert.InRange(Ballistics.MuzzleVelocity(barrett, BTest.Table.Get("ammo-50bmg"), false), 845, 860);   // ~2,800 fps from 29 in
+            Assert.InRange(Ballistics.MuzzleVelocity(barrett, BTest.Table.Get("ammo-50bmg"), false), 820, 860);   // Barrett: 2,750-2,800 fps from 29 in
             // .45 ACP is subsonic from both its guns; a suppressor keeps it so
             Assert.True(Ballistics.IsSubsonic(Ballistics.MuzzleVelocity(BTest.Gun("ump45"), BTest.Table.Get("ammo-45acp"), true)));
             Assert.False(Ballistics.IsSubsonic(Ballistics.MuzzleVelocity(BTest.Gun("mp5"), BTest.Table.Get("ammo-9mm"), true)));
+            // the 147 gr 9 mm subsonic stays subsonic from every 9 mm gun, also suppressed (+1.5 %)
+            BallisticLoad sub = BTest.Table.Get("ammo-9mm-sub");
+            if (sub != null)
+                foreach (string g in new[] { "m9", "mp5" })
+                    Assert.True(Ballistics.IsSubsonic(Ballistics.MuzzleVelocity(BTest.Gun(g), sub, true)), g + " sub " + Ballistics.MuzzleVelocity(BTest.Gun(g), sub, true));
         }
     }
 
@@ -716,16 +727,42 @@ namespace ModernArsenal.Tests
             foreach (string id in BTest.GunIds)
             {
                 FirearmProps g = BTest.Gun(id);
+                FirearmStats st = FirearmStats.Compute(BTest.GunStack(id), null);
                 BallisticLoad l = BTest.Table.Standard(g.Caliber);
                 Assert.NotNull(l);
-                double v0 = Ballistics.MuzzleVelocity(g, l, false);
-                double eRef = Ballistics.ReferenceEnergy(g, l);
-                Assert.Equal(1.0, Ballistics.EnergyFactor(l.Energy(v0), eRef), 9);
-                var rows = Ballistics.Simulate(l, v0, new[] { 3.0, 10.0, 50.0, 200.0 }, 0, 0);
-                double oldDmg = g.Damage * ShotTracer.Falloff(3, g.FalloffStart, g.Range, g.MinDamageMult);
-                double newDmg = g.Damage * Ballistics.EnergyFactor(rows[0].Energy, eRef);
-                log.WriteLine($"{id,-8} dmg {g.Damage,5:0.0}: 3 m old {oldDmg:0.00} new {newDmg:0.00}; factor at 10/50/200 m {Ballistics.EnergyFactor(rows[1].Energy, eRef):0.00} / {Ballistics.EnergyFactor(rows[2].Energy, eRef):0.00} / {(rows.Length > 3 ? Ballistics.EnergyFactor(rows[3].Energy, eRef) : 0):0.00}");
+                ShotBallistics sb = ShotBallistics.ForLoad(g, l, false);
+                // a whole shot (all pellets) at the muzzle is exactly today's damage, and within 5 % at 3 m
+                Assert.Equal(g.Damage * g.Pellets, sb.Pellets * sb.Damage(st, sb.MuzzleEnergy), 3);
+                var rows = Ballistics.Simulate(l, sb.V0, new[] { 3.0, 10.0, 50.0, 200.0 }, 0, 0);
+                double oldDmg = g.Damage * g.Pellets * ShotTracer.Falloff(3, g.FalloffStart, g.Range, g.MinDamageMult);
+                double newDmg = sb.Pellets * sb.Damage(st, rows[0].Energy);
+                string F(int i) => i < rows.Length ? (sb.Damage(st, rows[i].Energy) / sb.Damage(st, sb.MuzzleEnergy)).ToString("0.00") : "-";
+                log.WriteLine($"{id,-8} {l.Name,-26} {sb.Pellets,2} x {sb.Damage(st, sb.MuzzleEnergy),5:0.00}: 3 m old {oldDmg:0.00} new {newDmg:0.00}; kept at 10/50/200 m {F(1)} / {F(2)} / {F(3)}");
                 Assert.True(Math.Abs(newDmg - oldDmg) <= oldDmg * 0.05, id);
+            }
+        }
+
+        /// <summary>Shotguns: every load gets its energy share of today's full-shell damage (8 x 3.5 for the Remington 870).</summary>
+        [Fact]
+        public void ShotgunLoadsShareTheShellEnergy()
+        {
+            FirearmProps g = BTest.Gun("r870");
+            FirearmStats st = FirearmStats.Compute(BTest.GunStack("r870"), null);
+            ShotBallistics Of(string code) => ShotBallistics.ForLoad(g, BTest.Table.Get(code), false);
+            double Shell(ShotBallistics x) => x.Pellets * x.Damage(st, x.MuzzleEnergy);
+            ShotBallistics buck = Of("ammo-12ga"), slug = Of("ammo-12ga-slug");
+            Assert.True(buck.Pellets > 1);
+            Assert.Equal(28.0, Shell(buck), 3);
+            Assert.Equal(1, slug.Pellets);
+            log.WriteLine($"00 buck {buck.Pellets} x {buck.Damage(st, buck.MuzzleEnergy):0.00} = {Shell(buck):0.0}, slug {Shell(slug):0.0}");
+            Assert.InRange(Shell(slug), 24.5 * 0.8, 24.5 * 1.25);   // today's slug: 3.5 x 7
+            ShotBallistics b4 = BTest.Table.Get("ammo-12ga-buck4") != null ? Of("ammo-12ga-buck4") : null;
+            if (b4 != null)
+            {
+                log.WriteLine($"#4 buck {b4.Pellets} x {b4.Damage(st, b4.MuzzleEnergy):0.00} = {Shell(b4):0.0}");
+                Assert.True(b4.Pellets > buck.Pellets);
+                Assert.True(b4.Damage(st, b4.MuzzleEnergy) < buck.Damage(st, buck.MuzzleEnergy) * 0.6);
+                Assert.InRange(Shell(b4), 28 * 0.9, 28 * 1.3);
             }
         }
 
@@ -737,13 +774,10 @@ namespace ModernArsenal.Tests
             Assert.Equal(Ballistics.MaxEnergyFactor, Ballistics.EnergyFactor(5000, 1000));
             Assert.Equal(0.0, Ballistics.EnergyFactor(0, 1000));
             Assert.Equal(1.0, Ballistics.EnergyFactor(100, 0));   // no reference: neutral
-            // a slug is referenced to itself (its damageMult balances it against buckshot)
-            FirearmProps r870 = BTest.Gun("r870");
-            BallisticLoad slug = BTest.Table.Get("ammo-12ga-slug");
-            Assert.Equal(slug.Energy(Ballistics.MuzzleVelocity(r870, slug, false)), Ballistics.ReferenceEnergy(r870, slug), 6);
-            BallisticLoad buckInc = BTest.Table.Get("ammo-12ga-inc");
-            BallisticLoad buck = BTest.Table.Get("ammo-12ga");
-            Assert.Equal(buck.Energy(Ballistics.MuzzleVelocity(r870, buck, false)), Ballistics.ReferenceEnergy(r870, buckInc), 6);
+            Assert.Equal(1.0, Ballistics.Retained(900, 900), 9);
+            Assert.Equal(Math.Pow(0.25, Ballistics.DamageExponent), Ballistics.Retained(225, 900), 9);
+            Assert.Equal(1.0, Ballistics.Retained(1000, 900), 9);
+            Assert.Equal(0.0, Ballistics.Retained(0, 900), 9);
         }
     }
 

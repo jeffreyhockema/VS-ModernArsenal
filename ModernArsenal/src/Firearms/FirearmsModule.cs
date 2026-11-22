@@ -27,16 +27,19 @@ namespace ModernArsenal.Firearms
                 .RegisterMessageType<GunEventPacket>()
                 .RegisterMessageType<HitConfirmPacket>()
                 .RegisterMessageType<ShotFxPacket>()
-                .RegisterMessageType<GunSoundPacket>();
+                .RegisterMessageType<GunSoundPacket>()
+                .RegisterMessageType<ShotResultPacket>();
         }
 
         public void StartServerSide(ICoreServerAPI sapi)
         {
+            Shared.Ballistics.Load(sapi);   // config/ballistics/loads.json (both sides; singleplayer shares the table)
             server = new FirearmServer(sapi);
         }
 
         public void StartClientSide(ICoreClientAPI capi)
         {
+            Shared.Ballistics.Load(capi);
             client = new FirearmClient(capi);
             capi.Event.LeaveWorld += EmptyLauncherMesh.Dispose;
             // A texture-atlas / shape reload invalidates the cached unloaded-launcher mesh (stale UVs otherwise).
