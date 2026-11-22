@@ -26,3 +26,11 @@ See the screenshots section below.
 - Crater multiplier 1.45, wood reach 0.8, brick 0.35 at the core are taste values; all live in `BlastRules`.
 - Container protection treats `IBlockEntityContainer` only; other game block entities (signs, torches) can break.
 - Debris are particles, so chunks vanish after 2-4 s and do not interact with entities.
+
+## Screenshots (autoshot/out is gitignored; paths in the worktree)
+`tools/shapepreview/autoshot/out/destr2/` (first debris tuning) and `.../destr3/` (final debris size): `<target>_0before`, `<target>_frag|rpg_a0080..a3500` (frames 80 ms to 3.5 s after detonation), `_final`.
+- Dirt hill: frag grenade (power 2) leaves a ragged crater with block-coloured chunks and dust; RPG (power 3) a larger one (`destr3/dirt_rpg_a0200.png`). Real RPG shot: `destr2/dirt_realrpg_a0600.png`.
+- Plank wall (oak): holes blown near the blast, chunks in flight (`destr3/plank_rpg_a0400.png`, `destr2/plank_rpg_final.png`).
+- Granite wall: untouched except scorch decals (`destr2/stone_rpg_final.png`).
+- Unit tests 97/97 pass, release build 0 warnings 0 errors, boot test errors=0 (log shows `explosion block damage material`).
+- Debris was too small in destr2; chunk size 0.5-0.95, 3-5 chunks per sample and faster launch in destr3 read clearly.
