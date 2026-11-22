@@ -163,9 +163,12 @@ namespace ModernArsenal.Firearms.Ballistics
 
         /// <summary>
         /// Headshot of a hit. v0.5: precise hits use the model's head zone; the old rule below is the fallback for box hits:
-        /// DESIGN section 4 headshot: top 20 % of the selection box, or within 0.3 blocks of the eye height.
-        /// Quadrupeds' eyes are lower than their box top, so the 20 % rule is the main test there.
+        /// DESIGN section 4 headshot: top 20 % of the selection box, or within 0.15 blocks of the eye height when the eyes are in the
+        /// top fifth of the box (upright bodies). Quadrupeds' eyes are lower than their box top, so only the 20 % rule applies there.
         /// </summary>
+        /// <summary>Half height (blocks) of the fallback eye-height headshot band.</summary>
+        public const double EyeBand = 0.15;
+
         public static bool IsHeadshot(EntitySelection esel)
         {
             Entity e = esel?.Entity;
@@ -175,10 +178,21 @@ namespace ModernArsenal.Firearms.Ballistics
             // callers that only have the hit point (the target dummy's damage source): the precise result of that very hit
             if (EntityHitTest.RecentHead(e, esel.HitPosition, out bool recent)) return recent;
             Cuboidf box = e.SelectionBox;
-            double y = esel.HitPosition.Y;
-            if (box != null && box.YSize > 0.2f && y >= box.Y1 + 0.8f * box.YSize) return true;
             double eye = e.LocalEyePos?.Y ?? (e.Properties?.EyeHeight ?? 0);
-            return eye > 0.2 && System.Math.Abs(y - eye) < 0.3;
+            return box != null ? BoxHeadshot(esel.HitPosition.Y, box.Y1, box.YSize, eye) : BoxHeadshot(esel.HitPosition.Y, 0, 0, eye);
+        }
+
+        /// <summary>
+        /// The box rule of <see cref="IsHeadshot"/> (hit height <paramref name="y"/>, box bottom and height, eye height; all relative to
+        /// the entity position). v0.500: the eye band only for upright bodies (eyes in the top fifth of the box): on a small quadruped
+        /// the old +-0.3 band covered most of the box.
+        /// </summary>
+        public static bool BoxHeadshot(double y, double boxY1, double boxH, double eye)
+        {
+            bool sized = boxH > 0.2;
+            if (sized && y >= boxY1 + 0.8 * boxH) return true;
+            if (sized && eye - boxY1 < 0.8 * boxH) return false;
+            return eye > 0.2 && System.Math.Abs(y - eye) < EyeBand;
         }
 
         /// <summary>Linear damage falloff between falloffStart and range, down to minMult.</summary>

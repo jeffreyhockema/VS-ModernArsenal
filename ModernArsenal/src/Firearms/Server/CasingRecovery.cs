@@ -104,25 +104,28 @@ namespace ModernArsenal.Firearms.Server
                 else
                 {
                     int left = GiveToInventory(player, item, b.Count);
-                    if (left > 0) sapi.World.SpawnItemEntity(new ItemStack(item, left), player.Entity.Pos.XYZ.Add(0, 0.5, 0));
+                    // a full inventory: the rest tops up the brass already on the ground (one item entity per batch would pile up)
+                    if (left > 0) DropMerged(item, left, player.Entity.Pos.XYZ, yawOf.TryGetValue(b.Owner, out double y2) ? y2 : player.Entity.Pos.Yaw);
                 }
             }
         }
 
         /// <summary>
-        /// Puts the cases into the player's own bags first, then the 10 hotbar slots (merging into existing stacks before using empty
-        /// slots). Returns how many did not fit.
+        /// Puts the cases into existing stacks of the same cases (bags, then the 10 hotbar slots), then into empty BAG slots only: brass
+        /// never fills the hotbar's empty slots (v0.500). Returns how many did not fit.
         /// </summary>
         private int GiveToInventory(IServerPlayer player, Item item, int count)
         {
             var src = new DummySlot(new ItemStack(item, count));
-            foreach (string cls in new[] { GlobalConstants.backpackInvClassName, GlobalConstants.hotBarInvClassName })
+            for (int pass = 0; pass < 2 && !src.Empty; pass++)
             {
-                IInventory inv = player.InventoryManager.GetOwnInventory(cls);
-                if (inv == null) continue;
-                int n = cls == GlobalConstants.hotBarInvClassName ? Math.Min(10, inv.Count) : inv.Count;   // never the off-hand slot
-                for (int pass = 0; pass < 2 && !src.Empty; pass++)
+                foreach (string cls in new[] { GlobalConstants.backpackInvClassName, GlobalConstants.hotBarInvClassName })
                 {
+                    bool hotbar = cls == GlobalConstants.hotBarInvClassName;
+                    if (pass == 1 && hotbar) continue;   // empty hotbar slots stay free for the player's tools
+                    IInventory inv = player.InventoryManager.GetOwnInventory(cls);
+                    if (inv == null) continue;
+                    int n = hotbar ? Math.Min(10, inv.Count) : inv.Count;   // never the off-hand slot
                     for (int i = 0; i < n && !src.Empty; i++)
                     {
                         ItemSlot s = inv[i];
@@ -133,7 +136,6 @@ namespace ModernArsenal.Firearms.Server
                         if (src.TryPutInto(sapi.World, s, src.StackSize) > 0) s.MarkDirty();
                     }
                 }
-                if (src.Empty) return 0;
             }
             return src.Empty ? 0 : src.StackSize;
         }

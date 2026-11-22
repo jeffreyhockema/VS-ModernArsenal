@@ -31,7 +31,7 @@ namespace ModernArsenal.Firearms.Server
         /// </summary>
         private void FireBallistic(IServerPlayer player, ItemStack stack, FirearmStats stats, ShotBallistics sb, Vec3d origin, Vec3d[] dirs, FirePacket p, float radius)
         {
-            float[] raw = WireFloats(p.Dirs, dirs);
+            float[] raw = WireFloats(p.Dirs, dirs, sb.Pellets);
             var wire = new Vec3d[dirs.Length];
             for (int i = 0; i < wire.Length; i++) wire[i] = ShotBallistics.WireDir(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
             long shooterId = player.Entity.EntityId;
@@ -65,14 +65,15 @@ namespace ModernArsenal.Firearms.Server
 
         /// <summary>
         /// The float triplets to simulate: the client's own values for every direction the server did not change (clamping, resampling),
-        /// so the shooter's prediction matches bit for bit; the server's direction (as float) otherwise.
+        /// so the shooter's prediction matches bit for bit; the server's direction (as float) otherwise. Only the first
+        /// <paramref name="pellets"/> triplets are read, as ParseDirs does (v0.500: the loop was unbounded on the client's array).
         /// </summary>
-        internal static float[] WireFloats(float[] clientRaw, Vec3d[] dirs)
+        internal static float[] WireFloats(float[] clientRaw, Vec3d[] dirs, int pellets)
         {
             var outF = new float[dirs.Length * 3];
-            var accepted = new List<int>();
+            var accepted = new List<int>(dirs.Length);
             if (clientRaw != null)
-                for (int i = 0; i + 2 < clientRaw.Length; i += 3)
+                for (int i = 0, n = 3 * Math.Max(1, pellets); i + 2 < clientRaw.Length && i < n; i += 3)
                 {
                     double x = clientRaw[i], y = clientRaw[i + 1], z = clientRaw[i + 2];
                     if (!AimMath.IsFinite(x) || !AimMath.IsFinite(y) || !AimMath.IsFinite(z) || x * x + y * y + z * z < 1e-6) continue;

@@ -65,3 +65,29 @@ namespace ModernArsenal.Tests
         }
     }
 }
+
+namespace ModernArsenal.Tests
+{
+    /// <summary>v0.500: the fallback (box) headshot rule no longer makes most of a small quadruped a headshot.</summary>
+    public class BoxHeadshotTests
+    {
+        [Fact]
+        public void SmallQuadrupedOnlyTheTopFifth()
+        {
+            // a hare-like box 0.5 m tall, eyes at 0.35 m (70 % of the box)
+            Assert.False(Firearms.Ballistics.ShotTracer.BoxHeadshot(0.2, 0, 0.5, 0.35));   // was a headshot (within 0.3 of the eyes)
+            Assert.False(Firearms.Ballistics.ShotTracer.BoxHeadshot(0.35, 0, 0.5, 0.35));
+            Assert.True(Firearms.Ballistics.ShotTracer.BoxHeadshot(0.45, 0, 0.5, 0.35));   // top 20 %
+        }
+
+        [Fact]
+        public void UprightBodyKeepsANarrowEyeBand()
+        {
+            // a drifter-like box 1.8 m tall, eyes at 1.5 m (83 %)
+            Assert.True(Firearms.Ballistics.ShotTracer.BoxHeadshot(1.6, 0, 1.8, 1.5));     // top 20 % (>= 1.44)
+            Assert.True(Firearms.Ballistics.ShotTracer.BoxHeadshot(1.40, 0, 1.8, 1.5));    // within 0.15 of the eyes
+            Assert.False(Firearms.Ballistics.ShotTracer.BoxHeadshot(1.30, 0, 1.8, 1.5));   // was a headshot with the 0.3 band
+            Assert.False(Firearms.Ballistics.ShotTracer.BoxHeadshot(1.0, 0, 1.8, 1.5));
+        }
+    }
+}

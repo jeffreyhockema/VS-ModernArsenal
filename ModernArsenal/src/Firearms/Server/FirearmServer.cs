@@ -131,6 +131,9 @@ namespace ModernArsenal.Firearms.Server
             if (!TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
 
             ItemStack stack = slot.Itemstack;
+            // v0.500: the shot seed (penetration / ricochet rolls) derives from the client's Seq, so a replayed or reused Seq is dropped
+            // (an honest client counts up per gun: FirearmClient.seqCounter starts above the gun's last processed Seq)
+            if (p.Seq <= GunStackUtil.GetSeq(stack)) return;
             ShooterState st = StateOf(player);
             long now = sapi.World.ElapsedMilliseconds;
 
