@@ -28,7 +28,7 @@ namespace ModernArsenal.Tests
 
         private static readonly string VsAssets = Environment.GetEnvironmentVariable("VS_ASSETS") ?? @"G:\Games\Vintagestory\assets";
         private static readonly string ModAssets = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "ModernArsenal", "assets", "modernarsenal"));
-        private static readonly string BackroomsAssets = Environment.GetEnvironmentVariable("BACKROOMS_ASSETS") ?? @"C:\Users\icebu\Documents\~Projects\VS Backrooms\assets\backrooms";
+        private static readonly string BackroomsAssets = Environment.GetEnvironmentVariable("BACKROOMS_ASSETS") ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "..", "VS Backrooms", "assets", "backrooms"));   // sibling checkout, if present
         private const float Margin = 0.08f;
 
         private sealed class Body

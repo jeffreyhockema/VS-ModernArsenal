@@ -92,7 +92,7 @@ function listCreatures() {
 }
 
 // ------------------------------------------------------------------ Backrooms mod (read only)
-const BACKROOMS = process.env.BACKROOMS_ASSETS || 'C:/Users/icebu/Documents/~Projects/VS Backrooms/assets/backrooms';
+const BACKROOMS = process.env.BACKROOMS_ASSETS || require('path').join(__dirname, '..', '..', '..', 'VS Backrooms', 'assets', 'backrooms')   // sibling checkout of the Backrooms mod, if present;
 const BACKROOMS_MODID = 'backroomsss';
 /** Every Backrooms entity variant with a Shape renderer (health or not: an EntityAgent is shootable either way). */
 function listBackroomsCreatures() {

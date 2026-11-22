@@ -1,6 +1,6 @@
 {
  "scarh": {
-  "img": "C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/refimg/scarh/prep.png",
+  "img": "tools/proportion/out/refimg/scarh/prep.png",
   "zoom": 3,
   "model": {
    "P": [
@@ -24,7 +24,7 @@
   }
  },
  "r870": {
-  "img": "C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/refimg/r870/prep.png",
+  "img": "tools/proportion/out/refimg/r870/prep.png",
   "zoom": 1,
   "model": {
    "P": [
@@ -48,7 +48,7 @@
   }
  },
  "spas12": {
-  "img": "C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/refimg/spas12/prep.png",
+  "img": "tools/proportion/out/refimg/spas12/prep.png",
   "zoom": 1,
   "model": {
    "P": [
@@ -72,7 +72,7 @@
   }
  },
  "m249": {
-  "img": "C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/refimg/m249/prep.png",
+  "img": "tools/proportion/out/refimg/m249/prep.png",
   "zoom": 1,
   "model": {
    "P": [
@@ -96,7 +96,7 @@
   }
  },
  "barrett": {
-  "img": "C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/refimg/barrett/prep.png",
+  "img": "tools/proportion/out/refimg/barrett/prep.png",
   "zoom": 1,
   "model": {
    "P": [
@@ -120,7 +120,7 @@
   }
  },
  "rpg7": {
-  "img": "C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/refimg/rpg7/prep.png",
+  "img": "tools/proportion/out/refimg/rpg7/prep.png",
   "zoom": 1,
   "model": {
    "P": [

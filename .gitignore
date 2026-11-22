@@ -19,3 +19,6 @@ tests/**/bin/
 tests/**/obj/
 tools/_old/proportion/backup-pre-merge/
 tools/_old/proportion/staged/
+
+# decompiled Vintage Story sources used as API reference: local only, never published (game code is not ours to share)
+docs/reference/

@@ -3,7 +3,7 @@
 // only ever read through ffmpeg).
 'use strict';
 const path = require('path');
-const DL = process.env.SOUNDDL || 'C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/sounddl';
+const DL = process.env.SOUNDDL || require('path').join(__dirname, 'out', 'sounddl');
 
 const LIC = {
   'CC0': { name: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' },

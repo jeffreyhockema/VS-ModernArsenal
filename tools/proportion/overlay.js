@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
-const REFDIR = process.env.REFDIR || 'C:/Users/icebu/AppData/Local/Temp/claude/22696f34cc63e766/f5f1709b-acd0-4c49-98b0-2980fd3e29bb/scratchpad/refimg';
+const REFDIR = process.env.REFDIR || require('path').join(__dirname, 'out', 'refimg');
 // file, flip (muzzle is on the left in the photo), L = real overall length (mm), x0 = muzzle-tip x, x1 = rear-most x, by = bore y at muzzle (all in ORIGINAL photo px),
 // up/down = crop extents as fraction of gun length above/below the bore
 const REF = {
