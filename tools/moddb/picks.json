@@ -1,5 +1,5 @@
 {
-  "_comment": "Picked captures for docs/moddb/img (finish.js). src is relative to the shots root (%TEMP%/ma-shots/out by default): <run>/<capture>.png. Runs: r3 = siteA, r4 = siteB, r5 = siteC, r6 = siteB2, r7 = final1, r8 = gui2, r9 = final2, r10 = final3, r11 = final4, r12 = final5, r13 = final6 (sets in shots.js).",
+  "_comment": "Picked captures for docs/moddb/img (finish.js). src is relative to the shots root (%TEMP%/ma-shots/out by default): <run>/<capture>.png. Runs: r3 = siteA, r4 = siteB, r5 = siteC, r6 = siteB2, r7 = final1, r8 = gui2, r9 = final2, r10 = final3, r11 = final4, r12 = final5, r13 = final6 (sets in shots.js). Re-take after pre.1 (tools/moddb/shots.js reshoot1..4, run-shots.ps1 -TrackingRange 10): rs2 = reshoot2, rs3 = reshoot3, rs4 = reshoot4.",
   "hero.jpg": {
     "src": "r3/hero_m4a1_reddot_1830_h320.png",
     "crop": [
@@ -16,7 +16,7 @@
     "src": "r4/fp_scarh_h245.png"
   },
   "02-long-range.jpg": {
-    "src": "r13/lr5_c.png",
+    "src": "rs2/ls_g_barrett.png",
     "crop": [
       360,
       0,
@@ -30,12 +30,12 @@
     "brightness": 0.02
   },
   "04-penetration.jpg": {
-    "src": "r12/gel2_a0800.png",
+    "src": "rs4/xb_v5.png",
     "crop": [
-      380,
-      40,
-      1280,
-      720
+      330,
+      222,
+      1200,
+      675
     ]
   },
   "05-shotgun.jpg": {
@@ -88,10 +88,10 @@
     "src": "r4/rpg_rl_t41.png"
   },
   "12-blast-debris.jpg": {
-    "src": "r5/bl_shed_rpg_a0500.png",
+    "src": "rs3/rz_s_a0560.png",
     "crop": [
-      240,
-      0,
+      200,
+      110,
       1440,
       810
     ]

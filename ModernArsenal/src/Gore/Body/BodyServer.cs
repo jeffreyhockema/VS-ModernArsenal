@@ -88,7 +88,12 @@ namespace ModernArsenal.Gore.Body
                 // hitbox is an axis-aligned box, much bigger than the body in places) snaps to the closest side that faces the
                 // shooter, so every hit leaves a mark (v0.4).
                 // v0.5 precise hits: the bullet trace already found the exact surface (same pose, same shape): use it as is
-                if (!(p.Model != null && p.Model.TryGetSurface(info, out ElementHit entry)) && !PlaceEntry(info, p.HitRel, dx, dy, dz, p.Model != null, out entry)) continue;
+                if (!(p.Model != null && p.Model.TryGetSurface(info, out ElementHit entry)) && !PlaceEntry(info, p.HitRel, dx, dy, dz, p.Model != null, out entry))
+                {
+                    if (Debug.Client.AutoShotSystem.Active)   // dev harness only: why a hit left no mark
+                        sapi.Logger.Notification("[ModernArsenal] gore body: no surface for pellet {0} on {1} (model {2}, pen {3}, rel {4})", p.Pellet, e.Code, p.Model?.Kind.ToString() ?? "none", p.PenetrationIndex, p.HitRel);
+                    continue;
+                }
                 // sprays, drips and the exit estimate start on the body, not in the air at the hitbox face
                 p.HitRel = new Vec3d(entry.WX, entry.WY, entry.WZ);
 

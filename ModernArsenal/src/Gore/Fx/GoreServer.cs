@@ -65,6 +65,7 @@ namespace ModernArsenal.Gore.Fx
             IGoreBodyServer body = GoreServerServices.Body;
             var hits = new List<GoreHitFx>(ctx.Entities.Count);
             double pointBlank = cfg.PointBlankDistance;
+            int woundsAdded = 0;
             foreach (GoreEntityHit eh in ctx.Entities)
             {
                 if (eh.Entity == null || !(eh.Accepted || eh.Corpse) || eh.Pellets.Count == 0) continue;
@@ -76,6 +77,7 @@ namespace ModernArsenal.Gore.Fx
                 {
                     try { outcome = body.OnBulletHit(ctx, eh, profile, mat) ?? GoreBodyOutcome.None; }
                     catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-body", "Body damage handling failed (fx continues)", e); outcome = GoreBodyOutcome.None; }
+                    woundsAdded += outcome.WoundsAdded;
                 }
 
                 int n = eh.Pellets.Count;
@@ -137,7 +139,7 @@ namespace ModernArsenal.Gore.Fx
             };
             Send(pkt, ctx.Origin, ctx.Shooter);
             if (Debug.Client.AutoShotSystem.Active)   // dev harness only: one line per gore shot so the screenshot runs can be checked against the server
-                sapi.Logger.Notification("[ModernArsenal] gore shot: {0} entities, class {1}, killed {2}, head {3}, exits {4}", hits.Count, profile.Class, hits.Exists(h => (h.Flags & (byte)GoreHitFlags.Killed) != 0), hits.Exists(h => (h.Flags & (byte)GoreHitFlags.Headshot) != 0), hits.Exists(h => h.Exits != null));
+                sapi.Logger.Notification("[ModernArsenal] gore shot: {0} entities, class {1}, killed {2}, head {3}, exits {4}, wounds +{5}", hits.Count, profile.Class, hits.Exists(h => (h.Flags & (byte)GoreHitFlags.Killed) != 0), hits.Exists(h => (h.Flags & (byte)GoreHitFlags.Headshot) != 0), hits.Exists(h => h.Exits != null), woundsAdded);
         }
 
         /// <summary>

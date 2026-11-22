@@ -102,14 +102,17 @@ function box(name, from, to, faceTex, opts = {}) {
   return { name, from, to, faces };
 }
 function shape() {
+  // Entity shapes face local -X (the renderer turns the model by the entity yaw + 90 degrees: a creature spawned with its yaw towards
+  // the player shows that side to the player). The board and the face are on the west / east sides (both sides alike), the arms on
+  // the north / south. (Until 0.500 they were on north / south, so a dummy spawned 'facing' the player showed it its flank.)
   const els = [
     box('base', [2.5, 0, 2.5], [13.5, 2, 13.5], T.wood),
     box('post', [6.5, 2, 6.5], [9.5, 14, 9.5], T.wood),
-    box('torso', [3, 14, 5.5], [13, 24, 10.5], T.wood, { faces: { north: T.target, south: T.target }, fullUv: ['north', 'south'] }),
-    box('arm_l', [0, 18, 6.5], [3, 23, 9.5], T.burlap),
-    box('arm_r', [13, 18, 6.5], [16, 23, 9.5], T.burlap),
+    box('torso', [5.5, 14, 3], [10.5, 24, 13], T.wood, { faces: { west: T.target, east: T.target }, fullUv: ['west', 'east'] }),
+    box('arm_l', [6.5, 18, 13], [9.5, 23, 16], T.burlap),
+    box('arm_r', [6.5, 18, 0], [9.5, 23, 3], T.burlap),
     box('neck_rope', [4.9, 23.7, 4.9], [11.1, 24.3, 11.1], T.wood),
-    box('head', [4.5, 24, 4.5], [11.5, 31, 11.5], T.burlap, { faces: { north: T.face, south: T.face }, fullUv: ['north', 'south'] }),
+    box('head', [4.5, 24, 4.5], [11.5, 31, 11.5], T.burlap, { faces: { west: T.face, east: T.face }, fullUv: ['west', 'east'] }),
   ];
   return {
     editor: { allAngles: false, entityTextureMode: false },

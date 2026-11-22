@@ -67,12 +67,15 @@ namespace ModernArsenal.Explosives
         {
             this.capi = capi;
             this.rocket = rocket;
-            smoke = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(140, 205, 205, 205),
-                new Vec3d(), new Vec3d(), new Vec3f(-0.08f, 0.04f, -0.08f), new Vec3f(0.16f, 0.2f, 0.16f),
-                0.9f, -0.01f, 0.9f, 1.4f, EnumParticleModel.Quad)
+            // Many small faint puffs (like the muzzle smoke): the quad particle has no round texture, so the old few big opaque
+            // puffs (size 0.9-1.4 growing to ~4) stacked into flat white squares along the flight path and over the impact.
+            smoke = new SimpleParticleProperties(1, 1, ColorUtil.ToRgba(75, 205, 205, 205),
+                new Vec3d(), new Vec3d(), new Vec3f(-0.12f, 0.04f, -0.12f), new Vec3f(0.24f, 0.24f, 0.24f),
+                0.8f, -0.01f, 0.35f, 0.6f, EnumParticleModel.Quad)
             {
-                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 2.6f),
-                OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -140f),
+                AddQuantity = 1,
+                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, 1.5f),
+                OpacityEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -75f),
                 ShouldDieInLiquid = true,
                 WithTerrainCollision = false
             };
@@ -122,8 +125,8 @@ namespace ModernArsenal.Explosives
                 for (; d <= len && n < MaxPuffsPerFrame; d += Spacing, n++)
                 {
                     double f = d / len;
-                    smoke.MinPos.Set(prev.X + sx * f - 0.04, prev.Y + sy * f - 0.04, prev.Z + sz * f - 0.04);
-                    smoke.AddPos.Set(0.08, 0.08, 0.08);
+                    smoke.MinPos.Set(prev.X + sx * f - 0.1, prev.Y + sy * f - 0.1, prev.Z + sz * f - 0.1);
+                    smoke.AddPos.Set(0.2, 0.2, 0.2);
                     capi.World.SpawnParticles(smoke);
                 }
                 carry = n >= MaxPuffsPerFrame ? 0 : len - (d - Spacing);
