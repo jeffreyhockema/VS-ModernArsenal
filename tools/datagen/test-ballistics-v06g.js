@@ -62,7 +62,8 @@ check('1 1/8 oz is 492 gr', near(load('ammo-12ga-bird').bulletGr, 492.2, 0.005))
 // ---------------------------------------------------------------- 3. data shape (the contract of ballistics-data.js) and case data
 const PRIMERS = ['primer', 'primer-smallrifle', 'primer-largepistol', 'primer-largerifle', 'primer-shotshell', 'primer-50bmg'];
 const TYPES = new Set(['fmj', 'ap', 'hp', 'inc', 'slug', 'sub', 'm193', 'match', 'plusp', 'buck4', 'brass', '38spl', 'bird', 'tip']);
-check('every new load code is unique and not an existing code', new Set(V.LOADS.map((l) => l.code)).size === V.LOADS.length && V.LOADS.every((l) => !BD.loadOf(l.code)));
+// (before the splice: no existing code; after it ballistics-data.js holds these very objects)
+check('every new load code is unique and not an existing code', new Set(V.LOADS.map((l) => l.code)).size === V.LOADS.length && V.LOADS.every((l) => !BD.loadOf(l.code) || BD.loadOf(l.code) === l));
 for (const l of V.LOADS) {
   const d = V.derive(l);
   check(`${l.code} fields`, d.bulletGr > 0 && d.refVelocity > 0 && d.bc > 0 && (d.dragModel === 'G1' || d.dragModel === 'G7') && d.source.length > 40 && d.powderGr > 0 && d.diameterMm > 0 && d.refBarrelMm > 0 && d.velPerMm > 0);
@@ -212,7 +213,7 @@ if (fs.existsSync(P)) {
   for (const [code, e] of Object.entries(ap.loads)) {
     const ings = Object.fromEntries(Object.entries(e.fresh.ingredients).map(([k, v]) => [k, ST[v] || v]));
     const s = sig(e.fresh.pattern, ings);
-    check(`${code}: fresh recipe layout is unique among gen.js ammo recipes`, !seen.has(s), seen.get(s));
+    check(`${code}: fresh recipe layout is unique among gen.js ammo recipes (or already spliced in as itself)`, !seen.has(s) || seen.get(s) === code, seen.get(s));
     check(`${code}: every pattern letter has an ingredient`, [...new Set(e.fresh.pattern.replace(/[,_]/g, ''))].every((c) => c in e.fresh.ingredients));
     seen.set(s, code);
   }

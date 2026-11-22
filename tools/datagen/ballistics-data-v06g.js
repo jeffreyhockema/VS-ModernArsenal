@@ -64,7 +64,7 @@ const LOADS = [
     bcBasis: 'published (CCI)', powderBasis: 'none (factory-only rimfire load)', verified: 'web' }),
 
   // ================================================================ .30-30 Winchester (24 in / 610 mm test barrel, Hornady)
-  L('3030', 'fmj', { name: '150 gr RN InterLock (soft point)', bulletGr: 150, bc: 0.190, drag: 'G1', v: fps(2390), construction: 'sp', pen: 0.9, comp: [115, 35, 0],
+  L('3030', 'fmj', { name: '150 gr RN InterLock (soft point)', bulletGr: 150, bc: 0.190, drag: 'G1', v: fps(2390), construction: 'fmj', pen: 0.9, comp: [115, 35, 0],
     powder: 31.0, powderName: 'Hodgdon Varget',
     source: 'Hornady American Whitetail .30-30 Win 150 gr RN InterLock (item 80801): 2390 fps, 1959 / 1581 / 1276 fps at 100 / 200 / 300 yd, test barrel 24 in (hornady.com, fetched). The page lists no BC: G1 0.190 is a FIT of the solver to the published velocities (error under 0.1 %). A round nose is what tube magazines need. Powder: Speer .30-30 150 gr data, Varget 29.0 start to 33.0 max (search snippet of the Speer PDF), 31.0 gr mid',
     bcBasis: 'tuned to published Hornady velocities (no published BC)', powderBasis: 'Speer .30-30 150 gr data via search snippet (mid of 29.0 to 33.0), not re-fetched', verified: 'web' }),
@@ -74,6 +74,8 @@ const LOADS = [
     bcBasis: 'tuned to published Hornady velocities (no published G1 BC reproduces the table)', powderBasis: 'estimate (scaled from the 150 gr Speer data)', verified: 'web' }),
 
   // ================================================================ .30-06 Springfield (24 in / 610 mm barrel)
+  // CONSTRUCTION: only the 180 gr hunting soft point uses 'sp' (damage x1.15, a new construction, see the C# splice). The standard .30-30 and .357
+  // loads are soft points too, but they are the caliber's reference round: their soft-point effect is part of the gun's damage number, so they stay 'fmj' (x1.0).
   // Tracer note: M25 tracer (about 2,750 fps, red tip) and M1 incendiary exist but are NOT loads here: the pack ships ball, AP and a hunting round.
   // A tracer is a flag on a load (tracer: 'red'), so a later release can add one without new mechanics.
   L('3006', 'fmj', { name: '150 gr M2 ball', bulletGr: 150, bc: 0.420, drag: 'G1', v: fps(2740), construction: 'fmj', pen: 1.2, comp: [108, 42, 0],
@@ -90,7 +92,7 @@ const LOADS = [
     bcBasis: 'published (Federal)', powderBasis: 'estimate (Sierra 175 gr IMR 4350 55.5 gr via search snippet)', verified: 'web' }),
 
   // ================================================================ .357 Magnum (4 in vented / 102 mm Federal test barrel)
-  L('357', 'fmj', { name: '158 gr JSP', bulletGr: 158, bc: 0.200, drag: 'G1', v: fps(1240), construction: 'sp', pen: 0.8, comp: [130, 28, 0],
+  L('357', 'fmj', { name: '158 gr JSP', bulletGr: 158, bc: 0.200, drag: 'G1', v: fps(1240), construction: 'fmj', pen: 0.8, comp: [130, 28, 0],
     powder: 15.8, powderName: 'Hodgdon H110 / Winchester 296',
     source: 'Federal American Eagle .357 Magnum 158 gr JSP (AE357A): 1240 fps, G1 BC 0.2, 1187 / 1139 / 1098 / 1063 fps at 25 / 50 / 75 / 100 yd, barrel "4-V" = 4 in vented (Federal LE page le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=77, fetched). Powder: Hodgdon data for a 158 gr jacketed bullet, H110 15.0 to 16.7 gr (as quoted on a handloading forum; Sierra lists 14.0 gr = 1,160 fps), 15.8 gr mid',
     bcBasis: 'published (Federal)', powderBasis: 'Hodgdon 15.0-16.7 gr as quoted on a forum, not re-fetched', verified: 'web' }),
@@ -128,9 +130,9 @@ function derive(l) {
   if (l.pellets > 1) {
     const k = l.realPellets ? l.realPellets / l.pellets : 1;            // real pellets per simulated one (1 for buckshot)
     const realGr = l.bulletGr / (l.realPellets || l.pellets), d = l.pelletDiameterMm;   // the REAL pellet
-    const sd = (realGr / 7000) / Math.pow(d / 25.4, 2);                    // sectional density, lb/in^2 (representative pellets keep it)
     o.pelletDiameterMm = Math.round(d * Math.sqrt(k) * 100) / 100;
     o.pelletGr = Math.round(l.bulletGr / l.pellets * 10) / 10;
+    const sd = ((o.pelletGr / k) / 7000) / Math.pow(d / 25.4, 2);          // sectional density, lb/in^2: a representative pellet keeps the real one's; k = 1 for buckshot, as in ballistics-data.js
     o.pelletBc = Math.round(sd / PELLET_FORM * 1000) / 1000;
     o.bc = o.pelletBc;
     o.pelletCheckGr = Math.round((4 / 3) * Math.PI * Math.pow(d / 20, 3) * LEAD_DENSITY / 0.06479891 * 10) / 10;   // soft-lead sphere of the REAL pellet
