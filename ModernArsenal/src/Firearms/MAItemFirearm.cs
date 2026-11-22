@@ -207,10 +207,17 @@ namespace ModernArsenal.Firearms
             }
             else
             {
-                string dmg = s.Damage.ToString("0.#", ci);
-                dsc.AppendLine(s.Pellets > 1 ? L("tooltip-damage-pellets", dmg, s.Pellets) : L("tooltip-damage", dmg));
-                dsc.AppendLine(L("tooltip-range", s.FalloffStart.ToString("0", ci), s.Range.ToString("0", ci)));
-                if (s.Penetration > 0) dsc.AppendLine(L("tooltip-penetration", s.Penetration));
+                Ballistics.ShotBallistics sb = Ballistics.ShotBallistics.For(p, s);   // realistic mode: the real load decides pellets, damage and range
+                float perHit = sb != null ? sb.Damage(s, sb.MuzzleEnergy) : s.Damage;
+                int pellets = sb?.Pellets ?? s.Pellets;
+                string dmg = perHit.ToString("0.#", ci);
+                dsc.AppendLine(pellets > 1 ? L("tooltip-damage-pellets", dmg, pellets) : L("tooltip-damage", dmg));
+                if (sb != null) dsc.AppendLine(L("tooltip-load", sb.Load.Name, Math.Round(sb.V0).ToString("0", ci)));
+                else
+                {
+                    dsc.AppendLine(L("tooltip-range", s.FalloffStart.ToString("0", ci), s.Range.ToString("0", ci)));
+                    if (s.Penetration > 0) dsc.AppendLine(L("tooltip-penetration", s.Penetration));
+                }
                 if (AmmoTypes.Enabled && AmmoTypes.TypesFor(world, p.Caliber).Length > 1)
                 {
                     string shown = GunStackUtil.EffectiveType(stack), sel = GunStackUtil.GetSelectedType(stack);

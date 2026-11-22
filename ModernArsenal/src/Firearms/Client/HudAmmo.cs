@@ -16,7 +16,7 @@ namespace ModernArsenal.Firearms.Client
     public class HudAmmo : HudElement
     {
         private const double W = 320, BarH = 6;
-        private string lastAmmo, lastMode, lastStatus, lastType;
+        private string lastAmmo, lastMode, lastStatus, lastType, lastZero;
         private int cfgVersion = -1;
         private float progress = -1f;
         private int barPct = -2;
@@ -38,7 +38,7 @@ namespace ModernArsenal.Firearms.Client
             if (cfgVersion == ArsenalClientConfig.Version && SingleComposer != null) return;
             cfgVersion = ArsenalClientConfig.Version;
             Compose(cfg);
-            lastAmmo = lastMode = lastStatus = lastType = lastTintKey = null;   // texts are rebuilt by the next Set
+            lastAmmo = lastMode = lastStatus = lastType = lastTintKey = lastZero = null;   // texts are rebuilt by the next Set
             barPct = -2;
         }
 
@@ -52,9 +52,10 @@ namespace ModernArsenal.Firearms.Client
             ElementBounds modeB = ElementBounds.Fixed(196 * s, 30 * s, 124 * s, 24 * s);
             ElementBounds typeB = ElementBounds.Fixed(0, 58 * s, W * s, 20 * s);   // ammo type: "AP" or "FMJ  >  AP" (loaded > selected for the next reload)
             ElementBounds barB = ElementBounds.Fixed(0, 82 * s, W * s, BarH * s);
+            ElementBounds zeroB = ElementBounds.Fixed(0, 34 * s, 80 * s, 20 * s);   // zero of an adjustable optic, small, left of the counter
             ElementBounds bg = ElementBounds.Fixed(0, 0, W * s, 90 * s).WithFixedPadding(6);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(statusB, glyphB, ammoB, modeB, pipsB, typeB, barB);
+            bg.WithChildren(statusB, glyphB, ammoB, modeB, pipsB, typeB, barB, zeroB);
 
             bool right = cfg.HudCorner == 0 || cfg.HudCorner == 2, bottom = cfg.HudCorner == 0 || cfg.HudCorner == 1;
             double pad = GuiStyle.DialogToScreenPadding;
@@ -72,6 +73,7 @@ namespace ModernArsenal.Firearms.Client
             CairoFont ammoFont = CairoFont.WhiteMediumText().WithOrientation(EnumTextOrientation.Right).WithFontSize((float)(26 * s));
             CairoFont modeFont = CairoFont.WhiteSmallText().WithOrientation(EnumTextOrientation.Left).WithFontSize((float)(18 * s));
             CairoFont typeFont = CairoFont.WhiteSmallText().WithOrientation(EnumTextOrientation.Right).WithFontSize((float)(16 * s)).WithColor(new double[] { 0.95, 0.8, 0.45, 1.0 });
+            CairoFont zeroFont = CairoFont.WhiteSmallText().WithOrientation(EnumTextOrientation.Left).WithFontSize((float)(14 * s)).WithColor(new double[] { 0.95, 0.8, 0.45, 0.9 });
             CairoFont statusFont = CairoFont.WhiteSmallText().WithOrientation(EnumTextOrientation.Right).WithFontSize((float)(16 * s))
                 .WithColor(new double[] { 1.0, 0.3, 0.25, 1.0 }).WithWeight(FontWeight.Bold);
 
@@ -83,6 +85,7 @@ namespace ModernArsenal.Firearms.Client
                 ammoFont = ammoFont.WithStroke(outline, ow);
                 modeFont = modeFont.WithStroke(outline, ow);
                 typeFont = typeFont.WithStroke(outline, ow);
+                zeroFont = zeroFont.WithStroke(outline, ow);
                 statusFont = statusFont.WithStroke(outline, ow);
             }
 
@@ -97,6 +100,7 @@ namespace ModernArsenal.Firearms.Client
                     .AddDynamicCustomDraw(glyphB, DrawGlyph, "glyph")
                     .AddDynamicCustomDraw(pipsB, DrawPips, "pips")
                     .AddDynamicText("", typeFont, typeB, "type")
+                    .AddDynamicText("", zeroFont, zeroB, "zero")
                     .AddDynamicCustomDraw(barB, DrawBar, "bar")
                 .EndChildElements()
                 .Compose();
@@ -161,6 +165,14 @@ namespace ModernArsenal.Firearms.Client
             if (mode != lastMode) { SingleComposer.GetDynamicText("mode")?.SetNewText(mode ?? ""); lastMode = mode; }
             if (type != lastType) { SingleComposer.GetDynamicText("type")?.SetNewText(type ?? ""); lastType = type; }
             if (status != lastStatus) { SingleComposer.GetDynamicText("status")?.SetNewText(status ?? ""); lastStatus = status; }
+        }
+
+        /// <summary>Zero of an adjustable optic ("300 m"), shown only while aiming with one; empty hides it.</summary>
+        public void SetZero(string zero)
+        {
+            if (SingleComposer == null || zero == lastZero) return;
+            lastZero = zero;
+            SingleComposer.GetDynamicText("zero")?.SetNewText(zero ?? "");
         }
 
         /// <summary>Reload / unjam progress 0..1, negative hides the bar. Redrawn only when it moved by at least 1 %.</summary>

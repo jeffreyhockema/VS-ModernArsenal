@@ -57,6 +57,7 @@ namespace ModernArsenal.Firearms.Server
                     Seed = seed,
                     WindX = (float)wx,
                     WindZ = (float)wz,
+                    NoOverPen = !(stats.Ammo?.Penetrates ?? true),
                 }, audience);
             }
             Ballistic.Fire(player, stats, sb, origin, wire, p.Seq, seed, wx, wz, audience);

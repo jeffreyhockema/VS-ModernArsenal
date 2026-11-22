@@ -845,5 +845,11 @@
 	"cfg-tab-feedback": "Feedback",
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
-	"cfg-tab-access": "Accessibility"
+	"cfg-tab-access": "Accessibility",
+	"hotkey-zeroup": "Firearm: zero up (adjustable optic)",
+	"hotkey-zerodown": "Firearm: zero down (adjustable optic)",
+	"hud-zero": "{0} m",
+	"tooltip-load": "Load: {0} · {1} m/s",
+	"admin-status-ballistics": "Ballistics: {0}, wind {1}, {2} bullet(s) in flight",
+	"admin-config-err-ballistics": "expected realistic or hitscan"
 }

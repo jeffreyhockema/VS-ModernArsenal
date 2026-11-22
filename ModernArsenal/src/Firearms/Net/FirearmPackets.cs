@@ -154,6 +154,8 @@ namespace ModernArsenal.Firearms.Net
         /// <summary>Wind the server used (m/s, horizontal).</summary>
         [ProtoMember(16)] public float WindX;
         [ProtoMember(17)] public float WindZ;
+        /// <summary>The ammo never over-penetrates bodies (hollow points).</summary>
+        [ProtoMember(18)] public bool NoOverPen;
 
         public ShotFxPacket() { }
     }

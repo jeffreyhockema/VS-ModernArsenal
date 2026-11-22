@@ -55,6 +55,8 @@ namespace ModernArsenal.Firearms.Server
 
         /// <summary>Shots in flight (for /arsenal status).</summary>
         public int ActiveCount => active.Count;
+        /// <summary>Shots in flight on this server (/arsenal status).</summary>
+        public static int InFlight { get; private set; }
         /// <summary>Simulated shots since the server started (for /arsenal status).</summary>
         public long Shots { get; private set; }
 
@@ -70,6 +72,7 @@ namespace ModernArsenal.Firearms.Server
             if (tickId != 0) sapi.Event.UnregisterGameTickListener(tickId);
             tickId = 0;
             active.Clear();
+            InFlight = 0;
         }
 
         /// <summary>
@@ -115,6 +118,7 @@ namespace ModernArsenal.Firearms.Server
                     Finish(oldest);
                 }
                 active.Add(run);
+                InFlight = active.Count;
             }
             return true;
         }
@@ -140,6 +144,7 @@ namespace ModernArsenal.Firearms.Server
                 if (r.F.Done) { finished.Add(r); Finish(r); }
             }
             if (finished.Count > 0) active.RemoveAll(finished.Contains);
+            InFlight = active.Count;
         }
 
         /// <summary>Simulates up to flight time <paramref name="t"/>, then applies what that batch hit.</summary>
