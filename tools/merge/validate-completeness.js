@@ -16,6 +16,10 @@ const JSON_OUT = process.argv.includes('--json'), STRICT = process.argv.includes
 // Items that legitimately have no recipe/loot/trader source (creative / test menu only, or produced by other items).
 const NO_SOURCE_OK = {
   'melontarget': 'test-menu / creative target (gore W4)',
+  // 0.5 case wear: worn / tired cases only come from firing reloaded rounds (CaseWear.NextTier)
+  ...Object.fromEntries(['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg'].flatMap((c) => ['worn', 'tired'].map((t) => ['casing-' + c + '-' + t, 'case wear tier: recovered from fired reloaded rounds']))),
+  'hull-12ga-worn': 'case wear tier: recovered from fired reloaded shells',
+  'hull-12ga-tired': 'case wear tier: recovered from fired reloaded shells',
 };
 // Codes that legitimately have no use in a recipe (end products).
 const NO_USE_OK = /^(gun-|grenade-|gunkit$|gunrack-|gunsmithbench-|steeltarget-|geltarget$|melontarget$|rustedgun-|ammo-)/;

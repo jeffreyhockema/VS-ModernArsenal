@@ -1,0 +1,61 @@
+{
+	"ingredientPattern": "CRX,PLM,JS_",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-50bmg-tired",
+			"quantity": 10
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer-50bmg",
+			"quantity": 8
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder",
+			"quantity": 18
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 2
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:reloadingpress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"J": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			],
+			"quantity": 11
+		},
+		"S": {
+			"type": "item",
+			"code": "game:metalbit-steel",
+			"quantity": 27
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-50bmg-ap",
+		"quantity": 8,
+		"attributes": {
+			"casetier": 3
+		}
+	}
+}

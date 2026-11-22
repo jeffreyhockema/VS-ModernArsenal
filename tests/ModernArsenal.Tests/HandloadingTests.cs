@@ -112,6 +112,74 @@ namespace ModernArsenal.Tests
         }
     }
 
+    public class CaseWearTests
+    {
+        [Theory]
+        [InlineData(10, 3, 4, 3)]
+        [InlineData(8, 2, 3, 3)]
+        [InlineData(5, 2, 2, 1)]
+        [InlineData(6, 2, 2, 2)]
+        [InlineData(4, 1, 2, 1)]
+        public void TierLengthsSumToMaxReloads(int max, int l1, int l2, int l3)
+        {
+            int[] l = CaseWear.TierLengths(max);
+            Assert.Equal(new[] { l1, l2, l3 }, l);
+            Assert.Equal(max, l.Sum());
+        }
+
+        [Fact]
+        public void FreshRoundsAlwaysLeaveAOnceFiredCase()
+        {
+            for (double r = 0; r < 1; r += 0.05) Assert.Equal(1, CaseWear.NextTier(0, 10, r));
+        }
+
+        [Fact]
+        public void TiersOnlyAdvanceOneStepAndTiredCasesCanBecomeScrap()
+        {
+            Assert.Equal(1, CaseWear.NextTier(1, 10, 0.9));      // stays (roll above 1/3)
+            Assert.Equal(2, CaseWear.NextTier(1, 10, 0.1));      // advances
+            Assert.Equal(3, CaseWear.NextTier(2, 10, 0.0));
+            Assert.Equal(CaseWear.Scrap, CaseWear.NextTier(3, 10, 0.0));
+            Assert.Equal(3, CaseWear.NextTier(3, 10, 0.99));
+            Assert.Equal("", CaseWear.Suffix(1));
+            Assert.Equal("-worn", CaseWear.Suffix(2));
+            Assert.Equal("-tired", CaseWear.Suffix(3));
+            Assert.Equal("modernarsenal:casing-9mm-tired", CaseWear.CaseCode("modernarsenal:casing-9mm", 3));
+        }
+
+        [Theory]
+        [InlineData(10)]
+        [InlineData(8)]
+        [InlineData(5)]
+        [InlineData(4)]
+        public void AverageCaseLifeIsMaxReloads(int max)
+        {
+            var rand = new Random(42);
+            int n = 20000;
+            double total = 0;
+            for (int i = 0; i < n; i++)
+            {
+                int tier = 0, reloads = 0;
+                while (true)
+                {
+                    tier = CaseWear.NextTier(tier, max, rand.NextDouble());   // fire a round
+                    if (tier == CaseWear.Scrap) break;
+                    reloads++;                                               // reload the recovered case
+                }
+                total += reloads;
+            }
+            Assert.InRange(total / n, max * 0.93, max * 1.07);
+        }
+
+        [Fact]
+        public void NewLoadsAreInTheTypeOrder()
+        {
+            foreach (string t in new[] { "sub", "m193", "match", "plusp", "buck4", "brass" })
+                Assert.True(AmmoTypes.OrderIndex(t) > AmmoTypes.OrderIndex("slug"), t);
+            Assert.Equal("match", AmmoTypes.Normalize("MATCH"));
+        }
+    }
+
     /// <summary>Invariants of the generated handloading recipes (tools/datagen/gen-handloading.js output in the asset tree).</summary>
     public class HandloadingRecipeTests
     {
@@ -148,30 +216,42 @@ namespace ModernArsenal.Tests
 
         private static bool Regex(string code) => code != null && (code.StartsWith("modernarsenal:casing-") || code.StartsWith("modernarsenal:hull-"));
 
-        [Fact]
-        public void EveryReloadableCaliberHasAReloadRecipeForItsStandardRound()
+        private static readonly string[] Suffix = { "", "-worn", "-tired" };
+
+        /// <summary>Ammo items that leave a case: code -> (caliber, once-fired case code).</summary>
+        private static Dictionary<string, (string cal, string casing)> CasedAmmo()
         {
             JObject ammo = Read(Path.Combine(Assets(), "itemtypes", "ammo.json"));
-            var casingByCal = new Dictionary<string, string>();
+            var res = new Dictionary<string, (string, string)>();
             foreach (JProperty p in ((JObject)ammo["attributesByType"]).Properties())
             {
                 JToken a = p.Value["ammo"];
                 string casing = a?["casing"]?.ToString();
-                if (casing != null) casingByCal[a["caliber"].ToString()] = casing;
+                if (casing != null) res["modernarsenal:" + p.Name] = (a["caliber"].ToString(), casing);
             }
-            Assert.Equal(8, casingByCal.Count);   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga (no rocket)
-            Assert.DoesNotContain("rocket", casingByCal.Keys);
+            return res;
+        }
+
+        [Fact]
+        public void EveryCasedLoadHasAReloadRecipePerWearTierThatCarriesTheTier()
+        {
+            var cased = CasedAmmo();
+            Assert.Equal(8, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga (no rocket)
+            Assert.DoesNotContain("rocket", cased.Values.Select(v => v.cal));
             List<(string file, JObject r)> reloads = Reloads();
-            foreach (var kv in casingByCal)
-            {
-                string want = "modernarsenal:ammo-" + kv.Key;
-                Assert.Contains(reloads, x => x.r["output"]["code"].ToString() == want && CasingIngredient(x.r)["code"].ToString() == kv.Value);
-            }
+            foreach (var kv in cased)
+                for (int t = 1; t <= 3; t++)
+                {
+                    string wantCase = kv.Value.casing + Suffix[t - 1];
+                    var hit = reloads.Where(x => x.r["output"]["code"].ToString() == kv.Key && CasingIngredient(x.r)["code"].ToString() == wantCase).ToList();
+                    Assert.True(hit.Count == 1, kv.Key + " tier " + t + ": expected one reload recipe, found " + hit.Count);
+                    Assert.Equal(t, (int)hit[0].r["output"]["attributes"]["casetier"]);   // fired rounds return the case one tier older
+                }
             Assert.Contains(reloads, x => x.r["output"]["code"].ToString() == "modernarsenal:ammo-12ga-slug");
         }
 
         [Fact]
-        public void YieldIsBelowTheCasesPutInAndNeedsOnePrimerPerRound()
+        public void YieldIsBelowTheCasesFallsWithWearAndNeedsOnePrimerPerRound()
         {
             List<(string file, JObject r)> reloads = Reloads();
             Assert.NotEmpty(reloads);
@@ -180,12 +260,70 @@ namespace ModernArsenal.Tests
                 int cases = (int?)CasingIngredient(r)["quantity"] ?? 1;
                 int outQ = (int)r["output"]["quantity"];
                 Assert.True(outQ < cases, file + ": yield must be below the cases");
-                Assert.InRange(outQ, (int)Math.Floor(cases * 0.85), (int)Math.Ceiling(cases * 0.95));
-                JObject primer = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Single(i => i["code"]?.ToString() == "modernarsenal:primer");
+                Assert.InRange(outQ, (int)Math.Floor(cases * 0.6), cases - 1);
+                JObject primer = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Single(i => i["code"]?.ToString().StartsWith("modernarsenal:primer", StringComparison.Ordinal) == true);
                 Assert.Equal(outQ, (int?)primer["quantity"] ?? 1);
                 var tools = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Where(i => (bool?)i["isTool"] == true).Select(i => i["code"].ToString()).ToList();
                 Assert.Contains("modernarsenal:reloadingpress", tools);
                 Assert.Contains("modernarsenal:bulletmould", tools);
+            }
+            // the split chance rises with the tier: the yield of one load never grows from once-fired to worn to tired
+            foreach (var g in reloads.GroupBy(x => x.r["output"]["code"].ToString()))
+            {
+                string baseCase = CasedAmmo()[g.Key].casing;
+                var ys = Suffix.Select(sfx => (int)g.Single(x => CasingIngredient(x.r)["code"].ToString() == baseCase + sfx).r["output"]["quantity"]).ToList();
+                Assert.True(ys[0] >= ys[1] && ys[1] >= ys[2] && ys[0] > ys[2], g.Key + " yields " + string.Join("/", ys));
+            }
+        }
+
+        [Fact]
+        public void PowderFollowsTheRealChargeInGrains()
+        {
+            JObject data = Read(Path.Combine(Assets(), "config", "ballistics", "loads.json"));
+            double unit = (double)data["powderUnitGr"];
+            Assert.Equal(100.0, unit);
+            foreach (var (file, r) in Reloads())
+            {
+                string code = r["output"]["code"].ToString().Replace("modernarsenal:", "");
+                double charge = (double)data["loads"][code]["powderGr"];
+                JObject pw = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Single(i => i["code"]?.ToString() == "game:blastingpowder");
+                double grPerRound = ((int?)pw["quantity"] ?? 1) * unit / (int)r["output"]["quantity"];
+                Assert.InRange(grPerRound / charge, 0.7, 1.5);
+            }
+            // a .50 BMG round takes far more powder than a 9mm round
+            double bmg = (double)data["loads"]["ammo-50bmg"]["powderGr"], nine = (double)data["loads"]["ammo-9mm"]["powderGr"];
+            Assert.True(bmg / nine > 30);
+        }
+
+        [Fact]
+        public void SteelCasedMilitary762x39IsScrapAndBrassCasedIsReloadable()
+        {
+            var cased = CasedAmmo();
+            Assert.DoesNotContain("modernarsenal:ammo-762x39", cased.Keys);       // steel case, Berdan primer
+            Assert.DoesNotContain("modernarsenal:ammo-762x39-ap", cased.Keys);
+            Assert.DoesNotContain("modernarsenal:ammo-762x39-inc", cased.Keys);
+            Assert.Contains("modernarsenal:ammo-762x39-brass", cased.Keys);
+            Assert.Contains("modernarsenal:ammo-762x39-hp", cased.Keys);
+            Assert.DoesNotContain(Reloads(), x => x.r["output"]["code"].ToString() == "modernarsenal:ammo-762x39");
+            Assert.Contains(Reloads(), x => x.r["output"]["code"].ToString() == "modernarsenal:ammo-762x39-brass");
+        }
+
+        [Fact]
+        public void MaxReloadsPerCaliberFollowRealWorldGuidance()
+        {
+            JObject cal = (JObject)Read(Path.Combine(Assets(), "config", "ballistics", "loads.json"))["calibers"];
+            int Max(string c) => (int)cal[c]["maxReloads"];
+            foreach (string c in new[] { "9mm", "45acp", "50ae" }) Assert.InRange(Max(c), 8, 10);   // pistol brass
+            foreach (string c in new[] { "556", "762x39", "762x51" }) Assert.InRange(Max(c), 4, 6);   // rifle brass
+            Assert.True(Max("50bmg") >= Max("762x51"));   // hardy
+            Assert.True(Max("12ga") < Max("9mm"));         // shotgun hulls wear faster
+            // the ammo items carry the same number (read by the server's case wear)
+            JObject ammo = Read(Path.Combine(Assets(), "itemtypes", "ammo.json"));
+            foreach (JProperty p in ((JObject)ammo["attributesByType"]).Properties())
+            {
+                JToken a = p.Value["ammo"];
+                if (a?["casing"] == null) continue;
+                Assert.Equal(Max(a["caliber"].ToString()), (int)a["reloads"]);
             }
         }
 

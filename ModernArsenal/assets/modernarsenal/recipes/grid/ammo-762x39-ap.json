@@ -3,7 +3,11 @@
 	"ingredients": {
 		"M": {
 			"type": "item",
-			"code": "game:ingot-brass"
+			"code": "game:ingot-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
 		},
 		"L": {
 			"type": "item",

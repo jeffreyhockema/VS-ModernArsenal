@@ -30,6 +30,16 @@ namespace ModernArsenal.Shared
             else stack.Attributes.SetString(ArsenalAttr.LoadedType, type);
         }
 
+        /// <summary>Case wear tier of the rounds in the gun (0 = fresh ammo). Server-written; the case of every shot is one tier older.</summary>
+        public static int GetLoadedTier(ItemStack stack) => stack?.Attributes?.GetInt(ArsenalAttr.LoadedTier, 0) ?? 0;
+
+        public static void SetLoadedTier(ItemStack stack, int tier)
+        {
+            if (stack?.Attributes == null) return;
+            if (tier <= 0) stack.Attributes.RemoveAttribute(ArsenalAttr.LoadedTier);
+            else stack.Attributes.SetInt(ArsenalAttr.LoadedTier, Math.Min(CaseWear.MaxTier, tier));
+        }
+
         /// <summary>Ammo type the next reload loads ("fmj" when never set). Server-written.</summary>
         public static string GetSelectedType(ItemStack stack) => AmmoTypes.Normalize(stack?.Attributes?.GetString(ArsenalAttr.SelectedType, null));
 

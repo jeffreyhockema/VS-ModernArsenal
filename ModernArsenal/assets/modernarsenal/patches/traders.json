@@ -27,6 +27,30 @@
 		"op": "add",
 		"path": "/selling/list/-",
 		"value": {
+			"code": "modernarsenal:ammo-9mm-sub",
+			"type": "item",
+			"stacksize": 8,
+			"stock": {
+				"avg": 12,
+				"var": 3
+			},
+			"price": {
+				"avg": 5,
+				"var": 1.25
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
 			"code": "modernarsenal:ammo-45acp",
 			"type": "item",
 			"stacksize": 12,
@@ -51,6 +75,30 @@
 		"op": "add",
 		"path": "/selling/list/-",
 		"value": {
+			"code": "modernarsenal:ammo-45acp-plusp",
+			"type": "item",
+			"stacksize": 6,
+			"stock": {
+				"avg": 12,
+				"var": 3
+			},
+			"price": {
+				"avg": 6,
+				"var": 1.5
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
 			"code": "modernarsenal:ammo-12ga",
 			"type": "item",
 			"stacksize": 8,
@@ -61,6 +109,30 @@
 			"price": {
 				"avg": 5,
 				"var": 1.25
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-12ga-buck4",
+			"type": "item",
+			"stacksize": 8,
+			"stock": {
+				"avg": 8,
+				"var": 2
+			},
+			"price": {
+				"avg": 6,
+				"var": 1.5
 			}
 		},
 		"file": "game:config/tradelists/trader-survivalgoods.json",

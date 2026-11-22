@@ -62,9 +62,11 @@ apply('ammo.json', Object.fromEntries(AMMO_TYPES.allItems().map((it) => [it.stat
 apply('grenade.json', { frag: 'item/grenade/frag', flash: 'item/grenade/flash' });
 apply('gunkit.json', { '': 'item/gunkit' });
 // handloading (v0.4)
-apply('handloading/casing.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/casing.json')).variantgroups[0].states.map((c) => [c, 'item/casing/' + c])));
-apply('handloading/hull.json', { '12ga': 'item/casing/12ga' });
+apply('handloading/casing.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/casing.json')).variantgroups[0].states.map((c) => [c, 'item/casing/' + c.split('-')[0]])));
+apply('handloading/hull.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/hull.json')).variantgroups[0].states.map((c) => [c, 'item/casing/12ga'])));
 for (const h of ['primer', 'primingcompound', 'reloadingpress', 'bulletmould']) apply('handloading/' + h + '.json', { '': 'item/handloading/' + h });
+// 0.5 primer sizes share the primer model
+for (const h of ['largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) apply('handloading/primer-' + h + '.json', { '': 'item/handloading/primer' });
 const gp = rd(path.join(A, 'itemtypes/gunpart.json'));
 apply('gunpart.json', Object.fromEntries(gp.variantgroups[0].states.map((s) => [s, 'item/gunpart/' + s.replace(/-(iron|steel)$/, '')])));
 // bench: block, only drop obsolete fp key (it has its own tpHandTransform)

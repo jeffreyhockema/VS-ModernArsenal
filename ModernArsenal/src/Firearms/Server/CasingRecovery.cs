@@ -54,29 +54,39 @@ namespace ModernArsenal.Firearms.Server
             modeOf.Remove(uid);
         }
 
-        /// <summary>The spent-case item of a caliber (from its standard ammo item), or null (rocket, unknown caliber, missing item).</summary>
-        public Item CasingFor(string caliber)
+        /// <summary>
+        /// The once-fired spent-case item of a load (from its ammo item's <c>attributes.ammo.casing</c>), or null: rocket, unknown caliber, missing
+        /// item, or a steel-cased Berdan-primed military load (no case to recover).
+        /// </summary>
+        public Item CasingFor(string caliber, string type = null)
         {
             if (string.IsNullOrEmpty(caliber)) return null;
-            if (caseByCaliber.TryGetValue(caliber, out Item hit)) return hit;
-            Item ammo = AmmoUtil.AmmoItem(sapi.World, caliber);
+            string key = caliber + "|" + AmmoTypes.Normalize(type);
+            if (caseByCaliber.TryGetValue(key, out Item hit)) return hit;
+            Item ammo = AmmoUtil.AmmoItem(sapi.World, caliber, type);
             string code = ammo?.Attributes?["ammo"]?["casing"]?.AsString(null);
             Item item = string.IsNullOrEmpty(code) ? null : sapi.World.GetItem(new AssetLocation(code));
-            if (ammo != null) caseByCaliber[caliber] = item;   // items are loaded: cache the answer (also a null)
+            if (ammo != null) caseByCaliber[key] = item;   // items are loaded: cache the answer (also a null)
             return item;
         }
 
-        /// <summary>Called by <see cref="FirearmServer"/> once per round actually fired (not with the test menu's infinite ammo).</summary>
-        public void OnShot(IServerPlayer player, string caliber, double yaw)
+        /// <summary>
+        /// Called by <see cref="FirearmServer"/> once per round actually fired (not with the test menu's infinite ammo). <paramref name="type"/> is the
+        /// ammo type fired and <paramref name="roundTier"/> the wear tier of the case it was loaded in (0 = fresh): the recovered case is one step
+        /// older (<see cref="CaseWear.NextTier"/>), or scrap.
+        /// </summary>
+        public void OnShot(IServerPlayer player, string caliber, double yaw, string type = null, int roundTier = 0)
         {
             ArsenalConfig cfg = ArsenalConfig.Current;
             string mode = CasingRules.NormalizeMode(cfg.CasingRecovery);
             if (mode == CasingRules.ModeOff || player?.Entity == null) return;
             if (!CasingRules.Roll(cfg.CasingRecoveryChance, sapi.World.Rand.NextDouble())) return;
-            Item item = CasingFor(caliber);
+            Item item = CasingFor(caliber, type);
             if (item == null) return;
+            int next = CaseWear.NextTier(roundTier, AmmoProps.Get(sapi.World, caliber, type).Reloads, sapi.World.Rand.NextDouble());
+            if (next == CaseWear.Scrap) return;   // worn out: the case is scrap
             string uid = player.PlayerUID;
-            ledger.Add(uid, item.Code.ToString(), 1, sapi.World.ElapsedMilliseconds);
+            ledger.Add(uid, CaseWear.CaseCode(item.Code.ToString(), next), 1, sapi.World.ElapsedMilliseconds);
             modeOf[uid] = mode;
             yawOf[uid] = yaw;   // ground mode: the brass flies out to the right of the direction the shooter faced
         }

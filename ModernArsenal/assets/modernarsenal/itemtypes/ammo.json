@@ -9,11 +9,15 @@
 				"556-ap",
 				"556-hp",
 				"556-inc",
+				"556-m193",
+				"556-match",
 				"9mm",
 				"9mm-ap",
 				"9mm-hp",
+				"9mm-sub",
 				"45acp",
 				"45acp-hp",
+				"45acp-plusp",
 				"50ae",
 				"50ae-ap",
 				"50ae-hp",
@@ -21,13 +25,16 @@
 				"762x39-ap",
 				"762x39-hp",
 				"762x39-inc",
+				"762x39-brass",
 				"762x51",
 				"762x51-ap",
 				"762x51-hp",
 				"762x51-inc",
+				"762x51-match",
 				"12ga",
 				"12ga-slug",
 				"12ga-inc",
+				"12ga-buck4",
 				"50bmg",
 				"50bmg-ap",
 				"50bmg-inc",
@@ -56,11 +63,15 @@
 		"ammo-556-ap": 64,
 		"ammo-556-hp": 64,
 		"ammo-556-inc": 64,
+		"ammo-556-m193": 64,
+		"ammo-556-match": 64,
 		"ammo-9mm": 64,
 		"ammo-9mm-ap": 64,
 		"ammo-9mm-hp": 64,
+		"ammo-9mm-sub": 64,
 		"ammo-45acp": 64,
 		"ammo-45acp-hp": 64,
+		"ammo-45acp-plusp": 64,
 		"ammo-50ae": 64,
 		"ammo-50ae-ap": 64,
 		"ammo-50ae-hp": 64,
@@ -68,13 +79,16 @@
 		"ammo-762x39-ap": 64,
 		"ammo-762x39-hp": 64,
 		"ammo-762x39-inc": 64,
+		"ammo-762x39-brass": 64,
 		"ammo-762x51": 64,
 		"ammo-762x51-ap": 64,
 		"ammo-762x51-hp": 64,
 		"ammo-762x51-inc": 64,
+		"ammo-762x51-match": 64,
 		"ammo-12ga": 32,
 		"ammo-12ga-slug": 32,
 		"ammo-12ga-inc": 32,
+		"ammo-12ga-buck4": 32,
 		"ammo-50bmg": 32,
 		"ammo-50bmg-ap": 32,
 		"ammo-50bmg-inc": 32,
@@ -93,6 +107,12 @@
 		"ammo-556-inc": {
 			"base": "modernarsenal:item/ammo/556"
 		},
+		"ammo-556-m193": {
+			"base": "modernarsenal:item/ammo/556"
+		},
+		"ammo-556-match": {
+			"base": "modernarsenal:item/ammo/556"
+		},
 		"ammo-9mm": {
 			"base": "modernarsenal:item/ammo/9mm"
 		},
@@ -102,10 +122,16 @@
 		"ammo-9mm-hp": {
 			"base": "modernarsenal:item/ammo/9mm"
 		},
+		"ammo-9mm-sub": {
+			"base": "modernarsenal:item/ammo/9mm"
+		},
 		"ammo-45acp": {
 			"base": "modernarsenal:item/ammo/45acp"
 		},
 		"ammo-45acp-hp": {
+			"base": "modernarsenal:item/ammo/45acp"
+		},
+		"ammo-45acp-plusp": {
 			"base": "modernarsenal:item/ammo/45acp"
 		},
 		"ammo-50ae": {
@@ -129,6 +155,9 @@
 		"ammo-762x39-inc": {
 			"base": "modernarsenal:item/ammo/762x39"
 		},
+		"ammo-762x39-brass": {
+			"base": "modernarsenal:item/ammo/762x39"
+		},
 		"ammo-762x51": {
 			"base": "modernarsenal:item/ammo/762x51"
 		},
@@ -141,6 +170,9 @@
 		"ammo-762x51-inc": {
 			"base": "modernarsenal:item/ammo/762x51"
 		},
+		"ammo-762x51-match": {
+			"base": "modernarsenal:item/ammo/762x51"
+		},
 		"ammo-12ga": {
 			"base": "modernarsenal:item/ammo/12ga"
 		},
@@ -148,6 +180,9 @@
 			"base": "modernarsenal:item/ammo/12ga"
 		},
 		"ammo-12ga-inc": {
+			"base": "modernarsenal:item/ammo/12ga"
+		},
+		"ammo-12ga-buck4": {
 			"base": "modernarsenal:item/ammo/12ga"
 		},
 		"ammo-50bmg": {
@@ -170,7 +205,11 @@
 				"type": "fmj",
 				"tag": "FMJ",
 				"tier": 3,
-				"casing": "modernarsenal:casing-556"
+				"casing": "modernarsenal:casing-556",
+				"reloads": 5,
+				"load": "62 gr M855 FMJ-SS",
+				"v0": 921,
+				"energyJ": 1702
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -217,6 +256,10 @@
 				"tag": "AP",
 				"tier": 4,
 				"casing": "modernarsenal:casing-556",
+				"reloads": 5,
+				"load": "52 gr M995 AP",
+				"v0": 991,
+				"energyJ": 1653,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -265,6 +308,10 @@
 				"tag": "HP",
 				"tier": 2,
 				"casing": "modernarsenal:casing-556",
+				"reloads": 5,
+				"load": "55 gr BTHP",
+				"v0": 988,
+				"energyJ": 1738,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
@@ -314,8 +361,117 @@
 				"tag": "INC",
 				"tier": 3,
 				"casing": "modernarsenal:casing-556",
+				"reloads": 5,
+				"load": "55 gr incendiary (stand-in)",
+				"v0": 965,
+				"energyJ": 1658,
 				"damageMult": 1.1,
 				"incendiary": true
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-556-m193": {
+			"ammo": {
+				"caliber": "556",
+				"type": "m193",
+				"tag": "M193",
+				"tier": 3,
+				"casing": "modernarsenal:casing-556",
+				"reloads": 5,
+				"load": "55 gr M193 FMJ",
+				"v0": 965,
+				"energyJ": 1658,
+				"damageMult": 1,
+				"rangeMult": 1.1
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-556-match": {
+			"ammo": {
+				"caliber": "556",
+				"type": "match",
+				"tag": "MATCH",
+				"tier": 3,
+				"casing": "modernarsenal:casing-556",
+				"reloads": 5,
+				"load": "77 gr OTM (Mk 262)",
+				"v0": 838,
+				"energyJ": 1753,
+				"damageMult": 1.05,
+				"rangeMult": 1.25,
+				"spreadMult": 0.8
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -361,7 +517,11 @@
 				"type": "fmj",
 				"tag": "FMJ",
 				"tier": 2,
-				"casing": "modernarsenal:casing-9mm"
+				"casing": "modernarsenal:casing-9mm",
+				"reloads": 10,
+				"load": "124 gr FMJ",
+				"v0": 351,
+				"energyJ": 494
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -408,6 +568,10 @@
 				"tag": "AP",
 				"tier": 3,
 				"casing": "modernarsenal:casing-9mm",
+				"reloads": 10,
+				"load": "5.3 g steel-core AP (7N21 class)",
+				"v0": 410,
+				"energyJ": 447,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -456,9 +620,65 @@
 				"tag": "HP",
 				"tier": 1,
 				"casing": "modernarsenal:casing-9mm",
+				"reloads": 10,
+				"load": "124 gr JHP",
+				"v0": 351,
+				"energyJ": 494,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-9mm-sub": {
+			"ammo": {
+				"caliber": "9mm",
+				"type": "sub",
+				"tag": "SUB",
+				"tier": 2,
+				"casing": "modernarsenal:casing-9mm",
+				"reloads": 10,
+				"load": "147 gr FMJ subsonic",
+				"v0": 305,
+				"energyJ": 443,
+				"damageMult": 0.9,
+				"rangeMult": 0.85
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -504,7 +724,11 @@
 				"type": "fmj",
 				"tag": "FMJ",
 				"tier": 2,
-				"casing": "modernarsenal:casing-45acp"
+				"casing": "modernarsenal:casing-45acp",
+				"reloads": 10,
+				"load": "230 gr FMJ",
+				"v0": 253,
+				"energyJ": 477
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -551,9 +775,65 @@
 				"tag": "HP",
 				"tier": 1,
 				"casing": "modernarsenal:casing-45acp",
+				"reloads": 10,
+				"load": "230 gr JHP",
+				"v0": 268,
+				"energyJ": 536,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-45acp-plusp": {
+			"ammo": {
+				"caliber": "45acp",
+				"type": "plusp",
+				"tag": "+P",
+				"tier": 2,
+				"casing": "modernarsenal:casing-45acp",
+				"reloads": 10,
+				"load": "230 gr FMJ +P",
+				"v0": 290,
+				"energyJ": 625,
+				"damageMult": 1.15,
+				"rangeMult": 1.1
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -599,7 +879,11 @@
 				"type": "fmj",
 				"tag": "FMJ",
 				"tier": 3,
-				"casing": "modernarsenal:casing-50ae"
+				"casing": "modernarsenal:casing-50ae",
+				"reloads": 8,
+				"load": "300 gr FMJ",
+				"v0": 427,
+				"energyJ": 1770
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -646,6 +930,10 @@
 				"tag": "AP",
 				"tier": 4,
 				"casing": "modernarsenal:casing-50ae",
+				"reloads": 8,
+				"load": "300 gr steel-core AP (stand-in)",
+				"v0": 412,
+				"energyJ": 1646,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -694,6 +982,10 @@
 				"tag": "HP",
 				"tier": 2,
 				"casing": "modernarsenal:casing-50ae",
+				"reloads": 8,
+				"load": "300 gr JHP",
+				"v0": 450,
+				"energyJ": 1965,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
@@ -742,7 +1034,11 @@
 				"type": "fmj",
 				"tag": "FMJ",
 				"tier": 3,
-				"casing": "modernarsenal:casing-762x39"
+				"steelCase": true,
+				"reloads": 5,
+				"load": "123 gr FMJ steel-cased (M43)",
+				"v0": 710,
+				"energyJ": 2009
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -788,7 +1084,11 @@
 				"type": "ap",
 				"tag": "AP",
 				"tier": 4,
-				"casing": "modernarsenal:casing-762x39",
+				"steelCase": true,
+				"reloads": 5,
+				"load": "123 gr steel-core AP (BP)",
+				"v0": 710,
+				"energyJ": 2009,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -837,6 +1137,10 @@
 				"tag": "HP",
 				"tier": 2,
 				"casing": "modernarsenal:casing-762x39",
+				"reloads": 5,
+				"load": "123 gr JHP/SP brass-cased",
+				"v0": 716,
+				"energyJ": 2045,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
@@ -885,9 +1189,63 @@
 				"type": "inc",
 				"tag": "INC",
 				"tier": 3,
-				"casing": "modernarsenal:casing-762x39",
+				"steelCase": true,
+				"reloads": 5,
+				"load": "123 gr API (BZ)",
+				"v0": 710,
+				"energyJ": 2009,
 				"damageMult": 1.1,
 				"incendiary": true
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-762x39-brass": {
+			"ammo": {
+				"caliber": "762x39",
+				"type": "brass",
+				"tag": "BRASS",
+				"tier": 3,
+				"casing": "modernarsenal:casing-762x39",
+				"reloads": 5,
+				"load": "124 gr FMJ brass-cased",
+				"v0": 716,
+				"energyJ": 2061
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -933,7 +1291,11 @@
 				"type": "fmj",
 				"tag": "FMJ",
 				"tier": 4,
-				"casing": "modernarsenal:casing-762x51"
+				"casing": "modernarsenal:casing-762x51",
+				"reloads": 6,
+				"load": "147 gr M80 FMJ",
+				"v0": 838,
+				"energyJ": 3346
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -980,6 +1342,10 @@
 				"tag": "AP",
 				"tier": 6,
 				"casing": "modernarsenal:casing-762x51",
+				"reloads": 6,
+				"load": "130 gr M993 AP",
+				"v0": 914,
+				"energyJ": 3522,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -1028,6 +1394,10 @@
 				"tag": "HP",
 				"tier": 3,
 				"casing": "modernarsenal:casing-762x51",
+				"reloads": 6,
+				"load": "168 gr BTHP",
+				"v0": 808,
+				"energyJ": 3551,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
@@ -1077,8 +1447,65 @@
 				"tag": "INC",
 				"tier": 4,
 				"casing": "modernarsenal:casing-762x51",
+				"reloads": 6,
+				"load": "147 gr incendiary (stand-in)",
+				"v0": 838,
+				"energyJ": 3346,
 				"damageMult": 1.1,
 				"incendiary": true
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-762x51-match": {
+			"ammo": {
+				"caliber": "762x51",
+				"type": "match",
+				"tag": "MATCH",
+				"tier": 4,
+				"casing": "modernarsenal:casing-762x51",
+				"reloads": 6,
+				"load": "175 gr M118LR OTM",
+				"v0": 793,
+				"energyJ": 3561,
+				"damageMult": 1.05,
+				"rangeMult": 1.25,
+				"spreadMult": 0.8
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -1124,7 +1551,11 @@
 				"type": "fmj",
 				"tag": "BUCK",
 				"tier": 1,
-				"casing": "modernarsenal:hull-12ga"
+				"casing": "modernarsenal:hull-12ga",
+				"reloads": 4,
+				"load": "00 buckshot, 9 x .33 in",
+				"v0": 404,
+				"energyJ": 2569
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -1171,6 +1602,10 @@
 				"tag": "SLUG",
 				"tier": 3,
 				"casing": "modernarsenal:hull-12ga",
+				"reloads": 4,
+				"load": "1 oz Foster slug",
+				"v0": 488,
+				"energyJ": 3371,
 				"damageMult": 7,
 				"rangeMult": 2.2,
 				"spreadMult": 0.4,
@@ -1222,8 +1657,64 @@
 				"tag": "INC",
 				"tier": 1,
 				"casing": "modernarsenal:hull-12ga",
+				"reloads": 4,
+				"load": "Dragon's breath (stand-in)",
+				"v0": 381,
+				"energyJ": 1176,
 				"damageMult": 1.1,
 				"incendiary": true
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.214,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.812
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 3,
+						"height": 3,
+						"length": 4
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-12ga-buck4": {
+			"ammo": {
+				"caliber": "12ga",
+				"type": "buck4",
+				"tag": "#4",
+				"tier": 1,
+				"casing": "modernarsenal:hull-12ga",
+				"reloads": 4,
+				"load": "#4 buckshot, 27 x .24 in",
+				"v0": 404,
+				"energyJ": 2970,
+				"damageMult": 0.75,
+				"spreadMult": 1.15
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -1269,7 +1760,11 @@
 				"type": "fmj",
 				"tag": "FMJ",
 				"tier": 5,
-				"casing": "modernarsenal:casing-50bmg"
+				"casing": "modernarsenal:casing-50bmg",
+				"reloads": 10,
+				"load": "661 gr M33 ball",
+				"v0": 887,
+				"energyJ": 16849
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -1316,6 +1811,10 @@
 				"tag": "AP",
 				"tier": 6,
 				"casing": "modernarsenal:casing-50bmg",
+				"reloads": 10,
+				"load": "707 gr M2 AP",
+				"v0": 857,
+				"energyJ": 16804,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -1364,6 +1863,10 @@
 				"tag": "INC",
 				"tier": 5,
 				"casing": "modernarsenal:casing-50bmg",
+				"reloads": 10,
+				"load": "625 gr M8 API (approx.)",
+				"v0": 899,
+				"energyJ": 16373,
 				"damageMult": 1.1,
 				"incendiary": true
 			},
@@ -1531,6 +2034,42 @@
 			},
 			"scale": 8.539
 		},
+		"ammo-556-m193": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.498
+			},
+			"scale": 8.539
+		},
+		"ammo-556-match": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.498
+			},
+			"scale": 8.539
+		},
 		"ammo-9mm": {
 			"translation": {
 				"x": 0,
@@ -1585,6 +2124,24 @@
 			},
 			"scale": 10.272
 		},
+		"ammo-9mm-sub": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.498
+			},
+			"scale": 10.272
+		},
 		"ammo-45acp": {
 			"translation": {
 				"x": 0,
@@ -1604,6 +2161,24 @@
 			"scale": 10.054
 		},
 		"ammo-45acp-hp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.393,
+				"z": 0.498
+			},
+			"scale": 10.054
+		},
+		"ammo-45acp-plusp": {
 			"translation": {
 				"x": 0,
 				"y": 0,
@@ -1747,6 +2322,24 @@
 			},
 			"scale": 9.367
 		},
+		"ammo-762x39-brass": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.415,
+				"z": 0.498
+			},
+			"scale": 9.367
+		},
 		"ammo-762x51": {
 			"translation": {
 				"x": 0,
@@ -1819,6 +2412,24 @@
 			},
 			"scale": 7.621
 		},
+		"ammo-762x51-match": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 7.621
+		},
 		"ammo-12ga": {
 			"translation": {
 				"x": 0,
@@ -1856,6 +2467,24 @@
 			"scale": 6.252
 		},
 		"ammo-12ga-inc": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 6.252
+		},
+		"ammo-12ga-buck4": {
 			"translation": {
 				"x": 0,
 				"y": 0,
@@ -2019,6 +2648,42 @@
 			},
 			"scale": 1.802
 		},
+		"ammo-556-m193": {
+			"translation": {
+				"x": -0.35,
+				"y": -0.256,
+				"z": -0.234
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.498
+			},
+			"scale": 1.802
+		},
+		"ammo-556-match": {
+			"translation": {
+				"x": -0.35,
+				"y": -0.256,
+				"z": -0.234
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.498
+			},
+			"scale": 1.802
+		},
 		"ammo-9mm": {
 			"translation": {
 				"x": -0.302,
@@ -2073,6 +2738,24 @@
 			},
 			"scale": 2.087
 		},
+		"ammo-9mm-sub": {
+			"translation": {
+				"x": -0.302,
+				"y": -0.205,
+				"z": -0.202
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.498
+			},
+			"scale": 2.087
+		},
 		"ammo-45acp": {
 			"translation": {
 				"x": -0.287,
@@ -2092,6 +2775,24 @@
 			"scale": 2.2
 		},
 		"ammo-45acp-hp": {
+			"translation": {
+				"x": -0.287,
+				"y": -0.196,
+				"z": -0.192
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.393,
+				"z": 0.498
+			},
+			"scale": 2.2
+		},
+		"ammo-45acp-plusp": {
 			"translation": {
 				"x": -0.287,
 				"y": -0.196,
@@ -2235,6 +2936,24 @@
 			},
 			"scale": 2.045
 		},
+		"ammo-762x39-brass": {
+			"translation": {
+				"x": -0.308,
+				"y": -0.222,
+				"z": -0.206
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.415,
+				"z": 0.498
+			},
+			"scale": 2.045
+		},
 		"ammo-762x51": {
 			"translation": {
 				"x": -0.373,
@@ -2307,6 +3026,24 @@
 			},
 			"scale": 1.689
 		},
+		"ammo-762x51-match": {
+			"translation": {
+				"x": -0.373,
+				"y": -0.279,
+				"z": -0.25
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 1.689
+		},
 		"ammo-12ga": {
 			"translation": {
 				"x": -0.451,
@@ -2344,6 +3081,24 @@
 			"scale": 1.398
 		},
 		"ammo-12ga-inc": {
+			"translation": {
+				"x": -0.451,
+				"y": -0.338,
+				"z": -0.302
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 1.398
+		},
+		"ammo-12ga-buck4": {
 			"translation": {
 				"x": -0.451,
 				"y": -0.338,
@@ -2507,6 +3262,42 @@
 			},
 			"scale": 6
 		},
+		"ammo-556-m193": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammo-556-match": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
 		"ammo-9mm": {
 			"translation": {
 				"x": 0,
@@ -2561,6 +3352,24 @@
 			},
 			"scale": 6
 		},
+		"ammo-9mm-sub": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
 		"ammo-45acp": {
 			"translation": {
 				"x": 0,
@@ -2580,6 +3389,24 @@
 			"scale": 6
 		},
 		"ammo-45acp-hp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammo-45acp-plusp": {
 			"translation": {
 				"x": 0,
 				"y": 0,
@@ -2723,6 +3550,24 @@
 			},
 			"scale": 6
 		},
+		"ammo-762x39-brass": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
 		"ammo-762x51": {
 			"translation": {
 				"x": 0,
@@ -2795,6 +3640,24 @@
 			},
 			"scale": 6
 		},
+		"ammo-762x51-match": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
 		"ammo-12ga": {
 			"translation": {
 				"x": 0,
@@ -2832,6 +3695,24 @@
 			"scale": 6
 		},
 		"ammo-12ga-inc": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammo-12ga-buck4": {
 			"translation": {
 				"x": 0,
 				"y": 0,
@@ -3003,6 +3884,46 @@
 				"base": "modernarsenal:item/ammo/tip-inc"
 			}
 		},
+		"ammo-556-m193": {
+			"tray-556": {
+				"base": "modernarsenal:item/ammo/tray-556"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"orange-tip": {
+				"base": "modernarsenal:item/ammo/tip-m193"
+			}
+		},
+		"ammo-556-match": {
+			"tray-556": {
+				"base": "modernarsenal:item/ammo/tray-556"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"orange-tip": {
+				"base": "modernarsenal:item/ammo/tip-match"
+			}
+		},
 		"ammo-9mm": {
 			"tray-9mm": {
 				"base": "modernarsenal:item/ammo/tray-9mm"
@@ -3054,6 +3975,23 @@
 				"base": "modernarsenal:item/ammo/tip-hp"
 			}
 		},
+		"ammo-9mm-sub": {
+			"tray-9mm": {
+				"base": "modernarsenal:item/ammo/tray-9mm"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/tip-sub"
+			}
+		},
 		"ammo-45acp": {
 			"tray-45acp": {
 				"base": "modernarsenal:item/ammo/tray-45acp"
@@ -3092,6 +4030,26 @@
 			},
 			"leadj": {
 				"base": "modernarsenal:item/ammo/tip-hp"
+			}
+		},
+		"ammo-45acp-plusp": {
+			"tray-45acp": {
+				"base": "modernarsenal:item/ammo/tray-45acp"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"leadj": {
+				"base": "modernarsenal:item/ammo/tip-plusp"
 			}
 		},
 		"ammo-50ae": {
@@ -3225,6 +4183,26 @@
 				"base": "modernarsenal:item/ammo/tip-inc"
 			}
 		},
+		"ammo-762x39-brass": {
+			"tray-762x39": {
+				"base": "modernarsenal:item/ammo/tray-762x39"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			},
+			"steel-worn": {
+				"base": "modernarsenal:item/ammo/tip-brass"
+			}
+		},
 		"ammo-762x51": {
 			"tray-762x51": {
 				"base": "modernarsenal:item/ammo/tray-762x51"
@@ -3293,6 +4271,23 @@
 				"base": "modernarsenal:item/ammo/tip-inc"
 			}
 		},
+		"ammo-762x51-match": {
+			"tray-762x51": {
+				"base": "modernarsenal:item/ammo/tray-762x51"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/tip-match"
+			}
+		},
 		"ammo-12ga": {
 			"tray-12ga": {
 				"base": "modernarsenal:item/ammo/tray-12ga"
@@ -3348,6 +4343,26 @@
 			},
 			"shell": {
 				"base": "modernarsenal:item/ammo/shell-inc"
+			},
+			"shellcrimp": {
+				"base": "modernarsenal:item/ammo/shellcrimp"
+			}
+		},
+		"ammo-12ga-buck4": {
+			"tray-12ga": {
+				"base": "modernarsenal:item/ammo/tray-12ga"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell-buck4"
 			},
 			"shellcrimp": {
 				"base": "modernarsenal:item/ammo/shellcrimp"

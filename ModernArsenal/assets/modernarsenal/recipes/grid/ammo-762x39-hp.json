@@ -3,11 +3,7 @@
 	"ingredients": {
 		"M": {
 			"type": "item",
-			"code": "game:ingot-*",
-			"allowedVariants": [
-				"brass",
-				"copper"
-			]
+			"code": "game:ingot-brass"
 		},
 		"L": {
 			"type": "item",
@@ -15,7 +11,8 @@
 		},
 		"P": {
 			"type": "item",
-			"code": "game:blastingpowder"
+			"code": "game:blastingpowder",
+			"quantity": 2
 		}
 	},
 	"width": 3,

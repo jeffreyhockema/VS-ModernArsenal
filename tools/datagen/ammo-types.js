@@ -15,19 +15,27 @@ const BASE_TIER = { '9mm': 2, '45acp': 2, '50ae': 3, '556': 3, '762x39': 3, '762
 
 // type -> stats. tierDelta is added to the caliber's base tier (tier: absolute overrides it). damageMult scales flesh damage,
 // armouredMult is the extra factor against armoured targets, penetrates:false = never goes through a second target.
+const BD = require('./ballistics-data.js');
 const TYPES = {
   fmj:  { tag: 'FMJ' },
   ap:   { tag: 'AP', name: 'AP', tierDelta: 1, damageMult: 0.85, armouredMult: 1.15 },
   hp:   { tag: 'HP', name: 'HP', tierDelta: -1, damageMult: 1.25, armouredMult: 0.75, penetrates: false },
   inc:  { tag: 'INC', name: 'Incendiary', tierDelta: 0, damageMult: 1.1, incendiary: true },
+  // 0.5 loads (real-world data: ballistics-data.js)
+  sub:   { tag: 'SUB', name: 'Subsonic', tierDelta: 0, damageMult: 0.9, rangeMult: 0.85 },
+  m193:  { tag: 'M193', name: 'M193', tierDelta: 0, damageMult: 1.0, rangeMult: 1.1 },
+  match: { tag: 'MATCH', name: 'Match', tierDelta: 0, damageMult: 1.05, rangeMult: 1.25, spreadMult: 0.8 },
+  plusp: { tag: '+P', name: '+P', tierDelta: 0, damageMult: 1.15, rangeMult: 1.1 },
+  buck4: { tag: '#4', name: '#4 Buck', tierDelta: 0, damageMult: 0.75, spreadMult: 1.15 },
+  brass: { tag: 'BRASS', name: 'Brass-cased', tierDelta: 0 },
   slug: { tag: 'SLUG', name: 'Slug', tier: 3, damageMult: 7, rangeMult: 2.2, spreadMult: 0.4, minDamageMult: 0.5, pellets: 1 },
 };
 // per caliber overrides of the AP tier bonus (heavy AP rounds are worth two tiers)
 const AP_DELTA = { '762x51': 2 };
 const CAL_TYPES = {
-  '9mm': ['ap', 'hp'], '45acp': ['hp'], '50ae': ['ap', 'hp'],
-  '556': ['ap', 'hp', 'inc'], '762x39': ['ap', 'hp', 'inc'], '762x51': ['ap', 'hp', 'inc'],
-  '12ga': ['slug', 'inc'], '50bmg': ['ap', 'inc'], 'rocket': [],
+  '9mm': ['ap', 'hp', 'sub'], '45acp': ['hp', 'plusp'], '50ae': ['ap', 'hp'],
+  '556': ['ap', 'hp', 'inc', 'm193', 'match'], '762x39': ['ap', 'hp', 'inc', 'brass'], '762x51': ['ap', 'hp', 'inc', 'match'],
+  '12ga': ['slug', 'inc', 'buck4'], '50bmg': ['ap', 'inc'], 'rocket': [],
 };
 // spent case each caliber leaves behind (handloading, tools/datagen/gen-handloading.js; read by the server's casing recovery from
 // attributes.ammo.casing). Every type of a caliber shares the case of its standard round; the rocket leaves none.
@@ -40,6 +48,7 @@ const FMJ_TAG = { '12ga': 'BUCK' };
 // 9mm, 7.62x51 and .50 AE use the "jacket" texture for the whole bullet, the others have a dedicated tip texture
 const TIP_KEY = { '9mm': 'jacket', '762x51': 'jacket', '50ae': 'jacket', '556': 'orange-tip', '762x39': 'steel-worn', '50bmg': 'orange-tip', '45acp': 'leadj' };
 const TEX = {   // type -> { key kind -> generated texture (tools/texgen/ammo-types.js) }
+  sub: { tip: 'tip-sub' }, m193: { tip: 'tip-m193' }, match: { tip: 'tip-match' }, plusp: { tip: 'tip-plusp' }, brass: { tip: 'tip-brass' }, buck4: { hull: 'shell-buck4' },
   ap: { tip: 'tip-ap' }, hp: { tip: 'tip-hp' }, inc: { tip: 'tip-inc', hull: 'shell-inc' }, slug: { hull: 'shell-slug' },
 };
 
@@ -55,7 +64,13 @@ function allItems() {
       const props = { caliber: cal, type, tag: type === 'fmj' ? (FMJ_TAG[cal] || t.tag) : t.tag };
       if (cal !== 'rocket') {
         props.tier = t.tier !== undefined ? t.tier : BASE_TIER[cal] + (type === 'ap' ? (AP_DELTA[cal] || t.tierDelta) : (t.tierDelta || 0));
-        if (CASING[cal]) props.casing = 'modernarsenal:' + CASING[cal];
+        const ld = BD.loadOf(codeOf(cal, type));
+        if (!ld) throw new Error('no ballistics data for ' + codeOf(cal, type));
+        // steel-cased, Berdan-primed military loads leave scrap: no spent case to recover or reload
+        if (CASING[cal] && !ld.steelCase) props.casing = 'modernarsenal:' + CASING[cal];
+        else if (ld.steelCase) props.steelCase = true;
+        props.reloads = BD.CALIBERS[cal].maxReloads;
+        props.load = ld.name; props.v0 = Math.round(ld.v); props.energyJ = Math.round(BD.energyJ(ld));
         for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary']) if (t[k] !== undefined) props[k] = t[k];
       }
       out.push({ cal, type, code: codeOf(cal, type), state: stateOf(cal, type), props });

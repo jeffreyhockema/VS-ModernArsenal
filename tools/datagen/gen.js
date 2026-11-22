@@ -165,6 +165,9 @@ for (const g of GUNS) {
 
 // ---------------------------------------------------------------- ammo
 // Standard rounds keep `ammo-<caliber>`; special types are `ammo-<caliber>-<type>` (table: tools/datagen/ammo-types.js).
+// real-world data (0.5): generates config/ballistics/loads.json BEFORE the items so that items and recipes can read it
+const BD = require('./ballistics-data.js');
+BD.write();
 const AT = require('./ammo-types.js');
 const CAL = AT.CAL;
 const calStates = Object.keys(CAL);
@@ -383,6 +386,7 @@ for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
 
 // ammo
 const CASING = ing('ingot-*', { allowedVariants: ['brass', 'copper'] });
+const STEELCASE = ing('ingot-*', { allowedVariants: ['iron', 'steel'] });
 const BRASS = ing('ingot-brass'); // rifle / sniper / .50 BMG casings need real brass (copper + zinc), review2 P4
 const LEAD = INGOT('lead'), PW = ing('blastingpowder'), TW = ing('flaxtwine');
 // yields follow review2 P5 (9mm 30, .45 24, 5.56 24, 7.62x39 20, 7.62x51 16, 12ga 12, .50AE 12, .50BMG 5)
@@ -391,26 +395,38 @@ const AMMO = {
   '45acp':  ['PLM',           { M: CASING, L: LEAD, P: PW }, 24],
   '50ae':   ['MP,LP',         { M: CASING, L: LEAD, P: PW }, 12],
   '556':    ['MLP,_P_',       { M: BRASS, L: LEAD, P: PW }, 24],
-  '762x39': ['MLP,__P',       { M: CASING, L: LEAD, P: PW }, 20],
+  '762x39': ['MLP,__P',       { M: STEELCASE, L: LEAD, P: PW }, 20],   // military M43 ball: steel case (iron / steel ingot), Berdan primed
   '762x51': ['MLP,PP_',       { M: BRASS, L: LEAD, P: PW }, 16],
   '12ga':   ['PLP,FMF',       { M: CASING, L: LEAD, P: PW, F: TW }, 12],
   '50bmg':  ['MML,PPP',       { M: BRASS, L: LEAD, P: PW }, 5],
   'rocket': ['PIP,_S_,P_P',   { P: PW, I: INGOT('iron'), S: INGOT('steel') }, 1],
 };
-for (const [cal, [pat, ings, q]] of Object.entries(AMMO)) G(`ammo-${cal}`, pat, ings, out(`ammo-${cal}`, q));
+// 0.5: the powder of every fresh recipe follows the real charge of the load (ballistics-data.js): total = yield x charge / GR_PER_POWDER,
+// spread over the recipe's powder cells (one blasting powder = 100 grains). The reloading recipes use the same rule per round.
+const FRESH = {};
+function realPowder(code, pat, ings, q) {
+  const ld = BD.loadOf(code);
+  if (!ld) return ings;   // rocket
+  const cells = pat.replace(/[^P]|,/g, '').length;
+  const total = Math.max(1, Math.round(q * ld.powder / BD.GR_PER_POWDER));
+  const per = Math.max(1, Math.round(total / cells));
+  FRESH[code] = { powder: per * cells, yield: q };
+  return { ...ings, P: per > 1 ? { ...ings.P, quantity: per } : ings.P };
+}
+for (const [cal, [pat, ings, q]] of Object.entries(AMMO)) G(`ammo-${cal}`, pat, realPowder(`ammo-${cal}`, pat, ings, q), out(`ammo-${cal}`, q));
 
 // special ammo (grounded survival: situational and costs more). AP needs a steel ingot and brass casings, HP is the standard round with
 // extra lead for the soft core (fewer rounds), incendiary needs sulfur, the slug is the shell with extra lead (fewer than buckshot).
 // Each recipe is the standard one with one extra ingredient in an extra row, so the shapes stay unique among all recipes.
 const STEELI = INGOT('steel'), SULFUR = ing('powder-sulfur');
 const SPECIAL = {   // cal -> type -> [pattern, ingredient overrides, yield]
-  '9mm':    { ap: ['MLP,_S_',       { M: BRASS, S: STEELI }, 12], hp: ['MLP,_L_',       {}, 22] },
-  '45acp':  { hp: ['PLM,_L_',       {}, 18] },
+  '9mm':    { ap: ['MLP,_S_',       { M: BRASS, S: STEELI }, 12], hp: ['MLP,_L_',       {}, 22], sub: ['MLP,L__', {}, 24] },
+  '45acp':  { hp: ['PLM,_L_',       {}, 18], plusp: ['PLM,P__', {}, 20] },
   '50ae':   { ap: ['MP,LP,S_',      { M: BRASS, S: STEELI }, 5], hp: ['MP,LP,L_',      {}, 9] },
   '556':    { ap: ['MLP,_P_,_S_',   { S: STEELI }, 10], hp: ['MLP,LP_',       {}, 18], inc: ['MLP,_P_,_X_', { X: SULFUR }, 12] },
-  '762x39': { ap: ['MLP,__P,_S_',   { M: BRASS, S: STEELI }, 8], hp: ['MLP,L_P',       {}, 15], inc: ['MLP,__P,_X_', { X: SULFUR }, 10] },
-  '762x51': { ap: ['MLP,PP_,_S_',   { S: STEELI }, 6], hp: ['MLP,PL_',       {}, 12], inc: ['MLP,PP_,X__', { X: SULFUR }, 8] },
-  '12ga':   { slug: ['PLP,FMF,_L_', {}, 8], inc: ['PXP,FMF',      { X: SULFUR }, 8] },
+  '762x39': { ap: ['MLP,__P,_S_',   { M: STEELCASE, S: STEELI }, 8], hp: ['MLP,L_P',       { M: BRASS }, 15], inc: ['MLP,__P,_X_', { M: STEELCASE, X: SULFUR }, 10], brass: ['MLP,P__', { M: BRASS }, 20] },
+  '762x51': { ap: ['MLP,PP_,_S_',   { S: STEELI }, 6], hp: ['MLP,PL_',       {}, 12], inc: ['MLP,PP_,X__', { X: SULFUR }, 8], match: ['MLP,PP_,L__', {}, 10] },
+  '12ga':   { slug: ['PLP,FMF,_L_', {}, 8], inc: ['PXP,FMF',      { X: SULFUR }, 8], buck4: ['PLP,FMF,L__', {}, 12] },
   '50bmg':  { ap: ['MML,PPP,_S_',   { S: STEELI }, 2], inc: ['MML,PPP,_X_', { X: SULFUR }, 3] },
 };
 for (const [cal, types] of Object.entries(SPECIAL)) {
@@ -418,7 +434,7 @@ for (const [cal, types] of Object.entries(SPECIAL)) {
     const base = AMMO[cal][1];
     const ings = { ...base, ...extra };
     if (type === 'inc' && cal === '12ga') delete ings.L;   // dragon's breath replaces the lead shot with the incendiary mix
-    G(`ammo-${cal}-${type}`, pat, ings, out(`ammo-${cal}-${type}`, q));
+    G(`ammo-${cal}-${type}`, pat, realPowder(`ammo-${cal}-${type}`, pat, ings, q), out(`ammo-${cal}-${type}`, q));
   }
 }
 // two grid recipes must never have the same layout (VS does not match mirrored layouts)
@@ -433,7 +449,7 @@ for (const [cal, types] of Object.entries(SPECIAL)) {
 }
 
 // handloading (v0.4): spent cases, primers, press, mould and the reloading recipes (tools/datagen/gen-handloading.js)
-{ const r = require('./gen-handloading.js').run({ w, D, TAB, storage, groundStorable, G, ing, out, ALL_GRID }); console.log('handloading:', r.items, 'items,', r.recipes, 'recipes'); }
+{ const r = require('./gen-handloading.js').run({ w, D, TAB, storage, groundStorable, G, ing, out, ALL_GRID, FRESH }); console.log('handloading:', r.items, 'items,', r.recipes, 'recipes'); }
 
 // grenades (frag now costs 2 blasting powder per craft, review2 B8)
 G('grenade-frag', '_C_,IPI,_I_', { C: TW, I: INGOT('iron'), P: { ...PW, quantity: 2 } }, out('grenade-frag', 2));
@@ -511,7 +527,7 @@ for (const it of AMMO_ITEMS) {
   if (it.cal === 'rocket') desc = 'Ammunition for the RPG-7.';
   else if (it.type === 'fmj') {
     if (it.cal === '12ga') name = '12 Gauge Buckshot Shells';
-    desc = it.cal === '12ga' ? 'Buckshot for 12 Gauge firearms: eight pellets per shell. The standard shotgun round.' : `Standard full metal jacket ammunition for ${short} firearms.`;
+    desc = it.cal === '12ga' ? 'Buckshot for 12 Gauge firearms: nine 00 pellets per shell. The standard shotgun round.' : it.cal === '762x39' ? 'Military steel-cased full metal jacket ammunition for 7.62x39mm firearms. Berdan-primed steel cases cannot be reloaded.' : `Standard full metal jacket ammunition for ${short} firearms.`;
   } else if (it.type === 'slug') { name = '12 Gauge Slugs'; desc = 'A single heavy slug for 12 Gauge firearms: high damage, long range and a tight spread, but no spread of pellets.'; }
   else if (it.type === 'inc' && it.cal === '12ga') { name = "12 Gauge Dragon's Breath"; desc = "Incendiary shotgun shells: slightly more damage, and the burning pellets set the target on fire. Costs sulfur."; }
   else {
