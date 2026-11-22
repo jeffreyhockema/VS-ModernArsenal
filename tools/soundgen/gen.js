@@ -179,10 +179,6 @@ function casing(n) {
   for (let i = 0; i < 5; i++) { const f = pitch * (1 + (R() - 0.5) * 0.15); items.push([t, scale(modes(0.4, [[4200 * f, 1, 0.09], [6300 * f, 0.5, 0.07], [2900 * f, 0.4, 0.12], [8100 * f, 0.2, 0.04]]), g), 1]); t += gap; gap *= 0.62; g *= 0.55; }
   return mix(1, items);
 }
-function impact(v) {
-  const th = thump(0.25, 140 + v * 20, 55, 0.08, 30), wet = lp(noiseBurst(0.12, 0.03, 0.001), 1200 + v * 300), sq = bp(noiseBurst(0.1, 0.03, 0.002), 700, 2);
-  return mix(0.3, [[0, th, 1], [0, wet, 1.6], [0.02, sq, 0.8]]);
-}
 const MECH = {
   dryfire: () => seq(0.2, [[0, click(2200, 0.006, 1, 2), 1], [0.002, modes(0.1, [[1400, 1, 0.015], [2600, .5, .01]], 0.015), 0.3]]),
   firemode: () => seq(0.25, [[0, click(3000, 0.005, 1, 3), 1], [0.06, click(2000, 0.008, 0.8, 2), 1], [0.06, modes(0.1, [[2300, 0.5, 0.02]], .02), 0.3]]),
@@ -205,8 +201,6 @@ const MECH = {
   'bench-attach': () => seq(0.5, [[0, thud(160, 0.8, 0.05), 1], [0, clack(1200, 1, [1600, 2400]), 1], [0.1, click(2500, 0.006, 1, 3), 1], [0.12, metalSq(), 0.2], [0.22, click(3000, 0.005, 1, 4), 1]]),
   'bench-repair': () => seq(1.0, [[0, click(1500, 0.015, 1, 2), 1], [0.08, click(1700, 0.015, .9, 2), 1], [0.16, click(1600, 0.015, 1, 2), 1], [0.3, slide(0.2, 2500, .6), 1], [0.5, clack(1200, 1.2, [1800, 2600]), 1.1], [0.5, thud(130, .6), 1], [0.65, click(3000, 0.005, 1, 4), 1], [0.68, metalSq(), 0.25], [0.8, click(2400, 0.006, 1, 3), 1]]),
   hitmarker: () => mix(0.08, [[0, click(3500, 0.004, 1, 2), 1], [0, modes(0.06, [[2400, 1, 0.012]]), 0.3]]),
-  'impact-flesh1': () => impact(1),
-  'impact-flesh2': () => impact(2),
 };
 
 // ---------- explosives ----------
@@ -253,7 +247,7 @@ for (const [id, p] of Object.entries(GUNS)) for (let v = 1; v <= 3; v++) add('we
 });
 for (let v = 1; v <= 3; v++) add('weapon', `rpg7-fire${v}`, () => { const w = rpgFire(); return v === 1 ? w : finish(resample(w, v === 2 ? 1.04 : 0.96), { fadeOut: 0.15 }); });
 for (let v = 1; v <= 2; v++) { add('weapon', `suppressed-pistol${v}`, () => suppressed('pistol')); add('weapon', `suppressed-rifle${v}`, () => suppressed('rifle')); }
-for (const k of ['dryfire', 'reload-pistol', 'reload-smg', 'reload-rifle', 'reload-lmg', 'reload-sniper', 'reload-rpg', 'shell-insert1', 'shell-insert2', 'pump', 'bolt-cycle', 'firemode', 'jam', 'unjam', 'hitmarker', 'impact-flesh1', 'impact-flesh2']) add('weapon', k, MECH[k]);
+for (const k of ['dryfire', 'reload-pistol', 'reload-smg', 'reload-rifle', 'reload-lmg', 'reload-sniper', 'reload-rpg', 'shell-insert1', 'shell-insert2', 'pump', 'bolt-cycle', 'firemode', 'jam', 'unjam', 'hitmarker']) add('weapon', k, MECH[k]);
 for (let v = 1; v <= 3; v++) add('weapon', `casing${v}`, () => casing(v));
 for (let v = 1; v <= 3; v++) add('explosive', `explosion${v}`, () => explosion(v));
 add('explosive', 'flashbang', flashbang); add('explosive', 'tinnitus', tinnitus); add('explosive', 'rocket-loop', rocketLoop);
@@ -271,7 +265,7 @@ for (const [sub, name, fn] of jobs) {
   const dir = path.join(OUT, sub); fs.mkdirSync(dir, { recursive: true });
   const wp = path.join(TMP, `${sub}-${name}.wav`), op = path.join(dir, name + '.ogg');
   fs.writeFileSync(wp, wav(x));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '5', op]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', op]);
   let pk = 0, ss = 0; for (const v of x) { pk = Math.max(pk, Math.abs(v)); ss += v * v; }
   manifest.push({ sub, name, dur: +(x.length / SR).toFixed(2), peakDb: +(20 * Math.log10(pk)).toFixed(1), rmsDb: +(10 * Math.log10(ss / x.length + 1e-12)).toFixed(1) });
   console.log(`${sub}/${name}.ogg  ${(x.length / SR).toFixed(2)}s  peak ${(20 * Math.log10(pk)).toFixed(1)} dB`);

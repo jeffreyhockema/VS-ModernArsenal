@@ -20,5 +20,5 @@ O=https://opengameart.org/sites/default/files
 fs(){ u=$1; id=$2; p=$(curl -sL -A "Mozilla/5.0" "https://freesound.org/people/$u/sounds/$id/" | grep -oE 'previews/[^"]+hq\.mp3' | head -1); curl -sL "https://cdn.freesound.org/$p" -o "$DL/freesound/$id.mp3"; }
 fs MaximBomba 432141; fs nioczkus 396331; fs SecureSubset 787669; fs Zott820 370344; fs Zott820 370345; fs Krovi 613801
 fs ngphil22 233320; fs unfa 609587; fs qubodup 171106; fs FlashTrauma 398283; fs ricexzeeb 262598; fs rammbostein 263459
-fs Nox_Sound 490309; fs Kinoton 503277; fs Kodack 256912; fs nettimato 387240; fs natures.secret 685445; fs CGEffex 93837
+fs Nox_Sound 490309; fs Kodack 256912; fs nettimato 387240; fs natures.secret 685445; fs CGEffex 93837
 fs Patrick_Corra 466453; fs ryanconway 161622; fs Baelphazoar 568007; fs Baelphazoar 568008; fs CosmicEmbers 387482; fs Dpoggioli 213607

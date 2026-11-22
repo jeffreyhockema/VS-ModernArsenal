@@ -6,8 +6,9 @@
 .DESCRIPTION
   Generator order (each step needs the ones above it; see docs/DEVELOPMENT.md):
     [-Models]    modelgen gen-a, gen-b, misc, rack, arms, dummy, gore chunks        (shapes; slow-ish, art territory)
-    [-Textures]  texgen gen, misc, rust, camo, arms, fxgen, gore decals/flecks       (PNGs; slow)
-    [-Sounds]    gore sounds, soundsrc/process.js (only if the downloads exist), then loudness --apply
+    [-Textures]  texgen gen, misc, ammo-types, killmarker, rust, camo, arms, fxgen, gore decals/flecks   (PNGs; slow)
+    [-Sounds]    gore sounds, bullet flight sounds, soundsrc/process.js (only if the downloads exist), then loudness --apply
+                 (every sound encoder runs bitexact, so a re-run without recipe changes leaves the files byte-identical)
     always:      gen-feedback -> gore gen-targets -> gore gen-partmaps -> tppose gen --write -> derive-transforms --write
                  -> derive-anchors --write -> gen.js (items, recipes, lang, guide, merge-transforms) -> gen-rusted -> gen-showcase
                  -> gen-guide (second pass: now sees the rusted items) -> merge-lang
@@ -53,8 +54,8 @@ $tools  = Join-Path $root "tools"
 
 $steps = New-Object System.Collections.Generic.List[object]
 function Add-Step([string]$Name, [string]$Kind, [scriptblock]$Run) { $script:steps.Add([pscustomobject]@{ Name = $Name; Kind = $Kind; Run = $Run; Result = "-"; Secs = 0 }) }
-function Node-Step([string]$Name, [string]$Kind, [string]$Script, [string[]]$Args = @()) {
-    $sb = [scriptblock]::Create("& `$script:node '$(Join-Path $script:root $Script)' $($Args -join ' ')")
+function Node-Step([string]$Name, [string]$Kind, [string]$Script, [string[]]$StepArgs = @()) {   # not $Args: that is an automatic variable, and the arguments were silently dropped
+    $sb = [scriptblock]::Create("& `$script:node '$(Join-Path $script:root $Script)' $($StepArgs -join ' ')")
     Add-Step $Name $Kind $sb
 }
 
@@ -77,6 +78,8 @@ if (-not $SkipGen) {
         if ($Textures) {
             Node-Step "gen textures: palettes/GUI/bench (texgen/gen)" "gen" "tools/texgen/gen.js"
             Node-Step "gen textures: misc + icon (texgen-misc)" "gen" "tools/texgen-misc.js"
+            Node-Step "gen textures: ammo tips, hulls, worn cases (texgen/ammo-types; reads texgen-misc output)" "gen" "tools/texgen/ammo-types.js"
+            Node-Step "gen textures: kill marker (texgen/gen-killmarker)" "gen" "tools/texgen/gen-killmarker.js"
             Node-Step "gen textures: rust variants (texgen/rust)" "gen" "tools/texgen/rust.js"
             Node-Step "gen textures: camo finishes (texgen/camo)" "gen" "tools/texgen/camo.js"
             Node-Step "gen textures: arms (texgen/arms)" "gen" "tools/texgen/arms.js"
@@ -86,6 +89,7 @@ if (-not $SkipGen) {
         }
         if ($Sounds) {
             Node-Step "gen sounds: gore sounds (gore/gen-sounds)" "gen" "tools/gore/gen-sounds.js"
+            Node-Step "gen sounds: bullet crack, whiz, ricochet (ballistics/gen-sounds)" "gen" "tools/ballistics/gen-sounds.js"
             $dl = $env:SOUNDDL
             if ($dl -and (Test-Path $dl)) {
                 Node-Step "gen sounds: sourced recordings (soundsrc/process.js)" "gen" "tools/soundsrc/process.js" @("--docs")

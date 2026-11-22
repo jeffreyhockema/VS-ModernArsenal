@@ -7,6 +7,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ASSETS, rng } = require('./lib.js');
 const SR = 44100, OUT = path.join(ASSETS, 'sounds', 'gore');
+const ORIG = path.resolve(__dirname, '../soundsrc/loudness-orig/gore');   // loudness.js keeps the pre-loudness masters here
 
 // ---------------------------------------------------------------- DSP
 const buf = s => new Float32Array(Math.round(s * SR));
@@ -123,12 +124,6 @@ def('wood-hit', 3, (R, v) => {
   mixInto(y, env(lp(noise(0.1, R), 800), 0.001, 0.04), 0, 0.5);
   return finish(sat(y, 1.2), -6, 0.06);
 });
-def('wood-splinter', 2, (R, v) => {
-  const L = 0.4, y = buf(L);
-  for (let k = 0; k < 9; k++) mixInto(y, env(bp(noise(0.03, R), 2200 + R() * 2500, 2), 0.0003, 0.012), R() * 0.22, 0.4 + R() * 0.6);
-  mixInto(y, env(bp(noise(L, R), 600, 0.8), 0.001, 0.07), 0, 0.5);
-  return finish(y, -8, 0.08);
-});
 // steel plate ding: inharmonic plate modes, three base pitches (size variants)
 def('steel-ding', 3, (R, v) => {
   const L = 1.8, f = [1050, 1320, 880][v], y = buf(L);
@@ -189,7 +184,8 @@ for (const [name, fn] of Object.entries(J)) {
   if (filter && !name.includes(filter)) continue;
   const x = fn(), wp = path.join(TMP, name + '.wav');
   fs.writeFileSync(wp, wav(x));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5', path.join(OUT, name + '.ogg')]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', '44100', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', path.join(OUT, name + '.ogg')]);
+  fs.rmSync(path.join(ORIG, name + '.ogg'), { force: true });   // stale loudness master: the next loudness --apply snapshots the new file
   n++;
 }
 fs.rmSync(TMP, { recursive: true, force: true });

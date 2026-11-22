@@ -101,7 +101,7 @@ function applyOne(f) {
   // boost can undershoot; up to 3 refinement passes add the residual (always from the original, never re-encoding a result).
   for (let it = 0; it < 4; it++) {
     const af = `volume=${gain.toFixed(2)}dB,alimiter=limit=0.794:attack=1:release=40:level=0`;
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-af', af, '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5', f.file]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-af', af, '-ac', '1', '-ar', '44100', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', f.file]);
     const got = measure(f.file).m, err = f.cls.target - got;
     if (Math.abs(err) <= 0.4) break;
     gain = Math.min(MAX_BOOST_DB, gain + err);

@@ -38,7 +38,7 @@ const jobs = {
 for (const [name, x] of Object.entries(jobs)) {
   const wp = path.join(TMP, name + '.wav');
   fs.writeFileSync(wp, wav(x));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '5', path.join(OUT, name + '.ogg')]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', path.join(OUT, name + '.ogg')]);
   console.log(name + '.ogg ' + (x.length / SR).toFixed(2) + 's');
 }
 fs.rmSync(TMP, { recursive: true, force: true });

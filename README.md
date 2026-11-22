@@ -406,7 +406,7 @@ Build, tooling, asset generators, transforms and the test menu are documented in
 <!-- SOUND-CREDITS-START -->
 ## Sound credits
 
-The weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY); the tinnitus, headshot and kill-confirm tones, the gore sounds and the bullet flight sounds are synthesized by the mod's own scripts. Per-file source, author, license and the edits made are in [CREDITS.md](ModernArsenal/CREDITS-SOUNDS.md) (also shipped inside the mod). Rebuild with `node tools/soundsrc/process.js` (downloads via `tools/soundsrc/fetch.sh`).
+The weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY); the tinnitus, headshot and kill-confirm tones, the gore sounds and the bullet flight sounds are synthesized by the mod's own scripts. Per-file source, author, license and the edits made are in [CREDITS-SOUNDS.md](ModernArsenal/CREDITS-SOUNDS.md) (also shipped inside the mod). Rebuild with `node tools/soundsrc/process.js` (downloads via `tools/soundsrc/fetch.sh`).
 
 | Ref | Source | Author | License | Used for |
 |---|---|---|---|---|
@@ -432,13 +432,12 @@ The weapon, handling and explosion sounds are edited real recordings (CC0 / CC B
 | P20 | [Gun Reload Sound Effects](https://opengameart.org/content/gun-reload-sound-effects) | BMacZero | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/shell-insert1, weapon/shell-insert2 |
 | P21 | [87 Clickety Clips](https://opengameart.org/node/86927) | OwlishMedia | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/firemode, weapon/hitmarker, block/bench-attach |
 | P22 | [Foley_Ammo_Bullet_Shell_Concrete_Drop_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/490309/) | Nox_Sound | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/casing1, weapon/casing2, weapon/casing3 |
-| P23 | [Face Punch, Body Impact, 4x](https://freesound.org/people/Kinoton/sounds/503277/) | Kinoton | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/impact-flesh1, weapon/impact-flesh2 |
-| P24 | [Grenade Explosion SFX (medium-sized, meaty, realistic)](https://freesound.org/people/unfa/sounds/609587/) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/explosion1, explosive/explosion3 |
-| P25 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/explosion1, explosive/explosion3 |
-| P26 | [Explosion](https://freesound.org/people/FlashTrauma/sounds/398283/) | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/explosion2 |
-| P27 | [Boom Pack 1](https://opengameart.org/content/boom-pack-1) | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | explosive/explosion3 |
-| P28 | [Grenade pin pull.flac](https://freesound.org/people/CGEffex/sounds/93837/) | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | explosive/pin |
-| P29 | [Rocket Flight Loop](https://freesound.org/people/qubodup/sounds/171106/) | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/rocket-loop |
+| P23 | [Grenade Explosion SFX (medium-sized, meaty, realistic)](https://freesound.org/people/unfa/sounds/609587/) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/explosion1, explosive/explosion3 |
+| P24 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/explosion1, explosive/explosion3 |
+| P25 | [Explosion](https://freesound.org/people/FlashTrauma/sounds/398283/) | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/explosion2 |
+| P26 | [Boom Pack 1](https://opengameart.org/content/boom-pack-1) | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | explosive/explosion3 |
+| P27 | [Grenade pin pull.flac](https://freesound.org/people/CGEffex/sounds/93837/) | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | explosive/pin |
+| P28 | [Rocket Flight Loop](https://freesound.org/people/qubodup/sounds/171106/) | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/rocket-loop |
 
 CC BY items (attribution): 249 single shot.wav by Baelphazoar (CC BY 4.0); Pistol Hand Gun Mag Insert & Cock Back Load (Mono) by natures.secret (CC BY 4.0); empty-gun-failure-to-fire-trigger-pull.wav by CosmicEmbers (CC BY 3.0); Boom Pack 1 by dklon (CC BY 3.0); Grenade pin pull.flac by CGEffex (CC BY 4.0).
 

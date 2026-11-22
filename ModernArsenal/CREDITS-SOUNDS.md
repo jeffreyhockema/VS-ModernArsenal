@@ -30,13 +30,12 @@ Licenses: CC0 1.0 (public domain, no attribution required but given here), CC BY
 | P20 | Gun Reload Sound Effects | BMacZero | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/content/gun-reload-sound-effects |
 | P21 | 87 Clickety Clips | OwlishMedia | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/node/86927 |
 | P22 | Foley_Ammo_Bullet_Shell_Concrete_Drop_Sequence_Mono.wav | Nox_Sound | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/Nox_Sound/sounds/490309/ |
-| P23 | Face Punch, Body Impact, 4x | Kinoton | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/Kinoton/sounds/503277/ |
-| P24 | Grenade Explosion SFX (medium-sized, meaty, realistic) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/unfa/sounds/609587/ |
-| P25 | Chunky Explosion | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/content/chunky-explosion |
-| P26 | Explosion | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/FlashTrauma/sounds/398283/ |
-| P27 | Boom Pack 1 | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://opengameart.org/content/boom-pack-1 |
-| P28 | Grenade pin pull.flac | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/CGEffex/sounds/93837/ |
-| P29 | Rocket Flight Loop | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/qubodup/sounds/171106/ |
+| P23 | Grenade Explosion SFX (medium-sized, meaty, realistic) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/unfa/sounds/609587/ |
+| P24 | Chunky Explosion | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/content/chunky-explosion |
+| P25 | Explosion | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/FlashTrauma/sounds/398283/ |
+| P26 | Boom Pack 1 | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://opengameart.org/content/boom-pack-1 |
+| P27 | Grenade pin pull.flac | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/CGEffex/sounds/93837/ |
+| P28 | Rocket Flight Loop | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/qubodup/sounds/171106/ |
 
 Freesound items were taken from the public HQ preview files; OpenGameArt items from the original downloads.
 
@@ -418,28 +417,20 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Source: [P21] 87 Clickety Clips, click1.wav - OwlishMedia - CC0 1.0 - https://opengameart.org/node/86927
 - Modifications: clip 1: 0.01s+0.06s, HP 2500 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.02s; peak-normalized to -8 dBFS; encoded Ogg Vorbis q5.
 
-### weapon/impact-flesh1.ogg (0.27 s)
-- Source: [P23] Face Punch, Body Impact, 4x, Face Punch, Body Impact, 4x - Kinoton - CC0 1.0 - https://freesound.org/people/Kinoton/sounds/503277/
-- Modifications: clip 1: 3.45s+0.3s, LP 2500 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
-
-### weapon/impact-flesh2.ogg (0.24 s)
-- Source: [P23] Face Punch, Body Impact, 4x, Face Punch, Body Impact, 4x - Kinoton - CC0 1.0 - https://freesound.org/people/Kinoton/sounds/503277/
-- Modifications: clip 1: 5.04s+0.3s, pitch x0.95, LP 2500 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
-
 ### explosive/explosion1.ogg (3.30 s)
-- Source: [P24] Grenade Explosion SFX (medium-sized, meaty, realistic), Grenade Explosion SFX (medium-sized, meaty, realistic) - unfa - CC0 1.0 - https://freesound.org/people/unfa/sounds/609587/
-- Source: [P25] Chunky Explosion, Chunky Explosion - Joth - CC0 1.0 - https://opengameart.org/content/chunky-explosion
+- Source: [P23] Grenade Explosion SFX (medium-sized, meaty, realistic), Grenade Explosion SFX (medium-sized, meaty, realistic) - unfa - CC0 1.0 - https://freesound.org/people/unfa/sounds/609587/
+- Source: [P24] Chunky Explosion, Chunky Explosion - Joth - CC0 1.0 - https://opengameart.org/content/chunky-explosion
 - Modifications: clip 1: 0s+4.5s | clip 2: 0s+3s, LP 250 Hz, gain 0.5. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 1.2s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/explosion2.ogg (3.30 s)
-- Source: [P26] Explosion, Explosion - FlashTrauma - CC0 1.0 - https://freesound.org/people/FlashTrauma/sounds/398283/
+- Source: [P25] Explosion, Explosion - FlashTrauma - CC0 1.0 - https://freesound.org/people/FlashTrauma/sounds/398283/
 - Source: [P4] Muffled Distant Explosion, Muffled Distant Explosion - NenadSimic - CC0 1.0 - https://opengameart.org/content/muffled-distant-explosion
 - Modifications: clip 1: 0s+3.1s, pitch x0.92 | clip 2: 0s+3.1s, LP 300 Hz, gain 0.55. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 1.2s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/explosion3.ogg (3.30 s)
-- Source: [P25] Chunky Explosion, Chunky Explosion - Joth - CC0 1.0 - https://opengameart.org/content/chunky-explosion
-- Source: [P27] Boom Pack 1, boom8.wav - dklon - CC BY 3.0 - https://opengameart.org/content/boom-pack-1
-- Source: [P24] Grenade Explosion SFX (medium-sized, meaty, realistic), Grenade Explosion SFX (medium-sized, meaty, realistic) - unfa - CC0 1.0 - https://freesound.org/people/unfa/sounds/609587/
+- Source: [P24] Chunky Explosion, Chunky Explosion - Joth - CC0 1.0 - https://opengameart.org/content/chunky-explosion
+- Source: [P26] Boom Pack 1, boom8.wav - dklon - CC BY 3.0 - https://opengameart.org/content/boom-pack-1
+- Source: [P23] Grenade Explosion SFX (medium-sized, meaty, realistic), Grenade Explosion SFX (medium-sized, meaty, realistic) - unfa - CC0 1.0 - https://freesound.org/people/unfa/sounds/609587/
 - Modifications: clip 1: 0s+4.5s, pitch x0.9 | clip 2: 0s+1.6s, pitch x0.9, gain 0.6 | clip 3: 0s+4.5s, pitch x1.1, LP 3000 Hz, gain 0.4. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 1.2s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/flashbang.ogg (0.70 s)
@@ -448,7 +439,7 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Modifications: clip 1: 0s+1.1s | clip 2: 0s+1s, gain 0.6, placed at 0.01s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.35s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/pin.ogg (0.26 s)
-- Source: [P28] Grenade pin pull.flac, Grenade pin pull.flac - CGEffex - CC BY 4.0 - https://freesound.org/people/CGEffex/sounds/93837/
+- Source: [P27] Grenade pin pull.flac, Grenade pin pull.flac - CGEffex - CC BY 4.0 - https://freesound.org/people/CGEffex/sounds/93837/
 - Modifications: clip 1: 0.42s+0.3s. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.08s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/bounce1.ogg (0.30 s)
@@ -465,7 +456,7 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Modifications: clip 1: 0s+0.6s, pitch x0.6, HP 150 Hz | clip 2: 0s+0.6s, pitch x0.6, HP 200 Hz, gain 0.5, placed at 0.04s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/rocket-loop.ogg (2.70 s)
-- Source: [P29] Rocket Flight Loop, Rocket Flight Loop - qubodup - CC0 1.0 - https://freesound.org/people/qubodup/sounds/171106/
+- Source: [P28] Rocket Flight Loop, Rocket Flight Loop - qubodup - CC0 1.0 - https://freesound.org/people/qubodup/sounds/171106/
 - Modifications: clip 1: 0s+3.2s, HP 60 Hz. Then: single clip; converted to mono 44.1 kHz; not trimmed; tail crossfaded into head (0.5s) for a seamless loop; peak-normalized to -3 dBFS; encoded Ogg Vorbis q5.
 
 ### block/bench-attach.ogg (0.24 s)
@@ -488,7 +479,7 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 ### weapon/killconfirm.ogg (0.22 s)
 - Synthesized (two short decaying tone pairs, 880/1318 Hz then 660/990 Hz) by `tools/soundgen/gen-feedback.js`; no third-party material. Mono 44.1 kHz, peak -8 dBFS, Ogg Vorbis q5.
 
-### gore/*.ogg (flesh-hit1-4, flesh-heavy1-3, headshot-burst1-2, sever1-2, gib-splat1-3, gib-land1-3, ichor-hit1-3, metal-hit1-3, wood-hit1-3, wood-splinter1-2, steel-ding1-3, steel-topple1-2, gel-burst1-2, melon-burst1-2, drip1-3)
+### gore/*.ogg (flesh-hit1-4, flesh-heavy1-3, headshot-burst1-2, sever1-2, gib-splat1-3, gib-land1-3, ichor-hit1-3, metal-hit1-3, wood-hit1-3, steel-ding1-3, steel-topple1-2, gel-burst1-2, melon-burst1-2, drip1-3)
 - Synthesized (filtered noise, swept sines, modal partials) by `tools/gore/gen-sounds.js`; no third-party material. Mono 44.1 kHz, peaks -3..-10 dBFS, Ogg Vorbis q5.
 
 ### weapon/bullet-crack1-3, bullet-whiz1-2, ricochet1-3

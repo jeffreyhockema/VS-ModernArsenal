@@ -57,7 +57,6 @@ fsn(398283, 'FlashTrauma', 'Explosion', 'CC0');
 fsn(262598, 'ricexzeeb', 'Gun Cocking Sound.wav', 'CC0');
 fsn(263459, 'rammbostein', 'Mosin Nagant Bolt.wav', 'CC0');
 fsn(490309, 'Nox_Sound', 'Foley_Ammo_Bullet_Shell_Concrete_Drop_Sequence_Mono.wav', 'CC0');
-fsn(503277, 'Kinoton', 'Face Punch, Body Impact, 4x', 'CC0');
 fsn(256912, 'Kodack', 'Assault Rifle Reload', 'CC0');
 fsn(387240, 'nettimato', 'chain', 'CC0');
 fsn(685445, 'natures.secret', 'Pistol Hand Gun Mag Insert & Cock Back Load (Mono)', 'CC-BY-4.0');

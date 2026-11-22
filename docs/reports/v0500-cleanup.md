@@ -61,6 +61,8 @@ Dead code (unreferenced methods; the build has 0 warnings): `GunStackUtil.GetMod
 
 ## Left for the user
 
+> Resolved after the release review (all four items): the orphan sounds were removed (with their recipes, credits and loudness masters), the three generators joined `release.ps1` (`-Textures` / `-Sounds`; every sound encoder is now bitexact, so re-runs are byte-stable), the hotkey label was fixed by the review fixes, and the leftover folders were deleted.
+
 - `sounds/weapon/impact-flesh1/2.ogg` and `sounds/gore/wood-splinter1/2.ogg` are orphans (validate-completeness warns); removing them means editing the sound recipes and credits.
 - `tools/texgen/ammo-types.js`, `gen-killmarker.js` and `tools/ballistics/gen-sounds.js` produce shipped assets but are not in `release.ps1`.
 - `hotkey-testmenu` reads "test menu (creative)" while the default `TestMenuMode` is "Always".

@@ -98,13 +98,13 @@ powershell -File tools/release.ps1 -Sounds            # also the sound generator
 Steps, in order (the script header has the rationale):
 
 1. `-Models`: `tools/modelgen/gen-a.js`, `gen-b.js`, `tools/modelgen-misc.js`, `modelgen-rack.js`, `modelgen/gen-arms.js`, `tools/testmenu/gen-dummy.js`, `tools/gore/gen-chunks.js`.
-2. `-Textures`: `tools/texgen/gen.js`, `tools/texgen-misc.js`, `texgen/rust.js`, `texgen/camo.js`, `texgen/arms.js`, `tools/shapepreview/fxgen.js`, `tools/gore/gen-decals.js`, `gen-flecks.js`.
-3. `-Sounds`: `tools/gore/gen-sounds.js`, `tools/soundsrc/process.js --docs` (only with the downloads), `tools/soundsrc/loudness.js --apply`.
+2. `-Textures`: `tools/texgen/gen.js`, `tools/texgen-misc.js`, `texgen/ammo-types.js` (recoloured ammo tips, hulls and worn cases; reads texgen-misc's base textures), `texgen/gen-killmarker.js`, `texgen/rust.js`, `texgen/camo.js`, `texgen/arms.js`, `tools/shapepreview/fxgen.js`, `tools/gore/gen-decals.js`, `gen-flecks.js`.
+3. `-Sounds`: `tools/gore/gen-sounds.js`, `tools/ballistics/gen-sounds.js` (bullet crack, whiz, ricochet), `tools/soundsrc/process.js --docs` (only with the downloads), `tools/soundsrc/loudness.js --apply`. Every sound encoder runs ffmpeg with `+bitexact`, so a re-run without recipe changes leaves the oggs byte-identical; the two synthesizers delete their stale copies in `tools/soundsrc/loudness-orig/` so the loudness pass picks up the new masters.
 4. Always: `gen-feedback.js`, `tools/gore/gen-targets.js`, `gen-partmaps.js`, `tools/tppose/gen-tppose.js --write`, `tools/shapepreview/derive-transforms.js --write`, `derive-anchors.js --write`, `ballistics-data.js`, `gen.js`, `gen-rusted.js`, `gen-showcase.js --merge-lang`, `gen-guide.js` (second pass, now with the rusted items), `merge-lang.js`.
 5. Validators: `tools/merge/validate-json.js`, `validate-refs.js` (with the z-fight check and `validate-shape-textures.js`), `validate-completeness.js`, `tools/lang/lang-coverage.js`, `check-guide-links.js`, `tools/datagen/test-ballistics.js`, `tools/soundsrc/loudness.js --check`.
 6. `dotnet test tests/ModernArsenal.Tests`, `build.ps1`, `tools/merge/boot-test.ps1 -FailOnError`, then the zip path, size and changelog excerpt.
 
-Not in the pipeline (run by hand when their input changes): `tools/texgen/ammo-types.js` (recoloured ammo tips, hulls and worn cases), `tools/texgen/gen-killmarker.js` (kill marker), `tools/ballistics/gen-sounds.js` (bullet crack, whiz, ricochet sounds), `tools/soundgen/gen.js` (now only the tinnitus sound), `tools/docs/gen-readme-tables.js`.
+Not in the pipeline (run by hand when their input changes): `tools/soundgen/gen.js` (now only the tinnitus sound), `tools/docs/gen-readme-tables.js`.
 
 Checks in detail:
 - `node tools/merge/validate-json.js`: JSON parse + recipe grid checks.

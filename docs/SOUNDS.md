@@ -1,6 +1,6 @@
 # Modern Arsenal Sounds
 
-The weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12 as built by process.js; then `tools/soundsrc/loudness.js --apply` sets each class to its loudness target (gain plus limiter; see the section below). Full attribution and per-file edits: `ModernArsenal/CREDITS-SOUNDS.md`.
+The weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY) produced by `tools/soundsrc/process.js` from the sources in `tools/soundsrc/sources.js` (download with `tools/soundsrc/fetch.sh`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12 as built by process.js; then `tools/soundsrc/loudness.js --apply` sets each class to its loudness target (gain plus limiter; see the Loudness section). Full attribution and per-file edits: `ModernArsenal/CREDITS-SOUNDS.md`.
 
 The synthesized sounds are listed in the sections after the source packs (gore, bullet flight) and in `CREDITS-SOUNDS.md`; `tools/soundgen/gen-feedback.js` makes the headshot and kill-confirm tones, and `tools/soundgen/gen.js` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless `--overwrite-sourced` is passed.
 
@@ -99,17 +99,15 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/hitmarker` | Hit tick (quiet) | 0.05 | P21 click1.wav (OwlishMedia, CC0 1.0) |
 | `modernarsenal:sounds/weapon/headshot` | Headshot ding (client option) | 0.32 | synthesized, `tools/soundgen/gen-feedback.js` |
 | `modernarsenal:sounds/weapon/killconfirm` | Kill confirm (client option) | 0.22 | synthesized, `tools/soundgen/gen-feedback.js` |
-| `modernarsenal:sounds/weapon/impact-flesh1` | Flesh impact | 0.27 | P23 Face Punch, Body Impact, 4x (Kinoton, CC0 1.0) |
-| `modernarsenal:sounds/weapon/impact-flesh2` | Flesh impact | 0.24 | P23 Face Punch, Body Impact, 4x (Kinoton, CC0 1.0) |
-| `modernarsenal:sounds/explosive/explosion1` | Explosion | 3.30 | P24 Grenade Explosion SFX (medium-sized, meaty, realistic) (unfa, CC0 1.0) + P25 Chunky Explosion (Joth, CC0 1.0) |
-| `modernarsenal:sounds/explosive/explosion2` | Explosion | 3.30 | P26 Explosion (FlashTrauma, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) |
-| `modernarsenal:sounds/explosive/explosion3` | Explosion | 3.30 | P25 Chunky Explosion (Joth, CC0 1.0) + P27 boom8.wav (dklon, CC BY 3.0) + P24 Grenade Explosion SFX (medium-sized, meaty, realistic) (unfa, CC0 1.0) |
+| `modernarsenal:sounds/explosive/explosion1` | Explosion | 3.30 | P23 Grenade Explosion SFX (medium-sized, meaty, realistic) (unfa, CC0 1.0) + P24 Chunky Explosion (Joth, CC0 1.0) |
+| `modernarsenal:sounds/explosive/explosion2` | Explosion | 3.30 | P25 Explosion (FlashTrauma, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) |
+| `modernarsenal:sounds/explosive/explosion3` | Explosion | 3.30 | P24 Chunky Explosion (Joth, CC0 1.0) + P26 boom8.wav (dklon, CC BY 3.0) + P23 Grenade Explosion SFX (medium-sized, meaty, realistic) (unfa, CC0 1.0) |
 | `modernarsenal:sounds/explosive/flashbang` | Flashbang bang | 0.70 | P3 bang_05.ogg (rubberduck, CC0 1.0) + P3 bang_10.ogg (rubberduck, CC0 1.0) |
-| `modernarsenal:sounds/explosive/pin` | Grenade pin pull | 0.26 | P28 Grenade pin pull.flac (CGEffex, CC BY 4.0) |
+| `modernarsenal:sounds/explosive/pin` | Grenade pin pull | 0.26 | P27 Grenade pin pull.flac (CGEffex, CC BY 4.0) |
 | `modernarsenal:sounds/explosive/bounce1` | Grenade bounce | 0.30 | P13 metal_hit_03.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/explosive/bounce2` | Grenade bounce | 0.30 | P13 metal_hit_04.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/explosive/grenade-throw` | Grenade throw whoosh | 0.29 | P5 swish-9.wav (artisticdude, CC0 1.0) + P5 swish-7.wav (artisticdude, CC0 1.0) |
-| `modernarsenal:sounds/explosive/rocket-loop` | Seamless looping rocket hiss | 2.70 | P29 Rocket Flight Loop (qubodup, CC0 1.0) |
+| `modernarsenal:sounds/explosive/rocket-loop` | Seamless looping rocket hiss | 2.70 | P28 Rocket Flight Loop (qubodup, CC0 1.0) |
 | `modernarsenal:sounds/block/bench-attach` | Gunsmith: attach part | 0.24 | P13 metal_hit_02.ogg (rubberduck, CC0 1.0) + P21 click12.wav (OwlishMedia, CC0 1.0) |
 | `modernarsenal:sounds/block/bench-repair` | Gunsmith: repair | 0.93 | P13 hammer_01.ogg (rubberduck, CC0 1.0) + P13 hammer_03.ogg (rubberduck, CC0 1.0) + P13 metal_spring_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/explosive/tinnitus` | Ringing after flashbang/blast (quiet, -12 dB) | 3.20 | synthesized (tools/soundgen/gen.js) |
@@ -140,17 +138,16 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | P20 | Gun Reload Sound Effects | BMacZero | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/content/gun-reload-sound-effects |
 | P21 | 87 Clickety Clips | OwlishMedia | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/node/86927 |
 | P22 | Foley_Ammo_Bullet_Shell_Concrete_Drop_Sequence_Mono.wav | Nox_Sound | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/Nox_Sound/sounds/490309/ |
-| P23 | Face Punch, Body Impact, 4x | Kinoton | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/Kinoton/sounds/503277/ |
-| P24 | Grenade Explosion SFX (medium-sized, meaty, realistic) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/unfa/sounds/609587/ |
-| P25 | Chunky Explosion | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/content/chunky-explosion |
-| P26 | Explosion | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/FlashTrauma/sounds/398283/ |
-| P27 | Boom Pack 1 | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://opengameart.org/content/boom-pack-1 |
-| P28 | Grenade pin pull.flac | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/CGEffex/sounds/93837/ |
-| P29 | Rocket Flight Loop | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/qubodup/sounds/171106/ |
+| P23 | Grenade Explosion SFX (medium-sized, meaty, realistic) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/unfa/sounds/609587/ |
+| P24 | Chunky Explosion | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/content/chunky-explosion |
+| P25 | Explosion | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/FlashTrauma/sounds/398283/ |
+| P26 | Boom Pack 1 | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://opengameart.org/content/boom-pack-1 |
+| P27 | Grenade pin pull.flac | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/CGEffex/sounds/93837/ |
+| P28 | Rocket Flight Loop | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/qubodup/sounds/171106/ |
 
 ## Gore sounds (`sounds/gore/`)
 
-Synthesized by `tools/gore/gen-sounds.js` (no third-party material; they replaced the sourced `weapon/impact-flesh*`, which are no longer played). Numbered variants, referenced without the number (`SoundUtil`): `flesh-hit` (4), `flesh-heavy` (3), `headshot-burst` (2), `sever` (2), `gib-splat` (3), `gib-land` (3), `ichor-hit` (3), `metal-hit` (3), `wood-hit` (3), `wood-splinter` (2), `steel-ding` (3, inharmonic plate modes), `steel-topple` (2), `gel-burst` (2), `melon-burst` (2), `drip` (3). Replace any file in place with a real recording if wanted.
+Synthesized by `tools/gore/gen-sounds.js` (no third-party material; they replaced the earlier sourced flesh-impact sounds, now removed). Numbered variants, referenced without the number (`SoundUtil`): `flesh-hit` (4), `flesh-heavy` (3), `headshot-burst` (2), `sever` (2), `gib-splat` (3), `gib-land` (3), `ichor-hit` (3), `metal-hit` (3), `wood-hit` (3), `steel-ding` (3, inharmonic plate modes), `steel-topple` (2), `gel-burst` (2), `melon-burst` (2), `drip` (3). Replace any file in place with a real recording if wanted.
 
 ## Bullet flight sounds (`sounds/weapon/`)
 

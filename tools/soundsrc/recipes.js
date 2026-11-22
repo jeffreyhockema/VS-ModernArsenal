@@ -124,8 +124,6 @@ def('weapon/casing1', [{ s: 'fs:490309', t: 0.2, d: 0.4, hp: 600 }], { peak: -9,
 def('weapon/casing2', [{ s: 'fs:490309', t: 1.77, d: 0.4, hp: 600, r: 1.05 }], { peak: -9, thr: 0.03, max: 0.4, fade: 0.12 });
 def('weapon/casing3', [{ s: 'fs:490309', t: 5.94, d: 0.45, hp: 600, r: 0.95 }], { peak: -9, thr: 0.03, max: 0.45, fade: 0.12 });
 def('weapon/hitmarker', [{ s: click(1), t: 0.01, d: 0.06, hp: 2500 }], { peak: -8, thr: 0.03, max: 0.06, fade: 0.02 });
-def('weapon/impact-flesh1', [{ s: 'fs:503277', t: 3.45, d: 0.3, lp: 2500 }], { peak: -6, max: 0.3, fade: 0.1 });
-def('weapon/impact-flesh2', [{ s: 'fs:503277', t: 5.04, d: 0.3, lp: 2500, r: 0.95 }], { peak: -6, max: 0.3, fade: 0.1 });
 
 // ---------------- explosives ----------------
 const EXP = { peak: -1, sat: 1.3, fade: 1.2 };

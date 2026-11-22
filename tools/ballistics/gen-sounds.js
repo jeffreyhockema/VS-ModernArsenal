@@ -4,13 +4,14 @@
 //   sounds/weapon/bullet-whiz1..2   subsonic near miss: a quick Doppler-falling hiss
 //   sounds/weapon/ricochet1..3      ricochet: impact tick plus the falling, wobbling whine of a tumbling bullet
 // Pure Node + ffmpeg (libvorbis). Deterministic. Usage: node tools/ballistics/gen-sounds.js [name-filter]
-// Then run the loudness pass for these files: node tools/soundsrc/loudness.js --apply --filter bullet- (and --filter ricochet).
+// Then run the loudness pass: node tools/soundsrc/loudness.js --apply (this script removes the stale masters from loudness-orig/).
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 
 const SR = 44100;
 const OUT = path.resolve(__dirname, '../../ModernArsenal/assets/modernarsenal/sounds/weapon');
+const ORIG = path.resolve(__dirname, '../soundsrc/loudness-orig/weapon');   // loudness.js keeps the pre-loudness masters here
 
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const buf = (sec) => new Float32Array(Math.round(sec * SR));
@@ -107,7 +108,8 @@ for (const [name, fn] of Object.entries(J)) {
   if (filter && !name.includes(filter)) continue;
   const wp = path.join(TMP, name + '.wav');
   fs.writeFileSync(wp, wav(fn()));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5', path.join(OUT, name + '.ogg')]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', '44100', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', path.join(OUT, name + '.ogg')]);
+  fs.rmSync(path.join(ORIG, name + '.ogg'), { force: true });   // stale loudness master: the next loudness --apply snapshots the new file
   n++;
 }
 fs.rmSync(TMP, { recursive: true, force: true });

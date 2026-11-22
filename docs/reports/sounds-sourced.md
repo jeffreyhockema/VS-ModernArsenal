@@ -1,6 +1,6 @@
 # Sound sourcing report
 
-Real recordings replace the synthesized placeholders. 98 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
+Real recordings replace the synthesized placeholders. 96 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
 
 ## Sources used
 
@@ -28,13 +28,12 @@ Real recordings replace the synthesized placeholders. 98 files are sourced, 1 (`
 | P20 | [Gun Reload Sound Effects](https://opengameart.org/content/gun-reload-sound-effects) | BMacZero | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
 | P21 | [87 Clickety Clips](https://opengameart.org/node/86927) | OwlishMedia | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 3 |
 | P22 | [Foley_Ammo_Bullet_Shell_Concrete_Drop_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/490309/) | Nox_Sound | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 3 |
-| P23 | [Face Punch, Body Impact, 4x](https://freesound.org/people/Kinoton/sounds/503277/) | Kinoton | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
-| P24 | [Grenade Explosion SFX (medium-sized, meaty, realistic)](https://freesound.org/people/unfa/sounds/609587/) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
-| P25 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
-| P26 | [Explosion](https://freesound.org/people/FlashTrauma/sounds/398283/) | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
-| P27 | [Boom Pack 1](https://opengameart.org/content/boom-pack-1) | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 1 |
-| P28 | [Grenade pin pull.flac](https://freesound.org/people/CGEffex/sounds/93837/) | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 1 |
-| P29 | [Rocket Flight Loop](https://freesound.org/people/qubodup/sounds/171106/) | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| P23 | [Grenade Explosion SFX (medium-sized, meaty, realistic)](https://freesound.org/people/unfa/sounds/609587/) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
+| P24 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
+| P25 | [Explosion](https://freesound.org/people/FlashTrauma/sounds/398283/) | FlashTrauma | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| P26 | [Boom Pack 1](https://opengameart.org/content/boom-pack-1) | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 1 |
+| P27 | [Grenade pin pull.flac](https://freesound.org/people/CGEffex/sounds/93837/) | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 1 |
+| P28 | [Rocket Flight Loop](https://freesound.org/people/qubodup/sounds/171106/) | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
 
 ## License caveats
 

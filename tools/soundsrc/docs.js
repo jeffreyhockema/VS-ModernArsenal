@@ -4,6 +4,7 @@
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '../..');
+const ORIG = path.join(__dirname, 'loudness-orig');   // pre-loudness masters (see loudness.js)
 
 const PURPOSE = [
   [/-fire\d$/, 'Gunshot'], [/^weapon\/suppressed/, 'Suppressed shot'], [/dryfire/, 'Empty-chamber click'],
@@ -14,7 +15,7 @@ const PURPOSE = [
   [/lmg-lid-open/, 'LMG feed cover open'], [/lmg-lid-close/, 'LMG feed cover close'], [/lmg-belt/, 'LMG belt placement'],
   [/rpg-load/, 'RPG rocket load'], [/shell-insert/, 'Shotgun shell insert'], [/firemode/, 'Fire-mode switch'],
   [/weapon\/jam/, 'Jam'], [/unjam/, 'Clear jam'], [/casing/, 'Brass casing'], [/hitmarker/, 'Hit tick (quiet)'],
-  [/impact-flesh/, 'Flesh impact'], [/explosion/, 'Explosion'], [/flashbang/, 'Flashbang bang'], [/tinnitus/, 'Ringing after flashbang/blast (quiet, -12 dB)'],
+  [/explosion/, 'Explosion'], [/flashbang/, 'Flashbang bang'], [/tinnitus/, 'Ringing after flashbang/blast (quiet, -12 dB)'],
   [/rocket-loop/, 'Seamless looping rocket hiss'], [/pin/, 'Grenade pin pull'], [/bounce/, 'Grenade bounce'], [/grenade-throw/, 'Grenade throw whoosh'],
   [/bench-attach/, 'Gunsmith: attach part'], [/bench-repair/, 'Gunsmith: repair'],
 ];
@@ -49,13 +50,13 @@ function write(R, S, LIC, OUT) {
   const rows = R.map(rc => {
     const used = []; const seen = new Set();
     rc.layers.forEach(l => { const p = packOf(l.s); const f = S[l.s].title.includes(', "') ? S[l.s].title.split(', "')[1].replace(/"?( \(real.*\))?$/, '').replace(/"$/, '') : S[l.s].title.replace(/"/g, ''); const k = p.n + f; if (!seen.has(k)) { seen.add(k); used.push({ p, f }); } });
-    return { rc, used, m: modText(rc), d: dur(path.join(OUT, rc.out + '.ogg')) };
+    return { rc, used, m: modText(rc), d: dur(fs.existsSync(path.join(ORIG, rc.out + '.ogg')) ? path.join(ORIG, rc.out + '.ogg') : path.join(OUT, rc.out + '.ogg')) };
   });
   const link = k => `[${LIC[k].name}](${LIC[k].url})`;
   const plist = [...packs.values()].sort((a, b) => a.n - b.n);
 
   // ---------- CREDITS.md ----------
-  let c = `# Sound credits\n\nThe weapon, handling and explosion sounds are edited versions of real recordings from openly licensed libraries. The synthesized sounds (tinnitus, the headshot and kill-confirm tones, the gore sounds and the bullet flight sounds) contain no third-party material and are listed at the end. Modifications are listed per file below. Edits: trimmed, mono 44.1 kHz, filtered/pitched/layered as noted, normalized, converted to Ogg Vorbis.\n\nLicenses: CC0 1.0 (public domain, no attribution required but given here), CC BY 3.0 and CC BY 4.0 (attribution required; this file provides it; the mod's sounds are adapted from the originals, changes are marked per file).\n\n## Sources\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
+  let c = `# Sound credits\n\nThe weapon, handling and explosion sounds are edited versions of real recordings from openly licensed libraries. The synthesized sounds (tinnitus, the headshot and kill-confirm tones, the gore sounds and the bullet flight sounds) contain no third-party material and are listed at the end. Modifications are listed per file below. Edits: trimmed, mono 44.1 kHz, filtered/pitched/layered as noted, normalized, loudness-matched per class (gain only), converted to Ogg Vorbis.\n\nLicenses: CC0 1.0 (public domain, no attribution required but given here), CC BY 3.0 and CC BY 4.0 (attribution required; this file provides it; the mod's sounds are adapted from the originals, changes are marked per file).\n\n## Sources\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
   for (const p of plist) c += `| P${p.n} | ${p.title} | ${p.author} | ${link(p.lic)} | ${p.url} |\n`;
   c += `\nFreesound items were taken from the public HQ preview files; OpenGameArt items from the original downloads.\n\n## Files\n\nFormat: file, sources used (pack ref, file name, author, license), modifications (clip start+length in the source, pitch, filters, gain, placement), then the common processing.\n\n`;
   for (const r of rows) {
@@ -67,7 +68,7 @@ function write(R, S, LIC, OUT) {
   // NOT inside assets/.../sounds/: VS's sound loader decodes EVERY asset under sounds/ as Ogg, and a .md there
   // crashes the async LoadSounds thread (csogg.Page.serialno NRE) so later sounds never load. Ship it at the mod root.
   const extraPath = path.join(__dirname, 'credits-extra.md');
-  if (fs.existsSync(extraPath)) c += '\n' + fs.readFileSync(extraPath, 'utf8').replace(/^<!--[\s\S]*?-->\s*/, '');
+  if (fs.existsSync(extraPath)) c += '\n' + fs.readFileSync(extraPath, 'utf8').replace(/^\uFEFF?<!--[\s\S]*?-->\s*/, '');
   fs.writeFileSync(path.join(ROOT, 'ModernArsenal', 'CREDITS-SOUNDS.md'), c);
 
   // ---------- README section ----------
@@ -80,14 +81,18 @@ function write(R, S, LIC, OUT) {
   let readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   const A = '<!-- SOUND-CREDITS-START -->', B = '<!-- SOUND-CREDITS-END -->';
   const block = `${A}\n${rd}${B}\n`;
-  if (readme.includes(A)) readme = readme.replace(new RegExp(A + '[\\s\\S]*' + B + '\\n?'), block);
+  if (readme.includes(A)) readme = readme.replace(new RegExp(A + '[\\s\\S]*' + B + '(\\r?\\n)?'), block);
   else readme = readme.replace(/\s*$/, '\n\n') + block;
   fs.writeFileSync(path.join(ROOT, 'README.md'), readme);
 
   // ---------- docs/SOUNDS.md ----------
   let t = `# Modern Arsenal Sounds\n\nThe weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY) produced by \`tools/soundsrc/process.js\` from the sources in \`tools/soundsrc/sources.js\` (download with \`tools/soundsrc/fetch.sh\`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12 as built by process.js; then \`tools/soundsrc/loudness.js --apply\` sets each class to its loudness target (gain plus limiter; see the Loudness section). Full attribution and per-file edits: \`ModernArsenal/CREDITS-SOUNDS.md\`.\n\nThe synthesized sounds are listed in the sections after the source packs (gore, bullet flight) and in \`CREDITS-SOUNDS.md\`; \`tools/soundgen/gen-feedback.js\` makes the headshot and kill-confirm tones, and \`tools/soundgen/gen.js\` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless \`--overwrite-sourced\` is passed.\n\n## Loudness\nPer-class targets (max momentary LUFS of one shot, mono) live in \`tools/soundsrc/loudness.js\`: pistol < SMG < rifle < shotgun < sniper < Barrett < RPG < explosion, suppressed shots 12 LU below their unsuppressed class, handling -30, UI -31. Run \`node tools/soundsrc/loudness.js --apply\` after process.js (delete \`tools/soundsrc/loudness-orig/\` first if process.js rebuilt the files), \`--check\` to verify (release.ps1 does), \`--restore\` to undo. Before/after table: docs/reports/ws-c.md.\n\n## Replacing a sound\nEdit its recipe in \`tools/soundsrc/recipes.js\` (source file, start time, pitch, filters) and rerun \`node tools/soundsrc/process.js <name-filter> --docs\`; or drop a mono Ogg Vorbis file with the same name over it and add the credit by hand. Keep numbered variants (\`-fire1..3\`). \`rocket-loop\` must loop seamlessly.\n\n| Asset location | Purpose | Duration (s) | Source |\n|---|---|---|---|\n`;
   const srcShort = r => r.used.map(u => `P${u.p.n} ${u.f} (${u.p.author.split(' (')[0].split(',')[0]}${u.p.author.includes(',') && u.p.n && u.p.title.startsWith('The Free') ? ' et al.' : ''}, ${LIC[u.p.lic].name})`).join(' + ');
-  for (const r of rows) t += `| \`modernarsenal:sounds/${r.rc.out}\` | ${purpose(r.rc.out)} | ${r.d.toFixed(2)} | ${srcShort(r)} |\n`;
+  for (const r of rows) {
+    t += `| \`modernarsenal:sounds/${r.rc.out}\` | ${purpose(r.rc.out)} | ${r.d.toFixed(2)} | ${srcShort(r)} |\n`;
+    if (r.rc.out === 'weapon/hitmarker') t += '| `modernarsenal:sounds/weapon/headshot` | Headshot ding (client option) | 0.32 | synthesized, `tools/soundgen/gen-feedback.js` |\n' +
+      '| `modernarsenal:sounds/weapon/killconfirm` | Kill confirm (client option) | 0.22 | synthesized, `tools/soundgen/gen-feedback.js` |\n';
+  }
   t += `| \`modernarsenal:sounds/explosive/tinnitus\` | ${purpose('tinnitus')} | 3.20 | synthesized (tools/soundgen/gen.js) |\n\n## Source packs\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
   for (const p of plist) t += `| P${p.n} | ${p.title} | ${p.author} | ${link(p.lic)} | ${p.url} |\n`;
   // keep the hand-written sections after the source packs (synthesized gore and bullet flight sounds)

@@ -80,7 +80,7 @@ function main() {
     const wav = path.join(TMP, 'o.wav'), out = path.join(OUT, rc.out + '.ogg');
     writeWav(wav, render(rc));
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-ac', '1', '-ar', String(SR), '-c:a', 'libvorbis', '-q:a', '5', out]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-ac', '1', '-ar', String(SR), '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', out]);
     n++; console.log('built', rc.out);
   }
   console.log(n + ' files');

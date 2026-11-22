@@ -32,6 +32,7 @@ The screenshots many reports mention were removed from the repository in the 0.5
 | [viewmodel.md](viewmodel.md) | The custom first-person view model (CoD-style): renderer, config, clips, `.mavm`. |
 | [testmenu.md](testmenu.md) | Test menu (F8), target dummy, creature spawner and modes. |
 | [feature-ideas.md](feature-ideas.md) | Research of player wishes and competing mods; feature opportunities (brainstorm, not a plan of record). |
+| [community-research.md](community-research.md) | 2026-11-22 community research (17 forum threads, 16 gun/explosive mod pages): requests vs what we have, ranked gaps. |
 | [feature-ammo.md](feature-ammo.md) | Special ammo types and armour penetration. The damage model is **superseded** by the energy model of [v05-ballistics.md](v05-ballistics.md) and the real loads of [v05-ammo.md](v05-ammo.md). |
 | [feature-feedback.md](feature-feedback.md) | Client settings (`.maconfig`, ConfigLib) and hit feedback. |
 | [feature-rusted.md](feature-rusted.md) | Rusted guns in ruins and restoration at the bench. |
