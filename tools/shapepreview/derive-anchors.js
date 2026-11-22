@@ -134,7 +134,7 @@ function derive(id) {
   if (sp.gripL) out.gripL = solve(sp.gripL, E);
   if (sp.support) { // pistol support hand: left palm on the left side of the grip, below the right thumb, fingers over the right fingers
     out.gripL = solve({ hand: 'L', elems: [sp.support], frame: 'elem', at: [0.62, 0.38, 0.5], y: [0, -0.3, -0.95], x: [1, -0.5, 0], r: undefined, palm: 2.55, pose: 'support' }, E);
-    const g = elemFrame(E[sp.support]); out.gripL.pos = add(out.gripL.pos, mul(g.dir([0, 0, -1]), 0.55)).map(r3); // over the right fingertips
+    const g = elemFrame(E[sp.support]); out.gripL.pos = add(out.gripL.pos, mul(g.dir([0, 0, -1]), -0.3)).map(r3); // over the right fingertips
   }
   if (sp.magwell) out.magwell = solve(S.magL(sp.magwell, { at: [0.5, 0.25, 0.5], part: undefined, pose: 'grip' }), E);
   if (sp.mag) out.mag = solve(sp.mag, E);
