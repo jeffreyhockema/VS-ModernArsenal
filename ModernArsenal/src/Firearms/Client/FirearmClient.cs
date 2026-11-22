@@ -713,7 +713,7 @@ namespace ModernArsenal.Firearms.Client
                     Vec3d eye2 = e2.Pos.XYZ.Add(e2.LocalEyePos);
                     bool fp2 = capi.World.Player.CameraMode == EnumCameraMode.FirstPerson;
                     Fx.Casing(GunPointWorld(m, eye2, e2.Pos.Pitch, e2.Pos.Yaw, m.Eject, fp2), e2.Pos.Yaw, p);
-                }), (int)(CycleSoundDelay * 1000));
+                }), (int)((props.IsBolt ? props.CycleTime * GunTiming.BoltCasingAt : CycleSoundDelay) * 1000));
             }
             else
             {
