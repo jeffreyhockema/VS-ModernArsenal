@@ -1,5 +1,7 @@
 # v0.5 gunparts
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Area: gun components in the test menu, blue/pink faces on part models, grip redesign.
 
 ## Root cause of the blue/pink faces

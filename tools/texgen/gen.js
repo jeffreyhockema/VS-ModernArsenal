@@ -3,7 +3,7 @@
 // Modern Arsenal procedural texture generator (pure Node, no dependencies).
 // Usage: node tools/texgen/gen.js
 // Writes every texture listed in docs/DESIGN.md section 7 plus a contact sheet
-// for the material palette (tools/texgen/contact-sheet.png).
+// for the material palette (tools/texgen/out/contact-sheet.png, git-ignored).
 
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +12,7 @@ const zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..', '..');
 const TEX = path.join(ROOT, 'ModernArsenal', 'assets', 'modernarsenal', 'textures');
 const ICON = path.join(ROOT, 'ModernArsenal', 'modicon.png');
-const SHEET = path.join(__dirname, 'contact-sheet.png');
+const SHEET = path.join(__dirname, 'out', 'contact-sheet.png');
 
 // ---------------------------------------------------------------- PNG encoding
 const CRC_TABLE = new Uint32Array(256);

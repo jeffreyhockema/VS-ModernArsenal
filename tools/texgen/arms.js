@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // First-person arms textures (CoD-style tactical gloves + outfit-tinted sleeves). Pure Node, deterministic.
-// Usage: node tools/texgen/arms.js   -> ModernArsenal/assets/modernarsenal/textures/entity/fparms/*.png (+ tools/texgen/arms-sheet.png)
+// Usage: node tools/texgen/arms.js   -> ModernArsenal/assets/modernarsenal/textures/entity/fparms/*.png (+ tools/texgen/out/arms-sheet.png, git-ignored)
 // All textures are 128 px for a 32-unit UV space (shapes/entity/fparms.json: textureWidth/Height 32), i.e. 4 px per shape unit.
 // Tinted materials (sleeve, sleevecuff, skin) are painted in light neutral greys: the view-model renderer multiplies them with
 // the outfit colour (sampled from the worn upper-body clothing) or the character's skin colour through vertex colours.
@@ -136,7 +136,8 @@ if (require.main === module) {
       sheet[o] = clamp(c[0]); sheet[o + 1] = clamp(c[1]); sheet[o + 2] = clamp(c[2]); sheet[o + 3] = 255;
     }
   });
-  fs.writeFileSync(path.join(__dirname, 'arms-sheet.png'), encodePng(N * names.length, N, sheet));
+  fs.mkdirSync(path.join(__dirname, 'out'), { recursive: true });
+  fs.writeFileSync(path.join(__dirname, 'out', 'arms-sheet.png'), encodePng(N * names.length, N, sheet));
   console.log('wrote', names.length, 'textures to', OUT);
 }
 module.exports = { TEX };

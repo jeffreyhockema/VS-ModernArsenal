@@ -95,9 +95,6 @@ namespace ModernArsenal.Shared
             stack?.Attributes?.SetInt(ArsenalAttr.Mode, value);
         }
 
-        /// <summary>Current fire mode name ("auto" | "burst" | "semi").</summary>
-        public static string GetMode(ItemStack stack, FirearmProps props) => props.ModeAt(GetModeIndex(stack));
-
         public static bool IsJammed(ItemStack stack) => stack?.Attributes?.GetBool(ArsenalAttr.Jammed, false) ?? false;
 
         public static void SetJammed(ItemStack stack, bool jammed)

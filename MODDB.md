@@ -4,13 +4,13 @@
 
 > **Early pre-release 0.500.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, multiplayer has had little testing, and the translations are machine-drafted.
 
-The ModDB page is generated from [tools/moddb/gen-description.js](tools/moddb/gen-description.js) into [docs/moddb-description.html](docs/moddb-description.html). This file is a short summary for GitHub readers; the full player guide is the [README](README.md).
+The ModDB page itself is [docs/moddb-description.html](docs/moddb-description.html). This file is a short summary for GitHub readers; the full player guide is the [README](README.md).
 
 Fourteen modern firearms, grenades and a rocket launcher for Vintage Story 1.22.7, forged from the iron, steel, brass and blasting powder you already know. Every round is a real round: real bullet weights, muzzle velocities, drop and drag at 1 block = 1 m, and spent brass you can reload by hand. A late-game tool you build, feed and maintain.
 
 **Required on the server and on every client** (the same version for everyone). No other mods required.
 
-![M4A1 in first person, gloved arms](docs/screens/release/01-m4a1-hip.jpg)
+![M4A1 in first person, gloved arms](docs/moddb/img/01-first-person.jpg)
 
 ## What is in it
 
@@ -28,7 +28,7 @@ Fourteen modern firearms, grenades and a rocket launcher for Vintage Story 1.22.
 - **Optional gore**: wounds, blood, bullet holes, heads that burst under heavy calibers, rarer limbs, harvestable gibs; creatures only. Per-player and per-server levels.
 - **Test menu (F8)** for testers, on by default in this pre-release.
 
-![Gunsmith Bench](docs/screens/release/11-gunsmith-bench.jpg)
+![Gunsmith Bench](docs/moddb/img/08-gunsmith-bench.jpg)
 
 ## Getting started
 

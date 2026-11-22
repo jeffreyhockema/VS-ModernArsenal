@@ -1,0 +1,80 @@
+# Development reports
+
+These are the working reports of the workstreams that built Modern Arsenal, kept as the record of why things are the way they are. They describe the code **at the time they were written**: where a report and the code disagree, the code wins, and later reports override earlier ones. Current documentation: [DEVELOPMENT.md](../DEVELOPMENT.md) (build, pipeline, tools), [DESIGN.md](../DESIGN.md) (spec and current design notes), [GORE_ARCHITECTURE.md](../GORE_ARCHITECTURE.md), [API_NOTES.md](../API_NOTES.md).
+
+The screenshots many reports mention were removed from the repository in the 0.500 cleanup; they remain in the git history. Mentions of `docs/reference/` point at a local, git-ignored folder of decompiled game sources that is never published.
+
+**Superseded** marks a report whose subject was later replaced; it is kept for history.
+
+## 0.1: first build (multi-agent)
+
+| Report | Covers |
+|---|---|
+| [scaffold.md](scaffold.md) | Project scaffold, API research (API_NOTES.md), module wiring and shared contracts. |
+| [core.md](core.md) | Firearms core: items, fire / reload / jam logic, packets, hitscan shot resolution, HUD. The hitscan shot model is **superseded** as the default by [v05-ballistics.md](v05-ballistics.md). |
+| [data.md](data.md) | First data generator (`gen.js`): items, recipes, lang, validation. |
+| [explosives.md](explosives.md) | Grenades, flashbang, RPG rocket entity and explosions. |
+| [gunsmith.md](gunsmith.md) | Gunsmith Bench, attachments, gun kit, attachment rendering. |
+| [models-a.md](models-a.md), [models-b.md](models-b.md) | First gun models (pistols, SMGs, rifles; shotguns, snipers, LMG, RPG). Geometry **superseded** by the proportion pass and later art passes. |
+| [models-c.md](models-c.md) | Misc shapes and their transforms. **Superseded**: the transform script it cites was retired for `derive-transforms.js` ([transforms-fix.md](transforms-fix.md)). |
+| [textures.md](textures.md) | First procedural textures (`texgen/gen.js`). |
+| [sounds.md](sounds.md) | First synthesized sounds. **Superseded** by [sounds-sourced.md](sounds-sourced.md) (real recordings). |
+| [integration.md](integration.md) | First integration: build, boot test, cross-module fixes. |
+
+## 0.1 to 0.2: reviews, fixes and features
+
+| Report | Covers |
+|---|---|
+| [review.md](review.md) | First code review of `src/` (findings by severity). |
+| [review2-firearms.md](review2-firearms.md), [review2-data.md](review2-data.md), [review2-other.md](review2-other.md) | Second review: firearms code; data, balance, text and release readiness; explosives, gunsmith, debug and entry point. |
+| [data-fixes.md](data-fixes.md) | Implementation of review2-data (0.2.0): balance and data changes, storage transform checklist. |
+| [transforms-fix.md](transforms-fix.md) | Item transforms derived from the VS render math (`vsemu.js`, `derive-transforms.js`) after the first in-game test. |
+| [viewmodel.md](viewmodel.md) | The custom first-person view model (CoD-style): renderer, config, clips, `.mavm`. |
+| [testmenu.md](testmenu.md) | Test menu (F8), target dummy, creature spawner and modes. |
+| [feature-ideas.md](feature-ideas.md) | Research of player wishes and competing mods; feature opportunities (brainstorm, not a plan of record). |
+| [feature-ammo.md](feature-ammo.md) | Special ammo types and armour penetration. The damage model is **superseded** by the energy model of [v05-ballistics.md](v05-ballistics.md) and the real loads of [v05-ammo.md](v05-ammo.md). |
+| [feature-feedback.md](feature-feedback.md) | Client settings (`.maconfig`, ConfigLib) and hit feedback. |
+| [feature-rusted.md](feature-rusted.md) | Rusted guns in ruins and restoration at the bench. |
+| [feature-showcase.md](feature-showcase.md) | Camo finishes and the gun rack. |
+| [sounds-sourced.md](sounds-sourced.md) | Real CC0 / CC BY recordings replace the synthesized sounds. |
+
+## 0.2 to 0.3: premium pass, art, gore, poses
+
+| Report | Covers |
+|---|---|
+| [premium-audit.md](premium-audit.md) | Product-quality audit and plan (workstreams A to D). |
+| [ws-a.md](ws-a.md), [ws-b.md](ws-b.md), [ws-c.md](ws-c.md), [ws-d.md](ws-d.md) | The four workstreams of that plan: docs, handbook and lang merge; player and admin UX; quality infrastructure (release pipeline, tests, loudness, compatibility); client comfort options. |
+| [proportions-a.md](proportions-a.md), [proportions-b.md](proportions-b.md) | Proportion audit of the gun models against real dimensions (staged then merged; the staging tools were removed in the 0.500 cleanup). |
+| [visual-loop.md](visual-loop.md) | Visual polish loop with in-game screenshots (AutoShot harness introduced). |
+| [art-triage.md](art-triage.md) | Every visual asset ranked, with fix lists (input to the art batches). |
+| [fp-arms.md](fp-arms.md) | First-person gloved arms, IK rig, hand anchors, choreography. |
+| [tp-pose.md](tp-pose.md) | Third-person two-handed gun poses. |
+| [gore-w1.md](gore-w1.md), [gore-w2.md](gore-w2.md), [gore-w3.md](gore-w3.md), [gore-w4.md](gore-w4.md) | Gore workstreams: FX pipeline and AutoShot extensions; decal system; body damage, severing and gibs; targets and shared assets. Design: [GORE_ARCHITECTURE.md](../GORE_ARCHITECTURE.md). |
+| [qa-final.md](qa-final.md) | Final in-game QA round before 0.3.0. |
+| [leftovers.md](leftovers.md) | Remaining fixes before 0.3.0. |
+
+## 0.4
+
+| Report | Covers |
+|---|---|
+| [v04-destruction.md](v04-destruction.md) | Material-based block destruction by explosions. |
+| [v04-gore.md](v04-gore.md) | Reliable wound marks; head bursts instead of flying heads. Hit placement partly **superseded** by [v05-hitbox.md](v05-hitbox.md). |
+| [v04-grenade-hands.md](v04-grenade-hands.md) | Grenade hands (pin pull) and the pistol support grip. |
+| [v04-handloading.md](v04-handloading.md) | Handloading: spent cases, primers, press, mould. Recipes and charges **superseded** by [v05-ammo.md](v05-ammo.md). |
+| [v04-hud-text.md](v04-hud-text.md) | Minimal on-screen text (`HudTextFull`). |
+| [v04-rpg.md](v04-rpg.md) | PG-7V round, RPG-7 reload, rocket trail. |
+| [v04-testmenu.md](v04-testmenu.md) | Test menu icon sizes and give placement. |
+
+## 0.5 and 0.500.0-pre.1
+
+| Report | Covers |
+|---|---|
+| [v05-ballistics.md](v05-ballistics.md) | Simulated bullets: flight model, terminal ballistics, zeroing, wind, packets, benchmark. |
+| [v05-ammo.md](v05-ammo.md) | Real sourced loads, real handloading charges, case wear. |
+| [v05-fixup.md](v05-fixup.md) | Bodies behind walls, tracer loads, realistic shotgun patterns. |
+| [v05-hitbox.md](v05-hitbox.md) | Precise, model-based entity hits (`PreciseHits`). |
+| [v05-bolt.md](v05-bolt.md) | M40A3 bolt-cycle choreography. |
+| [v05-gunparts.md](v05-gunparts.md) | Gun parts in the test menu, UV fix for part models, grip redesign. |
+| [v0500-shots.md](v0500-shots.md) | ModDB screenshots and cover art (`tools/moddb`). |
+| [v0500-reshoot.md](v0500-reshoot.md) | Re-take of three gallery images. |
+| [v0500-cleanup.md](v0500-cleanup.md) | Repository cleanup and documentation pass before the public repository. |

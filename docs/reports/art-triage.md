@@ -1,5 +1,7 @@
 # Art triage: every visual asset, ranked, with fix lists
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Art-director pass (no modelling) over the 14 guns, 7 attachments, ammo, grenades, rocket, gun parts, gun kit, gunsmith bench,
 gun rack, target dummy, rusted variants, camo finishes and the hotbar/GUI icons. Evidence: 289 fresh in-game captures (AutoShot,
 VS 1.22.7, 1600x900, FOV 70, noon, clear sky), the orthographic previews (`tools/shapepreview/render.js`), the view-model emulator

@@ -1,5 +1,7 @@
 # 0.5 fixup: bodies behind walls, tracer loads, realistic shotgun patterns
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Branch `v05-fixup` (from v05-integration).
 
 ## 1. Entities hit through walls

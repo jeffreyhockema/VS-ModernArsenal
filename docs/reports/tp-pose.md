@@ -1,5 +1,7 @@
 # Third-person two-handed gun poses
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 Goal (user): replace the one-handed, arm-out "lantern" hold with a proper CoD / Battlefield third-person look. Long guns are shouldered: stock in the shoulder pocket, right hand on the grip, left hand on the handguard, head canted when aiming. Pistols use a two-handed isosceles grip. The RPG rests on the right shoulder. Each gun gets hold (low ready), aim, sprint and reload variants.
 
 Status:

@@ -1,5 +1,7 @@
 # 0.5 bolt: M40A3 bolt-cycle choreography
 
+> **Screenshots:** the images this report refers to were removed from the repository in the 0.500 cleanup (they remain in the git history).
+
 User report: on the M40A3 the gun tilted left and the right arm reached over the left side, through the scope, to the bolt.
 
 ## Cause
