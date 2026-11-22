@@ -26,7 +26,7 @@ namespace ModernArsenal.Firearms.Server
             EntityPlayer shooter = player.Entity;
             if (!cfg.EnableBayonet || shooter == null || !shooter.Alive) return;
             if (player.WorldData?.CurrentGameMode == EnumGameMode.Spectator) return;
-            if (st.Busy) return;                                                    // not while reloading / clearing a jam
+            if (st.Busy || GlReloading(player)) return;   // not while reloading / clearing a jam, nor (v06-integration) while the left hand loads the M203
             if (shooter.MountedOn != null) return;
             if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now)) return;   // v06-integration: no thrust while a drawn gun is still coming up (v06-holster lockout)
 

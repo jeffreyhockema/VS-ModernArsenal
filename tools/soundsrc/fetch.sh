@@ -22,3 +22,4 @@ fs MaximBomba 432141; fs nioczkus 396331; fs SecureSubset 787669; fs Zott820 370
 fs ngphil22 233320; fs unfa 609587; fs qubodup 171106; fs FlashTrauma 398283; fs ricexzeeb 262598; fs rammbostein 263459
 fs Nox_Sound 490309; fs Kodack 256912; fs nettimato 387240; fs natures.secret 685445; fs CGEffex 93837
 fs Patrick_Corra 466453; fs ryanconway 161622; fs Baelphazoar 568007; fs Baelphazoar 568008; fs CosmicEmbers 387482; fs Dpoggioli 213607
+# v06-launchers: no new downloads; the M79/M203/dud sounds reuse the already fetched rubberduck packs (oga-bang, oga-metalwood) and NenadSimic's muffled explosion.

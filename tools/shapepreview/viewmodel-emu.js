@@ -75,7 +75,7 @@ function gunSetup(id, atts = []) {
   for (const t of all) { const p = partOf(t.name); (p ? meshes[p] : meshes.body).push(t); }
   // attachments: optic / muzzle / underbarrel on the body, extmag on the mag part (moves with it)
   let sightH = G.sightHeight, opticOn = false;
-  const slotOf = { reddot: 'optic', acog: 'optic', scope: 'optic', suppressor: 'muzzleAttach', extmag: 'magazine', foregrip: 'underbarrel', laser: 'underbarrel' };
+  const slotOf = { reddot: 'optic', acog: 'optic', scope: 'optic', suppressor: 'muzzleAttach', extmag: 'magazine', foregrip: 'underbarrel', laser: 'underbarrel', m203: 'underbarrel' };   // v06-launchers: m203
   for (const a of atts) {
     const at = E.tesselate(E.loadShape('modernarsenal:item/attachment/' + a), { domain: 'modernarsenal' });
     const mount = mp[slotOf[a]]; if (!mount) continue;
@@ -94,8 +94,8 @@ function gunSetup(id, atts = []) {
     if (G.pivots[p]) pivots[p] = G.pivots[p].map(v => v / 16);
     else if (meshes[p].length) { const b = E.bounds(meshes[p]); pivots[p] = [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2); } else pivots[p] = [0, 0, 0];
   }
-  const foregrip = atts.includes('foregrip');
-  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip };
+  const foregrip = atts.includes('foregrip'), gl = atts.includes('m203');   // v06-launchers: gl = M203 fitted (left hand on gripLgl)
+  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip, gl };
 }
 
 // ------------------------------------------------------------------ pose (ViewModelAnimator.ComputePose)
@@ -173,7 +173,7 @@ function drawTile(cv, vp, S, st, label) {
   E.drawMesh(cv, S.meshes.body, ev.m, proj, { viewport: vp, backTint: true });
   for (const p of Object.keys(S.G.parts)) if (!ev.hidden(p)) E.drawMesh(cv, S.meshes[p], ev.partMats[p], proj, { viewport: vp, backTint: true });
   if (CFG.arms && CFG.arms.enabled !== false && !st.noArms) {
-    const restL = S.G.leftRest || (S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL');
+    const restL = S.G.leftRest || (S.gl && S.G.anchors.gripLgl ? 'gripLgl' : S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL');   // v06-launchers: gripLgl
     const motion = M.T(M.ident(), ev.mot.pos[0], ev.mot.pos[1], -ev.mot.pos[2]);
     const res = ARMS.draw(cv, { CFG, cat: S.cat, gun: ev.m, partMats: ev.partMats, anchors: S.G.anchors, restL, scale: S.G.scale, motion, clip: ev.C, t: st.t || 0, sprint: smooth(st.sprint || 0) }, proj, vp, ARMS.OUTFITS[st.outfit || 'field']);
     if (st.debugArms) for (const h of ['R', 'L']) { const c = M.pt(proj, res[h].elbow); E.text(cv, h + ' K' + res[h].stretch.toFixed(2) + ' GAP' + (res[h].reach * 100).toFixed(1), vp[0] + 4, vp[1] + vp[3] - (h === 'R' ? 14 : 26), [255, 255, 0], 1); void c; }
@@ -241,7 +241,7 @@ function armSheet(id, atts, outfit, only) {
   const side = { eye: [-1.1, 0.05, -0.35], at: [0.05, -0.12, -0.35], fov: 45 }, top = { eye: [0.05, 1.2, -0.3], at: [0.05, -0.1, -0.31], fov: 45 }, fl = { eye: [-0.6, 0.15, -1.2], at: [0.05, -0.12, -0.3], fov: 45 };
   const tiles = [['HIP', {}], ['HIP SIDE', { cam: side }], ['HIP TOP', { cam: top }], ['HIP FRONT', { cam: fl }], ['ADS', { ads: 1 }], ['SPRINT', { sprint: 1 }]];
   { // close-ups of both hands (camera 0.25 blocks from the held point, from the outside)
-    const ev = evaluate(S, { ammo: 5 }), rest = S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL';
+    const ev = evaluate(S, { ammo: 5 }), rest = S.gl && S.G.anchors.gripLgl ? 'gripLgl' : S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL';   // v06-launchers: gripLgl
     const P = n => { const an = S.G.anchors[n]; if (!an) return null; const base = an.part ? ev.partMats[an.part] : ev.m; return M.pt(base, an.p.map(v => v / 16)).slice(0, 3); };
     const pr = P('gripR'), pl = P(rest);
     const gd = d => { const v = M.dir(ev.m, d); const l = Math.hypot(...v); return v.map(q => q / l); };

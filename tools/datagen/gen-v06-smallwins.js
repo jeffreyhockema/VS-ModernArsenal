@@ -96,7 +96,7 @@ function loadGuns() {
   const guns = fs.readdirSync(path.join(MOD, 'itemtypes', 'gun')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const o = readJ(path.join(MOD, 'itemtypes', 'gun', f)), a = o.attributes.firearm;
     return { id: o.code.replace(/^gun-/, ''), code: o.code, name: en['item-' + o.code] || o.code, cal: a.caliber, dmg: a.damage, pellets: a.pellets || 1, hs: a.headshotMult,
-      barrel: a.barrelMm || 0, pattern: a.patternInPerYd || 0, rpm: a.rpm, mag: a.magSize, launcher: !!a.projectile, cat: a.category };
+      barrel: a.barrelMm || 0, pattern: a.patternInPerYd || 0, rpm: a.rpm, mag: a.magSize, launcher: !!a.projectile || a.category === 'launcher', cat: a.category };   // v06-integration: the M79 (category launcher, projectile on its ammo) is a launcher too
   });
   return { loads, guns, en };
 }
@@ -142,7 +142,7 @@ function table() {
   const { hp, box, scanned } = loadCreatures();
   const rows = [];
   for (const g of guns) {
-    if (g.launcher) continue;
+    if (g.launcher || !loads.calibers[g.cal]) continue;   // launchers (RPG-7, M79) and calibers without a ballistic load: blast weapons, not in this table
     const std = loads.loads[loads.calibers[g.cal].standardLoad];
     const per = perProjectile(g, std, std, loads);
     const cells = {};

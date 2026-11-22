@@ -30,7 +30,13 @@ namespace ModernArsenal.Firearms
             bool hitscan = !Config.ArsenalConfig.Current.RealisticBallistics;
             if (hitscan && Math.Abs(a.DamageMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammodamage", a.DamageMult.ToString("0.##", ci)));
             if (Math.Abs(a.ArmouredMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammoarmoured", a.ArmouredMult.ToString("0.##", ci)));
-            if (a.Pellets == 1) dsc.AppendLine(L("tooltip-ammoslug"));
+            bool grenade = Launchers.LauncherIds.IsLauncherCaliber(caliber);   // v06-launchers: 40 mm rounds
+            if (grenade)
+            {
+                if (Launchers.LauncherUtil.ProjectileOf(world, caliber, type) != null) dsc.AppendLine(Launchers.LauncherTooltip.GrenadeLine(world));
+                dsc.AppendLine(L("tooltip-40mm-noreload"));
+            }
+            if (a.Pellets == 1 && !grenade) dsc.AppendLine(L("tooltip-ammoslug"));
             if (hitscan && Math.Abs(a.RangeMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammorange", a.RangeMult.ToString("0.##", ci)));
             if (Math.Abs(a.SpreadMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammospread", a.SpreadMult.ToString("0.##", ci)));
             if (!a.Penetrates) dsc.AppendLine(L("tooltip-ammonopen"));

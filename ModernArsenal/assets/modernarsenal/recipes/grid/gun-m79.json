@@ -1,0 +1,32 @@
+{
+	"ingredientPattern": "TrS,_MP",
+	"ingredients": {
+		"T": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-launchtube-steel"
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-m79",
+		"quantity": 1
+	}
+}

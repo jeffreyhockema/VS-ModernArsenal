@@ -38,7 +38,7 @@ function run() {
   });
   const atts = fs.readdirSync(path.join(MOD, 'itemtypes', 'attachment')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const o = readJ(path.join(MOD, 'itemtypes', 'attachment', f)); const a = o.attributes.attachment;
-    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [], guns: a.compatibleGuns || [] };   // v06-bayonet: guns = only these guns
+    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [], guns: a.compatibleGuns || [] };   // v06-bayonet / v06-launchers: compatibleGuns = only these guns (bayonets, the M203)
   });
   const ammoDef = readJ(path.join(MOD, 'itemtypes', 'ammo.json'));
   const ammoStates = ammoDef.variantgroups[0].states; // '9mm', '9mm-ap', ...
@@ -55,7 +55,7 @@ function run() {
   const catName = { pistol: 'pistols', smg: 'submachine guns', rifle: 'assault rifles', battle: 'battle rifles', shotgun: 'shotguns', sniper: 'sniper rifles', lmg: 'machine guns', launcher: 'launchers' };
   const slotName = { optic: 'Optic', muzzle: 'Muzzle', magazine: 'Magazine', underbarrel: 'Underbarrel', bayonet: 'Bayonet' };   // v06-bayonet
   const join = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
-  const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket' };
+  const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket', '40mm': '40x46mm' };   // v06-launchers: 40mm
   const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased' };
 
   const L = {}; // new lang keys
@@ -86,12 +86,12 @@ function run() {
     H('Controls') +
     P(hk('leftmouse'), ': fire (hold for full-auto).' + BR + hk('rightmouse'), ': aim down sights (hold, or toggle in the settings).' + BR +
       hk(KEY.reload), ': reload; clears a jam when the gun is jammed.' + BR +
-      hk(KEY.mode), ': switch fire mode (auto, burst, semi).' + BR +
+      hk(KEY.mode), ': switch fire mode (auto, burst, semi; with an M203 fitted to the M4A1 also GL: then ', hk(KEY.reload), ' loads the launcher, ', hk(KEY.ammo), ' picks its round and fire launches it; see ', page('modernarsenal-launchers', 'Grenade launchers'), ').' + BR +   // v06-launchers
       hk(KEY.ammo), ': select the next ammo type (applies on the next reload).' + BR +
       hk(KEY.inspect), ': inspect the weapon.' + BR +
       hk(KEY.holster), ': draw / stow, while you wear a Leather Rifle Sling or Leather Holster in a bag slot (also with no gun in hand): see ', page('modernarsenal-holster', 'Slings and holsters'), '.' + BR +   // v06-holster
       hk(KEY.bayonet), ': bayonet thrust, with a bayonet fitted to an AK-47 or M4A1: see ', page('modernarsenal-bayonet', 'Bayonets'), '.' + BR +   // v06-bayonet
-      hk('modernarsenal-zeroup'), ' / ', hk('modernarsenal-zerodown'), ': zero an ACOG or a scope (100 to 600 m; the Barrett to 1000 m). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m.' + BR +
+      hk('modernarsenal-zeroup'), ' / ', hk('modernarsenal-zerodown'), ': zero an ACOG or a scope (100 to 600 m; the Barrett to 1000 m), or set the leaf sight of the M79 and of the M203 in GL mode (50 to 350 m in 25 m steps). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m.' + BR +
       hk(KEY.menu), ': the test menu (only where the server allows it).' + BR +
       hk('sneak'), ' + ', hk('rightmouse'), ': use a block or entity while holding a gun.' + BR +
       hk('sneak'), ' + ', hk('ctrl'), ' + ', hk('rightmouse'), ': lean the gun against a wall or put it on the floor.' + BR +
@@ -183,6 +183,7 @@ function run() {
     H('New in 0.6') +   // v06 streams: one line per feature, each with its page
     P('<strong>Wildlife:</strong> NoiseScaresAnimals (prey flees from gunfire) and NearMissStartles (a bullet passing close startles a creature, even from a suppressed gun). <strong>Aim:</strong> CrouchSpreadMult (0.7: spread while crouched). <strong>Bosses:</strong> BossDamageMult (0.5: all Modern Arsenal damage to bosses is halved, so no storm boss dies to one sniper headshot; see ', page('modernarsenal-shotstokill', 'Shots to kill'), ').' + BR +
       '<strong>Hearing:</strong> EnclosedNoiseMult (1.4: gunshots in caves and rooms alert creatures further), DistantGunshots, DistantRangeMult (2.5) and SpeedOfSoundDelay (see ', page('modernarsenal-hearing', 'Hearing and sound'), ').' + BR +
+      '<strong>Grenade launchers:</strong> the Launchers block: Enabled, DamageMult, BlockDamageRadiusMult, ArmingMinM and ArmingMaxM (fuze arming distance, 14 to 27 m); DisabledGuns also accepts m79 and m203 (see ', page('modernarsenal-launchers', 'Grenade launchers'), ').' + BR +   // v06-launchers
       '<strong>Bayonets:</strong> EnableBayonet, BayonetDamageMult, BayonetCooldownMult and BayonetWearMult (see ', page('modernarsenal-bayonet', 'Bayonets'), ').' + BR +
       '<strong>Slings and holsters:</strong> EnableHolster (the draw / stow key) and HolsterDrawTimeMult (time until a drawn gun can fire; see ', page('modernarsenal-holster', 'Slings and holsters'), ').') +
     H('PvP tip') +
@@ -251,12 +252,13 @@ function run() {
   L['handbook-rusted-title'] = T(8, 'Rusted guns');
   L['handbook-showcase-title'] = T(9, 'Finishes and gun racks');
   L['handbook-targets-title'] = T(10, 'Targets');
-  // v0.6 pages (titles numbered in file order; 15..17 are reserved for the launchers, sentry and tripod pages, files 21..23)
+  // v0.6 pages (titles numbered in file order; 16 is reserved for the tripod page, file 23; the sentry stream was dropped, file 22 unused)
   L['handbook-holster-title'] = T(14, 'Slings and holsters');      // 20-modernarsenal-holster.json (gen-v06-holster.js)
-  L['handbook-bayonet-title'] = T(18, 'Bayonets');                 // 24-modernarsenal-bayonet.json (gen-v06-bayonet.js)
-  L['handbook-feedback-title'] = T(19, 'Reading your shots');      // 25-modernarsenal-feedback.json (gen-v06-feedback.js)
-  L['handbook-hearing-title'] = T(20, 'Hearing and sound');       // 26-modernarsenal-hearing.json (gen-v06-audio.js)
-  L['handbook-shotstokill-title'] = T(21, 'Shots to kill');       // 27-modernarsenal-shotstokill.json (gen-v06-smallwins.js)
+  L['handbook-launchers-title'] = T(15, 'Grenade launchers');    // 21-modernarsenal-launchers.json (gen-v06-launchers.js)
+  L['handbook-bayonet-title'] = T(17, 'Bayonets');                 // 24-modernarsenal-bayonet.json (gen-v06-bayonet.js)
+  L['handbook-feedback-title'] = T(18, 'Reading your shots');      // 25-modernarsenal-feedback.json (gen-v06-feedback.js)
+  L['handbook-hearing-title'] = T(19, 'Hearing and sound');       // 26-modernarsenal-hearing.json (gen-v06-audio.js)
+  L['handbook-shotstokill-title'] = T(20, 'Shots to kill');       // 27-modernarsenal-shotstokill.json (gen-v06-smallwins.js)
 
   // ---------------- hotkey names under one prefix
   L['hotkey-reload'] = 'Modern Arsenal: reload / clear jam';
@@ -290,7 +292,8 @@ function run() {
   const sellers = (c) => soldBy[c] && soldBy[c].length ? 'Sold by ' + join([...new Set(soldBy[c])]) + '.' : null;
   for (const g of guns) {
     const calStates = ammoStates.filter((s) => baseCal(s) === g.cal);
-    const parts = calStates.map((s) => { const t = s.split('-')[1]; return item('ammo-' + s, t ? `${calName[g.cal]} ${typeTag[t]}` : (g.cal === '12ga' ? '12 gauge buckshot' : g.cal === 'rocket' ? 'PG-7V rocket' : calName[g.cal] + ' rounds')); });
+    if (g.cal === '40mm') calStates.push('40mm', '40mm-buck4');   // v06-launchers: the 40 mm rounds are their own items (itemtypes/launcher/)
+    const parts = calStates.map((s) => { const t = s.split('-')[1]; return item('ammo-' + s, t ? `${calName[g.cal]} ${typeTag[t]}` : (g.cal === '12ga' ? '12 gauge buckshot' : g.cal === 'rocket' ? 'PG-7V rocket' : g.cal === '40mm' ? '40x46mm HE' : calName[g.cal] + ' rounds')); });
     L[`handbook-extra-ammo-${g.id}`] = `Fires ${join(parts)}. ${g.cal === 'rocket' ? '' : 'Press the ammo type key to choose between the rounds you carry.'}`.trim();
     const sections = [['handbook-extra-ammo-title', `handbook-extra-ammo-${g.id}`]];
     // slots
@@ -301,7 +304,7 @@ function run() {
       if (fit.length) lines.push(`<strong>${slotName[slot]}: </strong>${join(fit.map((a) => item(a.code, name(a.code))))}`);
     }
     if (g.integral) lines.push('Integral scope.');
-    if (g.id === 'rpg7') lines.push('Takes no attachments.');
+    if (g.id === 'rpg7' || !g.slots.length) lines.push('Takes no attachments.');
     L[`handbook-extra-slots-${g.id}`] = lines.join('<br>') + '<br>Install them at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + '.';
     sections.push(['handbook-extra-slots-title', `handbook-extra-slots-${g.id}`]);
     L[`handbook-extra-rusted-${g.id}`] = `A ${item('rustedgun-' + g.id, 'rusted ' + name(g.code))} can turn up in ruin loot vessels. Restore it at a ${block('gunsmithbench-north', 'Gunsmith Bench')}.`;

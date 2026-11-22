@@ -32,6 +32,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[] OpticDot;
         /// <summary>A foregrip attachment is mounted: the first-person left hand rests on it (anchor gripLfg).</summary>
         public bool Foregrip;
+        /// <summary>v06-launchers: an under-barrel grenade launcher (M203) is mounted: the left hand rests on it (anchor gripLgl).</summary>
+        public bool GripGl;
         /// <summary>CPU copy of the body mesh (positions xyz and triangle indices, mesh units) for placing blood flecks (gore system); null when unavailable.</summary>
         public float[] BodyXyz;
         public int[] BodyIdx;
@@ -212,6 +214,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 };
                 if (p == null) continue;
                 if (slot == ArsenalAttr.SlotUnderbarrel && attItem.Code.Path.Contains("foregrip")) set.Foregrip = true;
+                if (slot == ArsenalAttr.SlotUnderbarrel && Launchers.GlAttachmentProps.From(attItem).GrenadeLauncher) set.GripGl = true;   // v06-launchers
                 capi.Tesselator.TesselateItem(attItem, out MeshData am);
                 if (am == null) continue;
                 am = am.Clone();

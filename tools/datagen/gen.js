@@ -501,6 +501,9 @@ smith('receiverlarge', BOTH, [["########", "########", "########"], ["########",
 smith('mechanism', BOTH, [["##_##", "#####", "##_##", "#####"], ["_###_", "_###_", "_###_", "_###_"]]);
 smith('launchtube', ['steel'], [["###########", "###########"], ["###########", "___________"]]);
 
+// v06-launchers: M79, M203, 40 mm rounds, the grenade entity, recipes, handbook page 21 and docs/lang-keys-v06-launchers.json
+{ const r = require('./gen-v06-launchers.js').run({ w, D, TAB, storage, mergeAttrs, G, ing, out }); console.log('launchers:', r.items, 'items,', r.recipes, 'recipes'); }
+
 // ---------------------------------------------------------------- handbook guide pages, extraSections and the unified hotkey names: tools/datagen/gen-guide.js (called after en.json is written, below)
 
 // ---------------------------------------------------------------- lang

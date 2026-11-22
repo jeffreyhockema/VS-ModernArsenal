@@ -1,0 +1,62 @@
+{
+	"code": "grenade40",
+	"class": "MAEntityGrenade40",
+	"tags": [
+		"inanimate",
+		"projectile"
+	],
+	"attributes": {
+		"isProjectile": true,
+		"speed": 76,
+		"dragK": 0.00107087,
+		"armMin": 14,
+		"armMax": 27,
+		"blastDamage": 26,
+		"blastInjureRadius": 5,
+		"blastDestructionRadius": 1.5,
+		"directDamage": 6,
+		"dudDamage": 9
+	},
+	"hitboxSize": {
+		"x": 0.1,
+		"y": 0.1
+	},
+	"client": {
+		"size": 1,
+		"renderer": "Shape",
+		"shape": {
+			"base": "modernarsenal:entity/grenade40"
+		},
+		"behaviors": [
+			{
+				"code": "interpolateposition"
+			}
+		],
+		"textures": {
+			"copper": {
+				"base": "modernarsenal:item/gun/mat/copper"
+			},
+			"warhead-olive": {
+				"base": "modernarsenal:item/gun/mat/warhead-olive"
+			},
+			"band": {
+				"base": "modernarsenal:item/misc/band"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		}
+	},
+	"server": {
+		"behaviors": [
+			{
+				"code": "despawn",
+				"minSeconds": 30
+			},
+			{
+				"code": "entitystatetags"
+			}
+		]
+	},
+	"sounds": {}
+}

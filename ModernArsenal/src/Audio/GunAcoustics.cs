@@ -47,6 +47,8 @@ namespace ModernArsenal.Audio
         /// </summary>
         public static float RingLoudness(string category, string caliber, bool hasProjectile)
         {
+            // v06-integration: the 40 mm launchers (M79, M203) are low-pressure "thoomp" guns, quieter than a rifle (their fire sound is levelled below the rifle class too)
+            if (string.Equals(caliber, "40mm", StringComparison.OrdinalIgnoreCase)) return 0.5f;
             if (hasProjectile || string.Equals(caliber, "50bmg", StringComparison.OrdinalIgnoreCase)) return 1f;
             switch (category)
             {

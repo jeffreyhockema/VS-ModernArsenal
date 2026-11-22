@@ -85,9 +85,9 @@ namespace ModernArsenal.Shared
                 reasonLangKey = ArsenalIds.LangAttachErrIncompatible;
                 return false;
             }
-
-            // v06-bayonet: some attachments only fit particular guns (the 6Kh2 bayonet the AK-47, the M9 bayonet the M4A1)
-            if (!BayonetRules.FitsGun(ap.CompatibleGuns, gp.GunId))
+            // v06-bayonet / v06-launchers: some attachments only fit particular guns (attachment.compatibleGuns: the 6Kh2 bayonet the AK-47,
+            // the M9 bayonet and the M203 the M4A1). One attribute and one rule since the v0.6 integration (AttachmentProps.FitsGun).
+            if (!ap.FitsGun(gp.GunId))
             {
                 reasonLangKey = ArsenalIds.LangAttachErrIncompatible;
                 return false;

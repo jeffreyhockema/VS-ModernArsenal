@@ -71,14 +71,16 @@ namespace ModernArsenal.Tests
             Assert.Null(AttachmentProps.FromStack(Make.Attachment("suppressor", Supp)).Bayonet);
         }
 
+        // v06-integration: the one gun-restriction rule (attachment.compatibleGuns), shared by the bayonets and the M203
         [Fact]
         public void FitsGunRules()
         {
-            Assert.True(BayonetRules.FitsGun(null, "anything"));
-            Assert.True(BayonetRules.FitsGun(new string[0], "anything"));
-            Assert.True(BayonetRules.FitsGun(new[] { "ak47" }, "ak47"));
-            Assert.False(BayonetRules.FitsGun(new[] { "ak47" }, "m4a1"));
-            Assert.False(BayonetRules.FitsGun(new[] { "ak47" }, null));
+            Assert.True(AttachmentProps.FitsGun(null, "anything"));
+            Assert.True(AttachmentProps.FitsGun(new string[0], "anything"));
+            Assert.True(AttachmentProps.FitsGun(new[] { "ak47" }, "ak47"));
+            Assert.True(AttachmentProps.FitsGun(new[] { "M4A1" }, "m4a1"));   // case-insensitive (the M203 rule was)
+            Assert.False(AttachmentProps.FitsGun(new[] { "ak47" }, "m4a1"));
+            Assert.False(AttachmentProps.FitsGun(new[] { "ak47" }, null));
         }
 
         [Fact]

@@ -35,13 +35,7 @@ namespace ModernArsenal.Shared
         /// <summary>How long (ms) the third-person pose keeps the gun raised after a thrust.</summary>
         public const long PoseMs = 450;
 
-        /// <summary>Can the bayonet <paramref name="gunIds"/> list (empty/null = any gun of the category) be fitted to <paramref name="gunId"/>?</summary>
-        public static bool FitsGun(string[] compatibleGuns, string gunId)
-        {
-            if (compatibleGuns == null || compatibleGuns.Length == 0) return true;
-            if (gunId == null) return false;
-            return Array.IndexOf(compatibleGuns, gunId) >= 0;
-        }
+        // v06-integration: the gun restriction (compatibleGuns) is AttachmentProps.FitsGun, shared with the M203.
 
         /// <summary>
         /// Does fitting an attachment of <paramref name="newSlot"/> (blocking <paramref name="newBlocks"/>) clash with what is installed?

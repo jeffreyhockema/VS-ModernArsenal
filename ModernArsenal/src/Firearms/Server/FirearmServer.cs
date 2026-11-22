@@ -63,6 +63,7 @@ namespace ModernArsenal.Firearms.Server
             tickId = sapi.Event.RegisterGameTickListener(OnTick, SafeRun.ErrorHandler(sapi.Logger, CtxTick), 50);
             Casings = new CasingRecovery(sapi);
             Ballistic = new ServerBallistics(sapi, channel);   // realistic bullet flights (FirearmServer.Ballistics.cs)
+            InitLaunchers();   // v06-launchers: M203 reload timer (FirearmServer.Launchers.cs)
         }
 
         public void Dispose()
@@ -71,6 +72,7 @@ namespace ModernArsenal.Firearms.Server
             tickId = 0;
             Casings?.Dispose();
             Ballistic?.Dispose();
+            DisposeLaunchers();   // v06-launchers
             states.Clear();
         }
 
@@ -159,6 +161,10 @@ namespace ModernArsenal.Firearms.Server
                 }
                 return;
             }
+            // v06-launchers: GL mode fires the M203 (its own round and checks, FirearmServer.Launchers.cs); the M79 follows the launcher
+            // switch; the rifle waits while the launcher is being loaded
+            if (Launchers.LauncherUtil.IsGlMode(stack, props, sapi.World)) { HandleGlFire(player, slot, props, p, st, now, Reject); return; }
+            if ((Launchers.LauncherIds.IsLauncherCaliber(props.Caliber) && !Launchers.LauncherUtil.Allowed(props.GunId)) || GlReloading(player)) { Reject(GunEvent.ShotRejected); return; }
             if (GunStackUtil.IsBroken(stack)) { Reject(GunEvent.Broken); return; }
             if (GunStackUtil.IsJammed(stack) || st.Unjamming) { Reject(GunEvent.ShotRejected); return; }
             if (st.Reloading)
@@ -169,6 +175,7 @@ namespace ModernArsenal.Firearms.Server
             }
 
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
+            string lobType = Launchers.LauncherUtil.FiresGrenade(stack, props, sapi.World) ? GunStackUtil.GetLoadedType(stack) : null;   // v06-launchers: an M406 in the M79
             double interval = stats.SecondsPerRound;
             if (props.NeedsCycle) interval = Math.Max(interval, stats.CycleTime);
             if (now < st.NoFireUntilMs - 150) { Reject(GunEvent.ShotRejected); return; }   // pump rack after an empty shell reload
@@ -265,6 +272,7 @@ namespace ModernArsenal.Firearms.Server
                 try { ExplosivesApi.LaunchRocket(ent, launch, mean, props.LaunchSpeed); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.rocket", "LaunchRocket failed", e); }
             }
+            else if (lobType != null) LaunchLobbed(ent, origin, mean, stats, p.Seq);   // v06-launchers: the lobbed 40 mm grenade
             else if (ballistic != null)
             {
                 try { FireBallistic(player, stack, stats, ballistic, origin, dirs, p, range + 32f); }
@@ -296,7 +304,7 @@ namespace ModernArsenal.Firearms.Server
 
             if (ballistic == null)
             {
-                try { BroadcastFx(player, stack, origin, dirs, outcome, stats.Suppressed, props.HasProjectile, range + 32f); }
+                try { BroadcastFx(player, stack, origin, dirs, outcome, stats.Suppressed, props.HasProjectile || lobType != null, range + 32f); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.fx", "Shot FX broadcast failed", e); }
             }
 
@@ -477,6 +485,7 @@ namespace ModernArsenal.Firearms.Server
             if (!player.Entity.Alive) return;
             ItemStack stack = slot.Itemstack;
             long now = sapi.World.ElapsedMilliseconds;
+            if (TryHandleGlAction(player, slot, props, st, p, now)) return;   // v06-launchers: M203 modes, reload, ammo type, leaf range
 
             switch ((GunAction)p.Action)
             {

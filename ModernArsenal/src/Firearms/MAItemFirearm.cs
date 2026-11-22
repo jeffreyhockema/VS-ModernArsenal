@@ -200,10 +200,11 @@ namespace ModernArsenal.Firearms
             if (camo != null) dsc.AppendLine(L("tooltip-finish", Lang.Get("modernarsenal:finish-" + camo)));
 
             dsc.AppendLine(L("tooltip-loaded", GunStackUtil.GetAmmo(stack), s.MagSize));
+            Launchers.LauncherTooltip.AppendGun(stack, p, dsc, world);   // v06-launchers: leaf sight, 40 mm HE, the fitted M203
 
-            if (p.HasProjectile)
+            if (p.HasProjectile || Launchers.LauncherUtil.FiresGrenade(stack, p, world))   // v06-launchers: an M406 is not a bullet
             {
-                dsc.AppendLine(L("tooltip-launcher", s.Damage.ToString("0.#", ci)));
+                if (p.HasProjectile) dsc.AppendLine(L("tooltip-launcher", s.Damage.ToString("0.#", ci)));
             }
             else
             {

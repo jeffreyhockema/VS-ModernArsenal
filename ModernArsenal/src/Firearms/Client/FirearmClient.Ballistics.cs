@@ -49,7 +49,9 @@ namespace ModernArsenal.Firearms.Client
         private bool OnZeroKey(int delta)
         {
             if (props == null || stack == null || !capi.Input.MouseGrabbed) return false;
-            if (!ArsenalConfig.Current.RealisticBallistics) return false;   // hitscan mode has no drop: nothing to zero (v0.500)
+            if (GlModeActive(capi.ElapsedMilliseconds)) return OnGlZeroKey(delta);   // v06-launchers: the M203 leaf range
+            bool lobbing = Launchers.LauncherIds.IsLauncherCaliber(props.Caliber);   // v06-launchers: grenades always fly ballistically
+            if (!ArsenalConfig.Current.RealisticBallistics && !lobbing) return false;   // hitscan mode has no drop: nothing to zero (v0.500)
             SightInfo sight = Zeroing.SightOf(stack, capi.World);
             if (!sight.Adjustable) return false;   // let the key through: nothing to adjust
             int z = sight.Step(CurrentZero(sight), delta);
@@ -67,9 +69,11 @@ namespace ModernArsenal.Firearms.Client
         private string ZeroHudText()
         {
             bool shown = Ads.T >= 0.5f || capi.ElapsedMilliseconds < zeroShowUntil;
-            if (props == null || stack == null || !shown || !ArsenalConfig.Current.RealisticBallistics) return "";
+            if (props == null || stack == null || !shown) return "";
+            bool leaf = Launchers.LauncherIds.IsLauncherCaliber(props.Caliber);   // v06-launchers: the M79 leaf sight (also in hitscan mode)
+            if (!ArsenalConfig.Current.RealisticBallistics && !leaf) return "";
             SightInfo sight = Zeroing.SightOf(stack, capi.World);
-            return sight.Adjustable ? Lang.Get("modernarsenal:hud-zero", CurrentZero(sight)) : "";
+            return sight.Adjustable ? Lang.Get(leaf ? "modernarsenal:hud-leaf" : "modernarsenal:hud-zero", CurrentZero(sight)) : "";
         }
 
         /// <summary>Bore origin (sight height below the eye) and the zeroed aim direction for this shot.</summary>

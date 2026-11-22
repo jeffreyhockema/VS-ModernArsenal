@@ -133,6 +133,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Legacy.Reset();
         }
 
+        /// <summary>v06-launchers: extra sway of the held gun (set per frame by FirearmClient.Launchers from the fitted attachment; 1 = none).</summary>
+        public float SwayMult = 1f;
+
         public bool ClipActive => clip != null;
         public bool ReloadClipActive => clip != null && clipRole != null && clipRole.StartsWith("reload", StringComparison.Ordinal);
 
@@ -352,7 +355,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             prevYaw = yaw; prevPitch = pitch; havePrev = true;
             // v06-smallwins: a crouched shooter is steadier (CrouchAim, same factor as the spread; sway and breathing are scaled by it)
             steadyK = Shared.CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, Config.ArsenalConfig.Current.CrouchSpreadMult);
-            float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway * steadyK;   // client option ViewModelSway (feedback agent)
+            float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway * steadyK   // client option ViewModelSway (feedback agent)
+                * SwayMult;   // v06-launchers: a heavy under-barrel launcher (M203) sways more
             float max = m.SwayMaxDeg;
             float tYaw = GameMath.Clamp(yawRate * m.SwayYaw, -max, max) * swayK;            // turning left: muzzle lags right (−yaw)
             float tPitch = GameMath.Clamp(pitchRate * m.SwayPitch, -max, max) * swayK;      // looking down: muzzle lags up
@@ -563,7 +567,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 var fr = new ArmsSolver.Frame
                 {
                     Gun = g, Cfg = Cfg.Arms, Set = set, GunMat = M, MotionMat = MotionMat, PartMats = PartMats, PartCount = n,
-                    Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Dt = lastDt, Foregrip = set.Foregrip,
+                    Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Dt = lastDt, Foregrip = set.Foregrip, GripGl = set.GripGl,
                 };
                 Arms.Solve(ref fr);
             }

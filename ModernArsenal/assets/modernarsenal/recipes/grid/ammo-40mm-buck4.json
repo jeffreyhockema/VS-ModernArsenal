@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "PLP,_B_",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead"
+		},
+		"B": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-40mm-buck4",
+		"quantity": 3
+	}
+}

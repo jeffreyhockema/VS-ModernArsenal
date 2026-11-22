@@ -721,3 +721,4 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   s.box('hang_chisel', [12.0, 13.4, 13.6], [12.6, 15.4, 14.2], M);
   save('block/gunsmithbench', s);
 }
+require('./modelgen/gen-v06-launchers-misc.js')({ S, save, tray }); // v06-launchers: M203, 40 mm rounds, grenade40 entity

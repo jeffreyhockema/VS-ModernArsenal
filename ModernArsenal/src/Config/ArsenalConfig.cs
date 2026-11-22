@@ -135,6 +135,10 @@ namespace ModernArsenal.Config
         /// <summary>Scales the time until a drawn gun can fire (pistol 0.4 s, long gun 0.8 s; clamped 0..5 where it is used).</summary>
         public float HolsterDrawTimeMult = 1f;
 
+        // --- v06-launchers ---
+        /// <summary>40 mm grenade launchers (M79, M203): switch, damage, crater and fuze arming distance. See Launchers/LauncherConfig.cs.</summary>
+        public ModernArsenal.Launchers.LauncherConfig Launchers = new ModernArsenal.Launchers.LauncherConfig();
+
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;
@@ -204,6 +208,7 @@ namespace ModernArsenal.Config
             if (DisabledGuns == null) DisabledGuns = new List<string>();
             TestMenuMode = Debug.TestMenuGate.Normalize(TestMenuMode);
             Gore =(Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
+            Launchers = (Launchers ?? new ModernArsenal.Launchers.LauncherConfig()).Sanitize();   // v06-launchers
             if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
             HitForgiveness = float.IsNaN(HitForgiveness) || float.IsInfinity(HitForgiveness) ? DefaultHitForgiveness : Math.Max(0f, Math.Min(MaxHitForgiveness, HitForgiveness));
             if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;

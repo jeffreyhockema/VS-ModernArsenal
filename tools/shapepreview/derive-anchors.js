@@ -106,6 +106,9 @@ const SPECS = {
   barrett: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['mag_well'], 0.55, { at: [0.55, 0.5, 0.5], y: [0, -0.3, -0.95] }), mag: S.magL(['mag']), charge: S.hookL(['charging_knob'], 1), chargeR: 'charging_knob', trigger: 'trigger', selector: 'safety' },
   m249: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['handguard'], 0.45), lid: 'feed_cover', box: 'ammo_box', charge: S.hookL(['charging_knob'], 1), chargeR: 'charging_knob', trigger: 'trigger' },
   rpg7: { gripR: S.gripR('grip_rear'), gripL: S.vgripL(['grip_front']), warhead: ['warhead_body', 'warhead_body_b'], trigger: 'trigger', selector: 'safety_lever' },
+  // v06-launchers: M79 (gripL on the forend, which pivots with the barrel; warhead = the round, pinched at the case behind the breech)
+  m79: { gripR: S.gripR('stock_wrist', { at: [0.6, 0.5, 0.5], x: [0.88, -0.48, 0], y: [0, 0, 1], zShift: 0.9 }), gripL: S.guardL(['barrel_forend'], 0.4, { part: 'barrel' }),
+    warhead: { elems: ['warhead_case', 'warhead_case_b'], at: [0.4, 0.4, 0.5], y: [0.6, -0.79, -0.3], x: [0.2, 0.2, 0.95], palm: 1.9, pose: 'grip' }, trigger: 'trigger', selector: 'safety' },
 };
 void C;
 
@@ -180,7 +183,8 @@ function derive(id, opt = {}) {
   if (sp.bolt) out.bolt = solve({ hand: 'R', elems: [sp.bolt], frame: 'box', at: [0.5, 0.35, 0.7], y: [0.42, -0.77, 0.48], x: [0.45, 0.2, -0.87], palm: 2.75, pose: 'pinch', part: 'action' }, E);
   if (sp.port) out.port = solve({ hand: 'L', elems: [sp.port], frame: 'box', at: [0.62, 1.0, 0.62], y: [-0.2, 0.9, -0.4], x: [0.3, -0.35, 0.89], palm: 2.6, pose: 'pinch' }, E);
   if (sp.shell) out.shell = solve({ hand: 'L', elems: [sp.shell], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, -0.45], x: [0.55, 0.1, 0.85], palm: 2.45, pose: 'pinch', part: 'shell' }, E);
-  if (sp.warhead) out.warhead = solve({ hand: 'L', elems: sp.warhead, frame: 'box', at: [0.45, 0.45, 0.5], y: [0, -0.62, -0.78], x: [0.5, -0.62, 0.6], palm: 1.9, pose: 'grip', part: 'warhead' }, E);
+  if (sp.warhead) out.warhead = solve(Array.isArray(sp.warhead) ? { hand: 'L', elems: sp.warhead, frame: 'box', at: [0.45, 0.45, 0.5], y: [0, -0.62, -0.78], x: [0.5, -0.62, 0.6], palm: 1.9, pose: 'grip', part: 'warhead' }
+    : { hand: 'L', frame: 'box', pose: 'grip', part: 'warhead', ...sp.warhead }, E);   // v06-launchers: object = full spec (M79)
   if (sp.lid) out.lid = solve({ hand: 'L', elems: [sp.lid], frame: 'box', at: [0.12, 0.8, 0.5], y: [-0.2, 0.85, -0.45], x: [0.3, -0.45, 0.85], palm: 2.4, pose: 'hook', part: 'lid' }, E);
   if (sp.box) out.box = solve({ hand: 'L', elems: [sp.box], frame: 'box', at: [0.5, 0.4, 0.5], y: [0, -0.2, -1], x: [0.95, -0.3, 0], palm: 'front', pose: 'grip', part: 'box' }, E);
   // foregrip attachment (vertical grip under the handguard): attachment shape at the underbarrel mount point
@@ -189,6 +193,13 @@ function derive(id, opt = {}) {
     const names = Object.keys(FE).filter(n => /^grip\d/.test(n));
     for (const n of Object.keys(FE)) { FE[n] = { ...FE[n], from: add(FE[n].from, mp.underbarrel), to: add(FE[n].to, mp.underbarrel), off: FE[n].off }; if (FE[n].rotationOrigin) FE[n].rotationOrigin = add(FE[n].rotationOrigin, mp.underbarrel); }
     out.gripLfg = solve(S.vgripL(names, { at: [0.5, 0.5, 0.5] }), FE);
+  }
+  // v06-launchers: M203 under-barrel launcher fitted (M4A1 only): the left hand wraps the launcher tube + handguard (anchor gripLgl;
+  // the C# picks it like gripLfg when the M203 is mounted)
+  if (id === 'm4a1' && fs.existsSync(path.join(A, 'shapes/item/attachment/m203.json'))) {
+    const GE = flat(loadShape(path.join(A, 'shapes/item/attachment/m203.json')));
+    for (const n of Object.keys(GE)) { GE[n] = { ...GE[n], from: add(GE[n].from, mp.underbarrel), to: add(GE[n].to, mp.underbarrel) }; if (GE[n].rotationOrigin) GE[n].rotationOrigin = add(GE[n].rotationOrigin, mp.underbarrel); }
+    out.gripLgl = solve(S.guardL(['m203_barrel', 'm203_barrel_b', 'm203_handguard'], 0.3), GE);
   }
   return out;
 }

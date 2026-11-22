@@ -47,6 +47,17 @@ namespace ModernArsenal.Shared
 
         public bool HasAdsZoom => AdsZoom > 0f;
 
+        /// <summary>v06-integration: the one gun-restriction rule. <c>attachment.compatibleGuns</c> (gun ids, case-insensitive) limits an attachment to those guns
+        /// (the bayonets, the M203); empty or missing = every gun of a <see cref="Compatible"/> category.</summary>
+        public bool FitsGun(string gunId) => FitsGun(CompatibleGuns, gunId);
+
+        public static bool FitsGun(string[] compatibleGuns, string gunId)
+        {
+            if (compatibleGuns == null || compatibleGuns.Length == 0) return true;
+            if (gunId == null) return false;
+            return Array.Exists(compatibleGuns, g => string.Equals(g, gunId, StringComparison.OrdinalIgnoreCase));
+        }
+
         public bool FitsCategory(string category)
         {
             if (Compatible == null || category == null) return false;

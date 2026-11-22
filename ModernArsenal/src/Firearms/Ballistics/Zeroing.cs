@@ -70,6 +70,9 @@ namespace ModernArsenal.Firearms.Ballistics
         public static SightInfo For(FirearmProps gun, string optic)
         {
             string cat = gun?.Category ?? "rifle";
+            // v06-launchers: the M79 leaf sight, 50-350 m (the trajectory model of the lobbed round: Launchers/LauncherRules.cs)
+            if (gun != null && Launchers.LauncherIds.IsLauncherCaliber(gun.Caliber))
+                return new SightInfo { Kind = "leaf", Zeros = Launchers.LeafSight.Ranges, DefaultZero = Launchers.LeafSight.Default, HeightM = 0.0 };
             if (gun != null && gun.IntegralScope)
             {
                 bool fifty = gun.Caliber == "50bmg";

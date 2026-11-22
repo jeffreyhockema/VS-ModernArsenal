@@ -76,6 +76,9 @@ function modItems() {
   for (const a of ['reddot', 'acog', 'scope', 'suppressor', 'extmag', 'foregrip', 'laser']) list.push({ file: path.join(MODA, 'attachment', a + '.json'), code: 'attachment-' + a, vars: {} });
   for (const c of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket']) list.push({ file: path.join(MODA, 'ammo.json'), code: 'ammo-' + c, vars: { caliber: c } });
   for (const g of ['frag', 'flash']) list.push({ file: path.join(MODA, 'grenade.json'), code: 'grenade-' + g, vars: { type: g } });
+  // v06-launchers: M79, M203, 40 mm rounds
+  list.push({ file: path.join(MODA, 'gun', 'm79.json'), code: 'gun-m79', vars: {} }, { file: path.join(MODA, 'attachment', 'm203.json'), code: 'attachment-m203', vars: {} });
+  for (const c of ['ammo-40mm', 'ammo-40mm-buck4']) list.push({ file: path.join(MODA, 'launcher', c + '.json'), code: c, vars: {} });
   for (const p of ['barrelshort-iron', 'barrellong-steel', 'barrelheavy-steel', 'receiversmall-iron', 'receiverlarge-steel', 'mechanism-iron', 'launchtube-steel', 'stock', 'grip', 'lens'])
     list.push({ file: path.join(MODA, 'gunpart.json'), code: 'gunpart-' + p, vars: { type: p } });
   list.push({ file: path.join(MODA, 'gunkit.json'), code: 'gunkit', vars: {} });

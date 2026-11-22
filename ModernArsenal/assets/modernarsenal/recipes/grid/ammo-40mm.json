@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "PIP,_B_",
+	"ingredients": {
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		},
+		"B": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-40mm",
+		"quantity": 2
+	}
+}

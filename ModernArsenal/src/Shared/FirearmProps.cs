@@ -143,7 +143,7 @@ namespace ModernArsenal.Shared
         public bool NeedsCycle => (IsPump || IsBolt) && CycleTime > 0f;
         /// <summary>Two-handed long guns (aim pose) vs pistols.</summary>
         public bool IsPistol => Category == "pistol";
-        public bool EjectsCasings => !HasProjectile;
+        public bool EjectsCasings => !HasProjectile && !Launchers.LauncherIds.IsLauncherCaliber(Caliber);   // v06-launchers: break-action 40 mm, no ejected case
         public bool HasProjectile => !string.IsNullOrEmpty(Projectile);
         public bool IsAuto => Action == "auto";
         public bool IsPump => Action == "pump";

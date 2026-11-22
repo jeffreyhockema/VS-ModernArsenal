@@ -40,7 +40,7 @@ namespace ModernArsenal.Firearms.Client
             long now = capi.ElapsedMilliseconds;
             var plr = capi.World?.Player;
             if (plr?.Entity == null || !plr.Entity.Alive) return true;
-            if (reloading || unjamming) return true;                                        // not while reloading / clearing a jam
+            if (reloading || unjamming || glReloading) return true;   // not while reloading / clearing a jam, nor (v06-integration) while loading the M203
             if (now < bayonetNextMs) return true;
             if (now < nextShotMs) return true;                                              // v06-integration: not while the gun is still coming up (equip delay, v06-holster draw time) or cycling a shot
             bayonetNextMs = now + BayonetRules.CooldownMs(bp.CooldownSec, cfg.BayonetCooldownMult);
