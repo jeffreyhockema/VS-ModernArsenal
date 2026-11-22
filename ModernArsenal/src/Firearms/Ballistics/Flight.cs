@@ -129,6 +129,8 @@ namespace ModernArsenal.Firearms.Ballistics
         public const double MinSpeed = 45;
         public const double MinEnergy = 3;
         public const int MaxEvents = 32;
+        /// <summary>Dev harness only: one line per contact (null = off).</summary>
+        public static System.Action<string> DebugLog;
 
         public int Seed;
         public long ShooterId;
@@ -279,6 +281,7 @@ namespace ModernArsenal.Firearms.Ballistics
             }
 
             double blockCost = Terminal.Cost(hit.Material, hit.PathLen, Params.DiameterM, Hardness);
+            DebugLog?.Invoke("pellet " + p.Index + " block " + hit.Pos + " " + hit.BlockCode + " " + hit.Material + " face " + hit.Face + " path " + hit.PathLen.ToString("0.000") + " cost " + blockCost.ToString("0") + " E " + energy.ToString("0") + " at " + hit.Point + " dist " + h.Dist.ToString("0.00"));
             if (hit.PathLen <= 1e-6 && hit.CellExit != null)
             {
                 // selection box without collision on this line (a fence post's gap): fly on through the cell at no cost

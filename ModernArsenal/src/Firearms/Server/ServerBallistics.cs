@@ -65,6 +65,7 @@ namespace ModernArsenal.Firearms.Server
             this.sapi = sapi;
             this.channel = channel;
             tickId = sapi.Event.RegisterGameTickListener(OnTick, SafeRun.ErrorHandler(sapi.Logger, CtxTick), 20);
+            if (Debug.Client.AutoShotSystem.Active) Flight.DebugLog = m => sapi.Logger.Notification("[ModernArsenal] ballistic " + m);
         }
 
         public void Dispose()
@@ -73,6 +74,7 @@ namespace ModernArsenal.Firearms.Server
             tickId = 0;
             active.Clear();
             InFlight = 0;
+            Flight.DebugLog = null;
         }
 
         /// <summary>
@@ -231,6 +233,14 @@ namespace ModernArsenal.Firearms.Server
                 if (r.Audience != null)
                     foreach (IServerPlayer p in r.Audience) if (p != null && p != r.Player && p.ConnectionState == EnumClientState.Playing) to.Add(p);
                 if (to.Count > 0) channel.SendPacket(pkt, to.ToArray());
+                if (Debug.Client.AutoShotSystem.Active)   // dev harness: where each pellet really ended
+                    for (int i = 0; i < n; i++)
+                    {
+                        FlightPellet fp = r.F.Pellets[i];
+                        Vec3d e = r.Ends[i] ?? fp.Pos;
+                        sapi.Logger.Notification("[ModernArsenal] ballistic shot {0} pellet {1}: {2} at ({3:0.000}, {4:0.000}, {5:0.000}) dist {6:0.0} m, t {7:0.000} s, v {8:0} m/s, v0 {9:0}, {10} ricochet(s), {11} block penetration(s), {12} body hit(s), {13}",
+                            r.ShotId, i, r.Types[i], e.X, e.Y, e.Z, e.DistanceTo(r.Origin), fp.S.T, fp.S.Speed, r.Sb.V0, fp.Ricochets, fp.Penetrations, fp.EntityHits, fp.End);
+                    }
             }
             catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.ballistics-result", "Shot result packet failed", e); }
         }

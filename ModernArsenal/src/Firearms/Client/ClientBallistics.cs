@@ -23,6 +23,8 @@ namespace ModernArsenal.Firearms.Client
     public sealed class ClientBallistics : IRenderer, IFlightListener
     {
         public const int MaxShots = 256;
+        /// <summary>Dev harness (/mashot trail): draw the whole simulated path of every bullet, kept 8 s after it stops.</summary>
+        public static volatile bool DebugTrail;
         /// <summary>Distances (m) from the listener's head at which a passing bullet cracks (supersonic) or whizzes (subsonic).</summary>
         public const double CrackRadius = 4.0, WhizRadius = 2.5;
         /// <summary>A server end further than this (m) from the predicted one is redrawn.</summary>
@@ -186,7 +188,7 @@ namespace ModernArsenal.Firearms.Client
                 DrawStreaks(s, t);
                 if (!s.Done && s.F.Done && AllPlayed(s, t)) { s.Done = true; s.DoneAt = now; }
                 // keep finished shots a little for the server's result packet
-                if (s.Done && now - s.DoneAt > 3.0) shots.RemoveAt(i);
+                if (s.Done && now - s.DoneAt > (DebugTrail ? 9.0 : 3.0)) shots.RemoveAt(i);
                 else if (t > Flight.MaxTime + 5) shots.RemoveAt(i);
             }
         }
@@ -224,6 +226,7 @@ namespace ModernArsenal.Firearms.Client
             for (int i = 0; i < s.P.Length; i++)
             {
                 Pellet p = s.P[i];
+                if (DebugTrail && p.Path.Count >= 2 && t <= p.EndT + 8) { DrawTrail(s, p, Math.Min(t, p.EndT)); continue; }
                 if (p.Path.Count < 2 || t > p.EndT + 0.02) continue;
                 double head = Math.Min(t, p.EndT);
                 double speed = s.F.Pellets[i].S.Speed;
@@ -249,6 +252,21 @@ namespace ModernArsenal.Firearms.Client
                     capi.World.SpawnParticles(glow);
                 }
             }
+        }
+
+        private void DrawTrail(Shot s, Pellet p, double head)
+        {
+            int color = ColorUtil.ColorFromRgba(255, 150, 40, 255);
+            Vec3d prev = Visual(s, p.Path[0].p);
+            foreach (var (pt, pp) in p.Path)
+            {
+                if (pt <= p.Path[0].t) continue;
+                if (pt >= head) break;
+                Vec3d v = Visual(s, pp);
+                fx.Lines.AddSegment(prev, v, color);
+                prev = v;
+            }
+            fx.Lines.AddSegment(prev, At(s, p, head), color);
         }
 
         /// <summary>Position at flight time t (linear between the recorded points).</summary>

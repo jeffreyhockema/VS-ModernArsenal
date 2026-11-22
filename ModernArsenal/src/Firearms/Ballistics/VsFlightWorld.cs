@@ -49,6 +49,8 @@ namespace ModernArsenal.Firearms.Ballistics
                 es = ShotTracer.TraceEntity(world, a, dir, blockDist, shooterId, p.HitEntities, candidates);
 
             double stop = len;
+            // TraceEntity tests the selection boxes along the whole line: keep only a body in front of the block (and on this chord)
+            if (es != null && a.DistanceTo(ShotTracer.HitPoint(es)) > blockDist + 0.05) es = null;
             if (es != null)
             {
                 Vec3d hp = ShotTracer.HitPoint(es);

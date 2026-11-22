@@ -43,6 +43,20 @@ namespace ModernArsenal.Tests
             Assert.True(total <= 450, $"shotgun volley {total} B");
         }
 
+        /// <summary>Realistic ballistics: the launch packet (directions, v0, load, seed, wind) plus the end-of-flight result, rifle and 9-pellet buckshot.</summary>
+        [Fact]
+        public void BallisticShotPackets()
+        {
+            var fx = new ShotFxPacket { ShooterId = 987654321L, ItemId = 4711, OriginX = 512345.25, OriginY = 121.9, OriginZ = 498765.75, Ends = new float[0], HitTypes = new byte[0], Ballistic = true, ShotId = 1234, Dirs = new float[] { 0.1f, -0.02f, 0.99f }, V0 = 879f, Load = "ammo-556", Seed = 123456789, WindX = 1.5f, WindZ = -2.25f };
+            var res = new ShotResultPacket { ShooterId = 987654321L, ShotId = 1234, OriginX = 512345.25, OriginY = 121.9, OriginZ = 498765.75, Ends = new float[] { 55f, 1f, 35f }, Types = new byte[] { 1 } };
+            int rifle = Size(fx) + Size(res);
+            fx.Dirs = new float[27]; fx.Load = "ammo-12ga";
+            res.Ends = new float[27]; res.Types = new byte[9];
+            int buck = Size(fx) + Size(res);
+            log.WriteLine($"ballistic rifle shot {rifle} B (fx + result), 00 buck {buck} B");
+            Assert.True(rifle <= 200 && buck <= 400);
+        }
+
         /// <summary>Gore extra (server -> nearby clients) for a rifle hit on one entity, with and without a sever.</summary>
         [Fact]
         public void GoreFxPacketSizes()

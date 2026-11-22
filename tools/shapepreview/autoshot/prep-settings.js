@@ -25,7 +25,7 @@ set('intSettings', 'screenHeight', 900);
 set('intSettings', 'gameWindowMode', 0);
 set('intSettings', 'fieldOfView', 70);
 set('intSettings', 'maxFps', 60);
-set('intSettings', 'viewDistance', 128);
+set('intSettings', 'viewDistance', parseInt(process.env.MA_VIEWDIST || '128', 10));   // MA_VIEWDIST: long-range ballistics shots
 set('intSettings', 'maxDynamicLights', 10);
 // Silent: the harness fires guns and plays reloads; do not blast the user's speakers.
 for (const k of ['soundLevel', 'musicLevel', 'entitySoundLevel', 'ambientSoundLevel', 'weatherSoundLevel']) set('intSettings', k, 0);
