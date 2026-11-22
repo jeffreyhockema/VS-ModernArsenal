@@ -94,6 +94,93 @@ namespace ModernArsenal.Gore.Body
             return fallback ?? want;
         }
 
+        // ================================================================== .mawounds (v0.4 diagnostic)
+
+        private readonly ElementRaycast checkRay = new ElementRaycast();
+        private float[] checkMats = new float[16 * 64];
+        private bool[] checkSkip = new bool[64];
+        private readonly List<ElementPose> checkFlat = new List<ElementPose>(128);
+        private readonly float[] checkOut = new float[16];
+
+        /// <summary>
+        /// Client half of the wound check: for every wound anchor of the creatures within <paramref name="range"/> blocks, is it
+        /// drawn this frame (TryGetMatrix), does it sit on a DRAWN side of its element in the CLIENT's pose, and is its centre
+        /// free (not inside another element)? Uses the renderer's own ModelMat and the client animator's poses, so a server /
+        /// client pose mismatch or a mark on a hidden side shows up here.
+        /// </summary>
+        public string CheckWounds(float range)
+        {
+            Vec3d me = capi.World.Player?.Entity?.Pos?.XYZ;
+            if (me == null) return "no player";
+            var sb = new System.Text.StringBuilder();
+            int ents = 0, total = 0, drawn = 0, culled = 0, hidden = 0, buried = 0;
+            iter.Clear();
+            iter.AddRange(live);
+            foreach (EntityBehaviorGore b in iter)
+            {
+                Entity e = b.entity;
+                if (e == null || b.Anchors.Count == 0 || e.Pos.DistanceTo(me) > range) continue;
+                ents++;
+                int eTotal = 0, eDrawn = 0, eCulled = 0, eHidden = 0, eBuried = 0;
+                bool posed = PrepareCheck(e, out BodyShapeInfo info);
+                foreach (WoundAnchor a in b.Anchors)
+                {
+                    eTotal++;
+                    bool ok;
+                    try { ok = a.TryGetMatrix(checkOut); } catch (Exception) { ok = false; }
+                    if (!ok) { eCulled++; continue; }
+                    if (!posed || !info.IndexByName.TryGetValue(a.Record.Element ?? "", out int el)) { eDrawn++; continue; }
+                    int face = Math.Min(5, (int)a.Record.Face);
+                    if ((info.FaceMask[el] & (1 << face)) == 0) { eHidden++; continue; }
+                    double nx = checkOut[8], ny = checkOut[9], nz = checkOut[10];
+                    BodyMath.Normalize(ref nx, ref ny, ref nz);
+                    double lift = 0.012 * Math.Max(0.5f, e.Properties?.Client?.Size ?? 1f);
+                    if (checkRay.Buried(info, el, checkOut[12] + nx * lift, checkOut[13] + ny * lift, checkOut[14] + nz * lift, checkSkip)) { eBuried++; continue; }
+                    eDrawn++;
+                }
+                total += eTotal; drawn += eDrawn; culled += eCulled; hidden += eHidden; buried += eBuried;
+                sb.AppendFormat("  {0} #{1}: wounds {2}, drawn on a free visible side {3}, not drawn now {4}, hidden side {5}, buried {6}{7}",
+                    e.Code?.Path, e.EntityId, eTotal, eDrawn, eCulled, eHidden, eBuried, posed ? "" : " (no client pose)");
+                sb.AppendLine();
+            }
+            iter.Clear();
+            string head = string.Format("mawounds: {0} wounded creature(s) within {1:0} blocks, {2} marks: {3} drawn and visible ({4:0.0}%), {5} not drawn this frame (culled / off screen / settings), {6} on a hidden side, {7} buried",
+                ents, range, total, drawn, total == 0 ? 100.0 : 100.0 * drawn / total, culled, hidden, buried);
+            string all = head + Environment.NewLine + sb;
+            capi.Logger.Notification("[ModernArsenal] Gore " + all);
+            return all;
+        }
+
+        private bool PrepareCheck(Entity e, out BodyShapeInfo info)
+        {
+            info = null;
+            if (!(e.Properties?.Client?.Renderer is EntityShapeRenderer esr) || esr.ModelMat == null) return false;
+            if (!(e.AnimManager?.Animator is AnimatorBase anim) || anim.RootPoses == null) return false;
+            info = BodyShapeInfo.For(e, anim.RootElements, null, capi.Logger);
+            if (info == null) return false;
+            checkFlat.Clear();
+            FlattenPoses(anim.RootPoses);
+            if (checkFlat.Count != info.Count) return false;
+            if (checkMats.Length < info.Count * 16) checkMats = new float[info.Count * 16];
+            if (checkSkip.Length < info.Count) checkSkip = new bool[info.Count];
+            for (int i = 0; i < checkFlat.Count; i++)
+            {
+                float[] m = checkFlat[i].AnimModelMatrix;
+                if (m == null) return false;
+                Array.Copy(m, 0, checkMats, i * 16, 16);
+            }
+            CompositeShape cs = e.Properties.Client.Shape;
+            checkRay.Prepare(info, checkMats, esr.ModelMat, cs?.offsetX ?? 0, cs?.offsetY ?? 0, cs?.offsetZ ?? 0);
+            info.SeveredMask(GoreAttr.GetSevered(e), checkSkip);
+            return true;
+        }
+
+        private void FlattenPoses(List<ElementPose> poses)
+        {
+            if (poses == null) return;
+            foreach (ElementPose p in poses) { checkFlat.Add(p); FlattenPoses(p.ChildElementPoses); }
+        }
+
         // ================================================================== IGoreBodyClient
 
         public int GetWoundPoints(Entity e, Vec3d[] buffer)

@@ -75,11 +75,11 @@ namespace ModernArsenal.Gore.Body
         }
 
         /// <summary>
-        /// Nearest element hit along origin + t * dir, t in [0, maxT] (origin relative to entity.Pos, dir normalized). Elements
-        /// in <paramref name="skip"/> (severed) are ignored. With <paramref name="nearFallback"/> &gt; 0 and no real hit, the
-        /// element whose box comes closest to the ray within that distance (blocks) is returned instead.
+        /// The v0.3 test, kept only for the /arsenal gore raygrid comparison (before / after numbers): slab test against the whole
+        /// box (any side, drawn or not), fallback = the box closest to the ray within <paramref name="nearFallback"/>, its mark on
+        /// whichever side that closest point lies (often a side the shooter cannot see).
         /// </summary>
-        public bool Cast(BodyShapeInfo info, double ox, double oy, double oz, double dx, double dy, double dz, double maxT, bool[] skip, float nearFallback, out ElementHit hit)
+        public bool CastLegacy(BodyShapeInfo info, double ox, double oy, double oz, double dx, double dy, double dz, double maxT, bool[] skip, float nearFallback, out ElementHit hit)
         {
             hit = default;
             hit.Element = -1;
@@ -115,6 +115,206 @@ namespace ModernArsenal.Gore.Body
             if (nearFallback <= 0) return false;
             return Nearest(info, ox, oy, oz, dx, dy, dz, maxT, skip, nearFallback, out hit);
         }
+
+        /// <summary>
+        /// Nearest DRAWN element side the ray runs into, along origin + t * dir, t in [0, maxT] (origin relative to entity.Pos,
+        /// dir normalized). Only sides that are rendered (<see cref="BodyShapeInfo.FaceMask"/>) and face the ray count, so the mark
+        /// always lands on a surface the shooter can see: a side that is not drawn is either buried in another element or open
+        /// (fur fringes, the bear's bottoms), and the ray passes through it to the next drawn side. Elements in
+        /// <paramref name="skip"/> (severed) are ignored. With <paramref name="snapDistance"/> &gt; 0 and no side hit (the ray went
+        /// through the hitbox but past the model: between the legs, beside a thin post, over the back), the drawn, ray-facing side
+        /// closest to the ray within that distance (blocks) is used instead (<see cref="ElementHit.Near"/>), so every hit leaves a
+        /// mark where the shooter sees it.
+        /// </summary>
+        public bool Cast(BodyShapeInfo info, double ox, double oy, double oz, double dx, double dy, double dz, double maxT, bool[] skip, float snapDistance, out ElementHit hit)
+        {
+            hit = default;
+            hit.Element = -1;
+            double best = double.MaxValue;
+            byte[] masks = info.FaceMask;
+            for (int i = 0; i < count; i++)
+            {
+                if (!valid[i] || (skip != null && skip[i])) continue;
+                int mask = masks != null ? masks[i] : BodyShapeInfo.AllFaces;
+                if (mask == 0) continue;
+                int b = i * 16;
+                double lox = inv[b] * ox + inv[b + 4] * oy + inv[b + 8] * oz + inv[b + 12];
+                double loy = inv[b + 1] * ox + inv[b + 5] * oy + inv[b + 9] * oz + inv[b + 13];
+                double loz = inv[b + 2] * ox + inv[b + 6] * oy + inv[b + 10] * oz + inv[b + 14];
+                double ldx = inv[b] * dx + inv[b + 4] * dy + inv[b + 8] * dz;
+                double ldy = inv[b + 1] * dx + inv[b + 5] * dy + inv[b + 9] * dz;
+                double ldz = inv[b + 2] * dx + inv[b + 6] * dy + inv[b + 10] * dz;
+                float sx = info.SizeX[i], sy = info.SizeY[i], sz = info.SizeZ[i];
+                for (int f = 0; f < 6; f++)
+                {
+                    if ((mask & (1 << f)) == 0) continue;
+                    if (!FaceT(f, lox, loy, loz, ldx, ldy, ldz, sx, sy, sz, out double t, out double px, out double py, out double pz)) continue;
+                    if (t < 0 || t > maxT || t >= best) continue;
+                    const double eps = 1e-4;
+                    if (px < -eps || px > sx + eps || py < -eps || py > sy + eps || pz < -eps || pz > sz + eps) continue;
+                    best = t;
+                    hit.Element = i;
+                    hit.T = t;
+                    hit.LX = (float)GameMath.Clamp(px, 0, sx);
+                    hit.LY = (float)GameMath.Clamp(py, 0, sy);
+                    hit.LZ = (float)GameMath.Clamp(pz, 0, sz);
+                    hit.Face = f;
+                    SetDir(ref hit, ldx, ldy, ldz);
+                }
+            }
+            if (hit.Element >= 0)
+            {
+                hit.WX = ox + dx * hit.T; hit.WY = oy + dy * hit.T; hit.WZ = oz + dz * hit.T;
+                return true;
+            }
+            if (snapDistance <= 0) return false;
+            // prefer sides that face the shooter properly (a mark on a side seen edge-on reads as no mark at all)
+            if (Snap(info, ox, oy, oz, dx, dy, dz, maxT, skip, snapDistance, SnapMinFacing, out hit)) return true;
+            return Snap(info, ox, oy, oz, dx, dy, dz, maxT, skip, snapDistance, 0.0, out hit);
+        }
+
+        /// <summary>Snapped marks only go on sides within ~75 degrees of facing the shooter (cosine), when there is one.</summary>
+        public const double SnapMinFacing = 0.26;
+
+        /// <summary>
+        /// The fallback of <see cref="Cast"/>: over every drawn side that faces the ray, the point of the side (clamped into its
+        /// rectangle) where the ray crosses the side's plane; the one closest to the ray wins, unless that point is buried inside
+        /// another element (a joint: the top of a paw inside the leg). Distances are world blocks, perpendicular to the ray.
+        /// </summary>
+
+        private bool Snap(BodyShapeInfo info, double ox, double oy, double oz, double dx, double dy, double dz, double maxT, bool[] skip, float maxDist, double minFacing, out ElementHit hit)
+        {
+            hit = default;
+            hit.Element = -1;
+            double bestD = maxDist;
+            byte[] masks = info.FaceMask;
+            for (int i = 0; i < count; i++)
+            {
+                if (!valid[i] || (skip != null && skip[i])) continue;
+                int mask = masks != null ? masks[i] : BodyShapeInfo.AllFaces;
+                if (mask == 0) continue;
+                int b = i * 16;
+                double lox = inv[b] * ox + inv[b + 4] * oy + inv[b + 8] * oz + inv[b + 12];
+                double loy = inv[b + 1] * ox + inv[b + 5] * oy + inv[b + 9] * oz + inv[b + 13];
+                double loz = inv[b + 2] * ox + inv[b + 6] * oy + inv[b + 10] * oz + inv[b + 14];
+                double ldx = inv[b] * dx + inv[b + 4] * dy + inv[b + 8] * dz;
+                double ldy = inv[b + 1] * dx + inv[b + 5] * dy + inv[b + 9] * dz;
+                double ldz = inv[b + 2] * dx + inv[b + 6] * dy + inv[b + 10] * dz;
+                float sx = info.SizeX[i], sy = info.SizeY[i], sz = info.SizeZ[i];
+                for (int f = 0; f < 6; f++)
+                {
+                    if ((mask & (1 << f)) == 0) continue;
+                    if (!FaceT(f, lox, loy, loz, ldx, ldy, ldz, sx, sy, sz, out double t, out _, out _, out _)) continue;
+                    if (minFacing > 0 && Facing(i, f, dx, dy, dz) < minFacing) continue;
+                    if (t > maxT) t = maxT;
+                    if (t < 0) t = 0;
+                    // the ray point at that parameter, clamped into the side's rectangle (on its plane)
+                    double px = lox + ldx * t, py = loy + ldy * t, pz = loz + ldz * t;
+                    int axis = AxisOfFace(f);
+                    double plane = IsMaxFace(f) ? (axis == 0 ? sx : axis == 1 ? sy : sz) : 0;
+                    double qx = axis == 0 ? plane : GameMath.Clamp(px, 0, sx);
+                    double qy = axis == 1 ? plane : GameMath.Clamp(py, 0, sy);
+                    double qz = axis == 2 ? plane : GameMath.Clamp(pz, 0, sz);
+                    ToWorld(i, qx, qy, qz, out double wx, out double wy, out double wz);
+                    double vx = wx - ox, vy = wy - oy, vz = wz - oz;
+                    double along = vx * dx + vy * dy + vz * dz;
+                    if (along < 0) continue;
+                    double rx = vx - dx * along, ry = vy - dy * along, rz = vz - dz * along;
+                    double d = Math.Sqrt(rx * rx + ry * ry + rz * rz);
+                    if (d >= bestD) continue;
+                    WorldNormal(i, f, out double nx, out double ny, out double nz);
+                    if (Buried(info, i, wx + nx * 0.01, wy + ny * 0.01, wz + nz * 0.01, skip)) continue;
+                    bestD = d;
+                    hit.Element = i;
+                    hit.T = along;
+                    hit.LX = (float)qx; hit.LY = (float)qy; hit.LZ = (float)qz;
+                    hit.Face = f;
+                    hit.WX = wx; hit.WY = wy; hit.WZ = wz;
+                    SetDir(ref hit, ldx, ldy, ldz);
+                    hit.Near = true;
+                }
+            }
+            return hit.Element >= 0;
+        }
+
+        /// <summary>
+        /// Cosine between side <paramref name="f"/>'s outward world normal and the reversed ray (1 = the side looks straight at the
+        /// shooter, 0 = edge-on, below 0 = facing away). The normal is a covector: it maps with the inverse transpose, so
+        /// non-uniform element scales are handled.
+        /// </summary>
+        public double Facing(int i, int f, double dx, double dy, double dz)
+        {
+            WorldNormal(i, f, out double nx, out double ny, out double nz);
+            return -(nx * dx + ny * dy + nz * dz);
+        }
+
+        /// <summary>Unit outward world normal of side <paramref name="f"/> of element <paramref name="i"/>.</summary>
+        public void WorldNormal(int i, int f, out double nx, out double ny, out double nz)
+        {
+            int b = i * 16, a = AxisOfFace(f);
+            double sgn = IsMaxFace(f) ? 1 : -1;
+            // row a of the inverse (column-major: inv[a], inv[4 + a], inv[8 + a])
+            nx = inv[b + a] * sgn; ny = inv[b + 4 + a] * sgn; nz = inv[b + 8 + a] * sgn;
+            BodyMath.Normalize(ref nx, ref ny, ref nz);
+        }
+
+        private static void SetDir(ref ElementHit hit, double ldx, double ldy, double ldz)
+        {
+            double l = Math.Sqrt(ldx * ldx + ldy * ldy + ldz * ldz);
+            if (l > 1e-12) { hit.DX = (float)(ldx / l); hit.DY = (float)(ldy / l); hit.DZ = (float)(ldz / l); }
+        }
+
+        /// <summary>0 x, 1 y, 2 z for a BlockFacing index (0 N, 1 E, 2 S, 3 W, 4 U, 5 D).</summary>
+        internal static int AxisOfFace(int f) => f == 1 || f == 3 ? 0 : f == 4 || f == 5 ? 1 : 2;
+
+        /// <summary>The side lies on the box's max plane (E +x, U +y, S +z).</summary>
+        internal static bool IsMaxFace(int f) => f == 1 || f == 4 || f == 2;
+
+        /// <summary>
+        /// Ray (element space) vs. the plane of side <paramref name="f"/> of box [0, s], only when the ray runs INTO that side
+        /// (against its outward normal). Gives the plane parameter and the crossing point (not yet tested against the rectangle).
+        /// </summary>
+        internal static bool FaceT(int f, double ox, double oy, double oz, double dx, double dy, double dz, float sx, float sy, float sz, out double t, out double px, out double py, out double pz)
+        {
+            t = 0; px = py = pz = 0;
+            int axis = AxisOfFace(f);
+            bool max = IsMaxFace(f);
+            double o = axis == 0 ? ox : axis == 1 ? oy : oz;
+            double d = axis == 0 ? dx : axis == 1 ? dy : dz;
+            // outward normal +axis on the max side, -axis on the min side: the ray must run against it
+            if (max ? d > -1e-9 : d < 1e-9) return false;
+            double plane = max ? (axis == 0 ? sx : axis == 1 ? sy : sz) : 0;
+            t = (plane - o) / d;
+            px = ox + dx * t; py = oy + dy * t; pz = oz + dz * t;
+            if (axis == 0) px = plane; else if (axis == 1) py = plane; else pz = plane;
+            return true;
+        }
+
+        /// <summary>The point (entity-relative world) lies inside element <paramref name="i"/>'s box, deeper than <paramref name="margin"/> (element units).</summary>
+        public bool Inside(BodyShapeInfo info, int i, double wx, double wy, double wz, double margin)
+        {
+            if (i < 0 || i >= count || !valid[i]) return false;
+            int b = i * 16;
+            double lx = inv[b] * wx + inv[b + 4] * wy + inv[b + 8] * wz + inv[b + 12];
+            double ly = inv[b + 1] * wx + inv[b + 5] * wy + inv[b + 9] * wz + inv[b + 13];
+            double lz = inv[b + 2] * wx + inv[b + 6] * wy + inv[b + 10] * wz + inv[b + 14];
+            return lx > margin && lx < info.SizeX[i] - margin && ly > margin && ly < info.SizeY[i] - margin && lz > margin && lz < info.SizeZ[i] - margin;
+        }
+
+        /// <summary>The point lies inside a drawn element other than <paramref name="self"/> (a mark there would be hidden).</summary>
+        public bool Buried(BodyShapeInfo info, int self, double wx, double wy, double wz, bool[] skip = null)
+        {
+            byte[] masks = info.FaceMask;
+            for (int k = 0; k < count; k++)
+            {
+                if (k == self || !valid[k] || (skip != null && skip[k]) || (masks != null && masks[k] == 0)) continue;
+                if (Inside(info, k, wx, wy, wz, 0.002)) return true;
+            }
+            return false;
+        }
+
+        public bool Valid(int i) => i >= 0 && i < count && valid[i];
+        public int Count => count;
 
         /// <summary>Closest element to the ray (box surface point nearest to the ray, within <paramref name="maxDist"/>).</summary>
         private bool Nearest(BodyShapeInfo info, double ox, double oy, double oz, double dx, double dy, double dz, double maxT, bool[] skip, float maxDist, out ElementHit hit)

@@ -86,5 +86,7 @@ namespace ModernArsenal.Gore.Shared
         Corpse = 8,
         /// <summary>The target is a player: never severed/gibbed, wounds only when allowed.</summary>
         Player = 16,
+        /// <summary>v0.4: the head burst (hidden like a sever, bits instead of an intact piece): clients draw the big burst spray.</summary>
+        HeadBurst = 32,
     }
 }

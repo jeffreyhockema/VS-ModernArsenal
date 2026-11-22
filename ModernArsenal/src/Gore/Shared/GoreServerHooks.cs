@@ -109,6 +109,8 @@ namespace ModernArsenal.Gore.Shared
         public static readonly GoreBodyOutcome None = new GoreBodyOutcome();
         public string[] Severed;
         public bool Gibbed;
+        /// <summary>v0.4: a head burst this event (the head is in Severed too; clients add the big burst spray).</summary>
+        public bool HeadBurst;
         public int WoundsAdded;
         /// <summary>Per pellet (same order as GoreEntityHit.Pellets): the round exited; exit point relative to entity.Pos (null = no exit).</summary>
         public Vec3d[] Exits;
