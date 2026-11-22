@@ -33,7 +33,7 @@ const RANGES = [10, 50, 100];
 const PLAYER_BOX_X = 0.6;               // m, hitbox width of the player
 // Target discs a shotgun pattern must land in (bullets are assumed to hit): torso radius = 0.4 x hitbox width (min 0.25 m), head = 0.12 m x hitbox/0.6 (1..3)
 const bodyR = (w) => Math.max(0.25, 0.4 * w), headR = (w) => 0.12 * Math.max(1, Math.min(3, w / 0.6));
-const BOSS_DAMAGE_MULT = 1;             // ArsenalConfig.BossDamageMult default
+const BOSS_DAMAGE_MULT = 0.5;           // ArsenalConfig.BossDamageMult default (0.5 since the v0.6 integration)
 const PLAYER_HP = 15;                   // survival default (the vanilla player's maxhealth)
 
 // Extra rare-storm bosses (mobextraspawns.json rareSpawns, groupCode "boss") that carry no boss tag in their entity JSON.
@@ -174,7 +174,7 @@ function page(t) {
     'Standard load of each gun, hits to kill at 10, 50 and 100 m: <strong>body / head</strong>. Realistic ballistics, vanilla armor ignored, every bullet hits, server defaults. Shotgun patterns count the pellets that land in a torso (40 % of the creature width) or head (12 cm radius for a human-sized head, larger on bigger creatures), so a shotgun gets worse fast with range. Damage falls with the bullet energy, so the 100 m column is the long-range cost of a small round. A dash means the bullet is spent before that range.' + BR + BR +
     '<strong>Targets, in the order of the numbers</strong>' + BR +
     REFS.map(([k, label]) => `${label} (${t.hp[k]} HP)`).join(', ') + '.' + BR + BR +
-    'Everything from the Eidolon onwards is a boss. The server setting <strong>BossDamageMult</strong> scales all Modern Arsenal damage (guns, grenades, rockets) to bosses; this table uses its default, 1. A boss may have no head zone, then the head number does not apply.' + BR + BR;
+    'Everything from the Eidolon onwards is a boss. The server setting <strong>BossDamageMult</strong> scales all Modern Arsenal damage (guns, grenades, rockets) to bosses; this table uses its default, 0.5 (half damage), so at 1 a boss needs about half as many hits as shown. A boss may have no head zone, then the head number does not apply.' + BR + BR;
   for (const r of rows) {
     s += `<strong><a href="handbook://item-${D}:${r.gun.code}">${r.gun.name}</a></strong> (${calName[r.gun.cal] || r.gun.cal}, ${fmt(r.gun.dmg)} damage` + (r.gun.pellets > 1 ? ` x ${r.std.pellets} pellets` : '') + `, headshot x${fmt(r.gun.hs)})` + BR;
     RANGES.forEach((range, i) => {

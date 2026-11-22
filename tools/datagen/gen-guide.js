@@ -24,7 +24,8 @@ const hk = (code) => `<hk>${code}</hk>`;
 const H = (t) => `<strong>${t}</strong><br>`;
 const BR = '<br>';
 const P = (...s) => s.join('') + BR + BR;
-const KEY = { reload: 'modernarsenal-reload', mode: 'modernarsenal-firemode', ammo: 'modernarsenal-ammotype', inspect: 'modernarsenal-inspect', menu: 'modernarsenal-testmenu' };
+const KEY = { reload: 'modernarsenal-reload', mode: 'modernarsenal-firemode', ammo: 'modernarsenal-ammotype', inspect: 'modernarsenal-inspect', menu: 'modernarsenal-testmenu',
+  holster: 'modernarsenal-holster', bayonet: 'modernarsenal-bayonet' };   // v06-holster (HolsterClient.Hotkey), v06-bayonet (FirearmClient.HotkeyBayonet)
 
 function run() {
   const en = readJ(path.join(MOD, 'lang', 'en.json'));
@@ -88,19 +89,22 @@ function run() {
       hk(KEY.mode), ': switch fire mode (auto, burst, semi).' + BR +
       hk(KEY.ammo), ': select the next ammo type (applies on the next reload).' + BR +
       hk(KEY.inspect), ': inspect the weapon.' + BR +
+      hk(KEY.holster), ': draw / stow, while you wear a Leather Rifle Sling or Leather Holster in a bag slot (also with no gun in hand): see ', page('modernarsenal-holster', 'Slings and holsters'), '.' + BR +   // v06-holster
+      hk(KEY.bayonet), ': bayonet thrust, with a bayonet fitted to an AK-47 or M4A1: see ', page('modernarsenal-bayonet', 'Bayonets'), '.' + BR +   // v06-bayonet
       hk('modernarsenal-zeroup'), ' / ', hk('modernarsenal-zerodown'), ': zero an ACOG or a scope (100 to 600 m; the Barrett to 1000 m). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m.' + BR +
       hk(KEY.menu), ': the test menu (only where the server allows it).' + BR +
       hk('sneak'), ' + ', hk('rightmouse'), ': use a block or entity while holding a gun.' + BR +
       hk('sneak'), ' + ', hk('ctrl'), ' + ', hk('rightmouse'), ': lean the gun against a wall or put it on the floor.' + BR +
-      'Grenade: hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, release to throw.') +
-    P('Every key can be rebound under Settings &gt; Controls: search for "Modern Arsenal". The keys only act while you hold a firearm, so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
+      'Grenade: hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, release to throw.' + BR +
+      'Crouch (', hk('sneak'), ') to steady your aim: less spread and sway while standing still, half the bonus while crouch-walking.') +   // v06-smallwins
+    P('Every key can be rebound under Settings &gt; Controls: search for "Modern Arsenal". The keys only act while you hold a firearm (the draw / stow key while you wear a sling or holster), so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
     H('The ammo display') +
     P('Shows the rounds in the gun and what you carry, the fire mode and the loaded ammo type, with almost no text: a red counter and a warning sign mean jammed or broken, a flashing red counter means empty, an orange counter means worn, and dots show the fire mode (1 semi, 3 burst, 5 auto). A bar shows reload and jam-clearing progress. The client setting HudTextFull brings back written messages.') +
     H('Your hands') +
     P('Custom first-person arms hold the gun, load it and work the bolt. Their sleeves take the color of the clothes you wear. Other players see you shoulder long guns with both hands. If you prefer the vanilla hands, turn on KeepFpHands in the settings.') +
     H('Settings') +
     P('Open the settings window with the chat command <strong>.maconfig</strong>, or from the Gunsmith Bench. It covers aiming sensitivity and toggle, view model bob and sway, hitmarkers and kill sounds, the HUD position and size, flash accessibility and the gore level. If the ConfigLib mod is installed the same options appear there. Camera recoil is controlled by the server and is deliberately not an option.') +
-    P('More options: AdsZoomStrength and ScopeZoomAlways (how much aiming zooms), MuzzleFlashIntensity (0 turns the flash and its light off), WeaponVolume (all gun sounds) and DevTools (developer commands, not needed for play). <strong>.arsenal settings</strong> opens the same window; <strong>.arsenal tips status</strong>, <strong>reset</strong>, <strong>on</strong> or <strong>off</strong> controls the first-time hints.') +
+    P('More options: AdsZoomStrength and ScopeZoomAlways (how much aiming zooms), MuzzleFlashIntensity (0 turns the flash and its light off), WeaponVolume (all gun sounds) and DevTools (developer commands, not needed for play). New in 0.6: CameraShakeIntensity (accessibility tab); EarRinging, EarRingingVolume, MuffleAudio and DistantGunshotSounds (see ', page('modernarsenal-hearing', 'Hearing and sound'), '); BodyHitSoundVolume, ImpactPuffs and SoftSmoke (see ', page('modernarsenal-feedback', 'Reading your shots'), '). <strong>.arsenal settings</strong> opens the same window; <strong>.arsenal tips status</strong>, <strong>reset</strong>, <strong>on</strong> or <strong>off</strong> controls the first-time hints.') +
     P('A key clash with another mod? Rebind either one in Settings &gt; Controls.'));
 
   // ---------------- 03 ammunition and armor
@@ -176,6 +180,11 @@ function run() {
     H('The options most servers touch') +
     P('GlobalDamageMult and PlayerDamageMult scale damage; HeadshotMult and EnableHeadshots the headshot bonus; PreciseHits (bullets must strike the creature model, headshots on its head) and HitForgiveness (how near a miss still hits, 0.08 blocks); EnableJamming and EnableDurability the wear system; NoiseAttractsMobs and NoiseRadiusMult how gunshots alert creatures; RecoilMult, SpreadMult and ReloadTimeMult handling; ExplosionBlockDamage (off, material or all), ExplosionProtectContainers, ExplosionBlockDropChance, ExplosionMaxBlocks and BulletsBreakGlass block damage; EnableAmmoTypes the special rounds; CasingRecovery (inventory, ground or off) and CasingRecoveryChance the spent cases for handloading; DisabledGuns removes guns by id (for example barrett or rpg7); RustedGunLoot and RustedGunLootMult the ruin loot; GunOverrides per-gun stats; TestMenuMode who may open the test menu (Off, Creative or Always: the pre-release default lets every player with the gamemode privilege use it); and the Gore block for the damage visuals.') +
     P('BallisticsMode: <strong>realistic</strong> (default) simulates every bullet with its real muzzle velocity, drop, drag and time of flight, energy-based damage, penetration through soft blocks and ricochets off stone and metal; <strong>hitscan</strong> restores the old instant shots. BallisticWind (default on) lets the world wind drift bullets at long range.') +
+    H('New in 0.6') +   // v06 streams: one line per feature, each with its page
+    P('<strong>Wildlife:</strong> NoiseScaresAnimals (prey flees from gunfire) and NearMissStartles (a bullet passing close startles a creature, even from a suppressed gun). <strong>Aim:</strong> CrouchSpreadMult (0.7: spread while crouched). <strong>Bosses:</strong> BossDamageMult (0.5: all Modern Arsenal damage to bosses is halved, so no storm boss dies to one sniper headshot; see ', page('modernarsenal-shotstokill', 'Shots to kill'), ').' + BR +
+      '<strong>Hearing:</strong> EnclosedNoiseMult (1.4: gunshots in caves and rooms alert creatures further), DistantGunshots, DistantRangeMult (2.5) and SpeedOfSoundDelay (see ', page('modernarsenal-hearing', 'Hearing and sound'), ').' + BR +
+      '<strong>Bayonets:</strong> EnableBayonet, BayonetDamageMult, BayonetCooldownMult and BayonetWearMult (see ', page('modernarsenal-bayonet', 'Bayonets'), ').' + BR +
+      '<strong>Slings and holsters:</strong> EnableHolster (the draw / stow key) and HolsterDrawTimeMult (time until a drawn gun can fire; see ', page('modernarsenal-holster', 'Slings and holsters'), ').') +
     H('PvP tip') +
     P('Players have 15 HP, so snipers, close-range shotguns, the RPG and frag grenades kill in one hit by default. Try PlayerDamageMult 0.5 and a PlayerHeadshotMult below 1, or disable the guns you do not want.') +
     P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.'));
@@ -242,6 +251,12 @@ function run() {
   L['handbook-rusted-title'] = T(8, 'Rusted guns');
   L['handbook-showcase-title'] = T(9, 'Finishes and gun racks');
   L['handbook-targets-title'] = T(10, 'Targets');
+  // v0.6 pages (titles numbered in file order; 15..17 are reserved for the launchers, sentry and tripod pages, files 21..23)
+  L['handbook-holster-title'] = T(14, 'Slings and holsters');      // 20-modernarsenal-holster.json (gen-v06-holster.js)
+  L['handbook-bayonet-title'] = T(18, 'Bayonets');                 // 24-modernarsenal-bayonet.json (gen-v06-bayonet.js)
+  L['handbook-feedback-title'] = T(19, 'Reading your shots');      // 25-modernarsenal-feedback.json (gen-v06-feedback.js)
+  L['handbook-hearing-title'] = T(20, 'Hearing and sound');       // 26-modernarsenal-hearing.json (gen-v06-audio.js)
+  L['handbook-shotstokill-title'] = T(21, 'Shots to kill');       // 27-modernarsenal-shotstokill.json (gen-v06-smallwins.js)
 
   // ---------------- hotkey names under one prefix
   L['hotkey-reload'] = 'Modern Arsenal: reload / clear jam';

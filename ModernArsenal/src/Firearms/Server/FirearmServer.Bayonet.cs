@@ -28,6 +28,7 @@ namespace ModernArsenal.Firearms.Server
             if (player.WorldData?.CurrentGameMode == EnumGameMode.Spectator) return;
             if (st.Busy) return;                                                    // not while reloading / clearing a jam
             if (shooter.MountedOn != null) return;
+            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now)) return;   // v06-integration: no thrust while a drawn gun is still coming up (v06-holster lockout)
 
             ItemStack gun = slot.Itemstack;
             ItemStack bay = AttachmentUtil.GetAttachment(gun, ArsenalAttr.SlotBayonet, sapi.World);

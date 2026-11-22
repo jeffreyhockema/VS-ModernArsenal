@@ -42,6 +42,7 @@ namespace ModernArsenal.Firearms.Client
             if (plr?.Entity == null || !plr.Entity.Alive) return true;
             if (reloading || unjamming) return true;                                        // not while reloading / clearing a jam
             if (now < bayonetNextMs) return true;
+            if (now < nextShotMs) return true;                                              // v06-integration: not while the gun is still coming up (equip delay, v06-holster draw time) or cycling a shot
             bayonetNextMs = now + BayonetRules.CooldownMs(bp.CooldownSec, cfg.BayonetCooldownMult);
 
             // the thrust drops the sights
