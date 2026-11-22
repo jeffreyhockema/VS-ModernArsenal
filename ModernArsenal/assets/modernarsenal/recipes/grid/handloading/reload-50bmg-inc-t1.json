@@ -14,12 +14,12 @@
 		"P": {
 			"type": "item",
 			"code": "game:blastingpowder",
-			"quantity": 20
+			"quantity": 21
 		},
 		"L": {
 			"type": "item",
 			"code": "game:metalbit-lead",
-			"quantity": 4
+			"quantity": 5
 		},
 		"X": {
 			"type": "item",

@@ -258,8 +258,8 @@
 				"casing": "modernarsenal:casing-556",
 				"reloads": 5,
 				"load": "52 gr M995 AP",
-				"v0": 991,
-				"energyJ": 1653,
+				"v0": 1030,
+				"energyJ": 1787,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -310,8 +310,8 @@
 				"casing": "modernarsenal:casing-556",
 				"reloads": 5,
 				"load": "55 gr BTHP",
-				"v0": 988,
-				"energyJ": 1738,
+				"v0": 951,
+				"energyJ": 1611,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
@@ -467,8 +467,8 @@
 				"casing": "modernarsenal:casing-556",
 				"reloads": 5,
 				"load": "77 gr OTM (Mk 262)",
-				"v0": 838,
-				"energyJ": 1753,
+				"v0": 799,
+				"energyJ": 1591,
 				"damageMult": 1.05,
 				"rangeMult": 1.25,
 				"spreadMult": 0.8
@@ -569,9 +569,9 @@
 				"tier": 3,
 				"casing": "modernarsenal:casing-9mm",
 				"reloads": 10,
-				"load": "5.3 g steel-core AP (7N21 class)",
-				"v0": 410,
-				"energyJ": 447,
+				"load": "5.2 g steel-core AP (7N21)",
+				"v0": 460,
+				"energyJ": 550,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -727,8 +727,8 @@
 				"casing": "modernarsenal:casing-45acp",
 				"reloads": 10,
 				"load": "230 gr FMJ",
-				"v0": 253,
-				"energyJ": 477
+				"v0": 271,
+				"energyJ": 548
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -777,8 +777,8 @@
 				"casing": "modernarsenal:casing-45acp",
 				"reloads": 10,
 				"load": "230 gr JHP",
-				"v0": 268,
-				"energyJ": 536,
+				"v0": 271,
+				"energyJ": 548,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
@@ -882,8 +882,8 @@
 				"casing": "modernarsenal:casing-50ae",
 				"reloads": 8,
 				"load": "300 gr FMJ",
-				"v0": 427,
-				"energyJ": 1770
+				"v0": 482,
+				"energyJ": 2254
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -1139,8 +1139,8 @@
 				"casing": "modernarsenal:casing-762x39",
 				"reloads": 5,
 				"load": "123 gr JHP/SP brass-cased",
-				"v0": 716,
-				"energyJ": 2045,
+				"v0": 692,
+				"energyJ": 1909,
 				"damageMult": 1.25,
 				"armouredMult": 0.75,
 				"penetrates": false
@@ -1191,9 +1191,9 @@
 				"tier": 3,
 				"steelCase": true,
 				"reloads": 5,
-				"load": "123 gr API (BZ)",
+				"load": "122 gr API (BZ)",
 				"v0": 710,
-				"energyJ": 2009,
+				"energyJ": 1993,
 				"damageMult": 1.1,
 				"incendiary": true
 			},
@@ -1244,8 +1244,8 @@
 				"casing": "modernarsenal:casing-762x39",
 				"reloads": 5,
 				"load": "124 gr FMJ brass-cased",
-				"v0": 716,
-				"energyJ": 2061
+				"v0": 714,
+				"energyJ": 2047
 			},
 			"groundStorageTransform": {
 				"translation": {
@@ -1343,9 +1343,9 @@
 				"tier": 6,
 				"casing": "modernarsenal:casing-762x51",
 				"reloads": 6,
-				"load": "130 gr M993 AP",
-				"v0": 914,
-				"energyJ": 3522,
+				"load": "128 gr M993 AP",
+				"v0": 930,
+				"energyJ": 3587,
 				"damageMult": 0.85,
 				"armouredMult": 1.15
 			},
@@ -1604,8 +1604,8 @@
 				"casing": "modernarsenal:hull-12ga",
 				"reloads": 4,
 				"load": "1 oz Foster slug",
-				"v0": 488,
-				"energyJ": 3371,
+				"v0": 491,
+				"energyJ": 3413,
 				"damageMult": 7,
 				"rangeMult": 2.2,
 				"spreadMult": 0.4,
@@ -1712,7 +1712,7 @@
 				"reloads": 4,
 				"load": "#4 buckshot, 27 x .24 in",
 				"v0": 404,
-				"energyJ": 2970,
+				"energyJ": 2891,
 				"damageMult": 0.75,
 				"spreadMult": 1.15
 			},
@@ -1864,9 +1864,9 @@
 				"tier": 5,
 				"casing": "modernarsenal:casing-50bmg",
 				"reloads": 10,
-				"load": "625 gr M8 API (approx.)",
-				"v0": 899,
-				"energyJ": 16373,
+				"load": "647 gr M8 API",
+				"v0": 903,
+				"energyJ": 17093,
 				"damageMult": 1.1,
 				"incendiary": true
 			},

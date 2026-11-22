@@ -13,7 +13,8 @@
 		},
 		"P": {
 			"type": "item",
-			"code": "game:blastingpowder"
+			"code": "game:blastingpowder",
+			"quantity": 2
 		},
 		"L": {
 			"type": "item",

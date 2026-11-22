@@ -46,6 +46,8 @@ Branch `v05-ammo` (worktree MA-wt/ammo). Data contract: `brief-0.5-ballistics-co
   as loads.json), plus "Reloaded: <tier> case" only on reloaded stacks. The ballistics agent's own line, if any, loses on merge as asked.
 
 ## Load table (all values in tools/datagen/ballistics-data.js and loads.json)
+**Superseded: the values below are the pre-verification figures; see "Data verification" at the end for the corrected data.**
+
 `verified`: **web** = read from a manufacturer / reference page during this work; **memory** = published figure recalled from the cited
 source, NOT re-fetched; **est** = estimate or stand-in.
 
@@ -125,3 +127,116 @@ TickReload x2, SwapOut), AutoShot.cs (2 test commands), tests/HandloadingTests.c
 - The conversion constants: 100 gr per blasting powder, 150 gr per metal bit.
 - Standard 7.62x39 now needs an iron / steel ingot as case, not copper / brass.
 - Primer sizes (6 items) instead of one, using the old `primer` code for the small pistol size.
+
+## Data verification (v0.5 follow-up)
+
+Every load whose flag was `memory` or `est` was re-checked against fetched manufacturer / military / manual data (Federal LE and consumer pages,
+Speer, Hornady, Sellier & Bellot, Nammo, Yugoimport datasheets to MIL-PRF-71208 / -32317, Nosler Reloading Guide 9.0, Sierra 6th ed., Speer .50 AE data,
+Alliant Reloaders Guide, Hodgdon data as tabulated by xxlreloading.com, Wikipedia for 7N21). Hodgdon's data centre forbids scraping, so powder charges come from the
+bullet makers' manuals (Nosler, Sierra, Speer) and the Alliant guide with the named powder, not from hodgdonreloading.com.
+
+`verified` now means: `web` = weight, velocity and BC each traced to a fetched page or a documented derivation (the BC basis is listed per load);
+`est` = a pure stand-in or an unpublished BC (reason given). The complete citation of each load is its `source` field in `ballistics-data.js` / `loads.json`.
+
+Method notes:
+- **Velocities** are the published figure at the published test barrel. Where that barrel differs from the caliber's reference barrel in `REF_BARREL`, the value is moved with the caliber's `velPerMm` (5.56 77 gr and BTHP: 24 in -> 20 in, 7.62x39 brass / SP: 20 in -> 415 mm); the raw figure is in the source text.
+- **BCs**: manufacturer G1 figures are often optimistic. Where G7 was published (Federal / Sierra match bullets, XM33C) the G7 is used; the M80 G1 uses the Magtech 0.398 rather than Federal's 0.463; no Applied Ballistics / Litz measurement was reachable for any of these loads (searched; none published online for the 77 gr, M33 or M80), so none is claimed.
+- **Pellet BC (buckshot)** has no published value. Derived: a smooth-sphere drag curve (Hoerner 1965 / Bailey and Hiatt 1972: Cd 0.47 subsonic, about 1.0 at Mach 1.2) integrated from 1325 fps, fitted to a G1 BC over 0-45 m. This gives a G1 form factor of 1.83 (00) and 1.88 (#4), so `PELLET_FORM` is 1.85 (was 1.25): pellet BC 00 0.057 -> 0.038, #4 0.041 -> 0.027. Predicted 00 velocity: 1144 / 1017 / 933 fps at 15 / 30 / 45 m.
+- **Powder charges** are the manual's mid-range (the arithmetic middle of start and max) for the named powder, not recommendations.
+
+### 5.56x45
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-556 | 62 | 921 | 0.344 G1 | 25 gr Hodgdon H335 -> **24 gr Hodgdon H335** | tuned to published Winchester velocities | Nosler Version 9.0 223 Rem 60 gr sheet (24 in Lilja) | web -> **web** |
+| ammo-556-m193 | 55 | 965 | 0.243 G1 | 26 gr Hodgdon H335 -> **24 gr Hodgdon H335** | published (military spec) | Nosler Version 9.0 223 Rem 55 gr sheet (24 in Lilja) | web -> **web** |
+| ammo-556-match | 77 | 838 -> **799** | 0.19 G7 -> **0.188 G7** | 23.5 gr Hodgdon Varget -> **23 gr Hodgdon Varget** | published (Federal G7; Sierra G7 0.182) | Nosler Version 9.0 223 Rem 77/80 gr sheet (20 in Pac-Nor) | memory -> **web** |
+| ammo-556-hp | 55 | 988 -> **951** | 0.25 G1 | 26 gr Hodgdon H335 -> **24 gr Hodgdon H335** | published (Federal) | Nosler Version 9.0 223 Rem 55 gr sheet | memory -> **web** |
+| ammo-556-ap | 52 | 991 -> **1030** | 0.2 G1 -> **0.26 G1** | 26 gr factory ball powder | published (Yugoimport datasheet) | none (factory-only load) | est -> **web** |
+| ammo-556-inc | 55 | 965 | 0.243 G1 | 26 gr Hodgdon H335 -> **24 gr Hodgdon H335** | class (M193) | Nosler Version 9.0 223 Rem 55 gr sheet | est -> **est** |
+
+### 9mm
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-9mm | 124 | 351 | 0.15 G1 | 4.2 gr Hodgdon Titegroup -> **3.7 gr Hodgdon Titegroup** | published (Federal) | Nosler Version 9.0 9mm 124 gr JHP sheet (4 in Douglas) | memory -> **web** |
+| ammo-9mm-hp | 124 | 351 | 0.13 G1 -> **0.134 G1** | 4.4 gr Hodgdon Titegroup -> **3.7 gr Hodgdon Titegroup** | published (Speer) | Nosler Version 9.0 9mm 124 gr JHP sheet | est -> **web** |
+| ammo-9mm-ap | 82 -> **80.2** | 410 -> **460** | 0.14 G1 | 4 gr factory ball powder | estimate (no published BC) | none (factory-only load) | memory -> **est** |
+| ammo-9mm-sub | 147 | 305 | 0.157 G1 | 3.6 gr Hodgdon Titegroup -> **3.8 gr Alliant Power Pistol** | published (retail listing of Federal data; Nosler 0.156) | Nosler Version 9.0 9mm 147 gr sheet (Titegroup is not tabulated there) | web -> **web** |
+
+### .45 ACP
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-45acp | 230 | 253 -> **271** | 0.195 G1 -> **0.19 G1** | 5 gr Hodgdon Titegroup -> **4.2 gr Hodgdon Titegroup** | published (Federal) | Nosler Version 9.0 45 Auto 230 gr sheet (5 in Douglas) | memory -> **web** |
+| ammo-45acp-hp | 230 | 268 -> **271** | 0.15 G1 -> **0.19 G1** | 5.2 gr Hodgdon Titegroup -> **4.2 gr Hodgdon Titegroup** | published (Federal) | Nosler Version 9.0 45 Auto 230 gr sheet | memory -> **web** |
+| ammo-45acp-plusp | 230 | 290 | 0.195 G1 -> **0.19 G1** | 6.8 gr Alliant Unique -> **7.2 gr Alliant Power Pistol** | class (Federal 230 gr FMJ 0.19) | Sierra 6th ed. .45 Auto +P 230 gr, 5 in | memory -> **web** |
+
+### .50 AE
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-50ae | 300 | 427 -> **482** | 0.2 G1 -> **0.157 G1** | 20 gr Hodgdon H110 / Winchester 296 -> **34 gr Hodgdon H110 / Winchester 296** | published (Speer TMJ-FN) | Speer .50 AE 300 gr data sheet | est -> **web** |
+| ammo-50ae-hp | 300 | 450 | 0.18 G1 -> **0.12 G1** | 20.5 gr Hodgdon H110 / Winchester 296 -> **34 gr Hodgdon H110 / Winchester 296** | published (Hornady) | Speer .50 AE 300 gr data sheet | memory -> **web** |
+| ammo-50ae-ap | 300 | 412 | 0.2 G1 -> **0.157 G1** | 19.5 gr Hodgdon H110 / Winchester 296 -> **33 gr Hodgdon H110 / Winchester 296** | class (Speer 300 gr TMJ-FN) | Speer .50 AE 300 gr data sheet (start charge) | est -> **est** |
+
+### 7.62x39
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-762x39 | 123 | 710 | 0.28 G1 -> **0.286 G1** | 26 gr factory (Berdan primed) | class (S&B 124 gr FMJ 0.286) | none (factory steel-case load) | memory -> **web** |
+| ammo-762x39-brass | 124 | 716 -> **714** | 0.28 G1 -> **0.286 G1** | 26 gr Hodgdon H335 -> **24.5 gr Hodgdon H4198** | published (S&B) | Nosler Version 9.0 7.62x39 123 gr sheet (22 in) | memory -> **web** |
+| ammo-762x39-hp | 123 | 716 -> **692** | 0.27 G1 -> **0.297 G1** | 26 gr Hodgdon H335 -> **24.5 gr Hodgdon H4198** | published (Federal / Hornady) | Nosler Version 9.0 7.62x39 123 gr sheet | est -> **web** |
+| ammo-762x39-ap | 123 | 710 | 0.28 G1 | 26 gr factory (Berdan primed) | estimate (no published BC) | none (factory steel-case load) | est -> **est** |
+| ammo-762x39-inc | 123 -> **122** | 710 | 0.27 G1 | 26 gr factory (Berdan primed) | estimate (no published BC) | none (factory steel-case load) | est -> **est** |
+
+### 7.62x51
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-762x51 | 147 | 838 | 0.393 G1 -> **0.398 G1** | 44 gr Hodgdon H4895 -> **44.5 gr Hodgdon Varget** | published (Magtech; Federal 0.463 rejected as inflated) | Nosler Version 9.0 308 Win 150/155 gr sheet (24 in Lilja) | memory -> **web** |
+| ammo-762x51-match | 175 | 793 | 0.25 G7 | 42.5 gr Hodgdon Varget -> **41.5 gr Hodgdon Varget** | published (Sierra G7) | Nosler Version 9.0 308 Win 175/180 gr sheet (24 in) | web -> **web** |
+| ammo-762x51-hp | 168 | 808 | 0.218 G7 -> **0.224 G7** | 43 gr Hodgdon Varget -> **44 gr Hodgdon Varget** | published (Federal G7) | Nosler Version 9.0 308 Win 165/168 gr sheet (24 in Lilja) | memory -> **web** |
+| ammo-762x51-ap | 130 -> **128** | 914 -> **930** | 0.2 G1 -> **0.419 G1** | 45 gr factory ball powder | published (Yugoimport datasheet) | none (factory-only load) | est -> **web** |
+| ammo-762x51-inc | 147 | 838 | 0.38 G1 -> **0.398 G1** | 44 gr Hodgdon H4895 -> **44.5 gr Hodgdon Varget** | class (M80) | Nosler Version 9.0 308 Win 150/155 gr sheet | est -> **est** |
+
+### 12 gauge
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-12ga | 486 | 404 | pellet 0.057 -> **pellet 0.038** | 21 gr Hodgdon Longshot / Universal -> **36 gr Alliant Blue Dot** | derived (sphere drag, form factor 1.85) | Alliant Reloaders Guide (12 ga 3 in 00 buck 1,275 fps) | memory -> **web** |
+| ammo-12ga-buck4 | 562 -> **547** | 404 | pellet 0.041 -> **pellet 0.027** | 21 gr Hodgdon Longshot / Universal -> **29.5 gr Alliant Unique** | derived (sphere drag, form factor 1.85) | Alliant Reloaders Guide (12 ga 33 #4 buck 1,250 fps) | memory -> **web** |
+| ammo-12ga-slug | 437.5 | 488 -> **491** | 0.06 G1 -> **0.11 G1** | 22 gr Hodgdon Universal -> **36 gr Alliant Herco** | published (Federal) | Alliant Reloaders Guide (1 oz slug, Herco) | memory -> **web** |
+| ammo-12ga-inc | 250 | 381 | pellet 0.041 -> **pellet 0.028** | 20 gr Hodgdon Universal | derived (sphere drag, form factor 1.85) | none (no published data) | est -> **est** |
+
+### .50 BMG
+
+| code | gr (old -> new) | v0 m/s | BC | powder | BC basis | powder basis | status |
+|---|---|---|---|---|---|---|---|
+| ammo-50bmg | 661 | 887 | 0.62 G1 -> **0.35 G7** | 225 gr Hodgdon H50BMG -> **236 gr Hodgdon H50BMG** | published (Federal XM33C G7) | Hodgdon 655 gr ADI FMJ data via xxlreloading.com | web -> **web** |
+| ammo-50bmg-ap | 707 | 857 | 0.66 G1 -> **0.374 G7** | 230 gr Hodgdon H50BMG -> **236 gr Hodgdon H50BMG** | derived (M33 G7 scaled by sectional density) | Hodgdon 655 gr ADI FMJ data via xxlreloading.com | web -> **web** |
+| ammo-50bmg-inc | 625 -> **647** | 899 -> **903** | 0.6 G1 -> **0.342 G7** | 225 gr Hodgdon H50BMG -> **236 gr Hodgdon H50BMG** | derived (M33 G7 scaled by sectional density) | Hodgdon 655 gr ADI FMJ data via xxlreloading.com | est -> **web** |
+
+### Result: 26 of 33 loads are `web`; 7 stay `est`.
+
+**Biggest corrections**
+
+- Powder charges were too high against the published maxima: 9mm 124 gr Titegroup 4.2/4.4 -> 3.7 (4.2 is Nosler's max), 5.56 H335 26 -> 24 (Nosler max 25 for 55 gr), 5.56 77 gr Varget 23.5 -> 23.0, 7.62x39 H335 26 -> H4198 24.5 (Nosler tabulates no H335).
+- **.50 AE charge 20 -> 34 gr** (Speer data: H110 / W296 33.5-34.5 gr), so the .50 AE reload recipes need more powder.
+- **12 ga**: powder named for Universal / Longshot at 21-22 gr -> Alliant Blue Dot 36 / Unique 29.5 / Herco 36 (Alliant guide); slug BC 0.060 -> **0.110** and 1600 -> 1610 fps (Federal F127 RS); #4 payload 562 -> 547 gr (1 1/4 oz); pellet BC 0.057 / 0.041 -> **0.038 / 0.027** (sphere drag).
+- **BCs**: .50 AE JHP 0.18 -> 0.120 (Hornady), .50 AE FMJ 0.20 -> 0.157 (Speer), 9mm JHP 0.130 -> 0.134, 5.56 M995 0.20 -> 0.260, 7.62x51 AP 0.20 -> 0.419, .45 FMJ 0.195 -> 0.19, 7.62x39 0.28 -> 0.286-0.297, 5.56 77 gr G7 0.190 -> 0.188, 168 gr G7 0.218 -> 0.224, M80 0.393 -> 0.398, .50 BMG moved to G7 (M33 0.350 instead of G1 0.62).
+- **Velocities / weights**: 7N21 82 gr / 410 m/s -> 80.2 gr / 460 m/s (410 m/s belongs to the 9x21 7N29); M995 991 -> 1030 m/s; M993 130 gr / 914 -> 128 gr / 930 m/s; .45 FMJ and HST 830 / 880 -> 890 fps (Federal); .50 AE FMJ 1400 -> 1580 fps (Underwood); M8 API 625 gr / 899 -> 647 gr / 903 m/s; 7.62x39 BZ 123 -> 122 gr.
+
+**Still `est` (and why)**
+
+| code | reason |
+|---|---|
+| ammo-9mm-ap | 7N21 weight and velocity are published (Wikipedia, test barrel not stated), but no BC is published anywhere; 0.14 G1 is a class estimate. |
+| ammo-50ae-ap | no armour-piercing .50 AE exists; stand-in on the Underwood / Speer 300 gr FMJ-FN (BC 0.157, powder 33 gr from Speer). |
+| ammo-556-inc | no incendiary 5.56x45 exists (only tracers and the frangible Mk 255); closest real product is the M856 tracer; M193 ballistics kept. |
+| ammo-762x39-ap | Russian BP: 7.9 g steel core is documented, but no datasheet gives a BC or test barrel; BC 0.28 estimated. |
+| ammo-762x39-inc | Arsenal Bulgaria API 112-122 gr, 725-740 m/s (sheet blocked automated fetch, read through a search summary); no BC published. |
+| ammo-762x51-inc | no current NATO incendiary; closest real product M62 tracer; M80 ballistics kept. |
+| ammo-12ga-inc | dragon's breath: Holey S Ranch and Steinel list no velocity, payload weight or pellet count; the load stays a modelled stand-in. |
+
+Caveats to know before quoting: (1) test barrels for the Nammo M995 / M993 / M8 figures and for the 12 ga Federal buckshot are not published and were assumed to be the reference barrels; (2) the Federal LE pages are the manufacturer's own numbers (G1 BCs there are rounded and may be high; Federal publishes no G7 for the HST / FMJ pistol loads); (3) the powder charges for 12 ga come from the Alliant guide's 3 in / old-hull tables, whose columns were partly garbled in extraction (36 gr Blue Dot, 29.5 gr Unique, 36 gr Herco are best readings), and the .50 BMG H50BMG charge is from a 655 gr FMJ table (Hodgdon's own page could not be read); (4) Nosler tests with its own barrels, so its velocities are lower than factory ratings (for example 9mm 124 gr mid charge = 980 fps vs Federal 1150).
