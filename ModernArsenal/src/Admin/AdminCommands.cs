@@ -100,6 +100,7 @@ namespace ModernArsenal.Admin
             sb.AppendLine(L("admin-status-guns", total - disabled.Count, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : ""));
             sb.AppendLine(L("admin-status-combat", N(c.GlobalDamageMult), N(c.PlayerDamageMult), OnOff(c.EnableHeadshots), N(c.HeadshotMult), N(c.RecoilMult), N(c.SpreadMult), N(c.ReloadTimeMult)));
             sb.AppendLine(L("admin-status-gameplay", OnOff(c.EnableJamming), OnOff(c.EnableDurability), N(c.DurabilityMult), OnOff(c.NoiseAttractsMobs), N(c.NoiseRadiusMult), OnOff(c.EnableAmmoTypes)));
+            sb.AppendLine(L("admin-status-handloading", L("admin-casing-mode-" + CasingRules.NormalizeMode(c.CasingRecovery)), Math.Round(c.CasingRecoveryChance * 100f).ToString(CultureInfo.InvariantCulture) + " %"));
             sb.AppendLine(L("admin-status-world", c.ExplosionBlockDamage, N(c.ExplosionDamageMult), OnOff(c.BulletsBreakGlass), OnOff(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult)));
 
             int gibs = GibRegistry.Current?.Count ?? 0;
@@ -203,6 +204,13 @@ namespace ModernArsenal.Admin
                     if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) && !float.IsNaN(f) && !float.IsInfinity(f)) { result = new JValue(f); return null; }
                     return L("admin-config-err-number");
                 case JTokenType.String:
+                    if (name == nameof(ArsenalConfig.CasingRecovery))
+                    {
+                        string mode = CasingRules.ParseMode(text);
+                        if (mode == null) return L("admin-config-err-casingmode");
+                        result = new JValue(mode);
+                        return null;
+                    }
                     if (name == nameof(ArsenalConfig.TestMenuMode))
                     {
                         string norm = TestMenuGate.Normalize(text);

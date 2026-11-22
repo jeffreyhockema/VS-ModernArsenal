@@ -432,6 +432,9 @@ for (const [cal, types] of Object.entries(SPECIAL)) {
   }
 }
 
+// handloading (v0.4): spent cases, primers, press, mould and the reloading recipes (tools/datagen/gen-handloading.js)
+{ const r = require('./gen-handloading.js').run({ w, D, TAB, storage, groundStorable, G, ing, out, ALL_GRID }); console.log('handloading:', r.items, 'items,', r.recipes, 'recipes'); }
+
 // grenades (frag now costs 2 blasting powder per craft, review2 B8)
 G('grenade-frag', '_C_,IPI,_I_', { C: TW, I: INGOT('iron'), P: { ...PW, quantity: 2 } }, out('grenade-frag', 2));
 G('grenade-flash', '_C_,XPX,_Y_', { C: TW, X: ing('powder-sulfur'), P: PW, Y: INGOT('copper') }, out('grenade-flash', 2));

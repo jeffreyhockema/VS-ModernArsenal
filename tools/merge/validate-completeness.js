@@ -136,7 +136,7 @@ for (const e of entries) {
   } else if (/^(gunpart|rustedpart)-/.test(code)) {
     const used = [...ingredientUse].some((i) => rx(i).test(code)) || /^rustedpart-/.test(code) && guns.length > 0 || /^gunpart-/.test(code) && usedByRestore(code);
     if (!used) err(code, 'part is used by no recipe and no restoration');
-  } else if (!NO_USE_OK.test(code)) {
+  } else if (!NO_USE_OK.test(code) && ![...ingredientUse].some((i) => rx(i).test(code))) {   // e.g. handloading components: used as recipe ingredients / tools
     warn(code, 'no detected use (not an end-product pattern)');
   }
 }

@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "BC",
+	"ingredients": {
+		"B": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			]
+		},
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:primingcompound"
+		}
+	},
+	"width": 2,
+	"height": 1,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:primer",
+		"quantity": 16
+	}
+}

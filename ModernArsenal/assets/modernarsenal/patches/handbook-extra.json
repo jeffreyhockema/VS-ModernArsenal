@@ -994,5 +994,159 @@
 		},
 		"file": "modernarsenal:blocktypes/gunsmithbench.json",
 		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-556/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-9mm/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-45acp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-50ae/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-762x39/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-762x51/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-50bmg/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-casing"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/handloading/hull.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-reloading"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/handloading/primer.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-reloading"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/handloading/primingcompound.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-reloading"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/handloading/reloadingpress.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-reloading"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/handloading/bulletmould.json",
+		"side": "Universal"
 	}
 ]

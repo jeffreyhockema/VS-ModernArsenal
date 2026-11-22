@@ -31,6 +31,8 @@ namespace ModernArsenal.Firearms.Server
         private readonly IServerNetworkChannel channel;
         private readonly Dictionary<string, ShooterState> states = new Dictionary<string, ShooterState>();
         private long tickId;
+        /// <summary>Spent-case recovery (handloading).</summary>
+        public CasingRecovery Casings { get; }
 
         public FirearmServer(ICoreServerAPI sapi)
         {
@@ -59,12 +61,14 @@ namespace ModernArsenal.Firearms.Server
             // The errorHandler turns any future slip into one throttled Warning instead of re-running (and re-failing) every tick
             // until VS shuts the server down.
             tickId = sapi.Event.RegisterGameTickListener(OnTick, SafeRun.ErrorHandler(sapi.Logger, CtxTick), 50);
+            Casings = new CasingRecovery(sapi);
         }
 
         public void Dispose()
         {
             if (tickId != 0) sapi.Event.UnregisterGameTickListener(tickId);
             tickId = 0;
+            Casings?.Dispose();
             states.Clear();
         }
 
@@ -226,7 +230,13 @@ namespace ModernArsenal.Firearms.Server
             }
 
             // --- consume the round (authoritative)
-            if (!ArsenalTestHooks.InfiniteAmmo(player)) GunStackUtil.SetAmmo(stack, GunStackUtil.GetAmmo(stack) - 1);   // test menu: infinite ammo
+            bool infinite = ArsenalTestHooks.InfiniteAmmo(player);
+            if (!infinite) GunStackUtil.SetAmmo(stack, GunStackUtil.GetAmmo(stack) - 1);   // test menu: infinite ammo
+            if (!infinite && props.EjectsCasings)
+            {
+                try { Casings.OnShot(player, props.Caliber, ent.Pos.Yaw); }   // handloading: the spent case (batched)
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.casing", "Casing recovery failed", e); }
+            }
             GunStackUtil.SetSeq(stack, p.Seq);
             st.LastShotMs = now;
             ApplyWear(player, slot, props, out bool jammedNow, out bool brokeNow);

@@ -35,9 +35,12 @@ const DUR_MIN = 0.4, DUR_MAX = 0.6;
 const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, ump45: 7, ak47: 8, m4a1: 4, scarh: 2.5, m40a3: 2.5, m249: 0.8, barrett: 0.5, rpg7: 0.5 };
 // loot-vessel rolls: chance = probability per broken vessel of that type (multiplied by RustedGunLootMult)
 const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2] };
+// handloading (v0.4): a handful of spent cases to reload (same weights as the rounds; the hull is the 12 gauge's)
+const casingCode = (c) => require('./ammo-types.js').CASING[c];
+const BRASS_LOOT = Object.fromEntries(Object.entries(AMMO_LOOT).map(([c, [wt]]) => [c, [wt, 4, 12]]));
 const VESSELS = {
-  tool: { gun: 0.045, ammo: 0.07, parts: 0.05 },
-  ore: { ammo: 0.02, parts: 0.04 },
+  tool: { gun: 0.045, ammo: 0.07, parts: 0.05, brass: 0.06 },
+  ore: { ammo: 0.02, parts: 0.04, brass: 0.03 },
 };
 
 // ---------------------------------------------------------------- guns
@@ -140,12 +143,14 @@ Object.assign(lang, {
 // ---------------------------------------------------------------- loot table
 const gunGroup = ids.map((id) => ({ code: `${D}:rustedgun-${id}`, weight: GUN_WEIGHT[id] ?? 1, min: 1, max: 1 }));
 const ammoGroup = Object.entries(AMMO_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:ammo-${c}`, weight: wt, min: mn, max: mx }));
+const brassGroup = Object.entries(BRASS_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:${casingCode(c)}`, weight: wt, min: mn, max: mx }));
 const partGroup = [{ code: `${D}:rustedpart-mechanism`, weight: 1, min: 1, max: 1 }, { code: `${D}:rustedpart-barrel`, weight: 1, min: 1, max: 1 }];
 const vessels = {};
 for (const [type, rolls] of Object.entries(VESSELS)) {
   vessels[type] = [];
   if (rolls.gun) vessels[type].push({ name: 'rusted gun', chance: rolls.gun, entries: gunGroup });
   if (rolls.ammo) vessels[type].push({ name: 'corroded ammo', chance: rolls.ammo, entries: ammoGroup });
+  if (rolls.brass) vessels[type].push({ name: 'spent brass', chance: rolls.brass, entries: brassGroup });
   if (rolls.parts) vessels[type].push({ name: 'rusted parts', chance: rolls.parts, entries: partGroup });
 }
 w('config/rustedloot.json', { vessels });

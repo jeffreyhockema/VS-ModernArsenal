@@ -1,0 +1,773 @@
+{
+	"code": "casing",
+	"class": "Item",
+	"variantgroups": [
+		{
+			"code": "caliber",
+			"states": [
+				"556",
+				"9mm",
+				"45acp",
+				"50ae",
+				"762x39",
+				"762x51",
+				"50bmg"
+			]
+		}
+	],
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"maxstacksizeByType": {
+		"casing-556": 64,
+		"casing-9mm": 64,
+		"casing-45acp": 64,
+		"casing-50ae": 64,
+		"casing-762x39": 64,
+		"casing-762x51": 64,
+		"casing-50bmg": 32
+	},
+	"shapeByType": {
+		"casing-556": {
+			"base": "modernarsenal:item/casing/556"
+		},
+		"casing-9mm": {
+			"base": "modernarsenal:item/casing/9mm"
+		},
+		"casing-45acp": {
+			"base": "modernarsenal:item/casing/45acp"
+		},
+		"casing-50ae": {
+			"base": "modernarsenal:item/casing/50ae"
+		},
+		"casing-762x39": {
+			"base": "modernarsenal:item/casing/762x39"
+		},
+		"casing-762x51": {
+			"base": "modernarsenal:item/casing/762x51"
+		},
+		"casing-50bmg": {
+			"base": "modernarsenal:item/casing/50bmg"
+		}
+	},
+	"attributesByType": {
+		"casing-556": {
+			"casing": {
+				"caliber": "556",
+				"ammo": "modernarsenal:ammo-556"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0.026,
+					"y": -0.226,
+					"z": -0.026
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 3
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-9mm": {
+			"casing": {
+				"caliber": "9mm",
+				"ammo": "modernarsenal:ammo-9mm"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.048,
+					"y": -0.226,
+					"z": 0.005
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 1,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-45acp": {
+			"casing": {
+				"caliber": "45acp",
+				"ammo": "modernarsenal:ammo-45acp"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.059,
+					"y": -0.226,
+					"z": 0.006
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 1,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-50ae": {
+			"casing": {
+				"caliber": "50ae",
+				"ammo": "modernarsenal:ammo-50ae"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.07,
+					"y": -0.226,
+					"z": 0.007
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-762x39": {
+			"casing": {
+				"caliber": "762x39",
+				"ammo": "modernarsenal:ammo-762x39"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0.004,
+					"y": -0.226,
+					"z": -0.01
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 3
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-762x51": {
+			"casing": {
+				"caliber": "762x51",
+				"ammo": "modernarsenal:ammo-762x51"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0.023,
+					"y": -0.226,
+					"z": -0.025
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 3
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-50bmg": {
+			"casing": {
+				"caliber": "50bmg",
+				"ammo": "modernarsenal:ammo-50bmg"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0.035,
+					"y": -0.33,
+					"z": -0.034
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.18
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 4,
+						"height": 4,
+						"length": 5
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		}
+	},
+	"materialDensity": 2000,
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransformByType": {
+		"casing-556": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.487,
+				"y": 0.42,
+				"z": 0.513
+			},
+			"scale": 11.538
+		},
+		"casing-9mm": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.524,
+				"y": 0.394,
+				"z": 0.498
+			},
+			"scale": 19.483
+		},
+		"casing-45acp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.53,
+				"y": 0.398,
+				"z": 0.497
+			},
+			"scale": 15.937
+		},
+		"casing-50ae": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.535,
+				"y": 0.407,
+				"z": 0.496
+			},
+			"scale": 12.706
+		},
+		"casing-762x39": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.498,
+				"y": 0.413,
+				"z": 0.505
+			},
+			"scale": 12.488
+		},
+		"casing-762x51": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.489,
+				"y": 0.426,
+				"z": 0.513
+			},
+			"scale": 9.979
+		},
+		"casing-50bmg": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.47,
+				"y": 0.474,
+				"z": 0.529
+			},
+			"scale": 5.271
+		}
+	},
+	"tpHandTransformByType": {
+		"casing-556": {
+			"translation": {
+				"x": -0.424,
+				"y": -0.315,
+				"z": -0.3
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.487,
+				"y": 0.42,
+				"z": 0.513
+			},
+			"scale": 1.455
+		},
+		"casing-9mm": {
+			"translation": {
+				"x": -0.303,
+				"y": -0.2,
+				"z": -0.195
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.524,
+				"y": 0.394,
+				"z": 0.498
+			},
+			"scale": 2.16
+		},
+		"casing-45acp": {
+			"translation": {
+				"x": -0.376,
+				"y": -0.249,
+				"z": -0.239
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.53,
+				"y": 0.398,
+				"z": 0.497
+			},
+			"scale": 1.756
+		},
+		"casing-50ae": {
+			"translation": {
+				"x": -0.402,
+				"y": -0.27,
+				"z": -0.254
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.535,
+				"y": 0.407,
+				"z": 0.496
+			},
+			"scale": 1.655
+		},
+		"casing-762x39": {
+			"translation": {
+				"x": -0.429,
+				"y": -0.309,
+				"z": -0.293
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.498,
+				"y": 0.413,
+				"z": 0.505
+			},
+			"scale": 1.464
+		},
+		"casing-762x51": {
+			"translation": {
+				"x": -0.461,
+				"y": -0.346,
+				"z": -0.324
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.489,
+				"y": 0.426,
+				"z": 0.513
+			},
+			"scale": 1.343
+		},
+		"casing-50bmg": {
+			"translation": {
+				"x": -0.618,
+				"y": -0.528,
+				"z": -0.466
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.47,
+				"y": 0.474,
+				"z": 0.529
+			},
+			"scale": 0.971
+		}
+	},
+	"groundTransformByType": {
+		"casing-556": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.487,
+				"y": 0.373,
+				"z": 0.513
+			},
+			"scale": 7.346
+		},
+		"casing-9mm": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.524,
+				"y": 0.373,
+				"z": 0.498
+			},
+			"scale": 10.667
+		},
+		"casing-45acp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.53,
+				"y": 0.373,
+				"z": 0.497
+			},
+			"scale": 8.672
+		},
+		"casing-50ae": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.535,
+				"y": 0.373,
+				"z": 0.496
+			},
+			"scale": 8.276
+		},
+		"casing-762x39": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.498,
+				"y": 0.373,
+				"z": 0.505
+			},
+			"scale": 7.394
+		},
+		"casing-762x51": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.489,
+				"y": 0.373,
+				"z": 0.513
+			},
+			"scale": 6.84
+		},
+		"casing-50bmg": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.47,
+				"y": 0.373,
+				"z": 0.529
+			},
+			"scale": 5.059
+		}
+	},
+	"textures": {
+		"case": {
+			"base": "modernarsenal:item/ammo/case"
+		},
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"headstamp": {
+			"base": "modernarsenal:item/ammo/headstamp"
+		}
+	}
+}

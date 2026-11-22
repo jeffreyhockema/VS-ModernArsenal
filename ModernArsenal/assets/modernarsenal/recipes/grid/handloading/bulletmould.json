@@ -1,0 +1,25 @@
+{
+	"ingredientPattern": "IS,IS",
+	"ingredients": {
+		"I": {
+			"type": "item",
+			"code": "game:ingot-*",
+			"allowedVariants": [
+				"copper",
+				"brass",
+				"iron"
+			]
+		},
+		"S": {
+			"type": "item",
+			"code": "game:stick"
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:bulletmould",
+		"quantity": 1
+	}
+}

@@ -309,6 +309,135 @@ cluster('50bmg', 3, 2, rifle(99, 20.4, 38, 12.9, 18, 'copper', 'orange-tip'));
   save('item/ammo/12ga', s);
 }
 
+// ================= HANDLOADING (spent cases, hull, primers, priming compound, press, bullet mould) =================
+// Spent cases: the cartridge of the ammo tray without its bullet, mouth open (a dark bore just proud of the neck), a few standing
+// and one or two lying on their side in a loose pile (no tray: brass picked up off the ground). Same dimensions as cluster() above.
+function emptyCase(s, name, at, axis, p, dir = 1) {
+  // axis 'y' = standing (at = centre of the base); 'x' / 'z' = lying, rim at `at`, mouth towards +axis (dir -1 = towards -axis)
+  const L = mm(p.len), D = mm(p.dia), BD = mm(p.bd), r = D / 2, rimH = mm(1.5), rr = mm(p.rim || p.dia * 1.08) / 2;
+  const nk = p.neckLen ? mm(p.neckLen) : 0, sh = p.neckLen ? mm(4) : 0;
+  const [x, y, z] = at;
+  const pt = (d) => axis === 'x' ? [x + d * dir, y, z] : axis === 'z' ? [x, y, z + d * dir] : [x, y + d, z];
+  const len = (l) => l * (axis === 'y' ? 1 : dir);
+  s.cyl(axis, name + '_rim', pt(0), len(rimH), rr, 'case', true);
+  s.cyl(axis, name + '_case', pt(rimH), len(L - rimH - nk - sh), r, 'case', true);
+  let mouthR = r * 0.78;
+  if (p.neckLen) {
+    s.cyl(axis, name + '_shoulder', pt(L - nk - sh), len(sh), (r + BD / 2) / 2 * 1.05, 'case', true);
+    s.cyl(axis, name + '_neck', pt(L - nk), len(nk), BD / 2 * 1.1, 'case', true);
+    mouthR = BD / 2 * 0.8;
+  }
+  // the open mouth: a dark disc 0.02 u proud of the case mouth (a bore, not a z-fight)
+  s.cyl(axis, name + '_mouth', pt(L - 0.03), len(0.05), mouthR, 'black-paint', true);
+  if (axis === 'y') s.box(name + '_stamp', [x - rr * 0.9, y - 0.03, z - rr * 0.9], [x + rr * 0.9, y, z + rr * 0.9], 'headstamp');
+}
+// loose pile: [kind, x, z] with kind 'up' (standing) or 'x+', 'x-', 'z+', 'z-' (lying, rim at x,z, mouth towards that direction)
+function casingPile(file, p, layout) {
+  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  const rr = mm(p.rim || p.dia * 1.08) / 2;
+  layout.forEach(([k, x, z], i) => {
+    const n = 'k' + i;
+    if (k === 'up') emptyCase(s, n, [x, 0, z], 'y', p);
+    else emptyCase(s, n, [x, rr, z], k[0], p, k[1] === '+' ? 1 : -1);
+  });
+  save('item/casing/' + file, s);
+}
+// pistol cases: short, so the pile is a tight cluster; rifle cases lie in a small fan. Units: shape units (31.25 mm).
+const PILE_PISTOL = (d) => [['up', 0, 0], ['up', d * 1.12, -0.04], ['up', 0.55 * d, d * 1.25], ['x+', -d * 0.4, -d * 1.5], ['z-', d * 2.4, d * 1.2]];
+const PILE_RIFLE = (d, L) => [['up', 0, 0], ['up', d * 1.15, 0.05], ['up', d * 0.55, d * 1.25], ['x+', -L * 0.9, -d * 1.5], ['z+', d * 2.4, -L * 0.3]];
+const CASEP = {
+  '9mm': { len: 19, dia: 9.9, bd: 9.0, rim: 10 }, '45acp': { len: 23, dia: 12.0, bd: 11.5, rim: 12.3 }, '50ae': { len: 32.6, dia: 14.0, bd: 12.7, rim: 14.5 },
+  '556': { len: 45, dia: 9.5, bd: 5.7, neckLen: 8, rim: 9.5 }, '762x39': { len: 38.7, dia: 11.3, bd: 7.8, neckLen: 8, rim: 11.3 },
+  '762x51': { len: 51, dia: 11.9, bd: 7.8, neckLen: 10, rim: 11.9 }, '50bmg': { len: 99, dia: 20.4, bd: 12.9, neckLen: 18, rim: 20.4 },
+};
+for (const [cal, p] of Object.entries(CASEP)) {
+  const d = mm(p.rim), L = mm(p.len);
+  casingPile(cal, p, p.neckLen ? PILE_RIFLE(d, L) : PILE_PISTOL(d));
+}
+// fired 12 gauge hull: brass head, red hull, the crimp folded open into a ragged square mouth (four flaps), dark inside
+function spentHull(s, n, at, axis, dir = 1) {
+  const r = 0.4, [x, y, z] = at;
+  const pt = (d) => axis === 'x' ? [x + d * dir, y, z] : axis === 'z' ? [x, y, z + d * dir] : [x, y + d, z];
+  const len = (l) => l * (axis === 'y' ? 1 : dir);
+  s.cyl(axis, n + '_base', pt(0), len(0.55), r * 1.05, 'shellbase');
+  s.cyl(axis, n + '_hull', pt(0.55), len(1.5), r, 'shell');
+  s.cyl(axis, n + '_mouth', pt(2.0), len(0.07), r * 0.72, 'black-paint', true);
+  // open crimp: thin flaps standing past the hull end on four sides (the folds of a star crimp, opened up)
+  const t = 0.07, h = 0.2, e = 2.05, a = r * 0.86;
+  const flap = (fn, u0, u1, v0, v1) => {   // u/v = the two axes across the hull, measured from its centre
+    if (axis === 'y') s.box(fn, [x + u0, y + e, z + v0], [x + u1, y + e + h, z + v1], 'shell');
+    else if (axis === 'x') s.box(fn, [x + e * dir, y + u0, z + v0], [x + (e + h) * dir, y + u1, z + v1], 'shell');
+    else s.box(fn, [x + u0, y + v0, z + e * dir], [x + u1, y + v1, z + (e + h) * dir], 'shell');
+  };
+  flap(n + '_flap_n', -a * 0.7, a * 0.7, -a, -a + t);
+  flap(n + '_flap_s', -a * 0.7, a * 0.7, a - t, a);
+  flap(n + '_flap_w', -a, -a + t, -a * 0.7, a * 0.7);
+  flap(n + '_flap_e', a - t, a, -a * 0.7, a * 0.7);
+  if (axis === 'y') s.box(n + '_stamp', [x - 0.4, y - 0.03, z - 0.4], [x + 0.4, y, z + 0.4], 'headstamp');
+}
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  spentHull(s, 'h0', [0, 0, 0], 'y'); spentHull(s, 'h1', [0.95, 0, 0.25], 'y'); spentHull(s, 'h2', [-0.6, 0.42, -1.05], 'x', 1);
+  save('item/casing/12ga', s); }
+
+// primers: two round tins of copper percussion caps, a closed one (labelled lid) with an open one set askew on top showing its rows of
+// caps, plus three loose caps (a flat single tin reads as a disc in the slot)
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  s.cyl('y', 'tin_low', [0, 0, 0], 0.34, 0.62, 'aluminum');
+  s.cyl('y', 'lid_low', [0, 0.3, 0], 0.1, 0.66, 'aluminum');
+  s.cyl('y', 'label_low', [0, 0.4, 0], 0.03, 0.44, 'brass', true);
+  s.cyl('y', 'tin_top', [0.28, 0.43, 0.18], 0.32, 0.6, 'aluminum');
+  s.cyl('y', 'caps', [0.28, 0.69, 0.18], 0.08, 0.5, 'copper', true);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i * i + j * j < 2) s.cyl('y', 'cap' + (i + 1) + (j + 1), [0.28 + i * 0.28, 0.77, 0.18 + j * 0.28], 0.06, 0.09, 'copper', true);
+  [[-0.95, 0.35], [-0.75, -0.55], [-0.2, 0.95]].forEach(([cx, cz], i) => s.cyl('y', 'loose' + i, [cx, 0, cz], 0.07, 0.1, 'copper', true));
+  save('item/handloading/primer', s); }
+
+// priming compound: a turned-wood jar of grey fulminate paste, its lid off beside it, a brass scoop resting across the mouth
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  s.cyl('y', 'jar', [0, 0, 0], 1.0, 0.55, 'wood-light');
+  s.cyl('y', 'jar_rim', [0, 0.85, 0], 0.15, 0.6, 'wood-walnut');
+  s.cyl('y', 'paste', [0, 0.9, 0], 0.13, 0.46, 'lead', true);
+  s.cyl('y', 'paste_heap', [0.05, 1.03, 0.05], 0.12, 0.3, 'lead', true);
+  s.cyl('y', 'lid', [1.15, 0, 0.25], 0.2, 0.62, 'wood-walnut');
+  s.cyl('y', 'lid_knob', [1.15, 0.2, 0.25], 0.15, 0.2, 'wood-light', true);
+  s.box('scoop', [-0.75, 1.06, -0.08], [0.45, 1.12, 0.08], 'brass');
+  s.box('scoop_bowl', [0.3, 1.0, -0.14], [0.58, 1.12, 0.14], 'brass');
+  save('item/handloading/primingcompound', s); }
+
+// reloading press: bench-mounted cast "C" frame on a hardwood board, die in the head, ram with shell holder, side lever with a grip
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 4;
+  s.box('board', [-2.6, 0, -1.8], [2.6, 0.45, 1.8], 'wood-walnut');
+  s.box('base', [-1.1, 0.45, -1.1], [1.1, 1.25, 1.2], 'gunmetal');
+  s.box('column', [-0.55, 1.25, 0.55], [0.55, 7.9, 1.25], 'gunmetal');
+  s.box('head', [-0.85, 6.7, -0.85], [0.85, 7.9, 1.25], 'gunmetal');
+  s.cyl('y', 'die', [0, 5.5, 0], 3.2, 0.36, 'steel-worn');
+  s.cyl('y', 'die_nut', [0, 7.9, 0], 0.4, 0.56, 'knurl');
+  s.cyl('y', 'die_cap', [0, 8.3, 0], 0.35, 0.3, 'steel-worn');
+  s.cyl('y', 'ram', [0, 1.25, 0], 2.7, 0.42, 'chrome');
+  s.cyl('y', 'shellholder', [0, 3.95, 0], 0.3, 0.5, 'steel-worn');
+  s.box('pivot', [0.55, 2.2, -0.35], [1.15, 3.0, 0.35], 'gunmetal');
+  s.box('bolt_a', [-0.9, 0.45, -0.9], [-0.6, 0.6, -0.6], 'steel-worn');
+  s.box('bolt_b', [0.6, 0.45, -0.9], [0.9, 0.6, -0.6], 'steel-worn');
+  const lev = { axis: 'z', a: 22.5, o: [1.0, 2.6, 0] };
+  s.box('lever', [1.0, 2.45, -0.14], [6.2, 2.75, 0.14], 'steel-worn', lev);
+  s.box('lever_grip', [5.4, 2.3, -0.3], [7.0, 2.9, 0.3], 'rubber-grip', lev);
+  save('item/handloading/reloadingpress', s); }
+
+// bullet mould: two-cavity iron block on wooden handles (the halves part at a thin seam), sprue cutter on top. Chunky so the icon reads.
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 7;
+  s.box('block_a', [0.6, 0, -0.85], [3.0, 1.4, -0.05], 'steel-worn');
+  s.box('block_b', [0.6, 0, 0.05], [3.0, 1.4, 0.85], 'steel-worn');
+  s.box('seam', [0.65, 0.05, -0.05], [2.95, 1.35, 0.05], 'black-paint');
+  s.box('sprue', [0.7, 1.4, -0.75], [2.7, 1.6, 0.75], 'gunmetal');
+  s.cyl('y', 'sprue_pin', [2.45, 1.6, 0.45], 0.2, 0.14, 'brass', true);
+  for (const [i, cx] of [[0, 1.2], [1, 2.0]]) s.cyl('y', 'cavity' + i, [cx, 1.58, 0], 0.05, 0.22, 'black-paint', true);
+  s.box('arm_a', [-0.6, 0.35, -0.7], [0.6, 0.95, -0.25], 'steel-worn');
+  s.box('arm_b', [-0.6, 0.35, 0.25], [0.6, 0.95, 0.7], 'steel-worn');
+  s.box('ferrule_a', [-1.0, 0.28, -0.78], [-0.55, 1.02, -0.17], 'brass');
+  s.box('ferrule_b', [-1.0, 0.28, 0.17], [-0.55, 1.02, 0.78], 'brass');
+  s.box('handle_a', [-5.2, 0.32, -0.74], [-1.0, 0.98, -0.21], 'wood-light');
+  s.box('handle_b', [-5.2, 0.32, 0.21], [-1.0, 0.98, 0.74], 'wood-light');
+  save('item/handloading/bulletmould', s); }
+
 // ================= ROCKET (PG-7) =================
 // Shared profile: tools/modelgen/pg7.js (the RPG-7's loaded round in gen-b.js uses the same one).
 //   item/ammo/rocket: the full round (warhead, motor, booster, folded fins), 950 mm at 32 u/m, nose +X.

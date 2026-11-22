@@ -151,6 +151,12 @@ const MISC = {
   'item/gunpart/receiversmall': { gui: 'side', size: 0.28, ground: 3 }, 'item/gunpart/receiverlarge': { gui: 'side', size: 0.36, ground: 2.8 }, 'item/gunpart/mechanism': { gui: 'iso', size: 0.2, ground: 3 },
   'item/gunpart/stock': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/grip': { gui: 'side', size: 0.15, ground: 3.4 }, 'item/gunpart/launchtube': { gui: 'side', size: 0.5, ground: 2.6 },
   'item/gunpart/lens': { gui: 'iso', size: 0.12, ground: 3.6 }, 'item/gunkit': { gui: 'iso', size: 0.26, ground: 3 },
+  // handloading (v0.4): spent-case piles, primer tin, compound box, press, mould
+  'item/casing/9mm': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/45acp': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/50ae': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
+  'item/casing/556': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/762x39': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/762x51': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
+  'item/casing/50bmg': { gui: 'iso', size: 0.16, groundBlocks: 0.3 }, 'item/casing/12ga': { gui: 'iso', size: 0.12, groundBlocks: 0.2 },
+  'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
+  'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
 };
 function deriveMisc(key, cfg) {
   const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });

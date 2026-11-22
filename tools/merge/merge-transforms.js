@@ -61,6 +61,10 @@ const AMMO_TYPES = require(path.resolve(__dirname, '..', 'datagen', 'ammo-types.
 apply('ammo.json', Object.fromEntries(AMMO_TYPES.allItems().map((it) => [it.state, 'item/ammo/' + it.cal])));
 apply('grenade.json', { frag: 'item/grenade/frag', flash: 'item/grenade/flash' });
 apply('gunkit.json', { '': 'item/gunkit' });
+// handloading (v0.4)
+apply('handloading/casing.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/casing.json')).variantgroups[0].states.map((c) => [c, 'item/casing/' + c])));
+apply('handloading/hull.json', { '12ga': 'item/casing/12ga' });
+for (const h of ['primer', 'primingcompound', 'reloadingpress', 'bulletmould']) apply('handloading/' + h + '.json', { '': 'item/handloading/' + h });
 const gp = rd(path.join(A, 'itemtypes/gunpart.json'));
 apply('gunpart.json', Object.fromEntries(gp.variantgroups[0].states.map((s) => [s, 'item/gunpart/' + s.replace(/-(iron|steel)$/, '')])));
 // bench: block, only drop obsolete fp key (it has its own tpHandTransform)
