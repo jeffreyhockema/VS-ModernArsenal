@@ -62,13 +62,13 @@ const refs = [];
 for (const [f, o] of Object.entries(files).filter(([f]) => /^(itemtypes|blocktypes|entities)/.test(f))) (function scan(x) { if (typeof x === 'string') { if (/^modernarsenal:(sounds|item|entity|block)\//.test(x)) refs.push([x, f]); } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (!/^textures/.test(k)) scan(v); })(o);
 const soundOK = (p) => { // p like sounds/weapon/m4a1-fire ; DESIGN lists <id>-fire1..3 etc
   const name = p.split('/').pop(); const dir = p.split('/').slice(0, -1).join('/');
-  const ids = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7'];
-  if (dir === 'sounds/weapon') return ids.some((i) => name === i + '-fire') || ['suppressed-pistol', 'suppressed-rifle', 'dryfire', 'reload-pistol', 'reload-smg', 'reload-rifle', 'reload-lmg', 'reload-sniper', 'reload-rpg', 'shell-insert', 'pump', 'bolt-cycle', 'firemode', 'jam', 'unjam'].includes(name);
+  const ids = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79'];   // v06-launchers: m79
+  if (dir === 'sounds/weapon') return ids.some((i) => name === i + '-fire') || ['suppressed-pistol', 'suppressed-rifle', 'dryfire', 'reload-pistol', 'reload-smg', 'reload-rifle', 'reload-lmg', 'reload-sniper', 'reload-rpg', 'reload-m79', 'shell-insert', 'pump', 'bolt-cycle', 'firemode', 'jam', 'unjam'].includes(name);
   if (dir === 'sounds/explosive') return ['explosion', 'flashbang', 'tinnitus', 'pin', 'bounce', 'grenade-throw'].includes(name);
   return false;
 };
 const shapeOK = (p) => { const m = p.replace(/\{[^}]+\}/, '*');
-  return /^item\/gun\/[a-z0-9]+$/.test(p) || /^item\/attachment\/(reddot|acog|scope|suppressor|extmag|foregrip|laser)$/.test(p) || /^item\/ammo\//.test(p) || /^item\/grenade\/(frag|flash|\{type\})$/.test(p) || p === 'entity/rocket' || p === 'entity/targetdummy' || /^item\/gunpart\//.test(p) || /^item\/(casing|handloading)\//.test(p) || p === 'item/gunkit' || p === 'block/gunsmithbench' || p === 'block/gunrack' || p.startsWith('block/target/'); };
+  return /^item\/gun\/[a-z0-9]+$/.test(p) || /^item\/attachment\/(reddot|acog|scope|suppressor|extmag|foregrip|laser|m203)$/.test(p) || /^item\/ammo\//.test(p) || /^item\/grenade\/(frag|flash|\{type\})$/.test(p) || p === 'entity/rocket' || p === 'entity/grenade40' || p === 'entity/targetdummy' || /^item\/gunpart\//.test(p) || /^item\/(casing|handloading)\//.test(p) || p === 'item/gunkit' || p === 'block/gunsmithbench' || p === 'block/gunrack' || p.startsWith('block/target/'); };
 for (const [r, f] of refs) { const p = r.slice(14); if (p.startsWith('sounds/')) { if (!soundOK(p)) err(`${f}: sound ${r} not in DESIGN`); } else if (!shapeOK(p)) err(`${f}: shape ${r} not in DESIGN`); }
 console.log(refs.length, 'asset refs checked');
 const lang = files['lang/en.json'];

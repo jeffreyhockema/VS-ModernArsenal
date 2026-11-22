@@ -169,6 +169,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             public VmClip Clip;
             public float ClipT, Sprint, Dt;
             public bool Foregrip;
+            public bool GripGl;   // v06-launchers: M203 mounted (left hand on gripLgl)
         }
 
         public void Solve(ref Frame f)
@@ -246,7 +247,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         private static VmAnchor Anchor(ref Frame f, bool right, string at)
         {
-            string rest = right ? "gripR" : f.Gun.LeftRest ?? (f.Foregrip && f.Gun.Anchors.ContainsKey("gripLfg") ? "gripLfg" : "gripL");
+            string rest = right ? "gripR" : f.Gun.LeftRest ?? (f.GripGl && f.Gun.Anchors.ContainsKey("gripLgl") ? "gripLgl"   // v06-launchers
+                : f.Foregrip && f.Gun.Anchors.ContainsKey("gripLfg") ? "gripLfg" : "gripL");
             if (!IsRest(at) && f.Gun.Anchors.TryGetValue(at, out VmAnchor a)) return a;
             return f.Gun.Anchors.TryGetValue(rest, out a) ? a : null;
         }

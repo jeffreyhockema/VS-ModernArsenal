@@ -121,6 +121,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Legacy.Reset();
         }
 
+        /// <summary>v06-launchers: extra sway of the held gun (set per frame by FirearmClient.Launchers from the fitted attachment; 1 = none).</summary>
+        public float SwayMult = 1f;
+
         public bool ClipActive => clip != null;
         public bool ReloadClipActive => clip != null && clipRole != null && clipRole.StartsWith("reload", StringComparison.Ordinal);
 
@@ -330,7 +333,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 pitchRate = (pitch - prevPitch) / dt * GameMath.RAD2DEG;                   // + = looking down
             }
             prevYaw = yaw; prevPitch = pitch; havePrev = true;
-            float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway;   // client option ViewModelSway (feedback agent)
+            float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway   // client option ViewModelSway (feedback agent)
+                * SwayMult;   // v06-launchers: a heavy under-barrel launcher (M203) sways more
             float max = m.SwayMaxDeg;
             float tYaw = GameMath.Clamp(yawRate * m.SwayYaw, -max, max) * swayK;            // turning left: muzzle lags right (−yaw)
             float tPitch = GameMath.Clamp(pitchRate * m.SwayPitch, -max, max) * swayK;      // looking down: muzzle lags up
@@ -539,7 +543,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 var fr = new ArmsSolver.Frame
                 {
                     Gun = g, Cfg = Cfg.Arms, Set = set, GunMat = M, MotionMat = MotionMat, PartMats = PartMats, PartCount = n,
-                    Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Dt = lastDt, Foregrip = set.Foregrip,
+                    Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Dt = lastDt, Foregrip = set.Foregrip, GripGl = set.GripGl,
                 };
                 Arms.Solve(ref fr);
             }

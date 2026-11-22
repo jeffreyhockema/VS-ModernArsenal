@@ -38,6 +38,7 @@ namespace ModernArsenal
         {
             new FirearmsModule(),
             new ExplosivesModule(),
+            new Launchers.LaunchersModule(),   // v06-launchers: 40 mm grenade entity + the M576 load (after FirearmsModule, which loads loads.json)
             new GunsmithModule(),
             new ShowcaseModule(),   // gun racks (Showcase/); finishes live in Gunsmith/ + Shared/CamoUtil
             new RestorationModule(),   // rusted guns, ruin loot (Restoration/)

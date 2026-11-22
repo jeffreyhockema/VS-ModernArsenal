@@ -219,6 +219,7 @@ namespace ModernArsenal.Firearms.Client
             burstLeft = 0;
             Step("stats", RemoveHeldStat);
             Step("holdanim", StopHoldAnimation);
+            Step("gl", ResetGl);   // v06-launchers
         }
 
         /// <summary>Hotkey handlers run from the input event: never throw, and pass the key through when something went wrong.</summary>
@@ -264,6 +265,7 @@ namespace ModernArsenal.Firearms.Client
             }
 
             if (now - statsMs > 250) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
+            UpdateGl(now);   // v06-launchers: M203 fitted (GL mode, sway)
             ExpireMirroredTimers(now);
 
             EntityPlayer ent = plr.Entity;
@@ -310,7 +312,7 @@ namespace ModernArsenal.Firearms.Client
             rmbPrev = rmb;
             if (ccfg.AdsToggle) { if (rmbEdge) adsToggled = !adsToggled; } else adsToggled = false;
             bool aimInput = ccfg.AdsToggle ? adsToggled : rmb;
-            bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming;
+            bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming && !glReloading;   // v06-launchers: not while loading the M203
             if (ccfg.AdsToggle && (sprinting || (reloading && !reloadSingle) || unjamming || !inWorld)) adsToggled = false;
             if (Ads.Update(dt, adsWanted, zoom, stats.AdsTime, props.AdsMoveSpeedMult))
             {
@@ -464,6 +466,7 @@ namespace ModernArsenal.Firearms.Client
             modeOverride = -1;
             reloading = unjamming = false;
             localJamUntil = 0;
+            ResetGl();   // v06-launchers
             // Can't fire instantly after drawing the gun (also stops slot-scroll spam).
             nextShotMs = capi.ElapsedMilliseconds + 180;
             triggerPrev = capi.Input.InWorldMouseButton.Left;
@@ -486,6 +489,7 @@ namespace ModernArsenal.Firearms.Client
             reloading = unjamming = false;
             adsToggled = false;
             burstLeft = 0;
+            ResetGl();   // v06-launchers
             RemoveHeldStat();
             props = null;
             stats = null;
@@ -524,7 +528,7 @@ namespace ModernArsenal.Firearms.Client
             return modeOverride >= 0 ? modeOverride : server;
         }
 
-        public string CurrentMode => props == null ? "semi" : props.ModeAt(CurrentModeIndex(capi.ElapsedMilliseconds));
+        public string CurrentMode => props == null ? "semi" : Launchers.GlModes.ModeAt(props.FireModes, CurrentModeIndex(capi.ElapsedMilliseconds), glFitted);   // v06-launchers: "gl" with an M203
 
         /// <summary>Loaded rounds as the server will see them: server value minus our unacknowledged shots.</summary>
         public int PredictedAmmo(long now)
@@ -552,6 +556,7 @@ namespace ModernArsenal.Firearms.Client
 
         private void HandleTrigger(long now, bool lmb, bool sprinting)
         {
+            if (GlModeActive(now)) { HandleGlTrigger(now, lmb, sprinting); return; }   // v06-launchers: the M203 has its own trigger logic
             bool pressEdge = lmb && !triggerPrev;
             triggerPrev = lmb;
             if (pressEdge) bufferedPressUntil = now + TriggerBufferMs;
@@ -641,6 +646,7 @@ namespace ModernArsenal.Firearms.Client
 
         private void FireOne(long now)
         {
+            if (Launchers.LauncherUtil.FiresGrenade(stack, props, capi.World)) { FireLobbed(now); return; }   // v06-launchers: an M406 in the M79
             poseShotMs = capi.ElapsedMilliseconds;   // third-person pose: hip fire raises the gun to the shoulder (TpPose)
             IClientPlayer plr = capi.World.Player;
             EntityPlayer ent = plr.Entity;
@@ -784,6 +790,7 @@ namespace ModernArsenal.Firearms.Client
         private bool OnAmmoTypeKey(KeyCombination comb)
         {
             if (props == null || !capi.Input.MouseGrabbed) return false;
+            if (GlModeActive(capi.ElapsedMilliseconds)) { if (AmmoTypes.Enabled && !glReloading) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum }); return true; }   // v06-launchers: the M203's next round
             if (!AmmoTypes.Enabled || props.HasProjectile) return true;
             if (reloading || unjamming) return true;
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum });
@@ -794,7 +801,8 @@ namespace ModernArsenal.Firearms.Client
         {
             if (props == null || !capi.Input.MouseGrabbed) return false;
             long now = capi.ElapsedMilliseconds;
-            if (reloading || unjamming) return true;
+            if (reloading || unjamming || glReloading) return true;
+            if (GlModeActive(now)) return OnGlReloadKey();   // v06-launchers: R loads the M203 in GL mode
 
             if (IsJammed(now))
             {
@@ -889,9 +897,10 @@ namespace ModernArsenal.Firearms.Client
         private bool OnFireModeKey(KeyCombination comb)
         {
             if (props == null || !capi.Input.MouseGrabbed) return false;
-            if (props.FireModes.Length <= 1) return false;   // single mode: let other mods use the key
+            if (props.FireModes.Length <= 1 && !glFitted) return false;   // single mode: let other mods use the key
             long now = capi.ElapsedMilliseconds;
-            int idx = (((CurrentModeIndex(now) % props.FireModes.Length) + props.FireModes.Length) % props.FireModes.Length + 1) % props.FireModes.Length;
+            int idx = Launchers.GlModes.Next(CurrentModeIndex(now), props.FireModes.Length, glFitted);   // v06-launchers: semi / burst / auto ... and GL with an M203
+            if (glReloading && !Launchers.GlModes.IsGl(idx, props.FireModes.Length, glFitted)) { glReloading = false; VmAnim.StopClip(); }
             modeOverride = idx;
             modeOverrideUntil = now + 2000;
             burstLeft = 0;
@@ -932,6 +941,7 @@ namespace ModernArsenal.Firearms.Client
 
         private void OnGunEventInner(GunEventPacket p, long now)
         {
+            if (p.Type == Launchers.LauncherIds.GlEventTag) { OnGlEvent(p, now); return; }   // v06-launchers: the M203's own reload
             switch ((GunEvent)p.Event)
             {
                 case GunEvent.ReloadStart:
@@ -1047,6 +1057,7 @@ namespace ModernArsenal.Firearms.Client
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big);
 
+            if (p.Projectile && !fp.HasProjectile) return;   // v06-launchers: a 40 mm grenade (M79 / M203): muzzle flash only, no backblast
             if (p.Projectile)
             {
                 Vec3d dir = p.Ends != null && p.Ends.Length >= 3 ? AimMath.Normalized(new Vec3d(p.Ends[0], p.Ends[1], p.Ends[2])) : look;
@@ -1104,6 +1115,7 @@ namespace ModernArsenal.Firearms.Client
             long now = capi.ElapsedMilliseconds;
             IClientPlayer plr = capi.World?.Player;
             if (plr?.Entity == null) return;
+            if (GlModeActive(now)) { GlHud(now, plr); return; }   // v06-launchers: the counter shows the M203's round
             bool creative = plr.WorldData?.CurrentGameMode == EnumGameMode.Creative;
             int loaded = PredictedAmmo(now);
             string selType = SelectedType;

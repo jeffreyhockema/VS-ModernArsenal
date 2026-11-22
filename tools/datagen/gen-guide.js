@@ -37,7 +37,7 @@ function run() {
   });
   const atts = fs.readdirSync(path.join(MOD, 'itemtypes', 'attachment')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const o = readJ(path.join(MOD, 'itemtypes', 'attachment', f)); const a = o.attributes.attachment;
-    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [] };
+    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [], guns: a.guns || null };   // v06-launchers: guns (the M203 fits the M4A1 only)
   });
   const ammoDef = readJ(path.join(MOD, 'itemtypes', 'ammo.json'));
   const ammoStates = ammoDef.variantgroups[0].states; // '9mm', '9mm-ap', ...
@@ -54,7 +54,7 @@ function run() {
   const catName = { pistol: 'pistols', smg: 'submachine guns', rifle: 'assault rifles', battle: 'battle rifles', shotgun: 'shotguns', sniper: 'sniper rifles', lmg: 'machine guns', launcher: 'launchers' };
   const slotName = { optic: 'Optic', muzzle: 'Muzzle', magazine: 'Magazine', underbarrel: 'Underbarrel' };
   const join = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
-  const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket' };
+  const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket', '40mm': '40x46mm' };   // v06-launchers: 40mm
   const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased' };
 
   const L = {}; // new lang keys
@@ -275,18 +275,19 @@ function run() {
   const sellers = (c) => soldBy[c] && soldBy[c].length ? 'Sold by ' + join([...new Set(soldBy[c])]) + '.' : null;
   for (const g of guns) {
     const calStates = ammoStates.filter((s) => baseCal(s) === g.cal);
-    const parts = calStates.map((s) => { const t = s.split('-')[1]; return item('ammo-' + s, t ? `${calName[g.cal]} ${typeTag[t]}` : (g.cal === '12ga' ? '12 gauge buckshot' : g.cal === 'rocket' ? 'PG-7V rocket' : calName[g.cal] + ' rounds')); });
+    if (g.cal === '40mm') calStates.push('40mm', '40mm-buck4');   // v06-launchers: the 40 mm rounds are their own items (itemtypes/launcher/)
+    const parts = calStates.map((s) => { const t = s.split('-')[1]; return item('ammo-' + s, t ? `${calName[g.cal]} ${typeTag[t]}` : (g.cal === '12ga' ? '12 gauge buckshot' : g.cal === 'rocket' ? 'PG-7V rocket' : g.cal === '40mm' ? '40x46mm HE' : calName[g.cal] + ' rounds')); });
     L[`handbook-extra-ammo-${g.id}`] = `Fires ${join(parts)}. ${g.cal === 'rocket' ? '' : 'Press the ammo type key to choose between the rounds you carry.'}`.trim();
     const sections = [['handbook-extra-ammo-title', `handbook-extra-ammo-${g.id}`]];
     // slots
     const lines = [];
     for (const slot of ['optic', 'muzzle', 'magazine', 'underbarrel']) {
       if (!g.slots.includes(slot)) continue;
-      const fit = atts.filter((a) => a.slot === slot && (!a.compat.length || a.compat.includes(g.cat)));
+      const fit = atts.filter((a) => a.slot === slot && (!a.compat.length || a.compat.includes(g.cat)) && (!a.guns || a.guns.includes(g.id)));
       if (fit.length) lines.push(`<strong>${slotName[slot]}: </strong>${join(fit.map((a) => item(a.code, name(a.code))))}`);
     }
     if (g.integral) lines.push('Integral scope.');
-    if (g.id === 'rpg7') lines.push('Takes no attachments.');
+    if (g.id === 'rpg7' || !g.slots.length) lines.push('Takes no attachments.');
     L[`handbook-extra-slots-${g.id}`] = lines.join('<br>') + '<br>Install them at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + '.';
     sections.push(['handbook-extra-slots-title', `handbook-extra-slots-${g.id}`]);
     L[`handbook-extra-rusted-${g.id}`] = `A ${item('rustedgun-' + g.id, 'rusted ' + name(g.code))} can turn up in ruin loot vessels. Restore it at a ${block('gunsmithbench-north', 'Gunsmith Bench')}.`;

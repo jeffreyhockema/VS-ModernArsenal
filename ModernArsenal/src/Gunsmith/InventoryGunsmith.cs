@@ -197,6 +197,8 @@ namespace ModernArsenal.Gunsmith
             int magBefore = FirearmStats.Compute(gun, Api.World).MagSize;
             AttachmentUtil.SetAttachment(gun, name, now);
             int magAfter = FirearmStats.Compute(gun, Api.World).MagSize;
+            // v06-launchers: an M203 taken off leaves its loaded round (returned below like the magazine surplus)
+            string glRound = Launchers.LauncherUtil.HasGl(gun, Api.World) ? null : Launchers.GlRounds.Take(gun.Attributes);
 
             List<(int tier, int count)> excess = null;
             int ammo = gun.Attributes.GetInt(ArsenalAttr.Ammo, 0);
@@ -223,6 +225,7 @@ namespace ModernArsenal.Gunsmith
                     int[] per = LoadedRounds.PerTier(excess);
                     for (int t = 0; t < per.Length; t++) if (per[t] > 0) ReturnRounds(gun, per[t], t);
                 }
+                if (glRound != null) ReturnItem(AmmoUtil.AmmoItem(Api.World, Launchers.LauncherIds.Caliber, glRound), 1, 0);   // v06-launchers
                 PlayBenchSound("modernarsenal:sounds/block/bench-attach");
             }
         }
@@ -237,6 +240,11 @@ namespace ModernArsenal.Gunsmith
         {
             FirearmProps props = FirearmProps.FromStack(gun);
             Item ammo = AmmoUtil.AmmoItem(Api.World, props.Caliber, GunStackUtil.GetLoadedType(gun));   // the surplus keeps the type it was loaded as
+            ReturnItem(ammo, count, caseTier);
+        }
+
+        private void ReturnItem(Item ammo, int count, int caseTier)
+        {
             if (ammo == null) return;
 
             Vec3d at = BenchPos != null ? new Vec3d(BenchPos.X + 0.5, BenchPos.Y + 1.0, BenchPos.Z + 0.5) : Actor?.Entity?.Pos?.XYZ;

@@ -267,7 +267,7 @@
     "gripLfg": { "hand": "L", "pos": [17.055, 4.658, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [19.6, 4.276, 8], "pose": "grip" },
     "gripLgl": { "hand": "L", "pos": [19.042, 5.181, 5.707], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [20.185, 5.065, 8], "pose": "grip" }
    },
-   "clips": { "reloadEmpty": "mag-empty-ar" }
+   "clips": { "reloadEmpty": "mag-empty-ar", "glReload": "gl-load" }
   },
   "ak47": {
    "parts": { "mag": ["mag1", "mag2", "mag3", "mag4"], "action": ["charging_handle"] },
@@ -1369,6 +1369,29 @@
      { "t": 0.75, "at": "warhead", "ease": "in" },
      { "t": 0.78, "at": "warhead", "off": [-1.5, 0.5, -1.5], "pose": "open" },
      { "t": 0.82, "at": "rest", "pose": "grip" },
+     { "t": 1, "at": "rest" }
+    ]
+   }
+  },
+  "gl-load": {
+   "gun": [
+    { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
+    { "t": 0.15, "pos": [-0.02, -0.03, -0.03], "rot": [-18, 10, 6], "ease": "out" },
+    { "t": 0.8, "pos": [-0.02, -0.03, -0.03], "rot": [-18, 10, 6] },
+    { "t": 0.86, "pos": [-0.018, -0.026, -0.03], "rot": [-17, 10, 7.5], "ease": "out" },
+    { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
+   ],
+   "events": [{ "t": 0.18, "sound": "m203-open" }, { "t": 0.55, "sound": "m79-insert" }, { "t": 0.82, "sound": "m203-close" }],
+   "hands": {
+    "L": [
+     { "t": 0, "at": "rest" },
+     { "t": 0.16, "at": "rest", "pose": "grip" },
+     { "t": 0.26, "at": "rest", "off": [3.5, 0, 0], "ease": "out" },
+     { "t": 0.34, "at": "rest", "off": [0, -2.5, -2], "pose": "open", "ease": "inout" },
+     { "t": 0.5, "at": "rest", "off": [-2, -1, -1], "pose": "pinch", "ease": "inout" },
+     { "t": 0.6, "at": "rest", "off": [0, -0.5, 0], "pose": "open", "ease": "in" },
+     { "t": 0.7, "at": "rest", "off": [3.5, 0, 0], "pose": "grip", "ease": "out" },
+     { "t": 0.82, "at": "rest", "ease": "in" },
      { "t": 1, "at": "rest" }
     ]
    }

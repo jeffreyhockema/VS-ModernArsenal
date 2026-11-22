@@ -84,6 +84,12 @@ namespace ModernArsenal.Shared
                 reasonLangKey = ArsenalIds.LangAttachErrIncompatible;
                 return false;
             }
+            // v06-launchers: attachments with a "guns" list (the M203: M4A1 only) fit only those guns
+            if (!Launchers.LauncherUtil.FitsGun(att, gp.GunId))
+            {
+                reasonLangKey = ArsenalIds.LangAttachErrIncompatible;
+                return false;
+            }
 
             ITreeAttribute tree = gun.Attributes?.GetTreeAttribute(ArsenalAttr.Attach);
             if (tree != null && tree.HasAttribute(ap.Slot))
