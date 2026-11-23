@@ -1,0 +1,281 @@
+diff --git a/tools/datagen/ammo-types.js b/tools/datagen/ammo-types.js
+index 4fa6bce..275fa58 100644
+--- a/tools/datagen/ammo-types.js
++++ b/tools/datagen/ammo-types.js
+@@ -8,10 +8,13 @@ const CAL = {
+   '9mm': ['9mm Parabellum Rounds', 64], '45acp': ['.45 ACP Rounds', 64], '50ae': ['.50 AE Rounds', 64],
+   '556': ['5.56x45mm NATO Rounds', 64], '762x39': ['7.62x39mm Rounds', 64], '762x51': ['7.62x51mm NATO Rounds', 64],
+   '12ga': ['12 Gauge Shells', 32], '50bmg': ['.50 BMG Rounds', 32], 'rocket': ['PG-7V Rocket', 4],
++  // v0.6 gun pack
++  '22lr': ['.22 LR Rounds', 100], '3030': ['.30-30 Winchester Rounds', 64], '3006': ['.30-06 Springfield Rounds', 64], '357': ['.357 Magnum Rounds', 64],
+ };
+ 
+ // DamageSource.DamageTier of the standard round (VS armour loses protection per tier above its own protectionTier; vanilla armour is 0..4)
+-const BASE_TIER = { '9mm': 2, '45acp': 2, '50ae': 3, '556': 3, '762x39': 3, '762x51': 4, '12ga': 1, '50bmg': 5, 'rocket': 0 };
++const BASE_TIER = { '9mm': 2, '45acp': 2, '50ae': 3, '556': 3, '762x39': 3, '762x51': 4, '12ga': 1, '50bmg': 5, 'rocket': 0,
++  '22lr': 1, '3030': 3, '3006': 4, '357': 3 };   // v0.6
+ 
+ // type -> stats. tierDelta is added to the caliber's base tier (tier: absolute overrides it). damageMult scales flesh damage,
+ // armouredMult is the extra factor against armoured targets, penetrates:false = never goes through a second target.
+@@ -28,6 +31,10 @@ const TYPES = {
+   plusp: { tag: '+P', name: '+P', tierDelta: 0, damageMult: 1.15, rangeMult: 1.1 },
+   buck4: { tag: '#4', name: '#4 Buck', tierDelta: 0, damageMult: 0.75, patternMult: 1.15 },
+   brass: { tag: 'BRASS', name: 'Brass-cased', tierDelta: 0 },
++  // v0.6 gun pack
++  '38spl': { tag: '.38', name: '.38 Special', tierDelta: -1, damageMult: 0.8, rangeMult: 0.9 },
++  bird: { tag: 'BIRD', name: 'Birdshot', tierDelta: -1, damageMult: 0.35, patternMult: 1.0, rangeMult: 0.5, pellets: 12 },   // hitscan fallback; realistic mode: the load's 24 representative pellets
++  tip:  { tag: 'TIP', name: 'Polymer tip', tierDelta: 0, damageMult: 1.15, rangeMult: 1.2 },
+   slug: { tag: 'SLUG', name: 'Slug', tier: 3, damageMult: 7, rangeMult: 2.2, spreadMult: 0.4, minDamageMult: 0.5, pellets: 1 },
+ };
+ // per caliber overrides of the AP tier bonus (heavy AP rounds are worth two tiers)
+@@ -35,21 +42,26 @@ const AP_DELTA = { '762x51': 2 };
+ const CAL_TYPES = {
+   '9mm': ['ap', 'hp', 'sub'], '45acp': ['hp', 'plusp'], '50ae': ['ap', 'hp'],
+   '556': ['ap', 'hp', 'inc', 'm193', 'match'], '762x39': ['ap', 'hp', 'inc', 'brass'], '762x51': ['ap', 'hp', 'inc', 'match'],
+-  '12ga': ['slug', 'inc', 'buck4'], '50bmg': ['ap', 'inc'], 'rocket': [],
++  '12ga': ['slug', 'inc', 'buck4', 'bird'], '50bmg': ['ap', 'inc'], 'rocket': [],
++  '22lr': ['hp', 'sub'], '3030': ['tip'], '3006': ['ap', 'hp'], '357': ['hp', '38spl'],   // v0.6
+ };
+ // spent case each caliber leaves behind (handloading, tools/datagen/gen-handloading.js; read by the server's casing recovery from
+ // attributes.ammo.casing). Every type of a caliber shares the case of its standard round; the rocket leaves none.
+ const CASING = { '9mm': 'casing-9mm', '45acp': 'casing-45acp', '50ae': 'casing-50ae', '556': 'casing-556', '762x39': 'casing-762x39',
+-  '762x51': 'casing-762x51', '50bmg': 'casing-50bmg', '12ga': 'hull-12ga' };
++  '762x51': 'casing-762x51', '50bmg': 'casing-50bmg', '12ga': 'hull-12ga',
++  '3030': 'casing-3030', '3006': 'casing-3006', '357': 'casing-357' };   // v0.6; the .22 LR (rimfire) has none
++const CASING_BY_KEY = { '38spl': 'casing-38spl' };   // v0.6: loads with a caseKey (the .38 Special fired in the .357)
+ // the 12 gauge standard round is buckshot
+-const FMJ_TAG = { '12ga': 'BUCK' };
++const FMJ_TAG = { '12ga': 'BUCK', '22lr': 'LRN', '3030': 'SP', '357': 'JSP' };
+ 
+ // texture key of the bullet tip / hull that the special types recolour (the other keys are left alone)
+ // 9mm, 7.62x51 and .50 AE use the "jacket" texture for the whole bullet, the others have a dedicated tip texture
+-const TIP_KEY = { '9mm': 'jacket', '762x51': 'jacket', '50ae': 'jacket', '556': 'orange-tip', '762x39': 'steel-worn', '50bmg': 'orange-tip', '45acp': 'leadj' };
++const TIP_KEY = { '9mm': 'jacket', '762x51': 'jacket', '50ae': 'jacket', '556': 'orange-tip', '762x39': 'steel-worn', '50bmg': 'orange-tip', '45acp': 'leadj',
++  '22lr': 'lead', '3030': 'jacket', '3006': 'jacket', '357': 'jacket' };   // v0.6
+ const TEX = {   // type -> { key kind -> generated texture (tools/texgen/ammo-types.js) }
+   sub: { tip: 'tip-sub' }, m193: { tip: 'tip-m193' }, match: { tip: 'tip-match' }, plusp: { tip: 'tip-plusp' }, brass: { tip: 'tip-brass' }, buck4: { hull: 'shell-buck4' },
+   ap: { tip: 'tip-ap' }, hp: { tip: 'tip-hp' }, inc: { tip: 'tip-inc', hull: 'shell-inc' }, slug: { hull: 'shell-slug' },
++  tip: { tip: 'tip-ftx' }, '38spl': { tip: 'tip-lead' }, bird: { hull: 'shell-bird' },   // v0.6 (textures: tools/texgen/ammo-types.js JOBS)
+ };
+ 
+ const codeOf = (cal, type) => (type === 'fmj' ? `ammo-${cal}` : `ammo-${cal}-${type}`);
+@@ -67,9 +79,11 @@ function allItems() {
+         const ld = BD.loadOf(codeOf(cal, type));
+         if (!ld) throw new Error('no ballistics data for ' + codeOf(cal, type));
+         // steel-cased, Berdan-primed military loads leave scrap: no spent case to recover or reload
+-        if (CASING[cal] && !ld.steelCase) props.casing = 'modernarsenal:' + CASING[cal];
++        const caseCode = ld.caseKey ? CASING_BY_KEY[ld.caseKey] : CASING[cal];
++        if (caseCode && !ld.steelCase && !ld.rimfire) props.casing = 'modernarsenal:' + caseCode;
+         else if (ld.steelCase) props.steelCase = true;
+-        props.reloads = BD.CALIBERS[cal].maxReloads;
++        else if (ld.rimfire) props.rimfire = true;   // v0.6: .22 LR leaves nothing to recover
++        props.reloads = (ld.caseKey ? BD.CASES[ld.caseKey] : BD.CALIBERS[cal]).maxReloads;
+         props.load = ld.name; props.v0 = Math.round(ld.v); props.energyJ = Math.round(BD.energyJ(ld));
+         for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'patternMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary']) if (t[k] !== undefined) props[k] = t[k];
+       }
+@@ -89,4 +103,4 @@ function texOverrides(cal, type) {
+   return o;
+ }
+ 
+-module.exports = { CASING, CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };
++module.exports = { CASING, CASING_BY_KEY, CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };
+diff --git a/tools/datagen/ballistics-data.js b/tools/datagen/ballistics-data.js
+index 116f656..b05374a 100644
+--- a/tools/datagen/ballistics-data.js
++++ b/tools/datagen/ballistics-data.js
+@@ -42,6 +42,10 @@ const VEL_PER_MM = { '9mm': 0.14, '45acp': 0.10, '50ae': 0.12, '556': 0.30, '762
+ const REF_BARREL = { '9mm': 102, '45acp': 127, '50ae': 152, '556': 508, '762x39': 415, '762x51': 610, '12ga': 762, '50bmg': 1143 };
+ const DIAM = { '9mm': 9.02, '45acp': 11.5, '50ae': 12.7, '556': 5.69, '762x39': 7.92, '762x51': 7.82, '12ga': 18.4, '50bmg': 12.98 };
+ const fps = (f) => Math.round(f * 0.3048 * 10) / 10;
++// v0.6 gun pack (22lr, 3030, 3006, 357, 12ga bird): calibers, case families, barrel data and loads live in ballistics-data-v06g.js
++const V06G = require('./ballistics-data-v06g.js');
++Object.assign(CALIBERS, V06G.CALIBERS); Object.assign(VEL_PER_MM, V06G.VEL_PER_MM); Object.assign(REF_BARREL, V06G.REF_BARREL); Object.assign(DIAM, V06G.DIAM);
++const CASES = V06G.CASES;   // case families of a load (caseKey), e.g. '38spl'
+ 
+ // type: ammo-types.js type key. comp = [lead, jacket, core] grains (estimated bullet composition, used for the reload recipe bits).
+ // For shotshells comp = [shot lead, 0, 0] (the hull and wad are separate).
+@@ -188,6 +192,7 @@ const LOADS = [
+     source: 'M20 armour-piercing incendiary tracer (APIT), a real tracer (red): Lake City M20, 619 gr, about 2,930 fps (retail listing of the Lake City data, kirammo.com); Nammo 12.7x99 API-T datasheet: 40 g (617 gr), 903 m/s. No BC is published; DERIVED from the M33 G7 0.350 by sectional density (619 / 661 -> G7 0.328). Powder: Hodgdon 655 gr FMJ data, H50BMG 236 gr',
+     bcBasis: 'derived (M33 G7 scaled by sectional density)', powderBasis: 'Hodgdon 655 gr ADI FMJ data via xxlreloading.com', verified: 'web' }),
+ ];
++LOADS.push(...V06G.LOADS);
+ // ---------------------------------------------------------------- derived values
+ const kg = (gr) => gr * 0.00006479891;
+ function derive(l) {
+@@ -199,14 +204,20 @@ function derive(l) {
+     tracer: !!l.tracer, tracerColor: l.tracer || '', powderGr: l.powder, source: l.source,
+   };
+   if (l.pellets > 1) {
++    // v0.6: a load with realPellets (birdshot) simulates `pellets` representative pellets, each standing for k real ones: k x the mass and
++    // sqrt(k) x the diameter keep the real pellet's sectional density (BC, drag) and its penetration per energy. pelletDiameterMm is the REAL pellet's.
++    const k = l.realPellets ? l.realPellets / l.pellets : 1;
+     const d = l.pelletDiameterMm, volCm3 = (4 / 3) * Math.PI * Math.pow(d / 20, 3);
+-    o.pelletDiameterMm = d;
++    o.pelletDiameterMm = k > 1 ? Math.round(d * Math.sqrt(k) * 100) / 100 : d;
+     o.pelletGr = Math.round(l.bulletGr / l.pellets * 10) / 10;
+-    const sd = (o.pelletGr / 7000) / Math.pow(d / 25.4, 2);   // sectional density, lb/in^2; BC = SD / form factor
++    const sd = ((o.pelletGr / k) / 7000) / Math.pow(d / 25.4, 2);   // sectional density, lb/in^2 (of the REAL pellet); BC = SD / form factor
++    if (k > 1) { o.repK = Math.round(k * 1000) / 1000; o.realPellets = l.realPellets; o.realPelletDiameterMm = d; }
+     o.pelletBc = Math.round(sd / PELLET_FORM * 1000) / 1000;
+     o.bc = o.pelletBc;
+-    o.pelletCheckGr = Math.round(volCm3 * LEAD_DENSITY / 0.06479891 * 10) / 10;   // soft-lead sphere of that diameter (sanity check of pelletGr)
++    o.pelletCheckGr = Math.round(volCm3 * LEAD_DENSITY / 0.06479891 * 10) / 10;   // soft-lead sphere of that diameter (sanity check of pelletGr / k)
+   }
++  if (l.rimfire) o.rimfire = true;     // v0.6: .22 LR (no case to recover or reload)
++  if (l.caseKey) o.caseKey = l.caseKey; // v0.6: the spent case is another family (.38 Special fired in the .357)
+   return o;
+ }
+ const energyJ = (l) => 0.5 * kg(l.bulletGr) * l.v * l.v;   // all pellets together for shot
+@@ -228,8 +239,8 @@ function build() {
+   for (const [c, v] of Object.entries(CALIBERS)) {
+     const std = LOADS.find((l) => l.cal === c && l.type === 'fmj');
+     calibers[c] = {
+-      caseReloadable: true, maxReloads: v.maxReloads, caseMaterial: v.caseMaterial, standardLoad: std.code, primer: v.primer, splitByTier: v.split,
+-      reloadableLoads: LOADS.filter((l) => l.cal === c && !l.steelCase).map((l) => l.code),
++      caseReloadable: !v.rimfire, maxReloads: v.maxReloads, caseMaterial: v.caseMaterial, standardLoad: std.code, primer: v.primer, splitByTier: v.split,
++      reloadableLoads: v.rimfire ? [] : LOADS.filter((l) => l.cal === c && !l.steelCase).map((l) => l.code),
+     };
+     if (std.steelCase) calibers[c].caseReloadable = true;   // the caliber is reloadable (brass loads exist); the steel-cased loads are listed out of reloadableLoads
+   }
+@@ -241,5 +252,5 @@ function write() {
+   fs.writeFileSync(OUT, JSON.stringify(build(), null, '\t') + '\n');
+ }
+ 
+-module.exports = { LOADS, CALIBERS, GR_PER_POWDER, BIT_GR, INGOT_GR, VERIFY_TEXT, loadOf, energyJ, derive, build, write, kg, OUT };
++module.exports = { LOADS, CALIBERS, CASES, BATCH: V06G.BATCH, GR_PER_POWDER, BIT_GR, INGOT_GR, VERIFY_TEXT, loadOf, energyJ, derive, build, write, kg, OUT };
+ if (require.main === module) { write(); console.log(`ballistics-data: ${LOADS.length} loads -> ${path.relative(ROOT, OUT)}`); }
+diff --git a/tools/datagen/gen-handloading.js b/tools/datagen/gen-handloading.js
+index bf38aa6..9efb52f 100644
+--- a/tools/datagen/gen-handloading.js
++++ b/tools/datagen/gen-handloading.js
+@@ -29,14 +29,15 @@ function tierLengths(m) {
+   return [l1, l2, Math.max(1, m - l1 - l2)];
+ }
+ // cases per batch (a batch of reloads) by caliber: 30 small pistol, 20 rifle / large pistol, 10 for the shotgun and .50 BMG
+-const BATCH = { '9mm': 30, '45acp': 20, '50ae': 20, '556': 20, '762x39': 20, '762x51': 20, '12ga': 10, '50bmg': 10 };
++const BATCH = Object.assign({ '9mm': 30, '45acp': 20, '50ae': 20, '556': 20, '762x39': 20, '762x51': 20, '12ga': 10, '50bmg': 10 }, BD.BATCH);   // v0.6: 3030 20, 3006 20, 357 30, 38spl 30
+ // reload row 3 (the bullet row) per load type; 'J' jacket bits, 'S' steel core bits, 'Z' sulfur, 'F' wad. Unique among the loads of a caliber.
+-const ROW3 = { fmj: 'J__', hp: '_J_', sub: '__J', plusp: '__J', brass: 'J__', m193: '__J', match: 'JJ_', ap: 'JS_', inc: 'JZ_' };
+-const ROW3_SHELL = { fmj: 'F__', buck4: '_F_', slug: '__F', inc: 'FZ_' };
+-const casingOf = (cal) => AT.CASING[cal];
++const ROW3 = { fmj: 'J__', hp: '_J_', sub: '__J', plusp: '__J', brass: 'J__', m193: '__J', match: 'JJ_', ap: 'JS_', inc: 'JZ_', tip: '_J_', '38spl': '___' };   // v0.6: tip, 38spl (plain lead: no jacket cell)
++const ROW3_SHELL = { fmj: 'F__', buck4: '_F_', slug: '__F', inc: 'FZ_', bird: 'FF_' };   // v0.6: bird (two wad cells)
++const casingOf = (key) => AT.CASING[key] || AT.CASING_BY_KEY[key];   // key = caliber, or a load's caseKey (v0.6)
+ const caseCode = (cal, tier) => casingOf(cal) + TIERS[tier - 1].suffix;
+-const CAL_NAME = { '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '556': '5.56x45mm', '762x39': '7.62x39mm', '762x51': '7.62x51mm', '50bmg': '.50 BMG', '12ga': '12 gauge' };
+-const CASING_CALS = Object.keys(AT.CASING).filter((c) => AT.CASING[c].startsWith('casing-'));
++const CAL_NAME = { '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '556': '5.56x45mm', '762x39': '7.62x39mm', '762x51': '7.62x51mm', '50bmg': '.50 BMG', '12ga': '12 gauge', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '38spl': '.38 Special' };
++const CASE_AMMO = { '38spl': 'ammo-357-38spl' };   // v0.6: the ammo item a case family reloads into (default ammo-<key>)
++const CASING_CALS = Object.keys(AT.CASING).filter((c) => AT.CASING[c].startsWith('casing-')).concat(Object.keys(AT.CASING_BY_KEY));   // v0.6: + case families
+ 
+ const PRIMERS = {   // item code -> display name, recipe pattern (metal bit B, priming compound C), yield
+   primer: { name: 'Small Pistol Primers', short: 'small pistol', yield: 16, pattern: 'BC', bit: ['copper', 'brass'] },
+@@ -67,15 +68,16 @@ const bits = (outRounds, gr) => (gr > 0 ? Math.max(1, Math.ceil(outRounds * gr /
+ function reloads() {
+   const res = [];
+   for (const l of BD.LOADS) {
+-    if (l.steelCase || !AT.CASING[l.cal]) continue;
+-    const cal = l.cal, c = BD.CALIBERS[cal], batch = BATCH[cal];
++    const ck = l.caseKey || l.cal;   // v0.6: case family
++    if (l.steelCase || l.rimfire || !casingOf(ck)) continue;
++    const cal = l.cal, c = BD.CASES[ck] || BD.CALIBERS[cal], batch = BATCH[ck];
+     for (const T of TIERS) {
+       const out = Math.max(1, Math.floor(batch * (1 - c.split[T.tier - 1]) + 1e-9));
+       const [lead, jacket, core] = l.comp;
+       const shell = cal === '12ga';
+       const r = {
+-        key: `${l.code.replace(/^ammo-/, '')}-t${T.tier}`, load: l, cal, type: l.type, ammo: l.code, tier: T.tier,
+-        casing: caseCode(cal, T.tier), cases: batch, out, split: c.split[T.tier - 1],
++        key: `${l.code.replace(/^ammo-/, '')}-t${T.tier}`, load: l, cal, ck, type: l.type, ammo: l.code, tier: T.tier,
++        casing: caseCode(ck, T.tier), cases: batch, out, split: c.split[T.tier - 1],
+         primer: c.primer, powder: powderUnits(out, l.powder), powderGr: l.powder,
+         leadBits: bits(out, lead), jacketBits: shell ? 0 : bits(out, jacket), coreBits: shell || !(ROW3[l.type] || '').includes('S') ? 0 : bits(out, core),   // only the AP layout has a steel cell: other loads' core bits would mislead
+         sulfur: l.type === 'inc' ? Math.max(1, Math.ceil(out / 6)) : 0,
+@@ -99,7 +101,7 @@ function run(ctx) {
+ 
+   // ---------------------------------------------------------------- items
+   // spent cases: one variant per caliber and wear tier (the 12 gauge hull is its own item, the rocket leaves nothing)
+-  const caseStack = (cal) => (AT.CAL[cal][1] >= 64 ? 64 : 32);
++  const caseStack = (key) => ((AT.CAL[key] || AT.CAL[BD.CASES[key].parent])[1] >= 64 ? 64 : 32);   // v0.6: a case family sizes its stack like its parent caliber
+   const casingAttr = {}, casingStack = {}, casingShape = {}, casingStates = [];
+   for (const cal of CASING_CALS) for (const T of TIERS) {
+     const st = cal + T.suffix, code = `casing-${st}`;
+@@ -108,6 +110,7 @@ function run(ctx) {
+     casingShape[code] = { base: `${D}:item/casing/${cal}` };
+     casingAttr[code] = Object.assign({ casing: { caliber: cal, tier: T.tier, ammo: `${D}:ammo-${cal}` } },
+       storage(`item/casing/${cal}`, 'Messy12', { shelf: true, groupBy: ['casing-*'] }).attributes);
++    casingAttr[code].casing.ammo = `${D}:${CASE_AMMO[cal] || 'ammo-' + cal}`;   // v0.6: .38 Special cases reload into ammo-357-38spl
+   }
+   w('itemtypes/handloading/casing.json', {
+     code: 'casing', class: 'Item',
+@@ -170,7 +173,7 @@ function run(ctx) {
+     if (jackets) ings.J = q(ing('metalbit-*', { allowedVariants: ['copper', 'brass'] }), Math.max(1, Math.ceil(r.jacketBits / jackets)));
+     if (r.row3.includes('S')) ings.S = q(ing('metalbit-steel'), r.coreBits);
+     if (r.row3.includes('Z')) ings.Z = q(ing('powder-sulfur'), r.sulfur);
+-    if (r.row3.includes('F')) ings.F = q(ing('flaxfibers'), r.wad);
++    if (r.row3.includes('F')) ings.F = q(ing('flaxfibers'), Math.max(1, Math.ceil(r.wad / r.row3.split('').filter((c) => c === 'F').length)));   // v0.6: bird has two wad cells
+     if (r.row3.includes('S') && !r.coreBits) throw new Error('core row without core bits: ' + r.key);
+     const output = out(r.ammo, r.out);
+     output.attributes = { casetier: r.tier };
+@@ -185,16 +188,16 @@ function run(ctx) {
+     if (gr < 0.7 * r.powderGr || gr > 1.5 * r.powderGr) throw new Error(`reload ${r.key}: ${gr.toFixed(1)} gr per round vs the real ${r.powderGr} gr`);
+   }
+   for (const cal of CASING_CALS.concat(['12ga'])) {
+-    const first = RELOAD.find((r) => r.cal === cal).ammo, std = RELOAD.filter((r) => r.ammo === first);
++    const first = RELOAD.find((r) => (r.ck || r.cal) === cal).ammo, std = RELOAD.filter((r) => r.ammo === first);
+     const ys = std.map((r) => r.out);
+     if (ys.length !== 3 || !(ys[0] >= ys[1] && ys[1] >= ys[2] && ys[0] > ys[2])) throw new Error('yield must fall with wear: ' + cal + ' ' + ys);
+   }
+ 
+   // ---------------------------------------------------------------- lang (names + descriptions)
+   for (const cal of CASING_CALS) for (const T of TIERS) {
+-    const m = BD.CALIBERS[cal].maxReloads;
++    const m = (BD.CASES[cal] || BD.CALIBERS[cal]).maxReloads;
+     lang[`item-casing-${cal}${T.suffix}`] = `${T.word} ${CAL_NAME[cal]} Cases`;
+-    lang[`itemdesc-casing-${cal}${T.suffix}`] = `${T.tier === 1 ? 'Brass from a fired round, still in good shape.' : T.tier === 2 ? 'Reloaded a few times: some of these split at the press.' : 'Nearly worn out: many split at the press and they will soon be scrap.'} A ${CAL_NAME[cal]} case lasts about ${m} reloads. Reload ${RELOAD.find((r) => r.cal === cal && r.tier === T.tier).cases} of them with primers, powder, lead and jacket metal in a reloading press.`;
++    lang[`itemdesc-casing-${cal}${T.suffix}`] = `${T.tier === 1 ? 'Brass from a fired round, still in good shape.' : T.tier === 2 ? 'Reloaded a few times: some of these split at the press.' : 'Nearly worn out: many split at the press and they will soon be scrap.'} A ${CAL_NAME[cal]} case lasts about ${m} reloads. Reload ${RELOAD.find((r) => (r.ck || r.cal) === cal && r.tier === T.tier).cases} of them with primers, powder, lead and jacket metal in a reloading press.`;
+   }
+   for (const T of TIERS) {
+     lang[`item-hull-12ga${T.suffix}`] = `${T.word} 12 Gauge Hulls`;
+diff --git a/tools/datagen/gen.js b/tools/datagen/gen.js
+index 2a2d99f..8990bd7 100644
+--- a/tools/datagen/gen.js
++++ b/tools/datagen/gen.js
+@@ -403,6 +403,11 @@ const AMMO = {
+   '762x51': ['MLP,PP_',       { M: BRASS, L: LEAD, P: PW }, 16],
+   '12ga':   ['PLP,FMF',       { M: CASING, L: LEAD, P: PW, F: TW }, 12],
+   '50bmg':  ['MML,PPP',       { M: BRASS, L: LEAD, P: PW }, 5],
++  // v0.6 gun pack
++  '22lr': ['LMP', { L: LEAD, M: CASING, P: PW }, 75],
++  '3030': ['MLP,PPP', { L: LEAD, M: BRASS, P: PW }, 16],
++  '3006': ['MLP,_PP', { L: LEAD, M: BRASS, P: PW }, 14],
++  '357': ['PLM,_P_', { L: LEAD, M: CASING, P: PW }, 20],
+   'rocket': ['PIP,_S_,P_P',   { P: PW, I: INGOT('iron'), S: INGOT('steel') }, 1],
+ };
+ // 0.5: the powder of every fresh recipe follows the real charge of the load (ballistics-data.js): total = yield x charge / GR_PER_POWDER,
+@@ -430,7 +435,11 @@ const SPECIAL = {   // cal -> type -> [pattern, ingredient overrides, yield]
+   '556':    { ap: ['MLP,_P_,_S_',   { S: STEELI }, 10], hp: ['MLP,LP_',       {}, 18], inc: ['MLP,_P_,_X_', { X: SULFUR }, 12], m193: ['MLP,P_P', {}, 28], match: ['MLP,_PL', { M: BRASS }, 12] },
+   '762x39': { ap: ['MLP,__P,_S_',   { M: STEELCASE, S: STEELI }, 8], hp: ['MLP,L_P',       { M: BRASS }, 15], inc: ['MLP,__P,_X_', { M: STEELCASE, X: SULFUR }, 10], brass: ['MLP,P__', { M: BRASS }, 20] },
+   '762x51': { ap: ['MLP,PP_,_S_',   { S: STEELI }, 6], hp: ['MLP,PL_',       {}, 12], inc: ['MLP,PP_,X__', { X: SULFUR }, 8], match: ['MLP,PP_,L__', {}, 10] },
+-  '12ga':   { slug: ['PLP,FMF,_L_', {}, 8], inc: ['PXP,FMF',      { X: SULFUR }, 8], buck4: ['PLP,FMF,L__', {}, 12] },
++  '12ga':   { slug: ['PLP,FMF,_L_', {}, 8], inc: ['PXP,FMF',      { X: SULFUR }, 8], buck4: ['PLP,FMF,L__', {}, 12], bird: ['PLP,FMF,__L', {}, 12] },
++  '22lr': { 'hp': ['LMP,_C_', { C: INGOT('copper') }, 60], 'sub': ['LMP,L__', {  }, 60] },
++  '3030': { 'tip': ['MLP,PPP,_C_', { C: INGOT('copper') }, 12] },
++  '3006': { 'ap': ['MLP,__P,_S_', { S: STEELI }, 8], 'hp': ['MLP,PP_,__L', {  }, 12] },
++  '357': { 'hp': ['PLM,L_P', {  }, 18], '38spl': ['PLM,L__', {  }, 30] },
+   '50bmg':  { ap: ['MML,PPP,_S_',   { S: STEELI }, 2], inc: ['MML,PPP,_X_', { X: SULFUR }, 3] },
+ };
+ for (const [cal, types] of Object.entries(SPECIAL)) {
+diff --git a/tools/datagen/test-ballistics.js b/tools/datagen/test-ballistics.js
+index a6eaa35..a0372c4 100644
+--- a/tools/datagen/test-ballistics.js
++++ b/tools/datagen/test-ballistics.js
+@@ -35,7 +35,7 @@ check('G7 Cd(Mach 1) 0.3803', Math.abs(S.cd('G7', 1.0) - 0.3803) < 1e-9);
+ for (const l of BD.LOADS) {
+   const d = BD.derive(l);
+   check(`${l.code} fields`, d.bulletGr > 0 && d.refVelocity > 0 && d.bc > 0 && (d.dragModel === 'G1' || d.dragModel === 'G7') && d.source.length > 10 && d.powderGr > 0);
+-  if (l.pellets > 1) check(`${l.code} pellet mass vs soft-lead sphere`, near(d.pelletGr, d.pelletCheckGr, 0.05), `${d.pelletGr} vs ${d.pelletCheckGr}`);
++  if (l.pellets > 1) check(`${l.code} pellet mass vs soft-lead sphere`, near(d.pelletGr / (d.repK || 1), d.pelletCheckGr, 0.05), `${d.pelletGr / (d.repK || 1)} vs ${d.pelletCheckGr}`);   // v0.6: representative pellets (repK real pellets each)
+ }
+ {
+   const sub = BD.loadOf('ammo-9mm-sub'), d = BD.derive(sub);

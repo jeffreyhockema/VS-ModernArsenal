@@ -1,0 +1,244 @@
+diff --git a/ModernArsenal/src/Firearms/Ballistics/BallisticLoad.cs b/ModernArsenal/src/Firearms/Ballistics/BallisticLoad.cs
+index 16e226d..f5ee44e 100644
+--- a/ModernArsenal/src/Firearms/Ballistics/BallisticLoad.cs
++++ b/ModernArsenal/src/Firearms/Ballistics/BallisticLoad.cs
+@@ -26,12 +26,19 @@ namespace ModernArsenal.Firearms.Ballistics
+         public double RefBarrelMm;
+         /// <summary>m/s gained (or lost) per mm of barrel against the reference.</summary>
+         public double VelPerMm;
+-        /// <summary>fmj | hp | ap | apinc | inc | match | buck | slug | rocket</summary>
++        /// <summary>fmj | sp | hp | ap | apinc | inc | match | buck | slug | rocket</summary>
+         public string Construction = "fmj";
+         /// <summary>Relative hardness for block and armour penetration (AP above 1, HP below 1).</summary>
+         public double Penetration = 1.0;
+         public int Pellets = 1;
+         public double PelletGr, PelletDiameterMm, PelletBc;
++        // v06g-loads: representative pellets (#7.5 birdshot: 24 simulated pellets stand for 394 real ones). PelletGr / PelletDiameterMm above are the
++        // REPRESENTATIVE pellet's (k x the mass, sqrt(k) x the diameter of a real one: the same sectional density, so the same BC and drag).
++        /// <summary>Real pellets each simulated pellet stands for (1 = none, buckshot).</summary>
++        public double RepK = 1;
++        public int RealPellets;
++        public double RealPelletDiameterMm;
++        public bool IsRepresentative => IsShot && RepK > 1.0001;
+         public DragModel PelletDrag = DragModel.G1;
+         public bool Tracer;
+         /// <summary>Tracer glow colour name: red (US tracers), green (Russian tracers), fire (dragon's breath). Empty = red.</summary>
+@@ -171,6 +178,9 @@ namespace ModernArsenal.Firearms.Ballistics
+                 PelletDiameterMm = Num(o, "pelletDiameterMm", 0),
+                 PelletBc = Num(o, "pelletBc", 0),
+                 PelletDrag = DragTables.Parse((string)o["pelletDragModel"]),
++                RepK = Math.Max(1, Num(o, "repK", 1)),                       // v06g-loads
++                RealPellets = Math.Max(0, (int)Num(o, "realPellets", 0)),
++                RealPelletDiameterMm = Num(o, "realPelletDiameterMm", 0),
+                 Tracer = (bool?)o["tracer"] ?? false,
+                 TracerColor = ((string)o["tracerColor"] ?? "").Trim().ToLowerInvariant(),
+                 PowderGr = Num(o, "powderGr", 0),
+diff --git a/ModernArsenal/src/Firearms/Ballistics/ShotBallistics.cs b/ModernArsenal/src/Firearms/Ballistics/ShotBallistics.cs
+index fee1502..81e3fc4 100644
+--- a/ModernArsenal/src/Firearms/Ballistics/ShotBallistics.cs
++++ b/ModernArsenal/src/Firearms/Ballistics/ShotBallistics.cs
+@@ -63,6 +63,20 @@ namespace ModernArsenal.Firearms.Ballistics
+             return (float)(baseDmg * DamageScale * Shared.Ballistics.Retained(impactJ, MuzzleEnergy));
+         }
+ 
++        /// <summary>
++        /// v06g-loads: wound factor 0..1 of ONE representative pellet (birdshot) that hit a body <paramref name="thicknessM"/> thick with <paramref name="impactJ"/>:
++        /// the energy it brings over the energy needed to cross the body (<see cref="Terminal.Cost"/> x <see cref="Terminal.ShotFleshScale"/>), so a pellet that
++        /// cannot get through a deer does a fraction of the damage of the same energy in a hare. Other loads: 1 (their energy share is already the damage).
++        /// </summary>
++        public double WoundFactor(double impactJ, double thicknessM)
++        {
++            if (Load == null || !Load.IsRepresentative) return 1;
++            double cost = Terminal.Cost(BallisticMaterial.Flesh, thicknessM, Load.ProjectileDiameterM, Load.Penetration) * Terminal.ShotFleshScale;
++            if (!(cost > 0)) return 1;
++            double f = impactJ / cost;
++            return f >= 1 ? 1 : f;
++        }
++
+         /// <summary>A direction as it travels in the packets (float xyz), normalised: the value every side simulates.</summary>
+         public static Vec3d WireDir(float x, float y, float z) => AimMath.Normalized(new Vec3d(x, y, z));
+ 
+diff --git a/ModernArsenal/src/Firearms/Ballistics/Terminal.cs b/ModernArsenal/src/Firearms/Ballistics/Terminal.cs
+index f4ebf1b..4a379b3 100644
+--- a/ModernArsenal/src/Firearms/Ballistics/Terminal.cs
++++ b/ModernArsenal/src/Firearms/Ballistics/Terminal.cs
+@@ -26,6 +26,8 @@ namespace ModernArsenal.Firearms.Ballistics
+         public const double CostJitter = 0.2;
+         /// <summary>Flesh: J per metre of body (7.62 mm reference) and the share of the selection box width a bullet crosses.</summary>
+         public const double FleshResistance = 2200;
++        /// <summary>v06g-loads: wound depth of representative shot (birdshot): its pellets are too small to reach the vitals of a big animal, so the flesh cost of the whole body is only this share of the bullet table (see ShotBallistics.WoundFactor).</summary>
++        public const double ShotFleshScale = 0.06;
+         public const double BodyDepthShare = 0.6;
+         public const int MaxRicochets = 2;
+         public const int MaxBlockPenetrations = 12;
+@@ -155,6 +157,7 @@ namespace ModernArsenal.Firearms.Ballistics
+             {
+                 case "buck": return b * 1.3;
+                 case "slug": return b * 1.1;
++                case "sp": return b * 0.9;   // v06g-loads: soft points
+                 case "ap": case "apinc": return b * 0.75;
+                 case "hp": return b * 0.85;
+                 default: return b;
+diff --git a/ModernArsenal/src/Firearms/Server/ServerBallistics.cs b/ModernArsenal/src/Firearms/Server/ServerBallistics.cs
+index c4d4068..2538cd5 100644
+--- a/ModernArsenal/src/Firearms/Server/ServerBallistics.cs
++++ b/ModernArsenal/src/Firearms/Server/ServerBallistics.cs
+@@ -271,6 +271,7 @@ namespace ModernArsenal.Firearms.Server
+             ArsenalConfig cfg = ArsenalConfig.Current;
+             bool head = cfg.EnableHeadshots && ShotTracer.IsHeadshot(esel);
+             float dmg = r.Sb.Damage(r.Stats, energy)   // energy and construction (Shared.Ballistics), no distance falloff
++                        * (float)r.Sb.WoundFactor(energy, hit.Thickness)   // v06g-loads: representative birdshot pellets (1 for every other load)
+                         * (head ? ShotResolver.HeadshotFactor(r.Stats.HeadshotMult, target, cfg) : 1f);
+             r.Acc ??= new Dictionary<long, ShotResolver.Accum>();
+             if (!r.Acc.TryGetValue(target.EntityId, out ShotResolver.Accum a))
+diff --git a/ModernArsenal/src/Shared/AmmoTypes.cs b/ModernArsenal/src/Shared/AmmoTypes.cs
+index 1ab6db3..c644dea 100644
+--- a/ModernArsenal/src/Shared/AmmoTypes.cs
++++ b/ModernArsenal/src/Shared/AmmoTypes.cs
+@@ -88,7 +88,7 @@ namespace ModernArsenal.Shared
+     {
+         public const string Fmj = "fmj";
+         /// <summary>Canonical order used by the cycle key and the HUD.</summary>
+-        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass" };
++        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass", "38spl", "bird", "tip" };   // v06g-loads: .38 Special in the .357, 12 ga birdshot, polymer-tip .30-30
+ 
+         public static bool Enabled => ArsenalConfig.Current.EnableAmmoTypes;
+ 
+diff --git a/ModernArsenal/src/Shared/Ballistics.cs b/ModernArsenal/src/Shared/Ballistics.cs
+index 4278028..5dd564c 100644
+--- a/ModernArsenal/src/Shared/Ballistics.cs
++++ b/ModernArsenal/src/Shared/Ballistics.cs
+@@ -128,6 +128,7 @@ namespace ModernArsenal.Shared
+             switch (construction)
+             {
+                 case "hp": return 1.25;
++                case "sp": return 1.15;   // v06g-loads: soft points (the .30-06 hunting round; the standard .30-30 and .357 loads stay fmj)
+                 case "match": return 1.1;
+                 case "inc": return 1.1;
+                 case "ap": return 0.85;
+diff --git a/tests/ModernArsenal.Tests/BirdshotV06gTests.cs b/tests/ModernArsenal.Tests/BirdshotV06gTests.cs
+new file mode 100644
+index 0000000..44e647d
+--- /dev/null
++++ b/tests/ModernArsenal.Tests/BirdshotV06gTests.cs
+@@ -0,0 +1,89 @@
++using System;
++using ModernArsenal.Firearms.Ballistics;
++using ModernArsenal.Shared;
++using Xunit;
++
++namespace ModernArsenal.Tests
++{
++    /// <summary>v06g-loads: representative-pellet birdshot (24 simulated pellets for 394 real ones), soft-point constructions and the new ammo order.</summary>
++    public class BirdshotV06gTests
++    {
++        private static BallisticLoad Bird => BTest.Table.Get("ammo-12ga-bird");
++
++        [Fact]
++        public void BirdLoadIsRepresentative()
++        {
++            Assert.NotNull(Bird);
++            Assert.True(Bird.IsShot);
++            Assert.True(Bird.IsRepresentative);
++            Assert.Equal(24, Bird.Pellets);
++            Assert.Equal(394, Bird.RealPellets);
++            Assert.InRange(Bird.RepK, 16.3, 16.5);
++            Assert.InRange(Bird.PelletGr, 20.4, 20.6);
++        }
++
++        [Fact]
++        public void RepresentativePelletKeepsTheRealSectionalDensity()
++        {
++            double sdRep = (Bird.PelletGr / 7000) / Math.Pow(Bird.PelletDiameterMm / 25.4, 2);
++            double sdReal = (Bird.PelletGr / Bird.RepK / 7000) / Math.Pow(Bird.RealPelletDiameterMm / 25.4, 2);
++            Assert.InRange(sdRep / sdReal, 0.99, 1.01);
++            Assert.InRange(Bird.PelletBc, 0.0102, 0.0112);   // 0.0107: sectional density / 1.85
++        }
++
++        [Fact]
++        public void PelletKeepsItsSpeedLikeARealOne()
++        {
++            // one real #7.5 pellet at 1200 fps: published 614 fps and 0.163 s at 45 yd (shot ballistics reference), the solver gives 606 fps, 0.169 s
++            var rows = Ballistics.Simulate(Bird, 1200 * BTest.Fps, new[] { 45 * BTest.Yd }, 0, 0);
++            Assert.Single(rows);
++            Assert.InRange(rows[0].Velocity / BTest.Fps, 614 * 0.97, 614 * 1.03);
++        }
++
++        [Fact]
++        public void ShellDamageIsBelowAFullBuckshotShell()
++        {
++            FirearmProps gun = BTest.Gun("r870");
++            double v0 = Ballistics.MuzzleVelocity(gun, Bird, false);
++            double scale = Ballistics.MuzzleDamageScale(gun, Bird, v0) * Ballistics.ConstructionMult(Bird.Construction);
++            double shell = 3.5 * scale * Bird.Pellets;   // every pellet at the muzzle, no wound factor
++            Assert.InRange(shell, 18, 28);                // 00 buck: 8 x 3.5 = 28
++        }
++
++        [Fact]
++        public void HareDiesAndDeerOnlyScratchedAt20m()
++        {
++            FirearmProps gun = BTest.Gun("r870");
++            ShotBallistics sb = ShotBallistics.ForLoad(gun, Bird, false);
++            var rows = Ballistics.Simulate(Bird, sb.V0, new[] { 20.0 }, 0, 0);
++            double e = rows[0].Energy;
++            double perPellet = 3.5 * sb.DamageScale * Ballistics.Retained(e, sb.MuzzleEnergy);
++            double hare = perPellet * sb.WoundFactor(e, 0.12) * 24, deer = perPellet * sb.WoundFactor(e, 0.30) * 24;   // all 24 pellets hit
++            Assert.True(hare > 3 * 3, "all pellets on a hare (3 HP): a dead hare many times over: " + hare);
++            Assert.InRange(deer / 21.0, 0.10, 0.30);       // 21 HP deer: minor damage even with every pellet
++        }
++
++        [Fact]
++        public void WoundFactorIsOneForBuckAndSlug()
++        {
++            FirearmProps gun = BTest.Gun("r870");
++            Assert.Equal(1.0, ShotBallistics.ForLoad(gun, BTest.Table.Get("ammo-12ga"), false).WoundFactor(100, 0.3));
++            Assert.Equal(1.0, ShotBallistics.ForLoad(gun, BTest.Table.Get("ammo-12ga-slug"), false).WoundFactor(100, 0.3));
++        }
++
++        [Fact]
++        public void SoftPointConstructionIsBetweenFmjAndHollowPoint()
++        {
++            Assert.True(Ballistics.ConstructionMult("sp") > Ballistics.ConstructionMult("fmj"));
++            Assert.True(Ballistics.ConstructionMult("sp") < Ballistics.ConstructionMult("hp"));
++            Assert.True(Terminal.CriticalAngleDeg(BallisticMaterial.Stone, "sp") < Terminal.CriticalAngleDeg(BallisticMaterial.Stone, "fmj"));
++        }
++
++        [Fact]
++        public void NewAmmoTypesAreInTheCanonicalOrder()
++        {
++            foreach (string t in new[] { "38spl", "bird", "tip" }) Assert.Equal(t, AmmoTypes.Normalize(t));
++            Assert.True(AmmoTypes.OrderIndex("38spl") > AmmoTypes.OrderIndex("brass"));
++        }
++    }
++}
+diff --git a/tests/ModernArsenal.Tests/HandloadingTests.cs b/tests/ModernArsenal.Tests/HandloadingTests.cs
+index d56f688..35be598 100644
+--- a/tests/ModernArsenal.Tests/HandloadingTests.cs
++++ b/tests/ModernArsenal.Tests/HandloadingTests.cs
+@@ -236,7 +236,7 @@ namespace ModernArsenal.Tests
+         public void EveryCasedLoadHasAReloadRecipePerWearTierThatCarriesTheTier()
+         {
+             var cased = CasedAmmo();
+-            Assert.Equal(8, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga (no rocket)
++            Assert.Equal(11, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357 (no rocket, no rimfire .22 LR)
+             Assert.DoesNotContain("rocket", cased.Values.Select(v => v.cal));
+             List<(string file, JObject r)> reloads = Reloads();
+             foreach (var kv in cased)
+@@ -317,13 +317,16 @@ namespace ModernArsenal.Tests
+             foreach (string c in new[] { "556", "762x39", "762x51" }) Assert.InRange(Max(c), 4, 6);   // rifle brass
+             Assert.True(Max("50bmg") >= Max("762x51"));   // hardy
+             Assert.True(Max("12ga") < Max("9mm"));         // shotgun hulls wear faster
++            foreach (string c in new[] { "3030", "3006" }) Assert.InRange(Max(c), 4, 8);   // v0.6 rifle brass
++            Assert.InRange(Max("357"), 8, 12);                                             // revolver brass
++            Assert.False((bool)cal["22lr"]["caseReloadable"]);                             // rimfire
+             // the ammo items carry the same number (read by the server's case wear)
+             JObject ammo = Read(Path.Combine(Assets(), "itemtypes", "ammo.json"));
+             foreach (JProperty p in ((JObject)ammo["attributesByType"]).Properties())
+             {
+                 JToken a = p.Value["ammo"];
+                 if (a?["casing"] == null) continue;
+-                Assert.Equal(Max(a["caliber"].ToString()), (int)a["reloads"]);
++                Assert.Equal(a["type"]?.ToString() == "38spl" ? 12 : Max(a["caliber"].ToString()), (int)a["reloads"]);   // v0.6: the .38 Special case family wears on its own
+             }
+         }
+ 
