@@ -15,11 +15,18 @@ const FILE = path.join(ROOT, 'ModernArsenal/assets/modernarsenal/config/viewmode
 
 const Z = [0, 0, 0];
 const k = (t, o = {}) => Object.assign({ t }, o);
+// v06g-polish: pose helpers (a pose = { pos, rot } gun track value)
+const nudge = (P, dp, dr, o) => Object.assign({ pos: P.pos.map((v, i) => v + dp[i]), rot: P.rot.map((v, i) => v + dr[i]) }, o || {});
+const half = (P, o) => Object.assign({ pos: P.pos.map((v) => v / 2), rot: P.rot.map((v) => v / 2) }, o || {});
+const addv = (a, b) => a.map((v, i) => v + b[i]), subv = (a, b) => a.map((v, i) => v - b[i]);
 
 // ------------------------------------------------------------------ lever (Marlin 39A / 336): lever down 50 deg about the pin, bolt back, case out, lever up
+// v06g-polish: at the hip the lever swung partly below the frame (and under the hotbar). The gun now lifts and rolls its bottom towards the
+// eye while the lever works (LEVER_LIFT; it used to dip down), and settles back: the loop and the hand on it stay in view. Rest pose unchanged.
+const LEVER_LIFT = { pos: [0, 0.045, -0.02], rot: [12, 4, 1] };
 function leverCycle(boltX) {
   return {
-    gun: [k(0, { pos: Z, rot: Z }), k(0.3, { pos: [-0.006, -0.012, 0.004], rot: [-4, 2, -4], ease: 'out' }), k(0.6, { pos: [0.004, -0.004, 0], rot: [-2, 1, -1.5] }), k(1, { pos: Z, rot: Z })],
+    gun: [k(0, { pos: Z, rot: Z }), k(0.3, Object.assign({ ease: 'out' }, LEVER_LIFT)), k(0.6, { pos: LEVER_LIFT.pos.map((v) => v * 0.6), rot: LEVER_LIFT.rot.map((v) => v * 0.6) }), k(1, { pos: Z, rot: Z })],
     parts: {
       lever: [k(0, { rot: Z }), k(0.06, { rot: Z }), k(0.38, { rot: [0, 0, 50], ease: 'out' }), k(0.46, { rot: [0, 0, 50] }), k(0.82, { rot: Z, ease: 'in' })],
       action: [k(0, { pos: Z }), k(0.1, { pos: Z }), k(0.38, { pos: [boltX, 0, 0], ease: 'out' }), k(0.46, { pos: [boltX, 0, 0] }), k(0.8, { pos: Z, ease: 'in' })],
@@ -42,6 +49,7 @@ function tubeInsert(from, port) {
 // ------------------------------------------------------------------ break-open (Winchester 21), adapted from m79-reload
 const W21_OPEN = { pos: [0.05, 0.03, -0.1], rot: [-10, 30, 15] };   // gun turned in, muzzle up a little: the open breech faces the camera
 const W21_BARRELS = -35, W21_LEVER = 70;
+const W21_HAND = [-1, -2.5, -0.5];
 const breakOpen = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.2, { pos: [-0.012, 0.01, -0.02], rot: [-6, 7, -2], ease: 'out' }), k(0.75, { pos: W21_OPEN.pos, rot: W21_OPEN.rot, ease: 'inout' }),
     k(0.85, { pos: [0.05, 0.024, -0.1], rot: [-10, 30, 13] }), k(1, W21_OPEN)],
@@ -57,7 +65,9 @@ function breakInsert(dz) {   // dz: 0 = right barrel (part shell), -0.94 = left 
   const from = [-3.5, -2.5, -3], mouth = [-2.6, 0.3, 0];
   const off = (p) => [p[0], p[1], p[2] + dz];
   // right: the anchor rides on the moving shell itself; left: the right shell's anchor (at rest) plus the left shell's path
-  const H = (follow, away, extra) => Object.assign({ at: 'shell' }, dz === 0 ? (away ? { off: away } : {}) : { off: off(away || follow) }, extra || {});
+  // v06g-polish: + W21_HAND, the hand holds the shell by its base from lower down: before, the hand and forearm covered the whole breech
+  // (the shell comes in from behind, so a hand behind it sits between the eye and the chamber); now the shell is seen going in
+  const H = (follow, away, extra) => Object.assign({ at: 'shell', off: addv(dz === 0 ? (away || Z) : off(away || follow), W21_HAND) }, extra || {});
   return {
     gun: [k(0, W21_OPEN), k(0.45, { pos: [0.05, 0.034, -0.1], rot: [-9, 30, 16] }), k(0.62, { pos: [0.05, 0.026, -0.1], rot: [-11, 30, 14], ease: 'out' }), k(1, W21_OPEN)],
     parts: {
@@ -82,7 +92,19 @@ const breakClose = {
 // ------------------------------------------------------------------ revolver (S&W .357): crane swings out to the left, ejector rod, rounds from behind
 const SW_OPEN = { pos: [-0.03, 0.06, -0.08], rot: [-55, 18, 15] };   // rolled left, muzzle up: the cylinder comes into view
 const SW_UP = { pos: [-0.02, 0.08, -0.08], rot: [-40, 15, 60] };     // muzzle up: the cases fall out
-const SW_LOAD = { pos: [-0.04, 0.08, -0.1], rot: [-65, 25, 8] };  // muzzle down for loading
+// v06g-polish: loading pose. Was rolled 65 deg to the left, which put the swung-out cylinder (it swings to the LEFT) at the bottom of the
+// frame. Now the gun comes to the middle of the view turned across the body (muzzle to the right and down 30 deg, rolled a little right):
+// the swung-out cylinder faces the camera and the left hand, the chamber mouths face left, and the rounds go in seen from the side.
+// (Seen from behind instead, the hand that holds the round always covers the cylinder.)
+const SW_LOAD = { pos: [0.02, 0.02, -0.13], rot: [15, -45, -30] };
+const SW_SHUT = { pos: [0.01, 0.02, -0.07], rot: [8, -20, -12] };   // the cylinder is swung shut with the muzzle coming back up
+const SW_FROM = [-3.5, 2.5, -1], SW_MOUTH = [-1.6, 0.1, 0];   // the loose round (shell part, in the cylinder frame): start, chamber mouth
+// left hand on the round: the 'shell' anchor (derive-anchors, on the round_load element; built for loading a tube from below) turned
+// (SW_HROT, hand-local degrees) and moved (SW_HOFF, wrist, shell-part units) so the hand holds the case behind the round, fingers
+// along the bore, back of the hand to the gun's left: the pistol support-hand orientation. Solved for metacarpals (0.96, -0.25, -0.1)
+// and back of hand (-0.19, -0.34, -0.92) in gun axes with the crane open (part axes = gun x, -z, y), held point unchanged.
+const SW_HROT = [-111.9, -32.7, 73.4], SW_HOFF = [-0.95, -0.07, 2.07];
+const swH = (o) => Object.assign({ at: 'shell', rot: SW_HROT }, o, { off: (o && o.off ? o.off : Z).map((v, i) => +(v + SW_HOFF[i]).toFixed(3)) });
 const CRANE = [-90, 0, 0];
 const revOpen = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.3, { pos: [-0.01, 0.012, -0.02], rot: [-10, 5, 6], ease: 'out' }), k(1, SW_OPEN)],
@@ -97,23 +119,24 @@ const revEject = {
     ejector: [k(0, { pos: Z }), k(0.3, { pos: Z }), k(0.45, { pos: [-1.3, 0, 0], ease: 'out' }), k(0.55, { pos: [-1.3, 0, 0] }), k(0.68, { pos: Z, ease: 'in' })],
   },
   events: [k(0.3, { sound: 'revolver-eject' })],
-  hands: { L: [k(0, { at: 'rest', off: [3.2, 1.6, -1.6] }), k(0.3, { at: 'rest', off: [5.8, 2.6, -1.4], pose: 'open' }), k(0.45, { at: 'rest', off: [4.6, 2.6, -1.4], ease: 'out' }), k(0.68, { at: 'rest', off: [5.8, 2.6, -1.4] }), k(1, { at: 'rest', off: [1.2, 1.2, -2.8], pose: 'pinch' })] },
+  hands: { L: [k(0, { at: 'rest', off: [3.2, 1.6, -1.6] }), k(0.3, { at: 'rest', off: [5.8, 2.6, -1.4], pose: 'open' }), k(0.45, { at: 'rest', off: [4.6, 2.6, -1.4], ease: 'out' }), k(0.68, { at: 'rest', off: [5.8, 2.6, -1.4] }), k(1, swH({ off: SW_FROM, pose: 'pinch' }))] },
 };
 const revInsert = {
-  gun: [k(0, SW_LOAD), k(0.5, { pos: [-0.04, 0.084, -0.1], rot: [-64, 25, 9] }), k(0.62, { pos: [-0.04, 0.076, -0.1], rot: [-66, 25, 7], ease: 'out' }), k(1, SW_LOAD)],
+  gun: [k(0, SW_LOAD), k(0.5, nudge(SW_LOAD, [0, 0.004, 0], [0, 0, 1])), k(0.62, nudge(SW_LOAD, [0, -0.004, 0], [0, 0, -1], { ease: 'out' })), k(1, SW_LOAD)],
   parts: {
     crane: [k(0, { rot: CRANE })],
-    shell: [k(0, { hide: true, pos: [-4, 1.5, 0] }), k(0.1, { hide: false, pos: [-4, 1.5, 0] }), k(0.42, { pos: [-1.6, 0.1, 0], ease: 'out' }), k(0.6, { pos: Z, ease: 'in' })],
+    shell: [k(0, { hide: true, pos: SW_FROM }), k(0.1, { hide: false, pos: SW_FROM }), k(0.42, { pos: SW_MOUTH, ease: 'out' }), k(0.6, { pos: Z, ease: 'in' })],
   },
   events: [k(0.6, { sound: 'round-insert' })],
-  hands: { L: [k(0, { at: 'rest', off: [0.4, 0.6, -3.2], pose: 'pinch' }), k(0.42, { at: 'rest', off: [1.4, 1.6, -2.6], ease: 'out' }), k(0.6, { at: 'rest', off: [2.4, 1.8, -2.4], ease: 'in' }),
-    k(0.72, { at: 'rest', off: [1.6, 1.2, -2.8], pose: 'open' }), k(1, { at: 'rest', off: [0.4, 0.6, -3.2], pose: 'pinch' })] },
+  // v06g-polish: the left hand pinches the round itself (anchor 'shell' rides on the round, through cylinder and crane)
+  hands: { L: [k(0, swH({ pose: 'pinch' })), k(0.42, swH({ ease: 'out' })), k(0.6, swH({ ease: 'in' })),
+    k(0.72, swH({ off: [-1.5, 1.5, 0.5], pose: 'open' })), k(1, swH({ off: SW_FROM, pose: 'pinch' }))] },
 };
 const revClose = {
-  gun: [k(0, SW_LOAD), k(0.45, { pos: [-0.03, 0.06, -0.07], rot: [-50, 18, 12], ease: 'inout' }), k(0.55, { pos: [-0.03, 0.052, -0.07], rot: [-52, 18, 9], ease: 'out' }), k(1, { pos: Z, rot: Z })],
+  gun: [k(0, SW_LOAD), k(0.45, SW_SHUT), k(0.55, nudge(SW_SHUT, [0, -0.008, 0], [-2, 0, -3], { ease: 'out' })), k(1, { pos: Z, rot: Z })],
   parts: { crane: [k(0, { rot: CRANE }), k(0.12, { rot: CRANE }), k(0.5, { rot: Z, ease: 'in' })] },
   events: [k(0.48, { sound: 'revolver-close' })],
-  hands: { L: [k(0, { at: 'rest', off: [0.4, 0.6, -3.2], pose: 'open' }), k(0.3, { at: 'rest', off: [3, 2.2, -2.4], pose: 'grip' }), k(0.5, { at: 'rest', off: [2.4, 1.2, -0.6] }), k(0.85, { at: 'rest' })] },
+  hands: { L: [k(0, swH({ off: SW_FROM, pose: 'open' })), k(0.3, { at: 'rest', off: [3, 2.2, -2.4], pose: 'grip' }), k(0.5, { at: 'rest', off: [2.4, 1.2, -0.6] }), k(0.85, { at: 'rest' })] },
 };
 // double action: the hammer falls at the shot, the cylinder indexes (90 deg: the 3-slab cylinder looks the same, so the clip end does not jump)
 const revShot = {
@@ -122,11 +145,15 @@ const revShot = {
 };
 
 // ------------------------------------------------------------------ Model 70 (bolt: handle up 90 deg from its 32 deg droop, then back 3.4 u)
-const M70_PORT = { pos: [0.06, 0.05, -0.06], rot: [8, 10, 8] };
+// v06g-polish: the Model 70's bolt sits 3.8 u BEHIND its sight point (the M40A3's 5.8 u ahead of it), so at the hip pose the lifted knob
+// and the right hand came within ~0.25 blocks of the eye and filled the lower-right corner. While the bolt works, the gun is pushed
+// forward and in (M70_CYC, M70_PORT): the action then sits where the M40A3's does, mid-right, with the hand at a normal size.
+const M70_CYC = { pos: [0.2, -0.02, -0.07], rot: [7, 6, 4] };
+const M70_PORT = { pos: [0.17, -0.01, -0.07], rot: [-12, 10, 9] };   // loading: rolled left, the open top of the action faces the camera
 const M70_LIFT = -90, M70_BACK = -3.4, M70_KNOB = [0, 2.94, -0.66];   // knob offset with the handle lifted (from the pivot / knob geometry)
+const M70_ROUND_FROM = [0, 3.5, 0], M70_LIPS = [0, 1.4, 0];   // the loose round: shown above the open action, then at the feed lips
 const m70Cycle = {
-  gun: [k(0, { pos: Z, rot: Z }), k(0.2, { pos: [0.01, 0, -0.03], rot: [6, 4, 3], ease: 'out' }), k(0.3, { pos: [0.02, -0.01, -0.07], rot: [6, 5, 3] }), k(0.62, { pos: [0.02, -0.01, -0.07], rot: [6, 5, 3] }),
-    k(0.72, { pos: [0.01, 0, -0.03], rot: [6, 4, 3] }), k(1, { pos: Z, rot: Z })],
+  gun: [k(0, { pos: Z, rot: Z }), k(0.2, half(M70_CYC, { ease: 'out' })), k(0.3, M70_CYC), k(0.62, M70_CYC), k(0.72, half(M70_CYC)), k(1, { pos: Z, rot: Z })],
   parts: {
     boltHandle: [k(0, { rot: Z }), k(0.16, { rot: Z }), k(0.28, { rot: [M70_LIFT, 0, 0], ease: 'out' }), k(0.62, { rot: [M70_LIFT, 0, 0] }), k(0.74, { rot: Z, ease: 'in' })],
     action: [k(0, { pos: Z }), k(0.29, { pos: Z }), k(0.42, { pos: [M70_BACK, 0, 0], ease: 'out' }), k(0.48, { pos: [M70_BACK, 0, 0] }), k(0.6, { pos: Z, ease: 'in' })],
@@ -135,40 +162,51 @@ const m70Cycle = {
   hands: { R: [k(0, { at: 'rest' }), k(0.14, { at: 'bolt', pose: 'pinch' }), k(0.28, { at: 'bolt', off: M70_KNOB, ease: 'out' }), k(0.62, { at: 'bolt', off: M70_KNOB }), k(0.74, { at: 'bolt', ease: 'in' }), k(0.88, { at: 'rest', pose: 'trigger' })] },
 };
 const m70Open = {
-  gun: [k(0, { pos: Z, rot: Z }), k(0.4, Object.assign({ ease: 'out' }, M70_PORT)), k(1, M70_PORT)],
+  gun: [k(0, { pos: Z, rot: Z }), k(0.3, half(M70_CYC, { ease: 'out' })), k(0.42, M70_CYC), k(0.75, M70_CYC), k(1, M70_PORT)],
   parts: {
     boltHandle: [k(0, { rot: Z }), k(0.12, { rot: Z }), k(0.42, { rot: [M70_LIFT, 0, 0], ease: 'out' }), k(1, { rot: [M70_LIFT, 0, 0] })],
     action: [k(0, { pos: Z }), k(0.44, { pos: Z }), k(0.75, { pos: [M70_BACK, 0, 0], ease: 'out' }), k(1, { pos: [M70_BACK, 0, 0] })],
   },
   events: [k(0.3, { sound: 'bolt-open' })],
   hands: { R: [k(0, { at: 'rest' }), k(0.12, { at: 'bolt', pose: 'pinch' }), k(0.42, { at: 'bolt', off: M70_KNOB, ease: 'out' }), k(0.75, { at: 'bolt', off: M70_KNOB }), k(1, { at: 'rest', pose: 'triggerOff' })],
-    L: [k(0, { at: 'rest' }), k(0.7, { at: 'rest' }), k(1, { at: 'port', off: [0, 1, 0], pose: 'pinch' })] },
+    L: [k(0, { at: 'rest' }), k(0.7, { at: 'rest' }), k(1, { at: 'shell', off: M70_ROUND_FROM, pose: 'pinch' })] },
 };
 const m70Insert = {
-  gun: [k(0, M70_PORT), k(0.5, { pos: [0.06, 0.035, -0.06], rot: [8, 10, 7], ease: 'out' }), k(1, M70_PORT)],
+  gun: [k(0, M70_PORT), k(0.5, nudge(M70_PORT, [0, -0.015, 0], [0, 0, -1], { ease: 'out' })), k(1, M70_PORT)],
   parts: {
     boltHandle: [k(0, { rot: [M70_LIFT, 0, 0] })],
     action: [k(0, { pos: [M70_BACK, 0, 0] })],
-    shell: [k(0, { hide: true, pos: [0, 3.5, 0] }), k(0.12, { hide: false, pos: [0, 3.5, 0] }), k(0.4, { pos: [0, 1.4, 0], ease: 'out' }), k(0.58, { pos: Z, ease: 'in' })],
+    shell: [k(0, { hide: true, pos: M70_ROUND_FROM }), k(0.12, { hide: false, pos: M70_ROUND_FROM }), k(0.4, { pos: M70_LIPS, ease: 'out' }), k(0.58, { pos: Z, ease: 'in' })],
   },
   events: [k(0.56, { sound: 'round-insert' })],
-  hands: { R: [k(0, { at: 'rest', pose: 'triggerOff' })], L: [k(0, { at: 'port', off: [0, 1, 0], pose: 'pinch' }), k(0.4, { at: 'port', ease: 'out' }), k(0.58, { at: 'port', off: [0, -1.2, 0], ease: 'in' }), k(0.72, { at: 'port', off: [0, 0.4, 0] }), k(1, { at: 'port', off: [0, 1, 0] })] },
+  // v06g-polish: the left hand pinches the round itself (anchor 'shell' rides on the round): down to the feed lips, then the round is
+  // pressed in and the hand stays at the lips, comes back up for the next one (at t 1 the hand is where the next round appears)
+  hands: { R: [k(0, { at: 'rest', pose: 'triggerOff' })], L: [k(0, { at: 'shell', pose: 'pinch' }), k(0.4, { at: 'shell', ease: 'out' }), k(0.58, { at: 'shell', off: M70_LIPS, ease: 'in' }), k(0.7, { at: 'shell', off: [0, 2, -0.4] }),
+    k(0.85, { at: 'shell', off: [-0.5, 3.6, -1.6], pose: 'open' }), k(1, { at: 'shell', off: M70_ROUND_FROM, pose: 'pinch' })] },
 };
 const m70Close = {
-  gun: [k(0, M70_PORT), k(0.6, M70_PORT), k(1, { pos: Z, rot: Z })],
+  gun: [k(0, M70_PORT), k(0.15, M70_CYC), k(0.6, M70_CYC), k(1, { pos: Z, rot: Z })],
   parts: {
     boltHandle: [k(0, { rot: [M70_LIFT, 0, 0] }), k(0.45, { rot: [M70_LIFT, 0, 0] }), k(0.62, { rot: Z, ease: 'in' })],
     action: [k(0, { pos: [M70_BACK, 0, 0] }), k(0.15, { pos: [M70_BACK, 0, 0] }), k(0.42, { pos: Z, ease: 'in' })],
   },
   events: [k(0.5, { sound: 'bolt-close' })],
   hands: { R: [k(0, { at: 'rest', pose: 'triggerOff' }), k(0.15, { at: 'bolt', off: M70_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: M70_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: 'trigger' })],
-    L: [k(0, { at: 'port', off: [0, 1, 0], pose: 'pinch' }), k(0.3, { at: 'rest' })] },
+    L: [k(0, { at: 'shell', off: M70_ROUND_FROM, pose: 'pinch' }), k(0.3, { at: 'rest' })] },
 };
 
 // ------------------------------------------------------------------ en-bloc (M1 Garand): op rod 3.3 back when empty, the clip pings out / is thumbed in
 const G_BACK = [-3.3, 0, 0];
-const RTHUMB = [-90, 0, 0];   // extra hand rotation while thumbing the clip down (about the hand axes of the chargeR anchor)
-const G_TILT = { pos: [0.01, 0.03, -0.05], rot: [-12, 6, 5] };
+// v06g-polish: the reload is framed like a real M1 load. The rifle comes forward and rolls its top towards the eye (G_TILT), so the open
+// receiver and the op rod handle face the camera; the right hand comes in from above-right with the clip, the thumb presses it down
+// (RPRESS: the chargeR hand turned so the fingers point forward over the receiver, palm down; H_LIPS / H_IN are wrist offsets from that
+// anchor, which rides on the op rod), the hand clears up and to the right, then the op rod slams home. Before, the hand was a fist turned
+// over the receiver 0.3 blocks from the eye.
+const RPRESS = [0, -60, 0];
+const G_TILT = { pos: [0.1, 0.03, -0.08], rot: [-25, 8, 8] };
+const H_LIPS = [-0.5, 2, 0.6];
+const G_CLIP_FROM = [1, 4, 3], G_CLIP_LIPS = [0, 1.6, 0];
+const H_FROM = addv(H_LIPS, subv(G_CLIP_FROM, G_CLIP_LIPS)), H_IN = subv(H_LIPS, G_CLIP_LIPS), H_CLEAR = addv(H_IN, [0, 0.8, 6]);
 const enblocPing = {
   gun: [k(0, { pos: Z, rot: Z })],
   parts: {
@@ -182,13 +220,14 @@ const enblocPing = {
 function enblocInsertKeys(map) {
   const m = (t) => +(map(t)).toFixed(3);
   return {
-    gun: [k(m(0), { pos: Z, rot: Z }), k(m(0.18), Object.assign({ ease: 'out' }, G_TILT)), k(m(0.55), G_TILT), k(m(0.6), { pos: [0.01, 0.022, -0.05], rot: [-12, 6, 4], ease: 'out' }),
-      k(m(0.78), G_TILT), k(m(0.82), { pos: [0.004, 0.034, -0.05], rot: [-11, 6, 7], ease: 'out' }), k(m(1), { pos: Z, rot: Z })],
+    gun: [k(m(0), { pos: Z, rot: Z }), k(m(0.18), Object.assign({ ease: 'out' }, G_TILT)), k(m(0.55), G_TILT), k(m(0.6), nudge(G_TILT, [0, -0.008, 0], [0, 0, -1], { ease: 'out' })),
+      k(m(0.78), G_TILT), k(m(0.82), nudge(G_TILT, [-0.006, 0.004, 0], [1, 0, 2], { ease: 'out' })), k(m(1), { pos: Z, rot: Z })],
     action: [k(m(0), { pos: G_BACK }), k(m(0.74), { pos: G_BACK }), k(m(0.79), { pos: Z, ease: 'in' })],
-    clip: [k(m(0), { hide: true, pos: [1, 4, 3] }), k(m(0.12), { hide: false, pos: [1, 4, 3] }), k(m(0.42), { pos: [0, 1.6, 0], ease: 'out' }), k(m(0.56), { pos: Z, ease: 'in' })],
+    clip: [k(m(0), { hide: true, pos: G_CLIP_FROM }), k(m(0.12), { hide: false, pos: G_CLIP_FROM }), k(m(0.42), { pos: G_CLIP_LIPS, ease: 'out' }), k(m(0.56), { pos: Z, ease: 'in' })],
     clipRounds: [k(m(0), { hide: false })],
-    hands: [k(m(0), { at: 'rest' }), k(m(0.1), { at: 'chargeR', off: [1.15, 5, 2.1], rot: RTHUMB, pose: 'pinch' }), k(m(0.42), { at: 'chargeR', off: [0.15, 2.6, -0.9], rot: RTHUMB, ease: 'out' }),
-      k(m(0.56), { at: 'chargeR', off: [0.15, 1, -0.9], rot: RTHUMB, ease: 'in' }), k(m(0.66), { at: 'chargeR', pose: 'hook' }), k(m(0.76), { at: 'chargeR' }), k(m(0.8), { at: 'chargeR', off: [0.4, -0.6, 0.8], pose: 'open', ease: 'out' }), k(m(0.95), { at: 'rest', pose: 'trigger' })],
+    hands: [k(m(0), { at: 'rest' }), k(m(0.1), { at: 'chargeR', off: H_FROM, rot: RPRESS, pose: 'pinch' }), k(m(0.42), { at: 'chargeR', off: H_LIPS, rot: RPRESS, ease: 'out' }),
+      k(m(0.56), { at: 'chargeR', off: H_IN, rot: RPRESS, ease: 'in' }), k(m(0.62), { at: 'chargeR', off: H_IN, rot: RPRESS }), k(m(0.72), { at: 'chargeR', off: H_CLEAR, rot: RPRESS, pose: 'open', ease: 'out' }),
+      k(m(0.8), { at: 'chargeR', off: H_CLEAR, rot: RPRESS }), k(m(0.95), { at: 'rest', pose: 'trigger' })],
     events: [k(m(0.5), { sound: 'enbloc-insert' })],
   };
 }
@@ -203,11 +242,11 @@ function enblocEjectReload() {
     gun: [k(0, { pos: Z, rot: Z }), k(0.1, Object.assign({ ease: 'out' }, G_TILT))].concat(e.gun.slice(1)),
     parts: {
       action: [k(0, { pos: Z }), k(0.06, { pos: Z }), k(0.12, { pos: G_BACK, ease: 'out' })].concat(e.action.slice(1)),
-      clip: [k(0, { pos: Z, hide: false }), k(0.12, { pos: Z }), k(0.18, { pos: [-0.5, 7, 2.5], rot: [0, 0, 40], ease: 'out' }), k(0.235, { pos: [-1.5, 13, 6], rot: [15, 0, 110], hide: false }), k(0.24, { hide: true, pos: [1, 4, 3], rot: Z })].concat(e.clip.slice(2)),
+      clip: [k(0, { pos: Z, hide: false }), k(0.12, { pos: Z }), k(0.18, { pos: [-0.5, 7, 2.5], rot: [0, 0, 40], ease: 'out' }), k(0.235, { pos: [-1.5, 13, 6], rot: [15, 0, 110], hide: false }), k(0.24, { hide: true, pos: G_CLIP_FROM, rot: Z })].concat(e.clip.slice(2)),
       clipRounds: [k(0, { hide: false })],
     },
     events: [k(0.12, { sound: 'enbloc-ping' })].concat(e.events),
-    hands: { R: [k(0, { at: 'rest' }), k(0.05, { at: 'chargeR', pose: 'hook' }), k(0.12, { at: 'chargeR' }), k(0.2, { at: 'chargeR', off: [1.15, 5, 2.1], rot: RTHUMB, pose: 'pinch' })].concat(e.hands.slice(2)) },
+    hands: { R: [k(0, { at: 'rest' }), k(0.05, { at: 'chargeR', pose: 'hook' }), k(0.12, { at: 'chargeR' }), k(0.2, { at: 'chargeR', off: H_FROM, rot: RPRESS, pose: 'pinch' })].concat(e.hands.slice(2)) },
   };
 }
 
@@ -303,7 +342,7 @@ function apply(src) {
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  const src = fs.readFileSync(FILE, 'utf8');
+  const src = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');   // v06g-polish: a CRLF checkout (core.autocrlf) is not 'out of date'
   const out = apply(src);
   if (args.includes('--check')) { if (out !== src) { console.error('viewmodel.json is not up to date: run node tools/shapepreview/v06g-mech-clips.js'); process.exit(1); } console.log('viewmodel.json up to date'); }
   else if (args.includes('--sheet')) require('./v06g-mech-sheet.js').run(args.filter((a) => !a.startsWith('--')));
