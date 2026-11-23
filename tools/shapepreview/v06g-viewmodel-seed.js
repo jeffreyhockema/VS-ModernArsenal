@@ -17,8 +17,9 @@ const SEED = {
     clips: { reloadEmpty: 'bolt-reload', reloadTactical: 'bolt-reload', cycle: 'bolt-cycle', unjam: 'bolt-unjam' },
     sounds: { magout: 'magout-sniper', magin: 'round-insert', charge: 'charge-rifle', open: 'bolt-open', close: 'bolt-close' } },
   thompson: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.0, 7.45, 8], sounds: { magout: 'thompson-magout', magin: 'thompson-magin' } },
-  garand: { parts: { action: ['bolt', 'bolt_roller', 'op_rod*'], clip: ['clip_l', 'clip_r', 'clip_base'], clipRounds: ['clip_round*'] }, parents: { clipRounds: 'clip' }, sight: [13.0, 6.55, 8],
-    sounds: { magin: 'enbloc-insert', magout: 'enbloc-ping' } },
+  // v06p-integration: no garand `sounds` here: v06g-mech-clips.js owns that key and deletes it (the enbloc clips carry the enbloc-insert /
+  // enbloc-ping events), so seeding it made `seed --write` disagree with the live file
+  garand: { parts: { action: ['bolt', 'bolt_roller', 'op_rod*'], clip: ['clip_l', 'clip_r', 'clip_base'], clipRounds: ['clip_round*'] }, parents: { clipRounds: 'clip' }, sight: [13.0, 6.55, 8] },
   bar: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.5, 6.95, 8], clips: { reloadEmpty: 'mag-empty-ar' } },
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
@@ -29,7 +30,6 @@ const SEED = {
 // sniper class): the eye sits over the comb instead of over the receiver. Win 21 hip: muzzle 1.5 deg lower than the shotgun default.
 const POSES = {
   marlin39a: { sight: [10.0, 5.66, 8], adsDist: 0.3 },   // v06p: the real rear sight (x 15.4) is only 3 u from an eye at 12.5
-
   marlin336: { sight: [10.0, 5.7, 8], adsDist: 0.3 },
   model70: { sight: [14.5, 5.5, 8], adsDist: 0.3 },
   win21: { sight: [13.0, 6.6, 8], hip: { pos: [0.155, -0.03, 0.41], rot: [-7, 9, 1.5] } },
