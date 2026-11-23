@@ -125,17 +125,17 @@ namespace ModernArsenal.Explosives
                 // v06-feedback: round soft smoke (bigger puffs, wider spacing) when the soft smoke renderer is available
                 Feedback.SoftSmoke soft = Feedback.SoftSmoke.Current;
                 bool useSoft = soft != null && soft.Ready;
-                double spacing = useSoft ? 0.5 : Spacing;
+                double spacing = useSoft ? 0.8 : Spacing;   // v06-visual: fewer, bigger, denser puffs (about 150/s, life ~3 s: bounded by the 640 ring)
                 double d = spacing - carry;
                 for (; d <= len && n < MaxPuffsPerFrame; d += spacing, n++)
                 {
                     double f = d / len;
                     if (useSoft)
                     {
-                        float s0 = 0.32f + (float)rand.NextDouble() * 0.12f;
+                        float s0 = 0.45f + (float)rand.NextDouble() * 0.15f;
                         soft.Spawn(prev.X + sx * f + (rand.NextDouble() - 0.5) * 0.12, prev.Y + sy * f + (rand.NextDouble() - 0.5) * 0.12, prev.Z + sz * f + (rand.NextDouble() - 0.5) * 0.12,
                             (float)(rand.NextDouble() - 0.5) * 0.3f, 0.1f + (float)rand.NextDouble() * 0.15f, (float)(rand.NextDouble() - 0.5) * 0.3f,
-                            s0, s0 * 4.2f + 0.3f, 2.2f + (float)rand.NextDouble() * 0.8f, 0xD2D2D2, 0.32f, 0.12f, 0.9f, 0.9f);
+                            s0, s0 * 3.4f + 0.5f, 2.4f + (float)rand.NextDouble() * 0.8f, 0xC8C8C8, 0.6f, 0.1f, 0.9f, 0.9f);   // v06-visual: alpha 0.32 -> 0.6
                         continue;
                     }
                     smoke.MinPos.Set(prev.X + sx * f - 0.1, prev.Y + sy * f - 0.1, prev.Z + sz * f - 0.1);
