@@ -102,7 +102,7 @@ function gateInsert() {
 const W21_OPEN = { pos: [0, 0, -0.05], rot: [-20, 0, 20] };
 const W21_BARRELS = -35, W21_LEVER = 70;
 const HT = 'huntTrigger', HTO = 'huntTriggerOff';   // v06p-hands-a: the firing-hand poses of these guns (seed ARMS_POSES)
-const W21_C = { at: 'shellR', off: [-3, -1, 2] };   // v06p-hands-a: = shellR + W21_FROM (the right shell's start point)
+const W21_C = { at: 'shellR', off: [-3.5, -2.5, 3] };   // v06p-hands-a: = shellR + W21_FROM (the right shell's start point)
 const breakOpen = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.2, { pos: [-0.012, 0.01, -0.02], rot: [-6, 7, -2], ease: 'out' }), k(0.75, { pos: W21_OPEN.pos, rot: W21_OPEN.rot, ease: 'inout' }),
     k(0.85, nudge(W21_OPEN, [0, -0.006, 0], [0, 0, -2])), k(1, W21_OPEN)],
@@ -120,11 +120,11 @@ const breakOpen = {
 // holds the open gun by the forend, as a side-by-side is loaded: the gun broken over the left hand, the right hand loads and then closes
 // it. Every insert starts and ends at W21_C (the right shell's start point), so the stages chain without a jump: the left-barrel insert
 // starts there and reaches its own shell by t 0.1, while that shell is still hidden.
-const W21_FROM = [-3, -1, 2], W21_MOUTH = [-2.6, 0.3, 0];   // shell part (barrels frame): from behind, below and right of the chamber
+const W21_FROM = [-3.5, -2.5, 3], W21_MOUTH = [-2.6, 0.3, 0];   // shell part (barrels frame): from behind, below and right of the chamber
 function breakInsertR(part, anchor) {
   const R = [k(0, Object.assign({ pose: 'pinch' }, W21_C))];
   if (anchor !== 'shellR') R.push(k(0.1, { at: anchor, pose: 'pinch' }));
-  R.push(k(0.4, { at: anchor, ease: 'out' }), k(0.6, { at: anchor, ease: 'in' }), k(0.7, { at: anchor, off: [-0.6, 0.6, 0.4], pose: 'open' }), k(1, Object.assign({ pose: 'pinch' }, W21_C)));
+  R.push(k(0.4, { at: anchor, ease: 'out' }), k(0.6, { at: anchor, ease: 'in' }), k(0.7, { at: anchor, off: [-0.8, -0.8, 0.6], pose: 'open' }), k(1, Object.assign({ pose: 'pinch' }, W21_C)));
   return {
     gun: [k(0, W21_OPEN), k(0.45, nudge(W21_OPEN, [0, 0.004, 0], [1, 0, 1])), k(0.62, nudge(W21_OPEN, [0, -0.004, 0], [-1, 0, -1], { ease: 'out' })), k(1, W21_OPEN)],
     parts: {
