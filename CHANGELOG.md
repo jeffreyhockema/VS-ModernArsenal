@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 

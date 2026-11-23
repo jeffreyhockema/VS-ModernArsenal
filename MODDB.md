@@ -1,4 +1,4 @@
-﻿# Modern Arsenal
+# Modern Arsenal
 
 *Steel, powder and patience.*
 
