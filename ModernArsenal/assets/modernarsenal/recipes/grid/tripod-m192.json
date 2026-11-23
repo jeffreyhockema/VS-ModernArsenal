@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "_M_,IPI,_I_",
+	"ingredients": {
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:metalplate-steel"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "block",
+		"code": "modernarsenal:tripod-m192-north",
+		"quantity": 1
+	}
+}

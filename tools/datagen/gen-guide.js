@@ -96,6 +96,7 @@ function run() {
       hk('sneak'), ' + ', hk('rightmouse'), ': use a block or entity while holding a gun.' + BR +
       hk('sneak'), ' + ', hk('ctrl'), ' + ', hk('rightmouse'), ': lean the gun against a wall or put it on the floor.' + BR +
       'Grenade: hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, release to throw.' + BR +
+      'M192 tripod: ', hk('rightmouse'), ' it with an M249 to mount the gun, ', hk('rightmouse'), ' it again to man it (then fire, aim and reload as usual); ', hk('sneak'), ' or a move key lets go; ', hk('sneak'), ' + ', hk('rightmouse'), ' with an empty hand takes the gun back, then folds the tripod. See ', page('modernarsenal-tripod', 'Tripod-mounted machine gun'), '.' + BR +   // v06-tripod
       'Crouch (', hk('sneak'), ') to steady your aim: less spread and sway while standing still, half the bonus while crouch-walking.') +   // v06-smallwins
     P('Every key can be rebound under Settings &gt; Controls: search for "Modern Arsenal". The keys only act while you hold a firearm (the draw / stow key while you wear a sling or holster), so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
     H('The ammo display') +
@@ -184,6 +185,7 @@ function run() {
     P('<strong>Wildlife:</strong> NoiseScaresAnimals (prey flees from gunfire) and NearMissStartles (a bullet passing close startles a creature, even from a suppressed gun). <strong>Aim:</strong> CrouchSpreadMult (0.7: spread while crouched). <strong>Bosses:</strong> BossDamageMult (0.5: all Modern Arsenal damage to bosses is halved, so no storm boss dies to one sniper headshot; see ', page('modernarsenal-shotstokill', 'Shots to kill'), ').' + BR +
       '<strong>Hearing:</strong> EnclosedNoiseMult (1.4: gunshots in caves and rooms alert creatures further), DistantGunshots, DistantRangeMult (2.5) and SpeedOfSoundDelay (see ', page('modernarsenal-hearing', 'Hearing and sound'), ').' + BR +
       '<strong>Grenade launchers:</strong> the Launchers block: Enabled, DamageMult, BlockDamageRadiusMult, ArmingMinM and ArmingMaxM (fuze arming distance, 14 to 27 m); DisabledGuns also accepts m79 and m203 (see ', page('modernarsenal-launchers', 'Grenade launchers'), ').' + BR +   // v06-launchers
+      '<strong>Tripod:</strong> the Tripod block: Enabled, SpreadMult (0.35) and RecoilMult (0.3) on the mount, TraverseDeg (25.3), ElevationDeg (17.4) and DepressionDeg (11.25), the real M192 limits (see ', page('modernarsenal-tripod', 'Tripod-mounted machine gun'), ').' + BR +   // v06-tripod
       '<strong>Bayonets:</strong> EnableBayonet, BayonetDamageMult, BayonetCooldownMult and BayonetWearMult (see ', page('modernarsenal-bayonet', 'Bayonets'), ').' + BR +
       '<strong>Slings and holsters:</strong> EnableHolster (the draw / stow key) and HolsterDrawTimeMult (time until a drawn gun can fire; see ', page('modernarsenal-holster', 'Slings and holsters'), ').') +
     H('PvP tip') +
@@ -252,9 +254,10 @@ function run() {
   L['handbook-rusted-title'] = T(8, 'Rusted guns');
   L['handbook-showcase-title'] = T(9, 'Finishes and gun racks');
   L['handbook-targets-title'] = T(10, 'Targets');
-  // v0.6 pages (titles numbered in file order; 16 is reserved for the tripod page, file 23; the sentry stream was dropped, file 22 unused)
+  // v0.6 pages (titles numbered in file order, no gaps; file 22 is unused since the sentry stream was dropped)
   L['handbook-holster-title'] = T(14, 'Slings and holsters');      // 20-modernarsenal-holster.json (gen-v06-holster.js)
   L['handbook-launchers-title'] = T(15, 'Grenade launchers');    // 21-modernarsenal-launchers.json (gen-v06-launchers.js)
+  L['handbook-tripod-title'] = T(16, 'Tripod-mounted machine gun');   // 23-modernarsenal-tripod.json (gen-v06-tripod.js)
   L['handbook-bayonet-title'] = T(17, 'Bayonets');                 // 24-modernarsenal-bayonet.json (gen-v06-bayonet.js)
   L['handbook-feedback-title'] = T(18, 'Reading your shots');      // 25-modernarsenal-feedback.json (gen-v06-feedback.js)
   L['handbook-hearing-title'] = T(19, 'Hearing and sound');       // 26-modernarsenal-hearing.json (gen-v06-audio.js)

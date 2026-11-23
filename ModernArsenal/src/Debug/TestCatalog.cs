@@ -92,7 +92,8 @@ namespace ModernArsenal.Debug
                 || p.StartsWith("grenade-") || p == "gunkit" || p.StartsWith("gunsmithbench-")
                 || p.StartsWith("gunpart-") || p.StartsWith("rustedpart-") || IsMiscPath(p) || p.StartsWith("gunrack-")   // parts + misc tabs
                 || p.StartsWith("steeltarget-") || p == "geltarget" || p == "melontarget"   // gore targets (W4)
-                || p == "gunsling" || p == "gunholster";   // v06-holster
+                || p == "gunsling" || p == "gunholster"   // v06-holster
+                || p.StartsWith("tripod-");   // v06-tripod: M192 tripod (gear tab)
         }
     }
 }

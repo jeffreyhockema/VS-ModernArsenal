@@ -101,6 +101,7 @@ namespace ModernArsenal.Firearms
             }
             // The gunsmith bench always gets a plain right click (otherwise the gun would go into ADS next to the bench).
             if (blockSel?.Block is MABlockGunsmithBench || blockSel?.Block is Showcase.MABlockGunRack) return;   // gun rack: plain right click puts the gun on it
+            if (Tripod.TripodHooks.IsTripod(blockSel?.Block)) return;   // v06-tripod: plain right click mounts the gun / mans the tripod
             handling = EnumHandHandling.PreventDefault;
         }
 
@@ -159,6 +160,12 @@ namespace ModernArsenal.Firearms
                 // 3. Local first-person gun. Normally drawn by the custom view-model renderer (Client/ViewModel/ViewModelRenderer: own
                 //    FOV, CoD placement, sway/bob, animated parts), so the vanilla held item is hidden here (EntityShapeRenderer.RenderItem
                 //    skips a null ModelRef). Legacy path (immersive first person, mesh failure): offsets on the vanilla held item.
+                // v06-tripod: a player manning a tripod does not also show a gun in his hand (third person, every client)
+                if (target == EnumItemRenderTarget.HandTp && Tripod.TripodHooks.MannedTripod((renderinfo.InSlot?.Inventory as InventoryBasePlayer)?.Player?.Entity) != null)
+                {
+                    renderinfo.ModelRef = null;
+                    return;
+                }
                 FirearmClient fc = FirearmClient.Instance;
                 if (fc != null && fc.IsLocalFirstPersonGun(itemstack, target, renderinfo))
                 {

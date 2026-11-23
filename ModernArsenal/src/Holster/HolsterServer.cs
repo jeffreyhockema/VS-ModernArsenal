@@ -111,6 +111,7 @@ namespace ModernArsenal.Holster
             lastPress[player.PlayerUID] = now;
 
             if (!ArsenalConfig.Current.EnableHolster) { Reply(player, false, HolsterFail.Disabled); return; }
+            if (Tripod.TripodHooks.MannedTripod(player.Entity) != null) { Reply(player, false, HolsterFail.None); return; }   // v06-integration: nothing moves while manning a v06-tripod gun (its gun is on the mount, not in the hand)
             IPlayerInventoryManager im = player.InventoryManager;
             if (im == null || p.HotbarSlot != im.ActiveHotbarSlotNumber) { Reply(player, false, HolsterFail.None); return; }   // stale: the slot changed meanwhile
             ItemSlot hand = im.ActiveHotbarSlot;
