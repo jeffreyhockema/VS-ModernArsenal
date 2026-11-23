@@ -31,7 +31,7 @@ const KEYFRAMES = {
 
 const only = filter ? new Set(filter.split(',')) : null;
 const shots = [];
-const count = (cal) => ['count modernarsenal:ammo-' + cal, 'count modernarsenal:casing-'];
+const count = (cal) => ['count modernarsenal:ammo-' + cal, cal === '12ga' ? 'count modernarsenal:hull-' : 'count modernarsenal:casing-'];   // 12 gauge hulls are hull-12ga
 let first = true;
 for (const [id, g] of Object.entries(G)) {
   if (only && !only.has(id)) continue;

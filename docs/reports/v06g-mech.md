@@ -125,8 +125,63 @@ a short reserve / creative), spent cases kept per load and tier and cleared, spe
 revolver eject counts (4 spent + 2 unfired, then 6 or the reserve), bolt top-loading keeps the magazine, en-bloc rules (no top-off,
 eject allowed when held, ping only on the last of 8 rounds), a partial clip returns its rounds per case tier. Full suite: 458 passed.
 
-## 4. In-game verification
-(see section 5)
+## 4. In-game verification (AutoShot, real 1.22.7 client)
+
+Shot list `tools/shapepreview/autoshot/v06g-mech-shots.js`, runner `v06g-mech-run.ps1` (takes `%TEMP%\ma-autoshot.lock`, scratch data path
+`%TEMP%\ma-v06g-mech`, releases the lock). SURVIVAL mode with real ammo stacks, so the server takes and returns rounds and recovers cases. One
+full run of 89 shots / 343 captures (after the POSES merge, so on the final resting poses), plus a short Win 21 rerun to count the hulls
+(their item is `hull-12ga`; the first run counted `casing-*`). Per gun: fire, reload from partial with the real reload key (live frames), fire
+again, a fresh gun with one round fired empty, reload from empty (live), fire again, then frozen keyframes of every new clip. No mod
+warning or error in the client / server logs; the only exception is the known vanilla `GuiScreenRunningGame.RenderToPrimary` NRE when
+AutoShot closes the window (harness exit, also seen in the launchers and gunpack runs).
+
+Counts from the log (`/mashot count`: ammo in the hotbar, recovered cases on the ground; recovery chance is the default 0.8, inventory mode
+drops them because the fresh character has no bags):
+
+| Gun | Partial reload | From empty | Cases |
+|---|---|---|---|
+| Marlin 39A | 3 fired, 3 loaded (40 -> 37) | 1 fired, then 10 loaded before the next shot INTERRUPTED the tube reload (37 -> 27) | none: .22 LR rimfire |
+| Marlin 336 | 2 fired, 2 loaded | 6 loaded | 1, then 2 (thrown at the lever cycle) |
+| Win 21 | 1 fired: the open ejects 1 hull, 1 kept, 1 loaded (40 -> 39) | 2 loaded | 0 after the shot, **1 after the partial open, 2 after the empty open** (recovered at the open, not at the shot) |
+| S&W .357 | 2 fired: **2 spent out, 4 unfired back**, 6 loaded (40 -> 38 = -6 +4) | 1 spent out, 6 loaded | 0 after the shots, 2 after the first eject, 3 after the second |
+| Model 70 | 2 fired, 2 loaded | 5 loaded | at the bolt cycle |
+| Thompson / BAR | magazine (unchanged) | magazine | per shot |
+| Garand | 3 fired, HELD key: **clip ejected, 5 back**, full clip in (40 -> 37) | 8 loaded (after a TAP with 7 left was refused) | per shot |
+
+Server log (`server-debug.log`):
+```
+mech: eXception386 win21 opened: 1 spent case(s) out (1 to recovery), 0 unfired round(s) back, 1 kept
+mech: eXception386 win21 opened: 1 spent case(s) out (1 to recovery), 0 unfired round(s) back, 0 kept
+mech: eXception386 sw27 opened: 2 spent case(s) out (2 to recovery), 4 unfired round(s) back, 0 kept
+mech: eXception386 sw27 opened: 1 spent case(s) out (1 to recovery), 0 unfired round(s) back, 0 kept
+mech: eXception386 garand ejected a partial clip, 5 round(s) back
+```
+
+| | |
+|---|---|
+| S&W partial reload, live (4/40, crane out, muzzle up and rod: 0/44 = four rounds back, 1..6 in, closed) ![](img/v06g-mech/01-sw27-reload-partial.jpg) | Win 21 from empty, live (barrels drop, the hull flies (red, top right), two shells in, snap shut) ![](img/v06g-mech/02-win21-reload-empty.jpg) |
+| Garand, R held with 5 left (the clip with its rounds pops out, a new clip is thumbed in, 8/37) ![](img/v06g-mech/03-garand-hold-eject-reload.jpg) | Shots: the Garand's last round (the clip pings out, 60 ms), the Marlin 336 lever cycle (case at 260 ms), the Model 70 bolt (handle up), the S&W ![](img/v06g-mech/04-shots-lever-bolt-ping.jpg) |
+| Keyframes: lever cycles, tube inserts (the 39A turned across the body), break open / inserts (the shell shows in the chamber) / close, revolver open / eject / insert / close / shot ![](img/v06g-mech/05-keyframes-lever-break-revolver.jpg) | Keyframes: en-bloc ping, reload, eject-reload; Model 70 bolt cycle / open / insert (round over the open action) / close ![](img/v06g-mech/06-keyframes-m70-garand.jpg) |
+| Marlin 336 from empty (rounds through the gate, then the lever rack) ![](img/v06g-mech/07-marlin336-reload-empty.jpg) | Model 70 partial (bolt open, two rounds, bolt closed) ![](img/v06g-mech/08-model70-reload-partial.jpg) |
+
+Offline emulator sheets (first person and a side camera at the keyframes; `node tools/shapepreview/v06g-mech-clips.js --sheet`):
+![](img/v06g-mech/emu-win21.jpg) ![](img/v06g-mech/emu-sw27.jpg) ![](img/v06g-mech/emu-garand.jpg) ![](img/v06g-mech/emu-model70.jpg) ![](img/v06g-mech/emu-marlin39a.jpg) ![](img/v06g-mech/emu-marlin336.jpg)
+
+What the captures show, honestly: every mechanism moves the right way and the counts are right. Things that could look better: the right
+hand that thumbs the Garand clip in is a large fist close to the camera; the Model 70 bolt hand (like the M40A3's) comes very close to
+the camera at the new hip pose; the S&W's swung-out cylinder sits low in the frame while loading; the Marlin levers are partly below the
+frame at the hip (the side views confirm the motion). No sound was judged by ear (AutoShot records no audio): the clip events fire the
+agreed names (`lever-open/-close`, `round-insert`, `break-open/-close`, `hull-eject`, `revolver-open/-eject/-close`, `bolt-open/-close`,
+`enbloc-insert`, `enbloc-ping`).
+
+## 5. Merge with POSES
+`v06g-poses` @06bd904 was merged after the clips were written. `viewmodel.json` conflicted on lines only; the resolution takes POSES' file
+and re-applies my owned keys with the generator, then `derive-anchors.js --write` and `derive-transforms.js --write` were rerun: anchors and
+mount points come out identical in content, and a key-by-key comparison against `v06g-poses` shows no other gun, category, clip or
+top-level key changed. The keys did not overlap (POSES: `sight`, `anchors`, `adsDist`, the Win 21 `hip`; mine: `parts`, `parents`, `pivots`,
+`clips`, `sounds`, `shellPose`, `emptyLock`, `emptyHide`). My clips have no `space: "eye"` hand keys, so nothing needed re-keying for the
+moved sight points; the emulator sheets and the in-game run are on the merged poses. `v06g-mech-clips.js` now writes through
+`tools/shapepreview/autoshot/vmjson.js` (the layout derive-anchors writes), so the two scripts no longer reformat each other.
 
 ## 6. Known gaps
 - Anchors (POSES owns them): the S&W has no `shell` anchor, so the left hand loads the cylinder from fixed offsets of its `gripL`
@@ -142,3 +197,44 @@ eject allowed when held, ping only on the last of 8 rounds), a partial clip retu
 - The Garand clip shows all 8 rounds whenever it has any (no per-round hiding).
 - Observers do not see casings for any cycling gun (pre-existing for pump / bolt), nor at a break / revolver extraction.
 - The Thompson's open bolt and the BAR keep the existing magazine mechanics (out of scope).
+- The Garand thumb hand and the Model 70 bolt hand are large near the camera (see section 4); a dedicated `clipTop` anchor for the Garand
+  (palm down over the receiver) would read better than the `chargeR` anchor with a rotation.
+
+## 7. Requests for the anchor / pose owner (not done here)
+- `derive-anchors.js` SPECS: `sw27: shell: 'round_load'` and `model70: shell: 'round_load'` (the parts are now keyed `shell`; the anchor
+  then rides on the round, as on the Marlins and the r870). The revolver insert clip uses `at: "rest"` offsets until then.
+- Optional: a palm-down `clipTop` anchor on the Garand receiver for the en-bloc thumb push.
+
+## 8. Definition of done
+- `dotnet build` 0 warnings / 0 errors; `dotnet test`: 458 passed (15 new).
+- Generators: `node tools/datagen/gen.js` (the two reload rows), `merge-lang.js` (+7 keys), `v06g-mech-clips.js --check` up to date and
+  idempotent with `derive-anchors.js --write`.
+- Validators: `validate-json` OK, `validate-refs` 0 errors (128 old warnings), `validate-completeness` 0 errors (22 old warnings; `revolver-cock`
+  stays an orphan sound: a double-action revolver does not need a cocking clip); `lang-coverage` fails only on missing translations (expected).
+- `build.ps1` OK; `boot-test.ps1 -FailOnError`: 23 guns, errors=0.
+- Real client: the AutoShot run above; `tools/reliability/sweep.ps1` (handbook + tooltip sweep on this branch): PASS, 198 handbook pages and 189 tooltips, 0 failed, 0 [Error] lines.
+
+## 9. Proposed README / CHANGELOG text (not applied)
+
+**README, gun pack feature line (replace the "Known gaps" sentence of 2a):**
+> - **Real actions for the 1915+ guns**: work the lever of the Marlins after every shot; break the Winchester 21 open (only the fired hulls
+>   fly out) and drop in one or two shells; swing out the S&W's cylinder, punch out all six (unfired rounds go back to your bag) and load
+>   round by round; the M1 Garand takes a full en-bloc clip only when empty and pings it out with the last shot (hold R to eject a partly
+>   fired clip). Fired hulls and revolver cases are recovered when you open the action, not at the shot.
+
+**CHANGELOG, 0.6.0:**
+> Added
+> - Lever action (Marlin 39A / 336: the lever cycles after every shot, the tube loads round by round and racks after loading from empty).
+> - Break-open reload for the Winchester 21 (open, the ejectors throw out only the fired hulls, shell by shell, close), revolver reload for
+>   the S&W .357 (cylinder out, ejector throws out all six, unfired rounds go back to the inventory, round by round, close), top-loading for
+>   the Model 70 (bolt open, round by round, bolt closed). Firing during one of these reloads closes the action with what is loaded.
+> - En-bloc clip for the M1 Garand: reloads only when empty, the clip pings out after the last shot; hold the reload key to eject a partly
+>   fired clip (its rounds go back) and load a full one.
+> - First-person clips for all of the above (lever, hinge, cylinder and crane, ejector rod, hammer, clip, op rod).
+> Changed
+> - The Winchester 21 and the S&W reload times are per round again (0.6 s / 0.5 s; 2.1 s for both barrels, 4.45 s for six rounds).
+> - Spent hulls of the Winchester 21 and cases of the S&W are recovered at the reload instead of at the shot.
+
+**FAQ:**
+> **My Garand will not reload.** A partly fired en-bloc clip cannot be topped up, like on the real rifle. Fire it empty (the clip pings out),
+> or hold the reload key for half a second to eject the clip; its rounds go back into your inventory.
