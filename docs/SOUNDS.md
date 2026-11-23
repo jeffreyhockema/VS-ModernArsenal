@@ -120,6 +120,48 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/m203-close` | M203 launcher slide back (locked) | 0.61 | P13 metal_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/reload-m79` | Combined reload (sequence of the component sounds) | 2.27 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/explosive/grenade40-dud` | 40 mm dud impact | 0.90 | P13 metal_hit_03.ogg (rubberduck, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/marlin39a-fire1` | Gunshot | 0.45 | P1 Ruger Single Six/S_14P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/marlin39a-fire2` | Gunshot | 0.45 | P1 Ruger Single Six/S_11P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/marlin39a-fire3` | Gunshot | 0.45 | P1 Ruger Mark III/R_35P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/win21-fire1` | Gunshot | 1.80 | P1 Mossberg/N_30P.wav (Ben Jaszczak et al., CC0 1.0) + P1 Model 12/K_22P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/win21-fire2` | Gunshot | 1.80 | P1 Mossberg/N_30P.wav (Ben Jaszczak et al., CC0 1.0) + P1 Model 12/K_22P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/win21-fire3` | Gunshot | 1.80 | P1 Mossberg/N_26P.wav (Ben Jaszczak et al., CC0 1.0) + P1 Model 12/K_17P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/sw27-fire1` | Gunshot | 1.00 | P1 Smith & Wesson 642/V_27P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1911/A_34P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/sw27-fire2` | Gunshot | 1.00 | P1 Smith & Wesson 642/V_27P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1911/A_42P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/sw27-fire3` | Gunshot | 1.00 | P1 Smith & Wesson 642/V_22P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1911/A_34P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/model70-fire1` | Gunshot | 1.50 | P1 1917/B_24P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/model70-fire2` | Gunshot | 1.50 | P1 1917/B_24P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/model70-fire3` | Gunshot | 1.50 | P1 1917/B_16P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/marlin336-fire1` | Gunshot | 1.20 | P1 Marlin 336/I_22P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/marlin336-fire2` | Gunshot | 1.20 | P1 Marlin 336/I_22P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/marlin336-fire3` | Gunshot | 1.20 | P1 Marlin 336/I_17P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/garand-fire1` | Gunshot | 1.30 | P1 Arisaka/E_25P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/garand-fire2` | Gunshot | 1.30 | P1 Arisaka/E_25P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/garand-fire3` | Gunshot | 1.30 | P1 Arisaka/E_18P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/bar-fire1` | Gunshot | 0.65 | P1 Tikka/W_29P.wav (Ben Jaszczak et al., CC0 1.0) + P1 Arisaka/E_25P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/bar-fire2` | Gunshot | 0.65 | P1 Tikka/W_29P.wav (Ben Jaszczak et al., CC0 1.0) + P1 Arisaka/E_25P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/bar-fire3` | Gunshot | 0.65 | P1 Tikka/W_24P.wav (Ben Jaszczak et al., CC0 1.0) + P1 Arisaka/E_18P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/thompson-fire1` | Gunshot | 0.60 | P1 1911/A_34P.wav (Ben Jaszczak et al., CC0 1.0) + P1 PPSh/P_30P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/thompson-fire2` | Gunshot | 0.60 | P1 1911/A_42P.wav (Ben Jaszczak et al., CC0 1.0) + P1 PPSh/P_30P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/thompson-fire3` | Gunshot | 0.60 | P1 1911/A_34P.wav (Ben Jaszczak et al., CC0 1.0) + P1 PPSh/P_32P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/lever-open` |  | 0.24 | P29 Marlin 1894 Lever Open Empty (2).ogg (smill.and.welson, CC BY 4.0) + P30 Lever action cocking 2.wav (C-V, CC0 1.0) |
+| `modernarsenal:sounds/weapon/lever-close` |  | 0.27 | P31 Marlin 1894 Lever Close (2).ogg (smill.and.welson, CC BY 4.0) + P30 Lever action cocking 2.wav (C-V, CC0 1.0) |
+| `modernarsenal:sounds/weapon/lever-cycle` |  | 0.52 | P29 Marlin 1894 Lever Open Empty (2).ogg (smill.and.welson, CC BY 4.0) + P30 Lever action cocking 2.wav (C-V, CC0 1.0) + P31 Marlin 1894 Lever Close (2).ogg (smill.and.welson, CC BY 4.0) |
+| `modernarsenal:sounds/weapon/round-insert1` |  | 0.23 | P32 Realoding a 30-30 Rifle. OWI.wav (JesterWhoo, CC0 1.0) |
+| `modernarsenal:sounds/weapon/round-insert2` |  | 0.24 | P32 Realoding a 30-30 Rifle. OWI.wav (JesterWhoo, CC0 1.0) |
+| `modernarsenal:sounds/weapon/round-insert3` |  | 0.30 | P33 Loading bullets into Sauer 404 mag.wav (moosegravy, CC0 1.0) |
+| `modernarsenal:sounds/weapon/break-open` |  | 0.49 | P34 Single Barreled Shotgun Loading.wav (sentryx86, CC0 1.0) + P35 Stoeger Coach Gun Break (2) Release (smill.and.welson, CC BY 4.0) |
+| `modernarsenal:sounds/weapon/break-close` |  | 0.34 | P36 Stoeger Coach Gun Break (3) Close (smill.and.welson, CC BY 4.0) + P34 Single Barreled Shotgun Loading.wav (sentryx86, CC0 1.0) |
+| `modernarsenal:sounds/weapon/hull-eject1` |  | 0.65 | P37 12 Gauge Shell drop (rammbostein, CC0 1.0) |
+| `modernarsenal:sounds/weapon/hull-eject2` |  | 0.80 | P38 12 guage shotgun shell drop (MrGungus, CC0 1.0) |
+| `modernarsenal:sounds/weapon/revolver-open` |  | 0.32 | P39 Clean Revolver Reload (Dredile, CC0 1.0) |
+| `modernarsenal:sounds/weapon/revolver-close` |  | 0.36 | P39 Clean Revolver Reload (Dredile, CC0 1.0) |
+| `modernarsenal:sounds/weapon/revolver-eject` |  | 1.29 | P40 22lr Revolver ejecting bullets from cylinder (serøutōnin--deprivəd, CC0 1.0) |
+| `modernarsenal:sounds/weapon/revolver-cock` |  | 0.28 | P41 Revolver Cocking.wav (ajoyce86, CC0 1.0) |
+| `modernarsenal:sounds/weapon/enbloc-insert` |  | 0.92 | P42 An M1 Garand being reloaded while empty; full sequence (serøutōnin--deprivəd, CC0 1.0) |
+| `modernarsenal:sounds/weapon/enbloc-ping` | Grenade pin pull | 1.10 | P43 An M1 Garand clip being ejected w/ ping (serøutōnin--deprivəd, CC0 1.0) |
+| `modernarsenal:sounds/weapon/thompson-magout` | Magazine removed (reload keyframe) | 0.46 | P44 M1928 Mag Out (2) (smill.and.welson, CC BY 4.0) |
+| `modernarsenal:sounds/weapon/thompson-magin` | Magazine inserted (reload keyframe) | 0.53 | P45 M1928 Mag In (3) (smill.and.welson, CC BY 4.0) |
 | `modernarsenal:sounds/explosive/tinnitus` | Ringing after flashbang/blast (quiet, -12 dB) | 3.20 | synthesized (tools/soundgen/gen.js) |
 
 ## Source packs
@@ -154,6 +196,23 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | P26 | Boom Pack 1 | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://opengameart.org/content/boom-pack-1 |
 | P27 | Grenade pin pull.flac | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/CGEffex/sounds/93837/ |
 | P28 | Rocket Flight Loop | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/qubodup/sounds/171106/ |
+| P29 | Marlin 1894 Lever Open Empty (2).ogg | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/698492/ |
+| P30 | Lever action cocking 2.wav | C-V | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/C-V/sounds/523402/ |
+| P31 | Marlin 1894 Lever Close (2).ogg | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/698487/ |
+| P32 | Realoding a 30-30 Rifle. OWI.wav | JesterWhoo | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/JesterWhoo/sounds/706980/ |
+| P33 | Loading bullets into Sauer 404 mag.wav | moosegravy | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/moosegravy/sounds/431830/ |
+| P34 | Single Barreled Shotgun Loading.wav | sentryx86 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/sentryx86/sounds/52202/ |
+| P35 | Stoeger Coach Gun Break (2) Release | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/858556/ |
+| P36 | Stoeger Coach Gun Break (3) Close | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/858557/ |
+| P37 | 12 Gauge Shell drop | rammbostein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/rammbostein/sounds/436070/ |
+| P38 | 12 guage shotgun shell drop | MrGungus | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/MrGungus/sounds/773860/ |
+| P39 | Clean Revolver Reload | Dredile | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/Dredile/sounds/177863/ |
+| P40 | 22lr Revolver ejecting bullets from cylinder | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/693125/ |
+| P41 | Revolver Cocking.wav | ajoyce86 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ajoyce86/sounds/240698/ |
+| P42 | An M1 Garand being reloaded while empty; full sequence | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725399/ |
+| P43 | An M1 Garand clip being ejected w/ ping | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725398/ |
+| P44 | M1928 Mag Out (2) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/880305/ |
+| P45 | M1928 Mag In (3) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/smill.and.welson/sounds/880302/ |
 
 ## Gore sounds (`sounds/gore/`)
 
@@ -162,24 +221,3 @@ Synthesized by `tools/gore/gen-sounds.js` (no third-party material; they replace
 ## Bullet flight sounds (`sounds/weapon/`)
 
 Synthesized by `tools/ballistics/gen-sounds.js` (no third-party material, CC0 like the rest of our generated audio), then levelled by `tools/soundsrc/loudness.js` (classes `bullet crack`, `bullet whiz`, `ricochet`). `bullet-crack` (3): the N-wave snap of a supersonic bullet passing within about 4 m, with a short ground slap-back. `bullet-whiz` (2): a subsonic bullet passing within 2.5 m. `ricochet` (3): impact tick and the falling, wobbling whine of a tumbling bullet. Played on the client from its own flight simulation (realistic ballistics only).
-
-## Hearing and sound (v0.6)
-Built by `tools/soundgen/gen-hearing.js` (release.ps1 `-Sounds` runs it before the loudness pass); credits in `ModernArsenal/CREDITS-SOUNDS.md`.
-
-| Asset location | Purpose | Duration (s) | Source |
-|---|---|---|---|
-| `modernarsenal:sounds/weapon/distant-pistol1..2` | Far pistol / SMG shot: dull pop (low-passed about 1 kHz, short echoes) | 1.3 / 1.2 | derived from m1911-fire1 / m9-fire1 (CC0, Free Firearm Sound Library) |
-| `modernarsenal:sounds/weapon/distant-rifle1..2` | Far rifle / shotgun / LMG shot: rolling crack (low-passed about 1.4 kHz, five reflections over 1.1 s) | 2.6 | derived from m4a1-fire1 / ak47-fire2 (CC0) |
-| `modernarsenal:sounds/weapon/distant-heavy1..2` | Far Barrett / RPG shot: deep boom (low-passed about 500 Hz, bass boost, reflections over 2 s) | 3.6 | derived from barrett-fire1 / rpg7-fire1 (CC0) |
-| `modernarsenal:sounds/weapon/ear-ring` | Ear ringing after loud enclosed shots (quiet, short; the flashbang keeps `explosive/tinnitus`) | 1.6 | synthesized |
-
-Loudness classes: distant pistol -33, rifle -30, heavy -27 LUFS-M (5 to 7 LU under the close counterpart; the engine attenuates them further by distance). `ear-ring` is left as authored.
-
-## Bayonet sounds (v0.6)
-Synthesized by `tools/ballistics/gen-bayonet-sounds.js` (release.ps1 `-Sounds`; no third-party material, CC0 like the rest of our generated audio). Not in the loudness ladder (left as authored).
-
-| Asset location | Purpose | Duration (s) | Source |
-|---|---|---|---|
-| `modernarsenal:sounds/weapon/bayonet-swish1..2` | Bayonet thrust (air whoosh) | 0.34 | synthesized |
-| `modernarsenal:sounds/weapon/bayonet-stab1..2` | Bayonet hit (thud + wet burst) | 0.32 | synthesized |
-| `modernarsenal:sounds/weapon/bayonet-break1` | Bayonet breaks (steel snap) | 0.70 | synthesized |

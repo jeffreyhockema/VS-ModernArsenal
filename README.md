@@ -410,7 +410,7 @@ The weapon, handling and explosion sounds are edited real recordings (CC0 / CC B
 
 | Ref | Source | Author | License | Used for |
 |---|---|---|---|---|
-| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/m1911-fire1, weapon/m1911-fire2, weapon/m1911-fire3, weapon/m9-fire1, weapon/m9-fire2, weapon/m9-fire3, ... (40 files) |
+| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/m1911-fire1, weapon/m1911-fire2, weapon/m1911-fire3, weapon/m9-fire1, weapon/m9-fire2, weapon/m9-fire3, ... (64 files) |
 | P2 | [249 single shot.wav](https://freesound.org/people/Baelphazoar/sounds/568007/) | Baelphazoar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/m249-fire1, weapon/m249-fire2, weapon/m249-fire3 |
 | P3 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/rpg7-fire1, weapon/rpg7-fire2, weapon/rpg7-fire3, explosive/flashbang, weapon/m79-fire1, weapon/m79-fire2, ... (7 files) |
 | P4 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/rpg7-fire1, weapon/rpg7-fire2, weapon/rpg7-fire3, explosive/explosion2, weapon/m79-fire1, weapon/m79-fire2, ... (7 files) |
@@ -438,8 +438,25 @@ The weapon, handling and explosion sounds are edited real recordings (CC0 / CC B
 | P26 | [Boom Pack 1](https://opengameart.org/content/boom-pack-1) | dklon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | explosive/explosion3 |
 | P27 | [Grenade pin pull.flac](https://freesound.org/people/CGEffex/sounds/93837/) | CGEffex | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | explosive/pin |
 | P28 | [Rocket Flight Loop](https://freesound.org/people/qubodup/sounds/171106/) | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | explosive/rocket-loop |
+| P29 | [Marlin 1894 Lever Open Empty (2).ogg](https://freesound.org/people/smill.and.welson/sounds/698492/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/lever-open, weapon/lever-cycle |
+| P30 | [Lever action cocking 2.wav](https://freesound.org/people/C-V/sounds/523402/) | C-V | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/lever-open, weapon/lever-close, weapon/lever-cycle |
+| P31 | [Marlin 1894 Lever Close (2).ogg](https://freesound.org/people/smill.and.welson/sounds/698487/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/lever-close, weapon/lever-cycle |
+| P32 | [Realoding a 30-30 Rifle. OWI.wav](https://freesound.org/people/JesterWhoo/sounds/706980/) | JesterWhoo | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/round-insert1, weapon/round-insert2 |
+| P33 | [Loading bullets into Sauer 404 mag.wav](https://freesound.org/people/moosegravy/sounds/431830/) | moosegravy | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/round-insert3 |
+| P34 | [Single Barreled Shotgun Loading.wav](https://freesound.org/people/sentryx86/sounds/52202/) | sentryx86 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/break-open, weapon/break-close |
+| P35 | [Stoeger Coach Gun Break (2) Release](https://freesound.org/people/smill.and.welson/sounds/858556/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/break-open |
+| P36 | [Stoeger Coach Gun Break (3) Close](https://freesound.org/people/smill.and.welson/sounds/858557/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/break-close |
+| P37 | [12 Gauge Shell drop](https://freesound.org/people/rammbostein/sounds/436070/) | rammbostein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/hull-eject1 |
+| P38 | [12 guage shotgun shell drop](https://freesound.org/people/MrGungus/sounds/773860/) | MrGungus | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/hull-eject2 |
+| P39 | [Clean Revolver Reload](https://freesound.org/people/Dredile/sounds/177863/) | Dredile | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/revolver-open, weapon/revolver-close |
+| P40 | [22lr Revolver ejecting bullets from cylinder](https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/693125/) | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/revolver-eject |
+| P41 | [Revolver Cocking.wav](https://freesound.org/people/ajoyce86/sounds/240698/) | ajoyce86 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/revolver-cock |
+| P42 | [An M1 Garand being reloaded while empty; full sequence](https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725399/) | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/enbloc-insert |
+| P43 | [An M1 Garand clip being ejected w/ ping](https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725398/) | serøutōnin--deprivəd | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/enbloc-ping |
+| P44 | [M1928 Mag Out (2)](https://freesound.org/people/smill.and.welson/sounds/880305/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/thompson-magout |
+| P45 | [M1928 Mag In (3)](https://freesound.org/people/smill.and.welson/sounds/880302/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/thompson-magin |
 
-CC BY items (attribution): 249 single shot.wav by Baelphazoar (CC BY 4.0); Pistol Hand Gun Mag Insert & Cock Back Load (Mono) by natures.secret (CC BY 4.0); empty-gun-failure-to-fire-trigger-pull.wav by CosmicEmbers (CC BY 3.0); Boom Pack 1 by dklon (CC BY 3.0); Grenade pin pull.flac by CGEffex (CC BY 4.0).
+CC BY items (attribution): 249 single shot.wav by Baelphazoar (CC BY 4.0); Pistol Hand Gun Mag Insert & Cock Back Load (Mono) by natures.secret (CC BY 4.0); empty-gun-failure-to-fire-trigger-pull.wav by CosmicEmbers (CC BY 3.0); Boom Pack 1 by dklon (CC BY 3.0); Grenade pin pull.flac by CGEffex (CC BY 4.0); Marlin 1894 Lever Open Empty (2).ogg by smill.and.welson (CC BY 4.0); Marlin 1894 Lever Close (2).ogg by smill.and.welson (CC BY 4.0); Stoeger Coach Gun Break (2) Release by smill.and.welson (CC BY 4.0); Stoeger Coach Gun Break (3) Close by smill.and.welson (CC BY 4.0); M1928 Mag Out (2) by smill.and.welson (CC BY 4.0); M1928 Mag In (3) by smill.and.welson (CC BY 4.0).
 
 Modifications for every file (trim, mono 44.1 kHz, pitch, filters, layers, normalize, Ogg Vorbis) are listed in CREDITS.md.
 <!-- SOUND-CREDITS-END -->
