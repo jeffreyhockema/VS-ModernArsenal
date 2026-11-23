@@ -96,3 +96,6 @@ The research that chose the features, then one report per stream and the integra
 | [v06-tripod.md](v06-tripod.md) | M192 tripod for the M249: real limits, manning through the vanilla mount seat, stances, server-side arc check. |
 | [v06-reliability.md](v06-reliability.md) | Handbook and tooltip crash sweep, two-player test, hardening of the server handlers, the doubled-animation finding. |
 | [v06-integration.md](v06-integration.md) | Merging the streams: conflicts and their resolution, final handbook numbering, config and network changes, cross-stream fixes, results. |
+| [v06p-pistols.md](v06p-pistols.md) | 0.6 polish: every pistol's firing hand on the M1911A1's spot at the hip (`hipAlign`), the S&W Model 27 fire pose and the pistol trigger-off pose. |
+| [v06p-models-a.md](v06p-models-a.md), [v06p-models-b.md](v06p-models-b.md), [v06p-models-c.md](v06p-models-c.md) | 0.6 polish: photo-overlay proportion and finish passes on the 1915+ guns (Marlin 39A / 336, Model 70; Winchester 21, S&W Model 27; Thompson, Garand, BAR). |
+| [v06p-integration.md](v06p-integration.md) | Merging polish wave 1: conflicts, the overlay tool consolidation, regenerated files, checks. |

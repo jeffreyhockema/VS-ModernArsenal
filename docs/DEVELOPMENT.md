@@ -169,6 +169,8 @@ Previews (write only to `tools/**/out/`):
 | `tools/shapepreview/viewmodel-emu.js` | renders the first-person view model (hip, ADS, sprint, kick, reload keyframes; `--att reddot,extmag` for attachments; `sheet` for all guns) from `config/viewmodel.json` with the same math as the C# renderer, into `tools/shapepreview/out/vm/`; `arms <gun...> [--outfit field\|navy\|tan\|short] [--only <regex>]` renders the arms with debug cameras and hand close-ups |
 | `tools/tppose/render.js` | emulator previews of the third-person poses |
 | `tools/shapepreview/render.js` | orthographic PNG previews of a shape |
+| `tools/proportion/overlay.js <ref> [--live]` | proportion check: a side-view reference photo scaled to the gun's real length with the model's side silhouette and a 1 u grid on top, into `tools/proportion/out/` (git-ignored). Photos stay outside the repo (`REFDIR`); the pack guns' photo registrations are in `tools/proportion/refs-v06p.json` (`align: "butt"`, `tilt` / `bty`; env `BASEDIR`, `GL`, `DY`). See `docs/reports/v06p-models-a.md` to `-c.md`. |
+| `tools/shapepreview/pistol-hands.js` | check: every pistol's firing hand at the hip and sprint poses lands on the M1911A1's (exit 1 above 0.1 cm; `categories.pistol.hipAlign`, see `docs/reports/v06p-pistols.md`); run it after any pistol model or anchor change |
 
 ## Item transforms
 
