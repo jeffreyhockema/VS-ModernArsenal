@@ -74,7 +74,7 @@
 			}
 		}
 	],
-	"heldTpIdleAnimation": "ma-hold-hunt",
+	"heldTpIdleAnimation": "ma-hold-bar",
 	"guiTransform": {
 		"translation": {
 			"x": 0,
@@ -100,9 +100,9 @@
 			"z": -0.909
 		},
 		"rotation": {
-			"x": -138.06,
-			"y": -167.41,
-			"z": 32.9
+			"x": -138.57,
+			"y": -167.59,
+			"z": 34.48
 		},
 		"origin": {
 			"x": 0.609,

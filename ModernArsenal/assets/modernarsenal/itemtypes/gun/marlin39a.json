@@ -74,12 +74,12 @@
 			"sprintAnimation": "ma-sprint-hunt",
 			"reloadAnimation": "ma-reload-hunt",
 			"viewModel": {
-				"adsX": -1.777,
-				"adsY": -0.346,
-				"adsZ": 0.793,
-				"adsRotX": 2.02,
-				"adsRotY": -3.41,
-				"adsRotZ": -2.33
+				"adsX": -1.317,
+				"adsY": -0.602,
+				"adsZ": 0.619,
+				"adsRotX": 1.97,
+				"adsRotY": -3.44,
+				"adsRotZ": -2.35
 			}
 		},
 		"rackable": true,
@@ -153,9 +153,9 @@
 			"z": -0.781
 		},
 		"rotation": {
-			"x": -138.06,
-			"y": -167.41,
-			"z": 32.9
+			"x": -138.27,
+			"y": -166.3,
+			"z": 31.83
 		},
 		"origin": {
 			"x": 0.547,

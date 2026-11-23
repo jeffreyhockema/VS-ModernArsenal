@@ -385,9 +385,9 @@
      "z": -0.781
     },
     "rotation": {
-     "x": -138.06,
-     "y": -167.41,
-     "z": 32.9
+     "x": -138.27,
+     "y": -166.3,
+     "z": 31.83
     },
     "origin": {
      "x": 0.547,
@@ -410,9 +410,9 @@
      "z": -0.781
     },
     "rotation": {
-     "x": -138.06,
-     "y": -167.41,
-     "z": 32.9
+     "x": -138.27,
+     "y": -166.3,
+     "z": 31.83
     },
     "origin": {
      "x": 0.523,
@@ -435,9 +435,9 @@
      "z": -0.781
     },
     "rotation": {
-     "x": -138.06,
-     "y": -167.41,
-     "z": 32.9
+     "x": -138.27,
+     "y": -166.3,
+     "z": 31.83
     },
     "origin": {
      "x": 0.594,
@@ -445,31 +445,6 @@
      "z": 0.5
     },
     "scale": 0.64
-   },
-   "holdAnimation": "ma-hold-hunt",
-   "aimAnimation": "ma-aim-hunt",
-   "sprintAnimation": "ma-sprint-hunt",
-   "reloadAnimation": "ma-reload-hunt"
-  },
-  "model70": {
-   "group": "hunt",
-   "tpHandTransform": {
-    "translation": {
-     "x": -0.915,
-     "y": -0.284,
-     "z": -0.833
-    },
-    "rotation": {
-     "x": -138.06,
-     "y": -167.41,
-     "z": 32.9
-    },
-    "origin": {
-     "x": 0.549,
-     "y": 0.17,
-     "z": 0.5
-    },
-    "scale": 0.6
    },
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
@@ -485,9 +460,9 @@
      "z": -0.781
     },
     "rotation": {
-     "x": -138.06,
-     "y": -167.41,
-     "z": 32.9
+     "x": -138.27,
+     "y": -166.3,
+     "z": 31.83
     },
     "origin": {
      "x": 0.594,
@@ -501,8 +476,33 @@
    "sprintAnimation": "ma-sprint-hunt",
    "reloadAnimation": "ma-reload-hunt"
   },
+  "model70": {
+   "group": "m70",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.915,
+     "y": -0.284,
+     "z": -0.833
+    },
+    "rotation": {
+     "x": -136.77,
+     "y": -171.69,
+     "z": 36.33
+    },
+    "origin": {
+     "x": 0.549,
+     "y": 0.17,
+     "z": 0.5
+    },
+    "scale": 0.6
+   },
+   "holdAnimation": "ma-hold-m70",
+   "aimAnimation": "ma-aim-m70",
+   "sprintAnimation": "ma-sprint-m70",
+   "reloadAnimation": "ma-reload-m70"
+  },
   "bar": {
-   "group": "hunt",
+   "group": "bar",
    "tpHandTransform": {
     "translation": {
      "x": -1.108,
@@ -510,9 +510,9 @@
      "z": -0.909
     },
     "rotation": {
-     "x": -138.06,
-     "y": -167.41,
-     "z": 32.9
+     "x": -138.57,
+     "y": -167.59,
+     "z": 34.48
     },
     "origin": {
      "x": 0.609,
@@ -521,30 +521,30 @@
     },
     "scale": 0.55
    },
-   "holdAnimation": "ma-hold-hunt",
-   "aimAnimation": "ma-aim-hunt",
-   "sprintAnimation": "ma-sprint-hunt",
-   "reloadAnimation": "ma-reload-hunt"
+   "holdAnimation": "ma-hold-bar",
+   "aimAnimation": "ma-aim-bar",
+   "sprintAnimation": "ma-sprint-bar",
+   "reloadAnimation": "ma-reload-bar"
   },
   "thompson": {
    "group": "tommy",
    "tpHandTransform": {
     "translation": {
-     "x": -0.914,
-     "y": -0.365,
-     "z": -0.735
+     "x": -0.972,
+     "y": -0.387,
+     "z": -0.781
     },
     "rotation": {
-     "x": -141.07,
-     "y": -164.04,
-     "z": 43.46
+     "x": -140.38,
+     "y": -165.4,
+     "z": 42.77
     },
     "origin": {
      "x": 0.622,
      "y": 0.248,
      "z": 0.5
     },
-    "scale": 0.68
+    "scale": 0.64
    },
    "holdAnimation": "ma-hold-tommy",
    "aimAnimation": "ma-aim-tommy",
