@@ -1,0 +1,109 @@
+// v0.6 "1915+" gun pack: data for the 8 new guns, their ammo texts, trader stock and gun recipes (phase 2a).
+// Required by tools/datagen/gen.js (hooks marked "v06g-gunpack"), tools/datagen/gen-rusted.js and tools/datagen/gen-v06g-guide.js.
+// Source of the numbers: tools/datagen/v06g-guns-proposal.json and v06g-ammo-proposal.json (phase 1, with sources) plus the lead's
+// phase-2 decisions (docs/reports/v06g-gunpack.md): S&W barrel 152 mm, Win 21 pattern 0.65 in/yd with a 28 in barrel, Marlin 39A = 1938.
+// The action / reloadType strings (lever, break, revolver, enbloc) are the final ones; their mechanics are phase 2b, see the report.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const GP = require('./v06g-guns-proposal.json');
+const AP = require('./v06g-ammo-proposal.json');
+
+const IDS = GP.guns.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23)
+
+// per-gun overrides of the phase-1 proposal (the lead's decisions)
+const OVERRIDE = {
+  // Until phase 2b implements the break / revolver reload, the server treats them as a magazine reload (the whole gun is refilled in
+  // one action of `reload` seconds). So these two rows carry the TOTAL time of the real procedure (open, load, close) instead of the
+  // per-round time of the proposal (0.6 / 0.5 s); 2b switches them back when the stepwise reload lands.
+  win21: { reload: 2.4 },
+  sw27: { barrelMm: 152, reload: 4.2 },   // barrel 152 mm = 6 in, the common hunting length (the proposal had 5 in)
+};
+const rows = GP.guns.map((g) => ({ ...g, ...(OVERRIDE[g.id] || {}) }));
+const by = Object.fromEntries(rows.map((g) => [g.id, g]));
+
+// [id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, falloffStart, range, zoom, durability, headshot, reliability, tier]
+const GUNS = rows.map((g) => [g.id, g.name, g.cat, g.caliber, g.dmg, g.pellets, g.rpm, g.modes, g.action, g.cycle, g.mag, g.reload, g.rtype, g.hip, g.ads,
+  g.recP, g.recY, g.fall, g.range, g.zoom, g.dur, g.hs, g.reliab, g.tier]);
+
+const BARREL_MM = Object.fromEntries(rows.map((g) => [g.id, g.barrelMm]));
+const NOISE = Object.fromEntries(rows.filter((g) => g.noiseRadius).map((g) => [g.id, g.noiseRadius]));
+const SOUND_RANGE = Object.fromEntries(rows.filter((g) => g.soundRange).map((g) => [g.id, g.soundRange]));
+const PATTERN_IN_PER_YD = Object.fromEntries(rows.filter((g) => g.patternInPerYd).map((g) => [g.id, g.patternInPerYd]));
+const SLOTS = Object.fromEntries(rows.map((g) => [g.id, g.attachmentSlots]));
+const HELD = Object.fromEntries(rows.filter((g) => g.heldMoveSpeedMult).map((g) => [g.id, g.heldMoveSpeedMult]));
+const DESC = Object.fromEntries(rows.map((g) => [g.id, g.description]));
+
+// new gun category (gen.js CAT shape); the matching C# default is in Shared/FirearmProps.cs ApplyCategoryDefaults
+const CAT = { hunting: { slots: ['optic'], adsMove: 0.65, adsTime: 0.27, noise: 40, held: 1.0, fire: 'suppressed-rifle', reload: 'reload-rifle', anim: 'holdbothhandslarge' } };
+const CAT_NAME = { hunting: 'Hunting Rifle' };
+// attachments that accept the new category (gen.js ATT lists); the Model 70 and the 336 take the 8x scope
+const ATT_HUNTING = ['scope', 'reddot', 'suppressor'];
+
+// recipes (existing parts only). letters: B short barrel, L long barrel, H heavy barrel, r small receiver, R large receiver, M mechanism,
+// S stock, G grip. null = stock / grip part. Iron-tier guns also accept steel parts (partAny in gen.js); steel guns take steel parts only.
+const GUNREC = {
+  marlin39a: ['LrS,_MG', 'iron', { L: 'barrellong', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
+  // the Model 21 is a big boxlock frame: the large receiver (iron or steel) also gives the iron large receiver a use again after the AK-47 moved to steel
+  win21:     ['LLR,GMS', 'iron', { L: 'barrellong', R: 'receiverlarge', G: null, M: 'mechanism', S: null }],
+  sw27:      ['BrM,_GM', 'steel', { B: 'barrelshort', r: 'receiversmall', M: 'mechanism', G: null }],
+  model70:   ['LRS,GM_', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
+  marlin336: ['LrS,GM_', 'steel', { L: 'barrellong', r: 'receiversmall', S: null, G: null, M: 'mechanism' }],
+  thompson:  ['BrS,GMG', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, G: null, M: 'mechanism' }],
+  garand:    ['LRS,RMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
+  bar:       ['LHS,RMG,_M_', 'steel', { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+};
+
+// per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
+const SOUNDS = {
+  marlin39a: { reload: 'round-insert', cycle: 'lever-cycle' },
+  marlin336: { reload: 'round-insert', cycle: 'lever-cycle' },
+  model70: { reload: 'round-insert' },                    // cycle = bolt-cycle (gen.js: action bolt)
+  win21: { reload: 'break-open' },
+  sw27: { reload: 'revolver-open' },
+  thompson: { reload: 'thompson-magin' },
+  garand: { reload: 'enbloc-insert' },
+  bar: {},                                                // reload-lmg (category default)
+};
+
+/** gen.js hook: per-gun attributes that the shared gun loop does not know about (called with the finished firearm attribute block). */
+function patchGun(id, fa, cat) {
+  if (!by[id]) return;
+  if (SOUND_RANGE[id]) fa.soundRange = SOUND_RANGE[id];
+  if (HELD[id]) fa.heldMoveSpeedMult = HELD[id];
+  fa.attachmentSlots = SLOTS[id].slice();
+  const s = SOUNDS[id] || {};
+  if (s.reload) fa.sounds.reload = `modernarsenal:sounds/weapon/${s.reload}`;
+  if (s.cycle) fa.sounds.cycle = `modernarsenal:sounds/weapon/${s.cycle}`;
+  if (id === 'marlin39a') fa.sounds.fireSuppressed = 'modernarsenal:sounds/weapon/suppressed-pistol';   // a suppressed .22 carbine: the quiet pistol report
+}
+
+// ---------------------------------------------------------------- ammo texts (names and descriptions of the new loads)
+const AMMO_TEXT = Object.fromEntries(Object.entries(AP.loads).map(([code, e]) => [code, { name: e.name, desc: e.description }]));
+
+// ---------------------------------------------------------------- traders (patches/traders.json is rewritten by run(): hand-kept base rows stay, v0.6 gun pack rows are replaced)
+const FILE = (t) => `game:config/tradelists/trader-${t}.json`;
+const entry = (side, trader, code, stacksize, stock, price) => ({
+  op: 'add', path: `/${side}/list/-`,
+  value: { code: `modernarsenal:${code}`, type: 'item', stacksize, stock, price },
+  file: FILE(trader), side: 'Server', dependsOn: [{ modid: 'survival' }],
+});
+const TRADER_ROWS = [];
+for (const [code, e] of Object.entries(AP.loads)) if (e.trader && e.trader.sell) TRADER_ROWS.push(entry('selling', 'survivalgoods', code, e.trader.sell.stacksize, e.trader.sell.stock, e.trader.sell.price));
+TRADER_ROWS.push(
+  entry('selling', 'survivalgoods', 'gun-marlin39a', 1, { avg: 1, var: 0.5 }, { avg: 22, var: 5 }),   // next to gun-m1911 (30)
+  entry('selling', 'survivalgoods', 'gun-win21', 1, { avg: 1, var: 0.5 }, { avg: 38, var: 8 }),
+  entry('buying', 'commodities', 'casing-3006', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
+  entry('buying', 'commodities', 'casing-357', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
+);
+const TRADE_CODES = new Set(TRADER_ROWS.map((r) => r.value.code));
+const GUN_CODES = new Set(IDS.map((i) => `modernarsenal:gun-${i}`));
+
+function run(ROOT) {
+  const f = path.join(ROOT, 'patches', 'traders.json');
+  const base = JSON.parse(fs.readFileSync(f, 'utf8')).filter((r) => !TRADE_CODES.has(r.value.code));
+  fs.writeFileSync(f, JSON.stringify(base.concat(TRADER_ROWS), null, '\t') + '\n');
+  return { rows: TRADER_ROWS.length };
+}
+
+module.exports = { IDS, GUNS, BARREL_MM, NOISE, SOUND_RANGE, PATTERN_IN_PER_YD, SLOTS, HELD, DESC, CAT, CAT_NAME, ATT_HUNTING, GUNREC, SOUNDS, patchGun, AMMO_TEXT, TRADER_ROWS, GUN_CODES, run, rows, by };

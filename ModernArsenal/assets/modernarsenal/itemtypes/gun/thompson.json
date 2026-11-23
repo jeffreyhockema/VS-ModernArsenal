@@ -1,0 +1,203 @@
+{
+	"code": "gun-thompson",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 1800,
+	"shape": {
+		"base": "modernarsenal:item/gun/thompson"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "smg",
+			"caliber": "45acp",
+			"damage": 6,
+			"pellets": 1,
+			"headshotMult": 1.5,
+			"penetration": 0,
+			"rpm": 650,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "auto",
+			"cycleTime": 0,
+			"magSize": 20,
+			"reloadTime": 2.6,
+			"reloadType": "mag",
+			"hipSpread": 3.4,
+			"adsSpread": 0.95,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 1.3,
+			"recoilYaw": 0.5,
+			"falloffStart": 25,
+			"range": 55,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.35,
+			"adsTime": 0.18,
+			"adsMoveSpeedMult": 0.75,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 40,
+			"reliability": 0.95,
+			"barrelMm": 267,
+			"attachmentSlots": [
+				"optic",
+				"magazine",
+				"underbarrel"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/thompson-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-pistol",
+				"reload": "modernarsenal:sounds/weapon/thompson-magin",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "ma-hold-tommy",
+			"aimAnimation": "ma-aim-tommy",
+			"sprintAnimation": "ma-sprint-tommy",
+			"reloadAnimation": "ma-reload-tommy",
+			"viewModel": {
+				"adsX": -1.011,
+				"adsY": -0.427,
+				"adsZ": 0.709,
+				"adsRotX": 2.66,
+				"adsRotY": -2.98,
+				"adsRotZ": -2.63
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.559,
+				"y": -0.129,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.791
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.24,
+				"y": -0.454,
+				"z": 0.153
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.669
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 0.859,
+			"y": 0.272,
+			"z": 0.498
+		},
+		"scale": 1.268
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.914,
+			"y": -0.365,
+			"z": -0.735
+		},
+		"rotation": {
+			"x": -141.07,
+			"y": -164.04,
+			"z": 43.46
+		},
+		"origin": {
+			"x": 0.622,
+			"y": 0.248,
+			"z": 0.5
+		},
+		"scale": 0.68
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.859,
+			"y": 0.272,
+			"z": 0.538
+		},
+		"scale": 2.6
+	},
+	"textures": {
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/thompson/detail"
+		}
+	}
+}

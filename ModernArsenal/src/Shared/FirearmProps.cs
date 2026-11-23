@@ -287,6 +287,7 @@ namespace ModernArsenal.Shared
                 case "sniper":   p.AdsMoveSpeedMult = 0.5f;  p.AdsTime = 0.4f;  p.NoiseRadius = 72f; p.SoundRange = 128f; p.HeldMoveSpeedMult = 0.92f; break;
                 case "lmg":      p.AdsMoveSpeedMult = 0.45f; p.AdsTime = 0.45f; p.NoiseRadius = 64f; p.SoundRange = 96f; p.HeldMoveSpeedMult = 0.85f; break;
                 case "launcher": p.AdsMoveSpeedMult = 0.55f; p.AdsTime = 0.4f;  p.NoiseRadius = 64f; p.SoundRange = 96f; p.HeldMoveSpeedMult = 0.85f; break;
+                case "hunting":  p.AdsMoveSpeedMult = 0.65f; p.AdsTime = 0.27f; p.NoiseRadius = 40f; p.SoundRange = 96f; break;   // v06g-gunpack: lever and bolt hunting rifles (the Marlins, the Model 70)
             }
             // Pistols are held closer to the body; nudge the default sight pose less.
             if (p.Category == "pistol")

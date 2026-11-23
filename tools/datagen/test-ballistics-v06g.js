@@ -129,7 +129,7 @@ for (const cal of ['22lr', '3030', '3006', '357']) check(`${cal} has a standard 
 // ---------------------------------------------------------------- 4. birdshot damage model (the C# in the report), replicated 1:1
 // Shared.Ballistics.MuzzleDamageScale for a shotgun: gunPellets * E_pellet / (E_pellet_std * pellets_std); Retained = (E/E_muzzle)^0.6;
 // proposed ShotBallistics.WoundFactor = min(1, E_impact / cost) with cost = Terminal.Cost(Flesh, thickness, d_rep, penetration) * ShotFleshScale.
-const SHOT_FLESH_SCALE = 0.06, FLESH = 2200, REF_D = 0.00762;
+const SHOT_FLESH_SCALE = 0.032, FLESH = 2200, REF_D = 0.00762;
 function shellDamage({ barrel = 711, gunDmg = 3.5, gunPellets = 8, range, thickness, target }) {
   const sd = BD.derive(BD.loadOf('ammo-12ga'));                       // 00 buck: the standard load (9 pellets)
   const vStd = Math.max(sd.refVelocity * 0.6, Math.min(sd.refVelocity * 1.4, sd.refVelocity + sd.velPerMm * (barrel - sd.refBarrelMm)));
@@ -160,7 +160,8 @@ function hits(range, { patIn = 0.65, adsDeg = 0.8, w, h, n = 24, centred = false
   }
   return k;
 }
-const HARE = { w: 0.45, h: 0.25, thickness: 0.12, hp: 3 }, DEER = { w: 0.9, h: 0.7, thickness: 0.30, hp: 21 };
+// v06g-gunpack: calibrated on the REAL vanilla selection boxes: hare hitboxSize 0.75 x 0.5 (depth 0.6 x 0.75 = 0.45 m, 3 HP); deer default hitBoxSize 0.9 x 0.9 (depth 0.54 m, 21 HP)
+const HARE = { w: 0.75, h: 0.5, thickness: 0.45, hp: 3 }, DEER = { w: 0.9, h: 0.9, thickness: 0.54, hp: 21 };
 const sim = (range, T, o, N = 4000) => {
   const dm = shellDamage({ range, thickness: T.thickness }), res = { kill: 0, mean: 0, hits: 0 };
   for (let i = 0; i < N; i++) { const k = hits(range, { w: T.w, h: T.h, ...o }); const dmg = k * dm.perPellet; res.mean += dmg; res.hits += k; if (dmg >= T.hp) res.kill++; }

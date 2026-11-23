@@ -42,6 +42,10 @@ const VEL_PER_MM = { '9mm': 0.14, '45acp': 0.10, '50ae': 0.12, '556': 0.30, '762
 const REF_BARREL = { '9mm': 102, '45acp': 127, '50ae': 152, '556': 508, '762x39': 415, '762x51': 610, '12ga': 762, '50bmg': 1143 };
 const DIAM = { '9mm': 9.02, '45acp': 11.5, '50ae': 12.7, '556': 5.69, '762x39': 7.92, '762x51': 7.82, '12ga': 18.4, '50bmg': 12.98 };
 const fps = (f) => Math.round(f * 0.3048 * 10) / 10;
+// v0.6 gun pack (22lr, 3030, 3006, 357, 12ga bird): calibers, case families, barrel data and loads live in ballistics-data-v06g.js
+const V06G = require('./ballistics-data-v06g.js');
+Object.assign(CALIBERS, V06G.CALIBERS); Object.assign(VEL_PER_MM, V06G.VEL_PER_MM); Object.assign(REF_BARREL, V06G.REF_BARREL); Object.assign(DIAM, V06G.DIAM);
+const CASES = V06G.CASES;   // case families of a load (caseKey), e.g. '38spl'
 
 // type: ammo-types.js type key. comp = [lead, jacket, core] grains (estimated bullet composition, used for the reload recipe bits).
 // For shotshells comp = [shot lead, 0, 0] (the hull and wad are separate).
@@ -188,6 +192,7 @@ const LOADS = [
     source: 'M20 armour-piercing incendiary tracer (APIT), a real tracer (red): Lake City M20, 619 gr, about 2,930 fps (retail listing of the Lake City data, kirammo.com); Nammo 12.7x99 API-T datasheet: 40 g (617 gr), 903 m/s. No BC is published; DERIVED from the M33 G7 0.350 by sectional density (619 / 661 -> G7 0.328). Powder: Hodgdon 655 gr FMJ data, H50BMG 236 gr',
     bcBasis: 'derived (M33 G7 scaled by sectional density)', powderBasis: 'Hodgdon 655 gr ADI FMJ data via xxlreloading.com', verified: 'web' }),
 ];
+LOADS.push(...V06G.LOADS);
 // ---------------------------------------------------------------- derived values
 const kg = (gr) => gr * 0.00006479891;
 function derive(l) {
@@ -199,14 +204,20 @@ function derive(l) {
     tracer: !!l.tracer, tracerColor: l.tracer || '', powderGr: l.powder, source: l.source,
   };
   if (l.pellets > 1) {
+    // v0.6: a load with realPellets (birdshot) simulates `pellets` representative pellets, each standing for k real ones: k x the mass and
+    // sqrt(k) x the diameter keep the real pellet's sectional density (BC, drag) and its penetration per energy. pelletDiameterMm is the REAL pellet's.
+    const k = l.realPellets ? l.realPellets / l.pellets : 1;
     const d = l.pelletDiameterMm, volCm3 = (4 / 3) * Math.PI * Math.pow(d / 20, 3);
-    o.pelletDiameterMm = d;
+    o.pelletDiameterMm = k > 1 ? Math.round(d * Math.sqrt(k) * 100) / 100 : d;
     o.pelletGr = Math.round(l.bulletGr / l.pellets * 10) / 10;
-    const sd = (o.pelletGr / 7000) / Math.pow(d / 25.4, 2);   // sectional density, lb/in^2; BC = SD / form factor
+    const sd = ((o.pelletGr / k) / 7000) / Math.pow(d / 25.4, 2);   // sectional density, lb/in^2 (of the REAL pellet); BC = SD / form factor
+    if (k > 1) { o.repK = Math.round(k * 1000) / 1000; o.realPellets = l.realPellets; o.realPelletDiameterMm = d; }
     o.pelletBc = Math.round(sd / PELLET_FORM * 1000) / 1000;
     o.bc = o.pelletBc;
-    o.pelletCheckGr = Math.round(volCm3 * LEAD_DENSITY / 0.06479891 * 10) / 10;   // soft-lead sphere of that diameter (sanity check of pelletGr)
+    o.pelletCheckGr = Math.round(volCm3 * LEAD_DENSITY / 0.06479891 * 10) / 10;   // soft-lead sphere of that diameter (sanity check of pelletGr / k)
   }
+  if (l.rimfire) o.rimfire = true;     // v0.6: .22 LR (no case to recover or reload)
+  if (l.caseKey) o.caseKey = l.caseKey; // v0.6: the spent case is another family (.38 Special fired in the .357)
   return o;
 }
 const energyJ = (l) => 0.5 * kg(l.bulletGr) * l.v * l.v;   // all pellets together for shot
@@ -228,8 +239,8 @@ function build() {
   for (const [c, v] of Object.entries(CALIBERS)) {
     const std = LOADS.find((l) => l.cal === c && l.type === 'fmj');
     calibers[c] = {
-      caseReloadable: true, maxReloads: v.maxReloads, caseMaterial: v.caseMaterial, standardLoad: std.code, primer: v.primer, splitByTier: v.split,
-      reloadableLoads: LOADS.filter((l) => l.cal === c && !l.steelCase).map((l) => l.code),
+      caseReloadable: !v.rimfire, maxReloads: v.maxReloads, caseMaterial: v.caseMaterial, standardLoad: std.code, primer: v.primer, splitByTier: v.split,
+      reloadableLoads: v.rimfire ? [] : LOADS.filter((l) => l.cal === c && !l.steelCase).map((l) => l.code),
     };
     if (std.steelCase) calibers[c].caseReloadable = true;   // the caliber is reloadable (brass loads exist); the steel-cased loads are listed out of reloadableLoads
   }
@@ -241,5 +252,5 @@ function write() {
   fs.writeFileSync(OUT, JSON.stringify(build(), null, '\t') + '\n');
 }
 
-module.exports = { LOADS, CALIBERS, GR_PER_POWDER, BIT_GR, INGOT_GR, VERIFY_TEXT, loadOf, energyJ, derive, build, write, kg, OUT };
+module.exports = { LOADS, CALIBERS, CASES, BATCH: V06G.BATCH, GR_PER_POWDER, BIT_GR, INGOT_GR, VERIFY_TEXT, loadOf, energyJ, derive, build, write, kg, OUT };
 if (require.main === module) { write(); console.log(`ballistics-data: ${LOADS.length} loads -> ${path.relative(ROOT, OUT)}`); }

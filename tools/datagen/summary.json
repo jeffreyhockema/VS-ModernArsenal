@@ -11,7 +11,7 @@
    "pattern": "Br,MG"
   },
   "m9": {
-   "metal": "iron",
+   "metal": "steel",
    "cost": {
     "barrelshort": 1,
     "receiversmall": 1,
@@ -31,7 +31,7 @@
    "pattern": "Hr,MG"
   },
   "mp5": {
-   "metal": "iron",
+   "metal": "steel",
    "cost": {
     "barrelshort": 1,
     "receiversmall": 1,
@@ -42,7 +42,7 @@
    "pattern": "BrS,_MG"
   },
   "ump45": {
-   "metal": "iron",
+   "metal": "steel",
    "cost": {
     "barrelshort": 1,
     "receiversmall": 1,
@@ -64,7 +64,7 @@
    "pattern": "LRS,_MG"
   },
   "ak47": {
-   "metal": "iron",
+   "metal": "steel",
    "cost": {
     "barrellong": 1,
     "receiverlarge": 1,
@@ -152,6 +152,94 @@
     "grip": 1
    },
    "pattern": "T_S,RMG"
+  },
+  "marlin39a": {
+   "metal": "iron",
+   "cost": {
+    "barrellong": 1,
+    "receiversmall": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "LrS,_MG"
+  },
+  "win21": {
+   "metal": "iron",
+   "cost": {
+    "barrellong": 2,
+    "receiverlarge": 1,
+    "grip": 1,
+    "mechanism": 1,
+    "stock": 1
+   },
+   "pattern": "LLR,GMS"
+  },
+  "sw27": {
+   "metal": "steel",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "mechanism": 2,
+    "grip": 1
+   },
+   "pattern": "BrM,_GM"
+  },
+  "model70": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 1,
+    "stock": 1,
+    "grip": 1,
+    "mechanism": 1
+   },
+   "pattern": "LRS,GM_"
+  },
+  "marlin336": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiversmall": 1,
+    "stock": 1,
+    "grip": 1,
+    "mechanism": 1
+   },
+   "pattern": "LrS,GM_"
+  },
+  "thompson": {
+   "metal": "steel",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "stock": 1,
+    "grip": 2,
+    "mechanism": 1
+   },
+   "pattern": "BrS,GMG"
+  },
+  "garand": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 2,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "LRS,RMG"
+  },
+  "bar": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "barrelheavy": 1,
+    "stock": 1,
+    "receiverlarge": 1,
+    "mechanism": 2,
+    "grip": 1
+   },
+   "pattern": "LHS,RMG,_M_"
   }
  },
  "SMITHVOX": {
@@ -164,7 +252,10 @@
   "launchtube": 33
  },
  "ammo": {
+  "357": "PLM,_P_",
   "556": "MLP,_P_",
+  "3006": "MLP,_PP",
+  "3030": "MLP,PPP",
   "9mm": "MLP",
   "45acp": "PLM",
   "50ae": "MP,LP",
@@ -172,6 +263,7 @@
   "762x51": "MLP,PP_",
   "12ga": "PLP,FMF",
   "50bmg": "MML,PPP",
+  "22lr": "LMP",
   "rocket": "PIP,_S_,P_P"
  }
 }

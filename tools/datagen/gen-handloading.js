@@ -29,14 +29,15 @@ function tierLengths(m) {
   return [l1, l2, Math.max(1, m - l1 - l2)];
 }
 // cases per batch (a batch of reloads) by caliber: 30 small pistol, 20 rifle / large pistol, 10 for the shotgun and .50 BMG
-const BATCH = { '9mm': 30, '45acp': 20, '50ae': 20, '556': 20, '762x39': 20, '762x51': 20, '12ga': 10, '50bmg': 10 };
+const BATCH = Object.assign({ '9mm': 30, '45acp': 20, '50ae': 20, '556': 20, '762x39': 20, '762x51': 20, '12ga': 10, '50bmg': 10 }, BD.BATCH);   // v0.6: 3030 20, 3006 20, 357 30, 38spl 30
 // reload row 3 (the bullet row) per load type; 'J' jacket bits, 'S' steel core bits, 'Z' sulfur, 'F' wad. Unique among the loads of a caliber.
-const ROW3 = { fmj: 'J__', hp: '_J_', sub: '__J', plusp: '__J', brass: 'J__', m193: '__J', match: 'JJ_', ap: 'JS_', inc: 'JZ_' };
-const ROW3_SHELL = { fmj: 'F__', buck4: '_F_', slug: '__F', inc: 'FZ_' };
-const casingOf = (cal) => AT.CASING[cal];
+const ROW3 = { fmj: 'J__', hp: '_J_', sub: '__J', plusp: '__J', brass: 'J__', m193: '__J', match: 'JJ_', ap: 'JS_', inc: 'JZ_', tip: '_J_', '38spl': '___' };   // v0.6: tip, 38spl (plain lead: no jacket cell)
+const ROW3_SHELL = { fmj: 'F__', buck4: '_F_', slug: '__F', inc: 'FZ_', bird: 'FF_' };   // v0.6: bird (two wad cells)
+const casingOf = (key) => AT.CASING[key] || AT.CASING_BY_KEY[key];   // key = caliber, or a load's caseKey (v0.6)
 const caseCode = (cal, tier) => casingOf(cal) + TIERS[tier - 1].suffix;
-const CAL_NAME = { '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '556': '5.56x45mm', '762x39': '7.62x39mm', '762x51': '7.62x51mm', '50bmg': '.50 BMG', '12ga': '12 gauge' };
-const CASING_CALS = Object.keys(AT.CASING).filter((c) => AT.CASING[c].startsWith('casing-'));
+const CAL_NAME = { '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '556': '5.56x45mm', '762x39': '7.62x39mm', '762x51': '7.62x51mm', '50bmg': '.50 BMG', '12ga': '12 gauge', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '38spl': '.38 Special' };
+const CASE_AMMO = { '38spl': 'ammo-357-38spl' };   // v0.6: the ammo item a case family reloads into (default ammo-<key>)
+const CASING_CALS = Object.keys(AT.CASING).filter((c) => AT.CASING[c].startsWith('casing-')).concat(Object.keys(AT.CASING_BY_KEY));   // v0.6: + case families
 
 const PRIMERS = {   // item code -> display name, recipe pattern (metal bit B, priming compound C), yield
   primer: { name: 'Small Pistol Primers', short: 'small pistol', yield: 16, pattern: 'BC', bit: ['copper', 'brass'] },
@@ -67,15 +68,16 @@ const bits = (outRounds, gr) => (gr > 0 ? Math.max(1, Math.ceil(outRounds * gr /
 function reloads() {
   const res = [];
   for (const l of BD.LOADS) {
-    if (l.steelCase || !AT.CASING[l.cal]) continue;
-    const cal = l.cal, c = BD.CALIBERS[cal], batch = BATCH[cal];
+    const ck = l.caseKey || l.cal;   // v0.6: case family
+    if (l.steelCase || l.rimfire || !casingOf(ck)) continue;
+    const cal = l.cal, c = BD.CASES[ck] || BD.CALIBERS[cal], batch = BATCH[ck];
     for (const T of TIERS) {
       const out = Math.max(1, Math.floor(batch * (1 - c.split[T.tier - 1]) + 1e-9));
       const [lead, jacket, core] = l.comp;
       const shell = cal === '12ga';
       const r = {
-        key: `${l.code.replace(/^ammo-/, '')}-t${T.tier}`, load: l, cal, type: l.type, ammo: l.code, tier: T.tier,
-        casing: caseCode(cal, T.tier), cases: batch, out, split: c.split[T.tier - 1],
+        key: `${l.code.replace(/^ammo-/, '')}-t${T.tier}`, load: l, cal, ck, type: l.type, ammo: l.code, tier: T.tier,
+        casing: caseCode(ck, T.tier), cases: batch, out, split: c.split[T.tier - 1],
         primer: c.primer, powder: powderUnits(out, l.powder), powderGr: l.powder,
         leadBits: bits(out, lead), jacketBits: shell ? 0 : bits(out, jacket), coreBits: shell || !(ROW3[l.type] || '').includes('S') ? 0 : bits(out, core),   // only the AP layout has a steel cell: other loads' core bits would mislead
         sulfur: l.type === 'inc' ? Math.max(1, Math.ceil(out / 6)) : 0,
@@ -99,7 +101,7 @@ function run(ctx) {
 
   // ---------------------------------------------------------------- items
   // spent cases: one variant per caliber and wear tier (the 12 gauge hull is its own item, the rocket leaves nothing)
-  const caseStack = (cal) => (AT.CAL[cal][1] >= 64 ? 64 : 32);
+  const caseStack = (key) => ((AT.CAL[key] || AT.CAL[BD.CASES[key].parent])[1] >= 64 ? 64 : 32);   // v0.6: a case family sizes its stack like its parent caliber
   const casingAttr = {}, casingStack = {}, casingShape = {}, casingStates = [];
   for (const cal of CASING_CALS) for (const T of TIERS) {
     const st = cal + T.suffix, code = `casing-${st}`;
@@ -108,6 +110,7 @@ function run(ctx) {
     casingShape[code] = { base: `${D}:item/casing/${cal}` };
     casingAttr[code] = Object.assign({ casing: { caliber: cal, tier: T.tier, ammo: `${D}:ammo-${cal}` } },
       storage(`item/casing/${cal}`, 'Messy12', { shelf: true, groupBy: ['casing-*'] }).attributes);
+    casingAttr[code].casing.ammo = `${D}:${CASE_AMMO[cal] || 'ammo-' + cal}`;   // v0.6: .38 Special cases reload into ammo-357-38spl
   }
   w('itemtypes/handloading/casing.json', {
     code: 'casing', class: 'Item',
@@ -170,7 +173,7 @@ function run(ctx) {
     if (jackets) ings.J = q(ing('metalbit-*', { allowedVariants: ['copper', 'brass'] }), Math.max(1, Math.ceil(r.jacketBits / jackets)));
     if (r.row3.includes('S')) ings.S = q(ing('metalbit-steel'), r.coreBits);
     if (r.row3.includes('Z')) ings.Z = q(ing('powder-sulfur'), r.sulfur);
-    if (r.row3.includes('F')) ings.F = q(ing('flaxfibers'), r.wad);
+    if (r.row3.includes('F')) ings.F = q(ing('flaxfibers'), Math.max(1, Math.ceil(r.wad / r.row3.split('').filter((c) => c === 'F').length)));   // v0.6: bird has two wad cells
     if (r.row3.includes('S') && !r.coreBits) throw new Error('core row without core bits: ' + r.key);
     const output = out(r.ammo, r.out);
     output.attributes = { casetier: r.tier };
@@ -185,16 +188,16 @@ function run(ctx) {
     if (gr < 0.7 * r.powderGr || gr > 1.5 * r.powderGr) throw new Error(`reload ${r.key}: ${gr.toFixed(1)} gr per round vs the real ${r.powderGr} gr`);
   }
   for (const cal of CASING_CALS.concat(['12ga'])) {
-    const first = RELOAD.find((r) => r.cal === cal).ammo, std = RELOAD.filter((r) => r.ammo === first);
+    const first = RELOAD.find((r) => (r.ck || r.cal) === cal).ammo, std = RELOAD.filter((r) => r.ammo === first);
     const ys = std.map((r) => r.out);
     if (ys.length !== 3 || !(ys[0] >= ys[1] && ys[1] >= ys[2] && ys[0] > ys[2])) throw new Error('yield must fall with wear: ' + cal + ' ' + ys);
   }
 
   // ---------------------------------------------------------------- lang (names + descriptions)
   for (const cal of CASING_CALS) for (const T of TIERS) {
-    const m = BD.CALIBERS[cal].maxReloads;
+    const m = (BD.CASES[cal] || BD.CALIBERS[cal]).maxReloads;
     lang[`item-casing-${cal}${T.suffix}`] = `${T.word} ${CAL_NAME[cal]} Cases`;
-    lang[`itemdesc-casing-${cal}${T.suffix}`] = `${T.tier === 1 ? 'Brass from a fired round, still in good shape.' : T.tier === 2 ? 'Reloaded a few times: some of these split at the press.' : 'Nearly worn out: many split at the press and they will soon be scrap.'} A ${CAL_NAME[cal]} case lasts about ${m} reloads. Reload ${RELOAD.find((r) => r.cal === cal && r.tier === T.tier).cases} of them with primers, powder, lead and jacket metal in a reloading press.`;
+    lang[`itemdesc-casing-${cal}${T.suffix}`] = `${T.tier === 1 ? 'Brass from a fired round, still in good shape.' : T.tier === 2 ? 'Reloaded a few times: some of these split at the press.' : 'Nearly worn out: many split at the press and they will soon be scrap.'} A ${CAL_NAME[cal]} case lasts about ${m} reloads. Reload ${RELOAD.find((r) => (r.ck || r.cal) === cal && r.tier === T.tier).cases} of them with primers, powder, lead and jacket metal in a reloading press.`;
   }
   for (const T of TIERS) {
     lang[`item-hull-12ga${T.suffix}`] = `${T.word} 12 Gauge Hulls`;

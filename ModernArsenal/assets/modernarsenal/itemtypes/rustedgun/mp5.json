@@ -45,12 +45,10 @@
 		"rusted": {
 			"gun": "modernarsenal:gun-mp5",
 			"mechTiers": [
-				"iron",
 				"steel"
 			],
 			"barrel": "barrelshort",
 			"barrelTiers": [
-				"iron",
 				"steel"
 			],
 			"fat": 2,

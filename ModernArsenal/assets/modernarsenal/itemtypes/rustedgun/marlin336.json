@@ -1,0 +1,158 @@
+{
+	"code": "rustedgun-marlin336",
+	"class": "MAItemRustedGun",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/gun/marlin336"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.607,
+				"y": -0.085,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.695
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.281,
+				"y": -0.45,
+				"z": 0.191
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.588
+		},
+		"heldItemPitchFollow": 1,
+		"rusted": {
+			"gun": "modernarsenal:gun-marlin336",
+			"mechTiers": [
+				"steel"
+			],
+			"barrel": "barrellong",
+			"barrelTiers": [
+				"steel"
+			],
+			"fat": 3,
+			"seconds": 10,
+			"durMin": 0.4,
+			"durMax": 0.6
+		}
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"heldTpIdleAnimation": "ma-hold-hunt",
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 0.973,
+			"y": 0.176,
+			"z": 0.5
+		},
+		"scale": 1.138
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.818,
+			"y": -0.388,
+			"z": -0.781
+		},
+		"rotation": {
+			"x": -138.06,
+			"y": -167.41,
+			"z": 32.9
+		},
+		"origin": {
+			"x": 0.523,
+			"y": 0.248,
+			"z": 0.5
+		},
+		"scale": 0.64
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.973,
+			"y": 0.176,
+			"z": 0.551
+		},
+		"scale": 2.5
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/rust/mat/brass"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/rust/mat/copper"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/rust/marlin336/detail"
+		}
+	}
+}

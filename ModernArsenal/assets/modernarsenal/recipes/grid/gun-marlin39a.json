@@ -1,0 +1,44 @@
+{
+	"ingredientPattern": "LrS,_MG",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrellong-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-marlin39a",
+		"quantity": 1
+	}
+}

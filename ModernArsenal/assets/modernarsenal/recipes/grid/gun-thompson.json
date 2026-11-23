@@ -1,0 +1,32 @@
+{
+	"ingredientPattern": "BrS,GMG",
+	"ingredients": {
+		"B": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelshort-steel"
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-thompson",
+		"quantity": 1
+	}
+}

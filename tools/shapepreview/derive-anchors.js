@@ -110,6 +110,18 @@ const SPECS = {
   m79: { gripR: S.gripR('stock_wrist', { at: [0.6, 0.5, 0.5], x: [0.88, -0.48, 0], y: [0, 0, 1], zShift: 0.9 }), gripL: S.guardL(['barrel_forend'], 0.4, { part: 'barrel' }),
     warhead: { elems: ['warhead_case', 'warhead_case_b'], at: [0.4, 0.4, 0.5], y: [0.6, -0.79, -0.3], x: [0.2, 0.2, 0.95], palm: 1.9, pose: 'grip' }, trigger: 'trigger', selector: 'safety' },
 };
+// v06g-gunpack: the 1915+ gun pack (element names from tools/modelgen/v06g-parts.json; WR = the r870 wrist options)
+const WR = { at: [0.62, 0.45, 0.5], x: [0.82, -0.57, 0], y: [0, 0, 1], zShift: 0.9 };
+Object.assign(SPECS, {
+  marlin39a: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.45), shell: 'round_load', trigger: 'trigger' },
+  marlin336: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.45), shell: 'round_load', trigger: 'trigger' },
+  win21: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.4, { part: 'barrels' }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety' },
+  sw27: { support: 'grip_frame', trigger: 'trigger', selector: 'thumb_latch' },
+  model70: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['forend'], 0.35), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety' },
+  thompson: { gripR: S.gripR('pistol_grip'), gripL: S.vgripL(['grip_front']), magwell: ['magwell'], mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], 1, { at: [0.5, 0.9, 0.5], y: [0, 1, 0], x: [0.3, 0, -0.95] }), trigger: 'trigger', selector: 'selector_L' },
+  garand: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.5), chargeR: 'op_rod_handle', trigger: 'trigger', selector: 'safety' },
+  bar: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.45), mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger', selector: 'selector_L' },
+});
 void C;
 
 // ------------------------------------------------------------------ solve one anchor

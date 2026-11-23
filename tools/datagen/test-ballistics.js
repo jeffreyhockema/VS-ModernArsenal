@@ -35,7 +35,7 @@ check('G7 Cd(Mach 1) 0.3803', Math.abs(S.cd('G7', 1.0) - 0.3803) < 1e-9);
 for (const l of BD.LOADS) {
   const d = BD.derive(l);
   check(`${l.code} fields`, d.bulletGr > 0 && d.refVelocity > 0 && d.bc > 0 && (d.dragModel === 'G1' || d.dragModel === 'G7') && d.source.length > 10 && d.powderGr > 0);
-  if (l.pellets > 1) check(`${l.code} pellet mass vs soft-lead sphere`, near(d.pelletGr, d.pelletCheckGr, 0.05), `${d.pelletGr} vs ${d.pelletCheckGr}`);
+  if (l.pellets > 1) check(`${l.code} pellet mass vs soft-lead sphere`, near(d.pelletGr / (d.repK || 1), d.pelletCheckGr, 0.05), `${d.pelletGr / (d.repK || 1)} vs ${d.pelletCheckGr}`);   // v0.6: representative pellets (repK real pellets each)
 }
 {
   const sub = BD.loadOf('ammo-9mm-sub'), d = BD.derive(sub);

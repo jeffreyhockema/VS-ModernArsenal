@@ -48,6 +48,16 @@ const GUNS = {
   // v06-launchers: M79, a shouldered long gun with its own group (LONG tables) so the shotgun / rifle group averages stay as they are;
   // left hand under the forend, reload hand at the breech (the round goes in from behind the tipped barrel)
   m79: { group: 'gl', scale: RIF, left: [16.0, 3.75], mag: [12.0, 6.5] },
+  // v06g-gunpack: the 1915+ gun pack. New groups (not the shared rifle / smg / pistol ones) so that the poses and hand transforms of the
+  // existing guns do not move. Hand points [x, y] from the shapes (forend underside + 2 u, loading spot); first cut, phase 2b tunes them.
+  marlin39a: { group: 'hunt', scale: RIF, left: [18.5, 5.75], mag: [20.0, 5.0] },
+  marlin336: { group: 'hunt', scale: RIF, left: [19.5, 5.5], mag: [14.0, 6.0] },
+  win21: { group: 'hunt', scale: RIF, left: [19.5, 6.75], mag: [14.5, 6.5] },
+  model70: { group: 'hunt', scale: SNP, left: [22.0, 5.25], mag: [13.9, 5.5] },
+  garand: { group: 'hunt', scale: RIF, left: [21.0, 6.0], mag: [13.0, 6.5] },
+  bar: { group: 'hunt', scale: LMG, left: [24.0, 6.5], mag: [14.6, 5.0] },
+  thompson: { group: 'tommy', scale: SMG, left: [20.1, 6.0], mag: [13.35, 4.5] },
+  sw27: { group: 'revolver', scale: PS },
 };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 
@@ -85,6 +95,7 @@ const GROUPS = {
     reload: { ref: [0.16, 1.15, 0.15], yaw: 30, pitch: 30, roll: 0, poleR: [0.6, -1, -0.3], poleL: [-0.4, -1, 0], left: 'mag', add: {} },
   },
 };
+GROUPS.hunt = LONG; GROUPS.tommy = LONG; GROUPS.revolver = GROUPS.pistol;   // v06g-gunpack
 const STATES = ['aim', 'hold', 'sprint', 'reload'];
 const animCode = (state, group) => `ma-${state}-${group}`;
 
@@ -153,7 +164,7 @@ function solveGroup(group, guns) {
 // model draws the gun, but the vanilla held-item path still uses tpHandTransform in first person (rusted guns, the legacy
 // fallback). So the FP right arm is solved to put the gun exactly where the old lantern-based derivation put it in first
 // person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
-const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher' };   // v06-launchers: gl
+const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol' };   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
 const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
 function solveFp(group, Rrel) {
   const C = require('../shapepreview/derive-transforms.js').CAT[FP_CAT[group]];

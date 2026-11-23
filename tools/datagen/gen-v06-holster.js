@@ -162,7 +162,7 @@ w('config/holster.json', {
     barrel: [0, r3(Math.sin(SLING_A)), r3(-Math.cos(SLING_A))],
     up: [0, r3(Math.cos(SLING_A)), r3(Math.sin(SLING_A))],
     // per category nudges (shape units, added to pos): long launchers / rifles sit a bit lower so the muzzle clears the head
-    categoryPos: { sniper: [0.25, -1.2, 0], launcher: [0.6, -1.4, 0], lmg: [0.3, -0.8, 0], shotgun: [0, -0.6, 0] },
+    categoryPos: { sniper: [0.25, -1.2, 0], launcher: [0.6, -1.4, 0], lmg: [0.3, -0.8, 0], shotgun: [0, -0.6, 0], hunting: [0.15, -0.9, 0] },   // v06g-gunpack: hunting (Model 70 36 u, Marlins 31 to 32 u; between the shotgun and the sniper)
   },
   holster: {
     attachPoint: 'MaHolster', fallbackAttachPoint: 'Back', fallbackPos: [-2.4, -6.6, -3.9],

@@ -20,7 +20,7 @@ const TD = {
   shellcrimp: { p: 'modernarsenal:item/ammo/shellcrimp', m: 's' }, flashhole: { p: 'modernarsenal:item/grenade/hole', m: 's' },
   leathermat: { p: 'modernarsenal:item/misc/leathermat', m: 's' }, traylabel: { p: 'modernarsenal:item/ammo/traylabel', m: 's' }
 };
-for (const f of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga']) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
+for (const f of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357']) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
 // every optic's glass: only the face pointing out of the optic carries the lens texture, the other 5 faces take the housing material
 const LENS_TEX = new Set(['lens', 'lensclear', 'reddotlens', 'glass-lens', 'glass-red']);
 const LENS_OUT = [[/^lens_(front|red)(_[bc])?$|^emitter/, 'east'], [/^lens_rear(_[bc])?$/, 'west']];   // the stepped-octagon cylinder adds _b/_c slices that must follow the same rule
@@ -295,6 +295,11 @@ cluster('556', 4, 3, rifle(45, 9.5, 20, 5.7, 8, 'copper', 'orange-tip'));
 cluster('762x39', 3, 3, rifle(38.7, 11.3, 18, 7.8, 8, 'copper', 'steel-worn'));
 cluster('762x51', 3, 3, rifle(51, 11.9, 24, 7.8, 10, 'copper', 'copper'));
 cluster('50bmg', 3, 2, rifle(99, 20.4, 38, 12.9, 18, 'copper', 'orange-tip'));
+// v06g-gunpack: the 1915+ gun pack calibers (real case dimensions; .22 LR is a rimfire: no neck, the bullet sits in the case mouth)
+cluster('22lr', 5, 3, { len: 15.6, dia: 5.7, bl: 13.8, bd: 5.6, seat: 4, rim: 7.0, btex: 'lead', ntex: 'lead' });
+cluster('3030', 3, 3, { len: 51, dia: 11.9, bl: 22, bd: 7.8, neckLen: 9.5, seat: 8, rim: 12.7, btex: 'copper', ntex: 'lead' });   // flat-nose soft point: the lead nose is the tip key
+cluster('3006', 3, 3, rifle(63.3, 11.9, 27.5, 7.8, 10, 'copper', 'copper'));
+cluster('357', 4, 3, { len: 32.8, dia: 9.6, bl: 14.2, bd: 9.1, seat: 7, rim: 9.8, btex: 'copper', ntex: 'copper' });
 { // 12ga shells
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
   const cols = 3, rows = 2, pitch = 0.95, W = cols * pitch, Dp = rows * pitch;
@@ -349,6 +354,9 @@ const CASEP = {
   '9mm': { len: 19, dia: 9.9, bd: 9.0, rim: 10 }, '45acp': { len: 23, dia: 12.0, bd: 11.5, rim: 12.3 }, '50ae': { len: 32.6, dia: 14.0, bd: 12.7, rim: 14.5 },
   '556': { len: 45, dia: 9.5, bd: 5.7, neckLen: 8, rim: 9.5 }, '762x39': { len: 38.7, dia: 11.3, bd: 7.8, neckLen: 8, rim: 11.3 },
   '762x51': { len: 51, dia: 11.9, bd: 7.8, neckLen: 10, rim: 11.9 }, '50bmg': { len: 99, dia: 20.4, bd: 12.9, neckLen: 18, rim: 20.4 },
+  // v06g-gunpack (the .22 LR leaves no case)
+  '3030': { len: 51, dia: 11.9, bd: 7.8, neckLen: 9.5, rim: 12.7 }, '3006': { len: 63.3, dia: 11.9, bd: 7.8, neckLen: 10, rim: 12 },
+  '357': { len: 32.8, dia: 9.6, bd: 9.1, rim: 9.8 }, '38spl': { len: 29.3, dia: 9.6, bd: 9.1, rim: 9.8 },
 };
 for (const [cal, p] of Object.entries(CASEP)) {
   const d = mm(p.rim), L = mm(p.len);

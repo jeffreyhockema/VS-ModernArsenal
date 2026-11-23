@@ -13,7 +13,9 @@ const A = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal');
 const r3 = v => Math.round(v * 1000) / 1000;
 
 // ------------------------------------------------------------------ guns
-const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79'];   // v06-launchers: m79
+const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79',
+  // v06g-gunpack: the 1915+ gun pack (rows 16-23)
+  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar'];   // v06-launchers: m79
 // hold: player animation (driven by code, see MAItemFirearm/FirearmClient). It must persist (shape animation onAnimationEnd
 //   Repeat/Hold): e.g. "axeready" has onAnimationEnd EaseOut, so it fades out after one 2 s cycle and the gun would pulse.
 //   holdinglanternrighthand (single static keyframe, Repeat) is the only vanilla pose with the FP right hand in the lower right.
@@ -32,6 +34,7 @@ const CAT = {
   lmg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.0, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
   launcher: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.2, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
 };
+CAT.hunting = { ...CAT.rifle, sightH: 0.6 };   // v06g-gunpack: hunting rifles (marlin39a, model70, marlin336) hold like the rifle class; 'battle' (garand) falls back to rifle
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 // Third-person two-handed poses (tools/tppose/gen-tppose.js, run it first): per gun the tpHandTransform solved on the seraph
 // with the mod's own player animations (patches/player-tppose.json) and the hold / aim / sprint / reload animation codes.
@@ -157,6 +160,9 @@ const MISC = {
   'item/casing/9mm': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/45acp': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/50ae': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
   'item/casing/556': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/762x39': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/762x51': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   'item/casing/50bmg': { gui: 'iso', size: 0.16, groundBlocks: 0.3 }, 'item/casing/12ga': { gui: 'iso', size: 0.12, groundBlocks: 0.2 },
+  // v06g-gunpack: the pack's calibers (the .22 LR leaves no case)
+  'item/ammo/22lr': { gui: 'iso', size: 0.12, ground: 6 }, 'item/ammo/3030': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/3006': { gui: 'iso', size: 0.15, ground: 6 }, 'item/ammo/357': { gui: 'iso', size: 0.13, ground: 6 },
+  'item/casing/3030': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/3006': { gui: 'iso', size: 0.12, groundBlocks: 0.22 }, 'item/casing/357': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/38spl': { gui: 'iso', size: 0.09, groundBlocks: 0.16 },
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
   'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
 };

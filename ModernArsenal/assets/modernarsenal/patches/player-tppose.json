@@ -3244,6 +3244,1082 @@
  },
  {
   "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim hunt (first person)",
+   "code": "ma-aim-hunt-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 21.47,
+       "rotationY": -21.42,
+       "rotationZ": -55.03,
+       "offsetX": 0.05,
+       "offsetY": -1.14,
+       "offsetZ": -0.15
+      },
+      "LowerArmR": {
+       "rotationX": 4.97,
+       "rotationY": -24.32,
+       "rotationZ": -8.75
+      },
+      "ItemAnchor": {
+       "rotationX": -44.86,
+       "rotationY": 45.8,
+       "rotationZ": -62.18
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim hunt",
+   "code": "ma-aim-hunt",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 37.14,
+       "rotationY": 13.33,
+       "rotationZ": -40.31
+      },
+      "LowerArmR": {
+       "rotationX": -0.06,
+       "rotationY": 4.04,
+       "rotationZ": -112.69
+      },
+      "ItemAnchor": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperArmL": {
+       "rotationX": 58.3,
+       "rotationY": -11.29,
+       "rotationZ": -95.36
+      },
+      "LowerArmL": {
+       "rotationX": -0.8,
+       "rotationY": -80.67,
+       "rotationZ": 19.73
+      },
+      "Head": {
+       "rotationX": -10,
+       "rotationY": 0,
+       "rotationZ": 9
+      },
+      "Neck": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -6,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold hunt (first person)",
+   "code": "ma-hold-hunt-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 21.47,
+       "rotationY": -21.42,
+       "rotationZ": -55.03,
+       "offsetX": 0.05,
+       "offsetY": -1.14,
+       "offsetZ": -0.15
+      },
+      "LowerArmR": {
+       "rotationX": 4.97,
+       "rotationY": -24.32,
+       "rotationZ": -8.75
+      },
+      "ItemAnchor": {
+       "rotationX": -44.86,
+       "rotationY": 45.8,
+       "rotationZ": -62.18
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold hunt",
+   "code": "ma-hold-hunt",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 9.17,
+       "rotationY": 32.63,
+       "rotationZ": -15.75
+      },
+      "LowerArmR": {
+       "rotationX": 8.34,
+       "rotationY": -1.22,
+       "rotationZ": -111.55
+      },
+      "ItemAnchor": {
+       "rotationX": -17.27,
+       "rotationY": 1.43,
+       "rotationZ": 0.92
+      },
+      "UpperArmL": {
+       "rotationX": 26.84,
+       "rotationY": 5.02,
+       "rotationZ": -65.9
+      },
+      "LowerArmL": {
+       "rotationX": -0.88,
+       "rotationY": 26.36,
+       "rotationZ": -12.13
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint hunt (first person)",
+   "code": "ma-sprint-hunt-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 21.47,
+       "rotationY": -21.42,
+       "rotationZ": -55.03,
+       "offsetX": 0.05,
+       "offsetY": -1.14,
+       "offsetZ": -0.15
+      },
+      "LowerArmR": {
+       "rotationX": 4.97,
+       "rotationY": -24.32,
+       "rotationZ": -8.75
+      },
+      "ItemAnchor": {
+       "rotationX": -44.86,
+       "rotationY": 45.8,
+       "rotationZ": -62.18
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint hunt",
+   "code": "ma-sprint-hunt",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -7.31,
+       "rotationY": 56.21,
+       "rotationZ": 7.63
+      },
+      "LowerArmR": {
+       "rotationX": 28.73,
+       "rotationY": -8.74,
+       "rotationZ": -99.4
+      },
+      "ItemAnchor": {
+       "rotationX": -49.39,
+       "rotationY": 15.88,
+       "rotationZ": -18.68
+      },
+      "UpperArmL": {
+       "rotationX": 0.51,
+       "rotationY": 15.46,
+       "rotationZ": -21.3
+      },
+      "LowerArmL": {
+       "rotationX": -0.23,
+       "rotationY": 11.84,
+       "rotationZ": -30.02
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload hunt (first person)",
+   "code": "ma-reload-hunt-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 21.47,
+       "rotationY": -21.42,
+       "rotationZ": -55.03,
+       "offsetX": 0.05,
+       "offsetY": -1.14,
+       "offsetZ": -0.15
+      },
+      "LowerArmR": {
+       "rotationX": 4.97,
+       "rotationY": -24.32,
+       "rotationZ": -8.75
+      },
+      "ItemAnchor": {
+       "rotationX": -44.86,
+       "rotationY": 45.8,
+       "rotationZ": -62.18
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload hunt",
+   "code": "ma-reload-hunt",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 10.61,
+       "rotationY": 25.44,
+       "rotationZ": -27.37
+      },
+      "LowerArmR": {
+       "rotationX": -1.76,
+       "rotationY": 2.55,
+       "rotationZ": -102.9
+      },
+      "ItemAnchor": {
+       "rotationX": -7.92,
+       "rotationY": 1.62,
+       "rotationZ": -12.32
+      },
+      "UpperArmL": {
+       "rotationX": 2.68,
+       "rotationY": -10.72,
+       "rotationZ": -46.69
+      },
+      "LowerArmL": {
+       "rotationX": -0.04,
+       "rotationY": 2.82,
+       "rotationZ": -66.93
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 4,
+       "rotationZ": 12
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim tommy (first person)",
+   "code": "ma-aim-tommy-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 28.74,
+       "rotationY": -16.48,
+       "rotationZ": -52.44,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.64,
+       "rotationY": -25.39,
+       "rotationZ": -8.2
+      },
+      "ItemAnchor": {
+       "rotationX": -43.32,
+       "rotationY": 38.71,
+       "rotationZ": -56.89
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim tommy",
+   "code": "ma-aim-tommy",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 35.35,
+       "rotationY": 17.94,
+       "rotationZ": -40.9
+      },
+      "LowerArmR": {
+       "rotationX": -0.03,
+       "rotationY": 2.26,
+       "rotationZ": -101.82
+      },
+      "ItemAnchor": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperArmL": {
+       "rotationX": 24.96,
+       "rotationY": -13.22,
+       "rotationZ": -95.19
+      },
+      "LowerArmL": {
+       "rotationX": -8.04,
+       "rotationY": 109.49,
+       "rotationZ": -2.94
+      },
+      "Head": {
+       "rotationX": -10,
+       "rotationY": 0,
+       "rotationZ": 9
+      },
+      "Neck": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -6,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold tommy (first person)",
+   "code": "ma-hold-tommy-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 28.74,
+       "rotationY": -16.48,
+       "rotationZ": -52.44,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.64,
+       "rotationY": -25.39,
+       "rotationZ": -8.2
+      },
+      "ItemAnchor": {
+       "rotationX": -43.32,
+       "rotationY": 38.71,
+       "rotationZ": -56.89
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold tommy",
+   "code": "ma-hold-tommy",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.62,
+       "rotationY": 34.41,
+       "rotationZ": -14.91
+      },
+      "LowerArmR": {
+       "rotationX": 9.13,
+       "rotationY": -1.12,
+       "rotationZ": -100.17
+      },
+      "ItemAnchor": {
+       "rotationX": -15.24,
+       "rotationY": 1.8,
+       "rotationZ": 0.37
+      },
+      "UpperArmL": {
+       "rotationX": -5.05,
+       "rotationY": -17.15,
+       "rotationZ": -69.91
+      },
+      "LowerArmL": {
+       "rotationX": -6.21,
+       "rotationY": 105.36,
+       "rotationZ": -4.7
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint tommy (first person)",
+   "code": "ma-sprint-tommy-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 28.74,
+       "rotationY": -16.48,
+       "rotationZ": -52.44,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.64,
+       "rotationY": -25.39,
+       "rotationZ": -8.2
+      },
+      "ItemAnchor": {
+       "rotationX": -43.32,
+       "rotationY": 38.71,
+       "rotationZ": -56.89
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint tommy",
+   "code": "ma-sprint-tommy",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -5.92,
+       "rotationY": 54.56,
+       "rotationZ": 2.32
+      },
+      "LowerArmR": {
+       "rotationX": 33.29,
+       "rotationY": -3.08,
+       "rotationZ": -85.65
+      },
+      "ItemAnchor": {
+       "rotationX": -44.43,
+       "rotationY": 16.37,
+       "rotationZ": -18.83
+      },
+      "UpperArmL": {
+       "rotationX": 13.07,
+       "rotationY": 23.94,
+       "rotationZ": -44.74
+      },
+      "LowerArmL": {
+       "rotationX": -1.08,
+       "rotationY": 99.81,
+       "rotationZ": -9.08
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload tommy (first person)",
+   "code": "ma-reload-tommy-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 28.74,
+       "rotationY": -16.48,
+       "rotationZ": -52.44,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.64,
+       "rotationY": -25.39,
+       "rotationZ": -8.2
+      },
+      "ItemAnchor": {
+       "rotationX": -43.32,
+       "rotationY": 38.71,
+       "rotationZ": -56.89
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload tommy",
+   "code": "ma-reload-tommy",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 8.77,
+       "rotationY": 29.22,
+       "rotationZ": -29.76
+      },
+      "LowerArmR": {
+       "rotationX": -1.36,
+       "rotationY": 0.36,
+       "rotationZ": -90.65
+      },
+      "ItemAnchor": {
+       "rotationX": -7.45,
+       "rotationY": 1.44,
+       "rotationZ": -11.37
+      },
+      "UpperArmL": {
+       "rotationX": 2.85,
+       "rotationY": -9.76,
+       "rotationZ": -34.43
+      },
+      "LowerArmL": {
+       "rotationX": -0.03,
+       "rotationY": 2.07,
+       "rotationZ": -71.89
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 4,
+       "rotationZ": 12
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim revolver (first person)",
+   "code": "ma-aim-revolver-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 31.94,
+       "rotationY": -17.7,
+       "rotationZ": -56.16,
+       "offsetX": 0.05,
+       "offsetY": -1.05,
+       "offsetZ": -0.17
+      },
+      "LowerArmR": {
+       "rotationX": -0.86,
+       "rotationY": -52.82,
+       "rotationZ": -8.79
+      },
+      "ItemAnchor": {
+       "rotationX": -57.79,
+       "rotationY": 10.52,
+       "rotationZ": -15.92
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim revolver",
+   "code": "ma-aim-revolver",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 1.28,
+       "rotationY": 10.48,
+       "rotationZ": -92
+      },
+      "LowerArmR": {
+       "rotationX": 0.32,
+       "rotationY": -14.6,
+       "rotationZ": -24.42
+      },
+      "ItemAnchor": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperArmL": {
+       "rotationX": 51.22,
+       "rotationY": -12.28,
+       "rotationZ": -98.46
+      },
+      "LowerArmL": {
+       "rotationX": -0.72,
+       "rotationY": -82.26,
+       "rotationZ": 16.53
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 6
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 4
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold revolver (first person)",
+   "code": "ma-hold-revolver-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 31.94,
+       "rotationY": -17.7,
+       "rotationZ": -56.16,
+       "offsetX": 0.05,
+       "offsetY": -1.05,
+       "offsetZ": -0.17
+      },
+      "LowerArmR": {
+       "rotationX": -0.86,
+       "rotationY": -52.82,
+       "rotationZ": -8.79
+      },
+      "ItemAnchor": {
+       "rotationX": -57.79,
+       "rotationY": 10.52,
+       "rotationZ": -15.92
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold revolver",
+   "code": "ma-hold-revolver",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -2.66,
+       "rotationY": 22.07,
+       "rotationZ": -24.79
+      },
+      "LowerArmR": {
+       "rotationX": -13.45,
+       "rotationY": -6,
+       "rotationZ": -71.54
+      },
+      "ItemAnchor": {
+       "rotationX": 9.93,
+       "rotationY": 1.19,
+       "rotationZ": 22.27
+      },
+      "UpperArmL": {
+       "rotationX": 4.95,
+       "rotationY": -20.62,
+       "rotationZ": -20.32
+      },
+      "LowerArmL": {
+       "rotationX": -0.05,
+       "rotationY": 3.32,
+       "rotationZ": -63.75
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 6
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint revolver (first person)",
+   "code": "ma-sprint-revolver-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 31.94,
+       "rotationY": -17.7,
+       "rotationZ": -56.16,
+       "offsetX": 0.05,
+       "offsetY": -1.05,
+       "offsetZ": -0.17
+      },
+      "LowerArmR": {
+       "rotationX": -0.86,
+       "rotationY": -52.82,
+       "rotationZ": -8.79
+      },
+      "ItemAnchor": {
+       "rotationX": -57.79,
+       "rotationY": 10.52,
+       "rotationZ": -15.92
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint revolver",
+   "code": "ma-sprint-revolver",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -4.86,
+       "rotationY": 13.81,
+       "rotationZ": 37.48
+      },
+      "LowerArmR": {
+       "rotationX": 12.08,
+       "rotationY": -7.39,
+       "rotationZ": -141.31
+      },
+      "ItemAnchor": {
+       "rotationX": -0.77,
+       "rotationY": 2.09,
+       "rotationZ": -71.66
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload revolver (first person)",
+   "code": "ma-reload-revolver-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 31.94,
+       "rotationY": -17.7,
+       "rotationZ": -56.16,
+       "offsetX": 0.05,
+       "offsetY": -1.05,
+       "offsetZ": -0.17
+      },
+      "LowerArmR": {
+       "rotationX": -0.86,
+       "rotationY": -52.82,
+       "rotationZ": -8.79
+      },
+      "ItemAnchor": {
+       "rotationX": -57.79,
+       "rotationY": 10.52,
+       "rotationZ": -15.92
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload revolver",
+   "code": "ma-reload-revolver",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -0.37,
+       "rotationY": 27.16,
+       "rotationZ": -6.98
+      },
+      "LowerArmR": {
+       "rotationX": -23.52,
+       "rotationY": 19.39,
+       "rotationZ": -114.68
+      },
+      "ItemAnchor": {
+       "rotationX": 8.76,
+       "rotationY": -4.82,
+       "rotationZ": -6.34
+      },
+      "UpperArmL": {
+       "rotationX": 2.38,
+       "rotationY": -28.19,
+       "rotationZ": 10.48
+      },
+      "LowerArmL": {
+       "rotationX": 0.07,
+       "rotationY": -5,
+       "rotationZ": -117.77
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 12
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
   "path": "/client/animations/-",
   "value": {
    "code": "ma-aim-pistol",
@@ -5017,6 +6093,602 @@
   "value": {
    "code": "ma-reload-gl-fp",
    "animation": "ma-reload-gl-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-hunt",
+   "animation": "ma-aim-hunt",
+   "blendMode": "Add",
+   "easeInSpeed": 12,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-hunt-fp",
+   "animation": "ma-aim-hunt-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-hunt",
+   "animation": "ma-hold-hunt",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-hunt-fp",
+   "animation": "ma-hold-hunt-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-hunt",
+   "animation": "ma-sprint-hunt",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-hunt-fp",
+   "animation": "ma-sprint-hunt-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-hunt",
+   "animation": "ma-reload-hunt",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-hunt-fp",
+   "animation": "ma-reload-hunt-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-tommy",
+   "animation": "ma-aim-tommy",
+   "blendMode": "Add",
+   "easeInSpeed": 12,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-tommy-fp",
+   "animation": "ma-aim-tommy-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-tommy",
+   "animation": "ma-hold-tommy",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-tommy-fp",
+   "animation": "ma-hold-tommy-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-tommy",
+   "animation": "ma-sprint-tommy",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-tommy-fp",
+   "animation": "ma-sprint-tommy-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-tommy",
+   "animation": "ma-reload-tommy",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-tommy-fp",
+   "animation": "ma-reload-tommy-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-revolver",
+   "animation": "ma-aim-revolver",
+   "blendMode": "Add",
+   "easeInSpeed": 12,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-revolver-fp",
+   "animation": "ma-aim-revolver-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-revolver",
+   "animation": "ma-hold-revolver",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-revolver-fp",
+   "animation": "ma-hold-revolver-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-revolver",
+   "animation": "ma-sprint-revolver",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-revolver-fp",
+   "animation": "ma-sprint-revolver-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-revolver",
+   "animation": "ma-reload-revolver",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-revolver-fp",
+   "animation": "ma-reload-revolver-fp",
    "blendMode": "Add",
    "easeInSpeed": 10,
    "easeOutSpeed": 10,

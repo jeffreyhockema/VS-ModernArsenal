@@ -1,0 +1,29 @@
+{
+	"ingredientPattern": "MLP,__P,_S_",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead"
+		},
+		"M": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder",
+			"quantity": 2
+		},
+		"S": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-3006-ap",
+		"quantity": 8
+	}
+}

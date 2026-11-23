@@ -8,10 +8,13 @@ const CAL = {
   '9mm': ['9mm Parabellum Rounds', 64], '45acp': ['.45 ACP Rounds', 64], '50ae': ['.50 AE Rounds', 64],
   '556': ['5.56x45mm NATO Rounds', 64], '762x39': ['7.62x39mm Rounds', 64], '762x51': ['7.62x51mm NATO Rounds', 64],
   '12ga': ['12 Gauge Shells', 32], '50bmg': ['.50 BMG Rounds', 32], 'rocket': ['PG-7V Rocket', 4],
+  // v0.6 gun pack
+  '22lr': ['.22 LR Rounds', 100], '3030': ['.30-30 Winchester Rounds', 64], '3006': ['.30-06 Springfield Rounds', 64], '357': ['.357 Magnum Rounds', 64],
 };
 
 // DamageSource.DamageTier of the standard round (VS armour loses protection per tier above its own protectionTier; vanilla armour is 0..4)
-const BASE_TIER = { '9mm': 2, '45acp': 2, '50ae': 3, '556': 3, '762x39': 3, '762x51': 4, '12ga': 1, '50bmg': 5, 'rocket': 0 };
+const BASE_TIER = { '9mm': 2, '45acp': 2, '50ae': 3, '556': 3, '762x39': 3, '762x51': 4, '12ga': 1, '50bmg': 5, 'rocket': 0,
+  '22lr': 1, '3030': 3, '3006': 4, '357': 3 };   // v0.6
 
 // type -> stats. tierDelta is added to the caliber's base tier (tier: absolute overrides it). damageMult scales flesh damage,
 // armouredMult is the extra factor against armoured targets, penetrates:false = never goes through a second target.
@@ -28,6 +31,10 @@ const TYPES = {
   plusp: { tag: '+P', name: '+P', tierDelta: 0, damageMult: 1.15, rangeMult: 1.1 },
   buck4: { tag: '#4', name: '#4 Buck', tierDelta: 0, damageMult: 0.75, patternMult: 1.15 },
   brass: { tag: 'BRASS', name: 'Brass-cased', tierDelta: 0 },
+  // v0.6 gun pack
+  '38spl': { tag: '.38', name: '.38 Special', tierDelta: -1, damageMult: 0.8, rangeMult: 0.9 },
+  bird: { tag: 'BIRD', name: 'Birdshot', tierDelta: -1, damageMult: 0.35, patternMult: 1.0, rangeMult: 0.5, pellets: 12 },   // hitscan fallback; realistic mode: the load's 24 representative pellets
+  tip:  { tag: 'TIP', name: 'Polymer tip', tierDelta: 0, damageMult: 1.15, rangeMult: 1.2 },
   slug: { tag: 'SLUG', name: 'Slug', tier: 3, damageMult: 7, rangeMult: 2.2, spreadMult: 0.4, minDamageMult: 0.5, pellets: 1 },
 };
 // per caliber overrides of the AP tier bonus (heavy AP rounds are worth two tiers)
@@ -35,21 +42,26 @@ const AP_DELTA = { '762x51': 2 };
 const CAL_TYPES = {
   '9mm': ['ap', 'hp', 'sub'], '45acp': ['hp', 'plusp'], '50ae': ['ap', 'hp'],
   '556': ['ap', 'hp', 'inc', 'm193', 'match'], '762x39': ['ap', 'hp', 'inc', 'brass'], '762x51': ['ap', 'hp', 'inc', 'match'],
-  '12ga': ['slug', 'inc', 'buck4'], '50bmg': ['ap', 'inc'], 'rocket': [],
+  '12ga': ['slug', 'inc', 'buck4', 'bird'], '50bmg': ['ap', 'inc'], 'rocket': [],
+  '22lr': ['hp', 'sub'], '3030': ['tip'], '3006': ['ap', 'hp'], '357': ['hp', '38spl'],   // v0.6
 };
 // spent case each caliber leaves behind (handloading, tools/datagen/gen-handloading.js; read by the server's casing recovery from
 // attributes.ammo.casing). Every type of a caliber shares the case of its standard round; the rocket leaves none.
 const CASING = { '9mm': 'casing-9mm', '45acp': 'casing-45acp', '50ae': 'casing-50ae', '556': 'casing-556', '762x39': 'casing-762x39',
-  '762x51': 'casing-762x51', '50bmg': 'casing-50bmg', '12ga': 'hull-12ga' };
+  '762x51': 'casing-762x51', '50bmg': 'casing-50bmg', '12ga': 'hull-12ga',
+  '3030': 'casing-3030', '3006': 'casing-3006', '357': 'casing-357' };   // v0.6; the .22 LR (rimfire) has none
+const CASING_BY_KEY = { '38spl': 'casing-38spl' };   // v0.6: loads with a caseKey (the .38 Special fired in the .357)
 // the 12 gauge standard round is buckshot
-const FMJ_TAG = { '12ga': 'BUCK' };
+const FMJ_TAG = { '12ga': 'BUCK', '22lr': 'LRN', '3030': 'SP', '357': 'JSP' };
 
 // texture key of the bullet tip / hull that the special types recolour (the other keys are left alone)
 // 9mm, 7.62x51 and .50 AE use the "jacket" texture for the whole bullet, the others have a dedicated tip texture
-const TIP_KEY = { '9mm': 'jacket', '762x51': 'jacket', '50ae': 'jacket', '556': 'orange-tip', '762x39': 'steel-worn', '50bmg': 'orange-tip', '45acp': 'leadj' };
+const TIP_KEY = { '9mm': 'jacket', '762x51': 'jacket', '50ae': 'jacket', '556': 'orange-tip', '762x39': 'steel-worn', '50bmg': 'orange-tip', '45acp': 'leadj',
+  '22lr': 'leadj', '3030': 'leadj', '3006': 'jacket', '357': 'jacket' };   // v0.6
 const TEX = {   // type -> { key kind -> generated texture (tools/texgen/ammo-types.js) }
   sub: { tip: 'tip-sub' }, m193: { tip: 'tip-m193' }, match: { tip: 'tip-match' }, plusp: { tip: 'tip-plusp' }, brass: { tip: 'tip-brass' }, buck4: { hull: 'shell-buck4' },
   ap: { tip: 'tip-ap' }, hp: { tip: 'tip-hp' }, inc: { tip: 'tip-inc', hull: 'shell-inc' }, slug: { hull: 'shell-slug' },
+  tip: { tip: 'tip-ftx' }, '38spl': { tip: 'tip-lead' }, bird: { hull: 'shell-bird' },   // v0.6 (textures: tools/texgen/ammo-types.js JOBS)
 };
 
 const codeOf = (cal, type) => (type === 'fmj' ? `ammo-${cal}` : `ammo-${cal}-${type}`);
@@ -67,9 +79,11 @@ function allItems() {
         const ld = BD.loadOf(codeOf(cal, type));
         if (!ld) throw new Error('no ballistics data for ' + codeOf(cal, type));
         // steel-cased, Berdan-primed military loads leave scrap: no spent case to recover or reload
-        if (CASING[cal] && !ld.steelCase) props.casing = 'modernarsenal:' + CASING[cal];
+        const caseCode = ld.caseKey ? CASING_BY_KEY[ld.caseKey] : CASING[cal];
+        if (caseCode && !ld.steelCase && !ld.rimfire) props.casing = 'modernarsenal:' + caseCode;
         else if (ld.steelCase) props.steelCase = true;
-        props.reloads = BD.CALIBERS[cal].maxReloads;
+        else if (ld.rimfire) props.rimfire = true;   // v0.6: .22 LR leaves nothing to recover
+        props.reloads = (ld.caseKey ? BD.CASES[ld.caseKey] : BD.CALIBERS[cal]).maxReloads;
         props.load = ld.name; props.v0 = Math.round(ld.v); props.energyJ = Math.round(BD.energyJ(ld));
         for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'patternMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary']) if (t[k] !== undefined) props[k] = t[k];
       }
@@ -89,4 +103,4 @@ function texOverrides(cal, type) {
   return o;
 }
 
-module.exports = { CASING, CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };
+module.exports = { CASING, CASING_BY_KEY, CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };

@@ -29,7 +29,8 @@
 				"smg",
 				"rifle",
 				"battle",
-				"sniper"
+				"sniper",
+				"hunting"
 			],
 			"scopeOverlay": false,
 			"hipSpreadMult": 1,

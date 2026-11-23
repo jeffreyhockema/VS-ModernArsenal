@@ -31,6 +31,7 @@ namespace ModernArsenal.Audio
         public static GunSoundClass ClassOf(string category, string caliber, bool hasProjectile)
         {
             if (hasProjectile || string.Equals(caliber, "50bmg", StringComparison.OrdinalIgnoreCase)) return GunSoundClass.Heavy;
+            if (string.Equals(caliber, "22lr", StringComparison.OrdinalIgnoreCase)) return GunSoundClass.Pistol;   // v06g-gunpack: a .22 LR carbine is a dull pop from afar
             switch (category)
             {
                 case "pistol":
@@ -50,6 +51,7 @@ namespace ModernArsenal.Audio
             // v06-integration: the 40 mm launchers (M79, M203) are low-pressure "thoomp" guns, quieter than a rifle (their fire sound is levelled below the rifle class too)
             if (string.Equals(caliber, "40mm", StringComparison.OrdinalIgnoreCase)) return 0.5f;
             if (hasProjectile || string.Equals(caliber, "50bmg", StringComparison.OrdinalIgnoreCase)) return 1f;
+            if (string.Equals(caliber, "22lr", StringComparison.OrdinalIgnoreCase)) return 0.3f;   // v06g-gunpack: rimfire, about 140 dB (the pistol is .35)
             switch (category)
             {
                 case "pistol": return 0.35f;

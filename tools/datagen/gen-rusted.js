@@ -29,16 +29,20 @@ const BY_CAT = {
   sniper: { seconds: 12, fat: 4 },
   lmg: { seconds: 12, fat: 4 },
   launcher: { seconds: 12, fat: 4 },
+  hunting: { seconds: 10, fat: 3 },   // v06g-gunpack
 };
 const DUR_MIN = 0.4, DUR_MAX = 0.6;
 // loot: relative weight of each gun inside the "gun" roll (pistols and shotguns common, rifles rarer, Barrett/M249/RPG-7 very rare)
 const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, ump45: 7, ak47: 8, m4a1: 4, scarh: 2.5, m40a3: 2.5, m249: 0.8, barrett: 0.5, rpg7: 0.5,
-  m79: 0.6 };   // v06-launchers: M79 very rare
+  m79: 0.6,   // v06-launchers: M79 very rare
+  // v06g-gunpack: farm and hunting guns are common finds, the war guns rare (the Thompson and Garand like the SCAR, the BAR like the M249)
+  marlin39a: 12, win21: 6, sw27: 5, marlin336: 5, model70: 3, thompson: 2.5, garand: 2.5, bar: 0.8 };
 // loot-vessel rolls: chance = probability per broken vessel of that type (multiplied by RustedGunLootMult)
-const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2] };
+const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2],
+  '22lr': [14, 8, 20], '3030': [6, 2, 5], '3006': [6, 2, 5], '357': [8, 3, 8] };   // v06g-gunpack (.22 LR is rimfire: no spent brass, see BRASS_LOOT)
 // handloading (v0.4): a handful of spent cases to reload (same weights as the rounds; the hull is the 12 gauge's)
 const casingCode = (c) => require('./ammo-types.js').CASING[c];
-const BRASS_LOOT = Object.fromEntries(Object.entries(AMMO_LOOT).map(([c, [wt]]) => [c, [wt, 4, 12]]));
+const BRASS_LOOT = Object.fromEntries(Object.entries(AMMO_LOOT).filter(([c]) => casingCode(c)).map(([c, [wt]]) => [c, [wt, 4, 12]]));   // v06g-gunpack: only calibers that leave a case
 const VESSELS = {
   tool: { gun: 0.045, ammo: 0.07, parts: 0.05, brass: 0.06 },
   ore: { ammo: 0.02, parts: 0.04, brass: 0.03 },
@@ -172,7 +176,7 @@ const HB = [
   '<strong>Rusted guns</strong><br><i>Relics of the old world.</i><br><br>',
   'Before the Rust storms, people stocked the ruins with firearms. Some of them are still there: smash the clay loot vessels in ruins and dungeons and, now and then, a <strong>rusted gun</strong> falls out. Pistols and shotguns are the most common, rifles are rarer, and the Barrett, the M249 and the RPG-7 are almost never found. Vessels also hold a few rounds of old ammunition and <strong>rusted parts</strong> (firing mechanisms and barrels).<br><br>',
   'A rusted gun cannot be fired and its tooltip lists what it needs. You can only restore it at a <strong>Gunsmith Bench</strong>.<br><br>',
-  '<strong>Restoring a gun</strong><br>1. Put the rusted gun in the bench\'s firearm slot: the restore panel appears.<br>2. Fill the three part slots: a <strong>firing mechanism</strong>, a <strong>barrel</strong> of the right type, and <strong>fat</strong> (1 to 4, bigger guns need more). Iron-tier guns (M1911, M9, MP5, UMP45, Remington 870, AK-47) take iron or steel parts, steel-tier guns need steel parts. A rusted part from the ruins counts as an iron part, but never for a steel-tier gun or a launch tube.<br>3. Put a <strong>Gun Repair Kit</strong> in the kit slot. Restoration uses up the whole kit, whatever is left of it.<br>4. Press <strong>Restore</strong>. The bench works for 6 to 12 seconds (longer for heavier guns); the slots are locked meanwhile, and nothing is used up unless the gun comes out.<br><br>',
+  '<strong>Restoring a gun</strong><br>1. Put the rusted gun in the bench\'s firearm slot: the restore panel appears.<br>2. Fill the three part slots: a <strong>firing mechanism</strong>, a <strong>barrel</strong> of the right type, and <strong>fat</strong> (1 to 4, bigger guns need more). Iron-tier guns (M1911A1, Remington 870, Winchester Model 21, Marlin 39A) take iron or steel parts, steel-tier guns (all the others, including the M9, MP5, UMP45 and AK-47) need steel parts. A rusted part from the ruins counts as an iron part, but never for a steel-tier gun or a launch tube.<br>3. Put a <strong>Gun Repair Kit</strong> in the kit slot. Restoration uses up the whole kit, whatever is left of it.<br>4. Press <strong>Restore</strong>. The bench works for 6 to 12 seconds (longer for heavier guns); the slots are locked meanwhile, and nothing is used up unless the gun comes out.<br><br>',
   'The result is the real gun at 40 to 60 percent durability, still <strong>worn</strong>: it jams noticeably more often until you repair it fully once with a Gun Repair Kit at the bench. Then it is a normal gun.<br><br>',
   '<strong>Server settings</strong><br>RustedGunLoot (true/false) turns the ruin loot on or off and RustedGunLootMult scales how often it appears (0 = never, 2 = twice as often) in ModConfig/modernarsenal.json.',
 ].join('');

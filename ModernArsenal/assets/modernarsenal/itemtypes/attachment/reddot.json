@@ -29,7 +29,8 @@
 				"rifle",
 				"battle",
 				"lmg",
-				"shotgun"
+				"shotgun",
+				"hunting"
 			],
 			"scopeOverlay": false,
 			"hipSpreadMult": 1,

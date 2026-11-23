@@ -375,6 +375,206 @@
    "aimAnimation": "ma-aim-gl",
    "sprintAnimation": "ma-sprint-gl",
    "reloadAnimation": "ma-reload-gl"
+  },
+  "marlin39a": {
+   "group": "hunt",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.854,
+     "y": -0.397,
+     "z": -0.781
+    },
+    "rotation": {
+     "x": -138.06,
+     "y": -167.41,
+     "z": 32.9
+    },
+    "origin": {
+     "x": 0.547,
+     "y": 0.254,
+     "z": 0.5
+    },
+    "scale": 0.64
+   },
+   "holdAnimation": "ma-hold-hunt",
+   "aimAnimation": "ma-aim-hunt",
+   "sprintAnimation": "ma-sprint-hunt",
+   "reloadAnimation": "ma-reload-hunt"
+  },
+  "marlin336": {
+   "group": "hunt",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.818,
+     "y": -0.388,
+     "z": -0.781
+    },
+    "rotation": {
+     "x": -138.06,
+     "y": -167.41,
+     "z": 32.9
+    },
+    "origin": {
+     "x": 0.523,
+     "y": 0.248,
+     "z": 0.5
+    },
+    "scale": 0.64
+   },
+   "holdAnimation": "ma-hold-hunt",
+   "aimAnimation": "ma-aim-hunt",
+   "sprintAnimation": "ma-sprint-hunt",
+   "reloadAnimation": "ma-reload-hunt"
+  },
+  "win21": {
+   "group": "hunt",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.928,
+     "y": -0.493,
+     "z": -0.781
+    },
+    "rotation": {
+     "x": -138.06,
+     "y": -167.41,
+     "z": 32.9
+    },
+    "origin": {
+     "x": 0.594,
+     "y": 0.316,
+     "z": 0.5
+    },
+    "scale": 0.64
+   },
+   "holdAnimation": "ma-hold-hunt",
+   "aimAnimation": "ma-aim-hunt",
+   "sprintAnimation": "ma-sprint-hunt",
+   "reloadAnimation": "ma-reload-hunt"
+  },
+  "model70": {
+   "group": "hunt",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.915,
+     "y": -0.284,
+     "z": -0.833
+    },
+    "rotation": {
+     "x": -138.06,
+     "y": -167.41,
+     "z": 32.9
+    },
+    "origin": {
+     "x": 0.549,
+     "y": 0.17,
+     "z": 0.5
+    },
+    "scale": 0.6
+   },
+   "holdAnimation": "ma-hold-hunt",
+   "aimAnimation": "ma-aim-hunt",
+   "sprintAnimation": "ma-sprint-hunt",
+   "reloadAnimation": "ma-reload-hunt"
+  },
+  "garand": {
+   "group": "hunt",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.928,
+     "y": -0.428,
+     "z": -0.781
+    },
+    "rotation": {
+     "x": -138.06,
+     "y": -167.41,
+     "z": 32.9
+    },
+    "origin": {
+     "x": 0.594,
+     "y": 0.274,
+     "z": 0.5
+    },
+    "scale": 0.64
+   },
+   "holdAnimation": "ma-hold-hunt",
+   "aimAnimation": "ma-aim-hunt",
+   "sprintAnimation": "ma-sprint-hunt",
+   "reloadAnimation": "ma-reload-hunt"
+  },
+  "bar": {
+   "group": "hunt",
+   "tpHandTransform": {
+    "translation": {
+     "x": -1.108,
+     "y": -0.584,
+     "z": -0.909
+    },
+    "rotation": {
+     "x": -138.06,
+     "y": -167.41,
+     "z": 32.9
+    },
+    "origin": {
+     "x": 0.609,
+     "y": 0.321,
+     "z": 0.5
+    },
+    "scale": 0.55
+   },
+   "holdAnimation": "ma-hold-hunt",
+   "aimAnimation": "ma-aim-hunt",
+   "sprintAnimation": "ma-sprint-hunt",
+   "reloadAnimation": "ma-reload-hunt"
+  },
+  "thompson": {
+   "group": "tommy",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.914,
+     "y": -0.365,
+     "z": -0.735
+    },
+    "rotation": {
+     "x": -141.07,
+     "y": -164.04,
+     "z": 43.46
+    },
+    "origin": {
+     "x": 0.622,
+     "y": 0.248,
+     "z": 0.5
+    },
+    "scale": 0.68
+   },
+   "holdAnimation": "ma-hold-tommy",
+   "aimAnimation": "ma-aim-tommy",
+   "sprintAnimation": "ma-sprint-tommy",
+   "reloadAnimation": "ma-reload-tommy"
+  },
+  "sw27": {
+   "group": "revolver",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.126,
+     "y": -0.16,
+     "z": -0.568
+    },
+    "rotation": {
+     "x": -167.34,
+     "y": 170.43,
+     "z": 70.84
+    },
+    "origin": {
+     "x": 0.11,
+     "y": 0.141,
+     "z": 0.5
+    },
+    "scale": 0.88
+   },
+   "holdAnimation": "ma-hold-revolver",
+   "aimAnimation": "ma-aim-revolver",
+   "sprintAnimation": "ma-sprint-revolver",
+   "reloadAnimation": "ma-reload-revolver"
   }
  }
 }

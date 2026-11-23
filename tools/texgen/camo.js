@@ -137,6 +137,7 @@ function recolor(finish, matAvg, x, y, r, g, b, mat, px = x, py = y) {
 
 // ---------------------------------------------------------------- run
 const regions = extract();
+const SKIP_CAMO = new Set(['marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar']);   // v06g-gunpack
 fs.mkdirSync(OUT, { recursive: true });
 let tiles = 0, atlases = 0;
 const sheetTiles = [];
@@ -155,6 +156,7 @@ for (const F of FINISHES) {
     if (mat === 'polymer-black') sheetTiles.push({ id: F.id, px: out, w: src.w });
   }
   for (const [gun, regs] of Object.entries(regions)) {
+    if (SKIP_CAMO.has(gun)) continue;   // v06g-gunpack: no camo finishes for the 1915+ pack (regions are only extracted for rust.js)
     const atlas = decodePng(fs.readFileSync(path.join(AS, 'textures', 'item', 'gun', gun, 'detail.png')));
     const shape = JSON.parse(fs.readFileSync(path.join(AS, 'shapes', 'item', 'gun', gun + '.json'), 'utf8'));
     const uvSize = (shape.textureSizes && shape.textureSizes.detail ? shape.textureSizes.detail[0] : shape.textureWidth) || 64;

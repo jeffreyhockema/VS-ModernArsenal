@@ -26,7 +26,8 @@
 			"slot": "optic",
 			"compatible": [
 				"rifle",
-				"battle"
+				"battle",
+				"hunting"
 			],
 			"scopeOverlay": true,
 			"hipSpreadMult": 1,
