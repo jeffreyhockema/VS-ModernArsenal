@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "MLP,PPP",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead"
+		},
+		"M": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-3030",
+		"quantity": 16
+	}
+}

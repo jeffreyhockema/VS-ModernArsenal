@@ -1,0 +1,161 @@
+{
+	"code": "rustedgun-model70",
+	"class": "MAItemRustedGun",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/gun/model70"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.654,
+				"y": -0.107,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.601
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.321,
+				"y": -0.431,
+				"z": 0.172
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.508
+		},
+		"heldItemPitchFollow": 1,
+		"rusted": {
+			"gun": "modernarsenal:gun-model70",
+			"mechTiers": [
+				"steel"
+			],
+			"barrel": "barrellong",
+			"barrelTiers": [
+				"steel"
+			],
+			"fat": 3,
+			"seconds": 10,
+			"durMin": 0.4,
+			"durMax": 0.6
+		}
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"heldTpIdleAnimation": "ma-hold-m70",
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 1.129,
+			"y": 0.162,
+			"z": 0.539
+		},
+		"scale": 0.987
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.915,
+			"y": -0.284,
+			"z": -0.833
+		},
+		"rotation": {
+			"x": -136.77,
+			"y": -171.69,
+			"z": 36.33
+		},
+		"origin": {
+			"x": 0.549,
+			"y": 0.17,
+			"z": 0.5
+		},
+		"scale": 0.6
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.129,
+			"y": 0.162,
+			"z": 0.628
+		},
+		"scale": 2.5
+	},
+	"textures": {
+		"steel": {
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
+		},
+		"check": {
+			"base": "modernarsenal:item/gun/rust/mat/wood-checkered"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+		},
+		"parkd": {
+			"base": "modernarsenal:item/gun/rust/mat/parkerized-dark"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/rust/mat/brass"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/rust/mat/copper"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/rust/model70/detail"
+		}
+	}
+}

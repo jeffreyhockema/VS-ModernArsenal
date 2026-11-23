@@ -45,12 +45,10 @@
 		"rusted": {
 			"gun": "modernarsenal:gun-ak47",
 			"mechTiers": [
-				"iron",
 				"steel"
 			],
 			"barrel": "barrellong",
 			"barrelTiers": [
-				"iron",
 				"steel"
 			],
 			"fat": 3,

@@ -1,0 +1,213 @@
+{
+	"code": "gun-model70",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 1800,
+	"shape": {
+		"base": "modernarsenal:item/gun/model70"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "hunting",
+			"caliber": "3006",
+			"damage": 17,
+			"pellets": 1,
+			"headshotMult": 2.4,
+			"penetration": 0,
+			"rpm": 45,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "bolt",
+			"cycleTime": 1.1,
+			"magSize": 5,
+			"reloadTime": 0.75,
+			"reloadType": "single",
+			"hipSpread": 5,
+			"adsSpread": 0.2,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 4.2,
+			"recoilYaw": 0.7,
+			"falloffStart": 90,
+			"range": 190,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.35,
+			"adsTime": 0.27,
+			"adsMoveSpeedMult": 0.65,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 52,
+			"reliability": 1,
+			"barrelMm": 610,
+			"attachmentSlots": [
+				"optic",
+				"muzzle"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/model70-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-rifle",
+				"reload": "modernarsenal:sounds/weapon/round-insert",
+				"cycle": "modernarsenal:sounds/weapon/bolt-cycle",
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "ma-hold-m70",
+			"aimAnimation": "ma-aim-m70",
+			"sprintAnimation": "ma-sprint-m70",
+			"reloadAnimation": "ma-reload-m70",
+			"viewModel": {
+				"adsX": -1.362,
+				"adsY": -0.596,
+				"adsZ": 0.877,
+				"adsRotX": 2.21,
+				"adsRotY": -3.26,
+				"adsRotZ": -2.21
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.654,
+				"y": -0.107,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.601
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.321,
+				"y": -0.431,
+				"z": 0.172
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.508
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 1.129,
+			"y": 0.162,
+			"z": 0.539
+		},
+		"scale": 0.987
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.915,
+			"y": -0.284,
+			"z": -0.833
+		},
+		"rotation": {
+			"x": -136.77,
+			"y": -171.69,
+			"z": 36.33
+		},
+		"origin": {
+			"x": 0.549,
+			"y": 0.17,
+			"z": 0.5
+		},
+		"scale": 0.6
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.129,
+			"y": 0.162,
+			"z": 0.628
+		},
+		"scale": 2.5
+	},
+	"textures": {
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"check": {
+			"base": "modernarsenal:item/gun/mat/wood-checkered"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"parkd": {
+			"base": "modernarsenal:item/gun/mat/parkerized-dark"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/mat/copper"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/model70/detail"
+		}
+	}
+}

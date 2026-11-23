@@ -1,0 +1,28 @@
+{
+	"ingredientPattern": "BrM,_GM",
+	"ingredients": {
+		"B": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelshort-steel"
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-steel"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-sw27",
+		"quantity": 1
+	}
+}

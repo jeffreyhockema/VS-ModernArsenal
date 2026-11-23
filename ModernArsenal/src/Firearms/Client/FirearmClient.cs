@@ -221,6 +221,7 @@ namespace ModernArsenal.Firearms.Client
             Step("stats", RemoveHeldStat);
             Step("holdanim", StopHoldAnimation);
             Step("gl", ResetGl);   // v06-launchers
+            Step("mech", MechReset);   // v06g-mech
         }
 
         /// <summary>Hotkey handlers run from the input event: never throw, and pass the key through when something went wrong.</summary>
@@ -268,6 +269,7 @@ namespace ModernArsenal.Firearms.Client
             if (now - statsMs > 250) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
             UpdateGl(now);   // v06-launchers: M203 fitted (GL mode, sway)
             ExpireMirroredTimers(now);
+            UpdateMech(now);   // v06g-mech: staged reload stages, en-bloc hold (FirearmClient.Actions.cs)
 
             EntityPlayer ent = plr.Entity;
             bool inWorld = capi.Input.MouseGrabbed && !capi.IsGamePaused && ent.Alive
@@ -313,7 +315,7 @@ namespace ModernArsenal.Firearms.Client
             rmbPrev = rmb;
             if (ccfg.AdsToggle) { if (rmbEdge) adsToggled = !adsToggled; } else adsToggled = false;
             bool aimInput = ccfg.AdsToggle ? adsToggled : rmb;
-            bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming && !BayonetBlocksAds(now) && !glReloading;   // v06-bayonet: a thrust drops the sights; v06-launchers: not while loading the M203
+            bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming && !BayonetBlocksAds(now) && !glReloading && !MechBlocksAds;   // v06g-mech: not with the action open   // v06-bayonet: a thrust drops the sights; v06-launchers: not while loading the M203
             if (ccfg.AdsToggle && (sprinting || (reloading && !reloadSingle) || unjamming || !inWorld)) adsToggled = false;
             if (Ads.Update(dt, adsWanted, zoom, stats.AdsTime, props.AdsMoveSpeedMult))
             {
@@ -472,6 +474,7 @@ namespace ModernArsenal.Firearms.Client
             reloading = unjamming = false;
             localJamUntil = 0;
             ResetGl();   // v06-launchers
+            MechReset();   // v06g-mech
             // Can't fire instantly after drawing the gun (also stops slot-scroll spam).
             nextShotMs = capi.ElapsedMilliseconds + 180;
             float drawSec = Holster.HolsterHooks.TakeClientDraw(stack, capi.ElapsedMilliseconds);   // v06-holster: drawn from the sling / holster
@@ -498,6 +501,7 @@ namespace ModernArsenal.Firearms.Client
             adsToggled = false;
             burstLeft = 0;
             ResetGl();   // v06-launchers
+            MechReset();   // v06g-mech
             RemoveHeldStat();
             props = null;
             stats = null;
@@ -589,6 +593,7 @@ namespace ModernArsenal.Firearms.Client
             }
 
             int ammo = PredictedAmmo(now);
+            if (reloading && MechTriggerDuringReload(pressEdge)) return;   // v06g-mech: a staged reload closes first (no shot)
             if (reloading)
             {
                 // Shell-by-shell reloads can be interrupted by firing; magazine reloads can't.
@@ -762,13 +767,14 @@ namespace ModernArsenal.Firearms.Client
                     Vec3d eye2 = e2.Pos.XYZ.Add(e2.LocalEyePos);
                     bool fp2 = capi.World.Player.CameraMode == EnumCameraMode.FirstPerson;
                     Fx.Casing(GunPointWorld(m, eye2, e2.Pos.Pitch, e2.Pos.Yaw, m.Eject, fp2), e2.Pos.Yaw, p);
-                }), (int)((props.IsBolt ? props.CycleTime * GunTiming.BoltCasingAt : CycleSoundDelay) * 1000));
+                }), (int)(MechCasingDelay() * 1000));   // v06g-mech: bolt back / lever down / pump
             }
-            else
+            else if (!GunActions.KeepsSpent(props))   // v06g-mech: a break-open / revolver keeps its cases until the reload
             {
                 Vec3d ejectAt = !fp && Tripod.TripodHooks.TryGunPoint(ent, m.Eject, out Vec3d te) ? te : GunPointWorld(m, eye, pitch, yaw, m.Eject, fp);   // v06-tripod
                 Fx.Casing(ejectAt, yaw, props);
             }
+            MechAfterShot(now);   // v06g-mech: revolver hammer / cylinder, en-bloc ping
 
             // ---------------- feel
             float adsRecoil = (Ads.T > 0.5f ? 0.8f : 1f) * Tripod.TripodHooks.RecoilMult(ent);   // v06-tripod: the tripod and T&E take the recoil
@@ -837,6 +843,7 @@ namespace ModernArsenal.Firearms.Client
                 else DryClick(now);
                 return true;
             }
+            if (MechReloadKey(now)) return true;   // v06g-mech: en-bloc with rounds left (tap = hint, hold = eject the partial clip)
             TryStartReload(now);
             return true;
         }
@@ -875,6 +882,7 @@ namespace ModernArsenal.Firearms.Client
         {
             GoreClientHooks.WipeGun();   // blood flecks on the gun are wiped when the reload starts
             reloadFromEmpty = empty;
+            if (reloadSingle && MechStartVisuals(empty)) return;   // v06g-mech: staged reload (open first)
             if (reloadSingle) VmAnim.BeginShells(empty, shellSeconds, props.Sounds.Reload);
             else VmAnim.StartReload(empty, seconds, props.Sounds.Reload);
         }
@@ -895,6 +903,7 @@ namespace ModernArsenal.Firearms.Client
                 if (now > reloadTimeoutMs)
                 {
                     reloading = false;
+                    MechReloadEnded(true);   // v06g-mech
                     if (reloadSingle) VmAnim.EndShells(false, null); else VmAnim.StopClip();
                 }
             }
@@ -981,6 +990,7 @@ namespace ModernArsenal.Firearms.Client
                     reloadNextMs = now + (long)(p.Duration * 1000);
                     if (reloadStartMs <= 0 || reloadNextMs <= reloadStartMs) reloadStartMs = now;
                     reloadTimeoutMs = reloadNextMs + 2000;
+                    MechFixTimers(now);   // v06g-mech: a staged reload keeps its stage timers
                     break;
                 case GunEvent.ShellLoaded:
                 {
@@ -991,15 +1001,19 @@ namespace ModernArsenal.Firearms.Client
                     // The insert sound comes from the shell-insert clip (or its legacy fallback), timed with the dip.
                     // The event usually arrives just before the stack sync that carries the new count: use the count it carries.
                     int loadedNow = p.Ammo >= 0 ? p.Ammo : GunStackUtil.GetAmmo(stack) + 1;
-                    if (loadedNow < stats.MagSize) VmAnim.NextShell(shellSeconds, props.Sounds.Reload);
+                    if (loadedNow < stats.MagSize && !MechNextShell()) VmAnim.NextShell(shellSeconds, props.Sounds.Reload);   // v06g-mech: staged reloads choose their own insert clip
                     break;
                 }
                 case GunEvent.ReloadDone:
                     SetAmmoHint(p.Ammo, now);
                     // An empty pump gun racks after the last shell (same duration the server blocks firing for).
-                    if (reloadSingle && reloadFromEmpty && props.IsPump && p.Ammo != 0) cycleUntilMs = Math.Max(cycleUntilMs, now + GunTiming.PumpRackMs);
+                    if (reloadSingle && reloadFromEmpty && GunActions.RacksAfterEmptyLoad(props) && p.Ammo != 0) cycleUntilMs = Math.Max(cycleUntilMs, now + GunTiming.PumpRackMs); // v06g-mech: also the lever
                     if (reloadSingle) VmAnim.EndShells(true, props.Sounds.Cycle); else VmAnim.ReloadFinished();
                     reloading = false;
+                    MechReloadEnded(true);   // v06g-mech
+                    break;
+                case GunEvent.ReloadClosing:   // v06g-mech: the staged reload closes the action
+                    MechOnClosing(p, now);
                     break;
                 case GunEvent.ShotRejected:
                 case GunEvent.Broken when p.AckSeq > 0:
@@ -1027,6 +1041,7 @@ namespace ModernArsenal.Firearms.Client
                 case GunEvent.ReloadCancel:
                     if (reloading) { if (reloadSingle) VmAnim.EndShells(false, null); else VmAnim.StopClip(); }
                     reloading = false;
+                    MechReloadEnded(true);   // v06g-mech: the held open / insert clip
                     break;
                 case GunEvent.Jammed:
                     localJamUntil = now + 1500; // until the stack sync carrying ma:jammed arrives
@@ -1113,7 +1128,7 @@ namespace ModernArsenal.Firearms.Client
                     if (!GoreClientHooks.HandlesObservedEntityHits) Fx.Blood(end, dir, n == 1);   // otherwise the GoreFxPacket draws it
                 }
             }
-            if (shooter != null && !fp.NeedsCycle)
+            if (shooter != null && !fp.NeedsCycle && !GunActions.KeepsSpent(fp))   // v06g-mech: a break-open / revolver keeps its cases
                 Fx.Casing(Tripod.TripodHooks.TryGunPoint(shooter, m.Eject, out Vec3d te) ? te : MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp);   // v06-tripod
         }
 

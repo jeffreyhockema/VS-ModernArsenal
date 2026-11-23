@@ -2,6 +2,8 @@
 //   weapon/distant-pistol1..2  dull pop of a far pistol / SMG shot
 //   weapon/distant-rifle1..2   rolling crack of a far rifle / shotgun / LMG shot
 //   weapon/distant-heavy1..2   deep boom of a far Barrett / RPG shot
+// v06g-gunpack: the class of a gun is picked in C# (Audio/GunAcoustics.ClassOf): marlin39a (.22 LR), sw27 (pistol) and thompson (smg) use distant-pistol; marlin336,
+//   model70, garand, bar and win21 use distant-rifle; nothing new needs distant-heavy. No new distant file is needed.
 //   weapon/ear-ring            short, quiet tinnitus tone for the first loud shots in an enclosed space (synthesized)
 // The distant variants are DERIVED from the pristine masters of our own CC0 gunshots (tools/soundsrc/loudness-orig/, built by
 // tools/soundsrc/process.js from the Free Firearm Sound Library, rubberduck and NenadSimic, all CC0): sound that travels far loses its

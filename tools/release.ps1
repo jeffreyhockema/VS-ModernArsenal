@@ -74,12 +74,15 @@ if (-not $SkipGen) {
             Node-Step "gen models: misc shapes (modelgen-misc)" "gen" "tools/modelgen-misc.js"
             Node-Step "gen models: gun rack (modelgen-rack)" "gen" "tools/modelgen-rack.js"
             Node-Step "gen models: bayonets (modelgen-bayonet)" "gen" "tools/modelgen-bayonet.js"   # v06-bayonet
+            # v06g-gunpack: the 1915+ gun pack shapes (8 guns + detail atlases + mount points); needs its palette tiles from texgen/gen-v06g (below) only for the PNGs
+            Node-Step "gen models: v0.6 gun pack (modelgen/gen-v06g)" "gen" "tools/modelgen/gen-v06g.js"
             Node-Step "gen models: first-person arms (modelgen/gen-arms)" "gen" "tools/modelgen/gen-arms.js"
             Node-Step "gen models: target dummy (testmenu/gen-dummy)" "gen" "tools/testmenu/gen-dummy.js"
             Node-Step "gen models: gore chunks (gore/gen-chunks)" "gen" "tools/gore/gen-chunks.js"
         }
         if ($Textures) {
             Node-Step "gen textures: palettes/GUI/bench (texgen/gen)" "gen" "tools/texgen/gen.js"
+            Node-Step "gen textures: v0.6 gun pack palette tiles (texgen/gen-v06g)" "gen" "tools/texgen/gen-v06g.js"   # v06g-gunpack: before rust/camo
             Node-Step "gen textures: misc + icon (texgen-misc)" "gen" "tools/texgen-misc.js"
             Node-Step "gen textures: ammo tips, hulls, worn cases (texgen/ammo-types; reads texgen-misc output)" "gen" "tools/texgen/ammo-types.js"
             Node-Step "gen textures: kill marker (texgen/gen-killmarker)" "gen" "tools/texgen/gen-killmarker.js"
@@ -122,6 +125,7 @@ if (-not $SkipGen) {
         Node-Step "gen: guide + extraSections, second pass (datagen/gen-guide)" "gen" "tools/datagen/gen-guide.js"
         Node-Step "gen: v06 small wins: boss list + shots-to-kill page 27 (datagen/gen-v06-smallwins)" "gen" "tools/datagen/gen-v06-smallwins.js"   # v06-smallwins
         Node-Step "gen: v06 feedback handbook page (datagen/gen-v06-feedback)" "gen" "tools/datagen/gen-v06-feedback.js"   # v06-feedback
+        Node-Step "gen: v0.6 gun pack hunting guide, handbook page 21 (datagen/gen-v06g-guide)" "gen" "tools/datagen/gen-v06g-guide.js"   # v06g-gunpack
         Node-Step "gen: lang merge (datagen/merge-lang)" "gen" "tools/datagen/merge-lang.js"
     }
 }

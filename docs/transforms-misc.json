@@ -2652,6 +2652,550 @@
    "scale": 7.018
   }
  },
+ "item/ammo/22lr": {
+  "bbox": {
+   "min": [
+    7.178,
+    5.65,
+    7.409
+   ],
+   "max": [
+    8.822,
+    6.813,
+    8.541
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.389,
+    "z": 0.498
+   },
+   "scale": 11.97
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.3,
+    "y": -0.204,
+    "z": -0.201
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.389,
+    "z": 0.498
+   },
+   "scale": 2.102
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.353,
+    "z": 0.498
+   },
+   "scale": 6
+  }
+ },
+ "item/ammo/3030": {
+  "bbox": {
+   "min": [
+    7.152,
+    5.65,
+    7.102
+   ],
+   "max": [
+    8.848,
+    8.08,
+    8.848
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.429,
+    "z": 0.498
+   },
+   "scale": 7.827
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.38,
+    "y": -0.282,
+    "z": -0.254
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.429,
+    "z": 0.498
+   },
+   "scale": 1.659
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.353,
+    "z": 0.498
+   },
+   "scale": 6
+  }
+ },
+ "item/ammo/3006": {
+  "bbox": {
+   "min": [
+    7.195,
+    5.65,
+    7.145
+   ],
+   "max": [
+    8.805,
+    8.714,
+    8.805
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.449,
+    "z": 0.498
+   },
+   "scale": 6.611
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.447,
+    "y": -0.346,
+    "z": -0.299
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.449,
+    "z": 0.498
+   },
+   "scale": 1.41
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.353,
+    "z": 0.498
+   },
+   "scale": 6
+  }
+ },
+ "item/ammo/357": {
+  "bbox": {
+   "min": [
+    7.118,
+    5.65,
+    7.258
+   ],
+   "max": [
+    8.882,
+    7.28,
+    8.692
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.404,
+    "z": 0.498
+   },
+   "scale": 10.442
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.297,
+    "y": -0.209,
+    "z": -0.199
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.404,
+    "z": 0.498
+   },
+   "scale": 2.122
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.353,
+    "z": 0.498
+   },
+   "scale": 6
+  }
+ },
+ "item/casing/3030": {
+  "bbox": {
+   "min": [
+    6.531,
+    5.97,
+    7.187
+   ],
+   "max": [
+    9.179,
+    7.652,
+    9.162
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.491,
+    "y": 0.426,
+    "z": 0.511
+   },
+   "scale": 9.864
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.52,
+    "y": -0.388,
+    "z": -0.363
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.491,
+    "y": 0.426,
+    "z": 0.511
+   },
+   "scale": 1.196
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.491,
+    "y": 0.373,
+    "z": 0.511
+   },
+   "scale": 6.042
+  }
+ },
+ "item/casing/3006": {
+  "bbox": {
+   "min": [
+    6.177,
+    5.97,
+    7.232
+   ],
+   "max": [
+    9.114,
+    8.046,
+    9.438
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.478,
+    "y": 0.438,
+    "z": 0.521
+   },
+   "scale": 8.361
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.517,
+    "y": -0.405,
+    "z": -0.377
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.478,
+    "y": 0.438,
+    "z": 0.521
+   },
+   "scale": 1.177
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.478,
+    "y": 0.373,
+    "z": 0.521
+   },
+   "scale": 5.993
+  }
+ },
+ "item/casing/357": {
+  "bbox": {
+   "min": [
+    7.843,
+    5.97,
+    7.307
+   ],
+   "max": [
+    8.944,
+    7.07,
+    8.549
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.525,
+    "y": 0.408,
+    "z": 0.496
+   },
+   "scale": 15.948
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.314,
+    "y": -0.214,
+    "z": -0.201
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.525,
+    "y": 0.408,
+    "z": 0.496
+   },
+   "scale": 2.087
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.525,
+    "y": 0.373,
+    "z": 0.496
+   },
+   "scale": 10.306
+  }
+ },
+ "item/casing/38spl": {
+  "bbox": {
+   "min": [
+    7.843,
+    5.97,
+    7.373
+   ],
+   "max": [
+    8.909,
+    6.958,
+    8.549
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.524,
+    "y": 0.404,
+    "z": 0.498
+   },
+   "scale": 16.771
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.297,
+    "y": -0.201,
+    "z": -0.191
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.524,
+    "y": 0.404,
+    "z": 0.498
+   },
+   "scale": 2.204
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.524,
+    "y": 0.373,
+    "z": 0.498
+   },
+   "scale": 10.884
+  }
+ },
  "item/handloading/primer": {
   "bbox": {
    "min": [

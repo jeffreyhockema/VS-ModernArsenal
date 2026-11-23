@@ -526,5 +526,365 @@
 				"modid": "survival"
 			}
 		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-22lr",
+			"type": "item",
+			"stacksize": 50,
+			"stock": {
+				"avg": 100,
+				"var": 20
+			},
+			"price": {
+				"avg": 3,
+				"var": 0.75
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-22lr-hp",
+			"type": "item",
+			"stacksize": 25,
+			"stock": {
+				"avg": 50,
+				"var": 10
+			},
+			"price": {
+				"avg": 4,
+				"var": 1
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-22lr-sub",
+			"type": "item",
+			"stacksize": 25,
+			"stock": {
+				"avg": 40,
+				"var": 10
+			},
+			"price": {
+				"avg": 5,
+				"var": 1.25
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-3030",
+			"type": "item",
+			"stacksize": 10,
+			"stock": {
+				"avg": 20,
+				"var": 5
+			},
+			"price": {
+				"avg": 6,
+				"var": 1.5
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-3030-tip",
+			"type": "item",
+			"stacksize": 5,
+			"stock": {
+				"avg": 10,
+				"var": 3
+			},
+			"price": {
+				"avg": 8,
+				"var": 2
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-3006",
+			"type": "item",
+			"stacksize": 10,
+			"stock": {
+				"avg": 16,
+				"var": 4
+			},
+			"price": {
+				"avg": 7,
+				"var": 1.75
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-3006-hp",
+			"type": "item",
+			"stacksize": 10,
+			"stock": {
+				"avg": 12,
+				"var": 3
+			},
+			"price": {
+				"avg": 8,
+				"var": 2
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-357",
+			"type": "item",
+			"stacksize": 12,
+			"stock": {
+				"avg": 24,
+				"var": 6
+			},
+			"price": {
+				"avg": 6,
+				"var": 1.5
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-357-hp",
+			"type": "item",
+			"stacksize": 8,
+			"stock": {
+				"avg": 12,
+				"var": 3
+			},
+			"price": {
+				"avg": 8,
+				"var": 2
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-357-38spl",
+			"type": "item",
+			"stacksize": 16,
+			"stock": {
+				"avg": 32,
+				"var": 8
+			},
+			"price": {
+				"avg": 4,
+				"var": 1
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:ammo-12ga-bird",
+			"type": "item",
+			"stacksize": 8,
+			"stock": {
+				"avg": 24,
+				"var": 6
+			},
+			"price": {
+				"avg": 3,
+				"var": 0.75
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:gun-marlin39a",
+			"type": "item",
+			"stacksize": 1,
+			"stock": {
+				"avg": 1,
+				"var": 0.5
+			},
+			"price": {
+				"avg": 22,
+				"var": 5
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/selling/list/-",
+		"value": {
+			"code": "modernarsenal:gun-win21",
+			"type": "item",
+			"stacksize": 1,
+			"stock": {
+				"avg": 1,
+				"var": 0.5
+			},
+			"price": {
+				"avg": 38,
+				"var": 8
+			}
+		},
+		"file": "game:config/tradelists/trader-survivalgoods.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/buying/list/-",
+		"value": {
+			"code": "modernarsenal:casing-3006",
+			"type": "item",
+			"stacksize": 32,
+			"stock": {
+				"avg": 32,
+				"var": 8
+			},
+			"price": {
+				"avg": 1,
+				"var": 0.25
+			}
+		},
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
+	},
+	{
+		"op": "add",
+		"path": "/buying/list/-",
+		"value": {
+			"code": "modernarsenal:casing-357",
+			"type": "item",
+			"stacksize": 32,
+			"stock": {
+				"avg": 32,
+				"var": 8
+			},
+			"price": {
+				"avg": 1,
+				"var": 0.25
+			}
+		},
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	}
 ]

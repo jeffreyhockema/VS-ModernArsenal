@@ -1,0 +1,542 @@
+{
+  "_about": "Phase-2 proposal for the v0.6 gun-pack ammo (tools/datagen/ballistics-data-v06g.js). fresh.pattern / ingredients use the gen.js constants (LEAD, CASING, BRASS, PW, TW, STEELI, COPPER = ingot-copper); powderTotal = round(yield x charge / 100) with 1 blasting powder = 100 gr (the realPowder() rule); lead follows the existing recipes (1 ingot = 3000 gr, an extra lead row adds a second ingot). Layout uniqueness against gen.js is checked by tools/datagen/test-ballistics-v06g.js.",
+  "types": {
+    "38spl": {
+      "tag": ".38",
+      "name": ".38 Special",
+      "tierDelta": -1,
+      "damageMult": 0.8,
+      "rangeMult": 0.9,
+      "reason": "a mild load fired in a magnum: weaker and shorter-ranged; also its own spent-case family"
+    },
+    "bird": {
+      "tag": "BIRD",
+      "name": "Birdshot",
+      "tierDelta": -1,
+      "damageMult": 0.35,
+      "patternMult": 1,
+      "rangeMult": 0.5,
+      "pellets": 12,
+      "reason": "hitscan fallback only (realistic mode takes the 24 representative pellets from the load); no existing type is a light shot"
+    },
+    "tip": {
+      "tag": "TIP",
+      "name": "Polymer tip",
+      "tierDelta": 0,
+      "damageMult": 1.15,
+      "rangeMult": 1.2,
+      "reason": "premium lever-action hunting load (Hornady LEVERevolution), neither HP nor match"
+    }
+  },
+  "calibers": {
+    "357": {
+      "name": ".357 Magnum Rounds",
+      "maxStack": 64,
+      "baseTier": 3,
+      "fmjTag": "JSP",
+      "casing": "casing-357"
+    },
+    "3006": {
+      "name": ".30-06 Springfield Rounds",
+      "maxStack": 64,
+      "baseTier": 4,
+      "fmjTag": "FMJ",
+      "casing": "casing-3006"
+    },
+    "3030": {
+      "name": ".30-30 Winchester Rounds",
+      "maxStack": 64,
+      "baseTier": 3,
+      "fmjTag": "SP",
+      "casing": "casing-3030"
+    },
+    "22lr": {
+      "name": ".22 LR Rounds",
+      "maxStack": 100,
+      "baseTier": 1,
+      "fmjTag": "LRN",
+      "casing": null,
+      "rimfire": true
+    }
+  },
+  "calTypes": {
+    "357": [
+      "hp",
+      "38spl"
+    ],
+    "3006": [
+      "ap",
+      "hp"
+    ],
+    "3030": [
+      "tip"
+    ],
+    "22lr": [
+      "hp",
+      "sub"
+    ],
+    "12ga": [
+      "slug",
+      "inc",
+      "buck4",
+      "bird"
+    ]
+  },
+  "caseItems": {
+    "casing-3030": ".30-30 Cases",
+    "casing-3006": ".30-06 Cases",
+    "casing-357": ".357 Magnum Cases",
+    "casing-38spl": ".38 Special Cases",
+    "note": "each in three wear tiers (once-fired, -worn, -tired) like casing-9mm; names follow gen-handloading \"<Tier> <Caliber> Cases\""
+  },
+  "loads": {
+    "ammo-22lr": {
+      "name": ".22 LR Rounds",
+      "description": "Cheap rimfire ammunition: 40 grains of plated lead at 1235 fps. Clean on hares and birds, weak on anything bigger. The case cannot be recovered or reloaded.",
+      "fresh": {
+        "pattern": "LMP",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "CASING",
+          "P": "PW"
+        },
+        "yield": 75,
+        "powderTotal": 1
+      },
+      "reload": null,
+      "textures": {
+        "tip": null,
+        "tipKey": "lead",
+        "scheme": "plain lead nose, no recolour"
+      },
+      "stack": 100,
+      "trader": {
+        "sell": {
+          "stacksize": 50,
+          "stock": {
+            "avg": 100,
+            "var": 20
+          },
+          "price": {
+            "avg": 3,
+            "var": 0.75
+          }
+        }
+      }
+    },
+    "ammo-22lr-hp": {
+      "name": ".22 LR HP Rounds",
+      "description": "Hollow point .22 LR (36 grains, 1260 fps): a little more damage to small game, still weak against armor. No reloadable case.",
+      "fresh": {
+        "pattern": "LMP,_C_",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "CASING",
+          "P": "PW",
+          "C": "COPPER"
+        },
+        "yield": 60,
+        "powderTotal": 1
+      },
+      "reload": null,
+      "textures": {
+        "tip": "tip-hp",
+        "tipHex": "#c4743f",
+        "tipKey": "lead",
+        "scheme": "copper hollow point (existing tip-hp)"
+      },
+      "trader": {
+        "sell": {
+          "stacksize": 25,
+          "stock": {
+            "avg": 50,
+            "var": 10
+          },
+          "price": {
+            "avg": 4,
+            "var": 1
+          }
+        }
+      }
+    },
+    "ammo-22lr-sub": {
+      "name": ".22 LR Subsonic Rounds",
+      "description": "40 grain hollow point at 1050 fps: stays below the speed of sound, so a suppressed rifle is nearly silent. Weak, but quiet.",
+      "fresh": {
+        "pattern": "LMP,L__",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "CASING",
+          "P": "PW"
+        },
+        "yield": 60,
+        "powderTotal": 1
+      },
+      "reload": null,
+      "textures": {
+        "tip": "tip-sub",
+        "tipHex": "#4a6fa5",
+        "tipKey": "lead",
+        "scheme": "blue tip, subsonic (existing tip-sub)"
+      },
+      "trader": {
+        "sell": {
+          "stacksize": 25,
+          "stock": {
+            "avg": 40,
+            "var": 10
+          },
+          "price": {
+            "avg": 5,
+            "var": 1.25
+          }
+        }
+      }
+    },
+    "ammo-3030": {
+      "name": ".30-30 Winchester Rounds",
+      "description": "The classic lever-action deer round: a 150 grain round-nose soft point at 2390 fps. The round nose is safe in a tube magazine.",
+      "fresh": {
+        "pattern": "MLP,PPP",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "BRASS",
+          "P": "PW"
+        },
+        "yield": 16,
+        "powderTotal": 5
+      },
+      "reload": {
+        "row3": "J__",
+        "case": "casing-3030",
+        "primer": "primer-largerifle",
+        "batch": 20
+      },
+      "textures": {
+        "tip": null,
+        "tipKey": "jacket",
+        "scheme": "plain copper jacket, no recolour"
+      },
+      "stack": 64,
+      "trader": {
+        "sell": {
+          "stacksize": 10,
+          "stock": {
+            "avg": 20,
+            "var": 5
+          },
+          "price": {
+            "avg": 6,
+            "var": 1.5
+          }
+        }
+      }
+    },
+    "ammo-3030-tip": {
+      "name": ".30-30 Winchester Polymer-Tip Rounds",
+      "description": "160 grain polymer-tipped hunting bullet at 2400 fps. Flatter shooting than the round nose and safe in tube magazines; more damage to unarmored targets.",
+      "fresh": {
+        "pattern": "MLP,PPP,_C_",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "BRASS",
+          "P": "PW",
+          "C": "COPPER"
+        },
+        "yield": 12,
+        "powderTotal": 4
+      },
+      "reload": {
+        "row3": "_J_",
+        "case": "casing-3030",
+        "primer": "primer-largerifle",
+        "batch": 20
+      },
+      "textures": {
+        "tip": "tip-ftx",
+        "tipHex": "#9d3a2c",
+        "tipKey": "jacket",
+        "scheme": "new: brick-red polymer tip (darker than the incendiary red)"
+      },
+      "trader": {
+        "sell": {
+          "stacksize": 5,
+          "stock": {
+            "avg": 10,
+            "var": 3
+          },
+          "price": {
+            "avg": 8,
+            "var": 2
+          }
+        }
+      }
+    },
+    "ammo-3006": {
+      "name": ".30-06 Springfield Rounds",
+      "description": "The M2 ball load, 150 grains at 2740 fps: the American service round from 1906 to 1957. Heavy rifle ammunition.",
+      "fresh": {
+        "pattern": "MLP,_PP",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "BRASS",
+          "P": "PW"
+        },
+        "yield": 14,
+        "powderTotal": 6
+      },
+      "reload": {
+        "row3": "J__",
+        "case": "casing-3006",
+        "primer": "primer-largerifle",
+        "batch": 20
+      },
+      "textures": {
+        "tip": null,
+        "tipKey": "jacket",
+        "scheme": "plain copper jacket"
+      },
+      "stack": 64,
+      "trader": {
+        "sell": {
+          "stacksize": 10,
+          "stock": {
+            "avg": 16,
+            "var": 4
+          },
+          "price": {
+            "avg": 7,
+            "var": 1.75
+          }
+        }
+      }
+    },
+    "ammo-3006-ap": {
+      "name": ".30-06 AP Rounds",
+      "description": "M2 armor-piercing, 165 grains with a hardened steel core and the famous black tip: goes through plate and wood, but does less to flesh.",
+      "fresh": {
+        "pattern": "MLP,__P,_S_",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "BRASS",
+          "P": "PW",
+          "S": "STEELI"
+        },
+        "yield": 8,
+        "powderTotal": 4
+      },
+      "reload": {
+        "row3": "JS_",
+        "case": "casing-3006",
+        "primer": "primer-largerifle",
+        "batch": 20
+      },
+      "textures": {
+        "tip": "tip-ap",
+        "tipHex": "#2a2a30",
+        "tipKey": "jacket",
+        "scheme": "black tip (existing tip-ap), the real US colour code"
+      },
+      "trader": null,
+      "note": "not sold: AP stays craft / loot only, like the other AP rounds except the 9mm"
+    },
+    "ammo-3006-hp": {
+      "name": ".30-06 Soft Point Rounds",
+      "description": "180 grain hunting soft point at 2700 fps: expands on impact for more damage to unarmored game, poor against armor, never passes through a second target.",
+      "fresh": {
+        "pattern": "MLP,PP_,__L",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "BRASS",
+          "P": "PW"
+        },
+        "yield": 12,
+        "powderTotal": 7
+      },
+      "reload": {
+        "row3": "_J_",
+        "case": "casing-3006",
+        "primer": "primer-largerifle",
+        "batch": 20
+      },
+      "textures": {
+        "tip": "tip-hp",
+        "tipHex": "#c4743f",
+        "tipKey": "jacket",
+        "scheme": "copper (existing tip-hp)"
+      },
+      "trader": {
+        "sell": {
+          "stacksize": 10,
+          "stock": {
+            "avg": 12,
+            "var": 3
+          },
+          "price": {
+            "avg": 8,
+            "var": 2
+          }
+        }
+      }
+    },
+    "ammo-357": {
+      "name": ".357 Magnum Rounds",
+      "description": "158 grain jacketed soft point at 1240 fps: the original 1935 magnum power, in a case that is a little longer than the .38 Special.",
+      "fresh": {
+        "pattern": "PLM,_P_",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "CASING",
+          "P": "PW"
+        },
+        "yield": 20,
+        "powderTotal": 3
+      },
+      "reload": {
+        "row3": "J__",
+        "case": "casing-357",
+        "primer": "primer",
+        "batch": 30
+      },
+      "textures": {
+        "tip": null,
+        "tipKey": "jacket",
+        "scheme": "plain copper jacket"
+      },
+      "stack": 64,
+      "trader": {
+        "sell": {
+          "stacksize": 12,
+          "stock": {
+            "avg": 24,
+            "var": 6
+          },
+          "price": {
+            "avg": 6,
+            "var": 1.5
+          }
+        }
+      }
+    },
+    "ammo-357-hp": {
+      "name": ".357 Magnum HP Rounds",
+      "description": "125 grain jacketed hollow point at 1440 fps: faster and more violent than the soft point, never passes through a second target.",
+      "fresh": {
+        "pattern": "PLM,L_P",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "CASING",
+          "P": "PW"
+        },
+        "yield": 18,
+        "powderTotal": 4
+      },
+      "reload": {
+        "row3": "_J_",
+        "case": "casing-357",
+        "primer": "primer",
+        "batch": 30
+      },
+      "textures": {
+        "tip": "tip-hp",
+        "tipHex": "#c4743f",
+        "tipKey": "jacket",
+        "scheme": "copper (existing tip-hp)"
+      },
+      "trader": {
+        "sell": {
+          "stacksize": 8,
+          "stock": {
+            "avg": 12,
+            "var": 3
+          },
+          "price": {
+            "avg": 8,
+            "var": 2
+          }
+        }
+      }
+    },
+    "ammo-357-38spl": {
+      "name": ".38 Special Rounds",
+      "description": "158 grain lead round nose at 770 fps, fired in a .357 revolver: cheap, mild and soft. Uses the shorter .38 Special case, which is its own spent-case item.",
+      "fresh": {
+        "pattern": "PLM,L__",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "CASING",
+          "P": "PW"
+        },
+        "yield": 30,
+        "powderTotal": 1
+      },
+      "reload": {
+        "row3": "___",
+        "case": "casing-38spl",
+        "primer": "primer",
+        "batch": 30,
+        "note": "NEW case family casing-38spl (+worn, tired); row 3 has no jacket cell"
+      },
+      "textures": {
+        "tip": "tip-lead",
+        "tipHex": "#8a8d93",
+        "tipKey": "jacket",
+        "scheme": "new: plain lead grey, no jacket"
+      },
+      "trader": {
+        "sell": {
+          "stacksize": 16,
+          "stock": {
+            "avg": 32,
+            "var": 8
+          },
+          "price": {
+            "avg": 4,
+            "var": 1
+          }
+        }
+      }
+    },
+    "ammo-12ga-bird": {
+      "name": "12 Gauge Birdshot Shells",
+      "description": "Hundreds of tiny #7.5 pellets (1 1/8 oz at 1200 fps). Lethal on hares and birds up to about 25 meters, a mere sting for a deer. The game simulates 24 representative pellets.",
+      "fresh": {
+        "pattern": "PLP,FMF,__L",
+        "ingredients": {
+          "L": "LEAD",
+          "M": "CASING",
+          "P": "PW",
+          "F": "TW"
+        },
+        "yield": 12,
+        "powderTotal": 2
+      },
+      "reload": {
+        "row3": "FF_",
+        "case": "hull-12ga",
+        "primer": "primer-shotshell",
+        "batch": 10,
+        "note": "two wad cells: needs the ceil(wad / cells) change in gen-handloading"
+      },
+      "textures": {
+        "hull": "shell-bird",
+        "hullHex": "#d8c35a",
+        "scheme": "new: pale yellow hull (slug olive, dragon orange, buck4 blue, worn red)"
+      },
+      "trader": {
+        "sell": {
+          "stacksize": 8,
+          "stock": {
+            "avg": 24,
+            "var": 6
+          },
+          "price": {
+            "avg": 3,
+            "var": 0.75
+          }
+        }
+      }
+    }
+  },
+  "traderNote": "Hunting ammo (.22 LR, .22 HP, .22 subsonic, .30-30, .30-06 soft point, .357, .38 Special, birdshot) goes into trader-survivalgoods /selling like the existing rows (price in gears per stack: 9mm 16 for 4). Also buy casing-3006 and casing-357 at 1 gear per 32 in trader-commodities like casing-9mm. Guns: gun-marlin39a 22 gears, gun-win21 38 gears at survivalgoods (stock avg 1, var 0.5) next to gun-m1911 (30)."
+}

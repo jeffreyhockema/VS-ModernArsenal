@@ -1,0 +1,9 @@
+{
+	"tooltip-reload-round": "Reload: {0} s per round",
+	"tooltip-action-lever": "Lever action: the lever cycles after every shot; the tube loads one round at a time",
+	"tooltip-action-break": "Break-open double: opening it throws out the fired hulls (unfired shells stay), then shell by shell",
+	"tooltip-action-revolver": "Double-action revolver: the cylinder swings out, the ejector throws out all six, then round by round",
+	"tooltip-action-enbloc": "En-bloc clip: loads only when empty, the empty clip pings out; hold the reload key to eject a partly fired clip",
+	"tooltip-action-bolttop": "Bolt action: the magazine is loaded round by round through the open bolt",
+	"err-enbloc-hold": "A partly fired clip cannot be topped up: hold {0} to eject it"
+}

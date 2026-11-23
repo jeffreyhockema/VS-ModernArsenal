@@ -52,11 +52,13 @@ function run() {
     const t = TRADER[path.basename(p.file, '.json').replace(/^game:/, '')];
     (soldBy[c] = soldBy[c] || []).push(t || p.file);
   }
-  const catName = { pistol: 'pistols', smg: 'submachine guns', rifle: 'assault rifles', battle: 'battle rifles', shotgun: 'shotguns', sniper: 'sniper rifles', lmg: 'machine guns', launcher: 'launchers' };
+  const catName = { pistol: 'pistols', smg: 'submachine guns', rifle: 'assault rifles', battle: 'battle rifles', hunting: 'hunting rifles', shotgun: 'shotguns', sniper: 'sniper rifles', lmg: 'machine guns', launcher: 'launchers' };
   const slotName = { optic: 'Optic', muzzle: 'Muzzle', magazine: 'Magazine', underbarrel: 'Underbarrel', bayonet: 'Bayonet' };   // v06-bayonet
   const join = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
-  const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket', '40mm': '40x46mm' };   // v06-launchers: 40mm
-  const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased' };
+  const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket', '40mm': '40x46mm',
+    '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum' };   // v06-launchers: 40mm; v06g-gunpack: the 1915+ calibers
+  const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased',
+    tip: 'polymer-tip', '38spl': '.38 Special', bird: 'birdshot' };   // v06g-gunpack
 
   const L = {}; // new lang keys
   const pages = []; // [file, pageCode, titleKey, textKey]
@@ -71,13 +73,13 @@ function run() {
     H('Modern Arsenal') + '<i>Steel, powder and patience.</i>' + BR + BR +
     P('Modern firearms, grenades and a gunsmith\'s workshop for the world of Vintage Story. Hold a gun, press ', hk(KEY.reload), ' to load it, hold ', hk('rightmouse'), ' to aim and press ', hk('leftmouse'), ' to fire. Everything that matters is decided by the server, so it is safe for multiplayer.') +
     H('Three ways to your first gun') +
-    P('<strong>1. Buy one.</strong> Traders may stock them: the survival goods trader may sell an ', item('gun-m1911', 'M1911'), ' with 9mm, .45 and 12 gauge ammunition; the treasure hunter may sell an ', item('gun-m9', 'M9'), ' and flashbangs; the commodities trader may sell ', item('gunkit', 'Gun Repair Kits'), ' and lenses. Each trader offers a random pick of its list, so check a few and come back later. This is the fastest start if you cannot smelt iron yet.' + BR +
+    P('<strong>1. Buy one.</strong> Traders may stock them: the survival goods trader may sell an ', item('gun-m1911', 'M1911A1'), ' with 9mm, .45 and 12 gauge ammunition (and, for a hunter, a ', item('gun-marlin39a', 'Marlin 39A'), ' or a ', item('gun-win21', 'Winchester Model 21'), ' with .22 LR, .30-30, .30-06, .357 and birdshot); the treasure hunter may sell an ', item('gun-m9', 'M9'), ' and flashbangs; the commodities trader may sell ', item('gunkit', 'Gun Repair Kits'), ' and lenses. Each trader offers a random pick of its list, so check a few and come back later. This is the fastest start if you cannot smelt iron yet.' + BR +
       '<strong>2. Dig one up.</strong> Clay loot vessels in ruins now and then hold a rusted gun, old rounds and rusted parts. Restore them at a ', block('gunsmithbench-north', 'Gunsmith Bench'), ': see ', page('modernarsenal-rusted', 'Rusted guns'), '.' + BR +
       '<strong>3. Build one.</strong> Forge the metal parts on an anvil, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. The recipe is shown in the entry of every gun.') +
     H('Materials checklist') +
     P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a copper or brass ingot for the case (iron or steel for military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch. Later you can reload your spent brass: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
     H('Which tier?') +
-    P('Iron tier: ', join(['m1911', 'm9', 'mp5', 'ump45', 'r870', 'ak47'].map((g) => item('gun-' + g, name('gun-' + g)))), '. Everything else is steel tier, and iron-tier recipes also accept steel parts.') +
+    P('Iron tier: ', join(['m1911', 'r870', 'win21', 'marlin39a'].map((g) => item('gun-' + g, name('gun-' + g)))), '. Everything else, including the M9, MP5, UMP45 and AK-47, is steel tier, and iron-tier recipes also accept steel parts.') +
     H('Where to read next') +
     P(page('modernarsenal-controls', 'Controls and HUD'), ', ', page('modernarsenal-ammo', 'Ammunition and armor'), ', ', page('modernarsenal-bench', 'Gunsmith Bench and attachments'), ', ', page('modernarsenal-wear', 'Wear, jams and repair'), '.'));
 
@@ -85,7 +87,7 @@ function run() {
   addPage('10-modernarsenal-controls.json', 'modernarsenal-controls', 'controls', T(2, 'Controls and HUD'),
     H('Controls') +
     P(hk('leftmouse'), ': fire (hold for full-auto).' + BR + hk('rightmouse'), ': aim down sights (hold, or toggle in the settings).' + BR +
-      hk(KEY.reload), ': reload; clears a jam when the gun is jammed.' + BR +
+      hk(KEY.reload), ': reload; clears a jam when the gun is jammed. Lever guns, the revolver, the Model 70 and the Winchester 21 load round by round (fire to close the action early); hold ', hk(KEY.reload), ' on an M1 Garand to eject a partly fired clip and load a full one (see ', page('modernarsenal-hunting', 'Hunting and the 1915+ guns'), ').' + BR +   // v06g-mech
       hk(KEY.mode), ': switch fire mode (auto, burst, semi; with an M203 fitted to the M4A1 also GL: then ', hk(KEY.reload), ' loads the launcher, ', hk(KEY.ammo), ' picks its round and fire launches it; see ', page('modernarsenal-launchers', 'Grenade launchers'), ').' + BR +   // v06-launchers
       hk(KEY.ammo), ': select the next ammo type (applies on the next reload).' + BR +
       hk(KEY.inspect), ': inspect the weapon.' + BR +
@@ -109,7 +111,7 @@ function run() {
     P('A key clash with another mod? Rebind either one in Settings &gt; Controls.'));
 
   // ---------------- 03 ammunition and armor
-  const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket'].map((c) => item('ammo-' + c, calName[c]));
+  const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357'].map((c) => item('ammo-' + c, calName[c]));
   addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armor'),
     H('Calibers') +
     P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a copper or brass ingot for the case (iron or steel for the steel-cased military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber, with the real powder charge of each load. 5.56, 7.62x51 and .50 BMG need brass. Rockets take iron, steel and four blasting powder. 12 gauge shells also take 2 flax twine.') +
@@ -124,12 +126,15 @@ function run() {
       '<strong>Match</strong> (5.56 77 gr OTM and 7.62x51 175 gr M118LR): high ballistic coefficient and a tighter spread for long range.' + BR +
       '<strong>+P</strong> (.45 ACP): an overpressure load with more velocity.' + BR +
       '<strong>#4 buck</strong> (12 gauge): more, smaller pellets than 00 buck, and a pattern about 15 % wider. Shotgun pellets scatter by the choke of the gun (SPAS-12: cylinder bore, about 1 inch of pattern per yard, 0.28 m wide at 10 m and 0.7 m at 25 m; Remington 870: modified choke, about 0.75 inch per yard); aiming error is separate, so a steady aim keeps the whole pattern on target. Slugs have no pattern.' + BR +
-      '<strong>Brass-cased</strong> (7.62x39): the standard 7.62x39 is military steel-cased ammunition, which cannot be reloaded; this commercial brass-cased load can.') +
+      '<strong>Brass-cased</strong> (7.62x39): the standard 7.62x39 is military steel-cased ammunition, which cannot be reloaded; this commercial brass-cased load can.' + BR +
+      '<strong>Polymer tip</strong> (.30-30, copper): a pointed bullet that is safe in a tube magazine, flatter than the round-nose soft point and a bit harder hitting.' + BR +
+      '<strong>.38 Special</strong> (.357 Magnum revolver): a milder, cheaper load that does about half the damage and leaves its own, shorter cases.' + BR +
+      '<strong>Birdshot</strong> (12 gauge): hundreds of tiny #7.5 pellets, simulated as 24 representative pellets. It kills hares and birds out to about 25 m but only stings a deer. The .22 LR is rimfire: its cases cannot be recovered or reloaded.') +
     H('Choosing a type') +
     P('Press ', hk(KEY.ammo), ' to select the next type you carry. It applies on the next reload; rounds already loaded keep their type, and reloading with another type returns them to your inventory. If the selected type runs out, an empty gun falls back to the next one you carry. The tag on the ammo display shows the loaded type.') +
     H('Armor') +
     P('Armor protects less the higher the <strong>tier</strong> of the round is above its own protection tier, and wears faster. Pistol and SMG rounds are tier 2, 5.56 and 7.62x39 tier 3, 7.62x51 tier 4, .50 BMG tier 5, buckshot tier 1. AP adds one or two tiers, HP removes one.') +
-    P('Where to get it: traders may stock 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP, 9mm subsonic, .45 +P and #4 buck). Everything else is craft-only. The tooltip of each round shows its load, muzzle velocity and energy, and what the type changes. Every load is modelled on a real cartridge: see ', page('modernarsenal-ballistics', 'Ballistics and loads'), ' for the numbers. Spent cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.'));
+    P('Where to get it: traders may stock 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP, 9mm subsonic, .45 +P and #4 buck) and the hunting calibers .22 LR, .30-30, .30-06, .357 and birdshot. Everything else is craft-only. The tooltip of each round shows its load, muzzle velocity and energy, and what the type changes. Every load is modelled on a real cartridge: see ', page('modernarsenal-ballistics', 'Ballistics and loads'), ' for the numbers. Spent cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.'));
 
   // ---------------- 04 bench and attachments
   const attLines = atts.map((a) => {
@@ -262,6 +267,7 @@ function run() {
   L['handbook-feedback-title'] = T(18, 'Reading your shots');      // 25-modernarsenal-feedback.json (gen-v06-feedback.js)
   L['handbook-hearing-title'] = T(19, 'Hearing and sound');       // 26-modernarsenal-hearing.json (gen-v06-audio.js)
   L['handbook-shotstokill-title'] = T(20, 'Shots to kill');       // 27-modernarsenal-shotstokill.json (gen-v06-smallwins.js)
+  L['handbook-hunting-title'] = T(21, 'Hunting and the 1915+ guns');   // 28-modernarsenal-hunting.json (gen-v06g-guide.js, v06g gun pack)
 
   // ---------------- hotkey names under one prefix
   L['hotkey-reload'] = 'Modern Arsenal: reload / clear jam';

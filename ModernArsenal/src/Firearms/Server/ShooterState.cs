@@ -47,6 +47,12 @@ namespace ModernArsenal.Firearms.Server
         public string ReloadType = AmmoTypes.Fmj;
         /// <summary>The loaded rounds are of another type: they are returned to the inventory when the first new round is loaded.</summary>
         public bool ReloadSwap;
+        // v06g-mech: staged reloads (break-open, revolver, top-loaded bolt; FirearmServer.Actions.cs) and the en-bloc clip ejection
+        public ReloadStage MechStage;
+        /// <summary>The player fired / cancelled during the open: no more rounds go in, the action closes.</summary>
+        public bool MechFinish;
+        /// <summary>Seconds the next StartReload adds (the partial en-bloc clip was ejected first).</summary>
+        public float MechExtraSec;
 
         // --- unjam
         public bool Unjamming;
@@ -98,6 +104,8 @@ namespace ModernArsenal.Firearms.Server
         {
             Reloading = false;
             ReloadSlot = -1;
+            MechStage = ReloadStage.None;   // v06g-mech
+            MechFinish = false;
             ReloadStack = null;
         }
 

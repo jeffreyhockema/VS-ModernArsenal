@@ -26,6 +26,8 @@ namespace ModernArsenal.Firearms.Ballistics
         public const double CostJitter = 0.2;
         /// <summary>Flesh: J per metre of body (7.62 mm reference) and the share of the selection box width a bullet crosses.</summary>
         public const double FleshResistance = 2200;
+        /// <summary>v06g-loads: wound depth of representative shot (birdshot): its pellets are too small to reach the vitals of a big animal, so the flesh cost of the whole body is only this share of the bullet table (see ShotBallistics.WoundFactor).</summary>
+        public const double ShotFleshScale = 0.032;
         public const double BodyDepthShare = 0.6;
         public const int MaxRicochets = 2;
         public const int MaxBlockPenetrations = 12;
@@ -155,6 +157,7 @@ namespace ModernArsenal.Firearms.Ballistics
             {
                 case "buck": return b * 1.3;
                 case "slug": return b * 1.1;
+                case "sp": return b * 0.9;   // v06g-loads: soft points
                 case "ap": case "apinc": return b * 0.75;
                 case "hp": return b * 0.85;
                 default: return b;

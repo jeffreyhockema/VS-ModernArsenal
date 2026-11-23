@@ -173,7 +173,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (legacySound != null) PlaySound(legacySound);
                 return;
             }
-            if (clip != null) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; }
+            if (clip != null && !c.Chain) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; }   // v06g-mech: a chained clip continues the held pose
             Arms?.ClipChanged();
             clip = c;
             clipRole = role;
@@ -219,18 +219,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Legacy.StopDip();
         }
 
-        public void BeginShells(bool fromEmpty, float shellSeconds, string legacySound)
+        public void BeginShells(bool fromEmpty, float shellSeconds, string legacySound, string role = "shellInsert")   // v06g-mech: role (the Win 21's second barrel)
         {
             shellTarget = 1f;
             shellFromEmpty = fromEmpty;
-            Play("shellInsert", shellSeconds, legacySound, shellSeconds * 0.56f);
+            Play(role, shellSeconds, legacySound, shellSeconds * 0.56f);
             Legacy.StartDip(shellSeconds);
         }
 
-        public void NextShell(float shellSeconds, string legacySound)
+        public void NextShell(float shellSeconds, string legacySound, string role = "shellInsert")   // v06g-mech: role
         {
             shellTarget = 1f;
-            Play("shellInsert", shellSeconds, legacySound, shellSeconds * 0.56f);
+            Play(role, shellSeconds, legacySound, shellSeconds * 0.56f);
             Legacy.StartDip(shellSeconds);
         }
 
@@ -241,7 +241,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             reloadEndedAt = now;
             Legacy.StopDip();
             if (completed && shellFromEmpty) Play("pumpRack", 0.6f, legacyRackSound, 0.15f);
-            else if (clipRole == "shellInsert") StopClip();
+            else if (clipRole == "shellInsert" || clipRole == "shellInsert2") StopClip();   // v06g-mech: shellInsert2
             shellFromEmpty = false;
         }
 
@@ -538,6 +538,11 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     else if (name == "warhead" && ammo <= 0 && now - reloadEndedAt > 1.5)
                     {
                         hidden = true;
+                    }
+                    else if (ammo <= 0 && now - reloadEndedAt > 0.5 && (g.EmptyLock.Count > 0 || g.EmptyHide.Length > 0))   // v06g-mech: empty-gun state (Garand op rod back, clip gone)
+                    {
+                        if (g.EmptyLock.TryGetValue(name, out float[] lk)) { qx = lk[0]; qy = lk[1]; qz = lk[2]; }
+                        if (Array.IndexOf(g.EmptyHide, name) >= 0) hidden = true;
                     }
                     PartHidden[i] = hidden || set.PartRefs[i] == null;
                     float[] P = PartMats[i];

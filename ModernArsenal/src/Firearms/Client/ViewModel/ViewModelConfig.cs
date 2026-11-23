@@ -165,6 +165,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmHandKey[] HandsL, HandsR;
         /// <summary>"hold": true = the clip stays on its last frame until stopped (grenade cook).</summary>
         public bool Hold;
+        /// <summary>v06g-mech: "chain": true = the clip starts where the previous one of a sequence held its last frame (staged reloads): no cross-fade.</summary>
+        public bool Chain;
     }
 
     public class VmMotion
@@ -197,6 +199,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public Dictionary<string, string[]> Parts = new Dictionary<string, string[]>();
         public Dictionary<string, string> Parents = new Dictionary<string, string>();
         public Dictionary<string, float[]> Pivots = new Dictionary<string, float[]>();
+        /// <summary>v06g-mech: part offsets (shape units) while the gun is empty and no clip moves the part ("emptyLock": the Garand op rod held back).</summary>
+        public Dictionary<string, float[]> EmptyLock = new Dictionary<string, float[]>();
+        /// <summary>v06g-mech: parts hidden while the gun is empty and no clip moves them ("emptyHide": the en-bloc clip after it pinged out).</summary>
+        public string[] EmptyHide = Array.Empty<string>();
         /// <summary>First-person arms: hand anchors (derived by tools/shapepreview/derive-anchors.js), by name (gripR, gripL, gripLfg, mag, charge...).</summary>
         public Dictionary<string, VmAnchor> Anchors = new Dictionary<string, VmAnchor>();
         /// <summary>Anchor the left hand rests on (null = gripL, or gripLfg with a foregrip mounted).</summary>
@@ -339,7 +345,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         private static VmClip ParseClip(string name, JObject o)
         {
-            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f), Hold = o["hold"]?.Type == JTokenType.Boolean && (bool)o["hold"] };
+            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f), Hold = o["hold"]?.Type == JTokenType.Boolean && (bool)o["hold"], Chain = o["chain"]?.Type == JTokenType.Boolean && (bool)o["chain"] };   // v06g-mech: chain
             if (o["parts"] is JObject parts)
             {
                 var names = new List<string>();
@@ -423,6 +429,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 foreach (var p in parts.Properties()) g.Parts[p.Name] = Json.Strings(p.Value);
             if (o["parents"] is JObject par)
                 foreach (var p in par.Properties()) { string v = Json.S(p.Value); if (v != null) g.Parents[p.Name] = v; }
+            if (o["emptyLock"] is JObject el)   // v06g-mech
+                foreach (var p in el.Properties()) { float[] v = Vec(p.Value); if (v != null) g.EmptyLock[p.Name] = v; }
+            if (o["emptyHide"] is JArray eh) g.EmptyHide = Json.Strings(eh);
             if (o["pivots"] is JObject piv)
                 foreach (var p in piv.Properties()) { float[] v = Vec(p.Value); if (v != null) g.Pivots[p.Name] = v; }
             if (o["anchors"] is JObject an)

@@ -128,6 +128,7 @@ namespace ModernArsenal.Shared
             switch (construction)
             {
                 case "hp": return 1.25;
+                case "sp": return 1.15;   // v06g-loads: soft points (the .30-06 hunting round; the standard .30-30 and .357 loads stay fmj)
                 case "match": return 1.1;
                 case "inc": return 1.1;
                 case "ap": return 0.85;

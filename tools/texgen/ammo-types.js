@@ -85,6 +85,10 @@ const JOBS = [
   ['case-tired', brassCase, '#5f5a38'],
   ['shell-worn', shell, '#b3453a'],
   ['shell-tired', shell, '#7a4a44'],  // blue hull, #4 buck
+  // v06g-gunpack: polymer tip (.30-30 FTX, brick red), .38 Special lead round nose (lead grey), birdshot hull (pale yellow)
+  ['tip-ftx', jacket, '#9d3a2c'],
+  ['tip-lead', jacket, '#8a8d93'],
+  ['shell-bird', shell, '#d8c35a'],
 ];
 for (const [name, src, color] of JOBS) {
   const t = tint(src, color);

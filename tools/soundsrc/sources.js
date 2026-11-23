@@ -68,4 +68,27 @@ fsn(568008, 'Baelphazoar', '249 short burst.wav', 'CC-BY-4.0');
 fsn(387482, 'CosmicEmbers', 'empty-gun-failure-to-fire-trigger-pull.wav', 'CC-BY-3.0');
 fsn(213607, 'Dpoggioli', 'Ammo Pick-Up', 'CC-BY-4.0');
 
+
+// ---- v06g gun pack: extra Freesound clips (CC0 or CC BY only). Downloaded by the v06g block of fetch.sh into DLG/freesound ----
+const DLG = process.env.SOUNDDL_V06G || require('path').join(require('os').tmpdir(), 'ma-v06g-sounddl');
+const fsg = (id, user, title, lic, userSlug) => add('fs:' + id, { file: path.join(DLG, 'freesound', id + '.mp3'), title: '"' + title + '"', author: user, url: 'https://freesound.org/people/' + (userSlug || user) + '/sounds/' + id + '/', lic });
+const SERO_SLUG = 'ser%C3%B8ut%C5%8Dnin--depriv%C9%99d';
+fsg(698492, 'smill.and.welson', 'Marlin 1894 Lever Open Empty (2).ogg', 'CC-BY-4.0');
+fsg(698487, 'smill.and.welson', 'Marlin 1894 Lever Close (2).ogg', 'CC-BY-4.0');
+fsg(858556, 'smill.and.welson', 'Stoeger Coach Gun Break (2) Release', 'CC-BY-4.0');
+fsg(858557, 'smill.and.welson', 'Stoeger Coach Gun Break (3) Close', 'CC-BY-4.0');
+fsg(880305, 'smill.and.welson', 'M1928 Mag Out (2)', 'CC-BY-4.0');
+fsg(880302, 'smill.and.welson', 'M1928 Mag In (3)', 'CC-BY-4.0');
+fsg(523402, 'C-V', 'Lever action cocking 2.wav', 'CC0');
+fsg(706980, 'JesterWhoo', 'Realoding a 30-30 Rifle. OWI.wav', 'CC0');
+fsg(725398, 'serøutōnin--deprivəd', 'An M1 Garand clip being ejected w/ ping', 'CC0', SERO_SLUG);
+fsg(725399, 'serøutōnin--deprivəd', 'An M1 Garand being reloaded while empty; full sequence', 'CC0', SERO_SLUG);
+fsg(177863, 'Dredile', 'Clean Revolver Reload', 'CC0');
+fsg(693125, 'serøutōnin--deprivəd', '22lr Revolver ejecting bullets from cylinder', 'CC0', SERO_SLUG);
+fsg(240698, 'ajoyce86', 'Revolver Cocking.wav', 'CC0');
+fsg(52202, 'sentryx86', 'Single Barreled Shotgun Loading.wav', 'CC0');
+fsg(436070, 'rammbostein', '12 Gauge Shell drop', 'CC0');
+fsg(773860, 'MrGungus', '12 guage shotgun shell drop', 'CC0');
+fsg(431830, 'moosegravy', 'Loading bullets into Sauer 404 mag.wav', 'CC0');
+
 module.exports = { S, LIC, DL, ff, metal, bang, click, swish, boom, eg };

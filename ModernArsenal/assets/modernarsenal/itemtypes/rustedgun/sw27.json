@@ -1,0 +1,177 @@
+{
+	"code": "rustedgun-sw27",
+	"class": "MAItemRustedGun",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/gun/sw27"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": 0.194,
+				"y": 0.602,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 2.808
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.159,
+				"y": -0.437,
+				"z": 0.308
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.95
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 6,
+					"length": 8
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"heldItemPitchFollow": 1,
+		"rusted": {
+			"gun": "modernarsenal:gun-sw27",
+			"mechTiers": [
+				"steel"
+			],
+			"barrel": "barrelshort",
+			"barrelTiers": [
+				"steel"
+			],
+			"fat": 1,
+			"seconds": 6,
+			"durMin": 0.4,
+			"durMax": 0.6
+		}
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"heldTpIdleAnimation": "ma-hold-revolver",
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.313,
+			"y": 0.176,
+			"z": 0.5
+		},
+		"scale": 3.17
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.126,
+			"y": -0.16,
+			"z": -0.568
+		},
+		"rotation": {
+			"x": -167.34,
+			"y": 170.43,
+			"z": 70.84
+		},
+		"origin": {
+			"x": 0.11,
+			"y": 0.141,
+			"z": 0.5
+		},
+		"scale": 0.88
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.313,
+			"y": 0.176,
+			"z": 0.545
+		},
+		"scale": 3.6
+	},
+	"textures": {
+		"blued": {
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/rust/mat/knurled"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/rust/mat/brass"
+		},
+		"lead": {
+			"base": "modernarsenal:item/gun/rust/mat/lead"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/rust/sw27/detail"
+		}
+	}
+}

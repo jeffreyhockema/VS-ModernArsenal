@@ -46,6 +46,11 @@ function extract() {
     run('gen-b.js', [
       ['tiles[key]=pos;', "tiles[key]=pos;globalThis.__REG.push({gun:g.id,uv:[pos.x,pos.y,pos.x+T,pos.y+T],mat:MATN[key]});"],
     ]);
+    // v06g-gunpack: the 1915+ gun pack shapes (tools/modelgen/gen-v06g.js, same swatch-tile pass as gen-b). rust.js needs these regions;
+    // camo.js skips the pack guns (SKIP_CAMO there): wood-stocked hunting and WWII guns get no camo finishes.
+    run('gen-v06g.js', [
+      ['tiles[key] = pos;', 'tiles[key] = pos; globalThis.__REG.push({ gun: g.id, uv: [pos.x, pos.y, pos.x + T, pos.y + T], mat: MATN[key] });'],
+    ]);
   } finally {
     fs.writeFileSync = realW; fs.mkdirSync = realM; console.log = log;
   }

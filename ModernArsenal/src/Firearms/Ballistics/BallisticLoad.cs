@@ -26,12 +26,19 @@ namespace ModernArsenal.Firearms.Ballistics
         public double RefBarrelMm;
         /// <summary>m/s gained (or lost) per mm of barrel against the reference.</summary>
         public double VelPerMm;
-        /// <summary>fmj | hp | ap | apinc | inc | match | buck | slug | rocket</summary>
+        /// <summary>fmj | sp | hp | ap | apinc | inc | match | buck | slug | rocket</summary>
         public string Construction = "fmj";
         /// <summary>Relative hardness for block and armour penetration (AP above 1, HP below 1).</summary>
         public double Penetration = 1.0;
         public int Pellets = 1;
         public double PelletGr, PelletDiameterMm, PelletBc;
+        // v06g-loads: representative pellets (#7.5 birdshot: 24 simulated pellets stand for 394 real ones). PelletGr / PelletDiameterMm above are the
+        // REPRESENTATIVE pellet's (k x the mass, sqrt(k) x the diameter of a real one: the same sectional density, so the same BC and drag).
+        /// <summary>Real pellets each simulated pellet stands for (1 = none, buckshot).</summary>
+        public double RepK = 1;
+        public int RealPellets;
+        public double RealPelletDiameterMm;
+        public bool IsRepresentative => IsShot && RepK > 1.0001;
         public DragModel PelletDrag = DragModel.G1;
         public bool Tracer;
         /// <summary>Tracer glow colour name: red (US tracers), green (Russian tracers), fire (dragon's breath). Empty = red.</summary>
@@ -171,6 +178,9 @@ namespace ModernArsenal.Firearms.Ballistics
                 PelletDiameterMm = Num(o, "pelletDiameterMm", 0),
                 PelletBc = Num(o, "pelletBc", 0),
                 PelletDrag = DragTables.Parse((string)o["pelletDragModel"]),
+                RepK = Math.Max(1, Num(o, "repK", 1)),                       // v06g-loads
+                RealPellets = Math.Max(0, (int)Num(o, "realPellets", 0)),
+                RealPelletDiameterMm = Num(o, "realPelletDiameterMm", 0),
                 Tracer = (bool?)o["tracer"] ?? false,
                 TracerColor = ((string)o["tracerColor"] ?? "").Trim().ToLowerInvariant(),
                 PowderGr = Num(o, "powderGr", 0),

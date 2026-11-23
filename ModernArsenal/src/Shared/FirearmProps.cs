@@ -62,13 +62,13 @@ namespace ModernArsenal.Shared
         public float Rpm = 600f;
         public string[] FireModes = { "semi" };
         public int BurstCount = 3;
-        /// <summary>"semi" | "auto" | "pump" | "bolt"</summary>
+        /// <summary>"semi" | "auto" | "pump" | "bolt" | "lever" | "break" | "revolver" (v06g-mech, see GunActions)</summary>
         public string Action = "semi";
         public float CycleTime = 0f;
 
         public int MagSize = 10;
         public float ReloadTime = 2f;
-        /// <summary>"mag" (whole magazine) | "single" (shell by shell)</summary>
+        /// <summary>"mag" (whole magazine) | "single" (shell by shell) | "break" | "revolver" (round by round, staged) | "enbloc" (clip, only when empty) (v06g-mech)</summary>
         public string ReloadType = "mag";
 
         public float HipSpread = 3f;
@@ -140,7 +140,7 @@ namespace ModernArsenal.Shared
             => !ReloadsSingly && loaded > 0 && MagSize > 1 ? reloadTime * TacticalReloadMult : reloadTime;
 
         /// <summary>Pump/bolt guns must cycle between shots.</summary>
-        public bool NeedsCycle => (IsPump || IsBolt) && CycleTime > 0f;
+        public bool NeedsCycle => (IsPump || IsBolt || GunActions.IsLever(this)) && CycleTime > 0f;   // v06g-mech: the lever cycles like a pump
         /// <summary>Two-handed long guns (aim pose) vs pistols.</summary>
         public bool IsPistol => Category == "pistol";
         public bool EjectsCasings => !HasProjectile && !Launchers.LauncherIds.IsLauncherCaliber(Caliber);   // v06-launchers: break-action 40 mm, no ejected case
@@ -148,7 +148,7 @@ namespace ModernArsenal.Shared
         public bool IsAuto => Action == "auto";
         public bool IsPump => Action == "pump";
         public bool IsBolt => Action == "bolt";
-        public bool ReloadsSingly => ReloadType == "single";
+        public bool ReloadsSingly => ReloadType == "single" || GunActions.LoadsSinglyType(ReloadType);   // v06g-mech: break-open and revolver load round by round
 
         public bool HasAttachmentSlot(string slot) => Array.IndexOf(AttachmentSlots, slot) >= 0;
 
@@ -287,6 +287,7 @@ namespace ModernArsenal.Shared
                 case "sniper":   p.AdsMoveSpeedMult = 0.5f;  p.AdsTime = 0.4f;  p.NoiseRadius = 72f; p.SoundRange = 128f; p.HeldMoveSpeedMult = 0.92f; break;
                 case "lmg":      p.AdsMoveSpeedMult = 0.45f; p.AdsTime = 0.45f; p.NoiseRadius = 64f; p.SoundRange = 96f; p.HeldMoveSpeedMult = 0.85f; break;
                 case "launcher": p.AdsMoveSpeedMult = 0.55f; p.AdsTime = 0.4f;  p.NoiseRadius = 64f; p.SoundRange = 96f; p.HeldMoveSpeedMult = 0.85f; break;
+                case "hunting":  p.AdsMoveSpeedMult = 0.65f; p.AdsTime = 0.27f; p.NoiseRadius = 40f; p.SoundRange = 96f; break;   // v06g-gunpack: lever and bolt hunting rifles (the Marlins, the Model 70)
             }
             // Pistols are held closer to the body; nudge the default sight pose less.
             if (p.Category == "pistol")

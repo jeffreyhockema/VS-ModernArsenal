@@ -95,7 +95,8 @@ cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead
   new Img(32).fill((x, y) => { const dx = x - 15.5, dy = y - 15.5, ang = Math.atan2(dy, dx), d = Math.hypot(dx, dy); const star = Math.abs(Math.sin(ang * 3)) < 0.12 && d > 1.5; const c = star ? 60 : 118; return [c + n(x, y) * 6, c * 0.2 + 6, c * 0.18 + 6]; }).save('item/ammo/shellcrimp');
 }
 // ammo tray card, one tint per caliber (identity at icon size) + a white label strip
-const trayTint = { '9mm': [112, 124, 140], '45acp': [70, 100, 62], '50ae': [52, 52, 56], '556': [112, 122, 66], '762x39': [138, 76, 56], '762x51': [176, 156, 100], '50bmg': [74, 98, 66], '12ga': [168, 62, 52] };
+const trayTint = { '9mm': [112, 124, 140], '45acp': [70, 100, 62], '50ae': [52, 52, 56], '556': [112, 122, 66], '762x39': [138, 76, 56], '762x51': [176, 156, 100], '50bmg': [74, 98, 66], '12ga': [168, 62, 52],
+  '22lr': [150, 128, 84], '3030': [126, 70, 54], '3006': [98, 106, 80], '357': [96, 88, 112] };   // v06g-gunpack
 for (const [k, t] of Object.entries(trayTint)) new Img(64).fill((x, y) => { const f = n(x, y) * 10 + (x % 16 < 1 ? -6 : 0); return [t[0] + f, t[1] + f, t[2] + f]; }).save('item/ammo/tray-' + k);
 new Img(16).fill((x, y) => [232 + n(x, y) * 6, 228 + n(x, y) * 6, 212 + n(x, y) * 6]).shade((x, y) => (y === 0 || y === 15 ? -40 : 0)).save('item/ammo/traylabel');
 

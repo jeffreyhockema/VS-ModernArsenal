@@ -48,6 +48,23 @@ const GUNS = {
   // v06-launchers: M79, a shouldered long gun with its own group (LONG tables) so the shotgun / rifle group averages stay as they are;
   // left hand under the forend, reload hand at the breech (the round goes in from behind the tipped barrel)
   m79: { group: 'gl', scale: RIF, left: [16.0, 3.75], mag: [12.0, 6.5] },
+  // v06g-gunpack: the 1915+ gun pack. New groups (not the shared rifle / smg / pistol ones) so that the poses and hand transforms of the
+  // existing guns do not move. Hand points [x, y] from the shapes (forend underside + 2 u, loading spot); first cut, phase 2b tunes them.
+  // v06g-poses: the four wrist-stock long guns share 'hunt'. Their hand points are chosen ON each gun so that, relative to the grip and at
+  // the drawn scale, they are the same for all four (the animation is shared): left hand under the forend 0.42 blocks ahead of the grip
+  // (forend underside + 2 u, the existing convention), reload hand at the receiver side 0.17 blocks ahead of the grip at grip height.
+  // That takes the per-gun hand error from 1.0-5.7 cm (hold / aim) and 2-22 cm (reload: the 39A loads at the muzzle end) to under 1 cm.
+  // The Model 70 (sniper scale, pistol-grip stock, grip 1.3 u lower) and the BAR (LMG scale, magazine reload) got their own groups.
+  marlin39a: { group: 'hunt', scale: RIF, left: [19.25, 5.85], mag: [13.0, 5.56] },
+  marlin336: { group: 'hunt', scale: RIF, left: [18.88, 5.6], mag: [12.63, 5.48] },
+  win21: { group: 'hunt', scale: RIF, left: [20.0, 6.75], mag: [13.75, 6.55] },
+  garand: { group: 'hunt', scale: RIF, left: [20.0, 6.0], mag: [13.75, 5.89] },
+  model70: { group: 'm70', scale: SNP, left: [21.0, 5.25], mag: [13.9, 5.5] },
+  bar: { group: 'bar', scale: LMG, left: [23.0, 6.5], mag: [14.6, 5.0] },
+  // v06g-poses: the Thompson (860 mm, AK-sized) at the rifle scale instead of the SMG one, hand higher on the vertical grip and 0.3 u back
+  // (the left arm ran out of reach at aim: 5.0 cm short)
+  thompson: { group: 'tommy', scale: RIF, left: [19.8, 6.5], mag: [13.35, 4.5] },
+  sw27: { group: 'revolver', scale: PS },
 };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 
@@ -85,6 +102,8 @@ const GROUPS = {
     reload: { ref: [0.16, 1.15, 0.15], yaw: 30, pitch: 30, roll: 0, poleR: [0.6, -1, -0.3], poleL: [-0.4, -1, 0], left: 'mag', add: {} },
   },
 };
+GROUPS.hunt = LONG; GROUPS.tommy = LONG; GROUPS.revolver = GROUPS.pistol;   // v06g-gunpack
+GROUPS.m70 = LONG; GROUPS.bar = LONG;   // v06g-poses
 const STATES = ['aim', 'hold', 'sprint', 'reload'];
 const animCode = (state, group) => `ma-${state}-${group}`;
 
@@ -153,7 +172,7 @@ function solveGroup(group, guns) {
 // model draws the gun, but the vanilla held-item path still uses tpHandTransform in first person (rusted guns, the legacy
 // fallback). So the FP right arm is solved to put the gun exactly where the old lantern-based derivation put it in first
 // person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
-const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher' };   // v06-launchers: gl
+const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol', m70: 'rifle', bar: 'lmg' };   // v06g-poses: m70 bar   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
 const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
 function solveFp(group, Rrel) {
   const C = require('../shapepreview/derive-transforms.js').CAT[FP_CAT[group]];

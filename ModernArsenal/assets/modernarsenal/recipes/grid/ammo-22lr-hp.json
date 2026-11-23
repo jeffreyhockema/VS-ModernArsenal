@@ -1,0 +1,32 @@
+{
+	"ingredientPattern": "LMP,_C_",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead"
+		},
+		"M": {
+			"type": "item",
+			"code": "game:ingot-*",
+			"allowedVariants": [
+				"brass",
+				"copper"
+			]
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"C": {
+			"type": "item",
+			"code": "game:ingot-copper"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-22lr-hp",
+		"quantity": 60
+	}
+}

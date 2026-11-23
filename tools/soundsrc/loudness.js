@@ -59,6 +59,17 @@ const CLASSES = [
   ['^weapon/(hitmarker|killconfirm|headshot)$', 'ui', -31],
   ['^explosive/grenade40-dud', 'dud impact', -32],   // v06-launchers: quiet metal thunk
   ['^weapon/(m79-(open|insert|close)|m203-(open|close))$', 'handling', -30],   // v06-launchers
+  // v06g-gunpack (ladder: pistol -28 < .357 magnum -26.5 < smg -26 < rifle -25 < BAR -24 < Garand -23.5 < Model 70 -23 < Win 21 double -22.5 < sniper -22; a .22 is far below all)
+  ['^weapon/marlin39a-fire', 'rimfire rifle', -34],
+  ['^weapon/sw27-fire', 'magnum revolver', -26.5],
+  ['^weapon/thompson-fire', 'smg', -26],
+  ['^weapon/marlin336-fire', 'rifle', -25],
+  ['^weapon/bar-fire', 'automatic rifle', -24],
+  ['^weapon/garand-fire', 'battle rifle .30-06', -23.5],
+  ['^weapon/model70-fire', 'hunting rifle .30-06', -23],
+  ['^weapon/win21-fire', 'double shotgun', -22.5],
+  ['^weapon/(lever|round-insert|break|revolver-(open|close|cock|eject)|enbloc|thompson-mag)', 'handling', -30],
+  ['^weapon/hull-eject', 'casing', -34],
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],
   ['^block/', 'bench', -30],

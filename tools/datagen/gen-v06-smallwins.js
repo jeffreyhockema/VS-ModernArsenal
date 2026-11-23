@@ -28,7 +28,7 @@ const vanillaJ = (p) => { const t = fs.readFileSync(p, 'utf8'); try { return JSO
 // ---------------------------------------------------------------- constants that mirror the C#
 const DAMAGE_EXPONENT = 0.6;            // Shared.Ballistics.DamageExponent
 const MIN_SPEED = 45, MIN_ENERGY = 3;   // Flight.MinSpeed / MinEnergy: a slower or weaker projectile ends the flight
-const CONSTRUCTION = { hp: 1.25, match: 1.1, inc: 1.1, ap: 0.85, apinc: 0.95, slug: 0.7 };   // Ballistics.ConstructionMult (default 1)
+const CONSTRUCTION = { hp: 1.25, sp: 1.15, match: 1.1, inc: 1.1, ap: 0.85, apinc: 0.95, slug: 0.7 };   // v06g-gunpack: sp (soft point, the .30-06 hunting load)   // Ballistics.ConstructionMult (default 1)
 const RANGES = [10, 50, 100];
 const PLAYER_BOX_X = 0.6;               // m, hitbox width of the player
 // Target discs a shotgun pattern must land in (bullets are assumed to hit): torso radius = 0.4 x hitbox width (min 0.25 m), head = 0.12 m x hitbox/0.6 (1..3)
@@ -164,7 +164,8 @@ function table() {
 
 // ---------------------------------------------------------------- outputs
 const num = (n) => (n == null ? '-' : n > 999 ? '999+' : String(n));
-const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG' };
+const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG',
+  '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum' };   // v06g-gunpack
 const fmt = (x) => (Math.round(x * 10) / 10).toString();
 
 function page(t) {
@@ -224,7 +225,7 @@ function run() {
   writeJ(langFile, Object.assign(prev, L));
   return t;
 }
-module.exports = { run, table, analysis, perProjectile, hitsOn, REFS };
+module.exports = { run, table, analysis, perProjectile, hitsOn, REFS, loadGuns, hpOf, VANILLA };   // v06g-gunpack: loadGuns, hpOf, VANILLA (the hunting guide page 21 reuses them)
 if (require.main === module) {
   const t = run();
   console.log(`gen-v06-smallwins: ${t.rows.length} guns x ${REFS.length} creatures x ${RANGES.length} ranges, bosses.json, page 27`);

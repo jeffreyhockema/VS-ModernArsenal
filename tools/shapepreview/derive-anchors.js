@@ -110,6 +110,22 @@ const SPECS = {
   m79: { gripR: S.gripR('stock_wrist', { at: [0.6, 0.5, 0.5], x: [0.88, -0.48, 0], y: [0, 0, 1], zShift: 0.9 }), gripL: S.guardL(['barrel_forend'], 0.4, { part: 'barrel' }),
     warhead: { elems: ['warhead_case', 'warhead_case_b'], at: [0.4, 0.4, 0.5], y: [0.6, -0.79, -0.3], x: [0.2, 0.2, 0.95], palm: 1.9, pose: 'grip' }, trigger: 'trigger', selector: 'safety' },
 };
+// v06g-gunpack: the 1915+ gun pack (element names from tools/modelgen/v06g-parts.json; WR = the r870 wrist options)
+const WR = { at: [0.62, 0.45, 0.5], x: [0.82, -0.57, 0], y: [0, 0, 1], zShift: 0.9 };
+Object.assign(SPECS, {
+  // v06g-poses: on these slim forends the default hold height (at y 0.42) put the left thumb and fingertips into the sight line at ADS
+  // (the eye looks along the barrel just over the forend): the hand holds lower (y 0.1-0.3) and, on the Marlins, mid-forend
+  marlin39a: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.55, { at: [0.55, 0.1, 0.5] }), shell: 'round_load', trigger: 'trigger' },
+  marlin336: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.55, { at: [0.55, 0.3, 0.5] }), shell: 'round_load', trigger: 'trigger' },
+  win21: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.4, { part: 'barrels', at: [0.4, 0.3, 0.5] }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety' },
+  // v06g-polish: shell = the loose round of the loading clips (part 'shell'), so the left hand pinches the cartridge (asked by v06g-mech)
+  sw27: { support: 'grip_frame', trigger: 'trigger', selector: 'thumb_latch', shell: 'round_load' },
+  model70: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['forend'], 0.35, { at: [0.35, 0.3, 0.5] }), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety', shell: 'round_load' },
+  thompson: { gripR: S.gripR('pistol_grip'), gripL: S.vgripL(['grip_front']), magwell: ['magwell'], mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], 1, { at: [0.5, 0.9, 0.5], y: [0, 1, 0], x: [0.3, 0, -0.95] }), trigger: 'trigger', selector: 'selector_L' },
+  // v06g-poses: Garand / BAR support hand further back on the forend (0.5 / 0.45 stretched the left arm to 1.2-1.3)
+  garand: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.35), chargeR: 'op_rod_handle', trigger: 'trigger', selector: 'safety' },
+  bar: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.3), mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger', selector: 'selector_L' },
+});
 void C;
 
 // ------------------------------------------------------------------ solve one anchor
@@ -147,10 +163,14 @@ const PISTOL = {
   // firing hand: palm on the right grip panel, web high on the backstrap, fingers round the front strap, index on the trigger
   // yaw -25: the palm wraps round behind the backstrap (wrist behind the grip, not beside it); pitch 28: metacarpals nearer the
   // bore line, so the wrist sits lower and the forearm runs down out of the sight picture instead of over the grip
-  gripR: { at: [0.5, 0.62, 0.5], x: [1, 0, 0], y: [0, 0, 1], pad: 0.25, yaw: -25, pitch: 28, pose: 'trigger' },
+  // pose pistolTrigger: the firing thumb lies forward along the left of the frame (v06g: the rifle 'trigger' thumb poked out left of the grip)
+  gripR: { at: [0.5, 0.62, 0.5], x: [1, 0, 0], y: [0, 0, 1], pad: 0.25, yaw: -25, pitch: 28, pose: 'pistolTrigger' },
   // support hand: palm on the left grip panel under the right thumb, fingers over the right fingers, thumb forward on the frame
   // (pitch / yaw as above, mirrored; 'at' high enough that the thumb lies along the frame under the slide)
-  support: { at: [0.62, 0.55, 0.5], y: [0, -0.3, -0.95], x: [1, -0.5, 0], palm: 2.55, pad: 0.25, shift: [0, 0, 0.3], yaw: 30, pitch: 28, pose: 'support' },
+  // v06g: yaw 30 -> 15 and shift 0.3 -> 0.7. Yaw 30 pointed the left metacarpals forward-LEFT, so the left forearm (coming from the lower
+  // left) met the hand at ~100 deg of wrist extension (the 'broken wrist' look) and the broad back of the hand faced the camera; the
+  // larger shift tucks the palm onto the firing fingers (narrower cluster, no gap seen from above, no grip panel poking through).
+  support: { at: [0.62, 0.55, 0.5], y: [0, -0.3, -0.95], x: [1, -0.5, 0], palm: 2.55, pad: 0.25, shift: [0, 0, 0.7], yaw: 15, pitch: 28, pose: 'support' },
 };
 
 /** opt.hs: hand scale override (default: the category's arms handScale); opt.pistol: PISTOL overrides (tuning). */
@@ -228,4 +248,4 @@ if (require.main === module) {
   }
   if (write) { VM.save(vm); console.log('wrote anchors into', path.relative(ROOT, VM.FILE)); }
 }
-module.exports = { derive, SPECS, PISTOL };
+module.exports = { derive, SPECS, PISTOL, S };

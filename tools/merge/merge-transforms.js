@@ -101,7 +101,10 @@ function itemTextures(file) {
   else { const first = JSON.stringify(per[0][1]); if (per.every((x) => JSON.stringify(x[1]) === first)) o.textures = per[0][1]; else o.texturesByType = Object.fromEntries(per); }
   wr(p, o);
 }
-const walkItems = (d) => { for (const e of fs.readdirSync(path.join(A, 'itemtypes', d), { withFileTypes: true })) { if (e.isDirectory()) walkItems(path.join(d, e.name)); else itemTextures(path.join(d, e.name)); } };
+// v06-integration: itemtypes/gear/ (sling, holster) is owned by tools/datagen/gen-v06-holster.js, which writes its textures itself; rewriting it
+// here moved the key order every time gen.js ran after the holster generator (a full chain must leave no diff)
+const OWNED_ELSEWHERE = new Set(['gear']);
+const walkItems = (d) => { for (const e of fs.readdirSync(path.join(A, 'itemtypes', d), { withFileTypes: true })) { if (e.isDirectory()) { if (!(d === '' && OWNED_ELSEWHERE.has(e.name))) walkItems(path.join(d, e.name)); } else itemTextures(path.join(d, e.name)); } };
 walkItems('');
 for (const [f, shape] of [['rocket', 'entity/rocket'], ['grenade-frag', 'item/grenade/frag'], ['grenade-flash', 'item/grenade/flash']]) {
   const p = path.join(A, 'entities', f + '.json'), o = rd(p); o.client.textures = shapeTex('modernarsenal:' + shape); wr(p, o);

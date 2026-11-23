@@ -12,6 +12,12 @@
 						"max": 1
 					},
 					{
+						"code": "modernarsenal:rustedgun-bar",
+						"weight": 0.8,
+						"min": 1,
+						"max": 1
+					},
+					{
 						"code": "modernarsenal:rustedgun-barrett",
 						"weight": 0.5,
 						"min": 1,
@@ -20,6 +26,12 @@
 					{
 						"code": "modernarsenal:rustedgun-deagle",
 						"weight": 7,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-garand",
+						"weight": 2.5,
 						"min": 1,
 						"max": 1
 					},
@@ -60,6 +72,24 @@
 						"max": 1
 					},
 					{
+						"code": "modernarsenal:rustedgun-marlin336",
+						"weight": 5,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-marlin39a",
+						"weight": 12,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-model70",
+						"weight": 3,
+						"min": 1,
+						"max": 1
+					},
+					{
 						"code": "modernarsenal:rustedgun-mp5",
 						"weight": 7,
 						"min": 1,
@@ -90,8 +120,26 @@
 						"max": 1
 					},
 					{
+						"code": "modernarsenal:rustedgun-sw27",
+						"weight": 5,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-thompson",
+						"weight": 2.5,
+						"min": 1,
+						"max": 1
+					},
+					{
 						"code": "modernarsenal:rustedgun-ump45",
 						"weight": 7,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-win21",
+						"weight": 6,
 						"min": 1,
 						"max": 1
 					}
@@ -102,10 +150,28 @@
 				"chance": 0.07,
 				"entries": [
 					{
+						"code": "modernarsenal:ammo-357",
+						"weight": 8,
+						"min": 3,
+						"max": 8
+					},
+					{
 						"code": "modernarsenal:ammo-556",
 						"weight": 10,
 						"min": 3,
 						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-3006",
+						"weight": 6,
+						"min": 2,
+						"max": 5
+					},
+					{
+						"code": "modernarsenal:ammo-3030",
+						"weight": 6,
+						"min": 2,
+						"max": 5
 					},
 					{
 						"code": "modernarsenal:ammo-9mm",
@@ -148,6 +214,12 @@
 						"weight": 1,
 						"min": 1,
 						"max": 2
+					},
+					{
+						"code": "modernarsenal:ammo-22lr",
+						"weight": 14,
+						"min": 8,
+						"max": 20
 					}
 				]
 			},
@@ -156,8 +228,26 @@
 				"chance": 0.06,
 				"entries": [
 					{
+						"code": "modernarsenal:casing-357",
+						"weight": 8,
+						"min": 4,
+						"max": 12
+					},
+					{
 						"code": "modernarsenal:casing-556",
 						"weight": 10,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-3006",
+						"weight": 6,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-3030",
+						"weight": 6,
 						"min": 4,
 						"max": 12
 					},
@@ -230,10 +320,28 @@
 				"chance": 0.02,
 				"entries": [
 					{
+						"code": "modernarsenal:ammo-357",
+						"weight": 8,
+						"min": 3,
+						"max": 8
+					},
+					{
 						"code": "modernarsenal:ammo-556",
 						"weight": 10,
 						"min": 3,
 						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-3006",
+						"weight": 6,
+						"min": 2,
+						"max": 5
+					},
+					{
+						"code": "modernarsenal:ammo-3030",
+						"weight": 6,
+						"min": 2,
+						"max": 5
 					},
 					{
 						"code": "modernarsenal:ammo-9mm",
@@ -276,6 +384,12 @@
 						"weight": 1,
 						"min": 1,
 						"max": 2
+					},
+					{
+						"code": "modernarsenal:ammo-22lr",
+						"weight": 14,
+						"min": 8,
+						"max": 20
 					}
 				]
 			},
@@ -284,8 +398,26 @@
 				"chance": 0.03,
 				"entries": [
 					{
+						"code": "modernarsenal:casing-357",
+						"weight": 8,
+						"min": 4,
+						"max": 12
+					},
+					{
 						"code": "modernarsenal:casing-556",
 						"weight": 10,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-3006",
+						"weight": 6,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-3030",
+						"weight": 6,
 						"min": 4,
 						"max": 12
 					},

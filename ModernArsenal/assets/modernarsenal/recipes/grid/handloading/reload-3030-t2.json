@@ -1,0 +1,56 @@
+{
+	"ingredientPattern": "CRX,PLM,J__",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-3030-worn",
+			"quantity": 20
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer-largerifle",
+			"quantity": 18
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder",
+			"quantity": 6
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 14
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:reloadingpress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"J": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			],
+			"quantity": 5
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-3030",
+		"quantity": 18,
+		"attributes": {
+			"casetier": 2
+		}
+	}
+}

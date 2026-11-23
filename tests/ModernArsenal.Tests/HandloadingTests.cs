@@ -236,7 +236,7 @@ namespace ModernArsenal.Tests
         public void EveryCasedLoadHasAReloadRecipePerWearTierThatCarriesTheTier()
         {
             var cased = CasedAmmo();
-            Assert.Equal(8, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga (no rocket)
+            Assert.Equal(11, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357 (no rocket, no rimfire .22 LR)
             Assert.DoesNotContain("rocket", cased.Values.Select(v => v.cal));
             List<(string file, JObject r)> reloads = Reloads();
             foreach (var kv in cased)
@@ -317,13 +317,16 @@ namespace ModernArsenal.Tests
             foreach (string c in new[] { "556", "762x39", "762x51" }) Assert.InRange(Max(c), 4, 6);   // rifle brass
             Assert.True(Max("50bmg") >= Max("762x51"));   // hardy
             Assert.True(Max("12ga") < Max("9mm"));         // shotgun hulls wear faster
+            foreach (string c in new[] { "3030", "3006" }) Assert.InRange(Max(c), 4, 8);   // v0.6 rifle brass
+            Assert.InRange(Max("357"), 8, 12);                                             // revolver brass
+            Assert.False((bool)cal["22lr"]["caseReloadable"]);                             // rimfire
             // the ammo items carry the same number (read by the server's case wear)
             JObject ammo = Read(Path.Combine(Assets(), "itemtypes", "ammo.json"));
             foreach (JProperty p in ((JObject)ammo["attributesByType"]).Properties())
             {
                 JToken a = p.Value["ammo"];
                 if (a?["casing"] == null) continue;
-                Assert.Equal(Max(a["caliber"].ToString()), (int)a["reloads"]);
+                Assert.Equal(a["type"]?.ToString() == "38spl" ? 12 : Max(a["caliber"].ToString()), (int)a["reloads"]);   // v0.6: the .38 Special case family wears on its own
             }
         }
 

@@ -63,6 +63,20 @@ namespace ModernArsenal.Firearms.Ballistics
             return (float)(baseDmg * DamageScale * Shared.Ballistics.Retained(impactJ, MuzzleEnergy));
         }
 
+        /// <summary>
+        /// v06g-loads: wound factor 0..1 of ONE representative pellet (birdshot) that hit a body <paramref name="thicknessM"/> thick with <paramref name="impactJ"/>:
+        /// the energy it brings over the energy needed to cross the body (<see cref="Terminal.Cost"/> x <see cref="Terminal.ShotFleshScale"/>), so a pellet that
+        /// cannot get through a deer does a fraction of the damage of the same energy in a hare. Other loads: 1 (their energy share is already the damage).
+        /// </summary>
+        public double WoundFactor(double impactJ, double thicknessM)
+        {
+            if (Load == null || !Load.IsRepresentative) return 1;
+            double cost = Terminal.Cost(BallisticMaterial.Flesh, thicknessM, Load.ProjectileDiameterM, Load.Penetration) * Terminal.ShotFleshScale;
+            if (!(cost > 0)) return 1;
+            double f = impactJ / cost;
+            return f >= 1 ? 1 : f;
+        }
+
         /// <summary>A direction as it travels in the packets (float xyz), normalised: the value every side simulates.</summary>
         public static Vec3d WireDir(float x, float y, float z) => AimMath.Normalized(new Vec3d(x, y, z));
 

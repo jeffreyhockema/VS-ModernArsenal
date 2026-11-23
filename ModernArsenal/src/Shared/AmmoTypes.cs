@@ -88,7 +88,7 @@ namespace ModernArsenal.Shared
     {
         public const string Fmj = "fmj";
         /// <summary>Canonical order used by the cycle key and the HUD.</summary>
-        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass" };
+        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass", "38spl", "bird", "tip" };   // v06g-loads: .38 Special in the .357, 12 ga birdshot, polymer-tip .30-30
 
         public static bool Enabled => ArsenalConfig.Current.EnableAmmoTypes;
 

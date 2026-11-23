@@ -1,0 +1,28 @@
+{
+	"ingredientPattern": "MLP,PPP,_C_",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "game:ingot-lead"
+		},
+		"M": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"C": {
+			"type": "item",
+			"code": "game:ingot-copper"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-3030-tip",
+		"quantity": 12
+	}
+}

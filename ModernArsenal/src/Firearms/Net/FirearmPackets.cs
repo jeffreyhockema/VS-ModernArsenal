@@ -44,7 +44,7 @@ namespace ModernArsenal.Firearms.Net
     public class GunActionPacket
     {
         [ProtoMember(1)] public int Action;
-        /// <summary>FireMode: requested mode index. Ads: 1 = aiming, 0 = not.</summary>
+        /// <summary>FireMode: requested mode index. Ads: 1 = aiming, 0 = not. Reload: 1 = eject the partial en-bloc clip first (v06g-mech: the key was held).</summary>
         [ProtoMember(2)] public int Value;
         [ProtoMember(3)] public int HotbarSlot;
 
@@ -69,6 +69,8 @@ namespace ModernArsenal.Firearms.Net
         NoneLeft = 11,
         Fallback = 12,
         NoOtherType = 13,
+        /// <summary>v06g-mech: a staged reload (break-open, revolver, top-loaded bolt) stops inserting and closes the action (Duration = close seconds).</summary>
+        ReloadClosing = 14,
     }
 
     /// <summary>Server -> shooter: authoritative state transitions the client mirrors for visuals/HUD.</summary>

@@ -286,6 +286,7 @@ namespace ModernArsenal.Firearms.Server
             ArsenalConfig cfg = ArsenalConfig.Current;
             bool head = cfg.EnableHeadshots && ShotTracer.IsHeadshot(esel);
             float dmg = r.Sb.Damage(r.Stats, energy)   // energy and construction (Shared.Ballistics), no distance falloff
+                        * (float)r.Sb.WoundFactor(energy, hit.Thickness)   // v06g-loads: representative birdshot pellets (1 for every other load)
                         * (head ? ShotResolver.HeadshotFactor(r.Stats.HeadshotMult, target, cfg) : 1f);
             r.Acc ??= new Dictionary<long, ShotResolver.Accum>();
             if (!r.Acc.TryGetValue(target.EntityId, out ShotResolver.Accum a))
