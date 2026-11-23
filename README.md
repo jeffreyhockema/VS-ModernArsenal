@@ -1,6 +1,6 @@
 # Modern Arsenal
 
-> **Early pre-release 0.600.0-pre.1, for testers.** This is still an early test version and few people have played it so far.
+> **Early pre-release 0.500.0-pre.2, for testers.** This is still an early test version and few people have played it so far.
 >
 > - **Back up your worlds** (and the `ModConfig` folder) before adding it.
 > - Expect bugs, rough edges and **balance changes** between pre-releases.
@@ -446,7 +446,7 @@ The `Gore` block (all optional; a client can only show less than these allow):
 | `PointBlankDistance` | 2.5 | Kills closer than this (blocks) splatter the shooter's gun |
 | `FxBroadcastRange` | 96 | Gore effects are sent to players within this distance (blocks) |
 
-Server and clients must run the same version: the 0.6 settings above are synced, and the protocol changed (`networkVersion` 0.600.0-pre.1).
+Server and clients must run the same version: the settings added in 0.500.0-pre.2 are synced, and the protocol changed (`networkVersion` 0.500.0-pre.2).
 
 PvP servers: players have 15 HP (20 with the `playerHealthPoints` world setting), so the snipers, shotguns at close range, the RPG and frag grenades kill in one hit by default. Try `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` below 1 (`/arsenal preset pvp` sets both), or disable the guns you do not want in `DisabledGuns`.
 
@@ -454,7 +454,7 @@ Ammunition yields are fixed by the recipes (there is no yield multiplier).
 
 ## Compatibility
 
-- **Vintage Story 1.22.7**, singleplayer and multiplayer. No required dependencies; ConfigLib is optional. Version 0.600.0-pre.1 changes the network protocol: update the server and every client together.
+- **Vintage Story 1.22.7**, singleplayer and multiplayer. No required dependencies; ConfigLib is optional. Version 0.500.0-pre.2 changes the network protocol: update the server and every client together.
 - Guns are server-authoritative and go through the normal damage and PvP rules (`ReceiveDamage`), so land claims, PvP settings and other mods that react to damage apply.
 - Patches are additive (trader lists, creative tab, loot vessels, handbook sections, the seraph shape for the third-person poses). Another mod that **replaces the player shape** removes the third-person poses (guns then fall back to the vanilla one-handed pose, with one warning in the log).
 - The gun keys only act while a firearm is held, so other mods' keys on R, B, N or I keep working with empty hands. Z (draw / stow) acts only while you wear a sling or holster and V (bayonet) only with a bayonet fitted; otherwise they pass through. If a key clashes while you hold a gun, rebind it in Settings > Controls. Z was chosen because G (sit) and X (flip hands) are vanilla keys.
@@ -485,7 +485,7 @@ Removing the zip deletes every Modern Arsenal item from inventories, and the Gun
 - Bodies hit by a bullet that the server then rejects (the client's pose differs from the server's by more than `HitForgiveness`) can show a thud and spray without a hitmarker.
 - Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.
 - While aiming, the zoom changes the saved field-of-view setting; the original value is restored on every exit and after a crash on the next start. Set `AdsZoomStrength` to 0 to avoid any FOV change.
-- Multiplayer has had little testing (a scripted two-player session, a packet fuzz and a handbook sweep pass, but not every 0.6 feature has been played with two people). Remote players see your shots (flight, tracers) late by their latency.
+- Multiplayer has had little testing (a scripted two-player session, a packet fuzz and a handbook sweep pass, but not every 0.500.0-pre.2 feature has been played with two people). Remote players see your shots (flight, tracers) late by their latency.
 - Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise.
 - Very far hits (hundreds of metres) show a soft puff but no bullet hole.
 - The scope overlay covers the screen, so the M40A3's bolt cycle is hidden while you are scoped.

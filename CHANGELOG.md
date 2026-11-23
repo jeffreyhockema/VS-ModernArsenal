@@ -1,12 +1,12 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
-## [0.600.0-pre.1] - 2026-11-22
+## [0.500.0-pre.2] - 2026-11-23
 
 **Second pre-release, for testers.** Adds the 1915+ gun pack (eight guns, four calibers, real lever, break-open, revolver and en-bloc actions), slings and holsters, grenade launchers, bayonets, a machine-gun tripod, hearing, shot feedback and a set of small gameplay options. Same warnings as before: back up your world, expect bugs and balance changes.
 
-Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed; old saves and settings carry over, and the new server options are added to your `ModConfig/modernarsenal.json` with their defaults, keeping your values). Server and clients must update together: **yes** (`networkVersion` is now `0.600.0-pre.1`: a new holster channel, the bayonet action, new sound packet fields and new synced config).
+Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed; old saves and settings carry over, and the new server options are added to your `ModConfig/modernarsenal.json` with their defaults, keeping your values). Server and clients must update together: **yes** (`networkVersion` is now `0.500.0-pre.2`: a new holster channel, the bayonet action, new sound packet fields and new synced config).
 
 ### Added
 - **The 1915+ gun pack** (handbook "Modern Arsenal 21: Hunting and the 1915+ guns"): eight guns from 1918 to 1948 with models, sounds, rusted variants and handbook entries: Marlin 39A (.22 LR lever), Winchester Model 21 (side-by-side 12 gauge), S&W .357 Magnum (swing-out revolver), Winchester Model 70 (.30-06 bolt), Marlin 336 (.30-30 lever), Thompson M1928A1, M1 Garand and the BAR. 23 guns in all.
