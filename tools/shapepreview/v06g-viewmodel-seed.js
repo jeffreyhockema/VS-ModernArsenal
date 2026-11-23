@@ -20,7 +20,8 @@ const SEED = {
   // v06p-integration: no garand `sounds` here: v06g-mech-clips.js owns that key and deletes it (the enbloc clips carry the enbloc-insert /
   // enbloc-ping events), so seeding it made `seed --write` disagree with the live file
   garand: { parts: { action: ['bolt', 'bolt_roller', 'op_rod*'], clip: ['clip_l', 'clip_r', 'clip_base'], clipRounds: ['clip_round*'] }, parents: { clipRounds: 'clip' }, sight: [13.0, 6.55, 8] },
-  bar: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.5, 6.95, 8], clips: { reloadEmpty: 'mag-empty-ar' } },
+  // v06p-hands-b: no bar `clips` here any more: v06g-mech-clips.js owns that key for the BAR (its own FM 23-15 reload clips)
+  bar: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.5, 6.95, 8] },
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
 // sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore
@@ -35,7 +36,7 @@ const POSES = {
   win21: { sight: [13.0, 6.6, 8], hip: { pos: [0.155, -0.03, 0.41], rot: [-7, 9, 1.5] } },
   sw27: { sight: [3.7, 5.36, 8] },
   thompson: { sight: [13.0, 6.95, 8] },   // v06p models-c: the real sight line (front and rear +0.95 over the bore)
-  garand: { sight: [13.0, 6.55, 8] },
+  garand: { sight: [13.0, 6.55, 8], adsDist: 0.22 },   // v06p-hands-b: with the larger aperture (gen-v06g.js) the ring and post read like the M4A1's
   bar: { sight: [13.5, 6.95, 8] },
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)

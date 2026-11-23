@@ -631,7 +631,9 @@ if (want('garand')) (() => {
   g.b('rear_sight_base', 'parkd', [11.0, 12.0], Y(0.5, 0.75), 0.5);   // v06p: the real aperture sits ~1.4 u further forward (overlay)
   g.x('rear_sight_ear_r', 'parkd', [11.15, 11.95], [y(0.75), y(1.35)], [0.27, 0.45]);
   g.x('rear_sight_ear_l', 'parkd', [11.15, 11.95], [y(0.75), y(1.35)], [-0.45, -0.27]);
-  peepSight(g, 'rear_sight_aperture', 'parkd', [11.45, 11.6], y(0.75), y(1.3), 0.25, y(1.05), 0.1);   // v06g-poses: real hole, centred on the front post top
+  peepSight(g, 'rear_sight_aperture', 'parkd', [11.45, 11.6], y(0.75), y(1.3), 0.25, y(1.05), 0.17);   // v06g-poses: real hole, centred on the front post top
+  // v06p-hands-b: hole radius 0.1 -> 0.17 (0.34 u = 10.6 mm across; the real one is 1.5 mm, but it is seen blurred and much larger at
+  // 3 in from the eye). With 0.2 u the ADS picture was a dark block with a pinhole; now it reads like the M4A1 aperture (ring, post inside).
   g.ro('rear_sight_knob_r', 'knurl', [11.2, 11.9], y(0.85), 0.25, 0.65);
   g.ro('rear_sight_knob_l', 'knurl', [11.2, 11.9], y(0.85), 0.25, -0.65);
   // bolt (closed) and op rod (handle on the right), both slide back 3.3 u together
@@ -701,7 +703,8 @@ if (want('bar')) (() => {
   g.b('rear_sight_base', 'parkd', [10.5, 11.5], Y(0.6, 0.75), 0.5);
   g.x('rear_sight_ear_r', 'parkd', [10.6, 11.4], [y(0.75), y(1.25)], [0.27, 0.45]);
   g.x('rear_sight_ear_l', 'parkd', [10.6, 11.4], [y(0.75), y(1.25)], [-0.45, -0.27]);
-  peepSight(g, 'rear_sight_leaf', 'parkd', [10.85, 11.05], y(0.75), y(1.45), 0.25, y(0.95), 0.1);   // v06g-poses: real hole, centred on the front post top
+  peepSight(g, 'rear_sight_leaf', 'parkd', [10.85, 11.05], y(0.75), y(1.45), 0.25, y(0.95), 0.15);   // v06g-poses: real hole, centred on the front post top
+  // v06p-hands-b: hole radius 0.1 -> 0.15 (the bottom bar keeps 0.05 u): same reason as the Garand aperture
   // forearm over the gas cylinder, barrel on top, gas block, front sight, flash hider
   g.d('forend', 'woodg', [18.6, 25.4], Y(-2.1, -0.15), 0.55, [...GR(13), ['grid', 'sn', [21.5, 27.0], Y(-1.25, -0.4), 0.5, 3, 0.25, 3, DKW]]);
   g.b('forend_ferrule', 'parkd', [25.4, 25.65], Y(-2.0, -0.1), 0.5);
