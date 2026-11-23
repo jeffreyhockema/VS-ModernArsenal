@@ -139,7 +139,10 @@ const revClose = {
   hands: { L: [k(0, swH({ off: SW_FROM, pose: 'open' })), k(0.3, { at: 'rest', off: [3, 2.2, -2.4], pose: 'grip' }), k(0.5, { at: 'rest', off: [2.4, 1.2, -0.6] }), k(0.85, { at: 'rest' })] },
 };
 // double action: the hammer falls at the shot, the cylinder indexes (90 deg: the 3-slab cylinder looks the same, so the clip end does not jump)
+// v06p-pistols: grip = the hands stay on the grip with the trigger finger ON through the shot (it used to switch the right hand to the
+// trigger-off pose: the index and the rifle-grip thumb stuck out at every shot), and no hand cross-fade (the hands lagged the kick)
 const revShot = {
+  grip: true,
   gun: [k(0, { pos: Z, rot: Z })],
   parts: { hammer: [k(0, { rot: [0, 0, 35] }), k(0.1, { rot: Z, ease: 'in' })], cylinder: [k(0, { rot: Z }), k(0.12, { rot: Z }), k(0.6, { rot: [90, 0, 0], ease: 'inout' }), k(1, { rot: [90, 0, 0] })] },
 };
@@ -333,7 +336,7 @@ function apply(src) {
   }
   for (const [name, c] of Object.entries(CLIPS)) {
     const o = {};
-    for (const k of ['hold', 'chain', 'gun', 'parts', 'events', 'hands']) if (c[k] !== undefined) o[k] = c[k];
+    for (const k of ['hold', 'chain', 'grip', 'gun', 'parts', 'events', 'hands']) if (c[k] !== undefined) o[k] = c[k];   // v06p-pistols: grip
     delete vm.clips[name];
     vm.clips[name] = JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? +v.toFixed(4) : v)));
   }

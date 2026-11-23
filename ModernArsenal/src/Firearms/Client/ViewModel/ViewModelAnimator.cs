@@ -14,6 +14,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
     /// The math is a 1:1 port of tools/shapepreview/viewmodel-emu.js (evaluate):
     ///   M = T(pos + motionPos) · Rmotion(eye: yaw Y, pitch X, roll Z) · RY(90°) · Rpose(gun: yaw Y, pitch Z, roll X)
     ///       · T(animPos) · T(pivot) · Ranim · T(-pivot) · S(scale) · T(-sight)
+    ///   (v06p-pistols: with "hipAlign", "sight" here is HipGripAlign.Blend: the hand-normalized hip point at the hip, the sight at ADS)
     /// mapping mesh units (shape / 16) to GL eye space (x right, y up, -z forward). Part: Mpart = Mparent · T(pos/16) · Rabout(pivot).
     /// Everything is preallocated: Update + ComputePose allocate nothing per frame.
     ///
@@ -174,7 +175,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 return;
             }
             if (clip != null && !c.Chain) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; }   // v06g-mech: a chained clip continues the held pose
-            Arms?.ClipChanged();
+            if (!c.Grip || (clip != null && !clip.Grip)) Arms?.ClipChanged();   // v06p-pistols: the hands stay on the grip through a "grip" clip (no fade from a stale snapshot while the gun kicks)
             clip = c;
             clipRole = role;
             clipStart = now;
@@ -212,7 +213,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         public void StopClip()
         {
-            if (clip != null) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; Arms?.ClipChanged(); }
+            if (clip != null) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; if (!clip.Grip) Arms?.ClipChanged(); }   // v06p-pistols: grip clip
             clip = null;
             clipRole = null;
             clipLegacyPending = false;
@@ -325,7 +326,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (t >= 1f && !clip.Hold)
                 {
                     if (ReloadClipActive) reloadEndedAt = now;
-                    Arms?.ClipChanged();
+                    if (!clip.Grip) Arms?.ClipChanged();   // v06p-pistols
                     clip = null;
                     clipRole = null;
                     curPx = curPy = curPz = curRx = curRy = curRz = 0f;
@@ -493,16 +494,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Mat4f.RotateX(M, M, rx * D2R);
             Mat4f.Translate(M, M, ax, ay, az);
             float sc = g.Scale;
-            float pvx = sc * (set.Grip[0] - set.Sight[0]) + g.Pivot[0];
-            float pvy = sc * (set.Grip[1] - set.Sight[1]) + g.Pivot[1];
-            float pvz = sc * (set.Grip[2] - set.Sight[2]) + g.Pivot[2];
+            // v06p-pistols: the point the pose places: the sight, or (hipAlign) the hand-normalized hip point blending to the sight with ADS
+            HipGripAlign.Blend(g.HipPoint, set.Sight, adsE, out float spx, out float spy, out float spz);
+            float pvx = sc * (set.Grip[0] - spx) + g.Pivot[0];
+            float pvy = sc * (set.Grip[1] - spy) + g.Pivot[1];
+            float pvz = sc * (set.Grip[2] - spz) + g.Pivot[2];
             Mat4f.Translate(M, M, pvx, pvy, pvz);
             Mat4f.RotateY(M, M, ary * D2R);
             Mat4f.RotateZ(M, M, arz * D2R);
             Mat4f.RotateX(M, M, arx * D2R);
             Mat4f.Translate(M, M, -pvx, -pvy, -pvz);
             Mat4f.Scale(M, M, sc, sc, sc);
-            Mat4f.Translate(M, M, -set.Sight[0], -set.Sight[1], -set.Sight[2]);
+            Mat4f.Translate(M, M, -spx, -spy, -spz);
 
             // ---- parts
             int n = Math.Min(MaxParts, set.PartNames.Length);
