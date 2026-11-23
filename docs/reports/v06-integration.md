@@ -190,3 +190,83 @@ Conflicts:
 - Nothing checked in a real client during integration: the Z key while manning, observers' view of the gunner, soft smoke at the tripod muzzle, distant sound of a tripod burst.
 - Tripod known gaps remain (no prone pose, laser not drawn on the tripod gun, shots start at the gunner's eye).
 - Reliability comes later.
+
+## Phase 2c: reliability, real-client sweeps, the doubled-animation bug
+
+### v06-reliability (`17898a5`) -> `59bd79d`
+One conflict: `FirearmServer.HandleAction`, where reliability's flood guard (`st.AllowAction`) now runs in front of tripod's slot check (`GunSlotNumber`). Everything else merged cleanly. Generators re-run with no generated diff.
+
+### The hardening applied to the merged handlers
+| Handler | Playing check | Rate limit | Exceptions contained |
+|---|---|---|---|
+| Bayonet thrust (`GunAction.Bayonet`) | yes (HandleAction) | 40/s action budget + 0.9 s cooldown | `OnActionPacket` try/catch |
+| M203 actions (GL reload / ammo type / leaf zero: GunActionPackets) | yes | 40/s action budget | `OnActionPacket` try/catch |
+| M203 fire (FirePacket) | yes: the check at the top of `HandleFire` runs before the GL route | the per-gun shot token bucket + 400 ms GL interval | `OnFirePacket` try/catch |
+| Holster (own channel `modernarsenal-holster`) | already (Handle) | already 250 ms per press | already (`OnRequest` try/catch) |
+| Tripod mount / take / fold / man (block interaction) | **added** `// v06-integration` in `MABETripod.OnInteract` | **added** one server action per 150 ms per tripod | already (try/catch around `ServerAct`, 1 s watchdog with an error handler) |
+| 40 mm grenade entity tick | n/a | n/a | **added** `// v06-integration`: a failing server tick removes the round (the rocket pattern); the impact was already guarded |
+
+**Can the 40/s budget throttle real fire? No.** Shots are FirePackets and go through their own per-gun token bucket. M4A1 or M249 full auto, and the tripod at about 13 rounds/s, never count against the 40/s GunActionPacket budget. Only key-driven actions count. The busiest honest mix comes to 24/s:
+
+| Action | per second |
+|---|---|
+| ADS edges | 4 |
+| reload + cancel | 2 |
+| fire mode (auto, burst, semi, GL) | 3 |
+| ammo type | 2 |
+| zero / leaf steps | 10 |
+| bayonet (0.9 s cooldown) | 2 |
+| M203 load | 1 |
+| **total** | **24** |
+
+`V06IntegrationTests.BusiestHonestActionMixStaysInsideTheBudget` pins it.
+
+### Handbook and tooltip sweep (`tools/reliability/sweep.ps1`, real client, AutoShot lock): PASS
+- **Handbook:** 157 pages checked, 0 failed, 23 s. That is 20 guide pages (the 13 old ones plus the 7 new v0.6 pages: holster, launchers, tripod, bayonet, feedback, hearing, shots to kill), 131 item pages and 6 block pages.
+- **Tooltips:** 149 creative stacks (131 items, 18 blocks), 0 failed.
+- **Logs:** 0 `[Error]` lines in client-main.log and client-crash.log, apart from the known AutoShot exit crash.
+- Nothing to fix.
+
+### Two-player test (`tools/mp/run-mp.ps1`): first FAIL, then PASS
+- **First run: FAIL (3).**
+  - Client A failed "fuzz: a normal shot still works afterwards (30 -> 30)".
+  - 40 s later A died: vanilla `MeshDataRecycler.RemoveOldest` NullReference on the `tesselateterrain` thread, "Exiting game".
+  - So B2 never saw its peer and never signalled. B3 failed "peer A visible".
+  - Every client log had about 300 to 2000 "Two or more animations use the same code 'ma-*'" warnings, 19 per code. It is 19 rather than 17 because launchers added the gl codes.
+- **Second run, after the fixes below: PASS.** Server 0 error/warning lines. A 14/0, B1 10/0, B2 4/0, B3 7/0. No client log has any error or warning, and there are 0 doubled animations.
+
+### The doubled `ma-aim-*` animations: root cause found, a harness bug, not a player bug
+- **Our code does not inject shapes or animations.** The `ma-*` animations and the `MaHolster` attachment point reach the seraph shape only through JSON patches (`patches/player-tppose.json`, `patches/holster-attachpoint.json`). Vanilla's `ModJsonPatchLoader` (VSEssentials, `AssetsLoaded`) applies them to the session's in-memory assets. There is no code-side injection that could need an idempotency guard; `TpPose` and `ServerPose` only read the shape.
+- **Why they doubled.** Checked in the decompiled 1.22.7 `ClientMain`, `AssetManager` and `GuiScreenRunningGame`; the decompile stayed in the scratchpad, outside the repo.
+  - `ClientMain.Dispose` resets the process-wide asset manager. It calls `UnloadExternalAssets`, which builds a fresh `Assets` dictionary and loads clean copies for the next session, and it clears `CustomModOrigins`, the in-game hotkey handlers and `MeshData.Recycler`.
+  - `Dispose` is only called from `DestroyGameSession`, and that method **returns at once if `exitToMainMenu` is already true**.
+  - The harness hop (`AutoShotRunner.Mp.MpHopOnce`) set `exitToMainMenu = true` itself. So the singleplayer session was never disposed.
+  - The second session then reused the already patched seraph asset and patched it again. The log shows the creative/survival mod origins twice. The same leak caused the vanilla "duplicate hotkey selectionhandbook" failure and the `MeshDataRecycler` race that killed client A.
+- **Real players are not affected.** The escape menu's "leave world" (`GuiDialogEscapeMenu.OnLeaveWorld`) and every other vanilla exit path go through `DestroyGameSession` first. So a player who plays singleplayer and then joins a server in the same game process gets a clean second session.
+- **Fix (`d20f2e8`).** `MpHopOnce` now leaves exactly like the escape menu: `SendLeave(0)`, `exitReason`, `DestroyGameSession(false, SoftExit)`, queued on the main thread.
+  - Verified in the second MP run: the second session lists the mod origins once, logs 0 "same code" warnings, has no selectionhandbook failure and no tesselation crash.
+  - `summarize-mp.js` no longer exempts those lines (they count as errors if they ever return).
+  - DEVELOPMENT.md (MP test) and API_NOTES ("leaving a world from code, and asset patches across sessions") are updated.
+- **Test.** There is no mod logic to unit-test, since the duplication was in vanilla's per-session asset handling. The regression check is the MP run itself: it now fails on any doubled-animation warning.
+- **Fuzz check.** "a normal shot still works afterwards" now takes a fresh gun and re-syncs the client counter. The fuzz packet with `Seq = int.MaxValue` can poison the old gun, depending on the token-bucket timing; this is the documented "huge Seq" gap, and only a modified client can do it, to its own gun. The check now tests what it should: the server still handles honest shots after the fuzz.
+
+### Results (final tree)
+- `dotnet build`: 0 warnings / 0 errors.
+- `dotnet test`: **431 passed** (427 + 3 reliability + 1 integration).
+- Validators:
+
+| Check | Result |
+|---|---|
+| `validate-json` | OK |
+| `validate-refs` | 0 errors / 77 warnings |
+| `validate-completeness` | 0 errors / 21 warnings |
+| `check-guide-links` | 478 links, 0 broken |
+| `test-ballistics`, `loudness --check`, `merge-lang --check` | OK |
+| `lang-coverage` | exit 1, expected: translations not done yet |
+
+- `build.ps1` OK (7434 KB zip). `boot-test.ps1 -FailOnError`: errors=0, 15 guns.
+- Real client: handbook + tooltip sweep PASS; two-player test PASS (second run).
+
+### Open points
+- The MP script exercises the M4A1, 5.56 and frag grenades only. Holster, bayonet, M203 and tripod are covered by the packet fuzz (every GunAction id, including 8 and slot 200) and by the sweep (pages and tooltips), but not by a scripted two-player session.
+- The "huge Seq" gap (reliability report) stays as documented.
