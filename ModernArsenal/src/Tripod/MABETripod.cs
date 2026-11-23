@@ -194,6 +194,8 @@ namespace ModernArsenal.Tripod
         // ================================================================== interaction (server authoritative)
 
         /// <summary>Right click on the tripod. Client: true when the server should hear about it. Server: does it.</summary>
+        private long lastServerActMs = long.MinValue / 2;   // v06-integration: server interaction throttle
+
         public bool OnInteract(IPlayer byPlayer)
         {
             EntityPlayer ep = byPlayer?.Entity;
@@ -223,6 +225,12 @@ namespace ModernArsenal.Tripod
                 return true;   // the server decides; the BE / mount sync redraws
             }
             if (byPlayer is not IServerPlayer sp) return true;
+            // v06-integration (v06-reliability pattern): only Playing players, and at most one server action per 150 ms per tripod (interaction spam
+            // would mount / unmount and sync the block entity per packet)
+            if (sp.ConnectionState != EnumClientState.Playing) return true;
+            long nowMs = Api.World.ElapsedMilliseconds;
+            if (nowMs - lastServerActMs < 150) return true;
+            lastServerActMs = nowMs;
             try { ServerAct(sp, act, hand); }
             catch (Exception e) { SafeRun.Warn(Api.Logger, "server." + LogCtx, "Tripod interaction failed at " + Pos, e); }
             return true;

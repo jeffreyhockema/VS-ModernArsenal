@@ -192,7 +192,8 @@ namespace ModernArsenal.Explosives
             if (slot?.Itemstack == null || slot.Itemstack.Collectible != this) return;
             Vec3d at = byEntity.Pos.XYZ.Add(byEntity.LocalEyePos).AddCopy(0, -0.3, 0);
             Consume(slot, byEntity);
-            Props.Detonate(byEntity.World, at, byEntity, null);
+            try { Props.Detonate(byEntity.World, at, byEntity, null); }
+            catch (Exception e) { SafeRun.Warn(byEntity.World.Logger, "server.grenade-inhand", "In-hand grenade detonation failed", e); }   // v06-reliability: item handlers must not throw
         }
 
         private static void Consume(ItemSlot slot, EntityAgent byEntity)

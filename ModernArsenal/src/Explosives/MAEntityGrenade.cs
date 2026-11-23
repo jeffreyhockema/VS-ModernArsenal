@@ -149,6 +149,11 @@ namespace ModernArsenal.Explosives
                 Vec3d at = Pos.XYZ.AddCopy(0, 0.1, 0);
                 (props ?? GrenadeProps.FromEntity(this)).Detonate(World, at, owner, this, uid);
             }
+            catch (Exception e)
+            {
+                // v06-reliability: the grenade is gone either way (finally); an exception from other mods' damage code must not escape the entity tick
+                ModernArsenal.Shared.SafeRun.Warn(World?.Logger, "server.grenade-detonate", "Grenade detonation failed", e);
+            }
             finally
             {
                 Die();

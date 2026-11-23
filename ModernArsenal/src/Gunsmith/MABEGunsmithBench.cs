@@ -72,19 +72,17 @@ namespace ModernArsenal.Gunsmith
 
         public override void OnReceivedClientPacket(IPlayer player, int packetid, byte[] data)
         {
-            if (packetid == PacketRepair)
+            // v06-reliability: a throwing packet handler disconnects the player on a dedicated server; these three run claim / inventory code.
+            if (packetid == PacketRepair || packetid == PacketRestore || packetid == PacketCamo)
             {
-                TryRepair(player);
-                return;
-            }
-            if (packetid == PacketRestore)
-            {
-                TryStartRestore(player);
-                return;
-            }
-            if (packetid == PacketCamo)
-            {
-                TryApplyCamo(player, data);
+                try
+                {
+                    if (player is not IServerPlayer sp || sp.ConnectionState != EnumClientState.Playing) return;
+                    if (packetid == PacketRepair) TryRepair(player);
+                    else if (packetid == PacketRestore) TryStartRestore(player);
+                    else TryApplyCamo(player, data);
+                }
+                catch (Exception e) { SafeRun.Warn(Api?.Logger, "server.bench-packet", "Gunsmith bench packet " + packetid + " from " + player?.PlayerName + " failed", e); }
                 return;
             }
 
