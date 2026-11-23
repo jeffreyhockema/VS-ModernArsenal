@@ -372,7 +372,7 @@ namespace ModernArsenal.Config
             IServerNetworkChannel channel = sapi.Network.GetChannel(ArsenalIds.ChannelConfig);
             foreach (IPlayer p in sapi.World.AllOnlinePlayers)
             {
-                if (p is IServerPlayer sp) SendTo(channel, sp);
+                if (p is IServerPlayer sp && sp.ConnectionState == EnumClientState.Playing) SendTo(channel, sp);   // v06-reliability: joining players get it on PlayerNowPlaying
             }
         }
     }

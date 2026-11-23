@@ -100,7 +100,17 @@ namespace ModernArsenal.Explosives
             base.OnGameTick(dt);
             if (ShouldDespawn || exploded) return;
 
-            if (World.Side == EnumAppSide.Server) ServerTick();
+            if (World.Side == EnumAppSide.Server)
+            {
+                // v06-reliability: an exception in a ticking entity would re-run every tick; a failing rocket is removed instead
+                try { ServerTick(); }
+                catch (Exception e)
+                {
+                    ModernArsenal.Shared.SafeRun.Warn(World.Logger, "server.rocket-tick", "Rocket tick failed, rocket removed", e);
+                    exploded = true;
+                    Die();
+                }
+            }
             else ClientTick();
         }
 
@@ -193,6 +203,7 @@ namespace ModernArsenal.Explosives
             {
                 Explosion.Do(World, at, injureRadius, blastDamage, destructionRadius, ResolveShooter(), this, null, FiredByUid, directHit);
             }
+            catch (Exception e) { ModernArsenal.Shared.SafeRun.Warn(World.Logger, "server.rocket-blast", "Rocket explosion failed", e); }   // v06-reliability
             finally
             {
                 Die();

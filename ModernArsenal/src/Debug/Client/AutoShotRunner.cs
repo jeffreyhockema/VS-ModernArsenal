@@ -34,7 +34,7 @@ namespace ModernArsenal.Debug.Client
     /// "fire": N captures N consecutive frames starting with the frame the shot is fired (muzzle flash).
     /// Every action is logged to &lt;out&gt;/autoshot.log. A watchdog quits the game after timeoutMinutes.
     /// </summary>
-    public class AutoShotRunner : IRenderer
+    public partial class AutoShotRunner : IRenderer
     {
         private sealed class Capture { public string Name; }
         private sealed class WaitCmd { public int Target; public double Timeout; }
@@ -111,6 +111,7 @@ namespace ModernArsenal.Debug.Client
             if (now > deadline) { Log("watchdog timeout"); Finish("timeout"); return; }
             var plr = capi.World?.Player;
             if (plr?.Entity == null || Game == null || !Game.BlocksReceivedAndLoaded) return;
+            if (list["mp"] is JObject mpHop && mpHop["hop"] != null && capi.IsSinglePlayer) { MpHopOnce((string)mpHop["hop"]); return; }   // v06-reliability: join the test server (AutoShotRunner.Mp.cs)
             if (startAt < 0)
             {
                 startAt = now + J(list, "startDelay", 10f);
@@ -123,7 +124,7 @@ namespace ModernArsenal.Debug.Client
                 try { Game.Platform.SetWindowSize(w, h); } catch (Exception e) { Log("SetWindowSize failed: " + e.Message); }
                 try { if (plr.InventoryManager.ActiveHotbarSlotNumber != 0) plr.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select failed: " + e.Message); }
                 Log("in world; starting in " + J(list, "startDelay", 10f) + " s");
-                script = Script().GetEnumerator();
+                script = (list["mp"] is JObject mpCfg ? MpScript(mpCfg) : Script()).GetEnumerator();   // v06-reliability: "mp" = the multiplayer session script (AutoShotRunner.Mp.cs)
             }
             if (holdCam) ApplyCamera();
             HoldMoveKeys();
@@ -416,6 +417,9 @@ namespace ModernArsenal.Debug.Client
 
         private IEnumerable<object> RunShot(JObject s, string name)
         {
+            // v06-reliability: crash sweeps (handbook pages, tooltips), see AutoShotRunner.Sweep.cs
+            if (S(s, "sweep", null) is string sweepKind) { foreach (object so in RunSweep(sweepKind, s, name)) yield return so; yield break; }
+
             // ---- scene + time
             string scene = S(s, "scene", "day");
             string time = S(s, "time", scene == "night" ? "midnight" : scene == "dusk" ? "sunset" : "lunch");

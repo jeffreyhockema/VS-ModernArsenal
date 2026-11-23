@@ -86,7 +86,17 @@ namespace ModernArsenal.Launchers
         {
             base.OnGameTick(dt);
             if (ShouldDespawn || done) return;
-            if (World.Side == EnumAppSide.Server) ServerTick(dt);
+            if (World.Side == EnumAppSide.Server)
+            {
+                // v06-integration (v06-reliability pattern): an exception in a ticking entity would re-run every tick; a failing round is removed instead
+                try { ServerTick(dt); }
+                catch (Exception e)
+                {
+                    ModernArsenal.Shared.SafeRun.Warn(World.Logger, "server.grenade40-tick", "40mm grenade tick failed, round removed", e);
+                    done = true;
+                    Die(EnumDespawnReason.Expire);
+                }
+            }
             else ClientTick();
         }
 
