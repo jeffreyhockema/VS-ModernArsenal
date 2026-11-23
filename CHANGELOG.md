@@ -2,6 +2,35 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.600.0-pre.1] - 2026-11-22
+
+**Second pre-release, for testers.** Adds slings and holsters, grenade launchers, bayonets, a machine-gun tripod, hearing, shot feedback and a set of small gameplay options. Same warnings as before: back up your world, expect bugs and balance changes.
+
+Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed; old saves and settings carry over, and the new server options are added to your `ModConfig/modernarsenal.json` with their defaults, keeping your values). Server and clients must update together: **yes** (`networkVersion` is now `0.600.0-pre.1`: a new holster channel, the bayonet action, new sound packet fields and new synced config).
+
+### Added
+- **Slings and holsters** (handbook "Modern Arsenal 14"): a Leather Rifle Sling (one long gun on the back, 4 pouch slots for ammunition and grenades) and a Leather Holster (one pistol on the hip, 2 ammunition slots), worn in bag slots. Draw / stow key **Z**: a long gun goes onto the sling and the pistol comes out, a pistol goes into the holster and the slung gun comes out, anything else in hand is put away and the slung gun is drawn. Draw time 0.4 s (pistol) / 0.8 s (long gun) before the gun can fire; a reload in progress is cancelled; loaded rounds, jams, zero, fire mode, ammo type, attachments and finish stay with the gun. Reloads and the ammo counter use the pouches. Other players see the slung rifle and the holstered pistol with attachments and finish. Server options `EnableHolster`, `HolsterDrawTimeMult`.
+- **M79 grenade launcher and M203** (handbook 15): the 15th gun, a break-action 40x46mm single shot with a folding leaf sight (50 to 350 m, PageUp / PageDown), and an under-barrel M203 for the M4A1 (fire-mode key adds GL; R loads it, N picks its round; the rifle's magazine is untouched). **M406 HE** grenades fly a real 76 m/s arc with drag and arm after 14 to 27 m (closer they hit and break); **M576 buckshot** is a 20-pellet short-range load. Craftable, steel tier, not reloadable; rusted M79s can be found in ruins (very rare). Server block `Launchers` (`Enabled`, `DamageMult`, `BlockDamageRadiusMult`, `ArmingMinM`, `ArmingMaxM`); `DisabledGuns` accepts `m79` and `m203`.
+- **M192 tripod for the M249** (handbook 16): a steel block that takes the M249 on its pintle and can be manned (a fighting position on a wall one block high, or seated on the ground). 25.3 degrees of traverse each way, 17.4 up and 11.25 down, 35 % of the spread and 30 % of the recoil, reloads from your ammunition, one gunner at a time, sneak or move to let go; breaking it drops the gun once. Server block `Tripod` (`Enabled`, `SpreadMult`, `RecoilMult`, `TraverseDeg`, `ElevationDeg`, `DepressionDeg`).
+- **Bayonets** (handbook 17): the 6Kh2 for the AK-47 and the M9 bayonet for the M4A1 in a new Bayonet bench slot. Key **V** thrusts (2.8 blocks of reach, roughly steel-spear damage, 0.9 s cooldown, server-side precise hit test, wears the bayonet, no thrust while reloading). Excludes a muzzle device; makes the rifle slightly slower to aim. Server options `EnableBayonet`, `BayonetDamageMult`, `BayonetCooldownMult`, `BayonetWearMult`. Attachment tooltips list the guns an attachment fits.
+- **Reading your shots** (handbook 18): soft impact puffs where bullets land (18 to 700 m, scaled with distance), a quiet thud for the shooter when a bullet hits a body and the gore system plays none, and soft round smoke with wind drift for muzzle, backblast, rocket trail and blasts. Client options `ImpactPuffs`, `SoftSmoke`, `BodyHitSoundVolume`.
+- **Hearing and sound** (handbook 19): ear ringing for loud unsuppressed shots in enclosed spaces with adaptation (the first couple of shots, then nothing for about 50 s), a brief muffle of the other game sounds, enclosed spaces carry noise further (`EnclosedNoiseMult`), distant gunshot variants (pop, rolling crack, deep boom) with a speed-of-sound delay and 2.5 times the audible range. Server options `EnclosedNoiseMult`, `DistantGunshots`, `DistantRangeMult`, `SpeedOfSoundDelay`; client options `EarRinging`, `EarRingingVolume`, `MuffleAudio`, `DistantGunshotSounds`.
+- **Prey flees from gunfire** (`NoiseScaresAnimals`) and a bullet that passes close to a creature startles it, even from a suppressed gun (`NearMissStartles`).
+- **Crouching steadies the aim** (`CrouchSpreadMult`, 0.7): hip and aimed spread and gun sway while sneaking on the ground, half of it while crouch-walking.
+- **Boss damage scale** (`BossDamageMult`, default 0.5) for guns, grenades, rockets and 40 mm rounds against the Eidolon, Erel and the rare-storm bosses, and a generated handbook page **Shots to kill** (20) with hits needed per gun at 10, 50 and 100 m.
+- **Camera shake slider** `CameraShakeIntensity` (rocket backblast, nearby blasts, flashbang).
+- Reliability tooling: a handbook and tooltip crash sweep and a two-player test (`tools/reliability/sweep.ps1`, `tools/mp/run-mp.ps1`), see DEVELOPMENT.md.
+
+### Changed
+- The handbook has 20 guide pages; the Controls and Server settings pages list the new keys and options.
+- Gun action packets from one player are limited to 40 per second (shots have their own limit), and a joining player's packets are ignored until the player is fully connected.
+- An attachment can be restricted to particular guns with the attribute `compatibleGuns` (6Kh2: AK-47, M9 bayonet and M203: M4A1).
+
+### Fixed
+- Game audio is now muffled for a moment after a flashbang (it only played the tinnitus before), and smoke puffs are round instead of square (`SoftSmoke` off restores the old quads).
+- Failures in other mods' damage code can no longer escape the grenade, rocket and 40 mm grenade ticks or the in-hand explosion; a failing round is removed instead of throwing every tick. A failing bench handler or steel-target callback is contained.
+- Players that are still joining no longer create gun state or touch the animation manager, and the config is sent to them once they are playing.
+
 ## [0.500.0-pre.1] - 2026-11-21
 
 **First public pre-release, for testers.** Expect bugs and balance changes, and back up your world. Versions below 0.500 were internal development builds and were never published; their entries are kept below for the record.
