@@ -183,7 +183,29 @@ Code: `ShotPattern.Seeded`, `ClampClaim`, `AimMath.ConeDir`; `FirePacket.Pattern
 - `docs/API_NOTES.md`: held-item use on the server, as verified in the decompile.
 
 ## Checks
-See the final section for the results of `tools/release.ps1 -Check`, `node tools/shapepreview/pistol-hands.js` and the in-game run.
+- `tools/release.ps1 -Check`:
+  - PASS for every step up to the build: merge-lang check, part maps, seed and clip checks, validate-json/refs/completeness, lang-coverage, guide links, test-ballistics, loudness, 490 unit tests, and the Release build and zip.
+  - The boot step failed only inside the sandboxed shell, which may not open sockets (SocketException 10013).
+  - Re-run outside the sandbox, `tools/merge/boot-test.ps1 -FailOnError` gives `ready=True errors=0`.
+- `node tools/shapepreview/pistol-hands.js`: ran clean, no changes. This stream changes no models.
+- In game: the two-player MP test `tools/mp/run-mp.ps1`, with real clients and a dedicated server, inside the AutoShot lock and in a scratch work folder. **RESULT: PASS**.
+  - client A 15/0, B1 10/0, B2 4/0, B3 7/0; 0 error or warning lines in every log.
+  - It covers server-side fire (30 -> 23 rounds), PvP hits both ways, grenades, disconnects during a cook and during a reload, the relog, and the fuzz block.
+  - New check in `AutoShotRunner.Mp.cs`: "fuzz: the forged Seq values were not stored (ma:seq 8)". The 900000+, int.MaxValue and negative Seq packets were refused, and the same session's normal shot still works.
+- `tools/reliability/sweep.ps1` was not run: no handbook content changed.
+- **Not verified in game:**
+  - shotgun pellet prediction (covered bit for bit by the unit test);
+  - the grenade re-pin through the GUI;
+  - the flashbang PvP rules;
+  - the holster per-stack lockout;
+  - the HUD after the M203 comes off.
+
+  These are good candidates for the integration pass's in-game checklist:
+  1. Cook a frag grenade, open the inventory, drag it into the backpack, wait past the fuse: nothing happens. The next grenade throws normally.
+  2. On a PvP-off server, a flashbang thrown at another player does not flash them.
+  3. Draw the rifle from the sling, scroll to a pistol at once and fire: it fires, with no ghost shot.
+  4. Remove the M203 at the bench while in GL mode: the pips show the first mode.
+  5. Fire the R870 at a wall at the hip and in ADS: the pellet impacts match the server's (no redraws).
 
 ## Proposed CHANGELOG lines
 - Fixed: explosions no longer duplicate signs, torches, beds and chests (block-entity blocks dropped once from the break and again from the crater roll).
