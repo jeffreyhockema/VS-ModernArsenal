@@ -1,0 +1,7 @@
+{
+ "thompson": { "file": "thompson/th1s.jpg", "flip": false, "L": 813, "x0": 1537, "x1": 181, "by": 298, "up": 0.12, "down": 0.4, "align": "butt" },
+ "thompson_b": { "gun": "thompson", "file": "thompson/thk.jpg", "flip": true, "L": 813, "x0": 52, "x1": 1330, "by": 128, "up": 0.2, "down": 0.45, "align": "butt" },
+ "garand": { "file": "garand/g1s.jpg", "flip": false, "L": 1107, "x0": 1570, "x1": 43, "by": 100, "up": 0.1, "down": 0.2, "align": "butt" },
+ "bar": { "file": "bar/b1.jpg", "flip": true, "L": 1194, "x0": 10, "x1": 1112, "by": 37, "up": 0.12, "down": 0.3, "align": "butt" },
+ "bar_b": { "gun": "bar", "file": "bar/b2.jpg", "flip": false, "L": 1215, "x0": 1355, "x1": 37, "by": 72, "bty": 270, "tilt": 6.8, "up": 0.15, "down": 0.3, "align": "butt" }
+}

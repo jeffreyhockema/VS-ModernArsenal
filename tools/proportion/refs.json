@@ -1,0 +1,146 @@
+{
+ "scarh": {
+  "img": "tools/proportion/out/refimg/scarh/prep.png",
+  "zoom": 3,
+  "model": {
+   "P": [
+    31.5,
+    6.2
+   ],
+   "B": [
+    0,
+    6.2
+   ]
+  },
+  "photo": {
+   "P": [
+    407,
+    190
+   ],
+   "Q": [
+    20,
+    191
+   ]
+  }
+ },
+ "r870": {
+  "img": "tools/proportion/out/refimg/r870/prep.png",
+  "zoom": 1,
+  "model": {
+   "P": [
+    32.5,
+    7
+   ],
+   "B": [
+    0,
+    7
+   ]
+  },
+  "photo": {
+   "P": [
+    1858,
+    97
+   ],
+   "Q": [
+    25,
+    61
+   ]
+  }
+ },
+ "spas12": {
+  "img": "tools/proportion/out/refimg/spas12/prep.png",
+  "zoom": 1,
+  "model": {
+   "P": [
+    33.25,
+    7.6
+   ],
+   "B": [
+    0,
+    7.6
+   ]
+  },
+  "photo": {
+   "P": [
+    1900,
+    78
+   ],
+   "Q": [
+    28,
+    78
+   ]
+  }
+ },
+ "m249": {
+  "img": "tools/proportion/out/refimg/m249/prep.png",
+  "zoom": 1,
+  "model": {
+   "P": [
+    33,
+    6.8
+   ],
+   "B": [
+    0,
+    6.8
+   ]
+  },
+  "photo": {
+   "P": [
+    1812,
+    135
+   ],
+   "Q": [
+    52,
+    451
+   ]
+  }
+ },
+ "barrett": {
+  "img": "tools/proportion/out/refimg/barrett/prep.png",
+  "zoom": 1,
+  "model": {
+   "P": [
+    46.25,
+    6.8
+   ],
+   "B": [
+    0,
+    6.8
+   ]
+  },
+  "photo": {
+   "P": [
+    1823,
+    190
+   ],
+   "Q": [
+    35,
+    383
+   ]
+  }
+ },
+ "rpg7": {
+  "img": "tools/proportion/out/refimg/rpg7/prep.png",
+  "zoom": 1,
+  "model": {
+   "P": [
+    30.4,
+    5
+   ],
+   "B": [
+    0,
+    5
+   ]
+  },
+  "photo": {
+   "P": [
+    1745,
+    365
+   ],
+   "Q": [
+    130,
+    600
+   ]
+  }
+ }
+}
