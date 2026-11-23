@@ -98,4 +98,6 @@ The research that chose the features, then one report per stream and the integra
 | [v06-integration.md](v06-integration.md) | Merging the streams: conflicts and their resolution, final handbook numbering, config and network changes, cross-stream fixes, results. |
 | [v06p-pistols.md](v06p-pistols.md) | 0.6 polish: every pistol's firing hand on the M1911A1's spot at the hip (`hipAlign`), the S&W Model 27 fire pose and the pistol trigger-off pose. |
 | [v06p-models-a.md](v06p-models-a.md), [v06p-models-b.md](v06p-models-b.md), [v06p-models-c.md](v06p-models-c.md) | 0.6 polish: photo-overlay proportion and finish passes on the 1915+ guns (Marlin 39A / 336, Model 70; Winchester 21, S&W Model 27; Thompson, Garand, BAR). |
-| [v06p-integration.md](v06p-integration.md) | Merging polish wave 1: conflicts, the overlay tool consolidation, regenerated files, checks. |
+| [v06p-photo2.md](v06p-photo2.md) | 0.6 polish: the Marlin 336 re-fitted to a photo overlay (the Winchester 21 photo was unavailable). |
+| [v06p-hands-a.md](v06p-hands-a.md), [v06p-hands-b.md](v06p-hands-b.md) | 0.6 polish, wave 2: hand placement and manual-of-arms clips of the 1915+ guns (Marlins, Model 70, Win 21; Thompson, Garand, BAR, S&W Model 27). |
+| [v06p-integration.md](v06p-integration.md) | Merging polish waves 1 and 2: conflicts, the overlay tool consolidation, the generator order fix (full run is a fixed point), regenerated files, checks. |

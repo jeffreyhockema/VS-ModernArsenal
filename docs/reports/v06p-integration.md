@@ -1,4 +1,4 @@
-# v0.6 polish, wave 1: integration
+# v0.6 polish, waves 1 and 2: integration
 
 Branch `v06p-integration`, from `main` at `1d65641`. The four wave-1 branches were merged with `git merge --no-ff`, in this order, after reading each branch's report:
 
@@ -146,3 +146,119 @@ No player-facing text changed: README, CHANGELOG and translations are untouched.
   - run `gen-tppose --write` as well as derive-transforms / derive-anchors (the branches skipped it);
   - run `texgen/rust.js` after a detail atlas change;
   - run `pistol-hands.js` after any pistol change.
+
+# Wave 2: hands (v06p-hands-a with v06p-photo2, v06p-hands-b)
+
+The branch continues from `48ace74`. I read the three branch reports first.
+
+| # | Branch (tip) | Merge commit | Conflicts |
+|---|---|---|---|
+| 1 | `v06p-hands-a` (`225ab7c`, contains `v06p-photo2` `39651da`) | `b295f95` | none |
+| 2 | `v06p-hands-b` (`e81e69f`) | `52db5bd` | `config/viewmodel.json` (generated) |
+| | generator order fix | `add8368` | |
+| | Garand re-derived | `d0092d9` | |
+
+## The merges
+- **The generator sources merged without conflicts.** Both branches kept all their additions:
+  - `derive-anchors.js`:
+    - hands-a: its override block for the Marlins, the Model 70 and the Win 21, plus the optional anchors `lever`, `shellR`, `shell2R` and `recvL`, and the `shell` override object;
+    - hands-b: the per-gun `extra` field and the rows for the Garand, BAR, Thompson and S&W.
+  - `v06g-mech-clips.js`: hands-a's lever, tube, gate, break and Model 70 clips; hands-b's Garand, BAR, Thompson and revolver clips, `inspectFrom`, `duration`, Thompson and BAR in `GUNS`, and its `POSES` writer.
+  - `v06g-viewmodel-seed.js`: hands-a's poses `huntTrigger`, `huntTriggerOff` and `forendL` and its `adsDist` overrides; hands-b's Garand `adsDist` 0.22 and the BAR SEED line without `clips`.
+  - `gen-tppose.js`: hands-a's Marlin hand points.
+  - `gen-v06g.js`: photo2's Marlin 336 block and hands-b's larger Garand / BAR apertures (`peepSight` radius 0.17 / 0.15).
+- **`viewmodel.json`** (generated) was rebuilt from the merged generators: the seed with `--write`, then `v06g-mech-clips.js`, then `derive-anchors.js --write`.
+  - A key-by-key check against both branch tips: every `guns.*` entry, clip and `arms.poses` entry equals the version on the branch that changed it.
+  - All six new poses are present. No other key differs.
+
+## Third-person `hunt` group (shared by the Marlin 39A, Marlin 336, Win 21 and Garand)
+`gen-tppose` per-gun solver error on the merged tree, in cm:
+
+| Gun | hold | aim | sprint | reload |
+|---|---|---|---|---|
+| marlin39a | 0.1 | 0.1 | 0.1 | 0.1 |
+| marlin336 | 0.1 | 0.1 | 0.1 | 0.1 |
+| win21 | 0.2 | 0.2 | 0.2 | 0.1 |
+| garand | 0.3 | 0.3 | 0.3 | 0.2 |
+
+- All four are within the 0.5 cm limit.
+- hands-b had measured the Garand at 0.5 / 0.7 cm on the old group. hands-a's re-chosen Marlin points brought it to 0.3 / 0.2.
+- The other groups are unchanged: m70 (Model 70), bar, tommy (Thompson) and revolver (S&W) all at 0.0 cm.
+
+## The generator "instability": cause and fix
+**Symptom.** v06p-photo2 and v06p-hands-a reported that every full release run rewrote a few Garand values, for example the item `viewModel.adsZ` 0.641 -> 0.655, and earlier some 39A and Win 21 values.
+
+**Finding 1: this was not generator drift. It was a stale state.**
+- `gen-tppose` solves one animation per pose group, and `hunt` is shared by both Marlins, the Win 21 and the Garand.
+- photo2's Marlin 336 re-fit and hands-a's re-chosen Marlin points changed that shared animation.
+- That legitimately changes the other group members' outputs: `tpHandTransform`, the ADS offsets (derived relative to the hold pose) and `view.tp`.
+- Both branches reverted those per-gun files as "drift" (photo2: Garand, 39A, Win 21; hands-a `a671b05`: Garand). So the committed tree was not what the generators produce, and the next run rewrote the files again.
+- **Proof:** I put the `48ace74` hunt pose back (`tppose.json` and `player-tppose.json`) and re-ran `derive-transforms`. It reproduces the committed Garand values byte for byte. With the merged pose, the Garand gets the new values.
+- Those are committed in `d0092d9`.
+
+**Finding 2: two real order dependencies, fixed in `add8368`.**
+1. **The seed and the clips ran too late.** `derive-transforms` reads `guns.<id>.sight` from `config/viewmodel.json` for the ADS transforms. But `v06g-viewmodel-seed.js` and `v06g-mech-clips.js` were not in `release.ps1`; DEVELOPMENT.md said to run them by hand afterwards. So a sight change reached the item transforms only on the next run.
+   - Both now run in `release.ps1` before `gen-tppose` and `derive-transforms`. `derive-anchors` still runs after them.
+   - `-Check` runs `v06g-viewmodel-seed.js --check` (new) and `v06g-mech-clips.js --check`.
+   - The seed's `--write` only rewrites the file when it changes.
+2. **The palette tiles ran after the models.** Every model generator (gen-a, gen-b, modelgen-misc, gen-v06g) colours its detail atlases from `textures/item/gun/mat/*.png`. With `-Models -Textures`, the tiles (`texgen/gen.js`, `texgen/gen-v06g.js`) were written after the models, so a palette change needed a second run.
+   - The tiles now run first. The rest of `-Textures` (rust, camo, ...) still runs after the models, because it reads their detail atlases.
+
+Other inputs I checked, with no issue:
+- `derive-transforms` reads the item JSON (category; textures, which do not affect geometry) and `tppose.json`, both written earlier in the chain.
+- `derive-anchors` reads the shapes and the mount-point keys from modelgen.
+- `inspectFrom` reads only the hand-written `inspect-rifle`.
+
+**Test.** I ran `release.ps1 -Models -Textures -SkipTests -SkipBoot` twice in a row with the new order, all 52 steps. The resulting git trees are identical (`f7badfa`), so the second run leaves no diff. DEVELOPMENT.md (pipeline steps and the gun-pack paragraph, including the shared-group note) and the `release.ps1` header document the order.
+
+## Checks on the final tree
+- **`node tools/shapepreview/pistol-hands.js`:** exit 0. All four pistols are at dR 0.000 cm (hip and sprint).
+- **`v06g-mech-clips.js --check`:** up to date.
+- **`tools/release.ps1 -Check`: RELEASE PIPELINE PASSED** (15 steps, including the two new checks).
+
+  | Step | Result |
+  |---|---|
+  | validate-refs | 0 errors, 134 warnings |
+  | validate-completeness | 0 errors, 22 warnings |
+  | lang-coverage | 0 errors |
+  | `dotnet test` | 468 passed |
+  | `build.ps1` | 8671 KB zip |
+  | boot test | `errors=0` |
+
+- **`tools/reliability/sweep.ps1`: PASS.** 198 handbook pages and 189 tooltips, 0 failed, 0 `[Error]` lines.
+- **AutoShot round** (AutoShot lock taken and released, scratch data path, login copy removed): the 8 pack guns, 32 shots, 72 captures, 0 errors in `autoshot.log`.
+  - Per gun: hip, ADS, one mid-reload keyframe after 5 lead-in frames, and third-person hold (side).
+  - Mid-reload frames:
+    - 39A `shellInsert` t 0.5
+    - 336 `shellInsert` t 0.5
+    - Win 21 `shellInsert` t 0.45
+    - Model 70 `shellInsert` t 0.4
+    - S&W `reloadEject` t 0.45
+    - Thompson `reloadEmpty` t 0.55
+    - Garand `reloadEmpty` t 0.5
+    - BAR `reloadEmpty` t 0.6
+  - Sheets: `img/v06p-integration/wave2-hands-a-guns.jpg` and `wave2-hands-b-guns.jpg`.
+  - They match the branches' after-sheets:
+    - the 39A held up, muzzle high, with the left hand at the port;
+    - the 336 rolled, with the right hand at the gate;
+    - the Win 21 broken over the left hand, the right hand bringing the shell from below right;
+    - the Model 70 right hand over the open action;
+    - the S&W muzzle up, with the left hand on the cylinder and the rod;
+    - the Garand thumb on the clip along the right of the receiver;
+    - the Thompson and BAR magazine changes;
+    - the larger Garand and BAR aperture rings at ADS;
+    - all third-person hands on the guns.
+
+## Docs
+- DEVELOPMENT.md: the generator order and the reason for it, the gun-pack paragraph, and the shared-group note.
+- `tools/release.ps1`: header and steps.
+- `docs/reports/README.md`: rows for photo2, hands-a and hands-b.
+
+## Notes
+- **Supersedes the wave-1 note.** The seed and `v06g-mech-clips.js` now run inside `release.ps1`, so a plain `release.ps1` run is the whole chain (add `-Models -Textures` after a model or texture change).
+- **When a gun of a shared third-person group changes, commit the other members' re-derived transforms.** The shared groups are `hunt` (Marlins, Win 21, Garand) and the older groups (rifle, smg, ...). Those changes are real.
+- The known limits in the hands-a and hands-b reports stand:
+  - the 39A inner tube is not animated;
+  - the Thompson magazine catch is on the right side of the model;
+  - shared category clips use the stock trigger poses;
+  - the S&W stays in the right hand while loading.
