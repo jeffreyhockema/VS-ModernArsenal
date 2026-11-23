@@ -227,6 +227,12 @@ function run() {
   const langFile = path.join(ROOT, 'docs', 'lang-keys-v06-smallwins.json');
   let prev = {}; try { prev = readJ(langFile); } catch { /* new */ }
   writeJ(langFile, Object.assign(prev, L));
+  // v06r-integration: merge-lang never changes an existing key and this runs after gen.js, so a changed table reached en.json only on
+  // the NEXT full run (the second run was not a fixed point). Refresh the page text in en.json directly, like gen-v06g-guide.js does (the title keeps lang-keys-guide.json's numbered override).
+  { const enFile = path.join(MOD, 'lang', 'en.json'), EN = readJ(enFile);
+    let changed = false;
+    for (const k of ['handbook-shotstokill-text']) if (EN[k] !== L[k]) { EN[k] = L[k]; changed = true; }
+    if (changed) writeJ(enFile, EN); }
   return t;
 }
 module.exports = { run, table, analysis, perProjectile, hitsOn, REFS, loadGuns, hpOf, VANILLA };   // v06g-gunpack: loadGuns, hpOf, VANILLA (the hunting guide page 21 reuses them)
