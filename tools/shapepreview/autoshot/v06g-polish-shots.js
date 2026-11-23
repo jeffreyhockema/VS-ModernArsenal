@@ -23,10 +23,14 @@ const shots = [];
 for (const [id, kf] of Object.entries(KEYFRAMES)) {
   if (only && !only.has(id)) continue;
   shots.push({ name: id + '_00hip', gun: id, ammo: MAG[id], settle: 1.0 });
-  // the first clipT is repeated (LEAD x): a frozen clip starts with the arms' 0.15 s cross-fade from the previous hands (ArmsRig.ClipChanged)
-  // and, for an unchained clip, the gun's; each capture advances only ~2 frames, so the first keyframe of a clip used to show stale hands.
-  // The repeats overwrite the same file, the last one is clean.
-  for (const [clip, secs, ts] of kf) shots.push({ name: id + '_k_' + clip, gun: id, ammo: MAG[id], clip, clipSeconds: secs, clipT: Array(LEAD).fill(ts[0]).concat(ts), settle: 0.6 });
+  // LEAD-in captures before the real keyframes: a frozen clip starts with the arms' 0.15 s cross-fade from the previous hands
+  // (ArmsRig.ClipChanged) and, for an unchained clip, the gun's; each capture advances only ~3 frames, so the first keyframe of a clip used
+  // to show stale hands. The lead-ins sit 0.01 apart just before it (own file names: the same name twice fails, the file is still open);
+  // the lead-in files (_t of the five hundredths before the first keyframe) are throwaways.
+  for (const [clip, secs, ts] of kf) {
+    const lead = []; for (let i = LEAD; i >= 1; i--) lead.push(Math.max(0, +(ts[0] - 0.01 * i - 0.001).toFixed(3)));
+    shots.push({ name: id + '_k_' + clip, gun: id, ammo: MAG[id], clip, clipSeconds: secs, clipT: lead.concat(ts), settle: 0.6 });
+  }
 }
 const list = { out: shotsDir, width: 1280, height: 720, startDelay: 10, timeoutMinutes: 20, defaults: { scene: 'day', yaw: 180, pitch: 0, settle: 0.6, hud: true }, shots };
 fs.writeFileSync(outFile, JSON.stringify(list, null, 1));

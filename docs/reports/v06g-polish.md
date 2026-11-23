@@ -11,7 +11,7 @@ All values live in `tools/shapepreview/v06g-mech-clips.js`. `config/viewmodel.js
 
 | Gun / clips | Problem (MECH keyframe sheets) | Fix |
 |---|---|---|
-| Model 70: `m70-bolt-cycle`, `-open`, `-round-insert`, `-close` | At the hip the lifted knob and the right hand filled the lower-right corner. The cause is the geometry: the Model 70's bolt is 3.8 u **behind** its sight point, while the M40A3's is 5.8 u ahead. With the POSES sight point, the knob sat about 0.25 blocks from the eye; on the M40A3 it is about 0.55. | The 90° lift and the 3.4 u travel are kept. While the bolt works, the gun is pushed forward and in (`M70_CYC` = pos [0.2, -0.02, -0.07], rot [7, 6, 4]), with the M40A3 cycle's timing (half at 0.2, full from 0.3 to 0.62, back by 1). The action then sits where the M40A3's does: mid-right, with the hand at a normal size. Open and close use the same pose for the bolt work. The loading pose (`M70_PORT` = [0.17, -0.01, -0.07], roll -12 / yaw 10 / pitch 9) rolls the open top towards the eye. The left hand now holds the round itself (anchor `shell`): down to the feed lips (`M70_LIPS`), pressed in, then back up to where the next round appears (`M70_ROUND_FROM`). |
+| Model 70: `m70-bolt-cycle`, `-open`, `-round-insert`, `-close` | At the hip the lifted knob and the right hand filled the lower-right corner. The cause is the geometry: the Model 70's bolt is 3.8 u **behind** its sight point, while the M40A3's is 5.8 u ahead. With the POSES sight point, the knob sat about 0.25 blocks from the eye; on the M40A3 it is about 0.55. | The 90° lift and the 3.4 u travel are kept. While the bolt works, the gun is pushed forward and in (`M70_CYC` = pos [0.2, -0.02, -0.07], rot [7, 6, 4]), and it gets there before the hand reaches the knob (half at 0.12, full from 0.24 to 0.62, back by 1; open: half 0.12, full 0.3). An earlier version used the M40A3 timing (full at 0.3), and in game the hand on its way to the knob still showed low on the right. The action then sits where the M40A3's does: mid-right, with the hand at a normal size. Open and close use the same pose for the bolt work. The loading pose (`M70_PORT` = [0.17, -0.01, -0.07], roll -12 / yaw 10 / pitch 9) rolls the open top towards the eye. The left hand now holds the round itself (anchor `shell`): down to the feed lips (`M70_LIPS`), pressed in, then back up to where the next round appears (`M70_ROUND_FROM`). |
 | Garand: `enbloc-reload`, `enbloc-eject-reload` (ping unchanged) | The thumbing hand was a fist turned over the receiver, about 0.3 blocks from the eye. | The rifle comes forward and rolls its receiver top towards the view (`G_TILT` = pos [0.1, 0.03, -0.08], rot [-25, 8, 8]). The clip comes in from above-right in the hand, which is turned palm-down over the receiver (`RPRESS` = [0, -60, 0] about the `chargeR` hand axes, wrist offsets `H_FROM` / `H_LIPS` / `H_IN`). The thumb presses the clip 1.6 u down into the well, holds until 0.62, and then the hand clears to the right (`H_CLEAR`, open hand at the right edge) before the op rod slams home (0.74-0.79, unchanged). The gun bobs at the push and again at the slam. The flying ping clip is untouched. |
 | S&W .357: `revolver-eject` (last third), `-insert`, `-close` | The loading pose rolled the gun 65° to the left. The cylinder swings out to the LEFT, so it ended up at the bottom of the frame. | The loading pose (`SW_LOAD` = pos [0.02, 0.02, -0.13], rot [15, -45, -30]) brings the gun to the middle of the view, turned across the body with the muzzle to the right and down 30°. The swung-out cylinder faces the camera and the left hand, and the rounds go in seen from the side. The left hand holds the round (anchor `shell`, turned by `SW_HROT` / `SW_HOFF`, see section 2). The close goes through `SW_SHUT` (muzzle coming back up) and gives a small bump when the cylinder latches. **Eject timing checked**: the casings fly at 45 % of the eject stage (`FirearmClient.Actions.cs`, `sp.Eject * 450` ms). That is exactly when the rod is fully in (rod keys 0.3 to 0.45, muzzle up by 0.3), so the timing reads right and was left alone. |
 | Marlin 39A / 336: `lever-cycle-39a`, `-336` | At the hip the lever swung partly below the frame, and in game below the hotbar too. The old gun track dipped the gun down. | The gun now lifts and rolls its underside towards the eye while the lever works (`LEVER_LIFT` = pos [0, 0.045, -0.02], rot [12, 4, 1] at 0.3, 60 % at 0.6, back at 1). The loop and the hand stay in view. The resting pose is unchanged. |
@@ -80,7 +80,26 @@ Offline (the view-model emulator, the same math as `ViewModelAnimator`). BEFORE 
 | `emu-levers.jpg` | Marlin 39A and 336: hip, lever cycle 0.2 / 0.4 / 0.6 |
 | `emu-win21.jpg` | hip, break-open 0.3 / 0.7 / 1, insert right 0.2 / 0.45, left 0.45, close 0.3 / 0.6 |
 
-IN-GAME (filled in below).
+In game (real 1.22.7 client, AutoShot frozen keyframes, 1280x720, `v06g-polish-run.ps1`, after state). For the before state, use the MECH sheets
+`../img/v06g-mech/05-keyframes-lever-break-revolver.jpg` and `06-keyframes-m70-garand.jpg`. They show the same keyframes, but see the capture note below.
+
+| File | Shows |
+|---|---|
+| `ingame-model70.jpg` | hip, bolt cycle 0.2 / 0.3 / 0.45 / 0.7, open 0.45 / 1, insert 0.3 / 0.58, close 0.3 / 0.6. The hand works the knob mid-right, and nothing fills the corner any more. |
+| `ingame-garand.jpg` | hip, ping 0.1 / 0.3, reload 0.2 (clip in hand above-right) / 0.45 (pressed onto the receiver) / 0.6 (in, hand holding) / 0.7 (hand cleared to the right, op rod still back) / 0.8 (op rod home), eject-reload 0.15 (clip pops) / 0.5 |
+| `ingame-sw27.jpg` | hip, open 0.5 / 1, eject 0.3 / 0.45 (rod in: the casing moment) / 0.9, insert 0.2 / 0.45 / 0.6 (gun across the body in mid-view, left hand bringing the round to the cylinder), close 0.3 / 0.7 |
+| `ingame-levers-win21.jpg` | Marlin 39A and 336: hip and lever cycle 0.2 / 0.4 / 0.6 (the lever loop is in view above the hotbar); Win 21: hip, open 0.3 / 0.7 / 1, inserts (the red shell going into the chamber), close |
+
+I looked at every capture: three runs of 23 shots each (49, 134 and 136 captures; the first two were discarded, see the note).
+
+**Capture note (an AutoShot artifact).** A frozen clip starts with the arms' 0.15 s cross-fade from the previous hands (`ArmsRig.ClipChanged`), and for an
+unchained clip also with the gun's cross-fade. Each `clipT` capture only advances about 3 frames. So **the first keyframe of every clip** shows the hands still on their
+way from the previous shot. My first run showed the S&W insert 0.2 with no left hand; the MECH sheets have the same artifact. `v06g-polish-shots.js` now
+captures five lead-in frames 0.01 apart before the first keyframe (throwaway files). Repeating the same t does not work: a second capture under the same
+name fails with "file in use".
+
+Client logs: no `[Error]` line and no Modern Arsenal warning. The only exception is the known vanilla `GuiScreenRunningGame.RenderToPrimary` NRE when
+AutoShot closes the window.
 
 ## 5. Checks
 
