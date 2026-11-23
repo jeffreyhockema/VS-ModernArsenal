@@ -167,10 +167,10 @@
   "notes": "magazine mount point = loading gate"
  },
  "win21": {
-  "length": 36.4,
+  "length": 38,
   "mountpoints": {
    "muzzle": [
-    36.4,
+    38,
     6,
     8
    ],
@@ -185,13 +185,13 @@
     8
    ],
    "muzzleAttach": [
-    36.4,
+    38,
     6,
     8
    ],
    "underbarrel": [
-    20,
-    4.75,
+    22,
+    5,
     8
    ],
    "magazine": [
@@ -203,8 +203,8 @@
   "parts": {
    "top_lever": {
     "pivot": [
-     12.9,
-     6.6,
+     13.1,
+     6,
      8
     ],
     "motion": "rotates about a VERTICAL axis (Y) at its front end: the spur swings ~70 deg to the right to unlock the barrels",
@@ -215,8 +215,8 @@
    },
    "barrels": {
     "pivot": [
-     15.35,
-     5.15,
+     17.05,
+     5.03,
      8
     ],
     "motion": "rotates about the hinge pin (Z axis): muzzles DOWN ~35 deg, the breech rises out of the frame",
@@ -227,6 +227,8 @@
      "barrel_r_mid_b",
      "barrel_r_front",
      "barrel_r_front_b",
+     "barrel_r_tip",
+     "barrel_r_tip_b",
      "barrel_r_chamber",
      "barrel_l",
      "barrel_l_b",
@@ -234,15 +236,16 @@
      "barrel_l_mid_b",
      "barrel_l_front",
      "barrel_l_front_b",
+     "barrel_l_tip",
+     "barrel_l_tip_b",
      "barrel_l_chamber",
      "barrel_rib",
      "barrel_rib_front",
      "barrel_rib_low",
-     "barrel_bead_mid",
+     "barrel_rib_low_front",
      "barrel_bead",
      "barrel_lump",
      "forend",
-     "forend_iron",
      "forend_belly",
      "forend_tip",
      "forend_catch"
@@ -280,7 +283,7 @@
   ],
   "grip": "stock_wrist",
   "handguard": "forend",
-  "notes": "two barrels: muzzle mount point is between them (right bore z 8.47, left 7.53); eject = breech face"
+  "notes": "two barrels: muzzle mount point is between them; eject = breech face"
  },
  "sw27": {
   "length": 9.2,

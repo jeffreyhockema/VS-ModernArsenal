@@ -475,7 +475,7 @@
   "win21": {
    "parts": { "barrels": ["barrel*", "forend*"], "topLever": ["top_lever*"], "shell": ["shell_load", "shell_load_head"], "shell2": ["shell_load2", "shell_load2_head"] },
    "parents": { "shell": "barrels", "shell2": "barrels" },
-   "pivots": { "barrels": [15.35, 5.15, 8], "topLever": [12.9, 6.6, 8] },
+   "pivots": { "barrels": [17.05, 5.03, 8], "topLever": [13.1, 6, 8] },
    "clips": {
     "reloadOpen": "break-open",
     "shellInsert": "break-insert-r",
@@ -489,14 +489,14 @@
    "shellPose": { "pos": [0, 0, 0], "rot": [0, 0, 0] },
    "sight": [13, 6.6, 8],
    "anchors": {
-    "gripR": { "hand": "R", "pos": [7.491, 4.673, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [9.74, 4.65, 8], "pose": "huntTrigger" },
-    "trigger": { "p": [11.925, 3.844, 8] },
-    "selector": { "p": [10.75, 6.375, 8.125] },
-    "gripL": { "hand": "L", "pos": [16.419, 5.399, 6], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [17.563, 5.05, 8], "pose": "forendL", "part": "barrels" },
+    "gripR": { "hand": "R", "pos": [8.012, 4.476, 8.9], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [10.716, 4.315, 8], "pose": "huntTrigger" },
+    "trigger": { "p": [12.433, 3.656, 8] },
+    "selector": { "p": [11.725, 5.79, 8] },
+    "gripL": { "hand": "L", "pos": [19.857, 5.872, 6.061], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [21, 5.475, 8], "pose": "forendL", "part": "barrels" },
     "shell": { "hand": "L", "pos": [12.914, 6.448, 6.273], "x": [0.487, -0.516, 0.705], "y": [-0.252, -0.855, -0.453], "p": [14.33, 5.94, 8.4], "pose": "pinch", "part": "shell" },
     "shellR": { "hand": "R", "pos": [12.914, 6.448, 10.527], "x": [0.487, -0.516, -0.705], "y": [-0.252, -0.855, 0.453], "p": [14.33, 5.94, 8.4], "pose": "pinch", "part": "shell" },
     "shell2R": { "hand": "R", "pos": [12.914, 6.448, 9.727], "x": [0.487, -0.516, -0.705], "y": [-0.252, -0.855, 0.453], "p": [14.33, 5.94, 7.6], "pose": "pinch", "part": "shell2" },
-    "gripLfg": { "hand": "L", "pos": [17.455, 2.957, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [20, 2.575, 8], "pose": "grip" }
+    "gripLfg": { "hand": "L", "pos": [19.455, 3.207, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [22, 2.825, 8], "pose": "grip" }
    },
    "hip": { "pos": [0.155, -0.03, 0.41], "rot": [-7, 9, 1.5] },
    "adsDist": 0.5

@@ -57,7 +57,7 @@ const GUNS = {
   // The Model 70 (sniper scale, pistol-grip stock, grip 1.3 u lower) and the BAR (LMG scale, magazine reload) got their own groups.
   marlin39a: { group: 'hunt', scale: RIF, left: [19.25, 5.85], mag: [13.0, 5.56] },
   marlin336: { group: 'hunt', scale: RIF, left: [18.88, 5.6], mag: [12.63, 5.48] },
-  win21: { group: 'hunt', scale: RIF, left: [20.0, 6.75], mag: [13.75, 6.55] },
+  win21: { group: 'hunt', scale: RIF, left: [21.0, 6.1], mag: [14.75, 5.95] },   // v06p-win21: new stock_wrist and forend: same offsets from the grip as the Marlins and the Garand (left 10.5 u ahead and 0.36 u under the grip height, reload hand 4.25 u ahead)
   garand: { group: 'hunt', scale: RIF, left: [20.0, 6.0], mag: [13.75, 5.89] },
   model70: { group: 'm70', scale: SNP, left: [21.0, 5.25], mag: [13.9, 5.5] },
   bar: { group: 'bar', scale: LMG, left: [23.0, 6.5], mag: [14.6, 5.0] },

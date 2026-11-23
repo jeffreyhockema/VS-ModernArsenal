@@ -42,10 +42,17 @@ const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black']);
 // v06p: the three hunting rifles of the polish pass (marlin39a, marlin336, model70) use finer, truer finishes (SKIN is set per gun in the G6
 // constructor; every other gun keeps the exact old swatches): walnut with cathedral figure and pores, deep blue-black blueing with polish
 // lines, and a finer (3 px) checkering.
-const SKINNED = new Set(['marlin39a', 'marlin336', 'model70']);
+const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21']);   // v06p-win21: the Winchester 21 too
 let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
+  if (key === 'woodg') {   // v06p-win21: the Winchester 21's stock: warmer, lighter figured walnut (the photographed gun's reddish stock), same kind of figure as 'wood'
+    const L = [1.5, 1.45, 1.3], row = (hash(0, y, 4) - 0.5) * 8, fig = Math.sin(y * 0.45 + 5 * Math.sin(x * 0.04 + y * 0.02 + hash(0, 0, 22) * 6)) * 8,
+      low = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 3, grain = (hash(x, y, 6) - 0.5) * 3;
+    let d = row + fig + low + grain; if (hash(Math.floor(x / 3), y, 12) < 0.05) d -= 18;
+    if (hash(Math.floor(x / 24), Math.floor(y / 5), 13) < 0.08) d -= 14;
+    return [a[0] * L[0] + d * 1.2, a[1] * L[1] + d * 0.9, a[2] * L[2] + d * 0.6];
+  }
   if (key === 'wood' || key === 'woodl') {
     const row = (hash(0, y, 4) - 0.5) * 7, fig = Math.sin(y * 0.5 + 4.2 * Math.sin(x * 0.045 + y * 0.018 + hash(0, 0, 21) * 6)) * 5.5,
       low = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 2.5, grain = (hash(x, y, 6) - 0.5) * 3;
@@ -345,60 +352,84 @@ if (want('marlin336')) (() => {
 })();
 
 // =====================================================================================================================================
-// Winchester Model 21 (1931), 12 ga side-by-side. Barrels 26-32 in (Wikipedia "Winchester Model 21"); 28 in = 711 mm = 22.8 u chosen;
-// OAL with 28 in barrels ~44.75 in = 1137 mm = 36.4 u; LOP 14 in; drop at comb 1.5 in, at heel 2.5 in (catalogue field-gun figures).
-// Case-coloured frame (~4 in long), top lever + tang safety, double triggers, beavertail forend, half pistol grip. 12 ga breech OD
-// ~1.15 in = 0.93 u tapering to ~0.8 in = 0.65 u at the muzzle. 2.75 in shell = 70 mm = 2.24 u.
+// Winchester Model 21 (1931), 12 ga side-by-side. Barrels 26-32 in (Wikipedia "Winchester Model 21"); v06p-win21: 30 in = 762 mm = 24.4 u
+// (barrel-to-overall ratio measured on a side photo of a real gun: 0.643 -> 30 in barrels, OAL ~46.75 in = 1187 mm = 38.0 u, see
+// docs/reports/v06p-win21.md); LOP 14 in; drop at comb ~1.8 in, at heel ~2.8 in (photo, from the rib line).
+// Blued boxlock frame (the standing breech and the sides run from x 13.4 to the forend at 17.6, hinge pin at 17.05), top lever on the
+// top tang + tang safety, SINGLE trigger in a rounded guard, full pistol-grip walnut stock with a grip cap and a checkered wrist band,
+// long slim splinter forend (to x 27.4), solid matted rib, plain bead. 12 ga tubes ~0.8 in at the muzzle; 2.75 in shell = 70 mm = 2.24 u.
 if (want('win21')) (() => {
-  const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('win21'); const BO = 0.4;   // v06p: barrel pair half spacing (2 x 12 ga tubes ~0.95 in at the breech, 1.6 u over both)
-  stock(g, Q, { pad: 'rubber', padName: 'butt_pad', heel: -1.6, x1: 9.5, comb: -0.75, toe: -5.75, xb: 8.5, belly: -3.75, ct: 1.5, seed: 2 });
-  g.d('stock_wrist', 'check', [8.5, 10.4], Y(-2.25, -0.25), 0.5, [], { nograime: true });
-  g.b('stock_grip', 'check', [8.0, 9.5], Y(-3.25, -2.0), 0.5, ['z', -10, [8.75, y(-2.0), 8]]);
-  g.b('grip_cap', 'case', [8.0, 9.5], Y(-3.5, -3.25), 0.5, ['z', -10, [8.75, y(-2.0), 8]]);
-  g.b('top_tang', 'case', [8.75, 10.4], Y(-0.5, -0.25), 0.25);
-  // frame: standing breech at x 13.6, water table (bar) forward under the barrels to the hinge pin
-  // v06g-poses: top strap, safety and top lever 0.25 lower, under the rib line (the eye looks along the rib to the bead at y 0.6; the lever
-  // stood 0.12 above it and hid the bead at ADS)
-  g.d('frame', 'case', [10.4, 13.6], Y(-1.5, 0.25), 0.8, [['r', 'sn', [10.4, 13.6], Y(-1.5, -1.4), C.seam], ['r', 'sn', [13.2, 13.6], Y(-0.5, 0.25), [0, 0, 0, 60]],
-    // v06p: engraved border lines, the two frame screws and the rear tang line on both sides (case colours show between them)
-    ['r', 'sn', [10.7, 13.1], Y(0.0, 0.05), [20, 20, 28, 170]], ['r', 'sn', [10.7, 13.1], Y(-1.25, -1.2), [20, 20, 28, 170]], ['r', 'sn', [10.65, 10.7], Y(-1.25, 0.05), [20, 20, 28, 170]],
-    ['r', 'sn', [11.9, 12.1], Y(-0.8, -0.6), [30, 30, 34, 230]], ['r', 'sn', [10.8, 11.0], Y(-0.8, -0.6), [30, 30, 34, 230]], ['r', 'up', [10.4, 13.6], [-0.05, 0.05], C.seam]]);
-  g.d('frame_bar', 'case', [13.6, 15.6], Y(-1.5, -0.5), 0.8, [['r', 'sn', [15.1, 15.4], Y(-1.0, -0.7), C.lt]]);   // hinge pin head
-  for (const [s, zs] of [['r', 1], ['l', -1]]) g.ro('frame_fence_' + s, 'case', [12.95, 13.6], B, 0.4, zs * BO);   // rounded shoulders behind the breech
-  g.b('safety', 'steel', [10.6, 11.1], Y(0.25, 0.5), 0.12);
-  // v06p: hinge pin heads on both frame sides (the barrels pivot on this pin)
-  for (const zs of [1, -1]) g.x('hinge_pin_' + (zs > 0 ? 'r' : 'l'), 'steel', [15.2, 15.5], [y(-0.97), y(-0.73)], zs > 0 ? [0.8, 0.85] : [-0.85, -0.8]);
-  g.part('top_lever', [12.9, y(0.6), 0], 'rotates about a VERTICAL axis (Y) at its front end: the spur swings ~70 deg to the right to unlock the barrels');
-  g.x('top_lever', 'blued', [12.3, 13.4], [y(0.25), y(0.47)], 0.3);
-  g.x('top_lever_spur', 'blued', [11.1, 12.4], [y(0.25), y(0.45)], [-0.12, 0.3]);
-  g.end();
-  g.b('trigger_plate', 'case', [10.4, 13.0], Y(-1.75, -1.5), 0.45);
-  g.x('trigger_front', 'steel', [11.8, 12.05], [y(-2.25), y(-1.5)], 0.11);
-  g.x('trigger_rear', 'steel', [11.0, 11.25], [y(-2.15), y(-1.5)], 0.11);
-  g.x('guard_bottom', 'blued', [10.3, 12.75], [y(-2.65), y(-2.4)], 0.16);
-  g.x('guard_front', 'blued', [12.5, 12.75], [y(-2.65), y(-1.75)], 0.16);
-  g.x('guard_tail', 'blued', [9.4, 10.4], [y(-2.6), y(-2.38)], 0.14, ['z', -8, [10.4, y(-2.4), 8]]);
-  // barrels (the whole group tips about the hinge pin; the forend rides with them)
-  g.part('barrels', [15.35, y(-0.85), 0], 'rotates about the hinge pin (Z axis): muzzles DOWN ~35 deg, the breech rises out of the frame');
+  const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('win21'); const BO = 0.4;   // BO: breech half spacing of the two tubes
+  const D = 180 / Math.PI;
+  /** slanted slab along the line a -> b; t > 0: body on the left of the direction (up for a rightward line), t < 0: on the right (below) */
+  const sl = (name, tex, a, b, t, z, ops, extra = 0) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) + extra, ang = r3(Math.atan2(b[1] - a[1], b[0] - a[0]) * D), ro = ['z', ang, [a[0], a[1], 8]];
+    const yy = t >= 0 ? [a[1], a[1] + t] : [a[1] + t, a[1]];
+    if (ops) g.dx(name, tex, [a[0], a[0] + L], yy, z, ops, { rot: ro, nograime: true }); else g.x(name, tex, [a[0], a[0] + L], yy, z, ro);
+  };
+  const P = (x, r) => [x, B + r];   // point from x and a y relative to the bore
+  // ---- stock (photo profile): comb line -1.885 (heel) -> -1.09 (x 8.3), toe line -6.35 (x 0.25) -> -3.34 (x 7.8)
+  g.b('butt_pad', 'rubber', [0, 0.25], [y(-6.35), y(-1.885)], 0.75);
+  sl('stock_comb', 'woodg', P(0.25, -1.885), P(8.3, -1.09), -1.5, 0.75, GR(4));
+  [[0.25, 0.8], [0.8, 1.4], [1.4, 2.0], [2.0, 2.6]].forEach(([a, b], i) => g.dx('stock_butt' + (i + 1), 'woodg', [a, b], [y(-6.35 + 0.3986 * ((a + b) / 2 - 0.25)), y(-3.0)], 0.75, GR(2 + i), { nograime: true }));   // stepped toe, follows the sloping toe line
+  sl('stock_belly', 'woodg', P(2.6, -6.35 + 0.3986 * 2.35), P(7.8, -3.34), 2.0, 0.75, GR(6));
+  sl('stock_dip', 'woodg', P(8.3, -1.09), P(9.0, -1.32), -1.2, 0.62, GR(5));                   // the wrist dips behind the comb nose
+  sl('stock_wrist_top', 'woodg', P(9.0, -1.32), P(12.0, -0.22), -1.25, 0.55, GR(7));           // and climbs to the tang
+  g.dx('stock_wrist', 'woodg', [9.6, 11.4], Y(-2.0, -1.3), 0.45, [], { nograime: true });     // anchor block of the right hand (inside the wood above)
+  g.dx('stock_head', 'woodg', [12.0, 13.4], Y(-1.55, -0.2), 0.75, GR(9), { nograime: true });  // head of the stock, up to the standing breech
+  // pistol grip: the front edge climbs in three straight runs (steep, medium, shallow); the checkered band follows it on both sides
+  sl('grip_cap', 'woodg', P(8.0, -3.42), P(9.1, -3.8), 0.5, 0.5, GR(11), 0.1);                   // the grip cap, bottom sloping down to the front
+  const GRIP = [[P(9.3, -3.62), P(9.6, -3.0), 1.5], [P(9.6, -3.0), P(10.3, -2.37), 1.5], [P(10.3, -2.37), P(11.45, -1.98), 1.2]];
+  GRIP.forEach(([a, b, t], i) => {
+    sl('grip_front' + (i + 1), 'woodg', a, b, t, 0.5, GR(13 + i), 0.12);
+    for (const zs of [1, -1]) sl('grip_check' + (i + 1) + (zs > 0 ? '_r' : '_l'), 'check', [a[0] + (b[0] - a[0]) * 0.03, a[1] + (b[1] - a[1]) * 0.03], [b[0] - (b[0] - a[0]) * 0.03, b[1] - (b[1] - a[1]) * 0.03], 0.75, zs > 0 ? [0.5, 0.54] : [-0.54, -0.5]);
+  });
+  // ---- top tang, safety, top lever (the lever lies on the tang; its spur is the thumb piece at the rear)
+  sl('top_tang', 'blued', P(11.0, -0.55), P(13.4, 0.14), 0.08, 0.28);
+  g.x('safety', 'steel', [11.5, 11.95], [y(-0.27), y(-0.15)], 0.1);
+  // ---- frame: blued boxlock. Standing breech 13.4..13.6, side plates 13.4..17.6 outside the barrel pair, water table under the barrels
+  g.dx('frame_breech', 'blued', [13.4, 13.6], Y(-1.5, 0.2), 0.8, [['r', 'sn', [13.4, 13.6], Y(-1.5, -1.4), C.seam]], { nograime: true });
+  g.dx('frame_bar', 'blued', [13.6, 17.6], Y(-1.5, -0.5), 0.8, [['r', 'sn', [15.4, 17.6], Y(-1.15, -1.1), [20, 20, 28, 150]]], { nograime: true });
   for (const [s, zs] of [['r', 1], ['l', -1]]) {
-    g.ro('barrel_' + s, 'blued', [13.6, 19.5], B, 0.4, zs * 0.4);
-    g.ro('barrel_' + s + '_mid', 'blued', [19.5, 27.5], B, 0.36, zs * 0.36);
-    g.ro('barrel_' + s + '_front', 'blued', [27.5, 36.4], B, 0.32, zs * 0.32);
+    const fc = zs > 0 ? 'south' : 'north';
+    g.dx('frame_plate_' + s, 'blued', [13.4, 17.6], Y(-1.5, 0.2), zs > 0 ? [0.8, 0.86] : [-0.86, -0.8], [['r', fc, [13.6, 17.6], Y(-1.5, -1.42), C.seam],
+      ['r', fc, [15.4, 17.6], Y(-1.08, -1.02), [20, 20, 28, 170]],        // water-table line, the lobe of the side plate points forward at 15.4
+      ['r', fc, [13.75, 13.9], Y(-1.28, -1.1), [150, 152, 158, 255]], ['r', fc, [14.55, 14.7], Y(-1.2, -1.05), [150, 152, 158, 255]], ['r', fc, [17.4, 17.55], Y(-0.8, -0.65), [150, 152, 158, 255]]], { nograime: true });
+    // hinge pin head (octagon in the side view): the barrels pivot on this pin
+    const hx = 17.05, hy = y(-0.97), hz = zs > 0 ? [0.86, 0.9] : [-0.9, -0.86];
+    g.x('hinge_pin_' + s, 'steel', [hx - 0.17, hx + 0.17], [hy - 0.07, hy + 0.07], hz);
+    g.x('hinge_pin_' + s + '_b', 'steel', [hx - 0.07, hx + 0.07], [hy - 0.17, hy + 0.17], hz);
+    g.x('hinge_pin_' + s + '_c', 'steel', [hx - 0.12, hx + 0.12], [hy - 0.12, hy + 0.12], hz, ['z', 45, [hx, hy, 8]]);
+  }
+  g.part('top_lever', [13.1, y(0.0), 0], 'rotates about a VERTICAL axis (Y) at its front end: the spur swings ~70 deg to the right to unlock the barrels');
+  g.x('top_lever', 'blued', [12.3, 13.2], [y(-0.06), y(0.12)], 0.14);
+  g.x('top_lever_spur', 'blued', [11.85, 12.4], [y(-0.06), y(0.17)], [-0.1, 0.22]);
+  g.end();
+  // ---- trigger group: plate, ONE trigger, rounded oval guard (twelve wire segments)
+  g.b('trigger_plate', 'blued', [11.6, 13.4], Y(-1.75, -1.5), 0.45);
+  sl('trigger', 'steel', P(12.25, -1.6), P(12.5, -2.45), 0.12, 0.07);
+  { const cx = 12.7, cy = B - 2.15, a = 1.3, b = 0.62, N = 12, pts = [];
+    for (let i = 0; i < N; i++) { const t = Math.PI * 2 * i / N; pts.push([cx + a * Math.cos(t), cy + b * Math.sin(t)]); }
+    for (let i = 0; i < N; i++) { const p = pts[i], q = pts[(i + 1) % N]; if (p[1] > cy + 0.5 && q[1] > cy + 0.5) continue; sl('guard_' + i, 'steel', p, q, 0.1, 0.06, null, 0.05); } }
+  // ---- barrels (the whole group tips about the hinge pin; the forend rides with them). Tapered tubes, tangent at the centre line.
+  g.part('barrels', [17.05, y(-0.97), 0], 'rotates about the hinge pin (Z axis): muzzles DOWN ~35 deg, the breech rises out of the frame');
+  const TUBE = [['', 13.6, 20.5, 0.4], ['_mid', 20.5, 28.0, 0.39], ['_front', 28.0, 35.0, 0.355], ['_tip', 35.0, 38.0, 0.315]];
+  for (const [s, zs] of [['r', 1], ['l', -1]]) {
+    for (const [n, x0, x1, rad] of TUBE) g.ro('barrel_' + s + n, 'blued', [x0, x1], B, rad, zs * rad);
     g.x('barrel_' + s + '_chamber', 'black', [13.58, 13.6], [B - 0.3, B + 0.3], [zs * BO - 0.3, zs * BO + 0.3]);   // shows when broken open
   }
-  // v06p: the rib is a narrow matted strip laid in the groove between the tubes (0.33 in wide), a hair above the barrel tops, stepping down at the front
-  g.dx('barrel_rib', 'black', [13.8, 27.5], [B + 0.3, B + 0.46], 0.14, [['grid', 'up', [14.0, 27.3], [-0.14, 0.14], 0.12, 0.12, 0.06, 0.06, [60, 60, 66, 255]]], { nograime: true, k: 2 });
-  g.dx('barrel_rib_front', 'black', [27.5, 36.2], [B + 0.26, B + 0.4], 0.12, [['grid', 'up', [27.7, 36.0], [-0.12, 0.12], 0.12, 0.12, 0.06, 0.06, [60, 60, 66, 255]]], { nograime: true, k: 2 });
-  g.x('barrel_rib_low', 'blued', [15.6, 35.5], [B - 0.44, B - 0.2], 0.16);
-  g.x('barrel_bead_mid', 'chrome', [25.0, 25.2], [B + 0.46, B + 0.54], 0.04);
-  g.x('barrel_bead', 'brass', [35.95, 36.15], [B + 0.4, B + 0.56], 0.07);
-  g.x('barrel_lump', 'blued', [13.62, 15.58], [y(-0.5), y(-0.3)], 0.5);
-  g.d('forend', 'wood', [15.6, 23.75], Y(-1.25, -0.25), 0.85, [...GR(17), ['grid', 'sn', [17.0, 22.5], Y(-1.0, -0.5), 0.5, 0.5, 0.25, 0.25, DKW]]);   // beavertail, checkered
-  g.b('forend_iron', 'case', [15.6, 16.6], Y(-1.5, -1.25), 0.5);
-  // v06p: beavertail rounding (belly slab narrower than the sides, tapered tip) + forend release catch
-  g.d('forend_belly', 'wood', [16.6, 23.5], Y(-1.4, -1.25), 0.55, GR(19), { nograime: true });
-  g.b('forend_tip', 'wood', [23.75, 24.25], Y(-1.1, -0.35), 0.6);
-  g.x('forend_catch', 'steel', [22.6, 23.5], [y(-1.52), y(-1.4)], 0.18);
+  // the rib: a narrow matted strip in the groove between the tubes, its top level with the tube tops at the breech and a hair above them at the muzzle
+  g.dx('barrel_rib', 'black', [13.8, 28.0], [B + 0.25, B + 0.39], 0.14, [['grid', 'up', [14.0, 27.8], [-0.14, 0.14], 0.12, 0.12, 0.06, 0.06, [60, 60, 66, 255]]], { nograime: true, k: 2 });
+  g.dx('barrel_rib_front', 'black', [28.0, 37.8], [B + 0.25, B + 0.39], 0.12, [['grid', 'up', [28.2, 37.6], [-0.12, 0.12], 0.12, 0.12, 0.06, 0.06, [60, 60, 66, 255]]], { nograime: true, k: 2 });
+  g.x('barrel_rib_low', 'blued', [17.6, 28.0], [B - 0.4, B - 0.25], 0.16);
+  g.x('barrel_rib_low_front', 'blued', [28.0, 37.7], [B - 0.35, B - 0.25], 0.14);
+  g.x('barrel_bead', 'brass', [37.75, 37.95], [B + 0.39, B + 0.55], 0.04);
+  g.x('barrel_lump', 'blued', [13.62, 16.9], [y(-0.5), y(-0.3)], 0.5);
+  // splinter forend: long and slim, its top at the bore line, the belly slab tapering up to the tip (photo bottom line 4.69 at the frame -> 5.25 at the tip)
+  g.d('forend', 'wood', [17.6, 27.4], Y(-0.75, 0.0), 0.85, GR(17), { nograime: true });
+  sl('forend_belly', 'wood', P(17.6, -1.31), P(27.4, -0.75), 0.9, 0.6, GR(19));
+  g.x('forend_tip', 'wood', [27.2, 27.5], [B - 0.7, B - 0.05], 0.6);
+  g.x('forend_catch', 'steel', [24.4, 25.3], [y(-1.02), y(-0.94)], 0.18);
   g.end();
   // hidden helpers: one 2.75 in shell in each chamber (r = right barrel, 2 = left barrel)
   for (const [n, zs] of [['shell_load', 1], ['shell_load2', -1]]) {
@@ -407,8 +438,8 @@ if (want('win21')) (() => {
     g.x(n + '_head', 'brass', [13.7, 13.95], [B - 0.16, B + 0.16], [zs * BO - 0.16, zs * BO + 0.16]);
     g.end();
   }
-  g.save({ muzzle: [36.4, B, 8], eject: [13.6, B, 8], optic: [15, y(0.42), 8], muzzleAttach: [36.4, B, 8], underbarrel: [20, y(-1.25), 8], magazine: [13.6, B, 8] },
-    { sight: [13.0, y(0.6), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'two barrels: muzzle mount point is between them (right bore z 8.47, left 7.53); eject = breech face' });
+  g.save({ muzzle: [38.0, B, 8], eject: [13.6, B, 8], optic: [15, y(0.42), 8], muzzleAttach: [38.0, B, 8], underbarrel: [22, y(-1.0), 8], magazine: [13.6, B, 8] },
+    { sight: [13.0, y(0.6), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'two barrels: muzzle mount point is between them; eject = breech face' });
 })();
 
 // =====================================================================================================================================

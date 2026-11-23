@@ -17,8 +17,8 @@
 		"rackable": true,
 		"toolrackTransform": {
 			"translation": {
-				"x": -0.656,
-				"y": -0.138,
+				"x": -0.669,
+				"y": -0.136,
 				"z": 0
 			},
 			"rotation": {
@@ -26,20 +26,20 @@
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.598
+			"scale": 0.573
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": -0.322,
-				"y": -0.453,
-				"z": 0.145
+				"x": -0.333,
+				"y": -0.451,
+				"z": 0.147
 			},
 			"rotation": {
 				"x": 90,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.505
+			"scale": 0.484
 		},
 		"heldItemPitchFollow": 1,
 		"rusted": {
@@ -89,26 +89,26 @@
 			"z": 32
 		},
 		"origin": {
-			"x": 1.134,
-			"y": 0.213,
+			"x": 1.188,
+			"y": 0.197,
 			"z": 0.5
 		},
-		"scale": 0.978
+		"scale": 0.945
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.928,
-			"y": -0.493,
+			"x": -1.025,
+			"y": -0.435,
 			"z": -0.781
 		},
 		"rotation": {
-			"x": -138.31,
-			"y": -166.65,
-			"z": 32.66
+			"x": -138.57,
+			"y": -166.19,
+			"z": 33.19
 		},
 		"origin": {
-			"x": 0.594,
-			"y": 0.316,
+			"x": 0.656,
+			"y": 0.278,
 			"z": 0.5
 		},
 		"scale": 0.64
@@ -125,9 +125,9 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.134,
-			"y": 0.213,
-			"z": 0.553
+			"x": 1.188,
+			"y": 0.197,
+			"z": 0.56
 		},
 		"scale": 2.5
 	},
@@ -135,29 +135,26 @@
 		"rubber": {
 			"base": "modernarsenal:item/gun/rust/mat/rubber-grip"
 		},
-		"wood": {
+		"woodg": {
 			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
 		},
 		"check": {
 			"base": "modernarsenal:item/gun/rust/mat/wood-checkered"
 		},
-		"case": {
-			"base": "modernarsenal:item/gun/rust/mat/case-hardened"
+		"blued": {
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
 		},
 		"steel": {
 			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
-		"blued": {
-			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
-		},
 		"black": {
 			"base": "modernarsenal:item/gun/rust/mat/black-paint"
 		},
-		"chrome": {
-			"base": "modernarsenal:item/gun/rust/mat/chrome"
-		},
 		"brass": {
 			"base": "modernarsenal:item/gun/rust/mat/brass"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
 		},
 		"shellred": {
 			"base": "modernarsenal:item/gun/rust/mat/shell-red"

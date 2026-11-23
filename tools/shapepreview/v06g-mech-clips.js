@@ -524,7 +524,7 @@ const GUNS = {
   win21: {
     parts: { barrels: ['barrel*', 'forend*'], topLever: ['top_lever*'], shell: ['shell_load', 'shell_load_head'], shell2: ['shell_load2', 'shell_load2_head'] },
     parents: { shell: 'barrels', shell2: 'barrels' },
-    pivots: { barrels: [15.35, 5.15, 8], topLever: [12.9, 6.6, 8] },
+    pivots: { barrels: [17.05, 5.03, 8], topLever: [13.1, 6.0, 8] },   // v06p-win21: the hinge pin (photo: x 17.05, 1.0 u under the bore) and the lever pivot (front of the lever, on the tang)
     clips: Object.assign({ reloadOpen: 'break-open', shellInsert: 'break-insert-r', shellInsert2: 'break-insert-l', reloadClose: 'break-close', pumpRack: null, cycle: null }, NOMAG),
     shellPose: { pos: Z, rot: Z },   // the open clips hold the pose (the shotgun category's under-tube roll does not apply)
   },
