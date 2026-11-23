@@ -1007,7 +1007,7 @@ namespace ModernArsenal.Firearms.Client
                 case GunEvent.ReloadDone:
                     SetAmmoHint(p.Ammo, now);
                     // An empty pump gun racks after the last shell (same duration the server blocks firing for).
-                    if (reloadSingle && reloadFromEmpty && GunActions.RacksAfterEmptyLoad(props) && p.Ammo != 0) cycleUntilMs = Math.Max(cycleUntilMs, now + GunTiming.PumpRackMs);
+                    if (reloadSingle && reloadFromEmpty && GunActions.RacksAfterEmptyLoad(props) && p.Ammo != 0) cycleUntilMs = Math.Max(cycleUntilMs, now + GunTiming.PumpRackMs); // v06g-mech: also the lever
                     if (reloadSingle) VmAnim.EndShells(true, props.Sounds.Cycle); else VmAnim.ReloadFinished();
                     reloading = false;
                     MechReloadEnded(true);   // v06g-mech
