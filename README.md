@@ -1,6 +1,6 @@
 # Modern Arsenal
 
-> **Early pre-release 0.600.0-pre.1, for testers.** This is the first public build and very few people have played it.
+> **Early pre-release 0.600.0-pre.1, for testers.** This is still an early test version and few people have played it so far.
 >
 > - **Back up your worlds** (and the `ModConfig` folder) before adding it.
 > - Expect bugs, rough edges and **balance changes** between pre-releases.
