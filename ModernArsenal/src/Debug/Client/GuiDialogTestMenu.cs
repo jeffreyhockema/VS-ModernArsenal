@@ -370,6 +370,8 @@ namespace ModernArsenal.Debug.Client
             if (kit != null) gear.Add(ItemEntry(new ItemStack(kit), kit.Code.ToString()));
             Block bench = world.GetBlock(new AssetLocation(ArsenalIds.ModId, "gunsmithbench-north"));
             if (bench != null) gear.Add(ItemEntry(new ItemStack(bench), bench.Code.ToString()));
+            Block tripod = world.GetBlock(new AssetLocation(ArsenalIds.ModId, "tripod-m192-north"));   // v06-tripod
+            if (tripod != null) gear.Add(ItemEntry(new ItemStack(tripod), tripod.Code.ToString()));
             Item sack = world.GetItem(new AssetLocation("game", "linensack"));
             if (sack != null) gear.Add(ItemEntry(new ItemStack(sack), sack.Code.ToString()));
             foreach (string g in new[] { "gunsling", "gunholster" })   // v06-holster: sling and holster

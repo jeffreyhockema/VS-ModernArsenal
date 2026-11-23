@@ -58,6 +58,7 @@ namespace ModernArsenal.Holster
             IClientPlayer plr = capi.World?.Player;
             if (plr?.Entity == null || !plr.Entity.Alive) return false;
             if (!WearsGear(plr)) return false;   // not ours: pass the key through
+            if (Tripod.TripodHooks.MannedTripod(plr.Entity) != null) return true;   // v06-integration: manning a v06-tripod gun: the key does nothing (sneak or a move key lets go)
             if (!ArsenalConfig.Current.EnableHolster)
             {
                 capi.TriggerIngameError(this, "modernarsenal-holster", Lang.Get("modernarsenal:holster-err-disabled"));

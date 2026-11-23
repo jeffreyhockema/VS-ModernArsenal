@@ -139,6 +139,10 @@ namespace ModernArsenal.Config
         /// <summary>40 mm grenade launchers (M79, M203): switch, damage, crater and fuze arming distance. See Launchers/LauncherConfig.cs.</summary>
         public ModernArsenal.Launchers.LauncherConfig Launchers = new ModernArsenal.Launchers.LauncherConfig();
 
+        // --- v06-tripod ---
+        /// <summary>M192 tripod for the M249 (Tripod/): on/off, spread and recoil multipliers on the tripod, traverse / elevation limits. Getters clamp (Tripod/TripodConfig.cs).</summary>
+        public ModernArsenal.Tripod.TripodConfig Tripod = new ModernArsenal.Tripod.TripodConfig();
+
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;

@@ -119,6 +119,7 @@ if (-not $SkipGen) {
         Node-Step "gen: finishes + gun rack (datagen/gen-showcase --merge-lang)" "gen" "tools/datagen/gen-showcase.js" @("--merge-lang")
         Node-Step "gen: hearing handbook page 26 (datagen/gen-v06-audio)" "gen" "tools/datagen/gen-v06-audio.js"   # v06-audio
         Node-Step "gen: v06 slings + holsters (datagen/gen-v06-holster --merge-lang)" "gen" "tools/datagen/gen-v06-holster.js" @("--merge-lang")   # v06-holster
+        Node-Step "gen: v06-tripod M192 tripod block, shapes, recipe, handbook 23 (datagen/gen-v06-tripod)" "gen" "tools/datagen/gen-v06-tripod.js"   # v06-tripod
         Node-Step "gen: guide + extraSections, second pass (datagen/gen-guide)" "gen" "tools/datagen/gen-guide.js"
         Node-Step "gen: v06 small wins: boss list + shots-to-kill page 27 (datagen/gen-v06-smallwins)" "gen" "tools/datagen/gen-v06-smallwins.js"   # v06-smallwins
         Node-Step "gen: v06 feedback handbook page (datagen/gen-v06-feedback)" "gen" "tools/datagen/gen-v06-feedback.js"   # v06-feedback
