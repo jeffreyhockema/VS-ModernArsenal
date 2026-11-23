@@ -5,12 +5,13 @@
 
 .DESCRIPTION
   Generator order (each step needs the ones above it; see docs/DEVELOPMENT.md):
-    [-Models]    modelgen gen-a, gen-b, misc, rack, arms, dummy, gore chunks        (shapes; slow-ish, art territory; gen-b and misc also build the v0.6 M79, M203 and 40 mm shapes)
-    [-Textures]  texgen gen, misc, ammo-types, killmarker, rust, camo, arms, fxgen, gore decals/flecks   (PNGs; slow)
+    [-Textures]  texgen gen, texgen gen-v06g (the palette tiles: FIRST, the model generators colour their detail atlases from them)
+    [-Models]    modelgen gen-a, gen-b, misc, rack, bayonet, gen-v06g, arms, dummy, gore chunks   (shapes; slow-ish, art territory; gen-b and misc also build the v0.6 M79, M203 and 40 mm shapes)
+    [-Textures]  texgen-misc, ammo-types, killmarker, rust, camo, arms, fxgen, gore decals/flecks   (PNGs; slow; rust and camo read the models' detail atlases)
     [-Sounds]    gore sounds, bullet flight sounds, bayonet sounds, soundsrc/process.js (only if the downloads exist), soundgen/gen-hearing (distant shots, ear ring), then loudness --apply
                  (every sound encoder runs bitexact, so a re-run without recipe changes leaves the files byte-identical)
-    always:      gen-feedback -> gore gen-targets -> gore gen-partmaps -> tppose gen --write -> derive-transforms --write
-                 -> derive-anchors --write -> ballistics-data -> gen-v06-bayonet
+    always:      gen-feedback -> gore gen-targets -> gore gen-partmaps -> v06g-viewmodel-seed --write -> v06g-mech-clips
+                 -> tppose gen --write -> derive-transforms --write -> derive-anchors --write -> ballistics-data -> gen-v06-bayonet
                  -> gen.js (items, recipes, lang, guide, merge-transforms; also runs gen-v06-launchers) -> gen-rusted -> gen-showcase
                  -> gen-v06-audio -> gen-v06-holster -> gen-v06-tripod
                  -> gen-guide (second pass: now sees the rusted items) -> gen-v06-smallwins -> gen-v06-feedback -> merge-lang
@@ -67,22 +68,30 @@ if (-not $SkipGen) {
         # read-only staleness checks only
         Node-Step "check: lang merge is current (merge-lang --check)" "check" "tools/datagen/merge-lang.js" @("--check")
         Node-Step "check: gore part maps valid (gen-partmaps --check)" "check" "tools/gore/gen-partmaps.js" @("--check")
+        # v06p-integration: the v0.6 gun pack's first-person data must be current before derive-transforms reads guns.<id>.sight
+        Node-Step "check: gun pack view-model seed is current (v06g-viewmodel-seed --check)" "check" "tools/shapepreview/v06g-viewmodel-seed.js" @("--check")
+        Node-Step "check: gun pack action clips are current (v06g-mech-clips --check)" "check" "tools/shapepreview/v06g-mech-clips.js" @("--check")
     } else {
+        if ($Textures) {
+            # v06p-integration: the palette tiles come FIRST: every model generator (gen-a, gen-b, misc, gen-v06g) reads textures/item/gun/mat/*.png
+            # to colour its detail atlases, so with the tiles after the models a palette change needed a second full run to settle
+            Node-Step "gen textures: palettes/GUI/bench (texgen/gen)" "gen" "tools/texgen/gen.js"
+            Node-Step "gen textures: v0.6 gun pack palette tiles (texgen/gen-v06g)" "gen" "tools/texgen/gen-v06g.js"   # v06g-gunpack: before the models, rust and camo
+        }
         if ($Models) {
             Node-Step "gen models: gun shapes A (modelgen/gen-a)" "gen" "tools/modelgen/gen-a.js"
             Node-Step "gen models: gun shapes B (modelgen/gen-b)" "gen" "tools/modelgen/gen-b.js"
             Node-Step "gen models: misc shapes (modelgen-misc)" "gen" "tools/modelgen-misc.js"
             Node-Step "gen models: gun rack (modelgen-rack)" "gen" "tools/modelgen-rack.js"
             Node-Step "gen models: bayonets (modelgen-bayonet)" "gen" "tools/modelgen-bayonet.js"   # v06-bayonet
-            # v06g-gunpack: the 1915+ gun pack shapes (8 guns + detail atlases + mount points); needs its palette tiles from texgen/gen-v06g (below) only for the PNGs
+            # v06g-gunpack: the 1915+ gun pack shapes (8 guns + detail atlases + mount points); needs its palette tiles from texgen/gen-v06g (above) only for the PNGs
             Node-Step "gen models: v0.6 gun pack (modelgen/gen-v06g)" "gen" "tools/modelgen/gen-v06g.js"
             Node-Step "gen models: first-person arms (modelgen/gen-arms)" "gen" "tools/modelgen/gen-arms.js"
             Node-Step "gen models: target dummy (testmenu/gen-dummy)" "gen" "tools/testmenu/gen-dummy.js"
             Node-Step "gen models: gore chunks (gore/gen-chunks)" "gen" "tools/gore/gen-chunks.js"
         }
         if ($Textures) {
-            Node-Step "gen textures: palettes/GUI/bench (texgen/gen)" "gen" "tools/texgen/gen.js"
-            Node-Step "gen textures: v0.6 gun pack palette tiles (texgen/gen-v06g)" "gen" "tools/texgen/gen-v06g.js"   # v06g-gunpack: before rust/camo
+            # (palette tiles: above, before the models.) The rest reads the models' detail atlases (rust, camo), so it runs after them.
             Node-Step "gen textures: misc + icon (texgen-misc)" "gen" "tools/texgen-misc.js"
             Node-Step "gen textures: ammo tips, hulls, worn cases (texgen/ammo-types; reads texgen-misc output)" "gen" "tools/texgen/ammo-types.js"
             Node-Step "gen textures: kill marker (texgen/gen-killmarker)" "gen" "tools/texgen/gen-killmarker.js"
@@ -111,6 +120,11 @@ if (-not $SkipGen) {
         Node-Step "gen: ConfigLib patch + feedback lang (datagen/gen-feedback)" "gen" "tools/datagen/gen-feedback.js"
         Node-Step "gen: gore targets (gore/gen-targets)" "gen" "tools/gore/gen-targets.js"
         Node-Step "gen: gore part maps (gore/gen-partmaps)" "gen" "tools/gore/gen-partmaps.js"
+        # v06p-integration: the gun pack's view-model seed (sight, adsDist, poses) and action clips (parts, pivots, clips) write
+        # config/viewmodel.json; derive-transforms reads guns.<id>.sight from it (ADS transforms), so they run before it. Before this
+        # they were run by hand AFTER the release run and a sight change only reached the item transforms on the next run.
+        Node-Step "gen: gun pack view-model seed (shapepreview/v06g-viewmodel-seed --write)" "gen" "tools/shapepreview/v06g-viewmodel-seed.js" @("--write")
+        Node-Step "gen: gun pack action clips (shapepreview/v06g-mech-clips)" "gen" "tools/shapepreview/v06g-mech-clips.js"
         Node-Step "gen: third-person poses (tppose/gen-tppose --write)" "gen" "tools/tppose/gen-tppose.js" @("--write")
         Node-Step "gen: item transforms (shapepreview/derive-transforms --write)" "gen" "tools/shapepreview/derive-transforms.js" @("--write")
         Node-Step "gen: hand anchors (shapepreview/derive-anchors --write)" "gen" "tools/shapepreview/derive-anchors.js" @("--write")

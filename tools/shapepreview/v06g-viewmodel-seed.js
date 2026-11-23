@@ -1,7 +1,8 @@
 // v06g-gunpack: seeds config/viewmodel.json guns.<id> for the 8 gun-pack guns (parts, parents, pivots, sight, a few clip/sound reuses).
 // The numbers come from tools/modelgen/v06g-parts.json (the shape generator's real pivots) and docs/reports/v06g-models.md.
 // Only NEW guns.<id> entries are touched; keys that already exist are left alone, so hand tuning (phase 2b) survives a re-run.
-// Usage: node tools/shapepreview/v06g-viewmodel-seed.js [--write]   (then derive-anchors.js --write adds the hand anchors)
+// Usage: node tools/shapepreview/v06g-viewmodel-seed.js [--write|--check]   (run by tools/release.ps1 before v06g-mech-clips.js,
+// gen-tppose, derive-transforms and derive-anchors.js --write, which adds the hand anchors)
 'use strict';
 const VM = require('./autoshot/vmjson.js');
 const SEED = {
@@ -66,5 +67,14 @@ for (const [id, seed] of Object.entries(SEED)) {
   const g = (vm.guns[id] = vm.guns[id] || {});
   for (const [k, v] of Object.entries(seed)) if (g[k] === undefined) g[k] = v;
 }
-if (process.argv.includes('--write')) { VM.save(vm); console.log('seeded guns.<id> for', Object.keys(SEED).join(' ')); }
-else console.log('dry run; use --write');
+// v06p-integration: --check (read-only, exit 1 when the live file differs from what --write would produce; used by release.ps1 -Check),
+// and --write only rewrites the file when something changed. release.ps1 runs this BEFORE derive-transforms, which reads guns.<id>.sight.
+const fs = require('fs');
+const out = VM.fmt(vm, 0) + '\n', cur = fs.readFileSync(VM.FILE, 'utf8').replace(/\r\n/g, '\n');
+if (process.argv.includes('--check')) {
+  if (out !== cur) { console.error('viewmodel.json is not up to date: run node tools/shapepreview/v06g-viewmodel-seed.js --write'); process.exit(1); }
+  console.log('viewmodel.json seed up to date');
+} else if (process.argv.includes('--write')) {
+  if (out !== cur) VM.save(vm);
+  console.log((out !== cur ? 'seeded' : 'unchanged:') + ' guns.<id> for', Object.keys(SEED).join(' '));
+} else console.log('dry run; use --write or --check');
