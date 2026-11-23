@@ -12,8 +12,10 @@ const HL = require('../datagen/gen-handloading.js');
 const AT = require('../datagen/ammo-types.js');
 const loads = JSON.parse(fs.readFileSync(BD.OUT, 'utf8')).loads;
 
-const TAG = (l) => (l.type === 'fmj' ? (l.cal === '12ga' ? 'BUCK' : 'FMJ') : AT.TYPES[l.type].tag);
-const CAL = Object.assign({}, HL.CAL_NAME);
+const TAG = (l) => (l.type === 'fmj' ? (AT.FMJ_TAG[l.cal] || 'FMJ') : AT.TYPES[l.type].tag);   // v06-integration: per-caliber standard tags (BUCK, LRN, SP, JSP)
+// v06-integration: caliber order of the loads list (integer-like keys such as '357' or '3006' would otherwise sort first in Object.keys)
+const CAL_ORDER = [...new Set(BD.LOADS.map((l) => l.cal))].filter((c) => BD.CALIBERS[c]);
+const CAL = Object.assign({ '22lr': '.22 LR' }, HL.CAL_NAME);   // v06-integration: the rimfire .22 LR has no handloading name
 const num = (x) => (Math.round(x * 10) / 10).toString();
 
 function loadsTable() {
@@ -24,7 +26,7 @@ function loadsTable() {
     const tr = l.tracer ? { red: 'red', green: 'green', fire: 'orange' }[l.tracer] : '';
     let rl;
     const x = HL.RELOAD.find((r) => r.ammo === l.code && r.tier === 1);
-    if (!x) rl = 'steel case, not reloadable';
+    if (!x) rl = l.rimfire ? 'rimfire, no reloadable case' : 'steel case, not reloadable';   // v06-integration: .22 LR
     else {
       const bits = [`${x.powder} powder (${num(x.powderGr)} gr/round)`, `${x.leadBits} lead`];
       if (x.jacketBits) bits.push(`${x.jacketBits} jacket`);
@@ -40,9 +42,11 @@ function loadsTable() {
 
 function wearTable() {
   let o = '| Caliber | Case life | Reloads per tier (once-fired / worn / tired) | Split at the press | Rounds per batch (once-fired / worn / tired) | Primer |\n|---|---|---|---|---|---|\n';
-  for (const cal of Object.keys(BD.CALIBERS)) {
+  for (const cal of CAL_ORDER) {
     const c = BD.CALIBERS[cal];
-    const first = HL.RELOAD.find((r) => r.cal === cal).ammo;
+    const any = HL.RELOAD.find((r) => r.cal === cal);
+    if (!any) continue;   // v06-integration: rimfire .22 LR has no case to reload
+    const first = any.ammo;
     const rows = HL.RELOAD.filter((r) => r.ammo === first).sort((a, b) => a.tier - b.tier);
     o += `| ${cal === '12ga' ? '12 gauge' : CAL[cal]} | about ${c.maxReloads} | ${HL.tierLengths(c.maxReloads).join(' / ')} | ${c.split.map((s) => Math.round(s * 100) + '%').join(' / ')} | ${rows.map((r) => r.out).join(' / ')} of ${rows[0].cases} | ${HL.PRIMERS[c.primer].short} |\n`;
   }
@@ -52,7 +56,7 @@ function wearTable() {
 function primerTable() {
   let o = '| Primer | Used for | Yield | Metal bits per recipe |\n|---|---|---|---|\n';
   const used = {};
-  for (const [cal, c] of Object.entries(BD.CALIBERS)) (used[c.primer] = used[c.primer] || []).push(cal === '12ga' ? '12 gauge' : CAL[cal]);
+  for (const [cal, c] of CAL_ORDER.map((k) => [k, BD.CALIBERS[k]])) if (c.primer) (used[c.primer] = used[c.primer] || []).push(cal === '12ga' ? '12 gauge' : CAL[cal]);
   for (const [code, p] of Object.entries(HL.PRIMERS)) {
     const bits = p.pattern.split(',')[0].split('').filter((c) => c === 'B').length;
     o += `| ${p.name} | ${(used[code] || []).join(', ')} | ${p.yield} | ${bits} ${p.bit.length === 1 ? 'brass' : 'copper or brass'} |\n`;

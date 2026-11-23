@@ -9,7 +9,7 @@
 >
 > Bug reports and balance opinions shape the next versions: see [Reporting bugs](docs/FAQ.md#reporting-bugs).
 
-*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 15 guns from pistols to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
+*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 23 guns, from a .22 lever rifle and the classics of 1918 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
 
 **The mod must be installed on the server and on every client.** It has no required dependencies besides the game itself.
 
@@ -18,12 +18,13 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 
 ## Features
 
-- **15 firearms in 10 calibers**: pistols (M1911, M9, Desert Eagle), SMGs (MP5, UMP45), rifles (M4A1, AK-47, SCAR-H), shotguns (Remington 870, SPAS-12), snipers (M40A3, Barrett M82), a light machine gun (M249), a rocket launcher (RPG-7) and a 40 mm grenade launcher (M79; the M4A1 also takes an M203).
+- **23 firearms in 14 calibers**: pistols (M1911A1, M9, Desert Eagle) and a revolver (S&W .357 Magnum), SMGs (MP5, UMP45, Thompson M1928A1), rifles (M4A1, AK-47, SCAR-H, M1 Garand), hunting rifles (Marlin 39A, Marlin 336, Winchester Model 70), shotguns (Remington 870, SPAS-12, Winchester Model 21), snipers (M40A3, Barrett M82), light machine guns (M249, BAR), a rocket launcher (RPG-7) and a 40 mm grenade launcher (M79; the M4A1 also takes an M203).
+- **The 1915+ gun pack**: eight guns from 1918 to 1948, the Marlin 39A (.22 LR lever, 1938), the Winchester Model 21 (side-by-side 12 gauge), the S&W .357 Magnum (swing-out revolver), the Winchester Model 70 (.30-06 bolt), the Marlin 336 (.30-30 lever), the Thompson M1928A1, the M1 Garand and the BAR, with the .22 LR, .30-30, .30-06 and .357 Magnum (and .38 Special) calibers, 12 gauge birdshot (a hare at 20 m dies, a deer only takes about a fifth), rusted versions, handloading for the new cases and a hunting page in the handbook.
 - **Real ballistics**: every bullet and buckshot pellet is simulated with its real muzzle velocity (from the gun's barrel length), gravity and G1/G7 drag at 1 block = 1 m, so it drops, slows and takes time to arrive: lead your targets at range, zero your ACOG or scope (PageUp / PageDown) and mind the gentle wind. Damage follows the energy the bullet still carries. Rifles punch through plank walls and glass, a .50 BMG through several wooden blocks, nothing through stone; shallow hits on stone and metal ricochet with sparks and a whine. Supersonic near misses crack past your ear, subsonic ones whiz. Headshots, recoil, hip-fire bloom, ADS zoom and scope overlays. Bullets pass through grass and water and can break glass. Crouching steadies the aim (see below). Servers can switch back to instant hitscan shots (`BallisticsMode`). See [How shots work](#how-shots-work).
 - **Precise hits**: a bullet must strike the creature's actual posed model, not its much bigger hitbox: a round over a bear's back flies on and hits what is behind, and a headshot is a hit on the head part. It works for other mods' creatures too.
 - **Reading your shots**: a miss shows as a dust, chip, splinter or splash puff where the bullet lands (bigger and longer lasting with distance, so you can see it through a scope); a hit on a body gives a thud and a puff on the body. Muzzle, rocket and blast smoke is soft and round, drifts with the wind and builds a thin haze in sustained fire.
-- **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions.
-- **Ammo types and armor**: 33 real, sourced loads in 9 calibers (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, 00 and #4 buckshot, the Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more): FMJ, armor-piercing, hollow point, incendiary, match, subsonic, +P and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
+- **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions. The 1915+ guns have their real actions: work the lever of the Marlins after every shot and load their tubes round by round; break the Winchester 21 open (only the fired hulls fly out) and drop in one or two shells; swing out the S&W's cylinder, punch out all six (unfired rounds go back to your bag) and load round by round; the M1 Garand takes a full en-bloc clip only when empty and pings it out with the last shot (hold R to eject a partly fired clip). Firing during one of these reloads closes the action with what is loaded.
+- **Ammo types and armor**: 45 real, sourced loads in 12 calibers (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 ball and M2 AP .30-06, 00 and #4 buckshot, birdshot, the Foster slug, subsonic 9mm and .22 LR, .45 ACP +P, brass-cased 7.62x39, .30-30 soft point and polymer tip, .357 Magnum and .38 Special and more): FMJ, armor-piercing, hollow point and soft point, incendiary, match, subsonic, +P, polymer-tip, birdshot and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
 - **Handloading**: fired rounds leave spent cases that you reload with a press, a mould, primers in six sizes, real powder charges and lead by bullet weight. Cases wear out (once-fired, worn, tired, scrap); steel-cased military 7.62x39 cannot be reloaded.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
 - **Noise and prey**: shots attract hostile creatures and send prey animals running (`NoiseScaresAnimals`); a bullet that whizzes past a creature startles it even from a suppressed gun (`NearMissStartles`). Suppressors cut the noise.
@@ -42,7 +43,7 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 - **Third-person two-handed poses**: other players see long guns shouldered and pistols held in a two-handed grip, with hold, aim, sprint and reload variants.
 - **Fits the world**: guns, ammo, parts, grenades and attachments can be stored on the ground, on tool racks, shelves and display cases; traders may stock ammo, repair kits, lenses and a few sidearms.
 - **Shots to kill**: a generated handbook page lists how many hits each gun needs for wolves, bears, drifters, players and the bosses at 10, 50 and 100 m. Bosses (the Eidolon, Erel and the rare-storm bosses) take half damage from Modern Arsenal weapons by default (`BossDamageMult`).
-- **A manual in the handbook**: twenty guide pages with live key bindings and links (getting started, controls, ammunition, bench, wear, explosives, gore, server settings, handloading, ballistics and loads, rusted guns, finishes and racks, targets, slings and holsters, grenade launchers, the tripod, bayonets, reading your shots, hearing and sound, shots to kill), plus ammunition, attachment and source sections on the item pages.
+- **A manual in the handbook**: twenty-one guide pages with live key bindings and links (getting started, controls, ammunition, bench, wear, explosives, gore, server settings, handloading, ballistics and loads, rusted guns, finishes and racks, targets, slings and holsters, grenade launchers, the tripod, bayonets, reading your shots, hearing and sound, shots to kill, hunting and the 1915+ guns), plus ammunition, attachment and source sections on the item pages.
 - **Test menu (F8)** for testers: weapons, ammo, attachments, gun parts, misc items, targets and creatures, utilities. On by default in this pre-release for anyone with the `gamemode` privilege (singleplayer: you).
 - **Translations (machine-drafted, corrections welcome)**: German, French, Spanish, Russian, Brazilian Portuguese, Polish and Simplified Chinese.
 
@@ -54,7 +55,7 @@ Put `modernarsenal_<version>.zip` into the `Mods` folder of the game (singleplay
 
 Three ways to your first gun:
 
-1. **Buy one**: the survival goods trader may sell an M1911 and 9mm, .45 and 12 gauge ammunition, the treasure hunter an M9 and flashbangs, the commodities trader Gun Repair Kits and lenses. Vanilla traders offer a random pick of their list, so a given trader may not have the gun; check a few.
+1. **Buy one**: the survival goods trader may sell an M1911A1, a Marlin 39A or a Winchester Model 21 and 9mm, .45, 12 gauge and hunting ammunition (.22 LR, .30-30, .30-06, .357), the treasure hunter an M9 and flashbangs, the commodities trader Gun Repair Kits and lenses. Vanilla traders offer a random pick of their list, so a given trader may not have the gun; check a few.
 2. **Dig one up**: ruin loot vessels hold rusted guns, old rounds and rusted parts. Restore them at a Gunsmith Bench (see the "Rusted guns" handbook page).
 3. **Build one**: forge the metal parts on an anvil from iron or steel ingots, craft stocks, grips and lenses, and lay the parts out in the crafting grid like the gun (the recipe is in the handbook entry of each gun). Craft ammunition from a copper or brass ingot (for the case), a lead ingot and blasting powder (12 gauge shells also take flax twine).
 
@@ -68,7 +69,7 @@ To try everything quickly on a test world: `/arsenal kit` or the test menu on **
 | Ammo & explosives | Every caliber (the 40 mm rounds too), frag and flash grenades (click = one stack, shift-click = 4) |
 | Attachments & gear | Attachments (bayonets and the M203 included), gun kit, Gunsmith Bench, bags, sling, holster and the M192 tripod; button: give full kit (same as `/arsenal kit`) |
 | Gun parts | Every gun part (barrels, receivers, mechanism, launch tube, stock, grip, lens; iron and steel) and rusted parts |
-| Misc | Handloading items (spent cases, hulls, primers, priming compound, reloading press, bullet mould), the 15 rusted guns and the Gun Rack |
+| Misc | Handloading items (spent cases, hulls, primers, priming compound, reloading press, bullet mould), the 23 rusted guns and the Gun Rack |
 | Targets & creatures | Target dummy (shows damage numbers, headshots in red) and a creature spawner with count, distance and behaviour (inert, passive, normal, aggressive); "Clear spawned" |
 | Utilities | Infinite ammo, no durability loss, god mode, day / night, clear weather |
 
@@ -80,7 +81,7 @@ Guns go to the hotbar, everything else to the backpack.
 |---|---|
 | Fire | Left mouse button (hold for auto) |
 | Aim down sights | Right mouse button (hold, or toggle in the settings) |
-| Reload (clears a jam when jammed) | `R` |
+| Reload (clears a jam when jammed); lever guns, the revolver, the Model 70 and the Winchester 21 load round by round (fire to close the action early); hold on an M1 Garand to eject a partly fired clip | `R` |
 | Cycle fire mode (adds GL with an M203 fitted) | `B` |
 | Cycle ammo type (next reload; in GL mode the launcher's next round) | `N` |
 | Inspect the weapon | `I` |
@@ -128,14 +129,14 @@ Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-clie
 | `MaxDecalsClient`, `DecalLifetimeClient`, `GoreLodDistance` | Your own cap of decals, how long they stay (seconds) and the distance beyond which gore effects are skipped |
 | `DevTools` | Developer commands (also `MA_DEV=1`); players never need it |
 
-Minimal on-screen text: with `HudTextFull` off (the default) the game does not print messages for jams, empty or broken guns, fire modes or sprint-firing. You get sounds, a short twitch of the gun, a colored ammo counter (red: jammed, empty or broken; orange: nearly worn out), a warning triangle (red when jammed or broken, yellow with a progress bar while you clear a jam), and fire-mode pips (1 semi, 3 burst, 5 auto; hidden on single-mode guns). The loaded ammo type tag (`FMJ`, `AP`, `HP`, `INC`, `SUB`, `M193`, `MATCH`, `+P`, `#4`, `BRASS`, `BUCK`, `SLUG`, `HE`) and `FMJ > AP` when another type is queued stay, and a reload shows a progress bar. One short hint ("R reload, B fire mode, N ammo type. Press H and open the Modern Arsenal pages for more.") appears the first time you hold a gun; `.arsenal tips status|reset|on|off` controls the hints (`.arsenal settings` opens the settings dialog). With `HudTextFull` on you get the 0.3 wording back: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: type)`, `! BROKEN: repair at a gunsmith bench`, the fire-mode name, the ammo fallback notices and all the first-use tips. `.maconfig list` always shows the full, current list of settings. The interaction help under the crosshair lists the bound keys.
+Minimal on-screen text: with `HudTextFull` off (the default) the game does not print messages for jams, empty or broken guns, fire modes or sprint-firing. You get sounds, a short twitch of the gun, a colored ammo counter (red: jammed, empty or broken; orange: nearly worn out), a warning triangle (red when jammed or broken, yellow with a progress bar while you clear a jam), and fire-mode pips (1 semi, 3 burst, 5 auto; hidden on single-mode guns). The loaded ammo type tag (`FMJ`, `AP`, `HP`, `INC`, `SUB`, `M193`, `MATCH`, `+P`, `#4`, `BRASS`, `BUCK`, `SLUG`, `HE`, `LRN`, `SP`, `JSP`, `TIP`, `.38`, `BIRD`) and `FMJ > AP` when another type is queued stay, and a reload shows a progress bar. One short hint ("R reload, B fire mode, N ammo type. Press H and open the Modern Arsenal pages for more.") appears the first time you hold a gun; `.arsenal tips status|reset|on|off` controls the hints (`.arsenal settings` opens the settings dialog). With `HudTextFull` on you get the 0.3 wording back: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: type)`, `! BROKEN: repair at a gunsmith bench`, the fire-mode name, the ammo fallback notices and all the first-use tips. `.maconfig list` always shows the full, current list of settings. The interaction help under the crosshair lists the bound keys.
 
 ## Crafting at a glance
 
 1. **Metal parts** (smithing, iron or steel ingots): short, long and heavy barrels (heavy: steel only), small and large receivers, firing mechanism, launch tube (steel only).
 2. **Wood parts** (grid): stock (2 planks + saw), grip (2 planks + leather + flax twine), lens (2 clear quartz + glass).
-3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911, M9, MP5, UMP45, Remington 870, AK-47. Steel tier: Desert Eagle, SPAS-12, M4A1, SCAR-H, M40A3, Barrett M82, M249, RPG-7, M79 (steel launch tube, small receiver, stock, firing mechanism and a plank).
-4. **Ammunition**: a copper or brass ingot (for the case) + lead ingot + blasting powder (12 gauge also flax twine), with the powder following the load's real charge (a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12; 9mm and .45 just 1). Copper or brass casings for 9mm, .45, .50 AE and 12 gauge; brass only for 5.56, 7.62x51 and .50 BMG; the standard 7.62x39 is military steel-cased ammunition made from an iron or steel ingot (its brass-cased load needs brass). The RPG rocket needs iron, steel and 4 blasting powder. **40 mm rounds**: 2 M406 HE grenades from 2 blasting powder, an iron ingot and a brass ingot; 3 M576 buckshot rounds from 2 blasting powder, a lead ingot and a brass ingot. They cannot be reloaded.
+3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911A1, Remington 870, Winchester Model 21, Marlin 39A. Steel tier: M9, MP5, UMP45, AK-47, Desert Eagle, S&W .357 Magnum, Thompson M1928A1, SPAS-12, M4A1, SCAR-H, M1 Garand, Marlin 336, Winchester Model 70, M40A3, Barrett M82, M249, BAR, RPG-7, M79 (steel launch tube, small receiver, stock, firing mechanism and a plank).
+4. **Ammunition**: a copper or brass ingot (for the case) + lead ingot + blasting powder (12 gauge also flax twine), with the powder following the load's real charge (a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12; 9mm and .45 just 1). Copper or brass casings for 9mm, .45, .50 AE and 12 gauge; brass only for 5.56, 7.62x51, .50 BMG, .30-30, .30-06 and .357 (also the .38 Special); the .22 LR is rimfire and leaves no reloadable case; the standard 7.62x39 is military steel-cased ammunition made from an iron or steel ingot (its brass-cased load needs brass). The RPG rocket needs iron, steel and 4 blasting powder. **40 mm rounds**: 2 M406 HE grenades from 2 blasting powder, an iron ingot and a brass ingot; 3 M576 buckshot rounds from 2 blasting powder, a lead ingot and a brass ingot. They cannot be reloaded.
    **Special ammo** (see below) adds one ingredient or another layout and yields fewer or different batches: AP needs a steel ingot (and brass casings for 9mm and .50 AE), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug and #4 buck an extra lead ingot. Subsonic, M193, match, +P and brass-cased loads use the standard ingredients in their own layout. Every recipe is in the handbook entry of its round.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat. The **6Kh2 bayonet** is 2 steel ingots and a plank, the **M9 bayonet** 2 steel ingots and a gun grip, and the **M203** a steel launch tube, a steel firing mechanism and a steel ingot.
 6. **Slings, holsters and the tripod**: Leather Rifle Sling (3 leather, flax twine, nails and strips), Leather Holster (2 leather, flax twine, nails and strips) and the **M192 Tripod** (a steel firing mechanism, a steel plate and 3 steel ingots).
@@ -145,27 +146,35 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 
 | Gun | Type | Caliber | Tier | Damage (standard load, muzzle) | RPM | Mag | Hitscan falloff / range | Headshot | Noise |
 |---|---|---|---|---|---|---|---|---|---|
-| M1911 | Pistol | .45 ACP | iron | 6 | 400 | 7 | 20 / 50 | x1.6 | 32 |
-| M9 Beretta | Pistol | 9mm | iron | 5 | 450 | 15 | 20 / 50 | x1.6 | 32 |
+| M1911A1 | Pistol | .45 ACP | iron | 6 | 400 | 7 | 20 / 50 | x1.6 | 32 |
+| M9 Beretta | Pistol | 9mm | steel | 5 | 450 | 15 | 20 / 50 | x1.6 | 32 |
 | Desert Eagle | Pistol | .50 AE | steel | 14 | 170 | 7 | 30 / 70 | x1.7 | 44 |
-| MP5 | SMG | 9mm | iron | 4.5 | 800 | 30 | 25 / 55 | x1.5 | 40 |
-| UMP45 | SMG | .45 ACP | iron | 5.8 | 600 | 25 | 25 / 55 | x1.5 | 40 |
+| S&W .357 Magnum | Revolver | .357 Magnum | steel | 7.8 | 160 | 6 | 28 / 65 | x1.7 | 40 |
+| MP5 | SMG | 9mm | steel | 4.5 | 800 | 30 | 25 / 55 | x1.5 | 40 |
+| UMP45 | SMG | .45 ACP | steel | 5.8 | 600 | 25 | 25 / 55 | x1.5 | 40 |
+| Thompson M1928A1 | SMG | .45 ACP | steel | 6 | 650 | 20 | 25 / 55 | x1.5 | 40 |
 | M4A1 | Rifle | 5.56x45 | steel | 6.5 | 800 | 30 | 50 / 110 | x1.6 | 40 |
-| AK-47 | Rifle | 7.62x39 | iron | 8.5 | 600 | 30 | 45 / 100 | x1.6 | 40 |
+| AK-47 | Rifle | 7.62x39 | steel | 8.5 | 600 | 30 | 45 / 100 | x1.6 | 40 |
 | SCAR-H | Battle rifle | 7.62x51 | steel | 9.5 | 550 | 20 | 60 / 130 | x1.6 | 40 |
+| M1 Garand | Battle rifle | .30-06 | steel | 10.5 | 300 | 8 (en-bloc clip) | 60 / 135 | x1.6 | 46 |
+| Marlin 39A | Hunting rifle (lever) | .22 LR | iron | 3.6 | 130 | 19 | 25 / 60 | x2 | 24 |
+| Marlin 336 | Hunting rifle (lever) | .30-30 | steel | 9 | 90 | 6 | 50 / 110 | x1.8 | 44 |
+| Winchester Model 70 | Hunting rifle (bolt) | .30-06 | steel | 17 | 45 | 5 | 90 / 190 | x2.4 | 52 |
 | Remington 870 | Shotgun | 12 gauge | iron | 28 per shell (9 x 3.1) | 70 | 6 | 8 / 25 | x1.3 | 48 |
 | SPAS-12 | Shotgun | 12 gauge | steel | 25.6 per shell (9 x 2.8) | 140 | 8 | 8 / 25 | x1.3 | 52 |
+| Winchester Model 21 | Shotgun (side-by-side) | 12 gauge | iron | 28 per shell (9 x 3.1) | 180 | 2 | 8 / 25 | x1.3 | 48 |
 | M40A3 | Sniper | 7.62x51 | steel | 28 | 40 | 5 | 150 / 220 | x2.5 | 60 |
 | Barrett M82 | Sniper | .50 BMG | steel | 45 | 60 | 5 | 200 / 280 | x2 | 90 |
 | M249 SAW | LMG | 5.56x45 | steel | 6 | 700 | 100 | 55 / 120 | x1.4 | 64 |
+| Browning Automatic Rifle | LMG | .30-06 | steel | 10 | 550 | 20 | 55 / 125 | x1.4 | 64 |
 | RPG-7 | Launcher | PG-7V rocket | steel | 40 + 30 blast | 30 | 1 | - | - | 64 |
 | M79 | Grenade launcher | 40x46mm | steel | 6 + 26 blast (M406 HE) | 60 | 1 | - | - | 36 |
 
 Damage is in hit points (a player has 15, a drifter 12), for the gun's standard load at the muzzle. The 40 mm HE grenade (M79, or the M203 on the M4A1) does 6 on contact plus a 26 point blast at the centre, 5 blocks of injury radius and a 1.5 block crater; it only arms after 14 to 27 m (`Launchers.ArmingMinM` / `ArmingMaxM`), and a round that lands closer breaks harmlessly. M576 buckshot is 20 pellets of about 1.1 damage each. In the default realistic mode it follows the energy the bullet still carries, so it falls with distance (see [How shots work](#how-shots-work)), and other loads differ by their own energy and bullet type.
 
-**Shotguns**: a shell carries the same total damage as the old 8-pellet shot, divided over the real pellets of the load. 00 buck is 9 pellets (R870 3.1 each, SPAS-12 2.8 each), #4 buck 27 smaller pellets (about 1.2 and 1.1 each, roughly 32 and 30 per shell), and a slug is one projectile (about 26 and 24). Pellets scatter in a real choke pattern (SPAS-12 cylinder bore, R870 modified choke; #4 about 15 % wider), separate from your aiming error. In hitscan mode shells fire 8 pellets of the damage listed in the table.
+**Shotguns**: a shell carries the same total damage as the old 8-pellet shot, divided over the real pellets of the load. 00 buck is 9 pellets (R870 and Winchester 21 3.1 each, SPAS-12 2.8 each), #4 buck 27 smaller pellets (about 1.2 and 1.1 each, roughly 32 and 30 per shell), and a slug is one projectile (about 26 and 24). Pellets scatter in a real choke pattern (SPAS-12 cylinder bore, R870 modified choke; #4 about 15 % wider), separate from your aiming error. In hitscan mode shells fire 8 pellets of the damage listed in the table.
 
-**Falloff / range** is meaningful in hitscan mode only: damage starts to fall off at the first number and nothing is hit beyond the second (blocks). In realistic mode there is no range setting: the bullet's real flight is the range, and it ends when it hits something, loses its energy or leaves the loaded terrain. Snipers have integral scopes. The M79 and M203 are lobbed: the leaf sight (PageUp / PageDown, 50 to 350 m in 25 m steps) sets the elevation, and the crosshair marks where the grenade lands at that range on level ground. The AK-47 (reliability 0.5) jams the most; the Barrett, SPAS-12, Desert Eagle and M249 are a little unreliable too.
+**Falloff / range** is meaningful in hitscan mode only: damage starts to fall off at the first number and nothing is hit beyond the second (blocks). In realistic mode there is no range setting: the bullet's real flight is the range, and it ends when it hits something, loses its energy or leaves the loaded terrain. Snipers have integral scopes. The M79 and M203 are lobbed: the leaf sight (PageUp / PageDown, 50 to 350 m in 25 m steps) sets the elevation, and the crosshair marks where the grenade lands at that range on level ground. The AK-47 (reliability 0.5) jams the most; the Barrett, SPAS-12, Desert Eagle and M249 are a little unreliable too, the Thompson and the BAR slightly.
 
 ## How shots work
 
@@ -197,9 +206,9 @@ Every load is modelled on a real cartridge, with its real bullet weight, velocit
 
 | Type (tag) | What it is |
 |---|---|
-| FMJ | The standard round: 9mm and .45 ACP ball, .50 AE FMJ, 5.56 **M855**, 7.62x39 **M43** (steel-cased), 7.62x51 **M80**, .50 BMG **M33**; 00 buckshot for the 12 gauge |
+| FMJ | The standard round: 9mm and .45 ACP ball, .50 AE FMJ, 5.56 **M855**, 7.62x39 **M43** (steel-cased), 7.62x51 **M80**, .30-06 **M2 ball**, .50 BMG **M33**; 00 buckshot for the 12 gauge. The hunting calibers have their own standard: .22 LR 40 gr round nose (**LRN**), .30-30 150 gr soft point (**SP**), .357 Magnum 158 gr jacketed soft point (**JSP**) |
 | AP | Armor-piercing: higher armor tier, 0.85x damage to flesh, 1.15x against armored targets. 9mm 7N21, 5.56 **M995**, 7.62x39 BP, 7.62x51 **M993**, .50 BMG **M2 AP**, .50 AE (a stand-in). Steel ingot, plus brass for 9mm and .50 AE |
-| HP | Hollow point: 1.25x damage to flesh, a lower tier and 0.75x against armored targets, never passes through a second target. Extra lead |
+| HP | Hollow point: 1.25x damage to flesh, a lower tier and 0.75x against armored targets, never passes through a second target. Extra lead. For the .30-06 it is the 180 gr soft point hunting load |
 | INC | Incendiary: 1.1x damage and sets the target on fire. Sulfur. The incendiary rounds double as **tracers**: they glow red, or green for the Russian 7.62x39 API-T (BZT), orange for the 12 gauge dragon's breath, and follow the true arc. M20 APIT is the real .50 BMG one; the 5.56 and 7.62x51 versions are stand-ins |
 | SUB | 9mm 147 gr **subsonic**: below the speed of sound, so quiet when suppressed, with less reach |
 | M193 | 5.56 55 gr **M193**: faster and flatter than M855, but lighter |
@@ -208,6 +217,9 @@ Every load is modelled on a real cartridge, with its real bullet weight, velocit
 | BRASS | 7.62x39 124 gr brass-cased: the commercial load that, unlike the steel-cased military round, can be reloaded |
 | #4 | 12 gauge **#4 buck**: 27 smaller pellets instead of 9, in a pattern about 15 % wider |
 | SLUG | 12 gauge **Foster slug**: one projectile, high damage, 2.2x range, tight spread |
+| BIRD | 12 gauge **#7.5 birdshot** (394 real pellets, simulated as 24 representative ones): small game to about 25 m; a hare at 20 m dies, a deer takes about a fifth of its health |
+| TIP | .30-30 160 gr **polymer tip** (FTX): flatter and harder hitting than the round-nose soft point, still safe in a tube magazine |
+| .38 | **.38 Special** 158 gr lead round nose in the .357 revolver: milder, cheaper, its own case |
 | (rocket) | The RPG-7's PG-7V, a single HEAT type |
 | HE / BUCK (40 mm) | The M79 and M203 take the **M406 HE** grenade (the standard round: contact hit plus blast, arms after 14 to 27 m) and **M576 buckshot** (20 pellets, effective to about 30 m). Both are craft-only and cannot be reloaded; **N** picks the next one |
 
@@ -218,13 +230,17 @@ Vanilla armor reduces a hit by comparing the **tier of the round** with the armo
 | Caliber (guns) | Standard (FMJ) tier | AP | HP | Incendiary | Other |
 |---|---|---|---|---|---|
 | 9mm (M9, MP5) | 2 | 3 | 1 | - | |
-| .45 ACP (M1911, UMP45) | 2 | - | 1 | - | |
+| .45 ACP (M1911A1, UMP45, Thompson) | 2 | - | 1 | - | |
 | .50 AE (Desert Eagle) | 3 | 4 | 2 | - | |
 | 5.56 (M4A1, M249) | 3 | 4 | 2 | 3 | |
 | 7.62x39 (AK-47) | 3 | 4 | 2 | 3 | |
 | 7.62x51 (SCAR-H, M40A3) | 4 | 6 | 3 | 4 | |
+| .22 LR (Marlin 39A) | 1 | - | 0 | - | Subsonic: tier 1 |
+| .30-30 (Marlin 336) | 3 (soft point) | - | - | - | Polymer tip: tier 3 |
+| .30-06 (Model 70, M1 Garand, BAR) | 4 | 5 | 3 (180 gr soft point) | - | |
+| .357 Magnum (S&W) | 3 (JSP) | - | 2 | - | .38 Special: tier 2 |
 | .50 BMG (Barrett) | 5 | 6 | - | 5 | |
-| 12 gauge (R870, SPAS-12) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3 |
+| 12 gauge (R870, SPAS-12, Winchester 21) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3; birdshot: tier 0 |
 | Rocket (RPG-7) | - | - | - | - | single HEAT type |
 | 40 mm (M79, M203) | - | - | - | - | HE grenade (blast) and M576 buckshot |
 
@@ -241,10 +257,10 @@ Every shot (except the RPG-7 and the 40 mm launchers) leaves a spent case. The s
 <!-- PRIMER-TABLE-START -->
 | Primer | Used for | Yield | Metal bits per recipe |
 |---|---|---|---|
-| Small Pistol Primers | 9mm | 16 | 1 copper or brass |
+| Small Pistol Primers | 9mm, .357 Magnum | 16 | 1 copper or brass |
 | Small Rifle Primers | 5.56x45mm | 16 | 2 copper or brass |
 | Large Pistol Primers | .45 ACP, .50 AE | 12 | 1 copper or brass |
-| Large Rifle Primers | 7.62x39mm, 7.62x51mm | 12 | 2 copper or brass |
+| Large Rifle Primers | 7.62x39mm, 7.62x51mm, .30-30, .30-06 | 12 | 2 copper or brass |
 | Shotshell Primers | 12 gauge | 8 | 1 brass |
 | .50 BMG Primers | .50 BMG | 6 | 2 brass |
 <!-- PRIMER-TABLE-END -->
@@ -255,20 +271,23 @@ Every shot (except the RPG-7 and the 40 mm launchers) leaves a spent case. The s
 <!-- WEAR-TABLE-START -->
 | Caliber | Case life | Reloads per tier (once-fired / worn / tired) | Split at the press | Rounds per batch (once-fired / worn / tired) | Primer |
 |---|---|---|---|---|---|
-| 5.56x45mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | small rifle |
 | 9mm | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | small pistol |
 | .45 ACP | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 19 / 18 / 16 of 20 | large pistol |
 | .50 AE | about 8 | 2 / 3 / 3 | 4% / 10% / 22% | 19 / 18 / 15 of 20 | large pistol |
+| 5.56x45mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | small rifle |
 | 7.62x39mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | large rifle |
 | 7.62x51mm | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | large rifle |
 | 12 gauge | about 4 | 1 / 2 / 1 | 6% / 15% / 35% | 9 / 8 / 6 of 10 | shotshell |
 | .50 BMG | about 10 | 3 / 4 / 3 | 3% / 8% / 18% | 9 / 9 / 8 of 10 | .50 BMG |
+| .30-30 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | large rifle |
+| .30-06 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | large rifle |
+| .357 Magnum | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | small pistol |
 <!-- WEAR-TABLE-END -->
 
 - **Steel-cased 7.62x39 cannot be reloaded**: the military round (M43), its AP (BP) and its API-T tracer are Berdan-primed in steel cases and leave scrap. The brass-cased 7.62x39 and its hollow point can be reloaded.
 - **Recipe layout** (grid, press and mould as tools): cases, primers and the press in the top row; blasting powder, lead bits and the mould in the middle row; the bullet row at the bottom (jacket, core, sulfur or wad, different for every load so each recipe is unique). The table gives the batch for once-fired cases; worn and tired cases give fewer rounds (see above).
 
-All 33 loads, with the batch that reloads them:
+All 45 loads, with the batch that reloads them (the .22 LR is rimfire: no case to reload):
 
 <!-- LOADS-TABLE-START -->
 | Caliber | Load (tag) | Bullet | Velocity | Energy | Tracer | Reload batch from once-fired cases |
@@ -306,6 +325,18 @@ All 33 loads, with the batch that reloads them:
 | .50 BMG | 661 gr M33 ball (FMJ) | 661 gr | 887 m/s | 16849 J |  | 10 cases, 9 primers, 21 powder (236 gr/round), 6 lead, 14 jacket = 9 rounds |
 | .50 BMG | 707 gr M2 AP (AP) | 707 gr | 857 m/s | 16804 J |  | 10 cases, 9 primers, 21 powder (236 gr/round), 2 lead, 12 jacket, 30 core = 9 rounds |
 | .50 BMG | 619 gr M20 APIT (INC) | 619 gr | 893 m/s | 15997 J | red | 10 cases, 9 primers, 21 powder (236 gr/round), 5 lead, 11 jacket, 2 sulfur = 9 rounds |
+| .22 LR | 40 gr plated RN (Mini-Mag) (LRN) | 40 gr | 376 m/s | 184 J |  | rimfire, no reloadable case |
+| .22 LR | 36 gr plated HP (Mini-Mag HP) (HP) | 36 gr | 384 m/s | 172 J |  | rimfire, no reloadable case |
+| .22 LR | 40 gr lead HP subsonic (SUB) | 40 gr | 320 m/s | 133 J |  | rimfire, no reloadable case |
+| .30-30 | 150 gr RN InterLock (soft point) (SP) | 150 gr | 729 m/s | 2579 J |  | 20 cases, 19 primers, 6 powder (31 gr/round), 15 lead, 5 jacket = 19 rounds |
+| .30-30 | 160 gr FTX LEVERevolution (TIP) | 160 gr | 732 m/s | 2774 J |  | 20 cases, 19 primers, 6 powder (30 gr/round), 16 lead, 5 jacket = 19 rounds |
+| .30-06 | 150 gr M2 ball (FMJ) | 150 gr | 835 m/s | 3390 J |  | 20 cases, 19 primers, 9 powder (45 gr/round), 14 lead, 6 jacket = 19 rounds |
+| .30-06 | 165.7 gr M2 AP (AP) | 165.7 gr | 828 m/s | 3676 J |  | 20 cases, 19 primers, 9 powder (47 gr/round), 3 lead, 7 jacket, 13 core = 19 rounds |
+| .30-06 | 180 gr Power-Shok soft point (HP) | 180 gr | 823 m/s | 3950 J |  | 20 cases, 19 primers, 10 powder (55 gr/round), 19 lead, 4 jacket = 19 rounds |
+| .357 Magnum | 158 gr JSP (JSP) | 158 gr | 378 m/s | 731 J |  | 30 cases, 29 primers, 5 powder (15.8 gr/round), 26 lead, 6 jacket = 29 rounds |
+| .357 Magnum | 125 gr JHP (HP) | 125 gr | 439 m/s | 780 J |  | 30 cases, 29 primers, 6 powder (20.5 gr/round), 20 lead, 5 jacket = 29 rounds |
+| .357 Magnum | 158 gr LRN .38 Special (.38) | 158 gr | 235 m/s | 282 J |  | 30 cases, 29 primers, 1 powder (3.8 gr/round), 31 lead = 29 rounds |
+| 12 gauge | #7.5 birdshot, 1 1/8 oz (394 pellets) (BIRD) | 24 x 20.5 gr | 366 m/s | 2134 J |  | 10 cases, 9 primers, 2 powder (19 gr/round), 30 lead, 9 flax fibers = 9 rounds |
 <!-- LOADS-TABLE-END -->
 
 Velocity and energy are at the load's reference barrel (see the handbook); a shorter gun barrel is slower. The tables above are generated from `config/ballistics/loads.json` and the handloading data by `node tools/docs/gen-readme-tables.js`.
@@ -313,7 +344,7 @@ Velocity and energy are at the load's reference barrel (see the handbook); a sho
 ## Storage and trading
 
 - Guns hang on **tool racks** (sneak + right click on the rack) and lean against walls or lie on the floor with Sneak + Ctrl + right click. Pistols also fit shelves and display cases. The **Leather Rifle Sling** and **Leather Holster** are worn in your bag slots and carry a gun and ammunition (see [Features](#features)); a gun in them is drawn on your back or hip for other players. The **M192 tripod** is a block: set it on a solid top face, it faces the way you look, and it drops as an item when the ground under it goes. Breaking it drops the tripod and the gun on it. Ammo, parts, grenades and attachments can be put on the ground (sneak + right click), on shelves and in display cases.
-- Vanilla traders may stock the basics (each trader offers a random pick of its list): the survival goods trader sells 9mm (also AP, HP and subsonic), .45 (also +P) and 12 gauge (also #4 buck) ammo and an M1911, the commodities trader sells Gun Repair Kits, lenses and 9mm ammo, and the treasure hunter sells flashbangs and an M9. Several buy ammunition back. Rifles, snipers and launchers are craft-only.
+- Vanilla traders may stock the basics (each trader offers a random pick of its list): the survival goods trader sells 9mm (also AP, HP and subsonic), .45 (also +P) and 12 gauge (also #4 buck and birdshot) ammo, the hunting rounds (.22 LR, .30-30, .30-06, .357 and .38 Special) and an M1911A1, a Marlin 39A or a Winchester Model 21, the commodities trader sells Gun Repair Kits, lenses and 9mm ammo, and the treasure hunter sells flashbangs and an M9. Several buy ammunition back, and the commodities trader also buys spent .30-06 and .357 cases. The other rifles, the snipers and the launchers are craft-only.
 
 
 ## Gore
@@ -446,6 +477,7 @@ Removing the zip deletes every Modern Arsenal item from inventories, and the Gun
 - Slung guns and holsters: observers see the gun simply appear in the hand when you draw (the raise is first person only), and the right arm can swing through the front edge of the hip holster for a moment. A slung rifle with a bayonet fitted may clip the head or shoulder; its placement was not checked.
 - Bayonet: the thrust does not hit blocks, and in third person it shows as the raised aim pose for a moment, not a stab animation. Only the AK-47 and the M4A1 take one.
 - Grenade launchers: other players see the M203's muzzle flash at the rifle's muzzle, the view model does not tilt up to the leaf angle, the M203's barrel does not slide visibly, and a `GunOverrides` entry for `m79` also changes the M203. The M203 model is shorter than the real one so that it fits the M4A1.
+- The 1915+ guns: the Thompson has no 50 or 100 round drum and the BAR no bipod; the Winchester 21 fires both barrels with one pattern; the pack has no camo finishes (they get rusted versions); the M9 still sells at the treasure hunter although it is now steel tier.
 - Tripod: there is no prone pose in Vintage Story, so you stand behind the tripod on a wall one block high or sit on the ground behind it; only the M249 fits; a laser on the tripod gun is not drawn; shots start at the gunner's eye.
 - Bodies hit by a bullet that the server then rejects (the client's pose differs from the server's by more than `HitForgiveness`) can show a thud and spray without a hitmarker.
 - Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.

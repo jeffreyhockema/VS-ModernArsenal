@@ -6,7 +6,7 @@
 
 The ModDB page itself is [docs/moddb-description.html](docs/moddb-description.html). This file is a short summary for GitHub readers; the full player guide is the [README](README.md).
 
-Fifteen modern firearms, grenades, a rocket launcher and a grenade launcher for Vintage Story 1.22.7, forged from the iron, steel, brass and blasting powder you already know. Every round is a real round: real bullet weights, muzzle velocities, drop and drag at 1 block = 1 m, and spent brass you can reload by hand. A late-game tool you build, feed and maintain.
+Twenty-three firearms, from a .22 lever rifle and the classics of 1918 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, plus grenades, for Vintage Story 1.22.7, forged from the iron, steel, brass and blasting powder you already know. Every round is a real round: real bullet weights, muzzle velocities, drop and drag at 1 block = 1 m, and spent brass you can reload by hand. A late-game tool you build, feed and maintain.
 
 **Required on the server and on every client** (the same version for everyone). No other mods required.
 
@@ -14,11 +14,11 @@ Fifteen modern firearms, grenades, a rocket launcher and a grenade launcher for 
 
 ## What is in it
 
-- **15 guns, 10 calibers**: M1911, M9, Desert Eagle; MP5, UMP45; M4A1, AK-47, SCAR-H; Remington 870, SPAS-12; M40A3, Barrett M82; M249; RPG-7; M79. Plus frag grenades, flashbangs and ten attachments (including two bayonets and the M203).
+- **23 guns, 14 calibers**: M1911A1, M9, Desert Eagle, S&W .357 Magnum; MP5, UMP45, Thompson M1928A1; M4A1, AK-47, SCAR-H, M1 Garand; Marlin 39A, Marlin 336, Winchester Model 70; Remington 870, SPAS-12, Winchester Model 21; M40A3, Barrett M82; M249, BAR; RPG-7; M79. The 1915+ guns work like the real ones: lever actions, a break-open side-by-side, a swing-out revolver and the Garand's en-bloc clip that pings out with the last shot. Plus frag grenades, flashbangs and ten attachments (including two bayonets and the M203).
 - **Simulated ballistics**: every bullet and buckshot pellet flies with its real velocity, gravity and drag, arrives after its flight time, and does damage from the energy it still carries. Iron sights zeroed at 100 m, red dots at 50 m, ACOG and scopes dialled with PageUp / PageDown, gentle wind. Servers can switch back to instant hitscan shots.
 - **Penetration and ricochets**: rounds pass through planks, glass, leaves and bodies by their energy and glance off stone and metal.
 - **Precise hits**: bullets must strike the creature's posed model, not its oversized hitbox; headshots are hits on the head. Works for creatures from other mods.
-- **33 real, sourced loads**: M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, 00 and #4 buck, Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more, with incendiary rounds that double as tracers (red, green in 7.62x39).
+- **45 real, sourced loads in 12 calibers**: M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, .30-06 M2 ball, .30-30 soft point and polymer tip, .357 Magnum and .38 Special, .22 LR, 00 and #4 buck, birdshot, Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more, with incendiary rounds that double as tracers (red, green in 7.62x39).
 - **Handloading**: recover spent cases, reload them with a press, a mould, six primer sizes, real powder charges (1 blasting powder = 100 grains) and lead by bullet weight. Cases wear (once-fired, worn, tired, scrap); steel-cased 7.62x39 cannot be reloaded.
 - **Wear, jams and noise**: guns wear and jam, shots draw hostile creatures and send prey running, suppressors and subsonic rounds keep you quiet.
 - **Slings and holsters**: a rifle on your back and a pistol on your hip (bag-slot gear with ammunition pouches), one key (`Z`) to draw and stow, visible to other players.
@@ -36,7 +36,7 @@ Fifteen modern firearms, grenades, a rocket launcher and a grenade launcher for 
 
 ## Getting started
 
-1. Get a gun: buy an M1911 from the survival goods trader, restore a rusted ruin find at a Gunsmith Bench, or forge the parts and craft one.
+1. Get a gun: buy an M1911A1, a Marlin 39A or a Winchester Model 21 from the survival goods trader, restore a rusted ruin find at a Gunsmith Bench, or forge the parts and craft one.
 2. Ammunition: a casing ingot, a lead ingot and blasting powder per batch; later, reload your own brass.
 3. Hold the gun, `R` to load, right mouse to aim, left mouse to fire. Press `H` and read the "Modern Arsenal" guide pages.
 

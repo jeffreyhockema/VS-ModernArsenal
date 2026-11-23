@@ -7,13 +7,22 @@ For the full feature list and settings see the [README](../README.md); release n
 ## Getting started
 
 **How do I get my first gun?**
-Three ways: try the traders (the survival goods trader may sell an M1911 and the treasure hunter an M9; a trader's stock is a random pick), find a rusted gun in a ruin's clay loot vessel and restore it at a Gunsmith Bench, or craft one. The handbook (H) has a "Modern Arsenal 01: Getting started" page and every gun's entry shows its recipe.
+Three ways: try the traders (the survival goods trader may sell an M1911A1, a Marlin 39A or a Winchester Model 21, and the treasure hunter an M9; a trader's stock is a random pick), find a rusted gun in a ruin's clay loot vessel and restore it at a Gunsmith Bench, or craft one. The handbook (H) has a "Modern Arsenal 01: Getting started" page and every gun's entry shows its recipe.
 
 **How do I craft ammunition?**
-A copper or brass ingot (for the case), a lead ingot and blasting powder, laid out in the crafting grid (12 gauge shells also take flax twine). The casing is copper or brass for 9mm, .45, .50 AE and 12 gauge, brass only for 5.56, 7.62x51 and .50 BMG, and an iron or steel ingot for the standard (steel-cased) 7.62x39. The powder follows the load's real charge: a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12. The recipe of each round is in its handbook entry. Special rounds (AP, HP, incendiary, slugs, #4 buck and so on) cost an extra ingredient or another layout and yield different batches. Rockets take iron, steel and four blasting powder.
+A copper or brass ingot (for the case), a lead ingot and blasting powder, laid out in the crafting grid (12 gauge shells also take flax twine). The casing is copper or brass for 9mm, .45, .50 AE and 12 gauge, brass only for 5.56, 7.62x51, .50 BMG, .30-30, .30-06 and .357 (and the .38 Special), and an iron or steel ingot for the standard (steel-cased) 7.62x39. The .22 LR is rimfire: it leaves no case to reload. The powder follows the load's real charge: a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12. The recipe of each round is in its handbook entry. Special rounds (AP, HP, incendiary, slugs, #4 buck and so on) cost an extra ingredient or another layout and yield different batches. Rockets take iron, steel and four blasting powder.
 
 **I cannot smelt iron yet. Can I still get a gun?**
-Yes: the survival goods trader may sell an M1911 with .45 and 9mm ammunition (traders stock a random pick of their list), and ruins hide rusted guns.
+Yes: the survival goods trader may sell an M1911A1, a Marlin 39A (.22 LR) or a Winchester Model 21 (12 gauge) with their ammunition (traders stock a random pick of their list), and ruins hide rusted guns. Those four are also the iron-tier guns you can craft from iron parts; the M9, MP5, UMP45 and AK-47 need steel since 0.6.
+
+**My Garand will not reload.**
+A partly fired en-bloc clip cannot be topped up, like on the real rifle. Fire it empty (the clip pings out), or hold the reload key for half a second to eject the clip; its rounds go back into your inventory.
+
+**Why does the Marlin (or the S&W, the Model 70, the Winchester 21) load one round at a time?**
+They load like the real guns: through the tube, the open cylinder, the open bolt or the open barrels, round by round. Fire to close the action with what is loaded. The Marlins also need the lever worked after every shot, which the gun does for you between shots. The S&W throws out all six when you open it (unfired rounds go back to your bag), and the Winchester 21 only ejects the fired hulls.
+
+**Is birdshot useless against deer?**
+Mostly, yes: it is for small game. A hare at 20 m dies, a deer at 20 m takes about a fifth of its health, and past about 25 m the pattern thins out. Use buckshot, a slug or a rifle for deer.
 
 **Do I need ConfigLib?**
 No. ConfigLib is optional: if it is installed, the client settings also appear on its screen. Everything is also available through `.maconfig`.
@@ -144,6 +153,7 @@ Early pre-release 0.600.0-pre.1:
 - The scope overlay covers the whole screen, so the M40A3's bolt cycle is hidden while you are scoped.
 - The soft smoke uses a custom shader: if it cannot be compiled, or `SoftSmoke` is off, the old square puffs are used.
 - The tripod has no prone pose (Vintage Story has none): stand behind it on a wall one block high or sit on the ground. A laser on the tripod gun is not drawn.
+- The 1915+ guns: no 50 or 100 round Thompson drum, no BAR bipod, one pattern for both barrels of the Winchester 21 and no camo finishes for the pack (they get rusted versions).
 - Observers see the M203's muzzle flash at the rifle's muzzle, and a `GunOverrides` entry for `m79` also changes the M203.
 - Slung guns appear in the hand without a draw animation for other players, and a slung rifle with a bayonet fitted may clip the head or shoulder.
 - The bayonet thrust does not hit blocks and shows in third person as the raised aim pose for a moment, not a stab animation.
