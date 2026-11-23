@@ -13,11 +13,12 @@ const IDS = GP.guns.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin33
 
 // per-gun overrides of the phase-1 proposal (the lead's decisions)
 const OVERRIDE = {
-  // Until phase 2b implements the break / revolver reload, the server treats them as a magazine reload (the whole gun is refilled in
-  // one action of `reload` seconds). So these two rows carry the TOTAL time of the real procedure (open, load, close) instead of the
-  // per-round time of the proposal (0.6 / 0.5 s); 2b switches them back when the stepwise reload lands.
-  win21: { reload: 2.4 },
-  sw27: { barrelMm: 152, reload: 4.2 },   // barrel 152 mm = 6 in, the common hunting length (the proposal had 5 in)
+  // v06g-mech: the break-open and revolver reloads are staged (Shared/GunActions.cs ReloadStages): open, [eject], `reload` seconds PER
+  // ROUND, close. Win 21: 0.5 open + 2 x 0.6 + 0.4 close = 2.1 s for both barrels (1.5 s for one). S&W: 0.45 open + 0.6 eject +
+  // 6 x 0.5 + 0.4 close = 4.45 s from empty (a practised shooter without a speedloader: 4-6 s). Model 70: 0.35 bolt open + 5 x 0.75 +
+  // 0.4 close = 4.5 s. The proposal's per-round values stand.
+  win21: { reload: 0.6 },
+  sw27: { barrelMm: 152, reload: 0.5 },   // barrel 152 mm = 6 in, the common hunting length (the proposal had 5 in)
 };
 const rows = GP.guns.map((g) => ({ ...g, ...(OVERRIDE[g.id] || {}) }));
 const by = Object.fromEntries(rows.map((g) => [g.id, g]));

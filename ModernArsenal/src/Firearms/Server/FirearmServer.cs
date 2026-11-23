@@ -176,6 +176,7 @@ namespace ModernArsenal.Firearms.Server
             if ((Launchers.LauncherIds.IsLauncherCaliber(props.Caliber) && !Launchers.LauncherUtil.Allowed(props.GunId)) || GlReloading(player)) { Reject(GunEvent.ShotRejected); return; }
             if (GunStackUtil.IsBroken(stack)) { Reject(GunEvent.Broken); return; }
             if (GunStackUtil.IsJammed(stack) || st.Unjamming) { Reject(GunEvent.ShotRejected); return; }
+            if (st.Reloading && st.MechStage != ReloadStage.None) { MechFinishEarly(player, st, now); Reject(GunEvent.ShotRejected); return; }   // v06g-mech: an open break / revolver / bolt closes first (FirearmServer.Actions.cs)
             if (st.Reloading)
             {
                 // Shell-by-shell reloads are interrupted by firing; magazine reloads are not.
@@ -262,7 +263,8 @@ namespace ModernArsenal.Firearms.Server
             // --- consume the round (authoritative)
             bool infinite = ArsenalTestHooks.InfiniteAmmo(player);
             int roundTier = infinite ? 0 : GunStackUtil.ConsumeRound(stack);   // test menu: infinite ammo; the case wear of THIS round
-            if (!infinite && props.EjectsCasings)
+            if (!infinite && props.EjectsCasings && GunActions.KeepsSpent(props)) GunActions.AddSpent(stack, GunStackUtil.GetLoadedType(stack), roundTier, props.MagSize);   // v06g-mech: the case stays in the chamber until the reload
+            else if (!infinite && props.EjectsCasings)
             {
                 try { Casings.OnShot(player, props.Caliber, ent.Pos.Yaw, GunStackUtil.GetLoadedType(stack), roundTier); }   // handloading: the spent case (batched)
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.casing", "Casing recovery failed", e); }
@@ -298,6 +300,7 @@ namespace ModernArsenal.Firearms.Server
             // --- sound for everyone else (the shooter's client already played its own copy)
             string fireSound = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
             PlayShotRemote(fireSound, origin, player, props, stats, range);   // v06-audio: distant variant, delay, ear-ring data (was PlayRemote)
+            MechAfterShot(player, stack, props, origin);   // v06g-mech: the en-bloc clip pings out after the last round
             if (props.NeedsCycle && props.Sounds.Cycle != null)
             {
                 string cyc = props.Sounds.Cycle;
@@ -503,6 +506,7 @@ namespace ModernArsenal.Firearms.Server
             {
                 case GunAction.Reload:
                     if (GunStackUtil.IsJammed(stack)) { StartUnjam(player, slot, props, st, now); break; }
+                    if (GunActions.IsEnbloc(props) && !EnblocReloadGate(player, slot, props, st, now, p.Value == 1)) break;   // v06g-mech: clip only when empty, or eject the partial clip first
                     StartReload(player, slot, props, st, now);
                     break;
 
@@ -511,6 +515,7 @@ namespace ModernArsenal.Firearms.Server
                     break;
 
                 case GunAction.CancelReload:
+                    if (st.Reloading && st.MechStage != ReloadStage.None) { MechFinishEarly(player, st, now); break; }   // v06g-mech: close the open action
                     if (st.Reloading && st.ReloadSingle) { st.CancelReload(); SendEvent(player, GunEvent.ReloadCancel); }
                     break;
 
@@ -574,8 +579,10 @@ namespace ModernArsenal.Firearms.Server
                 return;
             }
 
+            if (StartMechReload(player, slot, props, st, stats, now, loaded, target, swap)) return;   // v06g-mech: staged reload (FirearmServer.Actions.cs)
             // Tactical magazine reloads are shorter (the view model skips the charge); shells: per-shell time. A type swap is a full reload.
-            float seconds = props.MagReloadSeconds(stats.ReloadTime, swap ? 0 : loaded);
+            float seconds = props.MagReloadSeconds(stats.ReloadTime, swap ? 0 : loaded) + st.MechExtraSec;   // v06g-mech: + the en-bloc clip ejection
+            st.MechExtraSec = 0f;
             st.Reloading = true;
             st.ReloadSingle = props.ReloadsSingly;
             st.ShellSeconds = stats.ReloadTime;
@@ -677,6 +684,7 @@ namespace ModernArsenal.Firearms.Server
 
         private void TickReload(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, long now)
         {
+            if (st.MechStage != ReloadStage.None) { TickMechReload(player, slot, props, st, now); return; }   // v06g-mech: staged reload (FirearmServer.Actions.cs)
             ItemStack stack = slot.Itemstack;
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
             int loaded = GunStackUtil.GetAmmo(stack);
@@ -705,7 +713,7 @@ namespace ModernArsenal.Firearms.Server
                     st.CancelReload();
                     SendEvent(player, GunEvent.ReloadDone, ammo: GunStackUtil.GetAmmo(stack));
                     // An empty tube ends with the pump rack clip: firing waits for it (the client blocks the same time).
-                    if (props.IsPump && st.ReloadFromEmpty && GunStackUtil.GetAmmo(stack) > 0) st.NoFireUntilMs = now + GunTiming.PumpRackMs;
+                    if (GunActions.RacksAfterEmptyLoad(props) && st.ReloadFromEmpty && GunStackUtil.GetAmmo(stack) > 0) st.NoFireUntilMs = now + GunTiming.PumpRackMs; // v06g-mech: also the lever
                 }
                 else
                 {

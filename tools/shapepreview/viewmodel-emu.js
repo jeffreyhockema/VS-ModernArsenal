@@ -26,7 +26,7 @@ function gunCfg(id, cat) {
     scale: g.scale ?? c.scale ?? 0.5, sightHeight: g.sightHeight ?? c.sightHeight ?? 1, adsDist: g.adsDist ?? c.adsDist ?? 0.2,
     pivot: g.pivot || c.pivot || [0.1, 0, 0], hip: g.hip || c.hip, sprint: g.sprint || c.sprint, kick: Object.assign({}, c.kick, g.kick),
     shellPose: g.shellPose || c.shellPose, clips: Object.assign({}, c.clips, g.clips), sounds: Object.assign({}, c.sounds, g.sounds),
-    sight: g.sight || null, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
+    sight: g.sight || null, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
   };
 }
 
@@ -127,6 +127,8 @@ function evaluate(S, st) {
   }
   if (S.cat === 'pistol' && !(C && C.parts.action)) { const lock = st.ammo === 0 ? 1 : (st.blowback || 0); if (lock) parts.action = { pos: [-G.slideTravel * lock, 0, 0], rot: [0, 0, 0], hidden: false }; }
   if (S.G.parts.warhead && st.ammo === 0 && !(C && C.parts.warhead)) parts.warhead = { pos: [0, 0, 0], rot: [0, 0, 0], hidden: true };
+  // v06g-mech: empty-gun state (ViewModelAnimator: emptyLock offsets, emptyHide parts) for parts the clip does not move
+  if (st.ammo === 0) for (const p of Object.keys(S.G.parts)) if (!(C && C.parts[p]) && (G.emptyLock[p] || G.emptyHide.includes(p))) parts[p] = { pos: G.emptyLock[p] || [0, 0, 0], rot: [0, 0, 0], hidden: G.emptyHide.includes(p) };
   const k = st.kick || 0;
   aPos[0] -= G.kick.back * k; aRot[2] += G.kick.pitch * k; aRot[0] += G.kick.roll * k * (st.kickRollSign || 1);
   const mot = st.motion || { pos: [0, 0, 0], rot: [0, 0, 0] };

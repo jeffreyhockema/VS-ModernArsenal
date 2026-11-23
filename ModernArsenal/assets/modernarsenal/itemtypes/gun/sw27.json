@@ -34,7 +34,7 @@
 			"action": "revolver",
 			"cycleTime": 0,
 			"magSize": 6,
-			"reloadTime": 4.2,
+			"reloadTime": 0.5,
 			"reloadType": "revolver",
 			"hipSpread": 2.8,
 			"adsSpread": 0.55,

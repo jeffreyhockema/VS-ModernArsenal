@@ -31,11 +31,12 @@ namespace ModernArsenal.Tests
             Assert.Equal("lever", BTest.Gun("marlin336").Action);
             Assert.Equal("break", BTest.Gun("win21").Action);
             Assert.Equal("revolver", BTest.Gun("sw27").Action);
-            Assert.False(BTest.Gun("marlin336").NeedsCycle);   // not pump or bolt: no forced cycle until 2b
+            Assert.True(BTest.Gun("marlin336").NeedsCycle);    // v06g-mech: the lever cycles like a pump
             Assert.True(BTest.Gun("model70").NeedsCycle);      // a real bolt
             Assert.True(BTest.Gun("marlin39a").ReloadsSingly && BTest.Gun("marlin336").ReloadsSingly && BTest.Gun("model70").ReloadsSingly);   // tube / internal magazines
-            Assert.False(BTest.Gun("sw27").ReloadsSingly);     // revolver, break, enbloc: a whole-magazine reload until 2b
-            Assert.False(BTest.Gun("win21").ReloadsSingly);
+            Assert.True(BTest.Gun("sw27").ReloadsSingly);      // v06g-mech: revolver and break-open load round by round (staged)
+            Assert.True(BTest.Gun("win21").ReloadsSingly);
+            Assert.False(BTest.Gun("garand").ReloadsSingly);   // en-bloc: a whole clip
             Assert.Equal("enbloc", BTest.Gun("garand").ReloadType);
         }
 

@@ -34,7 +34,7 @@
 			"action": "break",
 			"cycleTime": 0,
 			"magSize": 2,
-			"reloadTime": 2.4,
+			"reloadTime": 0.6,
 			"reloadType": "break",
 			"hipSpread": 3,
 			"adsSpread": 0.8,
