@@ -86,6 +86,7 @@ namespace ModernArsenal.Firearms.Ballistics
             Flight f = Flight.Create(p, seed, shooterId, origin, dirs, V0);
             f.Construction = Load.Construction;
             f.Hardness = Load.Penetration;
+            if (Load.IsRepresentative) f.MinEnergyJ = Math.Max(Flight.MinEnergy, Flight.RepresentativePelletMinEnergy);   // v06r-gorebal: birdshot pellets stop at ~80 m
             f.CanOverPenetrate = canOverPenetrate;
             return f;
         }

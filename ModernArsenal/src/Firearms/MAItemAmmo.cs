@@ -35,7 +35,9 @@ namespace ModernArsenal.Firearms
             {
                 if (Launchers.LauncherUtil.ProjectileOf(world, caliber, type) != null) dsc.AppendLine(Launchers.LauncherTooltip.GrenadeLine(world));
                 dsc.AppendLine(L("tooltip-40mm-noreload"));
+                if (a.Pellets > 1) dsc.AppendLine(L("tooltip-leaf-he"));   // v06r-gorebal BAL-1
             }
+            if (type == "bird") dsc.AppendLine(L("tooltip-ammo-smallgame"));   // v06r-gorebal: birdshot clarity
             if (a.Pellets == 1 && !grenade) dsc.AppendLine(L("tooltip-ammoslug"));
             if (hitscan && Math.Abs(a.RangeMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammorange", a.RangeMult.ToString("0.##", ci)));
             if (Math.Abs(a.SpreadMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammospread", a.SpreadMult.ToString("0.##", ci)));

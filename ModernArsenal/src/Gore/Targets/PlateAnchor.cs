@@ -30,7 +30,8 @@ namespace ModernArsenal.Gore.Targets
         {
             SteelPlateRenderer r = be.Renderer;
             if (r == null || be.Gone) return false;
-            r.FillPlateMatrix(m, capi.World.Player.Entity.CameraPos);
+            Vec3d camPos = capi.World.Player?.Entity?.CameraPos; if (camPos == null) return false;   // v06r-gorebal GORE-7
+            r.FillPlateMatrix(m, camPos);
             m.Translate(px / 16f, py / 16f, pz / 16f);
             if (!backFace) m.RotateY((float)Math.PI);   // the quad faces +Z; the -Z face needs it turned around
             m.RotateZ(rotZ);

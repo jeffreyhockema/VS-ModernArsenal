@@ -208,7 +208,7 @@ namespace ModernArsenal.Gore.Fx
                 Sprayer.GibBurst(p, (float)d.X, (float)d.Y, (float)d.Z, sc, ref rng, m, level);
             }
             if ((flags & GoreHitFlags.HeadBurst) != 0 && level == GoreLevel.Full) HeadBurstFx(hit, m, mainPoint, d, sc, ref rng);
-            if (hit.Severed != null && level == GoreLevel.Full) Fountains(hit, m, mainPoint, d, ref rng);
+            if (hit.Severed != null && level == GoreLevel.Full && (flags & GoreHitFlags.Gibbed) == 0) Fountains(hit, m, mainPoint, d, ref rng);
 
             // blood on the shooter's gun and scope lens after a point-blank kill
             if (mine && killed && anyPointBlank && m.Fluid != null && GoreSettings.BloodOnGun)

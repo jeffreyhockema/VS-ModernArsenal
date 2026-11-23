@@ -59,6 +59,12 @@ namespace ModernArsenal.Firearms.Ballistics
         public static int ZeroOf(ItemStack gun, SightInfo sight)
             => sight.Resolve(gun?.Attributes?.GetInt(StackAttr, sight.DefaultZero) ?? sight.DefaultZero);
 
+        /// <summary>v06r-gorebal BAL-1: a launcher firing a pellet load (M576 buckshot) ignores the leaf (it is the HE lob's range) and is zeroed here, like shotgun irons.</summary>
+        public const int PelletLauncherZeroM = 25;
+
+        /// <summary>The zero a shot is aimed with: the fixed pellet zero for a launcher firing a pellet load, else the selected one.</summary>
+        public static int ShotZero(bool launcher, bool pelletLoad, int selected) => launcher && pelletLoad ? PelletLauncherZeroM : selected;
+
         public static readonly int[] ScopeZeros = { 100, 200, 300, 400, 500, 600 };
         public static readonly int[] ScopeZeros50 = { 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 };
         public static readonly int[] AcogZeros = { 100, 200, 300, 400, 500, 600 };

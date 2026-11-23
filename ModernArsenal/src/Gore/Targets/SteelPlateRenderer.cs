@@ -64,7 +64,7 @@ namespace ModernArsenal.Gore.Targets
             Step(dt);
 
             IRenderAPI rpi = capi.Render;
-            Vec3d cam = capi.World.Player.Entity.CameraPos;
+            Vec3d cam = capi.World.Player?.Entity?.CameraPos; if (cam == null) return;   // v06r-gorebal GORE-7
             rpi.GlDisableCullFace();
             rpi.GlToggleBlend(false);
             IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.Y, pos.Z, null);

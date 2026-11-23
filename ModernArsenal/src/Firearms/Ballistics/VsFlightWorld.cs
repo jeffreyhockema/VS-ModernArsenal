@@ -82,7 +82,7 @@ namespace ModernArsenal.Firearms.Ballistics
                 {
                     // ray parameter of the glass cell's centre projected on the chord
                     double t = (g.X + 0.5 - a.X) * dir.X + (g.InternalY + 0.5 - a.Y) * dir.Y + (g.Z + 0.5 - a.Z) * dir.Z;
-                    if (t <= stop + 0.5) (hit.Glass ??= new List<BlockPos>()).Add(g);
+                    if (t <= stop + 0.5) { (hit.Glass ??= new List<BlockPos>()).Add(g); if (t > hit.GlassDist) hit.GlassDist = t; }   // v06r-gorebal BAL-2
                 }
             }
             return hit.Kind != FlightHitKind.None;

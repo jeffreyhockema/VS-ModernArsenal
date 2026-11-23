@@ -202,6 +202,10 @@ namespace ModernArsenal.Firearms.Server
             return outcome;
         }
 
+        /// <summary>v06r-gorebal: damage below this (HP, after every multiplier) is dropped: no marker, sound or reaction.</summary>
+        public const float NegligibleDamage = 0.05f;
+        public static bool IsNegligible(float dmg) => dmg < NegligibleDamage;
+
         /// <summary>Applies the summed damage of one shot (or one arrival batch of a simulated shot): one ReceiveDamage per entity.</summary>
         internal static void ApplyDamage(ICoreServerAPI sapi, IServerPlayer player, FirearmStats stats, IEnumerable<Accum> accs, Gore.Shared.GoreShotContext gore, ShotOutcome outcome)
         {
@@ -220,6 +224,9 @@ namespace ModernArsenal.Firearms.Server
                     // AP gets through armour better, hollow points worse (on top of the DamageTier gap VS armour applies itself)
                     if (stats.Ammo.ArmouredMult != 1f && IsArmoured(target)) dmg *= stats.Ammo.ArmouredMult;
                     if (dmg <= 0f) continue;
+                    // v06r-gorebal (birdshot clarity, BAL-6): negligible damage (a lone pellet that barely scratches) gives no hit marker, no kill,
+                    // no hurt reaction or hit sound and no wound: the target is not struck at all (gore treats it as a rejected hit)
+                    if (IsNegligible(dmg)) { if (gore != null) Gore.Fx.ShotGoreContext.Result(gore, target, dmg, false, target.Alive); continue; }
 
                     var src = new DamageSource
                     {

@@ -33,6 +33,7 @@ namespace ModernArsenal.Firearms
 
         public void StartServerSide(ICoreServerAPI sapi)
         {
+            ClearStaticCaches();   // v06r-gorebal BAL-5
             Shared.BossRules.Load(sapi);   // v06-smallwins: config/bosses.json
             Shared.Ballistics.Load(sapi);   // config/ballistics/loads.json (both sides; singleplayer shares the table)
             server = new FirearmServer(sapi);
@@ -40,6 +41,7 @@ namespace ModernArsenal.Firearms
 
         public void StartClientSide(ICoreClientAPI capi)
         {
+            ClearStaticCaches();   // v06r-gorebal BAL-5
             Shared.Ballistics.Load(capi);
             client = new FirearmClient(capi);
             capi.Event.LeaveWorld += EmptyLauncherMesh.Dispose;
@@ -67,6 +69,15 @@ namespace ModernArsenal.Firearms
                 EmptyLauncherMesh.Dispose();
             }
             SoundUtil.ClearCache();
+            ClearStaticCaches();   // v06r-gorebal BAL-5
+        }
+
+        /// <summary>v06r-gorebal BAL-5: the string-keyed static caches (ammo props, per-caliber types, launcher projectiles) live as long as the process: drop them when a session starts or ends.</summary>
+        internal static void ClearStaticCaches()
+        {
+            AmmoProps.ClearCache();
+            AmmoTypes.ClearCache();
+            Launchers.LauncherUtil.ClearCache();
         }
     }
 }

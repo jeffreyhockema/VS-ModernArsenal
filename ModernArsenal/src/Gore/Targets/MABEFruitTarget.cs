@@ -171,7 +171,7 @@ namespace ModernArsenal.Gore.Targets
             float k = 1f - t / Duration;
             float s = 1f + amp * Math.Abs((float)Math.Sin(t / Duration * Math.PI * 3f)) * k;
             IRenderAPI rpi = capi.Render;
-            Vec3d cam = capi.World.Player.Entity.CameraPos;
+            Vec3d cam = capi.World.Player?.Entity?.CameraPos; if (cam == null) return;   // v06r-gorebal GORE-7
             rpi.GlDisableCullFace();
             rpi.GlToggleBlend(true, EnumBlendMode.Standard);
             IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.Y, pos.Z, null);

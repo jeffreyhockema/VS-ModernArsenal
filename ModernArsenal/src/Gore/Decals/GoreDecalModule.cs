@@ -22,6 +22,7 @@ namespace ModernArsenal.Gore.Decals
         private DecalRenderer renderer;
         private GoreDecals service;
         private ActionBoolReturn reloadHandler;
+        private Action texturesLoadedHandler;   // v06r-gorebal
         private BlockChangedDelegate blockChanged;
         private Action leaveWorld;
         private long settingsTick;
@@ -60,7 +61,8 @@ namespace ModernArsenal.Gore.Decals
             capi.Event.ReloadShader += reloadHandler;
 
             // the atlas needs the GL context and loaded assets: load it when the world's textures are there
-            capi.Event.BlockTexturesLoaded += () => SafeRun.Guard(capi.Logger, GoreIds.CtxClientDecals + ".atlas", () => { if (!atlas.Loaded) atlas.Load(); });
+            texturesLoadedHandler = () => SafeRun.Guard(capi.Logger, GoreIds.CtxClientDecals + ".atlas", () => { if (!atlas.Loaded) atlas.Load(); });   // v06r-gorebal: kept so Dispose can unsubscribe
+            capi.Event.BlockTexturesLoaded += texturesLoadedHandler;
 
             capi.Event.RegisterRenderer(new GuardedRenderer(capi, renderer, this), EnumRenderStage.AfterOIT, "modernarsenal-decals");
 
@@ -136,6 +138,7 @@ namespace ModernArsenal.Gore.Decals
             try
             {
                 if (reloadHandler != null) capi.Event.ReloadShader -= reloadHandler;
+                if (texturesLoadedHandler != null) capi.Event.BlockTexturesLoaded -= texturesLoadedHandler;   // v06r-gorebal
                 if (blockChanged != null) capi.Event.BlockChanged -= blockChanged;
                 if (leaveWorld != null) capi.Event.LeaveWorld -= leaveWorld;
             }

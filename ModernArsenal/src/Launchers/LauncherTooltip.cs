@@ -30,6 +30,7 @@ namespace ModernArsenal.Launchers
             {
                 if (LauncherUtil.FiresGrenade(stack, p, world)) dsc.AppendLine(GrenadeLine(world));
                 dsc.AppendLine(L("tooltip-leaf", LauncherUtil.LeafRange(stack, false), LeafSight.Min, LeafSight.Max));
+                dsc.AppendLine(L("tooltip-leaf-he"));   // v06r-gorebal BAL-1: buckshot ignores the leaf
                 dsc.AppendLine(L("tooltip-40mm-noreload"));
                 return;
             }

@@ -80,7 +80,7 @@ namespace ModernArsenal.Firearms.Client
         private void BallisticAim(ShotBallistics sb, Vec3d eye, Vec3d look, out Vec3d origin, out Vec3d aim)
         {
             SightInfo sight = Zeroing.SightOf(stack, capi.World);
-            int zero = CurrentZero(sight);
+            int zero = Zeroing.ShotZero(Launchers.LauncherIds.IsLauncherCaliber(props.Caliber), sb.Load != null && sb.Load.IsShot, CurrentZero(sight));   // v06r-gorebal BAL-1
             double angle = Zeroing.Angle(sb.Params, sb.V0, zero, sight.HeightM);
             aim = Zeroing.Tilt(look, angle);
             origin = Zeroing.BoreOrigin(eye, look, sight.HeightM);
