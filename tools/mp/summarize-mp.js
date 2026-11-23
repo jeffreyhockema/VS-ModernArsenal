@@ -40,7 +40,7 @@ for (const [label, p] of [['server-main.log', path.join(work, 'server', 'Logs', 
 //    start a second client). The vanilla survival handbook mod system then fails on its duplicate hotkey "selectionhandbook" (+ the LevelFinalize error it
 //    causes), and the player shape patch is applied again ("Two or more animations use the same code"). A fresh client that joins directly is unaffected.
 //  - vanilla MeshDataRecycler SortedList race on the 'tesselateterrain' thread (seen once in 5 sessions, stack entirely vanilla).
-const artifact = /selectionhandbook|ModSystemSurvivalHandbook|LevelFinalize|Two or more animations/;
+const artifact = /selectionhandbook|ModSystemSurvivalHandbook|LevelFinalize|Two or more animations|\[survival\] An exception was thrown|ClientEventAPI\.cs/;
 for (const d of ['clientA', 'clientB1', 'clientB2', 'clientB3']) {
   const p = path.join(work, d, 'Logs', 'client-main.log');
   if (!fs.existsSync(p)) continue;

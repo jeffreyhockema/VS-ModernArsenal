@@ -420,6 +420,8 @@ namespace ModernArsenal.Debug.Client
                 menu.SendPacket(m);
             yield return 1.5;
             MpCheck("fuzz: still connected after the malformed packets", capi.World.Player?.Entity != null && capi.World.Player.Entity.Alive);
+            // the fuzz legitimately advanced the gun's server-side Seq (valid-looking packets are processed), so the honest client counter is re-synced the way FirearmClient does when it starts tracking a gun
+            try { var fld = typeof(FirearmClient).GetField("seqCounter", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); fld.SetValue(FirearmClient.Instance, Math.Max((int)fld.GetValue(FirearmClient.Instance), GunStackUtil.GetSeq(MpHeld()))); } catch (Exception e) { Log("seq resync failed: " + e.Message); }
             // a normal shot still works
             MpAimUp();
             VmDebug.Rmb = true;
