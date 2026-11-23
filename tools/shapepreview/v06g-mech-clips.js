@@ -24,6 +24,15 @@ const addv = (a, b) => a.map((v, i) => v + b[i]), subv = (a, b) => a.map((v, i) 
 // v06g-polish: at the hip the lever swung partly below the frame (and under the hotbar). The gun now lifts and rolls its bottom towards the
 // eye while the lever works (LEVER_LIFT; it used to dip down), and settles back: the loop and the hand on it stay in view. Rest pose unchanged.
 const LEVER_LIFT = { pos: [0, 0.045, -0.02], rot: [12, 4, 1] };
+// v06p-hands-a: counter-turn of the hand on the lever (hand-local yaw about the back-of-hand axis, which is the gun's z on these grips) and
+// the wrist offset that keeps the knuckles (LEVER_KNUCKLE u along the metacarpals) where the lever carries them. WR_X = the metacarpal
+// direction of the Marlins' gripR anchor (derive-anchors.js WR).
+const LEVER_HAND_BACK = 22, LEVER_KNUCKLE = 3.3, WR_X = [0.82, -0.57, 0];
+const LEVER_HAND = (() => {
+  const l = Math.hypot(...WR_X), x = WR_X.map((v) => v / l), a = -LEVER_HAND_BACK * Math.PI / 180;
+  const xr = [x[0] * Math.cos(a) - x[1] * Math.sin(a), x[0] * Math.sin(a) + x[1] * Math.cos(a), 0];
+  return { rot: [0, -LEVER_HAND_BACK, 0], off: x.map((v, i) => +((v - xr[i]) * LEVER_KNUCKLE).toFixed(3)) };
+})();
 function leverCycle(boltX) {
   return {
     gun: [k(0, { pos: Z, rot: Z }), k(0.3, Object.assign({ ease: 'out' }, LEVER_LIFT)), k(0.6, { pos: LEVER_LIFT.pos.map((v) => v * 0.6), rot: LEVER_LIFT.rot.map((v) => v * 0.6) }), k(1, { pos: Z, rot: Z })],
@@ -32,7 +41,12 @@ function leverCycle(boltX) {
       action: [k(0, { pos: Z }), k(0.1, { pos: Z }), k(0.38, { pos: [boltX, 0, 0], ease: 'out' }), k(0.46, { pos: [boltX, 0, 0] }), k(0.8, { pos: Z, ease: 'in' })],
     },
     events: [k(0.08, { sound: 'lever-open' }), k(0.6, { sound: 'lever-close' })],
-    hands: { R: [k(0, { at: 'rest' }), k(0.06, { at: 'rest' }), k(0.38, { at: 'rest', off: [1.2, -0.9, 0], ease: 'out' }), k(0.46, { at: 'rest', off: [1.2, -0.9, 0] }), k(0.82, { at: 'rest', ease: 'in' })] },
+    // v06p-hands-a: the right hand rides the lever (anchor 'lever' = the grip carried by the lever part), so the fingers stay in the loop
+    // through the whole swing instead of drifting off it (the old fixed offset moved the hand 1.5 u while the loop moved 3.7 u). The hand
+    // turns back by LEVER_HAND_BACK of the lever's 50 deg about the knuckles, so it opens with the lever like a real hand without the
+    // wrist swinging round the lever pin; same key times and eases as the lever track.
+    hands: { R: [k(0, { at: 'rest' }), k(0.06, { at: 'lever' }), k(0.38, Object.assign({ at: 'lever', ease: 'out' }, LEVER_HAND)), k(0.46, Object.assign({ at: 'lever' }, LEVER_HAND)),
+      k(0.82, { at: 'lever', ease: 'in' }), k(0.9, { at: 'rest' })] },
   };
 }
 
@@ -43,6 +57,22 @@ function tubeInsert(from, port) {
     parts: { shell: [k(0, { hide: true, pos: from }), k(0.1, { hide: false, pos: from }), k(0.38, { pos: port, ease: 'out' }), k(0.56, { pos: Z, ease: 'in' })] },
     events: [k(0.55, { sound: 'round-insert' })],
     hands: { L: [k(0, { at: 'shell', pose: 'pinch' }), k(0.38, { at: 'shell', ease: 'out' }), k(0.56, { at: 'shell', ease: 'in' }), k(0.64, { at: 'shell', off: [0.8, 0, 0] }), k(0.8, { at: 'shell', off: [0.5, -3, 1], pose: 'open' }), k(1, { at: 'shell', off: from, pose: 'pinch' })] },
+  };
+}
+
+// v06p-hands-a: Marlin 39A, one round through the loading port at the FRONT of the magazine tube (the inner tube is pulled out; the
+// port is the cut on the right side of the outer tube near the muzzle). The rifle is held up by the wrist, muzzle high and to the left
+// (shellPose), so the port comes within reach of the left hand, which brings each round from the side, drops it in through the port and
+// lets go. Before, the gun lay across the body and the port was 25 cm out of the left hand's reach (the hand floated off the arm).
+const T39_FROM = [0.3, 0.8, 3.2], T39_MOUTH = [0.15, 0.1, 0.75], T39_AWAY = [-1.5, -1, 3.5];
+function tubeFront() {
+  const H = (off, o) => Object.assign({ at: 'shell' }, off ? { off } : {}, o || {});
+  return {
+    gun: [k(0, { pos: Z, rot: Z }), k(0.4, { pos: [0, 0.006, 0.004], rot: [2, 0, 1] }), k(0.58, { pos: [0.006, -0.01, 0], rot: [-2, 0, -2], ease: 'out' }), k(1, { pos: Z, rot: Z })],
+    parts: { shell: [k(0, { hide: true, pos: T39_FROM }), k(0.1, { hide: false, pos: T39_FROM }), k(0.38, { pos: T39_MOUTH, ease: 'out' }), k(0.56, { pos: Z, ease: 'in' })] },
+    events: [k(0.55, { sound: 'round-insert' })],
+    hands: { L: [k(0, H(null, { pose: 'pinch' })), k(0.38, H(null, { ease: 'out' })), k(0.56, H(null, { ease: 'in' })), k(0.64, H([0, 0, 0.6])),
+      k(0.8, H(T39_AWAY, { pose: 'open' })), k(1, H(T39_FROM, { pose: 'pinch' }))] },
   };
 }
 
@@ -155,6 +185,12 @@ const M70_CYC = { pos: [0.2, -0.02, -0.07], rot: [7, 6, 4] };
 const M70_PORT = { pos: [0.17, -0.01, -0.07], rot: [-12, 10, 9] };   // loading: rolled left, the open top of the action faces the camera
 const M70_LIFT = -90, M70_BACK = -3.4, M70_KNOB = [0, 2.94, -0.66];   // knob offset with the handle lifted (from the pivot / knob geometry)
 const M70_ROUND_FROM = [0, 3.5, 0], M70_LIPS = [0, 1.4, 0];   // the loose round: shown above the open action, then at the feed lips
+// v06p-hands-a: the rounds are loaded by the RIGHT hand (anchor shellR: palm down over the open action, the thumb on the round), as on the
+// real rifle: the right hand has just opened the bolt, the left hand keeps holding the forend. The thumb presses each round down onto the
+// follower (it follows the round into the magazine), the hand lifts away to the right for the next and comes back with it. Before, the
+// left hand left the forend and reached across the action, and the right hand hung at the grip.
+const M70_HAND_UP = [0, 1.6, 0.6], M70_HAND_AWAY = [-1.2, 1.2, 3.5];
+const HT = 'huntTrigger', HTO = 'huntTriggerOff';
 const m70Cycle = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.24, M70_CYC), k(0.62, M70_CYC), k(0.72, half(M70_CYC)), k(1, { pos: Z, rot: Z })],
   parts: {
@@ -162,7 +198,7 @@ const m70Cycle = {
     action: [k(0, { pos: Z }), k(0.29, { pos: Z }), k(0.42, { pos: [M70_BACK, 0, 0], ease: 'out' }), k(0.48, { pos: [M70_BACK, 0, 0] }), k(0.6, { pos: Z, ease: 'in' })],
   },
   events: [k(0.25, { sound: 'bolt-open' }), k(0.66, { sound: 'bolt-close' })],
-  hands: { R: [k(0, { at: 'rest' }), k(0.14, { at: 'bolt', pose: 'pinch' }), k(0.28, { at: 'bolt', off: M70_KNOB, ease: 'out' }), k(0.62, { at: 'bolt', off: M70_KNOB }), k(0.74, { at: 'bolt', ease: 'in' }), k(0.88, { at: 'rest', pose: 'trigger' })] },
+  hands: { R: [k(0, { at: 'rest' }), k(0.14, { at: 'bolt', pose: 'pinch' }), k(0.28, { at: 'bolt', off: M70_KNOB, ease: 'out' }), k(0.62, { at: 'bolt', off: M70_KNOB }), k(0.74, { at: 'bolt', ease: 'in' }), k(0.88, { at: 'rest', pose: HT })] },
 };
 const m70Open = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.3, M70_CYC), k(0.75, M70_CYC), k(1, M70_PORT)],
@@ -171,8 +207,9 @@ const m70Open = {
     action: [k(0, { pos: Z }), k(0.44, { pos: Z }), k(0.75, { pos: [M70_BACK, 0, 0], ease: 'out' }), k(1, { pos: [M70_BACK, 0, 0] })],
   },
   events: [k(0.3, { sound: 'bolt-open' })],
-  hands: { R: [k(0, { at: 'rest' }), k(0.12, { at: 'bolt', pose: 'pinch' }), k(0.42, { at: 'bolt', off: M70_KNOB, ease: 'out' }), k(0.75, { at: 'bolt', off: M70_KNOB }), k(1, { at: 'rest', pose: 'triggerOff' })],
-    L: [k(0, { at: 'rest' }), k(0.7, { at: 'rest' }), k(1, { at: 'shell', off: M70_ROUND_FROM, pose: 'pinch' })] },
+  // v06p-hands-a: after the bolt is back, the right hand goes on to the first round above the open action (the left stays on the forend)
+  hands: { R: [k(0, { at: 'rest' }), k(0.12, { at: 'bolt', pose: 'pinch' }), k(0.42, { at: 'bolt', off: M70_KNOB, ease: 'out' }), k(0.75, { at: 'bolt', off: M70_KNOB }),
+    k(1, { at: 'shellR', off: M70_ROUND_FROM, pose: 'pinch' })] },
 };
 const m70Insert = {
   gun: [k(0, M70_PORT), k(0.5, nudge(M70_PORT, [0, -0.015, 0], [0, 0, -1], { ease: 'out' })), k(1, M70_PORT)],
@@ -182,10 +219,10 @@ const m70Insert = {
     shell: [k(0, { hide: true, pos: M70_ROUND_FROM }), k(0.12, { hide: false, pos: M70_ROUND_FROM }), k(0.4, { pos: M70_LIPS, ease: 'out' }), k(0.58, { pos: Z, ease: 'in' })],
   },
   events: [k(0.56, { sound: 'round-insert' })],
-  // v06g-polish: the left hand pinches the round itself (anchor 'shell' rides on the round): down to the feed lips, then the round is
-  // pressed in and the hand stays at the lips, comes back up for the next one (at t 1 the hand is where the next round appears)
-  hands: { R: [k(0, { at: 'rest', pose: 'triggerOff' })], L: [k(0, { at: 'shell', pose: 'pinch' }), k(0.4, { at: 'shell', ease: 'out' }), k(0.58, { at: 'shell', off: M70_LIPS, ease: 'in' }), k(0.7, { at: 'shell', off: [0, 2, -0.4] }),
-    k(0.85, { at: 'shell', off: [-0.5, 3.6, -1.6], pose: 'open' }), k(1, { at: 'shell', off: M70_ROUND_FROM, pose: 'pinch' })] },
+  // v06p-hands-a: the right hand carries the round (anchor shellR rides on it) down to the feed lips and thumbs it into the magazine, lifts
+  // away to the right and comes back with the next one (at t 1 the hand is where the next round appears); the left hand stays on the forend
+  hands: { R: [k(0, { at: 'shellR', pose: 'pinch' }), k(0.4, { at: 'shellR', ease: 'out' }), k(0.58, { at: 'shellR', ease: 'in' }), k(0.7, { at: 'shellR', off: M70_HAND_UP }),
+    k(0.85, { at: 'shellR', off: M70_HAND_AWAY, pose: 'open' }), k(1, { at: 'shellR', off: M70_ROUND_FROM, pose: 'pinch' })] },
 };
 const m70Close = {
   gun: [k(0, M70_PORT), k(0.15, M70_CYC), k(0.6, M70_CYC), k(1, { pos: Z, rot: Z })],
@@ -194,8 +231,8 @@ const m70Close = {
     action: [k(0, { pos: [M70_BACK, 0, 0] }), k(0.15, { pos: [M70_BACK, 0, 0] }), k(0.42, { pos: Z, ease: 'in' })],
   },
   events: [k(0.5, { sound: 'bolt-close' })],
-  hands: { R: [k(0, { at: 'rest', pose: 'triggerOff' }), k(0.15, { at: 'bolt', off: M70_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: M70_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: 'trigger' })],
-    L: [k(0, { at: 'shell', off: M70_ROUND_FROM, pose: 'pinch' }), k(0.3, { at: 'rest' })] },
+  // v06p-hands-a: the right hand comes from the round to the knob, runs the bolt home, turns it down and returns to the grip
+  hands: { R: [k(0, { at: 'shellR', off: M70_ROUND_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: M70_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: M70_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: HT })] },
 };
 
 // ------------------------------------------------------------------ en-bloc (M1 Garand): op rod 3.3 back when empty, the clip pings out / is thumbed in
@@ -259,7 +296,7 @@ const HOLD = { hold: true }, CHAIN = { chain: true }, HOLDCHAIN = { hold: true, 
 const CLIPS = {
   'lever-cycle-39a': leverCycle(-1.6),
   'lever-cycle-336': leverCycle(-2.9),
-  'tube-insert-front': tubeInsert([0.5, 3, 2.5], [0.6, 0.7, 0]),     // Marlin 39A: dropped into the port at the front of the tube
+  'tube-insert-front': tubeFront(),                                  // Marlin 39A: through the port at the front of the tube (v06p-hands-a)
   'tube-insert-gate': tubeInsert([-1.4, -1, 3], [-1.3, -0.1, 0.3]),  // Marlin 336: pushed nose first through the loading gate (right side)
   'break-open': Object.assign(breakOpen, HOLD),
   'break-insert-r': Object.assign(breakInsert(0), HOLDCHAIN),
@@ -286,7 +323,9 @@ const GUNS = {
     parts: { lever: ['lever*'], action: ['bolt'], shell: ['round_load*'] },
     pivots: { lever: [13.2, 4, 8] },
     clips: Object.assign({ cycle: 'lever-cycle-39a', pumpRack: 'lever-cycle-39a', shellInsert: 'tube-insert-front' }, NOMAG),
-    shellPose: { pos: [0.06, -0.02, 0], rot: [20, 32, 4] },   // turned across the body: the front of the tube comes to the left of the view
+    // v06p-hands-a: held up by the wrist, muzzle high and left, pulled back towards the body, rolled so the port (right side) faces up:
+    // the front of the tube comes into the left hand's reach (was [0.06, -0.02, 0] / [20, 32, 4]: the port 25 cm out of reach)
+    shellPose: { pos: [-0.1, -0.2, 0], rot: [-50, 50, 20] },
   },
   marlin336: {
     parts: { lever: ['lever*'], action: ['bolt', 'bolt_b'], shell: ['round_load*'] },
