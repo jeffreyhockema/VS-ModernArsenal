@@ -75,12 +75,12 @@
 			"sprintAnimation": "ma-sprint-tommy",
 			"reloadAnimation": "ma-reload-tommy",
 			"viewModel": {
-				"adsX": -1.011,
-				"adsY": -0.427,
-				"adsZ": 0.709,
-				"adsRotX": 2.66,
-				"adsRotY": -2.98,
-				"adsRotZ": -2.63
+				"adsX": -1.21,
+				"adsY": -0.379,
+				"adsZ": 0.815,
+				"adsRotX": 2.62,
+				"adsRotY": -3.02,
+				"adsRotZ": -2.55
 			}
 		},
 		"rackable": true,
@@ -149,21 +149,21 @@
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.914,
-			"y": -0.365,
-			"z": -0.735
+			"x": -0.972,
+			"y": -0.387,
+			"z": -0.781
 		},
 		"rotation": {
-			"x": -141.07,
-			"y": -164.04,
-			"z": 43.46
+			"x": -140.38,
+			"y": -165.4,
+			"z": 42.77
 		},
 		"origin": {
 			"x": 0.622,
 			"y": 0.248,
 			"z": 0.5
 		},
-		"scale": 0.68
+		"scale": 0.64
 	},
 	"groundTransform": {
 		"translation": {

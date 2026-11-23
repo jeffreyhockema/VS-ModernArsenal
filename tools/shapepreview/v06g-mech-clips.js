@@ -282,65 +282,23 @@ const GUNS = {
 };
 const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide'];
 
-// ------------------------------------------------------------------ house-style JSON (viewmodel.json layout)
-const num = (v) => (Number.isInteger(v) ? String(v) : String(+v.toFixed(4)));
-function inline(v) {
-  if (v === null) return 'null';
-  if (Array.isArray(v)) return '[' + v.map(inline).join(', ') + ']';
-  if (typeof v === 'object') return '{ ' + Object.entries(v).map(([a, b]) => JSON.stringify(a) + ': ' + inline(b)).join(', ') + ' }';
-  if (typeof v === 'number') return num(v);
-  return JSON.stringify(v);
-}
-function keyList(arr, ind) { return '[\n' + arr.map((x) => ind + ' ' + inline(x)).join(',\n') + '\n' + ind + ']'; }
-function clipText(name, c) {
-  const I2 = '  ', I3 = '   ', I4 = '    ';
-  const lines = [];
-  if (c.hold) lines.push(I3 + '"hold": true');
-  if (c.chain) lines.push(I3 + '"chain": true');
-  if (c.gun) lines.push(I3 + '"gun": ' + keyList(c.gun, I3));
-  if (c.parts) lines.push(I3 + '"parts": {\n' + Object.entries(c.parts).map(([p, ks]) => I4 + JSON.stringify(p) + ': ' + keyList(ks, I4)).join(',\n') + '\n' + I3 + '}');
-  if (c.events) lines.push(I3 + '"events": ' + inline(c.events));
-  if (c.hands) lines.push(I3 + '"hands": {\n' + Object.entries(c.hands).map(([h, ks]) => I4 + JSON.stringify(h) + ': ' + keyList(ks, I4)).join(',\n') + '\n' + I3 + '}');
-  return I2 + JSON.stringify(name) + ': {\n' + lines.join(',\n') + '\n' + I2 + '}';
-}
-
-// ------------------------------------------------------------------ text surgery (keeps the rest of the file byte for byte)
-function blockEnd(lines, start, indent) {   // index of the line closing the object opened at `start` (same indent, "}" or "},")
-  for (let i = start + 1; i < lines.length; i++) if (lines[i].startsWith(indent + '}')) return i;
-  throw new Error('unclosed block at line ' + (start + 1));
-}
+// ------------------------------------------------------------------ write (the shared layout of tools/shapepreview/autoshot/vmjson.js, the same
+// one derive-anchors.js writes, so the two scripts never reformat each other)
+const VMJ = require('./autoshot/vmjson.js');
 function apply(src) {
-  const crlf = src.includes('\r\n');
-  let lines = src.replace(/\r\n/g, '\n').split('\n');
-  // guns
-  const gStart = lines.findIndex((l) => l === ' "guns": {');
+  const vm = JSON.parse(src);
   for (const [id, cfg] of Object.entries(GUNS)) {
-    const gi = lines.findIndex((l, i) => i > gStart && l === '  ' + JSON.stringify(id) + ': {');
-    if (gi < 0) throw new Error('guns.' + id + ' not found');
-    const ge = blockEnd(lines, gi, '  ');
-    const body = lines.slice(gi + 1, ge).filter((l) => !OWNED.some((key) => l.startsWith('   ' + JSON.stringify(key) + ':')));
-    const own = OWNED.filter((key) => cfg[key] !== undefined).map((key) => '   ' + JSON.stringify(key) + ': ' + inline(cfg[key]));
-    const merged = own.map((l) => l + ',').concat(body);
-    // the last line of the object must not end with a comma
-    const last = merged.length - 1; if (merged[last].endsWith(',')) merged[last] = merged[last].slice(0, -1);
-    lines.splice(gi + 1, ge - gi - 1, ...merged);
+    const g = vm.guns[id];
+    if (!g) throw new Error('guns.' + id + ' not found');
+    for (const key of OWNED) { if (cfg[key] !== undefined) g[key] = cfg[key]; else delete g[key]; }
   }
-  // clips: drop ours, append them at the end of the clips block
-  let cStart = lines.findIndex((l) => l === ' "clips": {');
-  for (const name of Object.keys(CLIPS)) {
-    const ci = lines.findIndex((l, i) => i > cStart && l === '  ' + JSON.stringify(name) + ': {');
-    if (ci < 0) continue;
-    const ce = blockEnd(lines, ci, '  ');
-    lines.splice(ci, ce - ci + 1);
+  for (const [name, c] of Object.entries(CLIPS)) {
+    const o = {};
+    for (const k of ['hold', 'chain', 'gun', 'parts', 'events', 'hands']) if (c[k] !== undefined) o[k] = c[k];
+    delete vm.clips[name];
+    vm.clips[name] = JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? +v.toFixed(4) : v)));
   }
-  cStart = lines.findIndex((l) => l === ' "clips": {');
-  const cEnd = blockEnd(lines, cStart, ' ');
-  let prev = cEnd - 1; if (!lines[prev].endsWith(',')) lines[prev] += ',';
-  const add = Object.entries(CLIPS).map(([n, c]) => clipText(n, c)).join(',\n').split('\n');
-  lines.splice(cEnd, 0, ...add);
-  let out = lines.join('\n');
-  JSON.parse(out);   // throws on a layout slip
-  return crlf ? out.replace(/\n/g, '\r\n') : out;
+  return VMJ.fmt(vm, 0) + '\n';
 }
 
 if (require.main === module) {
