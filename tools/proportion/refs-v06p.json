@@ -1,0 +1,11 @@
+{
+ "marlin39a": { "file": "Marlin_39A.jpg", "flip": false, "L": 1016, "x0": 1895, "x1": 58, "by": 258, "up": 0.2, "down": 0.2 },
+ "marlin336": { "file": "m336.png", "flip": false, "L": 978, "x0": 1790, "x1": 6, "by": 120, "up": 0.2, "down": 0.2 },
+ "model70": { "file": "Winchester_Model_70_Classic_Featherweight_.300_WSM.jpg", "flip": false, "L": 1130, "x0": 1905, "x1": 22, "by": 143, "up": 0.2, "down": 0.22, "align": "butt" },
+ "sw27": { "file": "sw27_a.png", "flip": false, "L": 289, "x0": 1752, "x1": 75, "by": 165, "up": 0.22, "down": 0.45 },
+ "thompson": { "file": "thompson/th1s.jpg", "flip": false, "L": 813, "x0": 1537, "x1": 181, "by": 298, "up": 0.12, "down": 0.4, "align": "butt" },
+ "thompson_b": { "gun": "thompson", "file": "thompson/thk.jpg", "flip": true, "L": 813, "x0": 52, "x1": 1330, "by": 128, "up": 0.2, "down": 0.45, "align": "butt" },
+ "garand": { "file": "garand/g1s.jpg", "flip": false, "L": 1107, "x0": 1570, "x1": 43, "by": 100, "up": 0.1, "down": 0.2, "align": "butt" },
+ "bar": { "file": "bar/b1.jpg", "flip": true, "L": 1194, "x0": 10, "x1": 1112, "by": 37, "up": 0.12, "down": 0.3, "align": "butt" },
+ "bar_b": { "gun": "bar", "file": "bar/b2.jpg", "flip": false, "L": 1215, "x0": 1355, "x1": 37, "by": 72, "bty": 270, "tilt": 6.8, "up": 0.15, "down": 0.3, "align": "butt" }
+}

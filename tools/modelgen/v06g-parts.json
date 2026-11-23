@@ -469,13 +469,13 @@
     8
    ],
    "eject": [
-    14.6,
-    6,
+    14.2,
+    5.5,
     8.55
    ],
    "optic": [
-    13,
-    6.875,
+    12,
+    6.1,
     8
    ],
    "muzzleAttach": [
@@ -489,28 +489,29 @@
     8
    ],
    "magazine": [
-    13.35,
-    1.15,
+    14.8,
+    0.7,
     8
    ]
   },
   "parts": {
    "mag": {
     "pivot": [
-     13.35,
+     14.8,
      3,
      8
     ],
     "motion": "slides straight DOWN out of the frame (side-mounted guides, no tilt)",
     "elements": [
      "mag",
+     "mag_rib",
      "mag_base"
     ]
    },
    "charging_handle": {
     "pivot": [
-     15.5,
-     7.05,
+     14.1,
+     6.4,
      8
     ],
     "motion": "slides straight BACK 3.6 u along the top slot (cocks the open bolt)",
@@ -522,7 +523,7 @@
   },
   "sight": [
    13,
-   7.45,
+   6.95,
    8
   ],
   "grip": "pistol_grip",
@@ -630,7 +631,7 @@
   "notes": "eject = top (the Garand throws cases up and right); magazine = en-bloc clip centre"
  },
  "bar": {
-  "length": 38.2,
+  "length": 38.23,
   "mountpoints": {
    "muzzle": [
     38.2,
@@ -658,15 +659,15 @@
     8
    ],
    "magazine": [
-    14.6,
-    1.75,
+    15.45,
+    0.75,
     8
    ]
   },
   "parts": {
    "mag": {
     "pivot": [
-     14.6,
+     15.4,
      3.5,
      8
     ],
