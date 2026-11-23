@@ -32,11 +32,16 @@ Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed;
 - The handbook has 21 guide pages; the Controls and Server settings pages list the new keys and options.
 - Gun action packets from one player are limited to 40 per second (shots have their own limit), and a joining player's packets are ignored until the player is fully connected.
 - An attachment can be restricted to particular guns with the attribute `compatibleGuns` (6Kh2: AK-47, M9 bayonet and M203: M4A1).
+- Every pistol (M1911A1, M9, Desert Eagle, S&W Model 27) puts the firing hand on the same spot at the hip and while sprinting, whatever the gun's size; the aimed sight picture is unchanged.
+- The 1915+ guns were re-fitted to real side-view photos (Marlin 39A and 336, Model 70, S&W Model 27, Thompson, Garand, BAR; the Winchester 21 from published dimensions) with richer wood and steel finishes; the Garand and BAR rear apertures are a little larger so the sight picture reads.
+- Hands and reloads of the 1915+ guns follow the real manuals of arms: the Marlins' lever and loading (tube port on the 39A, side gate on the 336), the Model 70 bolt and top loading, the Winchester 21 top lever and break-open, the Garand clip thumb-and-op-rod load and partial-clip eject, the BAR's left-hand charging handle and magazine release, the Thompson's actuator knob, and the S&W's cylinder latch, swing-out and ejector rod. Their hands stay on the gun in third person too.
 
 ### Fixed
 - Game audio is now muffled for a moment after a flashbang (it only played the tinnitus before), and smoke puffs are round instead of square (`SoftSmoke` off restores the old quads).
 - Failures in other mods' damage code can no longer escape the grenade, rocket and 40 mm grenade ticks or the in-hand explosion; a failing round is removed instead of throwing every tick. A failing bench handler or steel-target callback is contained.
 - Players that are still joining no longer create gun state or touch the animation manager, and the config is sent to them once they are playing.
+- Wound marks on corpses could float in the air above the body when another living creature of the same kind was nearby (all creatures of one kind share one pose set in the game); wounds, stump blood and severed parts now follow each creature's own pose.
+- Firing the S&W Model 27 no longer makes the right thumb and index finger stick out, and the pistols' thumbs stay along the frame during reload, inspect and sprint.
 
 ## [0.500.0-pre.1] - 2026-11-21
 
