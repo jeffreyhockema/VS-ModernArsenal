@@ -10,9 +10,11 @@ namespace ModernArsenal.Gore.Body
 {
     /// <summary>
     /// W3 (client). Places one wound decal on an animated body every frame (GORE_ARCHITECTURE §3.3):
-    /// <c>EntityShapeRenderer.ModelMat * [shape offset term] * pose(element).AnimModelMatrix * T(local) * faceBasis * R(rot) * S(size)</c>.
-    /// The pose is looked up by element name once and again whenever the animator instance changes (re-tesselation after a
-    /// sever). Allocation-free per frame.
+    /// <c>EntityShapeRenderer.ModelMat * Joint[JointId] * T(shape offset) * Bind(element) * T(local) * faceBasis * R(rot) * S(size)</c>.
+    /// v06p-gorefix: the joint matrix comes from THIS entity's animator (<see cref="PoseMatrices"/>), not from the element's
+    /// <c>AnimModelMatrix</c>, which every entity of the same type shares (wounds floated above a corpse where a living creature of
+    /// the same type would have stood). The element, its joint and <c>T(offset) * Bind * local</c> are resolved once and again
+    /// whenever the animator instance changes (re-tesselation after a sever). Allocation-free per frame.
     /// </summary>
     internal sealed class WoundAnchor : IDecalAnchor
     {
@@ -23,6 +25,11 @@ namespace ModernArsenal.Gore.Body
         private readonly float[] tmp = new float[16];
         private IAnimator cachedAnimator;
         private ElementPose pose;
+        // v06p-gorefix: T(shape offset) * Bind(element) * local and the element's joint, resolved with the animator
+        private readonly float[] boundLocal = new float[16];
+        private readonly float[] bindTmp = new float[16];
+        private int jointId;
+        private bool hasBind;
         private bool dead;
         private readonly Vec3d position = new Vec3d();
         private long lastFrame = -1;
@@ -77,7 +84,9 @@ namespace ModernArsenal.Gore.Body
             IClientPlayer me = capi.World.Player;
             if (me != null && entity == me.Entity && me.CameraMode == EnumCameraMode.FirstPerson) return false;
             ElementPose p = Pose();
-            if (p?.AnimModelMatrix == null) return false;
+            if (p?.ForElement == null) return false;
+            float[] joints = PoseMatrices.Joints(cachedAnimator);
+            if (joints != null ? !hasBind : p.AnimModelMatrix == null) return false;
             Vec3d cam = me?.Entity?.CameraPos;
             if (cam != null)
             {
@@ -85,7 +94,13 @@ namespace ModernArsenal.Gore.Body
                 float lod = GoreSettings.LodDistance;
                 if (dx * dx + dy * dy + dz * dz > lod * lod) return false;
             }
-            Compose(esr.ModelMat, p, outMat16);
+            if (joints != null)
+            {
+                // this entity's own joint matrix: what the GPU skins its mesh with this frame
+                if (!PoseMatrices.Compose(joints, jointId, boundLocal, tmp)) return false;
+                Mat4f.Mul(outMat16, esr.ModelMat, tmp);
+            }
+            else Compose(esr.ModelMat, p, outMat16);   // an animator without a joint array (none known on the client): pre-v06p path
             if (cam != null) position.Set(outMat16[12] + cam.X, outMat16[13] + cam.Y, outMat16[14] + cam.Z);
             lastFrame = capi.InWorldEllapsedMilliseconds;
             return true;
@@ -107,10 +122,25 @@ namespace ModernArsenal.Gore.Body
             {
                 cachedAnimator = anim;
                 pose = anim?.GetPosebyName(Record.Element);
+                ResolveBind();
             }
             return pose;
         }
 
+        /// <summary>boundLocal = T(shape offset) * Bind(element) * local (the mesh is translated by the shape offset before skinning).</summary>
+        private void ResolveBind()
+        {
+            hasBind = false;
+            ShapeElement el = pose?.ForElement;
+            if (el == null || !PoseMatrices.TryBind(el, bindTmp)) return;
+            jointId = el.JointId;
+            Mat4f.Mul(boundLocal, bindTmp, local);
+            CompositeShape cs = entity.Properties?.Client?.Shape;
+            boundLocal[12] += cs?.offsetX ?? 0; boundLocal[13] += cs?.offsetY ?? 0; boundLocal[14] += cs?.offsetZ ?? 0;
+            hasBind = true;
+        }
+
+        /// <summary>Pre-v06p path (the shared AnimModelMatrix), only for an animator without a per-entity joint array.</summary>
         private void Compose(float[] modelMat, ElementPose p, float[] outMat)
         {
             CompositeShape cs = entity.Properties.Client.Shape;
