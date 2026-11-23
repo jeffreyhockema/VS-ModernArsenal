@@ -50,7 +50,7 @@ Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed;
 - Server config values are checked on load: NaN, infinite and negative values fall back to the default, out-of-range values are clamped, and the log names each corrected key; a `GunOverrides` value that is not a number is dropped. An unknown `TestMenuMode` means `Off`. `RustedGunLootMult` NaN or negative now means the default 1 (it was 0). The M203's reload time never drops below 0.05 s.
 - `ViewModelFov` below 30 now means the default field of view (it was raised to 30); 30 to 90 are used as set.
 - Winchester Model 21 data matches its model: 30 inch barrels (762 mm, a little faster) and a single trigger. The M249 no longer shows a magazine slot it cannot use. The frag grenade tooltip shows the damage after the server's multipliers.
-- Key-conflict warnings also cover the zero keys and two Modern Arsenal keys on the same key, with their own message for the holster key; the ammo-type key passes through to other mods when it does nothing.
+- Key-conflict warnings also cover the zero keys, the settings key and two Modern Arsenal keys on the same key, with their own messages for the holster key and for the keys that work at any time (F8, settings); the ammo-type key passes through to other mods when it does nothing.
 
 ### Fixed
 - Game audio is now muffled for a moment after a flashbang (it only played the tinnitus before), and smoke puffs are round instead of square (`SoftSmoke` off restores the old quads).
