@@ -17,12 +17,16 @@ const KEYFRAMES = {
   marlin336: [['lever-cycle-336', 0.6, [0.2, 0.4, 0.6]]],
   win21: [['break-open', 0.5, [0.3, 0.7, 1]], ['break-insert-r', 0.6, [0.2, 0.45]], ['break-insert-l', 0.6, [0.45]], ['break-close', 0.4, [0.3, 0.6]]],
 };
+const LEAD = 5;
 const only = filter ? new Set(filter.split(',')) : null;
 const shots = [];
 for (const [id, kf] of Object.entries(KEYFRAMES)) {
   if (only && !only.has(id)) continue;
   shots.push({ name: id + '_00hip', gun: id, ammo: MAG[id], settle: 1.0 });
-  for (const [clip, secs, ts] of kf) shots.push({ name: id + '_k_' + clip, gun: id, ammo: MAG[id], clip, clipSeconds: secs, clipT: ts, settle: 0.6 });
+  // the first clipT is repeated (LEAD x): a frozen clip starts with the arms' 0.15 s cross-fade from the previous hands (ArmsRig.ClipChanged)
+  // and, for an unchained clip, the gun's; each capture advances only ~2 frames, so the first keyframe of a clip used to show stale hands.
+  // The repeats overwrite the same file, the last one is clean.
+  for (const [clip, secs, ts] of kf) shots.push({ name: id + '_k_' + clip, gun: id, ammo: MAG[id], clip, clipSeconds: secs, clipT: Array(LEAD).fill(ts[0]).concat(ts), settle: 0.6 });
 }
 const list = { out: shotsDir, width: 1280, height: 720, startDelay: 10, timeoutMinutes: 20, defaults: { scene: 'day', yaw: 180, pitch: 0, settle: 0.6, hud: true }, shots };
 fs.writeFileSync(outFile, JSON.stringify(list, null, 1));

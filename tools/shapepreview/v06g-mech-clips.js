@@ -153,7 +153,7 @@ const M70_PORT = { pos: [0.17, -0.01, -0.07], rot: [-12, 10, 9] };   // loading:
 const M70_LIFT = -90, M70_BACK = -3.4, M70_KNOB = [0, 2.94, -0.66];   // knob offset with the handle lifted (from the pivot / knob geometry)
 const M70_ROUND_FROM = [0, 3.5, 0], M70_LIPS = [0, 1.4, 0];   // the loose round: shown above the open action, then at the feed lips
 const m70Cycle = {
-  gun: [k(0, { pos: Z, rot: Z }), k(0.2, half(M70_CYC, { ease: 'out' })), k(0.3, M70_CYC), k(0.62, M70_CYC), k(0.72, half(M70_CYC)), k(1, { pos: Z, rot: Z })],
+  gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.24, M70_CYC), k(0.62, M70_CYC), k(0.72, half(M70_CYC)), k(1, { pos: Z, rot: Z })],
   parts: {
     boltHandle: [k(0, { rot: Z }), k(0.16, { rot: Z }), k(0.28, { rot: [M70_LIFT, 0, 0], ease: 'out' }), k(0.62, { rot: [M70_LIFT, 0, 0] }), k(0.74, { rot: Z, ease: 'in' })],
     action: [k(0, { pos: Z }), k(0.29, { pos: Z }), k(0.42, { pos: [M70_BACK, 0, 0], ease: 'out' }), k(0.48, { pos: [M70_BACK, 0, 0] }), k(0.6, { pos: Z, ease: 'in' })],
@@ -162,7 +162,7 @@ const m70Cycle = {
   hands: { R: [k(0, { at: 'rest' }), k(0.14, { at: 'bolt', pose: 'pinch' }), k(0.28, { at: 'bolt', off: M70_KNOB, ease: 'out' }), k(0.62, { at: 'bolt', off: M70_KNOB }), k(0.74, { at: 'bolt', ease: 'in' }), k(0.88, { at: 'rest', pose: 'trigger' })] },
 };
 const m70Open = {
-  gun: [k(0, { pos: Z, rot: Z }), k(0.3, half(M70_CYC, { ease: 'out' })), k(0.42, M70_CYC), k(0.75, M70_CYC), k(1, M70_PORT)],
+  gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.3, M70_CYC), k(0.75, M70_CYC), k(1, M70_PORT)],
   parts: {
     boltHandle: [k(0, { rot: Z }), k(0.12, { rot: Z }), k(0.42, { rot: [M70_LIFT, 0, 0], ease: 'out' }), k(1, { rot: [M70_LIFT, 0, 0] })],
     action: [k(0, { pos: Z }), k(0.44, { pos: Z }), k(0.75, { pos: [M70_BACK, 0, 0], ease: 'out' }), k(1, { pos: [M70_BACK, 0, 0] })],
