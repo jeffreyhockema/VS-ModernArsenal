@@ -33,8 +33,8 @@ namespace ModernArsenal.Debug.Client
         /// Joins the dedicated test server from a client that was started with --openWorld (a tiny singleplayer world). Why not --connect: a
         /// second client started with --connect does not start at all, it forwards the address through a machine-wide named pipe to the
         /// client that is already running (UriHandler "SingleInstanceVintageStoryWithUriScheme") and exits; that would also hijack the
-        /// user's own game. --openWorld has no such forwarding. The runner leaves the world the vanilla way (exitToMainMenu, handled by
-        /// GuiScreenRunningGame between frames) and asks the ScreenManager to connect once the main menu is back; the new game session
+        /// user's own game. --openWorld has no such forwarding. The runner leaves the world the vanilla way (DestroyGameSession, as the
+        /// escape menu does; the screen then returns to the main menu) and asks the ScreenManager to connect once it is back; the new game session
         /// loads this mod again with the same shot list, now on a multiplayer connection, and plays the "mp" script.
         /// </summary>
         private void MpHopOnce(string host)
@@ -43,10 +43,23 @@ namespace ModernArsenal.Debug.Client
             hopStarted = true;
             Log("hop: leaving the singleplayer world to join " + host);
             Vintagestory.Client.ScreenManager sm = Vintagestory.Client.ClientProgram.screenManager;
-            Game.exitToMainMenu = true;
             finished = true;   // this runner is done; its log must be released for the runner of the multiplayer session (same file)
             try { log?.Flush(); log?.Dispose(); log = null; } catch (Exception) { }
-            Game.exitReason = "mp test: joining " + host;
+            // v06-integration: leave exactly like the escape menu's "leave world" button (GuiDialogEscapeMenu.OnLeaveWorld). Setting
+            // exitToMainMenu directly made DestroyGameSession return early, so ClientMain.Dispose never ran: the patched assets, mod origins
+            // and hotkey handlers of the singleplayer session leaked into the next one (the doubled "ma-aim-*" animations of the seraph patch,
+            // the vanilla duplicate hotkey "selectionhandbook"). Real players always go through DestroyGameSession and were never affected.
+            Vintagestory.Client.NoObf.ClientMain game = Game;
+            Vintagestory.Client.ScreenManager.EnqueueMainThreadTask(() =>
+            {
+                try
+                {
+                    game.SendLeave(0);
+                    game.exitReason = "mp test: joining " + host;
+                    game.DestroyGameSession(false, EnumExitMode.SoftExit);
+                }
+                catch (Exception e) { capi.Logger.Warning("[ModernArsenal] AutoShot hop: leaving the world failed: {0}", e); }
+            });
             var screenField = typeof(Vintagestory.Client.ScreenManager).GetField("CurrentScreen", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             System.Threading.Tasks.Task.Run(async () =>
             {
@@ -420,8 +433,15 @@ namespace ModernArsenal.Debug.Client
                 menu.SendPacket(m);
             yield return 1.5;
             MpCheck("fuzz: still connected after the malformed packets", capi.World.Player?.Entity != null && capi.World.Player.Entity.Alive);
-            // the fuzz legitimately advanced the gun's server-side Seq (valid-looking packets are processed), so the honest client counter is re-synced the way FirearmClient does when it starts tracking a gun
-            try { var fld = typeof(FirearmClient).GetField("seqCounter", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); fld.SetValue(FirearmClient.Instance, Math.Max((int)fld.GetValue(FirearmClient.Instance), GunStackUtil.GetSeq(MpHeld()))); } catch (Exception e) { Log("seq resync failed: " + e.Message); }
+            // the fuzz legitimately advanced the gun's server-side Seq (valid-looking packets are processed). When its Seq = int.MaxValue packet
+            // was accepted as a shot, that gun is poisoned for good (the documented "huge Seq" gap: only a modified client can do it, to its own
+            // gun), and whether it is accepted depends on the token bucket timing. v06-integration: the check takes a fresh gun instead, so it
+            // tests what it means to test (the server still handles honest shots after the fuzz) and no longer depends on that timing.
+            MpChat("/mashot give m4a1 -1 - 0");
+            yield return 1.5;
+            foreach (object o in MpWaitUntil(() => MpHeld()?.Collectible is ModernArsenal.Firearms.MAItemFirearm && GunStackUtil.GetSeq(MpHeld()) < 1000, 10)) yield return o;
+            // same item in the same slot: FirearmClient keeps tracking it, so its counter is set to the fresh gun's Seq the way it does on equip
+            try { typeof(FirearmClient).GetField("seqCounter", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(FirearmClient.Instance, GunStackUtil.GetSeq(MpHeld())); } catch (Exception e) { Log("seq resync failed: " + e.Message); }
             // a normal shot still works
             MpAimUp();
             VmDebug.Rmb = true;
