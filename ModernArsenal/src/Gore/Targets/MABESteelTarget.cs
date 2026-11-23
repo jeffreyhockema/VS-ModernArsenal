@@ -183,7 +183,12 @@ namespace ModernArsenal.Gore.Targets
         private void ScheduleReset(float seconds)
         {
             if (resetCallback != 0) Api.Event.UnregisterCallback(resetCallback);
-            resetCallback = Api.Event.RegisterCallback(dt => { resetCallback = 0; Reset(); }, (int)(seconds * 1000f));
+            resetCallback = Api.Event.RegisterCallback(dt =>
+            {
+                resetCallback = 0;
+                try { Reset(); }
+                catch (System.Exception e) { SafeRun.Warn(Api?.Logger, "server.steeltarget-reset", "Steel target reset failed", e); }   // v06-reliability: a throwing callback is re-raised by the event manager
+            }, (int)(seconds * 1000f));
         }
 
         /// <summary>Stands the plate up again and repaints it (marks cleared on the clients). No-op on the client (the server answers).</summary>

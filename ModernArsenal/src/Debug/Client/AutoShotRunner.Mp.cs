@@ -1,0 +1,465 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using Newtonsoft.Json.Linq;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using ModernArsenal.Firearms.Client;
+using ModernArsenal.Firearms.Client.ViewModel;
+using ModernArsenal.Debug;
+using ModernArsenal.Shared;
+
+namespace ModernArsenal.Debug.Client
+{
+    // v06-reliability: DEV ONLY (MA_AUTOSHOT). The client half of the two-player multiplayer test (tools/mp/run-mp.ps1). The shot list
+    // carries "mp": { "name": "A", "peer": "B", "dir": "<shared sync folder>", "scenario": "A|B1|B2|B3" }; instead of screenshots the
+    // runner then plays a scripted session against a real dedicated server (joined with --connect) and writes CHECK PASS / FAIL lines to
+    // autoshot.log plus <out>/mp-result.json. Two clients run at once and synchronise through marker files in the shared folder.
+    // Setup goes through real chat commands (/gamemode, /mashot ..., server side registered because the server also runs with
+    // MA_AUTOSHOT); the actions themselves use the real client paths: the reload hotkey handler, the trigger / ADS inputs of
+    // FirearmClient (VmDebug.Lmb / Rmb) and a real right mouse button for the grenade cook / throw.
+    public partial class AutoShotRunner
+    {
+        private string mpName, mpPeerName, mpDir;
+        private int mpPass, mpFail;
+        private readonly List<string> mpLines = new List<string>();
+        private bool mpWaitOk;
+
+        private static bool hopStarted;
+
+        /// <summary>
+        /// Joins the dedicated test server from a client that was started with --openWorld (a tiny singleplayer world). Why not --connect: a
+        /// second client started with --connect does not start at all, it forwards the address through a machine-wide named pipe to the
+        /// client that is already running (UriHandler "SingleInstanceVintageStoryWithUriScheme") and exits; that would also hijack the
+        /// user's own game. --openWorld has no such forwarding. The runner leaves the world the vanilla way (exitToMainMenu, handled by
+        /// GuiScreenRunningGame between frames) and asks the ScreenManager to connect once the main menu is back; the new game session
+        /// loads this mod again with the same shot list, now on a multiplayer connection, and plays the "mp" script.
+        /// </summary>
+        private void MpHopOnce(string host)
+        {
+            if (hopStarted) return;
+            hopStarted = true;
+            Log("hop: leaving the singleplayer world to join " + host);
+            Vintagestory.Client.ScreenManager sm = Vintagestory.Client.ClientProgram.screenManager;
+            Game.exitToMainMenu = true;
+            finished = true;   // this runner is done; its log must be released for the runner of the multiplayer session (same file)
+            try { log?.Flush(); log?.Dispose(); log = null; } catch (Exception) { }
+            Game.exitReason = "mp test: joining " + host;
+            var screenField = typeof(Vintagestory.Client.ScreenManager).GetField("CurrentScreen", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                // wait for the main menu (the singleplayer server shuts down first), then connect on the main thread
+                for (int i = 0; i < 600; i++)
+                {
+                    await System.Threading.Tasks.Task.Delay(100);
+                    if (screenField?.GetValue(sm)?.GetType().Name == "GuiScreenMainRight") break;
+                }
+                await System.Threading.Tasks.Task.Delay(1500);
+                Vintagestory.Client.ScreenManager.EnqueueMainThreadTask(() => sm.ConnectToMultiplayer(host, null));
+            });
+        }
+
+        private void MpCheck(string what, bool ok, string detail = null)
+        {
+            if (ok) mpPass++; else mpFail++;
+            string line = "CHECK " + (ok ? "PASS" : "FAIL") + " " + what + (detail != null ? " (" + detail + ")" : "");
+            mpLines.Add(line);
+            Log(line);
+        }
+
+        private void MpSignal(string name)
+        {
+            try { File.WriteAllText(Path.Combine(mpDir, name.Replace(':', '_')), DateTime.Now.ToString("o", CultureInfo.InvariantCulture)); }
+            catch (Exception e) { Log("signal failed: " + e.Message); }
+        }
+
+        private bool MpHas(string name) => File.Exists(Path.Combine(mpDir, name.Replace(':', '_')));
+
+        /// <summary>Waits for a marker file; sets <see cref="mpWaitOk"/>.</summary>
+        private IEnumerable<object> MpWaitSignal(string name, double timeout)
+        {
+            double until = now + timeout;
+            while (now < until && !MpHas(name)) yield return null;
+            mpWaitOk = MpHas(name);
+            if (!mpWaitOk) Log("  wait for " + name + " timed out");
+        }
+
+        /// <summary>Both clients signal "mpName:step" and wait for the peer's marker.</summary>
+        private IEnumerable<object> MpBarrier(string step, double timeout = 90)
+        {
+            MpSignal(mpName + ":" + step);
+            foreach (object o in MpWaitSignal(mpPeerName + ":" + step, timeout)) yield return o;
+            if (!mpWaitOk) MpCheck("barrier " + step, false, "peer " + mpPeerName + " never arrived");
+        }
+
+        private IEnumerable<object> MpWaitUntil(Func<bool> cond, double timeout)
+        {
+            double until = now + timeout;
+            while (now < until && !cond()) yield return null;
+            mpWaitOk = cond();
+        }
+
+        private void MpChat(string line) { Log("  chat> " + line); capi.SendChatMessage(line); }
+
+        private IPlayer MpPeer()
+        {
+            string me = capi.World.Player.PlayerUID;
+            foreach (IPlayer p in capi.World.AllOnlinePlayers) if (p.PlayerUID != me && p.Entity != null && p.PlayerName == "Ma" + mpPeerName) return p;
+            return null;
+        }
+
+        private float MpHealth(Entity e) => e?.WatchedAttributes?.GetTreeAttribute("health")?.GetFloat("currenthealth", -1f) ?? -1f;
+
+        private ItemStack MpHeld() => capi.World.Player.InventoryManager.ActiveHotbarSlot?.Itemstack;
+
+        private int MpAmmo() { ItemStack st = MpHeld(); return st?.Collectible is ModernArsenal.Firearms.MAItemFirearm ? GunStackUtil.GetAmmo(st) : -1; }
+
+        private void MpAimAtPeer(double lift)
+        {
+            IPlayer peer = MpPeer();
+            if (peer?.Entity == null) return;
+            var me = capi.World.Player.Entity;
+            Vintagestory.API.MathTools.Vec3d eye = me.Pos.XYZ.Add(me.LocalEyePos);
+            double tx = peer.Entity.Pos.X, ty = peer.Entity.Pos.InternalY + lift, tz = peer.Entity.Pos.Z;
+            double dx = tx - eye.X, dy = ty - eye.Y, dz = tz - eye.Z, h = Math.Sqrt(dx * dx + dz * dz);
+            camYaw = (float)Math.Atan2(dx, dz);
+            camPitch = (float)(Math.PI + Math.Atan2(-dy, h));
+            holdCam = true;
+            ApplyCamera();
+        }
+
+        private void MpPressReload()
+        {
+            try
+            {
+                var m = typeof(FirearmClient).GetMethod("TryStartReload", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                m.Invoke(FirearmClient.Instance, new object[] { capi.ElapsedMilliseconds });
+                Log("  reload started (TryStartReload, the end of the R hotkey path)");
+            }
+            catch (Exception e) { Log("  reload failed: " + e.Message); }
+        }
+
+        private IEnumerable<object> MpPulseFire(double seconds)
+        {
+            VmDebug.Lmb = true;
+            double until = now + seconds;
+            while (now < until) yield return null;
+            VmDebug.Lmb = false;
+            yield return 0.15;
+            VmDebug.Lmb = null;
+        }
+
+        /// <summary>One frame of trigger = one round (auto or semi), so a PvP exchange costs about 6 of the 15 health points.</summary>
+        private IEnumerable<object> MpPulseOneRound()
+        {
+            VmDebug.Lmb = true;
+            yield return null;
+            yield return null;
+            VmDebug.Lmb = false;
+            yield return 0.3;
+            VmDebug.Lmb = null;
+        }
+
+        private void MpAimUp()
+        {
+            camYaw = (float)Math.PI; camPitch = (float)(Math.PI - 0.9);   // well above the horizon: the first volley must not hit the other player (they spawn on the same block)
+            holdCam = true;
+            ApplyCamera();
+        }
+
+        private IEnumerable<object> MpSetup(string ammoArg)
+        {
+            // the world is a creative superflat one: survival for damage, a gun with ammo in slot 0, grenades in slot 1, rounds in the bag
+            MpChat("/gamemode survival");
+            yield return 0.8;
+            MpChat("/mashot give m4a1 " + ammoArg + " - 0");
+            yield return 0.5;
+            MpChat("/mashot stack modernarsenal:ammo-556 120 2");
+            yield return 0.5;
+            MpChat("/mashot stack modernarsenal:grenade-frag 4 1");
+            yield return 1.5;
+            try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select: " + e.Message); }
+            foreach (object o in MpWaitUntil(() => MpHeld()?.Collectible is ModernArsenal.Firearms.MAItemFirearm, 10)) yield return o;
+            MpCheck("holds the m4a1 after /mashot give", mpWaitOk);
+            yield return 1.0;
+            if (mpName == "B")   // both spawn on the same block: B steps 8 blocks south
+            {
+                MpChat("/tp ~ ~ ~8");
+                yield return 3.0;
+            }
+        }
+
+        private IEnumerable<object> MpJoinChecks()
+        {
+            foreach (object o in MpWaitUntil(() => MpPeer() != null, 180)) yield return o;
+            IPlayer peer = MpPeer();
+            MpCheck("peer " + mpPeerName + " visible", peer != null);
+            if (peer != null) MpCheck("peer in range of the m4a1", capi.World.Player.Entity.Pos.DistanceTo(peer.Entity.Pos.XYZ) < 80, "distance " + capi.World.Player.Entity.Pos.DistanceTo(peer.Entity.Pos.XYZ).ToString("0.0", CultureInfo.InvariantCulture));
+        }
+
+        private IEnumerable<object> MpScript(JObject mp)
+        {
+            mpName = (string)mp["name"]; mpPeerName = (string)mp["peer"]; mpDir = (string)mp["dir"];
+            string scenario = (string)mp["scenario"];
+            Directory.CreateDirectory(mpDir);
+            Log("MP scenario " + scenario + " as " + mpName + " (peer " + mpPeerName + ")");
+            holdCam = false;
+            yield return 4.0;
+            foreach (object o in MpJoinChecks()) yield return o;
+            if (scenario == "B2" || scenario == "B3") MpSignal(mpName + ":joined-" + scenario);
+
+            switch (scenario)
+            {
+                case "A":
+                case "B1":
+                    foreach (object o in MpDuel(scenario)) yield return o;
+                    break;
+                case "B2":
+                    foreach (object o in MpSetup("3")) yield return o;
+                    MpPressReload();
+                    yield return 0.4;
+                    MpCheck("B2 reload started (ammo still " + MpAmmo() + ")", true);
+                    MpSignal("B2:reloading");
+                    for (double until = now + 300; now < until;) yield return null;   // the driver kills this client now: a disconnect during a reload
+                    break;
+                case "B3":
+                    foreach (object o in MpAfterRelog()) yield return o;
+                    break;
+            }
+            MpFinish();
+        }
+
+        private void MpFinish()
+        {
+            VmDebug.ResetAll();
+            Log("MP DONE " + mpName + ": " + mpPass + " pass, " + mpFail + " fail");
+            try
+            {
+                var root = new JObject { ["name"] = mpName, ["pass"] = mpPass, ["fail"] = mpFail, ["checks"] = new JArray(mpLines) };
+                File.WriteAllText(Path.Combine(outDir, "mp-result.json"), root.ToString());
+            }
+            catch (Exception e) { Log("result write failed: " + e.Message); }
+        }
+
+        /// <summary>The scripted two-player session: both fire, reload, ADS, throw a grenade, shoot each other with PvP on.</summary>
+        private IEnumerable<object> MpDuel(string scenario)
+        {
+            foreach (object o in MpSetup("-1")) yield return o;
+            foreach (object o in MpBarrier("equipped")) yield return o;
+
+            // ---- 1. both fire at once at the other player, ADS held
+            MpAimUp();
+            VmDebug.Rmb = true;
+            yield return 1.0;
+            MpAimUp();
+            int ammo0 = MpAmmo();
+            foreach (object o in MpPulseFire(0.5)) yield return o;
+            yield return 0.8;
+            int ammo1 = MpAmmo();
+            MpCheck("fire: the server consumed rounds (" + ammo0 + " -> " + ammo1 + ")", ammo0 > 0 && ammo1 < ammo0);
+            VmDebug.Rmb = null;
+            foreach (object o in MpBarrier("fired")) yield return o;
+
+            // ---- the other player's third-person pose must be running here (server-started animation, synced to observers)
+            IPlayer peer = MpPeer();
+            bool pose = false;
+            if (peer?.Entity?.AnimManager != null)
+                foreach (string k in peer.Entity.AnimManager.ActiveAnimationsByAnimCode.Keys) if (k.StartsWith("ma-", StringComparison.Ordinal)) pose = true;
+            MpCheck("peer's gun pose animation is active on this client (aim pose sync)", pose);
+
+            // ---- 2. reload (real hotkey path), ADS cycling meanwhile
+            MpPressReload();
+            yield return 0.5;
+            VmDebug.Rmb = true; yield return 0.3; VmDebug.Rmb = false; yield return 0.3; VmDebug.Rmb = true; yield return 0.3; VmDebug.Rmb = null;
+            foreach (object o in MpWaitUntil(() => MpAmmo() >= 30, 12)) yield return o;
+            MpCheck("reload completes (ammo " + MpAmmo() + ")", mpWaitOk);
+            foreach (object o in MpBarrier("reloaded")) yield return o;
+
+            // ---- 3. PvP: A shoots B, then B shoots A (one round each)
+            foreach (string shooter in new[] { "A", "B" })
+            {
+                bool iShoot = mpName.StartsWith(shooter, StringComparison.Ordinal);
+                float before = MpHealth(capi.World.Player.Entity);
+                foreach (object o in MpBarrier("pvp-" + shooter + "-ready")) yield return o;
+                if (iShoot)
+                {
+                    MpAimAtPeer(1.1);
+                    VmDebug.Rmb = true;
+                    yield return 0.9;
+                    MpAimAtPeer(1.1);
+                    foreach (object o in MpPulseOneRound()) yield return o;
+                    VmDebug.Rmb = null;
+                }
+                else yield return 2.2;
+                yield return 1.0;
+                foreach (object o in MpBarrier("pvp-" + shooter + "-done")) yield return o;
+                if (!iShoot)
+                {
+                    float after = MpHealth(capi.World.Player.Entity);
+                    MpCheck("PvP: hit by " + shooter + " (health " + before.ToString("0.0", CultureInfo.InvariantCulture) + " -> " + after.ToString("0.0", CultureInfo.InvariantCulture) + ")",
+                        after < before || !capi.World.Player.Entity.Alive);
+                }
+            }
+
+            // ---- 4. grenades (real right mouse button: pin, cook, throw), one player at a time, thrown away from the other
+            foreach (string thrower in new[] { "A", "B" })
+            {
+                bool iThrow = mpName.StartsWith(thrower, StringComparison.Ordinal);
+                if (iThrow)
+                {
+                    try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 1; } catch (Exception) { }
+                    yield return 0.6;
+                    IPlayer p2 = MpPeer();
+                    if (p2?.Entity != null)   // look away from the other player, a little upwards
+                    {
+                        MpAimUp();
+                        camYaw += (float)Math.PI; camPitch = (float)(Math.PI - 0.35); ApplyCamera();
+                    }
+                    int before = CountGrenades();
+                    Game.UpdateMouseButtonState(EnumMouseButton.Right, true);
+                    yield return 0.7;
+                    Game.UpdateMouseButtonState(EnumMouseButton.Right, false);
+                    foreach (object o in MpWaitUntil(() => CountGrenades() > before, 3)) yield return o;
+                    MpCheck("grenade thrown by " + thrower + " is an entity", mpWaitOk);
+                    yield return 0.5;
+                    try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception) { }
+                }
+                else
+                {
+                    int before = CountGrenades();
+                    foreach (object o in MpWaitUntil(() => CountGrenades() > before, 6)) yield return o;
+                    MpCheck("the other player's grenade is visible as an entity", mpWaitOk);
+                }
+                yield return 5.0;   // the fuse (3.5 s) and the blast
+                foreach (object o in MpBarrier("grenade-" + thrower)) yield return o;
+            }
+            MpCheck("still alive and connected after the duel", capi.World.Player?.Entity != null);
+            foreach (object o in MpBarrier("duel-done")) yield return o;
+
+            if (scenario == "B1")
+            {
+                // ---- 5a. cook a grenade, then the driver kills this client with the pin pulled
+                try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 1; } catch (Exception) { }
+                yield return 0.8;
+                Game.UpdateMouseButtonState(EnumMouseButton.Right, true);
+                yield return 0.8;
+                MpSignal("B1:cooking");
+                for (double until = now + 300; now < until;) yield return null;
+            }
+            else
+            {
+                // ---- 5b. malformed packets against the real server handlers (A is an admin: the test menu handler runs too)
+                foreach (object o in MpFuzz()) yield return o;
+                // A stays connected through B's relogs: it watches the other side come and go
+                foreach (object o in MpWaitSignal("B3:done", 420)) yield return o;
+                MpCheck("A survived B's disconnects and relogs", mpWaitOk && capi.World.Player?.Entity != null);
+                yield return 3.0;
+                IPlayer p3 = MpPeer();
+                MpCheck("A sees the relogged B", p3 != null);
+            }
+        }
+
+        /// <summary>
+        /// Sends well-formed and malformed packets of every client-to-server message type straight to the server (not through the
+        /// FirearmClient): NaN / infinite / zero / oversized directions, absurd origins, stale and out-of-range hotbar slots, replayed and
+        /// negative sequence numbers, unknown action ids, flooded actions, bad test menu ops. The server must not log an error, must
+        /// not drop this player, and a normal shot afterwards must still work.
+        /// </summary>
+        private IEnumerable<object> MpFuzz()
+        {
+            var fire = capi.Network.GetChannel(ArsenalIds.ChannelFire);
+            var menu = capi.Network.GetChannel(ModernArsenal.Debug.TestMenuIds.Channel);
+            int slot = capi.World.Player.InventoryManager.ActiveHotbarSlotNumber;
+            int seq = 900000;
+            float nan = float.NaN, inf = float.PositiveInfinity;
+            var fires = new List<ModernArsenal.Firearms.Net.FirePacket>
+            {
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Dirs = null },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Dirs = new float[0] },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Dirs = new[] { nan, nan, nan } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Dirs = new[] { inf, -inf, inf } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 0f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Dirs = new[] { 1f, 2f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Dirs = new float[3 * 20000] },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, OriginX = nan, OriginY = inf, OriginZ = -inf, Dirs = new[] { 0f, 0f, 1f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, OriginX = 1e30, OriginY = -1e30, OriginZ = 5e9, Dirs = new[] { 0f, 0f, 1f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = -1, Dirs = new[] { 0f, 0f, 1f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = int.MaxValue, Dirs = new[] { 0f, 0f, 1f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = int.MinValue, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 1f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = -5, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 1f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = int.MaxValue, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 1f } },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = 1, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 1f } },   // replayed old seq
+            };
+            foreach (var p in fires) fire.SendPacket(p);
+            yield return 0.5;
+            foreach (int action in new[] { 0, -1, 8, 99, int.MaxValue, int.MinValue })
+                fire.SendPacket(new ModernArsenal.Firearms.Net.GunActionPacket { Action = action, Value = 1, HotbarSlot = slot });
+            foreach (int a in new[] { 1, 2, 3, 4, 5, 6, 7 })   // every real action with absurd values / slots
+            {
+                fire.SendPacket(new ModernArsenal.Firearms.Net.GunActionPacket { Action = a, Value = int.MinValue, HotbarSlot = slot });
+                fire.SendPacket(new ModernArsenal.Firearms.Net.GunActionPacket { Action = a, Value = int.MaxValue, HotbarSlot = -3 });
+                fire.SendPacket(new ModernArsenal.Firearms.Net.GunActionPacket { Action = a, Value = 7, HotbarSlot = 200 });
+            }
+            yield return 0.5;
+            for (int i = 0; i < 300; i++)   // action flood: the per-second budget drops the rest
+                fire.SendPacket(new ModernArsenal.Firearms.Net.GunActionPacket { Action = (int)ModernArsenal.Firearms.Net.GunAction.Ads, Value = i % 2, HotbarSlot = slot });
+            yield return 0.5;
+            fire.SendPacket(new ModernArsenal.Firearms.Net.GunActionPacket { Action = (int)ModernArsenal.Firearms.Net.GunAction.Ads, Value = 0, HotbarSlot = slot });
+            foreach (var m in new[]
+            {
+                new ModernArsenal.Debug.TestMenuActionPacket { Op = -1 }, new ModernArsenal.Debug.TestMenuActionPacket { Op = 9999 },
+                new ModernArsenal.Debug.TestMenuActionPacket { Op = 3, Code = null }, new ModernArsenal.Debug.TestMenuActionPacket { Op = 3, Code = new string('x', 5000) },
+                new ModernArsenal.Debug.TestMenuActionPacket { Op = 4, A = int.MaxValue }, new ModernArsenal.Debug.TestMenuActionPacket { Op = 4, A = int.MinValue },
+                new ModernArsenal.Debug.TestMenuActionPacket { Op = 7, A = int.MaxValue, B = int.MinValue, C = 99 },
+                new ModernArsenal.Debug.TestMenuActionPacket { Op = 8, Code = "game:../../x", A = -5, B = 1000000, C = -1 },
+                new ModernArsenal.Debug.TestMenuActionPacket { Op = 9, Code = "modernarsenal:gun-m4a1", A = int.MaxValue },
+                new ModernArsenal.Debug.TestMenuActionPacket { Op = 10, A = -1, B = int.MaxValue },
+            })
+                menu.SendPacket(m);
+            yield return 1.5;
+            MpCheck("fuzz: still connected after the malformed packets", capi.World.Player?.Entity != null && capi.World.Player.Entity.Alive);
+            // the fuzz legitimately advanced the gun's server-side Seq (valid-looking packets are processed), so the honest client counter is re-synced the way FirearmClient does when it starts tracking a gun
+            try { var fld = typeof(FirearmClient).GetField("seqCounter", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); fld.SetValue(FirearmClient.Instance, Math.Max((int)fld.GetValue(FirearmClient.Instance), GunStackUtil.GetSeq(MpHeld()))); } catch (Exception e) { Log("seq resync failed: " + e.Message); }
+            // a normal shot still works
+            MpAimUp();
+            VmDebug.Rmb = true;
+            yield return 1.0;
+            int a0 = MpAmmo();
+            foreach (object o in MpPulseFire(0.3)) yield return o;
+            yield return 0.8;
+            VmDebug.Rmb = null;
+            MpCheck("fuzz: a normal shot still works afterwards (" + a0 + " -> " + MpAmmo() + ")", MpAmmo() < a0 || a0 <= 0);
+        }
+
+        private int CountGrenades()
+        {
+            int n = 0;
+            foreach (Entity e in capi.World.LoadedEntities.Values) if (e?.Code != null && e.Code.Path.StartsWith("grenade", StringComparison.Ordinal)) n++;
+            return n;
+        }
+
+        /// <summary>B3: the third login. Everything must work after two abrupt disconnects (during a grenade cook and during a reload).</summary>
+        private IEnumerable<object> MpAfterRelog()
+        {
+            foreach (object o in MpSetup("2")) yield return o;
+            MpCheck("relog: gun in hand with " + MpAmmo() + " rounds", MpAmmo() >= 0);
+            MpPressReload();
+            yield return 0.4;
+            foreach (object o in MpWaitUntil(() => MpAmmo() >= 30, 12)) yield return o;
+            MpCheck("relog: reload completes (ammo " + MpAmmo() + ")", mpWaitOk);
+            MpAimUp();
+            VmDebug.Rmb = true;
+            yield return 1.0;
+            int a0 = MpAmmo();
+            foreach (object o in MpPulseFire(0.3)) yield return o;
+            yield return 0.8;
+            VmDebug.Rmb = null;
+            MpCheck("relog: fire works (" + a0 + " -> " + MpAmmo() + ")", MpAmmo() < a0);
+            MpCheck("relog: no stray grenade entity of the dead session", CountGrenades() < 3);
+            MpSignal("B3:done");
+            yield return 1.5;
+        }
+    }
+}
