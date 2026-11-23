@@ -1,0 +1,595 @@
+// Model generator v06g: the eight guns of the v0.6 "1915+" pack (1922-1948), same style, scale and pipeline as gen-b.js.
+//   marlin39a win21 sw27 model70 marlin336 thompson garand bar
+// Writes shapes/item/gun/<id>.json, textures/item/gun/<id>/detail.png, config/mountpoints/<id>.json (the 6 mount-point keys only,
+// other keys preserved) and tools/modelgen/v06g-parts.json (moving parts, pivots, sight points: input for the phase-2 viewmodel rows).
+// Run: node tools/texgen/gen-v06g.js (palette tiles) then node tools/modelgen/gen-v06g.js [id ...]
+//
+// Conventions (identical to gen-a / gen-b): 32 u = 1 m (U = 0.032 u/mm, 1 in = 0.8128 u); +X = muzzle, X = 0 at the butt; +Y up;
+// Z centred on 8, +Z = the gun's RIGHT side (ejection ports, bolt handles). Real dimensions are cited per gun below and in
+// docs/reports/v06g-models.md.
+// Reuses lib.js (Gun cuboid builder, painter, PNG io, generic z-fight resolver) through a subclass; the material swatch system and
+// the "game art" grime pass are the same rules as gen-b.js (re-implemented here because gen-b.js runs on require).
+// Moving parts: every part is a group of elements sharing a name prefix (the view model selects parts by element name / prefix*,
+// see ViewModelMeshes.cs). Every UNROTATED element of a part carries rotationOrigin = the part's real pivot (no rotation), so the
+// pivot travels with the shape; rotated elements keep their own static rotation origin. The pivots are also listed in
+// v06g-parts.json for guns.<id>.pivots.
+'use strict';
+const fs = require('fs'), path = require('path');
+const { Gun, C, decodePng, encodePng, resolveZFight } = require('./lib');
+const TEXV = require('../texgen/gen-v06g');
+const ROOT = path.resolve(__dirname, '..', '..');
+const AS = path.join(ROOT, 'ModernArsenal/assets/modernarsenal');
+const SH = path.join(AS, 'shapes/item/gun'), MP = path.join(AS, 'config/mountpoints'), MATDIR = path.join(AS, 'textures/item/gun/mat');
+const r3 = v => Math.round(v * 1000) / 1000;
+const IN = 0.8128; // u per inch
+
+// ---------------- materials (lib keys + the three v06g tiles + existing tiles lib does not map)
+const MATN = { gm: 'gunmetal', blued: 'blued-steel', steel: 'steel-worn', park: 'parkerized', poly: 'polymer-black', wood: 'wood-walnut', woodl: 'wood-light',
+  brass: 'brass', rubber: 'rubber-grip', glass: 'glass-lens', knurl: 'knurled', black: 'black-paint', chrome: 'chrome',
+  case: 'case-hardened', parkd: 'parkerized-dark', check: 'wood-checkered', copper: 'copper', lead: 'lead', shellred: 'shell-red' };
+const avgC = {};
+function avg(key) {
+  if (avgC[key]) return avgC[key]; let a = [90, 90, 90];
+  const fn = { case: TEXV.caseCol, parkd: TEXV.parkDark, check: TEXV.checkered }[key];   // v06g tiles: same functions as the PNGs (no file-order dependency)
+  if (fn) { let r = 0, g = 0, b = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = fn(x, y); r += c[0]; g += c[1]; b += c[2]; } return avgC[key] = [r / 4096, g / 4096, b / 4096]; }
+  try { const P = decodePng(fs.readFileSync(path.join(MATDIR, MATN[key] + '.png'))); let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < P.data.length; i += 4) if (P.data[i + 3] > 40) { r += P.data[i]; g += P.data[i + 1]; b += P.data[i + 2]; n++; } if (n) a = [r / n, g / n, b / n]; } catch (e) { }
+  return avgC[key] = a;
+}
+const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; h ^= h >>> 16; return ((h >>> 0) % 10007) / 10007; };
+const POLY = new Set(['brass', 'chrome', 'copper', 'lead', 'shellred', 'poly']);
+const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black']);
+// Same swatch rules as gen-b.js (fine stipple / brushed streaks / long grain), plus case colours and checkering from gen-v06g texgen.
+function matPix(key, x, y) {
+  const a = avg(key); let d = 0;
+  if (key === 'case') return TEXV.caseCol(x * 4, y * 4);   // ~1-2 u colour patches
+  if (key === 'check') return TEXV.checkered(x, y);
+  if (POLY.has(key)) d = (hash(x, y, 1) - 0.5) * 9;
+  else if (METAL.has(key)) { const st = (hash(0, y, 2) - 0.5) * (key === 'steel' ? 9 : 6); d = st + (hash(x, y, 3) - 0.5) * 3; }
+  else if (key === 'wood' || key === 'woodl') { const row = (hash(0, y, 4) - 0.5) * 8, lowf = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 3 + Math.sin(x * Math.PI * 2 / 40) * 4; d = row + lowf + (hash(x, y, 6) - 0.5) * 3; if (hash(Math.floor(x / 20), y, 7) < 0.03) d -= 16; }
+  else if (key === 'rubber') d = hash(x, y, 8) < 0.14 ? 10 : (hash(x, y, 9) < 0.3 ? -4 : 0);
+  else if (key === 'knurl') { d = ((x + y) & 1) ? 5 : -5; d += (hash(x, y, 10) - 0.5) * 3; }
+  else d = (hash(x, y, 11) - 0.5) * 6;
+  return [a[0] + d, a[1] + d, a[2] + d];
+}
+const PORT = [30, 31, 34, 255], BOLT = [105, 108, 114, 255], DKW = [28, 14, 6, 150];
+
+class G6 extends Gun {
+  constructor(id) { super(id); this.AT = 128; this.atlas = Buffer.alloc(this.AT * this.R * this.AT * this.R * 4); this.parts = {}; this.cur = null; this.meta = {}; }
+  base(name, tex, x, y, z, rot) {
+    const e = super.base(name, tex, x, y, z, rot);
+    if (this.cur) { this.cur.elements.push(name); if (!e.rotationOrigin) e.rotationOrigin = this.cur.pivot.slice(); }
+    return e;
+  }
+  /** start a moving part: pivot [x, y, zRel] in shape units (zRel from the centre line), motion = note for the animator */
+  part(name, pivot, motion) { this.cur = this.parts[name] = { pivot: [r3(pivot[0]), r3(pivot[1]), r3(8 + (pivot[2] || 0))], motion, elements: [] }; return this; }
+  end() { this.cur = null; return this; }
+  /** exact (unsnapped) cuboid: round parts, cartridges and thin parts that the 0.25 u grid would distort */
+  x(name, tex, x, y, z, rot) {
+    const e = this.base(name, tex, x, y, z, rot), zz = typeof z === 'number' ? [-z, z] : z;
+    e.from = [x[0], y[0], 8 + zz[0]].map(r3); e.to = [x[1], y[1], 8 + zz[1]].map(r3); fixUv(e); return this;
+  }
+  /** exact octagon (two crossed cuboids) along X */
+  ro(name, tex, x, cy, rad, cz = 0) {
+    const k = Math.max(0.1, rad * 0.42);
+    this.x(name, tex, x, [cy - rad, cy + rad], [cz - k, cz + k]);
+    this.x(name + '_b', tex, [x[0] + 0.02, x[1] - 0.02], [cy - k, cy + k], [cz - rad, cz + rad]);
+    return this;
+  }
+  /** painted cuboid resized to exact bounds after painting */
+  dx(name, tex, x, y, z, ops, opts) { this.d(name, tex, x, y, z, ops, opts); const e = this.el[this.el.length - 1], zz = typeof z === 'number' ? [-z, z] : z; e.from = [x[0], y[0], 8 + zz[0]].map(r3); e.to = [x[1], y[1], 8 + zz[1]].map(r3); fixUv(e); return this; }
+  // gen-b "game art" finishing on big painted parts: bottom grime, top-edge wear highlight, light top-face wear
+  d(name, tex, x, y, z, ops, opts = {}) {
+    const extra = [];
+    if (!opts.nograime && x[1] - x[0] >= 1.5 && y[1] - y[0] >= 0.75) {
+      extra.push(['sh', 'sn', [x[0], x[1]], [y[0], y[0] + 0.35], -16]); extra.push(['sh', 'sn', [x[0], x[1]], [y[1] - 0.25, y[1]], 12]);
+      extra.push(['noise', 'up', Math.floor(x[0] * 13 + y[0] * 7 + 1), 0.05, 6]);
+      const zz = typeof z === 'number' ? [-z, z] : z;
+      if (zz[1] - zz[0] >= 0.9) { extra.push(['sh', 'up', [x[0], x[1]], [zz[0], zz[1]], 6]); extra.push(['sh', 'up', [x[0], x[1]], [zz[0], zz[0] + 0.25], 14]); extra.push(['sh', 'up', [x[0], x[1]], [zz[1] - 0.25, zz[1]], 14]); extra.push(['sh', 'sn', [x[0], x[1]], [y[1] - 0.5, y[1] - 0.25], 7]); }
+    }
+    return super.d(name, tex, x, y, z, [...ops, ...extra], opts);
+  }
+  canvas(pos, pw, ph, tex, flat) {
+    const cv = super.canvas(pos, pw, ph, tex, true), A = this.atlas, AT = this.AT * this.R;
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const o = ((pos.y + y) * AT + pos.x + x) * 4, c = matPix(tex, pos.x + x, pos.y + y); A[o] = cl(c[0]); A[o + 1] = cl(c[1]); A[o + 2] = cl(c[2]); A[o + 3] = 255; }
+    return cv;
+  }
+  save(mp, meta) {
+    // z-fight: lib's generic resolver (rotationZ aware); rotationX parts (bolt handles) are kept clear by construction and checked by zfight.js
+    const fixes = resolveZFight(this.el.filter(e => !e.rotationX && !e.rotationY));
+    swatches(this);
+    const textures = {}; for (const k of this.used) textures[k] = 'modernarsenal:item/gun/mat/' + MATN[k];
+    textures.detail = 'modernarsenal:item/gun/' + this.id + '/detail';
+    const shape = { textureWidth: 32, textureHeight: 32, textureSizes: { detail: [this.AT, this.AT] }, textures, elements: this.el };
+    const d = path.join(AS, 'textures/item/gun', this.id); fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, 'detail.png'), encodePng(this.AT * this.R, this.AT * this.R, this.atlas));
+    fs.mkdirSync(SH, { recursive: true }); fs.writeFileSync(path.join(SH, this.id + '.json'), JSON.stringify(shape, null, 1));
+    let live = {}; try { live = JSON.parse(fs.readFileSync(path.join(MP, this.id + '.json'))); } catch (e) { }
+    const mpr = {}; for (const [k, v] of Object.entries(mp)) mpr[k] = v.map(r3);
+    fs.mkdirSync(MP, { recursive: true }); fs.writeFileSync(path.join(MP, this.id + '.json'), JSON.stringify(Object.assign({}, live, mpr), null, 1) + '\n');
+    const L = Math.max(...this.el.map(e => e.to[0]));
+    console.log(this.id.padEnd(10), 'elements', this.el.length, 'length', L, '(' + Math.round(L / 0.032) + ' mm)', 'z-fight fixes', fixes, 'atlas rows to y', this.sy + this.rowH);
+    MANIFEST[this.id] = Object.assign({ length: L, mountpoints: mpr, parts: this.parts }, meta);
+  }
+}
+const cl = v => Math.max(0, Math.min(255, v));
+function fixUv(e) {
+  const dx = e.to[0] - e.from[0], dy = e.to[1] - e.from[1], dz = e.to[2] - e.from[2], c = v => Math.min(32, Math.max(0.5, Math.round(v * 100) / 100));
+  const S = { north: [dx, dy], south: [dx, dy], east: [dz, dy], west: [dz, dy], up: [dx, dz], down: [dx, dz] };
+  for (const [fn, f] of Object.entries(e.faces)) if (f.texture !== '#detail') f.uv = [0, 0, c(S[fn][0]), c(S[fn][1])];
+}
+// gen-b swatch pass: every non-painted face samples a clean procedural tile of its material in the per-gun atlas
+function swatches(g) {
+  const tiles = {}, T = 24, R = g.R, AT = g.AT * R;
+  const get = key => {
+    if (tiles[key]) return tiles[key]; const pos = g.alloc(T, T); tiles[key] = pos;
+    for (let y = 0; y < T * R; y++) for (let x = 0; x < T * R; x++) { const o = ((pos.y * R + y) * AT + pos.x * R + x) * 4, c = matPix(key, x, y); g.atlas[o] = cl(c[0]); g.atlas[o + 1] = cl(c[1]); g.atlas[o + 2] = cl(c[2]); g.atlas[o + 3] = 255; }
+    return pos;
+  };
+  for (const e of g.el) for (const fn of Object.keys(e.faces)) {
+    const f = e.faces[fn]; if (!f || !f.texture) continue; const key = f.texture.replace(/^#/, '');
+    if (key === 'detail' || !MATN[key]) continue;
+    const pos = get(key), w = Math.min(T, f.uv[2] - f.uv[0]), h = Math.min(T, f.uv[3] - f.uv[1]);
+    f.texture = '#detail'; f.uv = [pos.x, pos.y, pos.x + w, pos.y + h];
+  }
+  g.usedDetail = true;
+}
+const MANIFEST = {};
+const mk = B => ({ B, Y: (a, b) => [B + a, B + b], y: v => B + v });
+const GR = s => [['grain', 'sn', s, 14, 8, -20], ['grain', 'sn', s + 3, 8, 6, 12]]; // wood figure on the side faces
+/** cartridge along X: case [x0, x0+caseL] + bullet/tip [.., +tipL]; exact, centred at (yc, zc), half size r */
+function cart(g, name, x0, caseL, tipL, yc, zc, r, tip = 'copper', body = 'brass') {
+  g.x(name, body, [x0, x0 + caseL], [yc - r, yc + r], [zc - r, zc + r]);
+  g.x(name + '_tip', tip, [x0 + caseL, x0 + caseL + tipL], [yc - r * 0.75, yc + r * 0.75], [zc - r * 0.75, zc + r * 0.75]);
+}
+/** Marlin lever loop (lever + trigger guard in one piece), z +-0.2. q: pin x/y(rel), loop front/rear x, loop bottom y(rel), tail start x, bar y(rel) */
+function marlinLever(g, { y }, q) {
+  g.part('lever', [q.px, y(q.py), 0], 'rotates about the lever pin (Z axis): the loop swings DOWN and forward ~50 deg, then back');
+  g.x('lever_hub', 'blued', [q.px - 0.3, q.px + 0.3], [y(q.py) - 0.28, y(q.py) + 0.22], 0.22);
+  g.x('lever_bar', 'blued', [q.front, q.px], [y(q.bar) - 0.22, y(q.bar)], 0.2);
+  g.x('lever_front', 'blued', [q.front, q.front + 0.26], [y(q.bot) + 0.22, y(q.bar) - 0.1], 0.2);
+  g.x('lever_bottom', 'blued', [q.rear, q.front + 0.26], [y(q.bot), y(q.bot) + 0.24], 0.2);
+  g.x('lever_rear', 'blued', [q.rear, q.rear + 0.26], [y(q.bot) + 0.1, y(q.tailY)], 0.2);
+  g.x('lever_tail', 'blued', [q.tail, q.rear + 0.26], [y(q.tailY) - 0.22, y(q.tailY)], 0.2);
+  g.end();
+}
+/** Buttstock from its real profile (y values relative to the bore): heel = top of the butt, comb = top at the wrist (x1), toe = bottom
+ *  of the butt, belly = bottom at the grip (xb). Comb and belly are rotated slabs (smooth lines, like gen-b); the belly slab is made
+ *  thick enough to overlap the comb slab everywhere behind the wrist, so the stock has no see-through gap. ct = comb slab thickness. */
+function stock(g, { y }, o) {
+  const D = 180 / Math.PI, w = o.w || 0.75, ct = o.ct || 1.5, s = o.seed || 3;
+  const a1 = Math.atan((o.comb - o.heel) / (o.x1 - 0.25)), a2 = Math.atan((o.belly - o.toe) / (o.xb - 0.25)), xs = 2.25;
+  const yc = o.comb - ct - (o.x1 - xs) * Math.tan(a1), bt = Math.max(1.0, yc + 0.25 - o.belly + (o.xb - xs) * Math.tan(a2));
+  g.b(o.padName || 'butt_plate', o.pad || 'steel', [0, 0.25], [y(o.toe), y(o.heel)], w);
+  g.d('stock_butt', o.wood || 'wood', [0.25, 2.25], [y(o.toe), y(o.heel)], w, GR(s));
+  g.d('stock_comb', o.wood || 'wood', [0.25, o.x1], [y(o.comb - ct), y(o.comb)], w, GR(s + 2), { rot: ['z', r3(a1 * D), [o.x1, y(o.comb), 8]] });
+  g.d('stock_belly', o.wood || 'wood', [0.25, o.xb], [y(o.belly), y(o.belly + bt)], w, GR(s + 4), { rot: ['z', r3(a2 * D), [o.xb, y(o.belly), 8]] });
+  if (o.swivel) g.x('swivel_rear', 'steel', [o.swivel, o.swivel + 0.35], [y(o.belly) - 0.38, y(o.belly) + 0.05], 0.1, ['z', r3(a2 * D), [o.xb, y(o.belly), 8]]);
+}
+const ONLY = process.argv.slice(2);
+const want = id => !ONLY.length || ONLY.includes(id);
+
+// =====================================================================================================================================
+// Marlin 39A (1938; Model 39 from 1922), .22 LR. OAL 40 in = 1016 mm = 32.5 u, barrel 24 in = 610 mm = 19.5 u (Wikipedia
+// "Marlin Model 39A" infobox), LOP ~13.6 in = 11.1 u, receiver ~7 in incl. tang, full-length tube under the barrel (19 LR),
+// loaded through the front: the inner tube is pulled out at the muzzle end and rounds drop into the loading port in the outer tube.
+// Solid top, side ejection on the right, semi-pistol-grip walnut stock, curved finger lever.
+if (want('marlin39a')) (() => {
+  const Q = mk(5.0), { B, Y, y } = Q; const g = new G6('marlin39a');
+  stock(g, Q, { pad: 'black', heel: -1.25, x1: 8.5, comb: -0.5, toe: -5.25, xb: 7.6, belly: -3.25, ct: 1.5, seed: 3 });   // drop 1.5 / 2.5 in
+  g.d('stock_wrist', 'wood', [7.6, 10.0], Y(-1.75, -0.5), 0.5, GR(11));
+  g.b('stock_grip', 'wood', [7.6, 9.4], Y(-3.25, -1.75), 0.5, ['z', -14, [8.5, y(-1.75), 8]]);                  // semi pistol grip
+  g.b('upper_tang', 'blued', [8.5, 10.0], Y(-0.5, -0.25), 0.25);
+  // receiver: solid top, ejection port cut into the right wall (the bolt shows through it and slides back out of the receiver)
+  g.d('receiver', 'blued', [10.0, 15.0], Y(-1.15, 0.4), [-0.5, 0.25], [['r', 'south', [11.25, 13.75], Y(-0.5, 0.25), PORT], ['r', 'north', [10.4, 10.7], Y(-0.35, -0.05), C.lt],
+    ['r', 'up', [10.0, 15.0], [-0.06, 0.06], C.seam], ['r', 'north', [13.0, 13.3], Y(-0.95, -0.65), C.lt], ['r', 'north', [10.0, 15.0], Y(-1.15, -1.05), C.seam]]);
+  g.b('receiver_r_rear', 'blued', [10.0, 11.25], Y(-1.15, 0.4), [0.25, 0.5]);
+  g.d('receiver_r_front', 'blued', [13.75, 15.0], Y(-1.15, 0.4), [0.25, 0.5], [['r', 'south', [14.2, 14.5], Y(-0.85, -0.55), C.lt]]);   // takedown screw
+  g.b('receiver_r_low', 'blued', [11.25, 13.75], Y(-1.15, -0.5), [0.25, 0.5]);
+  g.b('receiver_r_top', 'blued', [11.25, 13.75], Y(0.25, 0.4), [0.25, 0.5]);
+  g.b('hammer', 'blued', [9.6, 10.1], Y(-0.25, 0.5), 0.12);
+  g.b('hammer_spur', 'blued', [9.25, 9.85], Y(0.4, 0.7), 0.15);
+  g.b('trigger', 'brass', [11.15, 11.4], Y(-1.9, -1.15), 0.12);   // Golden 39A: gold-plated trigger
+  g.part('bolt', [12.1, B, 0], 'slides straight back 1.6 u (rear end comes out of the receiver over the tang) when the lever opens');
+  g.dx('bolt', 'steel', [10.5, 13.73], Y(-0.48, 0.23), [-0.2, 0.45], [['r', 'south', [10.5, 13.73], Y(-0.15, -0.05), C.seam], ['r', 'south', [13.3, 13.73], Y(0.0, 0.2), C.dk]], { nograime: true });
+  g.end();
+  marlinLever(g, Q, { px: 14.05, py: -1.0, front: 11.75, rear: 9.5, bot: -2.6, bar: -1.1, tail: 8.1, tailY: -1.75 });
+  // barrel (round, 0.62 in at the muzzle) and full-length magazine tube
+  g.ro('barrel', 'blued', [15.0, 32.5], B, 0.3);
+  g.ro('mag_tube', 'blued', [15.0, 31.95], y(-0.6), 0.24);
+  g.dx('mag_tube_port', 'blued', [30.6, 31.8], [y(-0.6) - 0.1, y(-0.6) + 0.1], [0.08, 0.27], [['r', 'south', [30.6, 31.8], [y(-0.7), y(-0.5)], PORT]], { nograime: true }); // loading port slot
+  g.ro('mag_plunger', 'brass', [31.95, 32.45], y(-0.6), 0.2);    // inner-tube knob (pulled out to load)
+  g.d('forend', 'wood', [15.0, 22.25], Y(-1.15, 0.0), 0.5, [...GR(21), ['r', 'sn', [15.0, 22.25], Y(-1.15, -1.05), C.seam]]);
+  g.b('forend_cap', 'steel', [22.25, 22.5], Y(-1.15, 0.0), 0.5);
+  g.x('barrel_band', 'blued', [30.1, 30.5], [y(-0.9), y(0.36)], 0.36);
+  g.b('rear_sight', 'blued', [21.25, 21.75], Y(0.25, 0.75), 0.25);
+  g.x('rear_sight_notch', 'black', [21.3, 21.7], [y(0.58), y(0.76)], 0.07);
+  g.x('front_sight_ramp', 'blued', [31.3, 32.2], [y(0.25), y(0.45)], 0.14);
+  g.x('front_sight_hood', 'blued', [31.55, 32.15], [y(0.4), y(0.82)], 0.22);
+  g.x('front_sight_bead', 'brass', [31.8, 31.95], [y(0.45), y(0.66)], 0.05);
+  // hidden helper: one .22 LR (25 mm = 0.8 u) inside the front of the tube, for the loading animation
+  g.part('round_load', [31.6, y(-0.6), 0], 'hidden at rest inside the tube front; the loading clip shows it at the loading port and drops it in');
+  cart(g, 'round_load', 31.1, 0.5, 0.3, y(-0.6), 0, 0.1, 'lead');
+  g.end();
+  g.save({ muzzle: [32.5, B, 8], eject: [12.5, y(-0.1), 8.6], optic: [12.5, y(0.4), 8], muzzleAttach: [32.5, B, 8], underbarrel: [19, y(-1.15), 8], magazine: [31.6, y(-0.6), 8] },
+    { sight: [21.5, y(0.68), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'tube magazine: "magazine" mount point = loading port at the tube front' });
+})();
+
+// =====================================================================================================================================
+// Marlin 336 (1948), .30-30 Win, 336C carbine: OAL 38.5 in = 978 mm = 31.3 u, barrel 20 in = 508 mm = 16.25 u (Wikipedia "Marlin Model
+// 336" infobox: 38.5-42.5 in, 20-24 in barrels), 6-round full-length tube, loading gate on the right of the receiver, side ejection,
+// round bolt, pistol-grip walnut stock. Receiver ~7.5 in incl. tang; .30-30 cartridge 2.55 in = 65 mm = 2.07 u.
+if (want('marlin336')) (() => {
+  const Q = mk(5.0), { B, Y, y } = Q; const g = new G6('marlin336');
+  stock(g, Q, { pad: 'rubber', padName: 'butt_pad', heel: -1.25, x1: 8.0, comb: -0.5, toe: -5.25, xb: 7.2, belly: -3.5, ct: 1.5, seed: 4, swivel: 3.0 });
+  g.d('stock_wrist', 'wood', [7.2, 9.4], Y(-2.0, -0.5), 0.5, GR(12));
+  g.b('stock_grip', 'wood', [7.0, 9.0], Y(-3.5, -2.0), 0.5, ['z', -16, [8.0, y(-2.0), 8]]);
+  g.b('grip_cap', 'black', [7.0, 9.0], Y(-3.75, -3.5), 0.5, ['z', -16, [8.0, y(-2.0), 8]]);
+  g.b('upper_tang', 'blued', [7.9, 9.4], Y(-0.5, -0.25), 0.25);
+  g.d('receiver', 'blued', [9.4, 15.6], Y(-1.4, 0.5), [-0.5, 0.25], [['r', 'south', [11.4, 14.4], Y(-0.5, 0.25), PORT], ['r', 'north', [9.4, 15.6], Y(-1.4, -1.3), C.seam],
+    ['r', 'north', [12.3, 12.6], Y(-0.9, -0.6), C.lt], ['r', 'north', [14.7, 15.0], Y(-0.3, 0.0), C.lt], ['r', 'up', [9.4, 15.6], [-0.06, 0.06], C.seam]]);
+  g.b('receiver_r_rear', 'blued', [9.4, 11.4], Y(-1.4, 0.5), [0.25, 0.5]);
+  g.b('receiver_r_front', 'blued', [14.4, 15.6], Y(-1.4, 0.5), [0.25, 0.5]);
+  g.b('receiver_r_low', 'blued', [11.4, 14.4], Y(-1.4, -0.5), [0.25, 0.5]);
+  g.b('receiver_r_top', 'blued', [11.4, 14.4], Y(0.25, 0.5), [0.25, 0.5]);
+  // loading gate: spring cover on the right, lower front of the receiver (rounds are pushed in nose first through it)
+  g.dx('loading_gate', 'blued', [13.0, 14.9], [y(-1.12), y(-0.62)], [0.5, 0.56], [['r', 'south', [13.0, 14.9], [y(-1.12), y(-1.02)], C.seam], ['r', 'south', [13.2, 13.5], [y(-0.97), y(-0.77)], C.dk]], { nograime: true });
+  g.x('hammer', 'blued', [8.95, 9.45], [y(-0.3), y(0.62)], 0.13);
+  g.x('hammer_spur', 'blued', [8.55, 9.2], [y(0.52), y(0.82)], 0.16);
+  g.b('trigger', 'steel', [11.3, 11.55], Y(-2.1, -1.4), 0.12);
+  g.part('bolt', [12.9, B, 0], 'slides straight back 2.9 u (the .30-30 is 2.07 u long), the rear comes out over the tang');
+  g.ro('bolt', 'steel', [10.0, 14.38], y(-0.12), 0.34);            // round bolt, visible in the port
+  g.end();
+  marlinLever(g, Q, { px: 14.4, py: -1.25, front: 12.0, rear: 9.6, bot: -2.85, bar: -1.35, tail: 7.9, tailY: -2.0 });
+  g.ro('barrel', 'blued', [15.6, 31.3], B, 0.31);
+  g.ro('mag_tube', 'blued', [15.6, 30.6], y(-0.63), 0.27);
+  g.ro('mag_cap', 'steel', [30.6, 30.95], y(-0.63), 0.25);
+  g.d('forend', 'wood', [15.6, 23.0], Y(-1.4, 0.0), 0.5, [...GR(22), ['r', 'sn', [15.6, 23.0], Y(-1.4, -1.3), C.seam]]);
+  g.b('forend_cap', 'steel', [23.0, 23.25], Y(-1.4, 0.0), 0.5);
+  g.x('barrel_band', 'blued', [29.9, 30.3], [y(-0.95), y(0.38)], 0.38);
+  g.x('swivel_front', 'steel', [29.95, 30.25], [y(-1.25), y(-0.95)], 0.1);
+  g.b('rear_sight', 'blued', [19.75, 20.25], Y(0.25, 0.75), 0.25);
+  g.x('rear_sight_notch', 'black', [19.8, 20.2], [y(0.58), y(0.76)], 0.07);
+  g.x('front_sight_ramp', 'blued', [30.1, 31.1], [y(0.28), y(0.48)], 0.15);
+  g.x('front_sight_hood', 'blued', [30.4, 31.05], [y(0.43), y(0.88)], 0.23);
+  g.x('front_sight_bead', 'brass', [30.65, 30.8], [y(0.48), y(0.7)], 0.05);
+  g.part('round_load', [13.85, y(-0.85), 0.2], 'hidden at rest inside the receiver behind the loading gate; the loading clip brings it in nose first from the right');
+  cart(g, 'round_load', 13.95, 1.45, 0.6, y(-0.85), 0.2, 0.17, 'copper');   // .30-30 FN: 2.07 u, points FORWARD... loading clip pushes it in base first
+  g.end();
+  g.save({ muzzle: [31.3, B, 8], eject: [13, y(-0.1), 8.6], optic: [12.5, y(0.5), 8], muzzleAttach: [31.3, B, 8], underbarrel: [19.5, y(-1.4), 8], magazine: [13.9, y(-0.85), 8.6] },
+    { sight: [20.0, y(0.68), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'magazine mount point = loading gate' });
+})();
+
+// =====================================================================================================================================
+// Winchester Model 21 (1931), 12 ga side-by-side. Barrels 26-32 in (Wikipedia "Winchester Model 21"); 28 in = 711 mm = 22.8 u chosen;
+// OAL with 28 in barrels ~44.75 in = 1137 mm = 36.4 u; LOP 14 in; drop at comb 1.5 in, at heel 2.5 in (catalogue field-gun figures).
+// Case-coloured frame (~4 in long), top lever + tang safety, double triggers, beavertail forend, half pistol grip. 12 ga breech OD
+// ~1.15 in = 0.93 u tapering to ~0.8 in = 0.65 u at the muzzle. 2.75 in shell = 70 mm = 2.24 u.
+if (want('win21')) (() => {
+  const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('win21');
+  stock(g, Q, { pad: 'rubber', padName: 'butt_pad', heel: -1.6, x1: 9.5, comb: -0.75, toe: -5.75, xb: 8.5, belly: -3.75, ct: 1.5, seed: 2 });
+  g.d('stock_wrist', 'check', [8.5, 10.4], Y(-2.25, -0.25), 0.5, [], { nograime: true });
+  g.b('stock_grip', 'check', [8.0, 9.5], Y(-3.25, -2.0), 0.5, ['z', -10, [8.75, y(-2.0), 8]]);
+  g.b('grip_cap', 'case', [8.0, 9.5], Y(-3.5, -3.25), 0.5, ['z', -10, [8.75, y(-2.0), 8]]);
+  g.b('top_tang', 'case', [8.75, 10.4], Y(-0.5, -0.25), 0.25);
+  // frame: standing breech at x 13.6, water table (bar) forward under the barrels to the hinge pin
+  g.d('frame', 'case', [10.4, 13.6], Y(-1.5, 0.5), 0.75, [['r', 'sn', [10.4, 13.6], Y(-1.5, -1.4), C.seam], ['r', 'sn', [13.2, 13.6], Y(-0.5, 0.5), [0, 0, 0, 60]]]);
+  g.d('frame_bar', 'case', [13.6, 15.6], Y(-1.5, -0.5), 0.75, [['r', 'sn', [15.1, 15.4], Y(-1.0, -0.7), C.lt]]);   // hinge pin head
+  for (const [s, zs] of [['r', 1], ['l', -1]]) g.ro('frame_fence_' + s, 'case', [12.95, 13.6], B, 0.55, zs * 0.47);   // rounded shoulders behind the breech
+  g.b('safety', 'steel', [10.6, 11.1], Y(0.5, 0.75), 0.12);
+  g.part('top_lever', [12.9, y(0.6), 0], 'rotates about a VERTICAL axis (Y) at its front end: the spur swings ~70 deg to the right to unlock the barrels');
+  g.x('top_lever', 'blued', [12.3, 13.4], [y(0.5), y(0.72)], 0.3);
+  g.x('top_lever_spur', 'blued', [11.1, 12.4], [y(0.5), y(0.7)], [-0.12, 0.3]);
+  g.end();
+  g.b('trigger_plate', 'case', [10.4, 13.0], Y(-1.75, -1.5), 0.4);
+  g.x('trigger_front', 'steel', [11.8, 12.05], [y(-2.25), y(-1.5)], 0.11);
+  g.x('trigger_rear', 'steel', [11.0, 11.25], [y(-2.15), y(-1.5)], 0.11);
+  g.x('guard_bottom', 'blued', [10.3, 12.75], [y(-2.65), y(-2.4)], 0.16);
+  g.x('guard_front', 'blued', [12.5, 12.75], [y(-2.65), y(-1.75)], 0.16);
+  g.x('guard_tail', 'blued', [9.4, 10.4], [y(-2.6), y(-2.38)], 0.14, ['z', -8, [10.4, y(-2.4), 8]]);
+  // barrels (the whole group tips about the hinge pin; the forend rides with them)
+  g.part('barrels', [15.35, y(-0.85), 0], 'rotates about the hinge pin (Z axis): muzzles DOWN ~35 deg, the breech rises out of the frame');
+  for (const [s, zs] of [['r', 1], ['l', -1]]) {
+    g.ro('barrel_' + s, 'blued', [13.6, 19.5], B, 0.47, zs * 0.47);
+    g.ro('barrel_' + s + '_mid', 'blued', [19.5, 27.5], B, 0.41, zs * 0.41);
+    g.ro('barrel_' + s + '_front', 'blued', [27.5, 36.4], B, 0.35, zs * 0.35);
+    g.x('barrel_' + s + '_chamber', 'black', [13.58, 13.6], [B - 0.3, B + 0.3], [zs * 0.47 - 0.3, zs * 0.47 + 0.3]);   // shows when broken open
+  }
+  g.x('barrel_rib', 'black', [13.8, 36.2], [B + 0.22, B + 0.42], 0.22);
+  g.x('barrel_rib_low', 'blued', [15.6, 35.5], [B - 0.45, B - 0.2], 0.2);
+  g.x('barrel_bead', 'brass', [35.95, 36.15], [B + 0.42, B + 0.6], 0.07);
+  g.x('barrel_lump', 'blued', [13.62, 15.58], [y(-0.5), y(-0.3)], 0.5);
+  g.d('forend', 'wood', [15.6, 23.75], Y(-1.25, -0.25), 1.0, [...GR(17), ['grid', 'sn', [17.0, 22.5], Y(-1.0, -0.5), 0.5, 0.5, 0.25, 0.25, DKW]]);   // beavertail, checkered
+  g.b('forend_iron', 'case', [15.6, 16.6], Y(-1.5, -1.25), 0.5);
+  g.b('forend_tip', 'wood', [23.75, 24.25], Y(-1.0, -0.25), 0.75);
+  g.end();
+  // hidden helpers: one 2.75 in shell in each chamber (r = right barrel, 2 = left barrel)
+  for (const [n, zs] of [['shell_load', 1], ['shell_load2', -1]]) {
+    g.part(n, [14.8, B, zs * 0.47], 'hidden in the ' + (zs > 0 ? 'right' : 'left') + ' chamber; the loading clip slides it into the open breech');
+    g.x(n, 'shellred', [13.95, 15.85], [B - 0.18, B + 0.18], [zs * 0.47 - 0.18, zs * 0.47 + 0.18]);     // inside the octagon (union of both slabs)
+    g.x(n + '_head', 'brass', [13.7, 13.95], [B - 0.19, B + 0.19], [zs * 0.47 - 0.19, zs * 0.47 + 0.19]);
+    g.end();
+  }
+  g.save({ muzzle: [36.4, B, 8], eject: [13.6, B, 8], optic: [15, y(0.42), 8], muzzleAttach: [36.4, B, 8], underbarrel: [20, y(-1.25), 8], magazine: [13.6, B, 8] },
+    { sight: [13.0, y(0.75), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'two barrels: muzzle mount point is between them (right bore z 8.47, left 7.53); eject = breech face' });
+})();
+
+// =====================================================================================================================================
+// Smith & Wesson .357 Magnum (1935, Model 27 from 1957), N-frame, 6 in barrel (offered 3.5-8 3/8 in; Wikipedia "Smith & Wesson Model
+// 27"): OAL ~11.3 in = 287 mm = 9.2 u, barrel 6 in = 153 mm = 4.9 u, cylinder 1.73 in dia x 1.67 in = 1.41 x 1.36 u (6 chambers,
+// fluted), checkered top rib, ejector rod with a short shroud (front lock), wide target hammer spur, walnut Magna grips.
+// Bore 0.5 u above the cylinder axis (chamber circle). The crane hinges on the LEFT: the cylinder + crane swing out to the left.
+if (want('sw27')) (() => {
+  const { B } = mk(4.5); const g = new G6('sw27'); const AX = 4.0, R = 0.72; // cylinder axis y, cylinder radius (1.73 in dia)
+  // frame: top strap over the cylinder window, frame under it, round recoil shield, side plate + hammer hump behind
+  g.dx('top_strap', 'blued', [2.75, 4.5], [4.75, 5.0], 0.25, [['r', 'up', [2.75, 4.5], [-0.05, 0.05], C.dk]], { nograime: true });
+  g.x('frame_front', 'blued', [4.3, 4.8], [4.2, 5.0], 0.36);
+  g.x('frame_lower', 'blued', [2.6, 4.62], [2.95, 3.26], 0.4);
+  g.x('recoil_shield', 'blued', [2.56, 2.93], [AX - 0.68, AX + 0.9], 0.3);
+  g.x('recoil_shield_b', 'blued', [2.57, 2.92], [AX - 0.3, AX + 0.3], 0.68);
+  g.x('recoil_shield_c', 'blued', [2.58, 2.91], [AX - 0.5, AX + 0.6], 0.5);
+  g.dx('side_plate', 'blued', [1.85, 2.6], [2.95, 4.75], 0.38, [['r', 'south', [2.0, 2.5], [3.3, 3.4], C.seam], ['r', 'south', [2.17, 2.27], [3.88, 3.98], [150, 152, 158, 255]]], { nograime: true, k: 4 });
+  g.x('frame_hump', 'blued', [1.85, 2.75], [4.75, 4.95], 0.26);
+  g.x('rear_sight_base', 'black', [2.75, 3.35], [5.0, 5.16], 0.24);
+  g.x('rear_sight_ear_l', 'black', [2.75, 2.92], [5.16, 5.36], [-0.24, -0.06]);
+  g.x('rear_sight_ear_r', 'black', [2.75, 2.92], [5.16, 5.36], [0.06, 0.24]);
+  g.x('thumb_latch', 'knurl', [2.0, 2.55], [3.95, 4.22], [-0.48, -0.38]);
+  g.x('trigger', 'steel', [2.95, 3.2], [2.38, 2.96], 0.17);
+  g.x('guard_bottom', 'blued', [2.42, 3.92], [2.1, 2.3], 0.14);
+  g.x('guard_front', 'blued', [3.7, 3.92], [2.1, 2.96], 0.14);
+  // grip: steel grip frame (front/back straps show), walnut Magna panels; raked 20 deg
+  const GRp = ['z', -18, [2.35, 3.0, 8]];
+  g.x('grip_frame', 'blued', [1.6, 2.72], [0.35, 3.05], 0.3, GRp);
+  g.d('grip_panel_r', 'wood', [1.68, 2.64], [0.25, 3.0], [0.3, 0.56], [...GR(31), ['r', 'south', [2.05, 2.25], [2.5, 2.7], [200, 200, 200, 90]]], { rot: GRp, k: 4 });
+  g.d('grip_panel_l', 'wood', [1.68, 2.64], [0.25, 3.0], [-0.56, -0.3], [...GR(33), ['r', 'north', [2.05, 2.25], [2.5, 2.7], [200, 200, 200, 90]]], { rot: GRp, k: 4 });
+  // barrel (6 in), checkered rib, short ejector shroud (front lock), Baughman front sight on a ramp
+  g.ro('barrel', 'blued', [4.8, 9.2], B, 0.3);
+  g.dx('barrel_rib', 'blued', [4.3, 9.05], [B + 0.22, B + 0.42], 0.17, [['grid', 'up', [4.4, 9.0], [-0.17, 0.17], 0.25, 0.25, 0.125, 0.125, C.dk]], { nograime: true, k: 2 });
+  g.x('ejector_shroud', 'blued', [6.4, 7.3], [AX - 0.24, B - 0.25], 0.2);
+  g.x('front_sight_ramp', 'blued', [8.2, 8.65], [B + 0.42, B + 0.58], 0.07);
+  g.x('front_sight', 'blued', [8.6, 9.05], [B + 0.42, B + 0.86], 0.07);
+  // hammer (pivot: hammer pin), wide checkered target spur
+  g.part('hammer', [2.2, 3.95, 0], 'rotates about the hammer pin (Z axis): cocking swings the spur back and down ~35 deg');
+  g.x('hammer', 'blued', [2.0, 2.45], [4.4, 5.05], 0.14);
+  g.dx('hammer_spur', 'blued', [1.45, 2.15], [4.85, 5.15], 0.24, [['grid', 'up', [1.5, 2.1], [-0.24, 0.24], 0.15, 0.15, 0.075, 0.075, C.dk]], { nograime: true, k: 3 });
+  g.end();
+  // cylinder: three crossed slabs (16-sided section), 3 visible flutes per side, 6 chambers on the front face
+  g.part('cylinder', [3.6, AX, 0], 'rotates 60 deg per shot about its own axis (X); swings out to the LEFT with the crane (parent: crane)');
+  const FL = [0, 0, 0, 110], HOLE = C.hole;
+  const chambers = (sel) => [[0, 0.43], [0, -0.43], [0.37, 0.215], [0.37, -0.215], [-0.37, 0.215], [-0.37, -0.215]].filter(sel)
+    .map(([zc, yc]) => ['r', 'east', [zc - 0.1, zc + 0.1], [AX + yc - 0.1, AX + yc + 0.1], HOLE]);
+  g.dx('cylinder', 'blued', [2.94, 4.3], [AX - R, AX + R], R * 0.42, [...chambers(([z]) => z === 0), ['r', 'up', [3.05, 4.0], [-0.05, 0.05], FL], ['r', 'down', [3.05, 4.0], [-0.05, 0.05], FL]], { nograime: true, k: 2 });
+  g.dx('cylinder_b', 'blued', [2.96, 4.28], [AX - R * 0.42, AX + R * 0.42], R, [...chambers(([z]) => z !== 0), ['r', 'sn', [3.05, 4.0], [AX - 0.05, AX + 0.05], FL]], { nograime: true, k: 2 });
+  g.dx('cylinder_c', 'blued', [2.98, 4.26], [AX - R * 0.71, AX + R * 0.71], R * 0.71, [['r', 'sn', [3.05, 4.0], [AX + 0.34, AX + 0.44], FL], ['r', 'sn', [3.05, 4.0], [AX - 0.44, AX - 0.34], FL]], { nograime: true, k: 2 });
+  g.end();
+  g.part('crane', [4.45, 3.4, -0.4], 'rotates about the crane axis (X, lower left of the cylinder): cylinder + crane + ejector rod swing out ~85 deg to the LEFT');
+  g.x('crane', 'blued', [4.3, 4.6], [3.28, 4.18], [-0.48, 0.24]);
+  g.x('crane_tube', 'blued', [4.3, 4.7], [AX - 0.17, AX + 0.17], 0.17);
+  g.end();
+  g.part('ejector_rod', [5.5, AX, 0], 'slides BACK 1.3 u through the cylinder (the star kicks the cases out); parent: cylinder');
+  g.x('ejector_rod', 'steel', [4.7, 6.45], [AX - 0.09, AX + 0.09], 0.09);
+  g.end();
+  g.part('round_load', [3.6, AX + 0.43, 0], 'hidden at rest in the top chamber; the loading clip drops it in from behind the swung-out cylinder');
+  cart(g, 'round_load', 2.98, 1.0, 0.24, AX + 0.43, 0, 0.13, 'lead');
+  g.end();
+  g.save({ muzzle: [9.2, B, 8], eject: [3.6, AX, 8], optic: [3.6, 5.0, 8], muzzleAttach: [9.2, B, 8], underbarrel: [6.0, AX - 0.25, 8], magazine: [3.6, AX, 8] },
+    { sight: [2.84, 5.3, 8], grip: 'grip_frame', notes: 'revolver: eject/magazine mount points = cylinder centre; optic point on the top strap (no optic slot)' });
+})();
+
+// =====================================================================================================================================
+// Winchester Model 70 (1936, pre-64 Standard), .30-06. Barrel 24 in = 610 mm = 19.5 u (Wikipedia "Winchester Model 70": 20-28 in),
+// OAL 44.5 in = 1130 mm = 36.2 u, LOP 13.5 in, receiver 8.75 in, 5-round internal box magazine with hinged floorplate, loaded from
+// the top through the action; bolt handle swept low and back; wing safety on the bolt shroud. Sporter walnut stock with checkered
+// pistol grip. Receiver bridges flat on top for scope bases: the existing scope attachment (base rail -3.25..+3.25 u around the
+// mount point, tube axis 1.5 u above it = opticSightHeight) sits on them, mount point placed so the lifted bolt knob clears ring A.
+if (want('model70')) (() => {
+  const Q = mk(4.75), { B, Y, y } = Q; const g = new G6('model70');
+  stock(g, Q, { pad: 'steel', heel: -1.4, x1: 9.0, comb: -0.75, toe: -5.25, xb: 8.0, belly: -3.75, ct: 1.25, seed: 5, swivel: 3.2 });
+  g.d('stock_neck', 'wood', [8.0, 10.5], Y(-2.0, -0.5), 0.5, GR(13));
+  g.d('pistol_grip', 'check', [8.25, 10.0], Y(-3.75, -1.25), 0.5, [], { rot: ['z', -16, [9.1, y(-1.25), 8]], nograime: true });
+  g.b('grip_cap', 'black', [8.25, 10.0], Y(-4.0, -3.75), 0.5, ['z', -16, [9.1, y(-1.25), 8]]);
+  g.d('stock_mid', 'wood', [10.5, 17.5], Y(-1.75, -0.5), 0.6, GR(15));
+  g.d('forend', 'wood', [17.5, 26.5], Y(-1.5, -0.25), 0.5, [...GR(17), ['grid', 'sn', [18.5, 23.5], Y(-1.25, -0.6), 0.5, 0.5, 0.25, 0.25, DKW], ['r', 'sn', [17.5, 26.5], Y(-1.5, -1.4), C.seam]]);
+  g.b('forend_tip', 'wood', [26.5, 28.0], Y(-1.25, -0.25), 0.5);
+  g.x('swivel_front', 'steel', [25.0, 25.35], [y(-1.85), y(-1.5)], 0.1);
+  // receiver: rear bridge, open top (loading/ejection port, the bolt and the top round show), front ring; walls on both sides
+  g.d('receiver_rear', 'blued', [10.5, 12.5], Y(-0.75, 0.5), 0.5, [['r', 'south', [10.5, 11.2], Y(-0.3, 0.3), PORT], ['r', 'up', [10.6, 12.4], [-0.3, 0.3], [255, 255, 255, 20]]], { nograime: true });
+  g.b('receiver_l', 'blued', [12.5, 15.75], Y(-0.75, 0.25), [-0.5, -0.25]);
+  g.b('receiver_r', 'blued', [12.5, 15.75], Y(-0.75, -0.25), [0.25, 0.5]);
+  g.d('receiver_ring', 'blued', [15.75, 17.5], Y(-0.75, 0.5), 0.5, [['r', 'sn', [16.6, 16.8], Y(-0.6, 0.4), C.seam]], { nograime: true });
+  g.b('receiver_tang', 'blued', [9.5, 10.5], Y(-0.5, -0.25), 0.25);
+  g.x('mag_follower', 'parkd', [12.55, 15.7], [y(-0.75), y(-0.55)], 0.24);
+  cart(g, 'mag_round', 12.65, 2.0, 0.65, y(-0.38), 0.07, 0.17);    // top round of the magazine (visible when the bolt is back)
+  g.b('floorplate', 'steel', [12.5, 15.75], Y(-2.0, -1.75), 0.4);
+  g.x('guard_bottom', 'steel', [10.5, 12.6], [y(-2.45), y(-2.22)], 0.15);
+  g.x('guard_rear', 'steel', [10.5, 10.75], [y(-2.45), y(-1.75)], 0.15);
+  g.x('guard_front', 'steel', [12.35, 12.6], [y(-2.45), y(-1.75)], 0.15);
+  g.x('trigger', 'steel', [11.3, 11.55], [y(-2.15), y(-1.75)], 0.12);
+  // bolt: body + shroud + handle; lifts 90 deg about the BORE axis (X), then slides back 3.4 u. Handle at rest swept 32 deg down.
+  g.part('bolt', [11.0, B, 0], 'rotates about the bore axis (X) ~90 deg (handle up), then slides straight back 3.4 u; shroud and safety do not rotate on the real gun');
+  g.ro('bolt_body', 'steel', [10.0, 15.73], B, 0.27);
+  g.x('bolt_shroud', 'blued', [9.3, 10.05], [B - 0.3, B + 0.3], 0.3);
+  g.x('bolt_safety', 'steel', [9.4, 9.8], [B + 0.3, B + 0.52], [-0.05, 0.3]);
+  const HR = ['x', 32, [11.0, B, 8]];   // static droop of the handle about the bore axis (rotationX > 0 turns +Z down)
+  g.x('bolt_stem', 'steel', [10.65, 11.1], [B - 0.11, B + 0.11], [0.25, 1.95], HR);
+  g.x('bolt_knob', 'steel', [10.25, 11.15], [B - 0.27, B + 0.27], [1.6, 2.25], HR);
+  g.end();
+  // barrel: 1.1 in breech, sporter taper to 0.6 in
+  g.ro('barrel', 'blued', [17.5, 21.5], B, 0.45);
+  g.ro('barrel_mid', 'blued', [21.5, 28.5], B, 0.37);
+  g.ro('barrel_front', 'blued', [28.5, 36.2], B, 0.31);
+  g.x('rear_sight', 'blued', [21.75, 22.2], [y(0.3), y(0.82)], 0.24);
+  g.x('rear_sight_notch', 'black', [21.8, 22.15], [y(0.66), y(0.84)], 0.07);
+  g.x('front_sight_ramp', 'blued', [34.9, 35.9], [y(0.28), y(0.5)], 0.14);
+  g.x('front_sight_hood', 'blued', [35.15, 35.85], [y(0.45), y(0.92)], 0.24);
+  g.x('front_sight_bead', 'brass', [35.4, 35.55], [y(0.5), y(0.75)], 0.05);
+  g.part('round_load', [13.9, y(-1.2), 0], 'hidden at rest inside the stock under the magazine; the loading clip presses it down through the open top');
+  cart(g, 'round_load', 12.65, 2.0, 0.65, y(-1.2), 0, 0.15);
+  g.end();
+  g.save({ muzzle: [36.2, B, 8], eject: [13.5, y(0.2), 8.6], optic: [14.5, y(0.5), 8], muzzleAttach: [36.2, B, 8], underbarrel: [22, y(-1.5), 8], magazine: [14, y(-2.0), 8] },
+    { sight: [22.0, y(0.78), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'takes the existing scope attachment on the optic mount point (bridges flat at y(0.5)); bolt handle lifted 90 deg clears the scope ring' });
+})();
+
+// =====================================================================================================================================
+// Thompson M1928A1 (1928/1938), .45 ACP. OAL 33.7 in = 860 mm = 27.5 u with compensator, barrel 10.52 in = 267 mm = 8.55 u (12 in with
+// the Cutts compensator; Wikipedia "Thompson submachine gun" infobox), 20-round stick magazine (~7 in long, ~4.3 in below the frame),
+// finned barrel (~4.5 in of fins), Cutts compensator, vertical walnut fore grip, actuator (cocking) knob on TOP, detachable buttstock.
+// Fires from an open bolt: the knob is FORWARD here (bolt closed, as shown on an unloaded gun); cocking pulls it back 3.6 u.
+if (want('thompson')) (() => {
+  const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('thompson');
+  stock(g, Q, { pad: 'blued', heel: -0.5, x1: 8.6, comb: 0.25, toe: -4.25, xb: 8.6, belly: -2.0, ct: 1.75, w: 0.6, seed: 3, swivel: 2.9 });
+  g.b('stock_mount', 'blued', [8.6, 9.2], Y(-1.5, 0.25), 0.5);
+  g.d('receiver', 'blued', [9.2, 17.4], Y(-0.6, 0.75), 0.5, [['r', 'south', [13.6, 15.6], Y(-0.3, 0.35), PORT], ['r', 'south', [14.2, 15.0], Y(-0.15, 0.2), BOLT],
+    ['r', 'up', [11.4, 15.8], [-0.1, 0.1], PORT], ['r', 'sn', [16.6, 16.8], Y(-0.6, 0.75), C.seam], ['r', 'north', [10.2, 10.5], Y(0.1, 0.4), C.lt]]);
+  g.b('receiver_top', 'blued', [9.4, 17.2], Y(0.75, 0.875), 0.25);
+  g.d('frame', 'blued', [9.2, 14.6], Y(-1.35, -0.6), 0.5, [['r', 'sn', [9.2, 14.6], Y(-0.7, -0.6), C.seam], ['r', 'north', [12.0, 12.3], Y(-1.1, -0.8), C.lt]]);
+  g.b('pistol_grip', 'wood', [9.6, 11.0], Y(-3.85, -1.25), 0.45, ['z', -14, [10.3, y(-1.25), 8]]);
+  g.x('trigger', 'steel', [11.5, 11.75], [y(-1.95), y(-1.35)], 0.12);
+  g.x('guard_bottom', 'blued', [11.0, 12.5], [y(-2.15), y(-1.92)], 0.16);
+  g.x('guard_front', 'blued', [12.27, 12.5], [y(-2.15), y(-1.35)], 0.16);
+  g.x('selector_L', 'steel', [10.4, 11.1], [y(-0.55), y(-0.3)], [-0.65, -0.5]);
+  g.x('safety_L', 'steel', [12.6, 13.3], [y(-0.55), y(-0.3)], [-0.65, -0.5]);
+  g.x('mag_catch', 'steel', [12.35, 12.6], [y(-1.55), y(-1.0)], [0.4, 0.6]);
+  g.b('magwell', 'blued', [12.5, 14.25], Y(-1.6, -1.35), 0.5);
+  g.part('mag', [13.35, y(-3.0), 0], 'slides straight DOWN out of the frame (side-mounted guides, no tilt)');
+  g.dx('mag', 'blued', [12.75, 13.95], [y(-4.85), y(-1.3)], 0.39, [['grid', 'sn', [12.85, 13.85], Y(-4.5, -1.75), 1.0, 0.5, 0.35, 0.12, C.seam], ['r', 'sn', [12.75, 12.85], Y(-4.85, -1.6), C.lt]], { nograime: true, k: 4 });
+  g.x('mag_base', 'steel', [12.7, 14.0], [y(-5.0), y(-4.85)], 0.42);
+  g.end();
+  g.part('charging_handle', [15.5, y(1.05), 0], 'slides straight BACK 3.6 u along the top slot (cocks the open bolt)');
+  g.x('charging_handle', 'blued', [15.2, 15.8], [y(0.82), y(1.05)], 0.12);
+  g.x('charging_handle_knob', 'steel', [15.15, 15.85], [y(1.0), y(1.38)], 0.22);
+  g.end();
+  // rear sight (Lyman-pattern leaf with protective ears)
+  g.b('rear_sight_base', 'blued', [9.4, 10.4], Y(0.875, 1.0), 0.5);
+  g.x('rear_sight_ear_r', 'blued', [9.55, 10.2], [y(1.0), y(1.7)], [0.25, 0.42]);
+  g.x('rear_sight_ear_l', 'blued', [9.55, 10.2], [y(1.0), y(1.7)], [-0.42, -0.25]);
+  g.x('rear_sight_leaf', 'black', [9.75, 9.95], [y(1.0), y(1.55)], 0.2);
+  // finned barrel, fore grip clamp, Cutts compensator
+  g.ro('barrel', 'blued', [17.4, 25.1], B, 0.29);
+  let i = 0; for (let x = 17.55; x < 22.0; x += 0.38, i++) { if (x > 19.2 && x < 20.8) continue; g.ro('barrel_fin' + i, 'blued', [x, x + 0.18], B, 0.48); }
+  g.x('grip_front_clamp', 'blued', [19.4, 20.7], [y(-0.65), y(0.42)], 0.4);
+  g.d('grip_front', 'wood', [19.5, 20.75], Y(-3.5, -0.5), 0.45, [['grid', 'south', [19.5, 19.75], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW], ['grid', 'north', [19.5, 19.75], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW]], { rot: ['z', 4, [20.1, y(-0.5), 8]] });
+  g.x('front_sight', 'blued', [24.55, 24.85], [y(0.29), y(0.85)], 0.07);
+  g.dx('compensator', 'blued', [25.1, 27.5], [y(-0.47), y(0.47)], 0.47, [['grid', 'up', [25.5, 27.2], [-0.25, 0.25], 0.4, 1, 0.2, 0.5, C.hole], ['r', 'east', [-0.18, 0.18], Y(-0.18, 0.18), C.hole]], { nograime: true, k: 2 });
+  g.x('compensator_ring', 'blued', [25.05, 25.35], [y(-0.52), y(0.52)], 0.52);
+  g.save({ muzzle: [27.5, B, 8], eject: [14.6, y(0.0), 8.55], optic: [13, y(0.875), 8], muzzleAttach: [27.5, B, 8], underbarrel: [20.1, y(-0.65), 8], magazine: [13.35, y(-4.85), 8] },
+    { sight: [9.85, y(1.45), 8], grip: 'pistol_grip', handguard: 'grip_front', notes: 'left hand: vertical grip_front (derive-anchors S.vgripL); underbarrel mount at the grip clamp (the fore grip IS the underbarrel item)' });
+})();
+
+// =====================================================================================================================================
+// M1 Garand (1936), .30-06. OAL 43.6 in = 1107 mm = 35.4 u, barrel 24 in = 610 mm = 19.5 u (Wikipedia "M1 Garand"), 8-round en-bloc
+// clip (2.25 x 0.72 in, rounds 3.34 in = 2.71 u), receiver ~9.2 in, op rod with its handle on the right, gas cylinder + front sight
+// at the muzzle, rear aperture sight with windage/elevation knobs on the receiver heel, wooden rear and front handguards over the
+// barrel, one-piece walnut stock to the lower band. Clip visible in the open receiver top behind the bolt.
+if (want('garand')) (() => {
+  const Q = mk(5.5), { B, Y, y } = Q; const g = new G6('garand');
+  stock(g, Q, { pad: 'parkd', heel: -1.0, x1: 9.0, comb: -0.5, toe: -5.0, xb: 8.4, belly: -3.25, ct: 1.75, seed: 3, swivel: 2.9 });
+  g.d('stock_wrist', 'wood', [8.4, 10.5], Y(-2.25, -0.5), 0.5, GR(11));
+  g.b('stock_grip', 'wood', [8.6, 10.0], Y(-3.0, -2.0), 0.5, ['z', -10, [9.3, y(-2.0), 8]]);
+  g.d('stock_mid', 'wood', [10.5, 17.5], Y(-1.75, -0.5), 0.6, GR(13));
+  g.d('forend', 'wood', [17.5, 24.25], Y(-1.5, -0.4), 0.55, [...GR(15), ['r', 'sn', [17.5, 24.25], Y(-1.5, -1.4), C.seam]]);
+  // receiver
+  g.d('receiver_heel', 'parkd', [10.0, 11.4], Y(-0.75, 0.5), 0.5, [['r', 'sn', [10.0, 11.4], Y(-0.75, -0.65), C.seam]], { nograime: true });
+  g.d('receiver_l', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [-0.5, -0.25], [['r', 'north', [11.4, 16.4], Y(0.44, 0.5), [255, 255, 255, 40]], ['r', 'north', [12.0, 12.6], Y(-0.6, -0.35), C.dk]], { nograime: true, k: 4 });
+  g.d('receiver_r', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [0.25, 0.5], [['r', 'south', [11.4, 16.4], Y(0.44, 0.5), [255, 255, 255, 40]]], { nograime: true, k: 4 });
+  g.ro('receiver_ring', 'parkd', [16.4, 18.3], B, 0.55);
+  g.x('receiver_latch', 'parkd', [11.5, 12.1], [y(-0.6), y(-0.3)], [-0.62, -0.5]);
+  g.b('trigger_housing', 'parkd', [10.25, 14.75], Y(-1.25, -0.75), 0.5);
+  g.x('guard_bottom', 'parkd', [10.6, 12.8], [y(-2.2), y(-1.95)], 0.2);
+  g.x('guard_front', 'parkd', [12.55, 12.8], [y(-2.2), y(-1.75)], 0.2);
+  g.x('guard_rear', 'parkd', [10.6, 10.85], [y(-2.2), y(-1.75)], 0.2);
+  g.x('safety', 'parkd', [12.55, 12.95], [y(-1.75), y(-1.45)], 0.12);
+  g.x('trigger', 'steel', [11.4, 11.65], [y(-2.0), y(-1.6)], 0.12);
+  // rear aperture sight with knobs
+  g.b('rear_sight_base', 'parkd', [10.0, 11.0], Y(0.5, 0.75), 0.5);
+  g.x('rear_sight_ear_r', 'parkd', [10.15, 10.95], [y(0.75), y(1.35)], [0.27, 0.45]);
+  g.x('rear_sight_ear_l', 'parkd', [10.15, 10.95], [y(0.75), y(1.35)], [-0.45, -0.27]);
+  g.dx('rear_sight_aperture', 'parkd', [10.45, 10.6], [y(0.75), y(1.3)], 0.25, [['r', 'west', [-0.06, 0.06], [y(1.02), y(1.12)], C.hole]], { nograime: true });
+  g.ro('rear_sight_knob_r', 'knurl', [10.2, 10.9], y(0.85), 0.25, 0.65);
+  g.ro('rear_sight_knob_l', 'knurl', [10.2, 10.9], y(0.85), 0.25, -0.65);
+  // bolt (closed) and op rod (handle on the right), both slide back 3.3 u together
+  g.part('bolt', [15.0, B, 0], 'slides straight back 3.3 u with the op rod (the en-bloc clip and the top round show behind/under it)');
+  g.dx('bolt', 'steel', [13.62, 16.38], [y(-0.25), y(0.42)], 0.24, [['r', 'up', [13.7, 16.3], [-0.05, 0.05], C.seam], ['r', 'west', [-0.12, 0.12], [y(-0.1), y(0.2)], C.dk]], { nograime: true });
+  g.x('bolt_roller', 'steel', [14.6, 15.0], [y(0.2), y(0.45)], [0.24, 0.42]);
+  g.end();
+  g.part('op_rod', [16.0, y(0.0), 0.8], 'slides straight back 3.3 u (the handle on the right is what the hand pulls)');
+  g.x('op_rod_handle', 'parkd', [15.5, 16.6], [y(-0.32), y(0.28)], [0.5, 1.05]);
+  g.x('op_rod_hump', 'parkd', [15.6, 16.45], [y(0.28), y(0.48)], [0.75, 1.05]);
+  g.x('op_rod_bend', 'parkd', [16.6, 18.4], [y(-0.42), y(-0.15)], [0.45, 0.72]);
+  g.x('op_rod', 'parkd', [18.4, 31.0], [y(-0.45), y(-0.2)], [0.32, 0.56]);
+  g.end();
+  // en-bloc clip with 8 rounds (staggered columns), seated in the magazine well behind the bolt
+  g.part('clip', [12.9, y(-0.6), 0], 'clip + rounds: the insert clip pushes it DOWN into the well; after the last shot the empty clip (clip_l/_r/_base only) flies UP and out');
+  g.x('clip_l', 'park', [11.6, 14.1], [y(-1.45), y(0.08)], [-0.24, -0.2]);
+  g.x('clip_r', 'park', [11.6, 14.1], [y(-1.45), y(0.08)], [0.2, 0.24]);
+  g.x('clip_base', 'park', [11.6, 11.75], [y(-1.45), y(0.0)], [-0.2, 0.2]);
+  for (let k = 0; k < 8; k++) cart(g, 'clip_round' + k, 11.75, 2.0, 0.68, y(-0.12) - k * 0.17, k % 2 ? -0.07 : 0.07, 0.13);
+  g.end();
+  // handguards, lower band, barrel, gas cylinder + front sight
+  g.b('handguard_ferrule', 'parkd', [18.3, 18.6], Y(-0.25, 0.55), 0.5);
+  g.d('handguard_rear', 'wood', [18.6, 24.0], Y(-0.15, 0.6), 0.5, [...GR(19), ['r', 'sn', [18.6, 24.0], Y(-0.15, -0.05), C.seam]]);
+  g.b('lower_band', 'parkd', [24.0, 24.5], Y(-1.5, 0.65), 0.55);
+  g.x('swivel_front', 'steel', [24.05, 24.45], [y(-1.85), y(-1.5)], 0.1);
+  g.d('handguard_front', 'wood', [24.5, 30.25], Y(-0.15, 0.55), 0.5, GR(23));
+  g.ro('barrel', 'parkd', [18.3, 35.4], B, 0.34);
+  g.d('gas_cylinder', 'parkd', [30.25, 33.6], Y(-0.75, 0.5), 0.5, [['r', 'sn', [30.25, 30.5], Y(-0.75, 0.5), C.seam]], { nograime: true });
+  g.x('bayonet_lug', 'parkd', [31.0, 31.8], [y(-1.0), y(-0.75)], 0.13);
+  g.x('front_sight_ear_r', 'parkd', [32.7, 33.4], [y(0.5), y(1.1)], [0.2, 0.36]);
+  g.x('front_sight_ear_l', 'parkd', [32.7, 33.4], [y(0.5), y(1.1)], [-0.36, -0.2]);
+  g.x('front_sight', 'parkd', [32.95, 33.15], [y(0.5), y(1.05)], 0.07);
+  g.ro('gas_lock', 'parkd', [33.6, 34.0], y(-0.1), 0.42);
+  g.save({ muzzle: [35.4, B, 8], eject: [14.5, y(0.5), 8.3], optic: [13.5, y(0.5), 8], muzzleAttach: [35.4, B, 8], underbarrel: [21, y(-1.5), 8], magazine: [12.9, y(-0.6), 8] },
+    { sight: [10.52, y(1.07), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'eject = top (the Garand throws cases up and right); magazine = en-bloc clip centre' });
+})();
+
+// =====================================================================================================================================
+// Browning Automatic Rifle M1918 (A2 features: flash hider), .30-06. OAL 47 in = 1194 mm = 38.2 u, barrel 24 in = 610 mm = 19.5 u
+// (Wikipedia "M1918 Browning Automatic Rifle": M1918 1194 mm, A2 1215 mm), 20-round box magazine FORWARD of the trigger guard
+// (~3.6 x 1.1 in, ~3 in below the receiver), long receiver (~13 in), charging handle on the LEFT, gas cylinder under the barrel in a
+// wooden forearm, straight-wrist walnut buttstock, leaf rear sight on the receiver. Bipod left off (A2 only, clutters the icon).
+if (want('bar')) (() => {
+  const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('bar');
+  stock(g, Q, { pad: 'parkd', heel: -0.75, x1: 10.0, comb: -0.25, toe: -4.5, xb: 9.5, belly: -2.25, ct: 1.75, seed: 2, swivel: 3.0 });
+  g.d('stock_wrist', 'wood', [9.0, 10.5], Y(-2.0, -0.25), 0.6, GR(9));
+  g.d('receiver', 'parkd', [10.5, 21.0], Y(-1.25, 0.6), 0.6, [['r', 'south', [15.0, 18.0], Y(-0.35, 0.3), PORT], ['r', 'south', [15.6, 17.4], Y(-0.2, 0.1), BOLT],
+    ['r', 'north', [12.2, 17.6], Y(-0.5, -0.3), PORT], ['r', 'sn', [10.5, 21.0], Y(-1.25, -1.15), C.seam], ['r', 'sn', [19.8, 20.0], Y(-1.25, 0.6), C.seam], ['r', 'sn', [11.2, 11.4], Y(-0.9, 0.4), C.seam]]);
+  g.b('trigger_housing', 'parkd', [10.6, 13.0], Y(-1.75, -1.25), 0.45);
+  g.x('guard_bottom', 'parkd', [10.8, 12.8], [y(-2.4), y(-2.15)], 0.2);
+  g.x('guard_front', 'parkd', [12.55, 12.8], [y(-2.4), y(-1.75)], 0.2);
+  g.x('guard_rear', 'parkd', [10.8, 11.05], [y(-2.4), y(-1.75)], 0.2);
+  g.x('trigger', 'steel', [11.6, 11.85], [y(-2.15), y(-1.55)], 0.12);
+  g.x('selector_L', 'steel', [11.0, 11.7], [y(-0.85), y(-0.5)], [-0.62, -0.48]);
+  g.x('mag_release', 'steel', [12.85, 13.15], [y(-1.75), y(-1.4)], 0.15);
+  g.part('mag', [14.6, y(-2.5), 0], 'slides straight DOWN out of the receiver');
+  g.d('mag', 'parkd', [13.25, 16.0], Y(-4.0, -1.0), 0.45, [['grid', 'sn', [13.5, 15.75], Y(-3.6, -1.5), 0.75, 1.0, 0.25, 0.75, C.seam], ['r', 'sn', [13.25, 16.0], Y(-1.5, -1.25), C.lt]], { nograime: true });
+  g.b('mag_base', 'parkd', [13.0, 16.25], Y(-4.25, -4.0), 0.5);
+  g.end();
+  g.part('charging_handle', [16.9, y(-0.4), -0.8], 'slides straight BACK 4.4 u along the slot on the LEFT of the receiver');
+  g.x('charging_handle', 'parkd', [16.45, 17.35], [y(-0.55), y(-0.25)], [-0.95, -0.48]);
+  g.x('charging_handle_knob', 'steel', [16.55, 17.25], [y(-0.7), y(-0.1)], [-1.25, -0.9]);
+  g.end();
+  // leaf rear sight on the receiver heel
+  g.b('rear_sight_base', 'parkd', [10.5, 11.5], Y(0.6, 0.75), 0.5);
+  g.x('rear_sight_ear_r', 'parkd', [10.6, 11.4], [y(0.75), y(1.25)], [0.27, 0.45]);
+  g.x('rear_sight_ear_l', 'parkd', [10.6, 11.4], [y(0.75), y(1.25)], [-0.45, -0.27]);
+  g.dx('rear_sight_leaf', 'parkd', [10.85, 11.05], [y(0.75), y(1.45)], 0.25, [['r', 'west', [-0.06, 0.06], [y(1.15), y(1.25)], C.hole]], { nograime: true });
+  // forearm over the gas cylinder, barrel on top, gas block, front sight, flash hider
+  g.d('forend', 'wood', [21.0, 27.5], Y(-1.4, -0.2), 0.6, [...GR(13), ['grid', 'sn', [21.5, 27.0], Y(-1.25, -0.4), 0.5, 3, 0.25, 3, DKW]]);
+  g.b('forend_ferrule', 'parkd', [27.5, 27.75], Y(-1.25, -0.25), 0.5);
+  g.ro('gas_cylinder', 'parkd', [27.75, 31.6], y(-0.78), 0.27);
+  g.ro('barrel', 'parkd', [21.0, 36.2], B, 0.37);
+  g.d('gas_block', 'parkd', [31.4, 32.4], Y(-1.15, 0.45), 0.45, [['r', 'sn', [31.6, 32.2], Y(-0.95, -0.65), C.lt]], { nograime: true });
+  g.x('swivel_front', 'steel', [31.7, 32.1], [y(-1.5), y(-1.15)], 0.1);
+  g.x('front_sight_ear_r', 'parkd', [35.3, 35.9], [y(0.35), y(1.0)], [0.2, 0.34]);
+  g.x('front_sight_ear_l', 'parkd', [35.3, 35.9], [y(0.35), y(1.0)], [-0.34, -0.2]);
+  g.x('front_sight', 'parkd', [35.5, 35.7], [y(0.35), y(0.95)], 0.07);
+  g.x('front_sight_base', 'parkd', [35.2, 36.0], [y(0.25), y(0.4)], 0.36);
+  g.ro('flash_hider', 'parkd', [36.2, 37.2], B, 0.45);
+  g.dx('flash_hider_cone', 'parkd', [37.2, 38.2], [y(-0.56), y(0.56)], 0.56, [['r', 'east', [-0.3, 0.3], Y(-0.3, 0.3), C.hole]], { nograime: true, k: 2 });
+  g.save({ muzzle: [38.2, B, 8], eject: [16.5, y(0.0), 8.65], optic: [15.5, y(0.6), 8], muzzleAttach: [38.2, B, 8], underbarrel: [24, y(-1.4), 8], magazine: [14.6, y(-4.25), 8] },
+    { sight: [10.95, y(1.2), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'charging handle on the LEFT (left hand hooks it: S.hookL side -1)' });
+})();
+
+// parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
+const MF = path.join(__dirname, 'v06g-parts.json');
+let prev = {}; try { prev = JSON.parse(fs.readFileSync(MF, 'utf8')); } catch (e) { }
+fs.writeFileSync(MF, JSON.stringify(Object.assign(prev, MANIFEST), null, 1) + '\n');
