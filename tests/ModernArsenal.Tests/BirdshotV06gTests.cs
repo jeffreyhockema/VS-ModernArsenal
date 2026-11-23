@@ -58,9 +58,12 @@ namespace ModernArsenal.Tests
             var rows = Ballistics.Simulate(Bird, sb.V0, new[] { 20.0 }, 0, 0);
             double e = rows[0].Energy;
             double perPellet = 3.5 * sb.DamageScale * Ballistics.Retained(e, sb.MuzzleEnergy);
-            double hare = perPellet * sb.WoundFactor(e, 0.12) * 24, deer = perPellet * sb.WoundFactor(e, 0.30) * 24;   // all 24 pellets hit
-            Assert.True(hare > 3 * 3, "all pellets on a hare (3 HP): a dead hare many times over: " + hare);
-            Assert.InRange(deer / 21.0, 0.10, 0.30);       // 21 HP deer: minor damage even with every pellet
+            // v06g-gunpack: body depths from the REAL vanilla hitboxes: Terminal.BodyDepth(box x, box z) = 0.6 x width; hare hitboxSize 0.75 -> 0.45 m (3 HP), deer default 0.9 -> 0.54 m (21 HP), whitetail 1.1 -> 0.66 m
+            double hare = perPellet * sb.WoundFactor(e, Terminal.BodyDepth(0.75, 0.75)) * 24, deer = perPellet * sb.WoundFactor(e, Terminal.BodyDepth(0.9, 0.9)) * 24;   // all 24 pellets hit
+            double whitetail = perPellet * sb.WoundFactor(e, Terminal.BodyDepth(1.1, 1.1)) * 24;
+            Assert.True(hare > 3 * 1.5, "all pellets on a hare (3 HP, R870 470 mm barrel): dead with margin for a few missed pellets: " + hare);
+            Assert.InRange(deer / 21.0, 0.10, 0.25);       // 21 HP deer: under a quarter of its health even with every pellet
+            Assert.True(whitetail < deer);
         }
 
         [Fact]
