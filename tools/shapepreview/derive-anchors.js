@@ -119,12 +119,39 @@ Object.assign(SPECS, {
   marlin336: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.55, { at: [0.55, 0.3, 0.5] }), shell: 'round_load', trigger: 'trigger' },
   win21: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.4, { part: 'barrels', at: [0.4, 0.3, 0.5] }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety' },
   // v06g-polish: shell = the loose round of the loading clips (part 'shell'), so the left hand pinches the cartridge (asked by v06g-mech)
-  sw27: { support: 'grip_frame', trigger: 'trigger', selector: 'thumb_latch', shell: 'round_load' },
+  // v06p-hands-b: cylL = the left hand pushing the cylinder out and holding it (rides on the crane): palm on the left of the cylinder, fingers
+  // wrapping under it to its right side (they push it out to the left), thumb forward towards the ejector rod (S&W revolver handling:
+  // thumbpiece forward, push the cylinder out, muzzle up, push the ejector rod). A palm strike on the rod tip was tried: with the muzzle up the
+  // left forearm then crossed the whole view.
+  sw27: { support: 'grip_frame', trigger: 'trigger', selector: 'thumb_latch', shell: 'round_load',
+    extra: {
+      cylL: { hand: 'L', elems: ['cylinder'], frame: 'box', at: [0.5, 0.5, 0], x: [0.1, -0.8, 0.6], y: [0, 0.6, -0.8], palm: 1.8, r: 0.75, pose: 'grip', part: 'crane' },
+    } },
   model70: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['forend'], 0.35, { at: [0.35, 0.3, 0.5] }), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety', shell: 'round_load' },
-  thompson: { gripR: S.gripR('pistol_grip'), gripL: S.vgripL(['grip_front']), magwell: ['magwell'], mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], 1, { at: [0.5, 0.9, 0.5], y: [0, 1, 0], x: [0.3, 0, -0.95] }), trigger: 'trigger', selector: 'selector_L' },
+  thompson: { gripR: S.gripR('pistol_grip'), gripL: S.vgripL(['grip_front']), magwell: ['magwell'], mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], 1, { at: [0.5, 0.9, 0.5], y: [0, 1, 0], x: [0.3, 0, -0.95] }), trigger: 'trigger', selector: 'selector_L',
+    // v06p-hands-b: knobL = the left hand on the actuator knob on top of the receiver, reaching over from the LEFT (palm down, fingers across
+    // to the right round the knob); the old 'charge' anchor came from the right, so the left forearm crossed the whole view
+    extra: { knobL: { hand: 'L', elems: ['charging_handle_knob'], frame: 'box', at: [0.5, 0.7, 0.4], x: [0.1, -0.3, 0.95], y: [-0.1, 0.95, 0.3], palm: 1.9, r: 0.5, pose: 'pinch', part: 'action' } } },
   // v06g-poses: Garand / BAR support hand further back on the forend (0.5 / 0.45 stretched the left arm to 1.2-1.3)
-  garand: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.35), chargeR: 'op_rod_handle', trigger: 'trigger', selector: 'safety' },
-  bar: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.3), mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger', selector: 'selector_L' },
+  garand: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.35), chargeR: 'op_rod_handle', trigger: 'trigger', selector: 'safety',
+    // v06p-hands-b (FM 23-5 para 12b / 13b): clipR = the right hand loading a clip: fingers forward along the right of the receiver, back of
+    // the hand outward, the edge of the hand against the op-rod handle (held back), the thumb over the top on the clip (held point = the
+    // top of the seated clip; clip keys move the hand with the clip). clipL = the left palm over the receiver catching a partial clip
+    // (rides on the clip part), fingers across to the right, thumb towards the rear-left on the clip latch.
+    extra: {
+      clipR: { hand: 'R', elems: ['clip_l', 'clip_r', 'clip_base'], frame: 'box', at: [0.5, 1, 0.5], x: [1, 0.15, 0], y: [0, 0.2, 1], palm: 1.0, r: 1.5, z: 1.0, pose: 'blade' },
+      clipL: { hand: 'L', elems: ['clip_l', 'clip_r', 'clip_base'], frame: 'box', at: [0.45, 1, 0.5], x: [0.3, -0.15, 0.94], y: [0, 1, 0], palm: 1.9, r: 0.45, pose: 'cup', part: 'clip' },
+    } },
+  // v06p-hands-b: BAR left hand 0.3 -> 0.42 along the forearm and higher on it (at y 0.42 -> 0.6): it hung under the rear of the forearm
+  // by the magazine ("low under the receiver"). Extra anchors for the FM 23-15 reloads: magR = the right hand on the magazine (para 67: the
+  // right hand carries the full magazine from the belt and seats it), releaseR = the right hand forward at the trigger guard, thumb on the
+  // magazine release, chargeL = the left hand on the operating handle (left side), fingers round its knob from below.
+  bar: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.42, { at: [0.42, 0.6, 0.5] }), mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger', selector: 'selector_L',
+    extra: {
+      magR: { hand: 'R', elems: ['mag'], frame: 'box', at: [0.5, 0.3, 0.5], y: [0, 0, 1], x: [0.97, -0.25, 0], palm: 'front', pose: 'mag', part: 'mag' },
+      releaseR: { hand: 'R', elems: ['mag_release'], frame: 'box', at: [0.5, 0.5, 1], y: [0, -0.3, 1], x: [0.6, 0.8, 0], palm: 2.0, r: 0.9, pose: 'grip' },
+      chargeL: { hand: 'L', elems: ['charging_handle_knob'], frame: 'box', at: [0.5, 0.3, 0], y: [0, -0.5, -0.87], x: [0.25, 0.85, -0.45], palm: 2.4, r: 0.5, pose: 'hook', part: 'action' },
+    } },
 });
 void C;
 
@@ -207,6 +234,10 @@ function derive(id, opt = {}) {
     : { hand: 'L', frame: 'box', pose: 'grip', part: 'warhead', ...sp.warhead }, E);   // v06-launchers: object = full spec (M79)
   if (sp.lid) out.lid = solve({ hand: 'L', elems: [sp.lid], frame: 'box', at: [0.12, 0.8, 0.5], y: [-0.2, 0.85, -0.45], x: [0.3, -0.45, 0.85], palm: 2.4, pose: 'hook', part: 'lid' }, E);
   if (sp.box) out.box = solve({ hand: 'L', elems: [sp.box], frame: 'box', at: [0.5, 0.4, 0.5], y: [0, -0.2, -1], x: [0.95, -0.3, 0], palm: 'front', pose: 'grip', part: 'box' }, E);
+  // v06p-hands-b: gun-specific extra anchors (full solveAt specs, by name), for clip hand keys that no shared style covers (the Garand clip
+  // thumb and partial-clip catch, the BAR right-hand magazine change, the Thompson actuator, the revolver cylinder hold). Guns without
+  // 'extra' are unaffected.
+  if (sp.extra) for (const [n, spec] of Object.entries(sp.extra)) out[n] = solve(spec, E);
   // foregrip attachment (vertical grip under the handguard): attachment shape at the underbarrel mount point
   if (mp.underbarrel && !['pistol'].includes(cat(id)) && id !== 'rpg7') {
     const fg = loadShape(path.join(A, 'shapes/item/attachment/foregrip.json')), FE = flat(fg);
