@@ -85,6 +85,8 @@ namespace ModernArsenal.Gore.Shared
         [ProtoMember(11)] public float Impulse;
         [ProtoMember(12)] public int Seed;
         [ProtoMember(13)] public byte Caliber;
+        /// <summary>v06r-client GORE-8: dimension of the block (appended member; an old peer reads 0 = the normal world).</summary>
+        [ProtoMember(14)] public int Dim;
 
         public TargetFxPacket() { }
     }

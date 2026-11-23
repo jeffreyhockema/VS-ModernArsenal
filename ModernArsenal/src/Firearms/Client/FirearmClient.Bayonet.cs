@@ -53,7 +53,7 @@ namespace ModernArsenal.Firearms.Client
             VmAnim.StartThrust(ThrustSeconds);
 
             var e = plr.Entity;
-            SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/bayonet-swish", e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 16f, 0.6f);
+            SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/bayonet-swish", e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 16f, 0.6f);
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Bayonet, HotbarSlot = slotNum });
             return true;
         }

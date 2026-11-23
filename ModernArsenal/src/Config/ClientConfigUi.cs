@@ -54,6 +54,7 @@ namespace ModernArsenal.Config
             tickId = 0;
             try { dialog?.TryClose(); dialog?.Dispose(); } catch (Exception) { }
             dialog = null;
+            api = null;   // v06r-client CLI-8
         }
 
         private static TextCommandResult Handle(TextCommandCallingArgs args)

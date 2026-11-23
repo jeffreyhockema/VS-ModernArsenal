@@ -26,7 +26,9 @@ namespace ModernArsenal.Audio
         public const float RingRadius = 6f;
         public const string RingSound = "modernarsenal:sounds/weapon/ear-ring";
         /// <summary>Low-pass amount (0 = dead, 1 = none) for the muffle. NOTE: the engine shares ONE filter object whose strength is set by the first caller of SetLowPassfiltering in the process (vanilla underwater uses 0.06); we only switch it on and off per sound.</summary>
-        private const float MuffleLowPass = 0.3f;
+        private const float MuffleLowPass = VanillaUnderwaterLowPass;   // v06r-client CLI-6: the shared filter takes the gain of its FIRST caller, so use vanilla's value: it is then identical whoever creates it
+        /// <summary>The gain vanilla sets on every sound while the eyes are under water (SystemSoundEngine).</summary>
+        internal const float VanillaUnderwaterLowPass = 0.06f;
         private const string Ctx = "hearing";
 
         private static ICoreClientAPI api;
@@ -56,6 +58,7 @@ namespace ModernArsenal.Audio
             adapt.Reset();
             StopRing();
             if (muffling) EndMuffle();
+            api = null;   // v06r-client CLI-8: do not keep the old world's client graph alive; Ensure re-binds on the next sound
         }
 
         // ------------------------------------------------------------------ remote gun sounds (distance, delay, ring)
@@ -67,7 +70,7 @@ namespace ModernArsenal.Audio
             Ensure(capi);
             EntityPlayer me = capi.World?.Player?.Entity;
             ArsenalClientConfig cfg = ArsenalClientConfig.Current;
-            double dx = me != null ? me.Pos.X - pkt.X : 0, dy = me != null ? me.Pos.Y - pkt.Y : 0, dz = me != null ? me.Pos.Z - pkt.Z : 0;
+            double dx = me != null ? me.Pos.X - pkt.X : 0, dy = me != null ? me.Pos.InternalY - pkt.Y : 0, dz = me != null ? me.Pos.Z - pkt.Z : 0;
             double d = Math.Sqrt(dx * dx + dy * dy + dz * dz);
 
             float closeRange = Math.Min(pkt.Range, 128f);
@@ -111,7 +114,7 @@ namespace ModernArsenal.Audio
             EntityPlayer me = capi.World?.Player?.Entity;
             if (me == null || !me.Alive) return;
             long nowMs = capi.ElapsedMilliseconds;
-            float score = probe.Score(capi.World.BlockAccessor, me.Pos.X, me.Pos.Y + me.LocalEyePos.Y, me.Pos.Z, nowMs);
+            float score = probe.Score(capi.World.BlockAccessor, me.Pos.X, me.Pos.InternalY + me.LocalEyePos.Y, me.Pos.Z, nowMs);
             if (!EnclosureScore.IsEnclosed(score)) return;
             float strength = adapt.OnShot(nowMs / 1000.0);   // registers the shot even when the ear is adapted: continuous fire keeps you used to it
             if (strength <= 0f) return;
@@ -207,9 +210,13 @@ namespace ModernArsenal.Audio
         private static void EndMuffle()
         {
             muffling = false;
+            // v06r-client CLI-6: restore by vanilla's rule (under water 0.06, else 1), not each sound's saved value, which is stale after a dive or a surfacing.
+            bool submerged = false;
+            try { submerged = api?.World?.Player?.Entity?.IsEyesSubmerged() ?? false; } catch (Exception) { }
+            float restore = submerged ? VanillaUnderwaterLowPass : 1f;
             foreach (KeyValuePair<ILoadedSound, float> kv in muffled)
             {
-                try { if (!kv.Key.IsDisposed) kv.Key.SetLowPassfiltering(kv.Value); } catch (Exception) { }
+                try { if (!kv.Key.IsDisposed) kv.Key.SetLowPassfiltering(restore); } catch (Exception) { }
             }
             muffled.Clear();
         }

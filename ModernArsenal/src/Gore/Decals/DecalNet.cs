@@ -28,7 +28,7 @@ namespace ModernArsenal.Gore.Decals
     public static class DecalNet
     {
         public const string Channel = "modernarsenal-decals";
-        private const double Range = 128;
+        // v06r-client GORE-8: range = GoreSettings.Server.FxBroadcastRange (was a fixed 128 here, 96 for the targets)
 
         public static void Register(ICoreAPI api)
         {
@@ -61,7 +61,7 @@ namespace ModernArsenal.Gore.Decals
                 if (sapi == null || ctx?.Center == null) return;
                 var pkt = new DecalScorchPacket { X = ctx.Center.X, Y = ctx.Center.Y, Z = ctx.Center.Z, Radius = ctx.InjureRadius, Seed = sapi.World.Rand.Next() };
                 var ch = sapi.Network.GetChannel(Channel);
-                double r2 = Range * Range;
+                double range = GoreSettings.Server.FxBroadcastRange, r2 = range * range;
                 foreach (IPlayer p in sapi.World.AllOnlinePlayers)
                 {
                     if (p is IServerPlayer sp && sp.Entity != null && sp.ConnectionState == EnumClientState.Playing && sp.Entity.Pos.SquareDistanceTo(ctx.Center) <= r2)

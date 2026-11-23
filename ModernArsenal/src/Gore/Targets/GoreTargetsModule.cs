@@ -43,7 +43,7 @@ namespace ModernArsenal.Gore.Targets
             SafeRun.Guard(capi.Logger, GoreIds.CtxClientTargets, () =>
             {
                 if (p.Kind == TargetKind.GelBurst || p.Kind == TargetKind.MelonBurst) { TargetFx.Burst(capi, p); return; }
-                if (capi.World.BlockAccessor.GetBlockEntity(new Vintagestory.API.MathTools.BlockPos(p.X, p.Y, p.Z, 0)) is ITargetFxReceiver rx) rx.OnTargetFx(p);
+                if (capi.World.BlockAccessor.GetBlockEntity(new Vintagestory.API.MathTools.BlockPos(p.X, p.Y, p.Z, p.Dim)) is ITargetFxReceiver rx) rx.OnTargetFx(p);
             });
         }
 

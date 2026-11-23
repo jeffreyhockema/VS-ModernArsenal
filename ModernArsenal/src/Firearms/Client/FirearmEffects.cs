@@ -21,12 +21,8 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>True while the local gun is hidden behind the scope overlay: its flash, smoke and casings would be magnified into the scope view.</summary>
         public Func<bool> OwnGunHidden;
 
-        private bool NearOwnHidden(Vec3d pos)
-        {
-            if (OwnGunHidden == null || !OwnGunHidden()) return false;
-            Vec3d cam = capi.World.Player?.Entity?.CameraPos;
-            return cam != null && cam.SquareDistanceTo(pos) < 16;
-        }
+        // v06r-client CLI-3: "own shot" is an explicit flag from the caller (the local predicted shot), not a guess from the distance to the camera.
+        private bool NearOwnHidden(bool own) => own && OwnGunHidden != null && OwnGunHidden();
 
         // Line colours are MESH vertex colours (bytes r,g,b,a) -> ColorFromRgba. Particle colours use ToRgba (a,r,g,b).
         public static readonly int TracerColor = ColorUtil.ColorFromRgba(255, 214, 120, 255);
@@ -89,9 +85,9 @@ namespace ModernArsenal.Firearms.Client
             };
         }
 
-        public void MuzzleFlash(Vec3d pos, Vec3d dir, bool suppressed, bool big)
+        public void MuzzleFlash(Vec3d pos, Vec3d dir, bool suppressed, bool big, bool own)
         {
-            if (NearOwnHidden(pos)) return;   // scoped: no flash sprite / glow / light / smoke from the (hidden) own gun
+            if (NearOwnHidden(own)) return;   // scoped: no flash sprite / glow / light / smoke from the (hidden) own gun
             float inten = Config.ArsenalClientConfig.Current.MuzzleFlashIntensity;   // client option: 0 = no flash, no light
             if (!suppressed && inten > 0.001f)
             {
@@ -106,18 +102,17 @@ namespace ModernArsenal.Firearms.Client
                 flash.Color = ColorUtil.ToRgba((int)(255 * (0.25f + 0.75f * inten)), 255, 220, 120);
                 Vec3d cam = capi.World.Player?.Entity?.CameraPos;
                 // Own first-person shot: the view-model sprite flash (star + side flames) replaces the square flash particles.
-                bool own = cam != null && cam.SquareDistanceTo(pos) < 9;
                 if (own && ViewModel.MuzzleFlashFx.Handles) ViewModel.MuzzleFlashFx.Trigger(big, inten);
                 else capi.World.SpawnParticles(flash);
                 Lights.Flash(pos, big, inten);
-                if (Lights.Enabled && cam != null && cam.SquareDistanceTo(pos) < 9) ViewModel.ViewModelRenderer.FlashPulse = inten;
+                if (Lights.Enabled && own) ViewModel.ViewModelRenderer.FlashPulse = inten;
             }
-            if (Soft.Ready) { SoftMuzzleSmoke(pos, dir, suppressed); return; }   // v06-feedback
+            if (Soft.Ready) { SoftMuzzleSmoke(pos, dir, suppressed, own); return; }   // v06-feedback
             smoke.MinPos = pos.AddCopy(-0.05, -0.05, -0.05);
             smoke.AddPos.Set(0.1, 0.1, 0.1);
             // Own first-person shot: thin wisps only, so smoke never clouds the sights (and is not lit into orange boxes at night).
             Vec3d eye = capi.World.Player?.Entity?.CameraPos;
-            bool near = eye != null && eye.SquareDistanceTo(pos) < 9;
+            bool near = own && eye != null && eye.SquareDistanceTo(pos) < 9;
             smoke.MinQuantity = near ? 2 : suppressed ? 2 : 3;
             smoke.AddQuantity = near ? 2 : suppressed ? 2 : 3;
             smoke.Color = ColorUtil.ToRgba(near ? 40 : 55, 185, 185, 185);
@@ -131,10 +126,10 @@ namespace ModernArsenal.Firearms.Client
 
         /// <summary>RPG backblast: a burst of smoke behind the shooter.</summary>
         /// <summary>v06-feedback: round soft muzzle smoke that drifts with the wind and lingers about two seconds, so sustained fire builds a thin haze.</summary>
-        private void SoftMuzzleSmoke(Vec3d pos, Vec3d dir, bool suppressed)
+        private void SoftMuzzleSmoke(Vec3d pos, Vec3d dir, bool suppressed, bool own)
         {
             Vec3d eye = capi.World.Player?.Entity?.CameraPos;
-            bool near = eye != null && eye.SquareDistanceTo(pos) < 2.25;   // v06-visual: 3 m -> 1.5 m (third person got the faint near-smoke)
+            bool near = own && eye != null && eye.SquareDistanceTo(pos) < 2.25;   // v06-visual: 3 m -> 1.5 m (third person got the faint near-smoke)
             int n = near || suppressed ? 1 : 3;   // v06-visual: 2 -> 3 for the observer / third person view (a single shot was invisible in daylight)
             for (int i = 0; i < n; i++)
             {
@@ -208,9 +203,9 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>Ejects one casing to the right of the gun; shotgun hulls are red. A tinkle plays where it lands (throttled).</summary>
-        public void Casing(Vec3d ejectPos, double yaw, FirearmProps props)
+        public void Casing(Vec3d ejectPos, double yaw, FirearmProps props, bool own)
         {
-            if (!props.EjectsCasings || NearOwnHidden(ejectPos)) return;
+            if (!props.EjectsCasings || NearOwnHidden(own)) return;
             Vec3d r = AimMath.Right(yaw);
             casing.Color = props.Category == "shotgun" ? ColorUtil.ToRgba(255, 170, 30, 25) : ColorUtil.ToRgba(255, 205, 165, 60);
             float big = props.Category == "sniper" || props.Category == "shotgun" ? 0.28f : 0.18f;
@@ -227,7 +222,9 @@ namespace ModernArsenal.Firearms.Client
             lastCasingSoundMs = now;
             // Roughly where it lands: ~1 block to the right, at the feet.
             Vec3d land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
-            capi.Event.RegisterCallback(_ => SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/casing", land.X, land.Y, land.Z, null, 10f, 0.45f), 450);
+            // v06r-client CLI-12: the only unguarded client callback; a throw would escape into the game tick.
+            capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.casing", () =>
+                SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/casing", land.X, land.Y, land.Z, null, 10f, 0.45f)), 450);
         }
 
         public void Dispose()

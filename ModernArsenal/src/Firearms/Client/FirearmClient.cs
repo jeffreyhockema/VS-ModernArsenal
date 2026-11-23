@@ -170,6 +170,7 @@ namespace ModernArsenal.Firearms.Client
             hudInner = () => OnHudTick(0f);
             laserTickId = capi.Event.RegisterGameTickListener(RefreshOtherLasers, SafeRun.ErrorHandler(capi.Logger, CtxLasers), 500);
             capi.Event.LeaveWorld += Teardown;
+            capi.Event.LeaveWorld += fpHands.Flush;   // v06r-client CLI-5: the synchronous settings save stays on the leave path
             capi.Event.LeaveWorld += ViewModelMeshes.Dispose;
             capi.Event.ReloadShapes += ViewModelMeshes.Dispose;
             capi.Event.ReloadTextures += ViewModelMeshes.Dispose;
@@ -182,12 +183,14 @@ namespace ModernArsenal.Firearms.Client
         public void Dispose()
         {
             Teardown();
+            fpHands.Flush();   // v06r-client CLI-5
             Ads.FlushFile();   // the crash-recovery file is written/deleted in the background during play
             capi.Input.InWorldAction -= OnInWorldAction;
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Before);
             vmRenderer.Dispose();
             vmFlash.Dispose();
             capi.Event.LeaveWorld -= ViewModelMeshes.Dispose;
+            capi.Event.LeaveWorld -= fpHands.Flush;
             capi.Event.ReloadShapes -= ViewModelMeshes.Dispose;
             capi.Event.ReloadTextures -= ViewModelMeshes.Dispose;
             ViewModelMeshes.Dispose();
@@ -216,6 +219,7 @@ namespace ModernArsenal.Firearms.Client
             VmSet = null;
             Step("hands", fpHands.Restore);
             overlay.ScopeAlpha = 0f;
+            overlay.DotAlpha = 0f; overlay.DotSpec = null;   // v06r-client CLI-1
             reloading = unjamming = false;
             burstLeft = 0;
             Step("stats", RemoveHeldStat);
@@ -262,6 +266,7 @@ namespace ModernArsenal.Firearms.Client
                 fpHands.Update(GrenadeViewModel.Active && vmCfg.HideFpHands && !devShowHands && !ArsenalClientConfig.Current.KeepFpHands);
                 if (Ads.T > 0f || Ads.Target) Ads.Update(dt, false, 1f, 0.2f, 1f);
                 overlay.ScopeAlpha = 0f;
+                overlay.DotAlpha = 0f; overlay.DotSpec = null;   // v06r-client CLI-1
                 DrawLasers(plr);   // other players' lasers are visible even without a gun in hand
                 return;
             }
@@ -497,6 +502,7 @@ namespace ModernArsenal.Firearms.Client
             ViewModelActive = false;
             VmSet = null;
             overlay.ScopeAlpha = 0f;
+            overlay.DotAlpha = 0f; overlay.DotSpec = null;   // v06r-client CLI-1
             reloading = unjamming = false;
             adsToggled = false;
             burstLeft = 0;
@@ -645,7 +651,7 @@ namespace ModernArsenal.Firearms.Client
             lastDryMs = now;
             dryFlashUntil = now + 450;
             var e = capi.World.Player.Entity;
-            SoundUtil.PlayAt(capi.World, props.Sounds.Dry, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 8f, 0.8f, false);
+            SoundUtil.PlayAt(capi.World, props.Sounds.Dry, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 8f, 0.8f, false);
         }
 
         private float CurrentSpread()
@@ -716,7 +722,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d muzzle = GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp);
             if (!fp && Tripod.TripodHooks.TryGunPoint(ent, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: third person, the gun on the tripod
             bool big = props.Category is "sniper" or "shotgun" or "lmg" or "launcher";
-            Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big);
+            Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big, true);
 
             if (props.HasProjectile)
             {
@@ -769,13 +775,13 @@ namespace ModernArsenal.Firearms.Client
                     if (e2 == null || props != p) return;
                     Vec3d eye2 = e2.Pos.XYZ.Add(e2.LocalEyePos);
                     bool fp2 = capi.World.Player.CameraMode == EnumCameraMode.FirstPerson;
-                    Fx.Casing(GunPointWorld(m, eye2, e2.Pos.Pitch, e2.Pos.Yaw, m.Eject, fp2), e2.Pos.Yaw, p);
+                    Fx.Casing(GunPointWorld(m, eye2, e2.Pos.Pitch, e2.Pos.Yaw, m.Eject, fp2), e2.Pos.Yaw, p, true);
                 }), (int)(MechCasingDelay() * 1000));   // v06g-mech: bolt back / lever down / pump
             }
             else if (!GunActions.KeepsSpent(props))   // v06g-mech: a break-open / revolver keeps its cases until the reload
             {
                 Vec3d ejectAt = !fp && Tripod.TripodHooks.TryGunPoint(ent, m.Eject, out Vec3d te) ? te : GunPointWorld(m, eye, pitch, yaw, m.Eject, fp);   // v06-tripod
-                Fx.Casing(ejectAt, yaw, props);
+                Fx.Casing(ejectAt, yaw, props, true);
             }
             MechAfterShot(now);   // v06g-mech: revolver hammer / cylinder, en-bloc ping
 
@@ -817,7 +823,7 @@ namespace ModernArsenal.Firearms.Client
         {
             if (props == null || !capi.Input.MouseGrabbed) return false;
             if (GlModeActive(capi.ElapsedMilliseconds)) { if (AmmoTypes.Enabled && !glReloading) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum }); return true; }   // v06-launchers: the M203's next round
-            if (!AmmoTypes.Enabled || props.HasProjectile) return true;
+            if (!AmmoTypes.Enabled || props.HasProjectile) return false;   // v06r-client CLI-15: nothing to do, so the key passes through (like the fire-mode key)
             if (reloading || unjamming) return true;
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum });
             return true;
@@ -836,7 +842,7 @@ namespace ModernArsenal.Firearms.Client
                 unjamTimeoutMs = now + Server.FirearmServer.UnjamMs + 2000;
                 VmAnim.Unjam(Server.FirearmServer.UnjamMs / 1000f);
                 var e = capi.World.Player.Entity;
-                SoundUtil.PlayAt(capi.World, props.Sounds.Unjam, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 16f, 0.9f);
+                SoundUtil.PlayAt(capi.World, props.Sounds.Unjam, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 16f, 0.9f);
                 channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Unjam, HotbarSlot = slotNum });
                 return true;
             }
@@ -934,7 +940,7 @@ namespace ModernArsenal.Firearms.Client
             modeOverrideUntil = now + 2000;
             burstLeft = 0;
             var e = capi.World.Player.Entity;
-            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.7f, false);
+            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.7f, false);
             VmAnim.FireMode();
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.FireMode, Value = idx, HotbarSlot = slotNum });
             return true;
@@ -1073,7 +1079,7 @@ namespace ModernArsenal.Firearms.Client
             if (cfg.HitmarkerEnabled) overlay.ShowHitmarker(p.Headshot, p.Kill, cfg.HitmarkerScale);
             var e = capi.World?.Player?.Entity;
             if (e == null) return;
-            double x = e.Pos.X, y = e.Pos.Y + e.LocalEyePos.Y, z = e.Pos.Z;
+            double x = e.Pos.X, y = e.Pos.InternalY + e.LocalEyePos.Y, z = e.Pos.Z;
             bool killSnd = p.Kill && cfg.KillSoundEnabled && cfg.KillSoundVolume > 0f;
             // the plain tick is replaced by the kill sound; the headshot ding is added on top of either
             if (killSnd) SoundUtil.PlayUi(capi, "modernarsenal:sounds/weapon/killconfirm", cfg.KillSoundVolume);
@@ -1098,7 +1104,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
             if (Tripod.TripodHooks.TryGunPoint(shooter, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
-            Fx.MuzzleFlash(muzzle, look, p.Suppressed, big);
+            Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false);   // v06r-client CLI-3: remote shot, never own
 
             if (p.Projectile && !fp.HasProjectile) return;   // v06-launchers: a 40 mm grenade (M79 / M203): muzzle flash only, no backblast
             if (p.Projectile)
@@ -1132,7 +1138,7 @@ namespace ModernArsenal.Firearms.Client
                 }
             }
             if (shooter != null && !fp.NeedsCycle && !GunActions.KeepsSpent(fp))   // v06g-mech: a break-open / revolver keeps its cases
-                Fx.Casing(Tripod.TripodHooks.TryGunPoint(shooter, m.Eject, out Vec3d te) ? te : MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp);   // v06-tripod
+                Fx.Casing(Tripod.TripodHooks.TryGunPoint(shooter, m.Eject, out Vec3d te) ? te : MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp, false);   // v06-tripod
         }
 
         // ================================================================== HUD

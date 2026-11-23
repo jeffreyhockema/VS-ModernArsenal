@@ -57,8 +57,11 @@ namespace ModernArsenal.Firearms.Client
             // Give up ownership instead of fighting it (and never overwrite its value on exit).
             if (captured && lastFov > 0 && (capi.Settings.Int[FovKey] != lastFov || capi.Settings.Int[SensKey] != lastSens))
             {
-                capi.Logger.Notification("[ModernArsenal] FOV/sensitivity changed by something else while aiming; not restoring them.");
+                capi.Logger.Notification("[ModernArsenal] FOV/sensitivity changed by something else while aiming; giving up the changed value, restoring the other.");
                 bool wasAiming = Target;
+                // v06r-client CLI-2: give up only the value that changed, restore the one that still holds our value.
+                if (ShouldRestore(capi.Settings.Int[FovKey], lastFov, baseFov)) capi.Settings.Int[FovKey] = baseFov;
+                if (ShouldRestore(capi.Settings.Int[SensKey], lastSens, baseSens)) capi.Settings.Int[SensKey] = baseSens;
                 captured = false;
                 lastFov = lastSens = -1;
                 QueueFile(null);
@@ -100,6 +103,9 @@ namespace ModernArsenal.Firearms.Client
             SetWalk(target, adsMoveMult);
             return changed;
         }
+
+        /// <summary>True when the setting still holds the value we wrote (and differs from the player's base), so it is ours to undo.</summary>
+        internal static bool ShouldRestore(int current, int lastWritten, int baseValue) => current == lastWritten && lastWritten != baseValue;
 
         /// <summary>Immediately drops ADS and restores everything (slot change, death, leave world, dispose).</summary>
         public void Reset()

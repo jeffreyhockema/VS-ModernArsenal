@@ -40,7 +40,7 @@ namespace ModernArsenal.Gore.Targets
         public static void Burst(ICoreClientAPI capi, TargetFxPacket p)
         {
             bool gel = p.Kind == TargetKind.GelBurst;
-            double cx = p.X + 0.5, cy = p.Y + (gel ? 0.45 : 0.3), cz = p.Z + 0.5;
+            double cx = p.X + 0.5, cy = p.Y + p.Dim * 32768.0 + (gel ? 0.45 : 0.3), cz = p.Z + 0.5;   // v06r-client GORE-8: particles use InternalY
             var rng = new GoreRng(p.Seed);
             float size = GameMath.Clamp(p.Impulse, 0.6f, 3f);
             int level = (int)GoreSettings.EffectiveLevel;
