@@ -156,3 +156,37 @@ Titles: **14** Slings and holsters, **15** Grenade launchers, **16** reserved fo
 - Nothing seen in a real client during integration: M4A1 with M203 + bayonet + optic on the bench, in first and third person and on the sling; M79 on the sling; soft smoke of the 40 mm.
 - Observers still see the M203 flash at the rifle's muzzle (launchers known gap). `GunOverrides["m79"]` also changes the M203 (launchers known gap).
 - Tripod (title 16) and reliability come in phase 2b.
+
+## Phase 2b: tripod
+
+### v06-tripod (`4c6b783`) -> `8e8b4a1`
+Conflicts:
+- `FirearmClient.CurrentSpread`: smallwins' crouch factor (hip and ADS spread) and tripod's `SpreadMult` (spread and bloom) combined, see the decision below.
+- `ArsenalConfig.cs`: `Tripod` block after `Launchers`. `TestCatalog.cs`: sling, holster and tripod all giveable.
+- `validate-json.js`: the combined shape rule plus tripod's filter line for its block shapes. `release.ps1`: `gen-v06-tripod.js` after gen-showcase (marked `# v06-tripod`).
+- `DESIGN.md`: tripod section numbered **16**. `API_NOTES.md`: all sections kept.
+- Generated (`lang/en.json`, `lang-keys-guide.json`): regenerated with the release.ps1 generator chain; the sound docs did not change (no new sounds; README untouched).
+
+### Handbook, controls, settings
+- Title **16** = "Tripod-mounted machine gun" (file 23). The numbering is now continuous: 14 holster, 15 launchers, 16 tripod, 17 bayonet, 18 feedback, 19 hearing, 20 shots to kill (file 22 unused since the sentry was dropped).
+- Controls page: right-click the tripod with an M249 to mount the gun, right-click it to man it, sneak or a move key lets go, sneak + right-click with an empty hand takes the gun back, then folds the tripod.
+- Server page "New in 0.6": the `Tripod` block (Enabled, SpreadMult 0.35, RecoilMult 0.3, TraverseDeg 25.3, ElevationDeg 17.4, DepressionDeg 11.25).
+
+### Interactions checked
+- **Holster**: the Z key did act while manning (it works on the hotbar, and a draw would have set the holster lockout that also blocks the tripod gun's shots). Now it does nothing while manning: the client swallows it, the server refuses (`// v06-integration` in HolsterClient / HolsterServer). Sneak or a move key is the way off the gun. The mounted M249 is in the tripod's block-entity slot, not in the player's inventory, so it cannot be slung; once taken back it slings like any M249.
+- **Bayonet**: no thrust while manning, by construction: `HandleBayonet` already returns when `MountedOn != null` (manning uses the vanilla mount seat), and the tripod gun is an M249, which has no bayonet slot.
+- **Launchers**: no GL on the tripod gun, by data: only the M249 mounts (`mountableGuns`), and the M203 is `compatibleGuns: ["m4a1"]`.
+- **Smallwins crouch spread (decision)**: on the tripod the mount replaces the stance. The crouch factor is forced to 1 while manning (sneaking dismounts anyway), and the gunner never counts as moving or airborne for `MoveSpreadMult` (a seated / mounted entity may not report `OnGround`). Result: spread = (lerp(hip, ADS) + bloom) x `Tripod.SpreadMult`, never x crouch as well. The server's crouch use (the shotgun plausibility floor) does not apply to the M249.
+- **Feedback / audio**: tripod shots go through the normal `HandleFire` path, so `PlayShotRemote` (distant variant, speed-of-sound delay, ear-ring data), the noise sweep (prey flees, enclosed spaces), `BroadcastFx` (soft muzzle smoke at the tripod's muzzle for observers), impact puffs and the shooter's own ear ring (client `FireOne`) all apply. The enclosure probe uses the gunner's head, not the tripod's muzzle (close enough at 0.5 to 1.5 m).
+- **networkVersion**: tripod adds no channel and no packet type (it reuses the gun packets with the pseudo slot number 200) but adds a synced config block. That falls under the 0.6 bump already made (`0.600.0-pre.1`, not released), so it was **not** bumped again.
+
+### Results (final tree)
+- `dotnet build` 0 warnings / 0 errors; `dotnet test` **427 passed** (389 + 38 tripod tests).
+- validate-json OK (258 refs); validate-refs 0 errors / 77 warnings; validate-completeness 0 errors / 21 warnings (+4: the tripod's four facing variants have "no detected use", the same end-product warning as the sling and holster); check-guide-links 478 links, 0 broken; test-ballistics, loudness --check, merge-lang --check OK.
+- lang-coverage exit 1 (expected): 105 English-only keys per translation plus 6 link mismatches.
+- `build.ps1` OK (7418 KB zip); `boot-test.ps1 -FailOnError` **errors=0**; TripodModSystem, HolsterSystem, ModernArsenalSystem and AdminSystem start, 15 guns.
+
+### Open points
+- Nothing checked in a real client during integration: the Z key while manning, observers' view of the gunner, soft smoke at the tripod muzzle, distant sound of a tripod burst.
+- Tripod known gaps remain (no prone pose, laser not drawn on the tripod gun, shots start at the gunner's eye).
+- Reliability comes later.
