@@ -209,10 +209,17 @@ namespace ModernArsenal.Gore.Body
             IAnimator anim = entity.AnimManager?.Animator;
             if (anim == null || !entity.IsRendered && entity.Alive) return;
             var d = new Dictionary<string, float[]>(StringComparer.OrdinalIgnoreCase);
+            // v06p-gorefix: this entity's own pose (PoseMatrices); the shared AnimModelMatrix only where there is no joint array
+            bool own = PoseMatrices.Joints(anim) != null;
+            float[] bind = own ? new float[16] : null;
             foreach (string n in names)
             {
                 ElementPose p = n != null ? anim.GetPosebyName(n) : null;
-                if (p?.AnimModelMatrix != null) d[n] = (float[])p.AnimModelMatrix.Clone();
+                if (p == null) continue;
+                if (!own) { if (p.AnimModelMatrix != null) d[n] = (float[])p.AnimModelMatrix.Clone(); continue; }
+                var m = new float[16];
+                if (!PoseMatrices.TryElement(anim, p.ForElement, bind, m)) return;   // not animated yet: no snapshot (rest pose)
+                d[n] = m;
             }
             // a freshly loaded entity has never been animated (identity matrices): no snapshot, the gib uses the rest pose
             if (d.Count == 0 || (names.Length > 0 && names[0] != null && d.TryGetValue(names[0], out float[] rm) && IsIdentity(rm))) return;

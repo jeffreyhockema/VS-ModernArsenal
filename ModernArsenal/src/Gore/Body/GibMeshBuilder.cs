@@ -138,7 +138,12 @@ namespace ModernArsenal.Gore.Body
             if (name == null) return null;
             if (snap != null && snap.TryGetValue(name, out float[] s)) return s;
             if (snap != null) return null;   // a snapshot exists but lacks this element: do not mix poses
-            return anim?.GetPosebyName(name)?.AnimModelMatrix;
+            ElementPose p = anim?.GetPosebyName(name);
+            if (p == null) return null;
+            // v06p-gorefix: the source's own pose (the shared AnimModelMatrix belongs to the type's last animated entity)
+            if (PoseMatrices.Joints(anim) == null) return p.AnimModelMatrix;
+            var m = new float[16];
+            return PoseMatrices.TryElement(anim, p.ForElement, new float[16], m) ? m : null;
         }
 
         /// <summary>rel(root) = I, rel(child) = rel(parent) * Local(child) (rest pose inside the piece).</summary>

@@ -158,28 +158,16 @@ namespace ModernArsenal.Gore.Body
             if (!(e.AnimManager?.Animator is AnimatorBase anim) || anim.RootPoses == null) return false;
             info = BodyShapeInfo.For(e, anim.RootElements, null, capi.Logger);
             if (info == null) return false;
-            checkFlat.Clear();
-            FlattenPoses(anim.RootPoses);
-            if (checkFlat.Count != info.Count) return false;
             if (checkMats.Length < info.Count * 16) checkMats = new float[info.Count * 16];
             if (checkSkip.Length < info.Count) checkSkip = new bool[info.Count];
-            for (int i = 0; i < checkFlat.Count; i++)
-            {
-                float[] m = checkFlat[i].AnimModelMatrix;
-                if (m == null) return false;
-                Array.Copy(m, 0, checkMats, i * 16, 16);
-            }
+            // v06p-gorefix: this entity's own pose (the shared pose tree holds the type's last animated entity)
+            if (!PoseMatrices.FillAll(anim, info, checkMats, checkFlat, m2)) return false;
             CompositeShape cs = e.Properties.Client.Shape;
             checkRay.Prepare(info, checkMats, esr.ModelMat, cs?.offsetX ?? 0, cs?.offsetY ?? 0, cs?.offsetZ ?? 0);
             info.SeveredMask(GoreAttr.GetSevered(e), checkSkip);
             return true;
         }
 
-        private void FlattenPoses(List<ElementPose> poses)
-        {
-            if (poses == null) return;
-            foreach (ElementPose p in poses) { checkFlat.Add(p); FlattenPoses(p.ChildElementPoses); }
-        }
 
         // ================================================================== IGoreBodyClient
 
@@ -213,12 +201,15 @@ namespace ModernArsenal.Gore.Body
             if (part == null) return false;
             int parent = info.Parent[part.Root];
             if (parent < 0) return false;
-            ElementPose pp = e.AnimManager?.Animator?.GetPosebyName(info.Elements[parent].Name);
-            if (pp?.AnimModelMatrix == null) return false;
+            IAnimator anim = e.AnimManager?.Animator;
+            ElementPose pp = anim?.GetPosebyName(info.Elements[parent].Name);
+            if (pp?.ForElement == null) return false;
             Vec3d cam = capi.World.Player?.Entity?.CameraPos;
             if (cam == null) return false;
             info.PivotInParent(part.Root, out float px, out float py, out float pz);
-            Mat4f.Mul(m1, esr.ModelMat, pp.AnimModelMatrix);
+            // v06p-gorefix: this entity's own pose of the parent (not the shared AnimModelMatrix)
+            if (!PoseMatrices.TryElement(anim, pp.ForElement, m1, m2)) return false;
+            Mat4f.Mul(m1, esr.ModelMat, m2);
             BodyMath.TransformPoint(m1, px, py, pz, out double wx, out double wy, out double wz);
             // outward: from the parent's centre through the pivot
             double cx = info.SizeX[parent] * 0.5, cy = info.SizeY[parent] * 0.5, cz = info.SizeZ[parent] * 0.5;

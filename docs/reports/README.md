@@ -101,3 +101,4 @@ The research that chose the features, then one report per stream and the integra
 | [v06p-photo2.md](v06p-photo2.md) | 0.6 polish: the Marlin 336 re-fitted to a photo overlay (the Winchester 21 photo was unavailable). |
 | [v06p-hands-a.md](v06p-hands-a.md), [v06p-hands-b.md](v06p-hands-b.md) | 0.6 polish, wave 2: hand placement and manual-of-arms clips of the 1915+ guns (Marlins, Model 70, Win 21; Thompson, Garand, BAR, S&W Model 27). |
 | [v06p-integration.md](v06p-integration.md) | Merging polish waves 1 and 2: conflicts, the overlay tool consolidation, the generator order fix (full run is a fixed point), regenerated files, checks. |
+| [v06p-gorefix.md](v06p-gorefix.md) | Wound marks floating above corpses: the shared element-pose tree of a creature type, per-entity pose matrices. |

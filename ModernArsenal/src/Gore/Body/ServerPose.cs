@@ -30,6 +30,7 @@ namespace ModernArsenal.Gore.Body
         private readonly Dictionary<long, Shadow> shadows = new Dictionary<long, Shadow>();
         private readonly Dictionary<string, AnimationMetaData> dict = new Dictionary<string, AnimationMetaData>(StringComparer.OrdinalIgnoreCase);
         private readonly List<ElementPose> flat = new List<ElementPose>(128);
+        private readonly float[] bindTmp = new float[16];   // v06p-gorefix
         private readonly ILogger log;
         private const int MaxShadows = 24;
 
@@ -51,8 +52,14 @@ namespace ModernArsenal.Gore.Body
                 {
                     // v0.5: on a client (shot prediction) the live animator is the one being drawn: always use it
                     bool client = e.World?.Side == EnumAppSide.Client;
-                    if (!forceShadow && (client || !e.Alive || e.requirePosesOnServer))
+                    bool useLive = !forceShadow && (client || !e.Alive || e.requirePosesOnServer);
+                    // v06p-gorefix: a pose tree shared through the AnimationCache (every unsevered corpse of a type) holds the pose
+                    // of the type's entity ticked LAST, not this one's (PoseMatrices): on the server use the shadow for those
+                    if (useLive && !client && PoseMatrices.IsSharedTree(e.Api, live.RootPoses)) useLive = false;
+                    if (useLive)
                     {
+                        // v06p-gorefix: on the client, this entity's own joint matrices (what its mesh is drawn with)
+                        if (client && PoseMatrices.FillAll(live, info, mats, flat, bindTmp)) return Source.Live;
                         if (CopyPoses(live.RootPoses, info, mats)) return Source.Live;
                     }
                     else if (UseShadowAnimator && live is ClientAnimator ca)

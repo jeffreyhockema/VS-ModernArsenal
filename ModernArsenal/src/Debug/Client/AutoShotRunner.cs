@@ -695,10 +695,12 @@ namespace ModernArsenal.Debug.Client
                     ElementPose pose = best.AnimManager?.Animator?.GetPosebyName(elName);
                     double[] fr = pose?.ForElement?.From, to = pose?.ForElement?.To;
                     Vec3d cam = me.CameraPos;
-                    if (pose?.AnimModelMatrix != null && fr != null && to != null && cam != null)
+                    float[] own = new float[16];
+                    // v06p-gorefix: this creature's own pose (the shared AnimModelMatrix belongs to the type's last animated entity)
+                    if (pose?.ForElement != null && Gore.Body.PoseMatrices.TryElement(best.AnimManager.Animator, pose.ForElement, new float[16], own) && fr != null && to != null && cam != null)
                     {
                         float[] m = new float[16];
-                        Mat4f.Mul(m, esr.ModelMat, pose.AnimModelMatrix);
+                        Mat4f.Mul(m, esr.ModelMat, own);
                         double lx = Math.Abs(to[0] - fr[0]) / 32.0, ly = Math.Abs(to[1] - fr[1]) / 32.0, lz = Math.Abs(to[2] - fr[2]) / 32.0;
                         tx = m[0] * lx + m[4] * ly + m[8] * lz + m[12] + cam.X;
                         ty = m[1] * lx + m[5] * ly + m[9] * lz + m[13] + cam.Y;
