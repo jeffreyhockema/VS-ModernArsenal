@@ -231,14 +231,14 @@ namespace ModernArsenal.Explosives
         {
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
             GrenadeProps p = Props;
-            dsc.AppendLine(Lang.Get("modernarsenal:grenade-info-fuse", p.Fuse.ToString("0.0")));
+            dsc.AppendLine(Lang.Get("modernarsenal:grenade-info-fuse", p.Fuse.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)));
             if (p.IsFlash)
             {
-                dsc.AppendLine(Lang.Get("modernarsenal:grenade-info-flash", p.FlashRadius.ToString("0")));
+                dsc.AppendLine(Lang.Get("modernarsenal:grenade-info-flash", p.FlashRadius.ToString("0", System.Globalization.CultureInfo.InvariantCulture)));
             }
             else
             {
-                dsc.AppendLine(Lang.Get("modernarsenal:grenade-info-frag", p.Damage.ToString("0"), p.InjureRadius.ToString("0")));
+                dsc.AppendLine(Lang.Get("modernarsenal:grenade-info-frag", (p.Damage * ModernArsenal.Config.ArsenalConfig.Current.ExplosionDamageMult * ModernArsenal.Config.ArsenalConfig.Current.GlobalDamageMult).ToString("0", System.Globalization.CultureInfo.InvariantCulture), p.InjureRadius.ToString("0", System.Globalization.CultureInfo.InvariantCulture)));  // v06r-dataqol: effective damage
             }
             dsc.AppendLine(Lang.Get("modernarsenal:grenade-info-hint"));
         }

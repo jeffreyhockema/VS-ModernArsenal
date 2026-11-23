@@ -75,13 +75,21 @@ namespace ModernArsenal.Shared
         /// unless the reload swaps the load type: then they are pulled out by hand). Revolver: the ejector rod throws out everything,
         /// fired cases and unfired rounds alike. Bolt (top-loaded): nothing.
         /// </summary>
-        public static ChamberPlan PlanOpen(ReloadStages s, int loaded, int spent, bool swap)
+        public static ChamberPlan PlanOpen(ReloadStages s, int loaded, int spent, bool swap, bool openOnly = false)
         {
             loaded = Math.Max(0, loaded); spent = Math.Max(0, spent);
+            if (openOnly) return new ChamberPlan(spent, 0, loaded);   // v06r-dataqol: open to clear cases only, the unfired rounds stay
             if (s == null || s.Kind == StageKind.BoltTop) return new ChamberPlan(0, 0, loaded);
             if (s.Kind == StageKind.SwingOut) return new ChamberPlan(spent, loaded, 0);
             return swap ? new ChamberPlan(spent, loaded, 0) : new ChamberPlan(spent, 0, loaded);
         }
+
+        /// <summary>
+        /// v06r-dataqol: R on a break-open or revolver with fired cases in it and no ammunition of its caliber to load opens the action,
+        /// throws the cases out and closes again (no insert). Unfired rounds stay. Creative players always get the normal reload.
+        /// </summary>
+        public static bool OpensToClear(FirearmProps p, int spentCount, int reserveAnyType, bool creative)
+            => KeepsSpent(p) && spentCount > 0 && reserveAnyType <= 0 && !creative;
 
         /// <summary>Rounds a staged reload inserts: the free chambers, limited by the reserve (creative: unlimited).</summary>
         public static int RoundsToInsert(int magSize, int kept, int reserve, bool creative)

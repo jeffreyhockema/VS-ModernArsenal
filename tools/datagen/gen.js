@@ -91,7 +91,7 @@ const CAT = {
   shotgun:  { slots: ['optic', 'underbarrel'], adsMove: 0.7, adsTime: 0.22, noise: 48, held: 1.0, fire: null, reload: 'shell-insert', anim: 'holdbothhandslarge' },
   battle:   { slots: ['optic', 'muzzle', 'magazine', 'underbarrel'], adsMove: 0.65, adsTime: 0.25, noise: 40, held: 1.0, fire: 'suppressed-rifle', reload: 'reload-rifle', anim: 'holdbothhandslarge' },
   sniper:   { slots: ['muzzle', 'magazine'], adsMove: 0.5, adsTime: 0.4, noise: 60, held: 0.92, fire: 'suppressed-rifle', reload: 'reload-sniper', anim: 'holdbothhandslarge' },
-  lmg:      { slots: ['optic', 'magazine', 'underbarrel'], adsMove: 0.45, adsTime: 0.45, noise: 64, held: 0.85, fire: null, reload: 'reload-lmg', anim: 'holdbothhandslarge' },
+  lmg:      { slots: ['optic', 'underbarrel'], adsMove: 0.45, adsTime: 0.45, noise: 64, held: 0.85, fire: null, reload: 'reload-lmg', anim: 'holdbothhandslarge' },
   ...V06G.CAT,   // v06g-gunpack: hunting
   launcher: { slots: [], adsMove: 0.55, adsTime: 0.4, noise: 64, held: 0.85, fire: null, reload: 'reload-rpg', anim: 'holdbothhandslarge' },
 };
@@ -99,24 +99,24 @@ const CAT = {
 const NOISE = { deagle: 44, spas12: 52, barrett: 90, ...V06G.NOISE };   // v06g-gunpack
 // real barrel length (mm): sets each load's muzzle velocity (Shared.Ballistics.MuzzleVelocity, v0.5 ballistics)
 const BARREL_MM = { m1911: 127, m9: 125, deagle: 152, mp5: 225, ump45: 200, m4a1: 368, ak47: 415, scarh: 406, r870: 470, spas12: 546, m40a3: 635, barrett: 737, m249: 465, rpg7: 950, ...V06G.BARREL_MM };   // v06g-gunpack
-// id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, fall, range, zoom, dur, hs, reliab, tier
+// id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, fall, range, zoom, dur, hs, reliab
 // shotgun pattern (inches of diameter per yard; docs/reports/v05-fixup.md): R870 modified choke, SPAS-12 cylinder bore
 const PATTERN_IN_PER_YD = { r870: 0.75, spas12: 1.0, ...V06G.PATTERN_IN_PER_YD };   // v06g-gunpack: win21 0.65
 const GUNS = [
-  ['m1911', 'M1911A1', 'pistol', '45acp', 6.0, 1, 400, ['semi'], 'semi', 0, 7, 1.6, 'mag', 2.5, 0.6, 1.6, 0.5, 20, 50, 1.25, 800, 1.6, 1.0, 'iron'],
-  ['m9', 'M9 Beretta', 'pistol', '9mm', 5.0, 1, 450, ['semi'], 'semi', 0, 15, 1.5, 'mag', 2.2, 0.5, 1.2, 0.4, 20, 50, 1.25, 900, 1.6, 1.0, 'iron'],
-  ['deagle', 'Desert Eagle', 'pistol', '50ae', 14.0, 1, 170, ['semi'], 'semi', 0, 7, 1.9, 'mag', 3.0, 0.6, 4.4, 1.0, 30, 70, 1.3, 600, 1.7, 0.8, 'steel'],
-  ['mp5', 'MP5', 'smg', '9mm', 4.5, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.3, 'mag', 3.0, 0.8, 0.8, 0.35, 25, 55, 1.35, 1500, 1.5, 1.0, 'iron'],
-  ['ump45', 'UMP45', 'smg', '45acp', 5.8, 1, 600, ['auto', 'burst', 'semi'], 'auto', 0, 25, 2.4, 'mag', 3.2, 0.9, 1.1, 0.4, 25, 55, 1.35, 1500, 1.5, 1.0, 'iron'],
-  ['m4a1', 'M4A1', 'rifle', '556', 6.5, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.4, 'mag', 3.5, 0.3, 1.1, 0.4, 50, 110, 1.5, 2000, 1.6, 1.0, 'steel'],
-  ['ak47', 'AK-47', 'rifle', '762x39', 8.5, 1, 600, ['auto', 'semi'], 'auto', 0, 30, 2.6, 'mag', 4.0, 0.4, 1.6, 0.6, 45, 100, 1.5, 2400, 1.6, 0.5, 'iron'],
-  ['scarh', 'SCAR-H', 'battle', '762x51', 9.5, 1, 550, ['auto', 'semi'], 'auto', 0, 20, 2.6, 'mag', 3.8, 0.3, 1.9, 0.6, 60, 130, 1.5, 2000, 1.6, 1.0, 'steel'],
-  ['r870', 'Remington 870', 'shotgun', '12ga', 3.5, 8, 70, ['semi'], 'pump', 0.75, 6, 0.55, 'single', 3.0, 1.0, 4.0, 1.0, 8, 25, 1.15, 1200, 1.3, 1.0, 'iron'],
-  ['spas12', 'SPAS-12', 'shotgun', '12ga', 3.2, 8, 140, ['semi'], 'semi', 0, 8, 0.5, 'single', 3.0, 1.2, 3.5, 1.0, 8, 25, 1.15, 1200, 1.3, 0.8, 'steel'],
-  ['m40a3', 'M40A3', 'sniper', '762x51', 28.0, 1, 40, ['semi'], 'bolt', 1.2, 5, 2.6, 'mag', 8.0, 0.0, 5.0, 0.8, 150, 220, 6.0, 1200, 2.5, 1.0, 'steel'],
-  ['barrett', 'Barrett M82', 'sniper', '50bmg', 45.0, 1, 60, ['semi'], 'semi', 0, 5, 4.2, 'mag', 12.0, 0.05, 9.0, 1.5, 200, 280, 8.0, 800, 2.0, 0.8, 'steel'],
-  ['m249', 'M249 SAW', 'lmg', '556', 6.0, 1, 700, ['auto'], 'auto', 0, 100, 6.0, 'mag', 6.0, 0.9, 1.0, 0.5, 55, 120, 1.4, 3000, 1.4, 0.9, 'steel'],
-  ['rpg7', 'RPG-7', 'launcher', 'rocket', 40.0, 1, 30, ['semi'], 'semi', 0, 1, 3.5, 'mag', 2.0, 1.0, 6.0, 1.0, 200, 200, 1.4, 200, 1.0, 1.0, 'steel'],
+  ['m1911', 'M1911A1', 'pistol', '45acp', 6.0, 1, 400, ['semi'], 'semi', 0, 7, 1.6, 'mag', 2.5, 0.6, 1.6, 0.5, 20, 50, 1.25, 800, 1.6, 1.0],
+  ['m9', 'M9 Beretta', 'pistol', '9mm', 5.0, 1, 450, ['semi'], 'semi', 0, 15, 1.5, 'mag', 2.2, 0.5, 1.2, 0.4, 20, 50, 1.25, 900, 1.6, 1.0],
+  ['deagle', 'Desert Eagle', 'pistol', '50ae', 14.0, 1, 170, ['semi'], 'semi', 0, 7, 1.9, 'mag', 3.0, 0.6, 4.4, 1.0, 30, 70, 1.3, 600, 1.7, 0.8],
+  ['mp5', 'MP5', 'smg', '9mm', 4.5, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.3, 'mag', 3.0, 0.8, 0.8, 0.35, 25, 55, 1.35, 1500, 1.5, 1.0],
+  ['ump45', 'UMP45', 'smg', '45acp', 5.8, 1, 600, ['auto', 'burst', 'semi'], 'auto', 0, 25, 2.4, 'mag', 3.2, 0.9, 1.1, 0.4, 25, 55, 1.35, 1500, 1.5, 1.0],
+  ['m4a1', 'M4A1', 'rifle', '556', 6.5, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.4, 'mag', 3.5, 0.3, 1.1, 0.4, 50, 110, 1.5, 2000, 1.6, 1.0],
+  ['ak47', 'AK-47', 'rifle', '762x39', 8.5, 1, 600, ['auto', 'semi'], 'auto', 0, 30, 2.6, 'mag', 4.0, 0.4, 1.6, 0.6, 45, 100, 1.5, 2400, 1.6, 0.5],
+  ['scarh', 'SCAR-H', 'battle', '762x51', 9.5, 1, 550, ['auto', 'semi'], 'auto', 0, 20, 2.6, 'mag', 3.8, 0.3, 1.9, 0.6, 60, 130, 1.5, 2000, 1.6, 1.0],
+  ['r870', 'Remington 870', 'shotgun', '12ga', 3.5, 8, 70, ['semi'], 'pump', 0.75, 6, 0.55, 'single', 3.0, 1.0, 4.0, 1.0, 8, 25, 1.15, 1200, 1.3, 1.0],
+  ['spas12', 'SPAS-12', 'shotgun', '12ga', 3.2, 8, 140, ['semi'], 'semi', 0, 8, 0.5, 'single', 3.0, 1.2, 3.5, 1.0, 8, 25, 1.15, 1200, 1.3, 0.8],
+  ['m40a3', 'M40A3', 'sniper', '762x51', 28.0, 1, 40, ['semi'], 'bolt', 1.2, 5, 2.6, 'mag', 8.0, 0.0, 5.0, 0.8, 150, 220, 6.0, 1200, 2.5, 1.0],
+  ['barrett', 'Barrett M82', 'sniper', '50bmg', 45.0, 1, 60, ['semi'], 'semi', 0, 5, 4.2, 'mag', 12.0, 0.05, 9.0, 1.5, 200, 280, 8.0, 800, 2.0, 0.8],
+  ['m249', 'M249 SAW', 'lmg', '556', 6.0, 1, 700, ['auto'], 'auto', 0, 100, 6.0, 'mag', 6.0, 0.9, 1.0, 0.5, 55, 120, 1.4, 3000, 1.4, 0.9],
+  ['rpg7', 'RPG-7', 'launcher', 'rocket', 40.0, 1, 30, ['semi'], 'semi', 0, 1, 3.5, 'mag', 2.0, 1.0, 6.0, 1.0, 200, 200, 1.4, 200, 1.0, 1.0],
 ];
 GUNS.push(...V06G.GUNS);   // v06g-gunpack: rows 16-23 (the M79 is #15, generated by gen-v06-launchers.js)
 
@@ -611,7 +611,7 @@ lang['itemdesc-gunpart-stock'] = 'A wooden gun stock. Part of most long guns.';
 lang['itemdesc-gunpart-grip'] = 'A wooden grip wrapped in leather. Part of every firearm.';
 lang['itemdesc-gunpart-lens'] = 'A ground optical lens. Used for scopes, sights and lasers.';
 lang['item-gunkit'] = 'Gun Repair Kit';
-lang['itemdesc-gunkit'] = 'Used at a Gunsmith Bench to repair a firearm and clear jams. 4 uses.';
+lang['itemdesc-gunkit'] = 'Used at a Gunsmith Bench to repair a firearm and clear jams (1 use each) or to restore a rusted gun (2 uses). 4 uses.';
 lang['block-gunsmithbench-north'] = 'Gunsmith Bench';
 for (const s of ['east', 'south', 'west']) lang[`block-gunsmithbench-${s}`] = 'Gunsmith Bench';
 for (const sd of ['north', 'east', 'south', 'west']) lang[`blockdesc-gunsmithbench-${sd}`] = 'Install attachments on firearms and repair them with a Gun Repair Kit.';

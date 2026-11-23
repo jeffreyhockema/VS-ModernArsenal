@@ -23,9 +23,9 @@ const OVERRIDE = {
 const rows = GP.guns.map((g) => ({ ...g, ...(OVERRIDE[g.id] || {}) }));
 const by = Object.fromEntries(rows.map((g) => [g.id, g]));
 
-// [id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, falloffStart, range, zoom, durability, headshot, reliability, tier]
+// [id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, falloffStart, range, zoom, durability, headshot, reliability]
 const GUNS = rows.map((g) => [g.id, g.name, g.cat, g.caliber, g.dmg, g.pellets, g.rpm, g.modes, g.action, g.cycle, g.mag, g.reload, g.rtype, g.hip, g.ads,
-  g.recP, g.recY, g.fall, g.range, g.zoom, g.dur, g.hs, g.reliab, g.tier]);
+  g.recP, g.recY, g.fall, g.range, g.zoom, g.dur, g.hs, g.reliab]);
 
 const BARREL_MM = Object.fromEntries(rows.map((g) => [g.id, g.barrelMm]));
 const NOISE = Object.fromEntries(rows.filter((g) => g.noiseRadius).map((g) => [g.id, g.noiseRadius]));

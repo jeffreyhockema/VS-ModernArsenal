@@ -66,7 +66,7 @@
         "https://gunvalues.gundigest.com/marlin-firearms-co/7955/model-39a"
       ],
       "balance": "3.6 damage: one clean body shot on a hare (3 HP) or a chicken (2.5 HP) out to about 50 m (3.1 at 50 yd, 2.8 at 100 yd), 6 shots for a deer (21 HP), 4 for a wolf. Headshot 2.0. The standard load is the 1235 fps high-velocity RN; the subsonic HP does about 80 % of the damage at the muzzle (energy 133 J against 184 J, hollow-point bonus included) and is silent when suppressed. rpm 130 = the 0.45 s lever stroke. Iron tier, the cheapest gun of the pack.",
-      "description": "Marlin Model 39A (1938): the lever-action .22 rifle that every farm kid learned on. A 24 inch barrel, 19 rounds of .22 Long Rifle in a tube under the barrel, loaded through the muzzle end of the magazine. It drops hares and birds cleanly out to about 60 meters and is quiet next to a centerfire, but it is a pest gun: a deer takes six hits. Pairs with subsonic rounds and a suppressor. Iron tier."
+      "description": "Marlin Model 39A (1938): the lever-action .22 rifle that every farm kid learned on. A 24 inch barrel, 19 rounds of .22 Long Rifle in a tube under the barrel, loaded through the muzzle end of the magazine. It drops hares and birds cleanly at short range and is quiet next to a centerfire, but it is a pest gun: a deer takes many hits. Pairs with subsonic rounds and a suppressor. Iron tier."
     },
     {
       "id": "win21",
@@ -96,7 +96,7 @@
       "hs": 1.3,
       "reliab": 1,
       "tier": "iron",
-      "barrelMm": 711,
+      "barrelMm": 762,
       "patternInPerYd": 0.65,
       "noiseRadius": 48,
       "attachmentSlots": [
@@ -105,10 +105,10 @@
       ],
       "patternNote": "right barrel modified (0.75 in/yd, as the R870), left barrel full (about 0.55): the two-barrel average 0.65 is used; a later per-barrel pattern could fire modified first, full second. Standard-grade guns were choked modified / full with ejectors.",
       "real": {
-        "barrel": "26 to 32 in, 28 in (711 mm) used (a Chuck Hawks sample of custom-shop orders: 26 in 44 %, 28 in 35 %, 30 in 16 %)",
+        "barrel": "26 to 32 in, 30 in (762 mm) used, as the 3D model was re-fitted to a side photo (v06r DATA-3; a Chuck Hawks sample of custom-shop orders: 26 in 44 %, 28 in 35 %, 30 in 16 %)",
         "capacity": "2 (side-by-side)",
         "weight": "about 7.5 to 8 lb (not verified)",
-        "action": "break-open, boxlock, double triggers or single selective, top lever, selective ejectors",
+        "action": "break-open, boxlock, single trigger (as modelled), top lever, selective ejectors",
         "year": "made 1931 to 1959 (about 30,000), custom shop to 1991"
       },
       "sources": [
@@ -117,7 +117,7 @@
         "https://gunvalues.gundigest.com/winchester-repeating-arms/16098/model-21-1931-to-1959/"
       ],
       "balance": "Same damage and pellet numbers as the R870 (shared shell formula, so a 00 shell is 8 x 3.5 at the muzzle). Two shells then a break-open reload (open, 2 x 0.6 s, close) against the pump's 6 shells: a fast but short burst, tighter ADS cone (0.8 against 1.0) because a side-by-side points like a shotgun. Full-choke barrel makes birdshot a bit denser at 25 m. Iron tier.",
-      "description": "Winchester Model 21 (1931): the best American side-by-side, built by Winchester to rival Parker and Fox. Two 28 inch barrels choked modified and full, double triggers and ejectors, about 30,000 made until 1959. It fires one barrel, then the other, and then you break it open and thumb in two more shells. With birdshot it is the classic hare and bird gun; with buckshot it clears a room twice. Iron tier."
+      "description": "Winchester Model 21 (1931): the best American side-by-side, built by Winchester to rival Parker and Fox. Two 30 inch barrels choked modified and full, a single trigger and ejectors, about 30,000 made until 1959. It fires one barrel, then the other, and then you break it open and thumb in two more shells. With birdshot it is the classic hare and bird gun; with buckshot it clears a room twice. Iron tier."
     },
     {
       "id": "sw27",
@@ -214,7 +214,7 @@
         "https://www.americanrifleman.org/content/the-model-70-story-the-early-years"
       ],
       "balance": "17.0 sits between the SCAR-H (9.5) and the M40A3 (28): a 24 in barrel, a bolt and 1.8 times the semi-auto damage of the same ball load. With the hunting soft point (180 gr, 3.95 kJ, soft-point construction x1.15) a body hit does 21.4 at the muzzle and 19.3 at 100 m: a deer or wolf dies to one hit up close and to a hit and a half beyond; a headshot (x2.4) always kills; two ball hits for a deer. No integral scope: the optic slot takes the existing scope and red dot (compat list gains `hunting`), irons zoom 1.35. Slow (45 rpm, 0.75 s per round loaded from the top). Steel tier.",
-      "description": "Winchester Model 70 (1936): \"the rifleman's rifle\". A Mauser-style bolt action in .30-06 with a controlled-round-feed claw extractor, a five-round magazine loaded from the top, and a 24 inch barrel. Out of the box it takes a scope, and with a soft-point round it drops deer-sized game with one hit out to 150 meters. Accurate, reliable and slow. Steel tier."
+      "description": "Winchester Model 70 (1936): \"the rifleman's rifle\". A Mauser-style bolt action in .30-06 with a controlled-round-feed claw extractor, a five-round magazine loaded from the top, and a 24 inch barrel. Out of the box it takes a scope, and with a soft-point round it drops deer-sized game in a couple of hits at long range, and in one to the head. Accurate, reliable and slow. Steel tier."
     },
     {
       "id": "marlin336",
@@ -261,7 +261,7 @@
         "https://www.hornady.com/ammunition/rifle/30-30-win-150-gr-rn-interlock-american-whitetail"
       ],
       "balance": "9.0: the 150 gr .30-30 (2.58 kJ from 24 in, 2.38 kJ from this 20 in barrel) scales from the AK-47 (2.0 kJ, 8.5) to 9.4 by energy; 9.0 is chosen to keep the lever under the Garand. Deer take 3 body hits. Lever cycle 0.6 s and a 6 round tube make it half the fire rate of an AK; side loading gate with one round per 0.6 s. Short range (50 / 110) because the round nose sheds speed (1276 fps at 300 yd). Steel tier.",
-      "description": "Marlin Model 336 (1948): the .30-30 lever gun that took more deer in America than any other rifle. A forged solid-top receiver with side ejection, a six-round tube magazine under a 20 inch barrel and a side loading gate. The round-nose soft point is safe in the tube and good for about 150 meters. Handy, rugged and quick to the shoulder. Steel tier."
+      "description": "Marlin Model 336 (1948): the .30-30 lever gun that took more deer in America than any other rifle. A forged solid-top receiver with side ejection, a six-round tube magazine under a 20 inch barrel and a side loading gate. The round-nose soft point is safe in the tube and a good choice out to about a hundred meters. Handy, rugged and quick to the shoulder. Steel tier."
     },
     {
       "id": "thompson",
@@ -410,7 +410,7 @@
     "note": "rows in the GUNS array order of gen.js, with BARREL_MM, NOISE and PATTERN_IN_PER_YD entries",
     "BARREL_MM": {
       "marlin39a": 610,
-      "win21": 711,
+      "win21": 762,
       "sw27": 127,
       "model70": 610,
       "marlin336": 508,

@@ -854,6 +854,7 @@ namespace ModernArsenal.Firearms.Client
             int loadedNow = PredictedAmmo(now);
             bool swap = WantsTypeSwap(loadedNow);
             if (loadedNow >= stats.MagSize && !swap) return;
+            if (MechStartOpenToClear(now)) return;   // v06r-dataqol: no ammunition, but fired cases to throw out
             if (!HasReserve())
             {
                 if (!FullText) DryClick(capi.ElapsedMilliseconds);   // click + the counter flashes (HUD)

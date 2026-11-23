@@ -1,0 +1,12 @@
+{
+  "bench-repair-part-gain": "+{0}%",
+  "bench-repair-part-jam": "jam cleared",
+  "bench-repair-part-worn": "worn condition cleared",
+  "bench-repair-result": "Repaired: {0}, {1} uses left.",
+  "bench-repair-result-one": "Repaired: {0}, 1 use left.",
+  "bench-repair-result-last": "Repaired: {0}. The kit is used up.",
+  "bench-restore-result": "Restored to {0}% durability (still worn), {1} uses left.",
+  "bench-restore-result-one": "Restored to {0}% durability (still worn), 1 use left.",
+  "bench-restore-result-last": "Restored to {0}% durability (still worn). The kit is used up.",
+  "bench-err-restore-kit-uses": "A restoration takes 2 uses of the Gun Repair Kit, and this kit has fewer left."
+}

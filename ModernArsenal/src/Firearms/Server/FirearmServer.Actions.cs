@@ -48,6 +48,23 @@ namespace ModernArsenal.Firearms.Server
             return true;
         }
 
+        /// <summary>
+        /// v06r-dataqol: R on a break-open / revolver holding fired cases when the player carries no ammunition of the caliber: the action
+        /// opens, the fired cases are thrown out and recovered as usual, and it closes again. True = handled.
+        /// </summary>
+        private bool TryOpenToClear(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, FirearmStats stats, long now)
+        {
+            if (!GunActions.OpensToClear(props, GunActions.SpentCount(slot.Itemstack, props.MagSize), AmmoUtil.CountAmmo(player.Entity, props.Caliber), IsCreative(player))) return false;
+            ReloadStages sp = GunActions.StagesOf(props);
+            if (sp == null) return false;
+            int loaded = GunStackUtil.GetAmmo(slot.Itemstack);
+            if (!StartMechReload(player, slot, props, st, stats, now, loaded, GunStackUtil.GetLoadedType(slot.Itemstack), false)) return false;
+            st.MechOpenOnly = true;
+            st.MechFinish = true;   // BeginInsert goes straight to the close
+            st.ReloadFromEmpty = false;
+            return true;
+        }
+
         /// <summary>Called from TickReload when the current stage's deadline passed.</summary>
         private void TickMechReload(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, long now)
         {
@@ -92,7 +109,7 @@ namespace ModernArsenal.Firearms.Server
             ItemStack stack = slot.Itemstack;
             int loaded = GunStackUtil.GetAmmo(stack);
             List<(string type, int tier)> spent = GunActions.TakeSpent(stack, props.MagSize);
-            ChamberPlan plan = GunActions.PlanOpen(sp, loaded, spent.Count, st.ReloadSwap);
+            ChamberPlan plan = GunActions.PlanOpen(sp, loaded, spent.Count, st.ReloadSwap, st.MechOpenOnly);   // v06r-dataqol: open only
             bool creative = IsCreative(player);
             double yaw = player.Entity.Pos.Yaw;
             int recovered = 0;

@@ -17,7 +17,7 @@
   "attach-tt-damage": "Damage: {0}",
   "attach-tt-range": "Range: {0}",
   "attach-tt-adstime": "Aim time: {0}",
-  "kit-tt-effect": "Restores 50% of a firearm's durability and clears jams at a Gunsmith Bench.",
+  "kit-tt-effect": "Restores 50% of a firearm's durability and clears jams at a Gunsmith Bench (1 use). Restoring a rusted gun takes 2 uses.",
   "kit-tt-uses": "Uses left: {0} / {1}",
   "bench-gun-slot": "Firearm",
   "bench-kit-slot": "Repair kit",

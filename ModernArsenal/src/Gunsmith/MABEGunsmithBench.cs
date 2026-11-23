@@ -164,6 +164,7 @@ namespace ModernArsenal.Gunsmith
             if (restoring) return;
             if ((!durOn || cur >= max) && !jammed && !worn) { Fail(splayer, "bench-err-nothing", lang); return; }
 
+            int before = gc.GetRemainingDurability(gun);   // v06r-dataqol: for the result message
             if (durOn && cur < max) gc.SetDurability(gun, Math.Min(max, cur + Math.Max(1, max / 2)));
             gun.Attributes.RemoveAttribute(ArsenalAttr.Jammed);
             if (!durOn || gc.GetRemainingDurability(gun) >= max) gun.Attributes.RemoveAttribute(ArsenalAttr.Worn);   // first full repair
@@ -176,6 +177,23 @@ namespace ModernArsenal.Gunsmith
             kitSlot.MarkDirty();
             inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
             Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
+
+            // v06r-dataqol: tell the player what the repair did ("+50%, 3 uses left")
+            int gain = RestoreRules.GainPercent(before, gc.GetRemainingDurability(gun), max);
+            string what = gain > 0 ? Lang.GetL(lang, "modernarsenal:bench-repair-part-gain", gain) : "";
+            if (jammed) what += (what.Length > 0 ? ", " : "") + Lang.GetL(lang, "modernarsenal:bench-repair-part-jam");
+            if (what.Length == 0) what = Lang.GetL(lang, "modernarsenal:bench-repair-part-worn");
+            Tell(splayer, UsesMessage(lang, "bench-repair-result", what, Math.Max(0, left)));
+        }
+
+        /// <summary>Result line with the uses the kit has left (separate texts for 1 and 0).</summary>
+        private static string UsesMessage(string lang, string key, string what, int usesLeft)
+            => Lang.GetL(lang, "modernarsenal:" + key + (usesLeft <= 0 ? "-last" : usesLeft == 1 ? "-one" : ""), what, usesLeft);
+
+        private static void Tell(IServerPlayer player, string text)
+        {
+            try { player.SendMessage(GlobalConstants.GeneralChatGroup, text, EnumChatType.Notification); }
+            catch (Exception) { /* a chat hiccup must never undo a repair */ }
         }
 
         // ------------------------------------------------------------------ finish (camo)
@@ -315,7 +333,11 @@ namespace ModernArsenal.Gunsmith
                 restored.Attributes.SetBool(ArsenalAttr.Worn, true);
 
                 // consume + replace in one step (server authoritative, the slots were locked the whole time)
-                kitSlot.Itemstack = null;
+                // v06r-dataqol: the restoration takes RestoreKitUses of the kit's 4 uses, not the whole kit
+                ItemStack kitStack = kitSlot.Itemstack;
+                int kitLeft = RestoreRules.KitUsesAfter(kitStack.Collectible.GetRemainingDurability(kitStack), RestoreRules.RestoreKitUses);
+                if (kitLeft <= 0) kitSlot.Itemstack = null;
+                else kitStack.Collectible.SetDurability(kitStack, kitLeft);
                 mechSlot.Itemstack = null;
                 barrelSlot.Itemstack = null;
                 fatSlot.Itemstack.StackSize -= props.Fat;
@@ -330,6 +352,8 @@ namespace ModernArsenal.Gunsmith
                 inventory.PlayBenchSound("modernarsenal:sounds/block/bench-repair");
                 if (who != null)
                 {
+                    int pct = max > 0 ? (int)Math.Round(restored.Collectible.GetRemainingDurability(restored) * 100.0 / max) : 100;
+                    Tell(who, UsesMessage(who.LanguageCode, "bench-restore-result", pct.ToString(), kitLeft));   // v06r-dataqol
                 }
                 Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
             }

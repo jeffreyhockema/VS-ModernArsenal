@@ -201,7 +201,7 @@ One conflict: `FirearmServer.HandleAction`, where reliability's flood guard (`st
 |---|---|---|---|
 | Bayonet thrust (`GunAction.Bayonet`) | yes (HandleAction) | 40/s action budget + 0.9 s cooldown | `OnActionPacket` try/catch |
 | M203 actions (GL reload / ammo type / leaf zero: GunActionPackets) | yes | 40/s action budget | `OnActionPacket` try/catch |
-| M203 fire (FirePacket) | yes: the check at the top of `HandleFire` runs before the GL route | the per-gun shot token bucket + 400 ms GL interval | `OnFirePacket` try/catch |
+| M203 fire (FirePacket) | yes: the check at the top of `HandleFire` runs before the GL route | not on the per-gun shot token bucket (`HandleGlFire` is routed before `TryConsumeShot`): limited by the 400 ms GL interval and the one-round rule | `OnFirePacket` try/catch |
 | Holster (own channel `modernarsenal-holster`) | already (Handle) | already 250 ms per press | already (`OnRequest` try/catch) |
 | Tripod mount / take / fold / man (block interaction) | **added** `// v06-integration` in `MABETripod.OnInteract` | **added** one server action per 150 ms per tripod | already (try/catch around `ServerAct`, 1 s watchdog with an error handler) |
 | 40 mm grenade entity tick | n/a | n/a | **added** `// v06-integration`: a failing server tick removes the round (the rocket pattern); the impact was already guarded |

@@ -100,7 +100,7 @@ namespace ModernArsenal.Gunsmith
             if (p == null) return sb.ToString();
             bool[] ok =
             {
-                kit?.Collectible is MAItemGunKit,
+                RestoreRules.KitCoversRestore(kit),   // v06r-dataqol: 2 uses
                 RestoreRules.MechanismOk(mech, p),
                 RestoreRules.BarrelOk(barrel, p),
                 RestoreRules.FitsKind(fat, PartKind.Fat) && fat.StackSize >= p.Fat,

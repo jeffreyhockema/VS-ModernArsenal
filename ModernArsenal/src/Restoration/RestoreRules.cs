@@ -55,6 +55,18 @@ namespace ModernArsenal.Restoration
     {
         public const string RustedPartPrefix = "rustedpart-";
 
+        /// <summary>v06r-dataqol: uses of a Gun Repair Kit (4 uses) a restoration takes, instead of the whole kit.</summary>
+        public const int RestoreKitUses = 2;
+
+        /// <summary>Uses left on the kit after taking <paramref name="cost"/> of <paramref name="remaining"/> (never negative).</summary>
+        public static int KitUsesAfter(int remaining, int cost) => Math.Max(0, remaining - Math.Max(0, cost));
+
+        /// <summary>The kit holds enough uses for a restoration.</summary>
+        public static bool KitCoversRestore(ItemStack kit) => kit?.Collectible is Gunsmith.MAItemGunKit && kit.Collectible.GetRemainingDurability(kit) >= RestoreKitUses;
+
+        /// <summary>Durability gained by a repair as a whole percent of the maximum (0 when the maximum is unknown).</summary>
+        public static int GainPercent(int before, int after, int max) => max <= 0 ? 0 : (int)Math.Round(Math.Max(0, after - before) * 100.0 / max);
+
         public static bool IsRustedGun(ItemStack s) => s?.Collectible is MAItemRustedGun;
 
         /// <summary>Loose filter used by the bench slots (does the item belong in this kind of slot at all).</summary>
@@ -101,6 +113,7 @@ namespace ModernArsenal.Restoration
             if (p == null) return "bench-err-restore-no-gun";
             if (IsDisabled(p)) return "bench-err-restore-disabled";
             if (!(kit?.Collectible is Gunsmith.MAItemGunKit)) return "bench-err-no-kit";
+            if (!KitCoversRestore(kit)) return "bench-err-restore-kit-uses";   // v06r-dataqol
             if (!MechanismOk(mech, p)) return "bench-err-restore-mech";
             if (!BarrelOk(barrel, p)) return "bench-err-restore-barrel";
             if (!FitsKind(fat, PartKind.Fat) || fat.StackSize < p.Fat) return "bench-err-restore-fat";

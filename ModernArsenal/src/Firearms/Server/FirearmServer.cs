@@ -555,6 +555,8 @@ namespace ModernArsenal.Firearms.Server
             int loaded = GunStackUtil.GetAmmo(stack);
             bool creative = IsCreative(player);
 
+            if (TryOpenToClear(player, slot, props, st, stats, now)) return;   // v06r-dataqol: open to clear the fired cases without ammunition
+
             // --- which ammo type this reload loads: the selected one; an empty gun falls back to the next type in the inventory
             string loadedType = GunStackUtil.GetLoadedType(stack);
             string target = AmmoTypes.Enabled ? GunStackUtil.GetSelectedType(stack) : AmmoTypes.Fmj;

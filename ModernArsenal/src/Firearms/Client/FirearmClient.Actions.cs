@@ -30,6 +30,7 @@ namespace ModernArsenal.Firearms.Client
         private long mechStageEndMs;
         private bool mechFinish;
         private int mechSpentAtStart, mechLoadedAtStart;
+        private bool mechOpenOnly;   // v06r-dataqol: the running staged reload only clears the fired cases
         private bool mechSwapAtStart;
         private long enblocHoldStartMs = -1;
         private int enblocHoldKey = -1;
@@ -42,6 +43,7 @@ namespace ModernArsenal.Firearms.Client
             mechStage = ReloadStage.None;
             mechProfile = null;
             mechFinish = false;
+            mechOpenOnly = false;
             enblocHoldStartMs = -1;
         }
 
@@ -86,6 +88,26 @@ namespace ModernArsenal.Firearms.Client
             return true;
         }
 
+        /// <summary>
+        /// v06r-dataqol: R with fired cases in a break-open / revolver and no ammunition of the caliber: open, throw the cases out, close
+        /// (the clips without the insert). The server decides and recovers the cases (FirearmServer.TryOpenToClear). True = started.
+        /// </summary>
+        private bool MechStartOpenToClear(long now)
+        {
+            if (!GunActions.OpensToClear(props, GunActions.SpentCount(stack, props.MagSize), AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber), IsCreativeMode)) return false;
+            if (GunActions.StagesOf(props) == null) return false;
+            reloading = true;
+            reloadSingle = true;
+            shellSeconds = stats.ReloadTime;
+            burstLeft = 0;
+            StartReloadVisuals(false, stats.ReloadTime);
+            mechOpenOnly = true;
+            mechFinish = true;   // nothing goes in: the server's ReloadClosing starts the close
+            mechSwapAtStart = false;
+            channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Reload, HotbarSlot = slotNum });
+            return true;
+        }
+
         /// <summary>ReloadStart event hook: the generic handler set the shell timers; a staged reload keeps its own.</summary>
         private void MechFixTimers(long now)
         {
@@ -115,7 +137,7 @@ namespace ModernArsenal.Firearms.Client
                     mechStage = ReloadStage.Eject;
                     mechStageEndMs = now + (long)(sp.Eject * 1000);
                     VmAnim.Play("reloadEject", sp.Eject);
-                    capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, CtxNet + ".mechcasings", () => { if (mechStage == ReloadStage.Eject) MechCasings(mechSpentAtStart + mechLoadedAtStart); }), (int)(sp.Eject * 450));   // the rod pushes out everything
+                    capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, CtxNet + ".mechcasings", () => { if (mechStage == ReloadStage.Eject) MechCasings(mechSpentAtStart + (mechOpenOnly ? 0 : mechLoadedAtStart)); }), (int)(sp.Eject * 450));   // v06r-dataqol: open only keeps the unfired rounds   // the rod pushes out everything
                     return;
                 }
             }
@@ -168,6 +190,7 @@ namespace ModernArsenal.Firearms.Client
             mechStage = ReloadStage.None;
             mechProfile = null;
             mechFinish = false;
+            mechOpenOnly = false;
         }
 
         /// <summary>Cases leaving the open action (break-open: at the breech, revolver: out of the cylinder).</summary>

@@ -77,7 +77,7 @@ function run() {
       '<strong>2. Dig one up.</strong> Clay loot vessels in ruins now and then hold a rusted gun, old rounds and rusted parts. Restore them at a ', block('gunsmithbench-north', 'Gunsmith Bench'), ': see ', page('modernarsenal-rusted', 'Rusted guns'), '.' + BR +
       '<strong>3. Build one.</strong> Forge the metal parts on an anvil, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. The recipe is shown in the entry of every gun.') +
     H('Materials checklist') +
-    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a copper or brass ingot for the case (iron or steel for military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch. Later you can reload your spent brass: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
+    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a copper or brass ingot for the case (real brass only for 5.56, 7.62x51, .50 BMG, .30-30 and .30-06; iron or steel for military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch. Later you can reload your spent brass: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
     H('Which tier?') +
     P('Iron tier: ', join(['m1911', 'r870', 'win21', 'marlin39a'].map((g) => item('gun-' + g, name('gun-' + g)))), '. Everything else, including the M9, MP5, UMP45 and AK-47, is steel tier, and iron-tier recipes also accept steel parts.') +
     H('Where to read next') +
@@ -114,7 +114,7 @@ function run() {
   const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357'].map((c) => item('ammo-' + c, calName[c]));
   addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armor'),
     H('Calibers') +
-    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a copper or brass ingot for the case (iron or steel for the steel-cased military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber, with the real powder charge of each load. 5.56, 7.62x51 and .50 BMG need brass. Rockets take iron, steel and four blasting powder. 12 gauge shells also take 2 flax twine.') +
+    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a copper or brass ingot for the case (iron or steel for the steel-cased military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber, with the real powder charge of each load. 5.56, 7.62x51, .50 BMG, .30-30 and .30-06 (and the brass-cased and hollow point 7.62x39) need real brass, not copper. Rockets take iron, steel and four blasting powder. 12 gauge shells also take 2 flax twine.') +
     H('Ammo types') +
     P('Besides the standard round (FMJ; buckshot for the 12 gauge) some calibers have special rounds that cost an extra ingredient and yield fewer rounds.' + BR +
       '<strong>AP</strong> (armor-piercing, needs an extra steel ingot; the 9mm and .50 AE versions need a brass case): penetrates armor better, a little less damage to flesh.' + BR +
@@ -148,7 +148,7 @@ function run() {
     P('Put the attachment next to the gun and click the slot. Each gun only accepts the slots and categories that make sense for it. The sniper rifles have integral scopes, and the RPG-7 takes no attachments.') +
     P(attLines.join(BR)) +
     H('Slots per category') +
-    P('Pistols: muzzle, magazine, underbarrel. SMGs, rifles and battle rifles: optic, muzzle, magazine, underbarrel. Shotguns: optic and underbarrel. Machine gun: optic, magazine, underbarrel. Snipers: muzzle and magazine.'));
+    P('Pistols: muzzle, magazine, underbarrel. SMGs, rifles and battle rifles: optic, muzzle, magazine, underbarrel. Shotguns: optic and underbarrel. Machine gun: optic and underbarrel. Snipers: muzzle and magazine.'));
 
   // ---------------- 05 wear, jams, repair
   addPage('13-modernarsenal-wear.json', 'modernarsenal-wear', 'wear', T(5, 'Wear, jams and repair'),
@@ -157,7 +157,7 @@ function run() {
     H('Jams') +
     P('A jammed gun stops firing and the gun clicks dry, twitches, and the ammo counter turns red with a warning sign. Press ', hk(KEY.reload), ' to clear the jam; it takes a moment. Jamming can be switched off by the server.') +
     H('Repair') +
-    P('A broken gun will not fire, but it is never destroyed. Put it on a ', block('gunsmithbench-north', 'Gunsmith Bench'), ' with a ', item('gunkit', 'Gun Repair Kit'), ' (flax twine, fat and an iron ingot; four uses) and press Repair. A restored rusted gun stays worn until you repair it fully once.') +
+    P('A broken gun will not fire, but it is never destroyed. Put it on a ', block('gunsmithbench-north', 'Gunsmith Bench'), ' with a ', item('gunkit', 'Gun Repair Kit'), ' (flax twine, fat and an iron ingot; four uses) and press Repair: each repair takes one use, restores half of the durability and clears a jam, and the bench tells you what it did (for example +50%, 3 uses left). A restored rusted gun stays worn until you repair it fully once.') +
     H('Noise') +
     P('Gunshots attract hostile creatures. A ', item('attachment-suppressor', 'suppressor'), ' greatly reduces the noise; the louder the gun, the further it carries.'));
 
@@ -201,16 +201,17 @@ function run() {
   const HL = require('./gen-handloading.js');
   const BD = require('./ballistics-data.js');
   const SOLVER = require('./ballistics-solver.js');
-  const casingLink = (cal) => item(HL.casingOf(cal), cal === '12ga' ? '12 gauge hulls' : calName[cal] + ' cases');
+  const casingLink = (cal) => item(HL.casingOf(cal), cal === '12ga' ? '12 gauge hulls' : (calName[cal] || HL.CAL_NAME[cal]) + ' cases');
   const calList = [...new Set(HL.RELOAD.map((r) => r.cal))];
+  const caseKeys = [...new Set(HL.RELOAD.map((r) => r.ck || r.cal))];   // v06r-dataqol DATA-6: case families (.38 Special cases) as well as calibers
   const fmtGr = (g) => (Math.abs(g - Math.round(g)) < 0.05 ? String(Math.round(g)) : g.toFixed(1));
   const reloadLine = (r) => {
     const l = r.load;
     const bullet = [r.leadBits && `${r.leadBits} lead bits`, r.jacketBits && `${r.jacketBits} copper or brass bits`, r.coreBits && `${r.coreBits} steel bits`, r.sulfur && `${r.sulfur} sulfur`, r.wad && `${r.wad} flax fibers`].filter(Boolean).join(', ');
     return `<strong>${item(r.ammo, l.name)}</strong>: ${fmtGr(l.powder)} gr ${l.powderName} = ${r.powder} blasting powder, ${r.out} ${item(r.primer, HL.PRIMERS[r.primer].short + ' primers')}, ${bullet}`;
   };
-  const wearRows = calList.map((cal) => {
-    const m = BD.CALIBERS[cal].maxReloads, tl = HL.tierLengths(m), sp = BD.CALIBERS[cal].split;
+  const wearRows = caseKeys.map((cal) => {
+    const cc = BD.CASES[cal] || BD.CALIBERS[cal], m = cc.maxReloads, tl = HL.tierLengths(m), sp = cc.split;
     return `<strong>${HL.CAL_NAME[cal]}</strong>: about ${m} reloads; once-fired ${tl[0]}, worn ${tl[1]}, tired ${tl[2]}; ${sp.map((s) => Math.round(s * 100) + '%').join(' / ')} split at the press`;
   });
   const reloadSections = calList.map((cal) => {
@@ -221,7 +222,7 @@ function run() {
     H('Why reload') +
     P('A fresh batch of cartridges needs brass for the cases. Every shot leaves an empty case behind, and with a press, a mould and a few primers you can load it again. Powder, lead and jacket metal are still spent, so reloading is cheaper than new ammunition but never free.') +
     H('Spent cases and wear') +
-    P('Every gun except the RPG-7 ejects a case per shot: ', join(calList.map(casingLink)), '. The server recovers most of them (by default 80%; the rest are lost or split). By default they go straight into your bags (topping up cases already in your bags or hotbar, but never filling an empty hotbar slot) and land on the ground next to you when there is no room. Servers can instead drop them on the ground next to you, or switch recovery off. Ruin loot vessels sometimes hold a handful of old brass, and traders buy spent cases for a little money.') +
+    P('Every gun except the RPG-7 ejects a case per shot: ', join(caseKeys.map(casingLink)), '. The server recovers most of them (by default 80%; the rest are lost or split). By default they go straight into your bags (topping up cases already in your bags or hotbar, but never filling an empty hotbar slot) and land on the ground next to you when there is no room. Servers can instead drop them on the ground next to you, or switch recovery off. Ruin loot vessels sometimes hold a handful of old brass, and traders buy spent cases for a little money.') +
     P('Cases wear. A case you recover is <strong>once-fired</strong>; every reload and shot moves it, on average, towards <strong>worn</strong> and then <strong>tired</strong>, and a tired case is eventually scrap. Each tier is its own item, so cases of the same wear stack together. Reload recipes take cases of one tier and give rounds that remember it, so the case you recover from them is one tier older. The worse the case, the more of a batch splits at the press and is thrown away (the yield drops). Case life differs by caliber: pistol brass lasts about 10 reloads, rifle brass about 5, hardy .50 BMG brass 10, shotgun hulls only 4. Reloads per tier, then the share that splits at the press (once-fired / worn / tired):' + BR + wearRows.join(BR)) +
     H('Steel-cased 7.62x39') +
     P('Military 7.62x39 ammunition is loaded in steel cases with Berdan primers: two flash holes and no removable primer, so the case cannot be depinned and reloaded. It leaves scrap, not a case. The brass-cased, Boxer-primed ', item('ammo-762x39-brass', '7.62x39 FMJ'), ' and the hollow point can be reloaded.') +
@@ -338,7 +339,7 @@ function run() {
   const perTrader = {};
   for (const [c, v] of Object.entries(soldBy)) if (c.startsWith('ammo-')) for (const t of new Set(v)) (perTrader[t] = perTrader[t] || []).push(c);
   const tl = Object.entries(perTrader).map(([t, cs]) => `Sold by ${t}: ${join(cs.map((c) => item(c, name(c))))}.`);
-  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'Every round can be crafted from a copper or brass ingot (for the case), a lead ingot and blasting powder, or reloaded from spent cases: see ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'Every round can be crafted from a copper or brass ingot (for the case; the rifle calibers need brass), a lead ingot and blasting powder, or reloaded from spent cases: see ' + page('modernarsenal-handloading', 'Handloading') + '.';
   for (const s of ammoStates) addSections('itemtypes/ammo.json', `/attributesByType/ammo-${s}`, [['handbook-extra-firedby-title', 'handbook-extra-firedby-ammo'], ['handbook-extra-soldby-title', 'handbook-extra-soldby-ammo']]);
   // kit, lens, bench
   L['handbook-extra-soldby-kit'] = 'Sold by ' + join([...new Set(soldBy['gunkit'] || [])]) + '. Use it at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + ' to repair a gun, clear its wear and restore rusted guns.';

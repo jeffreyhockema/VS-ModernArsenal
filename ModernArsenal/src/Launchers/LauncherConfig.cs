@@ -10,7 +10,7 @@ namespace ModernArsenal.Launchers
     {
         /// <summary>Master switch: false = neither the M79 nor the M203 can fire (the M203 can still be fitted; its GL mode refuses).</summary>
         public bool Enabled = true;
-        /// <summary>Multiplies the blast, contact and dud damage of 40 mm grenades (on top of GlobalDamageMult / ExplosionDamageMult).</summary>
+        /// <summary>Multiplies the blast, contact and dud damage of 40 mm grenades (on top of GlobalDamageMult; blast damage also takes ExplosionDamageMult, contact and dud damage do not).</summary>
         public float DamageMult = 1f;
         /// <summary>Multiplies the crater (destruction) radius of an M406 (block damage still follows ExplosionBlockDamage).</summary>
         public float BlockDamageRadiusMult = 1f;
