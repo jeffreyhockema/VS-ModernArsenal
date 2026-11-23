@@ -26,6 +26,7 @@ function gunCfg(id, cat) {
     scale: g.scale ?? c.scale ?? 0.5, sightHeight: g.sightHeight ?? c.sightHeight ?? 1, adsDist: g.adsDist ?? c.adsDist ?? 0.2,
     pivot: g.pivot || c.pivot || [0.1, 0, 0], hip: g.hip || c.hip, sprint: g.sprint || c.sprint, kick: Object.assign({}, c.kick, g.kick),
     shellPose: g.shellPose || c.shellPose, clips: Object.assign({}, c.clips, g.clips), sounds: Object.assign({}, c.sounds, g.sounds),
+    hipAlign: g.hipAlign !== undefined ? g.hipAlign : c.hipAlign ?? null,   // v06p-pistols (null on a gun = off)
     sight: g.sight || null, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
   };
 }
@@ -58,7 +59,7 @@ function sampleTrack(keys, t) {
 function clip(name) {
   const c = CFG.clips[name]; if (!c) return null;
   const parts = {}; for (const [k, v] of Object.entries(c.parts || {})) parts[k] = normTrack(v);
-  return { gun: normTrack(c.gun), parts, actionUnit: c.actionUnit, events: c.events || [], hands: c.hands || null };
+  return { gun: normTrack(c.gun), parts, actionUnit: c.actionUnit, events: c.events || [], hands: c.hands || null, grip: c.grip === true };   // v06p-pistols: grip
 }
 
 // ------------------------------------------------------------------ gun setup (ViewModelMeshes.cs: part split, grip, sight)
@@ -95,7 +96,18 @@ function gunSetup(id, atts = []) {
     else if (meshes[p].length) { const b = E.bounds(meshes[p]); pivots[p] = [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2); } else pivots[p] = [0, 0, 0];
   }
   const foregrip = atts.includes('foregrip'), gl = atts.includes('m203');   // v06-launchers: gl = M203 fitted (left hand on gripLgl)
-  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip, gl };
+  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip, gl, hipPoint: hipPoint(G, cat) };
+}
+/** v06p-pistols: hand-normalized hip pose (ViewModelConfig.ResolveHipPoint / HipGripAlign.cs): the hip and sprint poses place the gun by
+ *  hipPoint = hand - (refHand - refSight) (shape units; hand = gripR palm centre = wrist + x * 1.65 * handScale), so every gun's firing
+ *  hand lands where the reference gun's does; null = the sight. */
+function hipPoint(G, cat) {
+  const ref = G.hipAlign && (CFG.guns || {})[G.hipAlign], a = G.anchors.gripR;
+  if (!ref || !a || !a.pos || !ref.anchors || !ref.anchors.gripR || !ref.sight) return null;
+  const arms = CFG.arms || {}, hs = ((arms.categories || {})[cat] || {}).handScale ?? arms.handScale ?? 1;
+  const hand = an => { const x = an.x || [0, 0, 0], l = Math.hypot(...x); return l < 1e-6 ? an.pos.slice() : an.pos.map((v, i) => v + x[i] * 1.65 * hs / l); };
+  const h = hand(a), rh = hand(ref.anchors.gripR);
+  return h.map((v, i) => v - (rh[i] - ref.sight[i]));
 }
 
 // ------------------------------------------------------------------ pose (ViewModelAnimator.ComputePose)
@@ -139,11 +151,13 @@ function evaluate(S, st) {
   m = M.RY(m, 90 * D2R);                                                   // gun-local -> eye (muzzle +X -> -Z)
   m = M.RY(m, rot[1] * D2R); m = M.RZ(m, rot[2] * D2R); m = M.RX(m, rot[0] * D2R);
   m = M.T(m, aPos[0], aPos[1], aPos[2]);
-  const pv = [0, 1, 2].map(i => s * (S.grip[i] - S.sight[i]) + G.pivot[i]); m = M.T(m, pv[0], pv[1], pv[2]);
+  // v06p-pistols: the placed point (HipGripAlign.Blend): the hand-normalized hip point at the hip / sprint, the sight at full ADS
+  const sp = S.hipPoint ? S.hipPoint.map((v, i) => S.sight[i] + (v / 16 - S.sight[i]) * (1 - ae)) : S.sight;
+  const pv = [0, 1, 2].map(i => s * (S.grip[i] - sp[i]) + G.pivot[i]); m = M.T(m, pv[0], pv[1], pv[2]);
   m = M.RY(m, aRot[1] * D2R); m = M.RZ(m, aRot[2] * D2R); m = M.RX(m, aRot[0] * D2R);
   m = M.T(m, -pv[0], -pv[1], -pv[2]);
   m = M.S(m, s, s, s);
-  m = M.T(m, -S.sight[0], -S.sight[1], -S.sight[2]);
+  m = M.T(m, -sp[0], -sp[1], -sp[2]);
   const partMats = {};
   const partMat = p => {
     if (partMats[p]) return partMats[p];

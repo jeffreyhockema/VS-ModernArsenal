@@ -1,5 +1,5 @@
 {
- "_doc": "First-person view model (CoD style). Read by Firearms/Client/ViewModel/ViewModelConfig.cs and tools/shapepreview/viewmodel-emu.js (same math). Full format: docs/reports/viewmodel.md. Poses (hip, sprint): pos = eye-space position of the gun SIGHT point [right, up, forward] in blocks; rot = [x, y, z] degrees about the gun-local axes (X muzzle, Y up, Z right side) = [roll (top to the right +), yaw (muzzle inward/left +), pitch (muzzle up +)]. ADS is computed: sight on the view axis at adsDist, bore parallel. Clip gun tracks: pos in gun-local blocks, rot as above, about the animation pivot (grip + pivot). Part tracks: pos in SHAPE units (32 u = 1 m), rot about the part pivot. Clip t is normalized 0..1 and scaled to the real duration (reload time, cycle time, ...). Events play sounds/weapon/<sounds[key] or key>.",
+ "_doc": "First-person view model (CoD style). Read by Firearms/Client/ViewModel/ViewModelConfig.cs and tools/shapepreview/viewmodel-emu.js (same math). Full format: docs/reports/viewmodel.md. Poses (hip, sprint): pos = eye-space position of the gun SIGHT point [right, up, forward] in blocks; rot = [x, y, z] degrees about the gun-local axes (X muzzle, Y up, Z right side) = [roll (top to the right +), yaw (muzzle inward/left +), pitch (muzzle up +)]. hipAlign (category or gun; null on a gun = off) = a reference gun id: the hip / sprint pos then places the point that sits as far from this gun's firing hand (gripR palm centre) as the reference gun's sight sits from its own, so every gun of the category holds its hands where the reference gun does whatever its size (Firearms/Client/ViewModel/HipGripAlign.cs; it blends to the real sight with ADS). ADS is computed: sight on the view axis at adsDist, bore parallel. Clip gun tracks: pos in gun-local blocks, rot as above, about the animation pivot (grip + pivot). Part tracks: pos in SHAPE units (32 u = 1 m), rot about the part pivot. Clip t is normalized 0..1 and scaled to the real duration (reload time, cycle time, ...). Clip \"grip\": true = the hands stay on their rest grip, trigger finger on, no hand cross-fade (a shot-only clip). Events play sounds/weapon/<sounds[key] or key>.",
  "fov": 54,
  "adsFov": 48,
  "hideFpHands": true,
@@ -53,7 +53,7 @@
   "attachment-reddot": { "color": [1, 0.1, 0.06], "sizePx": 12, "glowPx": 64 }
  },
  "arms": {
-  "_doc": "First-person gloved arms (Firearms/Client/ViewModel/ArmsRig.cs, tools/shapepreview/arms-emu.js). Rig + mesh: tools/modelgen/gen-arms.js (config/fparms.json, shapes/entity/fparms.json). Hand targets: guns.<id>.anchors (tools/shapepreview/derive-anchors.js, re-run after model changes) and clip 'hands' tracks. shoulderR/L: eye-space shoulder [right, up, forward] blocks (moves with sway/bob); poleR/L: elbow direction hint (same axes). Poses: finger [curl1, curl2, curl3, spread], thumb [yaw (spread), pitch (towards the palm), roll, curl2] in degrees; 'base' inherits.",
+  "_doc": "First-person gloved arms (Firearms/Client/ViewModel/ArmsRig.cs, tools/shapepreview/arms-emu.js). Rig + mesh: tools/modelgen/gen-arms.js (config/fparms.json, shapes/entity/fparms.json). Hand targets: guns.<id>.anchors (tools/shapepreview/derive-anchors.js, re-run after model changes) and clip 'hands' tracks. shoulderR/L: eye-space shoulder [right, up, forward] blocks (moves with sway/bob); poleR/L: elbow direction hint (same axes). Poses: finger [curl1, curl2, curl3, spread], thumb [yaw (spread), pitch (towards the palm), roll, curl2] in degrees; 'base' inherits; 'off' (not inherited) = the trigger-off variant the firing hand takes while a clip plays or sprinting (default triggerOff).",
   "enabled": true,
   "shoulderR": [0.24, -0.38, -0.1],
   "shoulderL": [-0.21, -0.38, 0.04],
@@ -85,7 +85,8 @@
    "cup": { "thumb": [40, 20, 0, 10], "index": [25, 30, 20, -3], "middle": [27, 32, 20, 0], "ring": [30, 34, 22, 3], "pinky": [33, 36, 24, 6] },
    "rack": { "thumb": [30, 40, -20, 20], "index": [45, 60, 40, 0], "middle": [48, 62, 40, 0], "ring": [52, 64, 42, 2], "pinky": [56, 66, 44, 4] },
    "support": { "thumb": [0, 8, 0, 0], "index": [70, 80, 55, 0], "middle": [74, 84, 58, 0], "ring": [78, 86, 58, 1], "pinky": [80, 88, 58, 2] },
-   "pistolTrigger": { "base": "trigger", "thumb": [0, 20, -20, 5] },
+   "pistolTrigger": { "base": "trigger", "thumb": [0, 20, -20, 5], "off": "pistolTriggerOff" },
+   "pistolTriggerOff": { "base": "pistolTrigger", "index": [6, 10, 6, -2] },
    "fist": { "thumb": [10, 50, -40, 40], "index": [90, 95, 60, 0], "middle": [90, 95, 60, 0], "ring": [90, 95, 60, 2], "pinky": [90, 95, 60, 4] },
    "ball": { "thumb": [25, 40, -20, 20], "index": [48, 55, 35, -4], "middle": [52, 58, 36, 0], "ring": [56, 60, 38, 3], "pinky": [60, 62, 40, 6] }
   },
@@ -97,6 +98,7 @@
    "sightHeight": 0.6,
    "adsDist": 0.45,
    "pivot": [0.04, 0.02, 0],
+   "hipAlign": "m1911",
    "hip": { "pos": [0.12, -0.025, 0.4], "rot": [-4, 9, 3] },
    "sprint": { "pos": [0.11, -0.08, 0.37], "rot": [-15, 25, 25] },
    "kick": { "back": 0.024, "pitch": 8.5, "roll": 1.2 },
@@ -1882,6 +1884,7 @@
    }
   },
   "revolver-shot": {
+   "grip": true,
    "gun": [{ "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] }],
    "parts": {
     "hammer": [{ "t": 0, "rot": [0, 0, 35] }, { "t": 0.1, "rot": [0, 0, 0], "ease": "in" }],

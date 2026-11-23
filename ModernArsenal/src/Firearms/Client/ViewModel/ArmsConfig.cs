@@ -13,6 +13,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public const int Count = 20;
         public readonly float[] V = new float[Count];
         public string Name;
+        /// <summary>v06p-pistols: "off" = the pose used instead while the trigger finger is off (a clip plays, sprinting): null = "triggerOff".
+        /// Not inherited through "base".</summary>
+        public string Off;
 
         public static readonly string[] Keys = { "thumb", "index", "middle", "ring", "pinky" };
     }
@@ -110,6 +113,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         public VmArmsCat ForCategory(string cat) => cat != null && Categories.TryGetValue(cat, out VmArmsCat c) ? c : Default;
 
+        /// <summary>v06p-pistols: name of the trigger-off variant of a grip pose (its "off" key; default "triggerOff", the rifle grip with the
+        /// index along the receiver). Pistols use "pistolTriggerOff": the rifle grip's thumb poked out left of a slim pistol frame.</summary>
+        public string OffPose(string name) => name != null && Poses.TryGetValue(name, out VmHandPose p) && p.Off != null ? p.Off : "triggerOff";
+
         /// <summary>Pose by name; unknown names fall back to "grip" (or a flat hand).</summary>
         public VmHandPose Pose(string name)
         {
@@ -159,6 +166,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         {
             var pose = new VmHandPose { Name = name };
             JObject o = raw[name];
+            pose.Off = Json.S(o["off"]);   // v06p-pistols
             string bn = Json.S(o["base"]);
             if (bn != null && depth < 8)
             {

@@ -154,17 +154,20 @@ function solveArm(hand, tg, P, shoulder, pole, s, stretchMax, hs = 1, as = hs) {
  */
 function solve(ctx) {
   const cfg = armsCfg(ctx.CFG, ctx.cat), s = ctx.scale;
-  const tracks = (ctx.clip && ctx.clip.hands) || {};
+  // v06p-pistols: a "grip" clip (revolver shot) leaves the hands as if no clip played; offPose = the grip pose's own "off" variant (ArmsConfig.OffPose)
+  const handClip = !!(ctx.clip && !ctx.clip.grip);
+  const tracks = (handClip && ctx.clip.hands) || {};
+  const offPose = n => (n && cfg.poses[n] && cfg.poses[n].off) || 'triggerOff';
   const res = {};
   for (const hand of ['R', 'L']) {
     const keys = tracks[hand];
     const defPose = k => {
       const an = anchorFor(ctx, hand, k.at);
-      if (hand === 'R' && (!k.at || k.at === 'rest' || k.at === 'gripR')) return ctx.clip ? 'triggerOff' : (an && an.pose) || 'grip';
+      if (hand === 'R' && (!k.at || k.at === 'rest' || k.at === 'gripR')) return handClip ? offPose(an && an.pose) : (an && an.pose) || 'grip';
       return (an && an.pose) || 'grip';
     };
     let { target: tg, pose: ps } = sampleHand(ctx, cfg, hand, keys, ctx.t || 0, defPose);
-    if (hand === 'R' && !keys && ctx.sprint) ps = lerpPose(ps, pose(cfg, 'triggerOff'), ctx.sprint);
+    if (hand === 'R' && !keys && ctx.sprint) { const ra = anchorFor(ctx, 'R', 'rest'); ps = lerpPose(ps, pose(cfg, offPose(ra && ra.pose)), ctx.sprint); }
     const sh = hand === 'R' ? cfg.shoulderR : cfg.shoulderL, po = hand === 'R' ? cfg.poleR : cfg.poleL;
     const S = M.pt(ctx.motion, [sh[0], sh[1], -sh[2]]).slice(0, 3), Pl = norm(M.dir(ctx.motion, [po[0], po[1], -po[2]]));
     res[hand] = solveArm(hand, tg, ps, S, Pl, s, cfg.stretchMax, cfg.handScale, cfg.armScale);

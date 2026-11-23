@@ -167,6 +167,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public bool Hold;
         /// <summary>v06g-mech: "chain": true = the clip starts where the previous one of a sequence held its last frame (staged reloads): no cross-fade.</summary>
         public bool Chain;
+        /// <summary>v06p-pistols: "grip": true = the hands stay on their rest grip with their rest finger poses (trigger finger ON) and no hand
+        /// cross-fade: a clip that only moves gun parts while the gun is fired (the revolver's hammer / cylinder "shot" clip). Hand tracks are ignored.</summary>
+        public bool Grip;
     }
 
     public class VmMotion
@@ -210,6 +213,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmHandKey[] LeftIdle;   // left-hand track while no clip plays (grenade: parked out of frame); null = rest anchor
         /// <summary>Resolved arm settings of this gun's category (arms.categories.&lt;cat&gt; over arms).</summary>
         public VmArmsCat Arms = new VmArmsCat();
+        /// <summary>v06p-pistols: "hipAlign" = reference gun id (null = off): the hip / sprint poses place the gun so that its firing hand
+        /// (gripR palm centre) lands where the reference gun's does (<see cref="HipGripAlign"/>). HipPoint = the resolved placement point, shape units (null = the sight).</summary>
+        public string HipAlign;
+        public float[] HipPoint;
 
         public string ClipName(string role) => Clips.TryGetValue(role, out string n) ? n : null;
 
@@ -272,6 +279,14 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             {
                 capi.Logger.Warning("[ModernArsenal] Bad config/viewmodel.json, using defaults: {0}", e.Message);
             }
+            return c;
+        }
+
+        /// <summary>v06p-pistols: a config parsed from JSON without a game (unit tests; no logger).</summary>
+        public static ViewModelConfig FromJson(JObject o)
+        {
+            var c = new ViewModelConfig();
+            c.Parse(o);
             return c;
         }
 
@@ -345,7 +360,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         private static VmClip ParseClip(string name, JObject o)
         {
-            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f), Hold = o["hold"]?.Type == JTokenType.Boolean && (bool)o["hold"], Chain = o["chain"]?.Type == JTokenType.Boolean && (bool)o["chain"] };   // v06g-mech: chain
+            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f), Hold = o["hold"]?.Type == JTokenType.Boolean && (bool)o["hold"], Chain = o["chain"]?.Type == JTokenType.Boolean && (bool)o["chain"], Grip = o["grip"]?.Type == JTokenType.Boolean && (bool)o["grip"] };   // v06g-mech: chain; v06p-pistols: grip
             if (o["parts"] is JObject parts)
             {
                 var names = new List<string>();
@@ -380,6 +395,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             try { Apply(g, categories[category] as JObject ?? new JObject()); } catch (Exception e) { Bad("categories." + category, e.Message); }
             try { Apply(g, guns[id] as JObject ?? new JObject()); } catch (Exception e) { Bad("guns." + id, e.Message); }
             g.Arms = Arms.ForCategory(category);
+            ResolveHipPoint(g);   // v06p-pistols
             gunCache[id] = g;
             return g;
         }
@@ -394,8 +410,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             try { Apply(g, cat); } catch (Exception e) { Bad("categories." + g.Category, e.Message); }
             try { Apply(g, gun); } catch (Exception e) { Bad("guns." + id, e.Message); }
             g.Arms = Arms.ForCategory(g.Category);
+            ResolveHipPoint(g);   // v06p-pistols
             gunCache[id] = g;
             return g;
+        }
+
+        /// <summary>v06p-pistols: hand-normalized hip pose (HipGripAlign); the reference gun is looked up in the same category.</summary>
+        private void ResolveHipPoint(VmGunConfig g)
+        {
+            g.HipPoint = null;
+            if (string.IsNullOrEmpty(g.HipAlign) || !g.Anchors.TryGetValue("gripR", out VmAnchor a)) return;
+            g.HipPoint = HipGripAlign.Resolve(g.HipAlign, a.Pos, a.X, g.Arms.HandScale, guns, categories, g.Category, out string err);
+            if (err != null) Bad("guns." + g.GunId + ".hipAlign", err);
         }
 
         private static void Apply(VmGunConfig g, JObject o)
@@ -437,6 +463,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (o["anchors"] is JObject an)
                 foreach (var p in an.Properties()) { VmAnchor a = VmAnchor.Parse(p.Value as JObject); if (a != null) g.Anchors[p.Name] = a; }
             g.LeftRest = Json.S(o["leftRest"]) ?? g.LeftRest;
+            if (o["hipAlign"] != null) g.HipAlign = Json.S(o["hipAlign"]);   // v06p-pistols: a gun's "hipAlign": null opts out of its category's
             if (o["leftIdle"] != null) g.LeftIdle = VmHandKey.ParseTrack(o["leftIdle"]) ?? g.LeftIdle;
         }
 

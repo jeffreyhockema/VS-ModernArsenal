@@ -115,6 +115,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private readonly float[][] fromPose = { new float[VmHandPose.Count], new float[VmHandPose.Count] };
         private readonly bool[] haveLast = new bool[2];
         private float blend;
+        private bool handClip;   // v06p-pistols: a clip that drives the hands plays this frame (not a "grip" clip)
         private readonly float[] poseA = new float[VmHandPose.Count], poseB = new float[VmHandPose.Count], pose = new float[VmHandPose.Count];
         private readonly float[] tmp = Mat4f.Create();
 
@@ -177,12 +178,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             Active = false;
             if (f.Gun == null || f.Cfg == null || !f.Cfg.Enabled || f.Gun.Anchors.Count == 0) return;
             blend = Math.Max(0f, blend - f.Dt / 0.15f);
+            handClip = f.Clip != null && !f.Clip.Grip;   // v06p-pistols: a "grip" clip (revolver shot) leaves the hands as if no clip played
             for (int h = 0; h < 2; h++)
             {
                 bool right = h == 0;
-                VmHandKey[] keys = f.Clip == null ? (right ? null : f.Gun.LeftIdle) : (right ? f.Clip.HandsR : f.Clip.HandsL);
+                VmHandKey[] keys = !handClip ? (right ? null : f.Gun.LeftIdle) : (right ? f.Clip.HandsR : f.Clip.HandsL);
                 if (!SampleHand(ref f, right, keys, f.ClipT, out Vector3 W, out Vector3 X, out Vector3 Y)) return;
-                if (right && keys == null && f.Clip == null && f.Sprint > 0f) LerpPose(pose, pose, f.Cfg.Pose("triggerOff").V, f.Sprint);
+                if (right && keys == null && !handClip && f.Sprint > 0f) LerpPose(pose, pose, f.Cfg.Pose(f.Cfg.OffPose(Anchor(ref f, true, null)?.Pose)).V, f.Sprint);   // v06p-pistols: the grip's own off pose
                 if (blend > 0f && haveLast[h])
                 {
                     float k = 1f - Smooth(blend);
@@ -241,7 +243,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private string DefaultPose(ref Frame f, bool right, string at)
         {
             VmAnchor an = Anchor(ref f, right, at);
-            if (right && (IsRest(at) || at == "gripR")) return f.Clip != null ? "triggerOff" : an?.Pose ?? "grip";
+            if (right && (IsRest(at) || at == "gripR")) return handClip ? f.Cfg.OffPose(an?.Pose) : an?.Pose ?? "grip";   // v06p-pistols: per-grip off pose (pistolTriggerOff)
             return an?.Pose ?? "grip";
         }
 
