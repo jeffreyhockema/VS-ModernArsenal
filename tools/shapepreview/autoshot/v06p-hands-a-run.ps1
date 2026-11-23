@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Dev only (v06p-hands-a): runs the hands check (v06p-hands-a-shots.js) in the real client through AutoShot, inside the
-  one-client-at-a-time lock (%TEMP%ma-autoshot.lock), on a scratch data path. -Tag names the shots folder (before / after).
+  one-client-at-a-time lock (%TEMP%\ma-autoshot.lock), on a scratch data path. -Tag names the shots folder (before / after).
 .EXAMPLE
   powershell -File tools/shapepreview/autoshot/v06p-hands-a-run.ps1
   powershell -File tools/shapepreview/autoshot/v06p-hands-a-run.ps1 -Tag before -Guns marlin39a,model70

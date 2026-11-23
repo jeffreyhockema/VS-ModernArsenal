@@ -142,11 +142,15 @@ Object.assign(SPECS, {
     lever: { part: 'lever', pose: 'huntTriggerOff' } },
   // 336 shellR: back of the hand out to the right, fingers down round the receiver, the thumb forward on the base of the round in the
   // gate (z shifts the wrist so the thumb, not the fingers, is on the round); recvL: the left hand at the front of the receiver
-  marlin336: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.55, { at: [0.55, 0.3, 0.5], pose: 'forendL' }), shell: 'round_load', trigger: 'trigger',
+  marlin336: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.45, { at: [0.45, 0.3, 0.5], pose: 'forendL' }), shell: 'round_load', trigger: 'trigger',
     lever: { part: 'lever', pose: 'huntTriggerOff' },
     shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0, 0.5, 0.5], y: [0, 0.1, 1], x: [0.3, -0.9, -0.2], palm: 2.4, r: 0.6, z: 1.4, pose: 'support', part: 'shell' },
     recvL: S.guardL(['forend'], 0.06, { at: [0.06, 0.3, 0.5], pose: 'forendL' }) },
-  win21: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.4, { part: 'barrels', at: [0.4, 0.3, 0.5], pose: 'forendL' }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety' },
+  // Win 21: support hand further back on the beavertail (0.4 put it far forward, near the tip); shellR / shell2R: the right hand holds a
+  // shell by its base from behind and above, fingers forward along it, back of the hand up and out
+  win21: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.25, { part: 'barrels', at: [0.25, 0.3, 0.5], pose: 'forendL' }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety',
+    shellR: { hand: 'R', elems: ['shell_load'], frame: 'box', at: [0.05, 0.6, 0.5], y: [0, 0.75, 0.65], x: [0.95, -0.1, -0.25], palm: 2.4, pose: 'pinch', part: 'shell' },
+    shell2R: { hand: 'R', elems: ['shell_load2'], frame: 'box', at: [0.05, 0.6, 0.5], y: [0, 0.75, 0.65], x: [0.95, -0.1, -0.25], palm: 2.4, pose: 'pinch', part: 'shell2' } },
   // Model 70 shellR: palm down over the open action, fingers forward along it, thumb and fingers on the round (press it down and back)
   model70: { gripR: S.gripR('pistol_grip', HUNT), gripL: S.guardL(['forend'], 0.35, { at: [0.35, 0.3, 0.5], pose: 'forendL' }), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety', shell: 'round_load',
     shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
