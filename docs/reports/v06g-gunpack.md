@@ -156,7 +156,19 @@ attribute) leaves nothing. A revolver ejects at the shot until 2b; the break act
 - `check-guide-links` 0 broken of 667, `test-ballistics` and `test-ballistics-v06g` pass, `loudness --check` OK.
 - `dotnet test`: 402 passed (new: `BirdshotV06gTests` 8, `GunPackV06gTests` 5). `build.ps1` 0 warnings, 0 errors. `boot-test.ps1 -FailOnError`: 23 guns, errors=0.
 
-SCREENSHOTS_PLACEHOLDER
+### Screenshots (AutoShot, one run of 15 captures under the shared lock, taken and released)
+
+Shot list `%TEMP%\ma\shots\list-g1.json` (a scratch list; `make-shotlist.js` and `arms-shots.js` now know the 8 ids): the test menu on the Weapons and Ammo tabs, the 8 guns at the hip in first person, 4 third-person views, the 8 guns in the hotbar.
+
+| | |
+|---|---|
+| Test menu, Weapons tab: the new guns follow the old ones (the catalog's order table does not list them yet; `TestCatalog.cs` is the tripod stream's) ![](img/v06g-gunpack/menu_guns.jpg) | Test menu, Ammo tab: the new trays, tips and the birdshot hull (the 5th row on the left; .357, .30-06, .30-30, .22 LR) ![](img/v06g-gunpack/menu_ammo.jpg) |
+| First person at the hip, 8 guns (bar, garand, marlin336, marlin39a / model70, sw27, thompson, win21) ![](img/v06g-gunpack/hips.jpg) | Third person (model70, sw27 side, thompson, win21) ![](img/v06g-gunpack/tp.jpg) |
+| Hotbar icons and the Marlin 39A in hand ![](img/v06g-gunpack/hotbar_pack.jpg) | Offline emulator, Win 21 and Thompson ![](img/v06g-gunpack/emu-win21.png) ![](img/v06g-gunpack/emu-thompson.png) |
+
+What the shots show, and what is left for 2b: every model, icon and texture loads in the real client (no missing-texture or shape error in the AutoShot log, the boot log is clean); the
+third-person carry works for all groups; the S&W is held like a pistol. Not tuned (2b): the first-person hip poses are the category defaults, so on the Marlin 39A, Marlin 336 and Model 70 the support
+hand does not show at the hip (anchors exist; the forend is far forward at the default pose), the Marlins' receivers sit close to the camera, and the hip `pos` / `rot` of `hunting` and `battle` could be tuned per gun; the Win 21 barrels point a little high. No transform was broken enough to fix.
 
 ## 9. Proposed README / CHANGELOG text (not applied)
 
