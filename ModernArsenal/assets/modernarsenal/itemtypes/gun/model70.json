@@ -73,9 +73,9 @@
 			"sprintAnimation": "ma-sprint-m70",
 			"reloadAnimation": "ma-reload-m70",
 			"viewModel": {
-				"adsX": -1.362,
-				"adsY": -0.596,
-				"adsZ": 0.877,
+				"adsX": -1.371,
+				"adsY": -0.655,
+				"adsZ": 0.862,
 				"adsRotX": 2.21,
 				"adsRotY": -3.26,
 				"adsRotZ": -2.21
@@ -139,11 +139,11 @@
 			"z": 32
 		},
 		"origin": {
-			"x": 1.129,
-			"y": 0.162,
-			"z": 0.539
+			"x": 1.131,
+			"y": 0.199,
+			"z": 0.537
 		},
-		"scale": 0.987
+		"scale": 0.968
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -175,24 +175,27 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.129,
-			"y": 0.162,
+			"x": 1.131,
+			"y": 0.199,
 			"z": 0.628
 		},
 		"scale": 2.5
 	},
 	"textures": {
-		"steel": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
 		},
 		"wood": {
 			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"woodl": {
+			"base": "modernarsenal:item/gun/mat/wood-light"
+		},
 		"check": {
 			"base": "modernarsenal:item/gun/mat/wood-checkered"
-		},
-		"black": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
 		},
 		"blued": {
 			"base": "modernarsenal:item/gun/mat/blued-steel"

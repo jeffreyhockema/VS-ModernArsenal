@@ -28,8 +28,9 @@ const SEED = {
 // optic mount x where the gun takes an optic, so iron and optic ADS hold the gun at the same place. adsDist 0.3 (hunting rifles, like the
 // sniper class): the eye sits over the comb instead of over the receiver. Win 21 hip: muzzle 1.5 deg lower than the shotgun default.
 const POSES = {
-  marlin39a: { sight: [12.5, 5.66, 8], adsDist: 0.3 },
-  marlin336: { sight: [12.5, 5.7, 8], adsDist: 0.3 },
+  marlin39a: { sight: [10.0, 5.66, 8], adsDist: 0.3 },   // v06p: the real rear sight (x 15.4) is only 3 u from an eye at 12.5
+
+  marlin336: { sight: [10.0, 5.7, 8], adsDist: 0.3 },
   model70: { sight: [14.5, 5.5, 8], adsDist: 0.3 },
   win21: { sight: [13.0, 6.6, 8], hip: { pos: [0.155, -0.03, 0.41], rot: [-7, 9, 1.5] } },
   sw27: { sight: [3.7, 5.36, 8] },
