@@ -5,13 +5,15 @@
 
 .DESCRIPTION
   Generator order (each step needs the ones above it; see docs/DEVELOPMENT.md):
-    [-Models]    modelgen gen-a, gen-b, misc, rack, arms, dummy, gore chunks        (shapes; slow-ish, art territory)
+    [-Models]    modelgen gen-a, gen-b, misc, rack, arms, dummy, gore chunks        (shapes; slow-ish, art territory; gen-b and misc also build the v0.6 M79, M203 and 40 mm shapes)
     [-Textures]  texgen gen, misc, ammo-types, killmarker, rust, camo, arms, fxgen, gore decals/flecks   (PNGs; slow)
-    [-Sounds]    gore sounds, bullet flight sounds, soundsrc/process.js (only if the downloads exist), then loudness --apply
+    [-Sounds]    gore sounds, bullet flight sounds, bayonet sounds, soundsrc/process.js (only if the downloads exist), soundgen/gen-hearing (distant shots, ear ring), then loudness --apply
                  (every sound encoder runs bitexact, so a re-run without recipe changes leaves the files byte-identical)
     always:      gen-feedback -> gore gen-targets -> gore gen-partmaps -> tppose gen --write -> derive-transforms --write
-                 -> derive-anchors --write -> gen.js (items, recipes, lang, guide, merge-transforms) -> gen-rusted -> gen-showcase
-                 -> gen-guide (second pass: now sees the rusted items) -> merge-lang
+                 -> derive-anchors --write -> ballistics-data -> gen-v06-bayonet
+                 -> gen.js (items, recipes, lang, guide, merge-transforms; also runs gen-v06-launchers) -> gen-rusted -> gen-showcase
+                 -> gen-v06-audio -> gen-v06-holster -> gen-v06-tripod
+                 -> gen-guide (second pass: now sees the rusted items) -> gen-v06-smallwins -> gen-v06-feedback -> merge-lang
     validators:  validate-json, validate-refs (+ z-fight), validate-completeness, lang-coverage, check-guide-links, loudness --check
     then:        dotnet test tests/ModernArsenal.Tests, build.ps1 (Release, zip), boot-test.ps1 (fails on errors>0), changelog excerpt, zip path/size.
 

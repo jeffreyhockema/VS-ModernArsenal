@@ -1,6 +1,6 @@
 # Modern Arsenal: FAQ and known issues
 
-> **Early pre-release 0.500.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
+> **Early pre-release 0.600.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
 
 For the full feature list and settings see the [README](../README.md); release notes are in the [changelog](../CHANGELOG.md).
 
@@ -21,7 +21,10 @@ No. ConfigLib is optional: if it is installed, the client settings also appear o
 ## Controls
 
 **Where did the R key go? / The reload key does something else.**
-Modern Arsenal uses R (reload), B (fire mode), N (ammo type), I (inspect) and F8 (test menu). They only act while a firearm is held. If another mod uses the same key while you hold a gun (Radial Menu uses hold-R, for example), rebind either in Settings > Controls: search for "Modern Arsenal". On first join the mod can tell you which of your keys clash with other bindings.
+Modern Arsenal uses R (reload), B (fire mode, and GL with an M203), N (ammo type), I (inspect), PageUp / PageDown (zero or leaf sight), V (bayonet thrust), Z (draw / stow) and F8 (test menu). The gun keys only act while a firearm is held; Z also acts with an empty hand while you wear a sling or holster, V only with a bayonet fitted, and both pass through otherwise. If another mod uses the same key while you hold a gun (Radial Menu uses hold-R, for example), rebind either in Settings > Controls: search for "Modern Arsenal". On first join the mod can tell you which of your keys clash with other bindings.
+
+**Why is the holster key Z and not G?**
+G is the vanilla "sit down" key (the game reads it directly, so it would sit you down whatever we did) and X flips the hand slots. Z is unbound in vanilla. You can rebind it in Settings > Controls ("Modern Arsenal: draw / stow"). Z does nothing while you man the tripod; sneak or move to get off the gun first.
 
 **Can I toggle aiming instead of holding the right mouse button?**
 Yes: `AdsToggle` in the client settings (`.maconfig`).
@@ -49,6 +52,18 @@ Yes. Put gun ids in `DisabledGuns` (for example `["barrett", "rpg7"]`) in `ModCo
 **My shot went straight through a creature / did not count as a headshot. Why?**
 Since 0.5 a bullet has to strike the creature's model (`PreciseHits`, on by default), not just its hitbox, which in vanilla is an upright, unrotated box that can be much bigger than the body (the polar bear's is 2.9 blocks tall). A round over a bear's back, between legs or beside a thin target flies on and can hit what is behind. Headshots count where the model's head is, not in the top of the box. Rounds that pass within `HitForgiveness` (0.08 blocks) of the model still hit. Server admins can switch back to the old hitbox rules with `/arsenal config PreciseHits false`, and `/arsenal hittest` compares both on the creature you look at. Creatures of other mods work too; ones whose model cannot be used keep their hitbox.
 
+**Why did my shot go past the bear?**
+Bullets hit the animal's actual body, not the invisible box the game selects it with. The box is taller and wider than the animal, so a shot over its back or between its legs flies on. Read the cues: a **puff** of dust, chips or splash where the bullet lands (behind or above the animal) means you missed it; the hit tick, a **thud** and a puff on the body mean a hit. Far puffs are larger and last longer so you can see them through a scope. The hit tick and the kill and headshot sounds come from the server, so if you hear none the server did not count the hit. Server admins can switch this off with `PreciseHits` false and tune `HitForgiveness`.
+
+**Why do deer and other animals run when I shoot?**
+Gunfire scares prey animals within its noise radius, and a bullet that passes close to a creature startles it even from a suppressed gun (hostile creatures turn towards you instead). Admins can turn this off with `NoiseScaresAnimals` and `NearMissStartles`. Fish, traders and villagers never flee, and an unhurt bear hunts you instead of running.
+
+**Does crouching help?**
+Yes: sneaking on the ground cuts hip and aimed spread to 70 % and calms the gun's sway; crouch-walking keeps half of that bonus. Servers change it with `CrouchSpreadMult` (1 turns it off). Recoil bloom and the shotgun pattern are not affected.
+
+**The bosses die too fast / too slowly. What is `BossDamageMult`?**
+It scales all Modern Arsenal damage (guns, grenades, rockets, 40 mm) against the Eidolon, Erel and the two rare-storm bosses. The default is 0.5, so no storm boss dies to a single sniper headshot and the Eidolon takes about 23 Barrett body hits (12 to the head). Raise it to 1 for vanilla-strength guns (about half the hits), or lower it to 0.35 for a hardcore server. The handbook page "Shots to kill" lists the hits per gun at 10, 50 and 100 m.
+
 **Why do my shots land low at long range?**
 Bullets are simulated with real muzzle velocity, drag and gravity (1 block = 1 m). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m: beyond that the bullet drops. ACOGs and scopes can be zeroed from 100 to 600 m (the Barrett to 1000 m) with PageUp / PageDown while you hold the gun; the zero shows next to the ammo counter while you aim. Far shots also take time to arrive (about 0.4 s to 300 m with the M40A3), so lead moving targets. Servers that prefer instant shots set `BallisticsMode` to `"hitscan"`.
 
@@ -68,7 +83,31 @@ Heads burst into a spray of small bits; they no longer fly off whole. 9mm, .45 A
 Yes, by material (default `ExplosionBlockDamage: "material"`): soil, gravel, sand, snow, wood, leaves and glass break and fly apart, brick only at the core of an RPG blast, stone, ore and metal never. Containers, reinforced blocks and land claims the shooter cannot build in are always safe. Set `ExplosionBlockDamage` to `off` to disable, or `all` for the vanilla rock blast (which skips the whole blast when it reaches a container or reinforced block).
 
 **What is the test menu (F8)?**
-A testing tool with seven tabs: Weapons, Ammo & explosives, Attachments & gear, Gun parts, Misc (handloading items, rusted guns, gun rack), Targets & creatures (target dummy and a creature spawner) and Utilities (infinite ammo, no durability loss, god mode, day / night, weather). Guns go to the hotbar, other items to the backpack. In this pre-release it is on by default for anyone with the `gamemode` privilege, which in singleplayer is you and on a server only admins (`TestMenuMode`: `"Off"`, `"Creative"` or `"Always"`, the default; set `"Creative"` or `"Off"` on a survival server if you prefer). `/arsenal kit` needs the `gamemode` privilege.
+A testing tool with seven tabs: Weapons, Ammo & explosives, Attachments & gear (also the sling, holster and tripod), Gun parts, Misc (handloading items, rusted guns, gun rack), Targets & creatures (target dummy and a creature spawner) and Utilities (infinite ammo, no durability loss, god mode, day / night, weather). Guns go to the hotbar, other items to the backpack. In this pre-release it is on by default for anyone with the `gamemode` privilege, which in singleplayer is you and on a server only admins (`TestMenuMode`: `"Off"`, `"Creative"` or `"Always"`, the default; set `"Creative"` or `"Off"` on a survival server if you prefer). `/arsenal kit` needs the `gamemode` privilege.
+
+**Why is my M203 / M79 grenade a dud up close?**
+The 40 mm HE fuze arms only after 14 to 27 m of flight (random per round), like the real M406, which also keeps you from blowing yourself up. A grenade that hits something sooner just breaks with a clank, and the round is lost. Servers can change the distance with `Launchers.ArmingMinM` and `ArmingMaxM` (0 and 0 makes point-blank shots explode). Buckshot (M576) has no fuze and works at close range.
+
+**How do I use the M203?**
+Fit it at a Gunsmith Bench on an M4A1 (the underbarrel slot, so no foregrip or laser). Press B until the mode reads GL; R then loads one round into the launcher (the rifle's magazine is untouched), N picks HE or buckshot for the next load, PageUp / PageDown set the leaf sight (50 to 350 m), and the left mouse button fires it. The M79 works the same way without the mode switch. 40 mm rounds cannot be reloaded.
+
+**How do I man the tripod?**
+Craft the M192 Tripod, set it on solid ground or on a wall (it faces the way you look), and right-click it with an M249 in hand to mount the gun. Then right-click the tripod to man it: the left mouse button fires, the right one aims, R reloads from your inventory and the view is limited to the real mount's arc (about 25 degrees each way, 17 up and 11 down). Sneak or any movement key lets go. Sneak + right-click with an empty hand takes the gun back, and the same on the empty tripod folds it. There is no prone pose in Vintage Story, so put the tripod on a wall or sandbag line one block high and stand behind it, or sit behind it on the ground. Only one gunner at a time, and only the M249 fits.
+
+**Can I stab with my gun?**
+Only the AK-47 and the M4A1 take a bayonet. Craft one (2 steel ingots and a plank for the 6Kh2, 2 steel ingots and a gun grip for the M9 bayonet), fit it at a Gunsmith Bench (remove the suppressor first: they share the muzzle), then press V. Rebind it in Settings > Controls if it clashes with another mod.
+
+**I do not see other players' slung guns.**
+They must wear the sling or holster in a bag slot (not just carry it in the inventory). Another mod that replaces the player shape can hide them.
+
+**Why do my ears ring in a cave, and why only for the first shots?**
+A loud unsuppressed shot in an enclosed space (a cave, a tunnel, a small room) rings your ears and briefly muffles the other game sounds. Only the first couple of shots do: the second rings about half as much and the third not at all, because you adapt while the shooting goes on. About 50 seconds without loud shots (25 s for half) and the next one rings fresh. Suppressed shots never ring. Turn it off with `EarRinging` (or lower `EarRingingVolume`, or switch off `MuffleAudio`) in the client settings.
+
+**Why do I hear the shot after seeing the flash?**
+Far gunshots arrive at the speed of sound (343 m/s: a shot 300 m away is heard almost a second late) and sound dull and rolling. Servers can switch it off with `SpeedOfSoundDelay` and `DistantGunshots`; you can switch the distant sounds off with `DistantGunshotSounds`.
+
+**Can I turn the camera shake off?**
+Yes: `CameraShakeIntensity` 0 in the client settings. It covers the rocket backblast, nearby blasts and the flashbang; gun recoil is server-controlled and not a shake.
 
 **How do grenades work?**
 Hold the right mouse button: your left hand pulls the pin and the fuse starts (3.5 s for the frag grenade, 1.8 s for the flashbang). Release to throw. Do not hold it too long.
@@ -79,7 +118,7 @@ Yes. Each player: `GoreLevel` 0 in `.maconfig`. Servers: `Gore.GoreEnabled` fals
 ## Servers and updates
 
 **Does every player need the mod?**
-Yes: it is required on the server and on every client, and everyone needs the same version.
+Yes: it is required on the server and on every client, and everyone needs the same version. 0.600.0-pre.1 changed the network protocol, so a 0.500 client cannot join a 0.600 server or the other way round. Saves and settings carry over.
 
 **How do I update safely?**
 Back up the world and `ModConfig` first, replace the zip on the server and on all clients. New config options are added to your existing config automatically. The changelog states, per release, whether saves stay compatible and whether the server and clients must update together.
@@ -97,20 +136,24 @@ Modern Arsenal has no required dependencies and uses additive patches. Mods that
 
 ## Known issues
 
-Early pre-release 0.500.0-pre.1:
+Early pre-release 0.600.0-pre.1:
 
 - Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise. Longer shots need loaded terrain.
 - Other players see your shots (flight, tracers) late by their own latency.
 - Very far hits (hundreds of metres) show debris but no bullet hole.
 - The scope overlay covers the whole screen, so the M40A3's bolt cycle is hidden while you are scoped.
-- Smoke puffs (muzzle, rocket, grenades) are square.
-- Multiplayer is barely tested: please report desync, lag with many shooters, and other players' poses.
+- The soft smoke uses a custom shader: if it cannot be compiled, or `SoftSmoke` is off, the old square puffs are used.
+- The tripod has no prone pose (Vintage Story has none): stand behind it on a wall one block high or sit on the ground. A laser on the tripod gun is not drawn.
+- Observers see the M203's muzzle flash at the rifle's muzzle, and a `GunOverrides` entry for `m79` also changes the M203.
+- Slung guns appear in the hand without a draw animation for other players, and a slung rifle with a bayonet fitted may clip the head or shoulder.
+- The bayonet thrust does not hit blocks and shows in third person as the raised aim pose for a moment, not a stab animation.
+- The distant gunshot sounds are derived from our own recordings and have not been tuned by ear. The muffle after a flashbang or a strong ear ring is on or off, its strength cannot be set.
+- Multiplayer is barely tested (a scripted two-player session passes, but not every 0.6 feature has been played with two people): please report desync, lag with many shooters, and other players' poses, slung guns and tripod gunners.
 - Balance (damage, ranges, reload costs, drop rates) will change between pre-releases.
 
 Older, still open:
 
 - Models and textures are procedurally generated and stylised; some guns look blocky up close. Item placement on racks and shelves can be a little off.
-- Game audio is not muffled during a flashbang (only the tinnitus plays).
 - Other players hear a single reload sound for your reloads; only you hear the per-step sounds.
 - Third-person poses are per weapon category: the left hand is a close fit per gun, not exact.
 - `DisabledGuns` is applied to traders and ruin loot at run time; loot vessels destroyed by an explosion are not filtered (the gun still cannot be fired).

@@ -79,3 +79,20 @@ The screenshots many reports mention were removed from the repository in the 0.5
 | [v0500-shots.md](v0500-shots.md) | ModDB screenshots and cover art (`tools/moddb`). |
 | [v0500-reshoot.md](v0500-reshoot.md) | Re-take of three gallery images. |
 | [v0500-cleanup.md](v0500-cleanup.md) | Repository cleanup and documentation pass before the public repository. |
+
+## 0.6 (0.600.0-pre.1)
+
+The research that chose the features, then one report per stream and the integration report. Where a stream report and the integration report differ, the integration report is the later word (final handbook numbers, `BossDamageMult` default 0.5, holster key Z, `compatibleGuns`, `networkVersion`).
+
+| Report | Covers |
+|---|---|
+| [community-research.md](community-research.md) | Community research (forums, gun mod pages) that the 0.6 features come from: requests versus what we have, ranked gaps. |
+| [v06-smallwins.md](v06-smallwins.md) | Prey flees from gunfire, near-miss startle, crouch steadies the aim, `BossDamageMult`, the "Shots to kill" page, camera shake slider. |
+| [v06-audio.md](v06-audio.md) | Ear ringing with adaptation, enclosure probe, audio muffle, enclosed noise, distant gunshots with speed-of-sound delay (sounds derived from our own masters). |
+| [v06-bayonet.md](v06-bayonet.md) | 6Kh2 and M9 bayonets, the Bayonet bench slot, the V thrust; previews [v06-bayonet-ak47.png](v06-bayonet-ak47.png) and [v06-bayonet-m4a1.png](v06-bayonet-m4a1.png). |
+| [v06-feedback.md](v06-feedback.md) | Far impact puffs, body-hit thud, soft round smoke shader, "Reading your shots" page. |
+| [v06-holster.md](v06-holster.md) | Leather Rifle Sling and Holster, bag slots with per-slot rules, the draw / stow key, slung-gun rendering. |
+| [v06-launchers.md](v06-launchers.md) | M79 and M203, 40x46mm M406 HE and M576 buckshot, leaf sight, arming distance, the `grenade40` entity. |
+| [v06-tripod.md](v06-tripod.md) | M192 tripod for the M249: real limits, manning through the vanilla mount seat, stances, server-side arc check. |
+| [v06-reliability.md](v06-reliability.md) | Handbook and tooltip crash sweep, two-player test, hardening of the server handlers, the doubled-animation finding. |
+| [v06-integration.md](v06-integration.md) | Merging the streams: conflicts and their resolution, final handbook numbering, config and network changes, cross-stream fixes, results. |
