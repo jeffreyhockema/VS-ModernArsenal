@@ -35,6 +35,7 @@ namespace ModernArsenal.Feedback
             public float Drag, Rise, WindK;
             public float LightR, LightG, LightB, Sun;
             public float Rot;
+            public float LightMul;   // v06-visual: 0.72 for smoke (vs a bright sky), 1.0 for impact dust (vs the ground it hits)
             public bool Alive;
         }
 
@@ -109,7 +110,7 @@ namespace ModernArsenal.Feedback
         /// the wind it follows. Lit from the block light / sun at the spawn point.
         /// </summary>
         public void Spawn(double x, double y, double z, float vx, float vy, float vz, float size0, float size1, float life,
-            int rgb, float alpha, float rise = 0.12f, float drag = 1.4f, float windK = 0.7f)
+            int rgb, float alpha, float rise = 0.12f, float drag = 1.4f, float windK = 0.7f, float lightMul = 0.72f)
         {
             if (life <= 0.01f || alpha <= 0.005f) return;
             int slot = Alloc();
@@ -119,7 +120,7 @@ namespace ModernArsenal.Feedback
             p.Age = 0; p.Life = life; p.S0 = size0; p.S1 = size1;
             p.R = ((rgb >> 16) & 255) / 255f; p.G = ((rgb >> 8) & 255) / 255f; p.B = (rgb & 255) / 255f;
             p.A = Math.Min(1f, alpha);
-            p.Drag = drag; p.Rise = rise; p.WindK = windK;
+            p.Drag = drag; p.Rise = rise; p.WindK = windK; p.LightMul = lightMul;
             p.Rot = (float)(rand.NextDouble() * Math.PI * 2);
             SampleLight(x, y, z, ref p);
             if (!p.Alive) { p.Alive = true; alive++; }
@@ -212,7 +213,7 @@ namespace ModernArsenal.Feedback
                 if (a < 0.004f) continue;
                 float lr = Math.Min(1f, Math.Max(p.LightR, p.Sun * ambient)), lg = Math.Min(1f, Math.Max(p.LightG, p.Sun * ambient)), lb = Math.Min(1f, Math.Max(p.LightB, p.Sun * ambient));
                 // x0.72: the engine's post pass brightens the unlit-looking output (checked in game: 0xB9 grey came out near white against the sky)
-                lr = (0.1f + 0.9f * lr) * 0.72f; lg = (0.1f + 0.9f * lg) * 0.72f; lb = (0.1f + 0.9f * lb) * 0.72f;
+                lr = (0.1f + 0.9f * lr) * p.LightMul; lg = (0.1f + 0.9f * lg) * p.LightMul; lb = (0.1f + 0.9f * lb) * p.LightMul;
                 byte cr = (byte)(Math.Min(1f, p.R * lr) * 255f), cg = (byte)(Math.Min(1f, p.G * lg) * 255f), cb = (byte)(Math.Min(1f, p.B * lb) * 255f), ca = (byte)(Math.Min(1f, a) * 255f);
 
                 float h = size * 0.5f;

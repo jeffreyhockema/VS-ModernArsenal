@@ -57,28 +57,28 @@ namespace ModernArsenal.Feedback
         public static float PuffLife(double dist) => 1f + (float)Math.Min(2.0, dist / 100.0);
 
         /// <summary>Peak opacity: thin dust nearby, a bit denser far away (the same puff is a smaller part of the picture).</summary>
-        public static float PuffAlpha(double dist) => (float)Math.Min(0.85, 0.5 + dist / 600.0);
+        public static float PuffAlpha(double dist) => (float)Math.Min(0.85, 0.7 + dist / 500.0);   // v06-visual: was 0.5 + d/600 (a puff the colour of the wall it hits was invisible in a scope)
 
         /// <summary>Radius within which a second puff of the same burst is merged into the first (shotgun pellets, bursts).</summary>
         public static double MergeRadius(double dist) => 1.0 + dist * 0.02;
 
         // ------------------------------------------------------------------ block impacts
 
-        private struct Style { public int Tint; public float TintMix; public float Alpha, Size, Life, Rise, Up; }
+        private struct Style { public int Tint; public float TintMix; public float Alpha, Size, Life, Rise, Up, Lift; }
 
         private static Style StyleFor(string parts)
         {
             switch (parts)
             {
-                case "chips": return new Style { Tint = 0xB4B0A8, TintMix = 0.55f, Alpha = 1.0f, Size = 1.0f, Life = 1f, Rise = 0.10f, Up = 0.6f };
-                case "splinters": return new Style { Tint = 0xC8B89A, TintMix = 0.5f, Alpha = 0.8f, Size = 0.7f, Life = 0.9f, Rise = 0.10f, Up = 0.5f };
-                case "dirt": return new Style { Tint = 0x9A8A70, TintMix = 0.2f, Alpha = 1.0f, Size = 1.1f, Life = 1.1f, Rise = 0.12f, Up = 0.9f };
-                case "sparks": return new Style { Tint = 0x8E8E8E, TintMix = 0.7f, Alpha = 0.7f, Size = 0.7f, Life = 0.8f, Rise = 0.08f, Up = 0.4f };
-                case "glass": return new Style { Tint = 0xDDE6EA, TintMix = 0.8f, Alpha = 0.6f, Size = 0.6f, Life = 0.8f, Rise = 0.05f, Up = 0.4f };
-                case "snow": return new Style { Tint = 0xF4F7FA, TintMix = 0.9f, Alpha = 0.9f, Size = 1.2f, Life = 1.1f, Rise = 0.10f, Up = 0.7f };
-                case "leaves": return new Style { Tint = 0x58703A, TintMix = 0.5f, Alpha = 0.55f, Size = 0.7f, Life = 0.7f, Rise = 0.05f, Up = 0.3f };
-                case "splash": return new Style { Tint = 0xE8F2FA, TintMix = 1.0f, Alpha = 0.75f, Size = 0.7f, Life = 0.7f, Rise = -2.5f, Up = 2.8f };
-                default: return new Style { Tint = 0xBEBAB2, TintMix = 0.4f, Alpha = 0.8f, Size = 1.0f, Life = 1f, Rise = 0.10f, Up = 0.5f };
+                case "chips": return new Style { Lift = 0.45f, Tint = 0xB4B0A8, TintMix = 0.55f, Alpha = 1.0f, Size = 1.0f, Life = 1f, Rise = 0.10f, Up = 0.6f };
+                case "splinters": return new Style { Lift = 0.4f, Tint = 0xC8B89A, TintMix = 0.5f, Alpha = 0.8f, Size = 0.7f, Life = 0.9f, Rise = 0.10f, Up = 0.5f };
+                case "dirt": return new Style { Lift = 0.5f, Tint = 0x9A8A70, TintMix = 0.2f, Alpha = 1.0f, Size = 1.1f, Life = 1.1f, Rise = 0.12f, Up = 0.9f };
+                case "sparks": return new Style { Lift = 0.3f, Tint = 0x8E8E8E, TintMix = 0.7f, Alpha = 0.7f, Size = 0.7f, Life = 0.8f, Rise = 0.08f, Up = 0.4f };
+                case "glass": return new Style { Lift = 0.2f, Tint = 0xDDE6EA, TintMix = 0.8f, Alpha = 0.6f, Size = 0.6f, Life = 0.8f, Rise = 0.05f, Up = 0.4f };
+                case "snow": return new Style { Lift = 0f, Tint = 0xF4F7FA, TintMix = 0.9f, Alpha = 0.9f, Size = 1.2f, Life = 1.1f, Rise = 0.10f, Up = 0.7f };
+                case "leaves": return new Style { Lift = 0.45f, Tint = 0x58703A, TintMix = 0.5f, Alpha = 0.55f, Size = 0.7f, Life = 0.7f, Rise = 0.05f, Up = 0.3f };
+                case "splash": return new Style { Lift = 0f, Tint = 0xE8F2FA, TintMix = 1.0f, Alpha = 0.75f, Size = 0.7f, Life = 0.7f, Rise = -2.5f, Up = 2.8f };
+                default: return new Style { Lift = 0.45f, Tint = 0xBEBAB2, TintMix = 0.4f, Alpha = 0.8f, Size = 1.0f, Life = 1f, Rise = 0.10f, Up = 0.5f };
             }
         }
 
@@ -118,7 +118,7 @@ namespace ModernArsenal.Feedback
 
             float baseSize = (0.2f + 0.08f * ImpactFx.CaliberParticleMult(cal)) * st.Size;
             float s0 = PuffSize(dist, baseSize);
-            float s1 = s0 * 2.0f + 0.2f;
+            float s1 = s0 * 2.4f + 0.25f;   // v06-visual: grows a bit more (was 2.0 x + 0.2)
             float life = PuffLife(dist) * st.Life;
             float alpha = PuffAlpha(dist) * st.Alpha;
             int n = pelletsInShot > 4 ? 1 : dist > 100 ? 3 : 2;
@@ -130,7 +130,7 @@ namespace ModernArsenal.Feedback
                 float k = i == 0 ? 1f : 0.7f;
                 soft.Spawn(hit.X + nx * s0 * 0.3 + j * s0 * 0.3, hit.Y + ny * s0 * 0.3 + st.Up * 0.02 + s0 * 0.15, hit.Z + nz * s0 * 0.3 + (float)(rand.NextDouble() - 0.5) * s0 * 0.3,
                     (float)(nx * 0.7) + j * 0.6f, (float)(ny * 0.4) + st.Up * (0.6f + 0.4f * (float)rand.NextDouble()), (float)(nz * 0.7) + (float)(rand.NextDouble() - 0.5) * 0.6f,
-                    s0 * k, s1 * k, life * (1f - 0.12f * i), col, alpha * (1f - 0.18f * i), st.Rise, st.Rise < 0 ? 1.0f : 1.6f, 0.8f);
+                    s0 * k, s1 * k, life * (1f - 0.12f * i), col, alpha * (1f - 0.18f * i), st.Rise, st.Rise < 0 ? 1.0f : 1.6f, 0.8f, 1.0f);   // v06-visual: full light (no 0.72 darkening): dust is lighter than the ground it sits on
             }
         }
 
@@ -141,6 +141,9 @@ namespace ModernArsenal.Feedback
             int r = (int)(((c >> 16) & 255) * (1 - st.TintMix) + ((st.Tint >> 16) & 255) * st.TintMix);
             int g = (int)(((c >> 8) & 255) * (1 - st.TintMix) + ((st.Tint >> 8) & 255) * st.TintMix);
             int b = (int)((c & 255) * (1 - st.TintMix) + (st.Tint & 255) * st.TintMix);
+            // v06-visual: lift toward pale dust (0xE2DCD0) so the puff is lighter than the block it hits (fine dust scatters light); water splash and snow are already pale
+            float lift = st.Rise < 0 ? 0f : st.Lift;
+            r = (int)(r + (0xE2 - r) * lift); g = (int)(g + (0xDC - g) * lift); b = (int)(b + (0xD0 - b) * lift);
             return (r << 16) | (g << 8) | b;
         }
 
