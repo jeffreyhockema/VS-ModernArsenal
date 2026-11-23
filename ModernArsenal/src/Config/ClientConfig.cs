@@ -113,6 +113,10 @@ namespace ModernArsenal.Config
         /// <summary>Bullet holes and scorch marks on blocks (not gore: also shown at GoreLevel 0).</summary>
         public bool BulletHoles = true;
 
+        // --- v06r-config ---
+        /// <summary>Accessibility: a small, brief HUD cue (a click mark beside the ammo counter) whenever the game answers with a sound only: a jam, an empty-magazine click, an unavailable choice. Off by default.</summary>
+        public bool VisualSoundCues = false;
+
         // --- v06-feedback ---
         /// <summary>Soft round smoke and dust (muzzle, rocket trail, impacts) from our own billboard renderer. false: the old vanilla quad particles.</summary>
         public bool SoftSmoke = true;
@@ -130,32 +134,37 @@ namespace ModernArsenal.Config
 
         private static long lastWrite;
 
+        private static readonly ArsenalClientConfig Fresh = new ArsenalClientConfig();
+        private static float S(string name, float v, float lo, float hi, float def) => ConfigSanity.Float(name, v, lo, hi, def, false);
+        private static float FovBelowMin(float v) { if (v > 0f) ConfigSanity.Report(nameof(ViewModelFov), ConfigSanity.Show(v), "0 or 30..90", "0"); return 0f; }
+
+        /// <summary>v06r-config: floats go through <see cref="ConfigSanity"/> (NaN / Infinity -> default, clamp, one warning per corrected key).</summary>
         public void Clamp()
         {
-            AdsSensitivityMult = GameMath.Clamp(AdsSensitivityMult, 0.2f, 3f);
-            AdsSensitivityExponent = GameMath.Clamp(AdsSensitivityExponent, 0f, 1.5f);
-            AdsZoomStrength = GameMath.Clamp(AdsZoomStrength, 0f, 1f);
-            MuzzleFlashIntensity = GameMath.Clamp(MuzzleFlashIntensity, 0f, 1f);
-            WeaponVolume = GameMath.Clamp(WeaponVolume, 0f, 1f);
-            EarRingingVolume = GameMath.Clamp(EarRingingVolume, 0f, 1f);   // v06-audio
-            ViewModelBob = GameMath.Clamp(ViewModelBob, 0f, 1f);
-            ViewModelSway = GameMath.Clamp(ViewModelSway, 0f, 1f);
-            ViewModelFov = ViewModelFov <= 0f ? 0f : GameMath.Clamp(ViewModelFov, 30f, 90f);
-            HitmarkerVolume = GameMath.Clamp(HitmarkerVolume, 0f, 1f);
-            HitmarkerScale = GameMath.Clamp(HitmarkerScale, 0.5f, 3f);
-            KillSoundVolume = GameMath.Clamp(KillSoundVolume, 0f, 1f);
-            HeadshotSoundVolume = GameMath.Clamp(HeadshotSoundVolume, 0f, 1f);
-            BodyHitSoundVolume = GameMath.Clamp(BodyHitSoundVolume, 0f, 1f);   // v06-feedback
+            AdsSensitivityMult = S(nameof(AdsSensitivityMult), AdsSensitivityMult, 0.2f, 3f, Fresh.AdsSensitivityMult);
+            AdsSensitivityExponent = S(nameof(AdsSensitivityExponent), AdsSensitivityExponent, 0f, 1.5f, Fresh.AdsSensitivityExponent);
+            AdsZoomStrength = S(nameof(AdsZoomStrength), AdsZoomStrength, 0f, 1f, Fresh.AdsZoomStrength);
+            MuzzleFlashIntensity = S(nameof(MuzzleFlashIntensity), MuzzleFlashIntensity, 0f, 1f, Fresh.MuzzleFlashIntensity);
+            WeaponVolume = S(nameof(WeaponVolume), WeaponVolume, 0f, 1f, Fresh.WeaponVolume);
+            EarRingingVolume = S(nameof(EarRingingVolume), EarRingingVolume, 0f, 1f, Fresh.EarRingingVolume);   // v06-audio
+            ViewModelBob = S(nameof(ViewModelBob), ViewModelBob, 0f, 1f, Fresh.ViewModelBob);
+            ViewModelSway = S(nameof(ViewModelSway), ViewModelSway, 0f, 1f, Fresh.ViewModelSway);
+            ViewModelFov = !ConfigSanity.IsFinite(ViewModelFov) || ViewModelFov >= 30f ? S(nameof(ViewModelFov), ViewModelFov, 30f, 90f, 0f) : FovBelowMin(ViewModelFov);   // 0 = default; 1..29 also means default (the controls run 0..90, ConfigLib included)
+            HitmarkerVolume = S(nameof(HitmarkerVolume), HitmarkerVolume, 0f, 1f, Fresh.HitmarkerVolume);
+            HitmarkerScale = S(nameof(HitmarkerScale), HitmarkerScale, 0.5f, 3f, Fresh.HitmarkerScale);
+            KillSoundVolume = S(nameof(KillSoundVolume), KillSoundVolume, 0f, 1f, Fresh.KillSoundVolume);
+            HeadshotSoundVolume = S(nameof(HeadshotSoundVolume), HeadshotSoundVolume, 0f, 1f, Fresh.HeadshotSoundVolume);
+            BodyHitSoundVolume = S(nameof(BodyHitSoundVolume), BodyHitSoundVolume, 0f, 1f, Fresh.BodyHitSoundVolume);   // v06-feedback
             HudCorner = GameMath.Clamp(HudCorner, 0, 3);
             HudOffsetX = GameMath.Clamp(HudOffsetX, -2000, 2000);
             HudOffsetY = GameMath.Clamp(HudOffsetY, -2000, 2000);
-            HudScale = GameMath.Clamp(HudScale, 0.6f, 2f);
-            FlashMaxOpacity = GameMath.Clamp(FlashMaxOpacity, 0.05f, 1f);
-            CameraShakeIntensity = GameMath.Clamp(CameraShakeIntensity, 0f, 1f);   // v06-smallwins
+            HudScale = S(nameof(HudScale), HudScale, 0.6f, 2f, Fresh.HudScale);
+            FlashMaxOpacity = S(nameof(FlashMaxOpacity), FlashMaxOpacity, 0.05f, 1f, Fresh.FlashMaxOpacity);
+            CameraShakeIntensity = S(nameof(CameraShakeIntensity), CameraShakeIntensity, 0f, 1f, Fresh.CameraShakeIntensity);   // v06-smallwins
             GoreLevel = GameMath.Clamp(GoreLevel, 0, 2);
             MaxDecalsClient = GameMath.Clamp(MaxDecalsClient, 0, 2000);
-            DecalLifetimeClient = GameMath.Clamp(DecalLifetimeClient, 1f, 3600f);
-            GoreLodDistance = GameMath.Clamp(GoreLodDistance, 8f, 256f);
+            DecalLifetimeClient = S(nameof(DecalLifetimeClient), DecalLifetimeClient, 1f, 3600f, Fresh.DecalLifetimeClient);
+            GoreLodDistance = S(nameof(GoreLodDistance), GoreLodDistance, 8f, 256f, Fresh.GoreLodDistance);
         }
 
         private static string PathOf(ICoreClientAPI capi) => Path.Combine(GamePaths.ModConfig, FileName);
@@ -172,6 +181,7 @@ namespace ModernArsenal.Config
                 capi.Logger.Warning("[ModernArsenal] {0} could not be read ({1}); using defaults and leaving the file untouched.", FileName, e.Message);
             }
             if (c == null) c = new ArsenalClientConfig();
+            ConfigSanity.Warn = m => capi.Logger.Warning("{0}", m);   // v06r-config
             c.Clamp();
             Current = c;
             Version++;
@@ -227,8 +237,34 @@ namespace ModernArsenal.Config
             return v is float fl ? fl.ToString("0.###", CultureInfo.InvariantCulture) : v is bool b ? (b ? "true" : "false") : Convert.ToString(v, CultureInfo.InvariantCulture);
         }
 
+        /// <summary>v06r-config: true while a change was applied with <c>Set(..., save: false)</c> and not yet written to the file.</summary>
+        public static bool Unsaved { get; private set; }
+
+        /// <summary>v06r-config: sets the given keys back to their defaults, applies and saves (the settings dialog's "reset this tab").</summary>
+        public static void ResetKeys(ICoreClientAPI capi, IEnumerable<string> keys)
+        {
+            var fresh = new ArsenalClientConfig();
+            foreach (string k in keys)
+            {
+                FieldInfo f = FindKey(k);
+                if (f != null) f.SetValue(Current, f.GetValue(fresh));
+            }
+            Current.Clamp();
+            Version++;
+            Unsaved = false;
+            Save(capi);
+        }
+
+        /// <summary>v06r-config: writes the file when a deferred change is pending (dialog close, slider released).</summary>
+        public static void SaveIfPending(ICoreClientAPI capi)
+        {
+            if (!Unsaved) return;
+            Unsaved = false;
+            Save(capi);
+        }
+
         /// <summary>Sets one key from text (bool: true/false/on/off/1/0; HudCorner also accepts bottomright, ...). Returns an error text or null.</summary>
-        public static string Set(ICoreClientAPI capi, string key, string text)
+        public static string Set(ICoreClientAPI capi, string key, string text, bool save = true)
         {
             FieldInfo f = FindKey(key);
             if (f == null) return Lang.Get("modernarsenal:cfg-err-unknownkey", key);
@@ -248,13 +284,18 @@ namespace ModernArsenal.Config
                     if (f.Name == nameof(HudCorner) && idx >= 0) boxed = idx;
                     else boxed = int.Parse(text, CultureInfo.InvariantCulture);
                 }
-                else boxed = float.Parse(text, CultureInfo.InvariantCulture);
+                else
+                {
+                    float fv = float.Parse(text, CultureInfo.InvariantCulture);
+                    if (!ConfigSanity.IsFinite(fv)) return Lang.Get("modernarsenal:cfg-err-value", text, f.Name);   // v06r-config: NaN / Infinity never get in
+                    boxed = fv;
+                }
             }
             catch (Exception) { return Lang.Get("modernarsenal:cfg-err-value", text, f.Name); }
             f.SetValue(Current, boxed);
             Current.Clamp();
             Version++;
-            Save(capi);
+            if (save) { Unsaved = false; Save(capi); } else Unsaved = true;   // v06r-config (UI-5): the settings dialog saves once on drag end / close, not per slider step
             return null;
         }
     }

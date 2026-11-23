@@ -237,11 +237,11 @@ namespace ModernArsenal.Tests
             Assert.NotNull(cfg.DisabledGuns);
             Assert.NotNull(cfg.GunOverrides);
             Assert.NotNull(cfg.Gore);
-            Assert.Equal(0f, cfg.RustedGunLootMult);
+            Assert.Equal(1f, cfg.RustedGunLootMult);   // v06r-config: NaN is invalid, the default (1) is used
             cfg.RustedGunLootMult = 99f; cfg.Sanitize();
             Assert.Equal(20f, cfg.RustedGunLootMult);
             cfg.RustedGunLootMult = -3f; cfg.Sanitize();
-            Assert.Equal(0f, cfg.RustedGunLootMult);
+            Assert.Equal(1f, cfg.RustedGunLootMult);   // negative is invalid too (0 is the way to switch the loot off)
         }
 
         [Theory]
@@ -270,8 +270,8 @@ namespace ModernArsenal.Tests
         [InlineData(" OFF ", "Off")]
         [InlineData("true", "Creative")]
         [InlineData("false", "Off")]
-        [InlineData("nonsense", "Always")]
-        [InlineData(null, "Always")]
+        [InlineData("nonsense", "Off")]   // v06r-config (UI-1): unknown means Off (fail closed)
+        [InlineData(null, "Off")]
         [InlineData("creative", "Creative")]
         public void TestMenuModeNormalises(string input, string expected)
             => Assert.Equal(expected, TestMenuGate.Normalize(input));
@@ -313,7 +313,7 @@ namespace ModernArsenal.Tests
             Assert.Equal(1f, c.WeaponVolume);
             Assert.Equal(3, c.HudCorner);
             Assert.Equal(0.6f, c.HudScale, 3);
-            Assert.Equal(30f, c.ViewModelFov);
+            Assert.Equal(0f, c.ViewModelFov);   // v06r-config (UI-6): 1..29 means default, like the 0..90 controls show
             Assert.Equal(2, c.GoreLevel);
             Assert.Equal(8f, c.GoreLodDistance);
             Assert.Equal(0.05f, c.FlashMaxOpacity, 3);

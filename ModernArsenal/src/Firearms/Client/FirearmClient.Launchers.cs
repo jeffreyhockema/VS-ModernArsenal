@@ -231,7 +231,7 @@ namespace ModernArsenal.Firearms.Client
                 else DryClick(now);
                 return;
             }
-            float seconds = glProps.ReloadTime * ArsenalConfig.Current.ReloadTimeMult;
+            float seconds = ConfigSanity.ReloadSeconds(glProps.ReloadTime, ArsenalConfig.Current.ReloadTimeMult);   // v06r-config: same 0.05 s floor as the server
             StartGlVisuals(now, seconds);
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Reload, HotbarSlot = slotNum });
         }

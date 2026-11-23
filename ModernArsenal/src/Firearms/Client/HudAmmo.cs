@@ -23,6 +23,7 @@ namespace ModernArsenal.Firearms.Client
         // Minimal-text cues: counter tint, warning glyph, fire-mode pips (no words).
         private int glyph, pips;      // glyph: 0 none, 1 warning triangle (red), 2 warning triangle (yellow, clearing); pips: 0 none, 1 semi, 3 burst, 5 auto
         private string lastTintKey;
+        private int cueStep;          // v06r-config: sound-only-event cue, 0 hidden .. 4 fully visible (fades in steps, so it redraws at most 4 times)
 
         public override string ToggleKeyCombinationCode => null;
         public override bool Focusable => false;
@@ -53,9 +54,10 @@ namespace ModernArsenal.Firearms.Client
             ElementBounds typeB = ElementBounds.Fixed(0, 58 * s, W * s, 20 * s);   // ammo type: "AP" or "FMJ  >  AP" (loaded > selected for the next reload)
             ElementBounds barB = ElementBounds.Fixed(0, 82 * s, W * s, BarH * s);
             ElementBounds zeroB = ElementBounds.Fixed(0, 34 * s, 80 * s, 20 * s);   // zero of an adjustable optic, small, left of the counter
+            ElementBounds cueB = ElementBounds.Fixed(2 * s, 56 * s, 24 * s, 24 * s);   // v06r-config: sound-only cue, small, bottom left (the ammo-type row is right-aligned and short)
             ElementBounds bg = ElementBounds.Fixed(0, 0, W * s, 90 * s).WithFixedPadding(6);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(statusB, glyphB, ammoB, modeB, pipsB, typeB, barB, zeroB);
+            bg.WithChildren(statusB, glyphB, ammoB, modeB, pipsB, typeB, barB, zeroB, cueB);
 
             bool right = cfg.HudCorner == 0 || cfg.HudCorner == 2, bottom = cfg.HudCorner == 0 || cfg.HudCorner == 1;
             double pad = GuiStyle.DialogToScreenPadding;
@@ -102,6 +104,7 @@ namespace ModernArsenal.Firearms.Client
                     .AddDynamicText("", typeFont, typeB, "type")
                     .AddDynamicText("", zeroFont, zeroB, "zero")
                     .AddDynamicCustomDraw(barB, DrawBar, "bar")
+                    .AddDynamicCustomDraw(cueB, DrawCue, "cue")
                 .EndChildElements()
                 .Compose();
         }
@@ -110,6 +113,16 @@ namespace ModernArsenal.Firearms.Client
         {
             if (glyph == 0) return;
             double w = b.OuterWidth, h = b.OuterHeight, m = 2;
+            if (glyph == 3)
+            {
+                // v06r-config: worn gun (durability under 25 %): an orange DIAMOND with a crack, so the cue is a shape and not only the orange counter
+                ctx.MoveTo(w / 2, m); ctx.LineTo(w - m, h / 2); ctx.LineTo(w / 2, h - m); ctx.LineTo(m, h / 2); ctx.ClosePath();
+                ctx.SetSourceRGBA(0, 0, 0, 0.7); ctx.LineWidth = 4; ctx.StrokePreserve();
+                ctx.SetSourceRGBA(1, 0.65, 0.2, 1); ctx.Fill();
+                ctx.SetSourceRGBA(0, 0, 0, 0.9); ctx.LineWidth = Math.Max(1.5, w * 0.09);
+                ctx.MoveTo(w * 0.5, h * 0.2); ctx.LineTo(w * 0.42, h * 0.45); ctx.LineTo(w * 0.58, h * 0.58); ctx.LineTo(w * 0.5, h * 0.82); ctx.Stroke();
+                return;
+            }
             ctx.MoveTo(w / 2, m); ctx.LineTo(w - m, h - m); ctx.LineTo(m, h - m); ctx.ClosePath();
             ctx.SetSourceRGBA(0, 0, 0, 0.7); ctx.LineWidth = 4; ctx.StrokePreserve();
             if (glyph == 2) ctx.SetSourceRGBA(0.95, 0.8, 0.45, 1); else ctx.SetSourceRGBA(1, 0.3, 0.25, 1);
@@ -117,6 +130,34 @@ namespace ModernArsenal.Firearms.Client
             ctx.SetSourceRGBA(0, 0, 0, 0.9);
             ctx.Rectangle(w / 2 - w * 0.06, h * 0.38, w * 0.12, h * 0.28); ctx.Fill();
             ctx.Rectangle(w / 2 - w * 0.06, h * 0.72, w * 0.12, h * 0.1); ctx.Fill();
+        }
+
+        /// <summary>v06r-config: the "click" mark: a ring with four short ticks, amber, drawn at the fading opacity.</summary>
+        private void DrawCue(Context ctx, ImageSurface surface, ElementBounds b)
+        {
+            if (cueStep <= 0) return;
+            double a = cueStep / 4.0, w = b.OuterWidth, h = b.OuterHeight, cx = w / 2, cy = h / 2, r = Math.Min(w, h) * 0.2;
+            ctx.LineCap = LineCap.Round;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 0) { ctx.SetSourceRGBA(0, 0, 0, 0.7 * a); ctx.LineWidth = 4.5; } else { ctx.SetSourceRGBA(0.95, 0.8, 0.45, a); ctx.LineWidth = 2.2; }
+                ctx.NewPath(); ctx.Arc(cx, cy, r, 0, Math.PI * 2); ctx.Stroke();
+                for (int i = 0; i < 4; i++)
+                {
+                    double ang = Math.PI / 4 + i * Math.PI / 2, c = Math.Cos(ang), s = Math.Sin(ang);
+                    ctx.NewPath(); ctx.MoveTo(cx + c * r * 1.7, cy + s * r * 1.7); ctx.LineTo(cx + c * r * 2.7, cy + s * r * 2.7); ctx.Stroke();
+                }
+            }
+        }
+
+        /// <summary>v06r-config: shows the sound-only-event cue; <paramref name="step"/> 0 (hidden) .. 4 (full). Redraws only when the step changes.</summary>
+        public void SetSoundCue(int step)
+        {
+            if (SingleComposer == null) return;
+            step = Math.Max(0, Math.Min(4, step));
+            if (step == cueStep) return;
+            cueStep = step;
+            SingleComposer.GetCustomDraw("cue")?.Redraw();
         }
 
         private void DrawPips(Context ctx, ImageSurface surface, ElementBounds b)

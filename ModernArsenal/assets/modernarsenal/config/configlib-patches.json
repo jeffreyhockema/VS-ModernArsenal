@@ -163,6 +163,7 @@
       "code": "KillSoundVolume",
       "type": "float",
       "default": 0.9,
+      "comment": "KillSoundVolumeComment",
       "range": {
         "min": 0,
         "max": 1,
@@ -179,6 +180,7 @@
       "code": "HeadshotSoundVolume",
       "type": "float",
       "default": 0.8,
+      "comment": "HeadshotSoundVolumeComment",
       "range": {
         "min": 0,
         "max": 1,
@@ -226,6 +228,7 @@
       "code": "HudScale",
       "type": "float",
       "default": 1,
+      "comment": "HudScaleComment",
       "range": {
         "min": 0.6,
         "max": 2,
@@ -401,6 +404,16 @@
       "type": "boolean",
       "default": true,
       "comment": "DistantGunshotSoundsComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Cues"
+    },
+    {
+      "code": "VisualSoundCues",
+      "type": "boolean",
+      "default": false,
+      "comment": "VisualSoundCuesComment"
     }
   ]
 }

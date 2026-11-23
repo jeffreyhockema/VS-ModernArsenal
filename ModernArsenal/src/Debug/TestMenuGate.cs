@@ -13,7 +13,10 @@ namespace ModernArsenal.Debug
     /// </summary>
     public static class TestMenuGate
     {
-        /// <summary>Canonical spelling of a configured value ("off", "CREATIVE" ...); anything unknown or empty becomes the default "Always".</summary>
+        /// <summary>
+        /// Canonical spelling of a configured value ("off", "CREATIVE" ...). v06r-config (UI-1): anything unknown, empty or null means "Off"
+        /// (fail closed; the default "Always" only applies when the key is missing, see ArsenalConfig.Sanitize, which also logs a warning).
+        /// </summary>
         public static string Normalize(string value)
         {
             if (value != null)
@@ -24,7 +27,17 @@ namespace ModernArsenal.Debug
                 if (string.Equals(v, "true", StringComparison.OrdinalIgnoreCase)) return "Creative";
                 if (string.Equals(v, "false", StringComparison.OrdinalIgnoreCase)) return "Off";
             }
-            return "Always";
+            return "Off";
+        }
+
+        /// <summary>True when <paramref name="value"/> is a spelling <see cref="Normalize"/> understands (Off, Creative, Always, true, false; any case).</summary>
+        public static bool IsKnown(string value)
+        {
+            if (value == null) return false;
+            string v = value.Trim();
+            foreach (string n in Enum.GetNames(typeof(TestMenuModeKind)))
+                if (string.Equals(v, n, StringComparison.OrdinalIgnoreCase)) return true;
+            return string.Equals(v, "true", StringComparison.OrdinalIgnoreCase) || string.Equals(v, "false", StringComparison.OrdinalIgnoreCase);
         }
 
         public static TestMenuModeKind Mode(ArsenalConfig cfg)

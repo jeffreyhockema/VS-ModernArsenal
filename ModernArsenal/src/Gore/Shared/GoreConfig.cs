@@ -49,17 +49,8 @@ namespace ModernArsenal.Gore.Shared
 
         public GoreServerConfig Sanitize()
         {
-            MaxGoreLevel = GameMath.Clamp(MaxGoreLevel, 0, 2);
-            MaxWoundsPerEntity = GameMath.Clamp(MaxWoundsPerEntity, 0, 64);
-            GibHarvestMult = float.IsNaN(GibHarvestMult) ? 1f : GameMath.Clamp(GibHarvestMult, 0f, 1f);
-            MaxGibs = GameMath.Clamp(MaxGibs, 0, 200);
-            GibLifetimeSeconds = GameMath.Clamp(GibLifetimeSeconds, 5f, 3600f);
-            MaxDecals = GameMath.Clamp(MaxDecals, 0, 2000);
-            DecalLifetime = GameMath.Clamp(DecalLifetime, 1f, 3600f);
-            MaxSeversPerCorpse = GameMath.Clamp(MaxSeversPerCorpse, 0, 16);
-            PointBlankDistance = GameMath.Clamp(PointBlankDistance, 0f, 10f);
-            FxBroadcastRange = GameMath.Clamp(FxBroadcastRange, 16f, 256f);
-            SeverChanceMult = float.IsNaN(SeverChanceMult) ? 1f : GameMath.Clamp(SeverChanceMult, 0f, 10f);
+            // v06r-config: the ranges live in ModernArsenal.Config.ConfigSchema (Gore.*); NaN / Infinity / negative become the default, one warning per key
+            ModernArsenal.Config.ConfigSchema.Apply(this, "Gore.");
             return this;
         }
     }

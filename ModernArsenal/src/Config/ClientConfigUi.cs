@@ -37,6 +37,14 @@ namespace ModernArsenal.Config
                     .HandleWith(Handle);
             }
             catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Could not register .maconfig: {0}", e.Message); }
+            // v06r-config: an unbound hotkey, so the dialog is listed under Settings > Controls (bind it there); .maconfig keeps working
+            try
+            {
+                capi.Input.RegisterHotKey(GuiDialogClientConfig.Hotkey, Lang.Get("modernarsenal:hotkey-settings"), GlKeys.Unknown, HotkeyType.GUIOrOtherControls);
+                dialog ??= new GuiDialogClientConfig(capi);
+                capi.Gui.RegisterDialog(dialog);
+            }
+            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] Could not register the settings hotkey: {0}", e.Message); }
         }
 
         /// <summary>Dev harness (AutoShot "ui": "config"): opens the settings dialog on the given tab.</summary>
@@ -53,6 +61,7 @@ namespace ModernArsenal.Config
             if (tickId != 0) capi.Event.UnregisterGameTickListener(tickId);
             tickId = 0;
             try { dialog?.TryClose(); dialog?.Dispose(); } catch (Exception) { }
+            ArsenalClientConfig.SaveIfPending(capi);   // v06r-config: a change that was still waiting for the slider to be released
             dialog = null;
             api = null;   // v06r-client CLI-8
         }
@@ -109,7 +118,7 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.WeaponVolume), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ViewModelBob), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ViewModelSway), 0f, 1f, 0.05f),
-            (nameof(ArsenalClientConfig.ViewModelFov), 0f, 90f, 1f),
+            (nameof(ArsenalClientConfig.ViewModelFov), 29f, 90f, 1f),   // v06r-config: 29 = "default" (stored as 0), 30..90 as Clamp
             (nameof(ArsenalClientConfig.KeepFpHands), 0, 0, 0),
             (nameof(ArsenalClientConfig.HitmarkerEnabled), 0, 0, 0),
             (nameof(ArsenalClientConfig.HitmarkerVolume), 0f, 1f, 0.05f),
@@ -142,6 +151,7 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.EarRingingVolume), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.MuffleAudio), 0, 0, 0),
             (nameof(ArsenalClientConfig.DistantGunshotSounds), 0, 0, 0),
+            (nameof(ArsenalClientConfig.VisualSoundCues), 0, 0, 0),   // v06r-config
         };
 
         // tab sections (keys of Rows); each tab lays its rows out in two columns
@@ -152,11 +162,13 @@ namespace ModernArsenal.Config
             ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.BodyHitSoundVolume), nameof(ArsenalClientConfig.WeaponVolume), nameof(ArsenalClientConfig.EarRinging), nameof(ArsenalClientConfig.EarRingingVolume), nameof(ArsenalClientConfig.MuffleAudio), nameof(ArsenalClientConfig.DistantGunshotSounds) }),
             ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground), nameof(ArsenalClientConfig.HudTextFull) }),
             ("cfg-tab-gore", new[] { nameof(ArsenalClientConfig.GoreLevel), nameof(ArsenalClientConfig.BloodOnGun), nameof(ArsenalClientConfig.MaxDecalsClient), nameof(ArsenalClientConfig.DecalLifetimeClient), nameof(ArsenalClientConfig.GoreLodDistance), nameof(ArsenalClientConfig.ShowWoundsOnPlayers), nameof(ArsenalClientConfig.BulletHoles), nameof(ArsenalClientConfig.ImpactPuffs), nameof(ArsenalClientConfig.SoftSmoke) }),
-            ("cfg-tab-access", new[] { nameof(ArsenalClientConfig.MuzzleFlashIntensity), nameof(ArsenalClientConfig.FlashMaxOpacity), nameof(ArsenalClientConfig.ReducedFlash), nameof(ArsenalClientConfig.CameraShakeIntensity) }),
+            ("cfg-tab-access", new[] { nameof(ArsenalClientConfig.MuzzleFlashIntensity), nameof(ArsenalClientConfig.FlashMaxOpacity), nameof(ArsenalClientConfig.ReducedFlash), nameof(ArsenalClientConfig.CameraShakeIntensity), nameof(ArsenalClientConfig.VisualSoundCues) }),
         };
         private static int selectedTab;
 
-        public override string ToggleKeyCombinationCode => null;
+        /// <summary>v06r-config: hotkey code of the settings dialog (unbound by default, bind it under Settings > Controls).</summary>
+        public const string Hotkey = "modernarsenal-settings";
+        public override string ToggleKeyCombinationCode => Hotkey;
         public override bool PrefersUngrabbedMouse => true;
 
         public GuiDialogClientConfig(ICoreClientAPI capi) : base(capi) { }
@@ -165,6 +177,19 @@ namespace ModernArsenal.Config
         {
             base.OnGuiOpened();
             Compose();
+        }
+
+        // v06r-config (UI-5): sliders apply at once but the file is written when the slider is released, a tab is changed or the dialog closes
+        public override void OnGuiClosed()
+        {
+            base.OnGuiClosed();
+            ArsenalClientConfig.SaveIfPending(capi);
+        }
+
+        public override void OnMouseUp(MouseEvent args)
+        {
+            base.OnMouseUp(args);
+            ArsenalClientConfig.SaveIfPending(capi);
         }
 
         internal static void SelectTab(int tab) => selectedTab = Math.Max(0, Math.Min(Sections.Length - 1, tab));
@@ -176,6 +201,7 @@ namespace ModernArsenal.Config
 
         private void OnTabClicked(int index)
         {
+            ArsenalClientConfig.SaveIfPending(capi);
             selectedTab = index;
             Compose();
         }
@@ -184,6 +210,18 @@ namespace ModernArsenal.Config
 
         /// <summary>"Ammo display corner: bottom right": the slider only shows a number, so the label names the corner.</summary>
         private static string CornerLabel(int corner) => L("HudCorner") + ": " + L("cfg-HudCorner-" + Math.Max(0, Math.Min(3, corner)));
+
+        /// <summary>v06r-config: labels that name the slider's value (the slider itself shows no number): gore off / reduced / full, field of view "default".</summary>
+        private static string ValueLabel(string key, int sliderValue)
+        {
+            if (key == nameof(ArsenalClientConfig.GoreLevel)) return L(key) + ": " + L("cfg-GoreLevel-" + Math.Max(0, Math.Min(2, sliderValue)));
+            if (key == nameof(ArsenalClientConfig.ViewModelFov)) return L(key) + (sliderValue < 30 ? string.Empty : ": " + sliderValue);
+            return null;
+        }
+
+        /// <summary>Slider position to the stored value (field of view: the lowest position is "default" = 0).</summary>
+        private static float ToConfig(string key, int sliderValue, float step) => key == nameof(ArsenalClientConfig.ViewModelFov) && sliderValue < 30 ? 0f : sliderValue * step;
+        private static int ToSlider(string key, float cur, float step) => key == nameof(ArsenalClientConfig.ViewModelFov) && cur < 30f ? 29 : (int)Math.Round(cur / step);
 
         private void Compose()
         {
@@ -199,7 +237,7 @@ namespace ModernArsenal.Config
             int cols = layouts[layouts.Length - 1].c; colW = layouts[layouts.Length - 1].w; rowH = layouts[layouts.Length - 1].h;
             foreach (var lo in layouts)
             {
-                double wUnits = lo.w * lo.c + 20 * (lo.c - 1) + 90, hUnits = 104 + ((rows.Count + lo.c - 1) / lo.c) * lo.h + 40 + 110;
+                double wUnits = lo.w * lo.c + 20 * (lo.c - 1) + 90, hUnits = 104 + ((rows.Count + lo.c - 1) / lo.c) * lo.h + 40 + 32 + 110;   // v06r-config: +32 for the reset button
                 if (wUnits <= availW && hUnits <= availH) { cols = lo.c; colW = lo.w; rowH = lo.h; break; }
             }
             int perCol = (rows.Count + cols - 1) / cols;
@@ -227,6 +265,7 @@ namespace ModernArsenal.Config
                 string label = L(r.key);
                 bool corner = r.key == nameof(ArsenalClientConfig.HudCorner);
                 if (corner) label = CornerLabel(ArsenalClientConfig.Current.HudCorner);
+                else if (r.step != 0 && ValueLabel(r.key, ToSlider(r.key, Convert.ToSingle(ArsenalClientConfig.FindKey(r.key).GetValue(ArsenalClientConfig.Current)), r.step)) is string vl) label = vl;
                 string hint = Lang.GetIfExists(ArsenalIds.ModId + ":" + r.key + "Comment");   // shown as a tooltip over the label
                 if (r.step == 0)
                 {
@@ -246,8 +285,9 @@ namespace ModernArsenal.Config
                     c.AddStaticText(label, font, lb, "lb-" + key)
                      .AddSlider(v =>
                      {
-                         ArsenalClientConfig.Set(capi, key, (v * step).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
+                         ArsenalClientConfig.Set(capi, key, ToConfig(key, v, step).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture), false);   // v06r-config: saved on release
                          if (key == nameof(ArsenalClientConfig.HudCorner)) SingleComposer?.GetStaticText("lb-" + key)?.SetValue(CornerLabel(v));
+                         else if (ValueLabel(key, v) is string vl2) SingleComposer?.GetStaticText("lb-" + key)?.SetValue(vl2);
                          return true;
                      }, sb, "sl-" + key);
                     if (!string.IsNullOrEmpty(hint)) c.AddHoverText(hint, CairoFont.WhiteDetailText(), 320, lb.FlatCopy());
@@ -256,6 +296,11 @@ namespace ModernArsenal.Config
             ElementBounds note = ElementBounds.Fixed(0, 104 + perCol * rowH, colW * cols + 20 * (cols - 1), 40);
             children.Add(note);
             c.AddStaticText(L("cfg-reset-hint"), CairoFont.WhiteDetailText(), note);
+            // v06r-config: reset this tab to the defaults
+            ElementBounds resetB = ElementBounds.Fixed(0, 104 + perCol * rowH + 44, 260, 28);
+            children.Add(resetB);
+            string[] tabKeys = sec.keys;
+            c.AddSmallButton(L("cfg-reset-tab"), () => { ArsenalClientConfig.ResetKeys(capi, tabKeys); Compose(); return true; }, resetB, EnumButtonStyle.Normal, "reset-tab");
             bg.WithChildren(children.ToArray());
             SingleComposer = c.EndChildElements().Compose();
             SingleComposer.GetHorizontalTabs("tabs").SetValue(selectedTab, false);
@@ -269,7 +314,7 @@ namespace ModernArsenal.Config
                 else
                 {
                     float cur = v is int iv ? iv : (float)v;
-                    SingleComposer.GetSlider("sl-" + r.key)?.SetValues((int)Math.Round(cur / r.step), (int)Math.Round(r.min / r.step), (int)Math.Round(r.max / r.step), 1);
+                    SingleComposer.GetSlider("sl-" + r.key)?.SetValues(ToSlider(r.key, cur, r.step), (int)Math.Round(r.min / r.step), (int)Math.Round(r.max / r.step), 1);
                 }
             }
         }
