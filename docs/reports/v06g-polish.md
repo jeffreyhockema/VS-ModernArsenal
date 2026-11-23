@@ -106,7 +106,9 @@ AutoShot closes the window.
 - Generators: `node tools/shapepreview/v06g-mech-clips.js` (20 clips, 6 guns), then `derive-anchors.js --write` and `v06g-mech-clips.js --check`: up to date (also with a CRLF copy).
 - Validators: `validate-json` OK; `validate-refs` 0 errors (the same 128 warnings); `validate-completeness` 0 errors (the same 22 warnings); `lang-coverage`
   fails only on the known untranslated / formatting keys (no lang file touched).
-- `dotnet test`: 458 / 458. `build.ps1`: 0 warnings, 0 errors. `boot-test.ps1 -FailOnError`: 23 guns, errors=0.
+- `dotnet test`: 458 / 458. `build.ps1`: 0 warnings, 0 errors. `boot-test.ps1 -FailOnError`: 23 guns, errors=0, exit 0. All rerun on the final state.
+- `tools/reliability/sweep.ps1` (own work dir `%TEMP%\ma-v06g-polish-sweep`): handbook 198 pages and tooltips 189, 0 failed, 0 `[Error]` lines, **PASS**.
+- AutoShot lock: taken by the runners, released after each run (three keyframe runs and the sweep); the scratch login copies were removed.
 
 ## 6. Tools added
 
