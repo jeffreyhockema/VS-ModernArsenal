@@ -17,6 +17,7 @@ namespace ModernArsenal.Config
     {
         public const string FileName = "modernarsenal.json";
 
+        /// <summary>Multiplier on all Modern Arsenal damage (guns, explosives, launchers and the bayonet).</summary>
         public float GlobalDamageMult = 1f;
         /// <summary>Extra multiplier when the target is a player (applied by the firing code).</summary>
         public float PlayerDamageMult = 1f;
@@ -47,7 +48,7 @@ namespace ModernArsenal.Config
         public bool NearMissStartles = true;
         /// <summary>Crouching steadies the aim: multiplier on hip spread, ADS spread and view-model sway while sneaking on the ground (0.2..1, 1 = off). Crouch-walking keeps half the bonus.</summary>
         public float CrouchSpreadMult = Shared.CrouchAim.DefaultMult;
-        /// <summary>Multiplier on ALL Modern Arsenal damage (guns, grenades, rockets) to boss creatures (Eidolon, Erel, the rare-storm bosses). Default 0.5 (decided at v0.6 integration): no storm boss (54 / 60 HP) dies to a single sniper headshot, the Eidolon takes about 24 Barrett hits. 1 = as normal; lower = tougher bosses (hardcore: 0.35).</summary>
+        /// <summary>Multiplier on all Modern Arsenal damage (guns, explosives, launchers and the bayonet) to boss creatures (Eidolon, Erel, the rare-storm bosses). Default 0.5 (decided at v0.6 integration): no storm boss (54 / 60 HP) dies to a single sniper headshot, the Eidolon takes about 24 Barrett hits. 1 = as normal; lower = tougher bosses (hardcore: 0.35).</summary>
         public float BossDamageMult = 0.5f;
         // --- end v06-smallwins ---
 

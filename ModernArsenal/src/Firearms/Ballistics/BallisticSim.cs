@@ -132,5 +132,10 @@ namespace ModernArsenal.Firearms.Ballistics
         /// <summary>The shot seed both sides derive from the shooter and the client's fire sequence number.</summary>
         public static int ShotSeed(long shooterEntityId, int seq)
             => (int)(Mix((ulong)shooterEntityId * 0x9E3779B97F4A7C15UL ^ (ulong)(uint)seq) & 0x7FFFFFFF);
+
+        /// <summary>v06r-security (BAL-7): the shot seed from the gun's server-drawn salt and its server-counted shot index
+        /// (<see cref="Shared.ShotSeq"/>); the client can no longer choose it through its Seq.</summary>
+        public static int ShotSeed(long shooterEntityId, int salt, int shotIndex)
+            => (int)(Mix(Mix((ulong)shooterEntityId * 0x9E3779B97F4A7C15UL ^ ((ulong)(uint)salt << 32)) ^ (ulong)(uint)shotIndex) & 0x7FFFFFFF);
     }
 }

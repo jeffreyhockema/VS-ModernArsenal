@@ -28,6 +28,7 @@ namespace ModernArsenal.Explosives
             // The server pushes FlashPackets from Flashbang.Detonate. Here: a pulled pin must not outlive the player's session.
             sapi.Event.PlayerDisconnect += MAItemGrenade.OnPlayerLeft;
             sapi.Event.PlayerNowPlaying += MAItemGrenade.OnPlayerJoined;
+            sapi.Event.RegisterGameTickListener(MAItemGrenade.ServerTick, 250);   // v06r-security (SYS-2): re-pin a grenade moved out of the hand
         }
 
         public void StartClientSide(ICoreClientAPI capi)
@@ -56,7 +57,7 @@ namespace ModernArsenal.Explosives
             flash = null;
             cookHud?.Dispose();
             cookHud = null;
-            if (serverSide) Flashbang.Dispose();
+            if (serverSide) { Flashbang.Dispose(); GrenadePins.Clear(); }   // v06r-security
             GrenadeProps.ClearCache();
         }
     }

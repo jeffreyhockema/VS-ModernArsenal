@@ -142,9 +142,11 @@ namespace ModernArsenal.Firearms.Server
             if (!TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
 
             ItemStack stack = slot.Itemstack;
-            // v0.500: the shot seed (penetration / ricochet rolls) derives from the client's Seq, so a replayed or reused Seq is dropped
-            // (an honest client counts up per gun: FirearmClient.seqCounter starts above the gun's last processed Seq)
-            if (p.Seq <= GunStackUtil.GetSeq(stack)) return;
+            // A replayed or reused Seq is dropped (an honest client counts up per gun: FirearmClient.seqCounter starts above the gun's last
+            // processed Seq). v06r-security: the shot seed no longer derives from the Seq (Shared.ShotSeq: server salt + shot index).
+            // v06r-security (SRV-1): only a Seq 1..ShotSeq.Window ahead of the gun's last one is processed (and stored); a poisoned ma:seq is reset
+            if (ShotSeq.Normalize(GunStackUtil.GetSeq(stack)) != GunStackUtil.GetSeq(stack)) GunStackUtil.SetSeq(stack, 0);
+            if (!ShotSeq.Accept(GunStackUtil.GetSeq(stack), p.Seq)) return;
             ShooterState st = StateOf(player);
             long now = sapi.World.ElapsedMilliseconds;
 
@@ -189,7 +191,7 @@ namespace ModernArsenal.Firearms.Server
             double interval = stats.SecondsPerRound;
             if (props.NeedsCycle) interval = Math.Max(interval, stats.CycleTime);
             if (now < st.NoFireUntilMs - 150) { Reject(GunEvent.ShotRejected); return; }   // pump rack after an empty shell reload
-            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now)) { Reject(GunEvent.ShotRejected); return; }   // v06-holster: the drawn gun is still coming up
+            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now, stack)) { Reject(GunEvent.ShotRejected); return; }   // v06-holster: the drawn gun is still coming up (v06r-security: that stack only)
             if (!st.TryConsumeShot(now, interval)) { Reject(GunEvent.ShotRejected); return; }
             if (GunStackUtil.GetAmmo(stack) <= 0) { Reject(GunEvent.ShotRejected); return; }
 
@@ -231,20 +233,26 @@ namespace ModernArsenal.Firearms.Server
             Vec3d look = AimMath.Forward(ent.Pos.Pitch, ent.Pos.Yaw);
             ShotBallistics ballistic = ShotBallistics.For(props, stats);   // null: hitscan (config, launcher, or no load data)
             // pellets: realistic mode takes them from the load (00 buck 9, #4 buck 27, slug 1), hitscan from the gun / ammo type
-            Vec3d[] dirs = ParseDirs(p.Dirs, ballistic?.Pellets ?? stats.Pellets);   // slugs: one projectile, decided by the loaded ammo type
+            int pelletCount = ballistic?.Pellets ?? stats.Pellets;   // v06r-security
+            double seededBase = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, pelletCount);
+            bool seeded = PatternSeeded(pelletCount, seededBase);   // v06r-security (SRV-2): a patterned shell: the client sends only its centre line
+            Vec3d[] dirs = ParseDirs(p.Dirs, seeded ? 1 : pelletCount);   // slugs: one projectile, decided by the loaded ammo type
             if (dirs == null) dirs = new[] { look };
-            Vec3d mean = Mean(dirs);
+            Vec3d mean = seeded ? dirs[0] : Mean(dirs);
             if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) { mean = look; }
             if (Tripod.TripodHooks.OutsideArc(ent, mean)) { Reject(GunEvent.ShotRejected); return; }   // v06-tripod: beyond the tripod's traverse / elevation
+            int shotSeed = ShotSeq.PeekSeed(stack, ent.EntityId);   // v06r-security (BAL-7): server-owned salt + shot index, not the client's Seq
+            if (seeded) dirs = ShotPattern.SeededPellets(mean, ShotPattern.ClampClaim(p.Pattern, seededBase, AimedForPattern(st, now)), shotSeed, pelletCount);
+            else if (pelletCount >= 2 && dirs.Length < pelletCount) dirs = ResampleCone(mean, stats.AdsSpread, pelletCount);   // v06r-security (SRV-2): the full pellet count
             // The real maximum cone the client can legitimately produce: spread while moving (or ADS if larger) plus the bloom cap
             // (2 x hip spread), with a little slack for the pellet mean not being exactly the aim axis.
             double baseCone = Math.Max(stats.HipSpread * Math.Max(1f, props.MoveSpreadMult), stats.AdsSpread);
             double maxCone = (baseCone + 2.0 * stats.HipSpread) * 1.25 + 0.5;
-            for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.ClampToCone(dirs[i], mean, maxCone);
+            if (!seeded) for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.ClampToCone(dirs[i], mean, maxCone);
 
             // Shotguns: the pellets must actually spread (defeats "all pellets on one point"). A uniform disc of radius s has an RMS
             // angle of s / sqrt(2); anything far below the ADS cone is resampled with the server's RNG.
-            if (dirs.Length >= 4)
+            if (!seeded && dirs.Length >= 4)   // v06r-security: only unpatterned multi-pellet loads still use this check
             {
                 double ss = 0;
                 foreach (Vec3d d in dirs) { double a = AimMath.AngleDeg(d, mean); ss += a * a; }
@@ -263,13 +271,14 @@ namespace ModernArsenal.Firearms.Server
             // --- consume the round (authoritative)
             bool infinite = ArsenalTestHooks.InfiniteAmmo(player);
             int roundTier = infinite ? 0 : GunStackUtil.ConsumeRound(stack);   // test menu: infinite ammo; the case wear of THIS round
-            if (!infinite && props.EjectsCasings && GunActions.KeepsSpent(props)) GunActions.AddSpent(stack, GunStackUtil.GetLoadedType(stack), roundTier, props.MagSize);   // v06g-mech: the case stays in the chamber until the reload
+            if (!infinite && props.EjectsCasings && GunActions.KeepsSpent(props)) GunActions.AddSpent(stack, GunStackUtil.GetLoadedType(stack), roundTier, stats.MagSize);   // v06g-mech: the case stays in the chamber until the reload (v06r-security SRV-4: the effective mag size)
             else if (!infinite && props.EjectsCasings)
             {
                 try { Casings.OnShot(player, props.Caliber, ent.Pos.Yaw, GunStackUtil.GetLoadedType(stack), roundTier); }   // handloading: the spent case (batched)
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.casing", "Casing recovery failed", e); }
             }
             GunStackUtil.SetSeq(stack, p.Seq);
+            ShotSeq.CommitShot(stack, sapi.World.Rand);   // v06r-security (BAL-7): the server counts the shot index
             st.LastShotMs = now;
             ApplyWear(player, slot, props, out bool jammedNow, out bool brokeNow);
             slot.MarkDirty();
@@ -284,10 +293,10 @@ namespace ModernArsenal.Firearms.Server
                 try { ExplosivesApi.LaunchRocket(ent, launch, mean, props.LaunchSpeed); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.rocket", "LaunchRocket failed", e); }
             }
-            else if (lobType != null) LaunchLobbed(ent, origin, mean, stats, p.Seq);   // v06-launchers: the lobbed 40 mm grenade
+            else if (lobType != null) LaunchLobbed(ent, origin, mean, stats, shotSeed);   // v06-launchers: the lobbed 40 mm grenade (v06r-security: server seed)
             else if (ballistic != null)
             {
-                try { FireBallistic(player, stack, stats, ballistic, origin, dirs, p, range + 32f); }
+                try { FireBallistic(player, stack, stats, ballistic, origin, dirs, p, range + 32f, shotSeed); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.ballistic", "Simulated shot failed", e); }
             }
             else
@@ -483,6 +492,7 @@ namespace ModernArsenal.Firearms.Server
             {
                 FirearmProps aprops = null;
                 bool ads = p.Value == 1 && sameSlot && TryGetHeldGun(player, out _, out aprops);
+                if (st.Ads && !ads) st.AdsOffMs = sapi.World.ElapsedMilliseconds;   // v06r-security (SRV-2): aimed-pattern grace
                 st.Ads = ads;
                 ApplyMoveStats(player, st);
                 // raise the gun at once (the tick keeps the pose up to date afterwards)
@@ -566,16 +576,19 @@ namespace ModernArsenal.Firearms.Server
                     if (loaded > 0 && AmmoTypes.Enabled && AmmoUtil.CountAmmo(player.Entity, props.Caliber) > 0)
                         SendEvent(player, GunEvent.NoneLeft, type: target);
                     SendEvent(player, GunEvent.ReloadCancel);
+                    st.MechExtraSec = 0f;   // v06r-security (SRV-8): a refused reload does not carry the en-bloc ejection time to the next one
                     return;
                 }
                 target = alt;
                 GunStackUtil.SetSelectedType(stack, target);
+                slot.MarkDirty();   // v06r-security (SRV-8): the client shows the fallback type even if this reload is cancelled
                 SendEvent(player, GunEvent.Fallback, type: target);
             }
             bool swap = loaded > 0 && target != loadedType;   // the loaded rounds go back to the inventory, the magazine is refilled with the new type
             if ((loaded >= stats.MagSize && !swap) || (!creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, target) <= 0))
             {
                 SendEvent(player, GunEvent.ReloadCancel);
+                st.MechExtraSec = 0f;   // v06r-security (SRV-8)
                 return;
             }
 

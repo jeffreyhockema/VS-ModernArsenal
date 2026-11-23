@@ -125,15 +125,18 @@ namespace ModernArsenal.Firearms.Client
 
             ShotBallistics sb = proj == null ? ShotBallistics.For(gp, gs) : null;
             float[] raw;
+            Vec3d glCentre = null; double glPattern = 0;   // v06r-security (SRV-2)
             if (proj != null) raw = Wire(new[] { LobAim(fwd, zero, gs.Ammo.V0 > 0 ? gs.Ammo.V0 : Grenade40Flight.DefaultV0, spread) });
             else
             {
                 Vec3d aim = sb != null ? Zeroing.Tilt(fwd, Zeroing.Angle(sb.Params, sb.V0, zero, 0)) : fwd;
-                raw = Wire(Pellets(aim, sb?.Pellets ?? Math.Max(1, gs.Pellets), spread, gp, gs));
+                raw = Wire(Pellets(aim, sb?.Pellets ?? Math.Max(1, gs.Pellets), spread, gp, gs, out glCentre, out glPattern));
             }
 
-            int seq = ++seqCounter;   // no pending entry: the rifle's ammo prediction is not affected
-            channel.SendPacket(new FirePacket { Seq = seq, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z, Dirs = raw, Ads = Ads.T > 0.5f, HotbarSlot = slotNum });
+            int shotSeed = PredictShotSeed(ent);   // v06r-security (BAL-7)
+            float[] sendDirs = SeedPattern(glCentre, glPattern, shotSeed, null, raw, out float sendPattern);   // v06r-security (SRV-2)
+            int seq = NextSeq();   // no pending entry: the rifle's ammo prediction is not affected (v06r-security: windowed Seq)
+            channel.SendPacket(new FirePacket { Seq = seq, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z, Dirs = sendDirs, Ads = Ads.T > 0.5f, HotbarSlot = slotNum, Pattern = sendPattern });
             glLoadedOverride = 0;
             glOverrideUntil = now + 1500;
 
@@ -149,7 +152,7 @@ namespace ModernArsenal.Firearms.Client
                 for (int i = 0; i < dirs.Length; i++) dirs[i] = ShotBallistics.WireDir(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
                 BallisticWind.Sample(capi.World, eye, out double wx, out double wz);
                 CaliberClass goreCls = CaliberProfileTable.Current.For(gp.Caliber, gs.Ammo?.Type).Class;
-                Ballistic.StartLocal(sb, ent.EntityId, seq, eye, dirs, wx, wz, gs.Ammo?.Penetrates ?? true, muzzle, goreCls);
+                Ballistic.StartLocal(sb, ent.EntityId, seq, shotSeed, eye, dirs, wx, wz, gs.Ammo?.Penetrates ?? true, muzzle, goreCls);
             }
             SoundUtil.PlayAt(capi.World, gp.Sounds.Fire, eye.X, eye.Y, eye.Z, null, Server.FirearmServer.SoundRangeOf(gp, gs, sb), 1f);
             poseShotMs = capi.ElapsedMilliseconds;
@@ -171,7 +174,7 @@ namespace ModernArsenal.Firearms.Client
             double v0 = stats.Ammo.V0 > 0 ? stats.Ammo.V0 : Grenade40Flight.DefaultV0;
             float[] raw = Wire(new[] { LobAim(fwd, CurrentZero(Zeroing.SightOf(stack, capi.World)), v0, CurrentSpread()) });
 
-            int seq = ++seqCounter;
+            int seq = NextSeq();   // v06r-security (SRV-1)
             pending.Add((seq, now));
             channel.SendPacket(new FirePacket { Seq = seq, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z, Dirs = raw, Ads = Ads.T > 0.5f, HotbarSlot = slotNum });
 
@@ -187,7 +190,7 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>Pellet directions: the pointing error places the centre once, the pellets scatter by the launcher's pattern (like FireOne).</summary>
-        private Vec3d[] Pellets(Vec3d aim, int n, float spread, FirearmProps gp, FirearmStats gs)
+        private Vec3d[] Pellets(Vec3d aim, int n, float spread, FirearmProps gp, FirearmStats gs, out Vec3d centreOut, out double patternOut)
         {
             var dirs = new Vec3d[n];
             double patternDeg = ShotPattern.HalfAngleDeg(gp.PatternInPerYd, gs.Ammo?.PatternMult ?? 1f, n);
@@ -196,6 +199,7 @@ namespace ModernArsenal.Firearms.Client
             if (patternDeg > 0) ShotPattern.Mix(adsW, spread, patternDeg, out pointing, out patternDeg);
             Vec3d centre = patternDeg > 0 ? AimMath.SampleCone(aim, pointing, rand) : null;
             for (int i = 0; i < n; i++) dirs[i] = centre != null ? ShotPattern.Sample(centre, patternDeg, rand) : AimMath.SampleCone(aim, spread, rand);
+            centreOut = centre; patternOut = patternDeg;   // v06r-security (SRV-2): FireGl re-places the pellets from the shot seed
             return dirs;
         }
 

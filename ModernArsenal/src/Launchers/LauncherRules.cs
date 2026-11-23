@@ -69,6 +69,10 @@ namespace ModernArsenal.Launchers
 
         /// <summary>Server check of a requested mode index.</summary>
         public static bool ValidRequest(int value, int baseCount, bool hasGl) => value >= 0 && value < Count(baseCount, hasGl);
+
+        /// <summary>v06r-security (SYS-4): the fire mode after an attachment change. Taking the launcher off resets the gun to its first
+        /// (default) mode, whatever was selected; anything else keeps the mode.</summary>
+        public static int ModeAfterGlChange(int index, bool hadGl, bool hasGl) => hadGl && !hasGl ? 0 : index;
     }
 
     /// <summary>

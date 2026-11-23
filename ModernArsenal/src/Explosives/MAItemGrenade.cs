@@ -46,6 +46,7 @@ namespace ModernArsenal.Explosives
                 if (slot.Itemstack == null || slot.StackSize < 1) return;
                 byEntity.Attributes.SetBool(AttrPulled, true);
                 byEntity.Attributes.SetLong(AttrPulledAt, byEntity.World.ElapsedMilliseconds);
+                GrenadePins.Track(byEntity, slot.Itemstack);   // v06r-security (SYS-2): the cook belongs to this stack only
                 PlaySound(byEntity, Props.SoundPin ?? "modernarsenal:sounds/explosive/pin", 24f);
             }
         }
@@ -60,10 +61,11 @@ namespace ModernArsenal.Explosives
             if (byEntity.World.Side == EnumAppSide.Server)
             {
                 if (!byEntity.Attributes.GetBool(AttrPulled)) return false;
+                if (!GrenadePins.IsPulledStack(byEntity, slot)) { RePin(byEntity); return false; }   // v06r-security (SYS-2): another grenade is in the hand now
                 if (secondsUsed >= Props.Fuse)
                 {
                     // cooked too long
-                    byEntity.Attributes.RemoveAttribute(AttrPulled);
+                    RePin(byEntity);   // v06r-security: clears the flag and the tracked stack
                     ExplodeInHand(slot, byEntity);
                     return false;
                 }
@@ -80,7 +82,9 @@ namespace ModernArsenal.Explosives
             // (Opening a GUI only cancels on the client; that case is resolved by ResolveStale on the next press.)
             if (byEntity.World.Side == EnumAppSide.Server && byEntity.Attributes.GetBool(AttrPulled))
             {
-                byEntity.Attributes.RemoveAttribute(AttrPulled);
+                bool same = GrenadePins.IsPulledStack(byEntity, slot);   // v06r-security (SYS-2)
+                RePin(byEntity);
+                if (!same) return true;
                 float remaining = Props.Fuse - secondsUsed;
                 if (remaining <= 0.05f) ExplodeInHand(slot, byEntity);
                 else Throw(slot, byEntity, 0f, remaining);
@@ -97,7 +101,9 @@ namespace ModernArsenal.Explosives
                 return;
             }
             if (!byEntity.Attributes.GetBool(AttrPulled)) return;
-            byEntity.Attributes.RemoveAttribute(AttrPulled);
+            bool same = GrenadePins.IsPulledStack(byEntity, slot);   // v06r-security (SYS-2): never throw a grenade whose pin was not pulled
+            RePin(byEntity);
+            if (!same) return;
 
             GrenadeProps p = Props;
             float remaining = p.Fuse - secondsUsed;
@@ -110,17 +116,31 @@ namespace ModernArsenal.Explosives
             Throw(slot, byEntity, charge, remaining);
         }
 
-        /// <summary>SERVER: a pulled pin that nobody resolved (GUI opened, ...). Explodes when the fuse ran out, else drops live.</summary>
+        /// <summary>SERVER: a pulled pin that nobody resolved (GUI opened, ...). When the pulled grenade itself is still in the hand it explodes
+        /// (fuse ran out) or drops live; any other stack in the hand means the cooking grenade left the hand and was re-pinned (v06r-security, SYS-2).</summary>
         private void ResolveStale(ItemSlot slot, EntityAgent byEntity)
         {
             if (!byEntity.Attributes.GetBool(AttrPulled)) return;
-            byEntity.Attributes.RemoveAttribute(AttrPulled);
+            bool same = GrenadePins.IsPulledStack(byEntity, slot);
+            RePin(byEntity);
             long at = byEntity.Attributes.GetLong(AttrPulledAt, 0);
             float elapsed = at == 0 ? 0f : (byEntity.World.ElapsedMilliseconds - at) / 1000f;
-            float remaining = Props.Fuse - elapsed;
-            if (remaining <= 0.05f) ExplodeInHand(slot, byEntity);
-            else Throw(slot, byEntity, 0f, remaining);
+            switch (GrenadePins.Resolve(true, same, Props.Fuse - elapsed))
+            {
+                case GrenadePins.Outcome.Explode: ExplodeInHand(slot, byEntity); break;
+                case GrenadePins.Outcome.DropLive: Throw(slot, byEntity, 0f, Props.Fuse - elapsed); break;
+            }
         }
+
+        /// <summary>SERVER (v06r-security, SYS-2): the pin goes back in; nothing explodes or drops.</summary>
+        private static void RePin(Entity byEntity)
+        {
+            byEntity?.Attributes.RemoveAttribute(AttrPulled);
+            GrenadePins.Untrack(byEntity);
+        }
+
+        /// <summary>SERVER tick (v06r-security, SYS-2): re-pins a cooking grenade as soon as it is no longer in the hand.</summary>
+        public static void ServerTick(float dt) => GrenadePins.Tick(RePin);
 
         /// <summary>SERVER: player left the game with the pin pulled: the grenade goes off (or drops live) where they stood.</summary>
         public static void OnPlayerLeft(IServerPlayer player)
@@ -131,7 +151,7 @@ namespace ModernArsenal.Explosives
                 if (ep == null || !ep.Attributes.GetBool(AttrPulled)) return;
                 ItemSlot slot = player.InventoryManager?.ActiveHotbarSlot;
                 if (slot?.Itemstack?.Collectible is MAItemGrenade g) g.ResolveStale(slot, ep);
-                else ep.Attributes.RemoveAttribute(AttrPulled);
+                else RePin(ep);   // v06r-security (SYS-2)
             }
             catch (Exception e) { player?.Entity?.World?.Logger.Warning("[ModernArsenal] grenade on disconnect: {0}", e.Message); }
         }
@@ -139,7 +159,7 @@ namespace ModernArsenal.Explosives
         /// <summary>SERVER: clears a stale pulled flag saved with the player.</summary>
         public static void OnPlayerJoined(IServerPlayer player)
         {
-            try { player?.Entity?.Attributes.RemoveAttribute(AttrPulled); } catch (Exception) { }
+            try { RePin(player?.Entity); } catch (Exception) { }   // v06r-security: also forgets a tracked stack
         }
 
         // ------------------------------------------------------------------ server actions

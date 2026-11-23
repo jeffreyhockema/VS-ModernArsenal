@@ -83,7 +83,7 @@ namespace ModernArsenal.Firearms.Server
                 return;
             }
             if (g.Active || st.Reloading || st.Unjamming || GlRounds.Loaded(a) <= 0 || now - g.LastShotMs < GlMinShotIntervalMs) { reject(GunEvent.ShotRejected); return; }
-            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now)) { reject(GunEvent.ShotRejected); return; }   // v06-integration: the v06-holster draw lockout also holds the M203 (HandleFire routes GL before its own check)
+            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now, stack)) { reject(GunEvent.ShotRejected); return; }   // v06-integration: the v06-holster draw lockout also holds the M203 (HandleFire routes GL before its own check)
             EntityPlayer ent = player.Entity;
             EntityControls ctl = ent.MountedOn == null ? ent.Controls : null;
             if (ctl != null && ctl.Sprint && ctl.TriesToMove) { reject(GunEvent.ShotRejected); return; }
@@ -96,12 +96,18 @@ namespace ModernArsenal.Firearms.Server
 
             Vec3d origin = ValidOrigin(ent, p);
             Vec3d look = AimMath.Forward(ent.Pos.Pitch, ent.Pos.Yaw);
-            Vec3d[] dirs = ParseDirs(p.Dirs, proj != null ? 1 : (sb?.Pellets ?? gs.Pellets)) ?? new[] { look };
-            Vec3d mean = Mean(dirs);
+            int pelletCount = proj != null ? 1 : (sb?.Pellets ?? gs.Pellets);   // v06r-security (SRV-2)
+            double seededBase = ShotPattern.HalfAngleDeg(gp.PatternInPerYd, gs.Ammo?.PatternMult ?? 1f, pelletCount);
+            bool seeded = proj == null && PatternSeeded(pelletCount, seededBase);
+            Vec3d[] dirs = ParseDirs(p.Dirs, seeded ? 1 : pelletCount) ?? new[] { look };
+            Vec3d mean = seeded ? dirs[0] : Mean(dirs);
             if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) mean = look;
             double maxCone = (Math.Max(gs.HipSpread * Math.Max(1f, gp.MoveSpreadMult), gs.AdsSpread) + 2.0 * gs.HipSpread) * 1.25 + 0.5;
-            if (proj == null)
+            int shotSeed = ShotSeq.PeekSeed(stack, ent.EntityId);   // v06r-security (BAL-7)
+            if (seeded) dirs = ShotPattern.SeededPellets(mean, ShotPattern.ClampClaim(p.Pattern, seededBase, AimedForPattern(st, now)), shotSeed, pelletCount);
+            else if (proj == null)
             {
+                if (pelletCount >= 2 && dirs.Length < pelletCount) dirs = ResampleCone(mean, gs.AdsSpread, pelletCount);   // v06r-security: the full pellet count
                 for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.ClampToCone(dirs[i], mean, maxCone);
                 ResamplePattern(dirs, mean, gp, gs);
             }
@@ -109,15 +115,16 @@ namespace ModernArsenal.Firearms.Server
             // --- consume the launcher's round (authoritative); the rifle's rounds are not touched
             if (!ArsenalTestHooks.InfiniteAmmo(player)) GlRounds.Take(a);
             GunStackUtil.SetSeq(stack, p.Seq);
+            ShotSeq.CommitShot(stack, sapi.World.Rand);   // v06r-security (BAL-7)
             st.LastShotMs = now;
             g.LastShotMs = now;
             slot.MarkDirty();
 
             float range = SoundRangeOf(gp, gs, sb);
-            if (proj != null) LaunchLobbed(ent, origin, mean, gs, p.Seq);
+            if (proj != null) LaunchLobbed(ent, origin, mean, gs, shotSeed);
             else if (sb != null)
             {
-                try { FireBallistic(player, stack, gs, sb, origin, dirs, p, range + 32f); }
+                try { FireBallistic(player, stack, gs, sb, origin, dirs, p, range + 32f, shotSeed); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gl.ballistic", "M203 buckshot failed", e); }
             }
             else
@@ -142,12 +149,12 @@ namespace ModernArsenal.Firearms.Server
         }
 
         /// <summary>M79 / M203: an M406 leaves the muzzle in the aimed direction (the client tilted it up by the leaf sight).</summary>
-        private void LaunchLobbed(EntityPlayer ent, Vec3d origin, Vec3d dir, FirearmStats gs, int seq)
+        private void LaunchLobbed(EntityPlayer ent, Vec3d origin, Vec3d dir, FirearmStats gs, int seed)
         {
             Vec3d launch = origin.AddCopy(dir.X * 0.6, dir.Y * 0.6, dir.Z * 0.6);
             if (!ClearPath(sapi.World, origin, launch)) launch = origin.Clone();   // hugging a wall: do not spawn past it
             double v0 = gs?.Ammo != null && gs.Ammo.V0 > 0 ? gs.Ammo.V0 : Grenade40Flight.DefaultV0;
-            try { LaunchersModule.LaunchGrenade(ent, launch, dir, v0, BallisticRng.ShotSeed(ent.EntityId, seq)); }
+            try { LaunchersModule.LaunchGrenade(ent, launch, dir, v0, seed); }   // v06r-security (BAL-7): the arming distance from the server seed
             catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.grenade40", "40mm launch failed", e); }
         }
 

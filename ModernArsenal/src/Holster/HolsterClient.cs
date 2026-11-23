@@ -65,7 +65,7 @@ namespace ModernArsenal.Holster
                 return true;
             }
             long now = capi.ElapsedMilliseconds;
-            if (now - lastSendMs < 150) return true;
+            if (now - lastSendMs < HolsterRules.MinIntervalMs) return true;   // v06r-security (SYS-5): the server interval (was 150 ms; the server drops presses within 250 ms)
             lastSendMs = now;
             channel.SendPacket(new HolsterRequestPacket { HotbarSlot = plr.InventoryManager.ActiveHotbarSlotNumber });
             return true;
@@ -103,7 +103,8 @@ namespace ModernArsenal.Holster
                 return;
             }
             if (p.DrawMs > 0)
-                HolsterHooks.SetClientDraw(Math.Min(5f, p.DrawMs / 1000f), plr.InventoryManager?.ActiveHotbarSlot?.Itemstack, capi.ElapsedMilliseconds);
+                HolsterHooks.SetClientDraw(Math.Min(5f, p.DrawMs / 1000f), plr.InventoryManager?.ActiveHotbarSlot?.Itemstack, capi.ElapsedMilliseconds,
+                    plr.InventoryManager?.ActiveHotbarSlotNumber ?? -1);   // v06r-security (SRV-3)
         }
     }
 }

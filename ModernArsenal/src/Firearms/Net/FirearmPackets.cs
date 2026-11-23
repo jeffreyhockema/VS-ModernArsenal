@@ -20,6 +20,9 @@ namespace ModernArsenal.Firearms.Net
         [ProtoMember(6)] public bool Ads;
         /// <summary>Active hotbar slot number when the shot was fired (guards against slot races).</summary>
         [ProtoMember(7)] public int HotbarSlot;
+        /// <summary>v06r-security (SRV-2): a patterned shotgun shell: the pattern half angle (degrees) the client used. Dirs then holds only
+        /// the shell's centre line; both sides place the pellets from the server-owned shot seed (ShotPattern.Seeded). 0 = Dirs per pellet.</summary>
+        [ProtoMember(8)] public float Pattern;
 
         public FirePacket() { }
     }

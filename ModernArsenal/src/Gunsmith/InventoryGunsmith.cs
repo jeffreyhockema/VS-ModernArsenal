@@ -208,11 +208,16 @@ namespace ModernArsenal.Gunsmith
                 return;
             }
 
+            bool hadGl = Launchers.LauncherUtil.HasGl(gun, Api.World);   // v06r-security (SYS-4)
             int magBefore = FirearmStats.Compute(gun, Api.World).MagSize;
             AttachmentUtil.SetAttachment(gun, name, now);
             int magAfter = FirearmStats.Compute(gun, Api.World).MagSize;
             // v06-launchers: an M203 taken off leaves its loaded round (returned below like the magazine surplus)
             string glRound = Launchers.LauncherUtil.HasGl(gun, Api.World) ? null : Launchers.GlRounds.Take(gun.Attributes);
+            // v06r-security (SYS-4): an M203 taken off resets the fire mode to the gun's first one (the GL index used to wrap to it silently)
+            int modeIdx = GunStackUtil.GetModeIndex(gun);
+            int modeNew = Launchers.GlModes.ModeAfterGlChange(modeIdx, hadGl, Launchers.LauncherUtil.HasGl(gun, Api.World));
+            if (modeNew != modeIdx) GunStackUtil.SetModeIndex(gun, modeNew);
 
             List<(int tier, int count)> excess = null;
             int ammo = gun.Attributes.GetInt(ArsenalAttr.Ammo, 0);

@@ -128,13 +128,18 @@ namespace ModernArsenal.Explosives
             {
                 IBulkBlockAccessor bulk = world.GetBlockAccessorBulkUpdate(true, true);
                 var withEntity = new List<BlockPos>();
-                foreach (BlockPos p in destroyed)
+                var hasEntity = new bool[destroyed.Count];   // v06r-security (SYS-1)
+                for (int i = 0; i < destroyed.Count; i++)
                 {
-                    if (ba.GetBlockEntity(p) != null) withEntity.Add(p); else bulk.SetBlock(0, p);
+                    BlockPos p = destroyed[i];
+                    if (ba.GetBlockEntity(p) != null) { withEntity.Add(p); hasEntity[i] = true; } else bulk.SetBlock(0, p);
                 }
                 bulk.Commit();
-                foreach (BlockPos p in withEntity) ba.BreakBlock(p, null, 0f);   // lets the entity clean up; drops are handled below
-                SpawnDrops(world, center, destroyed, destroyedBlocks, cfg, rand);
+                // v06r-security (SYS-1): the vanilla break lets the entity clean up and drops the block itself (signs, torches, beds and chests
+                // ignore the multiplier and always drop once), so these positions take the drop chance here and are skipped by SpawnDrops.
+                float dropChance = BlastRules.DropChance(cfg.ExplosionBlockDropChance);
+                foreach (BlockPos p in withEntity) ba.BreakBlock(p, null, BlastRules.EntityBreakMult(rand.NextDouble(), dropChance));
+                SpawnDrops(world, center, destroyed, destroyedBlocks, cfg, rand, hasEntity);
                 foreach (BlockPos p in destroyed) ba.TriggerNeighbourBlockUpdate(p);   // unsupported sand/gravel/plants fall, water flows
             }
 
@@ -214,7 +219,7 @@ namespace ModernArsenal.Explosives
         }
 
         /// <summary>Normal drops with a configurable chance, merged into a few stacks so craters never flood the world with item entities.</summary>
-        private static void SpawnDrops(IServerWorldAccessor world, Vec3d center, List<BlockPos> poss, List<Block> blocks, ArsenalConfig cfg, Random rand)
+        private static void SpawnDrops(IServerWorldAccessor world, Vec3d center, List<BlockPos> poss, List<Block> blocks, ArsenalConfig cfg, Random rand, bool[] hasEntity)
         {
             float chance = BlastRules.DropChance(cfg.ExplosionBlockDropChance);
             if (chance <= 0f) return;
@@ -224,6 +229,7 @@ namespace ModernArsenal.Explosives
             {
                 for (int i = 0; i < poss.Count; i++)
                 {
+                    if (!BlastRules.RollsMergedDrop(hasEntity[i])) continue;   // v06r-security (SYS-1): already dropped by BreakBlock
                     if (rand.NextDouble() > chance) continue;
                     ItemStack[] drops = blocks[i].GetDrops(world, poss[i], null, 1f);
                     if (drops == null) continue;

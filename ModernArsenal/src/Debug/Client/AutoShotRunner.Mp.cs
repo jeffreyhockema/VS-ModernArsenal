@@ -433,6 +433,9 @@ namespace ModernArsenal.Debug.Client
                 menu.SendPacket(m);
             yield return 1.5;
             MpCheck("fuzz: still connected after the malformed packets", capi.World.Player?.Entity != null && capi.World.Player.Entity.Alive);
+            // v06r-security (SRV-1): the forged Seq values (900000+, int.MaxValue, negative) were refused, not stored
+            int fuzzSeq = MpHeld() != null ? GunStackUtil.GetSeq(MpHeld()) : 0;
+            MpCheck("fuzz: the forged Seq values were not stored (ma:seq " + fuzzSeq + ")", fuzzSeq >= 0 && fuzzSeq < 900000);
             // the fuzz legitimately advanced the gun's server-side Seq (valid-looking packets are processed). When its Seq = int.MaxValue packet
             // was accepted as a shot, that gun is poisoned for good (the documented "huge Seq" gap: only a modified client can do it, to its own
             // gun), and whether it is accepted depends on the token bucket timing. v06-integration: the check takes a fresh gun instead, so it

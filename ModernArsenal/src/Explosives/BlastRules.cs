@@ -70,5 +70,13 @@ namespace ModernArsenal.Explosives
 
         /// <summary>Whether a destroyed block drops anything: configured chance, clamped to 0..1.</summary>
         public static float DropChance(float configured) => float.IsNaN(configured) ? 0.3f : Math.Max(0f, Math.Min(1f, configured));
+
+        // v06r-security (SYS-1): exactly one drop path per destroyed block.
+        /// <summary>Drop multiplier for the vanilla BreakBlock of a destroyed block that has a block entity: 1 when the drop roll succeeds, else 0.
+        /// Blocks that ignore the multiplier (signs, torches, beds, chests) still drop once there, never twice.</summary>
+        public static float EntityBreakMult(double roll, float chance) => chance > 0f && roll <= chance ? 1f : 0f;
+
+        /// <summary>Whether the crater's merged drop roll handles this destroyed block: only blocks WITHOUT a block entity (BreakBlock drops the others).</summary>
+        public static bool RollsMergedDrop(bool hasEntity) => !hasEntity;
     }
 }

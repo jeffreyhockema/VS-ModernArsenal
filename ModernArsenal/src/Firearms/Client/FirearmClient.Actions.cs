@@ -77,7 +77,7 @@ namespace ModernArsenal.Firearms.Client
             mechStage = ReloadStage.Open;
             mechFinish = false;
             mechLoadedAtStart = PredictedAmmo(now);
-            mechSpentAtStart = GunActions.SpentCount(stack, props.MagSize);
+            mechSpentAtStart = GunActions.SpentCount(stack, stats?.MagSize ?? props.MagSize);   // v06r-security (SRV-4): the effective mag size, as the server
             mechSwapAtStart = WantsTypeSwap(mechLoadedAtStart);
             mechStageEndMs = now + (long)(sp.Open * 1000);
             reloadFromEmpty = empty;

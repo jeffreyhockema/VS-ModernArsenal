@@ -68,11 +68,12 @@ namespace ModernArsenal.Shared
         public static bool InReach(double dist, float reach) => dist <= Math.Max(0.5f, reach) + ReachSlack;
 
         /// <summary>
-        /// Final damage: base x server multiplier x the player's melee skill stat x (players: PlayerDamageMult). Never negative.
+        /// Final damage: base x server multiplier x the player's melee skill stat x (players: PlayerDamageMult) x GlobalDamageMult x the
+        /// boss multiplier of the target (v06r-security, BAL-8: like every other Modern Arsenal damage path). Never negative.
         /// </summary>
-        public static float Damage(float baseDamage, float serverMult, float meleeStat, bool targetIsPlayer, float playerMult)
+        public static float Damage(float baseDamage, float serverMult, float meleeStat, bool targetIsPlayer, float playerMult, float globalMult = 1f, float bossMult = 1f)
         {
-            float d = baseDamage * Sane(serverMult, 1f) * Sane(meleeStat, 1f);
+            float d = baseDamage * Sane(serverMult, 1f) * Sane(meleeStat, 1f) * Sane(globalMult, 1f) * Sane(bossMult, 1f);
             if (targetIsPlayer) d *= Sane(playerMult, 1f);
             return Math.Max(0f, d);
         }
