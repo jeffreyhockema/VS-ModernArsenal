@@ -259,7 +259,7 @@ namespace ModernArsenal.Firearms.Server
             g.Type = target;
             SendGlEvent(player, GunEvent.ReloadStart, seconds);
             EntityPlayer e = player.Entity;
-            PlayRemote(SndGlOpen, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+            PlayRemote(SndGlOpen, e.Pos.X, e.Pos.InternalY + 1.2, e.Pos.Z, player, 16f, 0.9f);   // v06r-integration: InternalY (CLI-4)
         }
 
         private void CancelGl(IServerPlayer player, bool tell)
@@ -304,7 +304,7 @@ namespace ModernArsenal.Firearms.Server
             slot.MarkDirty();
             SendGlEvent(player, GunEvent.ReloadDone, 0f, 1);
             EntityPlayer e = player.Entity;
-            PlayRemote(SndGlClose, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+            PlayRemote(SndGlClose, e.Pos.X, e.Pos.InternalY + 1.2, e.Pos.Z, player, 16f, 0.9f);   // v06r-integration: InternalY (CLI-4)
         }
     }
 }

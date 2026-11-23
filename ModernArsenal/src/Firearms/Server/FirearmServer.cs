@@ -318,7 +318,7 @@ namespace ModernArsenal.Firearms.Server
                     // A throwing callback is re-raised by the event manager: always catch.
                     try
                     {
-                        if (player.Entity != null) PlayRemote(cyc, player.Entity.Pos.X, player.Entity.Pos.Y + 1.4, player.Entity.Pos.Z, player, 16f, 0.8f);
+                        if (player.Entity != null) PlayRemote(cyc, player.Entity.Pos.X, player.Entity.Pos.InternalY + 1.4, player.Entity.Pos.Z, player, 16f, 0.8f);   // v06r-integration: InternalY like the other CLI-4 calls
                     }
                     catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.cyclesound", "Cycle sound failed", e); }
                 }, (int)(GunTiming.CycleSoundDelay * 1000));
