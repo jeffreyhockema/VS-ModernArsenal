@@ -28,7 +28,7 @@ namespace ModernArsenal.Firearms.Server
             if (player.WorldData?.CurrentGameMode == EnumGameMode.Spectator) return;
             if (st.Busy || GlReloading(player)) return;   // not while reloading / clearing a jam, nor (v06-integration) while the left hand loads the M203
             if (shooter.MountedOn != null) return;
-            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now)) return;   // v06-integration: no thrust while a drawn gun is still coming up (v06-holster lockout)
+            if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now, slot.Itemstack)) return;   // v06-integration: no thrust while a drawn gun is still coming up (v06-holster lockout)
 
             ItemStack gun = slot.Itemstack;
             ItemStack bay = AttachmentUtil.GetAttachment(gun, ArsenalAttr.SlotBayonet, sapi.World);
@@ -63,7 +63,8 @@ namespace ModernArsenal.Firearms.Server
 
             float meleeStat = 1f;
             try { meleeStat = shooter.Stats.GetBlended("meleeWeaponsDamage"); } catch (Exception) { /* stat missing: plain damage */ }
-            float dmg = BayonetRules.Damage(bp.Damage, cfg.BayonetDamageMult, meleeStat, target is EntityPlayer, cfg.PlayerDamageMult);
+            float dmg = BayonetRules.Damage(bp.Damage, cfg.BayonetDamageMult, meleeStat, target is EntityPlayer, cfg.PlayerDamageMult,
+                cfg.GlobalDamageMult, BossRules.Mult(target));   // v06r-security (BAL-8): GlobalDamageMult and BossDamageMult, as every other damage path
             bool wasAlive = target.Alive, accepted = false;
             if (dmg > 0f)
             {

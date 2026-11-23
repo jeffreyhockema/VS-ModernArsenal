@@ -132,10 +132,10 @@ namespace ModernArsenal.Firearms.Client
         // ================================================================== starting flights
 
         /// <summary>The local shooter's predicted flight (same inputs the server gets).</summary>
-        public void StartLocal(ShotBallistics sb, long shooterId, int seq, Vec3d origin, Vec3d[] wireDirs, double windX, double windZ,
+        public void StartLocal(ShotBallistics sb, long shooterId, int seq, int seed, Vec3d origin, Vec3d[] wireDirs, double windX, double windZ,
             bool overPen, Vec3d muzzle, CaliberClass goreCls)
         {
-            int seed = BallisticRng.ShotSeed(shooterId, seq);
+            // v06r-security (BAL-7): seed = the predicted server seed (salt + shot index), no longer derived from seq
             Flight f = sb.CreateFlight(seed, shooterId, origin, wireDirs, windX, windZ, overPen);
             Add(new Shot { F = f, ShooterId = shooterId, ShotId = seq, Local = true, Tracer = sb.Tracer, TracerColor = sb.TracerColor, Origin = origin.Clone(),
                 MuzzleOffset = muzzle.SubCopy(origin), GoreCls = goreCls }, wireDirs.Length);

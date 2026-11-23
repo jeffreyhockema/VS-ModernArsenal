@@ -72,7 +72,7 @@ namespace ModernArsenal.Explosives
         public void Detonate(IWorldAccessor world, Vec3d pos, Entity shooter, Entity source, string shooterUid = null)
         {
             if (world.Side != EnumAppSide.Server) return;
-            if (IsFlash) Flashbang.Detonate(world, pos, this, shooter);
+            if (IsFlash) Flashbang.Detonate(world, pos, this, shooter, shooterUid);   // v06r-security (SYS-3): uid for an offline thrower
             else Explosion.Do(world, pos, InjureRadius, Damage, DestructionRadius, shooter, source, SoundExplode, shooterUid);
         }
     }

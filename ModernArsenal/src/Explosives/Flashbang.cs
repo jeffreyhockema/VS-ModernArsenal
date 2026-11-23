@@ -25,10 +25,17 @@ namespace ModernArsenal.Explosives
 
         public static void Dispose() => stunnedUntil.Clear();
 
-        public static void Detonate(IWorldAccessor world, Vec3d pos, GrenadeProps props, Entity shooter)
+        public static void Detonate(IWorldAccessor world, Vec3d pos, GrenadeProps props, Entity shooter, string shooterUid = null)
         {
             ICoreServerAPI sapi = world.Api as ICoreServerAPI;
             if (sapi == null) return;
+            // v06r-security (SYS-3): the same PvP / privilege / game-mode rules as every other damage path. An offline thrower is resolved by uid.
+            string uid = shooterUid ?? (shooter as EntityPlayer)?.PlayerUID;
+            IPlayer thrower = (shooter as EntityPlayer)?.Player ?? (uid != null ? world.PlayerByUid(uid) : null);
+            bool byPlayer = uid != null || shooter is EntityPlayer;
+            bool allowPvp = sapi.Server.Config.AllowPvP;
+            bool canAttackPlayers = thrower == null || thrower.HasPrivilege(Privilege.attackplayers);
+            bool canAttackCreatures = thrower == null || thrower.HasPrivilege(Privilege.attackcreatures);
 
             ExplosiveSounds.PlayAt(world, props.SoundExplode ?? "modernarsenal:sounds/explosive/flashbang", pos.X, pos.Y, pos.Z, 64f, 1f, false);
 
@@ -50,6 +57,8 @@ namespace ModernArsenal.Explosives
                 Entity pe = sp?.Entity;
                 if (pe == null || !pe.Alive) continue;
                 if (sp.ConnectionState != EnumClientState.Playing) continue;
+                bool self = (uid != null && sp.PlayerUID == uid) || (shooter != null && pe == shooter);
+                if (!FlashRules.AffectsPlayer(self, sp.WorldData?.CurrentGameMode ?? EnumGameMode.Survival, byPlayer, allowPvp, canAttackPlayers)) continue;   // v06r-security (SYS-3)
 
                 Vec3d eye = pe.Pos.XYZ.Add(pe.LocalEyePos);
                 Vec3d toFlash = pos.SubCopy(eye);
@@ -77,7 +86,8 @@ namespace ModernArsenal.Explosives
             }
 
             // ---- mobs
-            if (ArsenalConfig.Current.FlashbangAffectsMobs && props.StunRadius > 0f && props.StunTime > 0f)
+            if (ArsenalConfig.Current.FlashbangAffectsMobs && props.StunRadius > 0f && props.StunTime > 0f
+                && FlashRules.AffectsMobs(byPlayer, canAttackCreatures))   // v06r-security (SYS-3): attackcreatures, as vanilla ShouldReceiveDamage
             {
                 Entity[] mobs = world.GetEntitiesAround(pos, props.StunRadius, props.StunRadius,
                     e => e is EntityAgent && !(e is EntityPlayer) && e.Alive);
@@ -125,5 +135,21 @@ namespace ModernArsenal.Explosives
                 catch (Exception) { /* entity may be gone */ }
             }, (int)(seconds * 1000));
         }
+    }
+
+    /// <summary>v06r-security (SYS-3): who a flashbang may affect. Pure, unit tested. Mirrors vanilla EntityPlayer / EntityAgent.ShouldReceiveDamage.</summary>
+    public static class FlashRules
+    {
+        /// <param name="self">the target is the thrower (your own flash always affects you, like frag self-damage)</param>
+        /// <param name="byPlayer">a player threw it (online or offline); PvP rules apply to other players only then</param>
+        /// <param name="canAttackPlayers">the thrower has the attackplayers privilege (true when it cannot be resolved)</param>
+        public static bool AffectsPlayer(bool self, EnumGameMode targetMode, bool byPlayer, bool allowPvp, bool canAttackPlayers)
+        {
+            if (targetMode == EnumGameMode.Creative || targetMode == EnumGameMode.Spectator) return false;
+            if (self || !byPlayer) return true;
+            return allowPvp && canAttackPlayers;
+        }
+
+        public static bool AffectsMobs(bool byPlayer, bool canAttackCreatures) => !byPlayer || canAttackCreatures;
     }
 }

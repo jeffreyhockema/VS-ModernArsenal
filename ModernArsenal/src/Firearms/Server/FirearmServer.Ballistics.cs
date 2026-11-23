@@ -29,13 +29,13 @@ namespace ModernArsenal.Firearms.Server
         /// Starts the simulated flight of a validated shot and tells the observers (who simulate it themselves). The directions are
         /// the client's own floats when the server kept them (bit-identical prediction), otherwise the server's corrected ones.
         /// </summary>
-        private void FireBallistic(IServerPlayer player, ItemStack stack, FirearmStats stats, ShotBallistics sb, Vec3d origin, Vec3d[] dirs, FirePacket p, float radius)
+        private void FireBallistic(IServerPlayer player, ItemStack stack, FirearmStats stats, ShotBallistics sb, Vec3d origin, Vec3d[] dirs, FirePacket p, float radius, int seed)
         {
             float[] raw = WireFloats(p.Dirs, dirs, sb.Pellets);
             var wire = new Vec3d[dirs.Length];
             for (int i = 0; i < wire.Length; i++) wire[i] = ShotBallistics.WireDir(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
             long shooterId = player.Entity.EntityId;
-            int seed = BallisticRng.ShotSeed(shooterId, p.Seq);
+            // v06r-security (BAL-7): the seed comes from the caller (Shared.ShotSeq: server salt + shot index), no longer from p.Seq
             BallisticWind.Sample(sapi.World, origin, out double wx, out double wz);
 
             IServerPlayer[] audience = Nearby(player, origin, radius);

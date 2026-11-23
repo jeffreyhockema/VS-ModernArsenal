@@ -448,7 +448,7 @@ namespace ModernArsenal.Firearms.Client
                 if (props != null) Unequip();
                 return;
             }
-            if (props == null || num != slotNum || s.Itemstack.Id != heldItemId || Holster.HolsterHooks.ClientRedraw(s.Itemstack, capi.ElapsedMilliseconds))   // v06-holster: a drawn gun of the same type is equipped again
+            if (props == null || num != slotNum || s.Itemstack.Id != heldItemId || Holster.HolsterHooks.ClientRedraw(s.Itemstack, capi.ElapsedMilliseconds, num))   // v06-holster: a drawn gun of the same type is equipped again
             {
                 if (props != null) Unequip();
                 Equip(s, num);
@@ -467,7 +467,7 @@ namespace ModernArsenal.Firearms.Client
             props = FirearmProps.FromStack(stack);
             stats = FirearmStats.Compute(stack, capi.World);
             statsMs = capi.ElapsedMilliseconds;
-            seqCounter = Math.Max(seqCounter, GunStackUtil.GetSeq(stack));
+            SeqOnEquip();   // v06r-security (SRV-1): was Math.Max(seqCounter, ma:seq), which a poisoned gun pushed to int.MaxValue
             pending.Clear();
             burstLeft = 0;
             modeOverride = -1;
@@ -477,7 +477,7 @@ namespace ModernArsenal.Firearms.Client
             MechReset();   // v06g-mech
             // Can't fire instantly after drawing the gun (also stops slot-scroll spam).
             nextShotMs = capi.ElapsedMilliseconds + 180;
-            float drawSec = Holster.HolsterHooks.TakeClientDraw(stack, capi.ElapsedMilliseconds);   // v06-holster: drawn from the sling / holster
+            float drawSec = Holster.HolsterHooks.TakeClientDraw(stack, capi.ElapsedMilliseconds, num);   // v06-holster: drawn from the sling / holster (v06r-security: slot-bound)
             if (drawSec > 0f) nextShotMs = capi.ElapsedMilliseconds + Math.Max(180, (long)(drawSec * 1000f));
             triggerPrev = capi.Input.InWorldMouseButton.Left;
             ApplyHeldStat();
@@ -545,7 +545,7 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>Loaded rounds as the server will see them: server value minus our unacknowledged shots.</summary>
         public int PredictedAmmo(long now)
         {
-            int serverSeq = GunStackUtil.GetSeq(stack);
+            int serverSeq = ShotSeq.Normalize(GunStackUtil.GetSeq(stack));   // v06r-security: a poisoned ma:seq reads as 0, like on the server
             for (int i = pending.Count - 1; i >= 0; i--)
                 if (pending[i].seq <= serverSeq || now - pending[i].ms > 2000) pending.RemoveAt(i);
             int ammo = GunStackUtil.GetAmmo(stack);
@@ -696,15 +696,18 @@ namespace ModernArsenal.Firearms.Client
                 raw[i * 3 + 2] = (float)dirs[i].Z;
             }
 
-            int seq = ++seqCounter;
+            int shotSeed = PredictShotSeed(ent);   // v06r-security (BAL-7): the server's salt + shot index
+            float[] sendDirs = SeedPattern(centre, patternDeg, shotSeed, dirs, raw, out float sendPattern);   // v06r-security (SRV-2)
+            int seq = NextSeq();   // v06r-security (SRV-1)
             pending.Add((seq, now));
             channel.SendPacket(new FirePacket
             {
                 Seq = seq,
                 OriginX = shotOrigin.X, OriginY = shotOrigin.Y, OriginZ = shotOrigin.Z,
-                Dirs = raw,
+                Dirs = sendDirs,
                 Ads = Ads.T > 0.5f,
                 HotbarSlot = slotNum,
+                Pattern = sendPattern,
             });
 
             // ---------------- predicted visuals (no gameplay effect)
@@ -722,7 +725,7 @@ namespace ModernArsenal.Firearms.Client
             }
             else if (ballistic != null)
             {
-                StartBallistic(ballistic, ent, seq, shotOrigin, raw, muzzle);
+                StartBallistic(ballistic, ent, seq, shotSeed, shotOrigin, raw, muzzle);
             }
             else
             {

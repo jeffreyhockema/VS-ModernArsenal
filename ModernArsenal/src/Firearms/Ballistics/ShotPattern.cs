@@ -45,6 +45,42 @@ namespace ModernArsenal.Firearms.Ballistics
             patternOutDeg = patternDeg * (1 + (HipPatternMult - 1) * hip);
         }
 
+        // ---- v06r-security (SRV-2): server-derived pellets. The client sends only the shell's centre line and the pattern size it used;
+        // both sides place every pellet from the shot seed (server-owned, Shared.ShotSeq), so a modified client cannot stack pellets.
+
+        /// <summary>RNG event / channels of the pattern draws (the flight uses events counted from 0 and channels 0..7).</summary>
+        public const int SeedEvent = -7, SeedChannelR = 8, SeedChannelT = 9;
+
+        /// <summary>Pellet <paramref name="pellet"/> of a seeded shell: the same centre-heavy distribution as <see cref="Sample"/>.</summary>
+        public static Vec3d Seeded(Vec3d centre, double halfAngleDeg, int seed, int pellet)
+        {
+            if (halfAngleDeg <= 1e-6) return centre.Clone();
+            return AimMath.ConeDir(centre, halfAngleDeg,
+                BallisticRng.Next(seed, pellet, SeedEvent, SeedChannelR), BallisticRng.Next(seed, pellet, SeedEvent, SeedChannelT), 0.65);
+        }
+
+        /// <summary>All pellets of a seeded shell.</summary>
+        public static Vec3d[] SeededPellets(Vec3d centre, double halfAngleDeg, int seed, int pellets)
+        {
+            var dirs = new Vec3d[Math.Max(1, pellets)];
+            for (int i = 0; i < dirs.Length; i++) dirs[i] = Seeded(centre, halfAngleDeg, seed, i);
+            return dirs;
+        }
+
+        /// <summary>
+        /// SERVER: the pattern half angle to use for a client's claim. Aimed (<paramref name="aimed"/>: the server saw ADS, or it ended
+        /// moments ago) the claim may be anything from the real pattern to the hip pattern; at the hip it must be the hip pattern. An
+        /// honest claim (within float rounding) is returned unchanged, so the client's own pellets match bit for bit.
+        /// </summary>
+        public static double ClampClaim(float claim, double baseDeg, bool aimed)
+        {
+            double hi = baseDeg * HipPatternMult, lo = aimed ? baseDeg : hi;
+            if (float.IsNaN(claim) || float.IsInfinity(claim)) return hi;
+            if (claim < lo * (1 - 1e-5)) return lo;
+            if (claim > hi * (1 + 1e-5)) return hi;
+            return claim;
+        }
+
         /// <summary>Pattern diameter in metres at a range (for tests and documentation).</summary>
         public static double DiameterAt(double halfAngleDeg, double rangeM) => 2 * rangeM * Math.Tan(halfAngleDeg * GameMath.DEG2RAD);
     }

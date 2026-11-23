@@ -62,6 +62,8 @@ namespace ModernArsenal.Firearms.Server
 
         // --- movement stats currently applied (only re-set on change, Stats.Set is replicated)
         public bool Ads;
+        /// <summary>v06r-security (SRV-2): when ADS last ended (server ms): the shotgun pattern may still be the aimed one for a moment.</summary>
+        public long AdsOffMs = -100000;
         /// <summary>Pose animation (hold / aim / sprint / reload, TpPose) currently kept running by the server (FirearmServer.SetHoldAnimation).</summary>
         public string HoldAnim;
         public float AppliedAdsMod;

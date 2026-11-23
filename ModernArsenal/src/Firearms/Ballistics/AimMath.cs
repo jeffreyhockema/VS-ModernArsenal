@@ -53,6 +53,21 @@ namespace ModernArsenal.Firearms.Ballistics
                 forward.Z * ca + (right.Z * ct + up.Z * st) * sa));
         }
 
+        /// <summary>v06r-security (SRV-2): <see cref="SampleCone"/> with the two uniform numbers given (deterministic: seeded shotgun patterns).</summary>
+        public static Vec3d ConeDir(Vec3d forward, double halfAngleDeg, double u1, double u2, double radialExp)
+        {
+            if (halfAngleDeg <= 1e-4) return forward.Clone();
+            Basis(forward, out Vec3d right, out Vec3d up);
+            double a = halfAngleDeg * GameMath.DEG2RAD * (radialExp == 0.5 ? Math.Sqrt(u1) : Math.Pow(u1, radialExp));
+            double t = u2 * Math.PI * 2;
+            double sa = Math.Sin(a), ca = Math.Cos(a);
+            double ct = Math.Cos(t), st = Math.Sin(t);
+            return Normalized(new Vec3d(
+                forward.X * ca + (right.X * ct + up.X * st) * sa,
+                forward.Y * ca + (right.Y * ct + up.Y * st) * sa,
+                forward.Z * ca + (right.Z * ct + up.Z * st) * sa));
+        }
+
         public static double AngleDeg(Vec3d a, Vec3d b)
         {
             double d = GameMath.Clamp(Dot(Normalized(a), Normalized(b)), -1, 1);

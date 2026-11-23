@@ -146,7 +146,7 @@ namespace ModernArsenal.Holster
 
             float drawSec = HolsterRules.DrawSeconds(plan, ArsenalConfig.Current.HolsterDrawTimeMult);
             int drawMs = (int)Math.Round(drawSec * 1000f);
-            if (drawMs > 0) HolsterHooks.SetServerDraw(player.PlayerUID, now + drawMs);
+            if (drawMs > 0) HolsterHooks.SetServerDraw(player.PlayerUID, now + drawMs, hand.Itemstack);   // v06r-security (SRV-3): the drawn stack
             else HolsterHooks.ClearServer(player.PlayerUID);
             PlaySounds(player, plan);
             QueueBroadcast(player);

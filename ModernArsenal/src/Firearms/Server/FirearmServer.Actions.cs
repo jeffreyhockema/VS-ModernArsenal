@@ -91,7 +91,7 @@ namespace ModernArsenal.Firearms.Server
         {
             ItemStack stack = slot.Itemstack;
             int loaded = GunStackUtil.GetAmmo(stack);
-            List<(string type, int tier)> spent = GunActions.TakeSpent(stack, props.MagSize);
+            List<(string type, int tier)> spent = GunActions.TakeSpent(stack, FirearmStats.Compute(stack, sapi.World).MagSize);   // v06r-security (SRV-4): the effective mag size, as AddSpent
             ChamberPlan plan = GunActions.PlanOpen(sp, loaded, spent.Count, st.ReloadSwap);
             bool creative = IsCreative(player);
             double yaw = player.Entity.Pos.Yaw;

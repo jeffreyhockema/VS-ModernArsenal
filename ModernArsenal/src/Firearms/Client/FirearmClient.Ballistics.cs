@@ -89,14 +89,14 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>The local prediction of a simulated shot: exactly the server's inputs (wire directions, seed, v0), the local wind.</summary>
-        private void StartBallistic(ShotBallistics sb, EntityPlayer ent, int seq, Vec3d origin, float[] raw, Vec3d muzzle)
+        private void StartBallistic(ShotBallistics sb, EntityPlayer ent, int seq, int seed, Vec3d origin, float[] raw, Vec3d muzzle)
         {
             int n = raw.Length / 3;
             var dirs = new Vec3d[n];
             for (int i = 0; i < n; i++) dirs[i] = ShotBallistics.WireDir(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
             BallisticWind.Sample(capi.World, origin, out double wx, out double wz);
             CaliberClass goreCls = CaliberProfileTable.Current.For(props.Caliber, stats.Ammo?.Type).Class;
-            Ballistic.StartLocal(sb, ent.EntityId, seq, origin, dirs, wx, wz, stats.Ammo?.Penetrates ?? true, muzzle, goreCls);
+            Ballistic.StartLocal(sb, ent.EntityId, seq, seed, origin, dirs, wx, wz, stats.Ammo?.Penetrates ?? true, muzzle, goreCls);   // v06r-security: predicted server seed
         }
     }
 }
