@@ -70,7 +70,8 @@ const VANILLA = [
 ];
 
 const MODA = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal/itemtypes');
-const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7'];
+const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7',
+  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar'];   // v06g-gunpack
 function modItems() {
   const list = GUNS.map(g => ({ file: path.join(MODA, 'gun', g + '.json'), code: 'gun-' + g, vars: {} }));
   for (const a of ['reddot', 'acog', 'scope', 'suppressor', 'extmag', 'foregrip', 'laser']) list.push({ file: path.join(MODA, 'attachment', a + '.json'), code: 'attachment-' + a, vars: {} });
