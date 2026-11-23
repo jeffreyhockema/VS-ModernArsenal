@@ -73,19 +73,19 @@
 			"sprintAnimation": "ma-sprint-revolver",
 			"reloadAnimation": "ma-reload-revolver",
 			"viewModel": {
-				"adsX": -0.222,
-				"adsY": 0.099,
-				"adsZ": 0.945,
-				"adsRotX": 4.7,
-				"adsRotY": -1.75,
-				"adsRotZ": -1.12
+				"adsX": -0.157,
+				"adsY": 0.136,
+				"adsZ": 0.97,
+				"adsRotX": 4.88,
+				"adsRotY": -1.48,
+				"adsRotZ": -0.68
 			}
 		},
 		"rackable": true,
 		"toolrackTransform": {
 			"translation": {
-				"x": 0.194,
-				"y": 0.602,
+				"x": 0.203,
+				"y": 0.52,
 				"z": 0
 			},
 			"rotation": {
@@ -93,20 +93,20 @@
 				"y": 0,
 				"z": 0
 			},
-			"scale": 2.808
+			"scale": 2.696
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.159,
-				"y": -0.437,
-				"z": 0.308
+				"x": 0.162,
+				"y": -0.439,
+				"z": 0.281
 			},
 			"rotation": {
 				"x": 90,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.95
+			"scale": 0.912
 		},
 		"shelvable": true,
 		"displaycaseable": true,
@@ -114,8 +114,8 @@
 			"shelf": {
 				"size": {
 					"width": 2,
-					"height": 6,
-					"length": 8
+					"height": 5,
+					"length": 9
 				}
 			}
 		},
@@ -158,26 +158,26 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.313,
-			"y": 0.176,
+			"x": 0.299,
+			"y": 0.19,
 			"z": 0.5
 		},
-		"scale": 3.17
+		"scale": 3.011
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.126,
-			"y": -0.16,
+			"x": -0.105,
+			"y": -0.195,
 			"z": -0.568
 		},
 		"rotation": {
-			"x": -167.34,
-			"y": 170.43,
-			"z": 70.84
+			"x": -168.27,
+			"y": 165.22,
+			"z": 73.83
 		},
 		"origin": {
-			"x": 0.11,
-			"y": 0.141,
+			"x": 0.093,
+			"y": 0.171,
 			"z": 0.5
 		},
 		"scale": 0.88
@@ -194,8 +194,8 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.313,
-			"y": 0.176,
+			"x": 0.299,
+			"y": 0.19,
 			"z": 0.545
 		},
 		"scale": 3.6
@@ -215,6 +215,9 @@
 		},
 		"wood": {
 			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"shellred": {
+			"base": "modernarsenal:item/gun/mat/shell-red"
 		},
 		"brass": {
 			"base": "modernarsenal:item/gun/mat/brass"

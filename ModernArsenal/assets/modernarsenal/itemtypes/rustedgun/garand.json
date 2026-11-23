@@ -100,9 +100,9 @@
 			"z": -0.781
 		},
 		"rotation": {
-			"x": -138.27,
-			"y": -166.3,
-			"z": 31.83
+			"x": -138.36,
+			"y": -166.18,
+			"z": 32.09
 		},
 		"origin": {
 			"x": 0.594,
@@ -138,6 +138,9 @@
 		},
 		"steel": {
 			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+		},
+		"woodg": {
+			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
 		},
 		"knurl": {
 			"base": "modernarsenal:item/gun/rust/mat/knurled"

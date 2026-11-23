@@ -72,12 +72,12 @@
 			"sprintAnimation": "ma-sprint-hunt",
 			"reloadAnimation": "ma-reload-hunt",
 			"viewModel": {
-				"adsX": -1.285,
-				"adsY": -0.59,
-				"adsZ": 0.639,
-				"adsRotX": 1.97,
-				"adsRotY": -3.44,
-				"adsRotZ": -2.35
+				"adsX": -1.287,
+				"adsY": -0.583,
+				"adsZ": 0.641,
+				"adsRotX": 1.98,
+				"adsRotY": -3.42,
+				"adsRotZ": -2.37
 			}
 		},
 		"rackable": true,
@@ -151,9 +151,9 @@
 			"z": -0.781
 		},
 		"rotation": {
-			"x": -138.27,
-			"y": -166.3,
-			"z": 31.83
+			"x": -138.36,
+			"y": -166.18,
+			"z": 32.09
 		},
 		"origin": {
 			"x": 0.594,
@@ -189,6 +189,9 @@
 		},
 		"steel": {
 			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"woodg": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
 		"knurl": {
 			"base": "modernarsenal:item/gun/mat/knurled"

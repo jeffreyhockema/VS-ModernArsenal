@@ -74,19 +74,19 @@
 			"sprintAnimation": "ma-sprint-hunt",
 			"reloadAnimation": "ma-reload-hunt",
 			"viewModel": {
-				"adsX": -1.224,
-				"adsY": -0.655,
-				"adsZ": 0.592,
-				"adsRotX": 1.97,
-				"adsRotY": -3.44,
-				"adsRotZ": -2.35
+				"adsX": -1.226,
+				"adsY": -0.649,
+				"adsZ": 0.594,
+				"adsRotX": 1.98,
+				"adsRotY": -3.42,
+				"adsRotZ": -2.37
 			}
 		},
 		"rackable": true,
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.656,
-				"y": -0.139,
+				"y": -0.138,
 				"z": 0
 			},
 			"rotation": {
@@ -99,7 +99,7 @@
 		"groundStorageTransform": {
 			"translation": {
 				"x": -0.322,
-				"y": -0.448,
+				"y": -0.453,
 				"z": 0.145
 			},
 			"rotation": {
@@ -141,10 +141,10 @@
 		},
 		"origin": {
 			"x": 1.134,
-			"y": 0.214,
+			"y": 0.213,
 			"z": 0.5
 		},
-		"scale": 0.977
+		"scale": 0.978
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -153,9 +153,9 @@
 			"z": -0.781
 		},
 		"rotation": {
-			"x": -138.27,
-			"y": -166.3,
-			"z": 31.83
+			"x": -138.36,
+			"y": -166.18,
+			"z": 32.09
 		},
 		"origin": {
 			"x": 0.594,
@@ -177,8 +177,8 @@
 		},
 		"origin": {
 			"x": 1.134,
-			"y": 0.214,
-			"z": 0.564
+			"y": 0.213,
+			"z": 0.553
 		},
 		"scale": 2.5
 	},
@@ -203,6 +203,9 @@
 		},
 		"black": {
 			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
 		},
 		"brass": {
 			"base": "modernarsenal:item/gun/mat/brass"

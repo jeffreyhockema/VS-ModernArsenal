@@ -18,7 +18,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.62,
-				"y": -0.092,
+				"y": -0.096,
 				"z": 0
 			},
 			"rotation": {
@@ -31,8 +31,8 @@
 		"groundStorageTransform": {
 			"translation": {
 				"x": -0.292,
-				"y": -0.451,
-				"z": 0.185
+				"y": -0.449,
+				"z": 0.181
 			},
 			"rotation": {
 				"x": 90,
@@ -89,26 +89,26 @@
 			"z": 32
 		},
 		"origin": {
-			"x": 1.011,
-			"y": 0.174,
+			"x": 1.013,
+			"y": 0.18,
 			"z": 0.5
 		},
-		"scale": 1.087
+		"scale": 1.085
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.854,
-			"y": -0.397,
+			"x": -0.879,
+			"y": -0.42,
 			"z": -0.781
 		},
 		"rotation": {
-			"x": -138.27,
-			"y": -166.3,
-			"z": 31.83
+			"x": -138.36,
+			"y": -166.18,
+			"z": 32.09
 		},
 		"origin": {
-			"x": 0.547,
-			"y": 0.254,
+			"x": 0.563,
+			"y": 0.269,
 			"z": 0.5
 		},
 		"scale": 0.64
@@ -125,9 +125,9 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.011,
-			"y": 0.174,
-			"z": 0.551
+			"x": 1.013,
+			"y": 0.18,
+			"z": 0.554
 		},
 		"scale": 2.5
 	},
@@ -138,14 +138,17 @@
 		"wood": {
 			"base": "modernarsenal:item/gun/rust/mat/wood-walnut"
 		},
+		"woodl": {
+			"base": "modernarsenal:item/gun/rust/mat/wood-light"
+		},
 		"blued": {
 			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
 		},
-		"brass": {
-			"base": "modernarsenal:item/gun/rust/mat/brass"
-		},
 		"steel": {
 			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/rust/mat/brass"
 		},
 		"lead": {
 			"base": "modernarsenal:item/gun/rust/mat/lead"
