@@ -65,7 +65,7 @@ for (const e of shape.elements) {
 for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
   if (!mask[y * CW + x]) continue; const o = (y * CW + x) * 4;
   const edge = x === 0 || y === 0 || !mask[y * CW + x - 1] || !mask[y * CW + x + 1] || !mask[(y - 1) * CW + x] || !mask[(y + 1) * CW + x];
-  if (edge) { out[o] = 230; out[o + 1] = 20; out[o + 2] = 20; } else { out[o] = Math.round(out[o] * 0.6 + 40 * 0.4 + 0); out[o + 1] = Math.round(out[o + 1] * 0.6 + 80 * 0.4); out[o + 2] = Math.round(out[o + 2] * 0.6 + 220 * 0.4); }
+  if (edge) { out[o] = 230; out[o + 1] = 20; out[o + 2] = 20; } else if (process.env.NOFILL) { /* outline only (photo2) */ } else { out[o] = Math.round(out[o] * 0.6 + 40 * 0.4 + 0); out[o + 1] = Math.round(out[o + 1] * 0.6 + 80 * 0.4); out[o + 2] = Math.round(out[o + 2] * 0.6 + 220 * 0.4); }
 }
 // model-unit grid: every 1 u (0.5 u when pistol), darker every 5 u (labels: X columns multiples of 5 are dark)
 const half = ppu > 120;
