@@ -270,3 +270,92 @@ One conflict: `FirearmServer.HandleAction`, where reliability's flood guard (`st
 ### Open points
 - The MP script exercises the M4A1, 5.56 and frag grenades only. Holster, bayonet, M203 and tripod are covered by the packet fuzz (every GunAction id, including 8 and slot 200) and by the sweep (pages and tooltips), but not by a scripted two-player session.
 - The "huge Seq" gap (reliability report) stays as documented.
+
+## Phase 3: the 1915+ gun pack and the visual follow-up
+
+Starting point: `6944f2b` (the coordinator had merged v06-docs, a banner fix and v06-visual).
+
+### v06g-gunpack (`13da60a`) -> `303f6e3`
+Read first: v06g-gunpack.md, v06g-mech.md, v06g-poses.md, v06g-pistolfp.md, v06g-polish.md.
+
+- **One conflict**, `tools/datagen/gen-v06-holster.js` `categoryPos`. v06-visual had lowered sniper (-1.6) and launcher (-2.0). The gun pack had added `hunting` at -0.9, which sat between the shotgun (-0.6) and the old sniper (-1.2). I kept visual's values and set `hunting` to **-1.1**, so it still sits between the shotgun and the lowered sniper (the Model 70 is 36 u long, close to a sniper). This is not checked on screen.
+- Everything else merged cleanly, including `config/viewmodel.json`: only the gun pack had changed it since its base.
+- The full chain `release.ps1 -Models -Textures` then reproduced the gun pack's generated assets exactly, apart from `config/holster.json` (the value above) and `en.json` (the Controls text).
+- `v06g-mech-clips.js --check` is up to date. README changed only in the sound-credit block (45 packs).
+
+**Generator drift on the gear files (fixed).** `merge-transforms.js`, which `gen.js` runs at its end, walked every itemtype and rewrote `itemtypes/gear/gunsling.json` and `gunholster.json` with "textures" moved to the end. `gen-v06-holster.js`, which runs later in the chain, writes them with its own key order. So the two generators fought over the files. Now `merge-transforms.js` skips `itemtypes/gear/` (`OWNED_ELSEWHERE`, `// v06-integration`), and `gen-v06-holster.js` is the only owner. A full chain leaves no diff.
+
+**Handbook.**
+- The hunting page (file 28) is **"Modern Arsenal 21: Hunting and the 1915+ guns"**. Its generator already set it; `gen-guide.js` now numbers it too, so all numbering lives in one list.
+- Controls page: the reload line now says the lever guns, the revolver, the Model 70 and the Winchester 21 load round by round (fire to close early), and that you hold R on the Garand to eject a partly fired clip.
+
+**The eight guns checked against the other streams' systems.**
+- **Shots to kill:** all 21 non-launcher guns are listed (the 8 new guns included; the M79 and RPG-7 are skipped as blast weapons).
+- **Distant gunshot class** (`GunAcoustics.ClassOf`):
+  - Pistol class: the S&W, the Thompson and the Marlin 39A (the .22 LR branch).
+  - Rifle class: the Model 70, the Marlin 336, the Garand, the BAR and the Winchester 21.
+- **Ear-ring loudness:** .22 LR 0.3; S&W 0.35 (the pistol class); the hunting and battle rifles and the BAR 0.65; Winchester 21 0.7.
+  - Possible tweak, not done: a .357 Magnum is louder than a 9mm. The Desert Eagle shares the same 0.35.
+- **Holster:** the S&W is category `pistol`, so it goes in the holster. `hunting`, `battle`, `smg` (Thompson) and `lmg` (BAR) count as long guns, so they go on the sling.
+- **Rusted loot:** all 23 guns have rusted variants with the gun pack's weights. Restoring the four guns that moved to the steel tier needs steel parts.
+- **Traders:**
+  - Survival goods sells the Marlin 39A, the Winchester 21 and the hunting rounds.
+  - Commodities buys spent .30-06 and .357 cases.
+  - The M9 still sells at the treasure hunter although it is now steel tier (the gun pack's open point; a price change is not done).
+- **Bayonet / M203 / tripod:** unchanged by data.
+  - `compatibleGuns` keeps the bayonets on the AK-47 / M4A1 and the M203 on the M4A1.
+  - Only the M249 mounts on the tripod (the BAR does not: the real M192 takes the M249 / M240).
+  - Possible follow-up: the real M1 Garand took the M1 bayonet.
+
+### Documentation (`1344383`)
+Every number below was checked against the data: item JSON, `loads.json`, `ammo-types.js`, the recipes and `traders.json`.
+
+- **Counts:** 23 guns, 14 calibers (12 ballistic calibers plus the PG-7V rocket and 40x46mm), 45 loads in 12 calibers, 21 guide pages.
+- **Iron tier:** M1911A1, Remington 870, Winchester 21 and Marlin 39A. I checked the gun recipes: only those four accept iron parts.
+- **README:**
+  - Intro, features (23 firearms in 14 calibers, a gun-pack line, the real actions under fire modes, ammo and loads, 21 pages) and the first-gun line.
+  - The tier lists and casings.
+  - The guns table: 8 new rows taken from the item JSON, the tier of four guns changed, M1911A1.
+  - The ammo-type table (LRN / SP / JSP standards, TIP, .38, BIRD) and the armor-tier table (.22 LR, .30-30, .30-06, .357, birdshot).
+  - Traders, controls (R loads round by round, hold on the Garand), HUD tags and known limitations.
+- **`tools/docs/gen-readme-tables.js`:** it crashed on the rimfire .22 LR, which has no reload rows. It now handles it and uses the per-caliber standard tags. It also keeps a stable caliber order: integer-like keys such as `'357'` used to sort first. The loads, wear and primer tables are regenerated and `--check` passes.
+- **CHANGELOG `0.600.0-pre.1`:**
+  - The intro now names the gun pack.
+  - Added: the gun pack, the calibers, the real actions, the hunting category and traders.
+  - Changed: the tier rule, the M1911A1 name, the pistol first-person pass, the per-round reloads with hulls recovered at the reload, 21 guide pages.
+- **FAQ:** first gun and iron tier, casings and the rimfire .22, "My Garand will not reload", round-by-round loading, birdshot vs deer, and a known-issues line for the gun pack.
+- **MODDB.md and `docs/moddb-description.html`:** counts, loads, the first-gun line, and the ModDB gun table rebuilt with all 23 rows. `gen-description.js` OK.
+- **DEVELOPMENT.md:** 21 pages including `-hunting`; the v06g generators in the chain and the table. `v06g-viewmodel-seed.js` and `v06g-mech-clips.js` write the hand-maintained `viewmodel.json` outside `release.ps1`.
+
+### v06-visual follow-up (`5320963`) -> `a03ea8f`
+- No conflicts.
+- `guns.m79.adsDist` 0.55 survives regeneration: the gun pack's clip generator does not own `guns.m79`, `--check` stays up to date, and the full chain leaves no diff.
+- `ClientConfigUi` multi-column layout and `RocketTrail` tuning merged as is.
+
+### Final checks on the combined tree (`a03ea8f` + this report)
+- **Generators:** `release.ps1 -Models -Textures` gives no diff; `node tools/docs/gen-readme-tables.js --check` passes.
+- **Build:** 0 warnings, 0 errors. **Tests:** 458 passed.
+- **Validators:**
+
+| Check | Result |
+|---|---|
+| `validate-json` | OK |
+| `validate-refs` | 0 errors / 128 warnings |
+| `validate-completeness` | 0 errors / 22 warnings |
+| `check-guide-links` | 672 links, 0 broken |
+| `test-ballistics`, `test-ballistics-v06g` | pass |
+| `loudness --check`, `merge-lang --check` | OK |
+
+- **lang-coverage:** exit 1, as expected. Untranslated keys in all 8 languages, plus 13 handbook texts whose English links changed. The translation pass is next.
+- **`build.ps1`:** OK, `dist/modernarsenal_0.600.0-pre.1.zip` (8461 KB; `version` was set by the docs pass). Boot test with `-FailOnError`: errors=0, **23 guns**.
+- **Sweep** (`tools/reliability/sweep.ps1`, real client): **PASS**. 198 handbook pages (21 guide, 171 item, 6 block) and 189 tooltips, 0 failed, 0 `[Error]` lines.
+
+### Open points
+- Not seen on screen during integration: the sling offset of the hunting rifles (-1.1) and the new rows of the settings dialog.
+- Gun-pack open points, kept in the README and FAQ known issues:
+  - no Thompson drum and no BAR bipod
+  - one pattern for both barrels of the Winchester 21
+  - no camo for the pack
+  - the M9's trader price
+- Possible: louder ear ring for the .357 and the .50 AE; an M1 bayonet for the Garand.
+- The two-player test was not re-run on the gun-pack tree. It does not exercise the new guns.
