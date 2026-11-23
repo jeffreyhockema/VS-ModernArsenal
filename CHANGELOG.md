@@ -24,6 +24,11 @@ Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed;
 - **Boss damage scale** (`BossDamageMult`, default 0.5) for guns, grenades, rockets and 40 mm rounds against the Eidolon, Erel and the rare-storm bosses, and a generated handbook page **Shots to kill** (20) with hits needed per gun at 10, 50 and 100 m.
 - **Camera shake slider** `CameraShakeIntensity` (rocket backblast, nearby blasts, flashbang).
 - Reliability tooling: a handbook and tooltip crash sweep and a two-player test (`tools/reliability/sweep.ps1`, `tools/mp/run-mp.ps1`), see DEVELOPMENT.md.
+- **Server presets and a readable config** (`controlserver`): `/arsenal config` with no argument lists every option by section with its value, default and allowed range (`*` marks a changed one), `/arsenal config <section>` lists one section, and `/arsenal config <key> <value>` reports the value really in force ("clamped from ..." when the server corrected it). `/arsenal preset pvp|hardcore|casual` shows exactly what it would change and `/arsenal preset <name> confirm` applies it: PvP sets `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` 0.7; hardcore `BossDamageMult` 0.35 with jamming and wear on; casual switches jamming off and sets `BossDamageMult` 1. `/arsenal status` lists the disabled features.
+- **Settings dialog**: a "Reset this tab to defaults" button, the gore level labelled off / reduced / full, and a hotkey "Modern Arsenal: settings dialog" (unbound; set it under Settings > Controls) that opens and closes it. Sliders apply at once and the file is written when you let go.
+- **Visual cues for sound-only events** (client option `VisualSoundCues`, Accessibility tab, off by default): a small click mark beside the ammo counter for 0.6 s when the game answers with only a sound (a jam, an empty click, a broken gun, an unavailable ammo type, an empty M203). A worn gun (under 25 % durability) shows an orange diamond on the ammo panel, so the warning is a shape and not only a colour.
+- **Open to clear**: the Winchester 21 and the S&W open, throw out their fired cases (recovered as usual) and close again when you press R with no ammunition of their caliber in your bag; unfired rounds stay in the gun.
+- The Gunsmith Bench says what a repair did ("Repaired: +50%, 3 uses left.") and what a restoration gave (durability and kit uses left).
 
 ### Changed
 - **Tier rule**: the iron tier is now the M1911A1, Remington 870, Winchester Model 21 and Marlin 39A. The AK-47, M9, MP5 and UMP45 need steel parts (and steel parts to restore a rusted one). The M1911 is now called **M1911A1** (item code unchanged).
@@ -35,6 +40,17 @@ Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed;
 - Every pistol (M1911A1, M9, Desert Eagle, S&W Model 27) puts the firing hand on the same spot at the hip and while sprinting, whatever the gun's size; the aimed sight picture is unchanged.
 - The 1915+ guns were re-fitted to real side-view photos (Marlin 39A and 336, Model 70, S&W Model 27, Thompson, Garand, BAR; the Winchester 21 from published dimensions) with richer wood and steel finishes; the Garand and BAR rear apertures are a little larger so the sight picture reads.
 - Hands and reloads of the 1915+ guns follow the real manuals of arms: the Marlins' lever and loading (tube port on the 39A, side gate on the 336), the Model 70 bolt and top loading, the Winchester 21 top lever and break-open, the Garand clip thumb-and-op-rod load and partial-clip eject, the BAR's left-hand charging handle and magazine release, the Thompson's actuator knob, and the S&W's cylinder latch, swing-out and ejector rod. Their hands stay on the gun in third person too.
+- Restoring a rusted gun takes 2 of the Gun Repair Kit's 4 uses (it needs at least 2 left) instead of the whole kit.
+- The important first-time tips now show once in the default minimal HUD too (7 s apart): the first gun (fire, aim, the reload, fire mode, ammo type and holster keys, where ammo comes from), a jam, no ammo (naming the caliber the gun needs), the Gunsmith Bench, a rusted gun and the settings. Only the grenade hint still needs `HudTextFull`. `.arsenal tips off` silences them.
+- M79 and M203 buckshot (M576) is always aimed for 25 m; the leaf sight is for the HE round only (the tooltips and the launcher page say so). At the leaf's 300 m the buckshot used to fly more than a metre over a target at 15 m.
+- **Glass**: a round that cannot get through a pane now stops at it and leaves it intact. 12 gauge birdshot never breaks a window, M576 buckshot only close to the muzzle; rifles and pistols break panes and fly on as before.
+- **Birdshot**: a hit that does under 0.05 HP after every multiplier counts as no hit (no hit marker, hit sound, kill, flinch or wound), simulated pellets stop below 8 J (at about 80 m instead of 115 m; damage inside that range is unchanged), and the birdshot tooltip says it is a small-game load.
+- Taking the M203 off resets the rifle to its first fire mode (it silently became full auto); the fire-mode pips show it.
+- `GlobalDamageMult` and `BossDamageMult` apply to bayonet thrusts too, like every other Modern Arsenal damage.
+- Server config values are checked on load: NaN, infinite and negative values fall back to the default, out-of-range values are clamped, and the log names each corrected key; a `GunOverrides` value that is not a number is dropped. An unknown `TestMenuMode` means `Off`. `RustedGunLootMult` NaN or negative now means the default 1 (it was 0). The M203's reload time never drops below 0.05 s.
+- `ViewModelFov` below 30 now means the default field of view (it was raised to 30); 30 to 90 are used as set.
+- Winchester Model 21 data matches its model: 30 inch barrels (762 mm, a little faster) and a single trigger. The M249 no longer shows a magazine slot it cannot use. The frag grenade tooltip shows the damage after the server's multipliers.
+- Key-conflict warnings also cover the zero keys and two Modern Arsenal keys on the same key, with their own message for the holster key; the ammo-type key passes through to other mods when it does nothing.
 
 ### Fixed
 - Game audio is now muffled for a moment after a flashbang (it only played the tinnitus before), and smoke puffs are round instead of square (`SoftSmoke` off restores the old quads).
@@ -42,6 +58,19 @@ Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed;
 - Players that are still joining no longer create gun state or touch the animation manager, and the config is sent to them once they are playing.
 - Wound marks on corpses could float in the air above the body when another living creature of the same kind was nearby (all creatures of one kind share one pose set in the game); wounds, stump blood and severed parts now follow each creature's own pose.
 - Firing the S&W Model 27 no longer makes the right thumb and index finger stick out, and the pistols' thumbs stay along the frame during reload, inspect and sprint.
+- Explosions no longer duplicate signs, torches, beds and chests (block-entity blocks dropped once from the break and again from the crater roll).
+- A grenade moved out of the hand while cooking (inventory open) is safely re-pinned; it no longer made the next grenade explode in the hand.
+- Flashbangs follow the server's PvP setting and the attack privileges and no longer affect players in Creative or Spectator mode (your own flashbang still affects you).
+- A modified client could permanently disable any gun with one packet carrying a huge sequence number; guns affected before this fix work again.
+- The penetration, ricochet and shotgun-pattern rolls come from a per-gun server value, and the server places every shotgun and M576 pellet itself, so a modified client can no longer pick favourable rolls or stack pellets. Your own prediction is unchanged, also in full-auto bursts and at high ping.
+- The holster draw lockout holds only the drawn gun (switching to another gun right after a draw no longer shows ghost shots), and quick double presses of the holster key are no longer silently dropped.
+- Spent cases of a break-open or revolver with a changed magazine size are tracked correctly; a refused reload no longer delays the next reload; the fallback ammo type shows at once.
+- The red-dot reticle no longer stays on screen after switching away from an aimed gun; when another mod changes the field of view while you aim, your sensitivity (or FOV) is still restored.
+- A teammate firing next to you no longer flashes your own gun; their muzzle flash and smoke show.
+- Reload, dry-fire and fire-mode sounds, ear ringing, and target and scorch effects work in other dimensions; the ear-ring muffle uses the game's underwater strength and no longer leaves sounds muffled or unmuffled after a dive.
+- Gore: the nearest wounds survive a full decal store, no stump fountains on a gibbed body, blood trails respect the wounds-on-players settings, and a never-animated creature no longer borrows another's pose; renderer null guards; the gun rack no longer drops a gun's mesh while its chunk is being drawn; static ammo caches are cleared between sessions.
+- No hitch when equipping a gun (the hands setting is saved off the main thread); the third-person aim scan is throttled; shaders and static references are released when you leave a world.
+- Handbook and text corrections: "Shots to kill" uses the polar bear's real width (its shotgun numbers were about 4 times too pessimistic); the ballistics page lists the .22 LR and the M576; the mod description says 23 guns and 45 loads; brass-only calibers, the .38 Special cases, the sling recipe (one flax twine) and the hunting rifle descriptions are corrected.
 
 ## [0.500.0-pre.1] - 2026-11-21
 

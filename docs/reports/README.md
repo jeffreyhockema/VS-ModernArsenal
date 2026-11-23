@@ -103,3 +103,9 @@ The research that chose the features, then one report per stream and the integra
 | [v06p-hands-a.md](v06p-hands-a.md), [v06p-hands-b.md](v06p-hands-b.md) | 0.6 polish, wave 2: hand placement and manual-of-arms clips of the 1915+ guns (Marlins, Model 70, Win 21; Thompson, Garand, BAR, S&W Model 27). |
 | [v06p-integration.md](v06p-integration.md) | Merging polish waves 1 and 2: conflicts, the overlay tool consolidation, the generator order fix (full run is a fixed point), regenerated files, checks. |
 | [v06p-gorefix.md](v06p-gorefix.md) | Wound marks floating above corpses: the shared element-pose tree of a creature type, per-entity pose matrices. |
+| [v06r-security.md](v06r-security.md) | 0.6 review fixes: server-owned shot randomness (Seq window, per-gun salt, server-placed pellets), grenade re-pin, flashbang PvP rules, crater drops, per-stack draw lockout. |
+| [v06r-client.md](v06r-client.md) | 0.6 review fixes: own-shot effects flag, dimension-aware sounds and target effects, ADS restore, key conflicts, tips once in the minimal HUD. |
+| [v06r-gorebal.md](v06r-gorebal.md) | 0.6 review fixes: gore guards and decal eviction, the M576 25 m zero, glass behaviour, birdshot clarity, cache clearing, gun rack race. |
+| [v06r-config.md](v06r-config.md) | 0.6 review fixes: `ConfigSanity` / `ConfigSchema`, `/arsenal config` listing and presets, settings dialog features, `VisualSoundCues`, the worn glyph. |
+| [v06r-dataqol.md](v06r-dataqol.md) | 0.6 review fixes: data and text corrections, open to clear on the Winchester 21 and S&W, bench repair feedback, restoration takes 2 kit uses. |
+| [v06r-integration.md](v06r-integration.md) | Merging the five review-fix branches: conflicts, cross-branch call reconciliation, the shots-to-kill lang lag, checks, untranslated keys. |
