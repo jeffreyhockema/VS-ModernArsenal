@@ -1,4 +1,4 @@
-# Modern Arsenal
+﻿# Modern Arsenal
 
 *Steel, powder and patience.*
 
@@ -25,7 +25,7 @@ Twenty-three firearms, from a .22 lever rifle and the classics of 1918 to 1948 t
 - **Grenade launchers**: the M79 and an M203 for the M4A1, with a leaf sight (50 to 350 m), HE grenades that arm after 14 to 27 m and a buckshot round.
 - **Bayonets** for the AK-47 and the M4A1 (`V` to thrust) and an **M192 tripod** for the M249 with the real mount's traverse and elevation limits.
 - **Reading your shots and hearing**: soft impact puffs and round smoke, ear ringing in caves that you adapt to, distant gunshots that arrive after the speed of sound. Crouching steadies the aim, and a handbook page lists the hits each gun needs to kill.
-- **Gunsmith Bench and Gun Rack**: attachments, repairs, rusted ruin finds, eight camo finishes.
+- **Gunsmith Bench and Gun Rack**: attachments, repairs, rusted ruin finds, eight camo finishes for the modern guns (not the 1915+ pack).
 - **Gloved first-person arms** and shouldered third-person poses; grenade pin pulled with the left hand.
 - **Minimal on-screen text**: jams, empty guns and fire modes show on the ammo counter and through sound; `HudTextFull` brings the messages back.
 - **Explosions break soft blocks** (soil, sand, wood, leaves, glass) by default, never stone, ore or metal; containers and claims are safe.
