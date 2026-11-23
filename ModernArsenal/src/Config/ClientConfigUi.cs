@@ -186,12 +186,22 @@ namespace ModernArsenal.Config
 
         private void Compose()
         {
-            const double colW = 380; double rowH = 44;   // two label lines fit (long translations, "Ammo display corner: bottom right")
+            double colW = 380, rowH = 44;   // two label lines fit (long translations, "Ammo display corner: bottom right")
             var sec = Sections[Math.Min(selectedTab, Sections.Length - 1)];
             var rows = new System.Collections.Generic.List<(string key, float min, float max, float step)>();
             foreach (string k in sec.keys) foreach (var r0 in Rows) if (r0.key == k) rows.Add(r0);
-            int perCol = (rows.Count + 1) / 2;
-            if (perCol > 5) rowH = 36;   // v06-visual: the Feedback tab (13 rows, 7 per column) was taller than a 1280x720 window (title cut off at the top)
+            // v06-visual: tabs with more than 10 rows (Feedback 13) use three narrower columns: two columns of 7 rows were taller than a 1280x720 window
+            // v06-visual (revised): pick the first layout that fits the window in GUI units (width and height), tried in order:
+            // 2 columns / 44, 2 / 36, 3 columns of 300 / 44, 3 of 260 / 36. The GUI scale differs per resolution and setting, so this is measured, not assumed.
+            double availW = capi.Render.FrameWidth / Math.Max(0.5, RuntimeEnv.GUIScale) * 0.92, availH = capi.Render.FrameHeight / Math.Max(0.5, RuntimeEnv.GUIScale) * 0.9;
+            (int c, double w, double h)[] layouts = { (2, 380, 44), (2, 380, 36), (3, 300, 44), (3, 260, 36) };
+            int cols = layouts[layouts.Length - 1].c; colW = layouts[layouts.Length - 1].w; rowH = layouts[layouts.Length - 1].h;
+            foreach (var lo in layouts)
+            {
+                double wUnits = lo.w * lo.c + 20 * (lo.c - 1) + 90, hUnits = 104 + ((rows.Count + lo.c - 1) / lo.c) * lo.h + 40 + 110;
+                if (wUnits <= availW && hUnits <= availH) { cols = lo.c; colW = lo.w; rowH = lo.h; break; }
+            }
+            int perCol = (rows.Count + cols - 1) / cols;
             ElementBounds dlg = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterMiddle);
             ElementBounds bg = ElementStdBounds.DialogBackground().WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
@@ -199,7 +209,7 @@ namespace ModernArsenal.Config
 
             var tabs = new GuiTab[Sections.Length];
             for (int i = 0; i < tabs.Length; i++) tabs[i] = new GuiTab { Name = L(Sections[i].title), DataInt = i };
-            ElementBounds tabBounds = ElementBounds.Fixed(0, 36, colW * 2 + 20, 28);
+            ElementBounds tabBounds = ElementBounds.Fixed(0, 36, colW * cols + 20 * (cols - 1), 28);
             children.Add(tabBounds);
 
             GuiComposer c = capi.Gui.CreateCompo("modernarsenal-clientcfg", dlg)
@@ -242,7 +252,7 @@ namespace ModernArsenal.Config
                     if (!string.IsNullOrEmpty(hint)) c.AddHoverText(hint, CairoFont.WhiteDetailText(), 320, lb.FlatCopy());
                 }
             }
-            ElementBounds note = ElementBounds.Fixed(0, 104 + perCol * rowH, colW * 2 + 20, 40);
+            ElementBounds note = ElementBounds.Fixed(0, 104 + perCol * rowH, colW * cols + 20 * (cols - 1), 40);
             children.Add(note);
             c.AddStaticText(L("cfg-reset-hint"), CairoFont.WhiteDetailText(), note);
             bg.WithChildren(children.ToArray());
