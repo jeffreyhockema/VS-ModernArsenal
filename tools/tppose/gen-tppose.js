@@ -66,6 +66,11 @@ const GUNS = {
   thompson: { group: 'tommy', scale: RIF, left: [19.8, 6.5], mag: [13.35, 4.5] },
   sw27: { group: 'revolver', scale: PS },
 };
+// v06p-hands-a: the Marlins' hand points re-chosen after the v06p model passes (new wrists / forends, the 336 reworked by v06p-photo2):
+// their left-hand and reload offsets from the grip now equal the mean of the Win 21's and the Garand's, so the shared 'hunt' animation
+// holds all four within half a centimetre again (they had drifted to 1.4 cm (39A) and 2.0-2.2 cm (336))
+Object.assign(GUNS.marlin39a, { left: [19.5, 5.96], mag: [13.25, 5.8] });
+Object.assign(GUNS.marlin336, { left: [18.5, 5.14], mag: [12.25, 4.99] });
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 
 // ------------------------------------------------------------------ pose tables (body frame: [right, up, forward] blocks)
