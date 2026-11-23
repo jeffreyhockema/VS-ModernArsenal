@@ -34,7 +34,7 @@ const POSES = {
   marlin39a: { sight: [10.0, 5.66, 8], adsDist: 0.3 },   // v06p: the real rear sight (x 15.4) is only 3 u from an eye at 12.5
   marlin336: { sight: [10.0, 5.7, 8], adsDist: 0.3 },
   model70: { sight: [14.5, 5.5, 8], adsDist: 0.3 },
-  win21: { sight: [13.0, 6.6, 8], hip: { pos: [0.155, -0.03, 0.41], rot: [-7, 9, 1.5] } },
+  win21: { sight: [13.0, 7.1, 8], hip: { pos: [0.155, -0.045, 0.37], rot: [-8, 9, 1.5] } },   // v06p-win21: the 38 u gun carried a little lower and 0.04 blocks nearer the body (left-arm stretch 1.10 -> 1.03, the muzzle no longer climbs toward the crosshair)
   sw27: { sight: [3.7, 5.36, 8] },
   thompson: { sight: [13.0, 6.95, 8] },   // v06p models-c: the real sight line (front and rear +0.95 over the bore)
   garand: { sight: [13.0, 6.55, 8], adsDist: 0.22 },   // v06p-hands-b: with the larger aperture (gen-v06g.js) the ring and post read like the M4A1's
@@ -58,7 +58,8 @@ const ARMS_POSES = {
 Object.assign(POSES.marlin39a, { adsDist: 0.38 });
 Object.assign(POSES.marlin336, { adsDist: 0.38 });
 Object.assign(POSES.model70, { adsDist: 0.5 });
-Object.assign(POSES.win21, { adsDist: 0.5 });
+// v06p-win21: sight y 6.6 -> 7.1: the sight line 0.7 u over the rib top, so the rib and its two tubes read as a wedge running to the bead (at 6.6 the lever and the breech filled the middle of the picture and the rib was a grazing line)
+Object.assign(POSES.win21, { adsDist: 0.4 });   // v06p-win21: back to the shotgun 0.4 (the eye nearer the stock: the right hand leaves the picture, left-arm stretch 1.06; 0.5 put the gun far off and both hands in the lower half)
 const vm = VM.load();
 for (const [id, p] of Object.entries(POSES)) Object.assign(vm.guns[id] = vm.guns[id] || {}, p);
 vm.arms.categories.hunting = Object.assign(vm.arms.categories.hunting || {}, ARMS_HUNTING);

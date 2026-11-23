@@ -176,7 +176,7 @@ Object.assign(SPECS, {
   // Win 21 (v06p-win21: 0.35 of the new long splinter forend, 4 in ahead of the frame = a natural field-gun hold; was 0.25 of the beavertail); shellR / shell2R: the right hand holds a
   // shell by its base from below and to the right (the left-hand shell anchor mirrored), so the forearm comes in low from the right
   // instead of arching over the open breech
-  win21: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.35, { part: 'barrels', at: [0.35, 0.3, 0.5], pose: 'forendL' }), shell: 'shell_load', trigger: 'trigger', selector: 'safety',
+  win21: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT, at: [0.62, 0.0, 0.5], zShift: 1.8 }), gripL: S.guardL(['forend'], 0.2, { part: 'barrels', at: [0.2, 0.3, 0.5], pose: 'forendL' }), shell: 'shell_load', trigger: 'trigger', selector: 'safety',
     shellR: { hand: 'R', elems: ['shell_load'], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, 0.45], x: [0.55, 0.1, -0.85], palm: 2.45, pose: 'pinch', part: 'shell' },
     shell2R: { hand: 'R', elems: ['shell_load2'], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, 0.45], x: [0.55, 0.1, -0.85], palm: 2.45, pose: 'pinch', part: 'shell2' } },
   // Model 70 shellR: palm down over the open action, fingers forward along it, thumb and fingers on the round (press it down and back)

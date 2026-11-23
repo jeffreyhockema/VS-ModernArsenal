@@ -8,12 +8,13 @@
 const fs = require('fs');
 const [outFile, shotsDir, filter] = process.argv.slice(2);
 if (!outFile || !shotsDir) { console.error('usage: v06p-hands-a-shots.js <out.json> <shotsDir> [gun,...]'); process.exit(2); }
-const MAG = { marlin39a: 19, marlin336: 6, model70: 5, win21: 2 };
+const MAG = { marlin39a: 19, marlin336: 6, model70: 5, win21: 2, r870: 6 };   // v06p-win21: r870 as the shotgun reference
 // [clip (role or name), seconds (the real duration), [t...]]
 const CLIPS = {
   marlin39a: [['lever-cycle-39a', 0.45, [0.15, 0.3, 0.45, 0.65, 0.85]], ['shellInsert', 0.4, [0.1, 0.3, 0.5, 0.7, 0.9]]],
   marlin336: [['lever-cycle-336', 0.6, [0.15, 0.3, 0.45, 0.65, 0.85]], ['shellInsert', 0.6, [0.1, 0.3, 0.5, 0.7, 0.9]]],
   model70: [['m70-bolt-cycle', 1.1, [0.2, 0.3, 0.45, 0.7, 0.85]], ['m70-bolt-open', 0.35, [0.3, 0.6, 1]], ['shellInsert', 0.75, [0.2, 0.4, 0.58, 0.85]], ['m70-bolt-close', 0.4, [0.2, 0.45, 0.8]]],
+  r870: [['shell-insert', 0.6, [0.2, 0.45, 0.6, 0.85]], ['pump-rack', 0.5, [0.3, 0.6]]],
   win21: [['break-open', 0.5, [0.15, 0.3, 0.7, 1]], ['shellInsert', 0.6, [0.2, 0.45, 0.6, 0.85]], ['break-insert-l', 0.6, [0.3, 0.6]], ['break-close', 0.4, [0.3, 0.6]]],
 };
 const LEAD = 5;

@@ -368,25 +368,32 @@ if (want('win21')) (() => {
     if (ops) g.dx(name, tex, [a[0], a[0] + L], yy, z, ops, { rot: ro, nograime: true }); else g.x(name, tex, [a[0], a[0] + L], yy, z, ro);
   };
   const P = (x, r) => [x, B + r];   // point from x and a y relative to the bore
-  // ---- stock (photo profile): comb line -1.885 (heel) -> -1.09 (x 8.3), toe line -6.35 (x 0.25) -> -3.34 (x 7.8)
+  // ---- stock (photo profile): comb line -1.885 (heel) -> -1.09 (x 8.3), toe line -6.35 (x 0.25) -> -3.34 (x 7.8). One line from the heel to the frame:
+  // the slabs overlap everywhere (comb slab along the top line, belly slab along the toe line, three narrow boxes for the heel end, core boxes in the grip,
+  // the wrist slabs climbing to the tang and the head slab under the tang plate); tools: no gap inside the silhouette from x 0.25 to 13.4
+  const TOE = x => -6.35 + 0.3986 * (x - 0.25), TANG = x => -0.60 + 0.2917 * (x - 11.0);
   g.b('butt_pad', 'rubber', [0, 0.25], [y(-6.35), y(-1.885)], 0.75);
-  sl('stock_comb', 'woodg', P(0.25, -1.885), P(8.3, -1.09), -1.5, 0.75, GR(4));
-  [[0.25, 0.8], [0.8, 1.4], [1.4, 2.0], [2.0, 2.6]].forEach(([a, b], i) => g.dx('stock_butt' + (i + 1), 'woodg', [a, b], [y(-6.35 + 0.3986 * ((a + b) / 2 - 0.25)), y(-3.0)], 0.75, GR(2 + i), { nograime: true }));   // stepped toe, follows the sloping toe line
-  sl('stock_belly', 'woodg', P(2.6, -6.35 + 0.3986 * 2.35), P(7.8, -3.34), 2.0, 0.75, GR(6));
-  sl('stock_dip', 'woodg', P(8.3, -1.09), P(9.0, -1.32), -1.2, 0.62, GR(5));                   // the wrist dips behind the comb nose
-  sl('stock_wrist_top', 'woodg', P(9.0, -1.32), P(12.0, -0.22), -1.25, 0.55, GR(7));           // and climbs to the tang
-  g.dx('stock_wrist', 'woodg', [9.6, 11.4], Y(-2.0, -1.3), 0.45, [], { nograime: true });     // anchor block of the right hand (inside the wood above)
-  g.dx('stock_head', 'woodg', [12.0, 13.4], Y(-1.55, -0.2), 0.75, GR(9), { nograime: true });  // head of the stock, up to the standing breech
+  sl('stock_comb', 'woodg', P(0.25, -1.885), P(8.3, -1.09), -2.3, 0.75, null, 0.05);
+  [[0.25, 0.55], [0.55, 0.85], [0.85, 1.15]].forEach(([p, q], i) => g.x('stock_butt' + (i + 1), 'woodg', [p, q], [y(TOE((p + q) / 2)), y(-2.0)], 0.75));   // heel end: the toe line in 0.1 u steps
+  sl('stock_belly', 'woodg', P(0.98, TOE(0.98)), P(7.8, -3.34), 1.95, 0.75);
+  sl('stock_dip', 'woodg', P(8.2, -1.06), P(9.0, -1.32), -1.3, 0.62, null, 0.05);                 // the wrist dips behind the comb nose
+  sl('stock_wrist_top', 'woodg', P(9.0, -1.32), P(11.6, -0.35), -1.0, 0.55, null, 0.05);          // and climbs to the tang
+  g.x('grip_core1', 'woodg', [7.9, 9.4], Y(-3.3, -1.4), 0.5);          // fills the grip between the cap, the belly slab and the wrist slabs
+  g.x('grip_core2', 'woodg', [9.3, 10.7], Y(-2.3, -1.4), 0.5);
+  g.x('grip_core3', 'woodg', [11.0, 11.7], Y(-1.9, -1.4), 0.5);
+  g.x('stock_wrist', 'woodg', [9.6, 11.4], Y(-2.0, -1.3), 0.45);          // anchor block of the right hand (inside the wood above)
+  sl('stock_head', 'woodg', P(11.5, TANG(11.5)), P(13.4, TANG(13.4)), -1.2, 0.75);          // head of the stock under the tang plate, up to the standing breech
+  g.x('stock_head_low', 'woodg', [11.6, 13.4], Y(-1.55, -0.9), 0.7);
   // pistol grip: the front edge climbs in three straight runs (steep, medium, shallow); the checkered band follows it on both sides
-  sl('grip_cap', 'woodg', P(8.0, -3.42), P(9.1, -3.8), 0.5, 0.5, GR(11), 0.1);                   // the grip cap, bottom sloping down to the front
+  sl('grip_cap', 'woodg', P(8.0, -3.42), P(9.1, -3.8), 0.5, 0.5, null, 0.1);                   // the grip cap, bottom sloping down to the front
   const GRIP = [[P(9.3, -3.62), P(9.6, -3.0), 1.5], [P(9.6, -3.0), P(10.3, -2.37), 1.5], [P(10.3, -2.37), P(11.45, -1.98), 1.2]];
   GRIP.forEach(([a, b, t], i) => {
-    sl('grip_front' + (i + 1), 'woodg', a, b, t, 0.5, GR(13 + i), 0.12);
+    sl('grip_front' + (i + 1), 'woodg', a, b, t, 0.5, null, 0.12);
     for (const zs of [1, -1]) sl('grip_check' + (i + 1) + (zs > 0 ? '_r' : '_l'), 'check', [a[0] + (b[0] - a[0]) * 0.03, a[1] + (b[1] - a[1]) * 0.03], [b[0] - (b[0] - a[0]) * 0.03, b[1] - (b[1] - a[1]) * 0.03], 0.75, zs > 0 ? [0.5, 0.54] : [-0.54, -0.5]);
   });
   // ---- top tang, safety, top lever (the lever lies on the tang; its spur is the thumb piece at the rear)
-  sl('top_tang', 'blued', P(11.0, -0.55), P(13.4, 0.14), 0.08, 0.28);
-  g.x('safety', 'steel', [11.5, 11.95], [y(-0.27), y(-0.15)], 0.1);
+  sl('top_tang', 'blued', P(11.0, -0.60), P(13.4, 0.10), 0.09, 0.28);
+  g.x('safety', 'steel', [11.5, 11.95], [y(-0.34), y(-0.2)], 0.1);
   // ---- frame: blued boxlock. Standing breech 13.4..13.6, side plates 13.4..17.6 outside the barrel pair, water table under the barrels
   g.dx('frame_breech', 'blued', [13.4, 13.6], Y(-1.5, 0.2), 0.8, [['r', 'sn', [13.4, 13.6], Y(-1.5, -1.4), C.seam]], { nograime: true });
   g.dx('frame_bar', 'blued', [13.6, 17.6], Y(-1.5, -0.5), 0.8, [['r', 'sn', [15.4, 17.6], Y(-1.15, -1.1), [20, 20, 28, 150]]], { nograime: true });
@@ -402,8 +409,8 @@ if (want('win21')) (() => {
     g.x('hinge_pin_' + s + '_c', 'steel', [hx - 0.12, hx + 0.12], [hy - 0.12, hy + 0.12], hz, ['z', 45, [hx, hy, 8]]);
   }
   g.part('top_lever', [13.1, y(0.0), 0], 'rotates about a VERTICAL axis (Y) at its front end: the spur swings ~70 deg to the right to unlock the barrels');
-  g.x('top_lever', 'blued', [12.3, 13.2], [y(-0.06), y(0.12)], 0.14);
-  g.x('top_lever_spur', 'blued', [11.85, 12.4], [y(-0.06), y(0.17)], [-0.1, 0.22]);
+  g.x('top_lever', 'blued', [12.3, 13.2], [y(-0.1), y(0.09)], 0.14);
+  g.x('top_lever_spur', 'blued', [11.85, 12.4], [y(-0.22), y(0.15)], [-0.1, 0.22]);
   g.end();
   // ---- trigger group: plate, ONE trigger, rounded oval guard (twelve wire segments)
   g.b('trigger_plate', 'blued', [11.6, 13.4], Y(-1.75, -1.5), 0.45);

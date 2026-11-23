@@ -75,9 +75,9 @@
 				"adsX": -1.207,
 				"adsY": -0.609,
 				"adsZ": 0.636,
-				"adsRotX": 2.06,
+				"adsRotX": 2.07,
 				"adsRotY": -3.39,
-				"adsRotZ": -2.38
+				"adsRotZ": -2.39
 			}
 		},
 		"rackable": true,
@@ -152,8 +152,8 @@
 		},
 		"rotation": {
 			"x": -138.57,
-			"y": -166.19,
-			"z": 33.19
+			"y": -166.18,
+			"z": 33.16
 		},
 		"origin": {
 			"x": 0.5,
