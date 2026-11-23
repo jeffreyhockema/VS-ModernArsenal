@@ -238,19 +238,23 @@
      "barrel_l_front_b",
      "barrel_l_chamber",
      "barrel_rib",
+     "barrel_rib_front",
      "barrel_rib_low",
+     "barrel_bead_mid",
      "barrel_bead",
      "barrel_lump",
      "forend",
      "forend_iron",
-     "forend_tip"
+     "forend_belly",
+     "forend_tip",
+     "forend_catch"
     ]
    },
    "shell_load": {
     "pivot": [
      14.8,
      6,
-     8.47
+     8.4
     ],
     "motion": "hidden in the right chamber; the loading clip slides it into the open breech",
     "elements": [
@@ -262,7 +266,7 @@
     "pivot": [
      14.8,
      6,
-     7.53
+     7.6
     ],
     "motion": "hidden in the left chamber; the loading clip slides it into the open breech",
     "elements": [
@@ -289,12 +293,12 @@
     8
    ],
    "eject": [
-    3.6,
+    3.9,
     4,
     8
    ],
    "optic": [
-    3.6,
+    3.9,
     5,
     8
    ],
@@ -304,12 +308,12 @@
     8
    ],
    "underbarrel": [
-    6,
+    6.5,
     3.75,
     8
    ],
    "magazine": [
-    3.6,
+    3.9,
     4,
     8
    ]
@@ -329,7 +333,7 @@
    },
    "cylinder": {
     "pivot": [
-     3.6,
+     3.9,
      4,
      8
     ],
@@ -342,7 +346,7 @@
    },
    "crane": {
     "pivot": [
-     4.45,
+     4.8,
      3.4,
      7.6
     ],
@@ -354,7 +358,7 @@
    },
    "ejector_rod": {
     "pivot": [
-     5.5,
+     5.9,
      4,
      8
     ],
@@ -365,8 +369,8 @@
    },
    "round_load": {
     "pivot": [
-     3.6,
-     4.43,
+     3.9,
+     4.5,
      8
     ],
     "motion": "hidden at rest in the top chamber; the loading clip drops it in from behind the swung-out cylinder",
