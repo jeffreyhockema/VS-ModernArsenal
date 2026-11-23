@@ -152,7 +152,7 @@ namespace ModernArsenal.Gore.Targets
                 Topple(dirLocalZ >= 0 ? 1 : -1);
                 p.Kind = TargetKind.SteelTopple;
             }
-            TargetUtil.SendFx(sapi, p);
+            TargetUtil.SendFx(sapi, p, Pos.dimension);
         }
 
         public void OnExplosionNear(GoreExplosionContext blast, float strength)
@@ -170,7 +170,7 @@ namespace ModernArsenal.Gore.Targets
                 double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.Y + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
                 p.DirX = (float)(dx / l); p.DirY = (float)(dy / l); p.DirZ = (float)(dz / l);
             }
-            TargetUtil.SendFx(sapi, p);
+            TargetUtil.SendFx(sapi, p, Pos.dimension);
         }
 
         private void Topple(int dir)

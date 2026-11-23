@@ -42,9 +42,55 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (weSet || capi.Settings.Bool[Key]) return;
                 capi.Settings.Bool[Key] = true;
                 weSet = true;
-                try { if (restorePath != null) File.WriteAllText(restorePath, "{\"hideFpHands\": false}"); } catch (Exception) { }
+                QueueFile(true);   // v06r-client CLI-5: off the render thread
             }
             else Restore();
+        }
+
+        /// <summary>
+        /// v06r-client CLI-5: the file work (write / delete of the crash-recovery file) runs on a worker, only the LATEST wanted state is applied.
+        /// The setting itself is changed in memory at once; the client's 2 s autosave persists it during play. The recovery file is deleted
+        /// a few seconds after a restore (never before an autosave could have persisted it). <see cref="Flush"/> (leave world / dispose) does
+        /// the synchronous settings save, because on quit the client saves its settings BEFORE mods are disposed.
+        /// </summary>
+        private readonly object fileLock = new object();
+        private bool fileWanted;
+        private bool needsFlush;
+        private const int DeleteDelayMs = 3000;
+
+        private void QueueFile(bool present)
+        {
+            if (restorePath == null) return;
+            lock (fileLock) fileWanted = present;
+            System.Threading.Tasks.Task.Run(() => ApplyFile(present ? 0 : DeleteDelayMs));
+        }
+
+        private void ApplyFile(int delayMs)
+        {
+            if (delayMs > 0) System.Threading.Thread.Sleep(delayMs);
+            lock (fileLock)
+            {
+                try
+                {
+                    if (fileWanted) File.WriteAllText(restorePath, "{\"hideFpHands\": false}");
+                    else if (File.Exists(restorePath)) File.Delete(restorePath);
+                }
+                catch (Exception) { }
+            }
+        }
+
+        /// <summary>Leave world / dispose: persist the restored setting synchronously (load-bearing, see above) and drop the recovery file.</summary>
+        public void Flush()
+        {
+            if (!needsFlush) return;
+            needsFlush = false;
+            bool saved = false;
+            try { saved = Vintagestory.Client.NoObf.ClientSettings.Inst?.Save(true) ?? false; } catch (Exception) { }
+            if (saved)
+            {
+                lock (fileLock) fileWanted = false;
+                TryDelete();
+            }
         }
 
         public void Restore()
@@ -52,17 +98,12 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (!weSet) return;
             weSet = false;
             // Only undo our own write: if the player switched the setting off themselves while holding the gun, leave it alone.
-            bool saved = false;
-            try
-            {
-                if (capi.Settings.Bool[Key]) capi.Settings.Bool[Key] = false;
-                // Found with the in-game harness: on quit, the client saves its settings BEFORE mods are disposed, so a restore at
-                // that point never reached clientsettings.json (hands stayed hidden forever). Save right away; if that fails, keep
-                // the crash-recovery file so the next start restores the setting.
-                saved = Vintagestory.Client.NoObf.ClientSettings.Inst?.Save(true) ?? false;
-            }
+            try { if (capi.Settings.Bool[Key]) capi.Settings.Bool[Key] = false; }
             catch (Exception) { }
-            if (saved) TryDelete();
+            // Found with the in-game harness: on quit, the client saves its settings BEFORE mods are disposed, so a restore at that point
+            // never reached clientsettings.json (hands stayed hidden forever): Flush() saves synchronously on leave / dispose.
+            needsFlush = true;
+            QueueFile(false);
         }
 
         private void TryDelete()

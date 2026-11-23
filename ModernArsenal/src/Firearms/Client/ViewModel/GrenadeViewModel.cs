@@ -66,6 +66,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             IClientPlayer plr = capi.World?.Player;
             EntityPlayer ent = plr?.Entity;
             ItemStack stack = plr?.InventoryManager?.ActiveHotbarSlot?.Itemstack;
+            if (ent == null) { if (Active || Set != null) Off(); return; }   // v06r-client CLI-11: player exists but has no entity yet (join / respawn frame)
             string cls = stack?.Collectible?.GetType().Name;
             bool grenade = cls == "MAItemGrenade";
             bool rusted = cls == "MAItemRustedGun";

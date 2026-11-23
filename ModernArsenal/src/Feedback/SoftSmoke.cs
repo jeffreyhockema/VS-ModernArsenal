@@ -87,7 +87,9 @@ namespace ModernArsenal.Feedback
                 p.AssetDomain = ArsenalIds.ModId;
                 capi.Shader.RegisterFileShaderProgram(ShaderName, p);
                 ok = p.Compile() && !p.LoadError;
+                IShaderProgram old = prog;
                 prog = p;
+                if (old != null && !ReferenceEquals(old, p)) old.Dispose();   // v06r-client CLI-13 (idempotent: the engine already disposed it on a shader reload)
             }
             catch (Exception e)
             {
@@ -321,6 +323,8 @@ namespace ModernArsenal.Feedback
             capi.Event.UnregisterRenderer(this, EnumRenderStage.AfterOIT);
             meshRef?.Dispose();
             meshRef = null;
+            try { prog?.Dispose(); } catch (Exception) { }   // v06r-client CLI-13: one GL program per world join otherwise
+            prog = null;
         }
     }
 }

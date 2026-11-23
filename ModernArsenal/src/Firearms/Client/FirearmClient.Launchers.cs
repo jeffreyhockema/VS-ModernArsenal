@@ -142,7 +142,7 @@ namespace ModernArsenal.Firearms.Client
             GunMounts m = Mounts.Get(props);
             Vec3f mp = m.Underbarrel != null ? new Vec3f(m.Underbarrel[0] + glProps.Muzzle.X, m.Underbarrel[1] + glProps.Muzzle.Y, m.Underbarrel[2] + glProps.Muzzle.Z) : m.Muzzle;
             Vec3d muzzle = GunPointWorld(m, eye, pitch, yaw, mp, fp);
-            Fx.MuzzleFlash(muzzle, fwd, false, false);
+            Fx.MuzzleFlash(muzzle, fwd, false, false, true);
             if (sb != null)
             {
                 var dirs = new Vec3d[raw.Length / 3];
@@ -177,7 +177,7 @@ namespace ModernArsenal.Firearms.Client
 
             bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
             GunMounts m = Mounts.Get(props);
-            Fx.MuzzleFlash(GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp), fwd, false, false);
+            Fx.MuzzleFlash(GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp), fwd, false, false, true);
             SoundUtil.PlayAt(capi.World, props.Sounds.Fire, eye.X, eye.Y, eye.Z, null, Server.FirearmServer.SoundRangeOf(props, stats, null), 1f);
             float adsRecoil = Ads.T > 0.5f ? 0.8f : 1f;
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
@@ -250,7 +250,7 @@ namespace ModernArsenal.Firearms.Client
             zeroShowUntil = capi.ElapsedMilliseconds + ZeroShowMs;
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Zero, Value = z, HotbarSlot = slotNum });
             var e = capi.World.Player.Entity;
-            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.35f);
+            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.35f);
             RefreshHud();
             return true;
         }

@@ -22,7 +22,7 @@ namespace ModernArsenal.Audio
             for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4.0; Dx[i] = (float)Math.Cos(a); Dz[i] = (float)Math.Sin(a); }
         }
 
-        /// <summary>Enclosure score 0..1 at the point (typically the head). <paramref name="nowMs"/> is a monotonic clock.</summary>
+        /// <summary>Enclosure score 0..1 at the point (typically the head; <paramref name="y"/> is the InternalY, dimension aware). <paramref name="nowMs"/> is a monotonic clock.</summary>
         public float Score(IBlockAccessor ba, double x, double y, double z, long nowMs)
         {
             if (ba == null) return 0f;
@@ -35,11 +35,20 @@ namespace ModernArsenal.Audio
             return s;
         }
 
+        /// <summary>v06r-client CLI-4: splits an InternalY (y + dimension * 32768, like <c>EntityPos.XYZ</c>) into the dimension and the local Y.</summary>
+        internal static double SplitInternalY(double internalY, out int dimension)
+        {
+            dimension = (int)Math.Floor(internalY / 32768.0);
+            return internalY - dimension * 32768.0;
+        }
+
         private float Compute(IBlockAccessor ba, double x, double y, double z)
         {
+            y = SplitInternalY(y, out int dim);
+            pos.dimension = dim;
             int bx = (int)Math.Floor(x), by = (int)Math.Floor(y), bz = (int)Math.Floor(z);
             // Open sky above (nothing blocks rain at or above this height): cannot be enclosed.
-            if (by >= ba.GetRainMapHeightAt(bx, bz)) return 0f;
+            if (dim == 0 && by >= ba.GetRainMapHeightAt(bx, bz)) return 0f;   // the rain map is per column of dimension 0 only
 
             float up = float.PositiveInfinity;
             for (float d = 0.5f; d <= EnclosureScore.MaxUp; d += 0.5f)

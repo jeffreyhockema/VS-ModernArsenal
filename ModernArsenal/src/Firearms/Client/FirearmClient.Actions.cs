@@ -180,7 +180,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d eye = e.Pos.XYZ.Add(e.LocalEyePos);
             bool fp = capi.World.Player.CameraMode == EnumCameraMode.FirstPerson;
             Vec3d at = GunPointWorld(m, eye, e.Pos.Pitch, e.Pos.Yaw, m.Eject, fp);
-            for (int i = 0; i < Math.Min(count, 8); i++) Fx.Casing(at, e.Pos.Yaw + (i - count / 2f) * 0.25, props);
+            for (int i = 0; i < Math.Min(count, 8); i++) Fx.Casing(at, e.Pos.Yaw + (i - count / 2f) * 0.25, props, true);
         }
 
         // ================================================================== en-bloc

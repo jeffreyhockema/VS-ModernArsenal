@@ -599,7 +599,7 @@ namespace ModernArsenal.Firearms.Server
             if (!st.ReloadSingle)
             {
                 EntityPlayer e = player.Entity;
-                PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+                PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.InternalY + 1.2, e.Pos.Z, player, 16f, 0.9f);
             }
         }
 
@@ -616,7 +616,7 @@ namespace ModernArsenal.Firearms.Server
             st.UnjamStack = slot.Itemstack;
             SendEvent(player, GunEvent.UnjamStart, UnjamMs / 1000f);
             EntityPlayer e = player.Entity;
-            PlayRemote(props.Sounds.Unjam, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.9f);
+            PlayRemote(props.Sounds.Unjam, e.Pos.X, e.Pos.InternalY + 1.2, e.Pos.Z, player, 16f, 0.9f);
         }
 
         // ================================================================== tick: reload/unjam completion, movement stats
@@ -704,7 +704,7 @@ namespace ModernArsenal.Firearms.Server
                     slot.MarkDirty();
                     SendEvent(player, GunEvent.ShellLoaded, ammo: loaded + got);
                     EntityPlayer e = player.Entity;
-                    PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.8f);
+                    PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.InternalY + 1.2, e.Pos.Z, player, 16f, 0.8f);
                 }
                 bool full = loaded + got >= stats.MagSize;
                 bool empty = !creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, rtype) <= 0;

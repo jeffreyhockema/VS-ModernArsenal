@@ -85,8 +85,14 @@ namespace ModernArsenal.Firearms.Client
             => (e.RightHandItemSlot?.Itemstack?.Collectible as MAItemFirearm)?.Props?.SprintAnimation ?? "";
 
         /// <summary>Wraps the third-person head controller of every player holding a gun (cheap when already wrapped).</summary>
+        private static long nextEnsureMs;
+
         public static void Ensure(ICoreClientAPI capi)
         {
+            // v06r-client CLI-7: AllOnlinePlayers builds an array per call; scan about 4 times a second, not every frame.
+            long now = capi.ElapsedMilliseconds;
+            if (now < nextEnsureMs && nextEnsureMs - now < 1000) return;
+            nextEnsureMs = now + 250;
             foreach (IPlayer p in capi.World.AllOnlinePlayers)
             {
                 if (p?.Entity is not EntityPlayer e || !HoldsGun(e)) continue;

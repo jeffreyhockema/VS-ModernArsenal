@@ -112,7 +112,7 @@ namespace ModernArsenal.Gore.Targets
                 p.Kind = gel ? TargetKind.GelHit : TargetKind.MelonHit;
                 p.Impulse = 0.3f;
             }
-            TargetUtil.SendFx(sapi, p);
+            TargetUtil.SendFx(sapi, p, Pos.dimension);
             if (burst) sapi.World.BlockAccessor.SetBlock(0, Pos);   // no drops: the target is destroyed (the packet carries the position, no BE needed)
             else MarkDirty();
         }

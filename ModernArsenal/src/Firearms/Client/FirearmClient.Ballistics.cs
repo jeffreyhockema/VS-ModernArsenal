@@ -60,7 +60,7 @@ namespace ModernArsenal.Firearms.Client
             zeroShowUntil = capi.ElapsedMilliseconds + ZeroShowMs;
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Zero, Value = z, HotbarSlot = slotNum });
             var e = capi.World.Player.Entity;
-            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.35f);
+            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.35f);
             RefreshHud();
             return true;
         }

@@ -1,0 +1,6 @@
+{
+  "tip-firearm-start": "Left click fires, right click aims. {0} reloads, {1} fire mode, {2} ammo type, {3} holsters or draws. Ammo is crafted or bought from traders. Press H for the Modern Arsenal pages.",
+  "tip-noammo-gun": "Out of ammo: this gun needs {0}. Craft it or buy it from traders (handbook: Modern Arsenal).",
+  "keyconflict-own": "Modern Arsenal: two of our keys share [{0}]: \"{1}\" and \"{2}\". Rebind one of them in Settings &gt; Controls.",
+  "keyconflict-holster": "Modern Arsenal: [{0}] is also bound to \"{1}\". Our \"{2}\" key also acts without a gun while you wear a sling or holster, so it takes the key then; rebind either one in Settings &gt; Controls if they interfere."
+}

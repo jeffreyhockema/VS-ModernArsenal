@@ -48,6 +48,7 @@ namespace ModernArsenal.Onboarding
         private long lastShownMs;
         private long settingsTipAtMs;
         private int emptyTicks;
+        private string noAmmoCaliber;
         private long rustedCheckMs;
         private readonly List<string> pending = new List<string>();
 
@@ -137,26 +138,19 @@ namespace ModernArsenal.Onboarding
 
             ItemStack held = player.InventoryManager?.ActiveHotbarSlot?.Itemstack;
             CollectibleObject col = held?.Collectible;
-            // Minimal text mode (default): a single short first-use hint when a gun is first held, nothing else (the handbook covers the rest).
+            // v06r-client UX: the important tips (first gun, jam, no ammo, bench, rusted gun, settings) show ONCE even in the default minimal
+            // HUD (they are one-time and paced MinGapMs apart); only the grenade tip still needs the full text HUD. See TipPolicy.
             bool full = Config.ArsenalClientConfig.Current.HudTextFull;
             if (col is MAItemFirearm)
             {
                 Queue(mine, "firearm");
-                if (full)
-                {
-                    if (settingsTipAtMs == 0 && !Seen(mine, "settings")) settingsTipAtMs = now + SettingsTipDelayMs;
-                    CheckGunProblems(player, held, mine);
-                }
+                if (settingsTipAtMs == 0 && !Seen(mine, "settings")) settingsTipAtMs = now + SettingsTipDelayMs;
+                CheckGunProblems(player, held, mine);
             }
             else
             {
                 emptyTicks = 0;
-                if (full && col is MAItemGrenade) Queue(mine, "grenade");
-            }
-            if (!full)
-            {
-                if (pending.Count > 0 && now - lastShownMs >= MinGapMs) Show(mine, pending[0], now);
-                return;
+                if (full && col is MAItemGrenade) Queue(mine, "grenade");   // TipPolicy.MinimalHud("grenade") == false
             }
 
             if (settingsTipAtMs != 0 && now >= settingsTipAtMs) Queue(mine, "settings");
@@ -180,7 +174,7 @@ namespace ModernArsenal.Onboarding
             FirearmProps fp = FirearmProps.FromStack(gun);
             if (fp.Valid && gun.Attributes.GetInt(ArsenalAttr.Ammo, 0) <= 0 && AmmoUtil.CountAmmo(player.Entity, fp.Caliber) <= 0)
             {
-                if (++emptyTicks >= 8) Queue(mine, "noammo");   // about 2 s, so a reload in progress does not trigger it
+                if (++emptyTicks >= 8) { noAmmoCaliber = fp.Caliber; Queue(mine, "noammo"); }   // about 2 s, so a reload in progress does not trigger it
             }
             else emptyTicks = 0;
         }
@@ -230,17 +224,25 @@ namespace ModernArsenal.Onboarding
             {
                 case "firearm":
                     if (!Config.ArsenalClientConfig.Current.HudTextFull)
-                        return Lang.Get("modernarsenal:tip-firearm-short", Key(Firearms.Client.FirearmClient.HotkeyReload), Key(Firearms.Client.FirearmClient.HotkeyFireMode), Key(Firearms.Client.FirearmClient.HotkeyAmmoType));
+                        return Lang.Get("modernarsenal:" + TipPolicy.TextKey(id, false), Key(Firearms.Client.FirearmClient.HotkeyReload), Key(Firearms.Client.FirearmClient.HotkeyFireMode), Key(Firearms.Client.FirearmClient.HotkeyAmmoType), Key(Holster.HolsterClient.Hotkey));
                     return Lang.Get("modernarsenal:tip-firearm", Key(Firearms.Client.FirearmClient.HotkeyReload), Key(Firearms.Client.FirearmClient.HotkeyFireMode),
                         Key(Firearms.Client.FirearmClient.HotkeyAmmoType), Key(Firearms.Client.FirearmClient.HotkeyInspect));
                 case "grenade": return Lang.Get("modernarsenal:tip-grenade");
                 case "jam": return Lang.Get("modernarsenal:tip-jam", Key(Firearms.Client.FirearmClient.HotkeyReload));
-                case "noammo": return Lang.Get("modernarsenal:tip-noammo");
+                case "noammo": return NoAmmoText();
                 case "bench": return Lang.Get("modernarsenal:tip-bench");
                 case "rusted": return Lang.Get("modernarsenal:tip-rusted");
                 case "settings": return Lang.Get("modernarsenal:tip-settings");
             }
             return null;
+        }
+
+        /// <summary>v06r-client UX: names the caliber the held gun needs and where it comes from (falls back to the generic text).</summary>
+        private string NoAmmoText()
+        {
+            string cal = noAmmoCaliber;
+            string name = string.IsNullOrEmpty(cal) ? null : Lang.GetIfExists("modernarsenal:caliber-" + cal);
+            return name == null ? Lang.Get("modernarsenal:tip-noammo") : Lang.Get("modernarsenal:tip-noammo-gun", name);
         }
 
         // ---------------------------------------------------------------- commands

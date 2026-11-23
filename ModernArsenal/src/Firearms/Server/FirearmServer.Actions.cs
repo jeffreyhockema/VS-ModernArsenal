@@ -146,7 +146,7 @@ namespace ModernArsenal.Firearms.Server
                 slot.MarkDirty();
                 SendEvent(player, GunEvent.ShellLoaded, ammo: loaded + got);
                 EntityPlayer e = player.Entity;
-                PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.8f);
+                PlayRemote(props.Sounds.Reload, e.Pos.X, e.Pos.InternalY + 1.2, e.Pos.Z, player, 16f, 0.8f);
             }
             bool full = loaded + got >= stats.MagSize;
             bool empty = !creative && AmmoUtil.CountAmmo(player.Entity, props.Caliber, rtype) <= 0;
@@ -198,7 +198,7 @@ namespace ModernArsenal.Firearms.Server
         {
             EntityPlayer e = player?.Entity;
             if (e == null || string.IsNullOrEmpty(name)) return;
-            PlayRemote(ArsenalIds.ModId + ":sounds/weapon/" + name, e.Pos.X, e.Pos.Y + 1.2, e.Pos.Z, player, 16f, 0.85f);
+            PlayRemote(ArsenalIds.ModId + ":sounds/weapon/" + name, e.Pos.X, e.Pos.InternalY + 1.2, e.Pos.Z, player, 16f, 0.85f);
         }
 
         // ================================================================== en-bloc

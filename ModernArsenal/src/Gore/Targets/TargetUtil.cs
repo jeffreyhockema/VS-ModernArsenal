@@ -22,7 +22,7 @@ namespace ModernArsenal.Gore.Targets
     /// <summary>Shared helpers of the W4 targets (packet sending, impulse scale, block-space maths, sounds).</summary>
     internal static class TargetUtil
     {
-        public const double FxRange = 96.0;
+        // v06r-client GORE-8: the FX range is GoreSettings.Server.FxBroadcastRange (was a separate 96 here and 128 in DecalNet)
 
         /// <summary>
         /// False when a land claim at <paramref name="pos"/> denies <paramref name="cause"/> (build or break), or when the cause is unknown
@@ -70,16 +70,19 @@ namespace ModernArsenal.Gore.Targets
 
         public static bool IsHeavy(CaliberClass c) => c == CaliberClass.FullPower || c == CaliberClass.AntiMateriel || c == CaliberClass.Slug || c == CaliberClass.Explosive;
 
-        public static void SendFx(ICoreServerAPI sapi, TargetFxPacket p)
+        /// <summary>v06r-client GORE-8: <paramref name="dim"/> is the block's dimension; the range test is dimension aware (InternalY) and uses the shared FxBroadcastRange.</summary>
+        public static void SendFx(ICoreServerAPI sapi, TargetFxPacket p, int dim)
         {
             IServerNetworkChannel ch = sapi?.Network.GetChannel(GoreIds.Channel);
             if (ch == null) return;
-            double cx = p.X + 0.5, cy = p.Y + 0.5, cz = p.Z + 0.5;
+            p.Dim = dim;
+            double range = GoreSettings.Server.FxBroadcastRange;
+            double cx = p.X + 0.5, cy = p.Y + dim * 32768.0 + 0.5, cz = p.Z + 0.5;
             foreach (IPlayer pl in sapi.World.AllOnlinePlayers)
             {
                 if (!(pl is IServerPlayer sp) || sp.ConnectionState != EnumClientState.Playing || sp.Entity == null) continue;
-                double dx = sp.Entity.Pos.X - cx, dy = sp.Entity.Pos.Y - cy, dz = sp.Entity.Pos.Z - cz;
-                if (dx * dx + dy * dy + dz * dz > FxRange * FxRange) continue;
+                double dx = sp.Entity.Pos.X - cx, dy = sp.Entity.Pos.InternalY - cy, dz = sp.Entity.Pos.Z - cz;
+                if (dx * dx + dy * dy + dz * dz > range * range) continue;
                 ch.SendPacket(p, sp);
             }
         }
