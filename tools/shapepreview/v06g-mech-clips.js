@@ -284,13 +284,13 @@ const NOMAG = { reloadEmpty: null, reloadTactical: null };
 const GUNS = {
   marlin39a: {
     parts: { lever: ['lever*'], action: ['bolt'], shell: ['round_load*'] },
-    pivots: { lever: [14.05, 4, 8] },
+    pivots: { lever: [13.2, 4, 8] },
     clips: Object.assign({ cycle: 'lever-cycle-39a', pumpRack: 'lever-cycle-39a', shellInsert: 'tube-insert-front' }, NOMAG),
     shellPose: { pos: [0.06, -0.02, 0], rot: [20, 32, 4] },   // turned across the body: the front of the tube comes to the left of the view
   },
   marlin336: {
     parts: { lever: ['lever*'], action: ['bolt', 'bolt_b'], shell: ['round_load*'] },
-    pivots: { lever: [14.4, 3.75, 8] },
+    pivots: { lever: [13.35, 3.75, 8] },
     clips: Object.assign({ cycle: 'lever-cycle-336', pumpRack: 'lever-cycle-336', shellInsert: 'tube-insert-gate' }, NOMAG),
     shellPose: { pos: [0.06, 0.03, -0.04], rot: [-45, 20, 5] },     // rolled left: the loading gate on the right side faces up
   },

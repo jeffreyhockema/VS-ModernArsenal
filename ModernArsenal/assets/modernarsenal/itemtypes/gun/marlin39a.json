@@ -74,9 +74,9 @@
 			"sprintAnimation": "ma-sprint-hunt",
 			"reloadAnimation": "ma-reload-hunt",
 			"viewModel": {
-				"adsX": -1.317,
-				"adsY": -0.602,
-				"adsZ": 0.619,
+				"adsX": -1.335,
+				"adsY": -0.641,
+				"adsZ": 0.606,
 				"adsRotX": 1.97,
 				"adsRotY": -3.44,
 				"adsRotZ": -2.35
@@ -140,11 +140,11 @@
 			"z": 32
 		},
 		"origin": {
-			"x": 1.011,
-			"y": 0.174,
+			"x": 1.013,
+			"y": 0.18,
 			"z": 0.5
 		},
-		"scale": 1.087
+		"scale": 1.085
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -176,9 +176,9 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 1.011,
-			"y": 0.174,
-			"z": 0.551
+			"x": 1.013,
+			"y": 0.18,
+			"z": 0.554
 		},
 		"scale": 2.5
 	},
@@ -189,14 +189,17 @@
 		"wood": {
 			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
+		"woodl": {
+			"base": "modernarsenal:item/gun/mat/wood-light"
+		},
 		"blued": {
 			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},
-		"brass": {
-			"base": "modernarsenal:item/gun/mat/brass"
-		},
 		"steel": {
 			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
 		},
 		"lead": {
 			"base": "modernarsenal:item/gun/mat/lead"

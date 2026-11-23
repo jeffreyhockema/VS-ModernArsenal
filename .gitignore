@@ -18,3 +18,4 @@ node_modules/
 
 # decompiled Vintage Story sources used as API reference: local only, never published (game code is not ours to share)
 docs/reference/
+tools/proportion/out/
