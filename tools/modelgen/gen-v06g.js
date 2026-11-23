@@ -207,8 +207,9 @@ if (want('marlin39a')) (() => {
   g.d('receiver_r_front', 'blued', [13.75, 15.0], Y(-1.15, 0.4), [0.25, 0.5], [['r', 'south', [14.2, 14.5], Y(-0.85, -0.55), C.lt]]);   // takedown screw
   g.b('receiver_r_low', 'blued', [11.25, 13.75], Y(-1.15, -0.5), [0.25, 0.5]);
   g.b('receiver_r_top', 'blued', [11.25, 13.75], Y(0.25, 0.4), [0.25, 0.5]);
-  g.b('hammer', 'blued', [9.6, 10.1], Y(-0.25, 0.5), 0.12);
-  g.b('hammer_spur', 'blued', [9.25, 9.85], Y(0.4, 0.7), 0.15);
+  // v06g-poses: hammer 0.25 lower, the spur top (5.5) now sits under the sight line (5.66) instead of filling the centre of the ADS view
+  g.b('hammer', 'blued', [9.6, 10.1], Y(-0.25, 0.25), 0.12);
+  g.b('hammer_spur', 'blued', [9.25, 9.85], Y(0.25, 0.5), 0.15);
   g.b('trigger', 'brass', [11.15, 11.4], Y(-1.9, -1.15), 0.12);   // Golden 39A: gold-plated trigger
   g.part('bolt', [12.1, B, 0], 'slides straight back 1.6 u (rear end comes out of the receiver over the tang) when the lever opens');
   g.dx('bolt', 'steel', [10.5, 13.73], Y(-0.48, 0.23), [-0.2, 0.45], [['r', 'south', [10.5, 13.73], Y(-0.15, -0.05), C.seam], ['r', 'south', [13.3, 13.73], Y(0.0, 0.2), C.dk]], { nograime: true });
@@ -253,8 +254,9 @@ if (want('marlin336')) (() => {
   g.b('receiver_r_top', 'blued', [11.4, 14.4], Y(0.25, 0.5), [0.25, 0.5]);
   // loading gate: spring cover on the right, lower front of the receiver (rounds are pushed in nose first through it)
   g.dx('loading_gate', 'blued', [13.0, 14.9], [y(-1.12), y(-0.62)], [0.5, 0.56], [['r', 'south', [13.0, 14.9], [y(-1.12), y(-1.02)], C.seam], ['r', 'south', [13.2, 13.5], [y(-0.97), y(-0.77)], C.dk]], { nograime: true });
-  g.x('hammer', 'blued', [8.95, 9.45], [y(-0.3), y(0.62)], 0.13);
-  g.x('hammer_spur', 'blued', [8.55, 9.2], [y(0.52), y(0.82)], 0.16);
+  // v06g-poses: hammer 0.25 lower (spur top 5.57, under the 5.70 sight line; it filled the centre of the ADS view)
+  g.x('hammer', 'blued', [8.95, 9.45], [y(-0.3), y(0.37)], 0.13);
+  g.x('hammer_spur', 'blued', [8.55, 9.2], [y(0.27), y(0.57)], 0.16);
   g.b('trigger', 'steel', [11.3, 11.55], Y(-2.1, -1.4), 0.12);
   g.part('bolt', [12.9, B, 0], 'slides straight back 2.9 u (the .30-30 is 2.07 u long), the rear comes out over the tang');
   g.ro('bolt', 'steel', [10.0, 14.38], y(-0.12), 0.34);            // round bolt, visible in the port
@@ -291,13 +293,15 @@ if (want('win21')) (() => {
   g.b('grip_cap', 'case', [8.0, 9.5], Y(-3.5, -3.25), 0.5, ['z', -10, [8.75, y(-2.0), 8]]);
   g.b('top_tang', 'case', [8.75, 10.4], Y(-0.5, -0.25), 0.25);
   // frame: standing breech at x 13.6, water table (bar) forward under the barrels to the hinge pin
-  g.d('frame', 'case', [10.4, 13.6], Y(-1.5, 0.5), 0.75, [['r', 'sn', [10.4, 13.6], Y(-1.5, -1.4), C.seam], ['r', 'sn', [13.2, 13.6], Y(-0.5, 0.5), [0, 0, 0, 60]]]);
+  // v06g-poses: top strap, safety and top lever 0.25 lower, under the rib line (the eye looks along the rib to the bead at y 0.6; the lever
+  // stood 0.12 above it and hid the bead at ADS)
+  g.d('frame', 'case', [10.4, 13.6], Y(-1.5, 0.25), 0.75, [['r', 'sn', [10.4, 13.6], Y(-1.5, -1.4), C.seam], ['r', 'sn', [13.2, 13.6], Y(-0.5, 0.25), [0, 0, 0, 60]]]);
   g.d('frame_bar', 'case', [13.6, 15.6], Y(-1.5, -0.5), 0.75, [['r', 'sn', [15.1, 15.4], Y(-1.0, -0.7), C.lt]]);   // hinge pin head
   for (const [s, zs] of [['r', 1], ['l', -1]]) g.ro('frame_fence_' + s, 'case', [12.95, 13.6], B, 0.55, zs * 0.47);   // rounded shoulders behind the breech
-  g.b('safety', 'steel', [10.6, 11.1], Y(0.5, 0.75), 0.12);
+  g.b('safety', 'steel', [10.6, 11.1], Y(0.25, 0.5), 0.12);
   g.part('top_lever', [12.9, y(0.6), 0], 'rotates about a VERTICAL axis (Y) at its front end: the spur swings ~70 deg to the right to unlock the barrels');
-  g.x('top_lever', 'blued', [12.3, 13.4], [y(0.5), y(0.72)], 0.3);
-  g.x('top_lever_spur', 'blued', [11.1, 12.4], [y(0.5), y(0.7)], [-0.12, 0.3]);
+  g.x('top_lever', 'blued', [12.3, 13.4], [y(0.25), y(0.47)], 0.3);
+  g.x('top_lever_spur', 'blued', [11.1, 12.4], [y(0.25), y(0.45)], [-0.12, 0.3]);
   g.end();
   g.b('trigger_plate', 'case', [10.4, 13.0], Y(-1.75, -1.5), 0.4);
   g.x('trigger_front', 'steel', [11.8, 12.05], [y(-2.25), y(-1.5)], 0.11);

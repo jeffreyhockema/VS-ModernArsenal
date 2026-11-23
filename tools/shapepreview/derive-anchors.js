@@ -113,14 +113,17 @@ const SPECS = {
 // v06g-gunpack: the 1915+ gun pack (element names from tools/modelgen/v06g-parts.json; WR = the r870 wrist options)
 const WR = { at: [0.62, 0.45, 0.5], x: [0.82, -0.57, 0], y: [0, 0, 1], zShift: 0.9 };
 Object.assign(SPECS, {
-  marlin39a: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.45), shell: 'round_load', trigger: 'trigger' },
-  marlin336: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.45), shell: 'round_load', trigger: 'trigger' },
-  win21: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.4, { part: 'barrels' }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety' },
+  // v06g-poses: on these slim forends the default hold height (at y 0.42) put the left thumb and fingertips into the sight line at ADS
+  // (the eye looks along the barrel just over the forend): the hand holds lower (y 0.1-0.3) and, on the Marlins, mid-forend
+  marlin39a: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.55, { at: [0.55, 0.1, 0.5] }), shell: 'round_load', trigger: 'trigger' },
+  marlin336: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.55, { at: [0.55, 0.3, 0.5] }), shell: 'round_load', trigger: 'trigger' },
+  win21: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.4, { part: 'barrels', at: [0.4, 0.3, 0.5] }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety' },
   sw27: { support: 'grip_frame', trigger: 'trigger', selector: 'thumb_latch' },
-  model70: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['forend'], 0.35), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety' },
+  model70: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['forend'], 0.35, { at: [0.35, 0.3, 0.5] }), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety' },
   thompson: { gripR: S.gripR('pistol_grip'), gripL: S.vgripL(['grip_front']), magwell: ['magwell'], mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], 1, { at: [0.5, 0.9, 0.5], y: [0, 1, 0], x: [0.3, 0, -0.95] }), trigger: 'trigger', selector: 'selector_L' },
-  garand: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.5), chargeR: 'op_rod_handle', trigger: 'trigger', selector: 'safety' },
-  bar: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.45), mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger', selector: 'selector_L' },
+  // v06g-poses: Garand / BAR support hand further back on the forend (0.5 / 0.45 stretched the left arm to 1.2-1.3)
+  garand: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.35), chargeR: 'op_rod_handle', trigger: 'trigger', selector: 'safety' },
+  bar: { gripR: S.gripR('stock_wrist', WR), gripL: S.guardL(['forend'], 0.3), mag: S.magL(['mag']), charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger', selector: 'selector_L' },
 });
 void C;
 

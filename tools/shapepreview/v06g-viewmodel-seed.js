@@ -5,23 +5,43 @@
 'use strict';
 const VM = require('./autoshot/vmjson.js');
 const SEED = {
-  marlin39a: { parts: { lever: ['lever*'], action: ['bolt'], round: ['round_load*'] }, pivots: { lever: [14.05, 4.0, 8] }, sight: [21.5, 5.68, 8] },
-  marlin336: { parts: { lever: ['lever*'], action: ['bolt', 'bolt_b'], round: ['round_load*'] }, pivots: { lever: [14.4, 3.75, 8] }, sight: [20.0, 5.68, 8] },
+  marlin39a: { parts: { lever: ['lever*'], action: ['bolt'], round: ['round_load*'] }, pivots: { lever: [14.05, 4.0, 8] }, sight: [12.5, 5.66, 8] },
+  marlin336: { parts: { lever: ['lever*'], action: ['bolt', 'bolt_b'], round: ['round_load*'] }, pivots: { lever: [14.4, 3.75, 8] }, sight: [12.5, 5.7, 8] },
   win21: { parts: { barrels: ['barrel*', 'forend*'], topLever: ['top_lever*'], shell: ['shell_load', 'shell_load_head'], shell2: ['shell_load2', 'shell_load2_head'] },
-    parents: { shell: 'barrels', shell2: 'barrels' }, pivots: { barrels: [15.35, 5.15, 8], topLever: [12.9, 6.6, 8] }, sight: [13.0, 6.75, 8] },
+    parents: { shell: 'barrels', shell2: 'barrels' }, pivots: { barrels: [15.35, 5.15, 8], topLever: [12.9, 6.6, 8] }, sight: [13.0, 6.6, 8] },
   sw27: { parts: { crane: ['crane*'], cylinder: ['cylinder*'], ejector: ['ejector_rod'], hammer: ['hammer*'], round: ['round_load*'] },
-    parents: { cylinder: 'crane', ejector: 'cylinder' }, pivots: { crane: [4.45, 3.4, 7.6], cylinder: [3.6, 4.0, 8], hammer: [2.2, 3.95, 8] }, sight: [2.84, 5.3, 8] },
+    parents: { cylinder: 'crane', ejector: 'cylinder' }, pivots: { crane: [4.45, 3.4, 7.6], cylinder: [3.6, 4.0, 8], hammer: [2.2, 3.95, 8] }, sight: [3.7, 5.36, 8] },
   // the Model 70 reuses the m40a3 bolt clips and sounds (part keys action / boltHandle); the handle droop sign is unchecked (2b)
   model70: { parts: { action: ['bolt_body*', 'bolt_shroud', 'bolt_safety'], boltHandle: ['bolt_stem', 'bolt_knob'], round: ['round_load*'] },
-    parents: { boltHandle: 'action' }, pivots: { boltHandle: [11.0, 4.75, 8] }, sight: [22.0, 5.53, 8],
+    parents: { boltHandle: 'action' }, pivots: { boltHandle: [11.0, 4.75, 8] }, sight: [14.5, 5.5, 8],
     clips: { reloadEmpty: 'bolt-reload', reloadTactical: 'bolt-reload', cycle: 'bolt-cycle', unjam: 'bolt-unjam' },
     sounds: { magout: 'magout-sniper', magin: 'round-insert', charge: 'charge-rifle', open: 'bolt-open', close: 'bolt-close' } },
-  thompson: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [9.85, 7.45, 8], sounds: { magout: 'thompson-magout', magin: 'thompson-magin' } },
-  garand: { parts: { action: ['bolt', 'bolt_roller', 'op_rod*'], clip: ['clip_l', 'clip_r', 'clip_base'], clipRounds: ['clip_round*'] }, parents: { clipRounds: 'clip' }, sight: [10.52, 6.57, 8],
+  thompson: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.0, 7.45, 8], sounds: { magout: 'thompson-magout', magin: 'thompson-magin' } },
+  garand: { parts: { action: ['bolt', 'bolt_roller', 'op_rod*'], clip: ['clip_l', 'clip_r', 'clip_base'], clipRounds: ['clip_round*'] }, parents: { clipRounds: 'clip' }, sight: [13.0, 6.55, 8],
     sounds: { magin: 'enbloc-insert', magout: 'enbloc-ping' } },
-  bar: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [10.95, 7.2, 8], clips: { reloadEmpty: 'mag-empty-ar' } },
+  bar: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.5, 6.95, 8], clips: { reloadEmpty: 'mag-empty-ar' } },
 };
+// v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
+// sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore
+// parallel, so any x on the line gives the same sight picture. x is chosen so the grip sits 3-4 u behind it like on the older guns (the
+// rear sights of the Marlins / Model 70 are 9 u forward on the barrel, which put the receiver and the hands in the camera), and at the
+// optic mount x where the gun takes an optic, so iron and optic ADS hold the gun at the same place. adsDist 0.3 (hunting rifles, like the
+// sniper class): the eye sits over the comb instead of over the receiver. Win 21 hip: muzzle 1.5 deg lower than the shotgun default.
+const POSES = {
+  marlin39a: { sight: [12.5, 5.66, 8], adsDist: 0.3 },
+  marlin336: { sight: [12.5, 5.7, 8], adsDist: 0.3 },
+  model70: { sight: [14.5, 5.5, 8], adsDist: 0.3 },
+  win21: { sight: [13.0, 6.6, 8], hip: { pos: [0.155, -0.03, 0.41], rot: [-7, 9, 1.5] } },
+  sw27: { sight: [3.7, 5.36, 8] },
+  thompson: { sight: [13.0, 7.45, 8] },
+  garand: { sight: [13.0, 6.55, 8] },
+  bar: { sight: [13.5, 6.95, 8] },
+};
+// arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
+const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };
 const vm = VM.load();
+for (const [id, p] of Object.entries(POSES)) Object.assign(vm.guns[id] = vm.guns[id] || {}, p);
+vm.arms.categories.hunting = Object.assign(vm.arms.categories.hunting || {}, ARMS_HUNTING);
 for (const [id, seed] of Object.entries(SEED)) {
   const g = (vm.guns[id] = vm.guns[id] || {});
   for (const [k, v] of Object.entries(seed)) if (g[k] === undefined) g[k] = v;
