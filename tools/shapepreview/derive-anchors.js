@@ -244,4 +244,4 @@ if (require.main === module) {
   }
   if (write) { VM.save(vm); console.log('wrote anchors into', path.relative(ROOT, VM.FILE)); }
 }
-module.exports = { derive, SPECS, PISTOL };
+module.exports = { derive, SPECS, PISTOL, S };

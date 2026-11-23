@@ -141,6 +141,27 @@ function cart(g, name, x0, caseL, tipL, yc, zc, r, tip = 'copper', body = 'brass
   g.x(name, body, [x0, x0 + caseL], [yc - r, yc + r], [zc - r, zc + r]);
   g.x(name + '_tip', tip, [x0 + caseL, x0 + caseL + tipL], [yc - r * 0.75, yc + r * 0.75], [zc - r * 0.75, zc + r * 0.75]);
 }
+// v06g-poses: real sight openings. The first-person ADS puts the sight line on the view axis with the bore parallel to it, so the eye
+// looks THROUGH the rear notch / aperture and the front hood: a solid blade with a painted notch hid the front sight completely.
+/** open rear notch: blade [y0, yn] full width (half width hz), two ears [yn, y1] with a gap of half width nz */
+function notchSight(g, name, tex, x, y0, yn, y1, hz, nz) {
+  g.x(name, tex, x, [y0, yn], hz);
+  g.x(name + '_ear_l', tex, x, [yn, y1], [-hz, -nz]);
+  g.x(name + '_ear_r', tex, x, [yn, y1], [nz, hz]);
+}
+/** aperture (peep) in a plate [y0, y1] x [-hz, hz]: a square hole centred at yc with half size hr (four frame pieces) */
+function peepSight(g, name, tex, x, y0, y1, hz, yc, hr) {
+  g.x(name, tex, x, [y0, yc - hr], hz);
+  g.x(name + '_top', tex, x, [yc + hr, y1], hz);
+  g.x(name + '_l', tex, x, [yc - hr, yc + hr], [-hz, -hr]);
+  g.x(name + '_r', tex, x, [yc - hr, yc + hr], [hr, hz]);
+}
+/** front-sight hood open front and back: top plate [yt, y1] and two side walls [y0, yt] (wall thickness t, outer half width hz) */
+function hoodSight(g, name, tex, x, y0, yt, y1, hz, t) {
+  g.x(name, tex, x, [yt, y1], hz);
+  g.x(name + '_l', tex, x, [y0, yt], [-hz, -hz + t]);
+  g.x(name + '_r', tex, x, [y0, yt], [hz - t, hz]);
+}
 /** Marlin lever loop (lever + trigger guard in one piece), z +-0.2. q: pin x/y(rel), loop front/rear x, loop bottom y(rel), tail start x, bar y(rel) */
 function marlinLever(g, { y }, q) {
   g.part('lever', [q.px, y(q.py), 0], 'rotates about the lever pin (Z axis): the loop swings DOWN and forward ~50 deg, then back');
@@ -201,17 +222,16 @@ if (want('marlin39a')) (() => {
   g.d('forend', 'wood', [15.0, 22.25], Y(-1.15, 0.0), 0.5, [...GR(21), ['r', 'sn', [15.0, 22.25], Y(-1.15, -1.05), C.seam]]);
   g.b('forend_cap', 'steel', [22.25, 22.5], Y(-1.15, 0.0), 0.5);
   g.x('barrel_band', 'blued', [30.1, 30.5], [y(-0.9), y(0.36)], 0.36);
-  g.b('rear_sight', 'blued', [21.25, 21.75], Y(0.25, 0.75), 0.25);
-  g.x('rear_sight_notch', 'black', [21.3, 21.7], [y(0.58), y(0.76)], 0.07);
+  notchSight(g, 'rear_sight', 'blued', [21.25, 21.75], y(0.25), y(0.58), y(0.75), 0.25, 0.08);   // v06g-poses: open notch (was a painted one)
   g.x('front_sight_ramp', 'blued', [31.3, 32.2], [y(0.25), y(0.45)], 0.14);
-  g.x('front_sight_hood', 'blued', [31.55, 32.15], [y(0.4), y(0.82)], 0.22);
+  hoodSight(g, 'front_sight_hood', 'blued', [31.55, 32.15], y(0.4), y(0.76), y(0.82), 0.22, 0.06);   // v06g-poses: open hood
   g.x('front_sight_bead', 'brass', [31.8, 31.95], [y(0.45), y(0.66)], 0.05);
   // hidden helper: one .22 LR (25 mm = 0.8 u) inside the front of the tube, for the loading animation
   g.part('round_load', [31.6, y(-0.6), 0], 'hidden at rest inside the tube front; the loading clip shows it at the loading port and drops it in');
   cart(g, 'round_load', 31.1, 0.5, 0.3, y(-0.6), 0, 0.1, 'lead');
   g.end();
   g.save({ muzzle: [32.5, B, 8], eject: [12.5, y(-0.1), 8.6], optic: [12.5, y(0.4), 8], muzzleAttach: [32.5, B, 8], underbarrel: [19, y(-1.15), 8], magazine: [31.6, y(-0.6), 8] },
-    { sight: [21.5, y(0.68), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'tube magazine: "magazine" mount point = loading port at the tube front' });
+    { sight: [12.5, y(0.66), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'tube magazine: "magazine" mount point = loading port at the tube front' });
 })();
 
 // =====================================================================================================================================
@@ -247,16 +267,15 @@ if (want('marlin336')) (() => {
   g.b('forend_cap', 'steel', [23.0, 23.25], Y(-1.4, 0.0), 0.5);
   g.x('barrel_band', 'blued', [29.9, 30.3], [y(-0.95), y(0.38)], 0.38);
   g.x('swivel_front', 'steel', [29.95, 30.25], [y(-1.25), y(-0.95)], 0.1);
-  g.b('rear_sight', 'blued', [19.75, 20.25], Y(0.25, 0.75), 0.25);
-  g.x('rear_sight_notch', 'black', [19.8, 20.2], [y(0.58), y(0.76)], 0.07);
+  notchSight(g, 'rear_sight', 'blued', [19.75, 20.25], y(0.25), y(0.58), y(0.75), 0.25, 0.08);   // v06g-poses: open notch
   g.x('front_sight_ramp', 'blued', [30.1, 31.1], [y(0.28), y(0.48)], 0.15);
-  g.x('front_sight_hood', 'blued', [30.4, 31.05], [y(0.43), y(0.88)], 0.23);
+  hoodSight(g, 'front_sight_hood', 'blued', [30.4, 31.05], y(0.43), y(0.8), y(0.88), 0.23, 0.06);   // v06g-poses: open hood
   g.x('front_sight_bead', 'brass', [30.65, 30.8], [y(0.48), y(0.7)], 0.05);
   g.part('round_load', [13.85, y(-0.85), 0.2], 'hidden at rest inside the receiver behind the loading gate; the loading clip brings it in nose first from the right');
   cart(g, 'round_load', 13.95, 1.45, 0.6, y(-0.85), 0.2, 0.17, 'copper');   // .30-30 FN: 2.07 u, points FORWARD... loading clip pushes it in base first
   g.end();
   g.save({ muzzle: [31.3, B, 8], eject: [13, y(-0.1), 8.6], optic: [12.5, y(0.5), 8], muzzleAttach: [31.3, B, 8], underbarrel: [19.5, y(-1.4), 8], magazine: [13.9, y(-0.85), 8.6] },
-    { sight: [20.0, y(0.68), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'magazine mount point = loading gate' });
+    { sight: [12.5, y(0.7), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'magazine mount point = loading gate' });
 })();
 
 // =====================================================================================================================================
@@ -310,7 +329,7 @@ if (want('win21')) (() => {
     g.end();
   }
   g.save({ muzzle: [36.4, B, 8], eject: [13.6, B, 8], optic: [15, y(0.42), 8], muzzleAttach: [36.4, B, 8], underbarrel: [20, y(-1.25), 8], magazine: [13.6, B, 8] },
-    { sight: [13.0, y(0.75), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'two barrels: muzzle mount point is between them (right bore z 8.47, left 7.53); eject = breech face' });
+    { sight: [13.0, y(0.6), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'two barrels: muzzle mount point is between them (right bore z 8.47, left 7.53); eject = breech face' });
 })();
 
 // =====================================================================================================================================
@@ -372,7 +391,7 @@ if (want('sw27')) (() => {
   cart(g, 'round_load', 2.98, 1.0, 0.24, AX + 0.43, 0, 0.13, 'lead');
   g.end();
   g.save({ muzzle: [9.2, B, 8], eject: [3.6, AX, 8], optic: [3.6, 5.0, 8], muzzleAttach: [9.2, B, 8], underbarrel: [6.0, AX - 0.25, 8], magazine: [3.6, AX, 8] },
-    { sight: [2.84, 5.3, 8], grip: 'grip_frame', notes: 'revolver: eject/magazine mount points = cylinder centre; optic point on the top strap (no optic slot)' });
+    { sight: [3.7, 5.36, 8], grip: 'grip_frame', notes: 'revolver: eject/magazine mount points = cylinder centre; optic point on the top strap (no optic slot)' });
 })();
 
 // =====================================================================================================================================
@@ -417,16 +436,15 @@ if (want('model70')) (() => {
   g.ro('barrel', 'blued', [17.5, 21.5], B, 0.45);
   g.ro('barrel_mid', 'blued', [21.5, 28.5], B, 0.37);
   g.ro('barrel_front', 'blued', [28.5, 36.2], B, 0.31);
-  g.x('rear_sight', 'blued', [21.75, 22.2], [y(0.3), y(0.82)], 0.24);
-  g.x('rear_sight_notch', 'black', [21.8, 22.15], [y(0.66), y(0.84)], 0.07);
+  notchSight(g, 'rear_sight', 'blued', [21.75, 22.2], y(0.3), y(0.66), y(0.82), 0.24, 0.08);   // v06g-poses: open notch
   g.x('front_sight_ramp', 'blued', [34.9, 35.9], [y(0.28), y(0.5)], 0.14);
-  g.x('front_sight_hood', 'blued', [35.15, 35.85], [y(0.45), y(0.92)], 0.24);
+  hoodSight(g, 'front_sight_hood', 'blued', [35.15, 35.85], y(0.45), y(0.85), y(0.92), 0.24, 0.06);   // v06g-poses: open hood
   g.x('front_sight_bead', 'brass', [35.4, 35.55], [y(0.5), y(0.75)], 0.05);
   g.part('round_load', [13.9, y(-1.2), 0], 'hidden at rest inside the stock under the magazine; the loading clip presses it down through the open top');
   cart(g, 'round_load', 12.65, 2.0, 0.65, y(-1.2), 0, 0.15);
   g.end();
   g.save({ muzzle: [36.2, B, 8], eject: [13.5, y(0.2), 8.6], optic: [14.5, y(0.5), 8], muzzleAttach: [36.2, B, 8], underbarrel: [22, y(-1.5), 8], magazine: [14, y(-2.0), 8] },
-    { sight: [22.0, y(0.78), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'takes the existing scope attachment on the optic mount point (bridges flat at y(0.5)); bolt handle lifted 90 deg clears the scope ring' });
+    { sight: [14.5, y(0.75), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'takes the existing scope attachment on the optic mount point (bridges flat at y(0.5)); bolt handle lifted 90 deg clears the scope ring' });
 })();
 
 // =====================================================================================================================================
@@ -462,17 +480,20 @@ if (want('thompson')) (() => {
   g.b('rear_sight_base', 'blued', [9.4, 10.4], Y(0.875, 1.0), 0.5);
   g.x('rear_sight_ear_r', 'blued', [9.55, 10.2], [y(1.0), y(1.7)], [0.25, 0.42]);
   g.x('rear_sight_ear_l', 'blued', [9.55, 10.2], [y(1.0), y(1.7)], [-0.42, -0.25]);
-  g.x('rear_sight_leaf', 'black', [9.75, 9.95], [y(1.0), y(1.55)], 0.2);
+  peepSight(g, 'rear_sight_leaf', 'black', [9.75, 9.95], y(1.0), y(1.65), 0.2, y(1.45), 0.1);   // v06g-poses: real aperture at the sight line
   // finned barrel, fore grip clamp, Cutts compensator
   g.ro('barrel', 'blued', [17.4, 25.1], B, 0.29);
   let i = 0; for (let x = 17.55; x < 22.0; x += 0.38, i++) { if (x > 19.2 && x < 20.8) continue; g.ro('barrel_fin' + i, 'blued', [x, x + 0.18], B, 0.48); }
   g.x('grip_front_clamp', 'blued', [19.4, 20.7], [y(-0.65), y(0.42)], 0.4);
   g.d('grip_front', 'wood', [19.5, 20.75], Y(-3.5, -0.5), 0.45, [['grid', 'south', [19.5, 19.75], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW], ['grid', 'north', [19.5, 19.75], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW]], { rot: ['z', 4, [20.1, y(-0.5), 8]] });
-  g.x('front_sight', 'blued', [24.55, 24.85], [y(0.29), y(0.85)], 0.07);
+  // v06g-poses: the blade reaches the sight line (y 1.45 = 7.45; the receiver top and the cocking knob are at 7.0 / 7.38, so the line
+  // of sight cannot be lower): the old 0.85 blade sat 0.6 u under the aperture and the ADS showed no front sight
+  g.x('front_sight_base', 'blued', [24.45, 24.95], [y(0.2), y(0.55)], 0.15);
+  g.x('front_sight', 'blued', [24.55, 24.85], [y(0.29), y(1.45)], 0.07);
   g.dx('compensator', 'blued', [25.1, 27.5], [y(-0.47), y(0.47)], 0.47, [['grid', 'up', [25.5, 27.2], [-0.25, 0.25], 0.4, 1, 0.2, 0.5, C.hole], ['r', 'east', [-0.18, 0.18], Y(-0.18, 0.18), C.hole]], { nograime: true, k: 2 });
   g.x('compensator_ring', 'blued', [25.05, 25.35], [y(-0.52), y(0.52)], 0.52);
   g.save({ muzzle: [27.5, B, 8], eject: [14.6, y(0.0), 8.55], optic: [13, y(0.875), 8], muzzleAttach: [27.5, B, 8], underbarrel: [20.1, y(-0.65), 8], magazine: [13.35, y(-4.85), 8] },
-    { sight: [9.85, y(1.45), 8], grip: 'pistol_grip', handguard: 'grip_front', notes: 'left hand: vertical grip_front (derive-anchors S.vgripL); underbarrel mount at the grip clamp (the fore grip IS the underbarrel item)' });
+    { sight: [13.0, y(1.45), 8], grip: 'pistol_grip', handguard: 'grip_front', notes: 'left hand: vertical grip_front (derive-anchors S.vgripL); underbarrel mount at the grip clamp (the fore grip IS the underbarrel item)' });
 })();
 
 // =====================================================================================================================================
@@ -503,7 +524,7 @@ if (want('garand')) (() => {
   g.b('rear_sight_base', 'parkd', [10.0, 11.0], Y(0.5, 0.75), 0.5);
   g.x('rear_sight_ear_r', 'parkd', [10.15, 10.95], [y(0.75), y(1.35)], [0.27, 0.45]);
   g.x('rear_sight_ear_l', 'parkd', [10.15, 10.95], [y(0.75), y(1.35)], [-0.45, -0.27]);
-  g.dx('rear_sight_aperture', 'parkd', [10.45, 10.6], [y(0.75), y(1.3)], 0.25, [['r', 'west', [-0.06, 0.06], [y(1.02), y(1.12)], C.hole]], { nograime: true });
+  peepSight(g, 'rear_sight_aperture', 'parkd', [10.45, 10.6], y(0.75), y(1.3), 0.25, y(1.05), 0.1);   // v06g-poses: real hole, centred on the front post top
   g.ro('rear_sight_knob_r', 'knurl', [10.2, 10.9], y(0.85), 0.25, 0.65);
   g.ro('rear_sight_knob_l', 'knurl', [10.2, 10.9], y(0.85), 0.25, -0.65);
   // bolt (closed) and op rod (handle on the right), both slide back 3.3 u together
@@ -538,7 +559,7 @@ if (want('garand')) (() => {
   g.x('front_sight', 'parkd', [32.95, 33.15], [y(0.5), y(1.05)], 0.07);
   g.ro('gas_lock', 'parkd', [33.6, 34.0], y(-0.1), 0.42);
   g.save({ muzzle: [35.4, B, 8], eject: [14.5, y(0.5), 8.3], optic: [13.5, y(0.5), 8], muzzleAttach: [35.4, B, 8], underbarrel: [21, y(-1.5), 8], magazine: [12.9, y(-0.6), 8] },
-    { sight: [10.52, y(1.07), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'eject = top (the Garand throws cases up and right); magazine = en-bloc clip centre' });
+    { sight: [13.0, y(1.05), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'eject = top (the Garand throws cases up and right); magazine = en-bloc clip centre' });
 })();
 
 // =====================================================================================================================================
@@ -571,7 +592,7 @@ if (want('bar')) (() => {
   g.b('rear_sight_base', 'parkd', [10.5, 11.5], Y(0.6, 0.75), 0.5);
   g.x('rear_sight_ear_r', 'parkd', [10.6, 11.4], [y(0.75), y(1.25)], [0.27, 0.45]);
   g.x('rear_sight_ear_l', 'parkd', [10.6, 11.4], [y(0.75), y(1.25)], [-0.45, -0.27]);
-  g.dx('rear_sight_leaf', 'parkd', [10.85, 11.05], [y(0.75), y(1.45)], 0.25, [['r', 'west', [-0.06, 0.06], [y(1.15), y(1.25)], C.hole]], { nograime: true });
+  peepSight(g, 'rear_sight_leaf', 'parkd', [10.85, 11.05], y(0.75), y(1.45), 0.25, y(0.95), 0.1);   // v06g-poses: real hole, centred on the front post top
   // forearm over the gas cylinder, barrel on top, gas block, front sight, flash hider
   g.d('forend', 'wood', [21.0, 27.5], Y(-1.4, -0.2), 0.6, [...GR(13), ['grid', 'sn', [21.5, 27.0], Y(-1.25, -0.4), 0.5, 3, 0.25, 3, DKW]]);
   g.b('forend_ferrule', 'parkd', [27.5, 27.75], Y(-1.25, -0.25), 0.5);
@@ -586,7 +607,7 @@ if (want('bar')) (() => {
   g.ro('flash_hider', 'parkd', [36.2, 37.2], B, 0.45);
   g.dx('flash_hider_cone', 'parkd', [37.2, 38.2], [y(-0.56), y(0.56)], 0.56, [['r', 'east', [-0.3, 0.3], Y(-0.3, 0.3), C.hole]], { nograime: true, k: 2 });
   g.save({ muzzle: [38.2, B, 8], eject: [16.5, y(0.0), 8.65], optic: [15.5, y(0.6), 8], muzzleAttach: [38.2, B, 8], underbarrel: [24, y(-1.4), 8], magazine: [14.6, y(-4.25), 8] },
-    { sight: [10.95, y(1.2), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'charging handle on the LEFT (left hand hooks it: S.hookL side -1)' });
+    { sight: [13.5, y(0.95), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'charging handle on the LEFT (left hand hooks it: S.hookL side -1)' });
 })();
 
 // parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
