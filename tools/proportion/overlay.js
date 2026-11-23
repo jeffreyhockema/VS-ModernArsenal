@@ -15,6 +15,7 @@ const REF = {
   ump45: { file: 'ump45/raw_HKUMP45.png', flip: true, L: 690, x0: 15, x1: 1525, by: 183, up: 0.12, down: 0.45 },
   m4a1: { file: 'm4a1/taiwan.png', flip: true, L: 838, x0: 35, x1: 1905, by: 280, up: 0.12, down: 0.42 },
   ak47: { file: 'ak47/raw_AK_47_type_II_noBG.png', flip: true, L: 880, x0: 78, x1: 1890, by: 235, up: 0.12, down: 0.45 },
+  sw27: { file: 'sw27_a.png', flip: false, L: 289, x0: 1752, x1: 75, by: 165, up: 0.22, down: 0.45 },
 };
 const gun = process.argv[2], live = process.argv.includes('--live');
 const R = REF[gun]; if (!R) { console.error('unknown gun'); process.exit(1); }
