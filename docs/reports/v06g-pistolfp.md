@@ -89,7 +89,7 @@ How the values were found:
 | `03-m9-hip.jpg` | Hip, M9. |
 | `04-m1911-sprint.jpg` | Sprint: the same canted carry, now below and right of the new hip. |
 | `05-ads-hands-m1911-m9-deagle.jpg` | ADS crops of all three: the sight picture is identical; the cluster is narrower; no jutting thumb at the top left; the left hand runs diagonally into its forearm. |
-| `06-reload-unjam.jpg` | Deagle unjam t 0.36 (top) and M1911 empty reload t 0.5 (bottom). |
+| `06-reload-unjam.jpg` | AFTER only. Rows 1-3: the real pistol unjam clip (`unjam-pistol`) at t 0.2 / 0.36 / 0.6 / 0.85 for the M1911, M9 and Deagle; all stay on screen, with the overhand slide rack. Row 4: M1911 empty reload at t 0.3 / 0.5 / 0.86 and Deagle at t 0.5. |
 | `07-emu-wrist.jpg` | Emulator: eye zoom, a view from the left and a view from the front, before / after. The left view shows the 90° wrist break before, and the forearm continuing into the hand after. |
 
 ## 4. Verification
@@ -106,12 +106,13 @@ How the values were found:
 - **Hip height.** A first AFTER run at y -0.04 hid the Deagle's hands completely behind the HUD bars, which looked like a floating gun. The final -0.025 is the compromise.
 
 ## 5. Open points / uncertain
-- **Deagle unjam mid-frame (t 0.36):**
-  - the closer hip brings the long Deagle in, so during the unjam tilt its rear leaves the right edge of the screen (`06-reload-unjam.jpg`);
-  - it is brief and the gun still reads;
-  - possible fixes:
-    - a `guns.deagle.hip` override (e.g. pos [0.11, -0.025, 0.43]);
-    - softening the `unjam-pistol` gun track, which is a shared clip and out of this task's scope.
+- **Deagle unjam mid-frame (t 0.36) was a harness artifact, not a regression.** No config change was needed.
+  - AutoShot's `StartClip` resolves `"clip": "unjam"` as a clip **name** before trying it as a role. `clips.unjam` exists: it is the generic rifle unjam (the charging-handle tilt with no pistol hands).
+  - So the earlier "unjam" captures, and `arms-shots.js`'s `m9_unjam`, showed the rifle clip, which pistols never play. Pistols play `unjam-pistol` (`categories.pistol.clips.unjam`).
+  - Re-shot in game with `"clip": "unjam-pistol"` at t 0.2 / 0.36 / 0.6 / 0.85 for all three pistols (lock taken and released): every frame stays on screen, the left hand racks the slide overhand, and the Deagle's rear stays inside the right edge (`06-reload-unjam.jpg`).
+  - The emulator agrees: over the whole `unjam-pistol` clip the furthest-right vertex is at NDC x 0.64 for the M1911, 0.51 for the M9 and 0.91 for the Deagle, and the Deagle's maximum is at t 0 (the hip pose itself), so the clip never pushes it further out.
+  - The hip pose is therefore kept as is: there is no Deagle override, and `unjam-pistol` is unchanged.
+  - Follow-up for whoever owns the harness: shot lists should name `unjam-pistol` / `unjam-rr` explicitly for those guns, or `StartClip` should try the role before the clip name.
 - **Hip height is a taste point:** "lower" against "hands hidden by the hotbar". At hip the hands now mostly sit behind the HUD bars, with only the tops showing; -0.025 is easy to tune live with `.mavm hip`.
 - **The left wrist is still extended about 40-57°, with up to 41° ulnar deviation at ADS.** That is within the range a canted support wrist really reaches, but it is not a straight line. Getting further needs a support pose with the back of the hand facing down-left, which made the cuboid hand show its tan palm and slide off the grip in tests.
 - **M9 ADS:** a little of the olive sleeve now shows at the bottom centre. The M9's grip sits further from the eye, so its arms are more extended.
