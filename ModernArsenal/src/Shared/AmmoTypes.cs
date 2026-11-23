@@ -103,6 +103,9 @@ namespace ModernArsenal.Shared
 
         private static readonly ConcurrentDictionary<string, string[]> typesByCaliber = new ConcurrentDictionary<string, string[]>();
 
+        /// <summary>v06r-gorebal BAL-5: forgets the per-caliber type lists (they are keyed by caliber string and would outlive a session).</summary>
+        public static void ClearCache() => typesByCaliber.Clear();
+
         /// <summary>All types that exist as items for a caliber (canonical order; just "fmj" when ammo types are disabled).</summary>
         public static string[] TypesFor(IWorldAccessor world, string caliber)
         {

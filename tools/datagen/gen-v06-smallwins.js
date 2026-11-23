@@ -28,6 +28,7 @@ const vanillaJ = (p) => { const t = fs.readFileSync(p, 'utf8'); try { return JSO
 // ---------------------------------------------------------------- constants that mirror the C#
 const DAMAGE_EXPONENT = 0.6;            // Shared.Ballistics.DamageExponent
 const MIN_SPEED = 45, MIN_ENERGY = 3;   // Flight.MinSpeed / MinEnergy: a slower or weaker projectile ends the flight
+const MIN_ENERGY_PELLET = 8;            // v06r-gorebal: Flight.RepresentativePelletMinEnergy (birdshot pellets stop at ~80 m)
 const CONSTRUCTION = { hp: 1.25, sp: 1.15, match: 1.1, inc: 1.1, ap: 0.85, apinc: 0.95, slug: 0.7 };   // v06g-gunpack: sp (soft point, the .30-06 hunting load)   // Ballistics.ConstructionMult (default 1)
 const RANGES = [10, 50, 100];
 const PLAYER_BOX_X = 0.6;               // m, hitbox width of the player
@@ -70,8 +71,11 @@ const REFS = [   // [key, label, file, entity code]
 ];
 function boxX(file, code) {
   const j = vanillaJ(path.join(VANILLA, file));
-  const b = j.hitboxSizeByType ? byType(j.hitboxSizeByType, code) : j.hitboxSize;
-  return b && b.x ? b.x : 0.6;
+  // v06r-gorebal BAL-3: the mod's hit test reads entity.SelectionBox (EntityHitTest), so the SELECTION box width comes first (vanilla bear-adult.json has
+  // selectionBoxSizeByType and no hitbox keys: polar bear x 2.1); the hitbox is the fallback. VS reads these keys case-insensitively (deer: hitBoxSizeByType).
+  const key = (name) => Object.keys(j).find((k) => k.toLowerCase() === name.toLowerCase());
+  const sized = (name) => { const k = key(name + 'ByType'), v = k ? byType(j[k], code) : (key(name) ? j[key(name)] : undefined); return v && v.x ? v.x : 0; };
+  return sized('selectionBoxSize') || sized('hitboxSize') || 0.6;
 }
 function loadCreatures() {
   let hp = {}, box = {}, scanned = null;
@@ -123,7 +127,7 @@ function perProjectile(gun, l, std, loads) {
     const s = r.find((x) => x.range === range);
     if (!s) return null;
     const e = energy(l, s.v);
-    if (s.v < MIN_SPEED || e < MIN_ENERGY) return null;
+    if (s.v < MIN_SPEED || e < (l.realPellets ? MIN_ENERGY_PELLET : MIN_ENERGY)) return null;
     return { range, v: s.v, e, dmg: gun.dmg * scale * (e >= eMuz ? 1 : Math.pow(e / eMuz, DAMAGE_EXPONENT)) };
   });
 }

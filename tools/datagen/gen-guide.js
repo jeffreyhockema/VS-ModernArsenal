@@ -246,11 +246,20 @@ function run() {
     const wt = l.pellets > 1 ? `${fmtGr(l.bulletGr)} gr total (${shot})` : `${fmtGr(l.bulletGr)} gr`;
     return `<strong>${item(l.code, l.name)}</strong>: ${wt}, ${Math.round(d.refVelocity)} m/s, ${Math.round(BD.energyJ(l))} J, ${bcTxt}; drop ${r.map((s) => dropTxt(s.drop * 100)).join(' / ')}` + (l.note ? ` (${l.note})` : '');
   });
+  // v06r-gorebal BAL-4: the page lists every caliber that has loads (the .22 LR has none to reload), then the 40 mm M576 pellet load
+  const ballCals = [...calList, ...[...new Set(BD.LOADS.map((l) => l.cal))].filter((c) => !calList.includes(c))];
+  const load40 = (() => { try { return Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal', 'config', 'ballistics', 'loads-40mm.json'), 'utf8')).loads); } catch { return []; } })();
+  const load40Rows = load40.map(([code, l]) => {
+    const r = SOLVER.fly({ bc: l.pelletBc || l.bc, model: l.pelletDragModel || l.dragModel, v0: l.refVelocity, ranges: [100, 200, 300] });
+    const j = 0.5 * BD.kg(l.bulletGr) * l.refVelocity * l.refVelocity;
+    return `<strong>${item(code, l.name)}</strong>: ${fmtGr(l.bulletGr)} gr total (${l.pellets} pellets of ${l.pelletGr} gr), ${Math.round(l.refVelocity)} m/s, ${Math.round(j)} J, pellet BC ${(l.pelletBc || l.bc).toFixed(3)} G1; drop ${r.map((s) => dropTxt(s.drop * 100)).join(' / ')} (buckshot is always aimed for 25 m, not the leaf range)`;
+  });
   addPage('18-modernarsenal-ballistics.json', 'modernarsenal-ballistics', 'ballistics', T(13, 'Ballistics and loads'),
     H('Real loads') +
     P('Every round is modelled on a real cartridge: the real bullet weight, muzzle velocity, ballistic coefficient (BC) and powder charge. The tables below list the load, its bullet weight in grains, the muzzle velocity from the test barrel, the muzzle energy, the drag model and BC, and the bullet <strong>drop below the line of the bore</strong> at 100 / 200 / 300 m, computed with the same point-mass physics as the game (sea-level air, no wind). A gun with a shorter or longer barrel than the test barrel shoots slower or faster.') +
-    P('The BC says how well a bullet keeps its speed against air drag (higher is better). Two drag shapes are used: G1 (flat-base) and G7 (boat-tail, long-range bullets). Calibers: ' + join(calList.map((c) => calName[c])) + '.') +
-    calList.map((cal) => `<strong>${BD.CALIBERS[cal].name}</strong> (test barrel ${BD.derive(BD.LOADS.find((l) => l.cal === cal)).refBarrelMm} mm)` + BR + loadRows(cal).join(BR) + BR + BR).join('') +
+    P('The BC says how well a bullet keeps its speed against air drag (higher is better). Two drag shapes are used: G1 (flat-base) and G7 (boat-tail, long-range bullets). Calibers: ' + join(ballCals.map((c) => calName[c]).concat(load40.length ? [calName['40mm'] + ' (M576 buckshot)'] : [])) + '.') +
+    ballCals.map((cal) => `<strong>${BD.CALIBERS[cal].name}</strong> (test barrel ${BD.derive(BD.LOADS.find((l) => l.cal === cal)).refBarrelMm} mm)` + BR + loadRows(cal).join(BR) + BR + BR).join('') +
+    (load40Rows.length ? `<strong>${calName['40mm']}</strong> (M79 and M203, test barrel ${load40[0][1].refBarrelMm} mm)` + BR + load40Rows.join(BR) + BR + BR : '') +
     H('Sources and stand-ins') +
     P('Weights and velocities come from manufacturer data (Federal, Hornady, Sierra, Barrett, Lake City), military data (TM 43-0001-27 and public reference data) and published reloading manuals. Loads marked stand-in have no real counterpart (for example a 5.56 incendiary, or the dragon’s breath shell) and are modelled on the nearest real round. Some ballistic coefficients are estimates. The full list, with a source per load, is the file config/ballistics/loads.json of the mod.') +
     P('Reloading these loads yourself: see ', page('modernarsenal-handloading', 'Handloading'), '. The ammunition types and armor tiers are explained on ', page('modernarsenal-ammo', 'Ammunition and armor'), '.'));

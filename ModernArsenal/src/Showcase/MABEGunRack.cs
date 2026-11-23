@@ -23,7 +23,7 @@ namespace ModernArsenal.Showcase
 
         private readonly InventoryGeneric inventory;
         private ICoreClientAPI capi;
-        private MeshData[] slotMeshes = new MeshData[RackLayout.Slots];
+        private volatile MeshData[] slotMeshes = new MeshData[RackLayout.Slots];
         private int meshGeneration = -1;
 
         public MABEGunRack()
@@ -133,29 +133,34 @@ namespace ModernArsenal.Showcase
         {
             if (capi == null) return;
             float rotY = Block?.Shape?.rotateY ?? 0f;
+            var built = new MeshData[RackLayout.Slots];   // v06r-gorebal UI-3: build aside, swap once (the tesselator thread reads slotMeshes)
             for (int i = 0; i < RackLayout.Slots; i++)
             {
-                slotMeshes[i] = null;
                 ItemStack st = inventory[i].Itemstack;
                 if (st == null) continue;
                 try
                 {
                     MeshData baseMesh = AttachmentRenderer.GetRackMesh(capi, st);
                     if (baseMesh == null) continue;
-                    slotMeshes[i] = RackLayout.Pose(baseMesh, i, RackLayout.IsPistol(capi.World, st), rotY);
+                    built[i] = RackLayout.Pose(baseMesh, i, RackLayout.IsPistol(capi.World, st), rotY);
                 }
                 catch (System.Exception e)
                 {
                     SafeRun.Warn(capi.Logger, "client.rack.mesh", "Gun rack mesh failed at " + Pos, e);
                 }
             }
+            slotMeshes = built;   // v06r-gorebal UI-3
             meshGeneration = AttachmentRenderer.Generation;
         }
 
         public override bool OnTesselation(ITerrainMeshPool mesher, ITesselatorAPI tessThreadTesselator)
         {
-            for (int i = 0; i < RackLayout.Slots; i++)
-                if (slotMeshes[i] != null) mesher.AddMeshData(slotMeshes[i]);
+            MeshData[] meshes = slotMeshes;   // v06r-gorebal UI-3: one reference read; RebuildMeshes swaps whole arrays
+            for (int i = 0; i < meshes.Length; i++)
+            {
+                MeshData m = meshes[i];
+                if (m != null) mesher.AddMeshData(m);
+            }
             return base.OnTesselation(mesher, tessThreadTesselator);
         }
 

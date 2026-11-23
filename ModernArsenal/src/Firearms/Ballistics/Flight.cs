@@ -61,6 +61,8 @@ namespace ModernArsenal.Firearms.Ballistics
 
         /// <summary>Breakable glass blocks the chord crossed before the contact (or along the whole chord when clear).</summary>
         public List<BlockPos> Glass;
+        /// <summary>v06r-gorebal BAL-2: distance from the chord start to the farthest pane in <see cref="Glass"/> (the energy test happens there).</summary>
+        public double GlassDist;
 
         public void Reset()
         {
@@ -69,7 +71,7 @@ namespace ModernArsenal.Firearms.Ballistics
             Pos = null; Face = null; BlockSel = null; BlockCode = null; Material = BallisticMaterial.None;
             PathLen = 0; Exit = null; ExitFace = null; CellExit = null;
             Entity = null; Thickness = 0;
-            Glass = null;
+            Glass = null; GlassDist = 0;
         }
     }
 
@@ -135,6 +137,12 @@ namespace ModernArsenal.Firearms.Ballistics
         public const double MaxTime = 8;
         public const double MinSpeed = 45;
         public const double MinEnergy = 3;
+        /// <summary>
+        /// v06r-gorebal (birdshot clarity): a representative birdshot pellet (24 simulated for 394 real) is dropped below this energy (J), which the
+        /// pellet reaches at about 80 m (shotguns of 470-710 mm barrels, #7.5 at 1200 fps). Past it a pellet can do only about 0.05 HP even to the
+        /// smallest game (damage table in docs/reports/v06r-gorebal.md), which the shot feedback treats as no hit, so simulating it only costs CPU.
+        /// </summary>
+        public const double RepresentativePelletMinEnergy = 8;
         public const int MaxEvents = 32;
         /// <summary>
         /// Longest flight time (s) one entity candidate lookup covers. Long advances (a server stall, the MaxActive flush) prepare again
@@ -150,6 +158,8 @@ namespace ModernArsenal.Firearms.Ballistics
         /// <summary>Hardness factor of the load (loads.json "penetration").</summary>
         public double Hardness = 1;
         public string Construction = "fmj";
+        /// <summary>Energy (J) under which a pellet ends as Spent (<see cref="MinEnergy"/>, higher for birdshot: <see cref="RepresentativePelletMinEnergy"/>).</summary>
+        public double MinEnergyJ = MinEnergy;
         /// <summary>Over-penetration of bodies allowed (false for hollow points: the ammo's penetrates:false flag).</summary>
         public bool CanOverPenetrate = true;
         public FlightPellet[] Pellets;
@@ -223,8 +233,11 @@ namespace ModernArsenal.Firearms.Ballistics
 
             if (hit.Glass != null && hit.Glass.Count > 0)
             {
-                BulletState g = any ? Lerp(a, b, hit.Dist / len, start, dir, hit.Dist) : b;
-                l.OnGlass(this, p, hit.Glass, g);
+                // v06r-gorebal BAL-2 ("glass behaviour"): the energy test and a stop happen AT the pane (not at the contact or the chord end),
+                // and a round that cannot get through leaves the pane intact (OnGlass is only reported for a pane the round passed)
+                double reach = any ? Math.Min(hit.Dist, len) : len;
+                double gd = hit.GlassDist > 0 ? Math.Min(hit.GlassDist, reach) : reach;
+                BulletState g = Lerp(a, b, gd / len, start, dir, gd);
                 double e = Params.Energy(g.Speed);
                 double cost = Terminal.Cost(BallisticMaterial.Glass, 0.1 * hit.Glass.Count, Params.DiameterM, Hardness);
                 if (!(e > cost))
@@ -234,6 +247,7 @@ namespace ModernArsenal.Firearms.Ballistics
                     Finish(p, FlightEnd.Spent, l);
                     return;
                 }
+                l.OnGlass(this, p, hit.Glass, g);
                 double keep = Math.Sqrt((e - cost) / e);
                 b.Vx *= keep; b.Vy *= keep; b.Vz *= keep;
             }
@@ -367,7 +381,7 @@ namespace ModernArsenal.Firearms.Ballistics
         {
             BulletState s = p.S;
             double v = s.Speed;
-            if (v < MinSpeed || Params.Energy(v) < MinEnergy) Finish(p, FlightEnd.Spent, l);
+            if (v < MinSpeed || Params.Energy(v) < MinEnergyJ) Finish(p, FlightEnd.Spent, l);
             else if (s.Dist > MaxDistance || s.T > MaxTime) Finish(p, FlightEnd.Range, l);
             else if (!world.IsLoaded(s.X, s.Y, s.Z)) Finish(p, FlightEnd.Unloaded, l);
         }

@@ -64,7 +64,7 @@ namespace ModernArsenal.Gore.Fx
         /// <summary>An entity was just hit and survived: remember it (body-relative wound height) and drip for a few seconds regardless of HP.</summary>
         public void Hit(Entity e, GoreMaterial m, double relY)
         {
-            if (e == null || m == null || !m.Trail || m.Fluid == null || map.Count >= 48 && !map.ContainsKey(e.EntityId)) return;
+            if (e == null || m == null || !m.Trail || m.Fluid == null || map.Count >= 48 && !map.ContainsKey(e.EntityId) || e is EntityPlayer && !GoreSettings.ShowWoundsOn(true)) return;   // v06r-gorebal GORE-9
             long now = capi.ElapsedMilliseconds;
             if (!map.TryGetValue(e.EntityId, out Tracked t))
             {
@@ -100,6 +100,7 @@ namespace ModernArsenal.Gore.Fx
                 {
                     Entity e = wounded[i];
                     if (e == null || !e.Alive || map.ContainsKey(e.EntityId)) continue;
+                    if (e is EntityPlayer && !GoreSettings.ShowWoundsOn(true)) continue;   // v06r-gorebal GORE-9
                     GoreMaterial m = GoreMaterialTable.Current.Resolve(e);
                     if (m == null || !m.Trail || m.Fluid == null) continue;
                     map[e.EntityId] = new Tracked { Id = e.EntityId, Mat = m, RelY = (e.SelectionBox?.Y2 ?? 1f) * 0.5, UntilMs = now + 20000 };

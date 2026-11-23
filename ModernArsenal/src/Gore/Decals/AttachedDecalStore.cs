@@ -56,9 +56,25 @@ namespace ModernArsenal.Gore.Decals
             }
             if (idx < 0)
             {
-                // full: evict the oldest mark (like BlockDecalStore.Commit), so a busy range keeps showing the newest hits
-                float oldest = float.MaxValue;
-                for (int i = 0; i < Cap; i++) if (slots[i].Birth < oldest) { oldest = slots[i].Birth; idx = i; }
+                // v06r-gorebal GORE-3: full: evict the mark FARTHEST from the player (a dead or unplaced anchor counts as infinitely far),
+                // so nearby corpses keep their wounds while far-away bodies give up slots; oldest only when there is no player yet
+                Vec3d me = capi.World?.Player?.Entity?.Pos?.XYZ;
+                if (me != null)
+                {
+                    double worst = -1;
+                    for (int i = 0; i < Cap; i++)
+                    {
+                        Vec3d ap;
+                        try { ap = slots[i].Anchor.Dead ? null : slots[i].Anchor.Position; } catch (Exception) { ap = null; }
+                        double d2 = ap == null ? double.PositiveInfinity : DistSq(ap.X - me.X, ap.Y - me.Y, ap.Z - me.Z);
+                        if (d2 > worst) { worst = d2; idx = i; }
+                    }
+                }
+                else
+                {
+                    float oldest = float.MaxValue;
+                    for (int i = 0; i < Cap; i++) if (slots[i].Birth < oldest) { oldest = slots[i].Birth; idx = i; }
+                }
                 if (idx < 0) return 0;
                 Free(slots[idx]);
             }
@@ -74,6 +90,8 @@ namespace ModernArsenal.Gore.Decals
             live++;
             return (s.Gen << 10) | (idx + 1);   // slot 1..512 in the low 10 bits, generation above (always > 0)
         }
+
+        private static double DistSq(double dx, double dy, double dz) => dx * dx + dy * dy + dz * dz;   // v06r-gorebal
 
         private static int SlotOf(int handle) => (handle & 0x3FF) - 1;
         private static int GenOf(int handle) => (handle >> 10) & 0x1FFFFF;

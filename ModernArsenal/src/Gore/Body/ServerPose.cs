@@ -60,6 +60,7 @@ namespace ModernArsenal.Gore.Body
                     {
                         // v06p-gorefix: on the client, this entity's own joint matrices (what its mesh is drawn with)
                         if (client && PoseMatrices.FillAll(live, info, mats, flat, bindTmp)) return Source.Live;
+                        if (client && PoseMatrices.IsSharedTree(e.Api, live.RootPoses)) { Array.Copy(info.RestMats, mats, Math.Min(info.RestMats.Length, mats.Length)); return Source.Rest; }   // v06r-gorebal GORE-1: a shared tree holds another creature's pose
                         if (CopyPoses(live.RootPoses, info, mats)) return Source.Live;
                     }
                     else if (UseShadowAnimator && live is ClientAnimator ca)

@@ -129,8 +129,8 @@ namespace ModernArsenal.Firearms.Client
             if (proj != null) raw = Wire(new[] { LobAim(fwd, zero, gs.Ammo.V0 > 0 ? gs.Ammo.V0 : Grenade40Flight.DefaultV0, spread) });
             else
             {
-                Vec3d aim = sb != null ? Zeroing.Tilt(fwd, Zeroing.Angle(sb.Params, sb.V0, zero, 0)) : fwd;
-                raw = Wire(Pellets(aim, sb?.Pellets ?? Math.Max(1, gs.Pellets), spread, gp, gs, out glCentre, out glPattern));
+                Vec3d aim = sb != null ? Zeroing.Tilt(fwd, Zeroing.Angle(sb.Params, sb.V0, sb.Load != null && sb.Load.IsShot ? Zeroing.PelletLauncherZeroM : zero, 0)) : fwd;   // v06r-gorebal BAL-1: pellet loads ignore the leaf
+                raw = Wire(Pellets(aim, sb?.Pellets ?? Math.Max(1, gs.Pellets), spread, gp, gs, out glCentre, out glPattern));   // v06r-integration: security seeded-pattern outs + gorebal zero
             }
 
             int shotSeed = PredictShotSeed(ent);   // v06r-security (BAL-7)
