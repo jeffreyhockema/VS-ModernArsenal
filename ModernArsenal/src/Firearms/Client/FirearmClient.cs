@@ -903,7 +903,7 @@ namespace ModernArsenal.Firearms.Client
                 if (now > reloadTimeoutMs)
                 {
                     reloading = false;
-                    MechReloadEnded();   // v06g-mech
+                    MechReloadEnded(true);   // v06g-mech
                     if (reloadSingle) VmAnim.EndShells(false, null); else VmAnim.StopClip();
                 }
             }
@@ -1010,7 +1010,7 @@ namespace ModernArsenal.Firearms.Client
                     if (reloadSingle && reloadFromEmpty && GunActions.RacksAfterEmptyLoad(props) && p.Ammo != 0) cycleUntilMs = Math.Max(cycleUntilMs, now + GunTiming.PumpRackMs);
                     if (reloadSingle) VmAnim.EndShells(true, props.Sounds.Cycle); else VmAnim.ReloadFinished();
                     reloading = false;
-                    MechReloadEnded();   // v06g-mech
+                    MechReloadEnded(true);   // v06g-mech
                     break;
                 case GunEvent.ReloadClosing:   // v06g-mech: the staged reload closes the action
                     MechOnClosing(p, now);
@@ -1040,9 +1040,8 @@ namespace ModernArsenal.Firearms.Client
                     break;
                 case GunEvent.ReloadCancel:
                     if (reloading) { if (reloadSingle) VmAnim.EndShells(false, null); else VmAnim.StopClip(); }
-                    if (mechStage != ReloadStage.None) VmAnim.StopClip();   // v06g-mech: the open / close clip
                     reloading = false;
-                    MechReloadEnded();
+                    MechReloadEnded(true);   // v06g-mech: the held open / insert clip
                     break;
                 case GunEvent.Jammed:
                     localJamUntil = now + 1500; // until the stack sync carrying ma:jammed arrives

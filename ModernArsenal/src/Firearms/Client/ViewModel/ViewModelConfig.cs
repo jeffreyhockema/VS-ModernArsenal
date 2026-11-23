@@ -165,6 +165,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmHandKey[] HandsL, HandsR;
         /// <summary>"hold": true = the clip stays on its last frame until stopped (grenade cook).</summary>
         public bool Hold;
+        /// <summary>v06g-mech: "chain": true = the clip starts where the previous one of a sequence held its last frame (staged reloads): no cross-fade.</summary>
+        public bool Chain;
     }
 
     public class VmMotion
@@ -343,7 +345,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         private static VmClip ParseClip(string name, JObject o)
         {
-            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f), Hold = o["hold"]?.Type == JTokenType.Boolean && (bool)o["hold"] };
+            var c = new VmClip { Name = name, Gun = VmTrack.Parse(o["gun"]), ActionInSlideTravel = Json.S(o["actionUnit"]) == "slideTravel", Duration = Json.F(o["duration"], 0f), Hold = o["hold"]?.Type == JTokenType.Boolean && (bool)o["hold"], Chain = o["chain"]?.Type == JTokenType.Boolean && (bool)o["chain"] };   // v06g-mech: chain
             if (o["parts"] is JObject parts)
             {
                 var names = new List<string>();

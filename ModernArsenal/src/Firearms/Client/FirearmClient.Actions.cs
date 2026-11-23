@@ -157,14 +157,14 @@ namespace ModernArsenal.Firearms.Client
         private void MechPlayClose(long now, float seconds)
         {
             mechStage = ReloadStage.Close;
-            VmAnim.EndShells(false, null);
-            VmAnim.Play("reloadClose", seconds);
+            VmAnim.Play("reloadClose", seconds);   // chained onto the held open / insert clip (EndShells would stop it and cross-fade)
             MechTimers(now, seconds);
         }
 
-        /// <summary>ReloadDone / ReloadCancel / timeout.</summary>
-        private void MechReloadEnded()
+        /// <summary>ReloadDone / ReloadCancel / timeout. <paramref name="abort"/>: the held open / insert clip is stopped (blends back).</summary>
+        private void MechReloadEnded(bool abort = false)
         {
+            if (abort && mechStage != ReloadStage.None && VmAnim.ClipRole != "reloadClose") VmAnim.StopClip();
             mechStage = ReloadStage.None;
             mechProfile = null;
             mechFinish = false;
@@ -193,6 +193,7 @@ namespace ModernArsenal.Firearms.Client
         {
             if (!GunActions.IsEnbloc(props) || PredictedAmmo(now) <= 0) return false;
             if (DebugForceHold) { DebugForceHold = false; EnblocEject(now); return true; }
+            if (enblocHoldStartMs >= 0) return true;   // key repeat while held: keep the first press time
             enblocHoldStartMs = now;
             enblocHoldKey = -1;
             try { enblocHoldKey = capi.Input.GetHotKeyByCode(HotkeyReload)?.CurrentMapping?.KeyCode ?? -1; } catch (Exception) { enblocHoldKey = -1; }

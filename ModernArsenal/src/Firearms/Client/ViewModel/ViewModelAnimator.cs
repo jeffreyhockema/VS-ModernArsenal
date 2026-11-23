@@ -173,7 +173,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (legacySound != null) PlaySound(legacySound);
                 return;
             }
-            if (clip != null) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; }
+            if (clip != null && !c.Chain) { blendW = 1f; bPx = curPx; bPy = curPy; bPz = curPz; bRx = curRx; bRy = curRy; bRz = curRz; }   // v06g-mech: a chained clip continues the held pose
             Arms?.ClipChanged();
             clip = c;
             clipRole = role;

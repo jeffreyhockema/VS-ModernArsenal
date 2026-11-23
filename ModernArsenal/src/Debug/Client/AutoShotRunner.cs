@@ -532,6 +532,8 @@ namespace ModernArsenal.Debug.Client
             yield return (double)J(s, "settle", 0.7f);
 
             FirearmClient fc = FirearmClient.Instance;
+            string reloadKey = S(s, "reloadKey", null);   // v06g-mech: "tap" | "hold" (en-bloc partial clip): one press of the reload key, then "seq" / "fire" capture it
+            if (reloadKey != null && fc != null) { fc.DebugReload(reloadKey == "hold"); Log("  reload key " + reloadKey + ", predicted ammo " + fc.PredictedAmmo(capi.ElapsedMilliseconds)); }
             string clip = S(s, "clip", null);
             if (clip != null && fc != null)
             {

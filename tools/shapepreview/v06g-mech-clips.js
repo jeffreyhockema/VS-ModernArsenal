@@ -211,24 +211,27 @@ function enblocEjectReload() {
   };
 }
 
+// staged reloads: the open / eject / insert clips hold their last frame (the action stays open between stages) and the next stage
+// chains on without a cross-fade (ViewModelAnimator: VmClip.Hold / Chain)
+const HOLD = { hold: true }, CHAIN = { chain: true }, HOLDCHAIN = { hold: true, chain: true };
 const CLIPS = {
   'lever-cycle-39a': leverCycle(-1.6),
   'lever-cycle-336': leverCycle(-2.9),
   'tube-insert-front': tubeInsert([0.5, 3, 2.5], [0.6, 0.7, 0]),     // Marlin 39A: dropped into the port at the front of the tube
   'tube-insert-gate': tubeInsert([-1.4, -1, 3], [-1.3, -0.1, 0.3]),  // Marlin 336: pushed nose first through the loading gate (right side)
-  'break-open': breakOpen,
-  'break-insert-r': breakInsert(0),
-  'break-insert-l': breakInsert(-0.94),
-  'break-close': breakClose,
-  'revolver-open': revOpen,
-  'revolver-eject': revEject,
-  'revolver-insert': revInsert,
-  'revolver-close': revClose,
+  'break-open': Object.assign(breakOpen, HOLD),
+  'break-insert-r': Object.assign(breakInsert(0), HOLDCHAIN),
+  'break-insert-l': Object.assign(breakInsert(-0.94), HOLDCHAIN),
+  'break-close': Object.assign(breakClose, CHAIN),
+  'revolver-open': Object.assign(revOpen, HOLD),
+  'revolver-eject': Object.assign(revEject, HOLDCHAIN),
+  'revolver-insert': Object.assign(revInsert, HOLDCHAIN),
+  'revolver-close': Object.assign(revClose, CHAIN),
   'revolver-shot': revShot,
   'm70-bolt-cycle': m70Cycle,
-  'm70-bolt-open': m70Open,
-  'm70-round-insert': m70Insert,
-  'm70-bolt-close': m70Close,
+  'm70-bolt-open': Object.assign(m70Open, HOLD),
+  'm70-round-insert': Object.assign(m70Insert, HOLDCHAIN),
+  'm70-bolt-close': Object.assign(m70Close, CHAIN),
   'enbloc-ping': enblocPing,
   'enbloc-reload': enblocReload(),
   'enbloc-eject-reload': enblocEjectReload(),
@@ -292,6 +295,8 @@ function keyList(arr, ind) { return '[\n' + arr.map((x) => ind + ' ' + inline(x)
 function clipText(name, c) {
   const I2 = '  ', I3 = '   ', I4 = '    ';
   const lines = [];
+  if (c.hold) lines.push(I3 + '"hold": true');
+  if (c.chain) lines.push(I3 + '"chain": true');
   if (c.gun) lines.push(I3 + '"gun": ' + keyList(c.gun, I3));
   if (c.parts) lines.push(I3 + '"parts": {\n' + Object.entries(c.parts).map(([p, ks]) => I4 + JSON.stringify(p) + ': ' + keyList(ks, I4)).join(',\n') + '\n' + I3 + '}');
   if (c.events) lines.push(I3 + '"events": ' + inline(c.events));
