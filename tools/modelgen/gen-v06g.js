@@ -24,7 +24,7 @@ const r3 = v => Math.round(v * 1000) / 1000;
 const IN = 0.8128; // u per inch
 
 // ---------------- materials (lib keys + the three v06g tiles + existing tiles lib does not map)
-const MATN = { gm: 'gunmetal', blued: 'blued-steel', steel: 'steel-worn', park: 'parkerized', poly: 'polymer-black', wood: 'wood-walnut', woodl: 'wood-light',
+const MATN = { gm: 'gunmetal', blued: 'blued-steel', steel: 'steel-worn', park: 'parkerized', poly: 'polymer-black', wood: 'wood-walnut', woodg: 'wood-walnut', woodl: 'wood-light',
   brass: 'brass', rubber: 'rubber-grip', glass: 'glass-lens', knurl: 'knurled', black: 'black-paint', chrome: 'chrome',
   case: 'case-hardened', parkd: 'parkerized-dark', check: 'wood-checkered', copper: 'copper', lead: 'lead', shellred: 'shell-red' };
 const avgC = {};
@@ -45,11 +45,12 @@ function matPix(key, x, y) {
   if (key === 'check') return TEXV.checkered(x, y);
   if (POLY.has(key)) d = (hash(x, y, 1) - 0.5) * 9;
   else if (METAL.has(key)) { const st = (hash(0, y, 2) - 0.5) * (key === 'steel' ? 9 : 6); d = st + (hash(x, y, 3) - 0.5) * 3; }
-  else if (key === 'wood' || key === 'woodl') { const row = (hash(0, y, 4) - 0.5) * 8, lowf = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 3 + Math.sin(x * Math.PI * 2 / 40) * 4; d = row + lowf + (hash(x, y, 6) - 0.5) * 3; if (hash(Math.floor(x / 20), y, 7) < 0.03) d -= 16; }
+  else if (key === 'wood' || key === 'woodl' || key === 'woodg') { const row = (hash(0, y, 4) - 0.5) * 8, lowf = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 3 + Math.sin(x * Math.PI * 2 / 40) * 4; d = row + lowf + (hash(x, y, 6) - 0.5) * 3; if (hash(Math.floor(x / 20), y, 7) < 0.03) d -= 16; }
   else if (key === 'rubber') d = hash(x, y, 8) < 0.14 ? 10 : (hash(x, y, 9) < 0.3 ? -4 : 0);
   else if (key === 'knurl') { d = ((x + y) & 1) ? 5 : -5; d += (hash(x, y, 10) - 0.5) * 3; }
   else d = (hash(x, y, 11) - 0.5) * 6;
-  return [a[0] + d, a[1] + d, a[2] + d];
+  const L = key === 'woodg' ? [1.34, 1.3, 1.22] : [1, 1, 1];   // v06p: issue walnut, lighter and warmer than the dark furniture tile
+  return [a[0] * L[0] + d, a[1] * L[1] + d, a[2] * L[2] + d];
 }
 const PORT = [30, 31, 34, 255], BOLT = [105, 108, 114, 255], DKW = [28, 14, 6, 150];
 
@@ -464,7 +465,8 @@ if (want('thompson')) (() => {
     ['r', 'up', [11.4, 15.8], [-0.1, 0.1], PORT], ['r', 'sn', [16.6, 16.8], Y(-0.6, 0.75), C.seam], ['r', 'north', [10.2, 10.5], Y(0.1, 0.4), C.lt]]);
   g.b('receiver_top', 'blued', [9.4, 17.2], Y(0.75, 0.875), 0.25);
   g.d('frame', 'blued', [9.2, 14.6], Y(-1.35, -0.6), 0.5, [['r', 'sn', [9.2, 14.6], Y(-0.7, -0.6), C.seam], ['r', 'north', [12.0, 12.3], Y(-1.1, -0.8), C.lt]]);
-  g.b('pistol_grip', 'wood', [9.6, 11.0], Y(-3.85, -1.25), 0.45, ['z', -14, [10.3, y(-1.25), 8]]);
+  g.b('pistol_grip', 'woodg', [9.6, 11.0], Y(-3.85, -1.25), 0.45, ['z', -14, [10.3, y(-1.25), 8]]);
+  g.x('swivel_frame', 'steel', [9.4, 9.85], [y(-1.75), y(-1.35)], 0.1);   // v06p: rear sling swivel under the frame heel
   g.x('trigger', 'steel', [11.5, 11.75], [y(-1.95), y(-1.35)], 0.12);
   g.x('guard_bottom', 'blued', [11.0, 12.5], [y(-2.15), y(-1.92)], 0.16);
   g.x('guard_front', 'blued', [12.27, 12.5], [y(-2.15), y(-1.35)], 0.16);
@@ -473,8 +475,9 @@ if (want('thompson')) (() => {
   g.x('mag_catch', 'steel', [12.35, 12.6], [y(-1.55), y(-1.0)], [0.4, 0.6]);
   g.b('magwell', 'blued', [12.5, 14.25], Y(-1.6, -1.35), 0.5);
   g.part('mag', [13.35, y(-3.0), 0], 'slides straight DOWN out of the frame (side-mounted guides, no tilt)');
-  g.dx('mag', 'blued', [12.75, 13.95], [y(-4.85), y(-1.3)], 0.39, [['grid', 'sn', [12.85, 13.85], Y(-4.5, -1.75), 1.0, 0.5, 0.35, 0.12, C.seam], ['r', 'sn', [12.75, 12.85], Y(-4.85, -1.6), C.lt]], { nograime: true, k: 4 });
-  g.x('mag_base', 'steel', [12.7, 14.0], [y(-5.0), y(-4.85)], 0.42);
+  g.dx('mag', 'blued', [12.75, 13.95], [y(-5.3), y(-1.3)], 0.39, [['grid', 'sn', [12.85, 13.85], Y(-4.95, -1.75), 1.0, 0.5, 0.35, 0.12, C.seam], ['r', 'sn', [12.75, 12.85], Y(-5.3, -1.6), C.lt]], { nograime: true, k: 4 });
+  g.x('mag_rib', 'blued', [13.95, 14.05], [y(-5.2), y(-1.5)], 0.07);   // v06p: the stick's front stiffening rib; 20-rd stick is ~5.7 in long
+  g.x('mag_base', 'steel', [12.7, 14.0], [y(-5.45), y(-5.3)], 0.42);
   g.end();
   g.part('charging_handle', [15.5, y(1.05), 0], 'slides straight BACK 3.6 u along the top slot (cocks the open bolt)');
   g.x('charging_handle', 'blued', [15.2, 15.8], [y(0.82), y(1.05)], 0.12);
@@ -486,17 +489,18 @@ if (want('thompson')) (() => {
   g.x('rear_sight_ear_l', 'blued', [9.55, 10.2], [y(1.0), y(1.7)], [-0.42, -0.25]);
   peepSight(g, 'rear_sight_leaf', 'black', [9.75, 9.95], y(1.0), y(1.65), 0.2, y(1.45), 0.1);   // v06g-poses: real aperture at the sight line
   // finned barrel, fore grip clamp, Cutts compensator
+  g.ro('barrel_nut', 'blued', [17.4, 17.9], B, 0.56);   // v06p: barrel nut / fin root at the receiver face
   g.ro('barrel', 'blued', [17.4, 25.1], B, 0.29);
   let i = 0; for (let x = 17.55; x < 22.0; x += 0.38, i++) { if (x > 19.2 && x < 20.8) continue; g.ro('barrel_fin' + i, 'blued', [x, x + 0.18], B, 0.48); }
-  g.x('grip_front_clamp', 'blued', [19.4, 20.7], [y(-0.65), y(0.42)], 0.4);
-  g.d('grip_front', 'wood', [19.5, 20.75], Y(-3.5, -0.5), 0.45, [['grid', 'south', [19.5, 19.75], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW], ['grid', 'north', [19.5, 19.75], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW]], { rot: ['z', 4, [20.1, y(-0.5), 8]] });
+  g.x('grip_front_clamp', 'blued', [19.3, 20.9], [y(-0.65), y(0.42)], 0.4);
+  g.d('grip_front', 'woodg', [19.4, 20.95], Y(-3.5, -0.5), 0.45, [['grid', 'south', [19.4, 19.7], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW], ['grid', 'north', [19.4, 19.7], Y(-3.2, -1.0), 1, 0.55, 0.25, 0.2, DKW]], { rot: ['z', 4, [20.1, y(-0.5), 8]] });
   // v06g-poses: the blade reaches the sight line (y 1.45 = 7.45; the receiver top and the cocking knob are at 7.0 / 7.38, so the line
   // of sight cannot be lower): the old 0.85 blade sat 0.6 u under the aperture and the ADS showed no front sight
   g.x('front_sight_base', 'blued', [24.45, 24.95], [y(0.2), y(0.55)], 0.15);
   g.x('front_sight', 'blued', [24.55, 24.85], [y(0.29), y(1.45)], 0.07);
   g.dx('compensator', 'blued', [25.1, 27.5], [y(-0.47), y(0.47)], 0.47, [['grid', 'up', [25.5, 27.2], [-0.25, 0.25], 0.4, 1, 0.2, 0.5, C.hole], ['r', 'east', [-0.18, 0.18], Y(-0.18, 0.18), C.hole]], { nograime: true, k: 2 });
   g.x('compensator_ring', 'blued', [25.05, 25.35], [y(-0.52), y(0.52)], 0.52);
-  g.save({ muzzle: [27.5, B, 8], eject: [14.6, y(0.0), 8.55], optic: [13, y(0.875), 8], muzzleAttach: [27.5, B, 8], underbarrel: [20.1, y(-0.65), 8], magazine: [13.35, y(-4.85), 8] },
+  g.save({ muzzle: [27.5, B, 8], eject: [14.6, y(0.0), 8.55], optic: [13, y(0.875), 8], muzzleAttach: [27.5, B, 8], underbarrel: [20.1, y(-0.65), 8], magazine: [13.35, y(-5.3), 8] },
     { sight: [13.0, y(1.45), 8], grip: 'pistol_grip', handguard: 'grip_front', notes: 'left hand: vertical grip_front (derive-anchors S.vgripL); underbarrel mount at the grip clamp (the fore grip IS the underbarrel item)' });
 })();
 
@@ -508,15 +512,15 @@ if (want('thompson')) (() => {
 if (want('garand')) (() => {
   const Q = mk(5.5), { B, Y, y } = Q; const g = new G6('garand');
   stock(g, Q, { pad: 'parkd', heel: -1.0, x1: 9.0, comb: -0.5, toe: -5.0, xb: 8.4, belly: -3.25, ct: 1.75, seed: 3, swivel: 2.9 });
-  g.d('stock_wrist', 'wood', [8.4, 10.5], Y(-2.25, -0.5), 0.5, GR(11));
-  g.b('stock_grip', 'wood', [8.6, 10.0], Y(-3.0, -2.0), 0.5, ['z', -10, [9.3, y(-2.0), 8]]);
-  g.d('stock_mid', 'wood', [10.5, 17.5], Y(-1.75, -0.5), 0.6, GR(13));
-  g.d('forend', 'wood', [17.5, 24.25], Y(-1.5, -0.4), 0.55, [...GR(15), ['r', 'sn', [17.5, 24.25], Y(-1.5, -1.4), C.seam]]);
+  g.d('stock_wrist', 'woodg', [8.4, 10.5], Y(-2.25, -0.5), 0.5, GR(11));
+  g.b('stock_grip', 'woodg', [8.6, 10.0], Y(-3.0, -2.0), 0.5, ['z', -10, [9.3, y(-2.0), 8]]);
+  g.d('stock_mid', 'woodg', [10.5, 17.5], Y(-1.75, -0.5), 0.6, GR(13));
+  g.d('forend', 'woodg', [17.5, 24.25], Y(-1.5, -0.4), 0.55, [...GR(15), ['r', 'sn', [17.5, 24.25], Y(-1.5, -1.4), C.seam]]);
   // receiver
   g.d('receiver_heel', 'parkd', [10.0, 11.4], Y(-0.75, 0.5), 0.5, [['r', 'sn', [10.0, 11.4], Y(-0.75, -0.65), C.seam]], { nograime: true });
   g.d('receiver_l', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [-0.5, -0.25], [['r', 'north', [11.4, 16.4], Y(0.44, 0.5), [255, 255, 255, 40]], ['r', 'north', [12.0, 12.6], Y(-0.6, -0.35), C.dk]], { nograime: true, k: 4 });
   g.d('receiver_r', 'parkd', [11.4, 16.4], Y(-0.75, 0.5), [0.25, 0.5], [['r', 'south', [11.4, 16.4], Y(0.44, 0.5), [255, 255, 255, 40]]], { nograime: true, k: 4 });
-  g.ro('receiver_ring', 'parkd', [16.4, 18.3], B, 0.55);
+  g.ro('receiver_ring', 'parkd', [16.4, 17.6], B, 0.55);   // v06p: receiver face at 17.6 (was 18.3; real receiver ~9.6 in)
   g.x('receiver_latch', 'parkd', [11.5, 12.1], [y(-0.6), y(-0.3)], [-0.62, -0.5]);
   g.b('trigger_housing', 'parkd', [10.25, 14.75], Y(-1.25, -0.75), 0.5);
   g.x('guard_bottom', 'parkd', [10.6, 12.8], [y(-2.2), y(-1.95)], 0.2);
@@ -550,13 +554,15 @@ if (want('garand')) (() => {
   for (let k = 0; k < 8; k++) cart(g, 'clip_round' + k, 11.75, 2.0, 0.68, y(-0.12) - k * 0.17, k % 2 ? -0.07 : 0.07, 0.13);
   g.end();
   // handguards, lower band, barrel, gas cylinder + front sight
-  g.b('handguard_ferrule', 'parkd', [18.3, 18.6], Y(-0.25, 0.55), 0.5);
-  g.d('handguard_rear', 'wood', [18.6, 24.0], Y(-0.15, 0.6), 0.5, [...GR(19), ['r', 'sn', [18.6, 24.0], Y(-0.15, -0.05), C.seam]]);
+  g.b('handguard_ferrule', 'parkd', [17.6, 17.95], Y(-0.25, 0.55), 0.5);
+  g.d('handguard_rear', 'woodg', [17.95, 24.0], Y(-0.15, 0.6), 0.5, [...GR(19), ['r', 'sn', [17.95, 24.0], Y(-0.15, -0.05), C.seam]]);
   g.b('lower_band', 'parkd', [24.0, 24.5], Y(-1.5, 0.65), 0.55);
   g.x('swivel_front', 'steel', [24.05, 24.45], [y(-1.85), y(-1.5)], 0.1);
-  g.d('handguard_front', 'wood', [24.5, 30.25], Y(-0.15, 0.55), 0.5, GR(23));
-  g.ro('barrel', 'parkd', [18.3, 35.4], B, 0.34);
-  g.d('gas_cylinder', 'parkd', [30.25, 33.6], Y(-0.75, 0.5), 0.5, [['r', 'sn', [30.25, 30.5], Y(-0.75, 0.5), C.seam]], { nograime: true });
+  g.d('handguard_front', 'woodg', [24.5, 30.25], Y(-0.15, 0.55), 0.5, GR(23));
+  g.ro('barrel', 'parkd', [17.6, 35.4], B, 0.34);
+  g.ro('gas_cylinder', 'parkd', [30.4, 33.6], y(-0.125), 0.62);   // v06p: round cylinder (was a box); the front handguard cap and a seam ring close the joint
+  g.b('handguard_front_cap', 'parkd', [30.2, 30.5], Y(-0.2, 0.6), 0.52);
+  g.b('handguard_clip_band', 'parkd', [27.4, 27.75], Y(-0.2, 0.62), 0.52);   // v06p: handguard retaining band
   g.x('bayonet_lug', 'parkd', [31.0, 31.8], [y(-1.0), y(-0.75)], 0.13);
   g.x('front_sight_ear_r', 'parkd', [32.7, 33.4], [y(0.5), y(1.1)], [0.2, 0.36]);
   g.x('front_sight_ear_l', 'parkd', [32.7, 33.4], [y(0.5), y(1.1)], [-0.36, -0.2]);
@@ -567,14 +573,14 @@ if (want('garand')) (() => {
 })();
 
 // =====================================================================================================================================
-// Browning Automatic Rifle M1918 (A2 features: flash hider), .30-06. OAL 47 in = 1194 mm = 38.2 u, barrel 24 in = 610 mm = 19.5 u
+// Browning Automatic Rifle M1918 (v06p: original 1918 pattern, plain muzzle: no A2 flash hider or bipod, to match the item name), .30-06. OAL 47 in = 1194 mm = 38.2 u, barrel 24 in = 610 mm = 19.5 u
 // (Wikipedia "M1918 Browning Automatic Rifle": M1918 1194 mm, A2 1215 mm), 20-round box magazine FORWARD of the trigger guard
 // (~3.6 x 1.1 in, ~3 in below the receiver), long receiver (~13 in), charging handle on the LEFT, gas cylinder under the barrel in a
 // wooden forearm, straight-wrist walnut buttstock, leaf rear sight on the receiver. Bipod left off (A2 only, clutters the icon).
 if (want('bar')) (() => {
   const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('bar');
   stock(g, Q, { pad: 'parkd', heel: -0.75, x1: 10.0, comb: -0.25, toe: -4.5, xb: 9.5, belly: -2.25, ct: 1.75, seed: 2, swivel: 3.0 });
-  g.d('stock_wrist', 'wood', [9.0, 10.5], Y(-2.0, -0.25), 0.6, GR(9));
+  g.d('stock_wrist', 'woodg', [9.0, 10.5], Y(-2.0, -0.25), 0.6, GR(9));
   g.d('receiver', 'parkd', [10.5, 21.0], Y(-1.25, 0.6), 0.6, [['r', 'south', [15.0, 18.0], Y(-0.35, 0.3), PORT], ['r', 'south', [15.6, 17.4], Y(-0.2, 0.1), BOLT],
     ['r', 'north', [12.2, 17.6], Y(-0.5, -0.3), PORT], ['r', 'sn', [10.5, 21.0], Y(-1.25, -1.15), C.seam], ['r', 'sn', [19.8, 20.0], Y(-1.25, 0.6), C.seam], ['r', 'sn', [11.2, 11.4], Y(-0.9, 0.4), C.seam]]);
   g.b('trigger_housing', 'parkd', [10.6, 13.0], Y(-1.75, -1.25), 0.45);
@@ -598,18 +604,19 @@ if (want('bar')) (() => {
   g.x('rear_sight_ear_l', 'parkd', [10.6, 11.4], [y(0.75), y(1.25)], [-0.45, -0.27]);
   peepSight(g, 'rear_sight_leaf', 'parkd', [10.85, 11.05], y(0.75), y(1.45), 0.25, y(0.95), 0.1);   // v06g-poses: real hole, centred on the front post top
   // forearm over the gas cylinder, barrel on top, gas block, front sight, flash hider
-  g.d('forend', 'wood', [21.0, 27.5], Y(-1.4, -0.2), 0.6, [...GR(13), ['grid', 'sn', [21.5, 27.0], Y(-1.25, -0.4), 0.5, 3, 0.25, 3, DKW]]);
+  g.d('forend', 'woodg', [21.0, 27.5], Y(-1.4, -0.2), 0.6, [...GR(13), ['grid', 'sn', [21.5, 27.0], Y(-1.25, -0.4), 0.5, 3, 0.25, 3, DKW]]);
   g.b('forend_ferrule', 'parkd', [27.5, 27.75], Y(-1.25, -0.25), 0.5);
   g.ro('gas_cylinder', 'parkd', [27.75, 31.6], y(-0.78), 0.27);
-  g.ro('barrel', 'parkd', [21.0, 36.2], B, 0.37);
+  g.ro('barrel_collar', 'parkd', [21.0, 21.55], B, 0.52);   // v06p: barrel collar at the receiver face
+  g.ro('barrel', 'parkd', [21.0, 38.2], B, 0.37);
+  g.ro('muzzle_ring', 'parkd', [37.7, 38.2], B, 0.43);   // v06p: plain crowned muzzle (M1918 has no flash hider)
+  g.b('receiver_top_cover', 'parkd', [11.6, 19.8], Y(0.6, 0.75), 0.32);   // v06p: raised receiver top cover
   g.d('gas_block', 'parkd', [31.4, 32.4], Y(-1.15, 0.45), 0.45, [['r', 'sn', [31.6, 32.2], Y(-0.95, -0.65), C.lt]], { nograime: true });
   g.x('swivel_front', 'steel', [31.7, 32.1], [y(-1.5), y(-1.15)], 0.1);
-  g.x('front_sight_ear_r', 'parkd', [35.3, 35.9], [y(0.35), y(1.0)], [0.2, 0.34]);
-  g.x('front_sight_ear_l', 'parkd', [35.3, 35.9], [y(0.35), y(1.0)], [-0.34, -0.2]);
-  g.x('front_sight', 'parkd', [35.5, 35.7], [y(0.35), y(0.95)], 0.07);
-  g.x('front_sight_base', 'parkd', [35.2, 36.0], [y(0.25), y(0.4)], 0.36);
-  g.ro('flash_hider', 'parkd', [36.2, 37.2], B, 0.45);
-  g.dx('flash_hider_cone', 'parkd', [37.2, 38.2], [y(-0.56), y(0.56)], 0.56, [['r', 'east', [-0.3, 0.3], Y(-0.3, 0.3), C.hole]], { nograime: true, k: 2 });
+  g.x('front_sight_ear_r', 'parkd', [36.3, 36.9], [y(0.35), y(1.0)], [0.2, 0.34]);
+  g.x('front_sight_ear_l', 'parkd', [36.3, 36.9], [y(0.35), y(1.0)], [-0.34, -0.2]);
+  g.x('front_sight', 'parkd', [36.5, 36.7], [y(0.35), y(0.95)], 0.07);
+  g.x('front_sight_base', 'parkd', [36.2, 37.0], [y(0.25), y(0.4)], 0.36);
   g.save({ muzzle: [38.2, B, 8], eject: [16.5, y(0.0), 8.65], optic: [15.5, y(0.6), 8], muzzleAttach: [38.2, B, 8], underbarrel: [24, y(-1.4), 8], magazine: [14.6, y(-4.25), 8] },
     { sight: [13.5, y(0.95), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'charging handle on the LEFT (left hand hooks it: S.hookL side -1)' });
 })();
