@@ -47,4 +47,4 @@ bench-repair-part-gain, bench-repair-part-jam, bench-repair-part-worn, bench-rep
 Gunsmith Bench paragraph: "A repair takes one use of the Gun Repair Kit (4 uses) and the bench tells you what it did. Restoring a rusted gun takes two uses."
 
 ## Checks
-`tools/release.ps1 -Check`: all steps pass except lang-coverage, which reports only the 10 new English keys and the .38 link in `handbook-handloading-text` (expected). Run by hand afterwards: check-guide-links (0 broken), loudness check, build.ps1, boot-test -FailOnError (errors=0), 477 xUnit tests, `pistol-hands.js`, handbook sweep (see the final message).
+`tools/release.ps1 -Check`: all steps pass except lang-coverage, which reports only the 10 new English keys and the .38 link in `handbook-handloading-text` (expected). Run by hand afterwards: check-guide-links (0 broken), loudness check, build.ps1, boot-test -FailOnError (errors=0), 477 xUnit tests, `pistol-hands.js`, handbook sweep (tooltips 189 checked, handbook 198 checked, 0 failed).
