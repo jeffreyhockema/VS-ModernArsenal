@@ -389,6 +389,7 @@ namespace ModernArsenal.Firearms.Client
             var origin = new Vec3d(r.OriginX, r.OriginY, r.OriginZ);
             int n = Math.Min(s.P.Length, Math.Min(r.Types.Length, r.Ends.Length / 3));
             double t = Now - s.Start;
+            int matched = 0, redrawn = 0;   // v06r-integration: AutoShot evidence for the seeded pellets (client prediction vs server)
             for (int i = 0; i < n; i++)
             {
                 Pellet p = s.P[i];
@@ -396,9 +397,10 @@ namespace ModernArsenal.Firearms.Client
                 var type = (ShotHitType)r.Types[i];
                 var end = new Vec3d(origin.X + r.Ends[i * 3], origin.Y + r.Ends[i * 3 + 1], origin.Z + r.Ends[i * 3 + 2]);
                 bool match = p.Ended && p.EndPos != null && p.EndPos.DistanceTo(end) <= MismatchM && p.EndType == type;
-                if (match) continue;
+                if (match) { matched++; continue; }
                 if (!p.Ended && type == ShotHitType.None) continue;   // still flying here and nothing to show there
                 p.Corrected = true;
+                redrawn++;
                 // stop our own version of this pellet and show the server's impact
                 FlightPellet fp = s.F.Pellets[i];
                 fp.Alive = false;
@@ -416,6 +418,8 @@ namespace ModernArsenal.Firearms.Client
                     fx.Blood(end, dir, n == 1);   // the gore system treats the shooter's first-body hits as predicted: draw it here
                 }
             }
+            if (Debug.Client.AutoShotSystem.Active && s.Local)   // v06r-integration: dev harness only
+                capi.Logger.Notification("[ModernArsenal] shot result {0}: {1} of {2} pellet(s) matched the prediction, {3} redrawn", r.ShotId, matched, n, redrawn);
         }
 
         // ================================================================== flight events (cur = the shot being stepped)

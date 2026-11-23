@@ -24,7 +24,11 @@ namespace ModernArsenal.Onboarding
             FirearmClient.HotkeyBayonet,   // v06-bayonet (added at integration: V must report clashes too)
             Holster.HolsterClient.Hotkey,   // v06-holster
             FirearmClient.HotkeyZeroUp, FirearmClient.HotkeyZeroDown,   // v06r-client CLI-14 / UI-8: the adjustable-optic zero keys
+            Config.GuiDialogClientConfig.Hotkey,   // v06r-integration: the settings dialog key (v06r-config; unbound by default, so it clashes only once bound)
         };
+
+        /// <summary>v06r-integration: our keys that act at any time, not only while a firearm is held (they get their own conflict text).</summary>
+        internal static bool ActsAlways(string code) => code == TestMenuIds.Hotkey || code == Config.GuiDialogClientConfig.Hotkey;
 
         public struct Clash
         {
@@ -39,7 +43,7 @@ namespace ModernArsenal.Onboarding
             public string Code;
             public int KeyCode;
             public bool Ctrl, Alt, Shift;
-            public bool Same(Binding o) => KeyCode >= 0 && KeyCode == o.KeyCode && Ctrl == o.Ctrl && Alt == o.Alt && Shift == o.Shift;
+            public bool Same(Binding o) => KeyCode > 0 && KeyCode == o.KeyCode && Ctrl == o.Ctrl && Alt == o.Alt && Shift == o.Shift;   // v06r-integration: 0 = GlKeys.Unknown (unbound) never clashes
         }
 
         /// <summary>Pure clash search: ours against every other binding, and ours against each other (each pair once).</summary>
@@ -48,7 +52,7 @@ namespace ModernArsenal.Onboarding
             var result = new List<Clash>();
             for (int i = 0; i < ours.Count; i++)
             {
-                if (ours[i].KeyCode < 0) continue;
+                if (ours[i].KeyCode <= 0) continue;   // v06r-integration: unbound (GlKeys.Unknown = 0, e.g. the settings key)
                 for (int j = i + 1; j < ours.Count; j++)
                     if (ours[i].Same(ours[j])) result.Add(new Clash { OurCode = ours[i].Code, OtherCode = ours[j].Code, OtherName = ours[j].Code, OtherIsOurs = true });
                 foreach (Binding o in others)
@@ -66,7 +70,7 @@ namespace ModernArsenal.Onboarding
             foreach (string code in OurCodes)
             {
                 KeyCombination m = capi.Input.GetHotKeyByCode(code)?.CurrentMapping;
-                if (m == null || m.KeyCode < 0) continue;
+                if (m == null || m.KeyCode <= 0) continue;   // v06r-integration: unbound
                 mine.Add(new Binding { Code = code, KeyCode = m.KeyCode, Ctrl = m.Ctrl, Alt = m.Alt, Shift = m.Shift });
                 keyText[code] = m.ToString();
             }
@@ -115,6 +119,7 @@ namespace ModernArsenal.Onboarding
                 // v06r-client CLI-14: our own clashes and the holster key (which also acts without a gun) get their own texts
                 if (c.OtherIsOurs) print(Lang.Get("modernarsenal:keyconflict-own", c.Key, ourName, c.OtherName));
                 else if (c.OurCode == Holster.HolsterClient.Hotkey) print(Lang.Get("modernarsenal:keyconflict-holster", c.Key, c.OtherName, ourName));
+                else if (ActsAlways(c.OurCode)) print(Lang.Get("modernarsenal:keyconflict-always", c.Key, c.OtherName, ourName));   // v06r-integration: F8 and the settings key
                 else print(Lang.Get("modernarsenal:keyconflict", c.Key, c.OtherName, ourName));
             }
         }

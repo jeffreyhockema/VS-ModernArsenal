@@ -1154,5 +1154,6 @@
 	"cfg-tab-feedback": "Feedback",
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
-	"cfg-tab-access": "Accessibility"
+	"cfg-tab-access": "Accessibility",
+	"keyconflict-always": "Modern Arsenal: [{0}] is also bound to \"{1}\". Our \"{2}\" key works at any time, not only with a gun in hand, so both act on that key; rebind either one in Settings &gt; Controls."
 }
