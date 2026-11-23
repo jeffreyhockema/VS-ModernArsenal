@@ -640,10 +640,14 @@ namespace ModernArsenal.Firearms.Client
             }
         }
 
+        private long soundCueUntilMs;   // v06r-config: end of the visual cue for a sound-only event (jam, empty click, unavailable choice)
+        private const long SoundCueMs = 600;
+
         private void DryClick(long now)
         {
             lastDryMs = now;
             dryFlashUntil = now + 450;
+            if (ArsenalClientConfig.Current.VisualSoundCues) soundCueUntilMs = now + SoundCueMs;   // v06r-config
             var e = capi.World.Player.Entity;
             SoundUtil.PlayAt(capi.World, props.Sounds.Dry, e.Pos.X, e.Pos.Y + e.LocalEyePos.Y, e.Pos.Z, null, 8f, 0.8f, false);
         }
@@ -1153,6 +1157,7 @@ namespace ModernArsenal.Firearms.Client
             hud.ApplyConfig(ArsenalClientConfig.Current);
 
             long now = capi.ElapsedMilliseconds;
+            hud.SetSoundCue(soundCueUntilMs > now && ArsenalClientConfig.Current.VisualSoundCues ? (int)Math.Ceiling((soundCueUntilMs - now) * 4.0 / SoundCueMs) : 0);   // v06r-config
             IClientPlayer plr = capi.World?.Player;
             if (plr?.Entity == null) return;
             if (GlModeActive(now)) { GlHud(now, plr); return; }   // v06-launchers: the counter shows the M203's round
@@ -1197,11 +1202,12 @@ namespace ModernArsenal.Firearms.Client
             else if (unjamming) progress = GameMath.Clamp(1f - (float)(unjamTimeoutMs - 2000 - now) / Server.FirearmServer.UnjamMs, 0f, 1f);
             hud.Set(loaded + " / " + reserveText, mode, status, typeText);
             hud.SetZero(ZeroHudText());
-            if (full) hud.SetCues(0, 0, TintWhite);
+            bool worn = !GunStackUtil.IsBroken(stack) && GunStackUtil.DurabilityFraction(stack) < 0.25f;   // v06r-config: a worn gun gets a diamond glyph, not only the orange counter
+            if (full) hud.SetCues(worn && status.Length == 0 ? 3 : 0, 0, TintWhite);
             else
             {
                 bool broken = GunStackUtil.IsBroken(stack), jam = IsJammed(now);
-                int glyph = broken || (jam && !unjamming) ? 1 : (unjamming ? 2 : 0);
+                int glyph = broken || (jam && !unjamming) ? 1 : (unjamming ? 2 : (worn ? 3 : 0));
                 double[] tint = TintWhite;
                 if (broken || jam) tint = TintRed;
                 else if (loaded == 0 && !reloading) tint = now < dryFlashUntil && ((now / 90) & 1) == 0 ? TintFlash : TintRed;

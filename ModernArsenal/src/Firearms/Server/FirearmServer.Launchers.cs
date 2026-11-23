@@ -244,7 +244,7 @@ namespace ModernArsenal.Firearms.Server
             }
             if (GlRounds.Loaded(a) > 0 && !GlRounds.WantsSwap(a, target)) { SendGlEvent(player, GunEvent.ReloadCancel); return; }
 
-            float seconds = gl.ReloadTime * ArsenalConfig.Current.ReloadTimeMult;
+            float seconds = ConfigSanity.ReloadSeconds(gl.ReloadTime, ArsenalConfig.Current.ReloadTimeMult);   // v06r-config: 0.05 s floor, NaN-proof
             g.Active = true;
             g.EndMs = now + (long)(seconds * 1000);
             g.Slot = player.InventoryManager.ActiveHotbarSlotNumber;

@@ -205,11 +205,15 @@ namespace ModernArsenal.Config
                 ConfigVersion = 2;
             }
             ExplosionsDestroyBlocks = null;
+            ConfigSchema.Apply(this, "");   // v06r-config: NaN / Infinity / negative -> default, then clamp (one table, one warning per corrected key)
             ExplosionBlockDamage = Explosives.BlastRules.NormalizeMode(ExplosionBlockDamage);
             ExplosionBlockDropChance = Explosives.BlastRules.DropChance(ExplosionBlockDropChance);
             if (ExplosionMaxBlocks < 0) ExplosionMaxBlocks = 0;
             if (ExplosionMaxBlocks > 2000) ExplosionMaxBlocks = 2000;
             if (DisabledGuns == null) DisabledGuns = new List<string>();
+            // v06r-config (UI-1): an unknown value means Off (fail closed) with a warning; a missing/null value is the default
+            if (TestMenuMode == null) TestMenuMode = new ArsenalConfig().TestMenuMode;
+            else if (!Debug.TestMenuGate.IsKnown(TestMenuMode)) ConfigSanity.Warn("[ModernArsenal] Config: TestMenuMode \"" + TestMenuMode + "\" is not Off, Creative or Always; using Off.");
             TestMenuMode = Debug.TestMenuGate.Normalize(TestMenuMode);
             Gore =(Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
             Launchers = (Launchers ?? new ModernArsenal.Launchers.LauncherConfig()).Sanitize();   // v06-launchers
@@ -233,7 +237,16 @@ namespace ModernArsenal.Config
                     string id = gun.Key.Trim();
                     if (id.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.OrdinalIgnoreCase)) id = id.Substring(ArsenalIds.GunCodePrefix.Length);
                     var keys = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var kv in gun.Value) if (kv.Key != null) keys[kv.Key.Trim()] = kv.Value;
+                    foreach (var kv in gun.Value)
+                    {
+                        if (kv.Key == null) continue;
+                        string ok = kv.Key.Trim();
+                        string name = "GunOverrides." + id + "." + ok;
+                        if (!KnownOverrideKeys.Contains(ok)) ConfigSanity.Warn("[ModernArsenal] " + name + ": unknown key (ignored). Valid keys: " + string.Join(", ", KnownOverrideKeys));   // v06r-config
+                        if (!ConfigSanity.IsFinite(kv.Value)) { ConfigSanity.Report(name, ConfigSanity.Show(kv.Value), ">= 0", "(override removed)"); continue; }   // no default exists: drop it
+                        float min = string.Equals(ok, "rpm", StringComparison.OrdinalIgnoreCase) ? 1f : 0f;
+                        keys[ok] = kv.Value < min ? Floored(name, kv.Value, min) : kv.Value;
+                    }
                     fixedOv[id] = keys;
                 }
             }
@@ -241,7 +254,9 @@ namespace ModernArsenal.Config
             return this;
         }
 
-        /// <summary>Logs (once per load) unknown gun ids and override keys. Server side; needs the loaded items.</summary>
+        private static float Floored(string name, float was, float now) { ConfigSanity.Report(name, ConfigSanity.Show(was), ">= " + ConfigSanity.Show(now), ConfigSanity.Show(now)); return now; }
+
+        /// <summary>Logs (once per load) unknown gun ids; unknown keys and bad values are reported by <see cref="Sanitize"/>. Server side; needs the loaded items.</summary>
         internal void ValidateOverrides(ICoreServerAPI sapi)
         {
             if (GunOverrides == null || GunOverrides.Count == 0) return;
@@ -249,9 +264,6 @@ namespace ModernArsenal.Config
             {
                 if (sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gun.Key.ToLowerInvariant())) == null)
                     sapi.Logger.Warning("[ModernArsenal] GunOverrides: unknown gun \"{0}\" (ignored)", gun.Key);
-                foreach (string k in gun.Value.Keys)
-                    if (!KnownOverrideKeys.Contains(k))
-                        sapi.Logger.Warning("[ModernArsenal] GunOverrides[{0}]: unknown key \"{1}\" (ignored). Valid keys: {2}", gun.Key, k, string.Join(", ", KnownOverrideKeys));
             }
         }
 
@@ -279,6 +291,7 @@ namespace ModernArsenal.Config
 
             if (cfg == null) cfg = new ArsenalConfig();
             serverInProcess = true;
+            ConfigSanity.Warn = m => sapi.Logger.Warning("{0}", m);   // v06r-config
             SetServer(cfg.Sanitize());
 
             // Always re-save after a successful load: options added by newer versions appear in existing files, user values are kept.
@@ -313,6 +326,7 @@ namespace ModernArsenal.Config
             }
             if (cfg == null) return "file not found";
 
+            ConfigSanity.Warn = m => sapi.Logger.Warning("{0}", m);   // v06r-config
             SetServer(cfg.Sanitize());
             SaveCurrent(sapi);
             serverCfg.ValidateOverrides(sapi);

@@ -27,14 +27,14 @@ const S = [
   ['HitmarkerVolume', 'float', 0.6, 0.0, 1.0, 0.05, 'Hitmarker volume', 'Volume of the hit tick.'],
   ['HitmarkerScale', 'float', 1.0, 0.5, 3.0, 0.1, 'Hitmarker size', 'Size of the hit, headshot and kill markers.'],
   ['KillSoundEnabled', 'boolean', true, 0, 0, 0, 'Kill sound', 'Play a sound when a shot kills.'],
-  ['KillSoundVolume', 'float', 0.9, 0.0, 1.0, 0.05, 'Kill sound volume', ''],
+  ['KillSoundVolume', 'float', 0.9, 0.0, 1.0, 0.05, 'Kill sound volume', 'Volume of the sound played when a shot kills.'],
   ['HeadshotSoundEnabled', 'boolean', true, 0, 0, 0, 'Headshot sound', 'Play a ding on headshots.'],
-  ['HeadshotSoundVolume', 'float', 0.8, 0.0, 1.0, 0.05, 'Headshot sound volume', ''],
+  ['HeadshotSoundVolume', 'float', 0.8, 0.0, 1.0, 0.05, 'Headshot sound volume', 'Volume of the ding played on headshots.'],
   ['sep:Hud', 'Ammo display'],
   ['HudCorner', 'integer', 0, 0, 3, 1, 'Ammo display corner', '0 = bottom right, 1 = bottom left, 2 = top right, 3 = top left.'],
   ['HudOffsetX', 'integer', 0, -600, 600, 5, 'Ammo display offset X', 'Moves the display away from its corner (positive = inwards).'],
   ['HudOffsetY', 'integer', 0, -600, 600, 5, 'Ammo display offset Y', 'Moves the display away from its corner (positive = inwards).'],
-  ['HudScale', 'float', 1.0, 0.6, 2.0, 0.05, 'Ammo display scale', ''],
+  ['HudScale', 'float', 1.0, 0.6, 2.0, 0.05, 'Ammo display scale', 'Size of the ammo display, from 60 % to 200 %.'],
   ['HudBackground', 'boolean', false, 0, 0, 0, 'Ammo display background', 'Draw a dark box behind the ammo display. Off (default): outlined text only, so the gun stays visible behind it.'],
   ['HudTextFull', 'boolean', false, 0, 0, 0, 'Full HUD text', 'Off (default): minimal text. Jams, empty magazines, fire modes and breakage show as icons, colors and sounds, and only one short first-use hint appears. On: the full status line, mode names, notice toasts and all tips.'],
   ['sep:Flash', 'Flashbang accessibility'],
@@ -61,6 +61,9 @@ const S = [
   ['EarRingingVolume', 'float', 0.5, 0.0, 1.0, 0.05, 'Ear ringing volume', 'Volume of the ringing tone.'],
   ['MuffleAudio', 'boolean', true, 0, 0, 0, 'Muffle sounds while ringing', 'Briefly muffle the other game sounds while your ears ring and after a flashbang. Temporary, nothing is saved to your settings.'],
   ['DistantGunshotSounds', 'boolean', true, 0, 0, 0, 'Distant gunshot sounds', 'Far-away shots sound dull and rolling and arrive after the speed-of-sound delay (the server sets the range). Off: the close sound only.'],
+  // v06r-config
+  ['sep:Cues', 'Accessibility cues'],
+  ['VisualSoundCues', 'boolean', false, 0, 0, 0, 'Visual cues for sound-only events', 'Shows a small, brief click mark beside the ammo counter when the game answers with a sound only: a jam, an empty-magazine click, an unavailable ammo choice. A worn gun always shows a diamond next to the counter.'],
 ];
 
 const lang = {};

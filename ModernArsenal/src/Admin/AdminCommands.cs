@@ -49,6 +49,13 @@ namespace ModernArsenal.Admin
                     .WithArgs(parsers.OptionalWord("key"), parsers.OptionalAll("value"))
                     .HandleWith(args => Config(sapi, args[0] as string, (args[1] as string)?.Trim()))
                 .EndSubCommand()
+                .BeginSubCommand("preset")   // v06r-config
+                    .WithDescription(L("cmd-preset-desc"))
+                    .RequiresPrivilege(Privilege.controlserver)
+                    .WithExamples("/arsenal preset", "/arsenal preset pvp", "/arsenal preset pvp confirm")
+                    .WithArgs(parsers.OptionalWord("name"), parsers.OptionalWord("confirm"))
+                    .HandleWith(args => Preset(sapi, args[0] as string, args[1] as string))
+                .EndSubCommand()
                 .BeginSubCommand("hittest")
                     .WithDescription(L("cmd-hittest-desc"))
                     .RequiresPrivilege(Privilege.controlserver)
@@ -125,6 +132,8 @@ namespace ModernArsenal.Admin
                 if (p?.InventoryManager?.ActiveHotbarSlot?.Itemstack?.Collectible is MAItemFirearm) armed++;
             }
             sb.AppendLine(L("admin-status-players", online, armed));
+            List<string> off = ConfigListing.DisabledFeatures(c);   // v06r-config
+            sb.AppendLine(off.Count == 0 ? L("admin-status-disabled-none") : L("admin-status-disabled", string.Join(", ", off)));
             sb.Append(L("admin-status-testmenu", TestMenuGate.Normalize(c.TestMenuMode)));
             return sb.ToString();
         }
@@ -138,9 +147,12 @@ namespace ModernArsenal.Admin
             catch (Exception e) { return TextCommandResult.Error(L("cmd-reloadconfig-fail", e.Message)); }
             if (file == null) return TextCommandResult.Error(L("cmd-reloadconfig-fail", "file not found"));
 
-            if (string.IsNullOrEmpty(key)) return TextCommandResult.Success(L("admin-config-list", string.Join(", ", ValidKeys(file))));
-
-            if (!TryFind(file, key, out JObject owner, out JProperty prop)) return TextCommandResult.Error(L("admin-config-unknown", key, string.Join(", ", ValidKeys(file))));
+            // v06r-config: no argument = every option grouped by section with its current value, default and allowed range; a section name lists just that section
+            if (string.IsNullOrEmpty(key)) return TextCommandResult.Success(ConfigListing.Build(ArsenalConfig.Current, Lk));
+            bool found = TryFind(file, key, out JObject owner, out JProperty prop);
+            if (string.IsNullOrEmpty(value) && ConfigListing.IsSection(key) && (!found || prop.Value is JObject))
+                return TextCommandResult.Success(ConfigListing.Build(ArsenalConfig.Current, Lk, key.ToLowerInvariant()));
+            if (!found) return TextCommandResult.Error(L("admin-config-unknown", key, string.Join(", ", ValidKeys(file))));
             if (string.IsNullOrEmpty(value)) return TextCommandResult.Success(L("admin-config-value", prop.Name, Show(prop.Value)));
 
             if (prop.Name == nameof(ArsenalConfig.ConfigVersion)) return TextCommandResult.Error(L("admin-config-unknown", key, string.Join(", ", ValidKeys(file))));
@@ -161,8 +173,75 @@ namespace ModernArsenal.Admin
 
             string reload = ArsenalConfig.Reload(sapi, out int players);
             if (reload != null) return TextCommandResult.Error(L("cmd-reloadconfig-fail", reload));
-            sapi.Logger.Notification("[ModernArsenal] Config changed by command: {0} = {1}", prop.Name, Show(prop.Value));
-            return TextCommandResult.Success(L("admin-config-set", prop.Name, Show(prop.Value), players));
+            // v06r-config (SRV-7): report the value that is really in force (Reload sanitised it), not the typed one
+            string typed = Show(prop.Value);
+            string applied = AppliedText(key, prop.Value, typed);
+            sapi.Logger.Notification("[ModernArsenal] Config changed by command: {0} = {1}", prop.Name, applied);
+            return TextCommandResult.Success(ConfigPresets.SameValue(applied, typed)
+                ? L("admin-config-set", prop.Name, applied, players)
+                : L("admin-config-set-clamped", prop.Name, applied, typed, players));
+        }
+
+        private static string Lk(string key, params object[] args) => L(key, args);
+
+        /// <summary>The value of a numeric / bool option as ArsenalConfig.Current holds it now (after Sanitize); the typed text for everything else.</summary>
+        private static string AppliedText(string key, JToken typedToken, string typed)
+        {
+            if (typedToken.Type != JTokenType.Float && typedToken.Type != JTokenType.Integer && typedToken.Type != JTokenType.Boolean) return typed;
+            object now = ConfigSchema.ValueOf(ArsenalConfig.Current, key);
+            return now == null ? typed : ConfigSchema.ValueText(now);
+        }
+
+        // ---------------------------------------------------------------- presets (v06r-config)
+
+        private static TextCommandResult Preset(ICoreServerAPI sapi, string name, string confirm)
+        {
+            if (string.IsNullOrWhiteSpace(name) || !ConfigPresets.TryGet(name, out ConfigPresets.Change[] changes))
+            {
+                var sb0 = new StringBuilder();
+                sb0.AppendLine(string.IsNullOrWhiteSpace(name) ? L("admin-preset-usage") : L("admin-preset-unknown", name));
+                foreach (string n in ConfigPresets.Names)
+                {
+                    ConfigPresets.TryGet(n, out ConfigPresets.Change[] cs);
+                    sb0.AppendLine("  " + n + ": " + string.Join(", ", cs.Select(c => c.Path + " = " + c.Value)));
+                }
+                return string.IsNullOrWhiteSpace(name) ? TextCommandResult.Success(sb0.ToString().TrimEnd()) : TextCommandResult.Error(sb0.ToString().TrimEnd());
+            }
+            name = name.Trim().ToLowerInvariant();
+            ArsenalConfig cur = ArsenalConfig.Current;
+            List<ConfigPresets.Step> plan = ConfigPresets.Plan(changes, p => { object v = ConfigSchema.ValueOf(cur, p); return v == null ? null : ConfigSchema.ValueText(v); });
+            int diff = plan.Count(s => s.Differs);
+            bool apply = string.Equals(confirm, "confirm", StringComparison.OrdinalIgnoreCase);
+            if (!apply)
+            {
+                var sb = new StringBuilder();
+                sb.AppendLine(L("admin-preset-head", name));
+                foreach (ConfigPresets.Step s in plan) sb.AppendLine(s.Differs ? L("admin-preset-line", s.Path, s.From, s.To) : L("admin-preset-same", s.Path, s.To));
+                sb.Append(diff == 0 ? L("admin-preset-nothing") : L("admin-preset-confirm", name));
+                return TextCommandResult.Success(sb.ToString());
+            }
+            if (diff == 0) return TextCommandResult.Success(L("admin-preset-nothing"));
+
+            JObject file;
+            try { file = sapi.LoadModConfig<JObject>(ArsenalConfig.FileName); }
+            catch (Exception e) { return TextCommandResult.Error(L("cmd-reloadconfig-fail", e.Message)); }
+            if (file == null) return TextCommandResult.Error(L("cmd-reloadconfig-fail", "file not found"));
+            foreach (ConfigPresets.Step s in plan)
+            {
+                if (!s.Differs) continue;
+                if (!TryFind(file, s.Path, out _, out JProperty prop)) return TextCommandResult.Error(L("admin-config-unknown", s.Path, ""));
+                string err = Coerce(prop.Value, prop.Name, s.To, out JToken parsed);
+                if (err != null) return TextCommandResult.Error(L("admin-config-badvalue", prop.Name, s.To, err));
+                prop.Value = parsed;
+            }
+            try { file.ToObject<ArsenalConfig>(); }
+            catch (Exception e) { return TextCommandResult.Error(L("admin-config-badvalue", name, "", e.Message)); }
+            try { sapi.StoreModConfig(file, ArsenalConfig.FileName); }
+            catch (Exception e) { return TextCommandResult.Error(L("admin-config-failed", e.Message)); }
+            string reload = ArsenalConfig.Reload(sapi, out int players);
+            if (reload != null) return TextCommandResult.Error(L("cmd-reloadconfig-fail", reload));
+            sapi.Logger.Notification("[ModernArsenal] Preset \"{0}\" applied by command: {1}", name, string.Join(", ", plan.Where(s => s.Differs).Select(s => s.Path + " = " + s.To)));
+            return TextCommandResult.Success(L("admin-preset-applied", name, diff, players));
         }
 
         private static IEnumerable<string> ValidKeys(JObject file)
