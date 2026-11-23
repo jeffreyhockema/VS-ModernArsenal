@@ -147,10 +147,14 @@ const PISTOL = {
   // firing hand: palm on the right grip panel, web high on the backstrap, fingers round the front strap, index on the trigger
   // yaw -25: the palm wraps round behind the backstrap (wrist behind the grip, not beside it); pitch 28: metacarpals nearer the
   // bore line, so the wrist sits lower and the forearm runs down out of the sight picture instead of over the grip
-  gripR: { at: [0.5, 0.62, 0.5], x: [1, 0, 0], y: [0, 0, 1], pad: 0.25, yaw: -25, pitch: 28, pose: 'trigger' },
+  // pose pistolTrigger: the firing thumb lies forward along the left of the frame (v06g: the rifle 'trigger' thumb poked out left of the grip)
+  gripR: { at: [0.5, 0.62, 0.5], x: [1, 0, 0], y: [0, 0, 1], pad: 0.25, yaw: -25, pitch: 28, pose: 'pistolTrigger' },
   // support hand: palm on the left grip panel under the right thumb, fingers over the right fingers, thumb forward on the frame
   // (pitch / yaw as above, mirrored; 'at' high enough that the thumb lies along the frame under the slide)
-  support: { at: [0.62, 0.55, 0.5], y: [0, -0.3, -0.95], x: [1, -0.5, 0], palm: 2.55, pad: 0.25, shift: [0, 0, 0.3], yaw: 30, pitch: 28, pose: 'support' },
+  // v06g: yaw 30 -> 15 and shift 0.3 -> 0.7. Yaw 30 pointed the left metacarpals forward-LEFT, so the left forearm (coming from the lower
+  // left) met the hand at ~100 deg of wrist extension (the 'broken wrist' look) and the broad back of the hand faced the camera; the
+  // larger shift tucks the palm onto the firing fingers (narrower cluster, no gap seen from above, no grip panel poking through).
+  support: { at: [0.62, 0.55, 0.5], y: [0, -0.3, -0.95], x: [1, -0.5, 0], palm: 2.55, pad: 0.25, shift: [0, 0, 0.7], yaw: 15, pitch: 28, pose: 'support' },
 };
 
 /** opt.hs: hand scale override (default: the category's arms handScale); opt.pistol: PISTOL overrides (tuning). */
