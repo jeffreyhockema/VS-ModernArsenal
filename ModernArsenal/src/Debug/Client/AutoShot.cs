@@ -271,7 +271,8 @@ namespace ModernArsenal.Debug.Client
                 case "turn": return TurnCmd(plr, w);
                 case "place": return PlaceCmd(plr, w);
                 case "range": case "rangeview": case "zero": case "trail": return AutoShotBallistics.Handle(sapi, plr, w);   // v0.5 ballistics scenes
-                case "goto": case "groundfill": case "invset": case "placeground": case "groundspawn": case "placeblock": case "rack": case "bench": case "grid": case "dropat": case "fly": return AutoShotStaging.Handle(sapi, plr, w);   // release screenshots (tools/moddb)
+                case "goto": case "groundfill": case "invset": case "placeground": case "groundspawn": case "placeblock": case "rack": case "bench": case "grid": case "dropat": case "fly": return AutoShotStaging.Handle(sapi, plr, w);
+                case "gl": return AutoShotVisual.Handle(sapi, plr, w);   // v06-visual: M203 GL mode + loaded round
                 case "gore":
                     if (w.Length > 1 && w[1] == "clear") return GoreClear(plr);
                     return TextCommandResult.Error("usage: /mashot gore clear");

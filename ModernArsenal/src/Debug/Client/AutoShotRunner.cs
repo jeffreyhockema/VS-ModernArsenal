@@ -531,6 +531,12 @@ namespace ModernArsenal.Debug.Client
 
             yield return (double)J(s, "settle", 0.7f);
 
+            // v06-visual: "bayonet": true presses the bayonet thrust key (then use "seq" to capture the lunge frames)
+            if (B(s, "bayonet", false))
+            {
+                try { var hk = capi.Input.HotKeys["modernarsenal-bayonet"]; Log("  bayonet key -> " + hk?.Handler?.Invoke(hk.CurrentMapping)); }
+                catch (Exception e) { Log("  bayonet key failed: " + e.Message); }
+            }
             FirearmClient fc = FirearmClient.Instance;
             string clip = S(s, "clip", null);
             if (clip != null && fc != null)
@@ -804,6 +810,13 @@ namespace ModernArsenal.Debug.Client
         private IEnumerable<object> Cmd(string line)
         {
             Log("  > " + line);
+            // v06-visual: "cfg <Key> <value>" sets a client option (ArsenalClientConfig.Set) without a server round trip (gore level, puffs, smoke)
+            if (line.StartsWith("cfg ", StringComparison.Ordinal))
+            {
+                string[] cw = line.Split(' ');
+                if (cw.Length >= 3) Log("  cfg " + cw[1] + " = " + cw[2] + " -> " + (ModernArsenal.Config.ArsenalClientConfig.Set(capi, cw[1], cw[2]) ?? "ok"));
+                yield break;
+            }
             if (line.StartsWith("/mashot gore clear", StringComparison.Ordinal)) ClientGoreClear();
             int target = AutoShotServer.Done + 1;
             AutoShotServer.Queue.Enqueue(line);

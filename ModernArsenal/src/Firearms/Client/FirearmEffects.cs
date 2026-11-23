@@ -134,15 +134,15 @@ namespace ModernArsenal.Firearms.Client
         private void SoftMuzzleSmoke(Vec3d pos, Vec3d dir, bool suppressed)
         {
             Vec3d eye = capi.World.Player?.Entity?.CameraPos;
-            bool near = eye != null && eye.SquareDistanceTo(pos) < 9;
-            int n = near || suppressed ? 1 : 2;
+            bool near = eye != null && eye.SquareDistanceTo(pos) < 2.25;   // v06-visual: 3 m -> 1.5 m (third person got the faint near-smoke)
+            int n = near || suppressed ? 1 : 3;   // v06-visual: 2 -> 3 for the observer / third person view (a single shot was invisible in daylight)
             for (int i = 0; i < n; i++)
             {
                 float sp = 0.5f + (float)rand.NextDouble() * 0.7f;
-                float s0 = (near ? 0.08f : 0.13f) + (float)rand.NextDouble() * 0.05f;
+                float s0 = (near ? 0.08f : 0.2f) + (float)rand.NextDouble() * 0.07f;   // v06-visual: 0.13 -> 0.2 (observer / third person)
                 Soft.Spawn(pos.X + (rand.NextDouble() - 0.5) * 0.06, pos.Y + (rand.NextDouble() - 0.5) * 0.06, pos.Z + (rand.NextDouble() - 0.5) * 0.06,
                     (float)dir.X * sp + (float)(rand.NextDouble() - 0.5) * 0.3f, (float)dir.Y * sp + 0.1f, (float)dir.Z * sp + (float)(rand.NextDouble() - 0.5) * 0.3f,
-                    s0, s0 * (near ? 3.2f : 4.2f) + 0.15f, 1.6f + (float)rand.NextDouble() * 0.9f, 0xB9B9B9, near ? 0.12f : suppressed ? 0.14f : 0.24f, 0.1f, 1.3f, 0.8f);
+                    s0, s0 * (near ? 3.2f : 4.6f) + 0.2f, 1.6f + (float)rand.NextDouble() * 0.9f, 0xC4C4C4, near ? 0.16f : suppressed ? 0.3f : 0.6f, 0.1f, 1.3f, 0.8f);   // v06-visual: alpha 0.24 -> 0.42 (far), 0.12 -> 0.16 (near), lighter grey
             }
         }
 

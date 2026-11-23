@@ -186,11 +186,12 @@ namespace ModernArsenal.Config
 
         private void Compose()
         {
-            const double colW = 380, rowH = 44;   // two label lines fit (long translations, "Ammo display corner: bottom right")
+            const double colW = 380; double rowH = 44;   // two label lines fit (long translations, "Ammo display corner: bottom right")
             var sec = Sections[Math.Min(selectedTab, Sections.Length - 1)];
             var rows = new System.Collections.Generic.List<(string key, float min, float max, float step)>();
             foreach (string k in sec.keys) foreach (var r0 in Rows) if (r0.key == k) rows.Add(r0);
             int perCol = (rows.Count + 1) / 2;
+            if (perCol > 5) rowH = 36;   // v06-visual: the Feedback tab (13 rows, 7 per column) was taller than a 1280x720 window (title cut off at the top)
             ElementBounds dlg = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterMiddle);
             ElementBounds bg = ElementStdBounds.DialogBackground().WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
