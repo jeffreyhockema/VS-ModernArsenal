@@ -53,6 +53,8 @@ namespace ModernArsenal.Firearms.Server
         public bool MechFinish;
         /// <summary>Seconds the next StartReload adds (the partial en-bloc clip was ejected first).</summary>
         public float MechExtraSec;
+        /// <summary>v06r-dataqol: the running staged reload only clears the fired cases (no ammunition to load, nothing is inserted).</summary>
+        public bool MechOpenOnly;
 
         // --- unjam
         public bool Unjamming;
@@ -108,6 +110,7 @@ namespace ModernArsenal.Firearms.Server
             ReloadSlot = -1;
             MechStage = ReloadStage.None;   // v06g-mech
             MechFinish = false;
+            MechOpenOnly = false;   // v06r-dataqol
             ReloadStack = null;
         }
 

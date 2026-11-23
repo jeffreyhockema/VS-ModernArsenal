@@ -130,7 +130,7 @@ for (const cal of ['22lr', '3030', '3006', '357']) check(`${cal} has a standard 
 // Shared.Ballistics.MuzzleDamageScale for a shotgun: gunPellets * E_pellet / (E_pellet_std * pellets_std); Retained = (E/E_muzzle)^0.6;
 // proposed ShotBallistics.WoundFactor = min(1, E_impact / cost) with cost = Terminal.Cost(Flesh, thickness, d_rep, penetration) * ShotFleshScale.
 const SHOT_FLESH_SCALE = 0.032, FLESH = 2200, REF_D = 0.00762;
-function shellDamage({ barrel = 711, gunDmg = 3.5, gunPellets = 8, range, thickness, target }) {
+function shellDamage({ barrel = 762, gunDmg = 3.5, gunPellets = 8, range, thickness, target }) {
   const sd = BD.derive(BD.loadOf('ammo-12ga'));                       // 00 buck: the standard load (9 pellets)
   const vStd = Math.max(sd.refVelocity * 0.6, Math.min(sd.refVelocity * 1.4, sd.refVelocity + sd.velPerMm * (barrel - sd.refBarrelMm)));
   const eStd = 0.5 * BD.kg(sd.pelletGr) * vStd * vStd;

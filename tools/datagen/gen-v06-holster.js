@@ -121,7 +121,7 @@ w('itemtypes/gear/gunsling.json', gear('gunsling', 'sling', 5, ['ammo', 'grenade
 w('itemtypes/gear/gunholster.json', gear('gunholster', 'holster', 3, ['ammo'], tfHolster, '#4a3422'));
 
 // ---------------------------------------------------------------- recipes
-// Sling: 3 leather (strap + two pouches), 2 flax twine (stitching), 1 metal nails and strips (buckle, swivels). Cheaper than a vanilla
+// Sling: 3 leather (strap + two pouches), 1 flax twine (stitching), 1 metal nails and strips (buckle, swivels). Cheaper than a vanilla
 // backpack (8 leather for 6 free slots) because the slots are restricted; not free (leather needs a tannery).
 // Holster: 2 leather, 1 flax twine, 1 metal nails and strips (rivets, snap).
 w('recipes/grid/gunsling.json', {
@@ -190,10 +190,10 @@ const item = (code, text) => `<a href="handbook://item-${D}:${code}">${text}</a>
 const hk = (code) => `<hk>${code}</hk>`;
 const HK = 'modernarsenal-holster';
 const HB =
-  '<strong>Slings and holsters</strong><br>Two pieces of leather gear for your bag slots: the ' + item('gunsling', 'Leather Rifle Sling') + ' carries one long gun (rifles, submachine guns, shotguns, sniper rifles, the machine gun and launchers) and has four pouch slots for ammunition and grenades; the ' + item('gunholster', 'Leather Holster') + ' carries one pistol and has two pouch slots for ammunition. Put them into one of the four bag slots of your inventory like a backpack. Reloading takes rounds from the pouches like from any bag.<br><br>' +
+  '<strong>Slings and holsters</strong><br>Two pieces of leather gear for your bag slots: the ' + item('gunsling', 'Leather Rifle Sling') + ' carries one long gun (rifles, submachine guns, shotguns, sniper rifles, hunting rifles, the machine gun and launchers) and has four pouch slots for ammunition and grenades; the ' + item('gunholster', 'Leather Holster') + ' carries one pistol and has two pouch slots for ammunition. Put them into one of the four bag slots of your inventory like a backpack. Reloading takes rounds from the pouches like from any bag.<br><br>' +
   '<strong>Draw and stow</strong><br>Press ' + hk(HK) + '. Holding a long gun, it goes onto the sling and your holstered pistol comes into your hand; holding the pistol, it goes into the holster and the slung long gun comes out. Holding anything else (or nothing), that item moves to a free bag or hotbar slot and the slung gun comes out (the pistol when nothing is slung). With a full sling or holster the two guns swap places. If nothing fits, nothing happens. A drawn pistol is ready after about 0.4 s, a long gun after about 0.8 s; a reload in progress is cancelled. Loaded rounds, jams, zero, fire mode, ammo type, attachments and finish stay with the gun.<br><br>' +
   '<strong>Seen by others</strong><br>Other players (and you in third person) see the slung gun across your back and the pistol in its holster on your right hip, with attachments and finish.<br><br>' +
-  '<strong>Making them</strong><br>Sling: three leather, two flax twine and metal nails and strips (buckle and swivels). Holster: two leather, flax twine and metal nails and strips (rivets and the snap). When you die they drop with their contents like any bag.<br>';
+  '<strong>Making them</strong><br>Sling: three leather, one flax twine and metal nails and strips (buckle and swivels). Holster: two leather, flax twine and metal nails and strips (rivets and the snap). When you die they drop with their contents like any bag.<br>';
 w('config/handbook/20-modernarsenal-holster.json', { pageCode: 'modernarsenal-holster', title: `${D}:handbook-holster-title`, text: `${D}:handbook-holster-text` });
 
 const lang = {

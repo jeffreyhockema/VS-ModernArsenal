@@ -55,7 +55,6 @@
 			"barrelMm": 465,
 			"attachmentSlots": [
 				"optic",
-				"magazine",
 				"underbarrel"
 			],
 			"projectile": null,
