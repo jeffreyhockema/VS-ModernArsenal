@@ -128,6 +128,35 @@ Object.assign(SPECS, {
 });
 void C;
 
+// v06p-hands-a: hands of the Marlin 39A / 336, the Model 70 and the Win 21 (replaces their rows above). Firing hand: pose huntTrigger
+// (the thumb along the right side of the wrist: the wrapped thumb stood in the low iron-sight picture at ADS). Support hand: pose forendL
+// (thumb laid forward along the forend). New anchors (see derive()): lever = the firing grip carried by the lever (fingers stay in the
+// loop while it swings); shellR / shell2R = the RIGHT hand on the loose round (the Model 70 and the 336 are loaded with the right thumb,
+// the Win 21 shells are dropped in by the right hand while the left holds the open barrels); recvL (336) = the left hand under the
+// receiver, supporting the rifle while the right thumb works the loading gate.
+const HUNT = { pose: 'huntTrigger' };
+Object.assign(SPECS, {
+  // 39A shell: the default tube-from-below hand turned 90 deg about the metacarpals (back of the hand out, fingers along the tube at the port)
+  marlin39a: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.55, { at: [0.55, 0.1, 0.5], pose: 'forendL' }), trigger: 'trigger',
+    shell: { elem: 'round_load', y: [-0.84, -0.04, 0.55], x: [0.487, -0.516, 0.705] },
+    lever: { part: 'lever', pose: 'huntTriggerOff' } },
+  // 336 shellR: back of the hand out to the right, fingers down round the receiver, the thumb forward on the base of the round in the
+  // gate (z shifts the wrist so the thumb, not the fingers, is on the round); recvL: the left hand at the front of the receiver
+  marlin336: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.45, { at: [0.45, 0.3, 0.5], pose: 'forendL' }), shell: 'round_load', trigger: 'trigger',
+    lever: { part: 'lever', pose: 'huntTriggerOff' },
+    shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0, 0.5, 0.5], y: [0, 0.1, 1], x: [0.3, -0.9, -0.2], palm: 2.4, r: 0.6, z: 1.4, pose: 'support', part: 'shell' },
+    recvL: S.guardL(['forend'], 0.06, { at: [0.06, 0.3, 0.5], pose: 'forendL' }) },
+  // Win 21: support hand further back on the beavertail (0.4 put it far forward, near the tip); shellR / shell2R: the right hand holds a
+  // shell by its base from below and to the right (the left-hand shell anchor mirrored), so the forearm comes in low from the right
+  // instead of arching over the open breech
+  win21: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.25, { part: 'barrels', at: [0.25, 0.3, 0.5], pose: 'forendL' }), shell: 'shell_load', trigger: 'trigger_front', selector: 'safety',
+    shellR: { hand: 'R', elems: ['shell_load'], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, 0.45], x: [0.55, 0.1, -0.85], palm: 2.45, pose: 'pinch', part: 'shell' },
+    shell2R: { hand: 'R', elems: ['shell_load2'], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, 0.45], x: [0.55, 0.1, -0.85], palm: 2.45, pose: 'pinch', part: 'shell2' } },
+  // Model 70 shellR: palm down over the open action, fingers forward along it, thumb and fingers on the round (press it down and back)
+  model70: { gripR: S.gripR('pistol_grip', HUNT), gripL: S.guardL(['forend'], 0.35, { at: [0.35, 0.3, 0.5], pose: 'forendL' }), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety', shell: 'round_load',
+    shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
+});
+
 // ------------------------------------------------------------------ solve one anchor
 function solveAt(spec, E, extra = {}, hs = 1) {
   const els = spec.elems.map(n => { if (!E[n]) throw new Error('missing element ' + n); return E[n]; });
@@ -185,6 +214,9 @@ function derive(id, opt = {}) {
   if (trig) out.trigger = { p: trig.map(r3) };
   if (sp.selector && E[sp.selector]) out.selector = { p: centre(E, [sp.selector]).map(r3) };
   if (sp.gripL) out.gripL = solve(sp.gripL, E);
+  // v06p-hands-a: lever = the firing-hand grip carried by a moving part (the part frame equals the gun frame at rest, so the anchor is
+  // gripR's numbers with "part"): a clip moving the hand onto it keeps the fingers in the lever loop while the lever swings
+  if (sp.lever) out.lever = { ...out.gripR, part: sp.lever.part, pose: sp.lever.pose || out.gripR.pose };
   if (sp.support) { // pistol support hand: left palm on the left side of the grip, below the right thumb, fingers over the right fingers
     const q = PS.support;
     out.gripL = solve({ hand: 'L', elems: [sp.support], frame: 'elem', ...q }, E);
@@ -202,7 +234,10 @@ function derive(id, opt = {}) {
   // up so they wrap the knob from underneath. Rides the 'action' part (slides back with the bolt) but NOT the handle's roll: the clip keys lift the hand along the knob arc.
   if (sp.bolt) out.bolt = solve({ hand: 'R', elems: [sp.bolt], frame: 'box', at: [0.5, 0.35, 0.7], y: [0.42, -0.77, 0.48], x: [0.45, 0.2, -0.87], palm: 2.75, pose: 'pinch', part: 'action' }, E);
   if (sp.port) out.port = solve({ hand: 'L', elems: [sp.port], frame: 'box', at: [0.62, 1.0, 0.62], y: [-0.2, 0.9, -0.4], x: [0.3, -0.35, 0.89], palm: 2.6, pose: 'pinch' }, E);
-  if (sp.shell) out.shell = solve({ hand: 'L', elems: [sp.shell], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, -0.45], x: [0.55, 0.1, 0.85], palm: 2.45, pose: 'pinch', part: 'shell' }, E);
+  // v06p-hands-a: an object = overrides of the default shell spec (the Marlin 39A turns the hand so its back faces out at the tube port)
+  if (sp.shell) out.shell = solve({ hand: 'L', elems: [sp.shell.elem || sp.shell], frame: 'box', at: [0.2, 0.3, 0.5], y: [-0.25, -0.85, -0.45], x: [0.55, 0.1, 0.85], palm: 2.45, pose: 'pinch', part: 'shell', ...(typeof sp.shell === 'object' ? sp.shell : {}) }, E);
+  // v06p-hands-a: extra hand anchors given as full specs (shellR / shell2R: the right hand on a loose round; recvL: the left hand under a receiver)
+  for (const n of ['shellR', 'shell2R', 'recvL']) if (sp[n]) out[n] = solve(sp[n], E);
   if (sp.warhead) out.warhead = solve(Array.isArray(sp.warhead) ? { hand: 'L', elems: sp.warhead, frame: 'box', at: [0.45, 0.45, 0.5], y: [0, -0.62, -0.78], x: [0.5, -0.62, 0.6], palm: 1.9, pose: 'grip', part: 'warhead' }
     : { hand: 'L', frame: 'box', pose: 'grip', part: 'warhead', ...sp.warhead }, E);   // v06-launchers: object = full spec (M79)
   if (sp.lid) out.lid = solve({ hand: 'L', elems: [sp.lid], frame: 'box', at: [0.12, 0.8, 0.5], y: [-0.2, 0.85, -0.45], x: [0.3, -0.45, 0.85], palm: 2.4, pose: 'hook', part: 'lid' }, E);

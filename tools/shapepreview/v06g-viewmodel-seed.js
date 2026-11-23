@@ -40,9 +40,27 @@ const POSES = {
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };
+// v06p-hands-a: hand poses of the Marlins, the Model 70 and the Win 21 (NEW pose names, written with --write; no existing pose changes).
+// huntTrigger: the rifle trigger grip with the thumb laid along the right side of the wrist instead of wrapped over its top: with these
+// low iron sights (the sight line 0.6-1 u over the wrist) the wrapped thumb stood in the lower half of the sight picture at ADS (on the
+// Model 70 as a dark slab under the receiver). forendL: the support hand round the forend with the thumb laid forward along the left
+// side (the default grip thumb stood up into the sight line, the "tube" left of the bead at ADS).
+const ARMS_POSES = {
+  huntTrigger: { base: 'trigger', thumb: [0, 20, -20, 5], off: 'huntTriggerOff' },
+  huntTriggerOff: { base: 'huntTrigger', index: [6, 10, 6, -2] },
+  forendL: { base: 'grip', thumb: [-10, 5, 0, 5] },
+};
+// v06p-hands-a: adsDist 0.3 -> 0.38 (Marlins) / 0.5 (Model 70), Win 21 0.5 (was the shotgun 0.4): the eye further back over the comb,
+// so the rear sight, the comb and the firing hand take less of the sight picture (at 0.3 the Model 70's right hand sat 8 cm from the eye
+// and filled the lower right as a dark mass). Left-arm stretch at ADS 1.15 / 1.20 / 1.16 (the M249 is 1.19 at the hip).
+Object.assign(POSES.marlin39a, { adsDist: 0.38 });
+Object.assign(POSES.marlin336, { adsDist: 0.38 });
+Object.assign(POSES.model70, { adsDist: 0.5 });
+Object.assign(POSES.win21, { adsDist: 0.5 });
 const vm = VM.load();
 for (const [id, p] of Object.entries(POSES)) Object.assign(vm.guns[id] = vm.guns[id] || {}, p);
 vm.arms.categories.hunting = Object.assign(vm.arms.categories.hunting || {}, ARMS_HUNTING);
+for (const [n, p] of Object.entries(ARMS_POSES)) vm.arms.poses[n] = p;
 for (const [id, seed] of Object.entries(SEED)) {
   const g = (vm.guns[id] = vm.guns[id] || {});
   for (const [k, v] of Object.entries(seed)) if (g[k] === undefined) g[k] = v;

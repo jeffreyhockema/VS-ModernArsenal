@@ -1,6 +1,6 @@
 {
  "marlin39a": { "file": "Marlin_39A.jpg", "flip": false, "L": 1016, "x0": 1895, "x1": 58, "by": 258, "up": 0.2, "down": 0.2 },
- "marlin336": { "file": "m336.png", "flip": false, "L": 978, "x0": 1790, "x1": 6, "by": 120, "up": 0.2, "down": 0.2 },
+ "marlin336": { "file": "m336.png", "flip": false, "L": 978, "x0": 1768, "x1": 33, "by": 203, "bty": 20, "tilt": -6, "up": 0.2, "down": 0.25, "align": "butt" },
  "model70": { "file": "Winchester_Model_70_Classic_Featherweight_.300_WSM.jpg", "flip": false, "L": 1130, "x0": 1905, "x1": 22, "by": 143, "up": 0.2, "down": 0.22, "align": "butt" },
  "sw27": { "file": "sw27_a.png", "flip": false, "L": 289, "x0": 1752, "x1": 75, "by": 165, "up": 0.22, "down": 0.45 },
  "thompson": { "file": "thompson/th1s.jpg", "flip": false, "L": 813, "x0": 1537, "x1": 181, "by": 298, "up": 0.12, "down": 0.4, "align": "butt" },

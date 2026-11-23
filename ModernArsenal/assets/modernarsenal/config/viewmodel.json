@@ -88,7 +88,10 @@
    "pistolTrigger": { "base": "trigger", "thumb": [0, 20, -20, 5], "off": "pistolTriggerOff" },
    "pistolTriggerOff": { "base": "pistolTrigger", "index": [6, 10, 6, -2] },
    "fist": { "thumb": [10, 50, -40, 40], "index": [90, 95, 60, 0], "middle": [90, 95, 60, 0], "ring": [90, 95, 60, 2], "pinky": [90, 95, 60, 4] },
-   "ball": { "thumb": [25, 40, -20, 20], "index": [48, 55, 35, -4], "middle": [52, 58, 36, 0], "ring": [56, 60, 38, 3], "pinky": [60, 62, 40, 6] }
+   "ball": { "thumb": [25, 40, -20, 20], "index": [48, 55, 35, -4], "middle": [52, 58, 36, 0], "ring": [56, 60, 38, 3], "pinky": [60, 62, 40, 6] },
+   "huntTrigger": { "base": "trigger", "thumb": [0, 20, -20, 5], "off": "huntTriggerOff" },
+   "huntTriggerOff": { "base": "huntTrigger", "index": [6, 10, 6, -2] },
+   "forendL": { "base": "grip", "thumb": [-10, 5, 0, 5] }
   },
   "exposure": 0.88
  },
@@ -436,31 +439,35 @@
    "parts": { "lever": ["lever*"], "action": ["bolt"], "shell": ["round_load*"] },
    "pivots": { "lever": [13.2, 4, 8] },
    "clips": { "cycle": "lever-cycle-39a", "pumpRack": "lever-cycle-39a", "shellInsert": "tube-insert-front", "reloadEmpty": null, "reloadTactical": null },
-   "shellPose": { "pos": [0.06, -0.02, 0], "rot": [20, 32, 4] },
+   "shellPose": { "pos": [-0.1, -0.2, 0], "rot": [-50, 50, 20] },
    "sight": [10, 5.66, 8],
    "anchors": {
-    "gripR": { "hand": "R", "pos": [7.39, 3.607, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [9.36, 3.9, 8], "pose": "trigger" },
+    "gripR": { "hand": "R", "pos": [7.39, 3.607, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [9.36, 3.9, 8], "pose": "huntTrigger" },
     "trigger": { "p": [11.375, 3.09, 8.125] },
-    "gripL": { "hand": "L", "pos": [17.507, 4.297, 6.093], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [18.65, 3.875, 8], "pose": "grip" },
-    "shell": { "hand": "L", "pos": [29.829, 4.995, 5.953], "x": [0.487, -0.516, 0.705], "y": [-0.252, -0.855, -0.453], "p": [31.2, 4.336, 8], "pose": "pinch", "part": "shell" },
+    "gripL": { "hand": "L", "pos": [17.507, 4.297, 6.093], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [18.65, 3.875, 8], "pose": "forendL" },
+    "lever": { "hand": "R", "pos": [7.39, 3.607, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [9.36, 3.9, 8], "pose": "huntTriggerOff", "part": "lever" },
+    "shell": { "hand": "L", "pos": [29.393, 5.571, 6.675], "x": [0.486, -0.516, 0.705], "y": [-0.836, -0.04, 0.547], "p": [31.2, 4.336, 8], "pose": "pinch", "part": "shell" },
     "gripLfg": { "hand": "L", "pos": [16.455, 2.057, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [19, 1.675, 8], "pose": "grip" }
    },
-   "adsDist": 0.3
+   "adsDist": 0.38
   },
   "marlin336": {
    "parts": { "lever": ["lever*"], "action": ["bolt", "bolt_b"], "shell": ["round_load*"] },
    "pivots": { "lever": [13.35, 3.75, 8] },
    "clips": { "cycle": "lever-cycle-336", "pumpRack": "lever-cycle-336", "shellInsert": "tube-insert-gate", "reloadEmpty": null, "reloadTactical": null },
-   "shellPose": { "pos": [0.06, 0.03, -0.04], "rot": [-45, 20, 5] },
+   "shellPose": { "pos": [0, -0.05, -0.05], "rot": [-60, 0, 20] },
    "sight": [10, 5.7, 8],
    "anchors": {
-    "gripR": { "hand": "R", "pos": [6.83, 3.966, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [8.8, 3.9, 8], "pose": "trigger" },
-    "trigger": { "p": [11.375, 3.06, 8.125] },
-    "gripL": { "hand": "L", "pos": [18.032, 4.324, 6.032], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [19.175, 3.95, 8], "pose": "grip" },
+    "gripR": { "hand": "R", "pos": [6.152, 4.217, 8.98], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [8.24, 3.338, 8], "pose": "huntTrigger" },
+    "trigger": { "p": [11.375, 2.84, 8.125] },
+    "gripL": { "hand": "L", "pos": [17.957, 4.547, 6.093], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [19.1, 4.125, 8], "pose": "forendL" },
+    "lever": { "hand": "R", "pos": [6.152, 4.217, 8.98], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [8.24, 3.338, 8], "pose": "huntTriggerOff", "part": "lever" },
     "shell": { "hand": "L", "pos": [12.832, 4.616, 6.087], "x": [0.487, -0.516, 0.705], "y": [-0.252, -0.855, -0.453], "p": [14.24, 4.082, 8.2], "pose": "pinch", "part": "shell" },
-    "gripLfg": { "hand": "L", "pos": [16.955, 1.807, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [19.5, 1.425, 8], "pose": "grip" }
+    "shellR": { "hand": "R", "pos": [11.848, 6.017, 8.616], "x": [0.324, -0.941, 0.094], "y": [0, 0.1, 0.995], "p": [13.95, 4.15, 8.2], "pose": "support", "part": "shell" },
+    "recvL": { "hand": "L", "pos": [14.837, 4.547, 6.093], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [15.98, 4.125, 8], "pose": "forendL" },
+    "gripLfg": { "hand": "L", "pos": [16.955, 1.907, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [19.5, 1.525, 8], "pose": "grip" }
    },
-   "adsDist": 0.3
+   "adsDist": 0.38
   },
   "win21": {
    "parts": { "barrels": ["barrel*", "forend*"], "topLever": ["top_lever*"], "shell": ["shell_load", "shell_load_head"], "shell2": ["shell_load2", "shell_load2_head"] },
@@ -479,14 +486,17 @@
    "shellPose": { "pos": [0, 0, 0], "rot": [0, 0, 0] },
    "sight": [13, 6.6, 8],
    "anchors": {
-    "gripR": { "hand": "R", "pos": [7.491, 4.673, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [9.74, 4.65, 8], "pose": "trigger" },
+    "gripR": { "hand": "R", "pos": [7.491, 4.673, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [9.74, 4.65, 8], "pose": "huntTrigger" },
     "trigger": { "p": [11.925, 3.844, 8] },
     "selector": { "p": [10.75, 6.375, 8.125] },
-    "gripL": { "hand": "L", "pos": [17.657, 5.399, 6], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [18.8, 5.05, 8], "pose": "grip", "part": "barrels" },
+    "gripL": { "hand": "L", "pos": [16.419, 5.399, 6], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [17.563, 5.05, 8], "pose": "forendL", "part": "barrels" },
     "shell": { "hand": "L", "pos": [12.914, 6.448, 6.273], "x": [0.487, -0.516, 0.705], "y": [-0.252, -0.855, -0.453], "p": [14.33, 5.94, 8.4], "pose": "pinch", "part": "shell" },
+    "shellR": { "hand": "R", "pos": [12.914, 6.448, 10.527], "x": [0.487, -0.516, -0.705], "y": [-0.252, -0.855, 0.453], "p": [14.33, 5.94, 8.4], "pose": "pinch", "part": "shell" },
+    "shell2R": { "hand": "R", "pos": [12.914, 6.448, 9.727], "x": [0.487, -0.516, -0.705], "y": [-0.252, -0.855, 0.453], "p": [14.33, 5.94, 7.6], "pose": "pinch", "part": "shell2" },
     "gripLfg": { "hand": "L", "pos": [17.455, 2.957, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [20, 2.575, 8], "pose": "grip" }
    },
-   "hip": { "pos": [0.155, -0.03, 0.41], "rot": [-7, 9, 1.5] }
+   "hip": { "pos": [0.155, -0.03, 0.41], "rot": [-7, 9, 1.5] },
+   "adsDist": 0.5
   },
   "sw27": {
    "parts": { "crane": ["crane*"], "cylinder": ["cylinder*"], "ejector": ["ejector_rod"], "hammer": ["hammer*"], "shell": ["round_load*"] },
@@ -526,16 +536,17 @@
    "sounds": { "open": "bolt-open", "close": "bolt-close" },
    "sight": [14.5, 5.5, 8],
    "anchors": {
-    "gripR": { "hand": "R", "pos": [6.645, 4.054, 9.01], "x": [0.899, -0.438, 0], "y": [0, 0, 1], "p": [8.774, 3.002, 8], "pose": "trigger" },
+    "gripR": { "hand": "R", "pos": [6.645, 4.054, 9.01], "x": [0.899, -0.438, 0], "y": [0, 0, 1], "p": [8.774, 3.002, 8], "pose": "huntTrigger" },
     "trigger": { "p": [11.125, 2.926, 8] },
     "selector": { "p": [9.6, 5.16, 8.125] },
-    "gripL": { "hand": "L", "pos": [18.992, 4.968, 6.275], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [20.136, 4.4, 8], "pose": "grip" },
+    "gripL": { "hand": "L", "pos": [18.992, 4.968, 6.275], "x": [0.602, -0.625, 0.497], "y": [0, -0.622, -0.783], "p": [20.136, 4.4, 8], "pose": "forendL" },
     "bolt": { "hand": "R", "pos": [9.364, 3.007, 12.395], "x": [0.661, -0.103, -0.743], "y": [0.42, -0.77, 0.48], "p": [10.7, 3.61, 9.8], "pose": "pinch", "part": "action" },
     "port": { "hand": "L", "pos": [13.72, 4.307, 5.74], "x": [0.225, 0.437, 0.871], "y": [-0.199, 0.896, -0.398], "p": [14.515, 4.5, 8.424], "pose": "pinch" },
     "shell": { "hand": "L", "pos": [11.631, 3.987, 5.867], "x": [0.487, -0.516, 0.705], "y": [-0.252, -0.855, -0.453], "p": [13.05, 3.49, 8], "pose": "pinch", "part": "shell" },
+    "shellR": { "hand": "R", "pos": [10.239, 4.574, 8.6], "x": [0.995, -0.069, -0.074], "y": [0.097, 0.87, 0.483], "p": [13.35, 3.7, 8], "pose": "pinch", "part": "shell" },
     "gripLfg": { "hand": "L", "pos": [19.455, 1.757, 7.05], "x": [0.989, -0.148, 0], "y": [0, 0, -1], "p": [22, 1.375, 8], "pose": "grip" }
    },
-   "adsDist": 0.3
+   "adsDist": 0.5
   },
   "thompson": {
    "parts": { "mag": ["mag", "mag_base", "mag_rib"], "action": ["charging_handle*"] },
@@ -1577,10 +1588,11 @@
    "hands": {
     "R": [
      { "t": 0, "at": "rest" },
-     { "t": 0.06, "at": "rest" },
-     { "t": 0.38, "at": "rest", "off": [1.2, -0.9, 0], "ease": "out" },
-     { "t": 0.46, "at": "rest", "off": [1.2, -0.9, 0] },
-     { "t": 0.82, "at": "rest", "ease": "in" }
+     { "t": 0.06, "at": "lever" },
+     { "t": 0.38, "at": "lever", "ease": "out", "rot": [0, -22, 0], "off": [0.903, 0.878, 0] },
+     { "t": 0.46, "at": "lever", "rot": [0, -22, 0], "off": [0.903, 0.878, 0] },
+     { "t": 0.82, "at": "lever", "ease": "in" },
+     { "t": 0.9, "at": "rest" }
     ]
    }
   },
@@ -1611,10 +1623,11 @@
    "hands": {
     "R": [
      { "t": 0, "at": "rest" },
-     { "t": 0.06, "at": "rest" },
-     { "t": 0.38, "at": "rest", "off": [1.2, -0.9, 0], "ease": "out" },
-     { "t": 0.46, "at": "rest", "off": [1.2, -0.9, 0] },
-     { "t": 0.82, "at": "rest", "ease": "in" }
+     { "t": 0.06, "at": "lever" },
+     { "t": 0.38, "at": "lever", "ease": "out", "rot": [0, -22, 0], "off": [0.903, 0.878, 0] },
+     { "t": 0.46, "at": "lever", "rot": [0, -22, 0], "off": [0.903, 0.878, 0] },
+     { "t": 0.82, "at": "lever", "ease": "in" },
+     { "t": 0.9, "at": "rest" }
     ]
    }
   },
@@ -1622,14 +1635,14 @@
    "gun": [
     { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
     { "t": 0.4, "pos": [0, 0.006, 0.004], "rot": [2, 0, 1] },
-    { "t": 0.58, "pos": [0.006, -0.012, 0], "rot": [-3, 0, -2], "ease": "out" },
+    { "t": 0.58, "pos": [0.006, -0.01, 0], "rot": [-2, 0, -2], "ease": "out" },
     { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0] }
    ],
    "parts": {
     "shell": [
-     { "t": 0, "hide": true, "pos": [0.5, 3, 2.5] },
-     { "t": 0.1, "hide": false, "pos": [0.5, 3, 2.5] },
-     { "t": 0.38, "pos": [0.6, 0.7, 0], "ease": "out" },
+     { "t": 0, "hide": true, "pos": [0.3, 0.8, 3.2] },
+     { "t": 0.1, "hide": false, "pos": [0.3, 0.8, 3.2] },
+     { "t": 0.38, "pos": [0.15, 0.1, 0.75], "ease": "out" },
      { "t": 0.56, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
@@ -1639,9 +1652,9 @@
      { "t": 0, "at": "shell", "pose": "pinch" },
      { "t": 0.38, "at": "shell", "ease": "out" },
      { "t": 0.56, "at": "shell", "ease": "in" },
-     { "t": 0.64, "at": "shell", "off": [0.8, 0, 0] },
-     { "t": 0.8, "at": "shell", "off": [0.5, -3, 1], "pose": "open" },
-     { "t": 1, "at": "shell", "off": [0.5, 3, 2.5], "pose": "pinch" }
+     { "t": 0.64, "at": "shell", "off": [0, 0, 0.6] },
+     { "t": 0.8, "at": "shell", "off": [-1.5, -1, 3.5], "pose": "open" },
+     { "t": 1, "at": "shell", "off": [0.3, 0.8, 3.2], "pose": "pinch" }
     ]
    }
   },
@@ -1654,22 +1667,24 @@
    ],
    "parts": {
     "shell": [
-     { "t": 0, "hide": true, "pos": [-1.4, -1, 3] },
-     { "t": 0.1, "hide": false, "pos": [-1.4, -1, 3] },
-     { "t": 0.38, "pos": [-1.3, -0.1, 0.3], "ease": "out" },
+     { "t": 0, "hide": true, "pos": [-1.2, -1, 3] },
+     { "t": 0.1, "hide": false, "pos": [-1.2, -1, 3] },
+     { "t": 0.38, "pos": [-0.7, -0.1, 0.35], "ease": "out" },
      { "t": 0.56, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
    "events": [{ "t": 0.55, "sound": "round-insert" }],
    "hands": {
-    "L": [
-     { "t": 0, "at": "shell", "pose": "pinch" },
-     { "t": 0.38, "at": "shell", "ease": "out" },
-     { "t": 0.56, "at": "shell", "ease": "in" },
-     { "t": 0.64, "at": "shell", "off": [0.8, 0, 0] },
-     { "t": 0.8, "at": "shell", "off": [0.5, -3, 1], "pose": "open" },
-     { "t": 1, "at": "shell", "off": [-1.4, -1, 3], "pose": "pinch" }
-    ]
+    "R": [
+     { "t": 0, "at": "shellR", "pose": "pinch" },
+     { "t": 0.3, "at": "shellR", "pose": "support" },
+     { "t": 0.38, "at": "shellR", "ease": "out" },
+     { "t": 0.56, "at": "shellR", "ease": "in" },
+     { "t": 0.64, "at": "shellR", "off": [0.5, 0, 0] },
+     { "t": 0.8, "at": "shellR", "off": [-2.5, -2, 3], "pose": "open" },
+     { "t": 1, "at": "shellR", "off": [-1.2, -1, 3], "pose": "pinch" }
+    ],
+    "L": [{ "t": 0, "at": "recvL" }, { "t": 1, "at": "recvL" }]
    }
   },
   "break-open": {
@@ -1677,9 +1692,9 @@
    "gun": [
     { "t": 0, "pos": [0, 0, 0], "rot": [0, 0, 0] },
     { "t": 0.2, "pos": [-0.012, 0.01, -0.02], "rot": [-6, 7, -2], "ease": "out" },
-    { "t": 0.75, "pos": [0.05, 0.03, -0.1], "rot": [-10, 30, 15], "ease": "inout" },
-    { "t": 0.85, "pos": [0.05, 0.024, -0.1], "rot": [-10, 30, 13] },
-    { "t": 1, "pos": [0.05, 0.03, -0.1], "rot": [-10, 30, 15] }
+    { "t": 0.75, "pos": [0, 0, -0.05], "rot": [-20, 0, 20], "ease": "inout" },
+    { "t": 0.85, "pos": [0, -0.006, -0.05], "rot": [-20, 0, 18] },
+    { "t": 1, "pos": [0, 0, -0.05], "rot": [-20, 0, 20] }
    ],
    "parts": {
     "topLever": [{ "t": 0, "rot": [0, 0, 0] }, { "t": 0.05, "rot": [0, 0, 0] }, { "t": 0.25, "rot": [0, 70, 0], "ease": "out" }, { "t": 1, "rot": [0, 70, 0] }],
@@ -1697,7 +1712,8 @@
      { "t": 0, "at": "rest" },
      { "t": 0.06, "at": "rest", "off": [2.6, 1.5, -0.6], "pose": "grip" },
      { "t": 0.3, "at": "rest", "off": [2.6, 1.6, -0.9] },
-     { "t": 0.5, "at": "rest", "pose": "trigger" }
+     { "t": 0.55, "at": "rest", "pose": "huntTriggerOff" },
+     { "t": 1, "pose": "pinch", "at": "shellR", "off": [-3.5, -2.5, 3] }
     ]
    }
   },
@@ -1705,29 +1721,29 @@
    "hold": true,
    "chain": true,
    "gun": [
-    { "t": 0, "pos": [0.05, 0.03, -0.1], "rot": [-10, 30, 15] },
-    { "t": 0.45, "pos": [0.05, 0.034, -0.1], "rot": [-9, 30, 16] },
-    { "t": 0.62, "pos": [0.05, 0.026, -0.1], "rot": [-11, 30, 14], "ease": "out" },
-    { "t": 1, "pos": [0.05, 0.03, -0.1], "rot": [-10, 30, 15] }
+    { "t": 0, "pos": [0, 0, -0.05], "rot": [-20, 0, 20] },
+    { "t": 0.45, "pos": [0, 0.004, -0.05], "rot": [-19, 0, 21] },
+    { "t": 0.62, "pos": [0, -0.004, -0.05], "rot": [-21, 0, 19], "ease": "out" },
+    { "t": 1, "pos": [0, 0, -0.05], "rot": [-20, 0, 20] }
    ],
    "parts": {
     "topLever": [{ "t": 0, "rot": [0, 70, 0] }],
     "barrels": [{ "t": 0, "rot": [0, 0, -35] }],
     "shell": [
-     { "t": 0, "hide": true, "pos": [-3.5, -2.5, -3] },
-     { "t": 0.1, "hide": false, "pos": [-3.5, -2.5, -3] },
+     { "t": 0, "hide": true, "pos": [-3.5, -2.5, 3] },
+     { "t": 0.1, "hide": false, "pos": [-3.5, -2.5, 3] },
      { "t": 0.4, "pos": [-2.6, 0.3, 0], "ease": "out" },
      { "t": 0.6, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
    "events": [{ "t": 0.6, "sound": "round-insert" }],
    "hands": {
-    "L": [
-     { "t": 0, "at": "shell", "off": [-1, -2.5, -0.5], "pose": "pinch" },
-     { "t": 0.4, "at": "shell", "off": [-1, -2.5, -0.5], "ease": "out" },
-     { "t": 0.6, "at": "shell", "off": [-1, -2.5, -0.5], "ease": "in" },
-     { "t": 0.72, "at": "shell", "off": [0, -3.5, -1.5] },
-     { "t": 1, "at": "shell", "off": [-3, -8.5, -3.5], "pose": "open" }
+    "R": [
+     { "t": 0, "pose": "pinch", "at": "shellR", "off": [-3.5, -2.5, 3] },
+     { "t": 0.4, "at": "shellR", "ease": "out" },
+     { "t": 0.6, "at": "shellR", "ease": "in" },
+     { "t": 0.7, "at": "shellR", "off": [-0.8, -0.8, 0.6], "pose": "open" },
+     { "t": 1, "pose": "pinch", "at": "shellR", "off": [-3.5, -2.5, 3] }
     ]
    }
   },
@@ -1735,38 +1751,39 @@
    "hold": true,
    "chain": true,
    "gun": [
-    { "t": 0, "pos": [0.05, 0.03, -0.1], "rot": [-10, 30, 15] },
-    { "t": 0.45, "pos": [0.05, 0.034, -0.1], "rot": [-9, 30, 16] },
-    { "t": 0.62, "pos": [0.05, 0.026, -0.1], "rot": [-11, 30, 14], "ease": "out" },
-    { "t": 1, "pos": [0.05, 0.03, -0.1], "rot": [-10, 30, 15] }
+    { "t": 0, "pos": [0, 0, -0.05], "rot": [-20, 0, 20] },
+    { "t": 0.45, "pos": [0, 0.004, -0.05], "rot": [-19, 0, 21] },
+    { "t": 0.62, "pos": [0, -0.004, -0.05], "rot": [-21, 0, 19], "ease": "out" },
+    { "t": 1, "pos": [0, 0, -0.05], "rot": [-20, 0, 20] }
    ],
    "parts": {
     "topLever": [{ "t": 0, "rot": [0, 70, 0] }],
     "barrels": [{ "t": 0, "rot": [0, 0, -35] }],
     "shell2": [
-     { "t": 0, "hide": true, "pos": [-3.5, -2.5, -3] },
-     { "t": 0.1, "hide": false, "pos": [-3.5, -2.5, -3] },
+     { "t": 0, "hide": true, "pos": [-3.5, -2.5, 3] },
+     { "t": 0.1, "hide": false, "pos": [-3.5, -2.5, 3] },
      { "t": 0.4, "pos": [-2.6, 0.3, 0], "ease": "out" },
      { "t": 0.6, "pos": [0, 0, 0], "ease": "in" }
     ]
    },
    "events": [{ "t": 0.6, "sound": "round-insert" }],
    "hands": {
-    "L": [
-     { "t": 0, "at": "shell", "off": [-4.5, -5, -4.44], "pose": "pinch" },
-     { "t": 0.4, "at": "shell", "off": [-3.6, -2.2, -1.44], "ease": "out" },
-     { "t": 0.6, "at": "shell", "off": [-1, -2.5, -1.44], "ease": "in" },
-     { "t": 0.72, "at": "shell", "off": [0, -3.5, -2.44] },
-     { "t": 1, "at": "shell", "off": [-3, -8.5, -4.44], "pose": "open" }
+    "R": [
+     { "t": 0, "pose": "pinch", "at": "shellR", "off": [-3.5, -2.5, 3] },
+     { "t": 0.1, "at": "shell2R", "pose": "pinch" },
+     { "t": 0.4, "at": "shell2R", "ease": "out" },
+     { "t": 0.6, "at": "shell2R", "ease": "in" },
+     { "t": 0.7, "at": "shell2R", "off": [-0.8, -0.8, 0.6], "pose": "open" },
+     { "t": 1, "pose": "pinch", "at": "shellR", "off": [-3.5, -2.5, 3] }
     ]
    }
   },
   "break-close": {
    "chain": true,
    "gun": [
-    { "t": 0, "pos": [0.05, 0.03, -0.1], "rot": [-10, 30, 15] },
-    { "t": 0.4, "pos": [0.05, 0.04, -0.1], "rot": [-8, 30, 19], "ease": "in" },
-    { "t": 0.48, "pos": [0.06, 0.032, -0.1], "rot": [-10, 30, 14], "ease": "out" },
+    { "t": 0, "pos": [0, 0, -0.05], "rot": [-20, 0, 20] },
+    { "t": 0.4, "pos": [0, 0.01, -0.05], "rot": [-18, 0, 24], "ease": "in" },
+    { "t": 0.48, "pos": [0.01, 0.002, -0.05], "rot": [-20, 0, 19], "ease": "out" },
     { "t": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "ease": "inout" }
    ],
    "parts": {
@@ -1774,7 +1791,14 @@
     "barrels": [{ "t": 0, "rot": [0, 0, -35] }, { "t": 0.42, "rot": [0, 0, 0], "ease": "in" }]
    },
    "events": [{ "t": 0.42, "sound": "break-close" }],
-   "hands": { "L": [{ "t": 0, "at": "rest" }, { "t": 1, "at": "rest" }] }
+   "hands": {
+    "L": [{ "t": 0, "at": "rest" }, { "t": 1, "at": "rest" }],
+    "R": [
+     { "t": 0, "pose": "pinch", "at": "shellR", "off": [-3.5, -2.5, 3] },
+     { "t": 0.32, "at": "rest", "pose": "huntTriggerOff", "ease": "inout" },
+     { "t": 1, "at": "rest" }
+    ]
+   }
   },
   "revolver-open": {
    "hold": true,
@@ -1916,7 +1940,7 @@
      { "t": 0.28, "at": "bolt", "off": [0, 2.94, -0.66], "ease": "out" },
      { "t": 0.62, "at": "bolt", "off": [0, 2.94, -0.66] },
      { "t": 0.74, "at": "bolt", "ease": "in" },
-     { "t": 0.88, "at": "rest", "pose": "trigger" }
+     { "t": 0.88, "at": "rest", "pose": "huntTrigger" }
     ]
    }
   },
@@ -1940,9 +1964,8 @@
      { "t": 0.12, "at": "bolt", "pose": "pinch" },
      { "t": 0.42, "at": "bolt", "off": [0, 2.94, -0.66], "ease": "out" },
      { "t": 0.75, "at": "bolt", "off": [0, 2.94, -0.66] },
-     { "t": 1, "at": "rest", "pose": "triggerOff" }
-    ],
-    "L": [{ "t": 0, "at": "rest" }, { "t": 0.7, "at": "rest" }, { "t": 1, "at": "shell", "off": [0, 3.5, 0], "pose": "pinch" }]
+     { "t": 1, "at": "shellR", "off": [0, 3.5, 0], "pose": "pinch" }
+    ]
    }
   },
   "m70-round-insert": {
@@ -1965,14 +1988,13 @@
    },
    "events": [{ "t": 0.56, "sound": "round-insert" }],
    "hands": {
-    "R": [{ "t": 0, "at": "rest", "pose": "triggerOff" }],
-    "L": [
-     { "t": 0, "at": "shell", "pose": "pinch" },
-     { "t": 0.4, "at": "shell", "ease": "out" },
-     { "t": 0.58, "at": "shell", "off": [0, 1.4, 0], "ease": "in" },
-     { "t": 0.7, "at": "shell", "off": [0, 2, -0.4] },
-     { "t": 0.85, "at": "shell", "off": [-0.5, 3.6, -1.6], "pose": "open" },
-     { "t": 1, "at": "shell", "off": [0, 3.5, 0], "pose": "pinch" }
+    "R": [
+     { "t": 0, "at": "shellR", "pose": "pinch" },
+     { "t": 0.4, "at": "shellR", "ease": "out" },
+     { "t": 0.58, "at": "shellR", "ease": "in" },
+     { "t": 0.7, "at": "shellR", "off": [0, 1.6, 0.6] },
+     { "t": 0.85, "at": "shellR", "off": [-1.2, 1.2, 3.5], "pose": "open" },
+     { "t": 1, "at": "shellR", "off": [0, 3.5, 0], "pose": "pinch" }
     ]
    }
   },
@@ -1991,13 +2013,12 @@
    "events": [{ "t": 0.5, "sound": "bolt-close" }],
    "hands": {
     "R": [
-     { "t": 0, "at": "rest", "pose": "triggerOff" },
+     { "t": 0, "at": "shellR", "off": [0, 3.5, 0], "pose": "pinch" },
      { "t": 0.15, "at": "bolt", "off": [0, 2.94, -0.66], "pose": "pinch" },
      { "t": 0.45, "at": "bolt", "off": [0, 2.94, -0.66] },
      { "t": 0.62, "at": "bolt", "ease": "in" },
-     { "t": 0.85, "at": "rest", "pose": "trigger" }
-    ],
-    "L": [{ "t": 0, "at": "shell", "off": [0, 3.5, 0], "pose": "pinch" }, { "t": 0.3, "at": "rest" }]
+     { "t": 0.85, "at": "rest", "pose": "huntTrigger" }
+    ]
    }
   },
   "enbloc-ping": {
