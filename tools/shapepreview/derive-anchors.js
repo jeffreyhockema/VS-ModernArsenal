@@ -184,6 +184,14 @@ Object.assign(SPECS, {
     shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
 });
 
+// v06p-ads: ADS clutter fixes of the older shotguns (the right hand stood in the sight picture as a dark block, as the Model 70's did).
+// The firing hand sits lower on the wrist and the thumb lies along its side (HUNT pose), the support thumb lies forward along the forend
+// (forendL): like the Win 21 (v06p-win21 revision 2). The rest of each row (shell, trigger, selector) is the original.
+Object.assign(SPECS, {
+  r870: { ...SPECS.r870, gripR: S.gripR('stock_wrist', { ...WR, ...HUNT, at: [0.62, 0.0, 0.5], zShift: 1.8 }), gripL: S.guardL(['forend'], 0.45, { part: 'action', pose: 'forendL' }) },
+  spas12: { ...SPECS.spas12, gripR: S.gripR('pistol_grip', { ...HUNT, at: [0.5, 0.62, 0.5], zShift: 0.5 }), gripL: S.guardL(['forend'], 0.4, { part: 'action', pose: 'forendL' }) },
+});
+
 // ------------------------------------------------------------------ solve one anchor
 function solveAt(spec, E, extra = {}, hs = 1) {
   const els = spec.elems.map(n => { if (!E[n]) throw new Error('missing element ' + n); return E[n]; });
