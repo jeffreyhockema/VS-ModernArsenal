@@ -76,6 +76,25 @@ function tubeFront() {
   };
 }
 
+// v06p-hands-a: Marlin 336, one round through the loading gate on the right side of the receiver, as on the real rifle: the left hand
+// holds the rifle at the front of the receiver (anchor recvL), the right hand brings the round and the right THUMB pushes it nose first
+// through the gate into the tube (anchor shellR rides on the round, thumb on its base), then goes back for the next. Before, the left hand
+// let go of the rifle and did the loading while the right hand stayed on the wrist.
+const G336_FROM = [-1.4, -1, 3], G336_MOUTH = [-1.3, -0.1, 0.3], G336_AWAY = [-2.5, -2, 3];
+function gateInsert() {
+  const H = (off, o) => Object.assign({ at: 'shellR' }, off ? { off } : {}, o || {});
+  return {
+    gun: [k(0, { pos: Z, rot: Z }), k(0.4, { pos: [0, 0.006, 0.004], rot: [2, 0, 1] }), k(0.58, { pos: [0.006, -0.012, 0], rot: [-3, 0, -2], ease: 'out' }), k(1, { pos: Z, rot: Z })],
+    parts: { shell: [k(0, { hide: true, pos: G336_FROM }), k(0.1, { hide: false, pos: G336_FROM }), k(0.38, { pos: G336_MOUTH, ease: 'out' }), k(0.56, { pos: Z, ease: 'in' })] },
+    events: [k(0.55, { sound: 'round-insert' })],
+    hands: {
+      R: [k(0, H(null, { pose: 'pinch' })), k(0.3, H(null, { pose: 'support' })), k(0.38, H(null, { ease: 'out' })), k(0.56, H(null, { ease: 'in' })), k(0.64, H([0.5, 0, 0])),
+        k(0.8, H(G336_AWAY, { pose: 'open' })), k(1, H(G336_FROM, { pose: 'pinch' }))],
+      L: [k(0, { at: 'recvL' }), k(1, { at: 'recvL' })],
+    },
+  };
+}
+
 // ------------------------------------------------------------------ break-open (Winchester 21), adapted from m79-reload
 const W21_OPEN = { pos: [0.05, 0.03, -0.1], rot: [-10, 30, 15] };   // gun turned in, muzzle up a little: the open breech faces the camera
 const W21_BARRELS = -35, W21_LEVER = 70;
@@ -297,7 +316,7 @@ const CLIPS = {
   'lever-cycle-39a': leverCycle(-1.6),
   'lever-cycle-336': leverCycle(-2.9),
   'tube-insert-front': tubeFront(),                                  // Marlin 39A: through the port at the front of the tube (v06p-hands-a)
-  'tube-insert-gate': tubeInsert([-1.4, -1, 3], [-1.3, -0.1, 0.3]),  // Marlin 336: pushed nose first through the loading gate (right side)
+  'tube-insert-gate': gateInsert(),                                  // Marlin 336: thumbed nose first through the loading gate (v06p-hands-a)
   'break-open': Object.assign(breakOpen, HOLD),
   'break-insert-r': Object.assign(breakInsert(0), HOLDCHAIN),
   'break-insert-l': Object.assign(breakInsert(-0.94), HOLDCHAIN),
