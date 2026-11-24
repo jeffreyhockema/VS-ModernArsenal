@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ModernArsenal.Config;
+using ModernArsenal.Shared;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 
@@ -103,7 +104,7 @@ namespace ModernArsenal.Restoration
                 if (world.Rand.NextDouble() >= Math.Min(1f, g.Chance * cfg.RustedGunLootMult)) continue;
                 RustedLootEntry e = Pick(g.Entries, world.Rand, cfg);
                 if (e == null) continue;
-                Item item = world.GetItem(new AssetLocation(e.Code));
+                Item item = world.GetItem(new AssetLocation(CorrodedRounds.LootCode(e.Code, cfg.EnableAmmoTypes)));   // v07-bridge: corroded rounds are inert without ammo types: drop the standard round then
                 if (item == null) continue;   // e.g. an ammo type another configuration does not have
                 int n = e.Min >= e.Max ? e.Min : world.Rand.Next(e.Min, e.Max + 1);
                 if (n <= 0) continue;

@@ -171,6 +171,7 @@ namespace ModernArsenal.Explosives
                             if (pos.Y <= 0 || pos.Y >= ba.MapSizeY) continue;
                             Block block = ba.GetBlock(pos);
                             if (block.Id == 0) continue;
+                            if (IsBlastProof(world, block, pos)) return true;   // v07-bridge: "all" mode skips the whole blast, like a reinforced block
                             bool reinforced = reinforcement != null && reinforcement.IsReinforced(pos);
                             if (!reinforced && block.EntityClass == null) continue;
                             if (!CanDestroy(world, ba, reinforcement, pos, block, empty, false, null, protectContainers)) return true;
@@ -183,6 +184,12 @@ namespace ModernArsenal.Explosives
             }
             return false;
         }
+
+        private static readonly Vec3f BlastDir = new Vec3f(0f, 1f, 0f);
+
+        /// <summary>v07-bridge: the block's own rock-blast resistance says "never" (<see cref="BlastRules.IsBlastProof"/>).</summary>
+        private static bool IsBlastProof(IWorldAccessor world, Block block, BlockPos pos)
+            => BlastRules.IsBlastProof(block.GetBlastResistance(world, pos, BlastDir, EnumBlastType.RockBlast));
 
         private static long Key(int x, int y, int z) => ((long)(x + 512) << 40) | ((long)(y + 512) << 20) | (long)(z + 512);
 
@@ -202,6 +209,7 @@ namespace ModernArsenal.Explosives
                     }
                 }
                 if (reinforcement != null && reinforcement.IsReinforced(pos)) return false;
+                if (IsBlastProof(world, block, pos)) return false;   // v07-bridge
                 BlockEntity be = ba.GetBlockEntity(pos);
                 if (be != null)
                 {

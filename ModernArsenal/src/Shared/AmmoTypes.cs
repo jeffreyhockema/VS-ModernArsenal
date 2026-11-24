@@ -88,7 +88,7 @@ namespace ModernArsenal.Shared
     {
         public const string Fmj = "fmj";
         /// <summary>Canonical order used by the cycle key and the HUD.</summary>
-        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass", "38spl", "bird", "tip" };   // v06g-loads: .38 Special in the .357, 12 ga birdshot, polymer-tip .30-30
+        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass", "38spl", "bird", "tip", "old" };   // v06g-loads: .38 Special in the .357, 12 ga birdshot, polymer-tip .30-30
 
         public static bool Enabled => ArsenalConfig.Current.EnableAmmoTypes;
 
@@ -114,7 +114,7 @@ namespace ModernArsenal.Shared
             var list = new List<string>();
             foreach (Item item in world.Items)
             {
-                if (item?.Code == null || item.Code.Domain != ArsenalIds.ModId || !item.Code.Path.StartsWith("ammo-", StringComparison.Ordinal)) continue;
+                if (item?.Code == null || item.Code.Domain != ArsenalIds.ModId || !(item.Code.Path.StartsWith("ammo-", StringComparison.Ordinal) || item.Code.Path.StartsWith(CorrodedRounds.ItemPrefix, StringComparison.Ordinal))) continue;   // v07-bridge: corroded rounds are the "old" type
                 JsonObject j = item.Attributes?["ammo"];
                 if (j == null || !j.Exists || !string.Equals(j["caliber"].AsString(null), caliber, StringComparison.OrdinalIgnoreCase)) continue;
                 string t = Normalize(j["type"].AsString(Fmj));

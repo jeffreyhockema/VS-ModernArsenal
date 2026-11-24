@@ -68,6 +68,7 @@ namespace ModernArsenal.Config
             new ConfigOption("FlashbangAffectsMobs", "ammo"),
             new ConfigOption("CasingRecovery", "ammo", own: true),
             new ConfigOption("CasingRecoveryChance", "ammo", 0f, 1f),
+            new ConfigOption("CorrodedMisfireChance", "ammo", 0f, 1f),   // v07-bridge
             // explosions
             new ConfigOption("ExplosionBlockDamage", "explosions", own: true),
             new ConfigOption("ExplosionProtectContainers", "explosions"),

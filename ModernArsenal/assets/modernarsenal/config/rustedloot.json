@@ -150,73 +150,73 @@
 				"chance": 0.07,
 				"entries": [
 					{
-						"code": "modernarsenal:ammo-357",
+						"code": "modernarsenal:ammocorroded-357",
 						"weight": 8,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-556",
+						"code": "modernarsenal:ammocorroded-556",
 						"weight": 10,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-3006",
+						"code": "modernarsenal:ammocorroded-3006",
 						"weight": 6,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-3030",
+						"code": "modernarsenal:ammocorroded-3030",
 						"weight": 6,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-9mm",
+						"code": "modernarsenal:ammocorroded-9mm",
 						"weight": 28,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-45acp",
+						"code": "modernarsenal:ammocorroded-45acp",
 						"weight": 20,
 						"min": 3,
 						"max": 7
 					},
 					{
-						"code": "modernarsenal:ammo-12ga",
+						"code": "modernarsenal:ammocorroded-12ga",
 						"weight": 16,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-762x39",
+						"code": "modernarsenal:ammocorroded-762x39",
 						"weight": 12,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-50ae",
+						"code": "modernarsenal:ammocorroded-50ae",
 						"weight": 4,
 						"min": 2,
 						"max": 4
 					},
 					{
-						"code": "modernarsenal:ammo-762x51",
+						"code": "modernarsenal:ammocorroded-762x51",
 						"weight": 6,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-50bmg",
+						"code": "modernarsenal:ammocorroded-50bmg",
 						"weight": 1,
 						"min": 1,
 						"max": 2
 					},
 					{
-						"code": "modernarsenal:ammo-22lr",
+						"code": "modernarsenal:ammocorroded-22lr",
 						"weight": 14,
 						"min": 8,
 						"max": 20
@@ -320,73 +320,73 @@
 				"chance": 0.02,
 				"entries": [
 					{
-						"code": "modernarsenal:ammo-357",
+						"code": "modernarsenal:ammocorroded-357",
 						"weight": 8,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-556",
+						"code": "modernarsenal:ammocorroded-556",
 						"weight": 10,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-3006",
+						"code": "modernarsenal:ammocorroded-3006",
 						"weight": 6,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-3030",
+						"code": "modernarsenal:ammocorroded-3030",
 						"weight": 6,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-9mm",
+						"code": "modernarsenal:ammocorroded-9mm",
 						"weight": 28,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-45acp",
+						"code": "modernarsenal:ammocorroded-45acp",
 						"weight": 20,
 						"min": 3,
 						"max": 7
 					},
 					{
-						"code": "modernarsenal:ammo-12ga",
+						"code": "modernarsenal:ammocorroded-12ga",
 						"weight": 16,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-762x39",
+						"code": "modernarsenal:ammocorroded-762x39",
 						"weight": 12,
 						"min": 3,
 						"max": 8
 					},
 					{
-						"code": "modernarsenal:ammo-50ae",
+						"code": "modernarsenal:ammocorroded-50ae",
 						"weight": 4,
 						"min": 2,
 						"max": 4
 					},
 					{
-						"code": "modernarsenal:ammo-762x51",
+						"code": "modernarsenal:ammocorroded-762x51",
 						"weight": 6,
 						"min": 2,
 						"max": 5
 					},
 					{
-						"code": "modernarsenal:ammo-50bmg",
+						"code": "modernarsenal:ammocorroded-50bmg",
 						"weight": 1,
 						"min": 1,
 						"max": 2
 					},
 					{
-						"code": "modernarsenal:ammo-22lr",
+						"code": "modernarsenal:ammocorroded-22lr",
 						"weight": 14,
 						"min": 8,
 						"max": 20

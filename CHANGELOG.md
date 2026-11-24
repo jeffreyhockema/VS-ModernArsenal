@@ -2,6 +2,24 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.500.0-pre.3] - 2026-11-23
+
+**Third pre-release, for testers.** Adds corroded rounds, a public event bridge for other server-side mods (the Backrooms mod is the first user) and a blast guard. Same warnings as before.
+
+Game version: Vintage Story 1.22.7. Save compatible: yes (no item codes removed or renamed; the new server option is added to your `ModConfig/modernarsenal.json` with its default). Server and clients must update together: **yes** (`networkVersion` is now `0.500.0-pre.3`: the synced config has a new field and the new ammo type changes what the client predicts).
+
+### Added
+- **Corroded rounds** (handbook "Modern Arsenal 22: Corroded rounds"): `ammocorroded-<caliber>` for 9mm, .45 ACP, .22 LR, 12 gauge, .357, .30-30, .30-06, 5.56, 7.62x39, 7.62x51, .50 AE and .50 BMG, with aged and corroded models and icons. They fit the matching guns as their own ammo type (the ammo type key selects them, tag OLD), hit about 10 percent softer and misfire about 15 percent of the time: the round is lost and the gun jams until you clear it with R. The server rolls the misfire from the gun's server-owned shot seed (salt and shot index), so the client predicts the same result. New server option `CorrodedMisfireChance` (0.15; 0 = never). With `EnableAmmoTypes` off they are inert and the ruins drop plain rounds. The test menu (F8) lists them.
+- **Pull-down**: a corroded round and a knife in the crafting grid give lead bits by bullet weight and a worn case back (a worn hull for the 12 gauge). The .22 LR (rimfire) gives lead only, from four rounds; the steel-cased 7.62x39mm gives lead plus an iron scrap bit and no case.
+- **Ruin loot**: the "corroded ammo" roll of the vessels now gives corroded rounds instead of plain ones.
+- **Bridge for other mods** (`docs/API_NOTES.md`, README "For other mods"): the event `modernarsenal:bridge` is answered with the mod version, the rusted-loot settings, the disabled guns, the gun count and the corroded-ammo calibers; the event `modernarsenal:noise` is pushed for every shot sweep, launch and explosion with position, radius, kind, shooter and item, whatever `NoiseAttractsMobs` says. Server side only, no assembly references. Dev commands (`controlserver`, also from the server console): `/arsenal bridgetest [noise]` and `/arsenal noisetest <x> <y> <z> [gun id|frag|flash|rocket|40mm] [suppressed]`.
+- **Blast guard**: a block whose rock-blast resistance (`GetBlastResistance`) is 1000 or more is never destroyed by Modern Arsenal explosions in the `material` and `all` modes (`all` skips the whole blast, like it does for reinforced blocks). Lets other mods protect their blocks.
+- Translations of the new texts in all eight languages (machine drafts).
+
+### Changed
+- Version 0.500.0-pre.3 (`networkVersion` too). The noise sweep of a shot now always runs its 0.5 s throttle (it used to run only when a noise option was on); creatures react exactly as before.
+- The headless boot test (`tools/merge/boot-test.ps1`) fails when the server does not log the bridge and noise self-tests.
+
 ## [0.500.0-pre.2] - 2026-11-23
 
 **Second pre-release, for testers.** Adds the 1915+ gun pack (eight guns, four calibers, real lever, break-open, revolver and en-bloc actions), slings and holsters, grenade launchers, bayonets, a machine-gun tripod, hearing, shot feedback and a set of small gameplay options. Same warnings as before: back up your world, expect bugs and balance changes.

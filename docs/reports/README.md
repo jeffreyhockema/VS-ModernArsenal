@@ -109,3 +109,4 @@ The research that chose the features, then one report per stream and the integra
 | [v06r-config.md](v06r-config.md) | 0.6 review fixes: `ConfigSanity` / `ConfigSchema`, `/arsenal config` listing and presets, settings dialog features, `VisualSoundCues`, the worn glyph. |
 | [v06r-dataqol.md](v06r-dataqol.md) | 0.6 review fixes: data and text corrections, open to clear on the Winchester 21 and S&W, bench repair feedback, restoration takes 2 kit uses. |
 | [v06r-integration.md](v06r-integration.md) | Merging the five review-fix branches: conflicts, cross-branch call reconciliation, the shots-to-kill lang lag, checks, untranslated keys. |
+| [v07-bridge.md](v07-bridge.md) | 0.500.0-pre.3: corroded rounds (misfire, pull-down, loot), the `modernarsenal:bridge` / `modernarsenal:noise` events for other mods, the blast guard, `/arsenal bridgetest` and `noisetest`. |

@@ -147,7 +147,8 @@ Object.assign(lang, {
 
 // ---------------------------------------------------------------- loot table
 const gunGroup = ids.map((id) => ({ code: `${D}:rustedgun-${id}`, weight: GUN_WEIGHT[id] ?? 1, min: 1, max: 1 }));
-const ammoGroup = Object.entries(AMMO_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:ammo-${c}`, weight: wt, min: mn, max: mx }));
+// v07-bridge: the corroded ammo roll gives the corroded rounds (ammocorroded-<cal>, gen-v07-bridge.js); the loot code swaps them for plain rounds when ammo types are off
+const ammoGroup = Object.entries(AMMO_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:ammocorroded-${c}`, weight: wt, min: mn, max: mx }));
 const brassGroup = Object.entries(BRASS_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:${casingCode(c)}`, weight: wt, min: mn, max: mx }));
 const partGroup = [{ code: `${D}:rustedpart-mechanism`, weight: 1, min: 1, max: 1 }, { code: `${D}:rustedpart-barrel`, weight: 1, min: 1, max: 1 }];
 const vessels = {};

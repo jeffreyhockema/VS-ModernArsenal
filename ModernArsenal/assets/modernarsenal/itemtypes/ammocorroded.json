@@ -1,0 +1,1711 @@
+{
+	"code": "ammocorroded",
+	"class": "MAItemAmmo",
+	"variantgroups": [
+		{
+			"code": "caliber",
+			"states": [
+				"9mm",
+				"45acp",
+				"22lr",
+				"12ga",
+				"357",
+				"3030",
+				"3006",
+				"556",
+				"762x39",
+				"762x51",
+				"50ae",
+				"50bmg"
+			]
+		}
+	],
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"maxstacksizeByType": {
+		"ammocorroded-9mm": 64,
+		"ammocorroded-45acp": 64,
+		"ammocorroded-22lr": 100,
+		"ammocorroded-12ga": 32,
+		"ammocorroded-357": 64,
+		"ammocorroded-3030": 64,
+		"ammocorroded-3006": 64,
+		"ammocorroded-556": 64,
+		"ammocorroded-762x39": 64,
+		"ammocorroded-762x51": 64,
+		"ammocorroded-50ae": 64,
+		"ammocorroded-50bmg": 32
+	},
+	"shapeByType": {
+		"ammocorroded-9mm": {
+			"base": "modernarsenal:item/ammo/corroded/9mm"
+		},
+		"ammocorroded-45acp": {
+			"base": "modernarsenal:item/ammo/corroded/45acp"
+		},
+		"ammocorroded-22lr": {
+			"base": "modernarsenal:item/ammo/corroded/22lr"
+		},
+		"ammocorroded-12ga": {
+			"base": "modernarsenal:item/ammo/corroded/12ga"
+		},
+		"ammocorroded-357": {
+			"base": "modernarsenal:item/ammo/corroded/357"
+		},
+		"ammocorroded-3030": {
+			"base": "modernarsenal:item/ammo/corroded/3030"
+		},
+		"ammocorroded-3006": {
+			"base": "modernarsenal:item/ammo/corroded/3006"
+		},
+		"ammocorroded-556": {
+			"base": "modernarsenal:item/ammo/corroded/556"
+		},
+		"ammocorroded-762x39": {
+			"base": "modernarsenal:item/ammo/corroded/762x39"
+		},
+		"ammocorroded-762x51": {
+			"base": "modernarsenal:item/ammo/corroded/762x51"
+		},
+		"ammocorroded-50ae": {
+			"base": "modernarsenal:item/ammo/corroded/50ae"
+		},
+		"ammocorroded-50bmg": {
+			"base": "modernarsenal:item/ammo/corroded/50bmg"
+		}
+	},
+	"attributesByType": {
+		"ammocorroded-9mm": {
+			"ammo": {
+				"caliber": "9mm",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 2,
+				"casing": "modernarsenal:casing-9mm",
+				"reloads": 10,
+				"load": "124 gr FMJ",
+				"v0": 351,
+				"energyJ": 494,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-9mm"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-9mm"
+					}
+				]
+			}
+		},
+		"ammocorroded-45acp": {
+			"ammo": {
+				"caliber": "45acp",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 2,
+				"casing": "modernarsenal:casing-45acp",
+				"reloads": 10,
+				"load": "230 gr FMJ",
+				"v0": 271,
+				"energyJ": 548,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-45acp"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-45acp"
+					}
+				]
+			}
+		},
+		"ammocorroded-22lr": {
+			"ammo": {
+				"caliber": "22lr",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 1,
+				"rimfire": true,
+				"reloads": 0,
+				"load": "40 gr plated RN (Mini-Mag)",
+				"v0": 376,
+				"energyJ": 184,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-22lr"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-22lr"
+					}
+				]
+			}
+		},
+		"ammocorroded-12ga": {
+			"ammo": {
+				"caliber": "12ga",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 1,
+				"casing": "modernarsenal:hull-12ga",
+				"reloads": 4,
+				"load": "00 buckshot, 9 x .33 in",
+				"v0": 404,
+				"energyJ": 2569,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.214,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.812
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 3,
+						"height": 3,
+						"length": 4
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-12ga"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-12ga"
+					}
+				]
+			}
+		},
+		"ammocorroded-357": {
+			"ammo": {
+				"caliber": "357",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 3,
+				"casing": "modernarsenal:casing-357",
+				"reloads": 10,
+				"load": "158 gr JSP",
+				"v0": 378,
+				"energyJ": 731,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-357"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-357"
+					}
+				]
+			}
+		},
+		"ammocorroded-3030": {
+			"ammo": {
+				"caliber": "3030",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 3,
+				"casing": "modernarsenal:casing-3030",
+				"reloads": 6,
+				"load": "150 gr RN InterLock (soft point)",
+				"v0": 729,
+				"energyJ": 2579,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-3030"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-3030"
+					}
+				]
+			}
+		},
+		"ammocorroded-3006": {
+			"ammo": {
+				"caliber": "3006",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 4,
+				"casing": "modernarsenal:casing-3006",
+				"reloads": 6,
+				"load": "150 gr M2 ball",
+				"v0": 835,
+				"energyJ": 3390,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.212,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.828
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 4,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-3006"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-3006"
+					}
+				]
+			}
+		},
+		"ammocorroded-556": {
+			"ammo": {
+				"caliber": "556",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 3,
+				"casing": "modernarsenal:casing-556",
+				"reloads": 5,
+				"load": "62 gr M855 FMJ-SS",
+				"v0": 921,
+				"energyJ": 1702,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-556"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-556"
+					}
+				]
+			}
+		},
+		"ammocorroded-762x39": {
+			"ammo": {
+				"caliber": "762x39",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 3,
+				"steelCase": true,
+				"reloads": 5,
+				"load": "123 gr FMJ steel-cased (M43)",
+				"v0": 710,
+				"energyJ": 2009,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-762x39"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-762x39"
+					}
+				]
+			}
+		},
+		"ammocorroded-762x51": {
+			"ammo": {
+				"caliber": "762x51",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 4,
+				"casing": "modernarsenal:casing-762x51",
+				"reloads": 6,
+				"load": "147 gr M80 FMJ",
+				"v0": 838,
+				"energyJ": 3346,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-762x51"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-762x51"
+					}
+				]
+			}
+		},
+		"ammocorroded-50ae": {
+			"ammo": {
+				"caliber": "50ae",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 3,
+				"casing": "modernarsenal:casing-50ae",
+				"reloads": 8,
+				"load": "300 gr FMJ",
+				"v0": 482,
+				"energyJ": 2254,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-50ae"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-50ae"
+					}
+				]
+			}
+		},
+		"ammocorroded-50bmg": {
+			"ammo": {
+				"caliber": "50bmg",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 5,
+				"casing": "modernarsenal:casing-50bmg",
+				"reloads": 10,
+				"load": "661 gr M33 ball",
+				"v0": 887,
+				"energyJ": 16849,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.299,
+					"z": 0.002
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.233
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 5,
+						"length": 3
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-50bmg"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-50bmg"
+					}
+				]
+			}
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransformByType": {
+		"ammocorroded-9mm": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.498
+			},
+			"scale": 10.272
+		},
+		"ammocorroded-45acp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.393,
+				"z": 0.498
+			},
+			"scale": 10.054
+		},
+		"ammocorroded-22lr": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.498
+			},
+			"scale": 11.97
+		},
+		"ammocorroded-12ga": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 6.252
+		},
+		"ammocorroded-357": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.404,
+				"z": 0.498
+			},
+			"scale": 10.442
+		},
+		"ammocorroded-3030": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.429,
+				"z": 0.498
+			},
+			"scale": 7.827
+		},
+		"ammocorroded-3006": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.449,
+				"z": 0.498
+			},
+			"scale": 6.611
+		},
+		"ammocorroded-556": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.498
+			},
+			"scale": 8.539
+		},
+		"ammocorroded-762x39": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.415,
+				"z": 0.498
+			},
+			"scale": 9.367
+		},
+		"ammocorroded-762x51": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 7.621
+		},
+		"ammocorroded-50ae": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.403,
+				"z": 0.498
+			},
+			"scale": 10.134
+		},
+		"ammocorroded-50bmg": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.495,
+				"z": 0.498
+			},
+			"scale": 4.575
+		}
+	},
+	"tpHandTransformByType": {
+		"ammocorroded-9mm": {
+			"translation": {
+				"x": -0.302,
+				"y": -0.205,
+				"z": -0.202
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.498
+			},
+			"scale": 2.087
+		},
+		"ammocorroded-45acp": {
+			"translation": {
+				"x": -0.287,
+				"y": -0.196,
+				"z": -0.192
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.393,
+				"z": 0.498
+			},
+			"scale": 2.2
+		},
+		"ammocorroded-22lr": {
+			"translation": {
+				"x": -0.3,
+				"y": -0.204,
+				"z": -0.201
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.389,
+				"z": 0.498
+			},
+			"scale": 2.102
+		},
+		"ammocorroded-12ga": {
+			"translation": {
+				"x": -0.451,
+				"y": -0.338,
+				"z": -0.302
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 1.398
+		},
+		"ammocorroded-357": {
+			"translation": {
+				"x": -0.297,
+				"y": -0.209,
+				"z": -0.199
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.404,
+				"z": 0.498
+			},
+			"scale": 2.122
+		},
+		"ammocorroded-3030": {
+			"translation": {
+				"x": -0.38,
+				"y": -0.282,
+				"z": -0.254
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.429,
+				"z": 0.498
+			},
+			"scale": 1.659
+		},
+		"ammocorroded-3006": {
+			"translation": {
+				"x": -0.447,
+				"y": -0.346,
+				"z": -0.299
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.449,
+				"z": 0.498
+			},
+			"scale": 1.41
+		},
+		"ammocorroded-556": {
+			"translation": {
+				"x": -0.35,
+				"y": -0.256,
+				"z": -0.234
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.423,
+				"z": 0.498
+			},
+			"scale": 1.802
+		},
+		"ammocorroded-762x39": {
+			"translation": {
+				"x": -0.308,
+				"y": -0.222,
+				"z": -0.206
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.415,
+				"z": 0.498
+			},
+			"scale": 2.045
+		},
+		"ammocorroded-762x51": {
+			"translation": {
+				"x": -0.373,
+				"y": -0.279,
+				"z": -0.25
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.433,
+				"z": 0.498
+			},
+			"scale": 1.689
+		},
+		"ammocorroded-50ae": {
+			"translation": {
+				"x": -0.318,
+				"y": -0.223,
+				"z": -0.213
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.403,
+				"z": 0.498
+			},
+			"scale": 1.981
+		},
+		"ammocorroded-50bmg": {
+			"translation": {
+				"x": -0.585,
+				"y": -0.495,
+				"z": -0.391
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.495,
+				"z": 0.498
+			},
+			"scale": 1.078
+		}
+	},
+	"groundTransformByType": {
+		"ammocorroded-9mm": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-45acp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-22lr": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-12ga": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-357": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-3030": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-3006": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-556": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-762x39": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-762x51": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-50ae": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		},
+		"ammocorroded-50bmg": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 6
+		}
+	},
+	"texturesByType": {
+		"ammocorroded-9mm": {
+			"tray-9mm": {
+				"base": "modernarsenal:item/ammo/tray-9mm"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			}
+		},
+		"ammocorroded-45acp": {
+			"tray-45acp": {
+				"base": "modernarsenal:item/ammo/tray-45acp"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			},
+			"leadj": {
+				"base": "modernarsenal:item/ammo/corroded/lead"
+			}
+		},
+		"ammocorroded-22lr": {
+			"tray-22lr": {
+				"base": "modernarsenal:item/ammo/tray-22lr"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"leadj": {
+				"base": "modernarsenal:item/ammo/corroded/lead"
+			}
+		},
+		"ammocorroded-12ga": {
+			"tray-12ga": {
+				"base": "modernarsenal:item/ammo/tray-12ga"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/corroded/shellbase"
+			},
+			"shell": {
+				"base": "modernarsenal:item/ammo/corroded/shell"
+			},
+			"shellcrimp": {
+				"base": "modernarsenal:item/ammo/corroded/shellcrimp"
+			}
+		},
+		"ammocorroded-357": {
+			"tray-357": {
+				"base": "modernarsenal:item/ammo/tray-357"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			}
+		},
+		"ammocorroded-3030": {
+			"tray-3030": {
+				"base": "modernarsenal:item/ammo/tray-3030"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			},
+			"leadj": {
+				"base": "modernarsenal:item/ammo/corroded/lead"
+			}
+		},
+		"ammocorroded-3006": {
+			"tray-3006": {
+				"base": "modernarsenal:item/ammo/tray-3006"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			}
+		},
+		"ammocorroded-556": {
+			"tray-556": {
+				"base": "modernarsenal:item/ammo/tray-556"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			},
+			"orange-tip": {
+				"base": "modernarsenal:item/ammo/corroded/rust-tip"
+			}
+		},
+		"ammocorroded-762x39": {
+			"tray-762x39": {
+				"base": "modernarsenal:item/ammo/tray-762x39"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			},
+			"steel-worn": {
+				"base": "modernarsenal:item/ammo/corroded/steel-rust"
+			}
+		},
+		"ammocorroded-762x51": {
+			"tray-762x51": {
+				"base": "modernarsenal:item/ammo/tray-762x51"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			}
+		},
+		"ammocorroded-50ae": {
+			"tray-50ae": {
+				"base": "modernarsenal:item/ammo/tray-50ae"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			}
+		},
+		"ammocorroded-50bmg": {
+			"tray-50bmg": {
+				"base": "modernarsenal:item/ammo/tray-50bmg"
+			},
+			"traylabel": {
+				"base": "modernarsenal:item/ammo/traylabel"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			},
+			"orange-tip": {
+				"base": "modernarsenal:item/ammo/corroded/rust-tip"
+			}
+		}
+	}
+}

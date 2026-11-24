@@ -63,7 +63,7 @@ namespace ModernArsenal.Tests
         {
             Assert.True(BTest.Table.Get("ammo-22lr") != null);
             Assert.False(AmmoTypes.Order.Contains("22lr"));
-            Assert.Equal(new[] { "38spl", "bird", "tip" }, AmmoTypes.Order.Skip(AmmoTypes.Order.Length - 3).ToArray());   // appended at the END so saves keep their indices
+            Assert.Equal(new[] { "38spl", "bird", "tip", "old" }, AmmoTypes.Order.Skip(AmmoTypes.Order.Length - 4).ToArray());   // v07-bridge: "old" (corroded rounds) appended after them   // appended at the END so saves keep their indices
         }
     }
 }

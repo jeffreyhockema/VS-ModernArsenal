@@ -639,3 +639,49 @@ Verified against the decompiled 1.22.7 DLLs (VSEssentials `CollectibleBehaviorHe
 - `EntityPlayer` death calls `TryStopHandAction(true, Death)` on the server itself, before the inventory is dropped.
 - `ItemSlot.TryFlipWith` into the off hand requires `CanHold` (storage flags); an item without `storageFlags` (the grenades) cannot be flipped there with X.
 - Server-side `ItemStack` objects in a slot keep their identity through use steps and `MarkDirty`; whole-stack inventory moves move the same object, splits create a new one.
+
+## Modern Arsenal bridge for other mods (v07)
+
+A public, versioned contract (`bridge` = 1) between Modern Arsenal and other server-side mods (first user: the Backrooms mod). **No assembly references in either direction; server side only.** Both events use the vanilla event bus (`api.Event.PushEvent(name, data)` / `api.Event.RegisterEventBusListener(listener, priority, name)`), which is **synchronous**: a listener runs inside the push, on the pusher's thread. Code: `ModernArsenal/src/Bridge/` (`BridgeRules` pure rules, `BridgeModule` the listener, `BridgeNoise` the noise push, `BridgeTestCommand` the harness).
+
+### 1. Query `modernarsenal:bridge`
+The sender pushes the event with a **fresh `TreeAttribute`** (once at RunGame and again before every loot roll). Modern Arsenal's listener fills THAT tree in place and returns `EnumHandling.PassThrough`. It is cheap: the arrays are cached and rebuilt only when the config changes.
+
+| field | type | meaning |
+|---|---|---|
+| `bridge` | int | contract version, 1. **Absent after the push = Modern Arsenal is not installed (or too old): give no Modern Arsenal loot.** |
+| `version` | string | mod version from modinfo, e.g. `0.500.0-pre.3` |
+| `rustedLoot` | bool | `ArsenalConfig.RustedGunLoot` |
+| `lootMult` | float | `RustedGunLootMult` |
+| `disabledGuns` | string[] (`StringArrayAttribute`) | `DisabledGuns`, normalised to the id of `gun-<id>` (`m1911`, `barrett`; lower case, `gun-` and domain stripped, no blanks or duplicates) |
+| `guns` | int | 23 |
+| `calibers` | string[] | the calibers whose `ammocorroded-<caliber>` item is registered (contract order: 9mm, 45acp, 22lr, 12ga, 357, 3030, 3006, 556, 762x39, 762x51, 50ae, 50bmg) |
+| `corrodedAmmo` | bool | true only when every one of the 12 variants is registered |
+
+### 2. Broadcast `modernarsenal:noise`
+Modern Arsenal pushes it **always**, regardless of `NoiseAttractsMobs` / `NoiseScaresAnimals`: once per shot sweep with the same 500 ms per-shooter throttle as the creature alert (`FirearmServer.cs`, `FirearmServer.Launchers.cs`), and once per grenade, flashbang, rocket and 40 mm HE explosion. A dud 40 mm and the bayonet push nothing. The payload is a new `TreeAttribute` per push:
+
+| field | type | meaning |
+|---|---|---|
+| `x`, `y`, `z` | double | origin (the muzzle origin for shots, the blast centre for explosions) |
+| `radius` | float | AI noise radius in blocks, **after** attachments, the subsonic / suppressor cap, `NoiseRadiusMult` and `GunOverrides`, **before** `EnclosedNoiseMult` |
+| `suppressed` | bool | the shot was suppressed (false for explosions) |
+| `kind` | string | `shot` (also the tripod M249), `launch` (M79 / M203), `explosion` (frag, 40 mm HE, rocket), `flash` |
+| `entityId` | long | the shooter's or thrower's entity id, 0 if unknown (offline thrower, console test) |
+| `item` | string | full item code: `modernarsenal:gun-m4a1`, `modernarsenal:grenade-frag`, `modernarsenal:grenade-flash`, `modernarsenal:ammo-40mm`, the rocket entity code |
+
+Explosion radii, each times `NoiseRadiusMult`: frag 64, flash 48, 40 mm HE 72, rocket 90. A throwing listener is caught and logged (one warning per 10 s), it never breaks the shot.
+
+**One code path.** The shot / launch radius and push are `BridgeNoise.PushShot` and every explosion goes through `BridgeNoise.PushExplosion`; `/arsenal noisetest` calls the same two functions, so it exercises the real path, not a copy.
+
+### 3. Blast protection
+`BlockDestruction` never destroys a block whose `block.GetBlastResistance(world, pos, dir, EnumBlastType.RockBlast)` is >= 1000 (`BlastRules.IsBlastProof`), in `material` mode (per block, in `CanDestroy`) and in `all` mode (the vanilla rock blast cannot spare single blocks, so, like a reinforced block, a blast-proof block inside the blast cube makes `BlastReachesProtected` skip the whole destruction; the blast stays cosmetic). Backrooms Harmony-postfixes `GetBlastResistance` to 1,000,000 for its protected blocks. Verified: `GetBlastResistance` returns a **double**.
+
+### 4. Stable item codes (do not rename)
+`rustedgun-<id>` (all 23), `rustedpart-mechanism`, `rustedpart-barrel`, `casing-<cal>` (no `casing-22lr`: rimfire), `hull-12ga`, `grenade-frag`, `grenade-flash`, `gunkit`, `gunpart-lens`, `ammocorroded-<caliber>`.
+
+### 5. Corroded rounds, for implementers
+- A separate ammo TYPE `old` (tag OLD), appended to `AmmoTypes.Order`; `AmmoUtil.AmmoItem` maps it to `ammocorroded-<caliber>`, `Ballistics.AmmoCode` to the caliber's standard load (same flight), damage 0.9 comes from `attributes.ammo.damageMult`. `TypesFor` counts `ammocorroded-*` items so N cycles to them. Inert while `EnableAmmoTypes` is false (the loot then substitutes plain rounds, `CorrodedRounds.LootCode`).
+- **Misfire** = `BallisticRng.Next(shotSeed, 0, -11, 11) < CorrodedMisfireChance` with the server-owned shot seed of `ShotSeq.PeekSeed` (salt + server-counted shot index, see `docs/reports/v06r-security.md`). Server: `FirearmServer.MisfireNow` (after the round is consumed: sequence and shot index counted, gun jammed, `GunEvent.Jammed`, jam sound, no shot, no casing). Client: `FirearmClient.PredictMisfire` (same roll after the packet is sent: jam cue only). The test menu's infinite ammo does not skip the roll, so both sides still agree.
+- **Pull-down** is a grid recipe (`recipes/grid/pulldown/<cal>.json`, generated), not a Gunsmith Bench job: every small material job of the mod (handloading) is a grid recipe with a tool, the bench is a gun GUI. A recipe has one output, so the lead is the output and the worn case is the round's `returnedStack` (vanilla uses this for hides). Verified in vanilla `clothes/*.json`.
+- Harness: `/arsenal bridgetest` (fills a scratch tree exactly as another mod does and prints it), `/arsenal bridgetest noise` (logs every noise event), `/arsenal noisetest <x> <y> <z> [gun id|gun|frag|flash|rocket|40mm] [suppressed]`. All `controlserver`, none needs a player. At `GameReady` the mod runs both pushes itself and logs `bridge self-test OK` and `noise self-test OK` (the boot test requires them).

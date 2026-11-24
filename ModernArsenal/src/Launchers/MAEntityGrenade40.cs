@@ -176,6 +176,7 @@ namespace ModernArsenal.Launchers
                 if (hitEntity != null) ContactDamage(hitEntity, shooter, (armed ? directDamage : dudDamage) * lc.DamageMult, armed);
                 if (armed)
                 {
+                    Bridge.BridgeNoise.PushExplosion(World, at, Bridge.BridgeNoise.Blast.Grenade40, Bridge.BridgeNoise.OwnerId(World, shooter, FiredByUid), "modernarsenal:ammo-40mm");   // v07-bridge: a dud pushes nothing
                     Explosion.Do(World, at, injureRadius, blastDamage * lc.DamageMult, destructionRadius * lc.BlockDamageRadiusMult, shooter, this, null, FiredByUid, hitEntity);
                 }
                 else

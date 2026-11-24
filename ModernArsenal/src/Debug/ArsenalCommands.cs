@@ -43,6 +43,19 @@ namespace ModernArsenal.Debug
                     .WithDescription(L("cmd-reloadconfig-desc"))
                     .RequiresPrivilege(Privilege.controlserver)
                     .HandleWith(args => ReloadConfig(sapi))
+                .EndSubCommand()
+                .BeginSubCommand("bridgetest")   // v07-bridge: pushes modernarsenal:bridge and prints the filled tree; "noise" logs the noise events
+                    .WithDescription(L("cmd-bridgetest-desc"))
+                    .RequiresPrivilege(Privilege.controlserver)
+                    .WithArgs(parsers.OptionalWordRange("mode", "query", "noise"))
+                    .HandleWith(args => Bridge.BridgeTestCommand.Run(sapi, args))
+                .EndSubCommand()
+                .BeginSubCommand("noisetest")   // v07-bridge: pushes modernarsenal:noise through the real shot / explosion path (console-safe)
+                    .WithDescription(L("cmd-noisetest-desc"))
+                    .RequiresPrivilege(Privilege.controlserver)
+                    .WithExamples("/arsenal noisetest 512 120 512", "/arsenal noisetest 512 120 512 frag", "/arsenal noisetest 512 120 512 m79", "/arsenal noisetest 512 120 512 gun suppressed")
+                    .WithArgs(parsers.Double("x"), parsers.Double("y"), parsers.Double("z"), parsers.OptionalWord("what"), parsers.OptionalWord("flag"))
+                    .HandleWith(args => Bridge.BridgeTestCommand.NoiseTest(sapi, args))
                 .EndSubCommand();
         }
 

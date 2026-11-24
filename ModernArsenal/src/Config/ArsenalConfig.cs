@@ -107,6 +107,10 @@ namespace ModernArsenal.Config
         /// <summary>Scales every rusted-loot chance (0 = none, 1 = default, 2 = twice as likely).</summary>
         public float RustedGunLootMult = 1f;
 
+        // --- v07-bridge ---
+        /// <summary>Chance (0..1) that a corroded round (ammocorroded-*, ammo type OLD) misfires: the round is spent, no shot, the gun jams until R clears it. 0 = never, default 0.15. Synced: the client predicts the same roll.</summary>
+        public float CorrodedMisfireChance = 0.15f;
+
         // --- v06-audio ---
         /// <summary>Noise radius (NoiseAggro) multiplier of an unsuppressed shot fired in an enclosed space (cave, tunnel, small room): sound carries further there. 1 = off, 1.4 default, max 4.</summary>
         public float EnclosedNoiseMult = 1.4f;

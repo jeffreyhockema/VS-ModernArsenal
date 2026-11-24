@@ -48,6 +48,10 @@ Get-ChildItem (Join-Path $data "Logs") -Filter *.log | ForEach-Object {
 # Summary line agents can grep: counts of Error/Fatal lines in the main log.
 $errCount = @(Select-String -Path (Join-Path $data "Logs\server-main.log") -Pattern '\[(Error|Fatal)\]' -ErrorAction SilentlyContinue).Count
 "errors=$errCount"
+# v07-bridge: the mod pushes modernarsenal:bridge and modernarsenal:noise at GameReady and logs the answers; both lines must be there
+$selfTest = @(Select-String -Path (Join-Path $data "Logs\server-main.log") -Pattern 'bridge self-test OK', 'noise self-test OK' -ErrorAction SilentlyContinue).Count
+"bridge-selftest-lines=$selfTest"
 Start-Sleep 2
 Remove-Item $Scratch -Recurse -Force -ErrorAction SilentlyContinue   # per-run scratch; logs already printed above
+if ($FailOnError -and $ready -and $selfTest -lt 2) { "BOOT FAIL (bridge / noise self-test lines missing)"; exit 1 }
 if ($FailOnError -and ((-not $ready) -or $errCount -gt 0)) { "BOOT FAIL (ready=$ready errors=$errCount)"; exit 1 }

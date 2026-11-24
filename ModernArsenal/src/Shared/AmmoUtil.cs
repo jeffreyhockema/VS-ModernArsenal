@@ -101,6 +101,7 @@ namespace ModernArsenal.Shared
         {
             if (world == null || string.IsNullOrEmpty(caliber)) return null;
             type = AmmoTypes.Normalize(type);
+            if (type == CorrodedRounds.Type) return world.GetItem(new AssetLocation(ArsenalIds.ModId, CorrodedRounds.ItemPath(caliber)));   // v07-bridge
             return world.GetItem(new AssetLocation(ArsenalIds.ModId, type == AmmoTypes.Fmj ? "ammo-" + caliber : "ammo-" + caliber + "-" + type));
         }
 
