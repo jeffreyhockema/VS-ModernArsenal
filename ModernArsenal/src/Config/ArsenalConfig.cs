@@ -52,6 +52,14 @@ namespace ModernArsenal.Config
         public float BossDamageMult = 0.5f;
         // --- end v06-smallwins ---
 
+        // --- v051-startkit ---
+        /// <summary>Every player gets a starting kit once, the first time they join the world as a survival player (tracked per player UID in the save game). Rejoining or dying never gives another.</summary>
+        public bool StartingKit = true;
+        /// <summary>The kit: { Code, Quantity, Loaded (rounds pre-loaded, guns only), Durability (fraction 0..1) }. Default: an M1911A1 at 50 % durability with 7 rounds in it and 57 loose .45 ACP. Unknown codes are skipped with one warning, guns in DisabledGuns are skipped.</summary>
+        [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]   // the file's list must replace the default list, not extend it
+        public List<StartKitEntry> StartingKitItems = StartKit.DefaultItems();
+        // --- end v051-startkit ---
+
         /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 1 = current.</summary>
         public int ConfigVersion = 0;
         /// <summary>"off" = explosions never break blocks, "material" (default) = soft materials break, stone/ore/metal never (see BlastRules), "all" = vanilla rock blast of the explosive's radius.</summary>
@@ -212,6 +220,7 @@ namespace ModernArsenal.Config
             if (ExplosionMaxBlocks < 0) ExplosionMaxBlocks = 0;
             if (ExplosionMaxBlocks > 2000) ExplosionMaxBlocks = 2000;
             if (DisabledGuns == null) DisabledGuns = new List<string>();
+            StartingKitItems = StartKit.Sanitize(StartingKitItems, ConfigSanity.Warn);   // v051-startkit
             // v06r-config (UI-1): an unknown value means Off (fail closed) with a warning; a missing/null value is the default
             if (TestMenuMode == null) TestMenuMode = new ArsenalConfig().TestMenuMode;
             else if (!Debug.TestMenuGate.IsKnown(TestMenuMode)) ConfigSanity.Warn("[ModernArsenal] Config: TestMenuMode \"" + TestMenuMode + "\" is not Off, Creative or Always; using Off.");

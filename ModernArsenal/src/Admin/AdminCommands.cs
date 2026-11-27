@@ -63,6 +63,22 @@ namespace ModernArsenal.Admin
                     .WithArgs(parsers.OptionalInt("grid", 12), parsers.OptionalWordRange("target", "look", "self"))
                     .HandleWith(args => Firearms.Ballistics.HitTestCommand.Run(sapi, args))
                 .EndSubCommand()
+                .BeginSubCommand("startkit")   // v051-startkit
+                    .WithDescription(L("cmd-startkit-desc"))
+                    .RequiresPrivilege(Privilege.controlserver)
+                    .BeginSubCommand("give")
+                        .WithDescription(L("cmd-startkit-give-desc"))
+                        .RequiresPrivilege(Privilege.controlserver)
+                        .WithArgs(parsers.OnlinePlayer("player"))
+                        .HandleWith(args => StartKitCommand(args[0] as IServerPlayer, true))
+                    .EndSubCommand()
+                    .BeginSubCommand("reset")
+                        .WithDescription(L("cmd-startkit-reset-desc"))
+                        .RequiresPrivilege(Privilege.controlserver)
+                        .WithArgs(parsers.OnlinePlayer("player"))
+                        .HandleWith(args => StartKitCommand(args[0] as IServerPlayer, false))
+                    .EndSubCommand()
+                .EndSubCommand()
                 .BeginSubCommand("loottest")
                     .WithDescription(L("cmd-loottest-desc"))
                     .RequiresPrivilege(Privilege.controlserver)
@@ -70,6 +86,22 @@ namespace ModernArsenal.Admin
                     .WithArgs(parsers.OptionalInt("count", 200), parsers.OptionalWord("type"))
                     .HandleWith(args => LootTest(sapi, args))
                 .EndSubCommand();
+        }
+
+        private static TextCommandResult StartKitCommand(IServerPlayer target, bool give)
+        {
+            if (target == null) return TextCommandResult.Error(L("admin-startkit-noplayer"));
+            try
+            {
+                if (give)
+                {
+                    int n = Onboarding.StartKitSystem.AdminGive(target);
+                    return n < 0 ? TextCommandResult.Error(L("admin-startkit-notready", target.PlayerName)) : TextCommandResult.Success(L("admin-startkit-given", target.PlayerName, n));
+                }
+                bool had = Onboarding.StartKitSystem.AdminReset(target);
+                return TextCommandResult.Success(L(had ? "admin-startkit-reset" : "admin-startkit-reset-none", target.PlayerName));
+            }
+            catch (Exception e) { return TextCommandResult.Error(L("admin-startkit-failed", e.Message)); }
         }
 
         // ---------------------------------------------------------------- status / summary

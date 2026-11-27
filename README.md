@@ -1,6 +1,6 @@
 # Modern Arsenal
 
-> **Early pre-release 0.500.0-pre.2, for testers.** This is still an early test version and few people have played it so far.
+> **Early pre-release 0.510.0-pre.1, for testers.** This is still an early test version and few people have played it so far.
 >
 > - **Back up your worlds** (and the `ModConfig` folder) before adding it.
 > - Expect bugs, rough edges and **balance changes** between pre-releases.
@@ -406,6 +406,8 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too, and at run time they are taken out of trader stock (a trader loaded later shows them again once the gun is re-enabled) and out of the rusted-gun loot roll (the roll is made among the other guns). Applies with `/arsenal reloadconfig` or `/arsenal config`; blocks destroyed by an explosion are not covered (see the [FAQ](docs/FAQ.md)) |
 | `RustedGunLoot` | true | Rusted guns, a few old rounds and rusted parts turn up in vanilla ruin loot vessels |
 | `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |
+| `StartingKit` | true | Every player gets a starting kit once, the first time they join the world in survival mode (tracked per player in the save game: rejoining or dying never gives another; creative players get none and are not marked). `/arsenal startkit give <player>` re-gives it, `/arsenal startkit reset <player>` clears the marker (`controlserver`) |
+| `StartingKitItems` | M1911A1 + 57 .45 ACP | The kit, a list of `{ "Code": "modernarsenal:gun-m1911", "Quantity": 1, "Loaded": 7, "Durability": 0.5 }` (`Loaded` = rounds already in a gun, standard ammo, capped to the magazine; `Durability` = fraction left, 0 to 1; both optional). The default is an M1911A1 at 50 % durability with 7 rounds in it plus 57 loose .45 ACP (64 rounds). Unknown codes are skipped with one log warning, guns in `DisabledGuns` are skipped. Edit the file and use `/arsenal reloadconfig` (a list of objects cannot be set with `/arsenal config`) |
 | `TestMenuMode` | "Always" | Who may use the test / cheat menu (F8, `/arsenal menu`): `"Off"` nobody, `"Creative"` only players currently in creative mode, `"Always"` everyone with the `gamemode` privilege. Old files with `EnableTestMenu` true/false still load (true = Always, false = Off); any other value means Off, with a warning |
 | `GunOverrides` | {} | Per-gun stats, e.g. `"m4a1": { "damage": 7, "rpm": 750 }`. Keys: `damage`, `rpm`, `hipSpread`, `adsSpread`, `recoilPitch`, `recoilYaw`, `range`, `falloffStart`, `adsZoom`, `adsTime`, `noiseRadius`, `magSize`, `reloadTime`, `headshotMult`, `minDamageMult`, `cycleTime`. A `damage` override is the gun's base damage and is still scaled by `GlobalDamageMult`. `range`, `falloffStart` and `minDamageMult` apply only in `hitscan` mode (realistic bullets fly their real path and lose energy instead) |
 | `Launchers` | (block) | The 40 mm launcher options below |
@@ -446,7 +448,7 @@ The `Gore` block (all optional; a client can only show less than these allow):
 | `PointBlankDistance` | 2.5 | Kills closer than this (blocks) splatter the shooter's gun |
 | `FxBroadcastRange` | 96 | Gore effects are sent to players within this distance (blocks) |
 
-Server and clients must run the same version: the settings added in 0.500.0-pre.2 are synced, and the protocol changed (`networkVersion` 0.500.0-pre.2).
+Server and clients must run the same version: the settings added in 0.500.0-pre.2 are synced, and the protocol changed (`networkVersion` 0.510.0-pre.1).
 
 PvP servers: players have 15 HP (20 with the `playerHealthPoints` world setting), so the snipers, shotguns at close range, the RPG and frag grenades kill in one hit by default. Try `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` below 1 (`/arsenal preset pvp` sets both), or disable the guns you do not want in `DisabledGuns`.
 

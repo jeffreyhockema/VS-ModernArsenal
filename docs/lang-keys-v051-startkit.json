@@ -1,0 +1,12 @@
+{
+  "admin-sec-startkit": "Starting kit",
+  "cmd-startkit-desc": "Starting kit (given once per player on their first survival join): /arsenal startkit give|reset <player>. Needs the controlserver privilege.",
+  "cmd-startkit-give-desc": "Gives the starting kit to an online player now, ignoring whether they already got it, and marks them as having received it.",
+  "cmd-startkit-reset-desc": "Clears the received-the-kit marker of a player, so the kit is given again the next time they join in survival mode.",
+  "admin-startkit-noplayer": "No such player online.",
+  "admin-startkit-notready": "{0} is not fully connected yet (or the starting kit system is not running).",
+  "admin-startkit-given": "Starting kit given to {0} ({1} stacks).",
+  "admin-startkit-reset": "{0} will get the starting kit again the next time they join in survival mode.",
+  "admin-startkit-reset-none": "{0} had not received a starting kit (nothing to reset).",
+  "admin-startkit-failed": "The starting kit command failed: {0}"
+}

@@ -2,7 +2,7 @@
 
 *Steel, powder and patience.*
 
-> **Early pre-release 0.500.0-pre.2, for testers.** Back up your world, expect bugs and balance changes, multiplayer has had little testing, and the translations are machine-drafted.
+> **Early pre-release 0.510.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, multiplayer has had little testing, and the translations are machine-drafted.
 
 The ModDB page itself is [docs/moddb-description.html](docs/moddb-description.html). This file is a short summary for GitHub readers; the full player guide is the [README](README.md).
 

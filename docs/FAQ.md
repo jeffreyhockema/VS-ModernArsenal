@@ -1,6 +1,6 @@
 # Modern Arsenal: FAQ and known issues
 
-> **Early pre-release 0.500.0-pre.2, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
+> **Early pre-release 0.510.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
 
 For the full feature list and settings see the [README](../README.md); release notes are in the [changelog](../CHANGELOG.md).
 
@@ -57,6 +57,9 @@ Guns wear with every shot and jam more as they wear; the AK-47 jams the most. Pr
 
 **Can I disable guns, or make PvP less deadly?**
 Yes. Put gun ids in `DisabledGuns` (for example `["barrett", "rpg7"]`) in `ModConfig/modernarsenal.json`; they cannot be fired and their recipes are disabled. The guns are also taken out of trader stock and the rusted-gun loot roll at run time (`/arsenal reloadconfig` or `/arsenal config` applies a change; a trader already loaded shows a re-enabled gun again after a relog). Loot vessels destroyed by an explosion are not filtered, and such a gun cannot be fired anyway. For PvP, players have 15 HP, so snipers, close-range shotguns, the RPG and grenades kill in one hit by default. Recommended starting point: `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` 0.7, or disable the heaviest guns.
+
+**Do new players start with a gun?**
+Yes, once. The first time a player joins a world in survival mode they get an M1911A1 at half durability with 7 rounds in it and 57 loose .45 ACP (64 rounds in all); dying or rejoining never gives another, and a creative player gets none. Server owners change or switch it off with `StartingKit` and `StartingKitItems` in `ModConfig/modernarsenal.json` (see the README), and `/arsenal startkit give|reset <player>` re-gives it or clears the marker.
 
 **My shot went straight through a creature / did not count as a headshot. Why?**
 Since 0.5 a bullet has to strike the creature's model (`PreciseHits`, on by default), not just its hitbox, which in vanilla is an upright, unrotated box that can be much bigger than the body (the polar bear's is 2.9 blocks tall). A round over a bear's back, between legs or beside a thin target flies on and can hit what is behind. Headshots count where the model's head is, not in the top of the box. Rounds that pass within `HitForgiveness` (0.08 blocks) of the model still hit. Server admins can switch back to the old hitbox rules with `/arsenal config PreciseHits false`, and `/arsenal hittest` compares both on the creature you look at. Creatures of other mods work too; ones whose model cannot be used keep their hitbox.

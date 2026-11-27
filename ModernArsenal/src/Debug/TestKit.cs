@@ -76,10 +76,10 @@ namespace ModernArsenal.Debug
 
         /// <summary>
         /// Gives every stack: guns and grenades prefer an empty hotbar slot, everything else the backpack (see <see cref="GivePlacement"/>);
-        /// the other area is the fallback and what does not fit anywhere is dropped at the receiver's feet. Partial stacks are merged first.
+        /// the other area is the fallback and what does not fit anywhere is dropped at the receiver's feet. Partial stacks are merged first. <paramref name="allHotbarFirst"/> (the starting kit) puts everything into the hotbar first: a new player has no backpack yet.
         /// Returns how many stacks were dropped.
         /// </summary>
-        public static int Give(IWorldAccessor world, Entity receiver, IEnumerable<ItemStack> stacks)
+        public static int Give(IWorldAccessor world, Entity receiver, IEnumerable<ItemStack> stacks, bool allHotbarFirst = false)
         {
             int dropped = 0;
             IPlayer player = (receiver as EntityPlayer)?.Player;
@@ -87,7 +87,7 @@ namespace ModernArsenal.Debug
             {
                 if (player?.InventoryManager != null)
                 {
-                    bool hot = GivePlacement.PrefersHotbar(GunStackUtil.IsGun(stack), stack.Collectible?.Code?.Path);
+                    bool hot = allHotbarFirst || GivePlacement.PrefersHotbar(GunStackUtil.IsGun(stack), stack.Collectible?.Code?.Path);
                     foreach (GivePlacement.Area area in GivePlacement.Order(hot))
                     {
                         if (stack.StackSize <= 0) break;

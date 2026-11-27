@@ -2,6 +2,15 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.510.0-pre.1] - in progress
+
+**Game balance and early gameplay.** Theme of this pre-release; more entries follow as the feature set is settled.
+
+### Added
+- **Starting kit**: every player gets a kit once, the first time they join a world in survival mode (tracked per player UID in the save game, so rejoining or dying never gives another; a creative player gets nothing and is not marked). Default: an M1911A1 at 50 % durability with 7 rounds of standard .45 ACP FMJ in it, plus 57 loose .45 ACP (64 rounds). Server options `StartingKit` (default true) and `StartingKitItems` (a list of { Code, Quantity, Loaded, Durability }; unknown codes are skipped with one warning, guns in `DisabledGuns` are skipped); admin commands `/arsenal startkit give <player>` and `/arsenal startkit reset <player>`. Note: players of an existing world have no marker yet, so each gets the kit the next time they join in survival mode.
+
+Game version: Vintage Story 1.22.7. Save compatible: yes. Server and clients must update together: yes (`networkVersion` is now `0.510.0-pre.1`).
+
 ## [0.500.0-pre.2] - 2026-11-23
 
 **Second pre-release, for testers.** Adds the 1915+ gun pack (eight guns, four calibers, real lever, break-open, revolver and en-bloc actions), slings and holsters, grenade launchers, bayonets, a machine-gun tripod, hearing, shot feedback and a set of small gameplay options. Same warnings as before: back up your world, expect bugs and balance changes.

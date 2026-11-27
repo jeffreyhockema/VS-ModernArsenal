@@ -79,6 +79,9 @@ namespace ModernArsenal.Config
             // guns
             new ConfigOption("DisabledGuns", "guns", own: true),
             new ConfigOption("GunOverrides", "guns", own: true),
+            // start kit (v051)
+            new ConfigOption("StartingKit", "startkit"),
+            new ConfigOption("StartingKitItems", "startkit", own: true),
             // bayonet, holster
             new ConfigOption("EnableBayonet", "bayonet"),
             new ConfigOption("BayonetDamageMult", "bayonet", 0f, 10f),
@@ -124,7 +127,7 @@ namespace ModernArsenal.Config
 
         /// <summary>Section ids in display order.</summary>
         public static readonly string[] Sections =
-            { "damage", "handling", "wear", "hits", "noise", "ballistics", "ammo", "explosions", "loot", "guns", "bayonet", "holster", "launchers", "tripod", "gore", "admin" };
+            { "damage", "handling", "wear", "hits", "noise", "ballistics", "ammo", "explosions", "loot", "guns", "startkit", "bayonet", "holster", "launchers", "tripod", "gore", "admin" };
 
         private static readonly Dictionary<string, ConfigOption> ByPath = Build();
         private static Dictionary<string, ConfigOption> Build()
