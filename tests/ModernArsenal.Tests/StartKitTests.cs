@@ -11,17 +11,17 @@ namespace ModernArsenal.Tests
     public class StartKitTests
     {
         [Fact]
-        public void DefaultKitIsAnM1911AtHalfWithSevenRoundsPlusFiftySevenLoose()
+        public void DefaultKitIsAMarlin39AAtHalfWithAFullTubePlusOneStackLoose()
         {
             List<StartKitEntry> d = StartKit.DefaultItems();
             Assert.Equal(2, d.Count);
-            Assert.Equal("modernarsenal:gun-m1911", d[0].Code);
+            Assert.Equal("modernarsenal:gun-marlin39a", d[0].Code);
             Assert.Equal(1, d[0].Quantity);
-            Assert.Equal(7, d[0].Loaded);
+            Assert.Equal(19, d[0].Loaded);
             Assert.Equal(0.5f, d[0].Durability);
-            Assert.Equal("modernarsenal:ammo-45acp", d[1].Code);
-            Assert.Equal(57, d[1].Quantity);
-            Assert.Equal(64, d[0].Loaded + d[1].Quantity);
+            Assert.Equal("modernarsenal:ammo-22lr", d[1].Code);
+            Assert.Equal(100, d[1].Quantity);
+            Assert.Equal(119, d[0].Loaded + d[1].Quantity);
         }
 
         [Fact]

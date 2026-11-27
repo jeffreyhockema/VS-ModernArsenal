@@ -2,7 +2,7 @@
 
 ## What changed
 - Version 0.510.0-pre.1 (modinfo `version` and `networkVersion`, CHANGELOG top section "Game balance and early gameplay", version line of README, MODDB, FAQ and the ModDB HTML; README's "networkVersion" sentence updated). Handbook "New in" notes untouched on purpose.
-- **Starting kit**: first survival join of a world gives every player one kit. Default: M1911A1 at 50 % durability with 7 rounds of standard .45 ACP FMJ loaded, plus 57 loose `ammo-45acp` (64 rounds).
+- **Starting kit**: first survival join of a world gives every player one kit. Default: Marlin 39A (.22 LR) at 50 % durability with 19 rounds of standard .22 LR in the tube, plus 100 loose `ammo-22lr` (119 rounds). (Was an M1911A1 with 7 + 57 .45 ACP in the first commit; the user switched it to the .22 on 2026-11-27.)
 - Config `StartingKit` (bool, true) and `StartingKitItems` (list of { Code, Quantity, Loaded, Durability }). Unknown codes: one warning per code, skipped. Guns in `DisabledGuns`: skipped. `ConfigVersion` NOT bumped (precedent: new fields default in; nothing to migrate). `ConfigSchema` row (section "startkit") so `/arsenal config` lists it; `/arsenal config StartingKitItems ...` answers "complex setting, edit the file".
 - Persistence: UID set in `SaveGame.StoreData("modernarsenal:startkit", bytes)` (UTF-8 JSON array, no BOM; own bytes rather than the generic protobuf overload). Unreadable data fails closed: no automatic kits, error logged.
 - Timing: `PlayerNowPlaying`, then a 3 s `RegisterCallback`; the callback re-checks config, marker, `ConnectionState == Playing`, alive, survival. Marker is set only when the kit is actually given.
@@ -16,7 +16,7 @@ Edited: `ArsenalConfig.cs`, `ConfigSchema.cs`, `AdminCommands.cs`, `Debug/TestKi
 ## Details worth knowing
 - Gun load is stored as a finished factory-ammo reload: `ma:ammo` = 7, loaded type FMJ (attribute removed), wear runs (tier 0) so `ma:ltiers` is absent, exactly as `LoadedRounds.Write` does for all-factory rounds.
 - Durability: `SetDurability(stack, round(max * 0.5))` (min 1), same call the bench restore uses. The `ma:worn` flag is not set.
-- Jam chance per shot at 50 %: `0.002 / reliability + 0.06 * (0.5)^2` = 0.002 + 0.015 = **1.7 %** (M1911 reliability 1.0), only with `EnableJamming`/`EnableDurability` on.
+- Jam chance per shot at 50 %: `0.002 / reliability + 0.06 * (0.5)^2` = 0.002 + 0.015 = **1.7 %** (Marlin 39A reliability 1.0, same as the M1911A1), only with `EnableJamming`/`EnableDurability` on.
 - Newtonsoft would append a file's list to the non-empty default list; the field has `ObjectCreationHandling.Replace` (tested).
 
 ## Verification

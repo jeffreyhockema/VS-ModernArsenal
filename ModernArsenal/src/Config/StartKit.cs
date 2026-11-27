@@ -30,11 +30,11 @@ namespace ModernArsenal.Config
         public const string SaveKey = "modernarsenal:startkit";
         public const int MaxQuantity = 1000;
 
-        /// <summary>The default kit: an M1911A1 at half durability with 7 rounds in it, plus 57 loose rounds (64 in all).</summary>
+        /// <summary>The default kit: a Marlin 39A (.22 LR) at half durability with a full tube of 19 rounds, plus one full stack of 100 loose rounds (119 in all).</summary>
         public static List<StartKitEntry> DefaultItems() => new List<StartKitEntry>
         {
-            new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":gun-m1911", Quantity = 1, Loaded = 7, Durability = 0.5f },
-            new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":ammo-45acp", Quantity = 57 },
+            new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":gun-marlin39a", Quantity = 1, Loaded = 19, Durability = 0.5f },
+            new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":ammo-22lr", Quantity = 100 },
         };
 
         /// <summary>
