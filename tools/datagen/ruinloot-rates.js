@@ -15,7 +15,8 @@ const SITES = { under: 2, trans: 0.1, surf: 6 };
 const PER = { resource: [0.86, 2.5, 0.32], gear: [1.35, 3, 0.54], 'materials-mining': [0.25, 0, 0.07], copperweapon: [0.16, 0.75, 0.03], coppertool: [0.18, 0, 0.02], ruinedweapon: [0.09, 0, 0.02] };
 const rollsPerH = Object.fromEntries(Object.entries(PER).map(([k, [u, t, s]]) => [k, u * SITES.under + t * SITES.trans + s * SITES.surf]));
 
-const cls = (code) => { const p = code.split(':')[1]; if (p.startsWith('rustedgun-')) return 'gun'; if (p.startsWith('rustedpart-')) return 'part'; if (p === 'ammo-22lr' || p === 'casing-22lr') return 'small22'; if (p.startsWith('primer')) return 'primer'; if (p.startsWith('ammo-') || p.startsWith('casing-') || p.startsWith('hull-')) return 'other'; return p; };
+// v051-bridge: loot rounds are the corroded rounds (ammocorroded-<cal>); they count like the plain round of the caliber
+const cls = (code) => { const p = code.split(':')[1].replace(/^ammocorroded-/, 'ammo-'); if (p.startsWith('rustedgun-')) return 'gun'; if (p.startsWith('rustedpart-')) return 'part'; if (p === 'ammo-22lr' || p === 'casing-22lr') return 'small22'; if (p.startsWith('primer')) return 'primer'; if (p.startsWith('ammo-') || p.startsWith('casing-') || p.startsWith('hull-')) return 'other'; return p; };
 const acc = { vessel: {}, chest: {}, bundle: {} };
 const add = (where, k, v) => { acc[where][k] = (acc[where][k] || 0) + v; };
 for (const [type, groups] of Object.entries(vessels.vessels)) {

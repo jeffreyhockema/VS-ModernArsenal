@@ -43,6 +43,7 @@ namespace ModernArsenal
             new ShowcaseModule(),   // gun racks (Showcase/); finishes live in Gunsmith/ + Shared/CamoUtil
             new RestorationModule(),   // rusted guns, ruin loot (Restoration/)
             new TestMenuModule(),   // test / cheat menu + target dummy (Debug/)
+            new Bridge.BridgeModule(),   // v07-bridge: cross-mod event bridge with the Backrooms mod
             new Gore.GoreModule(),  // damage visuals: blood, decals, wounds, dismemberment, targets (Gore/, docs/GORE_ARCHITECTURE.md)
         };
 

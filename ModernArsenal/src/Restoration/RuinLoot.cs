@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using ModernArsenal.Config;
+using ModernArsenal.Shared;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
@@ -146,8 +147,9 @@ namespace ModernArsenal.Restoration
                 if (e == null || string.IsNullOrWhiteSpace(e.Code) || e.P <= 0f) continue;
                 float m = RuinLootMath.Mult(cfg, e.Kind);
                 if (m <= 0f) continue;
-                Item it = sapi.World.GetItem(new AssetLocation(e.Code));
-                if (it == null) { LootCodes.WarnOnce(sapi.Logger, e.Code, "chest loot"); continue; }
+                string code = CorrodedRounds.LootCode(e.Code, cfg.EnableAmmoTypes);   // v051-bridge: chest rounds are corroded (ammocorroded-<cal>); plain rounds while ammo types are off
+                Item it = sapi.World.GetItem(new AssetLocation(code));
+                if (it == null) { LootCodes.WarnOnce(sapi.Logger, code, "chest loot"); continue; }
                 ps.Add(e.P); ms.Add(m); items.Add(e); stacksToAdd.Add(new ItemStack(it, 1));
             }
             result = existing;
@@ -160,7 +162,7 @@ namespace ModernArsenal.Restoration
             {
                 if (w[i] <= 0f) continue;
                 RuinLootMath.QuantityParams(items[i].Min, items[i].Max, out float avg, out float var);
-                list.Add(new RandomStack { Type = EnumItemClass.Item, Code = items[i].Code, Quantity = NatFloat.createUniform(avg, var), Chance = w[i], ResolvedStack = stacksToAdd[i] });
+                list.Add(new RandomStack { Type = EnumItemClass.Item, Code = stacksToAdd[i].Collectible.Code, Quantity = NatFloat.createUniform(avg, var), Chance = w[i], ResolvedStack = stacksToAdd[i] });
             }
             float total = 0f;
             foreach (RandomStack s in list) total += s.Chance;

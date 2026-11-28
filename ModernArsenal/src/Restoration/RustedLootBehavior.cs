@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ModernArsenal.Config;
+using ModernArsenal.Shared;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 
@@ -107,8 +108,9 @@ namespace ModernArsenal.Restoration
                 if (world.Rand.NextDouble() >= Math.Min(1f, g.Chance * RuinLootMath.Mult(cfg, g.Kind))) continue;
                 RustedLootEntry e = Pick(g.Entries, world.Rand, cfg);
                 if (e == null) continue;
-                Item item = world.GetItem(new AssetLocation(e.Code));
-                if (item == null) { LootCodes.WarnOnce(world.Logger, e.Code, "vessel loot"); continue; }   // e.g. an item another branch or configuration does not have
+                string code = CorrodedRounds.LootCode(e.Code, cfg.EnableAmmoTypes);   // v07-bridge: corroded rounds are inert without ammo types: drop the standard round then
+                Item item = world.GetItem(new AssetLocation(code));
+                if (item == null) { LootCodes.WarnOnce(world.Logger, code, "vessel loot"); continue; }   // e.g. an item another branch or configuration does not have
                 int n = e.Min >= e.Max ? e.Min : world.Rand.Next(e.Min, e.Max + 1);
                 if (n <= 0) continue;
                 (extra ??= new List<ItemStack>()).Add(new ItemStack(item, n));
@@ -128,8 +130,9 @@ namespace ModernArsenal.Restoration
                 if (g.Entries == null || g.Entries.Count == 0 || world.Rand.NextDouble() >= Math.Min(1f, g.Chance * m)) continue;
                 RustedLootEntry c = Pick(g.Entries, world.Rand, cfg);
                 if (c == null) continue;
-                Item item = world.GetItem(new AssetLocation(c.Code));
-                if (item == null) { LootCodes.WarnOnce(world.Logger, c.Code, "vessel loot"); continue; }
+                string rolled = CorrodedRounds.LootCode(c.Code, cfg.EnableAmmoTypes);   // v051-bridge: the bundled rounds are corroded too (plain rounds without ammo types)
+                Item item = world.GetItem(new AssetLocation(rolled));
+                if (item == null) { LootCodes.WarnOnce(world.Logger, rolled, "vessel loot"); continue; }
                 int n = c.Min >= c.Max ? c.Min : world.Rand.Next(c.Min, c.Max + 1);
                 if (n > 0) (extra ??= new List<ItemStack>()).Add(new ItemStack(item, n));
             }

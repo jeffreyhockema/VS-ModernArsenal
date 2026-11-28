@@ -72,6 +72,7 @@ namespace ModernArsenal.Explosives
         public void Detonate(IWorldAccessor world, Vec3d pos, Entity shooter, Entity source, string shooterUid = null)
         {
             if (world.Side != EnumAppSide.Server) return;
+            Bridge.BridgeNoise.PushExplosion(world, pos, IsFlash ? Bridge.BridgeNoise.Blast.Flash : Bridge.BridgeNoise.Blast.Frag, Bridge.BridgeNoise.OwnerId(world, shooter, shooterUid), source?.Code?.ToString() ?? ("modernarsenal:grenade-" + Type));   // v07-bridge
             if (IsFlash) Flashbang.Detonate(world, pos, this, shooter, shooterUid);   // v06r-security (SYS-3): uid for an offline thrower
             else Explosion.Do(world, pos, InjureRadius, Damage, DestructionRadius, shooter, source, SoundExplode, shooterUid);
         }

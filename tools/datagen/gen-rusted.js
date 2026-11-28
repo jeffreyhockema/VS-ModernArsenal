@@ -52,14 +52,17 @@ const VESSELS = {
 const CASE_22 = 'casing-22lr';
 const PRIMER_LOOT = { 'primer': [5, 6, 14], 'primer-largepistol': [4, 6, 14], 'primer-smallrifle': [3, 6, 14], 'primer-largerifle': [2, 6, 14], 'primer-shotshell': [2, 6, 14] };
 // chests, crates and other containers filled by vanilla stack randomizers (ItemStackRandomizer): probability P per roll of that randomizer (config/ruinloot.json, RuinChestLoot.cs)
+// v051-bridge: every loose ROUND in ruin loot (vessels, chests, the gun / part bundles) is a corroded round, ammocorroded-<cal> (gen-v07-bridge.js); cases and
+// primers stay as they are. The C# loot code swaps a corroded round for the plain one while EnableAmmoTypes is off (CorrodedRounds.LootCode).
+const OLD = (cal) => `ammocorroded-${cal}`;
 const R = (code, p, min, max, kind) => ({ code: code.includes(':') ? code : `${D}:${code}`, P: p, Min: min, Max: max, Kind: kind || 'ammo' });
 const chestPrimers = (k) => [R('primer', 0.010 * k, 6, 14), R('primer-largepistol', 0.008 * k, 6, 14), R('primer-smallrifle', 0.006 * k, 6, 14), R('primer-largerifle', 0.004 * k, 6, 14), R('primer-shotshell', 0.004 * k, 6, 14)];
-const weaponList = (parts) => [R('ammo-22lr', 0.03, 5, 12), R(CASE_22, 0.02, 3, 8), R('ammo-9mm', 0.015, 3, 6), R('ammo-45acp', 0.015, 3, 6), R('ammo-12ga', 0.01, 2, 5), R('ammo-357', 0.01, 3, 6), R('ammo-3030', 0.01, 2, 5)]
+const weaponList = (parts) => [R(OLD('22lr'), 0.03, 5, 12), R(CASE_22, 0.02, 3, 8), R(OLD('9mm'), 0.015, 3, 6), R(OLD('45acp'), 0.015, 3, 6), R(OLD('12ga'), 0.01, 2, 5), R(OLD('357'), 0.01, 3, 6), R(OLD('3030'), 0.01, 2, 5)]
   .concat(parts ? [R('rustedpart-mechanism', 0.01, 1, 1, 'part'), R('rustedpart-barrel', 0.01, 1, 1, 'part')] : []);
 const CHESTS = {
-  resource: [R('ammo-22lr', 0.02, 6, 14), R(CASE_22, 0.02, 3, 10)].concat(chestPrimers(1)),
-  gear: [R(CASE_22, 0.012, 3, 8), R('ammo-22lr', 0.008, 5, 12), R('rustedpart-mechanism', 0.003, 1, 1, 'part'), R('rustedpart-barrel', 0.003, 1, 1, 'part')].concat(chestPrimers(0.5)),
-  'materials-mining': [R('ammo-22lr', 0.03, 6, 14), R('ammo-9mm', 0.015, 3, 6), R('ammo-45acp', 0.01, 3, 6), R('ammo-12ga', 0.01, 2, 5)].concat(chestPrimers(1)),
+  resource: [R(OLD('22lr'), 0.02, 6, 14), R(CASE_22, 0.02, 3, 10)].concat(chestPrimers(1)),
+  gear: [R(CASE_22, 0.012, 3, 8), R(OLD('22lr'), 0.008, 5, 12), R('rustedpart-mechanism', 0.003, 1, 1, 'part'), R('rustedpart-barrel', 0.003, 1, 1, 'part')].concat(chestPrimers(0.5)),
+  'materials-mining': [R(OLD('22lr'), 0.03, 6, 14), R(OLD('9mm'), 0.015, 3, 6), R(OLD('45acp'), 0.01, 3, 6), R(OLD('12ga'), 0.01, 2, 5)].concat(chestPrimers(1)),
   copperweapon: weaponList(true), ruinedweapon: weaponList(true), coppertool: weaponList(false),
 };
 
@@ -162,7 +165,8 @@ Object.assign(lang, {
 
 // ---------------------------------------------------------------- loot table
 const gunGroup = ids.map((id) => ({ code: `${D}:rustedgun-${id}`, weight: GUN_WEIGHT[id] ?? 1, min: 1, max: 1 }));
-const ammoGroup = Object.entries(AMMO_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:ammo-${c}`, weight: wt, min: mn, max: mx }));
+// v07-bridge: the corroded ammo roll gives the corroded rounds (ammocorroded-<cal>, gen-v07-bridge.js); the loot code swaps them for plain rounds when ammo types are off
+const ammoGroup = Object.entries(AMMO_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:${OLD(c)}`, weight: wt, min: mn, max: mx }));
 const brassGroup = Object.entries(BRASS_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:${casingCode(c)}`, weight: wt, min: mn, max: mx }));
 const partGroup = [{ code: `${D}:rustedpart-mechanism`, weight: 1, min: 1, max: 1 }, { code: `${D}:rustedpart-barrel`, weight: 1, min: 1, max: 1 }];
 // v051 bundles: a rusted gun in a vessel usually brings rounds of its caliber (about half to one magazine, capped for big calibers), sometimes spent cases;
@@ -176,11 +180,11 @@ for (const id of ids) {
   const cal = fa.caliber;
   if (!CAP[cal]) continue;   // rocket and 40 mm rounds are never in loot
   const hi = Math.min(CAP[cal], fa.magSize), lo = Math.min(hi, Math.max(1, Math.round(fa.magSize / 2)));
-  const groups = [{ name: 'matching rounds', chance: GUN_CHANCE, kind: 'ammo', entries: [{ code: `${D}:ammo-${cal}`, weight: 1, min: lo, max: hi }] }];
+  const groups = [{ name: 'matching rounds', chance: GUN_CHANCE, kind: 'ammo', entries: [{ code: `${D}:${OLD(cal)}`, weight: 1, min: lo, max: hi }] }];   // v051-bridge: corroded
   if (caseOf(cal)) groups.push({ name: 'matching cases', chance: GUN_CASE_CHANCE, kind: 'ammo', entries: [{ code: `${D}:${caseOf(cal)}`, weight: 1, min: Math.max(1, Math.floor(lo / 2)), max: Math.max(1, Math.ceil(hi * 0.6)) }] });
   companions[`${D}:rustedgun-${id}`] = groups;
 }
-const partMix = (cals) => cals.flatMap((c) => [{ code: `${D}:ammo-${c}`, weight: AMMO_LOOT[c][0], min: 3, max: 8 }].concat(caseOf(c) ? [{ code: `${D}:${caseOf(c)}`, weight: Math.round(AMMO_LOOT[c][0] * 4) / 10, min: 3, max: 8 }] : []));
+const partMix = (cals) => cals.flatMap((c) => [{ code: `${D}:${OLD(c)}`, weight: AMMO_LOOT[c][0], min: 3, max: 8 }].concat(caseOf(c) ? [{ code: `${D}:${caseOf(c)}`, weight: Math.round(AMMO_LOOT[c][0] * 4) / 10, min: 3, max: 8 }] : []));
 companions[`${D}:rustedpart-mechanism`] = [{ name: 'some rounds', chance: PART_CHANCE, kind: 'ammo', entries: partMix(['9mm', '45acp', '12ga', '556', '762x39', '22lr', '3030']) }];
 companions[`${D}:rustedpart-barrel`] = [{ name: 'some rounds', chance: PART_CHANCE, kind: 'ammo', entries: partMix(['9mm', '45acp', '22lr', '3030', '3006', '556', '762x51']) }];
 const vessels = {};
@@ -192,6 +196,17 @@ for (const [type, rolls] of Object.entries(VESSELS)) {
   if (rolls.rimfire) vessels[type].push({ name: 'spent rimfire', chance: rolls.rimfire, kind: 'ammo', entries: [{ code: `${D}:${CASE_22}`, weight: 1, min: 4, max: 10 }] });
   if (rolls.primers) vessels[type].push({ name: 'primers', chance: rolls.primers, kind: 'ammo', entries: Object.entries(PRIMER_LOOT).map(([c, [wt, mn, mx]]) => ({ code: `${D}:${c}`, weight: wt, min: mn, max: mx })) });
   if (rolls.parts) vessels[type].push({ name: 'rusted parts', chance: rolls.parts, entries: partGroup });
+}
+// v051-bridge: every round code in the loot must be a corroded round that gen-v07-bridge.js makes (CALIBERS = CorrodedRounds.Calibers); no plain round is left
+{
+  const corrodedCals = new Set(require('./gen-v07-bridge.js').CALIBERS);
+  const codes = [...Object.values(vessels).flat(), ...Object.values(companions).flat()].flatMap((g) => g.entries.map((e) => e.code))
+    .concat(Object.values(CHESTS).flat().map((e) => e.code));
+  for (const c of codes) {
+    const p = c.split(':')[1];
+    if (p.startsWith('ammo-')) throw new Error(`gen-rusted: plain round ${c} in ruin loot (should be ${D}:ammocorroded-...)`);
+    if (p.startsWith('ammocorroded-') && !corrodedCals.has(p.slice('ammocorroded-'.length))) throw new Error(`gen-rusted: ${c} has no corroded variant in gen-v07-bridge.js`);
+  }
 }
 w('config/rustedloot.json', { vessels, companions });
 w('config/ruinloot.json', { randomizers: CHESTS });
@@ -211,7 +226,7 @@ w('config/handbook/01-modernarsenal-rusted.json', { pageCode: 'modernarsenal-rus
 const HB = [
   '<strong>Rusted guns</strong><br><i>Relics of the old world.</i><br><br>',
   'Before the Rust storms, people stocked the ruins with firearms. Some of them are still there: smash the clay loot vessels in ruins and dungeons and, now and then, a <strong>rusted gun</strong> falls out. Pistols and shotguns are the most common, rifles are rarer, and the Barrett, the M249 and the RPG-7 are almost never found. Vessels also hold a few rounds of old ammunition and <strong>rusted parts</strong> (firing mechanisms and barrels).<br><br>',
-  '<strong>Ammunition in the ruins</strong><br>A rusted gun seldom lies alone: most of the time a few old rounds of its caliber turn up in the same vessel, and sometimes spent cases too. Loose finds are rare but worth the search. Corroded <strong>.22 LR</strong> rounds and spent <strong>.22 cases</strong> (they melt down to brass) are the most common, and <strong>primers</strong> turn up now and then. Chests and crates in underground ruins, translocator sites and ruined houses can hold the same: a handful of rounds, spent cases, primers and, rarely, a rusted gun part. Expect a small find every hour or two of exploring and a rusted gun every dozen hours or so. Only newly generated ruins carry the chest loot.<br><br>',
+  '<strong>Ammunition in the ruins</strong><br>A rusted gun seldom lies alone: most of the time a few old rounds of its caliber turn up in the same vessel, and sometimes spent cases too. Every round found in the ruins is <a href="handbook://modernarsenal-corroded">corroded</a>: it still fires, but it misfires now and then and hits a little softer. Loose finds are rare but worth the search. Corroded <strong>.22 LR</strong> rounds and spent <strong>.22 cases</strong> (they melt down to brass) are the most common, and <strong>primers</strong> turn up now and then. Chests and crates in underground ruins, translocator sites and ruined houses can hold the same: a handful of rounds, spent cases, primers and, rarely, a rusted gun part. Expect a small find every hour or two of exploring and a rusted gun every dozen hours or so. Only newly generated ruins carry the chest loot.<br><br>',
   'A rusted gun cannot be fired and its tooltip lists what it needs. You can only restore it at a <strong>Gunsmith Bench</strong>.<br><br>',
   '<strong>Restoring a gun</strong><br>1. Put the rusted gun in the bench\'s firearm slot: the restore panel appears.<br>2. Fill the three part slots: a <strong>firing mechanism</strong>, a <strong>barrel</strong> of the right type, and <strong>fat</strong> (1 to 4, bigger guns need more). Iron-tier guns (M1911A1, Remington 870, Winchester Model 21, Marlin 39A) take iron or steel parts, steel-tier guns (all the others, including the M9, MP5, UMP45 and AK-47) need steel parts. A rusted part from the ruins counts as an iron part, but never for a steel-tier gun or a launch tube.<br>3. Put a <strong>Gun Repair Kit</strong> in the kit slot. A restoration takes 2 of the 4 uses of the kit (it needs at least 2 left); the bench tells you how many remain.<br>4. Press <strong>Restore</strong>. The bench works for 6 to 12 seconds (longer for heavier guns); the slots are locked meanwhile, and nothing is used up unless the gun comes out.<br><br>',
   'The result is the real gun at 40 to 60 percent durability, still <strong>worn</strong>: it jams noticeably more often until you repair it fully once with a Gun Repair Kit at the bench. Then it is a normal gun.<br><br>',

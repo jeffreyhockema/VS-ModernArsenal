@@ -719,6 +719,7 @@ namespace ModernArsenal.Firearms.Client
                 HotbarSlot = slotNum,
                 Pattern = sendPattern,
             });
+            if (PredictMisfire(shotSeed, now)) return;   // v07-bridge: a corroded round that will misfire: no shot, only the jam cue
 
             // ---------------- predicted visuals (no gameplay effect)
             bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
