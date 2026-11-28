@@ -114,6 +114,8 @@ namespace ModernArsenal.Config
         public bool RustedGunLoot = true;
         /// <summary>Scales every rusted-loot chance (0 = none, 1 = default, 2 = twice as likely).</summary>
         public float RustedGunLootMult = 1f;
+        /// <summary>v051: extra multiplier for the ammunition part of the ruin loot only (rounds, spent cases, primers in vessels, chests and crates; applied on top of RustedGunLootMult). 0 = no ammo loot, 1 = default.</summary>
+        public float RuinAmmoLootMult = 1f;
 
         // --- v06-audio ---
         /// <summary>Noise radius (NoiseAggro) multiplier of an unsuppressed shot fired in an enclosed space (cave, tunnel, small room): sound carries further there. 1 = off, 1.4 default, max 4.</summary>

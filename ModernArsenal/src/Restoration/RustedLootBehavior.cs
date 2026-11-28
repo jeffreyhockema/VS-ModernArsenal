@@ -15,11 +15,13 @@ namespace ModernArsenal.Restoration
         public int Max = 1;
     }
 
-    /// <summary>A roll: with probability <c>Chance</c> (times RustedGunLootMult) exactly one weighted entry is dropped.</summary>
+    /// <summary>A roll: with probability <c>Chance</c> (times RustedGunLootMult, and RuinAmmoLootMult for the ammo kind) exactly one weighted entry is dropped.</summary>
     public class RustedLootGroup
     {
         public string Name = "";
         public float Chance = 0f;
+        /// <summary>"gun" (default, also rusted parts: RustedGunLootMult) or "ammo" (rounds, cases, primers: also RuinAmmoLootMult), see <see cref="RuinLootMath.Mult"/>.</summary>
+        public string Kind = "gun";
         public List<RustedLootEntry> Entries = new List<RustedLootEntry>();
     }
 
@@ -27,6 +29,8 @@ namespace ModernArsenal.Restoration
     public class RustedLootTable
     {
         public Dictionary<string, List<RustedLootGroup>> Vessels = new Dictionary<string, List<RustedLootGroup>>();
+        /// <summary>v051: item code of a rusted gun or part to bonus groups (matching rounds, cases) rolled in the same vessel when that item drops from it.</summary>
+        public Dictionary<string, List<RustedLootGroup>> Companions = new Dictionary<string, List<RustedLootGroup>>();
     }
 
     /// <summary>
@@ -100,16 +104,35 @@ namespace ModernArsenal.Restoration
             foreach (RustedLootGroup g in groups)
             {
                 if (g.Entries == null || g.Entries.Count == 0) continue;
-                if (world.Rand.NextDouble() >= Math.Min(1f, g.Chance * cfg.RustedGunLootMult)) continue;
+                if (world.Rand.NextDouble() >= Math.Min(1f, g.Chance * RuinLootMath.Mult(cfg, g.Kind))) continue;
                 RustedLootEntry e = Pick(g.Entries, world.Rand, cfg);
                 if (e == null) continue;
                 Item item = world.GetItem(new AssetLocation(e.Code));
-                if (item == null) continue;   // e.g. an ammo type another configuration does not have
+                if (item == null) { LootCodes.WarnOnce(world.Logger, e.Code, "vessel loot"); continue; }   // e.g. an item another branch or configuration does not have
                 int n = e.Min >= e.Max ? e.Min : world.Rand.Next(e.Min, e.Max + 1);
                 if (n <= 0) continue;
                 (extra ??= new List<ItemStack>()).Add(new ItemStack(item, n));
+                AddCompanions(world, e.Code, cfg, ref extra);
             }
             return extra;
+        }
+
+        /// <summary>The bundle: a rusted gun or part that dropped may bring rounds or cases of its caliber (same vessel). Scaled by RuinAmmoLootMult only; the gun roll already carried RustedGunLootMult.</summary>
+        private static void AddCompanions(IWorldAccessor world, string code, ArsenalConfig cfg, ref List<ItemStack> extra)
+        {
+            if (table.Companions == null || !table.Companions.TryGetValue(code, out var groups)) return;
+            float m = Math.Max(0f, cfg.RuinAmmoLootMult);
+            if (m <= 0f) return;
+            foreach (RustedLootGroup g in groups)
+            {
+                if (g.Entries == null || g.Entries.Count == 0 || world.Rand.NextDouble() >= Math.Min(1f, g.Chance * m)) continue;
+                RustedLootEntry c = Pick(g.Entries, world.Rand, cfg);
+                if (c == null) continue;
+                Item item = world.GetItem(new AssetLocation(c.Code));
+                if (item == null) { LootCodes.WarnOnce(world.Logger, c.Code, "vessel loot"); continue; }
+                int n = c.Min >= c.Max ? c.Min : world.Rand.Next(c.Min, c.Max + 1);
+                if (n > 0) (extra ??= new List<ItemStack>()).Add(new ItemStack(item, n));
+            }
         }
 
         /// <summary>True when the entry is a rusted gun that the server disabled (DisabledGuns).</summary>
