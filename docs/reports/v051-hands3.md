@@ -45,7 +45,7 @@ by the lever, so it copies the firing hand's variants.
 
 **Emulator twin.** `arms-emu.js` has `variantBlend` (same blend), and `viewmodel-emu.js` / `wrist-audit.js` pass `ads`.
 
-Moving the ADS eye forward needed three more per-gun view-model keys. Each is optional, with no effect when absent (`ViewModelConfig.cs`,
+Moving the ADS eye forward needed four more per-gun view-model keys. Each is optional, with no effect when absent (`ViewModelConfig.cs`,
 mirrored in `viewmodel-emu.js` / `arms-emu.js`):
 
 | Key | Meaning | Why |
