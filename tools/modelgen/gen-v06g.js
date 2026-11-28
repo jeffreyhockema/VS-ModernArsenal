@@ -209,12 +209,14 @@ function beadSight(g, name, x, y0, SL, o = {}) {
   g.x(name, o.tex || 'blued', x, [y0, SL - bh + 0.02], pz);
   g.x(name + '_bead', 'brass', bx, [SL - bh, SL], bz);
 }
-/** v051-art-pack: an invisible box (every face disabled) that only carries a NAME for derive-anchors / the grip point (GRIP_ELEMS
- *  'stock_wrist'): the firing-hand anchor is a fixed fraction of that element's box (45 % height), and the visible wood cannot reach low
- *  enough without filling the lever loop. Seen in game: nothing; the wrist wood itself is a separate element. */
+/** v051-art-pack: a box that only carries a NAME for derive-anchors (the firing-hand anchor is a fixed fraction of the 'stock_wrist'
+ *  element's box, 45 % height; the visible wood cannot reach low enough without filling the lever loop). Only its top face is enabled, and
+ *  the box is placed so that face lies inside / under the wrist wood (never seen): the tools that take the grip point from the TESSELATED
+ *  element (GRIP_ELEMS: view-model kick pivot, third-person poses, item transforms) need at least one face, and they read the grip height at
+ *  that face. The wrist wood itself is a separate element. */
 function anchorBox(g, name, x, y, z, rot) {
   g.x(name, 'wood', x, y, z, rot);
-  const e = g.el[g.el.length - 1]; for (const f of Object.values(e.faces)) f.enabled = false;
+  const e = g.el[g.el.length - 1]; for (const [fn, f] of Object.entries(e.faces)) if (fn !== 'up') f.enabled = false;
 }
 /** v051-art-pack: a round knob whose axis is the gun's Z (a side knob): two crossed boxes in the x-y plane (rounded octagon), z range z. */
 function discZ(g, name, tex, cx, cy, r, z) {
@@ -351,7 +353,7 @@ if (want('marlin336')) (() => {
   g.d('stock_wrist_wood', 'wood', [7.0, 9.0], Y(-2.0, -1.15), 0.5, GR(12));
   // v051-art-pack: the firing-hand anchor (an invisible named box, see anchorBox): the hand low on the pistol grip at the rear of the loop, not
   // high on the wrist with its back and cuff standing over the comb (the dark mass right of the sights at ADS, behind the stock at the hip)
-  anchorBox(g, 'stock_wrist', [7.2, 10.25], [2.2, 3.75], 0.5);
+  anchorBox(g, 'stock_wrist', [7.2, 10.25], [2.25, 3.7], 0.5);
   g.b('wrist_tang', 'wood', [8.6, 10.5], Y(-1.45, -1.2), 0.5, ['z', 22, [8.6, y(-1.2), 8]]);      // the wood rises to the receiver tang
   g.b('stock_grip', 'wood', [7.2, 9.2], Y(-3.55, -2.0), 0.5, ['z', -16, [8.2, y(-2.0), 8]]);
   g.b('grip_cap', 'black', [7.2, 9.2], Y(-3.8, -3.55), 0.5, ['z', -16, [8.2, y(-2.0), 8]]);
