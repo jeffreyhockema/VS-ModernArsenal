@@ -226,7 +226,8 @@ function flashbang() {
 }
 function tinnitus() {
   const n = Math.round(3.2 * SR), y = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const t = i / SR, e = Math.sin(Math.PI * Math.min(1, t / 3.2)) ** 1.5; y[i] = (Math.sin(2 * Math.PI * 5200 * t) + 0.15 * Math.sin(2 * Math.PI * 4100 * t + 1)) * e; }
+  for (let i = 0; i < n; i++) { const t = i / SR, e = Math.sin(Math.PI * Math.min(1, t / 3.2)) ** 1.5; const trem = 1 + 0.12 * Math.sin(2 * Math.PI * 2.3 * t) + 0.05 * Math.sin(2 * Math.PI * 5.9 * t + 2);   // v051 sound: slow beating, the pure tone was sterile
+    y[i] = (Math.sin(2 * Math.PI * 5200 * t) + 0.15 * Math.sin(2 * Math.PI * 4100 * t + 1) + 0.07 * Math.sin(2 * Math.PI * 6900 * t + 2) + 0.03 * Math.sin(2 * Math.PI * 310 * t)) * e * trem; }
   return finish(y, { peak: 0.25, fadeIn: 0.01, fadeOut: 0.1, trim: false });
 }
 function rocketLoop() {

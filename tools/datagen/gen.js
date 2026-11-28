@@ -165,6 +165,7 @@ for (const g of GUNS) {
     },
     ...gunTransforms(cat),
   };
+  if (id === 'barrett') obj.attributes.firearm.sounds.reload = 'modernarsenal:sounds/weapon/reload-barrett';   // v051 sound: semi-auto, no Mosin bolt in the remote reload
   V06G.patchGun(id, obj.attributes.firearm, c);   // v06g-gunpack: soundRange, held speed, slots, per-gun sounds
   // storage: pistols lie in a ground quadrant and fit shelves/display cases; every gun hangs on a tool rack
   mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, shelf: cat === 'pistol' }));

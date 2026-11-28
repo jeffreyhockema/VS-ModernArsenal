@@ -263,7 +263,7 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>FireOne hook (after the shot): the revolver's hammer and cylinder, the en-bloc ping on the last round.</summary>
         private void MechAfterShot(long now)
         {
-            if (GunActions.IsRevolver(props)) VmAnim.Play("shot", (float)Math.Min(0.35, Math.Max(0.12, stats.SecondsPerRound)));
+            if (GunActions.IsRevolver(props)) VmAnim.Play("shot", (float)Math.Min(0.35, Math.Max(0.12, stats.SecondsPerRound)), ArsenalIds.ModId + ":sounds/weapon/revolver-cock", 0.09f);   // v051 sound: the hammer is thumbed back after the shot (revolver-cock was unused)
             else if (GunActions.IsEnbloc(props) && GunActions.EnblocPings(PredictedAmmo(now)))
                 VmAnim.Play("enblocPing", GunActions.EnblocPingSeconds, ArsenalIds.ModId + ":sounds/weapon/enbloc-ping", 0.02f);
         }

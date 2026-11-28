@@ -117,3 +117,4 @@ The research that chose the features, then one report per stream and the integra
 | [v051-art-items.md](v051-art-items.md) | 0.510 art batch C (items): primers, case dies, cases, trays, optics, laser, extmag, foregrip: before/after strips and hand-offs. |
 | [v051-art-finish.md](v051-art-finish.md) | 0.510 art batch D (materials and finishes): bench refuses finishes on the pack, steel repainted by every finish, blued steel / walnut / rust / Temporal Rust / desert / arctic / Cerakote, scope overlays, slot icons; before/after sheets. |
 | [v051-art-world.md](v051-art-world.md) | 0.510 art batch E: first-person sleeve texture and wrist taper, M192 tripod, gun rack frame, dummy burlap, steel target rust, scorch decals. |
+| [v051-art-sound.md](v051-art-sound.md) | 0.510 art batch F (sound): rows #15, #16, #26, #32 and the cheap P3s of the asset audit, with before/after measurement tables. |

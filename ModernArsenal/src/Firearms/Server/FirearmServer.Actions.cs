@@ -256,6 +256,16 @@ namespace ModernArsenal.Firearms.Server
         /// <summary>After a shot: the empty en-bloc clip flies out with the last round (others hear the ping; the shooter's client plays its own).</summary>
         private void MechAfterShot(IServerPlayer player, ItemStack stack, FirearmProps props, Vintagestory.API.MathTools.Vec3d origin)
         {
+            if (GunActions.IsRevolver(props))   // v051 sound: other players hear the hammer cock just after the shot
+            {
+                string cock = ArsenalIds.ModId + ":sounds/weapon/revolver-cock";
+                sapi.Event.RegisterCallback(_ =>
+                {
+                    try { if (player.Entity != null) PlayRemote(cock, player.Entity.Pos.X, player.Entity.Pos.InternalY + 1.4, player.Entity.Pos.Z, player, 14f, 0.6f); }
+                    catch (Exception e) { SafeRun.Warn(sapi.Logger, CtxMech, "Revolver cock failed", e); }
+                }, 110);
+                return;
+            }
             if (!GunActions.IsEnbloc(props) || !GunActions.EnblocPings(GunStackUtil.GetAmmo(stack))) return;
             try { PlayRemote(ArsenalIds.ModId + ":sounds/weapon/enbloc-ping", origin.X, origin.Y, origin.Z, player, 24f, 0.9f); }
             catch (Exception e) { SafeRun.Warn(sapi.Logger, CtxMech, "En-bloc ping failed", e); }

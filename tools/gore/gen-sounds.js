@@ -182,7 +182,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'magore-'));
 let n = 0;
 for (const [name, fn] of Object.entries(J)) {
   if (filter && !name.includes(filter)) continue;
-  const x = fn(), wp = path.join(TMP, name + '.wav');
+  const x = hp(fn(), 20, 0.6), wp = path.join(TMP, name + '.wav');   // 20 Hz high-pass: removes the DC offset (0.002-0.005) that made a step at the attack
   fs.writeFileSync(wp, wav(x));
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', '44100', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', path.join(OUT, name + '.ogg')]);
   fs.rmSync(path.join(ORIG, name + '.ogg'), { force: true });   // stale loudness master: the next loudness --apply snapshots the new file
