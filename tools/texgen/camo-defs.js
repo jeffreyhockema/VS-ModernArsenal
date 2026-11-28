@@ -4,9 +4,12 @@
 //
 // `mats` are the palette materials (textures/item/gun/mat/<name>.png) a finish replaces. Everything else (steel, chrome, brass,
 // glass, rubber, rails, knurling, leather) is kept. BASE_MATS = polymer + wood + paint + receiver finishes.
-const BASE_MATS = ['polymer-black', 'polymer-olive', 'polymer-tan', 'wood-walnut', 'wood-light', 'black-paint', 'parkerized', 'rpg-olive'];
-const RUST_MATS = BASE_MATS.concat(['gunmetal', 'blued-steel', 'steel-worn']);   // Temporal Rust also corrodes the bare metal (the AK receiver)
-const GILD_MATS = BASE_MATS.concat(['gunmetal', 'blued-steel', 'steel-worn', 'chrome', 'aluminum']);
+// v051: the bare steel (gunmetal, blued, worn steel) is part of every finish: before, desert / arctic / cerakote / woodland / urban / moss
+// repainted only wood and polymer, so the receiver, slide and barrel of the AK-47, M4A1, M9, UMP45 and M79 stayed factory (the Deagle, all
+// steel, had no finish atlas at all) while the big guns repainted fully. Small parts (sights, levers) are still skipped by camo.js.
+const BASE_MATS = ['polymer-black', 'polymer-olive', 'polymer-tan', 'wood-walnut', 'wood-light', 'black-paint', 'parkerized', 'rpg-olive', 'gunmetal', 'blued-steel', 'steel-worn'];
+const RUST_MATS = BASE_MATS;
+const GILD_MATS = BASE_MATS.concat(['chrome', 'aluminum']);
 
 // cost: alternatives, the first one the player can afford is taken. code = vanilla item code, `*` wildcard allowed at the end.
 // Vanilla art pigments (nuggets of hematite = red ochre, limonite = yellow ochre, malachite = verdigris), charcoal, bone meal.

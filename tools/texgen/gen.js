@@ -124,6 +124,15 @@ function vn(x, y, P, s) {
 function fbm(x, y, s) {
   return vn(x, y, 2, s) * 0.5 + vn(x, y, 4, s + 1) * 0.3 + vn(x, y, 8, s + 2) * 0.2;
 }
+// anisotropic seamless value noise: Px x Py cells per tile (Px, Py divide 32); few cells along x = long streaks
+function vnA(x, y, Px, Py, s) {
+  const cx = 32 / Px, cy = 32 / Py, gx = x / cx, gy = y / cy;
+  const i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const i0 = mod(i, Px), i1 = mod(i + 1, Px), j0 = mod(j, Py), j1 = mod(j + 1, Py);
+  const a = h2(i0, j0, s), b = h2(i1, j0, s), c2 = h2(i0, j1, s), d = h2(i1, j1, s);
+  return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v;
+}
 function mulberry(seed) {
   let a = seed >>> 0;
   return () => {
@@ -216,6 +225,8 @@ function metal(hexBase, o) {
       f += (o.mot || 0) * (fbm(x, y, s) - 0.5) * 4;
       f += (o.grain || 0) * (h2p(x, y, s + 7) - 0.5) * 2;
       f += (o.brush || 0) * (h2p(0, y, s + 3) - 0.5) * 2;
+      if (o.streak) f += o.streak * (vnA(x, y, 2, 32, s + 60) - 0.5) * 2;                                  // long brushed streaks along the barrel
+      if (o.hl) f += o.hl * smooth(0.62, 0.9, vnA(x, y, 2, 8, s + 70)) * (0.6 + 0.4 * h2p(0, y, s + 71));  // polish bands: the metal catches the light
       if (o.sheen) f += o.sheen * Math.sin(2 * Math.PI * (2 * x / 32 + (fbm(x, y, s + 5) - 0.5) * 0.4));
       if (o.sheenDiag) f += o.sheenDiag * Math.sin(2 * Math.PI * (x + y) / 32);
       if (o.speck && h2p(x, y, s + 40) > 0.9) f *= 1 + o.speck;
@@ -244,7 +255,7 @@ function wood(hexBase, hexDark, o) {
       const warp = (fbm(x, y, s) - 0.5) * (o.warp || 1.6);
       const g = Math.sin(2 * Math.PI * ((y * (o.rings || 6)) / 32 + warp));
       const line = Math.pow(0.5 + 0.5 * g, o.sharp || 4);
-      const fib = (vn(x, y, 4, s + 4) - 0.5) * 0.12;
+      const fib = (vn(x, y, 4, s + 4) - 0.5) * 0.08 + (vnA(x, y, 2, 16, s + 5) - 0.5) * 0.12 + (vnA(x, y, 2, 32, s + 6) - 0.5) * 0.07;   // v051: long streaks along the grain
       const fineLine = o.fine ? Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * ((y * (o.rings || 6) * 2) / 32 + warp * 2)), 6) * o.fine : 0;
       let c = mixC(base, dark, clamp(line * (o.lineAmt || 0.8) + fineLine, 0, 1));
       const k = 1 + fib + (h2p(x, y, s + 9) - 0.5) * (o.grain || 0.05) * 2;
@@ -259,7 +270,8 @@ function wood(hexBase, hexDark, o) {
         if (yp % sp === 0) c = c.map((v) => v * 0.5);
         else if (yp % sp === 1) c = c.map((v) => v * 1.08);
       }
-      if (h2p(x, y, s + 30) > 0.985) c = c.map((v) => v * 0.6);
+      // v051: pores are short dashes along the grain and only a little darker (the old single near-black texels read as holes at 2 px/u)
+      if (h2(Math.floor(Math.round(x * SCALE) / 3), Math.round(y * SCALE), s + 30) > 0.97) c = c.map((v) => v * 0.84);
       return [clamp(c[0], 0, 255), clamp(c[1], 0, 255), clamp(c[2], 0, 255), 1];
     });
   };
@@ -267,12 +279,12 @@ function wood(hexBase, hexDark, o) {
 
 // ---------------------------------------------------------------- material palette (32x32 seamless)
 const MATS = {
-  'gunmetal': () => metal('#46484c', { seed: 11, mot: 0.08, grain: 0.035, brush: 0.02, wear: 0.14, scratches: 5 })(),
-  'blued-steel': () => metal('#343a46', { seed: 12, mot: 0.07, grain: 0.03, wear: 0.1, scratches: 3, lightScratch: false })(),
+  'gunmetal': () => metal('#46484c', { seed: 11, mot: 0.08, grain: 0.035, brush: 0.02, streak: 0.04, hl: 0.25, wear: 0.14, scratches: 5 })(),
+  'blued-steel': () => metal('#252a34', { seed: 12, mot: 0.1, grain: 0.04, brush: 0.05, streak: 0.07, hl: 0.4, wear: 0.1, scratches: 3, lightScratch: true })(),   // v051: deep blue-black with brushed streaks and polish bands (was a flat #343a46 navy)
   'steel-worn': () => metal('#787a7d', { seed: 13, mot: 0.1, grain: 0.04, brush: 0.03, wear: 0.12, scratches: 10 })(),
   'parkerized': () => metal('#50524e', { seed: 14, mot: 0.08, grain: 0.07, scratches: 0 })(),
   'chrome': () => metal('#bec0c4', { seed: 15, mot: 0.04, grain: 0.015, sheen: 0.05, scratches: 2 })(),
-  'polymer-black': () => metal('#323236', { seed: 16, mot: 0.08, grain: 0.04, stip: 0.12, scratches: 0 })(),
+  'polymer-black': () => metal('#2f2f33', { seed: 16, mot: 0.16, grain: 0.07, stip: 0.2, streak: 0.04, hl: 0.22, scratches: 0 })(),   // v051: textured moulding, not flat
   'polymer-tan': () => metal('#aa966e', { seed: 17, mot: 0.08, grain: 0.04, stip: 0.1, speck: 0.07, scratches: 0 })(),
   'polymer-olive': () => metal('#5a5f3c', { seed: 18, mot: 0.08, grain: 0.04, stip: 0.1, speck: 0.07, scratches: 0 })(),
   'wood-walnut': wood('#643c23', '#3a2112', { seed: 19, rings: 6, lineAmt: 0.8, sharp: 5, grain: 0.04, fine: 0.3 }),
@@ -313,7 +325,8 @@ const MATS = {
     const crimp = 1 + 0.05 * Math.sin(2 * Math.PI * y / 8);
     const m = 1 + (fbm(x, y, 63) - 0.5) * 0.14 + (h2p(x, y, 64) - 0.5) * 0.04;
     const f = crimp * m;
-    return [clamp(170 * f, 0, 255), clamp(30 * f, 0, 255), clamp(30 * f, 0, 255), 1];
+    const gl = 1 + 0.12 * smooth(0.6, 0.9, vnA(x, y, 2, 8, 66)) - 0.1 * smooth(0.65, 0.9, vn(x, y, 4, 67));   // v051: gloss streaks and scuffed patches
+    return [clamp(170 * f * gl, 0, 255), clamp(30 * f * gl, 0, 255), clamp(30 * f * gl, 0, 255), 1];
   }),
   'cardboard': () => paint(T(), T(), (x, y) => {
     const s = 65;
@@ -354,31 +367,39 @@ const MATS = {
 
 // ---------------------------------------------------------------- GUI
 function genScope() {
-  const N = 1024, c = N / 2, R = 0.425 * N;
+  // v051: the reticle is 2-3 screen px at 1600x900 (the 1024 px overlay is drawn at screen height: ~0.88 screen px per texel), the posts
+  // are 5-6 px, the mil-dots are 8 px discs with a faint light halo so black lines stay readable over dark ground; the interior is clear
+  // (alpha 0: no grey wash over the world, only a soft darkening at the very rim) and the lens edge has a thin tube ring.
+  // R 0.425 -> 0.38 of the height: the circle's lowest point (0.88 h) now clears the vanilla health / hotbar strip (from ~0.87 h), which the
+  // game draws over the overlay and which used to cut the circle at the bottom
+  const N = 1024, c = N / 2, R = 0.38 * N;
   const cv = new Canvas(N, N);
-  const thin = 1.5; // half-width 1.5 -> ~2px line with AA
-  const posts = 3.5;
+  const hair = 2.0;     // half-width of the crosshair lines (texels)
+  const post = 6;       // half-width of the heavy outer posts
+  const dotR = 4.6;
+  const cov = (d, hw) => clamp(hw + 0.5 - d, 0, 1);
+  const step = 0.085 * R;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const px = x + 0.5 - c, py = y + 0.5 - c;
     const d = Math.hypot(px, py);
-    const aOut = smooth(R - 12, R, d); // soft 12px edge into opaque black
-    const vig = 0.42 * smooth(R * 0.7, R - 12, d); // inner vignette
-    let a = 1 - (1 - aOut) * (1 - vig);
-    // crosshair: thin lines through the centre, thicker posts further out, mil-dots
-    let l = Math.max(clamp(thin - Math.abs(py), 0, 1), clamp(thin - Math.abs(px), 0, 1));
-    const ax = Math.abs(px), ay = Math.abs(py);
-    if (ax > 0.45 * R && ax < 0.9 * R) l = Math.max(l, clamp(posts - ay, 0, 1));
-    if (ay > 0.45 * R && ay < 0.9 * R) l = Math.max(l, clamp(posts - ax, 0, 1));
-    const step = 0.085 * R;
-    for (let k = 1; k <= 4; k++) {
-      const r = 3.5;
-      const dots = [[k * step, 0], [-k * step, 0], [0, k * step], [0, -k * step]];
-      for (const [dx, dy] of dots) {
-        l = Math.max(l, clamp(r + 0.5 - Math.hypot(px - dx, py - dy), 0, 1));
-      }
-    }
-    a = 1 - (1 - a) * (1 - l);
+    const aOut = smooth(R - 12, R, d);                    // soft 12 px edge into opaque black
+    const vig = 0.34 * smooth(R * 0.9, R - 12, d);        // rim darkening only
+    const ring = 0.55 * Math.exp(-Math.pow((d - (R - 14)) / 3.2, 2));   // thin dark tube ring just inside the edge
+    let a = 1 - (1 - aOut) * (1 - vig) * (1 - ring);
     cv.set(x, y, 0, 0, 0, a);
+    if (d >= R - 14) continue;
+    const ax = Math.abs(px), ay = Math.abs(py);
+    let dl = Math.min(ay, ax), hw = hair;                 // hairline cross
+    let dd = 1e9;
+    if (ax > 0.45 * R && ax < 0.9 * R) dd = Math.min(dd, ay);       // heavy posts (duplex style)
+    if (ay > 0.45 * R && ay < 0.9 * R) dd = Math.min(dd, ax);
+    let lp = cov(dd, post), lh = cov(dl, hair);
+    let ldot = 0;
+    for (let k = 1; k <= 4; k++) for (const [dx, dy] of [[k * step, 0], [-k * step, 0], [0, k * step], [0, -k * step]]) ldot = Math.max(ldot, cov(Math.hypot(px - dx, py - dy), dotR));
+    const l = Math.max(lp, lh, ldot);
+    const halo = Math.max(cov(dd, post + 2), cov(dl, hair + 2), 0) * 0.26;
+    if (halo > 0) cv.over(x, y, 235, 235, 235, halo * (1 - l));
+    if (l > 0) cv.over(x, y, 0, 0, 0, l);
   }
   return cv;
 }
@@ -393,11 +414,18 @@ function genHitmarker() {
 function genSlot(kind) {
   const a = 110 / 255;
   const shapes = {
+    // v051: the optic is a riflescope in profile (ocular bell, tube, objective bell with a lens ring cut out, elevation turret on top and two
+    // rings on a rail base); the muzzle slot is a suppressor-and-barrel silhouette (stub, can with baffle slits, bore cut-out at the muzzle).
+    // Both were solid blobs that read alike at 32 px.
     optic: S.union(
-      S.rrect(2, 13, 27, 19, 2.5), S.rrect(23, 10, 30, 22, 3), S.rrect(0, 12, 3, 20, 1),
-      S.rect(9, 19, 12, 25), S.rect(18, 19, 21, 25)),
+      S.minus(S.rrect(1, 10, 7, 22, 2), S.rect(1, 13, 2.6, 19)),                                  // ocular bell, dark eyepiece
+      S.rrect(6, 13, 23, 19, 1.5),                                                                  // tube
+      S.minus(S.rrect(21, 8, 30.5, 24, 2.5), S.circle(26.6, 16, 3.2)),                                // objective bell with the lens cut out
+      S.rect(13, 7, 17, 13),                                                                        // turret
+      S.rect(9, 19, 12, 23), S.rect(18, 19, 21, 23), S.rect(6, 24, 26, 26.5)),                      // rings and rail
     muzzle: S.union(
-      S.rrect(5, 11, 27, 21, 4.5), S.rect(1, 14, 5, 18), S.rect(12, 21, 19, 26)),
+      S.rect(0, 14, 6, 18),                                                                         // barrel stub
+      S.minus(S.rrect(6, 9, 30, 23, 3), S.union(S.rect(11, 9, 12.5, 23), S.rect(16, 9, 17.5, 23), S.rect(21, 9, 22.5, 23), S.circle(29.5, 16, 2.2)))),
     magazine: S.union(
       S.poly([[9, 2], [23, 2], [22, 20], [20, 29], [12, 29], [10, 20]])),
     underbarrel: S.union(

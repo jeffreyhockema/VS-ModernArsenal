@@ -57,12 +57,20 @@ const P = {
     const n = fbm(wx, wy, 3, 4, 5), m = vnoise(x, y, 16, 16, 7);
     let c = n < 0.38 ? '#a98a58' : n < 0.62 ? '#c9ae7c' : '#dcc99e';
     if (n > 0.28 && n < 0.34 && m > 0.5) c = '#7e6240';
+    // v051: breakup: long brown sprayed bands (the "three-colour desert" scheme) and a few windblown dust specks, so it is not one flat tan
+    const band = vnoise(x, y, 3, 14, 12);
+    if (band > 0.64 && n < 0.7) c = band > 0.74 ? '#7a5c3a' : '#94764a';
+    else if (hash(x, y, 14) > 0.985) c = '#e9dcb8';
     return hx(c);
   },
   arctic: (x, y) => {
     const [wx, wy] = warp(x, y, 8, 3);
     const n = fbm(wx, wy, 4, 4, 11);
-    return hx(n < 0.36 ? '#98a3ae' : n < 0.55 ? '#c4ccd4' : '#e9eef2');
+    let c = n < 0.36 ? '#98a3ae' : n < 0.55 ? '#c4ccd4' : '#e9eef2';
+    // v051: a cooler blue-grey shadow layer in thin drifts and a little grime, so the white is not a flat sheet
+    const drift = vnoise(x, y, 4, 12, 15);
+    if (drift > 0.7 && n > 0.3) c = '#8795a6'; else if (hash(x, y, 16) > 0.99) c = '#7d8086';
+    return hx(c);
   },
   // digital: 4x4 pixel cells, noise thresholded onto a grey ramp
   urban: (x, y) => {
@@ -81,8 +89,12 @@ const P = {
   rustred: (x, y, mat) => {
     const [wx, wy] = warp(x, y, 5, 5);
     const n = fbm(wx, wy, 5, 5, 31), pit = vnoise(x, y, 24, 24, 33), sp = hash(x, y, 35);
-    let c = n < 0.3 ? '#3a0f08' : n < 0.5 ? '#6e2412' : n < 0.68 ? '#962f16' : '#b84a22';   // deep oxide red (the old orange matched the factory walnut)
-    if (pit > 0.82) c = '#240b07';
+    // v051: corroded oxide, not a dye: a dark red-brown ramp (less saturated, lower value), black scale where the crust flakes, a thin lighter
+    // oxide rim round each flake, and pitting
+    let c = n < 0.3 ? '#2e0e08' : n < 0.5 ? '#552012' : n < 0.68 ? '#74301a' : '#8d4326';
+    const flake = fbm(wx * 1.4 + 3, wy * 1.4, 7, 7, 39);
+    if (flake > 0.7) c = '#1b130e'; else if (flake > 0.675) c = '#a85a32';
+    if (pit > 0.82) c = '#1e0a06';
     // rare temporal shimmer: metal / polymer only (cyan flecks on wood grain read as texture corruption), a quarter as dense as before
     if (!/^wood/.test(mat || '')) {
       // temporal glint: thin cyan veins along a noise ridge plus a few bright flecks, so the finish has its own identity next to plain rust
@@ -94,7 +106,11 @@ const P = {
   },
   cerakote: (x, y) => {
     const n = vnoise(x, y, 32, 32, 41), g = hash(x, y, 43);
-    const v = 26 + n * 7 + (g - 0.5) * 3;
+    let v = 26 + n * 7 + (g - 0.5) * 3;
+    // v051: ceramic coatings wear: the grey base shows through in soft patches and a few fine scuffs, otherwise it is one flat black
+    const wear = fbm(x, y, 6, 6, 45);
+    if (wear > 0.7) v += (wear - 0.7) * 120;
+    else if (hash(x, y, 47) > 0.992) v += 30;
     return [v, v + 0.5, v + 2];
   },
   // brushed gold: long horizontal streaks in three golds with a slow sheen

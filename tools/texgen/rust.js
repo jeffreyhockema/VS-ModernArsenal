@@ -104,10 +104,37 @@ function profileOf(name) {
 // ctx (detail atlases only): { map: Int16Array(w*h) region index per pixel or -1, regs: [{ prof, sc, ox, oy, x0, y0 }] } from camo-regions.js, so
 // every region is rusted according to the material it was painted from (metal rusts, polymer fades, rubber cracks, wood greys) and the
 // noise lattice is scaled by the region's texel density (patches are the same world size on a 12 px/u pistol decal and a 2 px/u rifle face).
+// v051: coverage is normalised. The rust threshold is no longer a fixed noise cut (which left a receiver panel clean and a barrel eaten
+// depending on where the noise lobes fell, and the heavy-metal guns far more orange than the polymer ones); every region of a rusting kind
+// (metal / detail / paint / brass) is thresholded at the quantile of its own noise that gives a target coverage, and the target of a whole
+// atlas rises when little of the gun is metal (SCAR-H, SPAS-12, RPG-7 are mostly polymer and wood, which weather but do not rust).
+const RUSTING = /^(metal|detail|paint|brass)$/;
+function targetCover(P, metalFrac) {
+  const base = P.kind === 'paint' ? 0.5 : P.kind === 'brass' ? 0.45 : 0.55;
+  return Math.min(0.78, base + 0.2 * (1 - smooth(0.12, 0.5, metalFrac)));
+}
 function rustify(img, name, seedName, ctx) {
   const { w, h, data } = img;
   const out = Buffer.from(data);
   const P0 = profileOf(name), S = seedOf(seedName || name);
+  // pass 1: the rust noise of every pixel, grouped by region (or the whole image), and the metal share of the atlas
+  const tArr = new Float32Array(w * h), groups = new Map();
+  let opaque = 0, metalPx = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = (y * w + x) * 4; if (data[o + 3] === 0) continue;
+    const ri = ctx ? ctx.map[y * w + x] : -1, rg = ri >= 0 ? ctx.regs[ri] : null, P = rg ? rg.prof : P0;
+    const nx = rg ? (x - rg.x0) * rg.sc + rg.ox : x, ny = rg ? (y - rg.y0) * rg.sc + rg.oy : y;
+    const t = fbm(nx / 9, ny / 9, S) * 0.62 + fbm(nx / 4.5, ny / 4.5, S + 7) * 0.28 + vnoise(nx / 1.6, ny / 1.6, S + 13) * 0.10;
+    tArr[y * w + x] = t; opaque++;
+    if (RUSTING.test(P.kind)) { metalPx++; if (!groups.has(ri)) groups.set(ri, []); groups.get(ri).push(t); }
+  }
+  const metalFrac = ctx ? metalPx / Math.max(1, opaque) : 0.5;
+  const thOf = new Map();
+  for (const [ri, arr] of groups) {
+    const P = ri >= 0 ? ctx.regs[ri].prof : P0;
+    arr.sort((a, b) => a - b);
+    thOf.set(ri, arr[Math.min(arr.length - 1, Math.floor(arr.length * (1 - targetCover(P, metalFrac))))]);
+  }
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const o = (y * w + x) * 4, a = data[o + 3];
@@ -120,7 +147,8 @@ function rustify(img, name, seedName, ctx) {
       const big = fbm(nx / 9, ny / 9, S), mid = fbm(nx / 4.5, ny / 4.5, S + 7), fine = vnoise(nx / 1.6, ny / 1.6, S + 13);
       const hh = hash(x, y, S + 31);
       const t = big * 0.62 + mid * 0.28 + fine * 0.10;
-      const cover = smooth(1 - P.bias - 0.1, 1 - P.bias + 0.1, t);
+      const th = thOf.has(ri) ? thOf.get(ri) : 1 - P.bias;
+      const cover = smooth(th - 0.08, th + 0.08, t);
       const tone = Math.min(1, Math.max(0, mid * 0.6 + fine * 0.5 + (hh - 0.5) * 0.35));
       const rc = rustColor(tone);
       const lm = 0.62 + 0.75 * Math.min(0.75, lum);   // original shading survives under the rust
@@ -156,6 +184,7 @@ function rustify(img, name, seedName, ctx) {
           const l255 = lum * 255, sat = mix3([l255, l255, l255], base, 0.6);
           const faded = sat.map((v) => Math.min(255, v * 1.15 + 14));
           col = mix3(faded, [92, 84, 72], smooth(0.5, 0.75, big) * 0.3);
+          col = mix3(col, [102, 66, 42], smooth(0.55, 0.8, t) * 0.22);   // v051: rust-brown runoff stains from the steel next to it (a tint, never an orange crust)
           if (fine > 0.74 && hh > 0.3) col = mix3(col, [Math.min(255, l255 * 1.5 + 50), Math.min(255, l255 * 1.5 + 48), Math.min(255, l255 * 1.5 + 44)], 0.35);   // scuffs
           break;
         }
@@ -165,10 +194,13 @@ function rustify(img, name, seedName, ctx) {
           break;
         }
         case 'wood': {
-          const weathered = mix3(base, grey(lum * 255 * 0.9 + 34), 0.75);
-          col = mix3(weathered, [58, 52, 44], smooth(0.5, 0.8, big) * 0.55);   // dark stains / rot
-          col = mix3(col, [88, 96, 78], smooth(0.72, 0.85, mid) * 0.25);        // mildew
-          break;   // grey weathering only, no orange
+          // v051: dried-out brown wood, not the old ghost grey-beige (a 0.75 grey mix lifted by +34 turned every dark stock into pale ash):
+          // half of the walnut stays, the sheen goes, grey silvering shows in the streaks and the dark stains are a real rot
+          const weathered = mix3(base, grey(lum * 255 * 0.82 + 12), 0.5);
+          col = mix3(weathered, [48, 40, 32], smooth(0.5, 0.8, big) * 0.5);    // dark stains / rot
+          col = mix3(col, [128, 118, 100], smooth(0.62, 0.8, fine) * 0.22);     // silvered open grain
+          col = mix3(col, [88, 96, 78], smooth(0.72, 0.85, mid) * 0.2);         // mildew
+          break;   // weathering only, no orange
         }
         case 'leather': {
           col = mix3(base, [66, 50, 38], 0.4);
