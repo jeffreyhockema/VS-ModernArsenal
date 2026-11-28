@@ -881,11 +881,22 @@ if (want('lewis')) (() => {
   const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('lewis');
   const RING = [0, 0, 0, 120], SHEEN = 12;
   // ---- butt: straight-combed walnut butt, wrist rising to the receiver's butt cap (photo: heel -0.46, toe -4.4, comb nose at x 4.5)
-  stock(g, Q, { pad: 'gm', wood: 'woodg', heel: -0.42, x1: 4.6, comb: -0.1, toe: -4.35, xb: 5.2, belly: -2.35, ct: 1.75, seed: 5, swivel: 1.5 });
-  { const e = g.el.find(q => q.name === 'stock_butt'); e.from[1] = r3(y(-3.55)); }   // the butt core stops above the belly line (the belly slab closes the toe)
+  // (not the shared stock() helper: exact, unsnapped slabs and a finer grain at twice the texel density, so the three slabs read as one piece)
+  const WOOD = s => [['grain', 'sn', s, 22, 10, -11], ['grain', 'sn', s + 3, 12, 8, 8]];
+  {
+    const D = 180 / Math.PI, heel = -0.42, comb = -0.1, x1 = 4.6, toe = -4.35, xb = 5.2, belly = -2.35, ct = 1.75, w = 0.75, xs = 2.25;
+    const a1 = Math.atan((comb - heel) / (x1 - 0.25)), a2 = Math.atan((belly - toe) / (xb - 0.25));
+    const yc = comb - ct - (x1 - xs) * Math.tan(a1), bt = Math.max(1.0, yc + 0.25 - belly + (xb - xs) * Math.tan(a2));
+    g.x('butt_plate', 'gm', [0, 0.25], [y(toe), y(heel)], w);
+    g.dx('stock_butt', 'woodg', [0.25, 2.25], [y(-3.55), y(heel)], w, WOOD(5), { k: 2 });   // the core stops above the belly line (the belly slab closes the toe)
+    g.dx('stock_comb', 'woodg', [0.25, x1], [y(comb - ct), y(comb)], w, WOOD(7), { rot: ['z', r3(a1 * D), [x1, y(comb), 8]], k: 2 });
+    g.dx('stock_belly', 'woodg', [0.25, xb], [y(belly), y(belly + bt)], w, WOOD(9), { rot: ['z', r3(a2 * D), [xb, y(belly), 8]], k: 2 });
+    g.x('stock_toe', 'woodg', [0.25, 0.6], [y(toe), y(-3.6)], w);   // closes the corner between the butt plate and the belly slab
+    g.x('swivel_rear', 'gm', [1.5, 1.85], [y(belly) - 0.38, y(belly) + 0.05], 0.1, ['z', r3(a2 * D), [xb, y(belly), 8]]);
+  }
   { // wrist: a slab whose top runs from behind the comb nose up to the butt cap
     const a = [4.4, y(-0.62)], b = [8.95, y(0.42)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = r3(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI), rot = ['z', ang, [a[0], a[1], 8]];
-    g.dx('stock_wrist', 'woodg', [a[0], a[0] + L], [a[1] - 1.85, a[1]], 0.55, GR(7), { rot });
+    g.dx('stock_wrist', 'woodg', [a[0], a[0] + L], [a[1] - 1.85, a[1]], 0.55, WOOD(11), { rot, k: 2 });
     g.x('butt_tang_r', 'gm', [a[0] + 3.0, a[0] + L - 0.1], [a[1] - 1.1, a[1] - 0.8], [0.55, 0.6], rot);    // the butt tang straps
     g.x('butt_tang_l', 'gm', [a[0] + 3.0, a[0] + L - 0.1], [a[1] - 1.1, a[1] - 0.8], [-0.6, -0.55], rot);
   }

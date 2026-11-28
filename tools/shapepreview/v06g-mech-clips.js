@@ -474,7 +474,7 @@ const tommyUnjam = {
 // Parts: mag = the whole pan (centre block + drum), drum = the turning body (child of mag), action = the cocking handle.
 // Hands: panL (left palm on the pan, rides the mag part), chargeL (left hand on the cocking handle, rides the action part).
 const LEWIS_PAN = { pos: [-0.01, -0.035, -0.02], rot: [10, 5, -5] };    // lowered, muzzle dipped, top turned to the eye: the pan and the hand on it sit mid-view
-const LEWIS_CHG = { pos: [0.03, 0.02, -0.05], rot: [-22, 10, 6] };     // rolled right: the left side and the cocking handle face the eye
+const LEWIS_CHG = { pos: [0.02, 0.015, -0.04], rot: [18, 9, 4] };      // rolled left, muzzle up a little: the left side faces the eye and the cocking handle shows under the rim of the pan
 const LEWIS_BACK = [-3.6, 0, 0];                                        // cocking-handle stroke (shape u)
 const LEWIS_UP = [0, 1.5, 0], LEWIS_AWAY = [-3, -9, -11];               // pan: clear of the post, then down to the left (the pouch)
 function lewisPanKeys(t0, span) {
