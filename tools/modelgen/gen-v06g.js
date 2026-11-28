@@ -87,6 +87,7 @@ function matPix(key, x, y) {
   return [a[0] * L[0] + d, a[1] * L[1] + d, a[2] * L[2] + d];
 }
 const PORT = [30, 31, 34, 255], BOLT = [105, 108, 114, 255], DKW = [28, 14, 6, 150];
+const SCREW = [84, 88, 98, 255], BOLT_HI = [128, 132, 140, 255];   // v051-art-pack: dark screw heads / pins, a lit polish line on dark bolts
 
 class G6 extends Gun {
   constructor(id) { super(id); SKIN = SKINNED.has(id); this.AT = 128; this.atlas = Buffer.alloc(this.AT * this.R * this.AT * this.R * 4); this.parts = {}; this.cur = null; this.meta = {}; }
@@ -184,6 +185,37 @@ function notchSight(g, name, tex, x, y0, yn, y1, hz, nz) {
   g.x(name + '_ear_l', tex, x, [yn, y1], [-hz, -nz]);
   g.x(name + '_ear_r', tex, x, [yn, y1], [nz, hz]);
 }
+/** v051-art-pack: semi-buckhorn rear sight of the Marlins / Model 70, built for the first-person sight picture: a thin blade (x) with a wide
+ *  U notch whose bottom sits `depth` under the sight line SL, so the front bead (its top ON the line) rests in the bottom of the notch with
+ *  light on both sides; the notch shoulders reach SL + 0.03 and short horns rise at the outer ends (the semi-buckhorn ears). A light diamond
+ *  (the Marlin elevation-blade insert) under the notch is the second reference. The old notchSight (0.45 u deep block, 0.16 u notch, the
+ *  shoulders 0.12 over the line) read as a solid lump with the bead on top of it at ADS. Elements: name, name_ear_l/_r, name_horn_l/_r,
+ *  name_diamond. */
+function buckhornSight(g, name, tex, x, y0, SL, o = {}) {
+  const hz = o.hz || 0.34, nz = o.nz || 0.11, depth = o.depth || 0.1, sh = SL + 0.03, horn = o.horn ?? 0.1, hw = o.hw || 0.1;
+  g.x(name, tex, x, [y0, SL - depth], hz);
+  g.x(name + '_ear_l', tex, x, [SL - depth, sh], [-hz, -nz]);
+  g.x(name + '_ear_r', tex, x, [SL - depth, sh], [nz, hz]);
+  if (horn > 0) { g.x(name + '_horn_l', tex, x, [sh, sh + horn], [-hz, -hz + hw]); g.x(name + '_horn_r', tex, x, [sh, sh + horn], [hz - hw, hz]); }
+  if (o.diamond !== false) {   // a 0.075 u square turned 45 deg about the bore axis, just proud of the blade's rear face
+    const dy = o.diamondY ?? (SL - depth - 0.075), d = 0.0375;
+    g.x(name + '_diamond', o.diamondTex || 'chrome', [x[0] - 0.02, x[0] - 0.003], [dy - d, dy + d], d, ['x', 45, [x[0] - 0.01, dy, 8]]);
+  }
+}
+/** v051-art-pack: front sight without a hood (the hood's top plate stood inside the rear notch at ADS as a bar over the bead): a thin post
+ *  on the ramp and a brass bead whose top is the sight line SL. Elements: name (post), name_bead. */
+function beadSight(g, name, x, y0, SL, o = {}) {
+  const bz = o.bz || 0.085, bh = o.bh || 0.17, pz = o.pz || 0.05, bx = o.bx || [x[0] + 0.03, x[1] - 0.03];
+  g.x(name, o.tex || 'blued', x, [y0, SL - bh + 0.02], pz);
+  g.x(name + '_bead', 'brass', bx, [SL - bh, SL], bz);
+}
+/** v051-art-pack: an invisible box (every face disabled) that only carries a NAME for derive-anchors / the grip point (GRIP_ELEMS
+ *  'stock_wrist'): the firing-hand anchor is a fixed fraction of that element's box (45 % height), and the visible wood cannot reach low
+ *  enough without filling the lever loop. Seen in game: nothing; the wrist wood itself is a separate element. */
+function anchorBox(g, name, x, y, z) {
+  g.x(name, 'wood', x, y, z);
+  const e = g.el[g.el.length - 1]; for (const f of Object.values(e.faces)) f.enabled = false;
+}
 /** aperture (peep) in a plate [y0, y1] x [-hz, hz]: a square hole centred at yc with half size hr (four frame pieces) */
 function peepSight(g, name, tex, x, y0, y1, hz, yc, hr) {
   g.x(name, tex, x, [y0, yc - hr], hz);
@@ -250,27 +282,34 @@ if (want('marlin39a')) (() => {
   const Q = mk(5.0), { B, Y, y } = Q; const g = new G6('marlin39a');
   stock(g, Q, { pad: 'black', heel: -1.2, x1: 10.2, comb: -0.1, toe: -4.9, xb: 7.6, belly: -3.0, ct: 1.5, seed: 3 });
   g.b('butt_spacer', 'woodl', [0.25, 0.4], Y(-4.9, -1.2), 0.75);            // maple spacer line behind the plate (the white line in the photos)
-  g.d('stock_wrist', 'wood', [7.6, 10.45], Y(-1.9, -0.12), 0.5, GR(11));
+  // v051-art-pack: exact bounds, top 0.15 under the comb line at the grip (the 0.25 grid snapped the old box up to the bore, 0.3 over the
+  // comb: a wood step whose dark rear face sat under the sights at ADS); the firing-hand anchor (derive-anchors, 45 % height) drops 0.15
+  g.dx('stock_wrist_wood', 'wood', [7.6, 10.45], Y(-1.9, -0.45), 0.5, GR(11));
+  anchorBox(g, 'stock_wrist', [7.6, 10.45], Y(-2.55, -0.55), 0.45);   // the firing-hand anchor: the hand low on the wrist / grip, fingers in the loop
   g.b('stock_grip', 'wood', [7.6, 9.4], Y(-3.0, -1.75), 0.5, ['z', -14, [8.5, y(-1.75), 8]]);                  // semi pistol grip
   g.b('upper_tang', 'blued', [9.4, 10.45], Y(-0.12, -0.02), 0.25);
   // receiver: solid top, ejection port cut into the right wall (the bolt shows through it and slides back out of the receiver)
-  g.d('receiver', 'blued', [10.45, 14.2], Y(-1.15, 0.4), [-0.5, 0.25], [['r', 'south', [11.5, 13.5], Y(-0.5, 0.25), PORT], ['r', 'north', [10.6, 10.9], Y(-0.35, -0.05), C.lt],
-    ['r', 'up', [10.45, 14.2], [-0.06, 0.06], C.seam], ['r', 'north', [10.45, 14.2], Y(-1.15, -1.05), C.seam],
-    ['r', 'north', [11.35, 11.85], Y(-0.8, -0.3), C.dk], ['r', 'north', [11.42, 11.78], Y(-0.57, -0.53), C.lt], ['r', 'north', [11.52, 11.68], Y(-0.62, -0.48), C.lt],   // take-down screw (left side, with its slot)
-    ['r', 'north', [13.0, 13.4], Y(-1.0, -0.7), C.lt]]);
-  g.b('receiver_r_rear', 'blued', [10.45, 11.5], Y(-1.15, 0.4), [0.25, 0.5]);
-  g.d('receiver_r_front', 'blued', [13.5, 14.2], Y(-1.15, 0.4), [0.25, 0.5], [['r', 'south', [13.8, 14.05], Y(-0.85, -0.55), C.lt]]);
-  g.b('receiver_r_low', 'blued', [11.5, 13.5], Y(-1.15, -0.5), [0.25, 0.5]);
-  g.b('receiver_r_top', 'blued', [11.5, 13.5], Y(0.25, 0.4), [0.25, 0.5]);
+  // v051-art-pack: exact bounds (the 0.25 grid had snapped the top to +0.5, only 0.16 under the sight line, so at ADS the receiver's rear face
+  // stood right under the notch); screw heads and pins in a dark steel tone with a slot instead of light-grey squares
+  g.dx('receiver', 'blued', [10.45, 14.2], Y(-1.25, 0.4), [-0.5, 0.25], [['r', 'south', [11.5, 13.5], Y(-0.5, 0.25), PORT], ['r', 'north', [10.6, 10.9], Y(-0.35, -0.05), SCREW],
+    ['r', 'up', [10.45, 14.2], [-0.06, 0.06], C.seam], ['r', 'north', [10.45, 14.2], Y(-1.25, -1.15), C.seam],
+    ['r', 'north', [11.35, 11.85], Y(-0.8, -0.3), SCREW], ['r', 'north', [11.4, 11.8], Y(-0.58, -0.52), C.dk],   // take-down screw (left side, with its slot)
+    ['r', 'north', [13.0, 13.4], Y(-1.0, -0.7), SCREW], ['r', 'north', [13.05, 13.35], Y(-0.88, -0.82), C.dk]], { nograime: true });
+  g.x('receiver_r_rear', 'blued', [10.45, 11.5], Y(-1.25, 0.4), [0.25, 0.5]);
+  g.dx('receiver_r_front', 'blued', [13.5, 14.2], Y(-1.25, 0.4), [0.25, 0.5], [['r', 'south', [13.8, 14.05], Y(-0.85, -0.55), SCREW], ['r', 'south', [13.8, 14.05], Y(-0.73, -0.67), C.dk]], { nograime: true });
+  g.x('receiver_r_low', 'blued', [11.5, 13.5], Y(-1.25, -0.5), [0.25, 0.5]);
+  g.x('receiver_r_top', 'blued', [11.5, 13.5], Y(0.25, 0.4), [0.25, 0.5]);
   g.x('receiver_collar', 'blued', [14.2, 14.5], [y(-0.33), y(0.36)], 0.34);          // the barrel's shoulder in front of the receiver
-  g.x('lever_pin_head_r', 'steel', [13.05, 13.35], [y(-1.12), y(-0.82)], [0.5, 0.56]);   // lever pin heads, both sides
-  g.x('lever_pin_head_l', 'steel', [13.05, 13.35], [y(-1.12), y(-0.82)], [-0.56, -0.5]);
-  // hammer: spur curls back over the tang, like the photo (spur tip about 0.65 above the bore); it was 0.5 u behind the receiver
-  g.b('hammer', 'blued', [10.05, 10.55], Y(-0.3, 0.2), 0.12);
-  g.b('hammer_spur', 'blued', [9.7, 10.4], Y(0.15, 0.5), 0.15);
+  g.x('lever_pin_head_r', 'gm', [13.05, 13.35], [y(-1.12), y(-0.82)], [0.5, 0.54]);   // lever pin heads, both sides (v051-art-pack: dark steel, flatter)
+  g.x('lever_pin_head_l', 'gm', [13.05, 13.35], [y(-1.12), y(-0.82)], [-0.54, -0.5]);
+  // hammer: spur curls back over the tang, like the photo; it was 0.5 u behind the receiver. v051-art-pack: gunmetal (reads apart from the
+  // blued receiver behind it at ADS), exact, spur top level with the receiver top + 0.05 (the grid had it at +0.5)
+  g.x('hammer', 'gm', [10.05, 10.55], Y(-0.25, 0.28), 0.13);
+  g.x('hammer_spur', 'gm', [9.75, 10.45], Y(0.2, 0.45), 0.15);
   g.b('trigger', 'brass', [11.15, 11.4], Y(-1.95, -1.15), 0.12);   // Golden 39A: gold-plated trigger
   g.part('bolt', [12.1, B, 0], 'slides straight back 1.6 u (rear end comes out of the receiver over the tang) when the lever opens');
-  g.dx('bolt', 'steel', [10.55, 13.85], Y(-0.48, 0.23), [-0.2, 0.45], [['r', 'south', [10.55, 13.85], Y(-0.15, -0.05), C.seam], ['r', 'south', [13.4, 13.85], Y(0.0, 0.2), C.dk]], { nograime: true });
+  // v051-art-pack: dark polished bolt (gunmetal) with a thin lit edge instead of the light-grey steel block that read as a white/black checker
+  g.dx('bolt', 'gm', [10.55, 13.85], Y(-0.48, 0.23), [-0.2, 0.45], [['r', 'south', [10.55, 13.85], Y(0.12, 0.17), BOLT_HI], ['r', 'south', [10.55, 13.85], Y(-0.15, -0.09), C.seam], ['r', 'south', [13.45, 13.75], Y(-0.05, 0.08), C.dk]], { nograime: true });
   g.end();
   marlinLeverSlant(g, Q, { px: 13.2, py: -1.0, front: 12.3, rear: 9.3, botF: -2.25, botR: -3.15, bar: -1.2 });
   // barrel (round, 0.62 in at the muzzle) and full-length magazine tube
@@ -281,11 +320,10 @@ if (want('marlin39a')) (() => {
   g.d('forend', 'wood', [14.2, 22.25], Y(-1.25, 0.12), 0.5, [...GR(21), ['r', 'sn', [14.2, 22.25], Y(-1.25, -1.15), C.seam]]);
   g.b('forend_cap', 'steel', [22.25, 22.5], Y(-1.25, 0.12), 0.5);
   g.x('barrel_band', 'blued', [30.1, 30.5], [y(-0.9), y(0.36)], 0.36);
-  g.x('rear_sight_base', 'blued', [15.0, 17.4], [y(0.26), y(0.46)], 0.2);   // the dovetail base the photo shows on top of the barrel
-  notchSight(g, 'rear_sight', 'blued', [15.4, 15.85], y(0.4), y(0.58), y(0.78), 0.25, 0.08);   // v06g-poses: open notch (was a painted one)
+  g.x('rear_sight_base', 'blued', [15.0, 17.4], [y(0.26), y(0.38)], 0.2);   // the dovetail base the photo shows on top of the barrel (v051-art-pack: 0.08 lower, more blade shows)
+  buckhornSight(g, 'rear_sight', 'black', [15.45, 15.6], y(0.3), y(0.66));   // v051-art-pack: semi-buckhorn, wide U notch, diamond (was notchSight)
   g.x('front_sight_ramp', 'blued', [31.3, 32.2], [y(0.25), y(0.45)], 0.14);
-  hoodSight(g, 'front_sight_hood', 'blued', [31.55, 32.15], y(0.4), y(0.76), y(0.82), 0.22, 0.06);   // v06g-poses: open hood
-  g.x('front_sight_bead', 'brass', [31.8, 31.95], [y(0.45), y(0.66)], 0.05);
+  beadSight(g, 'front_sight', [31.75, 31.95], y(0.4), y(0.66));   // v051-art-pack: post + 0.17 u brass bead, no hood
   // hidden helper: one .22 LR (25 mm = 0.8 u) inside the front of the tube, for the loading animation
   g.part('round_load', [31.6, y(-0.6), 0], 'hidden at rest inside the tube front; the loading clip shows it at the loading port and drops it in');
   cart(g, 'round_load', 31.1, 0.5, 0.3, y(-0.6), 0, 0.1, 'lead');
