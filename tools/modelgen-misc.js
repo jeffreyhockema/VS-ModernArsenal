@@ -223,14 +223,14 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.cyl('x', 'bore', [4.95, 0, 0], 0.07, 0.25, 'black-paint', true);
   save('item/attachment/suppressor', s);
 }
-{ // vertical foregrip: top-centre, -Y; 3.5 u (11 cm) tall, 1 u thick. Tan polymer, one smooth core with three finger swells (no zebra rings)
+{ // vertical foregrip: top-centre, -Y; 3.5 u (11 cm) tall, 1 u thick. Tan polymer, one smooth core with three finger swells (no zebra rings); element names grip0..3 (derive-anchors finds the left-hand foregrip anchor gripLfg by /^gripd/)
   const s = S();
   s.box('clamp', [-0.75, -0.5, -0.6], [0.75, 0, 0.6], 'black-paint');
   s.cyl('z', 'clamp_knob', [0, -0.25, 0.5], 0.5, 0.3, 'knurl');
   s.box('clamp_foot', [-0.6, -0.65, -0.45], [0.6, -0.4, 0.45], 'black-paint');
   s.cyl('y', 'neck', [0, -0.55, 0], -0.5, 0.4, 'polymer-tan', true);
-  s.cyl('y', 'core', [0, -1.0, 0], -2.4, 0.46, 'polymer-tan');
-  [[-1.2, 0.62], [-1.95, 0.66], [-2.7, 0.6]].forEach(([y, r], i) => s.cyl('y', 'swell' + i, [0, y, 0], -0.6, r, 'polymer-tan'));
+  s.cyl('y', 'grip0', [0, -1.0, 0], -2.4, 0.46, 'polymer-tan');
+  [[-1.2, 0.62], [-1.95, 0.66], [-2.7, 0.6]].forEach(([y, r], i) => s.cyl('y', 'grip' + (i + 1), [0, y, 0], -0.6, r, 'polymer-tan'));
   s.cyl('y', 'cap', [0, -3.4, 0], -0.3, 0.58, 'rubber-grip');
   s.box('front_groove', [0.42, -3.0, -0.25], [0.5, -1.1, 0.25], 'rubber-grip');
   save('item/attachment/foregrip', s);
