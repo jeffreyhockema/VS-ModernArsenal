@@ -259,7 +259,7 @@ for (const p of ['barrelshort', 'barrellong', 'barrelheavy', 'receiversmall', 'r
   for (const m of ['iron', 'steel']) if (!(p === 'barrelheavy' && m === 'iron')) PARTS.push(`${p}-${m}`);
 PARTS.push('launchtube-steel', 'stock', 'grip', 'lens');
 const shapeBy = {};
-for (const s of PARTS) shapeBy[`gunpart-${s}`] = { base: `${D}:item/gunpart/${s.replace(/-(iron|steel)$/, '')}` };
+for (const s of PARTS) shapeBy[`gunpart-${s}`] = { base: `${D}:item/gunpart/${/-iron$/.test(s) && fs.existsSync(path.join(SHAPES, `item/gunpart/${s}.json`)) ? s : s.replace(/-(iron|steel)$/, "")}` };   // v051-art-items: iron parts have their own darker, pitted shapes
 const partAttrs = {};
 for (const sx of PARTS) partAttrs[`gunpart-${sx}`] = storage(`item/gunpart/${sx.replace(/-(iron|steel)$/, '')}`, 'Messy12', { shelf: true, groupBy: ['gunpart-*'] }).attributes;
 w('itemtypes/gunpart.json', {
