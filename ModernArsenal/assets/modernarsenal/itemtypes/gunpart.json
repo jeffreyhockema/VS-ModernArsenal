@@ -1243,7 +1243,7 @@
 				"y": 0.492,
 				"z": 0.538
 			},
-			"scale": 3
+			"scale": 3.625
 		},
 		"gunpart-barrelshort-steel": {
 			"translation": {
@@ -1261,7 +1261,7 @@
 				"y": 0.492,
 				"z": 0.538
 			},
-			"scale": 3
+			"scale": 3.625
 		},
 		"gunpart-barrellong-iron": {
 			"translation": {
@@ -1405,7 +1405,7 @@
 				"y": 0.319,
 				"z": 0.516
 			},
-			"scale": 3
+			"scale": 3.117
 		},
 		"gunpart-mechanism-steel": {
 			"translation": {
@@ -1423,7 +1423,7 @@
 				"y": 0.319,
 				"z": 0.516
 			},
-			"scale": 3
+			"scale": 3.117
 		},
 		"gunpart-launchtube-steel": {
 			"translation": {
@@ -1477,7 +1477,7 @@
 				"y": 0.414,
 				"z": 0.561
 			},
-			"scale": 3.4
+			"scale": 4.012
 		},
 		"gunpart-lens": {
 			"translation": {
@@ -1495,7 +1495,7 @@
 				"y": 0.413,
 				"z": 0.5
 			},
-			"scale": 3.6
+			"scale": 5.647
 		}
 	},
 	"texturesByType": {

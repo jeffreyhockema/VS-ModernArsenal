@@ -77,8 +77,8 @@
 	"heldTpIdleAnimation": "ma-hold-smg",
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 5.497,
+			"y": 3.373,
 			"z": 0
 		},
 		"rotation": {
@@ -91,7 +91,7 @@
 			"y": 0.272,
 			"z": 0.494
 		},
-		"scale": 1.584
+		"scale": 1.467
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -127,7 +127,7 @@
 			"y": 0.272,
 			"z": 0.581
 		},
-		"scale": 2.6
+		"scale": 3.188
 	},
 	"textures": {
 		"rubber": {

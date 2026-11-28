@@ -215,7 +215,7 @@
 				"y": 0.319,
 				"z": 0.516
 			},
-			"scale": 3
+			"scale": 3.117
 		},
 		"rustedpart-barrel": {
 			"translation": {
@@ -233,7 +233,7 @@
 				"y": 0.492,
 				"z": 0.538
 			},
-			"scale": 3
+			"scale": 3.625
 		}
 	},
 	"texturesByType": {

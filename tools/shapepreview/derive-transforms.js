@@ -12,6 +12,35 @@ const M = E.M, D2R = E.D2R;
 const A = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal');
 const r3 = v => Math.round(v * 1000) / 1000;
 
+// ---- 0.510 art-transforms helpers
+/** Projected extent of a mesh in the 48 px GUI slot (slot centre = 24,24, VS's own -3,-1 px offset included): { lo, hi } in px. */
+function guiExtent(tris, gui) {
+  const tf = E.normTf(gui, 'gui'), m = E.guiMatrix(tf, 24, 24, 25.6, 1);
+  let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  for (const t of tris) for (const q of t.p) { const v = M.pt(m, q); lo = [Math.min(lo[0], v[0]), Math.min(lo[1], v[1])]; hi = [Math.max(hi[0], v[0]), Math.max(hi[1], v[1])]; }
+  return { lo, hi };
+}
+/** Move the icon so its projected box is centred on (24 + dx, 24 + dy) px of the slot (the solver centres the 3-D box, not the picture). */
+function centreGui(tris, gui, dx = 0, dy = 0) {
+  const e = guiExtent(tris, gui);
+  gui.translation = { x: r3(24 + dx - (e.lo[0] + e.hi[0]) / 2), y: r3(24 + dy - (e.lo[1] + e.hi[1]) / 2), z: gui.translation.z };
+  return gui;
+}
+/** Dropped size: raise the ground scale so the longest side is at least `blocks` long (VS draws the mesh at scale x 0.2). */
+function groundAtLeast(ground, tris, blocks) {
+  const b = E.bounds(tris), dim = Math.max(...[0, 1, 2].map(i => b.hi[i] - b.lo[i]));
+  const need = r3(blocks / (dim * 0.2));
+  if (ground.scale < need) ground.scale = need;
+  return ground;
+}
+// Dropped-item floor (blocks, longest side): a vanilla dropped knife / hammer is about 0.6, small guns and loose items were 0.1-0.3 (1-12 px dots)
+const GROUND_MIN_GUN = { pistol: 0.55, smg: 0.85, launcher: 0.85 }, GROUND_MIN_ITEM = 0.3;
+// Case piles: icon size relative to the .50 BMG pile (the pile is fitted to the slot, so a .22 case looked as big as a .50 BMG case)
+const CASE_FILL = 0.8, CASE_REL = { '22lr': 0.45, '9mm': 0.6, '357': 0.6, '38spl': 0.6, '45acp': 0.7, '50ae': 0.7, '556': 0.8, '762x39': 0.8, '12ga': 0.8, '762x51': 0.9, '3030': 0.9, '3006': 0.9, '50bmg': 1 };
+const TRAY_FILL = 0.78;   // ammo trays: a milder version, fill = 0.78 * (0.75 + 0.25 * rel)
+// GUI crop at the slot top (audit P3): these three fill 0.95 of the slot and the box was centred in 3-D, not as drawn
+const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88 };
+
 // ------------------------------------------------------------------ guns
 const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79',
   // v06g-gunpack: the 1915+ gun pack (rows 16-23)
@@ -120,8 +149,10 @@ function deriveGun(id) {
     adsRotX: dE(ads.rotation.x, tp.rotation.x), adsRotY: dE(ads.rotation.y, tp.rotation.y), adsRotZ: dE(ads.rotation.z, tp.rotation.z),
   });
   // ---- GUI / ground
-  const gui = S.solveGui(tris, { tiltX: -8, tiltY: -18, tiltZ: C.guiTiltZ || 0, fill: C.guiFill });
+  const gui = S.solveGui(tris, { tiltX: -8, tiltY: -18, tiltZ: C.guiTiltZ || 0, fill: GUI_FILL_GUN[id] || C.guiFill });
+  if (GUI_FILL_GUN[id]) centreGui(tris, gui);
   const ground = S.solveGround(tris, { size: C.ground });
+  groundAtLeast(ground, tris, GROUND_MIN_GUN[cat] || 0);
   // ---- FX frames (MountPoints.cs): shape units -> eye space, first person hip / ADS, third person (body yaw, no pitch)
   //      (third person: the aim pose, which is also the pose while firing)
   const fpPose = E.seraphPose(E.fpAnims(hold, null)), mmFp = E.playerModelMat({ fp: true, follow: 1 });
@@ -169,19 +200,30 @@ const MISC = {
   'item/casing/22lr': { gui: 'iso', size: 0.08, groundBlocks: 0.14 }, 'item/handloading/casedie': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
   'item/handloading/crudepress': { gui: 'iso', size: 0.24, groundBlocks: 0.4 }, 'item/handloading/blackpowder': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
 };
+// 0.510 art-transforms: icon size by caliber (cases, trays), icon position (piles up/right of the stack count, centred pictures), rocket on the diagonal
+for (const [k, cfg] of Object.entries(MISC)) {
+  const parts = k.split('/'), cal = parts[2], rel = CASE_REL[cal];
+  if (parts[1] === 'casing' && rel) { cfg.guiFill = r3(CASE_FILL * rel); cfg.guiShift = [4, -3]; }
+  else if (parts[1] === 'ammo' && rel) cfg.guiFill = r3(TRAY_FILL * (0.75 + 0.25 * rel));
+}
+Object.assign(MISC['item/ammo/rocket'], { guiTiltZ: GZ, guiFill: 0.95 });
+for (const k of ['item/handloading/blackpowder', 'item/handloading/casedie', 'item/handloading/reloadingpress', 'item/handloading/crudepress']) MISC[k].guiShift = [0, 0];
 function deriveMisc(key, cfg) {
   const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });
   const b = E.bounds(tris);
   const c = [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2);
   const dim = Math.max(...[0, 1, 2].map(i => b.hi[i] - b.lo[i]));
   const scale = r3(1.8 * cfg.size / dim); // in-hand size: 1.8x life size, comparable to vanilla small items
+  const fill = cfg.guiFill || (cfg.gui === 'iso' ? 0.78 : 0.92);
   const gui = cfg.gui === 'iso'
-    ? S.solveGui(tris, { tiltX: -22, tiltY: -40, fill: 0.78 })
-    : S.solveGui(tris, { tiltX: -10, tiltY: -22, tiltZ: cfg.guiTiltZ || 0, fill: 0.92 });   // guiTiltZ: long parts lie on the slot diagonal like long guns
+    ? S.solveGui(tris, { tiltX: -22, tiltY: -40, fill })
+    : S.solveGui(tris, { tiltX: -10, tiltY: -22, tiltZ: cfg.guiTiltZ || 0, fill });   // guiTiltZ: long parts lie on the slot diagonal like long guns
+  if (cfg.guiShift) centreGui(tris, gui, cfg.guiShift[0], cfg.guiShift[1]);   // centre the picture (plus a shift: up/right is -y/+x)
   // hand: default "helditemready"; the item is held up in the palm, turned toward the camera, raised into view
   const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: [0.08, 0.12, 0.06] });
   // groundBlocks: dropped size of the longest side in blocks (the VS ground renderer multiplies the scale by 0.2); else a raw scale
   const ground = S.solveGround(tris, { size: cfg.groundBlocks ? r3(cfg.groundBlocks * 16 / (dim * 16 * 0.2)) : cfg.ground });
+  groundAtLeast(ground, tris, GROUND_MIN_ITEM);
   // long items lie on their side; boxes/rounds stand upright on the ground
   if (cfg.gui === 'iso') { ground.rotation = { x: 0, y: 0, z: 0 }; ground.origin = { x: r3(c[0]), y: r3(b.lo[1]), z: r3(c[2]) }; }
   return { bbox: { min: b.lo.map(v => r3(v * 16)), max: b.hi.map(v => r3(v * 16)) }, guiTransform: gui, tpHandTransform: tp, groundTransform: ground };
