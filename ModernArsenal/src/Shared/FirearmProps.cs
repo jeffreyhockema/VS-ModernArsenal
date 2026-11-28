@@ -107,7 +107,7 @@ namespace ModernArsenal.Shared
         public float LaunchSpeed = 32f;
 
         /// <summary>Fire-sound audible range in blocks (by category; suppressed guns use <see cref="SuppressedSoundRange"/>).</summary>
-        public float SoundRange = 96f;
+        public float SoundRange = 128f;   // v051-loud: was 96; also the range of the "battle" category (Garand, SCAR-H), which has no case below
         public const float SuppressedSoundRange = 16f;
 
         public FirearmViewModel ViewModel = new FirearmViewModel();
@@ -280,14 +280,14 @@ namespace ModernArsenal.Shared
         {
             switch (p.Category)
             {
-                case "pistol":   p.AdsMoveSpeedMult = 0.8f;  p.AdsTime = 0.15f; p.NoiseRadius = 32f; p.SoundRange = 48f; break;
-                case "smg":      p.AdsMoveSpeedMult = 0.75f; p.AdsTime = 0.18f; p.NoiseRadius = 40f; p.SoundRange = 64f; break;
-                case "rifle":    p.AdsMoveSpeedMult = 0.65f; p.AdsTime = 0.25f; p.NoiseRadius = 56f; p.SoundRange = 96f; break;
-                case "shotgun":  p.AdsMoveSpeedMult = 0.7f;  p.AdsTime = 0.22f; p.NoiseRadius = 48f; p.SoundRange = 96f; p.MinDamageMult = 0.2f; p.ReloadType = "single"; break;
-                case "sniper":   p.AdsMoveSpeedMult = 0.5f;  p.AdsTime = 0.4f;  p.NoiseRadius = 72f; p.SoundRange = 128f; p.HeldMoveSpeedMult = 0.92f; break;
-                case "lmg":      p.AdsMoveSpeedMult = 0.45f; p.AdsTime = 0.45f; p.NoiseRadius = 64f; p.SoundRange = 96f; p.HeldMoveSpeedMult = 0.85f; break;
-                case "launcher": p.AdsMoveSpeedMult = 0.55f; p.AdsTime = 0.4f;  p.NoiseRadius = 64f; p.SoundRange = 96f; p.HeldMoveSpeedMult = 0.85f; break;
-                case "hunting":  p.AdsMoveSpeedMult = 0.65f; p.AdsTime = 0.27f; p.NoiseRadius = 40f; p.SoundRange = 96f; break;   // v06g-gunpack: lever and bolt hunting rifles (the Marlins, the Model 70)
+                case "pistol":   p.AdsMoveSpeedMult = 0.8f;  p.AdsTime = 0.15f; p.NoiseRadius = 32f; p.SoundRange = 64f; break;   // v051-loud: sound ranges (was 48 / 64 / 96 / 96 / 128 / 96 / 96 / 96), docs/reports/v051-loudness.md
+                case "smg":      p.AdsMoveSpeedMult = 0.75f; p.AdsTime = 0.18f; p.NoiseRadius = 40f; p.SoundRange = 80f; break;
+                case "rifle":    p.AdsMoveSpeedMult = 0.65f; p.AdsTime = 0.25f; p.NoiseRadius = 56f; p.SoundRange = 128f; break;
+                case "shotgun":  p.AdsMoveSpeedMult = 0.7f;  p.AdsTime = 0.22f; p.NoiseRadius = 48f; p.SoundRange = 128f; p.MinDamageMult = 0.2f; p.ReloadType = "single"; break;
+                case "sniper":   p.AdsMoveSpeedMult = 0.5f;  p.AdsTime = 0.4f;  p.NoiseRadius = 72f; p.SoundRange = 160f; p.HeldMoveSpeedMult = 0.92f; break;
+                case "lmg":      p.AdsMoveSpeedMult = 0.45f; p.AdsTime = 0.45f; p.NoiseRadius = 64f; p.SoundRange = 128f; p.HeldMoveSpeedMult = 0.85f; break;
+                case "launcher": p.AdsMoveSpeedMult = 0.55f; p.AdsTime = 0.4f;  p.NoiseRadius = 64f; p.SoundRange = 160f; p.HeldMoveSpeedMult = 0.85f; break;
+                case "hunting":  p.AdsMoveSpeedMult = 0.65f; p.AdsTime = 0.27f; p.NoiseRadius = 40f; p.SoundRange = 128f; break;   // v06g-gunpack: lever and bolt hunting rifles (the Marlins, the Model 70)
             }
             // Pistols are held closer to the body; nudge the default sight pose less.
             if (p.Category == "pistol")

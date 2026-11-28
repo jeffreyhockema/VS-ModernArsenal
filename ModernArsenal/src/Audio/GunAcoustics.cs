@@ -62,7 +62,7 @@ namespace ModernArsenal.Audio
             }
         }
 
-        /// <summary>Range (blocks) within which the close sound is used: pistol 48 -> 40, rifle 96 -> 81, sniper 128 -> 108.</summary>
+        /// <summary>Range (blocks) within which the close sound is used: pistol 64 -> 54, rifle 128 -> 109, sniper 160 -> 136 (the client caps the close range at 128; v051-loud ranges).</summary>
         public static float NearRange(float soundRange) => Math.Max(8f, soundRange * NearFraction);
 
         /// <summary>Audible range of the distant variant: the close range times <paramref name="mult"/> (about 2.5), capped.</summary>

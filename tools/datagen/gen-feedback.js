@@ -17,6 +17,7 @@ const S = [
   ['sep:Effects', 'Effects and audio'],
   ['MuzzleFlashIntensity', 'float', 1.0, 0.0, 1.0, 0.05, 'Muzzle flash intensity', 'Size and brightness of the muzzle flash and its dynamic light. 0 turns both off (for photosensitive players).'],
   ['WeaponVolume', 'float', 1.0, 0.0, 1.0, 0.05, 'Weapon volume', 'Volume of all Modern Arsenal gun sounds: your shots, the shots of other players, reloads and hit ticks.'],
+  ['GunshotVolume', 'float', 1.0, 0.0, 1.0, 0.05, 'Gunshot volume', 'Volume of gunshots and explosions only (yours and those of other players, near and distant, grenades and rockets), on top of the weapon volume. Turn it down if shots are too loud for you; reloads keep their level.'],   // v051-loud
   ['sep:ViewModel', 'First-person gun'],
   ['ViewModelBob', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun walk bob', '0 turns the walking bob of the first-person gun off.'],
   ['ViewModelSway', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun sway', 'Mouse-look sway and breathing of the first-person gun. 0 = off.'],

@@ -28,7 +28,7 @@ namespace ModernArsenal.Explosives
             if (loc == null) return;
             if (world.Side == EnumAppSide.Client)
             {
-                volume *= Config.ArsenalClientConfig.Current.WeaponVolume;   // client-played: the WeaponVolume option applies
+                volume *= Shared.SoundUtil.ClientVolume(path);   // client-played: the WeaponVolume option applies (GunshotVolume too for the blasts, v051-loud)
                 if (volume <= 0.001f) return;
                 world.PlaySoundAt(loc, x, y, z, null, randomPitch, range, volume);
                 return;
