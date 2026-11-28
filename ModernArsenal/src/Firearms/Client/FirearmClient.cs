@@ -328,7 +328,7 @@ namespace ModernArsenal.Firearms.Client
             }
             // A view-model optic overlay (viewmodel.json guns.<id>.adsOverlay, e.g. the RPG-7 PGO-7) works like a scope overlay.
             overlay.ScopeTexOverride = stats.ScopeOverlay ? null : VmOverlay;
-            overlay.ScopeAlpha = fpView && (stats.ScopeOverlay || VmOverlay != null) ? GameMath.Clamp((Ads.T - 0.85f) / 0.15f, 0f, 1f) : 0f;
+            overlay.ScopeAlpha = fpView && (stats.ScopeOverlay || VmOverlay != null) ? GameMath.Clamp((Ads.T - ScopeRampStart) / 0.15f, 0f, 1f) : 0f;
 
             UpdateViewModel(plr, dt, sprinting, now);
             float[] dotSpec = fpView && ViewModelActive ? VmSet?.OpticDot : null;
@@ -1256,7 +1256,14 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>Scope overlay is up: hide the gun model so it does not cover the reticle.</summary>
-        public bool HideHeldGun => props != null && stats != null && (stats.ScopeOverlay || VmOverlay != null) && Ads.T > 0.9f;
+        public bool HideHeldGun => props != null && stats != null && (stats.ScopeOverlay || VmOverlay != null) && Ads.T > ScopeHideAt;
+
+        // v051: an integral scope (M40A3, Barrett) sits so close to the eye that its cheek riser crosses the near plane between ADS
+        // 0.6 and 0.9 (near-clip.js). For those guns the overlay fades in earlier (0.45 -> 0.6) and the gun is hidden from 0.58, so the
+        // cut never shows; attachment optics and the PGO-7 keep the old 0.85 -> 1.0 fade and hide at 0.9.
+        private bool EarlyScope => props != null && props.IntegralScope;
+        private float ScopeRampStart => EarlyScope ? 0.45f : 0.85f;
+        private float ScopeHideAt => EarlyScope ? 0.58f : 0.9f;
 
         /// <summary>View-model optic overlay at full ADS: the gun's own (RPG-7 PGO-7) or the mounted optic's (ACOG), else null.</summary>
         private string VmOverlay => vmGun?.AdsOverlay ?? VmSet?.OpticOverlay;

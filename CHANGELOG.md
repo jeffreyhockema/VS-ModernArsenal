@@ -31,6 +31,10 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 
 Game version: Vintage Story 1.22.7. Save compatible: yes. Server and clients must update together: yes (`networkVersion` is now `0.510.0-pre.1`).
 
+### Fixed
+- **Integral scopes (M40A3, Barrett)**: the scope overlay now fades in between ADS 0.45 and 0.6 and the gun is hidden from 0.58 (was 0.85 to 1.0, hidden at 0.9), so the M40A3 cheek riser no longer shows cut open by the near plane while aiming in. Attachment optics and the RPG-7 PGO-7 keep the old timing.
+- **Tests**: the config warning-capture test no longer picks up warnings from other test classes running in parallel (it was flaky about one run in ten).
+
 ## [0.500.0-pre.2] - 2026-11-23
 
 **Second pre-release, for testers.** Adds the 1915+ gun pack (eight guns, four calibers, real lever, break-open, revolver and en-bloc actions), slings and holsters, grenade launchers, bayonets, a machine-gun tripod, hearing, shot feedback and a set of small gameplay options. Same warnings as before: back up your world, expect bugs and balance changes.

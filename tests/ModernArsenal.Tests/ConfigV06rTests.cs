@@ -22,7 +22,10 @@ namespace ModernArsenal.Tests
             lock (Gate)
             {
                 Action<string> old = ConfigSanity.Warn;
-                ConfigSanity.Warn = m => { lock (log) log.Add(m); };
+                // v051: keep only this thread's warnings. Other classes (BlastRules, Hearing, Logic) sanitize configs in parallel outside
+                // this collection; their warnings sometimes landed in this sink and made the counts flaky.
+                int tid = Environment.CurrentManagedThreadId;
+                ConfigSanity.Warn = m => { if (Environment.CurrentManagedThreadId == tid) { lock (log) log.Add(m); } else old?.Invoke(m); };
                 try { act(); } finally { ConfigSanity.Warn = old; }
             }
             return log;
