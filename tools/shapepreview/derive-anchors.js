@@ -204,6 +204,37 @@ Object.assign(SPECS, {
 const HUNT_L = { x: [0.856, 0.151, 0.494], y: [0.47, -0.627, -0.622], rAxis: [1, 0, 0] };
 for (const id of ['marlin39a', 'marlin336']) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...HUNT_L } };
 
+// v051-hands2: the HUNT_L fix for every other support hand (hold points and finger poses unchanged except the Model 70's hold height).
+// The guardL default bent the left wrist 59-68 deg at the hip and 73-118 deg at ADS on all of them (mostly ulnar deviation, past the
+// ~35 deg anatomical limit): the knuckles pointed down while the forearm rises to the gun. The left forearm runs about [0.7, 0.4, 0.6]
+// (gun frame) at the hip but much steeper at ADS on the rifles ([0.1-0.4, 0.85, 0.45]: the shoulder is far below the raised gun), so
+// each frame lays the metacarpals between those two directions, back of the hand down, palm under the handguard / forend, fingers round
+// its far (right) side, thumb along its left side. Picked by a grid search over the hand frame (tools/shapepreview/wrist-search.js;
+// cost = wrist bend at hip / ADS / half ADS / sprint and in every clip phase that holds gripL, measured by wrist-audit.js, plus the
+// ADS sight-picture pixel check), then judged in the emulator and in game (docs/reports/v051-hands2.md). Numbers = wrist bend in deg:
+//  CARBINE_L (MP5, UMP45, M4A1 and its M203 hand, AK-47, SCAR-H): under-handguard grip, metacarpals 63 deg across the bore and rising;
+//    hip 17-20 (was 61-64), ADS 27-42, mostly extension (was 93-112).
+//  PUMP_L (870, SPAS-12): the hand wraps the pump from below; hip 11-12, ADS 12-13 (was 61-77), pump stroke <= 33 (was 77-79).
+//  RIFLE_L (M40A3, Garand, BAR, M249, M79): the forend in the palm, fingers up its right side; hip 14-17, ADS 16-27 (was 59-99).
+//  BARRETT_L: palm on the left of the magazine well as before (the hand under it would go through the magazine); hip 27, ADS 32.
+//  M70_L / W21_L (Model 70, Win 21): their forend top is near the bore line, so frames that wrap the fingers higher (HUNT_L,
+//    RIFLE_L) put the fingertips beside the front sight at ADS; these keep them at or below the gun line (the Model 70 also holds
+//    lower, at y 0.3 -> 0.0); Model 70 hip 18 / ADS 25 (was 68 / 76), Win 21 32 / 42 (was 65 / 79).
+//  VGRIP_L (Thompson front grip and every foregrip attachment, gripLfg): hand round the grip, metacarpals rising 30 deg; Thompson
+//    hip 13 / ADS 12 (was 53 / 73), foregrips 18-27 / 15-39 (was 35-84 / 31-103).
+// Sprint: one anchor serves hip, ADS and sprint; the frames trade sprint for the other two (45-72 deg there, was 22-62).
+const CARBINE_L = { x: [0.453, 0.423, 0.785], y: [0.495, -0.852, 0.173], rAxis: [1, 0, 0] };
+const PUMP_L = { x: [0.814, 0.342, 0.47], y: [0.449, -0.883, -0.136], rAxis: [1, 0, 0] };
+const RIFLE_L = { x: [0.612, 0.5, 0.612], y: [0.471, -0.853, 0.225], rAxis: [1, 0, 0] };
+const M70_L = { x: [0.807, 0.174, 0.565], y: [-0.063, -0.925, 0.374], rAxis: [1, 0, 0], at: [0.35, 0.0, 0.5] };
+const W21_L = { x: [0.863, -0.087, 0.498], y: [0.1, -0.936, -0.337], rAxis: [1, 0, 0] };
+const BARRETT_L = { x: [0.671, 0.574, 0.47], y: [0.574, 0, -0.819], rAxis: [1, 0, 0] };
+const VGRIP_L = { x: [0.709, 0.5, 0.497], y: [0.636, -0.15, -0.757] };
+const HANDS2 = { mp5: CARBINE_L, ump45: CARBINE_L, m4a1: CARBINE_L, ak47: CARBINE_L, scarh: CARBINE_L, r870: PUMP_L, spas12: PUMP_L,
+  m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L };
+for (const [id, o] of Object.entries(HANDS2)) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...o } };
+SPECS.m4a1.gripLgl = CARBINE_L;   // the M203 hand (derive(): guardL on the launcher tube + handguard)
+
 // ------------------------------------------------------------------ solve one anchor
 function solveAt(spec, E, extra = {}, hs = 1) {
   const els = spec.elems.map(n => { if (!E[n]) throw new Error('missing element ' + n); return E[n]; });
@@ -301,14 +332,14 @@ function derive(id, opt = {}) {
     const fg = loadShape(path.join(A, 'shapes/item/attachment/foregrip.json')), FE = flat(fg);
     const names = Object.keys(FE).filter(n => /^grip\d/.test(n));
     for (const n of Object.keys(FE)) { FE[n] = { ...FE[n], from: add(FE[n].from, mp.underbarrel), to: add(FE[n].to, mp.underbarrel), off: FE[n].off }; if (FE[n].rotationOrigin) FE[n].rotationOrigin = add(FE[n].rotationOrigin, mp.underbarrel); }
-    out.gripLfg = solve(S.vgripL(names, { at: [0.5, 0.5, 0.5] }), FE);
+    out.gripLfg = solve(S.vgripL(names, { at: [0.5, 0.5, 0.5], ...VGRIP_L }), FE);   // v051-hands2: VGRIP_L frame
   }
   // v06-launchers: M203 under-barrel launcher fitted (M4A1 only): the left hand wraps the launcher tube + handguard (anchor gripLgl;
   // the C# picks it like gripLfg when the M203 is mounted)
   if (id === 'm4a1' && fs.existsSync(path.join(A, 'shapes/item/attachment/m203.json'))) {
     const GE = flat(loadShape(path.join(A, 'shapes/item/attachment/m203.json')));
     for (const n of Object.keys(GE)) { GE[n] = { ...GE[n], from: add(GE[n].from, mp.underbarrel), to: add(GE[n].to, mp.underbarrel) }; if (GE[n].rotationOrigin) GE[n].rotationOrigin = add(GE[n].rotationOrigin, mp.underbarrel); }
-    out.gripLgl = solve(S.guardL(['m203_barrel', 'm203_barrel_b', 'm203_handguard'], 0.3), GE);
+    out.gripLgl = solve(S.guardL(['m203_barrel', 'm203_barrel_b', 'm203_handguard'], 0.3, sp.gripLgl || {}), GE);   // v051-hands2: frame override
   }
   return out;
 }
