@@ -192,6 +192,18 @@ Object.assign(SPECS, {
   spas12: { ...SPECS.spas12, gripR: S.gripR('pistol_grip', { ...HUNT, at: [0.5, 0.62, 0.5], zShift: 0.5 }), gripL: S.guardL(['forend'], 0.4, { part: 'action', pose: 'forendL' }) },
 });
 
+// v051-hands: support-hand ORIENTATION of the two Marlins (39A, 336; hold point and pose unchanged). The guardL default points the
+// metacarpals forward-right-DOWN (x y -0.62) while the left forearm rises to the forend from the lower left (forearm direction in the gun
+// frame about [0.72, 0.41, 0.56] at the hip): the wrist was bent 63 deg at the hip (44 extension + 34 ulnar deviation) and 76 deg at ADS
+// (55 ulnar, past the anatomical limit), the "weird wrist angle" seen on the 39A. HUNT_L lays the metacarpals along the forearm (forward,
+// slightly up, right across the forend, 31 deg from the bore so the fingers still wrap the far side) with the palm cupping the forend
+// from below-left, turned 29 deg towards the shooter: bend 14 deg at the hip (13 ext / 4 uln), 25 at ADS, 20-24 in the lever cycle,
+// 16 in the unjam (arms-emu.js); sprint 41 (radial, was 23). rAxis keeps the palm on the forend (see solveAt).
+// Not applied to the Win 21 / Model 70 (same forendL hold): their forend top is near the bore line, so the wrapped fingertips rose above
+// the barrels / forend right of the front sight at ADS (docs/reports/v051-hands.md).
+const HUNT_L = { x: [0.856, 0.151, 0.494], y: [0.47, -0.627, -0.622], rAxis: [1, 0, 0] };
+for (const id of ['marlin39a', 'marlin336']) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...HUNT_L } };
+
 // ------------------------------------------------------------------ solve one anchor
 function solveAt(spec, E, extra = {}, hs = 1) {
   const els = spec.elems.map(n => { if (!E[n]) throw new Error('missing element ' + n); return E[n]; });
@@ -202,7 +214,10 @@ function solveAt(spec, E, extra = {}, hs = 1) {
   const Zm = spec.hand === 'R' ? cross(X, Y) : mul(cross(X, Y), -1);       // mesh +Z (thumb is on -Z)
   // hs = hand scale of the gun's category (arms.categories.<cat>.handScale): the hand is drawn hs times its modelled size about
   // the wrist, so every hand-local distance (palm thickness, knuckle distance, finger offsets) scales with it
-  const r = spec.r != null ? spec.r * hs : F.half(spec.frame === 'elem' ? spec.y : Y) + (spec.pad || 0) + 0.45 * hs;
+  // v051-hands: rAxis = measure the half extent across that axis only (Y with its rAxis component removed). A back-of-hand direction
+  // tilted along a long part (the hunting support hand: Y tilted towards the muzzle) otherwise counts the part's LENGTH and pushes the hand off it.
+  const rY = spec.rAxis ? norm(sub(Y, mul(norm(spec.rAxis), dot(Y, norm(spec.rAxis))))) : (spec.frame === 'elem' ? spec.y : Y);
+  const r = spec.r != null ? spec.r * hs : F.half(rY) + (spec.pad || 0) + 0.45 * hs;
   // palm: 'front' = knuckles at the front face of the held part (pistol grip style); number = hand-local x of P
   const palm = spec.palm === 'front' ? 3.3 * hs - F.half(spec.frame === 'elem' ? spec.x : X) - 0.05 : spec.palm * hs;
   let z = (spec.z || 0) * hs;
