@@ -70,6 +70,23 @@ namespace ModernArsenal.Shared
             return null;
         }
 
+        /// <summary>
+        /// The 1915+ pack guns take no finishes by design (MODDB / README: finishes are for the modern guns; they get rusted versions
+        /// instead). tools/texgen/camo.js SKIP_CAMO writes no camo atlas for them, so a finish would be paid for and never show.
+        /// </summary>
+        public static readonly HashSet<string> NoFinishGuns = new HashSet<string> { "marlin39a", "marlin336", "model70", "win21", "sw27", "thompson", "garand", "bar" };
+
+        /// <summary>False for guns that have no camo atlas (the pack). Takes the gun id without the "gun-" prefix.</summary>
+        public static bool CanFinishGun(string gunId) => !string.IsNullOrEmpty(gunId) && !NoFinishGuns.Contains(gunId);
+
+        /// <summary>Whether the bench may apply a finish to this gun stack.</summary>
+        public static bool CanFinish(ItemStack gun)
+        {
+            string path = gun?.Collectible?.Code?.Path;
+            if (path == null) return false;
+            return CanFinishGun(path.StartsWith(ArsenalIds.GunCodePrefix) ? path.Substring(ArsenalIds.GunCodePrefix.Length) : path);
+        }
+
         /// <summary>The finish id on a gun stack, or null for factory.</summary>
         public static string GetCamo(ItemStack gun)
         {

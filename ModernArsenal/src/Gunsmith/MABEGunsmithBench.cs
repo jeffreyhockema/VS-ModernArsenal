@@ -225,6 +225,7 @@ namespace ModernArsenal.Gunsmith
             }
             else
             {
+                if (!CamoUtil.CanFinish(gun)) { Fail(splayer, "bench-err-camo-nogun", lang); return; }   // pack guns have no finish art
                 CamoFinish f = CamoUtil.Find(sapi, id);
                 if (f == null) { Fail(splayer, "bench-err-camo-unknown", lang); return; }
                 if (current == id) { Fail(splayer, "bench-err-camo-same", lang); return; }

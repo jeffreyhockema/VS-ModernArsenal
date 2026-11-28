@@ -42,26 +42,26 @@ const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black']);
 // v06p: the three hunting rifles of the polish pass (marlin39a, marlin336, model70) use finer, truer finishes (SKIN is set per gun in the G6
 // constructor; every other gun keeps the exact old swatches): walnut with cathedral figure and pores, deep blue-black blueing with polish
 // lines, and a finer (3 px) checkering.
-const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21']);   // v06p-win21: the Winchester 21 too
+const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
 let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
   if (key === 'woodg') {   // v06p-win21: the Winchester 21's stock: warmer, lighter figured walnut (the photographed gun's reddish stock), same kind of figure as 'wood'
     const L = [1.5, 1.45, 1.3], row = (hash(0, y, 4) - 0.5) * 8, fig = Math.sin(y * 0.45 + 5 * Math.sin(x * 0.04 + y * 0.02 + hash(0, 0, 22) * 6)) * 8,
       low = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 3, grain = (hash(x, y, 6) - 0.5) * 3;
-    let d = row + fig + low + grain; if (hash(Math.floor(x / 3), y, 12) < 0.05) d -= 18;
-    if (hash(Math.floor(x / 24), Math.floor(y / 5), 13) < 0.08) d -= 14;
+    let d = row + fig + low + grain; if (hash(Math.floor(x / 9), y, 12) < 0.04) d -= 10;            // v051: long, light pore dashes (was 3 px, -18: black 8x8 screen-pixel holes)
+    if (hash(Math.floor(x / 40), Math.floor(y / 4), 13) < 0.08) d -= 8;
     return [a[0] * L[0] + d * 1.2, a[1] * L[1] + d * 0.9, a[2] * L[2] + d * 0.6];
   }
   if (key === 'wood' || key === 'woodl') {
     const row = (hash(0, y, 4) - 0.5) * 7, fig = Math.sin(y * 0.5 + 4.2 * Math.sin(x * 0.045 + y * 0.018 + hash(0, 0, 21) * 6)) * 5.5,
       low = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 2.5, grain = (hash(x, y, 6) - 0.5) * 3;
-    let d = row + fig + low + grain; if (hash(Math.floor(x / 3), y, 12) < 0.045) d -= 15;           // open pores, short dark flecks along the grain
-    if (hash(Math.floor(x / 24), Math.floor(y / 5), 13) < 0.06) d -= 9;                                // darker mineral streaks
+    let d = row + fig + low + grain; if (hash(Math.floor(x / 9), y, 12) < 0.04) d -= 8;            // open pores: long light dashes along the grain (v051: were 3 px dark flecks that rendered as black holes at 2 px/u)
+    if (hash(Math.floor(x / 40), Math.floor(y / 4), 13) < 0.07) d -= 6;                                // darker mineral streaks, 40 px long so the grain does not restart on every slab
     return [a[0] + d * 1.12, a[1] + d * 0.86, a[2] + d * 0.6];
   }
   if (key === 'blued') {
-    const st = (hash(0, y, 2) - 0.5) * 5 + (y % 11 === 0 ? 5 : 0), n = (hash(x, y, 3) - 0.5) * 2.5, hi = Math.max(0, Math.sin(y * 0.35 + x * 0.004)) * 4;   // polish lines + a soft sheen
+    const st = (hash(0, y, 2) - 0.5) * 5 + (y % 11 === 0 ? 5 : 0), n = (hash(x, y, 3) - 0.5) * 2.5, hi = Math.max(0, Math.sin(y * 0.35 + x * 0.004)) * 9;   // polish lines + a soft sheen
     return [a[0] - 5 + st + n + hi * 0.7, a[1] - 3 + st + n + hi * 0.9, a[2] + 6 + st + n + hi * 1.4];
   }
   if (key === 'check') {   // fine diamond checkering (3 px) over walnut grain

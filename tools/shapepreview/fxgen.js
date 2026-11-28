@@ -73,7 +73,7 @@ console.log('wrote ' + out);
 // field of view, black outside). Used through viewmodel.json guns.rpg7.adsOverlay. Reticle: the column of range chevrons
 // (200-500 m), lead ticks left and right of the main chevron, and the stadiametric range-finder curve at the lower left.
 {
-  const N = 1024, R = 0.43 * N, C = N / 2;
+  const N = 1024, R = 0.38 * N, C = N / 2;   // v051: 0.43 -> 0.38 so the circle clears the hotbar strip
   const px = Buffer.alloc(N * N * 4);
   const ink = (x, y, a) => {
     x = Math.round(x); y = Math.round(y);
@@ -81,7 +81,8 @@ console.log('wrote ' + out);
     const o = (y * N + x) * 4;
     px[o] = 10; px[o + 1] = 8; px[o + 2] = 6; px[o + 3] = Math.max(px[o + 3], Math.round(255 * a));
   };
-  const line = (x0, y0, x1, y1, w = 2.2) => {
+  // v051: strokes 1.4x thicker (they were ~1-2 screen px at 1600x900 and vanished on the sky)
+  const line = (x0, y0, x1, y1, w = 3.1) => {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
     for (let i = 0; i <= n; i++) {
       const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
@@ -105,16 +106,16 @@ console.log('wrote ' + out);
   }
   // lead ticks (left and right of the main chevron)
   for (let k = 1; k <= 4; k++) for (const sg of [-1, 1]) {
-    const x = C + sg * k * 5.2 * u; line(x, C - 1.2 * u, x, C + (k % 2 ? 1.2 : 2.2) * u, 1.8);
+    const x = C + sg * k * 5.2 * u; line(x, C - 1.2 * u, x, C + (k % 2 ? 1.2 : 2.2) * u, 2.6);
   }
-  line(C - 22 * u, C, C - 6 * u, C, 1.4); line(C + 6 * u, C, C + 22 * u, C, 1.4);
+  line(C - 22 * u, C, C - 6 * u, C, 2.2); line(C + 6 * u, C, C + 22 * u, C, 2.2);
   // stadiametric range finder (lower left): a dashed curve that narrows with range
   for (let t = 0; t < 1; t += 0.06) {
     const x0 = C - 30 * u + t * 16 * u, y0 = C + 18 * u - t * t * 8 * u;
     const x1 = C - 30 * u + (t + 0.035) * 16 * u, y1 = C + 18 * u - (t + 0.035) * (t + 0.035) * 8 * u;
-    line(x0, y0, x1, y1, 1.6);
+    line(x0, y0, x1, y1, 2.4);
   }
-  line(C - 30 * u, C + 21 * u, C - 14 * u, C + 21 * u, 1.6);
+  line(C - 30 * u, C + 21 * u, C - 14 * u, C + 21 * u, 2.4);
   const out2 = path.resolve(__dirname, '../../ModernArsenal/assets/modernarsenal/textures/gui/pgo7-overlay.png');
   fs.writeFileSync(out2, encodePng(N, N, px));
   console.log('wrote ' + out2);
@@ -124,7 +125,7 @@ console.log('wrote ' + out);
 // ACOG (TA31-style) overlay: textures/gui/acog-overlay.png, used through viewmodel.json opticOverlay["attachment-acog"].
 // Red chevron with a centre dot, the bullet-drop ladder below it (300-600 m), and fine horizontal stadia. Soft black housing.
 {
-  const N = 1024, R = 0.4 * N, C = N / 2;
+  const N = 1024, R = 0.38 * N, C = N / 2;   // v051: 0.4 -> 0.38 so the circle clears the hotbar strip
   const px = Buffer.alloc(N * N * 4);
   const dot = (x, y, a, col) => {
     x = Math.round(x); y = Math.round(y);
@@ -150,13 +151,13 @@ console.log('wrote ' + out);
   }
   const u = N / 100, RED = [235, 40, 30], BLK = [12, 10, 8];
   // chevron (apex = point of aim at the centre)
-  line(C - 3.2 * u, C + 3.4 * u, C, C, 2.6, RED); line(C, C, C + 3.2 * u, C + 3.4 * u, 2.6, RED);
+  line(C - 3.2 * u, C + 3.4 * u, C, C, 3.6, RED); line(C, C, C + 3.2 * u, C + 3.4 * u, 3.6, RED);
   // bullet-drop ladder: vertical post with shrinking cross bars
-  line(C, C + 4.2 * u, C, C + 20 * u, 1.3, BLK);
-  [[8, 3.2], [12, 2.5], [16, 1.9], [20, 1.4]].forEach(([dy, w]) => line(C - w * u, C + dy * u, C + w * u, C + dy * u, 1.3, BLK));
+  line(C, C + 4.2 * u, C, C + 20 * u, 2.1, BLK);
+  [[8, 3.2], [12, 2.5], [16, 1.9], [20, 1.4]].forEach(([dy, w]) => line(C - w * u, C + dy * u, C + w * u, C + dy * u, 2.1, BLK));
   // horizontal stadia
-  line(C - 34 * u, C, C - 9 * u, C, 1.5, BLK); line(C + 9 * u, C, C + 34 * u, C, 1.5, BLK);
-  line(C, C - 34 * u, C, C - 12 * u, 1.3, BLK);
+  line(C - 34 * u, C, C - 9 * u, C, 2.2, BLK); line(C + 9 * u, C, C + 34 * u, C, 2.2, BLK);
+  line(C, C - 34 * u, C, C - 12 * u, 2.1, BLK);
   const out3 = path.resolve(__dirname, '../../ModernArsenal/assets/modernarsenal/textures/gui/acog-overlay.png');
   fs.writeFileSync(out3, encodePng(N, N, px));
   console.log('wrote ' + out3);

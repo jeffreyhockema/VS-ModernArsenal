@@ -20,6 +20,12 @@ namespace ModernArsenal.Gunsmith
             if (all.Length == 0) return;
 
             string current = CamoUtil.GetCamo(gun);
+            if (!CamoUtil.CanFinish(gun) && current == null)
+            {
+                // the 1915+ pack has no finish art: say so instead of offering (and charging for) a finish that cannot show
+                SingleComposer.AddStaticText(Lang.Get("modernarsenal:bench-finish-none"), CairoFont.WhiteDetailText().WithFontSize(12), ElementBounds.Fixed(0, 268, 330, 32));
+                return;
+            }
             if (current != shownCamo)
             {
                 shownCamo = current;
