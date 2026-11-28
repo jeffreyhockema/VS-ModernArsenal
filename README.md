@@ -1,4 +1,4 @@
-# Modern Arsenal
+# Modern Arsenal, weapon/lewis-fire1, weapon/lewis-fire2, weapon/lewis-fire3, weapon/lewis-panoff, weapon/reload-lewis, weapon/lewis-panon
 
 > **Early pre-release 0.510.0-pre.1, for testers.** This is still an early test version and few people have played it so far.
 >
