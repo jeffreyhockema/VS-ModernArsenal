@@ -233,7 +233,11 @@ namespace ModernArsenal.Tests
                 JToken a = ammo["ammo-" + cal + "-bp"]?["ammo"];
                 Assert.NotNull(a);
                 Assert.True((bool)a["blackPowder"]);
-                Assert.InRange((double)a["damageMult"], 0.78, 0.86);   // the hitscan-mode equivalent
+                // the hitscan-mode equivalent follows the caliber class like the realistic model: rifle 0.65x / range 0.70x,
+                // pistol (and .22) 0.82x / 0.85x, 12 gauge 0.81x / 0.90x
+                bool rifle = cal is "556" or "762x39" or "762x51" or "50bmg" or "3030" or "3006";
+                if (rifle) { Assert.InRange((double)a["damageMult"], 0.61, 0.69); Assert.Equal(0.7, (double)a["rangeMult"], 3); }
+                else { Assert.InRange((double)a["damageMult"], 0.78, 0.86); Assert.InRange((double)a["rangeMult"], 0.84, 0.91); }
             }
         }
 

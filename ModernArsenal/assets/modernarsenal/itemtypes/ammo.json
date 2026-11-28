@@ -850,8 +850,8 @@
 				"load": "62 gr M855 FMJ-SS, black powder",
 				"v0": 644,
 				"energyJ": 834,
-				"damageMult": 0.82,
-				"rangeMult": 0.85,
+				"damageMult": 0.65,
+				"rangeMult": 0.7,
 				"blackPowder": true
 			},
 			"groundStorageTransform": {
@@ -1058,8 +1058,8 @@
 				"load": "150 gr M2 ball, black powder",
 				"v0": 585,
 				"energyJ": 1661,
-				"damageMult": 0.82,
-				"rangeMult": 0.85,
+				"damageMult": 0.65,
+				"rangeMult": 0.7,
 				"blackPowder": true
 			},
 			"groundStorageTransform": {
@@ -1213,8 +1213,8 @@
 				"load": "150 gr RN InterLock (soft point), black powder",
 				"v0": 510,
 				"energyJ": 1264,
-				"damageMult": 0.82,
-				"rangeMult": 0.85,
+				"damageMult": 0.65,
+				"rangeMult": 0.7,
 				"blackPowder": true
 			},
 			"groundStorageTransform": {
@@ -2199,8 +2199,8 @@
 				"load": "124 gr FMJ brass-cased, black powder",
 				"v0": 500,
 				"energyJ": 1003,
-				"damageMult": 0.82,
-				"rangeMult": 0.85,
+				"damageMult": 0.65,
+				"rangeMult": 0.7,
 				"blackPowder": true
 			},
 			"groundStorageTransform": {
@@ -2512,8 +2512,8 @@
 				"load": "147 gr M80 FMJ, black powder",
 				"v0": 587,
 				"energyJ": 1639,
-				"damageMult": 0.82,
-				"rangeMult": 0.85,
+				"damageMult": 0.65,
+				"rangeMult": 0.7,
 				"blackPowder": true
 			},
 			"groundStorageTransform": {
@@ -2828,8 +2828,8 @@
 				"load": "00 buckshot, 9 x .33 in, black powder",
 				"v0": 364,
 				"energyJ": 2081,
-				"damageMult": 0.82,
-				"rangeMult": 0.85,
+				"damageMult": 0.81,
+				"rangeMult": 0.9,
 				"blackPowder": true
 			},
 			"groundStorageTransform": {
@@ -3035,8 +3035,8 @@
 				"load": "661 gr M33 ball, black powder",
 				"v0": 621,
 				"energyJ": 8256,
-				"damageMult": 0.82,
-				"rangeMult": 0.85,
+				"damageMult": 0.65,
+				"rangeMult": 0.7,
 				"blackPowder": true
 			},
 			"groundStorageTransform": {

@@ -95,6 +95,15 @@ function allItems() {
         props.reloads = (ld.caseKey ? BD.CASES[ld.caseKey] : BD.CALIBERS[cal]).maxReloads;
         props.load = ld.name; props.v0 = Math.round(ld.v); props.energyJ = Math.round(BD.energyJ(ld));
         for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'patternMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary', 'blackPowder']) if (t[k] !== undefined) props[k] = t[k];
+        if (type === 'bp') {
+          // 0.510 (after review): hitscan mode matches the realistic energy model per caliber class. The velocity factor is the
+          // one ballistics-data.js uses (pistol 0.85, rifle 0.70, 12 gauge 0.90); damage = (v^2)^0.6 for bullets (pistol 0.82x,
+          // rifle 0.65x) and v^2 for shot (0.81x, a shell's energy is shared linearly by the pellets); range follows the velocity.
+          const shot = cal === '12ga';
+          const f = shot ? BD.BP_VEL_SHOT : BD.isPistolCal(cal) ? BD.BP_VEL : BD.BP_VEL_RIFLE;
+          props.damageMult = Math.round((shot ? f * f : Math.pow(f * f, 0.6)) * 100) / 100;
+          props.rangeMult = f;
+        }
       }
       out.push({ cal, type, code: codeOf(cal, type), state: stateOf(cal, type), props });
     }
