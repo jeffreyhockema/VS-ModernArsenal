@@ -228,6 +228,13 @@ Example costs:
 - **Icons and transforms** of the four new shapes (derived by the emulator, not seen in game).
 - **Handbook pages:** a sweep (`tools/reliability/sweep.ps1`) is worth running, since many pages and recipes changed.
 
+## Changed after review
+
+Two balance decisions from the review (generators changed, not the JSON):
+
+- **Black powder in rifle calibers loses 30 %** (0.70x muzzle velocity, about 0.65x the damage, `(0.7^2)^0.6`). Pistol calibers and the .22 LR stay at 0.85x (0.82x damage), the 12 gauge at 0.9x. The category is `PISTOL_CALS` in `ballistics-data.js` (the caliber data has no category field); every other caliber with a bp load is a rifle caliber. The unit test now checks each caliber against its own band. This answers open question 5.
+- **Crude press pistol batches are 10 rounds** (9mm, .45 ACP, .50 AE, .357, .38 Spl); rifle and shotgun batches stay at 5. The recipe still takes `round(out / ((1 - split) x 0.9))` cases, so the ~10 % crush is in the case count, and powder, primers, lead and jacket scale with the batch. The crude powder is never below the iron press's per-round powder (whole units round up). This answers open question 6.
+
 ## 12. Open questions for the user
 
 1. **.22 before the iron age:** rimfire refill stays iron-age only, per your decision. In the copper age a .22-only player can only melt the cases. Do you want a copper-age .22 option, for example a crude rimfire recipe at a worse yield?

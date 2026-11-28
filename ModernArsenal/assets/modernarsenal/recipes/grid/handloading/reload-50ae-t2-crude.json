@@ -4,22 +4,22 @@
 		"C": {
 			"type": "item",
 			"code": "modernarsenal:casing-50ae-worn",
-			"quantity": 6
+			"quantity": 12
 		},
 		"R": {
 			"type": "item",
 			"code": "modernarsenal:primer-largepistol",
-			"quantity": 5
+			"quantity": 10
 		},
 		"P": {
 			"type": "item",
 			"code": "game:blastingpowder",
-			"quantity": 2
+			"quantity": 4
 		},
 		"L": {
 			"type": "item",
 			"code": "game:metalbit-lead",
-			"quantity": 9
+			"quantity": 17
 		},
 		"X": {
 			"type": "item",
@@ -40,7 +40,7 @@
 				"copper",
 				"brass"
 			],
-			"quantity": 2
+			"quantity": 3
 		}
 	},
 	"width": 3,
@@ -48,7 +48,7 @@
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:ammo-50ae",
-		"quantity": 5,
+		"quantity": 10,
 		"attributes": {
 			"casetier": 2
 		}

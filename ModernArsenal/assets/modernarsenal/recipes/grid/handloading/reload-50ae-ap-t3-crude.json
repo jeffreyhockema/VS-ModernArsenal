@@ -4,22 +4,22 @@
 		"C": {
 			"type": "item",
 			"code": "modernarsenal:casing-50ae-tired",
-			"quantity": 7
+			"quantity": 14
 		},
 		"R": {
 			"type": "item",
 			"code": "modernarsenal:primer-largepistol",
-			"quantity": 5
+			"quantity": 10
 		},
 		"P": {
 			"type": "item",
 			"code": "game:blastingpowder",
-			"quantity": 2
+			"quantity": 4
 		},
 		"L": {
 			"type": "item",
 			"code": "game:metalbit-lead",
-			"quantity": 4
+			"quantity": 7
 		},
 		"X": {
 			"type": "item",
@@ -40,12 +40,12 @@
 				"copper",
 				"brass"
 			],
-			"quantity": 2
+			"quantity": 4
 		},
 		"S": {
 			"type": "item",
 			"code": "game:metalbit-steel",
-			"quantity": 5
+			"quantity": 10
 		}
 	},
 	"width": 3,
@@ -53,7 +53,7 @@
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:ammo-50ae-ap",
-		"quantity": 5,
+		"quantity": 10,
 		"attributes": {
 			"casetier": 3
 		}

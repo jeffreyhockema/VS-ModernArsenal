@@ -1024,7 +1024,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 15.8,
-			"source": "Black powder handload of the 158 gr JSP: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 158 gr JSP: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-556-bp": {
 			"caliber": "556",
@@ -1033,7 +1033,7 @@
 			"diameterMm": 5.69,
 			"bc": 0.344,
 			"dragModel": "G1",
-			"refVelocity": 782.4,
+			"refVelocity": 644.3,
 			"refBarrelMm": 508,
 			"velPerMm": 0.3,
 			"construction": "fmj",
@@ -1046,7 +1046,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 24,
-			"source": "Black powder handload of the 62 gr M855 FMJ-SS: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 62 gr M855 FMJ-SS: the same bullet and the same powder units, 30 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-3006-bp": {
 			"caliber": "3006",
@@ -1055,7 +1055,7 @@
 			"diameterMm": 7.82,
 			"bc": 0.42,
 			"dragModel": "G1",
-			"refVelocity": 709.9,
+			"refVelocity": 584.6,
 			"refBarrelMm": 610,
 			"velPerMm": 0.28,
 			"construction": "fmj",
@@ -1068,7 +1068,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 45,
-			"source": "Black powder handload of the 150 gr M2 ball: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 150 gr M2 ball: the same bullet and the same powder units, 30 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-3030-bp": {
 			"caliber": "3030",
@@ -1077,7 +1077,7 @@
 			"diameterMm": 7.82,
 			"bc": 0.19,
 			"dragModel": "G1",
-			"refVelocity": 619.2,
+			"refVelocity": 510,
 			"refBarrelMm": 610,
 			"velPerMm": 0.28,
 			"construction": "fmj",
@@ -1090,7 +1090,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 31,
-			"source": "Black powder handload of the 150 gr RN InterLock (soft point): the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 150 gr RN InterLock (soft point): the same bullet and the same powder units, 30 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-9mm-bp": {
 			"caliber": "9mm",
@@ -1112,7 +1112,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 3.7,
-			"source": "Black powder handload of the 124 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 124 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-45acp-bp": {
 			"caliber": "45acp",
@@ -1134,7 +1134,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 4.2,
-			"source": "Black powder handload of the 230 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 230 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-50ae-bp": {
 			"caliber": "50ae",
@@ -1156,7 +1156,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 34,
-			"source": "Black powder handload of the 300 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 300 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-762x39-bp": {
 			"caliber": "762x39",
@@ -1165,7 +1165,7 @@
 			"diameterMm": 7.92,
 			"bc": 0.286,
 			"dragModel": "G1",
-			"refVelocity": 606.7,
+			"refVelocity": 499.6,
 			"refBarrelMm": 415,
 			"velPerMm": 0.26,
 			"construction": "fmj",
@@ -1178,7 +1178,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 24.5,
-			"source": "Black powder handload of the 124 gr FMJ brass-cased: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 124 gr FMJ brass-cased: the same bullet and the same powder units, 30 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-762x51-bp": {
 			"caliber": "762x51",
@@ -1187,7 +1187,7 @@
 			"diameterMm": 7.82,
 			"bc": 0.398,
 			"dragModel": "G1",
-			"refVelocity": 712.5,
+			"refVelocity": 586.7,
 			"refBarrelMm": 610,
 			"velPerMm": 0.28,
 			"construction": "fmj",
@@ -1200,7 +1200,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 44.5,
-			"source": "Black powder handload of the 147 gr M80 FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 147 gr M80 FMJ: the same bullet and the same powder units, 30 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-12ga-bp": {
 			"caliber": "12ga",
@@ -1222,7 +1222,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 36,
-			"source": "Black powder handload of the 00 buckshot, 9 x .33 in: the same bullet and the same powder units, 10 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 00 buckshot, 9 x .33 in: the same bullet and the same powder units, 10 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-50bmg-bp": {
 			"caliber": "50bmg",
@@ -1231,7 +1231,7 @@
 			"diameterMm": 12.98,
 			"bc": 0.35,
 			"dragModel": "G7",
-			"refVelocity": 753.9,
+			"refVelocity": 620.9,
 			"refBarrelMm": 1143,
 			"velPerMm": 0.12,
 			"construction": "fmj",
@@ -1244,7 +1244,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 236,
-			"source": "Black powder handload of the 661 gr M33 ball: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+			"source": "Black powder handload of the 661 gr M33 ball: the same bullet and the same powder units, 30 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		},
 		"ammo-22lr-bp": {
 			"caliber": "22lr",
@@ -1266,7 +1266,7 @@
 			"tracer": false,
 			"tracerColor": "",
 			"powderGr": 1.2,
-			"source": "Black powder handload of the 40 gr plated RN (Mini-Mag): the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]",
+			"source": "Black powder handload of the 40 gr plated RN (Mini-Mag): the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]",
 			"rimfire": true
 		}
 	},

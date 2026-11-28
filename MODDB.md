@@ -37,7 +37,7 @@ Twenty-three firearms, from a .22 lever rifle and the classics of 1918 to 1948 t
 ## Getting started
 
 1. Get a gun: buy an M1911A1, a Marlin 39A or a Winchester Model 21 from the survival goods trader, restore a rusted ruin find at a Gunsmith Bench, or forge the parts and craft one.
-2. Ammunition: there is no recipe for a finished round. Reload your spent brass five at a time in a copper-age crude press with black powder; in the iron age draw new cases from brass in a case die and load full batches in the iron press.
+2. Ammunition: there is no recipe for a finished round. Reload your spent brass five at a time (ten for pistols) in a copper-age crude press with black powder; in the iron age draw new cases from brass in a case die and load full batches in the iron press.
 3. Hold the gun, `R` to load, right mouse to aim, left mouse to fire. Press `H` and read the "Modern Arsenal" guide pages.
 
 ## Pre-release notes

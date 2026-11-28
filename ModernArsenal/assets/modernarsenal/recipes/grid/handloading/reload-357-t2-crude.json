@@ -4,21 +4,22 @@
 		"C": {
 			"type": "item",
 			"code": "modernarsenal:casing-357-worn",
-			"quantity": 6
+			"quantity": 12
 		},
 		"R": {
 			"type": "item",
 			"code": "modernarsenal:primer",
-			"quantity": 5
+			"quantity": 10
 		},
 		"P": {
 			"type": "item",
-			"code": "game:blastingpowder"
+			"code": "game:blastingpowder",
+			"quantity": 2
 		},
 		"L": {
 			"type": "item",
 			"code": "game:metalbit-lead",
-			"quantity": 5
+			"quantity": 9
 		},
 		"X": {
 			"type": "item",
@@ -38,7 +39,8 @@
 			"allowedVariants": [
 				"copper",
 				"brass"
-			]
+			],
+			"quantity": 2
 		}
 	},
 	"width": 3,
@@ -46,7 +48,7 @@
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:ammo-357",
-		"quantity": 5,
+		"quantity": 10,
 		"attributes": {
 			"casetier": 2
 		}

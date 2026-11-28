@@ -17,12 +17,12 @@
 //      cases: the normal reload recipes take them. The .357 die also draws the shorter .38 Special case. 12 gauge hulls: brass bits for the head
 //      and parchment for the tube.
 //   2. every cartridge is case + primer + powder + bullet in a press: the iron Reloading Press (full batch, RELOAD) or the copper-age CRUDE PRESS
-//      (5 rounds, about 1 case in 10 crushed, 25 crafts; RELOAD_CRUDE). The crush loss is a deterministic expected yield (more cases in, see
+//      (5 rounds, 10 for pistol calibers, about 1 case in 10 crushed, 25 crafts; RELOAD_CRUDE). The crush loss is a deterministic expected yield (more cases in, see
 //      crudeCases), not a random crafting hook.
 //   3. the .22 LR is rimfire and never reloadable: the RIMFIRE DIE makes whole rounds (brass bits, priming compound, powder, lead; RIMFIRE).
 //      Its spent case (casing-22lr, one tier) is recovered and melts down to brass.
 //   4. steel-cased (Berdan) 7.62x39 is drawn and loaded in one go in the 7.62x39 die from an iron or steel ingot (STEEL).
-//   5. BLACK POWDER (saltpeter + sulfur + charcoal) replaces blasting powder 1:1 in the 'bp' loads: -15 % velocity, 0.82 x damage, smoky.
+//   5. BLACK POWDER (saltpeter + sulfur + charcoal) replaces blasting powder 1:1 in the 'bp' loads: -15 % velocity pistol (0.82 x damage), -30 % rifle (0.65 x), -10 % 12 gauge, smoky.
 //   6. MELT: tired cases and .22 cases melt to brass in a crucible; never more brass than drawing them cost (MELT_EFF, checked below).
 //
 // CASE WEAR. A case is a stack of one of three wear-tier items: once-fired (`casing-<cal>`, the v0.4 code), worn (`-worn`), tired
@@ -76,7 +76,7 @@ const COMPONENTS = {
   reloadingpress: { durability: 400 },
   bulletmould: { durability: 300 },
   // 0.510
-  crudepress: { durability: 25, out: 5, crush: 0.10 },   // copper age: 5 rounds per craft, about 1 case in 10 crushed, about 25 crafts
+  crudepress: { durability: 25, out: 5, outPistol: 10, crush: 0.10 },   // copper age: 5 rounds per craft (10 for pistol calibers), about 1 case in 10 crushed, about 25 crafts
   casedie: { durability: 300 },                          // like the bullet mould: 1 point per batch
   blackpowder: { yield: 4, saltpeter: 3, sulfur: 1, charcoal: 1 },
 };
@@ -150,8 +150,15 @@ const MELT = melts();
 
 // every reload recipe: one per reloadable ammo item and wear tier, in the iron press (RELOAD) and in the crude press (RELOAD_CRUDE)
 // a crude-press batch of 5 rounds rounds its powder to the nearest unit like the iron press, but never below 70 % of the real charge (rounded up then)
-const crudePowder = (outRounds, powderGr) => { const p = powderUnits(outRounds, powderGr); return p * BD.GR_PER_POWDER / outRounds < 0.7 * powderGr ? Math.ceil(outRounds * powderGr / BD.GR_PER_POWDER) : p; };
-const crudeCases = (split) => { const o = COMPONENTS.crudepress.out; return Math.max(o + 1, Math.round(o / ((1 - split) * (1 - COMPONENTS.crudepress.crush)))); };
+// and never below the iron press's per-round powder (a 10-round pistol batch rounds up to whole units)
+const crudePowder = (outRounds, powderGr, batch, split, pistol) => {
+  let p = powderUnits(outRounds, powderGr);
+  if (p * BD.GR_PER_POWDER / outRounds < 0.7 * powderGr) p = Math.ceil(outRounds * powderGr / BD.GR_PER_POWDER);
+  const ironOut = Math.max(1, Math.floor(batch * (1 - split) + 1e-9)), ironPerRound = powderUnits(ironOut, powderGr) / ironOut;
+  return pistol ? Math.max(p, Math.ceil(ironPerRound * outRounds - 1e-9)) : p;   // the iron floor is for the 10-round pistol batches (the rifle batches were unchanged)
+};
+const crudeOut = (cal) => (BD.isPistolCal(cal) && cal !== '22lr' ? COMPONENTS.crudepress.outPistol : COMPONENTS.crudepress.out);
+const crudeCases = (split, o) => { return Math.max(o + 1, Math.round(o / ((1 - split) * (1 - COMPONENTS.crudepress.crush)))); };
 function reloads(press) {
   const res = [];
   for (const l of BD.LOADS) {
@@ -161,14 +168,14 @@ function reloads(press) {
     for (const T of TIERS) {
       const split = c.split[T.tier - 1];
       const crude = press === 'crude';
-      const out = crude ? COMPONENTS.crudepress.out : Math.max(1, Math.floor(batch * (1 - split) + 1e-9));
-      const cases = crude ? crudeCases(split) : batch;
+      const out = crude ? crudeOut(cal) : Math.max(1, Math.floor(batch * (1 - split) + 1e-9));
+      const cases = crude ? crudeCases(split, out) : batch;
       const [lead, jacket, core] = l.comp;
       const shell = cal === '12ga';
       const r = {
         key: `${l.code.replace(/^ammo-/, '')}-t${T.tier}${crude ? '-crude' : ''}`, press, load: l, cal, ck, type: l.type, ammo: l.code, tier: T.tier,
         casing: caseCode(ck, T.tier), cases, out, split,
-        primer: c.primer, powder: crude ? crudePowder(out, l.powder) : powderUnits(out, l.powder), powderGr: l.powder, powderItem: powderOf(l),
+        primer: c.primer, powder: crude ? crudePowder(out, l.powder, batch, split, BD.isPistolCal(cal) && cal !== '22lr') : powderUnits(out, l.powder), powderGr: l.powder, powderItem: powderOf(l),
         leadBits: bits(out, lead), jacketBits: shell ? 0 : bits(out, jacket), coreBits: shell || !(ROW3[l.type] || '').includes('S') ? 0 : bits(out, core),   // only the AP layout has a steel cell: other loads' core bits would mislead
         sulfur: l.type === 'inc' ? Math.max(1, Math.ceil(out / 6)) : 0,
         wad: shell ? out : 0,
@@ -183,6 +190,9 @@ function reloads(press) {
 const RELOAD = reloads('iron');
 const RELOAD_CRUDE = reloads('crude');
 
+// black powder velocity factor of a caliber and the damage text it gives (pistol / .22 0.82 x, rifle 0.65 x, 12 gauge 0.81 x)
+const bpVelOf = (cal) => (cal === '12ga' ? BD.BP_VEL_SHOT : BD.isPistolCal(cal) ? BD.BP_VEL : BD.BP_VEL_RIFLE);
+const bpDmgText = (cal) => (cal === '12ga' ? 'a fifth' : BD.isPistolCal(cal) ? 'a fifth' : 'a third');
 function run(ctx) {
   const { w, D, TAB, storage, groundStorable, G, ing, out } = ctx;
   const lang = {}, langNew = {};
@@ -371,9 +381,9 @@ function run(ctx) {
   // ---- 0.510 keys (docs/lang-keys-v051-ammo.json)
   const cp = COMPONENTS.crudepress, bpw = COMPONENTS.blackpowder;
   langNew['item-crudepress'] = 'Crude Reloading Press';
-  langNew['itemdesc-crudepress'] = `A small press of copper and wood, no anvil work needed. It reloads only ${cp.out} rounds at a time and crushes about one case in ten, and it wears out after about ${cp.durability} batches. The iron Reloading Press loads a full batch and splits fewer cases.`;
+  langNew['itemdesc-crudepress'] = `A small press of copper and wood, no anvil work needed. It reloads only ${cp.out} rounds at a time (${cp.outPistol} for pistol calibers) and crushes about one case in ten, and it wears out after about ${cp.durability} batches. The iron Reloading Press loads a full batch and splits fewer cases.`;
   langNew['item-blackpowder'] = 'Black Powder';
-  langNew['itemdesc-blackpowder'] = `The old gunpowder: ${bpw.saltpeter} saltpeter, ${bpw.sulfur} sulfur powder and ${bpw.charcoal} charcoal make ${bpw.yield}. It replaces blasting powder one for one in handloads and new .22 LR rounds, but those rounds are about ${Math.round((1 - BD.BP_VEL) * 100)} % slower, hit for about a fifth less and leave a thick cloud of smoke.`;
+  langNew['itemdesc-blackpowder'] = `The old gunpowder: ${bpw.saltpeter} saltpeter, ${bpw.sulfur} sulfur powder and ${bpw.charcoal} charcoal make ${bpw.yield}. It replaces blasting powder one for one in handloads and new .22 LR rounds, but those rounds are slower (pistol about ${Math.round((1 - BD.BP_VEL) * 100)} %, rifle ${Math.round((1 - BD.BP_VEL_RIFLE) * 100)} %), hit for a fifth to a third less and leave a thick cloud of smoke.`;
   langNew['item-casing-22lr'] = 'Spent .22 LR Cases';
   langNew['itemdesc-casing-22lr'] = `Thin rimfire brass. The priming was spun into the rim, so a fired .22 LR case can never be reloaded. Melt it down to brass in a crucible: ${MELT.find((m) => m.key === '22lr').ratio} cases make an ingot.`;
   for (const cal of DIE_CALS) {
@@ -394,7 +404,7 @@ function run(ctx) {
   for (const it of AT.allItems().filter((i) => i.type === 'bp')) {
     const short = AT.CAL[it.cal][0].replace(/ (Rounds|Shells)$/, '');
     langNew[`item-${it.code}`] = it.cal === '12ga' ? '12 Gauge Black Powder Buckshot' : `${short} Black Powder Rounds`;
-    langNew[`itemdesc-${it.code}`] = `${it.cal === '22lr' ? 'Rimfire rounds made with' : 'Handloaded with'} black powder instead of blasting powder: about ${Math.round((1 - (it.cal === '12ga' ? BD.BP_VEL_SHOT : BD.BP_VEL)) * 100)} % slower and a fifth less damage than the standard round, and every shot leaves a thick cloud of smoke.${it.cal === '22lr' ? '' : ' The case comes back like any other.'}`;
+    langNew[`itemdesc-${it.code}`] = `${it.cal === '22lr' ? 'Rimfire rounds made with' : 'Handloaded with'} black powder instead of blasting powder: about ${Math.round((1 - bpVelOf(it.cal)) * 100)} % slower and ${bpDmgText(it.cal)} less damage than the standard round, and every shot leaves a thick cloud of smoke.${it.cal === '22lr' ? '' : ' The case comes back like any other.'}`;
   }
   fs.writeFileSync(path.join(ROOT, 'docs', 'lang-keys-handloading.json'), JSON.stringify(Object.assign(lang, UI_LANG), null, '\t') + '\n');
   fs.writeFileSync(path.join(ROOT, 'docs', 'lang-keys-v051-ammo.json'), JSON.stringify(Object.assign(langNew, UI_LANG_V051), null, '\t') + '\n');
@@ -431,4 +441,4 @@ const UI_LANG_V051 = {
   'tooltip-ammo-blackpowder': 'Black powder: slower, weaker and very smoky',
 };
 
-module.exports = { run, RELOAD, RELOAD_CRUDE, DRAW, RIMFIRE, STEEL, MELT, RIM, CASE_GR, DRAW_EFF, MELT_EFF, UNIT_GR, DIE_CALS, POWDER, TIERS, PRIMERS, PRIMER_WHY, COMPONENTS, CASING_CALS, CAL_NAME, BATCH, casingOf, caseCode, dieOf, tierLengths, powderUnits, crudeCases };
+module.exports = { crudeOut, bpVelOf, run, RELOAD, RELOAD_CRUDE, DRAW, RIMFIRE, STEEL, MELT, RIM, CASE_GR, DRAW_EFF, MELT_EFF, UNIT_GR, DIE_CALS, POWDER, TIERS, PRIMERS, PRIMER_WHY, COMPONENTS, CASING_CALS, CAL_NAME, BATCH, casingOf, caseCode, dieOf, tierLengths, powderUnits, crudeCases };

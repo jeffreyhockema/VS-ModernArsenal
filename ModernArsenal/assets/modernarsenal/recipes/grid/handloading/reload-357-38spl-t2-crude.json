@@ -4,12 +4,12 @@
 		"C": {
 			"type": "item",
 			"code": "modernarsenal:casing-38spl-worn",
-			"quantity": 6
+			"quantity": 12
 		},
 		"R": {
 			"type": "item",
 			"code": "modernarsenal:primer",
-			"quantity": 5
+			"quantity": 10
 		},
 		"P": {
 			"type": "item",
@@ -18,7 +18,7 @@
 		"L": {
 			"type": "item",
 			"code": "game:metalbit-lead",
-			"quantity": 6
+			"quantity": 11
 		},
 		"X": {
 			"type": "item",
@@ -38,7 +38,7 @@
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:ammo-357-38spl",
-		"quantity": 5,
+		"quantity": 10,
 		"attributes": {
 			"casetier": 2
 		}

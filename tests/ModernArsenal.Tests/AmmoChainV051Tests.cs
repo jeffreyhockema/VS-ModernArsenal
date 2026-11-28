@@ -11,7 +11,7 @@ namespace ModernArsenal.Tests
 {
     /// <summary>
     /// 0.510 ammunition chain (tools/datagen/gen-handloading.js, docs/reports/v051-ammo.md): no grid recipe makes a finished cartridge, case dies
-    /// draw new cases from brass by real case mass, melting never yields more brass than drawing cost, the crude press loads 5 with about 10 % of
+    /// draw new cases from brass by real case mass, melting never yields more brass than drawing cost, the crude press loads 5 (10 for pistol calibers) with about 10 % of
     /// the cases crushed, black powder rounds deal about 0.82 x the damage of the standard load, and the .22 LR case has a single tier.
     /// </summary>
     public class AmmoChainV051Tests
@@ -134,7 +134,7 @@ namespace ModernArsenal.Tests
         }
 
         [Fact]
-        public void TheCrudePressLoadsFiveAndCrushesAboutOneCaseInTen()
+        public void TheCrudePressLoadsFiveOrTenAndCrushesAboutOneCaseInTen()
         {
             JObject split = (JObject)Read("config/ballistics/loads.json")["calibers"];
             JObject press = Read("itemtypes/handloading/crudepress.json");
@@ -145,19 +145,31 @@ namespace ModernArsenal.Tests
             double lossSum = 0; int n = 0;
             foreach (var (file, r) in crude)
             {
-                Assert.Equal(5, (int)r["output"]["quantity"]);
+                int outQty = (int)r["output"]["quantity"];
+                Assert.Equal(IsPistolRound(r["output"]["code"].ToString()) ? 10 : 5, outQty);
                 JObject cases = Ings(r).Single(i => i["code"].ToString().StartsWith("modernarsenal:casing-") || i["code"].ToString().StartsWith("modernarsenal:hull-"));
                 int c = Qty(cases);
                 // the twin iron recipe shows the normal split of this tier: (iron yield / iron cases) is the share that survives the iron press
                 string twin = file.Replace("-crude.json", ".json");
                 JObject ir = iron.Single(x => x.file == twin).r;
                 double survive = (double)(int)ir["output"]["quantity"] / Qty(Ings(ir).Single(i => i["code"].ToString() == cases["code"].ToString()));
-                double crush = 1 - 5.0 / (c * survive);   // the extra loss the crude press adds on top of the normal split
+                double crush = 1 - outQty / (c * survive);   // the extra loss the crude press adds on top of the normal split
                 lossSum += crush; n++;
                 Assert.InRange(crush, -0.05, 0.3);
                 Assert.Contains(Ings(r), i => i["code"]?.ToString() == "modernarsenal:crudepress" && (bool?)i["isTool"] == true);
+                // the pistol crude batches never spend less powder per round than the iron press (whole units round up)
+                Assert.True(!IsPistolRound(r["output"]["code"].ToString()) || PowderGrPerRound(r) >= PowderGrPerRound(ir) - 1e-9, file + ": crude powder per round below the iron press");
             }
             Assert.InRange(lossSum / n, 0.05, 0.16);   // about 10 % on average (deterministic expected yield, rounded to whole cases)
+        }
+
+        /// <summary>Pistol calibers (9mm, .45 ACP, .50 AE, .357 / .38 Spl) load 10 rounds per crude craft, rifle and shotgun 5.</summary>
+        private static bool IsPistolRound(string code) => System.Text.RegularExpressions.Regex.IsMatch(code, @"^modernarsenal:ammo-(9mm|45acp|50ae|357)(-|$)");
+
+        private static double PowderGrPerRound(JObject r)
+        {
+            JObject pw = Ings(r).Single(i => i["code"]?.ToString() == "game:blastingpowder" || i["code"]?.ToString() == "modernarsenal:blackpowder");
+            return ((int?)pw["quantity"] ?? 1) * 100.0 / (int)r["output"]["quantity"];
         }
 
         [Fact]
@@ -179,7 +191,7 @@ namespace ModernArsenal.Tests
         };
 
         [Fact]
-        public void BlackPowderRoundsDealAboutPoint82OfTheStandardLoadAtTheMuzzle()
+        public void BlackPowderRoundsDealPoint82ToPoint65OfTheStandardLoadAtTheMuzzle()
         {
             LoadTable t = BTest.Table;
             foreach (var (cal, gun, baseCode) in BpGuns)
@@ -191,7 +203,13 @@ namespace ModernArsenal.Tests
                 // the energy model normalises to the caliber's STANDARD load, so a black powder round deals less even at its own muzzle
                 // (DamageScale), and its retained-energy factor there is 1
                 double ratio = sBp.DamageScale / sStd.DamageScale;
-                Assert.InRange(ratio, 0.78, 0.86);
+                // pistol calibers and the .22 LR: 0.85 x velocity -> 0.82 x damage; rifle calibers: 0.70 x -> 0.65 x; 12 gauge shot: 0.9 x -> 0.81 x
+                bool pistol = cal is "9mm" or "45acp" or "50ae" or "357" or "22lr";
+                if (pistol || cal == "12ga") Assert.InRange(ratio, 0.78, 0.86);
+                else Assert.InRange(ratio, 0.61, 0.69);
+                double vf = cal == "12ga" ? 0.9 : pistol ? 0.85 : 0.70;
+                Assert.InRange(sBp.V0 / sStd.V0, vf - 0.04, vf + 0.04);
+                Assert.Equal(sBp.V0 < Shared.Ballistics.SubsonicLimit, sBp.Subsonic);   // the subsonic flag (no crack) follows the new muzzle velocity
                 Assert.Equal(1.0, Ballistics.Retained(sBp.MuzzleEnergy, sBp.MuzzleEnergy), 6);
                 Assert.True(sBp.V0 < sStd.V0 * 0.92, cal + ": slower");
                 Assert.Equal(std.Construction, bp.Construction);

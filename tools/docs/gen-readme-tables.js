@@ -44,7 +44,7 @@ function loadsTable() {
 }
 
 function wearTable() {
-  let o = '| Caliber | Case life | Reloads per tier (once-fired / worn / tired) | Split at the press | Rounds per batch (once-fired / worn / tired) | Crude press: cases for 5 rounds | New cases per die batch | Primer |\n|---|---|---|---|---|---|---|---|\n';
+  let o = '| Caliber | Case life | Reloads per tier (once-fired / worn / tired) | Split at the press | Rounds per batch (once-fired / worn / tired) | Crude press: cases per batch (5 rounds, 10 for pistols) | New cases per die batch | Primer |\n|---|---|---|---|---|---|---|---|\n';
   for (const cal of CAL_ORDER) {
     const c = BD.CALIBERS[cal];
     const any = HL.RELOAD.find((r) => r.cal === cal);

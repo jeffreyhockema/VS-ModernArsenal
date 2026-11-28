@@ -279,7 +279,7 @@ namespace ModernArsenal.Tests
                 Assert.Contains("modernarsenal:bulletmould", tools);
             }
             // the split chance rises with the tier: the yield of one load never grows from once-fired to worn to tired (iron press);
-            // the crude press always loads 5 and needs more cases instead
+            // the crude press always loads 5 (10 for pistol calibers) and needs more cases instead
             foreach (var g in Reloads("reloadingpress").GroupBy(x => x.r["output"]["code"].ToString()))
             {
                 string baseCase = CasedAmmo()[g.Key].casing;
@@ -290,7 +290,8 @@ namespace ModernArsenal.Tests
             {
                 string baseCase = CasedAmmo()[g.Key].casing;
                 var cs = Suffix.Select(sfx => (int?)CasingIngredient(g.Single(x => CasingIngredient(x.r)["code"].ToString() == baseCase + sfx).r)["quantity"] ?? 1).ToList();
-                Assert.True(g.All(x => (int)x.r["output"]["quantity"] == 5), g.Key + ": the crude press loads 5");
+                int want = System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"^modernarsenal:ammo-(9mm|45acp|50ae|357)(-|$)") ? 10 : 5;
+                Assert.True(g.All(x => (int)x.r["output"]["quantity"] == want), g.Key + ": the crude press loads " + want);
                 Assert.True(cs[0] <= cs[1] && cs[1] <= cs[2] && cs[0] < cs[2], g.Key + " crude cases " + string.Join("/", cs));
             }
         }
@@ -311,7 +312,7 @@ namespace ModernArsenal.Tests
                 double grPerRound = units * unit / (int)r["output"]["quantity"];
                 bool crude = Path.GetFileName(file).Contains("-crude");
                 Assert.True(grPerRound / charge >= 0.7, file);
-                Assert.True(grPerRound / charge <= 1.5 || (crude && units == 1), file + ": " + grPerRound + " gr per round vs " + charge);   // 5 pistol rounds round up to one unit
+                Assert.True(grPerRound / charge <= 1.5 || (crude && units == 1), file + ": " + grPerRound + " gr per round vs " + charge);   // 5 or 10 pistol rounds round up to one unit
             }
             // a .50 BMG round takes far more powder than a 9mm round
             double bmg = (double)data["loads"]["ammo-50bmg"]["powderGr"], nine = (double)data["loads"]["ammo-9mm"]["powderGr"];
