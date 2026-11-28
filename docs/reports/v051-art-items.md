@@ -21,3 +21,6 @@ Branch `v051-art-items`. Strips are 4x GUI icons rendered with the emulator (`to
 
 ## Remaining
 - Primer models are stripy at icon size; 9mm HP vs 9mm and .38 vs .357 trays identical; held items still invisible in first person (batch G).
+
+## Lead hand-off: grenade40 (40 mm round in flight)
+`tools/modelgen/gen-v06-launchers-misc.js`: the entity shape is drawn 2.5x true size (2.5 u long, 0.8 u radius), with a brass case stub behind the olive, yellow-banded projectile. Not seen in game (emulator only); the hitbox in `entities/grenade40.json` is unchanged.

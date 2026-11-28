@@ -10,7 +10,7 @@
 //   item/ammo/40mm         two M406 HE rounds standing in a small card tray (aluminium case, olive projectile, yellow band, gold fuze)
 //   item/ammo/40mm-buck    two M576 buckshot rounds (aluminium case, black cap with a dark-green band)
 //   entity/grenade40       the flying M406 projectile (no case) at true size for an entity shape (16 u per block, size 1), nose +X,
-//                          centred on the entity's rotation pivot (8, 0.8, 8) = Pos + half the 0.1 hitbox height (like entity/rocket)
+//                          centred on the entity rotation pivot (8, 0.8, 8); drawn 2.5x size for visibility
 'use strict';
 const MM32 = 0.032;   // u per mm at 32 u = 1 m
 
@@ -67,9 +67,11 @@ module.exports = function genV06LaunchersMisc({ S, save, tray }) {
 
   // ------------------------------------------------ flying M406 projectile (entity, 16 u per block), nose +X
   {
-    const s = S(); s.sx = 8; s.sy = 0.8; s.sz = 8; const u = MM32 / 2;
-    const tail = 46 - 8, nose = 101, mid = (tail + nose) / 2, X = mm => (mm - mid) * u;   // body from 8 mm inside the case mouth to the fuze tip
-    s.cyl('x', 'base', [X(tail), 0, 0], (46 - tail) * u, 19 * u, 'copper');               // rotating band / base
+    // 0.510 art: drawn 2.5x true size (2.5 u long, 0.8 u radius) so the round reads in flight, with a brass case stub behind the olive, yellow-banded projectile
+    const s = S(); s.sx = 8; s.sy = 0.8; s.sz = 8; const u = MM32 / 2 * 2.5;
+    const tail = 22, nose = 101, mid = (tail + nose) / 2, X = mm => (mm - mid) * u;
+    s.cyl('x', 'case', [X(tail), 0, 0], (46 - tail) * u, 21 * u, 'brass');                // brass case stub
+    s.cyl('x', 'rim', [X(tail), 0, 0], 2.5 * u, 21.6 * u, 'brass');
     for (const [i, [a, b, r, m]] of HE.entries()) s.cyl('x', 'p' + i, [X(a), 0, 0], (b - a) * u, r * u, m);
     save('entity/grenade40', s);
   }
