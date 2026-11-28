@@ -13,7 +13,7 @@ const SEED = {
   sw27: { parts: { crane: ['crane*'], cylinder: ['cylinder*'], ejector: ['ejector_rod'], hammer: ['hammer*'], round: ['round_load*'] },
     parents: { cylinder: 'crane', ejector: 'cylinder' }, pivots: { crane: [4.45, 3.4, 7.6], cylinder: [3.6, 4.0, 8], hammer: [2.2, 3.95, 8] }, sight: [3.7, 5.36, 8] },
   // the Model 70 reuses the m40a3 bolt clips and sounds (part keys action / boltHandle); the handle droop sign is unchecked (2b)
-  model70: { parts: { action: ['bolt_body*', 'bolt_shroud', 'bolt_safety'], boltHandle: ['bolt_stem', 'bolt_knob'], round: ['round_load*'] },
+  model70: { parts: { action: ['bolt_body*', 'bolt_shroud*', 'bolt_safety'], boltHandle: ['bolt_stem', 'bolt_knob'], round: ['round_load*'] },
     parents: { boltHandle: 'action' }, pivots: { boltHandle: [11.0, 4.75, 8] }, sight: [14.5, 5.5, 8],
     clips: { reloadEmpty: 'bolt-reload', reloadTactical: 'bolt-reload', cycle: 'bolt-cycle', unjam: 'bolt-unjam' },
     sounds: { magout: 'magout-sniper', magin: 'round-insert', charge: 'charge-rifle', open: 'bolt-open', close: 'bolt-close' } },

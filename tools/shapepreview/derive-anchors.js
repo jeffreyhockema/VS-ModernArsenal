@@ -253,6 +253,7 @@ SPECS.model70.gripL = { ...SPECS.model70.gripL, ads: { at: [0.35, -0.5, 0.5] } }
 SPECS.marlin39a.gripR = { ...SPECS.marlin39a.gripR, ads: { zShift: 1.4 } };
 SPECS.marlin336.gripR = { ...SPECS.marlin336.gripR, ads: { zShift: 1.9 } };
 SPECS.model70.gripR = { ...SPECS.model70.gripR, ads: { zShift: 1.25 } };
+SPECS.bar.gripR = { ...SPECS.bar.gripR, ads: { zShift: 1.9 } };   // v051-art-pack2: the BAR firing hand 1 u down the wrist at ADS (like the hunting rifles): it crossed the camera near plane (cut open, near-clip.js 688 px) and its back filled the lower right
 // SPRINT (the gun swings down-left and cants): one support anchor bent the wrist 40-72 deg there (mostly flexion and radial deviation)
 // and the wrapped fingertips stood over the thin forends of the Garand, BAR and Model 70. Each sprint frame lays the metacarpals more
 // across the forend (the knuckles under it, towards the far side), back of the hand down; searched with the bend as a bound (28 deg) and

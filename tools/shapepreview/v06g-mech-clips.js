@@ -539,7 +539,7 @@ const GUNS = {
     clips: Object.assign({ reloadOpen: 'revolver-open', reloadEject: 'revolver-eject', shellInsert: 'revolver-insert', reloadClose: 'revolver-close', shot: 'revolver-shot', unjam: 'revolver-unjam' }, NOMAG),   // v06p-hands-b: unjam
   },
   model70: {
-    parts: { action: ['bolt_body*', 'bolt_shroud', 'bolt_safety'], boltHandle: ['bolt_stem', 'bolt_knob'], shell: ['round_load*'] },
+    parts: { action: ['bolt_body*', 'bolt_shroud*', 'bolt_safety'], boltHandle: ['bolt_stem', 'bolt_knob'], shell: ['round_load*'] },   // v051-art-pack2: bolt_shroud*
     parents: { boltHandle: 'action' },
     pivots: { boltHandle: [11, 4.75, 8] },
     clips: Object.assign({ cycle: 'm70-bolt-cycle', reloadOpen: 'm70-bolt-open', shellInsert: 'm70-round-insert', reloadClose: 'm70-bolt-close', unjam: 'bolt-unjam' }, NOMAG),

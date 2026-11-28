@@ -224,6 +224,16 @@ function discZ(g, name, tex, cx, cy, r, z) {
   g.x(name, tex, [cx - r, cx + r], [cy - r * 0.62, cy + r * 0.62], z);
   g.x(name + '_b', tex, [cx - r * 0.62, cx + r * 0.62], [cy - r, cy + r], z);
 }
+/** v051-art-pack2: slanted slab whose TOP edge runs from a to b ([x, y] shape units), thickness t below that line, half width / z range z
+ *  (the Win 21's local sl() for any gun). Used for the sloped receiver backs of the lever guns. */
+function slab(g, name, tex, a, b, t, z, hi) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = r3(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI), rot = ['z', ang, [a[0], a[1], 8]];
+  if (!hi) { g.x(name, tex, [a[0], a[0] + L], [a[1] - t, a[1]], z, rot); return; }
+  // hi: a polished highlight on the top face, brightest along the upper (front) edge, like the worn radius of a blued receiver
+  const zz = typeof z === 'number' ? [-z, z] : z, x0 = a[0], x1 = a[0] + L;
+  g.dx(name, tex, [x0, x1], [a[1] - t, a[1]], z, [['r', 'up', [x0 + L * 0.45, x1], zz, hi[0]], ['r', 'up', [x0 + L * 0.8, x1], zz, hi[1]], ['r', 'up', [x0, x0 + L * 0.12], zz, C.seam]], { rot, nograime: true });
+}
+const RADIUS_HI = [[58, 65, 82, 255], [82, 90, 110, 255]];   // v051-art-pack2: blued edge sheen of the sloped receiver backs
 /** aperture (peep) in a plate [y0, y1] x [-hz, hz]: a square hole centred at yc with half size hr (four frame pieces) */
 function peepSight(g, name, tex, x, y0, y1, hz, yc, hr) {
   g.x(name, tex, x, [y0, yc - hr], hz);
@@ -299,11 +309,16 @@ if (want('marlin39a')) (() => {
   // receiver: solid top, ejection port cut into the right wall (the bolt shows through it and slides back out of the receiver)
   // v051-art-pack: exact bounds (the 0.25 grid had snapped the top to +0.5, only 0.16 under the sight line, so at ADS the receiver's rear face
   // stood right under the notch); screw heads and pins in a dark steel tone with a slot instead of light-grey squares
-  g.dx('receiver', 'blued', [10.45, 14.2], Y(-1.25, 0.4), [-0.5, 0.25], [['r', 'south', [11.5, 13.5], Y(-0.5, 0.25), PORT], ['r', 'north', [10.6, 10.9], Y(-0.35, -0.05), SCREW],
-    ['r', 'up', [10.45, 14.2], [-0.06, 0.06], C.seam], ['r', 'north', [10.45, 14.2], Y(-1.25, -1.15), C.seam],
+  // v051-art-pack2: the receiver back slopes down to the tang (receiver_back + receiver_hump, ~39 deg, like the rounded rear of the real
+  // receiver): with the cheek-weld ADS eye 5 u behind it, the old square rear face (1 u wide, 0.85 u tall) was a dark block under the notch;
+  // the slope faces up toward the light and the eye
+  g.dx('receiver_back', 'blued', [10.45, 11.0], Y(-1.25, -0.08), 0.5, [['r', 'north', [10.6, 10.9], Y(-0.45, -0.15), SCREW], ['r', 'north', [10.45, 11.0], Y(-1.25, -1.15), C.seam]], { nograime: true });
+  slab(g, 'receiver_hump', 'blued', [10.45, y(-0.08)], [11.05, y(0.4)], 0.55, 0.5, RADIUS_HI);
+  g.dx('receiver', 'blued', [11.0, 14.2], Y(-1.25, 0.4), [-0.5, 0.25], [['r', 'south', [11.5, 13.5], Y(-0.5, 0.25), PORT],
+    ['r', 'up', [11.0, 14.2], [-0.06, 0.06], C.seam], ['r', 'north', [11.0, 14.2], Y(-1.25, -1.15), C.seam],
     ['r', 'north', [11.35, 11.85], Y(-0.8, -0.3), SCREW], ['r', 'north', [11.4, 11.8], Y(-0.58, -0.52), C.dk],   // take-down screw (left side, with its slot)
     ['r', 'north', [13.0, 13.4], Y(-1.0, -0.7), SCREW], ['r', 'north', [13.05, 13.35], Y(-0.88, -0.82), C.dk]], { nograime: true });
-  g.x('receiver_r_rear', 'blued', [10.45, 11.5], Y(-1.25, 0.4), [0.25, 0.5]);
+  g.x('receiver_r_rear', 'blued', [11.0, 11.5], Y(-1.25, 0.4), [0.25, 0.5]);
   g.dx('receiver_r_front', 'blued', [13.5, 14.2], Y(-1.25, 0.4), [0.25, 0.5], [['r', 'south', [13.8, 14.05], Y(-0.85, -0.55), SCREW], ['r', 'south', [13.8, 14.05], Y(-0.73, -0.67), C.dk]], { nograime: true });
   g.x('receiver_r_low', 'blued', [11.5, 13.5], Y(-1.25, -0.5), [0.25, 0.5]);
   g.x('receiver_r_top', 'blued', [11.5, 13.5], Y(0.25, 0.4), [0.25, 0.5]);
@@ -317,7 +332,8 @@ if (want('marlin39a')) (() => {
   g.b('trigger', 'brass', [11.15, 11.4], Y(-1.95, -1.15), 0.12);   // Golden 39A: gold-plated trigger
   g.part('bolt', [12.1, B, 0], 'slides straight back 1.6 u (rear end comes out of the receiver over the tang) when the lever opens');
   // v051-art-pack: dark polished bolt (gunmetal) with a thin lit edge instead of the light-grey steel block that read as a white/black checker
-  g.dx('bolt', 'gm', [10.55, 13.85], Y(-0.48, 0.23), [-0.2, 0.45], [['r', 'south', [10.55, 13.85], Y(0.12, 0.17), BOLT_HI], ['r', 'south', [10.55, 13.85], Y(-0.15, -0.09), C.seam], ['r', 'south', [13.45, 13.75], Y(-0.05, 0.08), C.dk]], { nograime: true });
+  // v051-art-pack2: the bolt starts at 10.95, its rear end under the sloped receiver back at rest
+  g.dx('bolt', 'gm', [10.95, 13.85], Y(-0.48, 0.23), [-0.2, 0.45], [['r', 'south', [10.95, 13.85], Y(0.12, 0.17), BOLT_HI], ['r', 'south', [10.95, 13.85], Y(-0.15, -0.09), C.seam], ['r', 'south', [13.45, 13.75], Y(-0.05, 0.08), C.dk]], { nograime: true });
   g.end();
   marlinLeverSlant(g, Q, { px: 13.2, py: -1.0, front: 12.3, rear: 9.3, botF: -2.25, botR: -3.15, bar: -1.2 });
   // barrel (round, 0.62 in at the muzzle) and full-length magazine tube
@@ -360,10 +376,14 @@ if (want('marlin336')) (() => {
   g.b('grip_cap', 'black', [7.2, 9.2], Y(-3.8, -3.55), 0.5, ['z', -16, [8.2, y(-2.0), 8]]);
   g.b('upper_tang', 'blued', [9.2, 10.5], Y(-1.2, -1.1), 0.25, ['z', 22, [8.6, y(-1.2), 8]]);
   // v051-art-pack: exact top at +0.4 (the 0.25 grid had it at +0.5, 0.2 under the sight line); screw heads dark with a slot
-  g.dx('receiver', 'blued', [10.4, 15.5], Y(-1.5, 0.4), [-0.5, 0.25], [['r', 'south', [12.6, 14.8], Y(-0.5, 0.25), PORT], ['r', 'north', [10.4, 15.5], Y(-1.5, -1.4), C.seam],
+  // v051-art-pack2: the receiver back slopes down to the tang (45 deg; the square rear face was a 1.1 u tall dark block under the notch at
+  // the cheek-weld ADS); the hammer stands in it as on the real rifle
+  g.dx('receiver_back', 'blued', [10.4, 11.3], Y(-1.5, -0.55), 0.5, [['r', 'sn', [10.4, 11.3], Y(-1.5, -1.4), C.seam]], { nograime: true });
+  slab(g, 'receiver_hump', 'blued', [10.4, y(-0.55)], [11.35, y(0.4)], 0.6, 0.5, RADIUS_HI);
+  g.dx('receiver', 'blued', [11.3, 15.5], Y(-1.5, 0.4), [-0.5, 0.25], [['r', 'south', [12.6, 14.8], Y(-0.5, 0.25), PORT], ['r', 'north', [11.3, 15.5], Y(-1.5, -1.4), C.seam],
     ['r', 'north', [12.5, 12.8], Y(-0.95, -0.65), SCREW], ['r', 'north', [12.5, 12.8], Y(-0.83, -0.77), C.dk], ['r', 'north', [14.6, 14.9], Y(-0.3, 0.0), SCREW], ['r', 'north', [14.6, 14.9], Y(-0.18, -0.12), C.dk],
-    ['r', 'up', [10.4, 15.5], [-0.06, 0.06], C.seam], ['r', 'north', [10.8, 11.6], Y(-0.9, -0.3), C.seam]], { nograime: true });   // the two take-down seams of the left plate
-  g.x('receiver_r_rear', 'blued', [10.4, 12.6], Y(-1.5, 0.4), [0.25, 0.5]);
+    ['r', 'up', [11.3, 15.5], [-0.06, 0.06], C.seam], ['r', 'north', [11.4, 12.1], Y(-0.9, -0.3), C.seam]], { nograime: true });   // the two take-down seams of the left plate
+  g.x('receiver_r_rear', 'blued', [11.3, 12.6], Y(-1.5, 0.4), [0.25, 0.5]);
   g.x('receiver_r_front', 'blued', [14.8, 15.5], Y(-1.5, 0.4), [0.25, 0.5]);
   g.x('receiver_r_low', 'blued', [12.6, 14.8], Y(-1.5, -0.5), [0.25, 0.5]);
   g.x('receiver_r_top', 'blued', [12.6, 14.8], Y(0.25, 0.4), [0.25, 0.5]);
@@ -382,7 +402,7 @@ if (want('marlin336')) (() => {
   g.x('hammer_spur', 'blued', [10.45, 11.1], [y(0.12), y(0.45)], 0.16);
   g.b('trigger', 'steel', [11.3, 11.55], Y(-2.2, -1.4), 0.12);
   g.part('bolt', [12.9, B, 0], 'slides straight back 2.9 u (the .30-30 is 2.07 u long), the rear comes out over the tang');
-  g.ro('bolt', 'gm', [10.6, 14.9], y(-0.12), 0.34);            // round bolt, visible in the port (v051-art-pack: dark steel, was light grey)
+  g.ro('bolt', 'gm', [11.3, 14.9], y(-0.12), 0.34);   // v051-art-pack2: rear end under the sloped back at rest            // round bolt, visible in the port (v051-art-pack: dark steel, was light grey)
   g.end();
   marlinLeverSlant(g, Q, { px: 13.35, py: -1.45, front: 12.55, rear: 9.05, botF: -2.55, botR: -3.65, bar: -1.65 });
   g.ro('barrel', 'blued', [15.5, 31.3], B, 0.31);
@@ -599,7 +619,11 @@ if (want('model70')) (() => {
   // checkered panels on both sides of the wrist (the photo's fleur-cut panels)
   for (const [s, zr] of [['r', [0.5, 0.53]], ['l', [-0.53, -0.5]]]) g.x('wrist_checker_' + s, 'check', [8.7, 10.3], [y(-1.45), y(-0.55)], zr);
   // receiver: rear bridge, open top (loading/ejection port, the bolt and the top round show), front ring; walls on both sides
-  g.d('receiver_rear', 'blued', [10.5, 12.5], Y(-0.75, 0.5), 0.5, [['r', 'south', [10.5, 11.2], Y(-0.3, 0.3), PORT], ['r', 'up', [10.6, 12.4], [-0.3, 0.3], [255, 255, 255, 20]]], { nograime: true });
+  // v051-art-pack2: the rear bridge's back slopes down (receiver_rear_low + receiver_rear_hump, ~39 deg, the real bridge is rounded): at the
+  // cheek-weld ADS its square rear face and the square shroud in front of it read as one dark block under the notch
+  g.dx('receiver_rear_low', 'blued', [10.5, 10.95], Y(-0.75, 0.1), 0.5, [['r', 'south', [10.5, 10.95], Y(-0.3, 0.1), PORT]], { nograime: true });
+  slab(g, 'receiver_rear_hump', 'blued', [10.5, y(0.1)], [11.0, y(0.5)], 0.5, 0.5, RADIUS_HI);
+  g.dx('receiver_rear', 'blued', [10.95, 12.5], Y(-0.75, 0.5), 0.5, [['r', 'south', [10.95, 11.2], Y(-0.3, 0.3), PORT], ['r', 'up', [11.0, 12.4], [-0.3, 0.3], [255, 255, 255, 20]]], { nograime: true });
   g.b('receiver_l', 'blued', [12.5, 15.75], Y(-0.75, 0.25), [-0.5, -0.25]);
   g.b('receiver_r', 'blued', [12.5, 15.75], Y(-0.75, -0.25), [0.25, 0.5]);
   g.d('receiver_ring', 'blued', [15.75, 17.5], Y(-0.75, 0.5), 0.5, [['r', 'sn', [16.6, 16.8], Y(-0.6, 0.4), C.seam]], { nograime: true });
@@ -620,7 +644,8 @@ if (want('model70')) (() => {
   // v051-art-pack: the bolt body, shroud, cocking piece and safety blued: at ADS they sit just under the
   // sight line, where the light-grey steel read as two grey squares; the knob was a light cube at the hip
   g.ro('bolt_body', 'blued', [10.0, 15.73], B, 0.27);
-  g.x('bolt_shroud', 'blued', [9.3, 10.05], [B - 0.3, B + 0.3], 0.3);
+  g.x('bolt_shroud', 'blued', [9.3, 10.05], [B - 0.3, B + 0.3], 0.19);   // v051-art-pack2: rounded (two crossed boxes), was a square block from behind
+  g.x('bolt_shroud_b', 'blued', [9.32, 10.03], [B - 0.19, B + 0.19], 0.3);
   g.x('bolt_body_cocking', 'blued', [9.05, 9.35], [B - 0.12, B + 0.12], 0.12);     // cocking piece sticking out of the shroud
   g.x('bolt_safety', 'blued', [9.4, 9.8], [B + 0.3, B + 0.46], [-0.05, 0.25]);
   const HR = ['x', 32, [11.0, B, 8]];   // static droop of the handle about the bore axis (rotationX > 0 turns +Z down)

@@ -280,6 +280,7 @@
   "m4a1": {
    "parts": { "mag": ["mag1", "mag2"], "action": ["charge_handle", "charge_latch"] },
    "sight": [13.5, 9.35, 8],
+   "adsDist": 0.24,
    "foldWithOptic": ["sight_rear_L", "sight_rear_R", "sight_rear_low", "sight_rear_top", "sight_rear_cap_L", "sight_rear_cap_R"],
    "anchors": {
     "gripR": { "hand": "R", "pos": [8.295, 5.189, 9.1], "x": [0.924, -0.383, 0], "y": [0, 0, 1], "p": [10.339, 3.721, 8], "pose": "trigger" },
@@ -314,6 +315,7 @@
   "ak47": {
    "parts": { "mag": ["mag1", "mag2", "mag3", "mag4"], "action": ["charging_handle"] },
    "sight": [12, 7.46, 8],
+   "adsDist": 0.24,
    "anchors": {
     "gripR": { "hand": "R", "pos": [6.423, 3.951, 9.05], "x": [0.981, -0.195, 0], "y": [0, 0, 1], "p": [8.821, 3.704, 8], "pose": "trigger" },
     "trigger": { "p": [10.975, 4.014, 8] },
@@ -694,7 +696,7 @@
    "hip": { "pos": [0.1064, -0.0368, 0.4068], "rot": [-4, 16, -4] }
   },
   "model70": {
-   "parts": { "action": ["bolt_body*", "bolt_shroud", "bolt_safety"], "boltHandle": ["bolt_stem", "bolt_knob"], "shell": ["round_load*"] },
+   "parts": { "action": ["bolt_body*", "bolt_shroud*", "bolt_safety"], "boltHandle": ["bolt_stem", "bolt_knob"], "shell": ["round_load*"] },
    "parents": { "boltHandle": "action" },
    "pivots": { "boltHandle": [11, 4.75, 8] },
    "clips": {
@@ -711,12 +713,12 @@
    "anchors": {
     "gripR": {
      "hand": "R",
-     "pos": [6.645, 4.054, 9.01],
+     "pos": [6.645, 4.054, 8.98],
      "x": [0.899, -0.438, 0],
      "y": [0, 0, 1],
      "p": [8.774, 3.002, 8],
      "pose": "huntTrigger",
-     "ads": { "pos": [6.097, 2.931, 9.01], "x": [0.899, -0.438, 0], "y": [0, 0, 1] }
+     "ads": { "pos": [6.097, 2.931, 8.98], "x": [0.899, -0.438, 0], "y": [0, 0, 1] }
     },
     "trigger": { "p": [11.125, 2.926, 8] },
     "selector": { "p": [9.6, 5.13, 8.1] },
@@ -797,7 +799,15 @@
    "sight": [13.5, 6.95, 8],
    "clips": { "reloadEmpty": "bar-mag-empty", "reloadTactical": "bar-mag-tactical", "unjam": "bar-unjam" },
    "anchors": {
-    "gripR": { "hand": "R", "pos": [7.429, 4.933, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1], "p": [9.93, 4.788, 8], "pose": "trigger" },
+    "gripR": {
+     "hand": "R",
+     "pos": [7.429, 4.933, 8.95],
+     "x": [0.821, -0.571, 0],
+     "y": [0, 0, 1],
+     "p": [9.93, 4.788, 8],
+     "pose": "trigger",
+     "ads": { "pos": [6.859, 4.112, 8.95], "x": [0.821, -0.571, 0], "y": [0, 0, 1] }
+    },
     "trigger": { "p": [12.125, 3.922, 8] },
     "selector": { "p": [11.35, 5.325, 7.45] },
     "gripL": {
