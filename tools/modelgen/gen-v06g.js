@@ -216,6 +216,11 @@ function anchorBox(g, name, x, y, z, rot) {
   g.x(name, 'wood', x, y, z, rot);
   const e = g.el[g.el.length - 1]; for (const f of Object.values(e.faces)) f.enabled = false;
 }
+/** v051-art-pack: a round knob whose axis is the gun's Z (a side knob): two crossed boxes in the x-y plane (rounded octagon), z range z. */
+function discZ(g, name, tex, cx, cy, r, z) {
+  g.x(name, tex, [cx - r, cx + r], [cy - r * 0.62, cy + r * 0.62], z);
+  g.x(name + '_b', tex, [cx - r * 0.62, cx + r * 0.62], [cy - r, cy + r], z);
+}
 /** aperture (peep) in a plate [y0, y1] x [-hz, hz]: a square hole centred at yc with half size hr (four frame pieces) */
 function peepSight(g, name, tex, x, y0, y1, hz, yc, hr) {
   g.x(name, tex, x, [y0, yc - hr], hz);
@@ -664,8 +669,10 @@ if (want('thompson')) (() => {
   g.x('mag_base', 'steel', [14.15, 15.45], [y(-5.45), y(-5.3)], 0.42);
   g.end();
   g.part('charging_handle', [14.1, y(0.4), 0], 'slides straight BACK 3.6 u along the top slot (cocks the open bolt)');
-  g.x('charging_handle', 'blued', [13.8, 14.4], [y(0.1), y(0.3)], 0.12);
-  g.x('charging_handle_knob', 'steel', [13.75, 14.45], [y(0.28), y(0.72)], 0.22);
+  // v051-art-pack: the stem stands in the top slot (the 0.25 grid put the receiver top at +0.0, so the stem floated 0.1 u over it) and the
+  // knob is blued, not a light-grey cube
+  g.x('charging_handle', 'blued', [13.8, 14.4], [y(-0.1), y(0.3)], 0.12);
+  g.x('charging_handle_knob', 'gm', [13.75, 14.45], [y(0.28), y(0.72)], 0.22);
   g.end();
   // rear sight: long low base on the receiver rear, upright peep leaf (Lyman-pattern aperture)
   g.b('rear_sight_base', 'blued', [6.9, 8.7], Y(0.1, 0.45), 0.5);
@@ -719,8 +726,10 @@ if (want('garand')) (() => {
   peepSight(g, 'rear_sight_aperture', 'parkd', [11.45, 11.6], y(0.75), y(1.3), 0.25, y(1.05), 0.17);   // v06g-poses: real hole, centred on the front post top
   // v06p-hands-b: hole radius 0.1 -> 0.17 (0.34 u = 10.6 mm across; the real one is 1.5 mm, but it is seen blurred and much larger at
   // 3 in from the eye). With 0.2 u the ADS picture was a dark block with a pinhole; now it reads like the M4A1 aperture (ring, post inside).
-  g.ro('rear_sight_knob_r', 'knurl', [11.2, 11.9], y(0.85), 0.25, 0.65);
-  g.ro('rear_sight_knob_l', 'knurl', [11.2, 11.9], y(0.85), 0.25, -0.65);
+  // v051-art-pack: windage (right) and elevation (left) knobs turn about the gun's Z axis: round discs on the sides of the sight base. They
+  // were octagons along the BORE (x 11.2..11.9), so at ADS their cross-sections stood either side of the aperture as two big "+" crosses.
+  discZ(g, 'rear_sight_knob_r', 'knurl', 11.55, y(0.85), 0.22, [0.45, 0.66]);
+  discZ(g, 'rear_sight_knob_l', 'knurl', 11.55, y(0.85), 0.22, [-0.66, -0.45]);
   // bolt (closed) and op rod (handle on the right), both slide back 3.3 u together
   g.part('bolt', [15.0, B, 0], 'slides straight back 3.3 u with the op rod (the en-bloc clip and the top round show behind/under it)');
   g.dx('bolt', 'steel', [13.62, 16.38], [y(-0.25), y(0.42)], 0.24, [['r', 'up', [13.7, 16.3], [-0.05, 0.05], C.seam], ['r', 'west', [-0.12, 0.12], [y(-0.1), y(0.2)], C.dk]], { nograime: true });
@@ -775,7 +784,7 @@ if (want('bar')) (() => {
   g.x('guard_rear', 'parkd', [10.8, 11.05], [y(-2.4), y(-1.75)], 0.2);
   g.x('trigger', 'steel', [12.0, 12.25], [y(-2.15), y(-1.55)], 0.12);
   g.x('selector_L', 'steel', [11.0, 11.7], [y(-0.85), y(-0.5)], [-0.62, -0.48]);
-  g.x('mag_release', 'steel', [13.3, 13.6], [y(-1.75), y(-1.4)], 0.15);
+  g.x('mag_release', 'parkd', [12.95, 13.35], [y(-1.75), y(-1.15)], 0.15);   // v051-art-pack: joined to the trigger housing / receiver (floated 0.15 u, light grey)
   g.part('mag', [15.4, y(-2.5), 0], 'slides straight DOWN out of the receiver');   // v06p: mag 0.7 u further forward, 2.95 u long, reaches -5.0 (overlay)
   g.d('mag', 'parkd', [13.95, 16.9], Y(-5.0, -1.0), 0.45, [['grid', 'sn', [14.2, 16.65], Y(-4.6, -1.5), 0.75, 1.0, 0.25, 0.75, C.seam], ['r', 'sn', [13.95, 16.9], Y(-1.5, -1.25), C.lt]], { nograime: true });
   g.b('mag_base', 'parkd', [13.7, 17.15], Y(-5.25, -5.0), 0.5);
@@ -799,7 +808,7 @@ if (want('bar')) (() => {
   g.ro('muzzle_ring', 'parkd', [37.7, 38.2], B, 0.43);   // v06p: plain crowned muzzle (M1918 has no flash hider)
   g.b('receiver_top_cover', 'parkd', [11.6, 19.4], Y(0.6, 0.75), 0.32);   // v06p: raised receiver top cover
   g.d('gas_block', 'parkd', [31.4, 32.4], Y(-1.15, 0.45), 0.45, [['r', 'sn', [31.6, 32.2], Y(-0.95, -0.65), C.lt]], { nograime: true });
-  g.x('swivel_front', 'steel', [24.8, 25.2], [y(-2.4), y(-2.1)], 0.1);
+  g.x('swivel_front', 'parkd', [24.8, 25.2], [y(-2.4), y(-1.95)], 0.1);   // v051-art-pack: reaches into the forearm (floated 0.1 u), dark
   g.x('front_sight_ear_r', 'parkd', [34.4, 35.0], [y(0.35), y(1.0)], [0.2, 0.34]);
   g.x('front_sight_ear_l', 'parkd', [34.4, 35.0], [y(0.35), y(1.0)], [-0.34, -0.2]);
   g.x('front_sight', 'parkd', [34.6, 34.8], [y(0.35), y(0.95)], 0.07);

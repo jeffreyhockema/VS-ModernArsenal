@@ -11,6 +11,7 @@
   "blued": "modernarsenal:item/gun/mat/blued-steel",
   "woodg": "modernarsenal:item/gun/mat/wood-walnut",
   "steel": "modernarsenal:item/gun/mat/steel-worn",
+  "gm": "modernarsenal:item/gun/mat/gunmetal",
   "black": "modernarsenal:item/gun/mat/black-paint",
   "detail": "modernarsenal:item/gun/thompson/detail"
  },
@@ -1438,7 +1439,7 @@
    "name": "charging_handle",
    "from": [
     13.8,
-    6.1,
+    5.9,
     7.88
    ],
    "to": [
@@ -1524,54 +1525,54 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      75,
+      100,
       18,
-      75.7,
+      100.7,
       18.5
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      75,
+      100,
       18,
-      75.5,
+      100.5,
       18.5
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      75,
+      100,
       18,
-      75.7,
+      100.7,
       18.5
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      75,
+      100,
       18,
-      75.5,
+      100.5,
       18.5
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      75,
+      100,
       18,
-      75.7,
+      100.7,
       18.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      75,
+      100,
       18,
-      75.7,
+      100.7,
       18.5
      ]
     }
@@ -1805,55 +1806,55 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     }
    }
@@ -1874,55 +1875,55 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     }
    }
@@ -1943,55 +1944,55 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     }
    }
@@ -2012,55 +2013,55 @@
     "north": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "east": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "south": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "west": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "up": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     },
     "down": {
      "texture": "#detail",
      "uv": [
-      100,
-      18,
-      100.5,
-      18.5
+      1,
+      43,
+      1.5,
+      43.5
      ]
     }
    }
