@@ -126,8 +126,8 @@
 	],
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 1.589,
+			"y": -3.421,
 			"z": 0
 		},
 		"rotation": {
@@ -176,7 +176,7 @@
 			"y": 0.369,
 			"z": 0.499
 		},
-		"scale": 3.462
+		"scale": 5.769
 	},
 	"texturesByType": {
 		"casedie-9mm": {

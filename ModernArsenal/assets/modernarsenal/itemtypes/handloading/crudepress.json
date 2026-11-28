@@ -67,8 +67,8 @@
 	"materialDensity": 3000,
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 2.5,
+			"y": -1.123,
 			"z": 0
 		},
 		"rotation": {

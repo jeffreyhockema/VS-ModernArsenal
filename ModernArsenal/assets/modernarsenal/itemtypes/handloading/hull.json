@@ -162,8 +162,8 @@
 	"guiTransformByType": {
 		"hull-12ga": {
 			"translation": {
-				"x": 0,
-				"y": 0,
+				"x": 5.086,
+				"y": -2.569,
 				"z": 0
 			},
 			"rotation": {
@@ -176,12 +176,12 @@
 				"y": 0.444,
 				"z": 0.475
 			},
-			"scale": 7.698
+			"scale": 6.316
 		},
 		"hull-12ga-worn": {
 			"translation": {
-				"x": 0,
-				"y": 0,
+				"x": 5.086,
+				"y": -2.569,
 				"z": 0
 			},
 			"rotation": {
@@ -194,12 +194,12 @@
 				"y": 0.444,
 				"z": 0.475
 			},
-			"scale": 7.698
+			"scale": 6.316
 		},
 		"hull-12ga-tired": {
 			"translation": {
-				"x": 0,
-				"y": 0,
+				"x": 5.086,
+				"y": -2.569,
 				"z": 0
 			},
 			"rotation": {
@@ -212,7 +212,7 @@
 				"y": 0.444,
 				"z": 0.475
 			},
-			"scale": 7.698
+			"scale": 6.316
 		}
 	},
 	"tpHandTransformByType": {
@@ -288,7 +288,7 @@
 				"y": 0.373,
 				"z": 0.475
 			},
-			"scale": 7.018
+			"scale": 10.526
 		},
 		"hull-12ga-worn": {
 			"translation": {
@@ -306,7 +306,7 @@
 				"y": 0.373,
 				"z": 0.475
 			},
-			"scale": 7.018
+			"scale": 10.526
 		},
 		"hull-12ga-tired": {
 			"translation": {
@@ -324,7 +324,7 @@
 				"y": 0.373,
 				"z": 0.475
 			},
-			"scale": 7.018
+			"scale": 10.526
 		}
 	},
 	"texturesByType": {

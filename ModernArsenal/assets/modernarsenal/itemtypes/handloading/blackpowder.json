@@ -66,8 +66,8 @@
 	"materialDensity": 1000,
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 1.612,
+			"y": -3.316,
 			"z": 0
 		},
 		"rotation": {
@@ -116,7 +116,7 @@
 			"y": 0.375,
 			"z": 0.504
 		},
-		"scale": 3.978
+		"scale": 6.63
 	},
 	"textures": {
 		"wood-walnut": {

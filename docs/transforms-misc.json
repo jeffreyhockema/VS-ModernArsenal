@@ -65,7 +65,7 @@
     "y": -0.006,
     "z": 0.014
    },
-   "scale": 3.2
+   "scale": 8.727
   }
  },
  "item/attachment/acog": {
@@ -133,7 +133,7 @@
     "y": -0.001,
     "z": 0.01
    },
-   "scale": 3
+   "scale": 4.878
   }
  },
  "item/attachment/scope": {
@@ -269,7 +269,7 @@
     "y": 0,
     "z": 0.041
    },
-   "scale": 2.6
+   "scale": 4.781
   }
  },
  "item/attachment/extmag": {
@@ -337,7 +337,7 @@
     "y": -0.247,
     "z": 0.052
    },
-   "scale": 2.8
+   "scale": 3.038
   }
  },
  "item/attachment/foregrip": {
@@ -405,7 +405,7 @@
     "y": -0.117,
     "z": 0.063
    },
-   "scale": 3.2
+   "scale": 6.349
   }
  },
  "item/attachment/laser": {
@@ -473,7 +473,7 @@
     "y": -0.097,
     "z": 0.012
    },
-   "scale": 3.2
+   "scale": 8.421
   }
  },
  "item/attachment/bayonet-6kh2": {
@@ -641,7 +641,7 @@
     "y": 0.389,
     "z": 0.498
    },
-   "scale": 10.272
+   "scale": 9.245
   },
   "tpHandTransform": {
    "translation": {
@@ -677,7 +677,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 13.378
   }
  },
  "item/ammo/45acp": {
@@ -709,7 +709,7 @@
     "y": 0.393,
     "z": 0.498
    },
-   "scale": 10.054
+   "scale": 9.307
   },
   "tpHandTransform": {
    "translation": {
@@ -745,7 +745,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 14.101
   }
  },
  "item/ammo/50ae": {
@@ -777,7 +777,7 @@
     "y": 0.403,
     "z": 0.498
    },
-   "scale": 10.134
+   "scale": 9.38
   },
   "tpHandTransform": {
    "translation": {
@@ -813,7 +813,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 12.698
   }
  },
  "item/ammo/556": {
@@ -845,7 +845,7 @@
     "y": 0.423,
     "z": 0.498
    },
-   "scale": 8.539
+   "scale": 8.112
   },
   "tpHandTransform": {
    "translation": {
@@ -881,7 +881,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 10.724
   }
  },
  "item/ammo/762x39": {
@@ -913,7 +913,7 @@
     "y": 0.415,
     "z": 0.498
    },
-   "scale": 9.367
+   "scale": 8.899
   },
   "tpHandTransform": {
    "translation": {
@@ -949,7 +949,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 12.17
   }
  },
  "item/ammo/762x51": {
@@ -981,7 +981,7 @@
     "y": 0.433,
     "z": 0.498
    },
-   "scale": 7.621
+   "scale": 7.435
   },
   "tpHandTransform": {
    "translation": {
@@ -1017,7 +1017,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 9.382
   }
  },
  "item/ammo/12ga": {
@@ -1049,7 +1049,7 @@
     "y": 0.433,
     "z": 0.498
    },
-   "scale": 6.252
+   "scale": 5.94
   },
   "tpHandTransform": {
    "translation": {
@@ -1085,7 +1085,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 7.767
   }
  },
  "item/ammo/50bmg": {
@@ -1178,14 +1178,14 @@
    "rotation": {
     "x": 170,
     "y": -22,
-    "z": 0
+    "z": 32
    },
    "origin": {
     "x": 0.488,
     "y": 0.5,
     "z": 0.5
    },
-   "scale": 0.974
+   "scale": 1.174
   },
   "tpHandTransform": {
    "translation": {
@@ -1289,7 +1289,7 @@
     "y": 0.375,
     "z": 0.5
    },
-   "scale": 5
+   "scale": 6.366
   }
  },
  "item/grenade/flash": {
@@ -1425,7 +1425,7 @@
     "y": 0.492,
     "z": 0.538
    },
-   "scale": 3
+   "scale": 3.625
   }
  },
  "item/gunpart/barrellong": {
@@ -1765,7 +1765,7 @@
     "y": 0.319,
     "z": 0.516
    },
-   "scale": 3
+   "scale": 3.117
   }
  },
  "item/gunpart/stock": {
@@ -1901,7 +1901,7 @@
     "y": 0.414,
     "z": 0.561
    },
-   "scale": 3.4
+   "scale": 4.012
   }
  },
  "item/gunpart/launchtube": {
@@ -2037,7 +2037,7 @@
     "y": 0.413,
     "z": 0.5
    },
-   "scale": 3.6
+   "scale": 5.647
   }
  },
  "item/gunkit": {
@@ -2123,8 +2123,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 7.664,
+    "y": -3.736,
     "z": 0
    },
    "rotation": {
@@ -2137,7 +2137,7 @@
     "y": 0.394,
     "z": 0.498
    },
-   "scale": 19.483
+   "scale": 11.99
   },
   "tpHandTransform": {
    "translation": {
@@ -2173,7 +2173,7 @@
     "y": 0.373,
     "z": 0.498
    },
-   "scale": 10.667
+   "scale": 20
   }
  },
  "item/casing/45acp": {
@@ -2191,8 +2191,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 8.154,
+    "y": -3.979,
     "z": 0
    },
    "rotation": {
@@ -2205,7 +2205,7 @@
     "y": 0.398,
     "z": 0.497
    },
-   "scale": 15.937
+   "scale": 11.442
   },
   "tpHandTransform": {
    "translation": {
@@ -2241,7 +2241,7 @@
     "y": 0.373,
     "z": 0.497
    },
-   "scale": 8.672
+   "scale": 16.26
   }
  },
  "item/casing/50ae": {
@@ -2259,8 +2259,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 7.247,
+    "y": -3.723,
     "z": 0
    },
    "rotation": {
@@ -2273,7 +2273,7 @@
     "y": 0.407,
     "z": 0.496
    },
-   "scale": 12.706
+   "scale": 9.122
   },
   "tpHandTransform": {
    "translation": {
@@ -2309,7 +2309,7 @@
     "y": 0.373,
     "z": 0.496
    },
-   "scale": 8.276
+   "scale": 13.793
   }
  },
  "item/casing/556": {
@@ -2327,8 +2327,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 0.893,
+    "y": -4.688,
     "z": 0
    },
    "rotation": {
@@ -2341,7 +2341,7 @@
     "y": 0.42,
     "z": 0.513
    },
-   "scale": 11.538
+   "scale": 9.467
   },
   "tpHandTransform": {
    "translation": {
@@ -2377,7 +2377,7 @@
     "y": 0.373,
     "z": 0.513
    },
-   "scale": 7.346
+   "scale": 11.019
   }
  },
  "item/casing/762x39": {
@@ -2395,8 +2395,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 1.804,
+    "y": -4.349,
     "z": 0
    },
    "rotation": {
@@ -2409,7 +2409,7 @@
     "y": 0.413,
     "z": 0.505
    },
-   "scale": 12.488
+   "scale": 10.247
   },
   "tpHandTransform": {
    "translation": {
@@ -2445,7 +2445,7 @@
     "y": 0.373,
     "z": 0.505
    },
-   "scale": 7.394
+   "scale": 11.091
   }
  },
  "item/casing/762x51": {
@@ -2463,8 +2463,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 0.488,
+    "y": -4.987,
     "z": 0
    },
    "rotation": {
@@ -2477,7 +2477,7 @@
     "y": 0.426,
     "z": 0.513
    },
-   "scale": 9.979
+   "scale": 9.211
   },
   "tpHandTransform": {
    "translation": {
@@ -2513,7 +2513,7 @@
     "y": 0.373,
     "z": 0.513
    },
-   "scale": 6.84
+   "scale": 9.328
   }
  },
  "item/casing/50bmg": {
@@ -2531,8 +2531,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": -0.514,
+    "y": -5.312,
     "z": 0
    },
    "rotation": {
@@ -2545,7 +2545,7 @@
     "y": 0.474,
     "z": 0.529
    },
-   "scale": 5.271
+   "scale": 5.407
   },
   "tpHandTransform": {
    "translation": {
@@ -2599,8 +2599,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 5.086,
+    "y": -2.569,
     "z": 0
    },
    "rotation": {
@@ -2613,7 +2613,7 @@
     "y": 0.444,
     "z": 0.475
    },
-   "scale": 7.698
+   "scale": 6.316
   },
   "tpHandTransform": {
    "translation": {
@@ -2649,7 +2649,7 @@
     "y": 0.373,
     "z": 0.475
    },
-   "scale": 7.018
+   "scale": 10.526
   }
  },
  "item/ammo/22lr": {
@@ -2681,7 +2681,7 @@
     "y": 0.389,
     "z": 0.498
    },
-   "scale": 11.97
+   "scale": 10.328
   },
   "tpHandTransform": {
    "translation": {
@@ -2717,7 +2717,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 14.599
   }
  },
  "item/ammo/3030": {
@@ -2749,7 +2749,7 @@
     "y": 0.429,
     "z": 0.498
    },
-   "scale": 7.827
+   "scale": 7.636
   },
   "tpHandTransform": {
    "translation": {
@@ -2785,7 +2785,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 9.877
   }
  },
  "item/ammo/3006": {
@@ -2817,7 +2817,7 @@
     "y": 0.449,
     "z": 0.498
    },
-   "scale": 6.611
+   "scale": 6.45
   },
   "tpHandTransform": {
    "translation": {
@@ -2853,7 +2853,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 7.833
   }
  },
  "item/ammo/357": {
@@ -2885,7 +2885,7 @@
     "y": 0.404,
     "z": 0.498
    },
-   "scale": 10.442
+   "scale": 9.398
   },
   "tpHandTransform": {
    "translation": {
@@ -2921,7 +2921,7 @@
     "y": 0.353,
     "z": 0.498
    },
-   "scale": 6
+   "scale": 13.605
   }
  },
  "item/casing/3030": {
@@ -2939,8 +2939,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 0.677,
+    "y": -4.951,
     "z": 0
    },
    "rotation": {
@@ -2953,7 +2953,7 @@
     "y": 0.426,
     "z": 0.511
    },
-   "scale": 9.864
+   "scale": 9.105
   },
   "tpHandTransform": {
    "translation": {
@@ -2989,7 +2989,7 @@
     "y": 0.373,
     "z": 0.511
    },
-   "scale": 6.042
+   "scale": 9.063
   }
  },
  "item/casing/3006": {
@@ -3007,8 +3007,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": -0.058,
+    "y": -4.985,
     "z": 0
    },
    "rotation": {
@@ -3021,7 +3021,7 @@
     "y": 0.438,
     "z": 0.521
    },
-   "scale": 8.361
+   "scale": 7.718
   },
   "tpHandTransform": {
    "translation": {
@@ -3057,7 +3057,7 @@
     "y": 0.373,
     "z": 0.521
    },
-   "scale": 5.993
+   "scale": 8.172
   }
  },
  "item/casing/357": {
@@ -3075,8 +3075,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 5.761,
+    "y": -3.473,
     "z": 0
    },
    "rotation": {
@@ -3089,7 +3089,7 @@
     "y": 0.408,
     "z": 0.496
    },
-   "scale": 15.948
+   "scale": 9.814
   },
   "tpHandTransform": {
    "translation": {
@@ -3125,7 +3125,7 @@
     "y": 0.373,
     "z": 0.496
    },
-   "scale": 10.306
+   "scale": 19.324
   }
  },
  "item/casing/38spl": {
@@ -3143,8 +3143,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 5.778,
+    "y": -3.49,
     "z": 0
    },
    "rotation": {
@@ -3157,7 +3157,7 @@
     "y": 0.404,
     "z": 0.498
    },
-   "scale": 16.771
+   "scale": 10.321
   },
   "tpHandTransform": {
    "translation": {
@@ -3193,7 +3193,7 @@
     "y": 0.373,
     "z": 0.498
    },
-   "scale": 10.884
+   "scale": 20.408
   }
  },
  "item/handloading/primer": {
@@ -3261,7 +3261,7 @@
     "y": 0.375,
     "z": 0.513
    },
-   "scale": 6.417
+   "scale": 12.834
   }
  },
  "item/handloading/primingcompound": {
@@ -3329,7 +3329,7 @@
     "y": 0.375,
     "z": 0.508
    },
-   "scale": 4.762
+   "scale": 9.524
   }
  },
  "item/handloading/reloadingpress": {
@@ -3347,8 +3347,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 4.315,
+    "y": -3.521,
     "z": 0
    },
    "rotation": {
@@ -3483,8 +3483,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 7.193,
+    "y": -3.174,
     "z": 0
    },
    "rotation": {
@@ -3497,7 +3497,7 @@
     "y": 0.39,
     "z": 0.498
    },
-   "scale": 26.797
+   "scale": 12.368
   },
   "tpHandTransform": {
    "translation": {
@@ -3533,7 +3533,7 @@
     "y": 0.373,
     "z": 0.498
    },
-   "scale": 13.333
+   "scale": 28.571
   }
  },
  "item/handloading/casedie": {
@@ -3551,8 +3551,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 1.589,
+    "y": -3.421,
     "z": 0
    },
    "rotation": {
@@ -3601,7 +3601,7 @@
     "y": 0.369,
     "z": 0.499
    },
-   "scale": 3.462
+   "scale": 5.769
   }
  },
  "item/handloading/crudepress": {
@@ -3619,8 +3619,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 2.5,
+    "y": -1.123,
     "z": 0
    },
    "rotation": {
@@ -3687,8 +3687,8 @@
   },
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 1.612,
+    "y": -3.316,
     "z": 0
    },
    "rotation": {
@@ -3737,7 +3737,7 @@
     "y": 0.375,
     "z": 0.504
    },
-   "scale": 3.978
+   "scale": 6.63
   }
  }
 }

@@ -133,8 +133,8 @@
 	],
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 4.674,
+			"y": 2.473,
 			"z": 0
 		},
 		"rotation": {
@@ -147,7 +147,7 @@
 			"y": 0.258,
 			"z": 0.494
 		},
-		"scale": 1.555
+		"scale": 1.441
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -183,7 +183,7 @@
 			"y": 0.258,
 			"z": 0.575
 		},
-		"scale": 2.6
+		"scale": 3.148
 	},
 	"textures": {
 		"rubber": {

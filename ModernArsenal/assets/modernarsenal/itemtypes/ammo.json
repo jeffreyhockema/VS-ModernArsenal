@@ -3359,7 +3359,7 @@
 				"y": 0.404,
 				"z": 0.498
 			},
-			"scale": 10.442
+			"scale": 9.398
 		},
 		"ammo-556": {
 			"translation": {
@@ -3377,7 +3377,7 @@
 				"y": 0.423,
 				"z": 0.498
 			},
-			"scale": 8.539
+			"scale": 8.112
 		},
 		"ammo-3006": {
 			"translation": {
@@ -3395,7 +3395,7 @@
 				"y": 0.449,
 				"z": 0.498
 			},
-			"scale": 6.611
+			"scale": 6.45
 		},
 		"ammo-3030": {
 			"translation": {
@@ -3413,7 +3413,7 @@
 				"y": 0.429,
 				"z": 0.498
 			},
-			"scale": 7.827
+			"scale": 7.636
 		},
 		"ammo-357-hp": {
 			"translation": {
@@ -3431,7 +3431,7 @@
 				"y": 0.404,
 				"z": 0.498
 			},
-			"scale": 10.442
+			"scale": 9.398
 		},
 		"ammo-357-38spl": {
 			"translation": {
@@ -3449,7 +3449,7 @@
 				"y": 0.404,
 				"z": 0.498
 			},
-			"scale": 10.442
+			"scale": 9.398
 		},
 		"ammo-357-bp": {
 			"translation": {
@@ -3467,7 +3467,7 @@
 				"y": 0.404,
 				"z": 0.498
 			},
-			"scale": 10.442
+			"scale": 9.398
 		},
 		"ammo-556-ap": {
 			"translation": {
@@ -3485,7 +3485,7 @@
 				"y": 0.423,
 				"z": 0.498
 			},
-			"scale": 8.539
+			"scale": 8.112
 		},
 		"ammo-556-hp": {
 			"translation": {
@@ -3503,7 +3503,7 @@
 				"y": 0.423,
 				"z": 0.498
 			},
-			"scale": 8.539
+			"scale": 8.112
 		},
 		"ammo-556-inc": {
 			"translation": {
@@ -3521,7 +3521,7 @@
 				"y": 0.423,
 				"z": 0.498
 			},
-			"scale": 8.539
+			"scale": 8.112
 		},
 		"ammo-556-m193": {
 			"translation": {
@@ -3539,7 +3539,7 @@
 				"y": 0.423,
 				"z": 0.498
 			},
-			"scale": 8.539
+			"scale": 8.112
 		},
 		"ammo-556-match": {
 			"translation": {
@@ -3557,7 +3557,7 @@
 				"y": 0.423,
 				"z": 0.498
 			},
-			"scale": 8.539
+			"scale": 8.112
 		},
 		"ammo-556-bp": {
 			"translation": {
@@ -3575,7 +3575,7 @@
 				"y": 0.423,
 				"z": 0.498
 			},
-			"scale": 8.539
+			"scale": 8.112
 		},
 		"ammo-3006-ap": {
 			"translation": {
@@ -3593,7 +3593,7 @@
 				"y": 0.449,
 				"z": 0.498
 			},
-			"scale": 6.611
+			"scale": 6.45
 		},
 		"ammo-3006-hp": {
 			"translation": {
@@ -3611,7 +3611,7 @@
 				"y": 0.449,
 				"z": 0.498
 			},
-			"scale": 6.611
+			"scale": 6.45
 		},
 		"ammo-3006-bp": {
 			"translation": {
@@ -3629,7 +3629,7 @@
 				"y": 0.449,
 				"z": 0.498
 			},
-			"scale": 6.611
+			"scale": 6.45
 		},
 		"ammo-3030-tip": {
 			"translation": {
@@ -3647,7 +3647,7 @@
 				"y": 0.429,
 				"z": 0.498
 			},
-			"scale": 7.827
+			"scale": 7.636
 		},
 		"ammo-3030-bp": {
 			"translation": {
@@ -3665,7 +3665,7 @@
 				"y": 0.429,
 				"z": 0.498
 			},
-			"scale": 7.827
+			"scale": 7.636
 		},
 		"ammo-9mm": {
 			"translation": {
@@ -3683,7 +3683,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 10.272
+			"scale": 9.245
 		},
 		"ammo-9mm-ap": {
 			"translation": {
@@ -3701,7 +3701,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 10.272
+			"scale": 9.245
 		},
 		"ammo-9mm-hp": {
 			"translation": {
@@ -3719,7 +3719,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 10.272
+			"scale": 9.245
 		},
 		"ammo-9mm-sub": {
 			"translation": {
@@ -3737,7 +3737,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 10.272
+			"scale": 9.245
 		},
 		"ammo-9mm-bp": {
 			"translation": {
@@ -3755,7 +3755,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 10.272
+			"scale": 9.245
 		},
 		"ammo-45acp": {
 			"translation": {
@@ -3773,7 +3773,7 @@
 				"y": 0.393,
 				"z": 0.498
 			},
-			"scale": 10.054
+			"scale": 9.307
 		},
 		"ammo-45acp-hp": {
 			"translation": {
@@ -3791,7 +3791,7 @@
 				"y": 0.393,
 				"z": 0.498
 			},
-			"scale": 10.054
+			"scale": 9.307
 		},
 		"ammo-45acp-plusp": {
 			"translation": {
@@ -3809,7 +3809,7 @@
 				"y": 0.393,
 				"z": 0.498
 			},
-			"scale": 10.054
+			"scale": 9.307
 		},
 		"ammo-45acp-bp": {
 			"translation": {
@@ -3827,7 +3827,7 @@
 				"y": 0.393,
 				"z": 0.498
 			},
-			"scale": 10.054
+			"scale": 9.307
 		},
 		"ammo-50ae": {
 			"translation": {
@@ -3845,7 +3845,7 @@
 				"y": 0.403,
 				"z": 0.498
 			},
-			"scale": 10.134
+			"scale": 9.38
 		},
 		"ammo-50ae-ap": {
 			"translation": {
@@ -3863,7 +3863,7 @@
 				"y": 0.403,
 				"z": 0.498
 			},
-			"scale": 10.134
+			"scale": 9.38
 		},
 		"ammo-50ae-hp": {
 			"translation": {
@@ -3881,7 +3881,7 @@
 				"y": 0.403,
 				"z": 0.498
 			},
-			"scale": 10.134
+			"scale": 9.38
 		},
 		"ammo-50ae-bp": {
 			"translation": {
@@ -3899,7 +3899,7 @@
 				"y": 0.403,
 				"z": 0.498
 			},
-			"scale": 10.134
+			"scale": 9.38
 		},
 		"ammo-762x39": {
 			"translation": {
@@ -3917,7 +3917,7 @@
 				"y": 0.415,
 				"z": 0.498
 			},
-			"scale": 9.367
+			"scale": 8.899
 		},
 		"ammo-762x39-ap": {
 			"translation": {
@@ -3935,7 +3935,7 @@
 				"y": 0.415,
 				"z": 0.498
 			},
-			"scale": 9.367
+			"scale": 8.899
 		},
 		"ammo-762x39-hp": {
 			"translation": {
@@ -3953,7 +3953,7 @@
 				"y": 0.415,
 				"z": 0.498
 			},
-			"scale": 9.367
+			"scale": 8.899
 		},
 		"ammo-762x39-inc": {
 			"translation": {
@@ -3971,7 +3971,7 @@
 				"y": 0.415,
 				"z": 0.498
 			},
-			"scale": 9.367
+			"scale": 8.899
 		},
 		"ammo-762x39-brass": {
 			"translation": {
@@ -3989,7 +3989,7 @@
 				"y": 0.415,
 				"z": 0.498
 			},
-			"scale": 9.367
+			"scale": 8.899
 		},
 		"ammo-762x39-bp": {
 			"translation": {
@@ -4007,7 +4007,7 @@
 				"y": 0.415,
 				"z": 0.498
 			},
-			"scale": 9.367
+			"scale": 8.899
 		},
 		"ammo-762x51": {
 			"translation": {
@@ -4025,7 +4025,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 7.621
+			"scale": 7.435
 		},
 		"ammo-762x51-ap": {
 			"translation": {
@@ -4043,7 +4043,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 7.621
+			"scale": 7.435
 		},
 		"ammo-762x51-hp": {
 			"translation": {
@@ -4061,7 +4061,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 7.621
+			"scale": 7.435
 		},
 		"ammo-762x51-inc": {
 			"translation": {
@@ -4079,7 +4079,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 7.621
+			"scale": 7.435
 		},
 		"ammo-762x51-match": {
 			"translation": {
@@ -4097,7 +4097,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 7.621
+			"scale": 7.435
 		},
 		"ammo-762x51-bp": {
 			"translation": {
@@ -4115,7 +4115,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 7.621
+			"scale": 7.435
 		},
 		"ammo-12ga": {
 			"translation": {
@@ -4133,7 +4133,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 6.252
+			"scale": 5.94
 		},
 		"ammo-12ga-slug": {
 			"translation": {
@@ -4151,7 +4151,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 6.252
+			"scale": 5.94
 		},
 		"ammo-12ga-inc": {
 			"translation": {
@@ -4169,7 +4169,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 6.252
+			"scale": 5.94
 		},
 		"ammo-12ga-buck4": {
 			"translation": {
@@ -4187,7 +4187,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 6.252
+			"scale": 5.94
 		},
 		"ammo-12ga-bird": {
 			"translation": {
@@ -4205,7 +4205,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 6.252
+			"scale": 5.94
 		},
 		"ammo-12ga-bp": {
 			"translation": {
@@ -4223,7 +4223,7 @@
 				"y": 0.433,
 				"z": 0.498
 			},
-			"scale": 6.252
+			"scale": 5.94
 		},
 		"ammo-50bmg": {
 			"translation": {
@@ -4306,14 +4306,14 @@
 			"rotation": {
 				"x": 170,
 				"y": -22,
-				"z": 0
+				"z": 32
 			},
 			"origin": {
 				"x": 0.488,
 				"y": 0.5,
 				"z": 0.5
 			},
-			"scale": 0.974
+			"scale": 1.174
 		},
 		"ammo-22lr": {
 			"translation": {
@@ -4331,7 +4331,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 11.97
+			"scale": 10.328
 		},
 		"ammo-22lr-hp": {
 			"translation": {
@@ -4349,7 +4349,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 11.97
+			"scale": 10.328
 		},
 		"ammo-22lr-sub": {
 			"translation": {
@@ -4367,7 +4367,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 11.97
+			"scale": 10.328
 		},
 		"ammo-22lr-bp": {
 			"translation": {
@@ -4385,7 +4385,7 @@
 				"y": 0.389,
 				"z": 0.498
 			},
-			"scale": 11.97
+			"scale": 10.328
 		}
 	},
 	"tpHandTransformByType": {
@@ -5451,7 +5451,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.605
 		},
 		"ammo-556": {
 			"translation": {
@@ -5469,7 +5469,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 10.724
 		},
 		"ammo-3006": {
 			"translation": {
@@ -5487,7 +5487,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.833
 		},
 		"ammo-3030": {
 			"translation": {
@@ -5505,7 +5505,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.877
 		},
 		"ammo-357-hp": {
 			"translation": {
@@ -5523,7 +5523,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.605
 		},
 		"ammo-357-38spl": {
 			"translation": {
@@ -5541,7 +5541,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.605
 		},
 		"ammo-357-bp": {
 			"translation": {
@@ -5559,7 +5559,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.605
 		},
 		"ammo-556-ap": {
 			"translation": {
@@ -5577,7 +5577,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 10.724
 		},
 		"ammo-556-hp": {
 			"translation": {
@@ -5595,7 +5595,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 10.724
 		},
 		"ammo-556-inc": {
 			"translation": {
@@ -5613,7 +5613,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 10.724
 		},
 		"ammo-556-m193": {
 			"translation": {
@@ -5631,7 +5631,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 10.724
 		},
 		"ammo-556-match": {
 			"translation": {
@@ -5649,7 +5649,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 10.724
 		},
 		"ammo-556-bp": {
 			"translation": {
@@ -5667,7 +5667,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 10.724
 		},
 		"ammo-3006-ap": {
 			"translation": {
@@ -5685,7 +5685,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.833
 		},
 		"ammo-3006-hp": {
 			"translation": {
@@ -5703,7 +5703,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.833
 		},
 		"ammo-3006-bp": {
 			"translation": {
@@ -5721,7 +5721,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.833
 		},
 		"ammo-3030-tip": {
 			"translation": {
@@ -5739,7 +5739,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.877
 		},
 		"ammo-3030-bp": {
 			"translation": {
@@ -5757,7 +5757,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.877
 		},
 		"ammo-9mm": {
 			"translation": {
@@ -5775,7 +5775,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.378
 		},
 		"ammo-9mm-ap": {
 			"translation": {
@@ -5793,7 +5793,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.378
 		},
 		"ammo-9mm-hp": {
 			"translation": {
@@ -5811,7 +5811,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.378
 		},
 		"ammo-9mm-sub": {
 			"translation": {
@@ -5829,7 +5829,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.378
 		},
 		"ammo-9mm-bp": {
 			"translation": {
@@ -5847,7 +5847,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 13.378
 		},
 		"ammo-45acp": {
 			"translation": {
@@ -5865,7 +5865,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.101
 		},
 		"ammo-45acp-hp": {
 			"translation": {
@@ -5883,7 +5883,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.101
 		},
 		"ammo-45acp-plusp": {
 			"translation": {
@@ -5901,7 +5901,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.101
 		},
 		"ammo-45acp-bp": {
 			"translation": {
@@ -5919,7 +5919,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.101
 		},
 		"ammo-50ae": {
 			"translation": {
@@ -5937,7 +5937,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.698
 		},
 		"ammo-50ae-ap": {
 			"translation": {
@@ -5955,7 +5955,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.698
 		},
 		"ammo-50ae-hp": {
 			"translation": {
@@ -5973,7 +5973,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.698
 		},
 		"ammo-50ae-bp": {
 			"translation": {
@@ -5991,7 +5991,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.698
 		},
 		"ammo-762x39": {
 			"translation": {
@@ -6009,7 +6009,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.17
 		},
 		"ammo-762x39-ap": {
 			"translation": {
@@ -6027,7 +6027,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.17
 		},
 		"ammo-762x39-hp": {
 			"translation": {
@@ -6045,7 +6045,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.17
 		},
 		"ammo-762x39-inc": {
 			"translation": {
@@ -6063,7 +6063,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.17
 		},
 		"ammo-762x39-brass": {
 			"translation": {
@@ -6081,7 +6081,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.17
 		},
 		"ammo-762x39-bp": {
 			"translation": {
@@ -6099,7 +6099,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 12.17
 		},
 		"ammo-762x51": {
 			"translation": {
@@ -6117,7 +6117,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.382
 		},
 		"ammo-762x51-ap": {
 			"translation": {
@@ -6135,7 +6135,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.382
 		},
 		"ammo-762x51-hp": {
 			"translation": {
@@ -6153,7 +6153,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.382
 		},
 		"ammo-762x51-inc": {
 			"translation": {
@@ -6171,7 +6171,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.382
 		},
 		"ammo-762x51-match": {
 			"translation": {
@@ -6189,7 +6189,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.382
 		},
 		"ammo-762x51-bp": {
 			"translation": {
@@ -6207,7 +6207,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 9.382
 		},
 		"ammo-12ga": {
 			"translation": {
@@ -6225,7 +6225,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.767
 		},
 		"ammo-12ga-slug": {
 			"translation": {
@@ -6243,7 +6243,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.767
 		},
 		"ammo-12ga-inc": {
 			"translation": {
@@ -6261,7 +6261,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.767
 		},
 		"ammo-12ga-buck4": {
 			"translation": {
@@ -6279,7 +6279,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.767
 		},
 		"ammo-12ga-bird": {
 			"translation": {
@@ -6297,7 +6297,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.767
 		},
 		"ammo-12ga-bp": {
 			"translation": {
@@ -6315,7 +6315,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 7.767
 		},
 		"ammo-50bmg": {
 			"translation": {
@@ -6423,7 +6423,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.599
 		},
 		"ammo-22lr-hp": {
 			"translation": {
@@ -6441,7 +6441,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.599
 		},
 		"ammo-22lr-sub": {
 			"translation": {
@@ -6459,7 +6459,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.599
 		},
 		"ammo-22lr-bp": {
 			"translation": {
@@ -6477,7 +6477,7 @@
 				"y": 0.353,
 				"z": 0.498
 			},
-			"scale": 6
+			"scale": 14.599
 		}
 	},
 	"texturesByType": {
