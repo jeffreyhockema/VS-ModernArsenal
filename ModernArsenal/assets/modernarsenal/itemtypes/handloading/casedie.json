@@ -17,9 +17,6 @@
 			}
 		}
 	],
-	"shape": {
-		"base": "modernarsenal:item/handloading/casedie"
-	},
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
@@ -66,6 +63,44 @@
 		"modernarsenal": [
 			"*"
 		]
+	},
+	"shapeByType": {
+		"casedie-9mm": {
+			"base": "modernarsenal:item/handloading/casedie-9mm"
+		},
+		"casedie-45acp": {
+			"base": "modernarsenal:item/handloading/casedie-45acp"
+		},
+		"casedie-50ae": {
+			"base": "modernarsenal:item/handloading/casedie-50ae"
+		},
+		"casedie-556": {
+			"base": "modernarsenal:item/handloading/casedie-556"
+		},
+		"casedie-762x39": {
+			"base": "modernarsenal:item/handloading/casedie-762x39"
+		},
+		"casedie-762x51": {
+			"base": "modernarsenal:item/handloading/casedie-762x51"
+		},
+		"casedie-50bmg": {
+			"base": "modernarsenal:item/handloading/casedie-50bmg"
+		},
+		"casedie-12ga": {
+			"base": "modernarsenal:item/handloading/casedie-12ga"
+		},
+		"casedie-22lr": {
+			"base": "modernarsenal:item/handloading/casedie-22lr"
+		},
+		"casedie-3030": {
+			"base": "modernarsenal:item/handloading/casedie-3030"
+		},
+		"casedie-3006": {
+			"base": "modernarsenal:item/handloading/casedie-3006"
+		},
+		"casedie-357": {
+			"base": "modernarsenal:item/handloading/casedie-357"
+		}
 	},
 	"maxstacksize": 1,
 	"durability": 300,
@@ -143,21 +178,246 @@
 		},
 		"scale": 3.462
 	},
-	"textures": {
-		"steel-worn": {
-			"base": "modernarsenal:item/gun/mat/steel-worn"
+	"texturesByType": {
+		"casedie-9mm": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-9mm": {
+				"base": "modernarsenal:item/handloading/dieband-9mm"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
 		},
-		"knurl": {
-			"base": "modernarsenal:item/attachment/knurl"
+		"casedie-45acp": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-45acp": {
+				"base": "modernarsenal:item/handloading/dieband-45acp"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
 		},
-		"black-paint": {
-			"base": "modernarsenal:item/gun/mat/black-paint"
+		"casedie-50ae": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-50ae": {
+				"base": "modernarsenal:item/handloading/dieband-50ae"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
 		},
-		"chrome": {
-			"base": "modernarsenal:item/gun/mat/chrome"
+		"casedie-556": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-556": {
+				"base": "modernarsenal:item/handloading/dieband-556"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
 		},
-		"brass": {
-			"base": "modernarsenal:item/gun/mat/brass"
+		"casedie-762x39": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-762x39": {
+				"base": "modernarsenal:item/handloading/dieband-762x39"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-762x51": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-762x51": {
+				"base": "modernarsenal:item/handloading/dieband-762x51"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-50bmg": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-50bmg": {
+				"base": "modernarsenal:item/handloading/dieband-50bmg"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-12ga": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-12ga": {
+				"base": "modernarsenal:item/handloading/dieband-12ga"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-22lr": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-22lr": {
+				"base": "modernarsenal:item/handloading/dieband-22lr"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-3030": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-3030": {
+				"base": "modernarsenal:item/handloading/dieband-3030"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-3006": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-3006": {
+				"base": "modernarsenal:item/handloading/dieband-3006"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-357": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-357": {
+				"base": "modernarsenal:item/handloading/dieband-357"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
 		}
 	}
 }

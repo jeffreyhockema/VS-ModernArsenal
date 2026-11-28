@@ -243,15 +243,16 @@ function run(ctx) {
     shape: { base: `${D}:item/handloading/${shape}` },
     attributes: storage(`item/handloading/${shape}`, extra.maxstacksize === 1 ? 'Quadrants' : 'Messy12', { shelf: true, groupBy: extra.groupBy }).attributes,
     creativeinventory: TAB,
-  }, extra, { groupBy: undefined }));
-  for (const code of Object.keys(PRIMERS)) simple(code, 'primer', { maxstacksize: 64, materialDensity: 3000 });
+  }, extra, { groupBy: undefined }, extra.shapeByType ? { shape: undefined } : {}));
+  for (const code of Object.keys(PRIMERS)) simple(code, code, {   // 0.510 art: one model per primer size (label colour, cup metal)
+     maxstacksize: 64, materialDensity: 3000 });
   simple('primingcompound', 'primingcompound', { maxstacksize: 64, materialDensity: 1200 });
   simple('reloadingpress', 'reloadingpress', { maxstacksize: 1, durability: COMPONENTS.reloadingpress.durability, materialDensity: 7000 });
   simple('bulletmould', 'bulletmould', { maxstacksize: 1, durability: COMPONENTS.bulletmould.durability, materialDensity: 7000 });
   // 0.510
   simple('crudepress', 'crudepress', { maxstacksize: 1, durability: COMPONENTS.crudepress.durability, materialDensity: 3000 });
   simple('blackpowder', 'blackpowder', { maxstacksize: 64, materialDensity: 1000 });
-  simple('casedie', 'casedie', { maxstacksize: 1, durability: COMPONENTS.casedie.durability, materialDensity: 7800, variantgroups: [{ code: 'caliber', states: DIE_CALS }], groupBy: ['casedie-*'] });
+  simple('casedie', 'casedie', { shapeByType: Object.fromEntries(DIE_CALS.map((c) => [`casedie-${c}`, { base: `${D}:item/handloading/casedie-${c}` }])), maxstacksize: 1, durability: COMPONENTS.casedie.durability, materialDensity: 7800, variantgroups: [{ code: 'caliber', states: DIE_CALS }], groupBy: ['casedie-*'] });
 
   // ---------------------------------------------------------------- recipes (every vanilla code verified in assets/survival 1.22.7)
   const tool = (code) => ({ type: 'item', code: `${D}:${code}`, isTool: true, toolDurabilityCost: 1 });

@@ -18,14 +18,14 @@
 		}
 	],
 	"shape": {
-		"base": "modernarsenal:item/handloading/primer"
+		"base": "modernarsenal:item/handloading/primer-shotshell"
 	},
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
 				"x": 0.011,
 				"y": -0.23,
-				"z": -0.024
+				"z": -0.025
 			},
 			"rotation": {
 				"x": 0,
@@ -40,8 +40,8 @@
 			"shelf": {
 				"size": {
 					"width": 2,
-					"height": 1,
-					"length": 2
+					"height": 2,
+					"length": 3
 				}
 			}
 		},
@@ -76,17 +76,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.495,
-			"y": 0.401,
-			"z": 0.512
+			"x": 0.492,
+			"y": 0.403,
+			"z": 0.513
 		},
-		"scale": 12.337
+		"scale": 13.013
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.524,
-			"y": -0.368,
-			"z": -0.365
+			"x": -0.505,
+			"y": -0.358,
+			"z": -0.354
 		},
 		"rotation": {
 			"x": 146.76,
@@ -94,11 +94,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.495,
-			"y": 0.401,
-			"z": 0.512
+			"x": 0.492,
+			"y": 0.403,
+			"z": 0.513
 		},
-		"scale": 1.194
+		"scale": 1.232
 	},
 	"groundTransform": {
 		"translation": {
@@ -112,21 +112,21 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.495,
+			"x": 0.492,
 			"y": 0.375,
-			"z": 0.512
+			"z": 0.513
 		},
-		"scale": 6.218
+		"scale": 6.417
 	},
 	"textures": {
 		"aluminum": {
 			"base": "modernarsenal:item/gun/mat/aluminum"
 		},
-		"brass": {
-			"base": "modernarsenal:item/gun/mat/brass"
+		"plabel-shotshell": {
+			"base": "modernarsenal:item/handloading/primerlabel-shotshell"
 		},
-		"copper": {
-			"base": "modernarsenal:item/gun/mat/copper"
+		"pcup-shotshell": {
+			"base": "modernarsenal:item/handloading/primercup-shotshell"
 		}
 	}
 }

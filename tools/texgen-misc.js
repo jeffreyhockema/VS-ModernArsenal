@@ -30,29 +30,37 @@ function metal(base, noise = 5) { return new Img(32).fill((x, y) => base.map(v =
 
 // ---------- attachments (64 px: 2x texel density, same 0..32 UV space) ----------
 const cyl64 = x => { const u = x / 63; return 18 * Math.exp(-Math.pow((u - 0.28) / 0.14, 2)) - 28 * Math.pow(Math.max(0, u - 0.55) / 0.45, 1.5) + 6; };
-{ // lens glass: deep blue-green, soft diagonal highlight top-left, 1 px darker rim. No reticle (the ADS overlays draw those)
+{ // coated optical glass: a blue-green anti-reflection tint that warms to amber at the lower edge, a soft vertical gradient, a faint rim reflection
+  // and one soft diagonal sheen. No reticle (the ADS overlays draw those)
   const N = 64, im = new Img(N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const dx = (x - 31.5) / 32, dy = (y - 31.5) / 32, d = Math.min(1, Math.sqrt(dx * dx + dy * dy)), k = 1 - d * d;
-    let c = [10 + 14 * k, 16 + 24 * k, 20 + 28 * k], a = 235;
-    const diag = (x + y) - 34;           // soft highlight band, top-left
-    if (diag > -4 && diag < 6 && x + y < 60) { const t = 1 - Math.abs(diag - 1) / 5; const hl = Math.max(0, t) * 0.6; c = c.map((v, q) => v + (190 - v + q * 8) * hl); a = Math.min(255, a + 15 * hl); }
-    if (x === 0 || y === 0 || x === N - 1 || y === N - 1) c = [5, 8, 10];
+    const dx = (x - 31.5) / 32, dy = (y - 31.5) / 32, d = Math.min(1, Math.sqrt(dx * dx + dy * dy)), k = 1 - d * d, v = y / (N - 1);
+    // base coat: teal in the upper half, a purple-amber bloom at the bottom (the two coatings of a real objective)
+    let c = [18 + 26 * k + 34 * v * v, 52 + 50 * k - 14 * v, 62 + 48 * k - 28 * v], a = 240;
+    const diag = (x + y) - 36;               // soft sheen band, top-left
+    if (diag > -6 && diag < 8 && x + y < 64) { const t = Math.max(0, 1 - Math.abs(diag - 1) / 7); const hl = t * t * 0.5; c = c.map((q, i) => q + (200 - q + i * 6) * hl); }
+    const rim = Math.max(0, d - 0.82) / 0.18;   // inner rim reflection: a lighter ring just inside the edge
+    if (rim > 0 && rim < 1) c = c.map(q => q + 38 * Math.sin(rim * Math.PI));
+    if (x === 0 || y === 0 || x === N - 1 || y === N - 1) c = [8, 14, 16];
     im.set(x, y, c, a);
   }
   im.save('item/attachment/lens');
 }
 { // clear window for the red dot's rear lens: nearly transparent, faintly amber, one small glint
-  new Img(64).fill((x, y) => { let c = [30, 22, 12], a = 120; const diag = (x + y) - 30; if (diag > -2 && diag < 3 && x + y < 46) { c = [120, 100, 70]; a = 170; }
+  new Img(64).fill((x, y) => { let c = [58, 44, 22], a = 130; const diag = (x + y) - 30; if (diag > -2 && diag < 3 && x + y < 46) { c = [150, 124, 80]; a = 175; }
     if (x === 0 || y === 0 || x === 63 || y === 63) { c = [8, 8, 8]; a = 255; } return [c[0], c[1], c[2], a]; }).save('item/attachment/lensclear');
 }
-{ // red-dot front lens: dark red-tinted glass, small glint (the dot itself is the HUD reticle)
-  new Img(64).fill((x, y) => { const dx = (x - 31.5) / 32, dy = (y - 31.5) / 32, d = Math.sqrt(dx * dx + dy * dy), k = Math.max(0, 1 - d);
-    let c = [34 + 60 * k, 8 + 8 * k, 8 + 6 * k], a = 225; const diag = (x + y) - 34; if (diag > -3 && diag < 4 && x + y < 56) { c = [200, 150, 140]; a = 235; }
-    if (x === 0 || y === 0 || x === 63 || y === 63) { c = [10, 8, 8]; a = 255; } return [c[0], c[1], c[2], a]; }).save('item/attachment/reddotlens');
+{ // red-dot front lens: ruby-tinted glass with a bright amber-red bloom toward the lower edge and a glint
+  new Img(64).fill((x, y) => { const dx = (x - 31.5) / 32, dy = (y - 31.5) / 32, d = Math.sqrt(dx * dx + dy * dy), k = Math.max(0, 1 - d), v = y / 63;
+    let c = [70 + 70 * k + 50 * v * v, 14 + 14 * k + 10 * v, 18 + 12 * k], a = 235; const diag = (x + y) - 34; if (diag > -3 && diag < 5 && x + y < 58) { c = [225, 170, 160]; }
+    const rim = Math.max(0, d - 0.84) / 0.16; if (rim > 0 && rim < 1) c = c.map(q => q + 30 * Math.sin(rim * Math.PI));
+    if (x === 0 || y === 0 || x === 63 || y === 63) { c = [14, 8, 8]; a = 255; } return [c[0], c[1], c[2], a]; }).save('item/attachment/reddotlens');
 }
 { // anodized aluminium: matte black with faint horizontal machining streaks (optics and laser bodies)
   new Img(64).fill((x, y) => { const b = 30 + n(x, y) * 8 + n(0, y, 77) * 6; return [b, b + 1, b + 4]; }).save('item/attachment/anodized');
+}
+{ // navy anodised aluminium (red dot housing)
+  new Img(64).fill((x, y) => { const b = n(x, y) * 7 + n(0, y, 77) * 5; return [30 + b, 44 + b, 74 + b]; }).save('item/attachment/anodblue');
 }
 { // ACOG fibre strip: orange tube with bright core, end glints, coil rings
   new Img(64).fill((x, y) => { const m = 1 - Math.abs(y - 31.5) / 32; const ring = (x % 16 < 2) ? -30 : 0; return [215 + 40 * m + ring, 110 + 100 * m + ring, 15 + 70 * m + ring]; })
@@ -94,11 +102,37 @@ cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead
   // crimp: darker red with a 6-point star fold
   new Img(32).fill((x, y) => { const dx = x - 15.5, dy = y - 15.5, ang = Math.atan2(dy, dx), d = Math.hypot(dx, dy); const star = Math.abs(Math.sin(ang * 3)) < 0.12 && d > 1.5; const c = star ? 60 : 118; return [c + n(x, y) * 6, c * 0.2 + 6, c * 0.18 + 6]; }).save('item/ammo/shellcrimp');
 }
-// ammo tray card, one tint per caliber (identity at icon size) + a white label strip
-const trayTint = { '9mm': [112, 124, 140], '45acp': [70, 100, 62], '50ae': [52, 52, 56], '556': [112, 122, 66], '762x39': [138, 76, 56], '762x51': [176, 156, 100], '50bmg': [74, 98, 66], '12ga': [168, 62, 52],
-  '22lr': [150, 128, 84], '3030': [126, 70, 54], '3006': [98, 106, 80], '357': [96, 88, 112] };   // v06g-gunpack
-for (const [k, t] of Object.entries(trayTint)) new Img(64).fill((x, y) => { const f = n(x, y) * 10 + (x % 16 < 1 ? -6 : 0); return [t[0] + f, t[1] + f, t[2] + f]; }).save('item/ammo/tray-' + k);
+// ammo tray card, one distinct hue per caliber (identity at icon size) + a label strip with a caliber colour bar and tick marks
+const trayTint = { '9mm': [96, 128, 176], '45acp': [60, 112, 58], '50ae': [46, 46, 52], '556': [150, 158, 48], '762x39': [168, 72, 44], '762x51': [190, 162, 96], '50bmg': [36, 94, 86], '12ga': [168, 62, 52],
+  '22lr': [222, 208, 160], '3030': [102, 54, 40], '3006': [112, 114, 126], '357': [126, 80, 150] };   // v06g-gunpack
+const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3 };   // size class: more ticks = bigger round
+for (const [k, t] of Object.entries(trayTint)) {
+  new Img(64).fill((x, y) => { const f = n(x, y) * 10 + (x % 16 < 1 ? -6 : 0); return [t[0] + f, t[1] + f, t[2] + f]; }).save('item/ammo/tray-' + k);
+  const dark = t.map(v => Math.max(0, v * 0.45)), im = new Img(16).fill((x, y) => [236 + n(x, y) * 5, 232 + n(x, y) * 5, 216 + n(x, y) * 5]);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { if (y < 4) im.set(x, y, t.map(v => v * 1.05)); if (y === 0 || y === 15) im.add(x, y, -40); }
+  for (let i = 0; i < trayTicks[k]; i++) for (let y = 7; y < 14; y++) { im.set(2 + i * 2, y, dark); }
+  im.save('item/ammo/traylabel-' + k);
+}
 new Img(16).fill((x, y) => [232 + n(x, y) * 6, 228 + n(x, y) * 6, 212 + n(x, y) * 6]).shade((x, y) => (y === 0 || y === 15 ? -40 : 0)).save('item/ammo/traylabel');
+
+// ---------- primers: a label / band colour and a cup metal per size, so the six sizes read apart ----------
+const PRIMER = { small: { lab: [58, 160, 72], cup: [196, 112, 62] }, largepistol: { lab: [44, 110, 200], cup: [200, 118, 66] }, smallrifle: { lab: [206, 52, 44], cup: [196, 198, 204] },
+  largerifle: { lab: [228, 182, 32], cup: [200, 202, 208] }, shotshell: { lab: [140, 62, 180], cup: [214, 170, 66] }, '50bmg': { lab: [236, 234, 226], cup: [70, 74, 82] } };
+for (const [k, p] of Object.entries(PRIMER)) {
+  const im = new Img(32).fill((x, y) => p.lab.map(v => v + n(x, y) * 5));
+  for (let x = 0; x < 32; x++) for (const y of [2, 3, 28, 29]) im.set(x, y, k === '50bmg' ? [24, 24, 26] : p.lab.map(v => v * 0.45));
+  if (k === '50bmg') for (let x = 0; x < 32; x++) for (let y = 12; y < 20; y++) im.set(x, y, [24, 24, 26]);
+  im.save('item/handloading/primerlabel-' + k);
+  new Img(32).fill((x, y) => p.cup.map(v => v + n(x, y) * 4)).edges(34, 30).save('item/handloading/primercup-' + k);
+}
+// ---------- case dies: a coloured caliber band (the tray's hue) with dark rules ----------
+for (const [k, t] of Object.entries(trayTint)) {
+  const im = new Img(32).fill((x, y) => t.map(v => v + n(x, y) * 5)).shade((x, y) => cyl(x) * 0.5);
+  for (let x = 0; x < 32; x++) for (const y of [0, 1, 30, 31]) im.add(x, y, -60);
+  im.save('item/handloading/dieband-' + k);
+}
+// ---------- gun parts: rough forged iron (dark, brown-grey, pitted) vs the cleaner steel of the palette ----------
+new Img(32).fill((x, y) => { const b = 56 + n(x, y) * 14 + (n(x >> 1, y >> 1, 9) > 0.3 ? -14 : 0); return [b + 8, b + 3, b - 4]; }).edges(14, 22).save('item/gunpart/iron');
 
 // ---------- grenades ----------
 { // frag: olive, segmented grid with highlighted cells

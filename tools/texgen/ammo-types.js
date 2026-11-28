@@ -81,8 +81,8 @@ const JOBS = [
   ['tip-brass', jacket, '#b8923a'],    // brass case (commercial 7.62x39)
   ['shell-buck4', shell, '#2f4f8f'],
   // 0.5 case wear tiers (casing-<cal>-worn / -tired, hull-12ga-worn / -tired): tarnished brass, faded hull
-  ['case-worn', brassCase, '#9c7f45'],
-  ['case-tired', brassCase, '#5f5a38'],
+  ['case-worn', brassCase, '#9a5f2e'],
+  ['case-tired', brassCase, '#4a5a48'],
   ['shell-worn', shell, '#b3453a'],
   ['shell-tired', shell, '#7a4a44'],  // blue hull, #4 buck
   // v06g-gunpack: polymer tip (.30-30 FTX, brick red), .38 Special lead round nose (lead grey), birdshot hull (pale yellow)
