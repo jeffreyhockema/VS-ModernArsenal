@@ -202,7 +202,7 @@ namespace ModernArsenal.Tests
         [Fact]
         public void BlackPowderIsItsOwnAmmoTypeWithSmoke()
         {
-            Assert.Equal("bp", AmmoTypes.Order.Last());
+            Assert.Equal(new[] { "bp", "old" }, AmmoTypes.Order.Skip(AmmoTypes.Order.Length - 2).ToArray());   // v051-bridge: the corroded rounds' "old" is appended after black powder
             Assert.Equal("bp", AmmoTypes.Normalize("BP"));
             Assert.True(AmmoTypes.IsBlackPowder("bp"));
             Assert.True(AmmoTypes.IsBlackPowder("ammo-9mm-bp"));

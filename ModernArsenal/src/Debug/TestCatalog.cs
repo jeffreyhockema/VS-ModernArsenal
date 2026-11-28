@@ -46,8 +46,9 @@ namespace ModernArsenal.Debug
                 .ThenBy(i => i.Code.Path);
 
         public static IEnumerable<Item> Ammo(IWorldAccessor world) =>
-            world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && i.Code.Path.StartsWith("ammo-"))
-                .OrderBy(i => { string rest = i.Code.Path.Substring(5); int dash = rest.IndexOf('-'); int k = Array.IndexOf(AmmoOrder, dash < 0 ? rest : rest.Substring(0, dash)); return (k < 0 ? 99 : k) * 10 + (dash < 0 ? 0 : AmmoTypes.OrderIndex(rest.Substring(dash + 1))); });
+            world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && (i.Code.Path.StartsWith("ammo-") || i.Code.Path.StartsWith(CorrodedRounds.ItemPrefix)))   // v07-bridge: + the corroded rounds, after the standard ones
+                .OrderBy(i => i.Code.Path.StartsWith(CorrodedRounds.ItemPrefix) ? 1 : 0)
+                .ThenBy(i => { string rest = i.Code.Path.Substring(i.Code.Path.IndexOf('-') + 1); int dash = rest.IndexOf('-'); int k = Array.IndexOf(AmmoOrder, dash < 0 ? rest : rest.Substring(0, dash)); return (k < 0 ? 99 : k) * 10 + (dash < 0 ? 0 : AmmoTypes.OrderIndex(rest.Substring(dash + 1))); });
 
         public static IEnumerable<Item> Attachments(IWorldAccessor world) =>
             world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && i.Code.Path.StartsWith(ArsenalIds.AttachmentCodePrefix))
@@ -89,7 +90,7 @@ namespace ModernArsenal.Debug
             if (code.Domain == "game" && (code.Path == "linensack" || code.Path == "blastingpowder" || code.Path == "metalbit-lead")) return true;   // + handloading inputs
             if (code.Domain != ArsenalIds.ModId) return false;
             string p = code.Path;
-            return p.StartsWith(ArsenalIds.GunCodePrefix) || p.StartsWith("ammo-") || p.StartsWith(ArsenalIds.AttachmentCodePrefix)
+            return p.StartsWith(ArsenalIds.GunCodePrefix) || p.StartsWith("ammo-") || p.StartsWith(CorrodedRounds.ItemPrefix) || p.StartsWith(ArsenalIds.AttachmentCodePrefix)
                 || p.StartsWith("grenade-") || p == "gunkit" || p.StartsWith("gunsmithbench-")
                 || p.StartsWith("gunpart-") || p.StartsWith("rustedpart-") || IsMiscPath(p) || p.StartsWith("gunrack-")   // parts + misc tabs
                 || p.StartsWith("steeltarget-") || p == "geltarget" || p == "melontarget"   // gore targets (W4)

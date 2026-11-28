@@ -12,7 +12,7 @@
                  (every sound encoder runs bitexact, so a re-run without recipe changes leaves the files byte-identical)
     always:      gen-feedback -> gore gen-targets -> gore gen-partmaps -> v06g-viewmodel-seed --write -> v06g-mech-clips
                  -> tppose gen --write -> derive-transforms --write -> derive-anchors --write -> ballistics-data -> gen-v06-bayonet
-                 -> gen.js (items, recipes, lang, guide, merge-transforms; also runs gen-v06-launchers) -> gen-rusted -> gen-showcase
+                 -> gen.js (items, recipes, lang, guide, merge-transforms; also runs gen-v06-launchers) -> gen-rusted -> gen-v07-bridge (corroded rounds) -> gen-showcase
                  -> gen-v06-audio -> gen-v06-holster -> gen-v06-tripod
                  -> gen-guide (second pass: now sees the rusted items) -> gen-v06-smallwins -> gen-v06-feedback -> merge-lang
     validators:  validate-json, validate-refs (+ z-fight), validate-completeness, lang-coverage, check-guide-links, loudness --check
@@ -82,6 +82,7 @@ if (-not $SkipGen) {
             Node-Step "gen models: gun shapes A (modelgen/gen-a)" "gen" "tools/modelgen/gen-a.js"
             Node-Step "gen models: gun shapes B (modelgen/gen-b)" "gen" "tools/modelgen/gen-b.js"
             Node-Step "gen models: misc shapes (modelgen-misc)" "gen" "tools/modelgen-misc.js"
+            Node-Step "gen models: v07 corroded ammo shapes (modelgen/gen-v07-bridge; reads the standard ammo shapes of misc)" "gen" "tools/modelgen/gen-v07-bridge.js"   # v07-bridge
             Node-Step "gen models: gun rack (modelgen-rack)" "gen" "tools/modelgen-rack.js"
             Node-Step "gen models: bayonets (modelgen-bayonet)" "gen" "tools/modelgen-bayonet.js"   # v06-bayonet
             # v06g-gunpack: the 1915+ gun pack shapes (8 guns + detail atlases + mount points); needs its palette tiles from texgen/gen-v06g (above) only for the PNGs
@@ -94,6 +95,7 @@ if (-not $SkipGen) {
             # (palette tiles: above, before the models.) The rest reads the models' detail atlases (rust, camo), so it runs after them.
             Node-Step "gen textures: misc + icon (texgen-misc)" "gen" "tools/texgen-misc.js"
             Node-Step "gen textures: ammo tips, hulls, worn cases (texgen/ammo-types; reads texgen-misc output)" "gen" "tools/texgen/ammo-types.js"
+            Node-Step "gen textures: v07 corroded ammo textures (texgen/gen-v07-bridge; reads texgen-misc and ammo-types output)" "gen" "tools/texgen/gen-v07-bridge.js"   # v07-bridge
             Node-Step "gen textures: kill marker (texgen/gen-killmarker)" "gen" "tools/texgen/gen-killmarker.js"
             Node-Step "gen textures: rust variants (texgen/rust)" "gen" "tools/texgen/rust.js"
             Node-Step "gen textures: camo finishes (texgen/camo)" "gen" "tools/texgen/camo.js"
@@ -132,6 +134,7 @@ if (-not $SkipGen) {
         Node-Step "gen: bayonet handbook page + lang (datagen/gen-v06-bayonet)" "gen" "tools/datagen/gen-v06-bayonet.js"   # v06-bayonet, before gen.js (it merges the lang file)
         Node-Step "gen: items/blocks/recipes/lang/guide + merge-transforms (datagen/gen)" "gen" "tools/datagen/gen.js"
         Node-Step "gen: rusted guns (datagen/gen-rusted)" "gen" "tools/datagen/gen-rusted.js"
+        Node-Step "gen: v07 corroded rounds, pull-down recipes, handbook page 29 (datagen/gen-v07-bridge)" "gen" "tools/datagen/gen-v07-bridge.js"   # v07-bridge, after gen.js (reads ammo.json) and gen-rusted
         Node-Step "gen: finishes + gun rack (datagen/gen-showcase --merge-lang)" "gen" "tools/datagen/gen-showcase.js" @("--merge-lang")
         Node-Step "gen: hearing handbook page 26 (datagen/gen-v06-audio)" "gen" "tools/datagen/gen-v06-audio.js"   # v06-audio
         Node-Step "gen: v06 slings + holsters (datagen/gen-v06-holster --merge-lang)" "gen" "tools/datagen/gen-v06-holster.js" @("--merge-lang")   # v06-holster

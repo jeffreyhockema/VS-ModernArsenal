@@ -201,6 +201,7 @@ namespace ModernArsenal.Explosives
             Pos.Motion.Set(0, 0, 0);
             try
             {
+                Bridge.BridgeNoise.PushExplosion(World, at, Bridge.BridgeNoise.Blast.Rocket, Bridge.BridgeNoise.OwnerId(World, ResolveShooter(), FiredByUid), Code?.ToString() ?? "");   // v07-bridge
                 Explosion.Do(World, at, injureRadius, blastDamage, destructionRadius, ResolveShooter(), this, null, FiredByUid, directHit);
             }
             catch (Exception e) { ModernArsenal.Shared.SafeRun.Warn(World.Logger, "server.rocket-blast", "Rocket explosion failed", e); }   // v06-reliability

@@ -57,7 +57,8 @@ namespace ModernArsenal.Shared
 
         /// <summary>Item code of a caliber / ammo type: "ammo-556" (standard round), "ammo-556-ap".</summary>
         public static string AmmoCode(string caliber, string type)
-            => string.IsNullOrEmpty(type) || type == AmmoTypes.Fmj ? "ammo-" + caliber : "ammo-" + caliber + "-" + type;
+            => string.IsNullOrEmpty(type) || type == AmmoTypes.Fmj || type == CorrodedRounds.Type ? "ammo-" + caliber :   // v07-bridge: corroded rounds fly like the standard load (0.9x damage comes from the item)
+                "ammo-" + caliber + "-" + type;
 
         /// <summary>The load of an ammo item code ("ammo-9mm", "modernarsenal:ammo-9mm-hp"); null when unknown.</summary>
         public static BallisticLoad GetLoad(string code) => Table.Get(code);

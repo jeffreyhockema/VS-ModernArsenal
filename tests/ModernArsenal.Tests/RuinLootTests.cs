@@ -91,7 +91,7 @@ namespace ModernArsenal.Tests
                 List<RustedLootGroup> g = t.Vessels[type];
                 RustedLootGroup ammo = g.Single(x => x.Name == "corroded ammo");
                 float tot = ammo.Entries.Sum(e => e.Weight);
-                RustedLootEntry r22 = ammo.Entries.Single(e => e.Code == "modernarsenal:ammo-22lr");
+                RustedLootEntry r22 = ammo.Entries.Single(e => e.Code == "modernarsenal:ammocorroded-22lr");   // v051-bridge: loot rounds are the corroded rounds
                 Assert.InRange(r22.Weight / tot, 0.30f, 0.40f);
                 Assert.Equal(5, r22.Min); Assert.Equal(15, r22.Max);
                 Assert.Contains(g, x => x.Name == "spent rimfire" && x.Entries.Single().Code == "modernarsenal:casing-22lr");
@@ -108,7 +108,7 @@ namespace ModernArsenal.Tests
             RustedLootTable t = JsonConvert.DeserializeObject<RustedLootTable>(Cfg("rustedloot.json"));
             var guns = t.Vessels["tool"].Single(x => x.Name == "rusted gun").Entries;
             Assert.True(t.Companions.TryGetValue("modernarsenal:rustedgun-marlin39a", out var marlin));
-            Assert.Equal("modernarsenal:ammo-22lr", marlin[0].Entries[0].Code);
+            Assert.Equal("modernarsenal:ammocorroded-22lr", marlin[0].Entries[0].Code);   // v051-bridge: the bundled rounds are corroded
             Assert.Equal("modernarsenal:casing-22lr", marlin[1].Entries[0].Code);
             Assert.Equal("modernarsenal:hull-12ga", t.Companions["modernarsenal:rustedgun-r870"][1].Entries[0].Code);
             foreach (RustedLootEntry gun in guns)

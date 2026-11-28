@@ -12,6 +12,12 @@ namespace ModernArsenal.Explosives
 
         public enum Tier { Immune, Hard, Medium, Soft, Never }
 
+        /// <summary>v07-bridge: a block whose RockBlast resistance (Block.GetBlastResistance) reaches this is never destroyed, in "material" and "all" mode (another mod marks its protected blocks with 1,000,000; vanilla blocks stay far below).</summary>
+        public const double BlastProofResistance = 1000f;
+
+        /// <summary>v07-bridge: true for a block that no explosion of ours may destroy (NaN reads as not proof).</summary>
+        public static bool IsBlastProof(double blastResistance) => blastResistance >= BlastProofResistance;
+
         /// <summary>Radius of the crater (blocks) for an explosive with the given destructionRadius (frag 2 -> 2.9, rocket 3 -> 4.35).</summary>
         public static float CraterRadius(float destructionRadius) => destructionRadius <= 0f ? 0f : destructionRadius * 1.45f;
 

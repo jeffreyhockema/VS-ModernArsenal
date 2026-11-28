@@ -141,10 +141,12 @@ namespace ModernArsenal.Firearms.Server
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gl.fx", "M203 FX broadcast failed", e); }
             }
             // v06-integration: same noise sweep as HandleFire (v06-smallwins prey flees, v06-audio enclosed spaces carry further)
-            if ((ArsenalConfig.Current.NoiseAttractsMobs || ArsenalConfig.Current.NoiseScaresAnimals) && now - st.LastNoiseMs >= 500)
+            if (now - st.LastNoiseMs >= 500)   // v07-bridge: always (the bridge event does not depend on the noise flags)
             {
                 st.LastNoiseMs = now;
-                NoiseAggro.Alert(sapi.World, ent, origin, EnclosedNoiseRadius(NoiseAggro.RadiusOf(gs, sb), origin, gs), ArsenalConfig.Current.NoiseAttractsMobs, ArsenalConfig.Current.NoiseScaresAnimals);
+                float noiseRadius = Bridge.BridgeNoise.PushShot(sapi.World, origin, gs, sb, Bridge.BridgeNoise.KindLaunch, ent.EntityId, stack.Collectible.Code.ToString());   // v07-bridge
+                if (ArsenalConfig.Current.NoiseAttractsMobs || ArsenalConfig.Current.NoiseScaresAnimals)
+                    NoiseAggro.Alert(sapi.World, ent, origin, EnclosedNoiseRadius(noiseRadius, origin, gs), ArsenalConfig.Current.NoiseAttractsMobs, ArsenalConfig.Current.NoiseScaresAnimals);
             }
         }
 

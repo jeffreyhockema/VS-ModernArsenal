@@ -270,7 +270,9 @@ namespace ModernArsenal.Firearms.Server
 
             // --- consume the round (authoritative)
             bool infinite = ArsenalTestHooks.InfiniteAmmo(player);
+            string firedType = GunStackUtil.GetLoadedType(stack);   // v07-bridge
             int roundTier = infinite ? 0 : GunStackUtil.ConsumeRound(stack);   // test menu: infinite ammo; the case wear of THIS round
+            if (MisfireNow(player, slot, stack, props, p, st, now, firedType, shotSeed, origin)) return;   // v07-bridge: a corroded round misfired (no shot, the gun jams)
             if (!infinite && props.EjectsCasings && GunActions.KeepsSpent(props)) GunActions.AddSpent(stack, GunStackUtil.GetLoadedType(stack), roundTier, stats.MagSize);   // v06g-mech: the case stays in the chamber until the reload (v06r-security SRV-4: the effective mag size)
             else if (!infinite && props.EjectsCasings)
             {
@@ -338,11 +340,13 @@ namespace ModernArsenal.Firearms.Server
             if (brokeNow) SendEvent(player, GunEvent.Broken);
 
             // --- noise (throttled: one sweep per shooter per 0.5 s)
-            if ((ArsenalConfig.Current.NoiseAttractsMobs || ArsenalConfig.Current.NoiseScaresAnimals) && now - st.LastNoiseMs >= 500)   // v06-smallwins: also scares prey
+            if (now - st.LastNoiseMs >= 500)   // v07-bridge: the sweep always runs (the bridge event is pushed whatever the flags say); v06-smallwins: also scares prey
             {
                 st.LastNoiseMs = now;
-                // v06-smallwins: seek/flee flags; v06-audio: radius x EnclosedNoiseMult in caves/tunnels/rooms
-                NoiseAggro.Alert(sapi.World, ent, origin, EnclosedNoiseRadius(NoiseAggro.RadiusOf(stats, ballistic), origin, stats), ArsenalConfig.Current.NoiseAttractsMobs, ArsenalConfig.Current.NoiseScaresAnimals);
+                float noiseRadius = Bridge.BridgeNoise.PushShot(sapi.World, origin, stats, ballistic, Bridge.BridgeNoise.KindShot, ent.EntityId, stack.Collectible.Code.ToString());   // v07-bridge: radius + push in one shared function
+                if (ArsenalConfig.Current.NoiseAttractsMobs || ArsenalConfig.Current.NoiseScaresAnimals)
+                    // v06-smallwins: seek/flee flags; v06-audio: radius x EnclosedNoiseMult in caves/tunnels/rooms
+                    NoiseAggro.Alert(sapi.World, ent, origin, EnclosedNoiseRadius(noiseRadius, origin, stats), ArsenalConfig.Current.NoiseAttractsMobs, ArsenalConfig.Current.NoiseScaresAnimals);
             }
         }
 

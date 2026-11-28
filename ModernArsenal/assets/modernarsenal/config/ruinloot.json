@@ -2,7 +2,7 @@
 	"randomizers": {
 		"resource": [
 			{
-				"code": "modernarsenal:ammo-22lr",
+				"code": "modernarsenal:ammocorroded-22lr",
 				"P": 0.02,
 				"Min": 6,
 				"Max": 14,
@@ -60,7 +60,7 @@
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-22lr",
+				"code": "modernarsenal:ammocorroded-22lr",
 				"P": 0.008,
 				"Min": 5,
 				"Max": 12,
@@ -118,28 +118,28 @@
 		],
 		"materials-mining": [
 			{
-				"code": "modernarsenal:ammo-22lr",
+				"code": "modernarsenal:ammocorroded-22lr",
 				"P": 0.03,
 				"Min": 6,
 				"Max": 14,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-9mm",
+				"code": "modernarsenal:ammocorroded-9mm",
 				"P": 0.015,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-45acp",
+				"code": "modernarsenal:ammocorroded-45acp",
 				"P": 0.01,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-12ga",
+				"code": "modernarsenal:ammocorroded-12ga",
 				"P": 0.01,
 				"Min": 2,
 				"Max": 5,
@@ -183,7 +183,7 @@
 		],
 		"copperweapon": [
 			{
-				"code": "modernarsenal:ammo-22lr",
+				"code": "modernarsenal:ammocorroded-22lr",
 				"P": 0.03,
 				"Min": 5,
 				"Max": 12,
@@ -197,35 +197,35 @@
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-9mm",
+				"code": "modernarsenal:ammocorroded-9mm",
 				"P": 0.015,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-45acp",
+				"code": "modernarsenal:ammocorroded-45acp",
 				"P": 0.015,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-12ga",
+				"code": "modernarsenal:ammocorroded-12ga",
 				"P": 0.01,
 				"Min": 2,
 				"Max": 5,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-357",
+				"code": "modernarsenal:ammocorroded-357",
 				"P": 0.01,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-3030",
+				"code": "modernarsenal:ammocorroded-3030",
 				"P": 0.01,
 				"Min": 2,
 				"Max": 5,
@@ -248,7 +248,7 @@
 		],
 		"ruinedweapon": [
 			{
-				"code": "modernarsenal:ammo-22lr",
+				"code": "modernarsenal:ammocorroded-22lr",
 				"P": 0.03,
 				"Min": 5,
 				"Max": 12,
@@ -262,35 +262,35 @@
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-9mm",
+				"code": "modernarsenal:ammocorroded-9mm",
 				"P": 0.015,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-45acp",
+				"code": "modernarsenal:ammocorroded-45acp",
 				"P": 0.015,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-12ga",
+				"code": "modernarsenal:ammocorroded-12ga",
 				"P": 0.01,
 				"Min": 2,
 				"Max": 5,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-357",
+				"code": "modernarsenal:ammocorroded-357",
 				"P": 0.01,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-3030",
+				"code": "modernarsenal:ammocorroded-3030",
 				"P": 0.01,
 				"Min": 2,
 				"Max": 5,
@@ -313,7 +313,7 @@
 		],
 		"coppertool": [
 			{
-				"code": "modernarsenal:ammo-22lr",
+				"code": "modernarsenal:ammocorroded-22lr",
 				"P": 0.03,
 				"Min": 5,
 				"Max": 12,
@@ -327,35 +327,35 @@
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-9mm",
+				"code": "modernarsenal:ammocorroded-9mm",
 				"P": 0.015,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-45acp",
+				"code": "modernarsenal:ammocorroded-45acp",
 				"P": 0.015,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-12ga",
+				"code": "modernarsenal:ammocorroded-12ga",
 				"P": 0.01,
 				"Min": 2,
 				"Max": 5,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-357",
+				"code": "modernarsenal:ammocorroded-357",
 				"P": 0.01,
 				"Min": 3,
 				"Max": 6,
 				"Kind": "ammo"
 			},
 			{
-				"code": "modernarsenal:ammo-3030",
+				"code": "modernarsenal:ammocorroded-3030",
 				"P": 0.01,
 				"Min": 2,
 				"Max": 5,
