@@ -109,3 +109,4 @@ The research that chose the features, then one report per stream and the integra
 | [v06r-config.md](v06r-config.md) | 0.6 review fixes: `ConfigSanity` / `ConfigSchema`, `/arsenal config` listing and presets, settings dialog features, `VisualSoundCues`, the worn glyph. |
 | [v06r-dataqol.md](v06r-dataqol.md) | 0.6 review fixes: data and text corrections, open to clear on the Winchester 21 and S&W, bench repair feedback, restoration takes 2 kit uses. |
 | [v06r-integration.md](v06r-integration.md) | Merging the five review-fix branches: conflicts, cross-branch call reconciliation, the shots-to-kill lang lag, checks, untranslated keys. |
+| [v051-ammo.md](v051-ammo.md) | 0.510 ammunition chain: no factory ammo recipes, case dies by real brass mass, the crude copper-age press, black powder rounds, recovered .22 LR cases and brass melting, refill timeline by tech age. |

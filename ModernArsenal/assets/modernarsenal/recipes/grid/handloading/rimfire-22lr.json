@@ -1,0 +1,43 @@
+{
+	"ingredientPattern": "DBC,PLM",
+	"ingredients": {
+		"D": {
+			"type": "item",
+			"code": "modernarsenal:casedie-22lr",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"B": {
+			"type": "item",
+			"code": "game:metalbit-brass",
+			"quantity": 5
+		},
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:primingcompound",
+			"quantity": 3
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 16
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-22lr",
+		"quantity": 60
+	}
+}

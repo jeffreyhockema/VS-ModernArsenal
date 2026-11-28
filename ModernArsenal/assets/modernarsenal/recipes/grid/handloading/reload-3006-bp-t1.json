@@ -1,0 +1,56 @@
+{
+	"ingredientPattern": "CRX,PLM,J__",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-3006",
+			"quantity": 20
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer-largerifle",
+			"quantity": 19
+		},
+		"P": {
+			"type": "item",
+			"code": "modernarsenal:blackpowder",
+			"quantity": 9
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 14
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:reloadingpress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"J": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			],
+			"quantity": 6
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-3006-bp",
+		"quantity": 19,
+		"attributes": {
+			"casetier": 1
+		}
+	}
+}

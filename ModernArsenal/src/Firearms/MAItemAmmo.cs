@@ -43,6 +43,7 @@ namespace ModernArsenal.Firearms
             if (Math.Abs(a.SpreadMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammospread", a.SpreadMult.ToString("0.##", ci)));
             if (!a.Penetrates) dsc.AppendLine(L("tooltip-ammonopen"));
             if (a.Incendiary) dsc.AppendLine(L("tooltip-ammoincendiary"));
+            if (a.BlackPowder) dsc.AppendLine(L("tooltip-ammo-blackpowder"));   // 0.510
             if (type != AmmoTypes.Fmj && !AmmoTypes.Enabled) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-ammodisabled") + "</font>");
         }
 

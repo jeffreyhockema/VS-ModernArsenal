@@ -354,7 +354,8 @@ const CASEP = {
   '9mm': { len: 19, dia: 9.9, bd: 9.0, rim: 10 }, '45acp': { len: 23, dia: 12.0, bd: 11.5, rim: 12.3 }, '50ae': { len: 32.6, dia: 14.0, bd: 12.7, rim: 14.5 },
   '556': { len: 45, dia: 9.5, bd: 5.7, neckLen: 8, rim: 9.5 }, '762x39': { len: 38.7, dia: 11.3, bd: 7.8, neckLen: 8, rim: 11.3 },
   '762x51': { len: 51, dia: 11.9, bd: 7.8, neckLen: 10, rim: 11.9 }, '50bmg': { len: 99, dia: 20.4, bd: 12.9, neckLen: 18, rim: 20.4 },
-  // v06g-gunpack (the .22 LR leaves no case)
+  // v06g-gunpack; 0.510: the spent .22 LR rimfire case (recovered as scrap brass)
+  '22lr': { len: 15.6, dia: 5.7, bd: 5.6, rim: 7.0 },
   '3030': { len: 51, dia: 11.9, bd: 7.8, neckLen: 9.5, rim: 12.7 }, '3006': { len: 63.3, dia: 11.9, bd: 7.8, neckLen: 10, rim: 12 },
   '357': { len: 32.8, dia: 9.6, bd: 9.1, rim: 9.8 }, '38spl': { len: 29.3, dia: 9.6, bd: 9.1, rim: 9.8 },
 };
@@ -445,6 +446,42 @@ function spentHull(s, n, at, axis, dir = 1) {
   s.box('handle_a', [-5.2, 0.32, -0.74], [-1.0, 0.98, -0.21], 'wood-light');
   s.box('handle_b', [-5.2, 0.32, 0.21], [-1.0, 0.98, 0.74], 'wood-light');
   save('item/handloading/bulletmould', s); }
+
+// ================= 0.510 AMMUNITION CHAIN (case die, crude press, black powder) =================
+// case die: a squat hardened die body with a knurled lock ring and the bore on top, a drawing punch lying beside it (one shape for every caliber)
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  s.cyl('y', 'die_body', [0, 0, 0], 1.6, 0.62, 'steel-worn');
+  s.cyl('y', 'die_ring', [0, 1.1, 0], 0.36, 0.78, 'knurl');
+  s.cyl('y', 'die_bore', [0, 1.58, 0], 0.05, 0.26, 'black-paint', true);
+  s.cyl('x', 'punch', [0.95, 0.2, 0.35], 1.7, 0.2, 'chrome');
+  s.cyl('x', 'punch_head', [2.55, 0.2, 0.35], 0.3, 0.3, 'steel-worn', true);
+  s.cyl('y', 'brass_cup', [-1.05, 0, -0.55], 0.3, 0.26, 'brass', true);
+  save('item/handloading/casedie', s); }
+
+// crude press: a wooden board and posts with a copper crossbar, a copper screw with a T handle, a copper shell holder on the board
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 4;
+  s.box('board', [-2.4, 0, -1.5], [2.4, 0.45, 1.5], 'wood-light');
+  s.box('post_l', [-1.7, 0.45, -0.35], [-1.15, 5.2, 0.35], 'wood-walnut');
+  s.box('post_r', [1.15, 0.45, -0.35], [1.7, 5.2, 0.35], 'wood-walnut');
+  s.box('crossbar', [-2.0, 4.6, -0.45], [2.0, 5.3, 0.45], 'copper');
+  s.cyl('y', 'screw', [0, 2.0, 0], 4.2, 0.22, 'copper', true);
+  s.box('handle', [-1.3, 6.1, -0.12], [1.3, 6.35, 0.12], 'copper');
+  s.cyl('y', 'ram_head', [0, 1.55, 0], 0.45, 0.42, 'copper');
+  s.cyl('y', 'holder', [0, 0.45, 0], 0.4, 0.5, 'copper');
+  s.box('peg_a', [-1.55, 0.45, 0.9], [-1.25, 0.65, 1.2], 'wood-walnut');
+  save('item/handloading/crudepress', s); }
+
+// black powder: a small wooden keg with copper hoops, its lid off, a heap of black grains on top and a horn scoop beside it
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
+  s.cyl('y', 'keg', [0, 0, 0], 1.5, 0.75, 'wood-walnut');
+  s.cyl('y', 'hoop_low', [0, 0.25, 0], 0.18, 0.82, 'copper', true);
+  s.cyl('y', 'hoop_high', [0, 1.1, 0], 0.18, 0.82, 'copper', true);
+  s.cyl('y', 'powder', [0, 1.45, 0], 0.12, 0.62, 'black-paint', true);
+  s.cyl('y', 'powder_heap', [0.05, 1.57, 0.05], 0.14, 0.38, 'gunmetal', true);
+  s.cyl('y', 'lid', [1.3, 0, 0.35], 0.18, 0.72, 'wood-light');
+  s.box('scoop', [-1.6, 0, -0.95], [-0.55, 0.22, -0.65], 'wood-light');
+  s.box('scoop_heap', [-1.45, 0.22, -0.9], [-0.95, 0.32, -0.7], 'black-paint');
+  save('item/handloading/blackpowder', s); }
 
 // ================= ROCKET (PG-7) =================
 // Shared profile: tools/modelgen/pg7.js (the RPG-7's loaded round in gen-b.js uses the same one).

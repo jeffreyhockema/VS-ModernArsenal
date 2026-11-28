@@ -1,0 +1,133 @@
+{
+	"code": "crudepress",
+	"class": "Item",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"shape": {
+		"base": "modernarsenal:item/handloading/crudepress"
+	},
+	"attributes": {
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0,
+				"y": -0.26,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.882
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 3,
+					"height": 7,
+					"length": 5
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"maxstacksize": 1,
+	"durability": 25,
+	"materialDensity": 3000,
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.448,
+			"z": 0.5
+		},
+		"scale": 3.231
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.579,
+			"y": -0.447,
+			"z": -0.389
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.448,
+			"z": 0.5
+		},
+		"scale": 1.089
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.25,
+			"z": 0.5
+		},
+		"scale": 5.039
+	},
+	"textures": {
+		"wood-light": {
+			"base": "modernarsenal:item/gun/mat/wood-light"
+		},
+		"wood-walnut": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/mat/copper"
+		}
+	}
+}

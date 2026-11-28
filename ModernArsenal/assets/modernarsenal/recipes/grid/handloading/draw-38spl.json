@@ -1,0 +1,22 @@
+{
+	"ingredientPattern": "DB",
+	"ingredients": {
+		"D": {
+			"type": "item",
+			"code": "modernarsenal:casedie-357",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"B": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		}
+	},
+	"width": 2,
+	"height": 1,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:casing-38spl",
+		"quantity": 34
+	}
+}

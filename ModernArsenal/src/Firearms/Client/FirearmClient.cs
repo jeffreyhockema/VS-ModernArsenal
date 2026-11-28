@@ -726,7 +726,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d muzzle = GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp);
             if (!fp && Tripod.TripodHooks.TryGunPoint(ent, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: third person, the gun on the tripod
             bool big = props.Category is "sniper" or "shotgun" or "lmg" or "launcher";
-            Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big, true);
+            Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big, true, stats.Ammo?.BlackPowder ?? false);   // 0.510: black powder smoke
 
             if (props.HasProjectile)
             {
@@ -1109,7 +1109,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
             if (Tripod.TripodHooks.TryGunPoint(shooter, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
-            Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false);   // v06r-client CLI-3: remote shot, never own
+            Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false, AmmoTypes.IsBlackPowder(p.Load));   // v06r-client CLI-3: remote shot, never own; 0.510: the load code tells a black powder shot (realistic ballistics)
 
             if (p.Projectile && !fp.HasProjectile) return;   // v06-launchers: a 40 mm grenade (M79 / M203): muzzle flash only, no backblast
             if (p.Projectile)

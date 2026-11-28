@@ -79,7 +79,8 @@ namespace ModernArsenal.Debug
 
         public static bool IsMiscPath(string p) =>
             p.StartsWith("rustedgun-") || p.StartsWith("casing-") || p.StartsWith("hull-") || p.StartsWith("primer") || p == "primingcompound"
-            || p == "bulletmould" || p == "reloadingpress";
+            || p == "bulletmould" || p == "reloadingpress"
+            || p == "crudepress" || p == "blackpowder" || p.StartsWith("casedie-");   // 0.510: crude press, black powder, case dies
 
         /// <summary>True for the codes the GiveItem op accepts: this mod's guns, ammo, attachments, grenades, gun kit and bench, gun parts, rusted parts and guns, handloading items, gun rack, plus the vanilla linen sack, blasting powder and lead bits (handloading inputs).</summary>
         public static bool IsGiveable(AssetLocation code)

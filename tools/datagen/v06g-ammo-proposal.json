@@ -92,7 +92,7 @@
   "loads": {
     "ammo-22lr": {
       "name": ".22 LR Rounds",
-      "description": "Cheap rimfire ammunition: 40 grains of plated lead at 1235 fps. Clean on hares and birds, weak on anything bigger. The case cannot be recovered or reloaded.",
+      "description": "Cheap rimfire ammunition: 40 grains of plated lead at 1235 fps. Clean on hares and birds, weak on anything bigger. The rimfire case cannot be reloaded, only melted down to brass.",
       "fresh": {
         "pattern": "LMP",
         "ingredients": {
@@ -126,7 +126,7 @@
     },
     "ammo-22lr-hp": {
       "name": ".22 LR HP Rounds",
-      "description": "Hollow point .22 LR (36 grains, 1260 fps): a little more damage to small game, still weak against armor. No reloadable case.",
+      "description": "Hollow point .22 LR (36 grains, 1260 fps): a little more damage to small game, still weak against armor. The rimfire case cannot be reloaded.",
       "fresh": {
         "pattern": "LMP,_C_",
         "ingredients": {

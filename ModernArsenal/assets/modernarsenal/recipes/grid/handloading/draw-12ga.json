@@ -1,0 +1,27 @@
+{
+	"ingredientPattern": "DB,P_",
+	"ingredients": {
+		"D": {
+			"type": "item",
+			"code": "modernarsenal:casedie-12ga",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"B": {
+			"type": "item",
+			"code": "game:metalbit-brass",
+			"quantity": 2
+		},
+		"P": {
+			"type": "item",
+			"code": "game:paper-parchment"
+		}
+	},
+	"width": 2,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:hull-12ga",
+		"quantity": 8
+	}
+}

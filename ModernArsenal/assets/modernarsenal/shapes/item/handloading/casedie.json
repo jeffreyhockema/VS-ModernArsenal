@@ -1,0 +1,703 @@
+{
+ "textureWidth": 32,
+ "textureHeight": 32,
+ "textures": {
+  "steel-worn": "modernarsenal:item/gun/mat/steel-worn",
+  "knurl": "modernarsenal:item/attachment/knurl",
+  "black-paint": "modernarsenal:item/gun/mat/black-paint",
+  "chrome": "modernarsenal:item/gun/mat/chrome",
+  "brass": "modernarsenal:item/gun/mat/brass"
+ },
+ "elements": [
+  {
+   "name": "die_body",
+   "from": [
+    7.38,
+    6,
+    7.74
+   ],
+   "to": [
+    8.62,
+    7.6,
+    8.23
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      13.196,
+      10.974,
+      14.436,
+      12.574
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      10.231,
+      8.299,
+      10.752,
+      9.899
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      28.207,
+      26.539,
+      29.447,
+      28.139
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      12.812,
+      24.35,
+      13.333,
+      25.95
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      30.36,
+      1.385,
+      31.6,
+      1.906
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      3.261,
+      8.09,
+      4.501,
+      8.611
+     ]
+    }
+   }
+  },
+  {
+   "name": "die_body_b",
+   "from": [
+    7.74,
+    6.03,
+    7.38
+   ],
+   "to": [
+    8.26,
+    7.57,
+    8.62
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      24.743,
+      26.683,
+      25.263,
+      28.223
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      21.409,
+      6.122,
+      22.649,
+      7.662
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      8.625,
+      11.818,
+      9.146,
+      13.358
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      23.931,
+      22.205,
+      25.171,
+      23.745
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      18.825,
+      3.076,
+      19.345,
+      4.316
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      15.016,
+      5.721,
+      15.536,
+      6.961
+     ]
+    }
+   }
+  },
+  {
+   "name": "die_body_c",
+   "from": [
+    7.566,
+    6.06,
+    7.566
+   ],
+   "to": [
+    8.434,
+    7.54,
+    8.434
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      29.171,
+      25.454,
+      30.039,
+      26.934
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      6.756,
+      3.144,
+      7.624,
+      4.624
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      13.231,
+      10.59,
+      14.099,
+      12.07
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      9.308,
+      19.258,
+      10.176,
+      20.738
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      17.403,
+      3.144,
+      18.271,
+      4.012
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      31.07,
+      2.708,
+      31.938,
+      3.576
+     ]
+    }
+   }
+  },
+  {
+   "name": "die_ring",
+   "from": [
+    7.22,
+    7.1,
+    7.672
+   ],
+   "to": [
+    8.78,
+    7.46,
+    8.328
+   ],
+   "faces": {
+    "north": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      12.48,
+      2.88
+     ]
+    },
+    "east": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      5.242,
+      2.88
+     ]
+    },
+    "south": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      12.48,
+      2.88
+     ]
+    },
+    "west": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      5.242,
+      2.88
+     ]
+    },
+    "up": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      12.48,
+      5.242
+     ]
+    },
+    "down": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      12.48,
+      5.242
+     ]
+    }
+   }
+  },
+  {
+   "name": "die_ring_b",
+   "from": [
+    7.672,
+    7.13,
+    7.22
+   ],
+   "to": [
+    8.328,
+    7.43,
+    8.78
+   ],
+   "faces": {
+    "north": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      5.242,
+      2.4
+     ]
+    },
+    "east": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      12.48,
+      2.4
+     ]
+    },
+    "south": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      5.242,
+      2.4
+     ]
+    },
+    "west": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      12.48,
+      2.4
+     ]
+    },
+    "up": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      5.242,
+      12.48
+     ]
+    },
+    "down": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      5.242,
+      12.48
+     ]
+    }
+   }
+  },
+  {
+   "name": "die_ring_c",
+   "from": [
+    7.454,
+    7.16,
+    7.454
+   ],
+   "to": [
+    8.546,
+    7.4,
+    8.546
+   ],
+   "faces": {
+    "north": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      8.736,
+      1.92
+     ]
+    },
+    "east": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      8.736,
+      1.92
+     ]
+    },
+    "south": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      8.736,
+      1.92
+     ]
+    },
+    "west": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      8.736,
+      1.92
+     ]
+    },
+    "up": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      8.736,
+      8.736
+     ]
+    },
+    "down": {
+     "texture": "#knurl",
+     "uv": [
+      0,
+      0,
+      8.736,
+      8.736
+     ]
+    }
+   }
+  },
+  {
+   "name": "die_bore",
+   "from": [
+    7.74,
+    7.58,
+    7.77
+   ],
+   "to": [
+    8.26,
+    7.63,
+    8.26
+   ],
+   "faces": {
+    "north": {
+     "texture": "#black-paint",
+     "uv": [
+      11.049,
+      13.717,
+      11.569,
+      13.817
+     ]
+    },
+    "east": {
+     "texture": "#black-paint",
+     "uv": [
+      0.598,
+      20.735,
+      1.118,
+      20.835
+     ]
+    },
+    "south": {
+     "texture": "#black-paint",
+     "uv": [
+      26.412,
+      30.05,
+      26.932,
+      30.15
+     ]
+    },
+    "west": {
+     "texture": "#black-paint",
+     "uv": [
+      3.179,
+      5.646,
+      3.699,
+      5.746
+     ]
+    },
+    "up": {
+     "texture": "#black-paint",
+     "uv": [
+      26.475,
+      13.631,
+      26.995,
+      14.151
+     ]
+    },
+    "down": {
+     "texture": "#black-paint",
+     "uv": [
+      25.184,
+      19.958,
+      25.704,
+      20.478
+     ]
+    }
+   }
+  },
+  {
+   "name": "punch",
+   "from": [
+    8.95,
+    6.02,
+    8.17
+   ],
+   "to": [
+    10.65,
+    6.38,
+    8.53
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome",
+     "uv": [
+      21.998,
+      31.292,
+      23.698,
+      31.652
+     ]
+    },
+    "east": {
+     "texture": "#chrome",
+     "uv": [
+      26.198,
+      0.411,
+      26.558,
+      0.771
+     ]
+    },
+    "south": {
+     "texture": "#chrome",
+     "uv": [
+      6.484,
+      15.883,
+      8.184,
+      16.243
+     ]
+    },
+    "west": {
+     "texture": "#chrome",
+     "uv": [
+      28.792,
+      17.086,
+      29.152,
+      17.446
+     ]
+    },
+    "up": {
+     "texture": "#chrome",
+     "uv": [
+      26.967,
+      26.736,
+      28.667,
+      27.096
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      18.453,
+      31.545,
+      20.153,
+      31.905
+     ]
+    }
+   }
+  },
+  {
+   "name": "punch_head",
+   "from": [
+    10.55,
+    5.9,
+    8.05
+   ],
+   "to": [
+    10.85,
+    6.5,
+    8.65
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      16.135,
+      12.937,
+      16.435,
+      13.537
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      9.2,
+      24.712,
+      9.8,
+      25.312
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      31.605,
+      29.014,
+      31.905,
+      29.614
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      11.775,
+      9.86,
+      12.375,
+      10.46
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      21.905,
+      1.476,
+      22.205,
+      2.076
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      2.346,
+      24.209,
+      2.646,
+      24.809
+     ]
+    }
+   }
+  },
+  {
+   "name": "brass_cup",
+   "from": [
+    6.69,
+    6,
+    7.19
+   ],
+   "to": [
+    7.21,
+    6.3,
+    7.71
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass",
+     "uv": [
+      27.073,
+      27.008,
+      27.593,
+      27.308
+     ]
+    },
+    "east": {
+     "texture": "#brass",
+     "uv": [
+      11.27,
+      1.617,
+      11.79,
+      1.917
+     ]
+    },
+    "south": {
+     "texture": "#brass",
+     "uv": [
+      10.955,
+      11.539,
+      11.475,
+      11.839
+     ]
+    },
+    "west": {
+     "texture": "#brass",
+     "uv": [
+      13.851,
+      18.323,
+      14.371,
+      18.623
+     ]
+    },
+    "up": {
+     "texture": "#brass",
+     "uv": [
+      24.806,
+      12.372,
+      25.326,
+      12.892
+     ]
+    },
+    "down": {
+     "texture": "#brass",
+     "uv": [
+      4.376,
+      1.102,
+      4.896,
+      1.622
+     ]
+    }
+   }
+  }
+ ]
+}

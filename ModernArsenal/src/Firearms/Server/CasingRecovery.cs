@@ -83,7 +83,7 @@ namespace ModernArsenal.Firearms.Server
             if (!CasingRules.Roll(cfg.CasingRecoveryChance, sapi.World.Rand.NextDouble())) return;
             Item item = CasingFor(caliber, type);
             if (item == null) return;
-            int next = CaseWear.NextTier(roundTier, AmmoProps.Get(sapi.World, caliber, type).Reloads, sapi.World.Rand.NextDouble());
+            int next = CaseWear.NextTierOrSingle(roundTier, AmmoProps.Get(sapi.World, caliber, type).Reloads, sapi.World.Rand.NextDouble());   // 0.510: .22 LR cases have one tier
             if (next == CaseWear.Scrap) return;   // worn out: the case is scrap
             string uid = player.PlayerUID;
             ledger.Add(uid, CaseWear.CaseCode(item.Code.ToString(), next), 1, sapi.World.ElapsedMilliseconds);

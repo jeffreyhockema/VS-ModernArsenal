@@ -24,8 +24,8 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 - **Precise hits**: a bullet must strike the creature's actual posed model, not its much bigger hitbox: a round over a bear's back flies on and hits what is behind, and a headshot is a hit on the head part. It works for other mods' creatures too.
 - **Reading your shots**: a miss shows as a dust, chip, splinter or splash puff where the bullet lands (bigger and longer lasting with distance, so you can see it through a scope); a hit on a body gives a thud and a puff on the body. Muzzle, rocket and blast smoke is soft and round, drifts with the wind and builds a thin haze in sustained fire.
 - **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions. The 1915+ guns have their real actions: work the lever of the Marlins after every shot and load their tubes round by round; break the Winchester 21 open (only the fired hulls fly out) and drop in one or two shells; swing out the S&W's cylinder, punch out all six (unfired rounds go back to your bag) and load round by round; the M1 Garand takes a full en-bloc clip only when empty and pings it out with the last shot (hold R to eject a partly fired clip). Firing during one of these reloads closes the action with what is loaded. Out of ammunition, R still opens the Winchester 21 or the S&W to throw out the fired cases.
-- **Ammo types and armor**: 45 real, sourced loads in 12 calibers (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 ball and M2 AP .30-06, 00 and #4 buckshot, birdshot, the Foster slug, subsonic 9mm and .22 LR, .45 ACP +P, brass-cased 7.62x39, .30-30 soft point and polymer tip, .357 Magnum and .38 Special and more): FMJ, armor-piercing, hollow point and soft point, incendiary, match, subsonic, +P, polymer-tip, birdshot and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
-- **Handloading**: fired rounds leave spent cases that you reload with a press, a mould, primers in six sizes, real powder charges and lead by bullet weight. Cases wear out (once-fired, worn, tired, scrap); steel-cased military 7.62x39 cannot be reloaded.
+- **Ammo types and armor**: 45 real, sourced loads in 12 calibers, plus a black powder handload for each caliber (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 ball and M2 AP .30-06, 00 and #4 buckshot, birdshot, the Foster slug, subsonic 9mm and .22 LR, .45 ACP +P, brass-cased 7.62x39, .30-30 soft point and polymer tip, .357 Magnum and .38 Special and more): FMJ, armor-piercing, hollow point and soft point, incendiary, match, subsonic, +P, polymer-tip, birdshot and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
+- **Ammunition is earned, not crafted**: there is no recipe for a finished cartridge. Fired rounds leave spent cases that you reload with a press, a mould, primers in six sizes, real powder charges and lead by bullet weight: five at a time in a copper-age crude press with black powder, a full batch in the iron press with blasting powder. An iron-age case die draws new cases from brass (by the real weight of the case), a rimfire die makes new .22 LR, and worn-out and .22 cases melt back down to brass. Cases wear out (once-fired, worn, tired, scrap); steel-cased military 7.62x39 cannot be reloaded.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
 - **Noise and prey**: shots attract hostile creatures and send prey animals running (`NoiseScaresAnimals`); a bullet that whizzes past a creature startles it even from a suppressed gun (`NearMissStartles`). Suppressors cut the noise.
 - **Hearing and sound**: a loud, unsuppressed shot in a cave, tunnel or small room rings your ears (only the first couple of shots; then you adapt, and the game sound is muffled for a moment) and carries further for creatures (`EnclosedNoiseMult`). Far gunfire sounds dull and rolling (a pop, a crack or a boom depending on the gun), arrives after the speed of sound (a shot 300 m away is heard almost a second late) and loud guns can be heard about 2.5 times as far. Suppressed shots do none of this.
@@ -57,7 +57,7 @@ Three ways to your first gun:
 
 1. **Buy one**: the survival goods trader may sell an M1911A1, a Marlin 39A or a Winchester Model 21 and 9mm, .45, 12 gauge and hunting ammunition (.22 LR, .30-30, .30-06, .357), the treasure hunter an M9 and flashbangs, the commodities trader Gun Repair Kits and lenses. Vanilla traders offer a random pick of their list, so a given trader may not have the gun; check a few.
 2. **Dig one up**: ruin loot vessels hold rusted guns, old rounds and rusted parts. Restore them at a Gunsmith Bench (see the "Rusted guns" handbook page).
-3. **Build one**: forge the metal parts on an anvil from iron or steel ingots, craft stocks, grips and lenses, and lay the parts out in the crafting grid like the gun (the recipe is in the handbook entry of each gun). Craft ammunition from a copper or brass ingot (for the case), a lead ingot and blasting powder (12 gauge shells also take flax twine).
+3. **Build one**: forge the metal parts on an anvil from iron or steel ingots, craft stocks, grips and lenses, and lay the parts out in the crafting grid like the gun (the recipe is in the handbook entry of each gun). Ammunition is loaded by hand from cases, primers, powder and lead: see [Handloading](#handloading-reloading-spent-cases).
 
 Then hold the gun, press **R** to load it, aim with the right mouse button and fire with the left one. The in-game handbook (H) has the whole manual: look for the "Modern Arsenal" guide pages. Once you have a gun, craft a Leather Rifle Sling and a Leather Holster, put them into your bag slots and press **Z** to carry a long gun on your back and a pistol on your hip.
 
@@ -69,7 +69,7 @@ To try everything quickly on a test world: `/arsenal kit` or the test menu on **
 | Ammo & explosives | Every caliber (the 40 mm rounds too), frag and flash grenades (click = one stack, shift-click = 4) |
 | Attachments & gear | Attachments (bayonets and the M203 included), gun kit, Gunsmith Bench, bags, sling, holster and the M192 tripod; button: give full kit (same as `/arsenal kit`) |
 | Gun parts | Every gun part (barrels, receivers, mechanism, launch tube, stock, grip, lens; iron and steel) and rusted parts |
-| Misc | Handloading items (spent cases, hulls, primers, priming compound, reloading press, bullet mould), the 23 rusted guns and the Gun Rack |
+| Misc | Handloading items (spent cases, hulls, primers, priming compound, black powder, crude and iron reloading press, bullet mould, case dies), the 23 rusted guns and the Gun Rack |
 | Targets & creatures | Target dummy (shows damage numbers, headshots in red) and a creature spawner with count, distance and behaviour (inert, passive, normal, aggressive); "Clear spawned" |
 | Utilities | Infinite ammo, no durability loss, god mode, day / night, clear weather |
 
@@ -130,18 +130,17 @@ Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-clie
 | `MaxDecalsClient`, `DecalLifetimeClient`, `GoreLodDistance` | Your own cap of decals, how long they stay (seconds) and the distance beyond which gore effects are skipped |
 | `DevTools` | Developer commands (also `MA_DEV=1`); players never need it |
 
-Minimal on-screen text: with `HudTextFull` off (the default) the game does not print messages for jams, empty or broken guns, fire modes or sprint-firing. You get sounds, a short twitch of the gun, a colored ammo counter (red: jammed, empty or broken; orange: nearly worn out, with an orange diamond under 25 % durability), a warning triangle (red when jammed or broken, yellow with a progress bar while you clear a jam), and fire-mode pips (1 semi, 3 burst, 5 auto; hidden on single-mode guns). The loaded ammo type tag (`FMJ`, `AP`, `HP`, `INC`, `SUB`, `M193`, `MATCH`, `+P`, `#4`, `BRASS`, `BUCK`, `SLUG`, `HE`, `LRN`, `SP`, `JSP`, `TIP`, `.38`, `BIRD`) and `FMJ > AP` when another type is queued stay, and a reload shows a progress bar. The important hints still appear once each, at least 7 s apart: the first time you hold a gun (left click fires, right click aims, your reload, fire-mode, ammo-type and holster keys, and that ammo is crafted or bought), your first jam, running out of ammo (it names the caliber the gun needs), the Gunsmith Bench, a rusted gun and the settings. `.arsenal tips status|reset|on|off` controls them (`.arsenal settings` opens the settings dialog). With `HudTextFull` on you get the 0.3 wording back: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: type)`, `! BROKEN: repair at a gunsmith bench`, the fire-mode name, the ammo fallback notices and the full first-use tips (the grenade hint only shows here). `.maconfig list` always shows the full, current list of settings. The interaction help under the crosshair lists the bound keys.
+Minimal on-screen text: with `HudTextFull` off (the default) the game does not print messages for jams, empty or broken guns, fire modes or sprint-firing. You get sounds, a short twitch of the gun, a colored ammo counter (red: jammed, empty or broken; orange: nearly worn out, with an orange diamond under 25 % durability), a warning triangle (red when jammed or broken, yellow with a progress bar while you clear a jam), and fire-mode pips (1 semi, 3 burst, 5 auto; hidden on single-mode guns). The loaded ammo type tag (`FMJ`, `AP`, `HP`, `INC`, `SUB`, `M193`, `MATCH`, `+P`, `#4`, `BRASS`, `BUCK`, `SLUG`, `HE`, `LRN`, `SP`, `JSP`, `TIP`, `.38`, `BIRD`, `BP`) and `FMJ > AP` when another type is queued stay, and a reload shows a progress bar. The important hints still appear once each, at least 7 s apart: the first time you hold a gun (left click fires, right click aims, your reload, fire-mode, ammo-type and holster keys, and that ammo is loaded by hand or bought), your first jam, running out of ammo (it names the caliber the gun needs), the Gunsmith Bench, a rusted gun and the settings. `.arsenal tips status|reset|on|off` controls them (`.arsenal settings` opens the settings dialog). With `HudTextFull` on you get the 0.3 wording back: `RELOAD [R]`, `! JAMMED [R] to clear` (with your actual bound key), `! NO 9mm AMMO ([N]: type)`, `! BROKEN: repair at a gunsmith bench`, the fire-mode name, the ammo fallback notices and the full first-use tips (the grenade hint only shows here). `.maconfig list` always shows the full, current list of settings. The interaction help under the crosshair lists the bound keys.
 
 ## Crafting at a glance
 
 1. **Metal parts** (smithing, iron or steel ingots): short, long and heavy barrels (heavy: steel only), small and large receivers, firing mechanism, launch tube (steel only).
 2. **Wood parts** (grid): stock (2 planks + saw), grip (2 planks + leather + flax twine), lens (2 clear quartz + glass).
 3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911A1, Remington 870, Winchester Model 21, Marlin 39A. Steel tier: M9, MP5, UMP45, AK-47, Desert Eagle, S&W .357 Magnum, Thompson M1928A1, SPAS-12, M4A1, SCAR-H, M1 Garand, Marlin 336, Winchester Model 70, M40A3, Barrett M82, M249, BAR, RPG-7, M79 (steel launch tube, small receiver, stock, firing mechanism and a plank).
-4. **Ammunition**: a copper or brass ingot (for the case) + lead ingot + blasting powder (12 gauge also flax twine), with the powder following the load's real charge (a batch of 5.56 takes 6 blasting powder, a batch of .50 BMG 12; 9mm and .45 just 1). Copper or brass casings for 9mm, .45, .50 AE and 12 gauge; brass only for 5.56, 7.62x51, .50 BMG, .30-30, .30-06 and .357 (also the .38 Special); the .22 LR is rimfire and leaves no reloadable case; the standard 7.62x39 is military steel-cased ammunition made from an iron or steel ingot (its brass-cased load needs brass). The RPG rocket needs iron, steel and 4 blasting powder. **40 mm rounds**: 2 M406 HE grenades from 2 blasting powder, an iron ingot and a brass ingot; 3 M576 buckshot rounds from 2 blasting powder, a lead ingot and a brass ingot. They cannot be reloaded.
-   **Special ammo** (see below) adds one ingredient or another layout and yields fewer or different batches: AP needs a steel ingot (and brass casings for 9mm and .50 AE), HP an extra lead ingot, incendiary sulfur, the 12 gauge slug and #4 buck an extra lead ingot. Subsonic, M193, match, +P and brass-cased loads use the standard ingredients in their own layout. Every recipe is in the handbook entry of its round.
+4. **Ammunition** (0.510): there is **no recipe for a finished cartridge**. Every round is a case + primer + powder + bullet put together in a press (see [Handloading](#handloading-reloading-spent-cases)), with the powder following the load's real charge. New cases come from a smithed **case die** and brass ingots; the rimfire .22 LR is made whole in the **.22 LR rimfire die** (brass bits, priming compound, powder, lead), and the steel-cased military 7.62x39 (and its AP and API-T) in the 7.62x39 die from an iron or steel ingot. Special rounds use the same cases with another bullet row: AP a steel core (steel bits), HP and match their own bullet, incendiary sulfur, the 12 gauge slug, #4 buck and birdshot their own shot. The RPG rocket still needs iron, steel and 4 blasting powder. **40 mm rounds**: 2 M406 HE grenades from 2 blasting powder, an iron ingot and a brass ingot; 3 M576 buckshot rounds from 2 blasting powder, a lead ingot and a brass ingot. They cannot be reloaded. Every recipe is in the handbook entry of its round.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat. The **6Kh2 bayonet** is 2 steel ingots and a plank, the **M9 bayonet** 2 steel ingots and a gun grip, and the **M203** a steel launch tube, a steel firing mechanism and a steel ingot.
 6. **Slings, holsters and the tripod**: Leather Rifle Sling (3 leather, flax twine, nails and strips), Leather Holster (2 leather, flax twine, nails and strips) and the **M192 Tripod** (a steel firing mechanism, a steel plate and 3 steel ingots).
-7. **Handloading** (reloading spent cases, see below): press, mould, priming compound, primers, powder, lead and jacket metal.
+7. **Handloading** (see below): crude or iron press, mould, case dies, priming compound, primers, black or blasting powder, lead and jacket metal.
 
 ### The guns
 
@@ -221,6 +220,7 @@ Every load is modelled on a real cartridge, with its real bullet weight, velocit
 | BIRD | 12 gauge **#7.5 birdshot** (394 real pellets, simulated as 24 representative ones): small game to about 25 m; a hare at 20 m dies, a deer takes about a fifth of its health. A pellet hit that does under 0.05 HP gives no hit marker, sound or reaction, and the simulated pellets stop at about 80 m |
 | TIP | .30-30 160 gr **polymer tip** (FTX): flatter and harder hitting than the round-nose soft point, still safe in a tube magazine |
 | .38 | **.38 Special** 158 gr lead round nose in the .357 revolver: milder, cheaper, its own case |
+| BP | **Black powder** (0.510): the caliber's standard round (the brass-cased one for 7.62x39) loaded with black powder instead of blasting powder, for every reloadable caliber and the .22 LR. 15 % less muzzle velocity (12 gauge 10 %), so about **0.82x** the damage, more drop, and a thick cloud of muzzle smoke |
 | (rocket) | The RPG-7's PG-7V, a single HEAT type |
 | HE / BUCK (40 mm) | The M79 and M203 take the **M406 HE** grenade (the standard round: contact hit plus blast, arms after 14 to 27 m) and **M576 buckshot** (20 pellets, effective to about 30 m, always aimed for 25 m). Both are craft-only and cannot be reloaded; **N** picks the next one |
 
@@ -249,9 +249,12 @@ The gun remembers the selected type. **N** selects the next type you carry for t
 
 ## Handloading (reloading spent cases)
 
-Every shot (except the RPG-7 and the 40 mm launchers) leaves a spent case. The server recovers it with an 80% chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little. Reloading saves the brass, not the powder.
+There is no grid recipe for a finished cartridge (0.510): every round is loaded by hand, so ammunition is scarce at first and gets easier with each tech age. Every shot (except the RPG-7 and the 40 mm launchers) leaves a spent case. The server recovers it with an 80% chance and puts it in your bags (then the hotbar; dropped at your feet when both are full). Special rounds give the case of their caliber; the .22 LR leaves a rimfire case that cannot be reloaded but melts down to brass. Ruin loot vessels sometimes hold old brass, and traders buy spent 9mm, 5.56 and 12 gauge cases for a little. Reloading saves the brass, not the powder.
 
-- **Reloading Press** (3 iron or steel ingots + a firing mechanism + 3 planks) and **Bullet Mould** (2 copper, brass or iron ingots + 2 sticks): tools, worn by one point per reload.
+- **Copper age**: the **Crude Reloading Press** (3 copper or bronze ingots + a stick + 3 planks, no anvil part) loads **5 rounds** per craft, crushes about one case in ten (the recipe takes 6 to 9 cases for the 5 rounds, see the table) and lasts about 25 crafts. **Black Powder**: 3 saltpeter + sulfur powder + charcoal = 4; it replaces blasting powder one for one and makes the black powder (BP) round.
+- **Iron age**: the **Reloading Press** (3 iron or steel ingots + a firing mechanism + 3 planks; a full batch, 400 crafts) and the **case dies**: one per caliber, smithed on the anvil from an iron or steel ingot (300 batches; the .357 die also draws .38 Special). A die and **brass ingots** draw new once-fired cases, by the real brass weight of the case (about 80 % of the metal ends up in the cases: 40 9mm or 12 .30-06 cases per ingot, 11 .50 BMG cases from 4 ingots; table below). The 12 gauge hull die takes 2 brass bits and a parchment for 8 hulls. The **.22 LR rimfire die** makes 60 new .22 LR rounds from 5 brass bits, 3 priming compound, 1 powder and 16 lead bits with the mould.
+- **Bullet Mould** (2 copper, brass or iron ingots + 2 sticks). The presses, the mould and the dies are tools, worn by one point per craft.
+- **Melting brass**: tired cases and spent .22 LR cases melt down to brass in a crucible (920 °C, a charcoal fire). You never get more brass back than drawing them cost (90 % of the case's brass comes back; per ingot: 56 tired 9mm cases, 4 tired .50 BMG cases, 334 .22 LR cases).
 - **Priming Compound**: cinnabar ore + saltpeter + sulfur powder = 4 (without cinnabar: 2 saltpeter + sulfur powder + charcoal = 2).
 - **Primers**: a metal bit (chisel + ingot = 20 bits) + priming compound; **six sizes**, each for its own cases, one per reloaded round:
 
@@ -270,25 +273,25 @@ Every shot (except the RPG-7 and the 40 mm launchers) leaves a spent case. The s
 - **Case wear**: a recovered case is **once-fired**; each reload and shot moves it on average towards **worn**, then **tired**, and a tired case is eventually **scrap**. Each tier is its own item (cases of one tier stack together), and rounds you reload remember the tier. The worse the case, the more of a batch splits at the press and is lost.
 
 <!-- WEAR-TABLE-START -->
-| Caliber | Case life | Reloads per tier (once-fired / worn / tired) | Split at the press | Rounds per batch (once-fired / worn / tired) | Primer |
-|---|---|---|---|---|---|
-| 9mm | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | small pistol |
-| .45 ACP | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 19 / 18 / 16 of 20 | large pistol |
-| .50 AE | about 8 | 2 / 3 / 3 | 4% / 10% / 22% | 19 / 18 / 15 of 20 | large pistol |
-| 5.56x45mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | small rifle |
-| 7.62x39mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | large rifle |
-| 7.62x51mm | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | large rifle |
-| 12 gauge | about 4 | 1 / 2 / 1 | 6% / 15% / 35% | 9 / 8 / 6 of 10 | shotshell |
-| .50 BMG | about 10 | 3 / 4 / 3 | 3% / 8% / 18% | 9 / 9 / 8 of 10 | .50 BMG |
-| .30-30 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | large rifle |
-| .30-06 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | large rifle |
-| .357 Magnum | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | small pistol |
+| Caliber | Case life | Reloads per tier (once-fired / worn / tired) | Split at the press | Rounds per batch (once-fired / worn / tired) | Crude press: cases for 5 rounds | New cases per die batch | Primer |
+|---|---|---|---|---|---|---|---|
+| 9mm | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | 6 / 6 / 7 | 40 from 1 brass ingot | small pistol |
+| .45 ACP | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 19 / 18 / 16 of 20 | 6 / 6 / 7 | 26 from 1 brass ingot | large pistol |
+| .50 AE | about 8 | 2 / 3 / 3 | 4% / 10% / 22% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 14 from 1 brass ingot | large pistol |
+| 5.56x45mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | 6 / 6 / 8 | 25 from 1 brass ingot | small rifle |
+| 7.62x39mm | about 5 | 2 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | 6 / 6 / 8 | 21 from 1 brass ingot | large rifle |
+| 7.62x51mm | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 14 from 1 brass ingot | large rifle |
+| 12 gauge | about 4 | 1 / 2 / 1 | 6% / 15% / 35% | 9 / 8 / 6 of 10 | 6 / 7 / 9 | 8 from 2 brass bits + 1 parchment | shotshell |
+| .50 BMG | about 10 | 3 / 4 / 3 | 3% / 8% / 18% | 9 / 9 / 8 of 10 | 6 / 6 / 7 | 11 from 4 brass ingots | .50 BMG |
+| .30-30 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 20 from 1 brass ingot | large rifle |
+| .30-06 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 12 from 1 brass ingot | large rifle |
+| .357 Magnum | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | 6 / 6 / 7 | 30 from 1 brass ingot | small pistol |
 <!-- WEAR-TABLE-END -->
 
-- **Steel-cased 7.62x39 cannot be reloaded**: the military round (M43), its AP (BP) and its API-T tracer are Berdan-primed in steel cases and leave scrap. The brass-cased 7.62x39 and its hollow point can be reloaded.
-- **Recipe layout** (grid, press and mould as tools): cases, primers and the press in the top row; blasting powder, lead bits and the mould in the middle row; the bullet row at the bottom (jacket, core, sulfur or wad, different for every load so each recipe is unique). The table gives the batch for once-fired cases; worn and tired cases give fewer rounds (see above).
+- **Steel-cased 7.62x39 cannot be reloaded**: the military round (M43), its AP (BP) and its API-T tracer are Berdan-primed in steel cases and leave scrap. New ones are drawn and loaded in one craft in the 7.62x39 die from an iron or steel ingot (21 rounds). The brass-cased 7.62x39 and its hollow point can be reloaded.
+- **Recipe layout** (grid, press and mould as tools): cases, primers and the press in the top row; powder (blasting or black), lead bits and the mould in the middle row; the bullet row at the bottom (jacket, core, sulfur or wad, different for every load so each recipe is unique). The table gives the iron press batch for once-fired cases; worn and tired cases give fewer rounds, the crude press always 5 (see above).
 
-All 45 loads, with the batch that reloads them (the .22 LR is rimfire: no case to reload):
+All 57 loads (45 real loads and 12 black powder handloads), with the batch that reloads them in the iron press:
 
 <!-- LOADS-TABLE-START -->
 | Caliber | Load (tag) | Bullet | Velocity | Energy | Tracer | Reload batch from once-fired cases |
@@ -297,47 +300,59 @@ All 45 loads, with the batch that reloads them (the .22 LR is rimfire: no case t
 | 9mm | 124 gr JHP (HP) | 124 gr | 351 m/s | 494 J |  | 30 cases, 29 primers, 1 powder (3.7 gr/round), 21 lead, 4 jacket = 29 rounds |
 | 9mm | 5.2 g steel-core AP (7N21) (AP) | 80.2 gr | 460 m/s | 550 J |  | 30 cases, 29 primers, 1 powder (4 gr/round), 4 lead, 5 jacket, 8 core = 29 rounds |
 | 9mm | 147 gr FMJ subsonic (SUB) | 147 gr | 305 m/s | 443 J |  | 30 cases, 29 primers, 1 powder (3.8 gr/round), 25 lead, 5 jacket = 29 rounds |
+| 9mm | 124 gr FMJ, black powder (BP) | 124 gr | 298 m/s | 357 J |  | 30 cases, 29 primers, 1 powder (3.7 gr/round), 21 lead, 4 jacket = 29 rounds (black powder) |
 | .45 ACP | 230 gr FMJ (FMJ) | 230 gr | 271 m/s | 548 J |  | 20 cases, 19 primers, 1 powder (4.2 gr/round), 25 lead, 5 jacket = 19 rounds |
 | .45 ACP | 230 gr JHP (HP) | 230 gr | 271 m/s | 548 J |  | 20 cases, 19 primers, 1 powder (4.2 gr/round), 25 lead, 5 jacket = 19 rounds |
 | .45 ACP | 230 gr FMJ +P (+P) | 230 gr | 290 m/s | 625 J |  | 20 cases, 19 primers, 1 powder (7.2 gr/round), 25 lead, 5 jacket = 19 rounds |
+| .45 ACP | 230 gr FMJ, black powder (BP) | 230 gr | 231 m/s | 396 J |  | 20 cases, 19 primers, 1 powder (4.2 gr/round), 25 lead, 5 jacket = 19 rounds (black powder) |
 | .50 AE | 300 gr FMJ (FMJ) | 300 gr | 482 m/s | 2254 J |  | 20 cases, 19 primers, 6 powder (34 gr/round), 33 lead, 6 jacket = 19 rounds |
 | .50 AE | 300 gr JHP (HP) | 300 gr | 450 m/s | 1965 J |  | 20 cases, 19 primers, 6 powder (34 gr/round), 33 lead, 6 jacket = 19 rounds |
 | .50 AE | 300 gr steel-core AP (stand-in) (AP) | 300 gr | 412 m/s | 1646 J |  | 20 cases, 19 primers, 6 powder (33 gr/round), 13 lead, 7 jacket, 19 core = 19 rounds |
+| .50 AE | 300 gr FMJ, black powder (BP) | 300 gr | 409 m/s | 1629 J |  | 20 cases, 19 primers, 6 powder (34 gr/round), 33 lead, 6 jacket = 19 rounds (black powder) |
 | 5.56x45mm | 62 gr M855 FMJ-SS (FMJ) | 62 gr | 921 m/s | 1702 J |  | 20 cases, 19 primers, 5 powder (24 gr/round), 4 lead, 3 jacket = 19 rounds |
 | 5.56x45mm | 55 gr M193 FMJ (M193) | 55 gr | 965 m/s | 1658 J |  | 20 cases, 19 primers, 5 powder (24 gr/round), 6 lead, 2 jacket = 19 rounds |
 | 5.56x45mm | 77 gr OTM (Mk 262) (MATCH) | 77 gr | 799 m/s | 1591 J |  | 20 cases, 19 primers, 4 powder (23 gr/round), 9 lead, 2 jacket = 19 rounds |
 | 5.56x45mm | 55 gr BTHP (HP) | 55 gr | 951 m/s | 1611 J |  | 20 cases, 19 primers, 5 powder (24 gr/round), 6 lead, 2 jacket = 19 rounds |
 | 5.56x45mm | 52 gr M995 AP (AP) | 52 gr | 1030 m/s | 1787 J |  | 20 cases, 19 primers, 5 powder (26 gr/round), 1 lead, 2 jacket, 5 core = 19 rounds |
 | 5.56x45mm | 55 gr incendiary (stand-in) (INC) | 55 gr | 965 m/s | 1658 J | red | 20 cases, 19 primers, 5 powder (24 gr/round), 4 lead, 2 jacket, 4 sulfur = 19 rounds |
-| 7.62x39mm | 123 gr FMJ steel-cased (M43) (FMJ) | 123 gr | 710 m/s | 2009 J |  | steel case, not reloadable |
+| 5.56x45mm | 62 gr M855 FMJ-SS, black powder (BP) | 62 gr | 782 m/s | 1230 J |  | 20 cases, 19 primers, 5 powder (24 gr/round), 4 lead, 3 jacket = 19 rounds (black powder) |
+| 7.62x39mm | 123 gr FMJ steel-cased (M43) (FMJ) | 123 gr | 710 m/s | 2009 J |  | steel case, not reloadable: 21 per iron or steel ingot in the 7.62x39 die |
 | 7.62x39mm | 124 gr FMJ brass-cased (BRASS) | 124 gr | 714 m/s | 2047 J |  | 20 cases, 19 primers, 5 powder (24.5 gr/round), 13 lead, 4 jacket = 19 rounds |
 | 7.62x39mm | 123 gr JHP/SP brass-cased (HP) | 123 gr | 692 m/s | 1909 J |  | 20 cases, 19 primers, 5 powder (24.5 gr/round), 13 lead, 3 jacket = 19 rounds |
-| 7.62x39mm | 123 gr steel-core AP (BP) (AP) | 123 gr | 710 m/s | 2009 J |  | steel case, not reloadable |
-| 7.62x39mm | 122 gr API-T (BZT) (INC) | 122 gr | 710 m/s | 1993 J | green | steel case, not reloadable |
+| 7.62x39mm | 123 gr steel-core AP (BP) (AP) | 123 gr | 710 m/s | 2009 J |  | steel case, not reloadable: 21 per iron or steel ingot in the 7.62x39 die |
+| 7.62x39mm | 122 gr API-T (BZT) (INC) | 122 gr | 710 m/s | 1993 J | green | steel case, not reloadable: 21 per iron or steel ingot in the 7.62x39 die |
+| 7.62x39mm | 124 gr FMJ brass-cased, black powder (BP) | 124 gr | 607 m/s | 1479 J |  | 20 cases, 19 primers, 5 powder (24.5 gr/round), 13 lead, 4 jacket = 19 rounds (black powder) |
 | 7.62x51mm | 147 gr M80 FMJ (FMJ) | 147 gr | 838 m/s | 3346 J |  | 20 cases, 19 primers, 8 powder (44.5 gr/round), 14 lead, 6 jacket = 19 rounds |
 | 7.62x51mm | 175 gr M118LR OTM (MATCH) | 175 gr | 793 m/s | 3561 J |  | 20 cases, 19 primers, 8 powder (41.5 gr/round), 18 lead, 5 jacket = 19 rounds |
 | 7.62x51mm | 168 gr BTHP (HP) | 168 gr | 808 m/s | 3551 J |  | 20 cases, 19 primers, 8 powder (44 gr/round), 18 lead, 5 jacket = 19 rounds |
 | 7.62x51mm | 128 gr M993 AP (AP) | 128 gr | 930 m/s | 3587 J |  | 20 cases, 19 primers, 9 powder (45 gr/round), 1 lead, 4 jacket, 12 core = 19 rounds |
 | 7.62x51mm | 147 gr incendiary (stand-in) (INC) | 147 gr | 838 m/s | 3346 J | red | 20 cases, 19 primers, 8 powder (44.5 gr/round), 11 lead, 6 jacket, 4 sulfur = 19 rounds |
+| 7.62x51mm | 147 gr M80 FMJ, black powder (BP) | 147 gr | 713 m/s | 2418 J |  | 20 cases, 19 primers, 8 powder (44.5 gr/round), 14 lead, 6 jacket = 19 rounds (black powder) |
 | 12 gauge | 00 buckshot, 9 x .33 in (BUCK) | 9 x 54 gr | 404 m/s | 2569 J |  | 10 cases, 9 primers, 3 powder (36 gr/round), 30 lead, 9 flax fibers = 9 rounds |
 | 12 gauge | #4 buckshot, 27 x .24 in (#4) | 27 x 20.3 gr | 404 m/s | 2891 J |  | 10 cases, 9 primers, 3 powder (29.5 gr/round), 33 lead, 9 flax fibers = 9 rounds |
 | 12 gauge | 1 oz Foster slug (SLUG) | 437.5 gr | 491 m/s | 3413 J |  | 10 cases, 9 primers, 3 powder (36 gr/round), 27 lead, 9 flax fibers = 9 rounds |
 | 12 gauge | Dragon's breath (stand-in) (INC) | 12 x 20.8 gr | 381 m/s | 1176 J | orange | 10 cases, 9 primers, 2 powder (20 gr/round), 15 lead, 9 flax fibers, 2 sulfur = 9 rounds |
+| 12 gauge | #7.5 birdshot, 1 1/8 oz (394 pellets) (BIRD) | 24 x 20.5 gr | 366 m/s | 2134 J |  | 10 cases, 9 primers, 2 powder (19 gr/round), 30 lead, 9 flax fibers = 9 rounds |
+| 12 gauge | 00 buckshot, 9 x .33 in, black powder (BP) | 9 x 54 gr | 364 m/s | 2081 J |  | 10 cases, 9 primers, 3 powder (36 gr/round), 30 lead, 9 flax fibers = 9 rounds (black powder) |
 | .50 BMG | 661 gr M33 ball (FMJ) | 661 gr | 887 m/s | 16849 J |  | 10 cases, 9 primers, 21 powder (236 gr/round), 6 lead, 14 jacket = 9 rounds |
 | .50 BMG | 707 gr M2 AP (AP) | 707 gr | 857 m/s | 16804 J |  | 10 cases, 9 primers, 21 powder (236 gr/round), 2 lead, 12 jacket, 30 core = 9 rounds |
 | .50 BMG | 619 gr M20 APIT (INC) | 619 gr | 893 m/s | 15997 J | red | 10 cases, 9 primers, 21 powder (236 gr/round), 5 lead, 11 jacket, 2 sulfur = 9 rounds |
-| .22 LR | 40 gr plated RN (Mini-Mag) (LRN) | 40 gr | 376 m/s | 184 J |  | rimfire, no reloadable case |
-| .22 LR | 36 gr plated HP (Mini-Mag HP) (HP) | 36 gr | 384 m/s | 172 J |  | rimfire, no reloadable case |
-| .22 LR | 40 gr lead HP subsonic (SUB) | 40 gr | 320 m/s | 133 J |  | rimfire, no reloadable case |
+| .50 BMG | 661 gr M33 ball, black powder (BP) | 661 gr | 754 m/s | 12172 J |  | 10 cases, 9 primers, 21 powder (236 gr/round), 6 lead, 14 jacket = 9 rounds (black powder) |
+| .22 LR | 40 gr plated RN (Mini-Mag) (LRN) | 40 gr | 376 m/s | 184 J |  | rimfire, not reloadable: 60 per batch from the rimfire die |
+| .22 LR | 36 gr plated HP (Mini-Mag HP) (HP) | 36 gr | 384 m/s | 172 J |  | rimfire, not reloadable: 60 per batch from the rimfire die |
+| .22 LR | 40 gr lead HP subsonic (SUB) | 40 gr | 320 m/s | 133 J |  | rimfire, not reloadable: 60 per batch from the rimfire die |
+| .22 LR | 40 gr lead round nose, black powder (BP) | 40 gr | 320 m/s | 133 J |  | rimfire, not reloadable: 60 per batch from the rimfire die |
 | .30-30 | 150 gr RN InterLock (soft point) (SP) | 150 gr | 729 m/s | 2579 J |  | 20 cases, 19 primers, 6 powder (31 gr/round), 15 lead, 5 jacket = 19 rounds |
 | .30-30 | 160 gr FTX LEVERevolution (TIP) | 160 gr | 732 m/s | 2774 J |  | 20 cases, 19 primers, 6 powder (30 gr/round), 16 lead, 5 jacket = 19 rounds |
+| .30-30 | 150 gr RN InterLock (soft point), black powder (BP) | 150 gr | 619 m/s | 1863 J |  | 20 cases, 19 primers, 6 powder (31 gr/round), 15 lead, 5 jacket = 19 rounds (black powder) |
 | .30-06 | 150 gr M2 ball (FMJ) | 150 gr | 835 m/s | 3390 J |  | 20 cases, 19 primers, 9 powder (45 gr/round), 14 lead, 6 jacket = 19 rounds |
 | .30-06 | 165.7 gr M2 AP (AP) | 165.7 gr | 828 m/s | 3676 J |  | 20 cases, 19 primers, 9 powder (47 gr/round), 3 lead, 7 jacket, 13 core = 19 rounds |
 | .30-06 | 180 gr Power-Shok soft point (HP) | 180 gr | 823 m/s | 3950 J |  | 20 cases, 19 primers, 10 powder (55 gr/round), 19 lead, 4 jacket = 19 rounds |
+| .30-06 | 150 gr M2 ball, black powder (BP) | 150 gr | 710 m/s | 2449 J |  | 20 cases, 19 primers, 9 powder (45 gr/round), 14 lead, 6 jacket = 19 rounds (black powder) |
 | .357 Magnum | 158 gr JSP (JSP) | 158 gr | 378 m/s | 731 J |  | 30 cases, 29 primers, 5 powder (15.8 gr/round), 26 lead, 6 jacket = 29 rounds |
 | .357 Magnum | 125 gr JHP (HP) | 125 gr | 439 m/s | 780 J |  | 30 cases, 29 primers, 6 powder (20.5 gr/round), 20 lead, 5 jacket = 29 rounds |
 | .357 Magnum | 158 gr LRN .38 Special (.38) | 158 gr | 235 m/s | 282 J |  | 30 cases, 29 primers, 1 powder (3.8 gr/round), 31 lead = 29 rounds |
-| 12 gauge | #7.5 birdshot, 1 1/8 oz (394 pellets) (BIRD) | 24 x 20.5 gr | 366 m/s | 2134 J |  | 10 cases, 9 primers, 2 powder (19 gr/round), 30 lead, 9 flax fibers = 9 rounds |
+| .357 Magnum | 158 gr JSP, black powder (BP) | 158 gr | 321 m/s | 528 J |  | 30 cases, 29 primers, 5 powder (15.8 gr/round), 26 lead, 6 jacket = 29 rounds (black powder) |
 <!-- LOADS-TABLE-END -->
 
 Velocity and energy are at the load's reference barrel (see the handbook); a shorter gun barrel is slower. The tables above are generated from `config/ballistics/loads.json` and the handloading data by `node tools/docs/gen-readme-tables.js`.

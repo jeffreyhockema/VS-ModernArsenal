@@ -89,6 +89,9 @@ const JOBS = [
   ['tip-ftx', jacket, '#9d3a2c'],
   ['tip-lead', jacket, '#8a8d93'],
   ['shell-bird', shell, '#d8c35a'],
+  // 0.510: black powder handloads: a sooty dark lead tip, a brown paper hull
+  ['tip-bp', jacket, '#55504a'],
+  ['shell-bp', shell, '#8a6a44'],
 ];
 for (const [name, src, color] of JOBS) {
   const t = tint(src, color);

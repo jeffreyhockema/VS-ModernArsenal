@@ -917,6 +917,22 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-357-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/ammo-556/handbook/extraSections",
 		"value": [
 			{
@@ -1013,6 +1029,22 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-556-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/ammo-3006/handbook/extraSections",
 		"value": [
 			{
@@ -1061,6 +1093,22 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-3006-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/ammo-3030/handbook/extraSections",
 		"value": [
 			{
@@ -1078,6 +1126,22 @@
 	{
 		"op": "add",
 		"path": "/attributesByType/ammo-3030-tip/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-3030-bp/handbook/extraSections",
 		"value": [
 			{
 				"title": "modernarsenal:handbook-extra-firedby-title",
@@ -1157,6 +1221,22 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-9mm-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/ammo-45acp/handbook/extraSections",
 		"value": [
 			{
@@ -1205,6 +1285,22 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-45acp-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/ammo-50ae/handbook/extraSections",
 		"value": [
 			{
@@ -1238,6 +1334,22 @@
 	{
 		"op": "add",
 		"path": "/attributesByType/ammo-50ae-hp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-50ae-bp/handbook/extraSections",
 		"value": [
 			{
 				"title": "modernarsenal:handbook-extra-firedby-title",
@@ -1333,6 +1445,22 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-762x39-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/ammo-762x51/handbook/extraSections",
 		"value": [
 			{
@@ -1398,6 +1526,22 @@
 	{
 		"op": "add",
 		"path": "/attributesByType/ammo-762x51-match/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-762x51-bp/handbook/extraSections",
 		"value": [
 			{
 				"title": "modernarsenal:handbook-extra-firedby-title",
@@ -1493,6 +1637,22 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-12ga-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/ammo-50bmg/handbook/extraSections",
 		"value": [
 			{
@@ -1526,6 +1686,22 @@
 	{
 		"op": "add",
 		"path": "/attributesByType/ammo-50bmg-inc/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-50bmg-bp/handbook/extraSections",
 		"value": [
 			{
 				"title": "modernarsenal:handbook-extra-firedby-title",
@@ -1590,6 +1766,22 @@
 	{
 		"op": "add",
 		"path": "/attributesByType/ammo-22lr-sub/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-22lr-bp/handbook/extraSections",
 		"value": [
 			{
 				"title": "modernarsenal:handbook-extra-firedby-title",
@@ -2029,6 +2221,44 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/casing-22lr/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing22"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casedie"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casedie.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-blackpowder"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/handloading/blackpowder.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributesByType/hull-12ga/handbook",
 		"value": {
 			"extraSections": [
@@ -2095,6 +2325,20 @@
 			]
 		},
 		"file": "modernarsenal:itemtypes/handloading/reloadingpress.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-reloading"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/handloading/crudepress.json",
 		"side": "Universal"
 	},
 	{

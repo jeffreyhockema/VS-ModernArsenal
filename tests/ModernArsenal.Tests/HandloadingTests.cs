@@ -210,6 +210,12 @@ namespace ModernArsenal.Tests
         private static List<(string file, JObject r)> Reloads() =>
             GridRecipes().Where(x => Path.GetFileName(x.file).StartsWith("reload-", StringComparison.Ordinal)).ToList();
 
+        /// <summary>0.510: the reload recipes of one press ("reloadingpress" or "crudepress").</summary>
+        private static List<(string file, JObject r)> Reloads(string press) =>
+            Reloads().Where(x => ((JObject)x.r["ingredients"]).Properties().Any(p => p.Value["code"]?.ToString() == "modernarsenal:" + press)).ToList();
+
+        private static readonly string[] Presses = { "reloadingpress", "crudepress" };
+
         private static JObject CasingIngredient(JObject r) =>
             ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value)
                 .Single(i => Regex(i["code"]?.ToString()));
@@ -227,7 +233,7 @@ namespace ModernArsenal.Tests
             {
                 JToken a = p.Value["ammo"];
                 string casing = a?["casing"]?.ToString();
-                if (casing != null) res["modernarsenal:" + p.Name] = (a["caliber"].ToString(), casing);
+                if (casing != null && (bool?)a["rimfire"] != true) res["modernarsenal:" + p.Name] = (a["caliber"].ToString(), casing);   // 0.510: the .22 LR case is recovered but not reloadable
             }
             return res;
         }
@@ -238,16 +244,21 @@ namespace ModernArsenal.Tests
             var cased = CasedAmmo();
             Assert.Equal(11, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357 (no rocket, no rimfire .22 LR)
             Assert.DoesNotContain("rocket", cased.Values.Select(v => v.cal));
-            List<(string file, JObject r)> reloads = Reloads();
-            foreach (var kv in cased)
-                for (int t = 1; t <= 3; t++)
-                {
-                    string wantCase = kv.Value.casing + Suffix[t - 1];
-                    var hit = reloads.Where(x => x.r["output"]["code"].ToString() == kv.Key && CasingIngredient(x.r)["code"].ToString() == wantCase).ToList();
-                    Assert.True(hit.Count == 1, kv.Key + " tier " + t + ": expected one reload recipe, found " + hit.Count);
-                    Assert.Equal(t, (int)hit[0].r["output"]["attributes"]["casetier"]);   // fired rounds return the case one tier older
-                }
-            Assert.Contains(reloads, x => x.r["output"]["code"].ToString() == "modernarsenal:ammo-12ga-slug");
+            foreach (string press in Presses)   // 0.510: every reloadable load works in the iron press and in the crude press
+            {
+                List<(string file, JObject r)> reloads = Reloads(press);
+                foreach (var kv in cased)
+                    for (int t = 1; t <= 3; t++)
+                    {
+                        string wantCase = kv.Value.casing + Suffix[t - 1];
+                        var hit = reloads.Where(x => x.r["output"]["code"].ToString() == kv.Key && CasingIngredient(x.r)["code"].ToString() == wantCase).ToList();
+                        Assert.True(hit.Count == 1, press + " " + kv.Key + " tier " + t + ": expected one reload recipe, found " + hit.Count);
+                        Assert.Equal(t, (int)hit[0].r["output"]["attributes"]["casetier"]);   // fired rounds return the case one tier older
+                    }
+            }
+            List<(string file, JObject r)> all = Reloads();
+            Assert.Equal(Reloads("reloadingpress").Count + Reloads("crudepress").Count, all.Count);
+            Assert.Contains(all, x => x.r["output"]["code"].ToString() == "modernarsenal:ammo-12ga-slug");
         }
 
         [Fact]
@@ -264,15 +275,23 @@ namespace ModernArsenal.Tests
                 JObject primer = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Single(i => i["code"]?.ToString().StartsWith("modernarsenal:primer", StringComparison.Ordinal) == true);
                 Assert.Equal(outQ, (int?)primer["quantity"] ?? 1);
                 var tools = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Where(i => (bool?)i["isTool"] == true).Select(i => i["code"].ToString()).ToList();
-                Assert.Contains("modernarsenal:reloadingpress", tools);
+                Assert.True(tools.Contains("modernarsenal:reloadingpress") ^ tools.Contains("modernarsenal:crudepress"), file + ": one press");
                 Assert.Contains("modernarsenal:bulletmould", tools);
             }
-            // the split chance rises with the tier: the yield of one load never grows from once-fired to worn to tired
-            foreach (var g in reloads.GroupBy(x => x.r["output"]["code"].ToString()))
+            // the split chance rises with the tier: the yield of one load never grows from once-fired to worn to tired (iron press);
+            // the crude press always loads 5 and needs more cases instead
+            foreach (var g in Reloads("reloadingpress").GroupBy(x => x.r["output"]["code"].ToString()))
             {
                 string baseCase = CasedAmmo()[g.Key].casing;
                 var ys = Suffix.Select(sfx => (int)g.Single(x => CasingIngredient(x.r)["code"].ToString() == baseCase + sfx).r["output"]["quantity"]).ToList();
                 Assert.True(ys[0] >= ys[1] && ys[1] >= ys[2] && ys[0] > ys[2], g.Key + " yields " + string.Join("/", ys));
+            }
+            foreach (var g in Reloads("crudepress").GroupBy(x => x.r["output"]["code"].ToString()))
+            {
+                string baseCase = CasedAmmo()[g.Key].casing;
+                var cs = Suffix.Select(sfx => (int?)CasingIngredient(g.Single(x => CasingIngredient(x.r)["code"].ToString() == baseCase + sfx).r)["quantity"] ?? 1).ToList();
+                Assert.True(g.All(x => (int)x.r["output"]["quantity"] == 5), g.Key + ": the crude press loads 5");
+                Assert.True(cs[0] <= cs[1] && cs[1] <= cs[2] && cs[0] < cs[2], g.Key + " crude cases " + string.Join("/", cs));
             }
         }
 
@@ -286,9 +305,13 @@ namespace ModernArsenal.Tests
             {
                 string code = r["output"]["code"].ToString().Replace("modernarsenal:", "");
                 double charge = (double)data["loads"][code]["powderGr"];
-                JObject pw = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Single(i => i["code"]?.ToString() == "game:blastingpowder");
-                double grPerRound = ((int?)pw["quantity"] ?? 1) * unit / (int)r["output"]["quantity"];
-                Assert.InRange(grPerRound / charge, 0.7, 1.5);
+                bool bp = code.EndsWith("-bp", StringComparison.Ordinal);   // 0.510: black powder rounds take black powder, unit for unit
+                JObject pw = ((JObject)r["ingredients"]).Properties().Select(p => (JObject)p.Value).Single(i => i["code"]?.ToString() == (bp ? "modernarsenal:blackpowder" : "game:blastingpowder"));
+                int units = (int?)pw["quantity"] ?? 1;
+                double grPerRound = units * unit / (int)r["output"]["quantity"];
+                bool crude = Path.GetFileName(file).Contains("-crude");
+                Assert.True(grPerRound / charge >= 0.7, file);
+                Assert.True(grPerRound / charge <= 1.5 || (crude && units == 1), file + ": " + grPerRound + " gr per round vs " + charge);   // 5 pistol rounds round up to one unit
             }
             // a .50 BMG round takes far more powder than a 9mm round
             double bmg = (double)data["loads"]["ammo-50bmg"]["powderGr"], nine = (double)data["loads"]["ammo-9mm"]["powderGr"];

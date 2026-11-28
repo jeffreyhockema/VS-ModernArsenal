@@ -9,6 +9,8 @@
 // Standalone:  node tools/datagen/gen-guide.js   (then node tools/datagen/merge-lang.js; it runs the merge itself unless --no-merge)
 // gen.js calls run() as well. Writes only the files above.
 const fs = require('fs'), path = require('path');
+const HLD = require('./gen-handloading.js');   // 0.510: the ammunition chain numbers (dies, crude press, black powder, melting)
+const BD0 = require('./ballistics-data.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MOD = path.join(ROOT, 'ModernArsenal', 'assets', 'modernarsenal');
 const D = 'modernarsenal';
@@ -58,7 +60,7 @@ function run() {
   const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket', '40mm': '40x46mm',
     '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum' };   // v06-launchers: 40mm; v06g-gunpack: the 1915+ calibers
   const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased',
-    tip: 'polymer-tip', '38spl': '.38 Special', bird: 'birdshot' };   // v06g-gunpack
+    tip: 'polymer-tip', '38spl': '.38 Special', bird: 'birdshot', bp: 'black powder' };   // v06g-gunpack; 0.510: black powder
 
   const L = {}; // new lang keys
   const pages = []; // [file, pageCode, titleKey, textKey]
@@ -77,7 +79,7 @@ function run() {
       '<strong>2. Dig one up.</strong> Clay loot vessels in ruins now and then hold a rusted gun, old rounds and rusted parts. Restore them at a ', block('gunsmithbench-north', 'Gunsmith Bench'), ': see ', page('modernarsenal-rusted', 'Rusted guns'), '.' + BR +
       '<strong>3. Build one.</strong> Forge the metal parts on an anvil, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. The recipe is shown in the entry of every gun.') +
     H('Materials checklist') +
-    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. For ammunition: a copper or brass ingot for the case (real brass only for 5.56, 7.62x51, .50 BMG, .30-30 and .30-06; iron or steel for military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ' per batch. Later you can reload your spent brass: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
+    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. Ammunition is never crafted ready-made: every round is a case, a primer, powder and a bullet put together in a press, so keep the spent brass your gun throws out. In the copper age a ', item('crudepress', 'Crude Reloading Press'), ', a ', item('bulletmould', 'Bullet Mould'), ', primers, lead bits and ', item('blackpowder', 'black powder'), ' (saltpeter, sulfur and charcoal) reload it five rounds at a time. In the iron age a smithed ', item('casedie-9mm', 'case die'), ' draws new cases from ', vanilla('ingot-brass', 'brass ingots'), ', the iron ', item('reloadingpress', 'Reloading Press'), ' reloads a full batch, and ', vanilla('blastingpowder', 'blasting powder'), ' gives full power. The rimfire .22 LR cannot be reloaded: new rounds come from the ', item('casedie-22lr', '.22 LR rimfire die'), '. See ', page('modernarsenal-handloading', 'Handloading'), '.') +
     H('Which tier?') +
     P('Iron tier: ', join(['m1911', 'r870', 'win21', 'marlin39a'].map((g) => item('gun-' + g, name('gun-' + g)))), '. Everything else, including the M9, MP5, UMP45 and AK-47, is steel tier, and iron-tier recipes also accept steel parts.') +
     H('Where to read next') +
@@ -114,13 +116,13 @@ function run() {
   const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357'].map((c) => item('ammo-' + c, calName[c]));
   addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armor'),
     H('Calibers') +
-    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. Ammunition is crafted from a copper or brass ingot for the case (iron or steel for the steel-cased military 7.62x39), a lead ingot and ', vanilla('blastingpowder', 'blasting powder'), ', shaped per caliber, with the real powder charge of each load. 5.56, 7.62x51, .50 BMG, .30-30 and .30-06 (and the brass-cased and hollow point 7.62x39) need real brass, not copper. Rockets take iron, steel and four blasting powder. 12 gauge shells also take 2 flax twine.') +
+    P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. There is no recipe for a finished cartridge: every round is loaded from a case, a primer, powder and a bullet in a reloading press, with the real powder charge of each load (see ', page('modernarsenal-handloading', 'Handloading'), '). New cases are drawn from brass in a case die; the rimfire .22 LR and the steel-cased military 7.62x39 are made whole in their die. Rockets take iron, steel and four blasting powder; the 40 mm grenades have their own recipes.') +
     H('Ammo types') +
-    P('Besides the standard round (FMJ; buckshot for the 12 gauge) some calibers have special rounds that cost an extra ingredient and yield fewer rounds.' + BR +
-      '<strong>AP</strong> (armor-piercing, needs an extra steel ingot; the 9mm and .50 AE versions need a brass case): penetrates armor better, a little less damage to flesh.' + BR +
-      '<strong>HP</strong> (hollow point, extra lead): about a quarter more damage to unarmored targets, much worse against armor, never passes through a second target.' + BR +
+    P('Besides the standard round (FMJ; buckshot for the 12 gauge) some calibers have special rounds, loaded in the same cases with another bullet row in the press.' + BR +
+      '<strong>AP</strong> (armor-piercing, a steel core from steel bits): penetrates armor better, a little less damage to flesh.' + BR +
+      '<strong>HP</strong> (hollow point): about a quarter more damage to unarmored targets, much worse against armor, never passes through a second target.' + BR +
       '<strong>Incendiary</strong> (sulfur): a bit more damage and sets the target on fire. The 12 gauge version is dragon\'s breath.' + BR +
-      '<strong>Slug</strong> (12 gauge, extra lead): one projectile, high damage, long range, tight spread.' + BR +
+      '<strong>Slug</strong> (12 gauge, a solid lead slug): one projectile, high damage, long range, tight spread.' + BR +
       '<strong>Subsonic</strong> (9mm 147 gr): below the speed of sound, so almost silent from a suppressed gun, with less reach.' + BR +
       '<strong>M193</strong> (5.56, 55 gr): faster and flatter than the standard M855 but lighter.' + BR +
       '<strong>Match</strong> (5.56 77 gr OTM and 7.62x51 175 gr M118LR): high ballistic coefficient and a tighter spread for long range.' + BR +
@@ -129,12 +131,13 @@ function run() {
       '<strong>Brass-cased</strong> (7.62x39): the standard 7.62x39 is military steel-cased ammunition, which cannot be reloaded; this commercial brass-cased load can.' + BR +
       '<strong>Polymer tip</strong> (.30-30, copper): a pointed bullet that is safe in a tube magazine, flatter than the round-nose soft point and a bit harder hitting.' + BR +
       '<strong>.38 Special</strong> (.357 Magnum revolver): a milder, cheaper load that does about half the damage and leaves its own, shorter cases.' + BR +
-      '<strong>Birdshot</strong> (12 gauge): hundreds of tiny #7.5 pellets, simulated as 24 representative pellets. It kills hares and birds out to about 25 m but only stings a deer. The .22 LR is rimfire: its cases cannot be recovered or reloaded.') +
+      '<strong>Birdshot</strong> (12 gauge): hundreds of tiny #7.5 pellets, simulated as 24 representative pellets. It kills hares and birds out to about 25 m but only stings a deer.' + BR +
+      '<strong>Black powder</strong> (every caliber that can be reloaded, and the .22 LR): the standard round loaded with ' + item('blackpowder', 'black powder') + ' instead of blasting powder. About ' + Math.round((1 - BD0.BP_VEL) * 100) + ' % slower (12 gauge ' + Math.round((1 - BD0.BP_VEL_SHOT) * 100) + ' %), so about 0.82 times the damage and a little more drop, and every shot leaves a thick cloud of smoke. The powder of the copper age. The .22 LR is rimfire: its cases are recovered but can never be reloaded, only melted down to brass.') +
     H('Choosing a type') +
     P('Press ', hk(KEY.ammo), ' to select the next type you carry. It applies on the next reload; rounds already loaded keep their type, and reloading with another type returns them to your inventory. If the selected type runs out, an empty gun falls back to the next one you carry. The tag on the ammo display shows the loaded type.') +
     H('Armor') +
     P('Armor protects less the higher the <strong>tier</strong> of the round is above its own protection tier, and wears faster. Pistol and SMG rounds are tier 2, 5.56 and 7.62x39 tier 3, 7.62x51 tier 4, .50 BMG tier 5, buckshot tier 1. AP adds one or two tiers, HP removes one.') +
-    P('Where to get it: traders may stock 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP, 9mm subsonic, .45 +P and #4 buck) and the hunting calibers .22 LR, .30-30, .30-06, .357 and birdshot. Everything else is craft-only. The tooltip of each round shows its load, muzzle velocity and energy, and what the type changes. Every load is modelled on a real cartridge: see ', page('modernarsenal-ballistics', 'Ballistics and loads'), ' for the numbers. Spent cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.'));
+    P('Where to get it: traders may stock 9mm, .45 and 12 gauge rounds (and a little 9mm AP and HP, 9mm subsonic, .45 +P and #4 buck) and the hunting calibers .22 LR, .30-30, .30-06, .357 and birdshot. Everything else has to be loaded by hand. The tooltip of each round shows its load, muzzle velocity and energy, and what the type changes. Every load is modelled on a real cartridge: see ', page('modernarsenal-ballistics', 'Ballistics and loads'), ' for the numbers. Spent cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.'));
 
   // ---------------- 04 bench and attachments
   const attLines = atts.map((a) => {
@@ -208,7 +211,7 @@ function run() {
   const reloadLine = (r) => {
     const l = r.load;
     const bullet = [r.leadBits && `${r.leadBits} lead bits`, r.jacketBits && `${r.jacketBits} copper or brass bits`, r.coreBits && `${r.coreBits} steel bits`, r.sulfur && `${r.sulfur} sulfur`, r.wad && `${r.wad} flax fibers`].filter(Boolean).join(', ');
-    return `<strong>${item(r.ammo, l.name)}</strong>: ${fmtGr(l.powder)} gr ${l.powderName} = ${r.powder} blasting powder, ${r.out} ${item(r.primer, HL.PRIMERS[r.primer].short + ' primers')}, ${bullet}`;
+    return `<strong>${item(r.ammo, l.name)}</strong>: ${fmtGr(l.powder)} gr ${l.powderName} = ${r.powder} ${r.powderItem.name}, ${r.out} ${item(r.primer, HL.PRIMERS[r.primer].short + ' primers')}, ${bullet}`;
   };
   const wearRows = caseKeys.map((cal) => {
     const cc = BD.CASES[cal] || BD.CALIBERS[cal], m = cc.maxReloads, tl = HL.tierLengths(m), sp = cc.split;
@@ -218,24 +221,43 @@ function run() {
     const rows = HL.RELOAD.filter((r) => r.cal === cal && r.tier === 1);
     return `<strong>${HL.CAL_NAME[cal]}</strong> (${rows[0].cases} ${casingLink(cal)} per batch)` + BR + rows.map(reloadLine).join(BR);
   });
+  // 0.510: the ammunition chain (case dies, crude press, black powder, rimfire die, melting); numbers from gen-handloading.js
+  const cp = HL.COMPONENTS.crudepress, bpw = HL.COMPONENTS.blackpowder;
+  const dieLink = (k, t) => item('casedie-' + (k === '38spl' ? '357' : k), t || ((calName[k] || HL.CAL_NAME[k]) + ' case die'));
+  const drawRows = HL.DRAW.map((d) => `${dieLink(d.key, (d.key === '38spl' ? '.357' : d.key === '12ga' ? '12 gauge hull' : (calName[d.key] || HL.CAL_NAME[d.key])) + ' die')}: ${d.brass === 'ingot-brass' ? (d.n > 1 ? d.n + ' brass ingots' : 'a brass ingot') : d.n + ' brass bits and ' + d.paper + ' parchment'} = ${d.out} ${d.key === '12ga' ? item('hull-12ga', 'hulls') : casingLink(d.key)} (about ${HL.CASE_GR[d.key]} grains of brass each)`);
+  const meltRows = HL.MELT.map((m) => `${item(m.item, m.key === '22lr' ? 'spent .22 LR cases' : 'tired ' + (calName[m.key] || HL.CAL_NAME[m.key]) + ' cases')}: ${m.ratio} per ingot`);
+  const crudeRow = (cal) => { const rs = HL.RELOAD_CRUDE.filter((r) => (r.ck || r.cal) === cal && r.type === (HL.RELOAD.find((x) => (x.ck || x.cal) === cal).type)); return `<strong>${HL.CAL_NAME[cal]}</strong>: ${rs.map((r) => r.cases).join(' / ')} cases`; };
+  const rim = HL.RIMFIRE.find((r) => r.type === 'fmj'), stl = HL.STEEL.find((r) => r.type === 'fmj');
   addPage('17-modernarsenal-handloading.json', 'modernarsenal-handloading', 'handloading', T(12, 'Handloading'),
-    H('Why reload') +
-    P('A fresh batch of cartridges needs brass for the cases. Every shot leaves an empty case behind, and with a press, a mould and a few primers you can load it again. Powder, lead and jacket metal are still spent, so reloading is cheaper than new ammunition but never free.') +
+    H('Making ammunition') +
+    P('There is no recipe for a finished cartridge. Every round is put together from a case, a primer, powder and a bullet, so ammunition is scarce at first and gets easier as your metalwork improves. Every shot leaves an empty case behind, and a press loads it again; powder, lead, jacket metal and a primer are spent every time, so reloading is never free.' + BR +
+      '<strong>Copper age:</strong> the ' + item('crudepress', 'Crude Reloading Press') + ', a ' + item('bulletmould', 'Bullet Mould') + ', primers, lead bits and ' + item('blackpowder', 'black powder') + ' reload the cases you recover, ' + cp.out + ' rounds at a time. Spent .22 LR and tired cases melt down to brass in a crucible.' + BR +
+      '<strong>Bronze age:</strong> ' + vanilla('blastingpowder', 'blasting powder') + ' (bituminous coal) for full-power loads, and brass (copper and zinc) for new cases.' + BR +
+      '<strong>Iron age:</strong> a smithed case die draws new cases from brass, the iron ' + item('reloadingpress', 'Reloading Press') + ' reloads a full batch, and the ' + dieLink('22lr', '.22 LR rimfire die') + ' makes new .22 LR rounds.') +
     H('Spent cases and wear') +
-    P('Every gun except the RPG-7 ejects a case per shot: ', join(caseKeys.map(casingLink)), '. The server recovers most of them (by default 80%; the rest are lost or split). By default they go straight into your bags (topping up cases already in your bags or hotbar, but never filling an empty hotbar slot) and land on the ground next to you when there is no room. Servers can instead drop them on the ground next to you, or switch recovery off. Ruin loot vessels sometimes hold a handful of old brass, and traders buy spent cases for a little money.') +
-    P('Cases wear. A case you recover is <strong>once-fired</strong>; every reload and shot moves it, on average, towards <strong>worn</strong> and then <strong>tired</strong>, and a tired case is eventually scrap. Each tier is its own item, so cases of the same wear stack together. Reload recipes take cases of one tier and give rounds that remember it, so the case you recover from them is one tier older. The worse the case, the more of a batch splits at the press and is thrown away (the yield drops). Case life differs by caliber: pistol brass lasts about 10 reloads, rifle brass about 5, hardy .50 BMG brass 10, shotgun hulls only 4. Reloads per tier, then the share that splits at the press (once-fired / worn / tired):' + BR + wearRows.join(BR)) +
+    P('Every gun except the RPG-7 ejects a case per shot: ', join(caseKeys.map(casingLink).concat([item('casing-22lr', '.22 LR cases')])), '. The server recovers most of them (by default 80%; the rest are lost or split). By default they go straight into your bags (topping up cases already in your bags or hotbar, but never filling an empty hotbar slot) and land on the ground next to you when there is no room. Servers can instead drop them on the ground next to you, or switch recovery off. Ruin loot vessels sometimes hold a handful of old brass, and traders buy spent cases for a little money.') +
+    P('Cases wear. A case you recover, or a new one from a die, is <strong>once-fired</strong>; every reload and shot moves it, on average, towards <strong>worn</strong> and then <strong>tired</strong>, and a tired case is eventually scrap. Each tier is its own item, so cases of the same wear stack together. Reload recipes take cases of one tier and give rounds that remember it, so the case you recover from them is one tier older. The worse the case, the more of a batch splits at the press and is thrown away (the yield drops). Case life differs by caliber: pistol brass lasts about 10 reloads, rifle brass about 5, hardy .50 BMG brass 10, shotgun hulls only 4. Reloads per tier, then the share that splits at the press (once-fired / worn / tired):' + BR + wearRows.join(BR)) +
+    H('New cases: the case dies') +
+    P('Smith a case die on the anvil from an iron, meteoric iron or steel ingot (one die per caliber; the .357 die also draws the shorter .38 Special case). Put the die and brass in the grid: the die stays and wears by one point per batch (' + HL.COMPONENTS.casedie.durability + ' batches). The brass follows the real weight of each case, about ' + Math.round(HL.DRAW_EFF * 100) + ' % of the metal ends up in the cases, so rifle and .50 BMG brass is expensive:' + BR + drawRows.join(BR) + BR +
+      'New cases are once-fired cases: load them with the recipes below.') +
+    H('.22 LR (rimfire)') +
+    P('The priming of a .22 LR is spun into the rim of a thin case, so a fired case can never be reloaded. The ' + dieLink('22lr', '.22 LR rimfire die') + ' makes whole new rounds: ' + rim.brassBits + ' brass bits, ' + rim.compound + ' ' + item('primingcompound', 'priming compound') + ', ' + rim.powder + ' powder, ' + rim.leadBits + ' lead bits and the mould give <strong>' + rim.out + ' rounds</strong>. The hollow point takes a copper bit for the plating, the subsonic round a little fat to lube its lead bullet, and black powder makes the black powder round. Spent .22 cases are still recovered: melt them down to brass.') +
     H('Steel-cased 7.62x39') +
-    P('Military 7.62x39 ammunition is loaded in steel cases with Berdan primers: two flash holes and no removable primer, so the case cannot be depinned and reloaded. It leaves scrap, not a case. The brass-cased, Boxer-primed ', item('ammo-762x39-brass', '7.62x39 FMJ'), ' and the hollow point can be reloaded.') +
+    P('Military 7.62x39 ammunition is loaded in steel cases with Berdan primers: two flash holes and no removable primer, so the case cannot be depinned and reloaded. It leaves scrap, not a case. The 7.62x39 case die draws its steel case from an iron or steel ingot and loads the round in the same craft: ' + stl.out + ' rounds of ', item('ammo-762x39', 'M43 ball'), ' (or AP / API) per ingot with ' + stl.out + ' large rifle primers, ' + stl.powder + ' blasting powder, lead and jacket bits. The brass-cased, Boxer-primed ', item('ammo-762x39-brass', '7.62x39 FMJ'), ' and the hollow point can be reloaded.') +
     H('Tools') +
-    P(item('reloadingpress', 'Reloading Press'), ': three iron (or steel) ingots, a firing mechanism and three planks. ', item('bulletmould', 'Bullet Mould'), ': two copper, brass or iron ingots and two sticks. Both are tools: every reloading recipe wears them by one point, and they stay in the grid.') +
+    P(item('crudepress', 'Crude Reloading Press'), ' (copper age): three copper or bronze ingots, a stick and three planks, no anvil work. It loads <strong>' + cp.out + ' rounds</strong> per craft, crushes about one case in ' + Math.round(1 / cp.crush) + ' on top of the normal splits (the recipe simply takes more cases: once-fired / worn / tired), and lasts about ' + cp.durability + ' crafts:' + BR + calList.map((c) => crudeRow(c)).join(BR) + BR +
+      item('reloadingpress', 'Reloading Press'), ' (iron age): three iron (or steel) ingots, a firing mechanism and three planks; a full batch per craft (' + HL.COMPONENTS.reloadingpress.durability + ' crafts). ', item('bulletmould', 'Bullet Mould'), ': two copper, brass or iron ingots and two sticks. All of them are tools: every recipe wears them by one point, and they stay in the grid.') +
     H('Primers') +
     P(item('primingcompound', 'Priming compound'), ': cinnabar ore, saltpeter and sulfur powder make ', String(HL.COMPONENTS.primingcompound.yield), '. Without cinnabar, two saltpeter, two sulfur powder and charcoal make ', String(HL.COMPONENTS.primingcompound.altYield), '. A primer is a metal cup charged with the compound. There are six sizes, each for its own cases (as in real life, they are not interchangeable):' + BR +
       Object.entries(HL.PRIMERS).map(([code, p]) => `${item(code, p.name)}: ${p.yield} from ${p.pattern.split(',')[0].split('').filter((c) => c === 'B').length > 1 ? 'two bits' : 'one bit'} (${p.bit.length === 1 ? 'brass' : 'copper or brass'}) and compound. ${HL.PRIMER_WHY[code]}`).join(BR)) +
-    H('Powder and metal: the conversion') +
+    H('Powder: blasting powder and black powder') +
     P('Every load uses its real powder charge from reloading manuals, in grains. One ', vanilla('blastingpowder', 'blasting powder'), ' stands for <strong>' + BD.GR_PER_POWDER + ' grains</strong> (6.5 g); a batch needs its total charge, rounded to whole units. That is why a .50 BMG round (about 225 grains) takes about fifty times the powder of a 9mm round (about 4 grains). Bullets are cast and swaged from metal bits: one bit stands for <strong>' + BD.BIT_GR + ' grains</strong> of metal (a chisel splits an ingot into 20), so lead follows the bullet weight, jackets need copper or brass bits, and AP cores need steel bits.' + BR +
+      item('blackpowder', 'Black powder') + ': ' + bpw.saltpeter + ' saltpeter, ' + bpw.sulfur + ' sulfur powder and ' + bpw.charcoal + ' charcoal make ' + bpw.yield + ', with no coal needed. It takes the place of blasting powder one for one and makes the black powder round of the caliber: about ' + Math.round((1 - BD.BP_VEL) * 100) + ' % slower (12 gauge ' + Math.round((1 - BD.BP_VEL_SHOT) * 100) + ' %), about 0.82 times the damage of the standard round, and a thick cloud of smoke at every shot. Blasting powder stays the full-power powder.' + BR +
       'The powder charges are typical mid-range figures from published manuals for the named powder; in the game they are a measure of cost, not load advice.') +
+    H('Melting brass') +
+    P('Tired cases and spent .22 LR cases melt down to brass in a crucible (brass melts at 920 °C: a charcoal fire is hot enough). You never get back more brass than drawing the cases cost: about ' + Math.round(HL.MELT_EFF * 100) + ' % of the metal in the cases comes back, and a die only puts about ' + Math.round(HL.DRAW_EFF * 100) + ' % of an ingot into its cases. Cases per ingot of brass (mix them with brass bits or nuggets to fill the mould):' + BR + meltRows.join(BR)) +
     H('Recipes') +
-    P('Layout: the cases, primers and the press (top row), powder, lead bits and the mould (middle row), and the bullet row (jacket, core, wad or sulfur) at the bottom; the bullet row differs per load. The figures below are for once-fired cases; worn and tired cases give fewer rounds:' + BR + BR + reloadSections.join(BR + BR)));
+    P('Layout: the cases, primers and the press (top row), powder, lead bits and the mould (middle row), and the bullet row (jacket, core, wad or sulfur) at the bottom; the bullet row differs per load, and black powder rounds have black powder in the powder cell. The figures below are for once-fired cases in the iron press; worn and tired cases give fewer rounds, and the crude press always gives ' + cp.out + ':' + BR + BR + reloadSections.join(BR + BR)));
 
   // ---------------- 13 ballistics and loads (0.5; numbers: ballistics-solver.js with the ballistics-data.js loads)
   const dropTxt = (cm) => (Math.abs(cm) >= 100 ? (cm / 100).toFixed(1) + ' m' : Math.round(cm) + ' cm');
@@ -348,7 +370,7 @@ function run() {
   const perTrader = {};
   for (const [c, v] of Object.entries(soldBy)) if (c.startsWith('ammo-')) for (const t of new Set(v)) (perTrader[t] = perTrader[t] || []).push(c);
   const tl = Object.entries(perTrader).map(([t, cs]) => `Sold by ${t}: ${join(cs.map((c) => item(c, name(c))))}.`);
-  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'Every round can be crafted from a copper or brass ingot (for the case; the rifle calibers need brass), a lead ingot and blasting powder, or reloaded from spent cases: see ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  L['handbook-extra-soldby-ammo'] = (tl.length ? tl.join('<br>') + '<br>' : '') + 'There is no recipe for a finished round: load it from a case, a primer, powder and a bullet in a reloading press (new cases come from a case die and brass; the .22 LR and the steel-cased 7.62x39 from their die): see ' + page('modernarsenal-handloading', 'Handloading') + '.';
   for (const s of ammoStates) addSections('itemtypes/ammo.json', `/attributesByType/ammo-${s}`, [['handbook-extra-firedby-title', 'handbook-extra-firedby-ammo'], ['handbook-extra-soldby-title', 'handbook-extra-soldby-ammo']]);
   // kit, lens, bench
   L['handbook-extra-soldby-kit'] = 'Sold by ' + join([...new Set(soldBy['gunkit'] || [])]) + '. Use it at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + ' to repair a gun, clear its wear and restore rusted guns.';
@@ -356,11 +378,18 @@ function run() {
   L['handbook-extra-soldby-bench'] = 'Place it with a gun in your hand or open it to install attachments, repair, restore rusted guns and apply finishes. See ' + page('modernarsenal-bench', 'Gunsmith Bench and attachments') + '.';
   addSections('blocktypes/gunsmithbench.json', '/attributes', [['handbook-extra-use-title', 'handbook-extra-soldby-bench']]);
   // handloading items: where they come from / what they are for
-  L['handbook-extra-use-casing'] = 'Recovered when you fire (server setting CasingRecovery) and found in ruin loot. Reload them with a ' + item('reloadingpress', 'Reloading Press') + ' and a ' + item('bulletmould', 'Bullet Mould') + ': see ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  L['handbook-extra-use-casing'] = 'Recovered when you fire (server setting CasingRecovery), drawn new from brass with a case die and found in ruin loot. Reload them with a ' + item('reloadingpress', 'Reloading Press') + ' or a ' + item('crudepress', 'Crude Reloading Press') + ' and a ' + item('bulletmould', 'Bullet Mould') + '; tired cases melt down to brass: see ' + page('modernarsenal-handloading', 'Handloading') + '.';
   for (const cal of HL.CASING_CALS) for (const T2 of HL.TIERS) addSections('itemtypes/handloading/casing.json', '/attributesByType/casing-' + cal + T2.suffix, [['handbook-extra-use-title', 'handbook-extra-use-casing']]);
+  // 0.510: the .22 LR case, the dies, the crude press, black powder
+  L['handbook-extra-use-casing22'] = 'Recovered when you fire a .22 LR (server setting CasingRecovery). Rimfire: it can never be reloaded. Melt it down to brass in a crucible; new .22 LR rounds come from the ' + item('casedie-22lr', '.22 LR rimfire die') + '. See ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  addSections('itemtypes/handloading/casing.json', '/attributesByType/casing-22lr', [['handbook-extra-use-title', 'handbook-extra-use-casing22']]);
+  L['handbook-extra-use-casedie'] = 'Smithed on the anvil from an iron or steel ingot. In the crafting grid with brass it draws new cases (the .22 LR die makes whole rounds, the 7.62x39 die also steel-cased rounds from an iron ingot). See ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  addSections('itemtypes/handloading/casedie.json', '/attributes', [['handbook-extra-use-title', 'handbook-extra-use-casedie']]);
+  L['handbook-extra-use-blackpowder'] = 'Replaces blasting powder in every reloading recipe and in new .22 LR rounds: the black powder round of the caliber is slower, weaker and smoky. See ' + page('modernarsenal-handloading', 'Handloading') + '.';
+  addSections('itemtypes/handloading/blackpowder.json', '/attributes', [['handbook-extra-use-title', 'handbook-extra-use-blackpowder']]);
   for (const T2 of HL.TIERS) addSections('itemtypes/handloading/hull.json', '/attributesByType/hull-12ga' + T2.suffix, [['handbook-extra-use-title', 'handbook-extra-use-casing']]);
   L['handbook-extra-use-reloading'] = 'Part of every reloading recipe. See ' + page('modernarsenal-handloading', 'Handloading') + '.';
-  for (const c of ['primingcompound', 'reloadingpress', 'bulletmould'].concat(Object.keys(HL.PRIMERS))) addSections(`itemtypes/handloading/${c}.json`, '/attributes', [['handbook-extra-use-title', 'handbook-extra-use-reloading']]);
+  for (const c of ['primingcompound', 'reloadingpress', 'crudepress', 'bulletmould'].concat(Object.keys(HL.PRIMERS))) addSections(`itemtypes/handloading/${c}.json`, '/attributes', [['handbook-extra-use-title', 'handbook-extra-use-reloading']]);
   writeJ(path.join(MOD, 'patches', 'handbook-extra.json'), patches);
 
   writeJ(path.join(ROOT, 'docs', 'lang-keys-guide.json'), L);

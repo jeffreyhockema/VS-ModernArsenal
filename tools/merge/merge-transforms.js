@@ -64,7 +64,7 @@ apply('gunkit.json', { '': 'item/gunkit' });
 // handloading (v0.4)
 apply('handloading/casing.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/casing.json')).variantgroups[0].states.map((c) => [c, 'item/casing/' + c.split('-')[0]])));
 apply('handloading/hull.json', Object.fromEntries(rd(path.join(A, 'itemtypes/handloading/hull.json')).variantgroups[0].states.map((c) => [c, 'item/casing/12ga'])));
-for (const h of ['primer', 'primingcompound', 'reloadingpress', 'bulletmould']) apply('handloading/' + h + '.json', { '': 'item/handloading/' + h });
+for (const h of ['primer', 'primingcompound', 'reloadingpress', 'bulletmould', 'crudepress', 'casedie', 'blackpowder']) apply('handloading/' + h + '.json', { '': 'item/handloading/' + h });   // 0.510: crude press, case dies, black powder
 // 0.5 primer sizes share the primer model
 for (const h of ['largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) apply('handloading/primer-' + h + '.json', { '': 'item/handloading/primer' });
 const gp = rd(path.join(A, 'itemtypes/gunpart.json'));

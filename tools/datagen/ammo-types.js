@@ -36,6 +36,9 @@ const TYPES = {
   bird: { tag: 'BIRD', name: 'Birdshot', tierDelta: -1, damageMult: 0.35, patternMult: 1.0, rangeMult: 0.5, pellets: 12 },   // hitscan fallback; realistic mode: the load's 24 representative pellets
   tip:  { tag: 'TIP', name: 'Polymer tip', tierDelta: 0, damageMult: 1.15, rangeMult: 1.2 },
   slug: { tag: 'SLUG', name: 'Slug', tier: 3, damageMult: 7, rangeMult: 2.2, spreadMult: 0.4, minDamageMult: 0.5, pellets: 1 },
+  // 0.510: black powder handloads (ballistics-data.js BP_BASE). Realistic ballistics: the -15 % muzzle velocity alone gives 0.82 x the damage;
+  // damageMult / rangeMult are the hitscan-mode equivalents. blackPowder: heavy muzzle smoke (FirearmEffects).
+  bp: { tag: 'BP', name: 'Black Powder', tierDelta: 0, damageMult: 0.82, rangeMult: 0.85, blackPowder: true },
 };
 // per caliber overrides of the AP tier bonus (heavy AP rounds are worth two tiers)
 const AP_DELTA = { '762x51': 2 };
@@ -45,12 +48,17 @@ const CAL_TYPES = {
   '12ga': ['slug', 'inc', 'buck4', 'bird'], '50bmg': ['ap', 'inc'], 'rocket': [],
   '22lr': ['hp', 'sub'], '3030': ['tip'], '3006': ['ap', 'hp'], '357': ['hp', '38spl'],   // v0.6
 };
+// 0.510: every caliber with a black powder load (ballistics-data.js BP_BASE) gets the 'bp' type, last in its list
+for (const cal of Object.keys(BD.BP_BASE)) CAL_TYPES[cal].push('bp');
 // spent case each caliber leaves behind (handloading, tools/datagen/gen-handloading.js; read by the server's casing recovery from
 // attributes.ammo.casing). Every type of a caliber shares the case of its standard round; the rocket leaves none.
 const CASING = { '9mm': 'casing-9mm', '45acp': 'casing-45acp', '50ae': 'casing-50ae', '556': 'casing-556', '762x39': 'casing-762x39',
   '762x51': 'casing-762x51', '50bmg': 'casing-50bmg', '12ga': 'hull-12ga',
   '3030': 'casing-3030', '3006': 'casing-3006', '357': 'casing-357' };   // v0.6; the .22 LR (rimfire) has none
 const CASING_BY_KEY = { '38spl': 'casing-38spl' };   // v0.6: loads with a caseKey (the .38 Special fired in the .357)
+// 0.510: the spent .22 LR rimfire case is recovered too (one wear tier only, never reloadable; it melts down to brass). Kept OUT of CASING,
+// which lists the reloadable case families (gen-handloading.js reload recipes, gen-rusted.js spent-brass loot).
+const RIMFIRE_CASING = { '22lr': 'casing-22lr' };
 // the 12 gauge standard round is buckshot
 const FMJ_TAG = { '12ga': 'BUCK', '22lr': 'LRN', '3030': 'SP', '357': 'JSP' };
 
@@ -62,6 +70,7 @@ const TEX = {   // type -> { key kind -> generated texture (tools/texgen/ammo-ty
   sub: { tip: 'tip-sub' }, m193: { tip: 'tip-m193' }, match: { tip: 'tip-match' }, plusp: { tip: 'tip-plusp' }, brass: { tip: 'tip-brass' }, buck4: { hull: 'shell-buck4' },
   ap: { tip: 'tip-ap' }, hp: { tip: 'tip-hp' }, inc: { tip: 'tip-inc', hull: 'shell-inc' }, slug: { hull: 'shell-slug' },
   tip: { tip: 'tip-ftx' }, '38spl': { tip: 'tip-lead' }, bird: { hull: 'shell-bird' },   // v0.6 (textures: tools/texgen/ammo-types.js JOBS)
+  bp: { tip: 'tip-bp', hull: 'shell-bp' },   // 0.510: sooty lead-grey tip, brown paper hull
 };
 
 const codeOf = (cal, type) => (type === 'fmj' ? `ammo-${cal}` : `ammo-${cal}-${type}`);
@@ -82,10 +91,10 @@ function allItems() {
         const caseCode = ld.caseKey ? CASING_BY_KEY[ld.caseKey] : CASING[cal];
         if (caseCode && !ld.steelCase && !ld.rimfire) props.casing = 'modernarsenal:' + caseCode;
         else if (ld.steelCase) props.steelCase = true;
-        else if (ld.rimfire) props.rimfire = true;   // v0.6: .22 LR leaves nothing to recover
+        else if (ld.rimfire) { props.rimfire = true; if (RIMFIRE_CASING[cal]) props.casing = 'modernarsenal:' + RIMFIRE_CASING[cal]; }   // 0.510: the .22 LR case is recovered (scrap brass, not reloadable)
         props.reloads = (ld.caseKey ? BD.CASES[ld.caseKey] : BD.CALIBERS[cal]).maxReloads;
         props.load = ld.name; props.v0 = Math.round(ld.v); props.energyJ = Math.round(BD.energyJ(ld));
-        for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'patternMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary']) if (t[k] !== undefined) props[k] = t[k];
+        for (const k of ['damageMult', 'armouredMult', 'rangeMult', 'spreadMult', 'patternMult', 'minDamageMult', 'pellets', 'penetrates', 'incendiary', 'blackPowder']) if (t[k] !== undefined) props[k] = t[k];
       }
       out.push({ cal, type, code: codeOf(cal, type), state: stateOf(cal, type), props });
     }
@@ -103,4 +112,4 @@ function texOverrides(cal, type) {
   return o;
 }
 
-module.exports = { CASING, CASING_BY_KEY, CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };
+module.exports = { CASING, CASING_BY_KEY, RIMFIRE_CASING, CAL, BASE_TIER, TYPES, CAL_TYPES, FMJ_TAG, TEX, codeOf, stateOf, allItems, texOverrides };

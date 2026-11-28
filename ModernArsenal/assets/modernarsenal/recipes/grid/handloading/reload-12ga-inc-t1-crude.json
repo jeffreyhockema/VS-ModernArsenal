@@ -1,0 +1,55 @@
+{
+	"ingredientPattern": "CRX,PLM,FZ_",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:hull-12ga",
+			"quantity": 6
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer-shotshell",
+			"quantity": 5
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 9
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:crudepress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"Z": {
+			"type": "item",
+			"code": "game:powder-sulfur"
+		},
+		"F": {
+			"type": "item",
+			"code": "game:flaxfibers",
+			"quantity": 5
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-12ga-inc",
+		"quantity": 5,
+		"attributes": {
+			"casetier": 1
+		}
+	}
+}

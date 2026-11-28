@@ -37,6 +37,8 @@ namespace ModernArsenal.Shared
         public string LoadName = "";
         public int V0 = 0;
         public int EnergyJ = 0;
+        /// <summary>0.510: a black powder load (data: attributes.ammo.blackPowder): heavy muzzle smoke, a tooltip line.</summary>
+        public bool BlackPowder = false;
 
         public static readonly AmmoProps Default = new AmmoProps();
 
@@ -76,6 +78,7 @@ namespace ModernArsenal.Shared
             p.LoadName = j["load"].AsString("");
             p.V0 = Math.Max(0, j["v0"].AsInt(0));
             p.EnergyJ = Math.Max(0, j["energyJ"].AsInt(0));
+            p.BlackPowder = j["blackPowder"].AsBool(false);
             return p;
         }
 
@@ -88,7 +91,14 @@ namespace ModernArsenal.Shared
     {
         public const string Fmj = "fmj";
         /// <summary>Canonical order used by the cycle key and the HUD.</summary>
-        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass", "38spl", "bird", "tip" };   // v06g-loads: .38 Special in the .357, 12 ga birdshot, polymer-tip .30-30
+        public static readonly string[] Order = { "fmj", "ap", "hp", "inc", "slug", "sub", "m193", "match", "plusp", "buck4", "brass", "38spl", "bird", "tip", BlackPowder };   // v06g-loads: .38 Special in the .357, 12 ga birdshot, polymer-tip .30-30; 0.510: black powder (appended: saves keep their indices)
+
+        /// <summary>0.510: the black powder handload type of every reloadable caliber (and the .22 LR).</summary>
+        public const string BlackPowder = "bp";
+
+        /// <summary>True for the black powder type ("bp") or a black powder ammo / load code ("ammo-9mm-bp", "modernarsenal:ammo-9mm-bp").</summary>
+        public static bool IsBlackPowder(string typeOrCode)
+            => !string.IsNullOrEmpty(typeOrCode) && (string.Equals(typeOrCode, BlackPowder, StringComparison.OrdinalIgnoreCase) || typeOrCode.EndsWith("-" + BlackPowder, StringComparison.OrdinalIgnoreCase));
 
         public static bool Enabled => ArsenalConfig.Current.EnableAmmoTypes;
 

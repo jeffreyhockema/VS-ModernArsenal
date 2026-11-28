@@ -21,11 +21,12 @@ const NO_SOURCE_OK = {
   // v06g-gunpack: the pack's calibers; .38 Special is its own case family (casing-38spl, once-fired too: only fired .38 rounds leave it)
   ...Object.fromEntries(['3030', '3006', '357', '38spl'].flatMap((c) => ['worn', 'tired'].map((t) => ['casing-' + c + '-' + t, 'case wear tier: recovered from fired reloaded rounds']))),
   'casing-38spl': 'recovered from fired .38 Special rounds (ammo-357-38spl)',
+  'casing-22lr': 'recovered from fired .22 LR rounds (0.510: rimfire, one wear tier, melts to brass)',
   'hull-12ga-worn': 'case wear tier: recovered from fired reloaded shells',
   'hull-12ga-tired': 'case wear tier: recovered from fired reloaded shells',
 };
-// Codes that legitimately have no use in a recipe (end products).
-const NO_USE_OK = /^(gun-|grenade-|gunkit$|gunrack-|gunsmithbench-|steeltarget-|geltarget$|melontarget$|rustedgun-|ammo-)/;
+// Codes that legitimately have no use in a recipe (end products). 0.510: casing-22lr is used by melting it down (combustibleProps), not by a recipe.
+const NO_USE_OK = /^(gun-|grenade-|gunkit$|gunrack-|gunsmithbench-|steeltarget-|geltarget$|melontarget$|rustedgun-|ammo-|casing-22lr$)/;
 
 const errors = [], warns = [];
 const err = (code, msg) => errors.push({ code, msg });

@@ -80,6 +80,13 @@ namespace ModernArsenal.Shared
             return t >= MaxTier ? Scrap : t + 1;
         }
 
+        /// <summary>
+        /// 0.510: like <see cref="NextTier"/>, but a case without reloads (<paramref name="maxReloads"/> 0: the rimfire .22 LR, which cannot be
+        /// reloaded but is still recovered as scrap brass) has a single tier: it always comes back once-fired and never wears out.
+        /// </summary>
+        public static int NextTierOrSingle(int roundTier, int maxReloads, double rand01)
+            => maxReloads <= 0 ? 1 : NextTier(roundTier, maxReloads, rand01);
+
         /// <summary>Item code suffix of a tier: "" (once-fired), "-worn", "-tired".</summary>
         public static string Suffix(int tier) => tier <= 1 ? "" : tier == 2 ? "-worn" : "-tired";
 

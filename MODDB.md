@@ -19,7 +19,7 @@ Twenty-three firearms, from a .22 lever rifle and the classics of 1918 to 1948 t
 - **Penetration and ricochets**: rounds pass through planks, glass, leaves and bodies by their energy and glance off stone and metal.
 - **Precise hits**: bullets must strike the creature's posed model, not its oversized hitbox; headshots are hits on the head. Works for creatures from other mods.
 - **45 real, sourced loads in 12 calibers**: M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, .30-06 M2 ball, .30-30 soft point and polymer tip, .357 Magnum and .38 Special, .22 LR, 00 and #4 buck, birdshot, Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more, with incendiary rounds that double as tracers (red, green in 7.62x39).
-- **Handloading**: recover spent cases, reload them with a press, a mould, six primer sizes, real powder charges (1 blasting powder = 100 grains) and lead by bullet weight. Cases wear (once-fired, worn, tired, scrap); steel-cased 7.62x39 cannot be reloaded.
+- **Handloading**: every round is made by hand. Recover spent cases, reload them with a crude copper press or the iron press, a mould, six primer sizes, real powder charges (1 blasting powder = 100 grains; black powder is weaker and smoky) and lead by bullet weight; draw new cases from brass with a case die. Cases wear (once-fired, worn, tired, scrap) and melt back down to brass; steel-cased 7.62x39 cannot be reloaded.
 - **Wear, jams and noise**: guns wear and jam, shots draw hostile creatures and send prey running, suppressors and subsonic rounds keep you quiet.
 - **Slings and holsters**: a rifle on your back and a pistol on your hip (bag-slot gear with ammunition pouches), one key (`Z`) to draw and stow, visible to other players.
 - **Grenade launchers**: the M79 and an M203 for the M4A1, with a leaf sight (50 to 350 m), HE grenades that arm after 14 to 27 m and a buckshot round.
@@ -37,7 +37,7 @@ Twenty-three firearms, from a .22 lever rifle and the classics of 1918 to 1948 t
 ## Getting started
 
 1. Get a gun: buy an M1911A1, a Marlin 39A or a Winchester Model 21 from the survival goods trader, restore a rusted ruin find at a Gunsmith Bench, or forge the parts and craft one.
-2. Ammunition: a casing ingot, a lead ingot and blasting powder per batch; later, reload your own brass.
+2. Ammunition: there is no recipe for a finished round. Reload your spent brass five at a time in a copper-age crude press with black powder; in the iron age draw new cases from brass in a case die and load full batches in the iron press.
 3. Hold the gun, `R` to load, right mouse to aim, left mouse to fire. Press `H` and read the "Modern Arsenal" guide pages.
 
 ## Pre-release notes

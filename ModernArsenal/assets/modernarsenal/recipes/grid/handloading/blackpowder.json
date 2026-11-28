@@ -1,0 +1,26 @@
+{
+	"ingredientPattern": "SZC",
+	"ingredients": {
+		"S": {
+			"type": "item",
+			"code": "game:saltpeter",
+			"quantity": 3
+		},
+		"Z": {
+			"type": "item",
+			"code": "game:powder-sulfur"
+		},
+		"C": {
+			"type": "item",
+			"code": "game:charcoal"
+		}
+	},
+	"width": 3,
+	"height": 1,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:blackpowder",
+		"quantity": 4
+	},
+	"shapeless": true
+}

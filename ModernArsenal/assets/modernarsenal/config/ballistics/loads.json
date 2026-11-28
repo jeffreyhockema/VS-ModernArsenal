@@ -1003,6 +1003,271 @@
 			"repK": 16.417,
 			"realPellets": 394,
 			"realPelletDiameterMm": 2.413
+		},
+		"ammo-357-bp": {
+			"caliber": "357",
+			"name": "158 gr JSP, black powder",
+			"bulletGr": 158,
+			"diameterMm": 9.07,
+			"bc": 0.2,
+			"dragModel": "G1",
+			"refVelocity": 321.3,
+			"refBarrelMm": 102,
+			"velPerMm": 0.15,
+			"construction": "fmj",
+			"penetration": 0.8,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 15.8,
+			"source": "Black powder handload of the 158 gr JSP: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-556-bp": {
+			"caliber": "556",
+			"name": "62 gr M855 FMJ-SS, black powder",
+			"bulletGr": 62,
+			"diameterMm": 5.69,
+			"bc": 0.344,
+			"dragModel": "G1",
+			"refVelocity": 782.4,
+			"refBarrelMm": 508,
+			"velPerMm": 0.3,
+			"construction": "fmj",
+			"penetration": 1.3,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 24,
+			"source": "Black powder handload of the 62 gr M855 FMJ-SS: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-3006-bp": {
+			"caliber": "3006",
+			"name": "150 gr M2 ball, black powder",
+			"bulletGr": 150,
+			"diameterMm": 7.82,
+			"bc": 0.42,
+			"dragModel": "G1",
+			"refVelocity": 709.9,
+			"refBarrelMm": 610,
+			"velPerMm": 0.28,
+			"construction": "fmj",
+			"penetration": 1.2,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 45,
+			"source": "Black powder handload of the 150 gr M2 ball: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-3030-bp": {
+			"caliber": "3030",
+			"name": "150 gr RN InterLock (soft point), black powder",
+			"bulletGr": 150,
+			"diameterMm": 7.82,
+			"bc": 0.19,
+			"dragModel": "G1",
+			"refVelocity": 619.2,
+			"refBarrelMm": 610,
+			"velPerMm": 0.28,
+			"construction": "fmj",
+			"penetration": 0.9,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 31,
+			"source": "Black powder handload of the 150 gr RN InterLock (soft point): the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-9mm-bp": {
+			"caliber": "9mm",
+			"name": "124 gr FMJ, black powder",
+			"bulletGr": 124,
+			"diameterMm": 9.02,
+			"bc": 0.15,
+			"dragModel": "G1",
+			"refVelocity": 297.9,
+			"refBarrelMm": 102,
+			"velPerMm": 0.14,
+			"construction": "fmj",
+			"penetration": 1,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 3.7,
+			"source": "Black powder handload of the 124 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-45acp-bp": {
+			"caliber": "45acp",
+			"name": "230 gr FMJ, black powder",
+			"bulletGr": 230,
+			"diameterMm": 11.5,
+			"bc": 0.19,
+			"dragModel": "G1",
+			"refVelocity": 230.6,
+			"refBarrelMm": 127,
+			"velPerMm": 0.1,
+			"construction": "fmj",
+			"penetration": 1,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 4.2,
+			"source": "Black powder handload of the 230 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-50ae-bp": {
+			"caliber": "50ae",
+			"name": "300 gr FMJ, black powder",
+			"bulletGr": 300,
+			"diameterMm": 12.7,
+			"bc": 0.157,
+			"dragModel": "G1",
+			"refVelocity": 409.4,
+			"refBarrelMm": 152,
+			"velPerMm": 0.12,
+			"construction": "fmj",
+			"penetration": 1,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 34,
+			"source": "Black powder handload of the 300 gr FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-762x39-bp": {
+			"caliber": "762x39",
+			"name": "124 gr FMJ brass-cased, black powder",
+			"bulletGr": 124,
+			"diameterMm": 7.92,
+			"bc": 0.286,
+			"dragModel": "G1",
+			"refVelocity": 606.7,
+			"refBarrelMm": 415,
+			"velPerMm": 0.26,
+			"construction": "fmj",
+			"penetration": 1,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 24.5,
+			"source": "Black powder handload of the 124 gr FMJ brass-cased: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-762x51-bp": {
+			"caliber": "762x51",
+			"name": "147 gr M80 FMJ, black powder",
+			"bulletGr": 147,
+			"diameterMm": 7.82,
+			"bc": 0.398,
+			"dragModel": "G1",
+			"refVelocity": 712.5,
+			"refBarrelMm": 610,
+			"velPerMm": 0.28,
+			"construction": "fmj",
+			"penetration": 1.2,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 44.5,
+			"source": "Black powder handload of the 147 gr M80 FMJ: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-12ga-bp": {
+			"caliber": "12ga",
+			"name": "00 buckshot, 9 x .33 in, black powder",
+			"bulletGr": 486,
+			"diameterMm": 18.4,
+			"bc": 0.038,
+			"dragModel": "G1",
+			"refVelocity": 363.5,
+			"refBarrelMm": 762,
+			"velPerMm": 0.04,
+			"construction": "buck",
+			"penetration": 0.6,
+			"pellets": 9,
+			"pelletGr": 54,
+			"pelletDiameterMm": 8.38,
+			"pelletBc": 0.038,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 36,
+			"source": "Black powder handload of the 00 buckshot, 9 x .33 in: the same bullet and the same powder units, 10 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-50bmg-bp": {
+			"caliber": "50bmg",
+			"name": "661 gr M33 ball, black powder",
+			"bulletGr": 661,
+			"diameterMm": 12.98,
+			"bc": 0.35,
+			"dragModel": "G7",
+			"refVelocity": 753.9,
+			"refBarrelMm": 1143,
+			"velPerMm": 0.12,
+			"construction": "fmj",
+			"penetration": 1.5,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 236,
+			"source": "Black powder handload of the 661 gr M33 ball: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]"
+		},
+		"ammo-22lr-bp": {
+			"caliber": "22lr",
+			"name": "40 gr lead round nose, black powder",
+			"bulletGr": 40,
+			"diameterMm": 5.66,
+			"bc": 0.13,
+			"dragModel": "G1",
+			"refVelocity": 319.9,
+			"refBarrelMm": 610,
+			"velPerMm": 0.07,
+			"construction": "fmj",
+			"penetration": 0.45,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 1.2,
+			"source": "Black powder handload of the 40 gr plated RN (Mini-Mag): the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases) [estimate / stand-in]",
+			"rimfire": true
 		}
 	},
 	"calibers": {
@@ -1020,7 +1285,8 @@
 			"reloadableLoads": [
 				"ammo-357",
 				"ammo-357-hp",
-				"ammo-357-38spl"
+				"ammo-357-38spl",
+				"ammo-357-bp"
 			]
 		},
 		"556": {
@@ -1040,7 +1306,8 @@
 				"ammo-556-match",
 				"ammo-556-hp",
 				"ammo-556-ap",
-				"ammo-556-inc"
+				"ammo-556-inc",
+				"ammo-556-bp"
 			]
 		},
 		"3006": {
@@ -1057,7 +1324,8 @@
 			"reloadableLoads": [
 				"ammo-3006",
 				"ammo-3006-ap",
-				"ammo-3006-hp"
+				"ammo-3006-hp",
+				"ammo-3006-bp"
 			]
 		},
 		"3030": {
@@ -1073,7 +1341,8 @@
 			],
 			"reloadableLoads": [
 				"ammo-3030",
-				"ammo-3030-tip"
+				"ammo-3030-tip",
+				"ammo-3030-bp"
 			]
 		},
 		"9mm": {
@@ -1091,7 +1360,8 @@
 				"ammo-9mm",
 				"ammo-9mm-hp",
 				"ammo-9mm-ap",
-				"ammo-9mm-sub"
+				"ammo-9mm-sub",
+				"ammo-9mm-bp"
 			]
 		},
 		"45acp": {
@@ -1108,7 +1378,8 @@
 			"reloadableLoads": [
 				"ammo-45acp",
 				"ammo-45acp-hp",
-				"ammo-45acp-plusp"
+				"ammo-45acp-plusp",
+				"ammo-45acp-bp"
 			]
 		},
 		"50ae": {
@@ -1125,7 +1396,8 @@
 			"reloadableLoads": [
 				"ammo-50ae",
 				"ammo-50ae-hp",
-				"ammo-50ae-ap"
+				"ammo-50ae-ap",
+				"ammo-50ae-bp"
 			]
 		},
 		"762x39": {
@@ -1141,7 +1413,8 @@
 			],
 			"reloadableLoads": [
 				"ammo-762x39-brass",
-				"ammo-762x39-hp"
+				"ammo-762x39-hp",
+				"ammo-762x39-bp"
 			]
 		},
 		"762x51": {
@@ -1160,7 +1433,8 @@
 				"ammo-762x51-match",
 				"ammo-762x51-hp",
 				"ammo-762x51-ap",
-				"ammo-762x51-inc"
+				"ammo-762x51-inc",
+				"ammo-762x51-bp"
 			]
 		},
 		"12ga": {
@@ -1179,7 +1453,8 @@
 				"ammo-12ga-buck4",
 				"ammo-12ga-slug",
 				"ammo-12ga-inc",
-				"ammo-12ga-bird"
+				"ammo-12ga-bird",
+				"ammo-12ga-bp"
 			]
 		},
 		"50bmg": {
@@ -1196,7 +1471,8 @@
 			"reloadableLoads": [
 				"ammo-50bmg",
 				"ammo-50bmg-ap",
-				"ammo-50bmg-inc"
+				"ammo-50bmg-inc",
+				"ammo-50bmg-bp"
 			]
 		},
 		"22lr": {

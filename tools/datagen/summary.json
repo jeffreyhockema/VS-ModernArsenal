@@ -252,18 +252,6 @@
   "launchtube": 33
  },
  "ammo": {
-  "357": "PLM,_P_",
-  "556": "MLP,_P_",
-  "3006": "MLP,_PP",
-  "3030": "MLP,PPP",
-  "9mm": "MLP",
-  "45acp": "PLM",
-  "50ae": "MP,LP",
-  "762x39": "MLP,__P",
-  "762x51": "MLP,PP_",
-  "12ga": "PLP,FMF",
-  "50bmg": "MML,PPP",
-  "22lr": "LMP",
   "rocket": "PIP,_S_,P_P"
  }
 }

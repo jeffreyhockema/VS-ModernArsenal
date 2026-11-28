@@ -63,7 +63,7 @@ namespace ModernArsenal.Tests
         {
             Assert.True(BTest.Table.Get("ammo-22lr") != null);
             Assert.False(AmmoTypes.Order.Contains("22lr"));
-            Assert.Equal(new[] { "38spl", "bird", "tip" }, AmmoTypes.Order.Skip(AmmoTypes.Order.Length - 3).ToArray());   // appended at the END so saves keep their indices
+            Assert.Equal(new[] { "38spl", "bird", "tip", "bp" }, AmmoTypes.Order.Skip(AmmoTypes.Order.Length - 4).ToArray());   // appended at the END so saves keep their indices (0.510: + black powder)
         }
     }
 }

@@ -165,6 +165,9 @@ const MISC = {
   'item/casing/3030': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/3006': { gui: 'iso', size: 0.12, groundBlocks: 0.22 }, 'item/casing/357': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/38spl': { gui: 'iso', size: 0.09, groundBlocks: 0.16 },
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
   'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
+  // 0.510: the .22 LR case pile, case die, crude press, black powder keg
+  'item/casing/22lr': { gui: 'iso', size: 0.08, groundBlocks: 0.14 }, 'item/handloading/casedie': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
+  'item/handloading/crudepress': { gui: 'iso', size: 0.24, groundBlocks: 0.4 }, 'item/handloading/blackpowder': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
 };
 function deriveMisc(key, cfg) {
   const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });

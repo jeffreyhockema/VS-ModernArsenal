@@ -1,0 +1,22 @@
+{
+	"ingredientPattern": "D,B",
+	"ingredients": {
+		"D": {
+			"type": "item",
+			"code": "modernarsenal:casedie-9mm",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"B": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		}
+	},
+	"width": 1,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:casing-9mm",
+		"quantity": 40
+	}
+}

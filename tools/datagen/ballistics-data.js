@@ -193,6 +193,28 @@ const LOADS = [
     bcBasis: 'derived (M33 G7 scaled by sectional density)', powderBasis: 'Hodgdon 655 gr ADI FMJ data via xxlreloading.com', verified: 'web' }),
 ];
 LOADS.push(...V06G.LOADS);
+// ---------------------------------------------------------------- 0.510 black powder handloads (type 'bp', one per reloadable caliber)
+// A handload with black powder (saltpeter, sulfur and charcoal; tools/datagen/gen-handloading.js) in place of blasting powder, in the
+// caliber's reloadable standard load (the brass-cased 7.62x39 for that caliber). GAMEPLAY ABSTRACTION, not load data: the same number of
+// powder units, the same bullet, BP_VEL x the muzzle velocity (-15 %). The energy damage model then gives (0.85^2)^0.6 = 0.82 x the damage
+// of the matching standard load, because Shared.Ballistics.MuzzleDamageScale normalises to the caliber's STANDARD load, not to the round's
+// own muzzle energy. Shot (12 gauge) shares a shell's damage by energy (linear, no ^0.6), so it takes BP_VEL_SHOT = 0.9 (-10 %, 0.81 x the
+// energy): close to the real gap between old black powder shotshells (about 1200 fps) and a modern 1325 fps 00 buck load. In reality black
+// powder in a bottleneck rifle case loses far more than 15 %; the flat figure keeps the powder useful in every caliber.
+const BP_VEL = 0.85, BP_VEL_SHOT = 0.9;
+const BP_BASE = { '9mm': 'fmj', '45acp': 'fmj', '50ae': 'fmj', '556': 'fmj', '762x39': 'brass', '762x51': 'fmj', '12ga': 'fmj', '50bmg': 'fmj',
+  '22lr': 'fmj', '3030': 'fmj', '3006': 'fmj', '357': 'fmj' };
+for (const [cal, bt] of Object.entries(BP_BASE)) {
+  const b = LOADS.find((l) => l.cal === cal && l.type === bt);
+  const f = b.pellets > 1 ? BP_VEL_SHOT : BP_VEL;
+  const bp = Object.assign({}, b, {
+    type: 'bp', name: cal === '22lr' ? '40 gr lead round nose, black powder' : `${b.name}, black powder`, v: Math.round(b.v * f * 10) / 10, powderName: 'black powder',
+    source: `Black powder handload of the ${b.name}: the same bullet and the same powder units, ${Math.round((1 - f) * 100)} % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this in rifle cases)`,
+    powderBasis: 'game rule (the same powder units as the smokeless handload)', verified: 'est', note: 'black powder', bpOf: b,
+  });
+  delete bp.steelCase; delete bp.tracer;
+  LOADS.push(bp);
+}
 // ---------------------------------------------------------------- derived values
 const kg = (gr) => gr * 0.00006479891;
 function derive(l) {
@@ -252,5 +274,5 @@ function write() {
   fs.writeFileSync(OUT, JSON.stringify(build(), null, '\t') + '\n');
 }
 
-module.exports = { LOADS, CALIBERS, CASES, BATCH: V06G.BATCH, GR_PER_POWDER, BIT_GR, INGOT_GR, VERIFY_TEXT, loadOf, energyJ, derive, build, write, kg, OUT };
+module.exports = { LOADS, CALIBERS, CASES, BATCH: V06G.BATCH, BP_VEL, BP_VEL_SHOT, BP_BASE, GR_PER_POWDER, BIT_GR, INGOT_GR, VERIFY_TEXT, loadOf, energyJ, derive, build, write, kg, OUT };
 if (require.main === module) { write(); console.log(`ballistics-data: ${LOADS.length} loads -> ${path.relative(ROOT, OUT)}`); }

@@ -1,0 +1,22 @@
+{
+	"ingredientPattern": "D,B",
+	"ingredients": {
+		"D": {
+			"type": "item",
+			"code": "modernarsenal:casedie-45acp",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"B": {
+			"type": "item",
+			"code": "game:ingot-brass"
+		}
+	},
+	"width": 1,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:casing-45acp",
+		"quantity": 26
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"ingredientPattern": "CSC,_C_,PPP",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "game:ingot-*",
+			"allowedVariants": [
+				"copper",
+				"tinbronze",
+				"bismuthbronze",
+				"blackbronze"
+			]
+		},
+		"S": {
+			"type": "item",
+			"code": "game:stick"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:crudepress",
+		"quantity": 1
+	}
+}

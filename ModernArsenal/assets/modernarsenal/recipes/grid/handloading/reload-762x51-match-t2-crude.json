@@ -1,0 +1,55 @@
+{
+	"ingredientPattern": "CRX,PLM,JJ_",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-762x51-worn",
+			"quantity": 6
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer-largerifle",
+			"quantity": 5
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder",
+			"quantity": 2
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 5
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:crudepress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"J": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			]
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-762x51-match",
+		"quantity": 5,
+		"attributes": {
+			"casetier": 2
+		}
+	}
+}

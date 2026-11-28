@@ -191,33 +191,15 @@ check('birdshot never kills a deer at 20 m', deer20c.kill === 0 && deer20.kill =
   check('birdshot shell damage at the muzzle (no wound factor) is below a full 00 buck shell (28)', bird < 28 && bird > 18, bird.toFixed(1));
 }
 
-// ---------------------------------------------------------------- 5. proposals: JSON shape and recipe layouts unique against gen.js
+// ---------------------------------------------------------------- 5. proposals: JSON shape (0.510: the proposals' "fresh" grid recipes are history:
+// there are no grid recipes for finished cartridges any more, see gen-handloading.js; their layouts are no longer checked against gen.js)
 const P = path.join(__dirname, 'v06g-ammo-proposal.json'), G = path.join(__dirname, 'v06g-guns-proposal.json');
 if (fs.existsSync(P)) {
   const ap = JSON.parse(fs.readFileSync(P, 'utf8'));
   for (const l of V.LOADS) check(`ammo proposal has an entry for ${l.code}`, !!ap.loads[l.code]);
-  for (const [code, e] of Object.entries(ap.loads)) {
-    check(`${code}: english name, description, recipe and yield`, e.name && e.description && e.fresh && e.fresh.pattern && e.fresh.yield > 0);
-    { const cells = e.fresh.pattern.replace(/[^P]|,/g, '').length, per = Math.max(1, Math.round(e.fresh.powderTotal / cells)), got = per * cells, want = e.fresh.yield * load(code).powder / 100; check(`${code}: realised powder ${got} within 35 % of the real ${want.toFixed(1)} blasting powder`, (want < 1 ? got === 1 : got >= 0.65 * want && got <= 1.4 * want)); }
-    check(`${code}: powder follows the real-charge rule (total = round(yield x charge / 100), at least 1)`, e.fresh.powderTotal === Math.max(1, Math.round(e.fresh.yield * load(code).powder / 100)), `${e.fresh.powderTotal}`);
-  }
-  // existing layouts of gen.js, evaluated with stub ingredients
+  for (const [code, e] of Object.entries(ap.loads)) check(`${code}: english name and description`, e.name && e.description);
   const src = fs.readFileSync(path.join(__dirname, 'gen.js'), 'utf8');
-  const grab = (name) => { const i = src.indexOf(`const ${name} = {`); return src.slice(i + `const ${name} = `.length, src.indexOf('\n};', i) + 2); };
-  const stubs = "const CASING='CASING',BRASS='BRASS',STEELCASE='STEELCASE',LEAD='LEAD',PW='PW',TW='TW',STEELI='STEELI',SULFUR='SULFUR';const INGOT=(x)=>'ingot-'+x;";
-  const A = eval(stubs + '(' + grab('AMMO') + ')'), SP = eval(stubs + '(' + grab('SPECIAL') + ')');
-  const sig = (pat, ings) => JSON.stringify(pat.split(',').map((row) => row.split('').map((c) => (c === '_' ? '_' : JSON.stringify(ings[c])))));
-  const seen = new Map();
-  for (const [cal, [pat, ings]] of Object.entries(A)) seen.set(sig(pat, ings), `ammo-${cal}`);
-  for (const [cal, types] of Object.entries(SP)) for (const [t, [pat, extra]] of Object.entries(types)) seen.set(sig(pat, { ...A[cal][1], ...extra }), `ammo-${cal}-${t}`);
-  const ST = { CASING: 'CASING', BRASS: 'BRASS', LEAD: 'LEAD', PW: 'PW', TW: 'TW', STEELI: 'STEELI', SULFUR: 'SULFUR', COPPER: 'ingot-copper', STEELCASE: 'STEELCASE' };
-  for (const [code, e] of Object.entries(ap.loads)) {
-    const ings = Object.fromEntries(Object.entries(e.fresh.ingredients).map(([k, v]) => [k, ST[v] || v]));
-    const s = sig(e.fresh.pattern, ings);
-    check(`${code}: fresh recipe layout is unique among gen.js ammo recipes (or already spliced in as itself)`, !seen.has(s) || seen.get(s) === code, seen.get(s));
-    check(`${code}: every pattern letter has an ingredient`, [...new Set(e.fresh.pattern.replace(/[,_]/g, ''))].every((c) => c in e.fresh.ingredients));
-    seen.set(s, code);
-  }
+  check('gen.js generates no cartridge grid recipe (only the rocket)', !/const SPECIAL = \{/.test(src) && /const AMMO = \{ 'rocket'/.test(src));
 }
 if (fs.existsSync(G)) {
   const gp = JSON.parse(fs.readFileSync(G, 'utf8'));

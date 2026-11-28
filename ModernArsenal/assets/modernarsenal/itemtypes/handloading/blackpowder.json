@@ -1,0 +1,138 @@
+{
+	"code": "blackpowder",
+	"class": "Item",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"shape": {
+		"base": "modernarsenal:item/handloading/blackpowder"
+	},
+	"attributes": {
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.02,
+				"y": -0.287,
+				"z": -0.006
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 1.547
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 3,
+					"height": 2,
+					"length": 4
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"maxstacksize": 64,
+	"materialDensity": 1000,
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.513,
+			"y": 0.428,
+			"z": 0.504
+		},
+		"scale": 8.758
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.808,
+			"y": -0.587,
+			"z": -0.536
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.513,
+			"y": 0.428,
+			"z": 0.504
+		},
+		"scale": 0.796
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.513,
+			"y": 0.375,
+			"z": 0.504
+		},
+		"scale": 3.978
+	},
+	"textures": {
+		"wood-walnut": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/mat/copper"
+		},
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"wood-light": {
+			"base": "modernarsenal:item/gun/mat/wood-light"
+		}
+	}
+}

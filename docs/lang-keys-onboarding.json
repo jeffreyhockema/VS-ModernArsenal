@@ -2,7 +2,7 @@
   "tip-firearm": "Left click fires, right click aims. {0} reloads, {1} fire mode, {2} ammo type, {3} inspect. Handbook: Modern Arsenal.",
   "tip-grenade": "Hold right click to pull the pin, release to throw. Do not hold it too long.",
   "tip-jam": "Your gun jammed! Press {0} to clear it. Repair worn guns at a Gunsmith Bench.",
-  "tip-noammo": "No ammo for this gun. Craft it or buy it from traders (handbook: Modern Arsenal).",
+  "tip-noammo": "No ammo for this gun. Load it by hand from spent cases or buy it from traders (handbook: Modern Arsenal, Handloading).",
   "tip-bench": "Gunsmith Bench: fit attachments, repair, refinish or restore guns. The Mod settings button opens the mod settings.",
   "tip-rusted": "A rusted gun. Restore it at a Gunsmith Bench (handbook: Rusted Guns).",
   "tip-settings": "Mod settings (gore, hit markers, HUD): type .maconfig or use the Mod settings button on the Gunsmith Bench.",

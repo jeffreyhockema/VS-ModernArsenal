@@ -1,0 +1,34 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-*",
+		"name": "metal",
+		"allowedVariants": [
+			"iron",
+			"meteoriciron",
+			"steel"
+		]
+	},
+	"pattern": [
+		[
+			"_###_",
+			"#####",
+			"##_##",
+			"#####",
+			"_###_"
+		],
+		[
+			"_###_",
+			"#####",
+			"##_##",
+			"#####",
+			"_###_"
+		]
+	],
+	"name": "casedie-45acp",
+	"code": "casedie-45acp-{metal}",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:casedie-45acp"
+	}
+}

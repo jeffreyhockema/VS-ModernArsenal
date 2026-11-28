@@ -130,7 +130,8 @@ namespace ModernArsenal.Tests
             string t = (string)En()[TipPolicy.TextKey("firearm", false)];
             Assert.Contains("Left click fires", t);
             Assert.Contains("right click aims", t);
-            Assert.Contains("crafted or bought", t);
+            Assert.Contains("loaded by hand", t);   // 0.510: no factory ammo recipe any more
+            Assert.Contains("bought", t);
             Assert.Contains("{3}", t);   // the holster key
         }
     }

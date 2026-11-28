@@ -37,7 +37,8 @@
 				"50bmg-tired",
 				"38spl",
 				"38spl-worn",
-				"38spl-tired"
+				"38spl-tired",
+				"22lr"
 			]
 		}
 	],
@@ -90,7 +91,8 @@
 		"casing-50bmg-tired": 32,
 		"casing-38spl": 64,
 		"casing-38spl-worn": 64,
-		"casing-38spl-tired": 64
+		"casing-38spl-tired": 64,
+		"casing-22lr": 128
 	},
 	"shapeByType": {
 		"casing-357": {
@@ -191,6 +193,9 @@
 		},
 		"casing-38spl-tired": {
 			"base": "modernarsenal:item/casing/38spl"
+		},
+		"casing-22lr": {
+			"base": "modernarsenal:item/casing/22lr"
 		}
 	},
 	"attributesByType": {
@@ -1645,6 +1650,160 @@
 					"casing-*"
 				]
 			}
+		},
+		"casing-22lr": {
+			"casing": {
+				"caliber": "22lr",
+				"tier": 1,
+				"rimfire": true
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.034,
+					"y": -0.226,
+					"z": 0.004
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 1,
+						"height": 1,
+						"length": 1
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		}
+	},
+	"combustiblePropsByType": {
+		"casing-357-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 42,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-556-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 36,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-3006-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 18,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-3030-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 28,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-9mm-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 56,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-45acp-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 38,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-50ae-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 21,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-762x39-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 31,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-762x51-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 20,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-50bmg-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 4,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-38spl-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 48,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-22lr": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 334,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
 		}
 	},
 	"materialDensity": 2000,
@@ -2250,6 +2409,24 @@
 				"z": 0.498
 			},
 			"scale": 16.771
+		},
+		"casing-22lr": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.517,
+				"y": 0.39,
+				"z": 0.498
+			},
+			"scale": 26.797
 		}
 	},
 	"tpHandTransformByType": {
@@ -2846,6 +3023,24 @@
 				"z": 0.498
 			},
 			"scale": 2.204
+		},
+		"casing-22lr": {
+			"translation": {
+				"x": -0.236,
+				"y": -0.156,
+				"z": -0.154
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.517,
+				"y": 0.39,
+				"z": 0.498
+			},
+			"scale": 2.743
 		}
 	},
 	"groundTransformByType": {
@@ -3442,6 +3637,24 @@
 				"z": 0.498
 			},
 			"scale": 10.884
+		},
+		"casing-22lr": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.517,
+				"y": 0.373,
+				"z": 0.498
+			},
+			"scale": 13.333
 		}
 	},
 	"texturesByType": {
@@ -3800,6 +4013,17 @@
 		"casing-38spl-tired": {
 			"case": {
 				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-22lr": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"

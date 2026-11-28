@@ -1,0 +1,56 @@
+{
+	"ingredientPattern": "CRX,PLM,J__",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-556-worn",
+			"quantity": 20
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer-smallrifle",
+			"quantity": 17
+		},
+		"P": {
+			"type": "item",
+			"code": "modernarsenal:blackpowder",
+			"quantity": 4
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 3
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:reloadingpress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"J": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			],
+			"quantity": 3
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-556-bp",
+		"quantity": 17,
+		"attributes": {
+			"casetier": 2
+		}
+	}
+}

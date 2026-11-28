@@ -85,7 +85,7 @@ namespace ModernArsenal.Firearms.Client
             };
         }
 
-        public void MuzzleFlash(Vec3d pos, Vec3d dir, bool suppressed, bool big, bool own)
+        public void MuzzleFlash(Vec3d pos, Vec3d dir, bool suppressed, bool big, bool own, bool blackPowder = false)
         {
             if (NearOwnHidden(own)) return;   // scoped: no flash sprite / glow / light / smoke from the (hidden) own gun
             float inten = Config.ArsenalClientConfig.Current.MuzzleFlashIntensity;   // client option: 0 = no flash, no light
@@ -107,7 +107,7 @@ namespace ModernArsenal.Firearms.Client
                 Lights.Flash(pos, big, inten);
                 if (Lights.Enabled && own) ViewModel.ViewModelRenderer.FlashPulse = inten;
             }
-            if (Soft.Ready) { SoftMuzzleSmoke(pos, dir, suppressed, own); return; }   // v06-feedback
+            if (Soft.Ready) { SoftMuzzleSmoke(pos, dir, suppressed, own); if (blackPowder) BlackPowderCloud(pos, dir, own); return; }   // v06-feedback; 0.510 black powder
             smoke.MinPos = pos.AddCopy(-0.05, -0.05, -0.05);
             smoke.AddPos.Set(0.1, 0.1, 0.1);
             // Own first-person shot: thin wisps only, so smoke never clouds the sights (and is not lit into orange boxes at night).
@@ -115,6 +115,7 @@ namespace ModernArsenal.Firearms.Client
             bool near = own && eye != null && eye.SquareDistanceTo(pos) < 9;
             smoke.MinQuantity = near ? 2 : suppressed ? 2 : 3;
             smoke.AddQuantity = near ? 2 : suppressed ? 2 : 3;
+            if (blackPowder) { smoke.MinQuantity *= 4; smoke.AddQuantity *= 4; }   // 0.510: black powder, a thick white cloud
             smoke.Color = ColorUtil.ToRgba(near ? 40 : 55, 185, 185, 185);
             smoke.MinSize = near ? 0.08f : 0.12f;
             smoke.MaxSize = near ? 0.16f : 0.26f;
@@ -122,6 +123,26 @@ namespace ModernArsenal.Firearms.Client
             smoke.Color = ColorUtil.ToRgba(55, 185, 185, 185);
             smoke.MinSize = 0.12f;
             smoke.MaxSize = 0.26f;
+        }
+
+        /// <summary>
+        /// 0.510: the extra cloud of a black powder shot (on top of the normal soft smoke): a few big, dense, slow white puffs that drift with the
+        /// wind and hang about for three to four seconds. The own first-person shot gets thinner puffs further out, so the sights stay clear.
+        /// </summary>
+        private void BlackPowderCloud(Vec3d pos, Vec3d dir, bool own)
+        {
+            Vec3d eye = capi.World.Player?.Entity?.CameraPos;
+            bool near = own && eye != null && eye.SquareDistanceTo(pos) < 2.25;
+            int n = near ? 3 : 6;
+            for (int i = 0; i < n; i++)
+            {
+                float sp = 0.9f + (float)rand.NextDouble() * 1.3f;
+                double ahead = near ? 0.6 + rand.NextDouble() * 0.8 : rand.NextDouble() * 0.5;
+                float s0 = (near ? 0.15f : 0.3f) + (float)rand.NextDouble() * 0.15f;
+                Soft.Spawn(pos.X + dir.X * ahead + (rand.NextDouble() - 0.5) * 0.2, pos.Y + dir.Y * ahead + (rand.NextDouble() - 0.5) * 0.2, pos.Z + dir.Z * ahead + (rand.NextDouble() - 0.5) * 0.2,
+                    (float)dir.X * sp + (float)(rand.NextDouble() - 0.5) * 0.5f, (float)dir.Y * sp + 0.15f, (float)dir.Z * sp + (float)(rand.NextDouble() - 0.5) * 0.5f,
+                    s0, s0 * 5.5f + 0.5f, 3.0f + (float)rand.NextDouble() * 1.2f, 0xE2E2DE, near ? 0.22f : 0.7f, 0.12f, 1.0f, 0.8f);
+            }
         }
 
         /// <summary>RPG backblast: a burst of smoke behind the shooter.</summary>
