@@ -61,7 +61,7 @@
 			"sounds": {
 				"fire": "modernarsenal:sounds/weapon/barrett-fire",
 				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-rifle",
-				"reload": "modernarsenal:sounds/weapon/reload-sniper",
+				"reload": "modernarsenal:sounds/weapon/reload-barrett",
 				"cycle": null,
 				"dry": "modernarsenal:sounds/weapon/dryfire",
 				"firemode": "modernarsenal:sounds/weapon/firemode",

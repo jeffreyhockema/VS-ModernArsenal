@@ -41,7 +41,7 @@ const CLASSES = [
   ['^weapon/scarh-fire', 'battle rifle', -24],
   ['^weapon/(r870|spas12)-fire', 'shotgun', -23],
   ['^weapon/m79-fire', 'grenade launcher', -27],   // v06-launchers: a low-pressure thoomp, no crack: a little below the rifle class (-25) and well below shotguns (-23)
-  ['^weapon/m249-fire', 'lmg', -26],
+  ['^weapon/m249-fire', 'lmg', -24.5],   // v051 sound: was -26, below the M4A1 on the same 5.56 round
   // v06-audio: distant variants (played from afar, the engine attenuates them further): 5-7 LU below their close counterpart, same ladder
   ['^weapon/distant-pistol', 'distant pistol', -33],
   ['^weapon/distant-rifle', 'distant rifle', -30],
@@ -50,7 +50,7 @@ const CLASSES = [
   ['^weapon/barrett-fire', 'barrett', -20.5],
   ['^weapon/rpg7-fire', 'rpg', -19],
   ['^explosive/explosion', 'explosion', -15],
-  ['^explosive/rocket-loop', 'rocket loop', -18],
+  ['^explosive/rocket-loop', 'rocket loop', -22],
   // bullet flight (tools/ballistics/gen-sounds.js): a supersonic crack at the ear is as sharp as a rifle report but shorter;
   // the subsonic whiz is faint; a ricochet whine sits with the handling sounds
   ['^weapon/bullet-crack', 'bullet crack', -34],   // a 0.4 ms impulse: sounds far louder than its LUFS
@@ -68,6 +68,25 @@ const CLASSES = [
   ['^weapon/garand-fire', 'battle rifle .30-06', -23.5],
   ['^weapon/model70-fire', 'hunting rifle .30-06', -23],
   ['^weapon/win21-fire', 'double shotgun', -22.5],
+  // v051 sound (audit rows #16/#26): gore, bayonet, grenade handling and the tinnitus never went through the ladder; the effective level at the
+  // call site is file LUFS + 20*log10(volume): impacts and gore sit clearly UNDER the gunshot that caused them (pistol -28, rifle -25),
+  // handling sounds at the handling level (-30), tinnitus under the explosion that caused it and just above the ear ring (-22).
+  ['^gore/headshot-burst', 'gore burst', -30],      // played 0.95 (+ gib 0.8): together about the pistol level
+  ['^gore/gib-splat', 'gore gib', -31],
+  ['^gore/(gel|melon)-burst', 'gore burst', -31],
+  ['^gore/flesh-heavy', 'gore heavy', -29],         // vol 0.75; flesh-hit (-30, vol 0.55-0.75) stays the light hit
+  ['^gore/sever', 'gore sever', -31],
+  ['^gore/steel-ding', 'steel ding', -29],          // a plate rings: audible hit feedback, still under a pistol
+  ['^gore/steel-topple', 'steel topple', -30],
+  ['^gore/ichor-hit', 'gore ichor', -31],
+  ['^weapon/bayonet-swish', 'bayonet swish', -31],  // served at 0.7 / 0.6: a swing is a whoosh, far below a shot
+  ['^weapon/bayonet-stab', 'bayonet stab', -29],
+  ['^weapon/bayonet-break', 'bayonet break', -27],
+  ['^explosive/(pin|grenade-throw)', 'handling', -30],
+  ['^explosive/bounce', 'grenade bounce', -29],     // a thump heard at range (vol up to 1.0, 32 blocks)
+  ['^explosive/flashbang', 'flashbang', -20.5],     // the limiter ceiling also fixes the -0.7 dBTP of the master
+  ['^explosive/tinnitus', 'tinnitus', -22],         // was -12.9: louder than the explosion; the volume is already scaled by intensity
+  ['^weapon/enbloc-ping', 'enbloc ping', -27],      // the Garand's signature cue sits ~3 LU above the handling class
   ['^weapon/(lever|round-insert|break|revolver-(open|close|cock|eject)|enbloc|thompson-mag)', 'handling', -30],
   ['^weapon/hull-eject', 'casing', -34],
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],

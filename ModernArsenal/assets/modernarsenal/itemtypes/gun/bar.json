@@ -59,7 +59,7 @@
 			"sounds": {
 				"fire": "modernarsenal:sounds/weapon/bar-fire",
 				"fireSuppressed": null,
-				"reload": "modernarsenal:sounds/weapon/reload-lmg",
+				"reload": "modernarsenal:sounds/weapon/reload-bar",
 				"cycle": null,
 				"dry": "modernarsenal:sounds/weapon/dryfire",
 				"firemode": "modernarsenal:sounds/weapon/firemode",

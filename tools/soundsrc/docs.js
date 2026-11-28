@@ -7,16 +7,20 @@ const ROOT = path.resolve(__dirname, '../..');
 const ORIG = path.join(__dirname, 'loudness-orig');   // pre-loudness masters (see loudness.js)
 
 const PURPOSE = [
-  [/-fire\d$/, 'Gunshot'], [/^weapon\/suppressed/, 'Suppressed shot'], [/dryfire/, 'Empty-chamber click'],
+  [/-fire\d$/, 'Gunshot'], [/^weapon\/suppressed/, 'Suppressed shot'], [/enbloc-ping/, 'M1 Garand en-bloc clip ping (the signature cue after the last round)'], [/enbloc-insert/, 'Garand en-bloc clip pushed in'], [/dryfire/, 'Empty-chamber click (3 variants)'],
+  [/lever-open/, 'Lever down (open)'], [/lever-close/, 'Lever up (close)'], [/lever-cycle/, 'Lever cycle (open+close)'], [/round-insert/, 'Round pushed into a tube / gate / cylinder'],
+  [/break-open/, 'Break-open action opened'], [/break-close/, 'Break-open action closed'], [/hull-eject/, 'Shotgun hull ejected (played for shotguns instead of the brass casing)'],
+  [/revolver-open/, 'Revolver cylinder swung out'], [/revolver-close/, 'Revolver cylinder closed'], [/revolver-eject/, 'Revolver ejector rod / cases out'], [/revolver-cock/, 'Revolver hammer thumbed back (after each shot)'],
+  [/reload-bar/, 'Combined BAR reload (what other players hear)'], [/reload-barrett/, 'Combined Barrett reload (what other players hear)'], [/thompson-mag/, 'Thompson M1928 magazine'],
   [/reload-/, 'Combined reload (sequence of the component sounds)'], [/magout/, 'Magazine removed (reload keyframe)'],
   [/magin/, 'Magazine inserted (reload keyframe)'], [/slide-release/, 'Slide release'], [/charge-/, 'Charging handle'],
   [/bolt-open/, 'Bolt open'], [/bolt-close/, 'Bolt close'], [/bolt-cycle/, 'Bolt cycle (open+close)'],
   [/pump-back/, 'Pump back'], [/pump-forward/, 'Pump forward'], [/weapon\/pump/, 'Pump rack (back+forward)'],
   [/lmg-lid-open/, 'LMG feed cover open'], [/lmg-lid-close/, 'LMG feed cover close'], [/lmg-belt/, 'LMG belt placement'],
-  [/rpg-load/, 'RPG rocket load'], [/shell-insert/, 'Shotgun shell insert'], [/firemode/, 'Fire-mode switch'],
-  [/weapon\/jam/, 'Jam'], [/unjam/, 'Clear jam'], [/casing/, 'Brass casing'], [/hitmarker/, 'Hit tick (quiet)'],
-  [/explosion/, 'Explosion'], [/flashbang/, 'Flashbang bang'], [/tinnitus/, 'Ringing after flashbang/blast (quiet, -12 dB)'],
-  [/rocket-loop/, 'Seamless looping rocket hiss'], [/pin/, 'Grenade pin pull'], [/bounce/, 'Grenade bounce'], [/grenade-throw/, 'Grenade throw whoosh'],
+  [/rpg-load/, 'RPG rocket load'], [/shell-insert/, 'Shotgun shell insert'], [/firemode/, 'Fire-mode switch (3 variants)'],
+  [/weapon\/jam/, 'Jam (2 variants)'], [/unjam/, 'Clear jam (2 variants)'], [/casing/, 'Brass casing'], [/hitmarker/, 'Hit tick (quiet)'],
+  [/explosion/, 'Explosion'], [/flashbang/, 'Flashbang bang'], [/tinnitus/, 'Ringing after flashbang/blast (quiet, class -22 LUFS-M)'],
+  [/rocket-loop/, 'Seamless looping rocket hiss'], [/explosive.pin/, 'Grenade pin pull (2 variants)'], [/bounce/, 'Grenade bounce'], [/grenade-throw/, 'Grenade throw whoosh (synthesized, 2 variants)'],
   [/m79-fire/, 'Gunshot (40 mm launcher thoomp)'], [/m79-open/, 'M79 barrel open'], [/m79-insert/, 'M79 round inserted'], [/m79-close/, 'M79 barrel close'], [/m203-open/, 'M203 launcher slide forward (open)'], [/m203-close/, 'M203 launcher slide back (locked)'], [/grenade40-dud/, '40 mm dud impact'], // v06-launchers
   [/bench-attach/, 'Gunsmith: attach part'], [/bench-repair/, 'Gunsmith: repair'],
 ];
@@ -65,7 +69,7 @@ function write(R, S, LIC, OUT) {
     r.used.forEach(u => { c += `- Source: [P${u.p.n}] ${u.p.title}, ${u.f} - ${u.p.author} - ${LIC[u.p.lic].name} - ${u.p.url}\n`; });
     c += `- Modifications: ${r.m.layers.map((x, i) => `clip ${i + 1}: ${x}`).join(' | ')}. Then: ${r.m.general}.\n\n`;
   }
-  c += `### explosive/tinnitus.ogg\n- Synthesized (sine tone) by \`tools/soundgen/gen.js\`; no third-party material.\n`;
+  c += `### explosive/tinnitus.ogg\n- Synthesized (sine tone) by \`tools/soundgen/gen.js\`; no third-party material.\n\n\n### explosive/grenade-throw1.ogg, grenade-throw2.ogg\n- Synthesized (band-limited noise sweep) by \`tools/ballistics/gen-bayonet-sounds.js\`; no third-party material.\n`;
   // NOT inside assets/.../sounds/: VS's sound loader decodes EVERY asset under sounds/ as Ogg, and a .md there
   // crashes the async LoadSounds thread (csogg.Page.serialno NRE) so later sounds never load. Ship it at the mod root.
   const extraPath = path.join(__dirname, 'credits-extra.md');
@@ -87,14 +91,14 @@ function write(R, S, LIC, OUT) {
   fs.writeFileSync(path.join(ROOT, 'README.md'), readme);
 
   // ---------- docs/SOUNDS.md ----------
-  let t = `# Modern Arsenal Sounds\n\nThe weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY) produced by \`tools/soundsrc/process.js\` from the sources in \`tools/soundsrc/sources.js\` (download with \`tools/soundsrc/fetch.sh\`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus -12 as built by process.js; then \`tools/soundsrc/loudness.js --apply\` sets each class to its loudness target (gain plus limiter; see the Loudness section). Full attribution and per-file edits: \`ModernArsenal/CREDITS-SOUNDS.md\`.\n\nThe synthesized sounds are listed in the sections after the source packs (gore, bullet flight) and in \`CREDITS-SOUNDS.md\`; \`tools/soundgen/gen-feedback.js\` makes the headshot and kill-confirm tones, and \`tools/soundgen/gen.js\` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless \`--overwrite-sourced\` is passed.\n\n## Loudness\nPer-class targets (max momentary LUFS of one shot, mono) live in \`tools/soundsrc/loudness.js\`: pistol < SMG < rifle < shotgun < sniper < Barrett < RPG < explosion, suppressed shots 12 LU below their unsuppressed class, handling -30, UI -31. Run \`node tools/soundsrc/loudness.js --apply\` after process.js (delete \`tools/soundsrc/loudness-orig/\` first if process.js rebuilt the files), \`--check\` to verify (release.ps1 does), \`--restore\` to undo. Before/after table: docs/reports/ws-c.md.\n\n## Replacing a sound\nEdit its recipe in \`tools/soundsrc/recipes.js\` (source file, start time, pitch, filters) and rerun \`node tools/soundsrc/process.js <name-filter> --docs\`; or drop a mono Ogg Vorbis file with the same name over it and add the credit by hand. Keep numbered variants (\`-fire1..3\`). \`rocket-loop\` must loop seamlessly.\n\n| Asset location | Purpose | Duration (s) | Source |\n|---|---|---|---|\n`;
+  let t = `# Modern Arsenal Sounds\n\nThe weapon, handling and explosion sounds are edited real recordings (CC0 / CC BY) produced by \`tools/soundsrc/process.js\` from the sources in \`tools/soundsrc/sources.js\` (download with \`tools/soundsrc/fetch.sh\`). Format: 44.1 kHz mono Ogg Vorbis (q5); gunshots/explosions peak -1 dBFS, mechanical sounds -6 dBFS, casings -9, hitmarker -8, rocket-loop -3, tinnitus as built by soundgen/gen.js; then \`tools/soundsrc/loudness.js --apply\` sets each class to its loudness target (gain plus limiter; see the Loudness section). Full attribution and per-file edits: \`ModernArsenal/CREDITS-SOUNDS.md\`.\n\nThe synthesized sounds are listed in the sections after the source packs (gore, bullet flight) and in \`CREDITS-SOUNDS.md\`; \`tools/soundgen/gen-feedback.js\` makes the headshot and kill-confirm tones, and \`tools/soundgen/gen.js\` (the old synthesizer) now only regenerates tinnitus; it refuses to overwrite sourced files unless \`--overwrite-sourced\` is passed.\n\n## Loudness\nPer-class targets (max momentary LUFS of one shot, mono) live in \`tools/soundsrc/loudness.js\`: pistol < SMG < rifle < shotgun < sniper < Barrett < RPG < explosion, suppressed shots 12 LU below their unsuppressed class, handling -30, UI -31; gore, bayonet, grenade handling, tinnitus and the rocket loop have their own classes (v051: effective call-site level = file LUFS + 20 log10(volume); impacts sit under the gunshot that causes them). Run \`node tools/soundsrc/loudness.js --apply\` after process.js (delete \`tools/soundsrc/loudness-orig/\` first if process.js rebuilt the files), \`--check\` to verify (release.ps1 does), \`--restore\` to undo. Before/after table: docs/reports/ws-c.md.\n\n## Replacing a sound\nEdit its recipe in \`tools/soundsrc/recipes.js\` (source file, start time, pitch, filters) and rerun \`node tools/soundsrc/process.js <name-filter> --docs\`; or drop a mono Ogg Vorbis file with the same name over it and add the credit by hand. Keep numbered variants (\`-fire1..3\`). \`rocket-loop\` must loop seamlessly.\n\n| Asset location | Purpose | Duration (s) | Source |\n|---|---|---|---|\n`;
   const srcShort = r => r.used.map(u => `P${u.p.n} ${u.f} (${u.p.author.split(' (')[0].split(',')[0]}${u.p.author.includes(',') && u.p.n && u.p.title.startsWith('The Free') ? ' et al.' : ''}, ${LIC[u.p.lic].name})`).join(' + ');
   for (const r of rows) {
     t += `| \`modernarsenal:sounds/${r.rc.out}\` | ${purpose(r.rc.out)} | ${r.d.toFixed(2)} | ${srcShort(r)} |\n`;
     if (r.rc.out === 'weapon/hitmarker') t += '| `modernarsenal:sounds/weapon/headshot` | Headshot ding (client option) | 0.32 | synthesized, `tools/soundgen/gen-feedback.js` |\n' +
       '| `modernarsenal:sounds/weapon/killconfirm` | Kill confirm (client option) | 0.22 | synthesized, `tools/soundgen/gen-feedback.js` |\n';
   }
-  t += `| \`modernarsenal:sounds/explosive/tinnitus\` | ${purpose('tinnitus')} | 3.20 | synthesized (tools/soundgen/gen.js) |\n\n## Source packs\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
+  t += `| \`modernarsenal:sounds/explosive/tinnitus\` | ${purpose('tinnitus')} | 3.20 | synthesized (tools/soundgen/gen.js) |\n| \`modernarsenal:sounds/explosive/grenade-throw1..2\` | ${purpose('grenade-throw')} | 0.48 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |\n\n## Source packs\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
   for (const p of plist) t += `| P${p.n} | ${p.title} | ${p.author} | ${link(p.lic)} | ${p.url} |\n`;
   // keep the hand-written sections after the source packs (synthesized gore and bullet flight sounds)
   const old = fs.existsSync(path.join(ROOT, 'docs/SOUNDS.md')) ? fs.readFileSync(path.join(ROOT, 'docs/SOUNDS.md'), 'utf8') : '';

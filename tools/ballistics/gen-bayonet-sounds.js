@@ -3,6 +3,7 @@
 //   sounds/weapon/bayonet-swish1..2   air whoosh of a quick thrust (band-limited noise swelling and falling, slight pitch glide)
 //   sounds/weapon/bayonet-stab1..2    blade into flesh/cloth: a dull low thud plus a short wet noise burst
 //   sounds/weapon/bayonet-break1      steel snapping: bright inharmonic ring plus a click
+//   sounds/explosive/grenade-throw1..2  (v051 sound) an overarm throw: a wider, slower whoosh than the swish (the sourced swishes are all sub-300 Hz rumble)
 // Pure Node + ffmpeg (libvorbis, +bitexact like the other generators). Deterministic. Usage: node tools/ballistics/gen-bayonet-sounds.js
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -67,7 +68,7 @@ def('bayonet-break', 1, (R) => {
   return finish(y, -3, 0.06);
 });
 
-function writeOgg(name, samples) {
+function writeOgg(name, samples, dir = OUT) {
   const tmp = path.join(os.tmpdir(), 'ma-bayonet-' + name + '.wav');
   const pcm = Buffer.alloc(samples.length * 2);
   for (let i = 0; i < samples.length; i++) pcm.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32767))), i * 2);
@@ -75,9 +76,31 @@ function writeOgg(name, samples) {
   h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
   h.writeUInt32LE(SR, 24); h.writeUInt32LE(SR * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   fs.writeFileSync(tmp, Buffer.concat([h, pcm]));
-  fs.mkdirSync(OUT, { recursive: true });
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libvorbis', '-q:a', '5', '-fflags', '+bitexact', '-flags:a', '+bitexact', path.join(OUT, name + '.ogg')]);
+  fs.mkdirSync(dir, { recursive: true });
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libvorbis', '-q:a', '5', '-fflags', '+bitexact', '-flags:a', '+bitexact', path.join(dir, name + '.ogg')]);
   fs.unlinkSync(tmp);
   console.log(name + '.ogg', (samples.length / SR).toFixed(2) + 's');
 }
-for (const [name, fn] of Object.entries(J)) writeOgg(name, fn());
+// v051 sound (audit #14/#26): the sourced grenade-throw was a sub-bass rumble (95 % of the energy under 345 Hz): a real whoosh is band-limited noise
+// whose centre rises through ~700-2800 Hz as the arm accelerates, swells over the first half and falls away; plus a faint low body for the arm.
+def('grenade-throw', 2, (R, v) => {
+  const L = 0.46, x = noise(L, R), y = buf(L), blocks = 30, bl = Math.floor(L * SR / blocks);
+  const f0 = 650 + v * 120, f1 = 2700 - v * 350;
+  for (let b = 0; b < blocks; b++) {
+    const f = f0 + (f1 - f0) * Math.pow(b / (blocks - 1), 0.8);
+    const seg = bp(x.subarray(Math.max(0, b * bl - 256), (b + 1) * bl), f, 1.1);
+    for (let i = 0; i < bl; i++) { const si = seg.length - bl + i; if (si >= 0) y[b * bl + i] = seg[si]; }
+  }
+  for (let i = 0; i < y.length; i++) { const t = i / y.length; y[i] *= t < 0.45 ? Math.pow(t / 0.45, 1.5) : Math.pow(1 - (t - 0.45) / 0.55, 1.8); }
+  const body = env(bp(noise(L, R), 320, 0.8), 0.06, 0.18); mixInto(y, body, 0.02, 0.35);
+  return finish(lp(y, 6500, 0.6), -3, 0.06);
+});
+const EXPL = path.resolve(OUT, '../explosive');
+for (const [name, fn] of Object.entries(J)) {
+  if (name.startsWith('grenade-throw')) {
+    writeOgg(name, fn(), EXPL);
+    fs.rmSync(path.resolve(__dirname, '../soundsrc/loudness-orig/explosive', name + '.ogg'), { force: true });   // stale loudness master
+  } else writeOgg(name, fn());
+}
+fs.rmSync(path.join(EXPL, 'grenade-throw.ogg'), { force: true });   // the sourced single file: the wildcard grenade-throw* now picks a variant
+fs.rmSync(path.resolve(__dirname, '../soundsrc/loudness-orig/explosive/grenade-throw.ogg'), { force: true });

@@ -6,6 +6,17 @@
 const { ff, metal, bang, click, swish, boom, eg } = require('./sources');
 const PRE = 0.02; // start a little before the detected onset, the processor trims to ~2 ms
 const gun = (gunDir, file, onset, o = {}) => ({ s: ff(gunDir, file), t: Math.max(0, onset - PRE), d: o.d || 3, ...o, d: o.d || 3 });
+// v051 sound (audit #15): the 1911 "A_34P" take is a mid-distance recording with a wall echo: crack, ~50 ms of near-silence, then a
+// slap-back as loud as the crack (heard as a double bang, worst on the full-auto Thompson/UMP). `mid1911` keeps only its crack (the first
+// ~55 ms, gated with a short fade) and borrows the decay from the near A_42P take (from +50 ms, where that take is already past its own crack).
+const midTake = (gunDir, midFile, crackAt, nearFile, tailAt, o = {}) => {
+  const g = o.g === undefined ? 1 : o.g, r = o.r || 1;
+  return [
+    { s: ff(gunDir, midFile), t: Math.max(0, crackAt - PRE), d: 0.12, r, hp: o.hp, g, eq: 'afade=t=out:st=0.04:d=0.02' },
+    { s: ff(gunDir, nearFile), t: tailAt + 0.05, d: 2, r: r * 0.98, hp: o.hp, g: 0.5 * g, n: false, at: (PRE + 0.05) / r, eq: 'afade=t=in:st=0:d=0.01' }];
+};
+const mid1911 = (crackAt, tailAt, o) => midTake('1911', 'A_34P', crackAt, 'A_42P', tailAt, o);
+const midS38 = (crackAt, tailAt, o) => midTake('Smith & Wesson 642', 'V_22P', crackAt, 'V_27P', tailAt, o);
 const R = []; // recipes
 const def = (out, layers, o = {}) => R.push({ out, layers, ...o });
 
@@ -13,30 +24,31 @@ const def = (out, layers, o = {}) => R.push({ out, layers, ...o });
 const SHOT = { peak: -1, sat: 1.6 };
 // Pistols
 def('weapon/m1911-fire1', [gun('1911', 'A_42P', 0.938, { hp: 40 })], { ...SHOT, max: 0.9, fade: 0.35 });
-def('weapon/m1911-fire2', [gun('1911', 'A_42P', 4.999, { hp: 40 })], { ...SHOT, max: 0.9, fade: 0.35 });
-def('weapon/m1911-fire3', [gun('1911', 'A_34P', 1.541, { hp: 40, r: 1.03 })], { ...SHOT, max: 0.9, fade: 0.35 });
+// v051 sound (audit #32): fire2 of several guns was a near copy of fire1 (same take family, HP>1 kHz correlation 0.5-0.85): fire2 now differs in pitch and top end
+def('weapon/m1911-fire2', [gun('1911', 'A_42P', 4.999, { hp: 40, r: 0.95, eq: 'treble=g=-3:f=3500' })], { ...SHOT, max: 0.9, fade: 0.35 });
+def('weapon/m1911-fire3', mid1911(1.541, 0.938, { hp: 40, r: 1.03 }), { ...SHOT, max: 0.9, fade: 0.35 });
 def('weapon/m9-fire1', [gun('Walther PPQ', 'X_39P', 1.407, { hp: 60 })], { ...SHOT, max: 0.75, fade: 0.3 });
-def('weapon/m9-fire2', [gun('Walther PPQ', 'X_39P', 6.440, { hp: 60 })], { ...SHOT, max: 0.75, fade: 0.3 });
+def('weapon/m9-fire2', [gun('Walther PPQ', 'X_39P', 10.656, { hp: 60, r: 0.96, eq: 'treble=g=-2:f=4000' })], { ...SHOT, max: 0.75, fade: 0.3 });
 def('weapon/m9-fire3', [gun('Walther PPQ', 'X_31P', 1.083, { hp: 60, r: 1.03 })], { ...SHOT, max: 0.75, fade: 0.3 });
 // Deagle: heavy, 1911 + .38 revolver pitched down, extra low end and a longer tail
 const deagle = (a, ao, b, bo, r2) => [gun('1911', a, ao, { r: 0.8, hp: 35 }), gun('Smith & Wesson 642', b, bo, { r: r2, g: 0.85, hp: 35 })];
 def('weapon/deagle-fire1', deagle('A_42P', 0.938, 'V_27P', 0.803, 0.76), { ...SHOT, max: 1.5, fade: 0.6, eq: 'bass=g=4:f=110' });
 def('weapon/deagle-fire2', deagle('A_42P', 4.999, 'V_27P', 6.216, 0.74), { ...SHOT, max: 1.5, fade: 0.6, eq: 'bass=g=4:f=110' });
-def('weapon/deagle-fire3', deagle('A_34P', 1.541, 'V_22P', 0.668, 0.78), { ...SHOT, max: 1.5, fade: 0.6, eq: 'bass=g=4:f=110' });
+def('weapon/deagle-fire3', [...mid1911(1.541, 4.999, { hp: 35, r: 0.8 }), ...midS38(0.668, 6.216, { r: 0.78, g: 0.85, hp: 35 })], { ...SHOT, max: 1.5, fade: 0.6, eq: 'bass=g=4:f=110' });
 // SMGs
 def('weapon/mp5-fire1', [gun('Carl Gustav M45', 'G_31P', 0.309, { r: 1.04, hp: 80 })], { ...SHOT, max: 0.55, fade: 0.2 });
-def('weapon/mp5-fire2', [gun('Carl Gustav M45', 'G_31P', 3.497, { r: 1.06, hp: 80 })], { ...SHOT, max: 0.55, fade: 0.2 });
-def('weapon/mp5-fire3', [gun('Carl Gustav M45', 'G_31P', 6.725, { r: 1.02, hp: 80 })], { ...SHOT, max: 0.55, fade: 0.2 });
+def('weapon/mp5-fire2', [gun('Carl Gustav M45', 'G_31P', 3.497, { r: 1.10, hp: 80, eq: 'treble=g=-3:f=4000' })], { ...SHOT, max: 0.55, fade: 0.2 });
+def('weapon/mp5-fire3', [gun('Carl Gustav M45', 'G_31P', 6.725, { r: 0.95, hp: 80, eq: 'treble=g=2:f=3000' })], { ...SHOT, max: 0.55, fade: 0.2 });
 const ump = (o, r) => [gun('PPSh', 'P_30P', o, { r, hp: 50 }), gun('1911', 'A_42P', 0.938, { g: 0.5, r: 1.0, hp: 50 })];
 def('weapon/ump45-fire1', ump(0.968, 0.9), { ...SHOT, max: 0.7, fade: 0.25 });
 def('weapon/ump45-fire2', [gun('PPSh', 'P_30P', 4.385, { r: 0.88, hp: 50 }), gun('1911', 'A_42P', 4.999, { g: 0.5, hp: 50 })], { ...SHOT, max: 0.7, fade: 0.25 });
-def('weapon/ump45-fire3', [gun('PPSh', 'P_30P', 8.241, { r: 0.92, hp: 50 }), gun('1911', 'A_34P', 1.541, { g: 0.5, hp: 50 })], { ...SHOT, max: 0.7, fade: 0.25 });
+def('weapon/ump45-fire3', [gun('PPSh', 'P_30P', 8.241, { r: 0.92, hp: 50 }), ...mid1911(1.541, 0.938, { g: 0.5, hp: 50 })], { ...SHOT, max: 0.7, fade: 0.25 });
 // Rifles
 def('weapon/m4a1-fire1', [gun('AR-15', 'D_32P', 0.703, { hp: 50 })], { ...SHOT, max: 1.1, fade: 0.5 });
-def('weapon/m4a1-fire2', [gun('AR-15', 'D_32P', 5.647, { hp: 50 })], { ...SHOT, max: 1.1, fade: 0.5 });
+def('weapon/m4a1-fire2', [gun('AR-15', 'D_32P', 5.647, { hp: 50, r: 0.94, eq: 'treble=g=-3:f=4000' })], { ...SHOT, max: 1.1, fade: 0.5 });
 def('weapon/m4a1-fire3', [gun('AR-15', 'D_24P', 0.549, { hp: 50, r: 1.02 })], { ...SHOT, max: 1.1, fade: 0.5 });
 def('weapon/ak47-fire1', [gun('AK-47', 'C_28P', 0.609, { hp: 50 })], { ...SHOT, max: 1.2, fade: 0.55 });
-def('weapon/ak47-fire2', [gun('AK-47', 'C_28P', 3.253, { hp: 50 })], { ...SHOT, max: 1.2, fade: 0.55 });
+def('weapon/ak47-fire2', [gun('AK-47', 'C_28P', 3.253, { hp: 50, r: 0.95, eq: 'treble=g=-3:f=3500' })], { ...SHOT, max: 1.2, fade: 0.55 });
 def('weapon/ak47-fire3', [gun('AK-47', 'C_28P', 6.016, { hp: 50, r: 0.97 })], { ...SHOT, max: 1.2, fade: 0.55 });
 const scar = (o, so, r) => [gun('SKS', 'U_14P', o, { r, hp: 45 }), gun('Savage 10 .300 Blackout', 'T_27P', so, { r, g: 0.7, hp: 45 })];
 def('weapon/scarh-fire1', scar(3.577, 0.948, 0.9), { ...SHOT, max: 1.4, fade: 0.6, eq: 'bass=g=3:f=100' });
@@ -58,10 +70,15 @@ def('weapon/barrett-fire1', bar('M_21P', 1.033, 'B_24P', 1.307, 0.72), { ...SHOT
 def('weapon/barrett-fire2', bar('M_21P', 5.019, 'B_24P', 6.730, 0.70), { ...SHOT, max: 2.4, fade: 1.1, eq: 'bass=g=6:f=90' });
 def('weapon/barrett-fire3', bar('M_26P', 1.137, 'B_16P', 0.604, 0.74), { ...SHOT, max: 2.4, fade: 1.1, eq: 'bass=g=6:f=90' });
 // LMG (real M249 recordings, CC BY)
-const m249 = (o, r = 1) => [{ s: 'fs:568007', t: o - PRE, d: 1.5, r, hp: 50 }];
-def('weapon/m249-fire1', m249(8.725), { ...SHOT, max: 1.0, fade: 0.45 });
-def('weapon/m249-fire2', m249(10.616, 0.98), { ...SHOT, max: 1.0, fade: 0.45 });
-def('weapon/m249-fire3', m249(11.823, 1.02), { ...SHOT, max: 1.0, fade: 0.45 });
+// v051 sound (audit #5): the real M249 recording is distant and dull (95 % of the energy under 1.3 kHz) and sits on a -46 dB noise plateau, so an LMG sounded
+// smaller than the M4A1 on the same 5.56 round. The recording is kept for its body (gated: its noise floor fades out over 0.2-0.45 s) and an AR-15 5.56
+// crack (D_32P, near mic) is laid over it; the shorter tail suits 750 rpm.
+const m249 = (o, r, ar, arOn) => [
+  { s: 'fs:568007', t: o - PRE, d: 0.55, r, hp: 50, g: 0.8, eq: 'afade=t=out:st=0.2:d=0.3' },
+  gun('AR-15', ar, arOn, { r: r * (ar === 'D_32P' && arOn > 5 && o > 11 ? 1.0 : 0.96), hp: 160, g: 0.9, d: 0.8 })];
+def('weapon/m249-fire1', m249(8.725, 1, 'D_32P', 0.703), { ...SHOT, max: 0.8, fade: 0.3 });
+def('weapon/m249-fire2', m249(10.616, 0.98, 'D_32P', 5.647), { ...SHOT, max: 0.8, fade: 0.3 });
+def('weapon/m249-fire3', m249(11.823, 1.02, 'D_32P', 5.647), { ...SHOT, max: 0.8, fade: 0.3 });
 // RPG-7: firework cannon thump + distant explosion body + whoosh
 const rpg = (c, ex, ex_r, sw) => [
   { s: bang(c), t: 0, d: 2.0, g: 1 },
@@ -87,7 +104,7 @@ const comp = {
   'charge-smg': [{ s: 'fs:787669', t: 0.05, d: 0.42, r: 1.1 }],
   'magout-rifle': [{ s: 'fs:256912', t: 0.93, d: 0.32 }],
   'magin-rifle': [{ s: 'fs:256912', t: 1.36, d: 0.32 }],
-  'charge-rifle': [{ s: 'fs:262598', t: 1.45, d: 0.55 }],
+  'charge-rifle': [{ s: 'fs:262598', t: 1.45, d: 0.55, lp: 9000, eq: 'bass=g=5:f=220' }],   // v051 sound: low shelf (the cocking was all >5 kHz)
   'magout-lmg': [{ s: 'fs:256912', t: 0.93, d: 0.34, r: 0.8 }, { s: metal('metal_hit_03'), t: 0, d: 0.3, g: 0.5, r: 0.7, lp: 3000 }],
   'magin-lmg': [{ s: 'fs:256912', t: 1.36, d: 0.36, r: 0.8 }, { s: metal('metal_hit_01'), t: 0, d: 0.3, g: 0.6, r: 0.6, lp: 2500 }],
   'magout-sniper': [{ s: 'fs:432141', t: 0.64, d: 0.3, r: 0.88 }],
@@ -98,8 +115,8 @@ const comp = {
   'pump-forward': [{ s: 'fs:370344', t: 2.72, d: 0.3 }],
   'lmg-lid-open': [{ s: metal('metal_open_01'), t: 0, d: 0.6 }],
   'lmg-lid-close': [{ s: metal('metal_close_01'), t: 0, d: 0.5 }],
-  'lmg-belt': [{ s: 'fs:387240', t: 5.88, d: 0.45 }],
-  'rpg-load': [{ s: metal('metal_slam_01'), t: 0, d: 0.5, r: 0.85 }, { s: metal('metal_close_01'), t: 0, d: 0.4, g: 0.6, r: 0.8, at: 0.15 }],
+  'lmg-belt': [{ s: 'fs:387240', t: 5.88, d: 0.45, lp: 9000, eq: 'bass=g=6:f=250' }],
+  'rpg-load': [{ s: metal('metal_slam_01'), t: 0, d: 0.5, r: 0.85, hp: 120 }, { s: metal('metal_close_01'), t: 0, d: 0.4, g: 0.6, r: 0.8, at: 0.15 }],
 };
 for (const [k, l] of Object.entries(comp)) def('weapon/' + k, l, { ...MECH, max: 0.6, fade: 0.06 });
 const at = (name, delay, extra = {}) => comp[name].map(l => ({ ...l, at: (l.at || 0) + delay, ...extra }));
@@ -111,15 +128,23 @@ def('weapon/reload-smg', seq(at('magout-smg', 0), at('magin-smg', 0.65), at('cha
 def('weapon/reload-rifle', seq(at('magout-rifle', 0), at('magin-rifle', 0.75), at('charge-rifle', 1.45)), RL);
 def('weapon/reload-lmg', seq(at('lmg-lid-open', 0), at('lmg-belt', 0.7), at('lmg-belt', 1.05, { r: 1.1 }), at('lmg-lid-close', 1.5), at('charge-rifle', 2.1, { r: 0.9 })), RL);
 def('weapon/reload-sniper', seq(at('magout-sniper', 0), at('magin-sniper', 0.8), at('bolt-open', 1.5), at('bolt-close', 2.0)), RL);
+// v051 sound (audit #18): BAR (magazine) and Barrett (semi-auto) no longer play the LMG belt chain / a Mosin bolt to other players
+def('weapon/reload-bar', seq(at('magout-lmg', 0), at('magin-lmg', 0.7), at('charge-rifle', 1.4, { r: 0.9 })), RL);
+def('weapon/reload-barrett', seq(at('magout-sniper', 0), at('magin-lmg', 0.8), at('charge-rifle', 1.55, { r: 0.8 })), RL);
 def('weapon/reload-rpg', seq(at('rpg-load', 0), [{ s: metal('metal_close_01'), t: 0, d: 0.4, g: 0.5, r: 0.7, at: 0.9 }], [{ s: 'fs:387482', t: 0.04, d: 0.2, at: 1.4, g: 0.8, r: 0.8 }]), RL);
 def('weapon/pump', [{ s: 'fs:613801', t: 0.02, d: 0.8 }], { ...MECH, max: 0.8, fade: 0.1 });
 def('weapon/bolt-cycle', [{ s: 'fs:263459', t: 1.87, d: 1.1 }], { ...MECH, max: 1.1, fade: 0.12 });
 def('weapon/shell-insert1', [{ s: 'oga:clipload1', t: 0, d: 0.26, r: 0.85 }], { ...MECH, max: 0.26, fade: 0.05 });
 def('weapon/shell-insert2', [{ s: 'oga:clipload2', t: 0, d: 0.22, r: 0.8 }], { ...MECH, max: 0.22, fade: 0.05 });
-def('weapon/dryfire', [{ s: 'fs:387482', t: 0.04, d: 0.25 }], { ...MECH, max: 0.25, fade: 0.05 });
-def('weapon/firemode', [{ s: click(12), t: 0.02, d: 0.12, hp: 300 }], { ...MECH, max: 0.15, fade: 0.04 });
-def('weapon/jam', [{ s: 'fs:387482', t: 0.04, d: 0.25 }, { s: metal('metal_hit_02'), t: 0, d: 0.3, g: 0.7, r: 0.9, at: 0.14, lp: 6000 }], { ...MECH, max: 0.45, fade: 0.1 });
-def('weapon/unjam', [{ s: 'fs:263459', t: 1.87, d: 0.6, r: 1.05 }, { s: metal('metal_hit_04'), t: 0, d: 0.25, g: 0.5, at: 0.55, lp: 5000 }], { ...MECH, max: 0.9, fade: 0.12 });
+// v051 sound (audit #32): dryfire / firemode / jam / unjam were single files played bit-identically; 3 / 3 / 2 / 2 variants now (same sources, different pitch, EQ
+// and offsets) and the call sites randomise the pitch a little as well
+const dryV = [[0.04, 1, 0], [0.04, 0.9, 3], [0.045, 1.1, -2]];
+dryV.forEach(([t, r, bassG], i) => def('weapon/dryfire' + (i + 1), [{ s: 'fs:387482', t, d: 0.25, r, eq: bassG ? `bass=g=${bassG}:f=250` : undefined }], { ...MECH, max: 0.25, fade: 0.05 }));
+[[1, 300, 0.02], [0.88, 250, 0.02], [1.15, 350, 0.025]].forEach(([r, hp, t], i) => def('weapon/firemode' + (i + 1), [{ s: click(12), t, d: 0.12, hp, r, eq: i === 1 ? 'bass=g=3:f=300' : undefined }], { ...MECH, max: 0.15, fade: 0.04 }));
+def('weapon/jam1', [{ s: 'fs:387482', t: 0.04, d: 0.25 }, { s: metal('metal_hit_02'), t: 0, d: 0.3, g: 0.7, r: 0.9, at: 0.14, lp: 6000 }], { ...MECH, max: 0.45, fade: 0.1 });
+def('weapon/jam2', [{ s: 'fs:387482', t: 0.04, d: 0.25, r: 0.92, eq: 'bass=g=3:f=250' }, { s: metal('metal_hit_04'), t: 0, d: 0.3, g: 0.6, r: 0.8, at: 0.12, lp: 5000 }], { ...MECH, max: 0.45, fade: 0.1 });
+def('weapon/unjam1', [{ s: 'fs:263459', t: 1.87, d: 0.6, r: 1.05 }, { s: metal('metal_hit_04'), t: 0, d: 0.25, g: 0.5, at: 0.55, lp: 5000 }], { ...MECH, max: 0.9, fade: 0.12 });
+def('weapon/unjam2', [{ s: 'fs:263459', t: 2.54, d: 0.6, r: 0.97 }, { s: metal('metal_hit_02'), t: 0, d: 0.25, g: 0.5, at: 0.5, r: 0.9, lp: 5000 }], { ...MECH, max: 0.9, fade: 0.12 });
 def('weapon/casing1', [{ s: 'fs:490309', t: 0.2, d: 0.4, hp: 600 }], { peak: -9, thr: 0.03, max: 0.4, fade: 0.12 });
 def('weapon/casing2', [{ s: 'fs:490309', t: 1.77, d: 0.4, hp: 600, r: 1.05 }], { peak: -9, thr: 0.03, max: 0.4, fade: 0.12 });
 def('weapon/casing3', [{ s: 'fs:490309', t: 5.94, d: 0.45, hp: 600, r: 0.95 }], { peak: -9, thr: 0.03, max: 0.45, fade: 0.12 });
@@ -130,11 +155,14 @@ const EXP = { peak: -1, sat: 1.3, fade: 1.2 };
 def('explosive/explosion1', [{ s: 'fs:609587', t: 0, d: 4.5 }, { s: 'oga:chunky', t: 0, d: 3.0, g: 0.5, lp: 250 }], { ...EXP, max: 3.3 });
 def('explosive/explosion2', [{ s: 'fs:398283', t: 0, d: 3.1, r: 0.92 }, { s: 'oga:muffled', t: 0, d: 3.1, g: 0.55, lp: 300 }], { ...EXP, max: 3.3 });
 def('explosive/explosion3', [{ s: 'oga:chunky', t: 0, d: 4.5, r: 0.9 }, { s: boom(8), t: 0, d: 1.6, g: 0.6, r: 0.9 }, { s: 'fs:609587', t: 0, d: 4.5, g: 0.4, r: 1.1, lp: 3000 }], { ...EXP, max: 3.3 });
-def('explosive/flashbang', [{ s: bang('bang_05'), t: 0, d: 1.1 }, { s: bang('bang_10'), t: 0, d: 1.0, g: 0.6, at: 0.01 }], { peak: -1, sat: 1.5, max: 0.7, fade: 0.35 });
-def('explosive/pin', [{ s: 'fs:93837', t: 0.42, d: 0.3 }], { ...MECH, max: 0.3, fade: 0.08 });
+def('explosive/flashbang1', [{ s: bang('bang_05'), t: 0, d: 1.1 }, { s: bang('bang_10'), t: 0, d: 1.0, g: 0.6, at: 0.01 }], { peak: -1.5, sat: 1.5, max: 0.7, fade: 0.35 });
+def('explosive/flashbang2', [{ s: bang('bang_05'), t: 0, d: 1.1, r: 0.93 }, { s: bang('bang_09'), t: 0, d: 1.0, g: 0.6, at: 0.012, r: 1.05 }], { peak: -1.5, sat: 1.5, max: 0.7, fade: 0.35 });   // v051 sound: a second variant, peak -1.5 (the master was -0.7 dBTP)
+// the pin pull is a 12 kHz centroid tick: low-passed and given a low shelf (audit #13/#24), two variants
+def('explosive/pin1', [{ s: 'fs:93837', t: 0.42, d: 0.3, lp: 9000, eq: 'bass=g=6:f=300' }], { ...MECH, max: 0.3, fade: 0.08 });
+def('explosive/pin2', [{ s: 'fs:93837', t: 0.42, d: 0.3, r: 0.88, lp: 8000, eq: 'bass=g=4:f=250' }], { ...MECH, max: 0.3, fade: 0.08 });
 def('explosive/bounce1', [{ s: metal('metal_hit_03'), t: 0, d: 0.3, r: 0.9, lp: 6000 }], { ...MECH, max: 0.3, fade: 0.1 });
 def('explosive/bounce2', [{ s: metal('metal_hit_04'), t: 0, d: 0.3, r: 0.8, lp: 5000 }], { ...MECH, max: 0.3, fade: 0.1 });
-def('explosive/grenade-throw', [{ s: swish(9), t: 0, d: 0.6, r: 0.6, hp: 150 }, { s: swish(7), t: 0, d: 0.6, r: 0.6, g: 0.5, at: 0.04, hp: 200 }], { peak: -6, max: 0.5, fade: 0.2 });
+// explosive/grenade-throw1..2: synthesized (tools/ballistics/gen-bayonet-sounds.js); the swish sources are all sub-300 Hz rumble
 def('explosive/rocket-loop', [{ s: 'fs:171106', t: 0, d: 3.2, hp: 60 }], { peak: -3, loop: 0.5, noTrim: true });
 
 // ---------------- gunsmith bench ----------------
@@ -146,14 +174,15 @@ def('block/bench-repair', [{ s: metal('hammer_01'), t: 0, d: 0.4 }, { s: metal('
 const m79 = (c, cr, ex, exr, o = {}) => [
   { s: bang(c), t: 0, d: 1.2, r: cr, lp: 900, hp: 35, g: 1 },
   { s: 'oga:muffled', t: 0, d: 1.2, r: exr, lp: 260, hp: 30, g: 0.9, at: 0.01 },
-  { s: bang('shot_02'), t: 0, d: 0.3, r: 0.55, lp: 600, hp: 50, g: 0.35, at: 0.005 }];
-const M79 = { peak: -1, sat: 1.2, max: 0.7, fade: 0.35, eq: 'bass=g=3:f=70' };
+  { s: bang('shot_02'), t: 0, d: 0.3, r: 0.55, lp: 600, hp: 50, g: 0.35, at: 0.005 },
+  { s: bang('shot_03'), t: 0, d: 0.25, r: 0.8, hp: 800, g: 0.3, at: 0.005 }];   // v051 sound (audit #32): a short unfiltered pop on top, the shot was lowpassed to 1.2 kHz and read as muffled
+const M79 = { peak: -1, sat: 1.2, max: 0.6, fade: 0.3, eq: 'bass=g=3:f=70' };
 def('weapon/m79-fire1', m79('cannon_04', 0.62, 0, 0.9), M79);
 def('weapon/m79-fire2', m79('cannon_05', 0.58, 0, 0.85), M79);
 def('weapon/m79-fire3', m79('cannon_04', 0.55, 0, 1.0), M79);
 const m79c = {
   'm79-open': [{ s: metal('lock_open_01'), t: 0, d: 0.45, hp: 150 }, { s: metal('metal_open_01'), t: 0.1, d: 0.5, g: 0.8, at: 0.16, r: 0.9 }],
-  'm79-insert': [{ s: metal('metal_slam_01'), t: 0, d: 0.4, r: 0.7, lp: 3000, hp: 80 }, { s: metal('metal_hit_05'), t: 0, d: 0.25, g: 0.5, at: 0.12, r: 0.75, lp: 2500 }],
+  'm79-insert': [{ s: metal('metal_slam_01'), t: 0, d: 0.4, r: 0.7, lp: 3000, hp: 150 }, { s: metal('metal_hit_05'), t: 0, d: 0.25, g: 0.5, at: 0.12, r: 0.75, lp: 2500 }],
   'm79-close': [{ s: metal('metal_close_01'), t: 0, d: 0.45, r: 0.95 }, { s: metal('metal_hit_01'), t: 0, d: 0.2, g: 0.6, at: 0.03, r: 1.1, hp: 300 }],
   'm203-open': [{ s: metal('lock_open_01'), t: 0, d: 0.35, r: 1.1, hp: 200 }, { s: metal('metal_open_01'), t: 0.05, d: 0.6, g: 0.9, at: 0.1, r: 0.85 }],
   'm203-close': [{ s: metal('metal_open_01'), t: 0, d: 0.5, r: 0.9, g: 0.6 }, { s: metal('metal_close_01'), t: 0, d: 0.4, at: 0.3, r: 1.05 }, { s: metal('metal_hit_01'), t: 0, d: 0.2, g: 0.6, at: 0.34, r: 1.1, hp: 300 }],
@@ -177,9 +206,9 @@ def('explosive/grenade40-dud', [{ s: metal('metal_hit_03'), t: 0, d: 0.35, r: 0.
     [gun('Mossberg', 'N_26P', 0.783, { hp: 40 }), gun('Model 12', 'K_17P', 0.903, { hp: 40, g: 0.6, r: 0.9 })]], { max: 1.8, fade: 0.8, eq: 'bass=g=4:f=90' });
   // .357 Magnum: the .38 revolver pitched down a little plus a 1911 layer for body: sharp and loud
   fire('sw27', [
-    [gun('Smith & Wesson 642', 'V_27P', 0.803, { hp: 45, r: 0.95 }), gun('1911', 'A_34P', 1.541, { hp: 120, g: 0.45, r: 1.12 })],
+    [gun('Smith & Wesson 642', 'V_27P', 0.803, { hp: 45, r: 0.95 }), ...mid1911(1.541, 0.938, { hp: 120, g: 0.45, r: 1.12 })],
     [gun('Smith & Wesson 642', 'V_27P', 6.216, { hp: 45, r: 0.93 }), gun('1911', 'A_42P', 0.938, { hp: 120, g: 0.45, r: 1.1 })],
-    [gun('Smith & Wesson 642', 'V_22P', 0.668, { hp: 45, r: 0.97 }), gun('1911', 'A_34P', 6.655, { hp: 120, g: 0.45, r: 1.1 })]], { max: 1.0, fade: 0.45, eq: 'bass=g=3:f=120' });
+    [...midS38(0.668, 0.803, { hp: 45, r: 0.97 }), ...mid1911(6.655, 4.999, { hp: 120, g: 0.45, r: 1.1 })]], { max: 1.0, fade: 0.45, eq: 'bass=g=3:f=120' });
   // .30-06 hunting rifle: the real Springfield 1917 (.30-06) as is
   fire('model70', [
     [gun('1917', 'B_24P', 1.307, { hp: 40 })],
@@ -188,7 +217,7 @@ def('explosive/grenade40-dud', [{ s: metal('metal_hit_03'), t: 0, d: 0.35, r: 0.
   // .30-30: the real Marlin 336 recording, a little lighter than the .30-06
   fire('marlin336', [
     [gun('Marlin 336', 'I_22P', 0.738, { hp: 50 })],
-    [gun('Marlin 336', 'I_22P', 6.999, { hp: 50, r: 0.98 })],
+    [gun('Marlin 336', 'I_22P', 6.999, { hp: 50, r: 0.94, eq: 'treble=g=-3:f=3500' })],
     [gun('Marlin 336', 'I_17P', 0.599, { hp: 50 })]], { max: 1.2, fade: 0.5 });
   // M1 Garand (.30-06): the Arisaka recording (labelled .30-06 in the library), plain
   fire('garand', [
@@ -202,9 +231,9 @@ def('explosive/grenade40-dud', [{ s: metal('metal_hit_03'), t: 0, d: 0.35, r: 0.
     [gun('Tikka', 'W_24P', 5.373, { hp: 70, r: 1.05, d: 1.0 }), gun('Arisaka', 'E_18P', 4.485, { hp: 70, g: 0.5, d: 1.0 })]], { max: 0.65, fade: 0.22 });
   // Thompson (.45 ACP, about 700 rpm): 1911 thump with a PPSh rattle layer, short tail
   fire('thompson', [
-    [gun('1911', 'A_34P', 6.655, { hp: 60, r: 0.96, d: 0.8 }), gun('PPSh', 'P_30P', 11.419, { hp: 90, g: 0.4, r: 0.95, d: 0.8 })],
+    [...mid1911(6.655, 0.938, { hp: 60, r: 0.96 }), gun('PPSh', 'P_30P', 11.419, { hp: 90, g: 0.4, r: 0.95, d: 0.8 })],
     [gun('1911', 'A_42P', 4.999, { hp: 60, r: 0.93, d: 0.8 }), gun('PPSh', 'P_30P', 15.086, { hp: 90, g: 0.4, r: 0.97, d: 0.8 })],
-    [gun('1911', 'A_34P', 1.541, { hp: 60, r: 0.95, d: 0.8 }), gun('PPSh', 'P_32P', 4.440, { hp: 90, g: 0.4, r: 0.96, d: 0.8 })]], { max: 0.6, fade: 0.22, eq: 'bass=g=2:f=100' });
+    [...mid1911(1.541, 4.999, { hp: 60, r: 0.95 }), gun('PPSh', 'P_30P', 8.241, { hp: 90, g: 0.4, r: 0.97, d: 0.8 })]], { max: 0.6, fade: 0.22, eq: 'bass=g=2:f=100' });
 }
 // mechanics
 def('weapon/lever-open', [{ s: 'fs:698492', t: 0, d: 0.26 }, { s: 'fs:523402', t: 0.30, d: 0.22, g: 0.5 }], { ...MECH, max: 0.3, fade: 0.06 });
@@ -214,13 +243,13 @@ def('weapon/round-insert1', [{ s: 'fs:706980', t: 1.86, d: 0.3 }], { ...MECH, ma
 def('weapon/round-insert2', [{ s: 'fs:706980', t: 3.16, d: 0.32, r: 1.03 }], { ...MECH, max: 0.32, fade: 0.06 });
 def('weapon/round-insert3', [{ s: 'fs:431830', t: 2.78, d: 0.3 }], { ...MECH, max: 0.3, fade: 0.06 });
 def('weapon/break-open', [{ s: 'fs:52202', t: 0.30, d: 0.5 }, { s: 'fs:858556', t: 0, d: 0.07, g: 0.6 }], { ...MECH, max: 0.5, fade: 0.1 });
-def('weapon/break-close', [{ s: 'fs:858557', t: 0, d: 0.25 }, { s: 'fs:52202', t: 3.58, d: 0.35, g: 0.6 }], { ...MECH, max: 0.4, fade: 0.08 });
+def('weapon/break-close', [{ s: 'fs:858557', t: 0, d: 0.25, lp: 9000 }, { s: 'fs:52202', t: 3.58, d: 0.35, g: 0.6 }], { ...MECH, max: 0.4, fade: 0.08 });
 def('weapon/hull-eject1', [{ s: 'fs:436070', t: 1.56, d: 0.7, hp: 300 }], { peak: -9, thr: 0.03, max: 0.7, fade: 0.2 });
 def('weapon/hull-eject2', [{ s: 'fs:773860', t: 0.22, d: 0.8, hp: 300, r: 0.95 }], { peak: -9, thr: 0.03, max: 0.8, fade: 0.2 });
-def('weapon/revolver-open', [{ s: 'fs:177863', t: 0.27, d: 0.35 }], { ...MECH, max: 0.35, fade: 0.08 });
-def('weapon/revolver-close', [{ s: 'fs:177863', t: 2.80, d: 0.45 }], { ...MECH, max: 0.45, fade: 0.1 });
+def('weapon/revolver-open', [{ s: 'fs:177863', t: 0.27, d: 0.35, lp: 9000, eq: 'bass=g=4:f=200' }], { ...MECH, max: 0.35, fade: 0.08 });
+def('weapon/revolver-close', [{ s: 'fs:177863', t: 2.80, d: 0.45, lp: 9000, eq: 'bass=g=4:f=200' }], { ...MECH, max: 0.45, fade: 0.1 });
 def('weapon/revolver-eject', [{ s: 'fs:693125', t: 0, d: 1.3 }], { ...MECH, max: 1.3, fade: 0.3 });
-def('weapon/revolver-cock', [{ s: 'fs:240698', t: 0.28, d: 0.35 }], { ...MECH, max: 0.35, fade: 0.08 });
+def('weapon/revolver-cock', [{ s: 'fs:240698', t: 0.28, d: 0.35, lp: 9000, eq: 'bass=g=4:f=200' }], { ...MECH, max: 0.35, fade: 0.08 });
 def('weapon/enbloc-insert', [{ s: 'fs:725399', t: 3.15, d: 0.45 }, { s: 'fs:725399', t: 5.55, d: 0.6, at: 0.5 }], { ...MECH, max: 1.1, fade: 0.15 });
 def('weapon/enbloc-ping', [{ s: 'fs:725398', t: 0, d: 1.1 }], { ...MECH, max: 1.1, fade: 0.4, noTrim: true });
 // real M1928 Thompson magazine sounds (clearly better than the generic SMG ones)

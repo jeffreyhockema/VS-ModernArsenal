@@ -368,7 +368,7 @@ namespace ModernArsenal.Firearms.Client
                     }
                     break;
                 case FxKind.Crack:
-                    SoundUtil.PlayAt(world, "modernarsenal:sounds/weapon/bullet-crack", f.Pos.X, f.Pos.Y, f.Pos.Z, null, 16f, 1f);
+                    SoundUtil.PlayAt(world, "modernarsenal:sounds/weapon/bullet-crack", f.Pos.X, f.Pos.Y, f.Pos.Z, null, 16f, 0.7f);   // v051 sound: a 0.4 ms impulse with a peak as hot as a shot
                     break;
                 case FxKind.Whiz:
                     SoundUtil.PlayAt(world, "modernarsenal:sounds/weapon/bullet-whiz", f.Pos.X, f.Pos.Y, f.Pos.Z, null, 8f, 0.8f);

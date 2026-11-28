@@ -655,7 +655,7 @@ namespace ModernArsenal.Firearms.Client
             dryFlashUntil = now + 450;
             if (ArsenalClientConfig.Current.VisualSoundCues) soundCueUntilMs = now + SoundCueMs;   // v06r-config
             var e = capi.World.Player.Entity;
-            SoundUtil.PlayAt(capi.World, props.Sounds.Dry, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 8f, 0.8f, false);
+            SoundUtil.PlayAt(capi.World, props.Sounds.Dry, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 8f, 0.8f);   // v051 sound: pitch varies (the click was bit-identical)
         }
 
         private float CurrentSpread()
@@ -945,7 +945,7 @@ namespace ModernArsenal.Firearms.Client
             modeOverrideUntil = now + 2000;
             burstLeft = 0;
             var e = capi.World.Player.Entity;
-            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.7f, false);
+            SoundUtil.PlayAt(capi.World, props.Sounds.Firemode, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, 6f, 0.7f);
             VmAnim.FireMode();
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.FireMode, Value = idx, HotbarSlot = slotNum });
             return true;

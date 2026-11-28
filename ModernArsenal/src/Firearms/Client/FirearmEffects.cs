@@ -245,7 +245,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
             // v06r-client CLI-12: the only unguarded client callback; a throw would escape into the game tick.
             capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.casing", () =>
-                SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/casing", land.X, land.Y, land.Z, null, 10f, 0.45f)), 450);
+                SoundUtil.PlayAt(capi.World, props.Category == "shotgun" ? "modernarsenal:sounds/weapon/hull-eject" : "modernarsenal:sounds/weapon/casing", land.X, land.Y, land.Z, null, 14f, 0.7f)), 450);   // v051 sound: a shotgun hull thuds (hull-eject), brass tinkles; louder and further (the files sit at -34 LUFS)
         }
 
         public void Dispose()
