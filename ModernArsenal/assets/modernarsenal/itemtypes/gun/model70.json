@@ -85,7 +85,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.654,
-				"y": -0.129,
+				"y": -0.128,
 				"z": 0
 			},
 			"rotation": {
@@ -99,7 +99,7 @@
 			"translation": {
 				"x": -0.321,
 				"y": -0.43,
-				"z": 0.153
+				"z": 0.154
 			},
 			"rotation": {
 				"x": 90,
@@ -140,7 +140,7 @@
 		},
 		"origin": {
 			"x": 1.131,
-			"y": 0.199,
+			"y": 0.198,
 			"z": 0.537
 		},
 		"scale": 0.968
@@ -176,7 +176,7 @@
 		},
 		"origin": {
 			"x": 1.131,
-			"y": 0.199,
+			"y": 0.198,
 			"z": 0.628
 		},
 		"scale": 2.5
@@ -197,6 +197,9 @@
 		"check": {
 			"base": "modernarsenal:item/gun/mat/wood-checkered"
 		},
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
 		"blued": {
 			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},
@@ -208,6 +211,9 @@
 		},
 		"copper": {
 			"base": "modernarsenal:item/gun/mat/copper"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
 		},
 		"detail": {
 			"base": "modernarsenal:item/gun/model70/detail"

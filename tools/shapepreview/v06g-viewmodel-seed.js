@@ -35,7 +35,10 @@ const POSES = {
   marlin336: { sight: [10.0, 5.7, 8], adsDist: 0.3 },
   model70: { sight: [14.5, 5.5, 8], adsDist: 0.3 },
   win21: { sight: [13.0, 7.1, 8], hip: { pos: [0.155, -0.045, 0.37], rot: [-8, 9, 1.5] } },   // v06p-win21: the 38 u gun carried a little lower and 0.04 blocks nearer the body (left-arm stretch 1.10 -> 1.03, the muzzle no longer climbs toward the crosshair)
-  sw27: { sight: [3.7, 5.36, 8] },
+  // v051-art-pack: own hip turn (the pistol hip [-4, 9, 3] with 7 deg more yaw and the muzzle 7 deg lower): seen from that slight rear angle the
+  // short barrel over the tall frame read as pointing straight up and frame, cylinder and hand merged; now the barrel runs left in profile and the
+  // cylinder shows. The position is moved 1.9 cm so the firing palm stays on the M1911A1 hip spot (hipAlign; pistol-hands.js).
+  sw27: { sight: [3.7, 5.36, 8], hip: { pos: [0.1064, -0.0368, 0.4068], rot: [-4, 16, -4] } },
   thompson: { sight: [13.0, 6.95, 8] },   // v06p models-c: the real sight line (front and rear +0.95 over the bore)
   garand: { sight: [13.0, 6.55, 8], adsDist: 0.22 },   // v06p-hands-b: with the larger aperture (gen-v06g.js) the ring and post read like the M4A1's
   bar: { sight: [13.5, 6.95, 8] },
