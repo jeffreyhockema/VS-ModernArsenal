@@ -145,11 +145,13 @@ g.b('charging_knob','poly',[17.5,18.25],Y(0.35,0.95),[-1.95,-1.55]);
  // (sight x 18 minus adsDist/scale), so the old flip-up at x 8.7 was behind it; the rear aperture is now a flip-up ring at x 14.2..14.9 on
  // rail_rear_sight: 0.12 u ears, a 0.3 u hole centred on the sight line (y 9.0).
  g.b('top_rail','rail',[8.6,28.2],Y(1.2,1.55),0.35);ribRow(g,'top_rail','rail',9.75,13.8,0.5,0.25,[7.75,7.85],0.35,true);ribRow(g,'top_rail2','rail',15.25,28.2,0.5,0.25,[7.75,7.85],0.35,true);
- g.b('rail_rear_sight','park',[14.0,15.0],Y(1.55,1.8),0.3);
- g.bf('rear_sight_ring_l','park',[14.2,14.8],[7.95,9.35],[-0.3,-0.18]);
- g.bf('rear_sight_ring_r','park',[14.2,14.8],[7.95,9.35],[0.18,0.3]);
- g.bf('rear_sight_ring_low','park',[14.2,14.8],[7.95,8.85],[-0.18,0.18]);
- g.bf('rear_sight_ring','park',[14.2,14.8],[9.15,9.35],[-0.3,0.3]);
+ g.b('rail_rear_sight','park',[14.2,14.9],Y(1.55,1.75),0.25);
+ // slim flip-up BUIS: a 0.12 u stem carries a square ring (wall 0.09 u, 0.3 u hole on the sight line y 9.0)
+ g.bf('rear_sight_ring_low','park',[14.3,14.7],[7.95,8.85],[-0.06,0.06]);
+ g.bf('rear_sight_ring_l','park',[14.3,14.7],[8.75,9.25],[-0.24,-0.15]);
+ g.bf('rear_sight_ring_r','park',[14.3,14.7],[8.75,9.25],[0.15,0.24]);
+ g.bf('rear_sight_ring','park',[14.3,14.7],[9.15,9.25],[-0.24,0.24]);
+ g.bf('rear_sight_ring_bot','park',[14.3,14.7],[8.75,8.85],[-0.24,0.24]);
 g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0.4,0.8),1.5,1,0.75,1.2,C.hole],['r','sn',[19.5,27.7],Y(-0.95,-0.7),C.seam]]);
  g.b('handguard_lower','tan',[17.5,19.5],Y(-0.95,-0.8),0.9);
  g.b('rail_bottom','rail',[21,27.2],Y(-1.25,-0.95),0.5);ribRow(g,'rail_bottom','rail',21,27.2,0.5,0.25,Y(-1.5,-1.25),0.5);
@@ -401,10 +403,10 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.b('feed_cover_latch','steel',[17.7,18.4],Y(0.3,0.9),0.45);
  g.ribs('top_rail','rail',[12.5,16.5],Y(1.0,1.5),0.5,1.0,0.5,0.25);
  // Visual pass: real M249 leaf sight, tall enough to clear the top rail, with a 0.5 u notch on the sight line (y = B + 1.95; gen-b snaps to a 0.25 u grid).
- g.bf('rear_sight','park',[10,12],[7.25,8.05],0.38);
- g.bf('rear_sight_leaf_l','park',[10.5,11.25],Y(1.2,2.15),[-0.42,-0.27]); // art pass: thin 0.15 u leaves, 0.54 u notch
- g.bf('rear_sight_leaf_r','park',[10.5,11.25],Y(1.2,2.15),[0.27,0.42]);
- g.bf('rear_sight_notch','park',[10.5,11.25],Y(1.2,1.6),[-0.27,0.27]);
+ g.bf('rear_sight','park',[10,12],[7.25,8.0],0.22);
+ g.bf('rear_sight_leaf_l','park',[10.5,11.25],Y(1.2,1.95),[-0.45,-0.37]); // art pass: thin 0.15 u leaves, 0.54 u notch
+ g.bf('rear_sight_leaf_r','park',[10.5,11.25],Y(1.2,1.95),[0.37,0.45]);
+ g.bf('rear_sight_notch','park',[10.5,11.25],Y(1.2,1.45),[-0.45,0.45]);
  g.b('feed_tray','steel',[13,17.7],Y(-0.9,-0.6),[-1.0,1.4]);
  g.b('charging_handle','steel',[12,15],Y(-0.3,0.0),[1.2,2.2]);
  g.b('charging_knob','poly',[12.8,14.2],Y(-0.4,0.1),[2.1,2.6]);
@@ -432,9 +434,9 @@ g.d('bolt_shroud','blued',[9,10.5],Y(-0.4,0.35),0.4,[['r','west',[-0.3,0.3],Y(-0
  g.r('flash_hider','park',[31.8,33],B,0.42);
  g.b('front_sight_post','park',[26.2,26.9],Y(0.3,1.9),0.2);
  // The carry handle sits on the LEFT of the barrel (as on the real gun), so it no longer blocks the iron sight line.
- g.bf('carry_handle_post_rear','steel',[17.5,17.8],Y(0.95,2.4),[-1.05,-0.87]);
- g.b('carry_handle_bar','rubber',[17.5,20.8],Y(2.4,2.8),[-1.25,-0.65]);
- g.bf('carry_handle_post_front','steel',[20.5,20.8],Y(0.4,2.6),[-1.05,-0.87]);
+ g.bf('carry_handle_post_rear','steel',[17.5,17.8],Y(0.95,2.0),[-1.05,-0.87]);
+ g.b('carry_handle_bar','rubber',[17.5,20.8],Y(2.0,2.3),[-1.25,-0.65]);
+ g.bf('carry_handle_post_front','steel',[20.5,20.8],Y(0.4,2.1),[-1.05,-0.87]);
  g.b('swivel','steel',[25.2,25.7],Y(-1.2,-0.7),0.15);
  g.b('bipod_pivot','steel',[25.5,26.8],Y(-1.0,-0.4),[-1.75,1.75]);
  g.mirror('bipod_leg','park',[19.8,26.0],Y(-1.4,-1.05),[1.35,1.75]);

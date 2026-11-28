@@ -21,3 +21,9 @@ Not done: no in-game AutoShot round (emulator only); judge the real client befor
 Checks: z-fight 0, conn all 14 guns one component, 624 tests pass, build ok, boot errors=0, check-guide-links, test-ballistics, loudness OK. `release.ps1` stops at lang-coverage (68 untranslated 0.510 keys on the base branch, not ours).
 
 Hand-offs: translations for the 68 keys (lang owner); lens glass texture (batch C).
+
+## Follow-up (lead review) and in-game round
+
+- SCAR-H: the rear aperture is now a slim flip-up: a 0.12 u stem carries a square ring (wall 0.09 u, 0.3 u hole on the sight line); emulator ADS shows a thin ring with the post centred.
+- M249: leaves 0.08 u, base and notch block narrower and lower, carry handle bar and posts lowered (about 0.3-0.4 u). In the real client the M249 leaves still read as chunky posts because the gun is drawn larger than in the emulator; the final 0.08 u thinning came after the in-game round and was not re-shot.
+- One AutoShot round (hip + ADS of m4a1, scarh, m249, r870, ump45, barrett, m40a3, deagle, m9, mp5): [ingame-a](img/v051-art-orig/ingame-a.jpg), [ingame-b](img/v051-art-orig/ingame-b.jpg). Read: M4A1, SCAR-H, R870 and UMP45 ADS show a thin ring or notch with the post centred; Barrett and M40A3 hip scopes show dark glass in a rubber ring (their ADS is the scope overlay); Deagle, M9 and MP5 sights are no longer cubes. The first-run help text over m4a1/scarh is the game's hint dialog, not ours.
