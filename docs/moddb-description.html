@@ -62,24 +62,24 @@
 <div style="margin: 20px 32px; background: #ffffff; border: 1px solid #dcd8c8; border-radius: 12px; overflow: hidden;">
 <div style="padding: 12px 20px; background: #22261f; color: #d9a84a; font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em; border-left: 6px solid #d9a84a;">Ballistics, for real</div>
 <div style="padding: 18px 20px 4px;">
-<p style="margin: 0 0 12px;">Every bullet and every buckshot pellet is <strong>simulated in flight</strong>: its real muzzle velocity, gravity and air drag from published G1/G7 drag tables and ballistic coefficients, at Vintage Story's own 1 block = 1 metre. Checked against published trajectory tables and a reference solver, the in-game flight lands within about 1% on velocity and drop out to 1,000 yards (<a style="color: #22261f; font-weight: bold;" href="https://github.com/jeffreyhockema/VS-ModernArsenal/blob/main/docs/reports/v05-ballistics.md" target="_blank" rel="noopener">test report</a>). Hits land when the bullet arrives, so you lead moving targets at range, and damage comes from the energy the bullet still carries.</p>
+<p style="margin: 0 0 12px;">Every bullet and every buckshot pellet is <strong>simulated in flight</strong> with its real muzzle velocity, gravity and air drag, at Vintage Story's own 1 block = 1 metre. Checked against published trajectory tables, the flight lands within about 1% on velocity and drop out to 1,000 yards (<a style="color: #22261f; font-weight: bold;" href="https://github.com/jeffreyhockema/VS-ModernArsenal/blob/main/docs/reports/v05-ballistics.md" target="_blank" rel="noopener">test report</a>). Hits land when the bullet arrives, so you lead moving targets, and damage comes from the energy the bullet still carries.</p>
 </div>
 <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px;">
 <div style="flex: 1 1 calc(50% - 10px); min-width: 240px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/02-long-range.jpg" alt="Hold over, or dial it in" width="1280" />
-<div style="padding: 10px 12px; font-size: 0.92em;"><strong>Hold over, or dial it in</strong><br />Rifle sights are zeroed at 100 m, pistols and shotguns at 25 m, red dots at 50 m. Scopes and the ACOG dial their zero with PageUp / PageDown, out to 1,000 m on the Barrett. Gentle world wind drifts bullets at long range.</div>
+<div style="padding: 10px 12px; font-size: 0.92em;"><strong>Hold over, or dial it in</strong><br />Rifles are zeroed at 100 m, pistols and shotguns at 25 m, red dots at 50 m. Scopes and the ACOG dial their zero, out to 1,000 m on the Barrett, and a gentle wind drifts bullets at long range.</div>
 </div>
 <div style="flex: 1 1 calc(50% - 10px); min-width: 240px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/03-tracers.jpg" alt="Tracers on the real arc" width="1280" />
 <div style="padding: 10px 12px; font-size: 0.92em;"><strong>Tracers on the real arc</strong><br />Incendiary rounds double as tracers: they glow red, or green in 7.62x39, and follow the true trajectory. Supersonic rounds crack past your ears; subsonic ones only whiz.</div>
 </div>
 <div style="flex: 1 1 calc(50% - 10px); min-width: 240px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/04-penetration.jpg" alt="Walls are not cover" width="1280" />
-<div style="padding: 10px 12px; font-size: 0.92em;"><strong>Walls are not cover</strong><br />A 5.56 burst through a leaded window, still going into the gel block behind it. Rounds pass through glass, planks, leaves and bodies by the energy they carry and ricochet off stone and metal at shallow angles; a 9mm pistol round stops in a plank wall, a .50 BMG goes through several.</div>
+<div style="padding: 10px 12px; font-size: 0.92em;"><strong>Walls are not cover</strong><br />Rounds pass through glass, planks, leaves and bodies by the energy they carry and glance off stone and metal. A 9mm stops in a plank wall; a .50 BMG goes through several.</div>
 </div>
 <div style="flex: 1 1 calc(50% - 10px); min-width: 240px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/05-shotgun.jpg" alt="Real buckshot" width="1280" />
 <div style="padding: 10px 12px; font-size: 0.92em;"><strong>Real buckshot</strong><br />9 pellets of 00 or 27 of #4 per shell, in the pattern of the gun's choke: about 0.3 m wide at 10 m from an aimed SPAS-12. Slugs fly as one.</div>
 </div>
 </div>
 <div style="padding: 18px 20px 4px;">
-<p style="margin: 0 0 12px;"><strong>Hits land on the model, not the hitbox.</strong> Vintage Story's hitboxes are upright boxes, often far bigger than the creature: the polar bear's is 2.9 blocks tall. Here a bullet must strike the creature's actual model in its current pose, so a round over a bear's back flies on and hits what is behind it, and a headshot is a hit on the head. Creatures from other mods get the same treatment when their models allow it, and keep their hitbox when they do not.</p><p style="margin: 0 0 8px;">Up close every gun hits about as hard as with instant hitscan shots; servers that prefer those can switch back with one setting.</p>
+<p style="margin: 0 0 8px;"><strong>Hits land on the model, not the hitbox.</strong> Vintage Story's hitboxes are upright boxes, often far bigger than the creature. Here a bullet must strike the creature's actual model in its current pose: a round over a bear's back flies on, and a headshot is a hit on the head. Creatures from other mods get the same treatment when their models allow it. Servers that prefer instant hitscan shots can switch back with one setting.</p>
 </div>
 </div>
 <div style="margin: 20px 32px; background: #ffffff; border: 1px solid #dcd8c8; border-radius: 12px; overflow: hidden;">
@@ -88,7 +88,7 @@
 <div style="flex: 1 1 320px; min-width: 260px; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/09-gun-racks.jpg" alt="Gun racks" width="1280" /></div>
 <div style="flex: 1 1 320px; min-width: 260px;">
 <p style="margin: 0 0 12px;">Twenty-four guns, and each works the way the real one does: lever actions that cycle after every shot and load round by round, a side-by-side that breaks open and throws out only the fired hulls, a revolver whose cylinder swings out, an en-bloc clip that pings out of the M1 Garand with the last shot, and a Lewis gun pan that turns as it fires.</p>
-<p style="margin: 0 0 8px;">Forge barrels, receivers and firing mechanisms on the anvil, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. Or find a rusted one in a ruin and restore it at the bench. Hang them on a gun rack when you are done.</p>
+<p style="margin: 0 0 8px;">Forge barrels, receivers and firing mechanisms on the anvil, then lay the parts out like the gun in the crafting grid. Or restore a rusted one from a ruin, and hang it on a gun rack when you are done.</p>
 </div>
 </div>
 <table style="border-collapse: collapse; width: 100%; font-size: 0.95em;">
@@ -247,12 +247,12 @@
 </tr>
 </tbody>
 </table>
-<p style="margin: 12px 20px 14px; font-size: 0.92em; color: #6b6e62;">Plus frag grenades and flashbangs (cook the fuse), ten attachments (red dot, ACOG, scope, suppressor, extended magazine, foregrip, laser, an M203 grenade launcher for the M4A1 and bayonets for the AK-47 and the M4A1), an M192 tripod for the M249, a rifle sling and a pistol holster.</p>
+<p style="margin: 12px 20px 14px; font-size: 0.92em; color: #6b6e62;">Plus frag grenades and flashbangs, ten attachments, an M192 tripod for the M249, a rifle sling and a pistol holster.</p>
 </div>
 <div style="margin: 20px 32px; background: #ffffff; border: 1px solid #dcd8c8; border-radius: 12px; overflow: hidden;">
 <div style="padding: 12px 20px; background: #22261f; color: #d9a84a; font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em; border-left: 6px solid #d9a84a;">Ammunition and handloading</div>
 <div style="padding: 18px 20px 4px;">
-<p style="margin: 0 0 12px;"><strong>57 loads in 12 calibers, and no factory to make them.</strong> There is no recipe for a finished cartridge: a round is a case, a primer, powder and a bullet put together in a press, with the real powder charge of that load. 45 smokeless loads are modelled on real cartridges, from M855 and M118LR to .30-06 M2 ball, M2 armour-piercing .50 BMG, 00 buckshot and the Foster slug, and each caliber has a black-powder load for the copper age: slower, weaker and wrapped in smoke. Armour-piercing, hollow-point and incendiary rounds work against Vintage Story's armour tiers.</p>
+<p style="margin: 0 0 12px;"><strong>57 loads in 12 calibers, and no factory to make them.</strong> A round is a case, a primer, powder and a bullet put together in a press, with the real powder charge of that load. 45 smokeless loads are modelled on real cartridges, from M855 and M118LR to M2 armour-piercing .50 BMG and the Foster slug, and each caliber has a black-powder load for the copper age: slower, weaker and wrapped in smoke. Armour-piercing and hollow-point rounds work against Vintage Story's armour tiers.</p>
 </div>
 <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px;">
 <div style="flex: 1 1 calc(33.333% - 13px); min-width: 240px; max-width: 50%; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/06-handloading.jpg" alt="Everything by hand" width="1280" />
@@ -265,13 +265,12 @@
 <div style="padding: 10px 12px; font-size: 0.92em;"><strong>The numbers are in the book</strong><br />The in-game handbook has 22 Modern Arsenal pages, with velocity, energy and drop tables for every load, a full handloading guide and the hits each gun needs to kill.</div>
 </div>
 </div>
-<p style="margin: 0 20px 14px; font-size: 0.92em; color: #6b6e62;">The source of every load, and the few figures that had to be estimated (mostly armour-piercing and incendiary variants that no factory sells), are noted load by load in the data files.</p>
 </div>
 <div style="margin: 20px 32px; background: #ffffff; border: 1px solid #dcd8c8; border-radius: 12px; overflow: hidden;">
 <div style="padding: 12px 20px; background: #22261f; color: #d9a84a; font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em; border-left: 6px solid #d9a84a;">In your hands</div>
 <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px;">
 <div style="flex: 1 1 calc(33.333% - 13px); min-width: 240px; max-width: 50%; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/13-pistol-night.jpg" alt="A proper grip" width="1280" />
-<div style="padding: 10px 12px; font-size: 0.92em;"><strong>A proper grip</strong><br />Gloved hands that hold, load, charge, inspect and unjam every gun, with sleeves in the colour of what you wear. Recoil, sway and bob; the muzzle flash lights the room around you.</div>
+<div style="padding: 10px 12px; font-size: 0.92em;"><strong>A proper grip</strong><br />Gloved hands hold, load, inspect and unjam every gun, in the sleeves of what you wear. The muzzle flash lights the room around you.</div>
 </div>
 <div style="flex: 1 1 calc(33.333% - 13px); min-width: 240px; max-width: 50%; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden;"><img style="display: block; width: 100%; height: auto;" src="https://raw.githubusercontent.com/jeffreyhockema/VS-ModernArsenal/main/docs/moddb/img/21-sling-holster.jpg" alt="Sling and holster" width="1280" />
 <div style="padding: 10px 12px; font-size: 0.92em;"><strong>Sling and holster</strong><br />A rifle across your back and a pistol on your hip, with pouches for ammunition. One key draws and stows: 0.4 s for the pistol, 0.8 s for a long gun.</div>
@@ -313,7 +312,7 @@
 </div>
 <div style="padding: 4px 20px 18px; display: flex; flex-wrap: wrap; gap: 14px;">
 <div style="flex: 1 1 calc(50% - 38px); min-width: 260px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden; padding: 12px 14px;"><strong>Every round costs.</strong> Powder, lead, a primer and a case that wears out. A .22 is cheap; a .50 BMG eats powder by the handful.</div>
-<div style="flex: 1 1 calc(50% - 38px); min-width: 260px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden; padding: 12px 14px;"><strong>Noise travels.</strong> Gunshots are loud and carry: a rifle is heard well past 100 blocks, a far shot arrives after its flash at the speed of sound, hostile creatures come to look and prey runs. In a cave the first shots ring your ears. A suppressor and subsonic rounds keep you quiet.</div>
+<div style="flex: 1 1 calc(50% - 38px); min-width: 260px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden; padding: 12px 14px;"><strong>Noise travels.</strong> A rifle is heard well past 100 blocks: hostile creatures come to look and prey runs. In a cave the first shots ring your ears. A suppressor and subsonic rounds keep you quiet.</div>
 <div style="flex: 1 1 calc(50% - 38px); min-width: 260px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden; padding: 12px 14px;"><strong>Guns wear and jam.</strong> Every shot costs durability, and a worn gun jams more often. Clearing a jam takes a moment you may not have. Bosses shrug off half of a bullet's damage by default.</div>
 <div style="flex: 1 1 calc(50% - 38px); min-width: 260px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden; padding: 12px 14px;"><strong>Old ammunition is a gamble.</strong> Every round found in a ruin is corroded: it hits a little softer and about one in seven misfires and jams the gun. Trust it, or pull it apart with a knife for its lead and its case.</div>
 </div>
@@ -326,7 +325,7 @@
 </div>
 <div style="flex: 1 1 calc(50% - 38px); min-width: 260px; background: #f4f2e9; border: 1px solid #e3dfcf; border-radius: 10px; overflow: hidden; padding: 12px 14px;">
 <p style="margin: 0 0 10px;">Blood, wounds and bullet holes, heads that burst under heavy rounds, limbs taken by big calibers and explosions, harvestable gibs. Players show wounds and blood but are never dismembered.</p>
-<p style="margin: 0;">Every player picks a gore level (off, reduced or full) in the settings, and servers can cap it or switch it off. Gore-free play is a first-class option; bullet holes in blocks stay either way.</p>
+<p style="margin: 0;">Every player picks a gore level (off, reduced or full), and servers can cap it or switch it off.</p>
 </div>
 </div>
 </div>
@@ -337,8 +336,7 @@
 <li style="margin-bottom: 8px;">Install on the server and every client (same version for everyone).</li>
 <li style="margin-bottom: 8px;"><strong>Your first gun</strong> is in your inventory: the first time you join a world in survival mode you get the Marlin 39A and its rounds (in an existing world too). <strong>R</strong> loads, right mouse aims, left mouse fires.</li>
 <li style="margin-bottom: 8px;"><strong>More guns:</strong> a survival goods trader may sell an M1911A1, a Marlin 39A or a Winchester Model 21 with some ammunition; ruins hold rusted guns to restore; or forge the parts and craft one.</li>
-<li style="margin-bottom: 8px;"><strong>Feed them:</strong> keep your spent brass and build a press. The handbook walks you through it.</li>
-<li style="margin-bottom: 8px;">Press <strong>H</strong> and read the <strong>Modern Arsenal</strong> guide pages. Testers can open the test menu with <strong>F8</strong> to try everything at once.</li>
+<li style="margin-bottom: 8px;"><strong>Feed them:</strong> keep your spent brass and build a press. Press <strong>H</strong> for the <strong>Modern Arsenal</strong> guide pages, which walk you through it. Testers can open the test menu with <strong>F8</strong> to try everything at once.</li>
 </ol>
 </div>
 <div style="padding: 6px 20px 18px;">
@@ -401,8 +399,11 @@
 <div style="margin: 20px 32px; background: #ffffff; border: 1px solid #dcd8c8; border-radius: 12px; overflow: hidden;">
 <div style="padding: 12px 20px; background: #22261f; color: #d9a84a; font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em; border-left: 6px solid #d9a84a;">For server owners</div>
 <div style="padding: 18px 20px 4px;">
-<p style="margin: 0 0 12px;">Everything is server-authoritative and configurable in <strong>ModConfig/modernarsenal.json</strong>. <strong>/arsenal config</strong> lists every option with its default and range and changes one live, <strong>/arsenal status</strong> shows the current values, and <strong>/arsenal preset pvp</strong>, <strong>hardcore</strong> or <strong>casual</strong> shows a ready-made set and applies it on confirm. The ones most servers touch:</p>
-<ul style="margin: 0 0 12px; padding-left: 22px;">
+<p style="margin: 0 0 12px;">Everything is server-authoritative and configurable in <strong>ModConfig/modernarsenal.json</strong>. <strong>/arsenal config</strong> lists every option with its default and range and changes one live, and <strong>/arsenal preset pvp</strong>, <strong>hardcore</strong> or <strong>casual</strong> applies a ready-made set.</p>
+<div class="spoiler" style="margin: 0 0 14px; border: 1px solid #e2c27c; border-radius: 10px; overflow: hidden; background: #fbf1da;">
+<div class="spoiler-toggle" style="padding: 10px 16px; font-weight: bold; color: #22261f;">The options most servers touch</div>
+<div class="spoiler-text" style="padding: 10px 16px 4px;">
+<ul style="margin: 0 0 8px; padding-left: 22px;">
 <li style="margin-bottom: 4px;"><strong>The start:</strong> <strong>StartingKit</strong> on or off and <strong>StartingKitItems</strong> to hand out something else; <strong>/arsenal startkit give</strong> and <strong>reset</strong> per player.</li>
 <li style="margin-bottom: 4px;"><strong>Damage:</strong> global and player damage multipliers, headshots, <strong>BossDamageMult</strong> (default 0.5).</li>
 <li style="margin-bottom: 4px;"><strong>BallisticsMode</strong> (realistic or hitscan), <strong>PreciseHits</strong>, <strong>BallisticWind</strong>.</li>
@@ -411,7 +412,9 @@
 <li style="margin-bottom: 4px;">Jamming, durability, noise attraction and <strong>NoiseScaresAnimals</strong>, distant gunshots, casing recovery, disabled guns, per-gun overrides, and switches for the launchers, the tripod, bayonets and holsters.</li>
 <li style="margin-bottom: 4px;">The gore cap. Each player also has their own gore level and a gunshot volume slider.</li>
 </ul>
-<p style="margin: 0 0 8px;"><strong>Other mods.</strong> Modern Arsenal needs none. It works alongside <strong>Backrooms: Survival Story</strong>, which talks to it through a small event bridge that any mod can use (see the README). No other combination has been tested yet, so reports are welcome; mods that replace the player model or the first-person view are the most likely to clash.</p>
+</div>
+</div>
+<p style="margin: 0 0 8px;"><strong>Other mods.</strong> Modern Arsenal needs none. It works alongside <strong>Backrooms: Survival Story</strong> through a small event bridge that any mod can use (see the README). No other combination has been tested yet, so reports are welcome.</p>
 </div>
 </div>
 <div style="margin: 20px 32px 24px;">

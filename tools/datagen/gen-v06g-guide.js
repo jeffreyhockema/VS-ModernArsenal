@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// v06g-gunpack: handbook guide page 21 "Hunting and the 1915+ guns" (run after gen.js: it reads the generated gun items, loads.json and lang/en.json).
+// v06g-gunpack: handbook guide page 21 "Hunting" (run after gen.js: it reads the generated gun items, loads.json and lang/en.json).
 //   config/handbook/28-modernarsenal-hunting.json    the page ("Modern Arsenal 21" in its title; the file number only orders the files)
 //   docs/lang-keys-v06g-gunpack.json                 its strings (the ONLY place the gun pack puts text; merge-lang.js adds them to lang/en.json)
 // Which gun and load for small game, deer and elk, and bears, with the real cartridge history. The hit counts are computed with the same
@@ -65,17 +65,17 @@ const TEXT =
   P(A('12ga-bird', '12 gauge birdshot'), ': a 2 3/4 inch shell with about 390 pellets of #7.5 shot (2.4 mm). The game simulates 24 representative pellets that fly like the real ones and carry their share of the energy, but a wound factor stops pellets from reaching the vitals of big animals.') +
   H('Setting up') +
   P('The ', G('model70'), ' and the Marlins take a scope or red dot; the ', G('marlin39a'), ' and the Model 70 also take a suppressor. Hunting rifles and the Garand hang on the sling at your back (', page('modernarsenal-holster', 'Slings and holsters'), '), the revolver in a holster. Spent .30-30, .30-06, .357 and .38 cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
-  P('The pack also has the ', G('thompson'), ' (.45 ACP, 1928), the ', G('bar'), ' (.30-06, 1918) and the ', G('lewis'), ' (.30-06, 1917, a 47 round pan on top). They are war guns, not hunting guns: expect to spend a lot of lead for one deer.');
+  P('There are also the ', G('thompson'), ' (.45 ACP, 1928), the ', G('bar'), ' (.30-06, 1918) and the ', G('lewis'), ' (.30-06, 1917, a 47 round pan on top). They are war guns, not hunting guns: expect to spend a lot of lead for one deer.');
 
 fs.mkdirSync(path.join(MOD, 'config', 'handbook'), { recursive: true });
 fs.writeFileSync(path.join(MOD, 'config', 'handbook', '28-modernarsenal-hunting.json'),
   JSON.stringify({ pageCode: 'modernarsenal-hunting', title: `${D}:handbook-hunting-title`, text: `${D}:handbook-hunting-text` }, null, '\t') + '\n');
 fs.writeFileSync(path.join(ROOT, 'docs', 'lang-keys-v06g-gunpack.json'), JSON.stringify({
-  'handbook-hunting-title': 'Modern Arsenal 21: Hunting and the 1915+ guns',
+  'handbook-hunting-title': 'Modern Arsenal 21: Hunting',
   'handbook-hunting-text': TEXT,
 }, null, '\t') + '\n');
 // merge-lang never changes an existing key, so refresh our two keys in en.json directly (the text is computed from the data and must not lag a run behind)
 { const en = path.join(MOD, 'lang', 'en.json'), L = JSON.parse(fs.readFileSync(en, 'utf8'));
-  L['handbook-hunting-title'] = 'Modern Arsenal 21: Hunting and the 1915+ guns'; L['handbook-hunting-text'] = TEXT;
+  L['handbook-hunting-title'] = 'Modern Arsenal 21: Hunting'; L['handbook-hunting-text'] = TEXT;
   fs.writeFileSync(en, JSON.stringify(L, null, '\t') + '\n'); }
 console.log('v06g-gunpack: handbook page 21 (hunting guide) + docs/lang-keys-v06g-gunpack.json; 50 m hits to kill:', JSON.stringify({ H22, H3030, H3030T, H3006, H3006S, H357 }));

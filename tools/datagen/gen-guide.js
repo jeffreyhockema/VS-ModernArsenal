@@ -89,7 +89,7 @@ function run() {
   addPage('10-modernarsenal-controls.json', 'modernarsenal-controls', 'controls', T(2, 'Controls and HUD'),
     H('Controls') +
     P(hk('leftmouse'), ': fire (hold for full-auto).' + BR + hk('rightmouse'), ': aim down sights (hold, or toggle in the settings).' + BR +
-      hk(KEY.reload), ': reload; clears a jam when the gun is jammed. Lever guns, the revolver, the Model 70 and the Winchester 21 load round by round (fire to close the action early); hold ', hk(KEY.reload), ' on an M1 Garand to eject a partly fired clip and load a full one (see ', page('modernarsenal-hunting', 'Hunting and the 1915+ guns'), ').' + BR +   // v06g-mech
+      hk(KEY.reload), ': reload; clears a jam when the gun is jammed. Lever guns, the revolver, the Model 70 and the Winchester 21 load round by round (fire to close the action early); hold ', hk(KEY.reload), ' on an M1 Garand to eject a partly fired clip and load a full one (see ', page('modernarsenal-hunting', 'Hunting'), ').' + BR +   // v06g-mech
       hk(KEY.mode), ': switch fire mode (auto, burst, semi; with an M203 fitted to the M4A1 also GL: then ', hk(KEY.reload), ' loads the launcher, ', hk(KEY.ammo), ' picks its round and fire launches it; see ', page('modernarsenal-launchers', 'Grenade launchers'), ').' + BR +   // v06-launchers
       hk(KEY.ammo), ': select the next ammo type (applies on the next reload).' + BR +
       hk(KEY.inspect), ': inspect the weapon.' + BR +
@@ -299,7 +299,7 @@ function run() {
   L['handbook-feedback-title'] = T(18, 'Reading your shots');      // 25-modernarsenal-feedback.json (gen-v06-feedback.js)
   L['handbook-hearing-title'] = T(19, 'Hearing and sound');       // 26-modernarsenal-hearing.json (gen-v06-audio.js)
   L['handbook-shotstokill-title'] = T(20, 'Shots to kill');       // 27-modernarsenal-shotstokill.json (gen-v06-smallwins.js)
-  L['handbook-hunting-title'] = T(21, 'Hunting and the 1915+ guns');   // 28-modernarsenal-hunting.json (gen-v06g-guide.js, v06g gun pack)
+  L['handbook-hunting-title'] = T(21, 'Hunting');   // 28-modernarsenal-hunting.json (gen-v06g-guide.js, v06g gun pack)
 
   // ---------------- hotkey names under one prefix
   L['hotkey-reload'] = 'Modern Arsenal: reload / clear jam';

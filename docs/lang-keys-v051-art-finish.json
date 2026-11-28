@@ -1,4 +1,4 @@
 {
-  "bench-finish-none": "The 1915+ guns take no finishes; the modern guns do.",
-  "bench-err-camo-nogun": "This gun has no finish art; finishes are for the modern guns."
+  "bench-finish-none": "This gun takes no finish: its wood and blued steel stay as they are.",
+  "bench-err-camo-nogun": "This gun takes no finish."
 }

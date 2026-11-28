@@ -861,12 +861,17 @@ SETS.v51S = () => {
   s.push({ name: 'sk_set', cmds: ['peace', '/gamemode survival', 'hotbar', 'stack modernarsenal:ammo-22lr 100 1'], waitMs: 1000, yaw: 90, time: '07:10' });
   for (const t of ['07:10', '07:40'])
     for (const y of [70, 100, 120, 290])
-      s.push({ name: `sk_${t.replace(':', '')}_h${y}`, time: t, yaw: y, pitch: -3, gun: 'marlin39a', ammo: 7, hud: true, settle: 1.2 });
+      s.push({ name: `sk_${t.replace(':', '')}_h${y}`, time: t, yaw: y, pitch: -3, gun: 'marlin39a', ammo: 19, hud: true, settle: 1.2 });
   s.push({ name: 'sk_nohud', time: '07:40', yaw: 100, pitch: -3, gun: 'marlin39a', ammo: 7, hud: false, settle: 1.2, post: ['/gamemode creative'] });
   return s;
 };
 
 const racks510 = (a, b, c, p, side = 'east') => [[3, 1, -2, a], [3, 1, 0, b], [3, 1, 2, c], [3, 2, 0, p]].map(([dx, dy, dz, g]) => `rack ${dx} ${dy} ${dz} ${side} ${g.join(' ')}`);
+// 18 starting kit again: a full tube (19 rounds) on the ammo counter
+SETS.v51K2 = () => {
+  const all = SETS.v51S();
+  return [...all.filter(x => /^c_/.test(x.name)), ...all.filter(x => /^sk_/.test(x.name)).map(x => (x.ammo ? { ...x, ammo: 19 } : x))];
+};
 SETS.v51E = () => {
   const s = [{ name: 'n_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 3 24'], waitMs: 9000, yaw: 335, time: '18:40', gun: 'scarh', att: ['acog'], camo: 'desert' }];
   s.push({ name: 'n_sky', cmds: [...SKY, 'fill air -16 4 -16 16 9 24', 'peace'], waitMs: 2000, yaw: 335, time: '18:40' });
