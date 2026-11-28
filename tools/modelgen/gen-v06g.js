@@ -655,8 +655,8 @@ if (want('thompson')) (() => {
   stock(g, Q, { pad: 'blued', heel: -2.85, x1: 7.3, comb: -1.15, toe: -5.85, xb: 9.0, belly: -2.2, ct: 1.35, w: 0.6, seed: 3, wood: 'woodg', swivel: 3.2 });
   g.b('stock_mount', 'blued', [6.9, 7.5], Y(-1.6, 0.1), 0.55);
   g.d('receiver', 'blued', [6.9, 17.4], Y(-1.15, 0.1), 0.5, [['r', 'south', [12.8, 15.2], Y(-0.85, -0.2), PORT], ['r', 'south', [13.4, 14.5], Y(-0.7, -0.4), BOLT],
-    ['r', 'up', [10.5, 15.8], [-0.1, 0.1], PORT], ['r', 'sn', [16.6, 16.8], Y(-1.15, 0.1), C.seam], ['r', 'north', [8.6, 9.0], Y(-0.5, -0.1), C.lt]]);
-  g.d('frame', 'blued', [9.6, 14.9], Y(-1.95, -1.15), 0.5, [['r', 'sn', [9.6, 14.9], Y(-1.3, -1.15), C.seam], ['r', 'north', [12.0, 12.3], Y(-1.8, -1.4), C.lt]]);
+    ['r', 'up', [10.5, 15.8], [-0.1, 0.1], PORT], ['r', 'sn', [16.6, 16.8], Y(-1.15, 0.1), C.seam], ['r', 'north', [8.6, 9.0], Y(-0.5, -0.1), SCREW]]);
+  g.d('frame', 'blued', [9.6, 14.9], Y(-1.95, -1.15), 0.5, [['r', 'sn', [9.6, 14.9], Y(-1.3, -1.15), C.seam], ['r', 'north', [12.0, 12.3], Y(-1.8, -1.4), SCREW]]);
   g.b('pistol_grip', 'woodg', [11.0, 12.85], Y(-4.85, -1.15), 0.45, ['z', -20, [11.9, y(-1.15), 8]]);
   g.x('swivel_frame', 'steel', [9.8, 10.25], [y(-2.25), y(-1.95)], 0.1);   // rear sling swivel under the frame heel
   g.x('trigger', 'steel', [13.2, 13.45], [y(-2.5), y(-1.9)], 0.12);
@@ -667,7 +667,7 @@ if (want('thompson')) (() => {
   g.x('mag_catch', 'steel', [14.45, 14.7], [y(-1.85), y(-1.3)], [0.4, 0.6]);
   g.b('magwell', 'blued', [14.0, 15.7], Y(-1.85, -1.15), 0.5);
   g.part('mag', [14.8, y(-3.0), 0], 'slides straight DOWN out of the frame (side-mounted guides, no tilt)');
-  g.dx('mag', 'blued', [14.2, 15.4], [y(-5.3), y(-1.3)], 0.39, [['grid', 'sn', [14.3, 15.3], Y(-4.95, -2.0), 1.0, 0.5, 0.35, 0.12, C.seam], ['r', 'sn', [14.2, 14.3], Y(-5.3, -1.6), C.lt]], { nograime: true, k: 4 });
+  g.dx('mag', 'blued', [14.2, 15.4], [y(-5.3), y(-1.3)], 0.39, [['grid', 'sn', [14.3, 15.3], Y(-4.95, -2.0), 1.0, 0.5, 0.35, 0.12, C.seam], ['r', 'sn', [14.2, 14.3], Y(-5.3, -1.6), SCREW]], { nograime: true, k: 4 });
   g.x('mag_rib', 'blued', [15.4, 15.5], [y(-5.2), y(-1.5)], 0.07);   // the stick's front stiffening rib; 20-rd stick is ~5.7 in long
   g.x('mag_base', 'steel', [14.15, 15.45], [y(-5.45), y(-5.3)], 0.42);
   g.end();
@@ -789,7 +789,7 @@ if (want('bar')) (() => {
   g.x('selector_L', 'steel', [11.0, 11.7], [y(-0.85), y(-0.5)], [-0.62, -0.48]);
   g.x('mag_release', 'parkd', [12.95, 13.35], [y(-1.75), y(-1.15)], 0.15);   // v051-art-pack: joined to the trigger housing / receiver (floated 0.15 u, light grey)
   g.part('mag', [15.4, y(-2.5), 0], 'slides straight DOWN out of the receiver');   // v06p: mag 0.7 u further forward, 2.95 u long, reaches -5.0 (overlay)
-  g.d('mag', 'parkd', [13.95, 16.9], Y(-5.0, -1.0), 0.45, [['grid', 'sn', [14.2, 16.65], Y(-4.6, -1.5), 0.75, 1.0, 0.25, 0.75, C.seam], ['r', 'sn', [13.95, 16.9], Y(-1.5, -1.25), C.lt]], { nograime: true });
+  g.d('mag', 'parkd', [13.95, 16.9], Y(-5.0, -1.0), 0.45, [['grid', 'sn', [14.2, 16.65], Y(-4.6, -1.5), 0.75, 1.0, 0.25, 0.75, C.seam], ['r', 'sn', [13.95, 16.9], Y(-1.5, -1.25), SCREW]], { nograime: true });
   g.b('mag_base', 'parkd', [13.7, 17.15], Y(-5.25, -5.0), 0.5);
   g.end();
   g.part('charging_handle', [16.9, y(-0.4), -0.8], 'slides straight BACK 4.4 u along the slot on the LEFT of the receiver');
@@ -810,7 +810,7 @@ if (want('bar')) (() => {
   g.ro('barrel', 'parkd', [19.6, 38.2], B, 0.37);
   g.ro('muzzle_ring', 'parkd', [37.7, 38.2], B, 0.43);   // v06p: plain crowned muzzle (M1918 has no flash hider)
   g.b('receiver_top_cover', 'parkd', [11.6, 19.4], Y(0.6, 0.75), 0.32);   // v06p: raised receiver top cover
-  g.d('gas_block', 'parkd', [31.4, 32.4], Y(-1.15, 0.45), 0.45, [['r', 'sn', [31.6, 32.2], Y(-0.95, -0.65), C.lt]], { nograime: true });
+  g.d('gas_block', 'parkd', [31.4, 32.4], Y(-1.15, 0.45), 0.45, [['r', 'sn', [31.6, 32.2], Y(-0.95, -0.65), SCREW]], { nograime: true });   // v051-art-pack: dark marks (SCREW) instead of C.lt light-grey rectangles (also on the Thompson receiver, frame and magazine and the BAR magazine)
   g.x('swivel_front', 'parkd', [24.8, 25.2], [y(-2.4), y(-1.95)], 0.1);   // v051-art-pack: reaches into the forearm (floated 0.1 u), dark
   g.x('front_sight_ear_r', 'parkd', [34.4, 35.0], [y(0.35), y(1.0)], [0.2, 0.34]);
   g.x('front_sight_ear_l', 'parkd', [34.4, 35.0], [y(0.35), y(1.0)], [-0.34, -0.2]);
