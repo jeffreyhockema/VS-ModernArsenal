@@ -11,6 +11,7 @@
 const path = require('path');
 const { ASSETS, DOCS, clamp, mixc, rng, noiser, Img, writeFile, writeJson } = require('./lib.js');
 const D = 'modernarsenal';
+const smoothstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const px = (w, h, fn) => Img.paint(w, h, fn);
 const sh = (c, d, a = 1) => [c[0] + d, c[1] + d, c[2] + d, a];
 const TEX = path.join(ASSETS, 'textures', 'block', 'target'), SHP = path.join(ASSETS, 'shapes', 'block', 'target');
@@ -32,7 +33,10 @@ const TEX = path.join(ASSETS, 'textures', 'block', 'target'), SHP = path.join(AS
   }).png());
   writeFile(path.join(TEX, 'steel-stand.png'), px(16, 16, (x, y) => {
     let c = mixc([56, 60, 68], [84, 88, 98], N.fbm(x * 0.4, y * 0.4, 3));
-    if (N.n2(x * 0.7 + 30, y * 0.7) > 0.8) c = [128, 84, 52]; // rust patches
+    // rust: soft-edged blooms (smoothstep on low-frequency noise, not a hard threshold), orange core fading to brown, stretched
+    // vertically like run streaks, so it reads as corrosion and not as square pixel blotches
+    const bloom = N.fbm(x * 0.28 + 30, y * 0.16 + 5, 3) * 0.7 + N.fbm(x * 0.9, y * 0.1 + 9, 2) * 0.3;
+    c = mixc(c, mixc([108, 62, 38], [158, 92, 48], N.fbm(x * 0.7 + 4, y * 0.7, 2)), smoothstep(0.5, 0.7, bloom) * 0.9);
     return sh(c, (R() - 0.5) * 8);
   }).png());
   // ballistic gel: amber, translucent, darker 1px frame, faint 5 cm grid, a few trapped bubbles

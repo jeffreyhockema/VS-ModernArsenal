@@ -30,7 +30,7 @@ const U = 16;
 const PINTLE_H = 0.40 * U;        // = TripodGeometry.PintleHeight: the gun's front pins (top of the cradle fork)
 const HEAD_TOP = 0.259 * U;       // M192 height on level 25.9 cm
 const HEAD = { x0: 6.9, x1: 9.1, z0: 6.9, z1: 9.1, y0: HEAD_TOP - 1.0, y1: HEAD_TOP };
-const LEG_T = 0.55;               // leg tube ~3.4 cm
+const LEG_T = 0.95;               // leg tube ~5.9 cm (0.4 u read as wire; M192 legs are chunky tube sections with clamps)
 // feet: front leg 0.45 m ahead, rear legs 0.35 m back and 0.29 m apart each side (extended length 80.6 cm)
 const FEET = { front: [8, 0, 8 - 0.45 * U], rearL: [8 - 0.29 * U, 0, 8 + 0.34 * U], rearR: [8 + 0.29 * U, 0, 8 + 0.34 * U] };
 const TEX = { metal: `${D}:item/gun/mat/parkerized`, dark: `${D}:item/gun/mat/black-paint`, rubber: `${D}:item/gun/mat/rubber-grip`, steel: `${D}:item/gun/mat/gunmetal` };
@@ -71,10 +71,21 @@ els.push(box('te_lever_l', 'dark', [7.0, HEAD.y0 + 0.35, HEAD.z1 + 1.4], [7.35, 
 els.push(box('te_lever_r', 'dark', [8.65, HEAD.y0 + 0.35, HEAD.z1 + 1.4], [9.0, HEAD.y0 + 0.7, HEAD.z1 + 3.0]));
 els.push(box('limit_stop', 'steel', [8.9, HEAD.y0 + 0.2, 7.4], [9.5, HEAD.y1 - 0.2, 8.6]));
 const hub = (z) => [8, HEAD.y0 + 0.5, z];
-els.push(tube('leg_front', 'metal', hub(HEAD.z0 + 0.3), [FEET.front[0], 0.3, FEET.front[2]], LEG_T));
-els.push(tube('leg_rear_l', 'metal', [7.4, HEAD.y0 + 0.5, HEAD.z1 - 0.3], [FEET.rearL[0], 0.3, FEET.rearL[2]], LEG_T));
-els.push(tube('leg_rear_r', 'metal', [8.6, HEAD.y0 + 0.5, HEAD.z1 - 0.3], [FEET.rearR[0], 0.3, FEET.rearR[2]], LEG_T));
-for (const [k, f] of Object.entries(FEET)) els.push(box('foot_' + k, 'rubber', [f[0] - 0.55, 0, f[2] - 0.55], [f[0] + 0.55, 0.35, f[2] + 0.55]));
+const lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+/** One leg: a steel lower tube, a dark painted upper section, a clamp collar and a rubber foot with a wider pad. */
+function leg(id, top, foot) {
+  const bot = [foot[0], 0.45, foot[2]];
+  els.push(tube('leg_' + id, 'steel', lerp(top, bot, 0.3), bot, LEG_T * 0.9));
+  els.push(tube('leg_' + id + '_up', 'metal', top, lerp(top, bot, 0.42), LEG_T * 1.15));
+  els.push(tube('leg_' + id + '_clamp', 'dark', lerp(top, bot, 0.36), lerp(top, bot, 0.46), LEG_T * 1.45));
+  els.push(box('foot_' + id, 'rubber', [foot[0] - 0.85, 0, foot[2] - 0.85], [foot[0] + 0.85, 0.5, foot[2] + 0.85]));
+  els.push(box('footcap_' + id, 'dark', [foot[0] - 0.55, 0.5, foot[2] - 0.55], [foot[0] + 0.55, 0.7, foot[2] + 0.55]));
+}
+leg('front', hub(HEAD.z0 + 0.3), FEET.front);
+leg('rear_l', [7.4, HEAD.y0 + 0.5, HEAD.z1 - 0.3], FEET.rearL);
+leg('rear_r', [8.6, HEAD.y0 + 0.5, HEAD.z1 - 0.3], FEET.rearR);
+// hub block where the legs meet the head
+els.push(box('leg_hub', 'dark', [6.6, HEAD.y0 - 0.15, HEAD.z0 - 0.2], [9.4, HEAD.y0 + 0.75, HEAD.z1 + 0.2]));
 const shape = { editor: { allAngles: true }, textureWidth: TW, textureHeight: TW, textures: Object.assign({}, TEX, { particle: TEX.metal }), elements: els };
 w('shapes/block/tripod-m192.json', shape);
 
@@ -87,7 +98,7 @@ const cradle = [
   box('fork_l', 'metal', [7.15, P - 0.5, 7.45], [7.33, P + 0.35, 8.55]),
   box('fork_r', 'metal', [8.67, P - 0.5, 7.45], [8.85, P + 0.35, 8.55]),
   box('te_arm', 'dark', [7.75, P - 0.75, 8.55], [8.25, P - 0.45, REAR_Z + 0.3]),
-  box('te_adapter', 'steel', [7.7, P - 0.45, REAR_Z - 0.3], [8.3, REAR_Y + 0.1, REAR_Z + 0.3]),
+  box('te_adapter', 'steel', [7.8, REAR_Y - 0.06, REAR_Z - 0.3], [8.2, P - 0.4, REAR_Z + 0.2]),
   box('te_pin', 'steel', [7.25, REAR_Y - 0.1, REAR_Z - 0.12], [8.75, REAR_Y + 0.12, REAR_Z + 0.12]),
 ];
 w('shapes/block/tripod-m192-cradle.json', { editor: { allAngles: false }, textureWidth: TW, textureHeight: TW, textures: Object.assign({}, TEX, { particle: TEX.metal }), elements: cradle });

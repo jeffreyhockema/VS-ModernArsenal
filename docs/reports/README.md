@@ -116,3 +116,4 @@ The research that chose the features, then one report per stream and the integra
 | [v051-art-orig.md](v051-art-orig.md) | 0.510 art batch B: ADS sight pictures and crude parts of the 14 original guns (M4A1, SCAR-H, M249, R870, scope ocular, UMP45, small sights). |
 | [v051-art-items.md](v051-art-items.md) | 0.510 art batch C (items): primers, case dies, cases, trays, optics, laser, extmag, foregrip: before/after strips and hand-offs. |
 | [v051-art-finish.md](v051-art-finish.md) | 0.510 art batch D (materials and finishes): bench refuses finishes on the pack, steel repainted by every finish, blued steel / walnut / rust / Temporal Rust / desert / arctic / Cerakote, scope overlays, slot icons; before/after sheets. |
+| [v051-art-world.md](v051-art-world.md) | 0.510 art batch E: first-person sleeve texture and wrist taper, M192 tripod, gun rack frame, dummy burlap, steel target rust, scorch decals. |
