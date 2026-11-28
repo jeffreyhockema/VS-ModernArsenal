@@ -629,13 +629,13 @@
 	"maxstacksize": 16,
 	"shapeByType": {
 		"gunpart-barrelshort-iron": {
-			"base": "modernarsenal:item/gunpart/barrelshort"
+			"base": "modernarsenal:item/gunpart/barrelshort-iron"
 		},
 		"gunpart-barrelshort-steel": {
 			"base": "modernarsenal:item/gunpart/barrelshort"
 		},
 		"gunpart-barrellong-iron": {
-			"base": "modernarsenal:item/gunpart/barrellong"
+			"base": "modernarsenal:item/gunpart/barrellong-iron"
 		},
 		"gunpart-barrellong-steel": {
 			"base": "modernarsenal:item/gunpart/barrellong"
@@ -644,19 +644,19 @@
 			"base": "modernarsenal:item/gunpart/barrelheavy"
 		},
 		"gunpart-receiversmall-iron": {
-			"base": "modernarsenal:item/gunpart/receiversmall"
+			"base": "modernarsenal:item/gunpart/receiversmall-iron"
 		},
 		"gunpart-receiversmall-steel": {
 			"base": "modernarsenal:item/gunpart/receiversmall"
 		},
 		"gunpart-receiverlarge-iron": {
-			"base": "modernarsenal:item/gunpart/receiverlarge"
+			"base": "modernarsenal:item/gunpart/receiverlarge-iron"
 		},
 		"gunpart-receiverlarge-steel": {
 			"base": "modernarsenal:item/gunpart/receiverlarge"
 		},
 		"gunpart-mechanism-iron": {
-			"base": "modernarsenal:item/gunpart/mechanism"
+			"base": "modernarsenal:item/gunpart/mechanism-iron"
 		},
 		"gunpart-mechanism-steel": {
 			"base": "modernarsenal:item/gunpart/mechanism"
@@ -1500,14 +1500,11 @@
 	},
 	"texturesByType": {
 		"gunpart-barrelshort-iron": {
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
-			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"iron": {
+				"base": "modernarsenal:item/gunpart/iron"
 			}
 		},
 		"gunpart-barrelshort-steel": {
@@ -1522,14 +1519,11 @@
 			}
 		},
 		"gunpart-barrellong-iron": {
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
-			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"iron": {
+				"base": "modernarsenal:item/gunpart/iron"
 			}
 		},
 		"gunpart-barrellong-steel": {
@@ -1555,17 +1549,14 @@
 			}
 		},
 		"gunpart-receiversmall-iron": {
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
-			},
 			"rail": {
 				"base": "modernarsenal:item/gun/mat/rail"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"iron": {
+				"base": "modernarsenal:item/gunpart/iron"
 			}
 		},
 		"gunpart-receiversmall-steel": {
@@ -1583,17 +1574,14 @@
 			}
 		},
 		"gunpart-receiverlarge-iron": {
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
-			},
 			"rail": {
 				"base": "modernarsenal:item/gun/mat/rail"
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
+			"iron": {
+				"base": "modernarsenal:item/gunpart/iron"
 			}
 		},
 		"gunpart-receiverlarge-steel": {
@@ -1611,20 +1599,17 @@
 			}
 		},
 		"gunpart-mechanism-iron": {
-			"gunmetal": {
-				"base": "modernarsenal:item/gun/mat/gunmetal"
-			},
 			"chrome": {
 				"base": "modernarsenal:item/gun/mat/chrome"
-			},
-			"steel-worn": {
-				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
 			"copper": {
 				"base": "modernarsenal:item/gun/mat/copper"
 			},
 			"brass": {
 				"base": "modernarsenal:item/gun/mat/brass"
+			},
+			"iron": {
+				"base": "modernarsenal:item/gunpart/iron"
 			}
 		},
 		"gunpart-mechanism-steel": {

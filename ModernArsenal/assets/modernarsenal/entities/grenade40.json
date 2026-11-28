@@ -33,17 +33,14 @@
 			}
 		],
 		"textures": {
-			"copper": {
-				"base": "modernarsenal:item/gun/mat/copper"
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
 			},
 			"warhead-olive": {
 				"base": "modernarsenal:item/gun/mat/warhead-olive"
 			},
 			"band": {
 				"base": "modernarsenal:item/misc/band"
-			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
 			}
 		}
 	},
