@@ -479,10 +479,10 @@ function leadSplash(S, seed) {
 }
 
 function scorch(S, seed) {
-  const k = S / 128, R = rng(seed * 37 + 11), N = noiser(seed + 100), Nr = noiser(seed + 200), nStreak = 14 + (R() * 8 | 0), st = rays(R, nStreak, 40 * k, 62 * k, 1.2 * k, 3.6 * k);
+  const k = S / 128, R = rng(seed * 37 + 11), N = noiser(seed + 100), Nr = noiser(seed + 200), nStreak = 8 + (R() * 3 | 0), st = rays(R, nStreak, 34 * k, 52 * k, 3.2 * k, 6.5 * k);
   return polar(S, (dx, dy, r, th) => {
     let c = null;
-    const reach = 54 * k * (0.7 + 0.6 * (N.fbm(Math.cos(th) * 1.4 + 1, Math.sin(th) * 1.4 + 5, 4) - 0.35)), edge = N.fbm(dx * 0.09, dy * 0.09, 4);
+    const reach = 54 * k * (0.7 + 0.6 * (N.fbm(Math.cos(th) * 1.4 + 1, Math.sin(th) * 1.4 + 5, 4) - 0.35)), edge = N.fbm(dx * 0.07, dy * 0.07, 3);
     const outer = (reach * 1.35 - r) / (reach * 0.5);
     if (outer > 0) c = [62, 56, 48, 0.2 * clamp(outer) * (0.5 + 0.8 * edge)];
     const core = (reach - r) / (reach * 0.55) + (edge - 0.5) * 0.9; // noise-masked so the rim is frayed
@@ -490,7 +490,7 @@ function scorch(S, seed) {
       const a = clamp(core) * 0.93, tone = N.fbm(dx * 0.2 + 30, dy * 0.2, 3), col = mixc([10, 9, 8], [46, 40, 34], tone * (1 - clamp(core)) * 1.4 + 0.2 * tone);
       c = over(c, [col[0], col[1], col[2], Math.min(0.95, a)]);
     }
-    for (const s of st) { const d = rayCov(dx, dy, s, reach * 0.55); if (d > -0.8) c = over(c, [14, 12, 10, smooth(-0.8, 0.8, d) * 0.5 * (0.5 + Nr.n2(dx * 0.1, dy * 0.1))]); }
+    for (const s of st) { const d = rayCov(dx, dy, s, reach * 0.55); if (d > -0.8) c = over(c, [14, 12, 10, smooth(-2.2, 1.4, d) * 0.36 * (0.5 + Nr.n2(dx * 0.1, dy * 0.1))]); }
     return c;
   });
 }

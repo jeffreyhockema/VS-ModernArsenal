@@ -89,23 +89,32 @@ function gloveCuff() {
   const r = rng(9); for (let i = 0; i < 900; i++) t.add(r() * N | 0, r() * N | 0, (r() - 0.5) * 30);
   return t;
 }
-/** Sleeve: light neutral ripstop fabric (tinted per outfit): fine grid, soft fold shading, seams. */
+/** Sleeve: light neutral cloth (tinted per outfit): clear ripstop weave, strong long fold creases along the arm, stitched seams.
+ * Contrast is deliberately high (sd ~22): the vertex tint multiplies it and exposure 0.88 flattens it again in game. */
 function sleeve() {
-  const t = new Tex(53).fill([206, 206, 204]);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (x % 8 === 0 || y % 8 === 0) t.add(x, y, -9); if (((x * 3 + y) & 1) === 0) t.add(x, y, -3); }
-  t.blotch(9, 22).grain(4);
-  // folds: soft diagonal dark bands with a lit ridge
+  const t = new Tex(53).fill([198, 198, 196]);
+  // plain weave: 4 px threads alternate over/under, ripstop reinforcement lines every 16 px
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const f = Math.sin((x * 0.35 + y) / 11.0) + 0.6 * Math.sin((x * 0.9 - y * 0.4) / 7.0);
-    t.add(x, y, f * 7);
+    const o = (((x >> 2) + (y >> 2)) & 1) ? 12 : -12; t.add(x, y, o);
+    if (x % 16 === 0 || y % 16 === 0) t.add(x, y, -26); else if (x % 16 === 1 || y % 16 === 1) t.add(x, y, 8);
   }
-  for (const sx of [40, 104]) for (let y = 0; y < N; y++) { t.mul(sx, y, 0.72); t.mul(sx + 1, y, 0.88); if ((y % 5) < 3) t.add(sx + 3, y, -12); }
+  t.blotch(14, 24).grain(6);
+  // folds: wide soft creases (diagonal, long) with a lit ridge and a dark valley
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const f = Math.sin((x * 0.5 + y * 0.9) / 9.0) + 0.7 * Math.sin((x * 1.1 - y * 0.5) / 6.0);
+    t.add(x, y, f * 17);
+  }
+  // sharp crease lines
+  const r = rng(77);
+  for (let k = 0; k < 6; k++) { let x = r() * N, y = r() * N; const dx = 0.5 + r() * 0.8, dy = (r() - 0.5) * 0.5; for (let s = 0; s < 70; s++) { t.mul(x | 0, y | 0, 0.66); t.mul((x | 0) + 1, y | 0, 0.86); t.add((x | 0) - 2, (y | 0) - 1, 14); x += dx; y += dy; } }
+  // seams: dark groove, light topstitch row either side
+  for (const sx of [40, 104]) for (let y = 0; y < N; y++) { t.mul(sx, y, 0.5); t.mul(sx + 1, y, 0.78); if ((y % 5) < 3) { t.add(sx + 3, y, -34); t.add(sx - 3, y, 24); } }
   return t;
 }
 /** Sleeve cuff: ribbed knit / elastic band (tinted, a bit darker than the sleeve). */
 function sleeveCuff() {
-  const t = new Tex(59).fill([168, 168, 166]).grain(4);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const p = x % 4; if (p === 0) t.add(x, y, 16); else if (p === 2) t.add(x, y, -16); }
+  const t = new Tex(59).fill([160, 160, 158]).grain(5);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const p = x % 4; if (p === 0) t.add(x, y, 26); else if (p === 2) t.add(x, y, -26); }
   for (let y = 0; y < N; y += 16) for (let x = 0; x < N; x++) t.mul(x, y, 0.7);
   return t;
 }

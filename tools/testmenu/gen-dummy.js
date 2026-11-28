@@ -42,15 +42,20 @@ function genWood() {
   }));
 }
 function genBurlap() {
-  // 16 px weave tile: 2 px warp / weft bands, 3 tones (base +-14), a 1 px slub every ~6 px, darker seams on the tile edge
-  const base = [190, 160, 115];
+  // 16 px weave tile: 1 px threads, each warp column and weft row has its own tone (so no regular checker), plain over/under
+  // weave with the over thread lit and the under thread shaded, a few thick slubs, a fray of dark gaps, darker seams on the tile edge
+  const base = [186, 154, 106];
+  const warp = [], weft = [];
+  for (let i = 0; i < 16; i++) { warp.push((rnd() - 0.5) * 26); weft.push((rnd() - 0.5) * 26); }
+  const gap = new Set(); for (let i = 0; i < 9; i++) gap.add(((rnd() * 16) | 0) + ',' + ((rnd() * 16) | 0));
   return png(16, 16, canvas(16, 16, (x, y) => {
-    const bx = x >> 1, by = y >> 1, over = (bx + by) % 2 === 0;
-    let d = over ? 14 : (bx % 2 ? 0 : -14);
-    d += over ? ((x & 1) === 0 ? 3 : -2) : ((y & 1) === 0 ? 3 : -2);   // thread roundness inside the band
-    if (rnd() < 1 / 6) d += rnd() < 0.5 ? -11 : 9;                      // slub
-    if (x === 0 || y === 0) d -= 16;                                   // seam
-    return shade(base, d + (rnd() - 0.5) * 4);
+    const over = ((x + y) & 1) === 0;
+    let d = over ? warp[x] + 9 : weft[y] - 7;
+    d += (rnd() - 0.5) * 8;
+    if (x % 5 === 2 && over) d += 8;                                    // thick slub thread
+    if (gap.has(x + ',' + y)) d -= 38;                                  // open gap between threads
+    if (x === 0 || y === 0) d -= 14;                                    // seam
+    return shade([base[0], base[1] - 2, base[2] - 4], d);
   }));
 }
 function genTarget() {

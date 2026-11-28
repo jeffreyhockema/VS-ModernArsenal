@@ -89,17 +89,17 @@ box('upperB', 'shortcuff', [3.2, -1.7, -1.75], [4.0, 1.7, 1.75], 'sleeve-cuff', 
 box('fore', 'elbow', [-0.9, -1.38, -1.45], [3.1, 1.38, 1.45], 'sleeve', 'sleeve', 'sleeve');
 box('fore', 'mid', [3.1, -1.2, -1.3], [6.1, 1.2, 1.3], 'sleeve', 'sleeve', 'sleeve');
 box('fore', 'fold', [4.5, -1.27, -1.37], [5.3, 1.27, 1.37], 'sleeve', 'sleeve', 'sleeve');
-box('fore', 'cuff', [5.9, -1.3, -1.4], [6.75, 1.3, 1.4], 'sleeve-cuff', 'cuff', 'sleeve');
-box('fore', 'wrist', [6.6, -0.66, -0.92], [7.6, 0.66, 0.92], 'skin', 'skin', 'sleeve');
+box('fore', 'cuff', [5.9, -1.24, -1.34], [6.75, 1.24, 1.34], 'sleeve-cuff', 'cuff', 'sleeve');
+box('fore', 'wrist', [6.6, -0.64, -0.96], [7.6, 0.64, 0.96], 'skin', 'skin', 'sleeve');
 box('foreB', 'elbow', [-0.9, -1.15, -1.25], [3.1, 1.15, 1.25], 'skin', 'skin', 'bare');
 box('foreB', 'mid', [3.1, -0.9, -1.08], [6.4, 0.9, 1.08], 'skin', 'skin', 'bare');
-box('foreB', 'wrist', [6.3, -0.68, -0.94], [7.6, 0.68, 0.94], 'skin', 'skin', 'bare');
-box('fore', 'gauntlet', [7.25, -0.78, -1.06], [8.75, 0.78, 1.06], 'glove-cuff');
-box('fore', 'strap', [7.45, 0.78, -0.88], [8.35, 0.9, 0.7], 'knuckle');
+box('foreB', 'wrist', [6.3, -0.66, -0.97], [7.6, 0.66, 0.97], 'skin', 'skin', 'bare');
+box('fore', 'gauntlet', [7.25, -0.66, -1.04], [8.75, 0.66, 1.04], 'glove-cuff');
+box('fore', 'strap', [7.45, 0.66, -0.88], [8.35, 0.78, 0.7], 'knuckle');
 box('fore', 'tab', [8.05, -0.36, 1.06], [8.55, 0.36, 1.16], 'knuckle');
 
 // ------------------------------------------------------------------ hand (x 0 = wrist, ~3.3 = knuckles)
-box('hand', 'wrist', [-0.6, -0.55, -1.03], [0.5, 0.53, 0.99], 'glove-cuff');
+box('hand', 'wrist', [-0.6, -0.58, -1.04], [0.5, 0.56, 1.0], 'glove-cuff');
 box('hand', 'palm', [-0.15, -0.44, -1.25], [3.35, 0.42, 1.2], 'glove');
 box('hand', 'backpad', [0.5, 0.42, -1.0], [2.4, 0.53, 0.95], 'glove-pad');
 box('hand', 'knuckles', [2.55, 0.42, -1.2], [3.3, 0.64, 1.14], 'knuckle');
