@@ -70,7 +70,7 @@ const CLASSES = [
   ['^weapon/sw27-fire', 'magnum revolver', -22.5],          // was -26.5
   ['^weapon/thompson-fire', 'smg', -23],
   ['^weapon/marlin336-fire', 'rifle', -22.5],
-  ['^weapon/bar-fire', 'automatic rifle', -21.5],           // was -24
+  ['^weapon/(bar|lewis)-fire', 'automatic rifle', -21.5],           // was -24
   ['^weapon/garand-fire', 'battle rifle .30-06', -21.5],    // was -23.5
   ['^weapon/model70-fire', 'hunting rifle .30-06', -21.5],  // was -23
   ['^weapon/win21-fire', 'double shotgun', -21],            // was -22.5
@@ -93,7 +93,7 @@ const CLASSES = [
   ['^explosive/flashbang', 'flashbang', -20],       // the limiter ceiling also fixes the -0.7 dBTP of the master (v051-loud: was -20.5; flashbang1 tops out at -19.1)
   ['^explosive/tinnitus', 'tinnitus', -22],         // was -12.9: louder than the explosion; the volume is already scaled by intensity
   ['^weapon/enbloc-ping', 'enbloc ping', -27],      // the Garand's signature cue sits ~3 LU above the handling class
-  ['^weapon/(lever|round-insert|break|revolver-(open|close|cock|eject)|enbloc|thompson-mag)', 'handling', -30],
+  ['^weapon/(lever|round-insert|break|revolver-(open|close|cock|eject)|enbloc|thompson-mag|lewis-pan)', 'handling', -30],
   ['^weapon/hull-eject', 'casing', -34],
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],

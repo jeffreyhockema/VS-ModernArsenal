@@ -526,6 +526,31 @@
    "sprintAnimation": "ma-sprint-bar",
    "reloadAnimation": "ma-reload-bar"
   },
+  "lewis": {
+   "group": "lewis",
+   "tpHandTransform": {
+    "translation": {
+     "x": -1.326,
+     "y": -0.382,
+     "z": -0.909
+    },
+    "rotation": {
+     "x": -140.6,
+     "y": -165.28,
+     "z": 44.49
+    },
+    "origin": {
+     "x": 0.73,
+     "y": 0.21,
+     "z": 0.5
+    },
+    "scale": 0.55
+   },
+   "holdAnimation": "ma-hold-lewis",
+   "aimAnimation": "ma-aim-lewis",
+   "sprintAnimation": "ma-sprint-lewis",
+   "reloadAnimation": "ma-reload-lewis"
+  },
   "thompson": {
    "group": "tommy",
    "tpHandTransform": {

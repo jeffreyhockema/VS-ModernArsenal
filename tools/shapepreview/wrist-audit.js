@@ -22,7 +22,7 @@ const col = (m, i) => norm([m[i * 4], m[i * 4 + 1], m[i * 4 + 2]]);
 const smooth = x => x * x * (3 - 2 * x);
 const DEG = r => r / D2R;
 
-const LONG = ['mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'm79', 'marlin39a', 'marlin336', 'win21', 'model70', 'garand', 'bar', 'thompson'];
+const LONG = ['mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'm79', 'marlin39a', 'marlin336', 'win21', 'model70', 'garand', 'bar', 'thompson', 'lewis'];
 
 function ctxFor(S, st) {
   const ev = VE.evaluate(S, st);

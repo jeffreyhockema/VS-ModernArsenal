@@ -152,6 +152,14 @@ Object.assign(SPECS, {
       releaseR: { hand: 'R', elems: ['mag_release'], frame: 'box', at: [0.5, 0.5, 1], y: [0, -0.3, 1], x: [0.6, 0.8, 0], palm: 2.0, r: 0.9, pose: 'grip' },
       chargeL: { hand: 'L', elems: ['charging_handle_knob'], frame: 'box', at: [0.5, 0.3, 0], y: [0, -0.5, -0.87], x: [0.25, 0.85, -0.45], palm: 2.4, r: 0.5, pose: 'hook', part: 'action' },
     } },
+  // 0.520 Lewis: firing hand on the pistol grip, support hand cradling the rear of the radiator casing ('forend' = a name-only box there).
+  // panL = the left palm flat on top of the pan, fingers across to the right, thumb at the centre catch (rides the pan: part mag);
+  // chargeL = the left hand on the cocking handle (left side), as on the BAR.
+  lewis: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['forend'], 0.36), charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger',
+    extra: {
+      panL: { hand: 'L', elems: ['pan_hub'], frame: 'box', at: [0.4, 1, 0.5], x: [0.3, -0.15, 0.94], y: [0, 1, 0], palm: 1.9, r: 0.3, pose: 'cup', part: 'mag' },
+      chargeL: { hand: 'L', elems: ['charging_handle_knob'], frame: 'box', at: [0.5, 0.3, 0], y: [0, -0.5, -0.87], x: [0.25, 0.85, -0.45], palm: 2.4, r: 0.5, pose: 'hook', part: 'action' },
+    } },
 });
 void C;
 
@@ -231,7 +239,7 @@ const W21_L = { x: [0.863, -0.087, 0.498], y: [0.1, -0.936, -0.337], rAxis: [1, 
 const BARRETT_L = { x: [0.671, 0.574, 0.47], y: [0.574, 0, -0.819], rAxis: [1, 0, 0] };
 const VGRIP_L = { x: [0.709, 0.5, 0.497], y: [0.636, -0.15, -0.757] };
 const HANDS2 = { mp5: CARBINE_L, ump45: CARBINE_L, m4a1: CARBINE_L, ak47: CARBINE_L, scarh: CARBINE_L, r870: PUMP_L, spas12: PUMP_L,
-  m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L };
+  m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, lewis: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L };
 for (const [id, o] of Object.entries(HANDS2)) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...o } };
 SPECS.m4a1.gripLgl = CARBINE_L;   // the M203 hand (derive(): guardL on the launcher tube + handguard)
 
@@ -273,7 +281,7 @@ const SPRINT_L = {
   hunt: { x: [0.766, 0, 0.643], y: [0.455, -0.707, -0.542], rAxis: R },           // Marlin 39A, 336
 };
 const SPRINT_OF = { mp5: 'carbine', ump45: 'carbine', m4a1: 'carbine', ak47: 'carbine', scarh: 'carbine', r870: 'pump', spas12: 'pump',
-  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21',
+  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', lewis: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21',
   thompson: 'thompson', marlin39a: 'hunt', marlin336: 'hunt' };
 for (const [id, k] of Object.entries(SPRINT_OF)) SPECS[id].gripL = { ...SPECS[id].gripL, sprint: SPRINT_L[k] };
 SPECS.m4a1.gripLgl = { ...SPECS.m4a1.gripLgl, sprint: SPRINT_L.carbine };

@@ -44,7 +44,7 @@ const f1 = (x) => (Math.round(x * 10) / 10).toString();
 const hit = (n) => `${n} ${n === 1 ? 'hit' : 'hits'}`;
 
 // ---------------------------------------------------------------- text
-const gunName = { marlin39a: 'Marlin 39A', marlin336: 'Marlin 336', model70: 'Winchester Model 70', win21: 'Winchester Model 21', sw27: 'S&W .357 Magnum', garand: 'M1 Garand', bar: 'Browning Automatic Rifle', thompson: 'Thompson M1928A1' };
+const gunName = { marlin39a: 'Marlin 39A', marlin336: 'Marlin 336', model70: 'Winchester Model 70', win21: 'Winchester Model 21', sw27: 'S&W .357 Magnum', garand: 'M1 Garand', bar: 'Browning Automatic Rifle', lewis: 'Lewis gun', thompson: 'Thompson M1928A1' };
 const G = (id) => item('gun-' + id, gunName[id]);
 const A = (code, text) => item('ammo-' + code, text);
 
@@ -65,7 +65,7 @@ const TEXT =
   P(A('12ga-bird', '12 gauge birdshot'), ': a 2 3/4 inch shell with about 390 pellets of #7.5 shot (2.4 mm). The game simulates 24 representative pellets that fly like the real ones and carry their share of the energy, but a wound factor stops pellets from reaching the vitals of big animals.') +
   H('Setting up') +
   P('The ', G('model70'), ' and the Marlins take a scope or red dot; the ', G('marlin39a'), ' and the Model 70 also take a suppressor. Hunting rifles and the Garand hang on the sling at your back (', page('modernarsenal-holster', 'Slings and holsters'), '), the revolver in a holster. Spent .30-30, .30-06, .357 and .38 cases can be reloaded: see ', page('modernarsenal-handloading', 'Handloading'), '.') +
-  P('The pack also has the ', G('thompson'), ' (.45 ACP, 1928) and the ', G('bar'), ' (.30-06, 1918). They are war guns, not hunting guns: expect to spend a lot of lead for one deer.');
+  P('The pack also has the ', G('thompson'), ' (.45 ACP, 1928), the ', G('bar'), ' (.30-06, 1918) and the ', G('lewis'), ' (.30-06, 1917, a 47 round pan on top). They are war guns, not hunting guns: expect to spend a lot of lead for one deer.');
 
 fs.mkdirSync(path.join(MOD, 'config', 'handbook'), { recursive: true });
 fs.writeFileSync(path.join(MOD, 'config', 'handbook', '28-modernarsenal-hunting.json'),

@@ -171,6 +171,12 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/enbloc-ping` | M1 Garand en-bloc clip ping (the signature cue after the last round) | 1.10 | P43 An M1 Garand clip being ejected w/ ping (serøutōnin--deprivəd, CC0 1.0) |
 | `modernarsenal:sounds/weapon/thompson-magout` | Thompson M1928 magazine | 0.46 | P44 M1928 Mag Out (2) (smill.and.welson, CC BY 4.0) |
 | `modernarsenal:sounds/weapon/thompson-magin` | Thompson M1928 magazine | 0.53 | P45 M1928 Mag In (3) (smill.and.welson, CC BY 4.0) |
+| `modernarsenal:sounds/weapon/lewis-fire1` | Gunshot | 0.68 | P1 Mosin Nagant/M_21P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1917/B_16P.wav (Ben Jaszczak et al., CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/lewis-fire2` | Gunshot | 0.68 | P1 Mosin Nagant/M_26P.wav (Ben Jaszczak et al., CC0 1.0) + P1 Tikka/W_24P.wav (Ben Jaszczak et al., CC0 1.0) + P13 metal_hit_02.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/lewis-fire3` | Gunshot | 0.68 | P1 Mosin Nagant/M_21P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1917/B_24P.wav (Ben Jaszczak et al., CC0 1.0) + P13 metal_hit_03.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/lewis-panoff` | Lewis gun pan magazine lifted off its post | 0.55 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P11 Assault Rifle Reload (Kodack, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/lewis-panon` | Lewis gun pan magazine dropped on and latched | 0.57 | P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/reload-lewis` | Combined Lewis gun reload (what other players hear) | 3.01 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P11 Assault Rifle Reload (Kodack, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) + P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P12 Gun Cocking Sound.wav (ricexzeeb, CC0 1.0) |
 | `modernarsenal:sounds/explosive/tinnitus` | Ringing after flashbang/blast (quiet, class -22 LUFS-M) | 3.20 | synthesized (tools/soundgen/gen.js) |
 | `modernarsenal:sounds/explosive/grenade-throw1..2` | Grenade throw whoosh (synthesized, 2 variants) | 0.48 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |
 

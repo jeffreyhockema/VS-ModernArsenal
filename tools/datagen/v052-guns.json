@@ -1,0 +1,48 @@
+{
+  "_about": "0.520: guns added after the v0.6 \"1915+\" pack, in the same row format as v06g-guns-proposal.json (the GUNS fields of tools/datagen/gen.js plus barrelMm, noiseRadius, attachmentSlots, heldMoveSpeedMult, a handbook description and the real specs with sources). tools/datagen/gen-v06g.js appends these rows to the pack rows, so every pack hook (gen.js, gen-rusted.js, the guide) sees them.",
+  "guns": [
+    {
+      "id": "lewis",
+      "name": "Lewis Gun",
+      "year": 1917,
+      "cat": "lmg",
+      "caliber": "3006",
+      "dmg": 10,
+      "pellets": 1,
+      "rpm": 550,
+      "modes": ["auto"],
+      "action": "auto",
+      "cycle": 0,
+      "mag": 47,
+      "reload": 4.2,
+      "rtype": "mag",
+      "hip": 6.0,
+      "ads": 0.75,
+      "recP": 2.0,
+      "recY": 0.8,
+      "fall": 55,
+      "range": 130,
+      "zoom": 1.4,
+      "dur": 3000,
+      "hs": 1.4,
+      "reliab": 0.9,
+      "tier": "steel",
+      "barrelMm": 667,
+      "noiseRadius": 64,
+      "attachmentSlots": [],
+      "heldMoveSpeedMult": 0.8,
+      "real": {
+        "barrel": "26.25 in (667 mm) inside the aluminium radiator and its steel casing",
+        "capacity": "47 round pan magazine on top of the receiver (a 97 round pan was made for aircraft guns)",
+        "weight": "28 lb (13 kg) with the radiator casing",
+        "action": "gas-operated, rotating bolt, fires from an open bolt, automatic only; clock-type return spring in the round casing under the receiver",
+        "year": "designed by Isaac Newton Lewis in 1911, British Mk I (.303) adopted in 1915, U.S. Model 1917 in .30-06 built by Savage Arms; 500 to 600 rpm; overall length 50.5 in (1283 mm)"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lewis_gun"
+      ],
+      "balance": "10.0 per shot and 550 rpm like the BAR (the same .30-06 ball, 92 damage per second at the muzzle), but 47 rounds per pan against 20. Paid for with weight: held speed 0.80 (13 kg; the BAR 0.88, the M249 0.85), hip 6.0 / ADS 0.75, a 4.2 s pan change (BAR 3.0, M249 6.0) and reliability 0.9 (the Lewis was known for its many kinds of stoppage). Recoil 2.0 / 0.8, softer than the BAR's 2.6 because the gun weighs almost twice as much. A 26 in barrel: range 130. No attachments. Steel tier.",
+      "description": "Lewis automatic machine gun (U.S. Model 1917, built by Savage Arms): the light machine gun of the First World War, known by the wide radiator casing around its barrel and the flat pan magazine on top. Gas-operated, automatic only, about 550 rounds a minute, 47 rounds of .30-06 in a pan that turns as it fires. It hits like the BAR and fires more than twice as long, but at 28 pounds it slows you down and the pan takes time to change. Steel tier."
+    }
+  ]
+}

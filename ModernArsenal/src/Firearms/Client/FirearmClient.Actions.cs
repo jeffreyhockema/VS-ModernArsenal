@@ -266,6 +266,7 @@ namespace ModernArsenal.Firearms.Client
             if (GunActions.IsRevolver(props)) VmAnim.Play("shot", (float)Math.Min(0.35, Math.Max(0.12, stats.SecondsPerRound)), ArsenalIds.ModId + ":sounds/weapon/revolver-cock", 0.09f);   // v051 sound: the hammer is thumbed back after the shot (revolver-cock was unused)
             else if (GunActions.IsEnbloc(props) && GunActions.EnblocPings(PredictedAmmo(now)))
                 VmAnim.Play("enblocPing", GunActions.EnblocPingSeconds, ArsenalIds.ModId + ":sounds/weapon/enbloc-ping", 0.02f);
+            else VmAnim.Play("shot", (float)Math.Max(0.05, stats.SecondsPerRound));   // 0.520: any other gun with a "shot" clip role (the Lewis pan turns one step per round); no clip = no-op
         }
 
         /// <summary>FireOne hook: when the case leaves a cycling gun (bolt: bolt back; lever: lever down; pump: the legacy delay).</summary>

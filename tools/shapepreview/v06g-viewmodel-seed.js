@@ -23,6 +23,8 @@ const SEED = {
   garand: { parts: { action: ['bolt', 'bolt_roller', 'op_rod*'], clip: ['clip_l', 'clip_r', 'clip_base'], clipRounds: ['clip_round*'] }, parents: { clipRounds: 'clip' }, sight: [13.0, 6.55, 8] },
   // v06p-hands-b: no bar `clips` here any more: v06g-mech-clips.js owns that key for the BAR (its own FM 23-15 reload clips)
   bar: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.5, 6.95, 8] },
+  // 0.520 Lewis: parts, pivots, clips and sounds belong to v06g-mech-clips.js
+  lewis: { sight: [13.0, 7.94, 8] },
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
 // sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore
@@ -42,6 +44,8 @@ const POSES = {
   thompson: { sight: [13.0, 6.95, 8] },   // v06p models-c: the real sight line (front and rear +0.95 over the bore)
   garand: { sight: [13.0, 6.55, 8], adsDist: 0.22 },   // v06p-hands-b: with the larger aperture (gen-v06g.js) the ring and post read like the M4A1's
   bar: { sight: [13.5, 6.95, 8] },
+  // 0.520 Lewis: the rear aperture stands at x 9.8, far back on the receiver; the sight point at x 13 puts the eye 4.5 u behind it (cheek on the butt)
+  lewis: { sight: [13.0, 7.94, 8] },
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };

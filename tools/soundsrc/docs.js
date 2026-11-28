@@ -11,7 +11,7 @@ const PURPOSE = [
   [/lever-open/, 'Lever down (open)'], [/lever-close/, 'Lever up (close)'], [/lever-cycle/, 'Lever cycle (open+close)'], [/round-insert/, 'Round pushed into a tube / gate / cylinder'],
   [/break-open/, 'Break-open action opened'], [/break-close/, 'Break-open action closed'], [/hull-eject/, 'Shotgun hull ejected (played for shotguns instead of the brass casing)'],
   [/revolver-open/, 'Revolver cylinder swung out'], [/revolver-close/, 'Revolver cylinder closed'], [/revolver-eject/, 'Revolver ejector rod / cases out'], [/revolver-cock/, 'Revolver hammer thumbed back (after each shot)'],
-  [/reload-bar/, 'Combined BAR reload (what other players hear)'], [/reload-barrett/, 'Combined Barrett reload (what other players hear)'], [/thompson-mag/, 'Thompson M1928 magazine'],
+  [/lewis-panoff/, 'Lewis gun pan magazine lifted off its post'], [/lewis-panon/, 'Lewis gun pan magazine dropped on and latched'], [/reload-lewis/, 'Combined Lewis gun reload (what other players hear)'], [/reload-bar/, 'Combined BAR reload (what other players hear)'], [/reload-barrett/, 'Combined Barrett reload (what other players hear)'], [/thompson-mag/, 'Thompson M1928 magazine'],
   [/reload-/, 'Combined reload (sequence of the component sounds)'], [/magout/, 'Magazine removed (reload keyframe)'],
   [/magin/, 'Magazine inserted (reload keyframe)'], [/slide-release/, 'Slide release'], [/charge-/, 'Charging handle'],
   [/bolt-open/, 'Bolt open'], [/bolt-close/, 'Bolt close'], [/bolt-cycle/, 'Bolt cycle (open+close)'],

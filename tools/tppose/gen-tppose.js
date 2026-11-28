@@ -61,6 +61,8 @@ const GUNS = {
   garand: { group: 'hunt', scale: RIF, left: [20.0, 6.0], mag: [13.75, 5.89] },
   model70: { group: 'm70', scale: SNP, left: [21.0, 5.25], mag: [13.9, 5.5] },
   bar: { group: 'bar', scale: LMG, left: [23.0, 6.5], mag: [14.6, 5.0] },
+  // 0.520 Lewis: own group (pistol grip under a long receiver, the support hand under the rear of the radiator casing, the reload hand on the pan on top)
+  lewis: { group: 'lewis', scale: LMG, left: [23.0, 5.4], mag: [17.0, 7.8] },
   // v06g-poses: the Thompson (860 mm, AK-sized) at the rifle scale instead of the SMG one, hand higher on the vertical grip and 0.3 u back
   // (the left arm ran out of reach at aim: 5.0 cm short)
   thompson: { group: 'tommy', scale: RIF, left: [19.8, 6.5], mag: [13.35, 4.5] },
@@ -108,7 +110,7 @@ const GROUPS = {
   },
 };
 GROUPS.hunt = LONG; GROUPS.tommy = LONG; GROUPS.revolver = GROUPS.pistol;   // v06g-gunpack
-GROUPS.m70 = LONG; GROUPS.bar = LONG;   // v06g-poses
+GROUPS.m70 = LONG; GROUPS.bar = LONG; GROUPS.lewis = LONG;   // v06g-poses
 const STATES = ['aim', 'hold', 'sprint', 'reload'];
 const animCode = (state, group) => `ma-${state}-${group}`;
 
@@ -177,7 +179,7 @@ function solveGroup(group, guns) {
 // model draws the gun, but the vanilla held-item path still uses tpHandTransform in first person (rusted guns, the legacy
 // fallback). So the FP right arm is solved to put the gun exactly where the old lantern-based derivation put it in first
 // person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
-const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol', m70: 'rifle', bar: 'lmg' };   // v06g-poses: m70 bar   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
+const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol', m70: 'rifle', bar: 'lmg', lewis: 'lmg' };   // v06g-poses: m70 bar   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
 const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
 function solveFp(group, Rrel) {
   const C = require('../shapepreview/derive-transforms.js').CAT[FP_CAT[group]];

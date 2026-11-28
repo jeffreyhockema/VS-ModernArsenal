@@ -256,4 +256,26 @@ def('weapon/enbloc-ping', [{ s: 'fs:725398', t: 0, d: 1.1 }], { ...MECH, max: 1.
 def('weapon/thompson-magout', [{ s: 'fs:880305', t: 0.07, d: 0.5 }], { ...MECH, max: 0.5, fade: 0.08 });
 def('weapon/thompson-magin', [{ s: 'fs:880302', t: 0.40, d: 0.6 }], { ...MECH, max: 0.6, fade: 0.08 });
 
+// ---------------- v052 Lewis gun (US Savage M1917 Lewis, .30-06, 47-round pan, ~550 rpm open bolt) ----------------
+// Fire: Mosin Nagant (7.62x54R, near-.30-06 ballistics) takes the BAR/Barrett/Model 70/Garand do not use, pitched down for the heavy gun, plus a
+// second layer from an unused Springfield 1917 / Tikka take; low-mid shelf + a 450 Hz bump for the hollow radiator-shroud body, a faint
+// metallic clack from the bolt. Short tail (max 0.68 s) for 550 rpm.
+{
+  const lew = (i, m, mo, mr, b, bo, br) => [
+    gun('Mosin Nagant', m, mo, { hp: 55, r: mr, d: 1.0 }),
+    gun(b[0], b[1], bo, { hp: 55, g: 0.5, r: br, d: 1.0 }),
+    { s: metal('metal_hit_0' + i), t: 0, d: 0.2, g: 0.18, at: 0.035, r: 1.1 - 0.1 * i, hp: 600, lp: 4500 }];
+  const L = { ...SHOT, max: 0.68, fade: 0.24, eq: 'bass=g=3:f=170,equalizer=f=450:t=q:w=1.1:g=2.5' };
+  def('weapon/lewis-fire1', lew(1, 'M_21P', 9.154, 0.93, ['1917', 'B_16P'], 5.971, 0.9), L);
+  def('weapon/lewis-fire2', lew(2, 'M_26P', 6.101, 0.91, ['Tikka', 'W_24P'], 0.753, 0.88), L);
+  def('weapon/lewis-fire3', lew(3, 'M_21P', 14.133, 0.95, ['1917', 'B_24P'], 1.307, 0.92), L);
+}
+const lewisPan = {
+  off: [{ s: metal('lock_open_01'), t: 0, d: 0.2, hp: 200 }, { s: 'fs:256912', t: 0.93, d: 0.32, r: 0.7, g: 0.8, at: 0.14 }, { s: metal('metal_falling_02'), t: 0, d: 0.4, g: 0.35, r: 0.9, at: 0.2, lp: 5000, hp: 200 }],
+  on: [{ s: metal('metal_slam_01'), t: 0, d: 0.35, r: 0.75, lp: 3200, hp: 150 }, { s: metal('metal_hit_05'), t: 0, d: 0.25, g: 0.5, at: 0.1, r: 0.8, lp: 3000 }, { s: metal('metal_close_01'), t: 0, d: 0.3, g: 0.6, at: 0.34, r: 1.1, hp: 250 }],
+};
+def('weapon/lewis-panoff', lewisPan.off, { ...MECH, max: 0.55, fade: 0.1 });
+def('weapon/lewis-panon', lewisPan.on, { ...MECH, max: 0.65, fade: 0.1 });
+def('weapon/reload-lewis', seq(lewisPan.off, lewisPan.on.map(l => ({ ...l, at: (l.at || 0) + 1.3 })), at('charge-rifle', 2.4, { r: 0.9 })), RL);
+
 module.exports = { R };

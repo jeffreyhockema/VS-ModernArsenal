@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path');
 const GUNS = { m1911: 'pistol', m9: 'pistol', deagle: 'pistol', mp5: 'smg', ump45: 'smg', m4a1: 'rifle', ak47: 'rifle', scarh: 'rifle',
   r870: 'shotgun', spas12: 'shotgun', m40a3: 'sniper', barrett: 'sniper', m249: 'lmg', rpg7: 'launcher',
-  marlin39a: 'rifle', marlin336: 'rifle', model70: 'rifle', garand: 'rifle', bar: 'lmg', thompson: 'smg', win21: 'shotgun', sw27: 'pistol' };   // v06g-gunpack
+  marlin39a: 'rifle', marlin336: 'rifle', model70: 'rifle', garand: 'rifle', bar: 'lmg', lewis: 'lmg', thompson: 'smg', win21: 'shotgun', sw27: 'pistol' };   // v06g-gunpack
 const RELOAD_S = { pistol: 1.6, smg: 2.2, rifle: 2.4, shotgun: 0.55, sniper: 3.2, lmg: 5.5, launcher: 3.2 };
 const STRIP = [0.08, 0.16, 0.24, 0.32, 0.4, 0.48, 0.56, 0.62, 0.7, 0.78, 0.82, 0.86, 0.92];
 const OUTFITS = {
