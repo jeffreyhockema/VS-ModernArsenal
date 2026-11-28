@@ -45,16 +45,16 @@
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.997,
-				"y": 0.72,
-				"z": 0.972
+				"x": 0.979,
+				"y": 0.694,
+				"z": 0.959
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 2
+			"scale": 1.965
 		},
 		"shelvable": true,
 		"displaycaseable": true,
@@ -97,16 +97,16 @@
 		},
 		"origin": {
 			"x": 0.002,
-			"y": -0.05,
-			"z": 0.014
+			"y": -0.049,
+			"z": 0.012
 		},
-		"scale": 9.761
+		"scale": 8.495
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.083,
+			"x": -0.093,
 			"y": 0.007,
-			"z": 0.04
+			"z": 0.046
 		},
 		"rotation": {
 			"x": 146.76,
@@ -115,10 +115,10 @@
 		},
 		"origin": {
 			"x": 0.002,
-			"y": -0.05,
-			"z": 0.014
+			"y": -0.049,
+			"z": 0.012
 		},
-		"scale": 1.581
+		"scale": 1.415
 	},
 	"groundTransform": {
 		"translation": {
@@ -133,8 +133,8 @@
 		},
 		"origin": {
 			"x": 0.002,
-			"y": -0.1,
-			"z": 0.014
+			"y": -0.097,
+			"z": 0.012
 		},
 		"scale": 3.2
 	},
@@ -144,6 +144,9 @@
 		},
 		"knurl": {
 			"base": "modernarsenal:item/attachment/knurl"
+		},
+		"parkerized": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
 		},
 		"gunmetal": {
 			"base": "modernarsenal:item/gun/mat/gunmetal"

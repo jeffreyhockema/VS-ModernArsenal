@@ -64,7 +64,7 @@
 			"shelf": {
 				"size": {
 					"width": 3,
-					"height": 3,
+					"height": 2,
 					"length": 3
 				}
 			}
@@ -99,7 +99,7 @@
 		},
 		"origin": {
 			"x": -0.008,
-			"y": 0.061,
+			"y": 0.046,
 			"z": 0.014
 		},
 		"scale": 7.996
@@ -107,7 +107,7 @@
 	"tpHandTransform": {
 		"translation": {
 			"x": -0.073,
-			"y": -0.059,
+			"y": -0.051,
 			"z": 0.037
 		},
 		"rotation": {
@@ -117,7 +117,7 @@
 		},
 		"origin": {
 			"x": -0.008,
-			"y": 0.061,
+			"y": 0.046,
 			"z": 0.014
 		},
 		"scale": 1.676
@@ -141,8 +141,8 @@
 		"scale": 3.2
 	},
 	"textures": {
-		"anodized": {
-			"base": "modernarsenal:item/attachment/anodized"
+		"anodblue": {
+			"base": "modernarsenal:item/attachment/anodblue"
 		},
 		"knurl": {
 			"base": "modernarsenal:item/attachment/knurl"

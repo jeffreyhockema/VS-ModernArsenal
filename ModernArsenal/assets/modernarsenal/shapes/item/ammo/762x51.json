@@ -3,7 +3,7 @@
  "textureHeight": 32,
  "textures": {
   "tray-762x51": "modernarsenal:item/ammo/tray-762x51",
-  "traylabel": "modernarsenal:item/ammo/traylabel",
+  "traylabel-762x51": "modernarsenal:item/ammo/traylabel-762x51",
   "headstamp": "modernarsenal:item/ammo/headstamp",
   "case": "modernarsenal:item/ammo/case",
   "jacket": "modernarsenal:item/ammo/jacket"
@@ -368,7 +368,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "#traylabel",
+     "texture": "#traylabel-762x51",
      "uv": [
       0,
       0,
@@ -377,7 +377,7 @@
      ]
     },
     "east": {
-     "texture": "#traylabel",
+     "texture": "#traylabel-762x51",
      "uv": [
       0,
       0,
@@ -386,7 +386,7 @@
      ]
     },
     "south": {
-     "texture": "#traylabel",
+     "texture": "#traylabel-762x51",
      "uv": [
       0,
       0,
@@ -395,7 +395,7 @@
      ]
     },
     "west": {
-     "texture": "#traylabel",
+     "texture": "#traylabel-762x51",
      "uv": [
       0,
       0,
@@ -404,7 +404,7 @@
      ]
     },
     "up": {
-     "texture": "#traylabel",
+     "texture": "#traylabel-762x51",
      "uv": [
       0,
       0,
@@ -413,7 +413,7 @@
      ]
     },
     "down": {
-     "texture": "#traylabel",
+     "texture": "#traylabel-762x51",
      "uv": [
       0,
       0,
