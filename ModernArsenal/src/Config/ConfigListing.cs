@@ -78,6 +78,7 @@ namespace ModernArsenal.Config
             if (string.Equals(cfg.CasingRecovery, "off", StringComparison.OrdinalIgnoreCase)) list.Add(nameof(ArsenalConfig.CasingRecovery) + "=off");
             if (string.Equals(Debug.TestMenuGate.Normalize(cfg.TestMenuMode), "Off", StringComparison.Ordinal)) list.Add(nameof(ArsenalConfig.TestMenuMode) + "=Off");
             if (cfg.RustedGunLoot && cfg.RustedGunLootMult <= 0f) list.Add(nameof(ArsenalConfig.RustedGunLootMult) + "=0");
+            if (cfg.RustedGunLoot && cfg.RuinAmmoLootMult <= 0f) list.Add(nameof(ArsenalConfig.RuinAmmoLootMult) + "=0");
             return list;
         }
     }

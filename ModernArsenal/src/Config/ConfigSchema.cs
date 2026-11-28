@@ -76,6 +76,7 @@ namespace ModernArsenal.Config
             // loot
             new ConfigOption("RustedGunLoot", "loot"),
             new ConfigOption("RustedGunLootMult", "loot", 0f, 20f),
+            new ConfigOption("RuinAmmoLootMult", "loot", 0f, 20f),
             // guns
             new ConfigOption("DisabledGuns", "guns", own: true),
             new ConfigOption("GunOverrides", "guns", own: true),

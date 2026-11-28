@@ -18,7 +18,7 @@ namespace ModernArsenal.Restoration
 
         private TraderFilter traders;
 
-        public void StartServerSide(ICoreServerAPI sapi) { traders = new TraderFilter(sapi); }   // DisabledGuns also removes the guns from trader stock
+        public void StartServerSide(ICoreServerAPI sapi) { traders = new TraderFilter(sapi); RuinChestLoot.Register(sapi); }   // DisabledGuns also removes the guns from trader stock
 
         public void StartClientSide(ICoreClientAPI capi) { }
 

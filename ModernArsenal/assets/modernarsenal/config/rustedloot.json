@@ -148,6 +148,7 @@
 			{
 				"name": "corroded ammo",
 				"chance": 0.07,
+				"kind": "ammo",
 				"entries": [
 					{
 						"code": "modernarsenal:ammo-357",
@@ -217,15 +218,16 @@
 					},
 					{
 						"code": "modernarsenal:ammo-22lr",
-						"weight": 14,
-						"min": 8,
-						"max": 20
+						"weight": 60,
+						"min": 5,
+						"max": 15
 					}
 				]
 			},
 			{
 				"name": "spent brass",
 				"chance": 0.06,
+				"kind": "ammo",
 				"entries": [
 					{
 						"code": "modernarsenal:casing-357",
@@ -292,6 +294,56 @@
 						"weight": 1,
 						"min": 4,
 						"max": 12
+					}
+				]
+			},
+			{
+				"name": "spent rimfire",
+				"chance": 0.04,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-22lr",
+						"weight": 1,
+						"min": 4,
+						"max": 10
+					}
+				]
+			},
+			{
+				"name": "primers",
+				"chance": 0.03,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:primer",
+						"weight": 5,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-largepistol",
+						"weight": 4,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-smallrifle",
+						"weight": 3,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-largerifle",
+						"weight": 2,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-shotshell",
+						"weight": 2,
+						"min": 6,
+						"max": 14
 					}
 				]
 			},
@@ -317,7 +369,8 @@
 		"ore": [
 			{
 				"name": "corroded ammo",
-				"chance": 0.02,
+				"chance": 0.03,
+				"kind": "ammo",
 				"entries": [
 					{
 						"code": "modernarsenal:ammo-357",
@@ -387,15 +440,16 @@
 					},
 					{
 						"code": "modernarsenal:ammo-22lr",
-						"weight": 14,
-						"min": 8,
-						"max": 20
+						"weight": 60,
+						"min": 5,
+						"max": 15
 					}
 				]
 			},
 			{
 				"name": "spent brass",
 				"chance": 0.03,
+				"kind": "ammo",
 				"entries": [
 					{
 						"code": "modernarsenal:casing-357",
@@ -466,6 +520,56 @@
 				]
 			},
 			{
+				"name": "spent rimfire",
+				"chance": 0.02,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-22lr",
+						"weight": 1,
+						"min": 4,
+						"max": 10
+					}
+				]
+			},
+			{
+				"name": "primers",
+				"chance": 0.015,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:primer",
+						"weight": 5,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-largepistol",
+						"weight": 4,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-smallrifle",
+						"weight": 3,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-largerifle",
+						"weight": 2,
+						"min": 6,
+						"max": 14
+					},
+					{
+						"code": "modernarsenal:primer-shotshell",
+						"weight": 2,
+						"min": 6,
+						"max": 14
+					}
+				]
+			},
+			{
 				"name": "rusted parts",
 				"chance": 0.04,
 				"entries": [
@@ -480,6 +584,782 @@
 						"weight": 1,
 						"min": 1,
 						"max": 1
+					}
+				]
+			}
+		]
+	},
+	"companions": {
+		"modernarsenal:rustedgun-ak47": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-762x39",
+						"weight": 1,
+						"min": 10,
+						"max": 10
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-762x39",
+						"weight": 1,
+						"min": 5,
+						"max": 6
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-bar": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-3006",
+						"weight": 1,
+						"min": 6,
+						"max": 6
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-3006",
+						"weight": 1,
+						"min": 3,
+						"max": 4
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-barrett": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-50bmg",
+						"weight": 1,
+						"min": 2,
+						"max": 2
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-50bmg",
+						"weight": 1,
+						"min": 1,
+						"max": 2
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-deagle": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-50ae",
+						"weight": 1,
+						"min": 4,
+						"max": 4
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-50ae",
+						"weight": 1,
+						"min": 2,
+						"max": 3
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-garand": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-3006",
+						"weight": 1,
+						"min": 4,
+						"max": 6
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-3006",
+						"weight": 1,
+						"min": 2,
+						"max": 4
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-m1911": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-45acp",
+						"weight": 1,
+						"min": 4,
+						"max": 7
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-45acp",
+						"weight": 1,
+						"min": 2,
+						"max": 5
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-m249": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-556",
+						"weight": 1,
+						"min": 10,
+						"max": 10
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-556",
+						"weight": 1,
+						"min": 5,
+						"max": 6
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-m40a3": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-762x51",
+						"weight": 1,
+						"min": 3,
+						"max": 5
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-762x51",
+						"weight": 1,
+						"min": 1,
+						"max": 3
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-m4a1": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-556",
+						"weight": 1,
+						"min": 10,
+						"max": 10
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-556",
+						"weight": 1,
+						"min": 5,
+						"max": 6
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-m9": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-9mm",
+						"weight": 1,
+						"min": 8,
+						"max": 12
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-9mm",
+						"weight": 1,
+						"min": 4,
+						"max": 8
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-marlin336": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-3030",
+						"weight": 1,
+						"min": 3,
+						"max": 6
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-3030",
+						"weight": 1,
+						"min": 1,
+						"max": 4
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-marlin39a": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-22lr",
+						"weight": 1,
+						"min": 10,
+						"max": 15
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-22lr",
+						"weight": 1,
+						"min": 5,
+						"max": 9
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-model70": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-3006",
+						"weight": 1,
+						"min": 3,
+						"max": 5
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-3006",
+						"weight": 1,
+						"min": 1,
+						"max": 3
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-mp5": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-9mm",
+						"weight": 1,
+						"min": 12,
+						"max": 12
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-9mm",
+						"weight": 1,
+						"min": 6,
+						"max": 8
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-r870": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-12ga",
+						"weight": 1,
+						"min": 3,
+						"max": 5
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:hull-12ga",
+						"weight": 1,
+						"min": 1,
+						"max": 3
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-scarh": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-762x51",
+						"weight": 1,
+						"min": 6,
+						"max": 6
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-762x51",
+						"weight": 1,
+						"min": 3,
+						"max": 4
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-spas12": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-12ga",
+						"weight": 1,
+						"min": 4,
+						"max": 5
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:hull-12ga",
+						"weight": 1,
+						"min": 2,
+						"max": 3
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-sw27": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-357",
+						"weight": 1,
+						"min": 3,
+						"max": 6
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-357",
+						"weight": 1,
+						"min": 1,
+						"max": 4
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-thompson": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-45acp",
+						"weight": 1,
+						"min": 10,
+						"max": 10
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-45acp",
+						"weight": 1,
+						"min": 5,
+						"max": 6
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-ump45": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-45acp",
+						"weight": 1,
+						"min": 10,
+						"max": 10
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-45acp",
+						"weight": 1,
+						"min": 5,
+						"max": 6
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-win21": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-12ga",
+						"weight": 1,
+						"min": 1,
+						"max": 2
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:hull-12ga",
+						"weight": 1,
+						"min": 1,
+						"max": 2
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedpart-mechanism": [
+			{
+				"name": "some rounds",
+				"chance": 0.45,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-9mm",
+						"weight": 28,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-9mm",
+						"weight": 11.2,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-45acp",
+						"weight": 20,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-45acp",
+						"weight": 8,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-12ga",
+						"weight": 16,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:hull-12ga",
+						"weight": 6.4,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-556",
+						"weight": 10,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-556",
+						"weight": 4,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-762x39",
+						"weight": 12,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-762x39",
+						"weight": 4.8,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-22lr",
+						"weight": 60,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-22lr",
+						"weight": 24,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-3030",
+						"weight": 6,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-3030",
+						"weight": 2.4,
+						"min": 3,
+						"max": 8
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedpart-barrel": [
+			{
+				"name": "some rounds",
+				"chance": 0.45,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammo-9mm",
+						"weight": 28,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-9mm",
+						"weight": 11.2,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-45acp",
+						"weight": 20,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-45acp",
+						"weight": 8,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-22lr",
+						"weight": 60,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-22lr",
+						"weight": 24,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-3030",
+						"weight": 6,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-3030",
+						"weight": 2.4,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-3006",
+						"weight": 6,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-3006",
+						"weight": 2.4,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-556",
+						"weight": 10,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-556",
+						"weight": 4,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:ammo-762x51",
+						"weight": 6,
+						"min": 3,
+						"max": 8
+					},
+					{
+						"code": "modernarsenal:casing-762x51",
+						"weight": 2.4,
+						"min": 3,
+						"max": 8
 					}
 				]
 			}

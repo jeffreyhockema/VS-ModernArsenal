@@ -1,0 +1,366 @@
+{
+	"randomizers": {
+		"resource": [
+			{
+				"code": "modernarsenal:ammo-22lr",
+				"P": 0.02,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:casing-22lr",
+				"P": 0.02,
+				"Min": 3,
+				"Max": 10,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer",
+				"P": 0.01,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-largepistol",
+				"P": 0.008,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-smallrifle",
+				"P": 0.006,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-largerifle",
+				"P": 0.004,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-shotshell",
+				"P": 0.004,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			}
+		],
+		"gear": [
+			{
+				"code": "modernarsenal:casing-22lr",
+				"P": 0.012,
+				"Min": 3,
+				"Max": 8,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-22lr",
+				"P": 0.008,
+				"Min": 5,
+				"Max": 12,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:rustedpart-mechanism",
+				"P": 0.003,
+				"Min": 1,
+				"Max": 1,
+				"Kind": "part"
+			},
+			{
+				"code": "modernarsenal:rustedpart-barrel",
+				"P": 0.003,
+				"Min": 1,
+				"Max": 1,
+				"Kind": "part"
+			},
+			{
+				"code": "modernarsenal:primer",
+				"P": 0.005,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-largepistol",
+				"P": 0.004,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-smallrifle",
+				"P": 0.003,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-largerifle",
+				"P": 0.002,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-shotshell",
+				"P": 0.002,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			}
+		],
+		"materials-mining": [
+			{
+				"code": "modernarsenal:ammo-22lr",
+				"P": 0.03,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-9mm",
+				"P": 0.015,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-45acp",
+				"P": 0.01,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-12ga",
+				"P": 0.01,
+				"Min": 2,
+				"Max": 5,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer",
+				"P": 0.01,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-largepistol",
+				"P": 0.008,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-smallrifle",
+				"P": 0.006,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-largerifle",
+				"P": 0.004,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:primer-shotshell",
+				"P": 0.004,
+				"Min": 6,
+				"Max": 14,
+				"Kind": "ammo"
+			}
+		],
+		"copperweapon": [
+			{
+				"code": "modernarsenal:ammo-22lr",
+				"P": 0.03,
+				"Min": 5,
+				"Max": 12,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:casing-22lr",
+				"P": 0.02,
+				"Min": 3,
+				"Max": 8,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-9mm",
+				"P": 0.015,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-45acp",
+				"P": 0.015,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-12ga",
+				"P": 0.01,
+				"Min": 2,
+				"Max": 5,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-357",
+				"P": 0.01,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-3030",
+				"P": 0.01,
+				"Min": 2,
+				"Max": 5,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:rustedpart-mechanism",
+				"P": 0.01,
+				"Min": 1,
+				"Max": 1,
+				"Kind": "part"
+			},
+			{
+				"code": "modernarsenal:rustedpart-barrel",
+				"P": 0.01,
+				"Min": 1,
+				"Max": 1,
+				"Kind": "part"
+			}
+		],
+		"ruinedweapon": [
+			{
+				"code": "modernarsenal:ammo-22lr",
+				"P": 0.03,
+				"Min": 5,
+				"Max": 12,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:casing-22lr",
+				"P": 0.02,
+				"Min": 3,
+				"Max": 8,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-9mm",
+				"P": 0.015,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-45acp",
+				"P": 0.015,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-12ga",
+				"P": 0.01,
+				"Min": 2,
+				"Max": 5,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-357",
+				"P": 0.01,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-3030",
+				"P": 0.01,
+				"Min": 2,
+				"Max": 5,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:rustedpart-mechanism",
+				"P": 0.01,
+				"Min": 1,
+				"Max": 1,
+				"Kind": "part"
+			},
+			{
+				"code": "modernarsenal:rustedpart-barrel",
+				"P": 0.01,
+				"Min": 1,
+				"Max": 1,
+				"Kind": "part"
+			}
+		],
+		"coppertool": [
+			{
+				"code": "modernarsenal:ammo-22lr",
+				"P": 0.03,
+				"Min": 5,
+				"Max": 12,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:casing-22lr",
+				"P": 0.02,
+				"Min": 3,
+				"Max": 8,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-9mm",
+				"P": 0.015,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-45acp",
+				"P": 0.015,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-12ga",
+				"P": 0.01,
+				"Min": 2,
+				"Max": 5,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-357",
+				"P": 0.01,
+				"Min": 3,
+				"Max": 6,
+				"Kind": "ammo"
+			},
+			{
+				"code": "modernarsenal:ammo-3030",
+				"P": 0.01,
+				"Min": 2,
+				"Max": 5,
+				"Kind": "ammo"
+			}
+		]
+	}
+}

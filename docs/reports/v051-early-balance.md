@@ -97,6 +97,20 @@ The table assumes a 70% hit rate on body shots.
 
 **Bottom line:** in early play, the mod's own loot is close to invisible. The ammo supply is really set by the traders and the factory recipe.
 
+### 0.510 loot (rare but meaningful)
+
+Implemented in `docs/reports/v051-loot.md`; the old table above is the 0.500 state. Same exposure assumptions (10 vessels/h over 7 variants, so 1.43/h each of tool and ore). Chests: an estimated 2 underground sites, 0.1 translocator sites and 6 ruined houses with chests per hour, giving about 3.9 `resource`, 6.2 `gear`, 0.9 `materials-mining` and 1.4 weapon-list stack-randomizer rolls per hour (upper bound; accurate to about 3x).
+
+| Find | Vessels /h | Chests /h | Total /h | About one every |
+|---|---|---|---|---|
+| Small .22 find (rounds or spent cases) standing alone | 0.134 | 0.376 | 0.51 | ~2 h |
+| Primers (any type) | 0.064 | 0.254 | 0.32 | ~3 h |
+| Rounds or cases of other calibers (includes 0.09 from gun and part bundles) | 0.223 | 0.114 | 0.43 | ~2.3 h |
+| Rusted part | 0.129 | 0.055 | 0.18 | ~5 h |
+| Rusted gun (unchanged) | 0.064 | 0 | 0.064 | ~16 h |
+
+A rusted gun now arrives with about half to one magazine of its caliber (80%) and sometimes spent cases (25%); a rusted part with a few rounds (45%). These bundles add about 0.1 ammunition stacks per hour, so they make a find feel complete without raising the totals.
+
 ## 4. Decisions (user, 2026-11-27)
 
 | Topic | Decision |
