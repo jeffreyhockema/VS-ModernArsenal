@@ -1,10 +1,10 @@
 {
-  "_comment": "Picked captures for docs/moddb/img (finish.js). src is relative to the shots root (%TEMP%/ma-shots/out by default): <run>/<capture>.png. Runs: r3 = siteA, r4 = siteB, r5 = siteC, r6 = siteB2, r7 = final1, r8 = gui2, r9 = final2, r10 = final3, r11 = final4, r12 = final5, r13 = final6 (sets in shots.js). Re-take after pre.1 (tools/moddb/shots.js reshoot1..4, run-shots.ps1 -TrackingRange 10): rs2 = reshoot2, rs3 = reshoot3, rs4 = reshoot4.",
+  "_comment": "Picked captures for docs/moddb/img (finish.js). src is relative to the shots root (%TEMP%/ma-shots/out by default): <run>/<capture>.png. Runs: r3 = siteA, r4 = siteB, r5 = siteC, r6 = siteB2, r7 = final1, r8 = gui2, r9 = final2, r10 = final3, r11 = final4, r12 = final5, r13 = final6 (sets in shots.js). Re-take after pre.1 (tools/moddb/shots.js reshoot1..4, run-shots.ps1 -TrackingRange 10): rs2 = reshoot2, rs3 = reshoot3, rs4 = reshoot4. 0.510.0-pre.1 re-take (shots.js sets v51A..v51W2, run-shots.ps1): v51a/v51h = hero candidates at site A, v51b/v51d = site B first person + RPG reload + grenade, v51s/v51s2 = survival GUIs and the starting kit, v51e/v51e2 = patch E (shotgun, blast, third person, M79), v51f/v51r/v51r2 = racks and sling / holster, v51g = tripod, v51k = wolf, v51n = night pistol, v51w = hit box wireframes (needs the dev-only 'client' and 'setting' commands of AutoShotRunner.Cmd). 13-pistol-night keeps its 0.500 capture (the v51 retake was too dark); 20-wooden-guns and 22-precise-hits were shot (v51 runs) but not used.",
   "hero.jpg": {
-    "src": "r3/hero_m4a1_reddot_1830_h320.png",
+    "src": "v51h/hero2_garand_1904_h345_p7.png",
     "crop": [
       0,
-      160,
+      400,
       1920,
       540
     ],
@@ -13,7 +13,7 @@
     "saturation": 1.02
   },
   "01-first-person.jpg": {
-    "src": "r4/fp_scarh_h245.png"
+    "src": "v51d/fp3_scarh_desert_1720_h250.png"
   },
   "02-long-range.jpg": {
     "src": "rs2/ls_g_barrett.png",
@@ -39,22 +39,16 @@
     ]
   },
   "05-shotgun.jpg": {
-    "src": "r5/sg_fire_1920_f1.png",
-    "crop": [
-      160,
-      90,
-      1760,
-      990
-    ],
+    "src": "v51e/sg_r870_1940_h340_f0.png",
     "brightness": 0.02
   },
   "06-handloading.jpg": {
-    "src": "r8/gui_handloading2.png",
+    "src": "v51s/gui_handloading3.png",
     "crop": [
-      320,
-      170,
-      1600,
-      910
+      448,
+      190,
+      1250,
+      703
     ],
     "sharpen": 0.3
   },
@@ -69,7 +63,7 @@
     "sharpen": 0.3
   },
   "08-gunsmith-bench.jpg": {
-    "src": "r6/gui_bench.png",
+    "src": "v51s/gui_bench.png",
     "crop": [
       300,
       230,
@@ -79,16 +73,16 @@
     "sharpen": 0.3
   },
   "09-gun-racks.jpg": {
-    "src": "r7/racks3.png"
+    "src": "v51r/rk2_1815_d1_f70_y90.png"
   },
   "10-grenade.jpg": {
-    "src": "r4/gren_pin_t34.png"
+    "src": "v51d/gren3_1720_t34.png"
   },
   "11-rpg-reload.jpg": {
-    "src": "r4/rpg_rl_t41.png"
+    "src": "v51d/rpg3_1720_t42.png"
   },
   "12-blast-debris.jpg": {
-    "src": "rs3/rz_s_a0560.png",
+    "src": "v51e/rz_s_a0700.png",
     "crop": [
       200,
       110,
@@ -102,7 +96,7 @@
     "saturation": 1
   },
   "14-third-person.jpg": {
-    "src": "r11/tp3_tpside_250_2.2.png"
+    "src": "v51e2/tp4_tpside_300_2.2.png"
   },
   "15-rusted-find.jpg": {
     "src": "r6/gui_restore.png",
@@ -115,9 +109,31 @@
     "sharpen": 0.3
   },
   "16-gore.jpg": {
-    "src": "r11/gore4_near.png"
+    "src": "v51k/gk1_near.png"
   },
   "17-ammunition.jpg": {
     "src": "r7/ammo2_c.png"
+  },
+  "18-starting-kit.jpg": {
+    "src": "v51s/sk_0740_h120.png"
+  },
+  "19-crude-press.jpg": {
+    "src": "v51s2/gui_crudepress2.png",
+    "crop": [
+      448,
+      190,
+      1250,
+      703
+    ],
+    "sharpen": 0.3
+  },
+  "21-sling-holster.jpg": {
+    "src": "v51f/sh2_tp_20_2.4.png"
+  },
+  "23-m79.jpg": {
+    "src": "v51e2/m79_h340.png"
+  },
+  "24-tripod.jpg": {
+    "src": "v51g/tp_emp_side2.png"
   }
 }

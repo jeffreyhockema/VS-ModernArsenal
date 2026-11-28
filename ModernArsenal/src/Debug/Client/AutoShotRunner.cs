@@ -821,6 +821,23 @@ namespace ModernArsenal.Debug.Client
                 if (cw.Length >= 3) Log("  cfg " + cw[1] + " = " + cw[2] + " -> " + (ModernArsenal.Config.ArsenalClientConfig.Set(capi, cw[1], cw[2]) ?? "ok"));
                 yield break;
             }
+            // moddb: "client <text>" runs a client chat command as typed (e.g. "client .wireframe entity" for the hit box picture)
+            if (line.StartsWith("/mashot client ", StringComparison.Ordinal))
+            {
+                try { capi.TriggerChatMessage(line.Substring("/mashot client ".Length)); }
+                catch (Exception e) { Log("  client command failed: " + e.Message); }
+                yield break;
+            }
+            // moddb: "setting <name> <number>" sets a client int setting (e.g. "setting wireframethickness 4")
+            if (line.StartsWith("/mashot setting ", StringComparison.Ordinal))
+            {
+                string[] sw = line.Split(' ');
+                if (sw.Length >= 4 && float.TryParse(sw[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float sv))
+                {
+                    try { capi.Settings.Int[sw[2]] = (int)sv; } catch (Exception e) { Log("  setting failed: " + e.Message); }
+                }
+                yield break;
+            }
             if (line.StartsWith("/mashot gore clear", StringComparison.Ordinal)) ClientGoreClear();
             int target = AutoShotServer.Done + 1;
             AutoShotServer.Queue.Enqueue(line);

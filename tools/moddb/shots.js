@@ -793,6 +793,264 @@ SETS.scout2 = () => {
   return s;
 };
 
+// ---------------------------------------------------------------- 0.510.0-pre.1 re-take (sets v51A .. v51G, run folders v51a ..)
+// v51A: site A hero candidates with the wooden guns; v51B: site B on the ground (first person, RPG reload, GUIs, the morning shots);
+// v51E: patch E (mown): shotgun, blast, third person, gore, M79; v51F: racks, sling / holster; v51G: tripod, the hit box picture.
+SETS.v51A = () => {
+  const s = [{ name: 'a_setup', cmds: [...BASE, ...go(A.x, A.z, 6)], waitMs: 9000, yaw: 330, time: '18:35', gun: 'garand' }];
+  s.push({ name: 'a_sky', cmds: SKY, waitMs: 2500, yaw: 330, time: '18:35', gun: 'garand' });
+  for (const t of ['18:30', '18:42'])
+    for (const gun of ['garand', 'marlin39a'])
+      for (const [y, p] of [[322, -2], [336, -2], [348, -2], [330, -9]])
+        s.push({ name: `hero_${gun}_${t.replace(':', '')}_h${y}_p${-p}`, time: t, yaw: y, pitch: p, gun, hud: false, settle: 1.2 });
+  return s;
+};
+
+SETS.v51B = () => {
+  const s = [{ name: 'c_setup', cmds: [...BASE, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '18:40' }];
+  s.push({ name: 'c_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY], waitMs: 2500, yaw: 255, time: '18:40' });
+  // 01 first person
+  for (const [gun, att, camo] of [['m4a1', ['reddot'], '-'], ['scarh', ['acog'], 'desert'], ['m4a1', ['reddot'], 'woodland']])
+    for (const [tm, y] of [['18:40', 255], ['18:55', 255], ['19:05', 245], ['19:05', 270]])
+      s.push({ name: `fp_${gun}_${camo}_${tm.replace(':', '')}_h${y}`, time: tm, yaw: y, pitch: -3, gun, att, camo, hud: false, settle: 1.2 });
+  // 11 RPG reload
+  s.push({ name: 'rpg_rl', time: '18:40', yaw: 255, pitch: -4, gun: 'rpg7', ammo: 0, hud: false, clip: 'reloadEmpty', clipSeconds: 3.2, clipT: [0.36, 0.40, 0.44, 0.48, 0.52] });
+  s.push({ name: 'rpg_rl_b', time: '18:40', yaw: 270, pitch: -4, gun: 'rpg7', ammo: 0, hud: false, clip: 'reloadEmpty', clipSeconds: 3.2, clipT: [0.38, 0.42, 0.46, 0.5] });
+  // 10 grenade pin
+  s.push({ name: 'gren_pin', time: '18:40', yaw: 255, pitch: -4, item: 'modernarsenal:grenade-frag', hud: false, clip: 'grenade-cook', clipSeconds: 0.8, clipT: [0.3, 0.32, 0.34, 0.38] });
+  return s;
+};
+
+SETS.v51S = () => {
+  const s = [{ name: 'c_setup', cmds: [...BASE, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '17:40' }];
+  s.push({ name: 'c_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY, 'peace'], waitMs: 2500, yaw: 255, time: '17:40' });
+  // 06 / 19 GUIs
+  const bagItems = [
+    'modernarsenal:casing-556*64', 'modernarsenal:casing-556*37', 'modernarsenal:casing-556-worn*22', 'modernarsenal:casing-556-tired*9',
+    'modernarsenal:casing-762x51*40', 'modernarsenal:casing-762x51-worn*12', 'modernarsenal:casing-9mm*64', 'modernarsenal:casing-45acp*28',
+    'modernarsenal:hull-12ga*18', 'modernarsenal:hull-12ga-worn*7', 'modernarsenal:casing-22lr*30', 'modernarsenal:casing-357*14',
+    'modernarsenal:primer-smallrifle*64', 'modernarsenal:primer-largerifle*48', 'modernarsenal:primer*64', 'modernarsenal:primer-shotshell*30',
+    'modernarsenal:blackpowder*32', 'game:blastingpowder*32', 'game:metalbit-lead*40', 'game:metalbit-copper*24',
+    'modernarsenal:crudepress', 'modernarsenal:casedie-556', 'modernarsenal:casedie-9mm', 'modernarsenal:casedie-762x51',
+    'modernarsenal:reloadingpress', 'modernarsenal:bulletmould', 'modernarsenal:primingcompound*16', 'modernarsenal:ammo-556-bp*20',
+  ];
+  s.push({
+    name: 'gui_handloading3', time: '17:40', yaw: 255, pitch: 10, hud: true,
+    cmds: ['peace', '/gamemode survival',
+      'grid modernarsenal:casing-556*20 modernarsenal:primer-smallrifle*19 modernarsenal:reloadingpress game:blastingpowder*5 game:metalbit-lead*4 modernarsenal:bulletmould game:metalbit-copper*3 - -',
+      'invset backpack 0 game:backpack-sturdy game:backpack-sturdy game:backpack-sturdy game:backpack-sturdy',
+      `invset backpack 4 ${bagItems.join(' ')}`,
+      'hotbar m4a1 modernarsenal:crudepress modernarsenal:casedie-556 modernarsenal:blackpowder modernarsenal:casing-556-worn modernarsenal:primer-smallrifle modernarsenal:bulletmould modernarsenal:reloadingpress modernarsenal:ammo-556-bp game:metalbit-lead',
+      'stack modernarsenal:crudepress 1 1', 'stack modernarsenal:casedie-556 1 2', 'stack modernarsenal:blackpowder 24 3', 'stack modernarsenal:casing-556-worn 21 4', 'stack modernarsenal:primer-smallrifle 64 5',
+      'stack modernarsenal:ammo-556-bp 15 8 1', 'stack game:metalbit-lead 30 9'],
+    waitMs: 2500, ui: 'inventory', settle: 1.5,
+    post: ['grid - - - - - - - - -', 'invset backpack 0 - - - -', '/gamemode creative', 'hotbar'],
+  });
+  s.push({
+    name: 'gui_crudepress', time: '17:40', yaw: 255, pitch: 10, hud: true,
+    cmds: ['peace', '/gamemode survival',
+      'grid modernarsenal:casing-556*6 modernarsenal:primer-smallrifle*5 modernarsenal:crudepress modernarsenal:blackpowder game:metalbit-lead modernarsenal:bulletmould game:metalbit-copper - -',
+      'hotbar - modernarsenal:casing-556-worn modernarsenal:primer-smallrifle modernarsenal:blackpowder game:metalbit-lead game:metalbit-copper modernarsenal:casedie-556 modernarsenal:ammo-556-bp',
+      'stack modernarsenal:casing-556-worn 30 1', 'stack modernarsenal:primer-smallrifle 40 2', 'stack modernarsenal:blackpowder 20 3', 'stack game:metalbit-lead 30 4', 'stack game:metalbit-copper 12 5', 'stack modernarsenal:casedie-556 1 6', 'stack modernarsenal:ammo-556-bp 10 7 1'],
+    waitMs: 2000, ui: 'inventory', settle: 1.5,
+    post: ['grid - - - - - - - - -', '/gamemode creative', 'hotbar'],
+  });
+  s.push({ name: 'gui_bench', time: '17:40', yaw: 255, pitch: 25, hud: true, hotbar: ['m4a1', 'ak47', 'modernarsenal:attachment-acog', 'modernarsenal:attachment-suppressor', 'modernarsenal:gunkit'],
+    cmds: ['bench 1 0 0 east scarh@desert+acog,suppressor,foregrip,extmag gunkit'], waitMs: 1500, ui: 'bench', settle: 1.5, post: ['placeblock air 1 0 0'] });
+  // 18 starting kit: the Marlin 39A in the morning, survival HUD with the ammo counter
+  s.push({ name: 'sk_set', cmds: ['peace', '/gamemode survival', 'hotbar', 'stack modernarsenal:ammo-22lr 100 1'], waitMs: 1000, yaw: 90, time: '07:10' });
+  for (const t of ['07:10', '07:40'])
+    for (const y of [70, 100, 120, 290])
+      s.push({ name: `sk_${t.replace(':', '')}_h${y}`, time: t, yaw: y, pitch: -3, gun: 'marlin39a', ammo: 7, hud: true, settle: 1.2 });
+  s.push({ name: 'sk_nohud', time: '07:40', yaw: 100, pitch: -3, gun: 'marlin39a', ammo: 7, hud: false, settle: 1.2, post: ['/gamemode creative'] });
+  return s;
+};
+
+const racks510 = (a, b, c, p, side = 'east') => [[3, 1, -2, a], [3, 1, 0, b], [3, 1, 2, c], [3, 2, 0, p]].map(([dx, dy, dz, g]) => `rack ${dx} ${dy} ${dz} ${side} ${g.join(' ')}`);
+SETS.v51E = () => {
+  const s = [{ name: 'n_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 3 24'], waitMs: 9000, yaw: 335, time: '18:40', gun: 'scarh', att: ['acog'], camo: 'desert' }];
+  s.push({ name: 'n_sky', cmds: [...SKY, 'fill air -16 4 -16 16 9 24', 'peace'], waitMs: 2000, yaw: 335, time: '18:40' });
+  const clean = ['gore clear', 'fill air -5 0 1 5 4 10'];
+  // 05 shotgun at dusk
+  for (const t of ['19:15', '19:40'])
+    for (const [gun, y] of [['r870', 15], ['r870', 340], ['spas12', 15]])
+      s.push({ name: `sg_${gun}_${t.replace(':', '')}_h${y}`, time: t, yaw: y, pitch: -2, gun, hud: false, cmds: [OUTFIT[0], ...clean], waitMs: 600, fire: 3, fireGap: 1 });
+  // 12 RPG on the shed south
+  const shedS = ['fill air -5 0 11 5 6 18', 'fill game:planks-oak-ud -2 0 13 2 3 16', 'fill air -1 0 14 1 2 15', 'fill game:planks-oak-ud -2 4 13 2 4 16'];
+  const after = [200, 320, 450, 560, 700, 900];
+  s.push({ name: 'rz_s_before', time: '17:45', yaw: 0, pitch: 2, gun: 'rpg7', ammo: 1, hud: false, cmds: shedS, waitMs: 2000 });
+  s.push({ name: 'rz_s', time: '17:45', yaw: 354, gun: 'rpg7', ammo: 1, hud: false, aim: [13, 1.5], fire: 1, afterMs: after });
+  s.push({ name: 'rz_s2_b', time: '17:45', yaw: 354, gun: 'rpg7', ammo: 1, hud: false, cmds: shedS, waitMs: 2000 });
+  s.push({ name: 'rz_s2', time: '17:45', yaw: 6, gun: 'rpg7', ammo: 1, hud: false, aim: [13, 1.3], fire: 1, afterMs: after });
+  // 14 third person (and 20: wooden guns in third person)
+  s.push({ name: 'tp_set', cmds: ['gore clear', 'fill air -16 0 -16 16 3 24'], waitMs: 800, yaw: 335, time: '18:40' });
+  for (const [cam, dist, fov, y] of [['tpside', 2.2, 45, 300], ['tpside', 2.6, 50, 335], ['tpside', 2.2, 45, 250], ['tp', 2.0, 50, 335]])
+    s.push({ name: `tp4_${cam}_${y}_${dist}`, cam, tpDist: dist, fov, tpPose: 'aim', time: '18:40', yaw: y, pitch: -2, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, settle: 1.6 });
+  s.push({ name: 'tp4_m4_side', cam: 'tpside', tpDist: 2.2, fov: 45, tpPose: 'aim', time: '18:40', yaw: 300, pitch: -2, gun: 'm4a1', att: ['reddot', 'foregrip'], camo: 'woodland', hud: false, settle: 1.6 });
+  for (const gun of ['garand', 'thompson', 'model70', 'bar'])
+    for (const [cam, dist, fov, y] of [['tpside', 2.2, 45, 300], ['tpside', 2.4, 48, 250]])
+      s.push({ name: `tpw_${gun}_${cam}_${y}`, cam, tpDist: dist, fov, tpPose: 'aim', time: '18:40', yaw: y, pitch: -2, gun, hud: false, settle: 1.6 });
+  // 16 gore (the wolf, as before)
+  s.push({ name: 'n_fp', cmds: [OUTFIT[0]], waitMs: 1000, yaw: 300, time: '17:45' });
+  s.push({
+    name: 'gore5', time: '17:45', yaw: 300, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false,
+    cmds: ['gore clear', 'peace', 'spawn game:wolf-eurasian-adult-male 5 inert'], waitMs: 1500, aimAt: 'chest', aimEntity: 'game:wolf-*', fire: 5, fireGap: 10, afterMs: [500, 2500, 5000],
+  });
+  s.push({ name: 'gore5_near', time: '17:45', yaw: 300, pitch: 32, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, cmds: ['/tp ~-1.7 ~0 ~1'], waitMs: 1500, aimAt: '0.2', aimEntity: 'game:wolf-*', settle: 0.8 });
+  s.push({ name: 'gore5_near2', time: '17:45', yaw: 300, pitch: 28, gun: 'scarh', att: ['acog'], camo: 'desert', hud: false, settle: 0.8, post: ['gore clear', '/tp ~1.7 ~0 ~-1'] });
+  // 23 M79 / M203 (first person)
+  s.push({ name: 'm79_set', cmds: [...clean], waitMs: 600, yaw: 0, time: '18:30' });
+  for (const [y, ads] of [[0, false], [20, false], [340, false], [0, true], [20, true]])
+    s.push({ name: `m79_h${y}${ads ? '_ads' : ''}`, time: '18:30', yaw: y, pitch: -3, gun: 'm79', ammo: 1, ads, hud: false, settle: 1.4 });
+  s.push({ name: 'm203_set', cmds: ['gl on load'], waitMs: 600, yaw: 20, time: '18:30', gun: 'm4a1', att: ['m203', 'reddot'], ammo: 30 });
+  for (const [y, ads] of [[0, false], [20, false], [0, true]])
+    s.push({ name: `m203_h${y}${ads ? '_ads' : ''}`, time: '18:30', yaw: y, pitch: -3, gun: 'm4a1', att: ['m203', 'reddot'], ammo: 30, ads, hud: false, settle: 1.4, cmds: ['gl on load'], waitMs: 500 });
+  return s;
+};
+
+SETS.v51E2 = () => SETS.v51E().filter(x => /^(n_|tp|gore|m79|m203)/.test(x.name));
+
+SETS.v51R = () => {
+  const s = SETS.v51F().filter(x => /^(f_|rk_build|wk_build)/.test(x.name));
+  const views = [[1, 70, 90], [1, 62, 90], [0.5, 75, 90], [2, 85, 90], [1.5, 70, 76], [1.2, 66, 104]];
+  const out = [];
+  for (const x of s) {
+    out.push(x);
+    if (x.name === 'rk_build' || x.name === 'wk_build') {
+      const pre = x.name.slice(0, 2);
+      for (const t of ['18:15', '18:35'])
+        for (const [dx, fov, yaw] of views)
+          out.push({ name: `${pre}2_${t.replace(':', '')}_d${dx}_f${fov}_y${yaw}`, time: t, yaw, pitch: 2, fov, hud: false, hotbar: [], cmds: [`/tp ~${dx} ~0 ~0`], waitMs: 700, settle: 1.2, post: [`/tp ~${-dx} ~0 ~0`] });
+    }
+  }
+  return out;
+};
+
+SETS.v51W = () => {
+  const s = [{ name: 'w_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 9 24'], waitMs: 9000, yaw: 0, time: '17:50', gun: 'm4a1', hotbar: [] }];
+  s.push({ name: 'w_sky', cmds: [...SKY, 'peace'], waitMs: 2000, yaw: 0, time: '17:50' });
+  // the bear stands 8 ahead facing the spawn point; the shots are taken from 8 east of it (broadside) and from in front
+  s.push({ name: 'w_bear', cmds: ['gore clear', 'spawn game:bear-brown-adult-male 8 inert'], waitMs: 3000, yaw: 0, time: '17:50', gun: 'm4a1', hud: false });
+  s.push({ name: 'w_front_plain', time: '17:50', yaw: 0, pitch: 3, fov: 60, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'w_move', cmds: ['/tp ~9 ~0 ~8'], waitMs: 1500, time: '17:50', yaw: 270, pitch: 2, fov: 60, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'w_side_plain', time: '17:50', yaw: 270, pitch: 2, fov: 60, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'w_on', cmds: ['setting wireframethickness 4', 'client .debug wireframe entity'], waitMs: 1000, time: '17:50', yaw: 270, pitch: 2, fov: 60, gun: 'm4a1', hud: false, settle: 1.0 });
+  for (const [n, d, fov, pitch, yaw] of [['a', 0, 60, 2, 270], ['b', 0, 50, 4, 262], ['c', 0, 70, 2, 278]])
+    s.push({ name: `w_side_wire_${n}`, time: '17:50', yaw, pitch, fov, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'w_tp', cam: 'tpside', tpDist: 2.8, fov: 55, tpPose: 'aim', time: '17:50', yaw: 270, pitch: 3, gun: 'm4a1', hud: false, settle: 1.4 });
+  s.push({ name: 'w_front_move', cmds: ['/tp ~-9 ~0 ~-8'], waitMs: 1500, time: '17:50', yaw: 0, pitch: 3, fov: 60, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'w_front_wire', time: '17:50', yaw: 0, pitch: 3, fov: 60, gun: 'm4a1', hud: false, settle: 1.2, cmds: [], post: ['client .debug wireframe entity', 'gore clear'] });
+  return s;
+};
+
+SETS.v51D = () => {
+  const s = [{ name: 'c_setup', cmds: [...BASE, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '17:00' }];
+  s.push({ name: 'c_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY, 'peace'], waitMs: 2500, yaw: 255, time: '17:00' });
+  for (const tm of ['16:30', '17:20'])
+    for (const [gun, att, camo] of [['m4a1', ['reddot'], '-'], ['scarh', ['acog'], 'desert'], ['m4a1', ['reddot', 'foregrip'], 'woodland']])
+      for (const y of [250, 265])
+        s.push({ name: `fp3_${gun}_${camo}_${tm.replace(':', '')}_h${y}`, time: tm, yaw: y, pitch: -3, gun, att, camo, hud: false, settle: 1.2 });
+  for (const tm of ['16:30', '17:20']) {
+    s.push({ name: `gren3_${tm.replace(':', '')}`, time: tm, yaw: 255, pitch: -4, item: 'modernarsenal:grenade-frag', hud: false, clip: 'grenade-cook', clipSeconds: 0.8, clipT: [0.3, 0.32, 0.34, 0.36, 0.4] });
+    s.push({ name: `rpg3_${tm.replace(':', '')}`, time: tm, yaw: 255, pitch: -4, gun: 'rpg7', ammo: 0, hud: false, clip: 'reloadEmpty', clipSeconds: 3.2, clipT: [0.38, 0.42, 0.46, 0.5] });
+  }
+  return s;
+};
+
+SETS.v51W2 = () => {
+  const s = [{ name: 'w_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 9 24'], waitMs: 9000, yaw: 0, time: '17:30', gun: 'm4a1', hotbar: [] }];
+  s.push({ name: 'w_sky', cmds: [...SKY, 'peace'], waitMs: 2000, yaw: 0, time: '17:30' });
+  s.push({ name: 'w_bear', cmds: ['gore clear', 'spawn game:bear-brown-adult-male 6 inert'], waitMs: 3000, yaw: 0, time: '17:30', gun: 'm4a1', hud: false });
+  s.push({ name: 'w_move', cmds: ['/tp ~-6 ~0 ~6', 'setting wireframethickness 6', 'client .debug wireframe entity'], waitMs: 1500, time: '17:30', yaw: 90, pitch: 2, fov: 55, gun: 'm4a1', hud: false, settle: 1.2 });
+  for (const [n, yaw, pitch, fov] of [['a', 90, 2, 55], ['b', 94, 3, 48], ['c', 86, 4, 62], ['d', 90, 6, 40]])
+    s.push({ name: `w2_${n}`, time: '17:30', yaw, pitch, fov, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'w_close', cmds: ['/tp ~3 ~0 ~0'], waitMs: 1000, time: '17:30', yaw: 90, pitch: 4, fov: 55, gun: 'm4a1', hud: false, settle: 1.2 });
+  for (const [n, yaw, pitch, fov] of [['a', 90, 3, 55], ['b', 96, 5, 60]])
+    s.push({ name: `w3_${n}`, time: '17:30', yaw, pitch, fov, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'w_tpside', cam: 'tpside', tpDist: 3.0, fov: 55, tpPose: 'aim', time: '17:30', yaw: 90, pitch: 3, gun: 'm4a1', hud: false, settle: 1.4 });
+  s.push({ name: 'w_off', cmds: ['client .debug wireframe entity', 'gore clear'], waitMs: 500, time: '17:30', yaw: 0 });
+  return s;
+};
+
+SETS.v51S2 = () => {
+  const s = SETS.v51S().filter(x => x.name === 'c_setup' || x.name === 'c_mow');
+  const bag = ['modernarsenal:casing-556-worn*30', 'modernarsenal:casing-556*18', 'modernarsenal:primer-smallrifle*40', 'modernarsenal:blackpowder*20', 'game:metalbit-lead*30', 'game:metalbit-copper*12', 'modernarsenal:casedie-556', 'modernarsenal:bulletmould', 'game:ingot-copper*6', 'game:stick*12', 'game:plank-oak*8', 'game:charcoal*10', 'game:saltpeter*6', 'game:powder-sulfur*6', 'modernarsenal:ammo-556-bp*10*1'];
+  s.push({
+    name: 'gui_crudepress2', time: '17:40', yaw: 255, pitch: 10, hud: true,
+    cmds: ['peace', '/gamemode survival',
+      'grid modernarsenal:casing-556*6 modernarsenal:primer-smallrifle*5 modernarsenal:crudepress modernarsenal:blackpowder game:metalbit-lead modernarsenal:bulletmould game:metalbit-copper - -',
+      'invset backpack 0 game:backpack-sturdy game:backpack-sturdy game:backpack-sturdy game:backpack-sturdy', `invset backpack 4 ${bag.join(' ')}`,
+      'hotbar'],
+    waitMs: 2500, ui: 'inventory', settle: 1.5,
+    post: ['grid - - - - - - - - -', 'invset backpack 0 - - - -', '/gamemode creative', 'hotbar'],
+  });
+  return s;
+};
+
+SETS.v51F = () => {
+  const s = [{ name: 'f_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x - 8} ${E.z} 0`, 'fill air -16 0 -16 16 5 24'], waitMs: 9000, yaw: 90, time: '18:20' }];
+  s.push({ name: 'f_sky', cmds: SKY, waitMs: 2000, yaw: 90, time: '18:20' });
+  // 09 racks: camo finishes and walnut / blued steel
+  s.push({
+    name: 'rk_build', time: '18:20', yaw: 90, pitch: 3, fov: 50, hud: false, hotbar: [],
+    cmds: ['gore clear', 'clear', 'fill air -2 0 -7 5 5 7', 'fill game:planks-birch-ud 4 0 -5 4 3 5',
+      ...racks510(['m4a1@woodland', 'scarh@desert', 'garand'], ['m40a3@arctic', 'model70', 'm249@urban'], ['thompson', 'ak47@rustred', 'barrett@desert'], ['sw27', 'm1911@rustred', 'deagle@gilded', 'm9@cerakote'])],
+    waitMs: 3000, settle: 1.5,
+  });
+  for (const t of ['18:10', '18:30', '18:45'])
+    for (const [n, fov, dx, yaw] of [['w', 50, 0, 90], ['b', 48, -1, 90], ['a', 42, 0, 78]])
+      s.push({ name: `rk_${t.replace(':', '')}_${n}`, time: t, yaw, pitch: 3, fov, hud: false, hotbar: [], cmds: dx ? [`/tp ~${dx} ~0 ~0`] : [], waitMs: dx ? 700 : 0, settle: 1.2, post: dx ? [`/tp ~${-dx} ~0 ~0`] : [] });
+  // 20 wooden guns rack wall
+  s.push({
+    name: 'wk_build', time: '18:20', yaw: 90, pitch: 3, fov: 50, hud: false, hotbar: [],
+    cmds: ['fill game:planks-birch-ud 4 0 -5 4 3 5', ...racks510(['garand', 'thompson', 'bar'], ['model70', 'marlin336', 'win21'], ['marlin39a', '-', '-'], ['sw27', '-', '-', '-'])],
+    waitMs: 3000, settle: 1.5,
+  });
+  for (const t of ['18:10', '18:30', '18:45'])
+    for (const [n, fov, dx, yaw] of [['w', 50, 0, 90], ['b', 48, -1, 90], ['a', 42, 0, 78]])
+      s.push({ name: `wk_${t.replace(':', '')}_${n}`, time: t, yaw, pitch: 3, fov, hud: false, hotbar: [], cmds: dx ? [`/tp ~${dx} ~0 ~0`] : [], waitMs: dx ? 700 : 0, settle: 1.2, post: dx ? [`/tp ~${-dx} ~0 ~0`] : [] });
+  // 21 sling and holster (third person, herder coat)
+  s.push({ name: 'sh_set', cmds: ['clear', 'fill air -2 0 -7 5 5 7', 'fill air 4 0 -5 4 3 5', 'fill air 3 0 -5 3 3 5', '/maholster equip', '/maholster sling garand', '/maholster holster sw27'], waitMs: 1500, yaw: 20, time: '18:30', hotbar: [] });
+  for (const [cam, dist, fov, y] of [['tp', 2.4, 50, 20], ['tpside', 2.6, 50, 20], ['tpside', 2.4, 48, 200], ['tpfront', 2.6, 50, 200], ['tp', 2.0, 45, 300], ['tpside', 2.2, 45, 290]])
+    s.push({ name: `sh_${cam}_${y}_${dist}`, cam, tpDist: dist, fov, time: '18:30', yaw: y, pitch: 2, hud: false, settle: 1.8, hotbar: [] });
+  s.push({ name: 'sh2_set', cmds: ['/maholster sling model70', '/maholster holster m1911'], waitMs: 1500, yaw: 20, time: '18:30', hotbar: [] });
+  for (const [cam, dist, fov, y] of [['tp', 2.4, 50, 20], ['tpside', 2.6, 50, 20], ['tpside', 2.4, 48, 200]])
+    s.push({ name: `sh2_${cam}_${y}_${dist}`, cam, tpDist: dist, fov, time: '18:30', yaw: y, pitch: 2, hud: false, settle: 1.8, hotbar: [] });
+  s.push({ name: 'sh_clear', cmds: ['/maholster clear'], waitMs: 500, yaw: 20, time: '18:30' });
+  return s;
+};
+
+SETS.v51G = () => {
+  const s = [{ name: 'g_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 5 24'], waitMs: 9000, yaw: 0, time: '18:00', hotbar: [] }];
+  s.push({ name: 'g_sky', cmds: SKY, waitMs: 2000, yaw: 0, time: '18:00' });
+  // 24 tripod: M249 on the M192, manned (the command builds it 2 blocks ahead)
+  s.push({ name: 'tp_emp_set', hotbar: [], cmds: ['/matripod emplaced man'], waitMs: 3500, cam: 'tpside', tpDist: 3.2, pitch: 5, yaw: 0, time: '18:00', hud: false });
+  for (const [n, cam, dist, fov, pitch] of [['side', 'tpside', 3.2, 55, 5], ['side2', 'tpside', 2.6, 45, 4], ['front', 'tpfront', 3.4, 55, 8], ['back', 'tp', 2.8, 55, 10], ['side3', 'tpside', 3.6, 60, 2]])
+    s.push({ name: `tp_emp_${n}`, hotbar: [], cam, tpDist: dist, fov, pitch, yaw: 0, time: '18:00', hud: false, settle: 1.6 });
+  s.push({ name: 'tp_emp_fp', cam: 'fp', hud: true, yaw: 0, pitch: 0, time: '18:00', settle: 1.2 });
+  s.push({ name: 'tp_emp_fire', hotbar: [], cam: 'tpside', tpDist: 3.0, fov: 55, pitch: 3, yaw: 0, time: '18:00', hud: false, autoMs: 700, autoEveryMs: 120 });
+  s.push({ name: 'tp_emp_left', cmds: ['/matripod leave'], waitMs: 1500, cam: 'tpside', tpDist: 3.2, pitch: 5, yaw: 0, time: '18:00', hud: false });
+  s.push({ name: 'tp_gnd_set', hotbar: [], cmds: ['fill air -3 0 -3 3 5 6', '/matripod ground man'], waitMs: 3500, cam: 'tpside', tpDist: 2.8, pitch: 5, yaw: 0, time: '18:00', hud: false });
+  for (const [n, cam, dist, fov, pitch] of [['side', 'tpside', 2.8, 50, 5], ['front', 'tpfront', 3.0, 55, 10], ['back', 'tp', 2.6, 55, 12]])
+    s.push({ name: `tp_gnd_${n}`, hotbar: [], cam, tpDist: dist, fov, pitch, yaw: 0, time: '18:00', hud: false, settle: 1.6 });
+  s.push({ name: 'tp_gnd_left', cmds: ['/matripod leave'], waitMs: 1500, yaw: 0, time: '18:00', hud: false });
+  // 22 hit box: a brown bear broadside, then with the entity wireframes on (client command, needs the "client " line in AutoShotRunner.Cmd)
+  s.push({ name: 'hb_set', cmds: ['fill air -16 0 -16 16 5 24', 'gore clear', 'groundspawn game:bear-brown-adult-male 4 8 inert 90'], waitMs: 2500, yaw: 0, time: '17:45', gun: 'm4a1', hud: false });
+  s.push({ name: 'hb_plain', cam: 'tpside', tpDist: 3.2, fov: 50, tpPose: 'aim', time: '17:45', yaw: 0, pitch: 4, gun: 'm4a1', hud: false, settle: 1.2 });
+  s.push({ name: 'hb_wire_on', cmds: ['client .debug wireframe entity'], waitMs: 800, cam: 'tpside', tpDist: 3.2, fov: 50, tpPose: 'aim', time: '17:45', yaw: 0, pitch: 4, gun: 'm4a1', hud: false, settle: 1.2 });
+  return s;
+};
+
+SETS.v51H = () => {
+  const s = [{ name: 'a_setup', cmds: [...BASE, ...go(A.x, A.z, 6)], waitMs: 9000, yaw: 330, time: '18:50', gun: 'garand' }];
+  s.push({ name: 'a_sky', cmds: SKY, waitMs: 2500, yaw: 330, time: '18:50', gun: 'garand' });
+  for (const t of ['18:48', '18:56', '19:04', '19:12'])
+    for (const gun of ['garand', 'marlin39a'])
+      for (const [y, p] of [[336, -4], [345, -7], [352, -10]])
+        s.push({ name: `hero2_${gun}_${t.replace(':', '')}_h${y}_p${-p}`, time: t, yaw: y, pitch: p, gun, hud: false, settle: 1.2 });
+  return s;
+};
+
 if (require.main === module) {
   if (!outFile || !shotsDir || !setName || setName.split(',').some(n => !SETS[n])) { console.error('usage: shots.js <out.json> <shotsDir> <' + Object.keys(SETS).join('|') + '>'); process.exit(2); }
   const shots = [].concat(...setName.split(',').map(n => SETS[n]()));

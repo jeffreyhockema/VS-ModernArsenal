@@ -46,8 +46,6 @@ for (const f of imgs) if (!fs.existsSync(path.join(IMG_DIR, f))) warn(`image mis
 const unused = fs.readdirSync(IMG_DIR).filter((f) => !imgs.includes(f));
 console.log(`images: ${imgs.length} referenced${unused.length ? `, not used: ${unused.join(', ')}` : ''}`);
 
-// ---- not until the two mods are tested together (author's decision for 0.500.0-pre.1)
-if (/backrooms/i.test(html)) warn('the page mentions Backrooms');
 
 if (write) fs.writeFileSync(HTML, html);
 

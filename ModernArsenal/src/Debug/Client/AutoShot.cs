@@ -270,6 +270,15 @@ namespace ModernArsenal.Debug.Client
                 case "fill": return FillCmd(plr, w);
                 case "blast": return BlastCmd(plr, w);
                 case "kill": return KillCmd(plr, w);
+                case "peace":
+                    // peace [radius=90]: removes every living creature near the player (moddb survival shots: wolves and bears killed the camera)
+                    {
+                        double rad = w.Length > 1 ? F(w[1], 90f) : 90.0;
+                        int np = 0;
+                        foreach (Entity e in sapi.World.GetEntitiesAround(plr.Entity.Pos.XYZ, (float)rad, (float)rad, e => e is EntityAgent && !(e is EntityPlayer)))
+                        { e.Die(EnumDespawnReason.Removed); np++; }
+                        return TextCommandResult.Success("peace: removed " + np);
+                    }
                 case "turn": return TurnCmd(plr, w);
                 case "place": return PlaceCmd(plr, w);
                 case "range": case "rangeview": case "zero": case "trail": return AutoShotBallistics.Handle(sapi, plr, w);   // v0.5 ballistics scenes
