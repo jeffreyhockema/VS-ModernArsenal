@@ -15,6 +15,8 @@
 	"MuzzleFlashIntensityComment": "Size and brightness of the muzzle flash and its dynamic light. 0 turns both off (for photosensitive players).",
 	"WeaponVolume": "Weapon volume",
 	"WeaponVolumeComment": "Volume of all Modern Arsenal gun sounds: your shots, the shots of other players, reloads and hit ticks.",
+	"GunshotVolume": "Gunshot volume",
+	"GunshotVolumeComment": "Volume of gunshots and explosions only (yours and those of other players, near and distant, grenades and rockets), on top of the weapon volume. Turn it down if shots are too loud for you; reloads keep their level.",
 	"cfg-sep-ViewModel": "First-person gun",
 	"ViewModelBob": "Gun walk bob",
 	"ViewModelBobComment": "0 turns the walking bob of the first-person gun off.",

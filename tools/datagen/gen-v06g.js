@@ -18,8 +18,8 @@ const OVERRIDE = {
   // 6 x 0.5 + 0.4 close = 4.45 s from empty (a practised shooter without a speedloader: 4-6 s). Model 70: 0.35 bolt open + 5 x 0.75 +
   // 0.4 close = 4.5 s. The proposal's per-round values stand.
   win21: { reload: 0.6 },
-  marlin39a: { soundRange: 40 },   // v051 sound: the quietest unsuppressed gun carried a larger soundRange (56) than the M1911 (48)
-  sw27: { barrelMm: 152, reload: 0.5 },   // barrel 152 mm = 6 in, the common hunting length (the proposal had 5 in)
+  marlin39a: { soundRange: 48 },   // v051 sound: the quietest unsuppressed gun carried a larger soundRange (56) than the M1911 (48); v051-loud: 40 -> 48 (pistols 64)
+  sw27: { barrelMm: 152, reload: 0.5, soundRange: 80 },   // barrel 152 mm = 6 in, the common hunting length (the proposal had 5 in); v051-loud: soundRange 64 -> 80 (pistols 64)
 };
 const rows = GP.guns.map((g) => ({ ...g, ...(OVERRIDE[g.id] || {}) }));
 const by = Object.fromEntries(rows.map((g) => [g.id, g]));

@@ -68,7 +68,7 @@
 				"jam": "modernarsenal:sounds/weapon/jam",
 				"unjam": "modernarsenal:sounds/weapon/unjam"
 			},
-			"soundRange": 40,
+			"soundRange": 48,
 			"holdAnimation": "ma-hold-hunt",
 			"aimAnimation": "ma-aim-hunt",
 			"sprintAnimation": "ma-sprint-hunt",

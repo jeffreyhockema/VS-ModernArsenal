@@ -50,6 +50,9 @@ namespace ModernArsenal.Config
         public float MuzzleFlashIntensity = 1f;
         /// <summary>Volume of every Modern Arsenal gun sound (0..1): shots (yours and other players'), reloads, hit ticks.</summary>
         public float WeaponVolume = 1f;
+        /// <summary>v051-loud: extra volume (0..1) of gunshots and explosions only (fire, suppressed and distant shots, grenades, rockets, flashbangs), on top of
+        /// <see cref="WeaponVolume"/>; reloads and handling keep their level. Lets a player turn the (now full-scale) shots down without touching the game volume.</summary>
+        public float GunshotVolume = 1f;
         /// <summary>Developer commands (.mavm view-model tuning). Also enabled by the environment variable MA_DEV=1.</summary>
         public bool DevTools = false;
 
@@ -146,6 +149,7 @@ namespace ModernArsenal.Config
             AdsZoomStrength = S(nameof(AdsZoomStrength), AdsZoomStrength, 0f, 1f, Fresh.AdsZoomStrength);
             MuzzleFlashIntensity = S(nameof(MuzzleFlashIntensity), MuzzleFlashIntensity, 0f, 1f, Fresh.MuzzleFlashIntensity);
             WeaponVolume = S(nameof(WeaponVolume), WeaponVolume, 0f, 1f, Fresh.WeaponVolume);
+            GunshotVolume = S(nameof(GunshotVolume), GunshotVolume, 0f, 1f, Fresh.GunshotVolume);   // v051-loud
             EarRingingVolume = S(nameof(EarRingingVolume), EarRingingVolume, 0f, 1f, Fresh.EarRingingVolume);   // v06-audio
             ViewModelBob = S(nameof(ViewModelBob), ViewModelBob, 0f, 1f, Fresh.ViewModelBob);
             ViewModelSway = S(nameof(ViewModelSway), ViewModelSway, 0f, 1f, Fresh.ViewModelSway);

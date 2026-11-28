@@ -67,7 +67,7 @@
 				"jam": "modernarsenal:sounds/weapon/jam",
 				"unjam": "modernarsenal:sounds/weapon/unjam"
 			},
-			"soundRange": 64,
+			"soundRange": 80,
 			"holdAnimation": "ma-hold-revolver",
 			"aimAnimation": "ma-aim-revolver",
 			"sprintAnimation": "ma-sprint-revolver",

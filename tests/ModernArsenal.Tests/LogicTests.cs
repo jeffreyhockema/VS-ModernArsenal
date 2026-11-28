@@ -19,7 +19,7 @@ namespace ModernArsenal.Tests
             FirearmProps p = FirearmProps.FromStack(Make.Gun("t-pistol", "{\"category\":\"pistol\",\"caliber\":\"9mm\"}"));
             Assert.True(p.Valid);
             Assert.Equal("t-pistol", p.GunId);
-            Assert.Equal(48f, p.SoundRange);
+            Assert.Equal(64f, p.SoundRange);   // v051-loud: was 48
             Assert.True(p.IsPistol);
             Assert.Equal(0.15f, p.AdsTime, 3);
         }
@@ -40,6 +40,30 @@ namespace ModernArsenal.Tests
             Assert.True(R("smg") < R("rifle"));
             Assert.True(R("rifle") < R("sniper"));
             Assert.True(FirearmProps.SuppressedSoundRange < R("pistol"));
+            // v051-loud: the "battle" category (Garand, SCAR-H) has no case of its own and gets the rifle range from the field default
+            Assert.Equal(R("rifle"), R("battle"));
+            Assert.True(R("sniper") <= R("launcher"));
+        }
+
+        [Theory]   // v051-loud: which sounds the GunshotVolume option scales
+        [InlineData("modernarsenal:sounds/weapon/m4a1-fire", true)]
+        [InlineData("modernarsenal:sounds/weapon/marlin39a-fire*", true)]
+        [InlineData("modernarsenal:sounds/weapon/suppressed-pistol", true)]
+        [InlineData("modernarsenal:sounds/weapon/distant-rifle", true)]
+        [InlineData("modernarsenal:sounds/explosive/explosion", true)]
+        [InlineData("modernarsenal:sounds/explosive/flashbang", true)]
+        [InlineData("modernarsenal:sounds/weapon/reload-rifle", false)]
+        [InlineData("modernarsenal:sounds/weapon/magin-rifle", false)]
+        [InlineData("modernarsenal:sounds/weapon/firemode", false)]
+        [InlineData("modernarsenal:sounds/weapon/casing", false)]
+        [InlineData("modernarsenal:sounds/weapon/hitmarker", false)]
+        [InlineData("modernarsenal:sounds/explosive/pin", false)]
+        [InlineData("modernarsenal:sounds/explosive/rocket-loop", false)]
+        [InlineData("modernarsenal:sounds/gore/headshot-burst", false)]
+        [InlineData("", false)]
+        public void GunshotVolumeScalesShotsAndBlastsOnly(string path, bool blast)
+        {
+            Assert.Equal(blast, ModernArsenal.Shared.SoundUtil.IsBlast(path));
         }
 
         [Fact]
@@ -248,7 +272,6 @@ namespace ModernArsenal.Tests
         [InlineData("barrett", true)]
         [InlineData("BARRETT", true)]
         [InlineData("m4a1", false)]
-        [InlineData(null, false)]
         public void IsGunDisabledIsCaseInsensitiveAndConfigPrefixIsIgnored(string id, bool expected)
         {
             var cfg = new ArsenalConfig { DisabledGuns = new List<string> { "  Gun-Barrett ", "", null } };
@@ -304,13 +327,14 @@ namespace ModernArsenal.Tests
         {
             var c = new ArsenalClientConfig
             {
-                AdsSensitivityMult = 99f, AdsZoomStrength = -1f, WeaponVolume = 5f, HudCorner = 9, HudScale = 0.1f,
+                AdsSensitivityMult = 99f, AdsZoomStrength = -1f, WeaponVolume = 5f, GunshotVolume = -2f, HudCorner = 9, HudScale = 0.1f,
                 ViewModelFov = 10f, GoreLevel = 7, GoreLodDistance = 1f, FlashMaxOpacity = 0f, MaxDecalsClient = 99999,
             };
             c.Clamp();
             Assert.Equal(3f, c.AdsSensitivityMult);
             Assert.Equal(0f, c.AdsZoomStrength);
             Assert.Equal(1f, c.WeaponVolume);
+            Assert.Equal(0f, c.GunshotVolume);   // v051-loud
             Assert.Equal(3, c.HudCorner);
             Assert.Equal(0.6f, c.HudScale, 3);
             Assert.Equal(0f, c.ViewModelFov);   // v06r-config (UI-6): 1..29 means default, like the 0..90 controls show

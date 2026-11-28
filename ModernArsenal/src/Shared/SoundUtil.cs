@@ -51,10 +51,35 @@ namespace ModernArsenal.Shared
         {
             AssetLocation loc = Resolve(world?.Api, path);
             if (loc == null) return;
-            // Client side: the player's WeaponVolume option scales every gun sound (the server never plays them, see GunSoundPacket).
-            if (world.Side == EnumAppSide.Client) volume *= Config.ArsenalClientConfig.Current.WeaponVolume;
+            // Client side: the player's WeaponVolume option scales every gun sound (the server never plays them, see GunSoundPacket),
+            // GunshotVolume (v051-loud) the shots and explosions on top.
+            if (world.Side == EnumAppSide.Client) volume *= ClientVolume(path);
             if (volume <= 0.001f) return;
             world.PlaySoundAt(loc, x, y, z, exceptPlayer, randomizePitch, range, volume);
+        }
+
+        /// <summary>
+        /// v051-loud: true for the sounds the GunshotVolume option scales: gunshots (`-fire`, `suppressed-*`, `distant-*`) and blasts
+        /// (`explosive/explosion`, `explosive/flashbang`). Reloads, handling, casings, impacts and UI ticks are not blasts.
+        /// </summary>
+        public static bool IsBlast(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            int slash = path.LastIndexOf('/');
+            string name = slash >= 0 ? path.Substring(slash + 1) : path;
+            if (path.IndexOf("/weapon/", System.StringComparison.Ordinal) >= 0 || path.StartsWith("weapon/", System.StringComparison.Ordinal))
+                return name.IndexOf("-fire", System.StringComparison.Ordinal) >= 0 || name.StartsWith("suppressed-", System.StringComparison.Ordinal)
+                    || name.StartsWith("distant-", System.StringComparison.Ordinal);
+            if (path.IndexOf("/explosive/", System.StringComparison.Ordinal) >= 0 || path.StartsWith("explosive/", System.StringComparison.Ordinal))
+                return name.StartsWith("explosion", System.StringComparison.Ordinal) || name.StartsWith("flashbang", System.StringComparison.Ordinal);
+            return false;
+        }
+
+        /// <summary>Client volume factor of a Modern Arsenal sound: WeaponVolume, times GunshotVolume for blasts (<see cref="IsBlast"/>).</summary>
+        public static float ClientVolume(string path)
+        {
+            Config.ArsenalClientConfig c = Config.ArsenalClientConfig.Current;
+            return IsBlast(path) ? c.WeaponVolume * c.GunshotVolume : c.WeaponVolume;
         }
 
         /// <summary>

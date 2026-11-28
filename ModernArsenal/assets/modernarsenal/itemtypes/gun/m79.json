@@ -51,7 +51,7 @@
 			"integralScope": false,
 			"scopeOverlay": false,
 			"noiseRadius": 36,
-			"soundRange": 64,
+			"soundRange": 80,
 			"reliability": 1,
 			"barrelMm": 356,
 			"patternInPerYd": 1.6,

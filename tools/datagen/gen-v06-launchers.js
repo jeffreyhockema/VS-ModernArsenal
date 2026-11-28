@@ -79,7 +79,7 @@ function run(ctx) {
         adsZoom: 1.2, adsTime: 0.3, adsMoveSpeedMult: 0.65, heldMoveSpeedMult: 0.95,
         integralScope: false, scopeOverlay: false,
         // the "thoomp" is quiet next to a rifle (low pressure); the explosion makes its own noise
-        noiseRadius: 36, soundRange: 64, reliability: 1.0, barrelMm: 356, patternInPerYd: 1.6,
+        noiseRadius: 36, soundRange: 80, reliability: 1.0, barrelMm: 356, patternInPerYd: 1.6,   // v051-loud: soundRange 64 -> 80 (pistols 64, rifles 128)
         attachmentSlots: [],
         projectile: null,
         sounds: {
