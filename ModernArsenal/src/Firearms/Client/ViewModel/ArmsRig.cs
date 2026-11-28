@@ -118,6 +118,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private bool handClip;   // v06p-pistols: a clip that drives the hands plays this frame (not a "grip" clip)
         private readonly float[] poseA = new float[VmHandPose.Count], poseB = new float[VmHandPose.Count], pose = new float[VmHandPose.Count];
         private readonly float[] tmp = Mat4f.Create();
+        private readonly float[] vPos = new float[3], vX = new float[3], vY = new float[3];   // v051-hands3: blended anchor (per-pose variants)
 
         public ArmsSolver(ArmsRig rig)
         {
@@ -169,6 +170,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             public int PartCount;
             public VmClip Clip;
             public float ClipT, Sprint, Dt;
+            /// <summary>v051-hands3: smoothed ADS weight (the gun pose's adsE), for the anchors' per-pose variants.</summary>
+            public float Ads;
             public bool Foregrip;
             public bool GripGl;   // v06-launchers: M203 mounted (left hand on gripLgl)
         }
@@ -198,7 +201,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
                 VmArmsCat ac = f.Gun.Arms;
                 float[] sh = right ? ac.ShoulderR : ac.ShoulderL, po = right ? ac.PoleR : ac.PoleL;
-                Vector3 S = Point(f.MotionMat, sh[0], sh[1], -sh[2]);
+                float[] ads = f.Gun.AdsShoulder;   // v051-hands3: the shoulders stay with the butt when the ADS eye comes forward onto the comb
+                float sx = sh[0], sy = sh[1], sz = sh[2];
+                if (ads != null && f.Ads > 0f) { sx += ads[0] * f.Ads; sy += ads[1] * f.Ads; sz += ads[2] * f.Ads; }
+                Vector3 S = Point(f.MotionMat, sx, sy, -sz);
                 Vector3 P = Vector3.Normalize(Dir(f.MotionMat, po[0], po[1], -po[2]));
                 SolveArm(Mats[h], right, W, X, Y, pose, S, P, f.Gun.Scale, ac.StretchMax, ac.HandScale, ac.ArmGirth);
             }
@@ -276,9 +282,11 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     if (pi >= 0 && pi < f.PartCount) m = f.PartMats[pi];
                 }
                 float ox = k?.Ox ?? 0f, oy = k?.Oy ?? 0f, oz = k?.Oz ?? 0f;
-                W = Point(m, (an.Pos[0] + ox) / 16f, (an.Pos[1] + oy) / 16f, (an.Pos[2] + oz) / 16f);
-                X = Vector3.Normalize(Dir(m, an.X[0], an.X[1], an.X[2]));
-                Y = Ortho(Dir(m, an.Y[0], an.Y[1], an.Y[2]), X);
+                float[] ap = an.Pos, ax = an.X, ay = an.Y;
+                if (an.HasVariants) { an.Resolve(f.Ads, f.Sprint, vPos, vX, vY); ap = vPos; ax = vX; ay = vY; }   // v051-hands3: ADS / sprint variants
+                W = Point(m, (ap[0] + ox) / 16f, (ap[1] + oy) / 16f, (ap[2] + oz) / 16f);
+                X = Vector3.Normalize(Dir(m, ax[0], ax[1], ax[2]));
+                Y = Ortho(Dir(m, ay[0], ay[1], ay[2]), X);
             }
             if (k != null && k.HasRot)
             {

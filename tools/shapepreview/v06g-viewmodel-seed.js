@@ -63,6 +63,18 @@ Object.assign(POSES.marlin336, { adsDist: 0.38 });
 Object.assign(POSES.model70, { adsDist: 0.5 });
 // v06p-win21: sight y 6.6 -> 7.1: the sight line 0.7 u over the rib top, so the rib and its two tubes read as a wedge running to the bead (at 6.6 the lever and the breech filled the middle of the picture and the rib was a grazing line)
 Object.assign(POSES.win21, { adsDist: 0.4 });   // v06p-win21: back to the shotgun 0.4 (the eye nearer the stock: the right hand leaves the picture, left-arm stretch 1.06; 0.5 put the gun far off and both hands in the lower half)
+// v051-hands3: a cheek-weld ADS on the three hunting rifles. The eye moves forward onto the comb (39A: from 2.2 u behind the butt plate to
+// x 5.5, 4.9 u behind the tang; 336 x 2.3; Model 70 x 3), so the rear sight reads 1.5-2.5 times larger and the comb and the firing glove
+// leave the lower frame. adsFov 38 (global 48): a narrower view-model lens at full ADS crops the wrist wood right under the eye and enlarges
+// the sights further. adsShoulder: the head comes forward onto the comb, not the shoulders: they stay with the butt, so in eye space they
+// move back by the same distance (the adsDist difference) and the arms hold the gun as they did with the eye at the butt. Near plane: the
+// 39A comb top is only 0.66 u under the sight line, so its butt stock tilts down about the comb nose at ADS (v06g-mech-clips.js adsParts)
+// to stay clear of the near clip plane (tools/shapepreview/near-clip.js). adsClipDamp: the lever cycle's gun track (0.045 blocks up, 12 deg
+// roll) is damped at ADS (39A 90 %, 336 60 %): undamped it lifted the comb into the near plane (cut open at the bottom of the screen) at
+// this eye; the cheek stays on the comb and the lever and hands do the work.
+Object.assign(POSES.marlin39a, { adsDist: 0.14, adsFov: 38, adsShoulder: [0, 0, -0.24], adsClipDamp: 0.9 });
+Object.assign(POSES.marlin336, { adsDist: 0.24, adsFov: 38, adsShoulder: [0, 0, -0.14], adsClipDamp: 0.6 });
+Object.assign(POSES.model70, { adsDist: 0.36, adsFov: 38, adsShoulder: [0, 0, -0.14] });
 const vm = VM.load();
 for (const [id, p] of Object.entries(POSES)) Object.assign(vm.guns[id] = vm.guns[id] || {}, p);
 vm.arms.categories.hunting = Object.assign(vm.arms.categories.hunting || {}, ARMS_HUNTING);

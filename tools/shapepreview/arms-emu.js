@@ -73,8 +73,17 @@ function target(ctx, hand, key) {
   const an = anchorFor(ctx, hand, key.at);
   if (!an) return null;
   const base = an.part && ctx.partMats[an.part] ? ctx.partMats[an.part] : ctx.gun;
-  const pos = key.off ? add(an.pos, key.off) : an.pos;
-  return orth({ W: M.pt(base, pos.map(v => v / 16)).slice(0, 3), X: rotDir(base, an.x), Y: rotDir(base, an.y) }, key.rot, hand);
+  const v = variantBlend(an, ctx.ads || 0, ctx.sprint || 0);   // v051-hands3: per-pose variants (ADS / sprint)
+  const pos = key.off ? add(v.pos, key.off) : v.pos;
+  return orth({ W: M.pt(base, pos.map(q => q / 16)).slice(0, 3), X: rotDir(base, v.x), Y: rotDir(base, v.y) }, key.rot, hand);
+}
+/** v051-hands3 (VmAnchor.Resolve): the anchor blended hip -> ads (smoothed ADS weight) -> sprint (smoothed sprint weight); a missing variant
+ *  (or a missing x / y in it) = the anchor itself. Unnormalized axes (target() normalizes). */
+function variantBlend(an, ads, sprint) {
+  let pos = an.pos, x = an.x, y = an.y;
+  const step = (v, w) => { if (!v || !(w > 0)) return; pos = lerpV(pos, v.pos, w); x = lerpV(x, v.x || an.x, w); y = lerpV(y, v.y || an.y, w); };
+  step(an.ads, ads); step(an.sprint, sprint);
+  return { pos, x, y };
 }
 function anchorFor(ctx, hand, at) {
   const A = ctx.anchors || {};
@@ -150,7 +159,8 @@ function solveArm(hand, tg, P, shoulder, pole, s, stretchMax, hs = 1, as = hs) {
 
 /**
  * Full arms solve for one view-model frame.
- * ctx: { gun (matrix), partMats, anchors, restL, scale, cat, motion (eye matrix applied to the shoulders), clip ({hands}), t, sprint, CFG }
+ * ctx: { gun (matrix), partMats, anchors, restL, scale, cat, motion (eye matrix applied to the shoulders), clip ({hands}), t, sprint, ads, CFG }
+ * (sprint / ads = the smoothed pose weights; ads drives the anchors' ADS variants, v051-hands3)
  */
 function solve(ctx) {
   const cfg = armsCfg(ctx.CFG, ctx.cat), s = ctx.scale;
@@ -168,7 +178,8 @@ function solve(ctx) {
     };
     let { target: tg, pose: ps } = sampleHand(ctx, cfg, hand, keys, ctx.t || 0, defPose);
     if (hand === 'R' && !keys && ctx.sprint) { const ra = anchorFor(ctx, 'R', 'rest'); ps = lerpPose(ps, pose(cfg, offPose(ra && ra.pose)), ctx.sprint); }
-    const sh = hand === 'R' ? cfg.shoulderR : cfg.shoulderL, po = hand === 'R' ? cfg.poleR : cfg.poleL;
+    let sh = hand === 'R' ? cfg.shoulderR : cfg.shoulderL; const po = hand === 'R' ? cfg.poleR : cfg.poleL;
+    if (ctx.adsShoulder && ctx.ads) sh = sh.map((v, i) => v + ctx.adsShoulder[i] * ctx.ads);   // v051-hands3: guns.<id>.adsShoulder (head forward on the comb at ADS)
     const S = M.pt(ctx.motion, [sh[0], sh[1], -sh[2]]).slice(0, 3), Pl = norm(M.dir(ctx.motion, [po[0], po[1], -po[2]]));
     res[hand] = solveArm(hand, tg, ps, S, Pl, s, cfg.stretchMax, cfg.handScale, cfg.armScale);
   }
@@ -192,4 +203,4 @@ const OUTFITS = {
   tan: { bare: false, sleeve: [0.8, 0.68, 0.5], skin: [0.95, 0.8, 0.7] },
   short: { bare: true, sleeve: [0.62, 0.3, 0.26], skin: [0.78, 0.58, 0.45] },
 };
-module.exports = { solve, draw, boneMeshes, OUTFITS, RIG, target, armsCfg };
+module.exports = { solve, draw, boneMeshes, OUTFITS, RIG, target, armsCfg, variantBlend };

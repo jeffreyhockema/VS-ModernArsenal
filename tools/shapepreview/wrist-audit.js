@@ -28,7 +28,7 @@ function ctxFor(S, st) {
   const ev = VE.evaluate(S, st);
   const restL = S.G.leftRest || (S.gl && S.G.anchors.gripLgl ? 'gripLgl' : S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL');
   const motion = M.T(M.ident(), ev.mot.pos[0], ev.mot.pos[1], -ev.mot.pos[2]);
-  return { ev, ctx: { CFG, cat: S.cat, gun: ev.m, partMats: ev.partMats, anchors: S.G.anchors, restL, scale: S.G.scale, motion, clip: ev.C, t: st.t || 0, sprint: smooth(st.sprint || 0) } };
+  return { ev, ctx: { CFG, cat: S.cat, gun: ev.m, partMats: ev.partMats, anchors: S.G.anchors, restL, scale: S.G.scale, motion, clip: ev.C, t: st.t || 0, sprint: smooth(st.sprint || 0), ads: smooth(st.ads || 0), adsShoulder: S.G.adsShoulder } };
 }
 /** wrist bend of one hand from the solved bone matrices */
 function wrist(r, hand = 'L') {
@@ -54,18 +54,19 @@ function adsAbove(S, st = { ads: 1 }, opt = {}) {
   for (const p of parts) E.drawMesh(gun, flat(S.meshes[p], [255, 0, 0]), ev.partMats[p], proj, { viewport: vp, ambient: 1 });
   const top = new Array(W).fill(H / 2);
   for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (gun.data[(y * W + x) * 4] === 255) { top[x] = y; break; }
-  // combined frame: gun + right arm + left upper/fore arm (occluders) red, left hand + fingers green
-  for (const [b, m] of Object.entries(res.R.mats)) if (handMeshes[b]) E.drawMesh(gun, flat(handMeshes[b], [255, 0, 0]), m, proj, { viewport: vp, ambient: 1 });
+  // combined frame: gun + left upper/fore arm (occluders) red, right arm blue (v051-hands3: rvis = its visible pixels), left hand + fingers green
+  for (const [b, m] of Object.entries(res.R.mats)) if (handMeshes[b]) E.drawMesh(gun, flat(handMeshes[b], [0, 0, 255]), m, proj, { viewport: vp, ambient: 1 });
   for (const [b, m] of Object.entries(res.L.mats)) if (handMeshes[b]) E.drawMesh(gun, flat(handMeshes[b], b === 'upper' || b === 'fore' ? [255, 0, 0] : [0, 255, 0]), m, proj, { viewport: vp, ambient: 1 });
   // win = the sight window (90 x 60 px round the crosshair: front sight, post, aperture); hiY = rows below the crosshair of the
   // highest visible hand pixel (negative = above it)
-  let above = 0, hiY = H, vis = 0, win = 0;
+  let above = 0, hiY = H, vis = 0, win = 0, rvis = 0;
   for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
-    const o = (y * W + x) * 4; if (!(gun.data[o + 1] === 255 && gun.data[o] === 0)) continue;
+    const o = (y * W + x) * 4; if (gun.data[o + 2] === 255 && gun.data[o] === 0 && gun.data[o + 1] === 0) rvis++;
+    if (!(gun.data[o + 1] === 255 && gun.data[o] === 0)) continue;
     vis++; if (y < top[x]) above++; if (y < hiY) hiY = y; if (Math.abs(x - W / 2) < 45 && Math.abs(y - H / 2) < 30) win++;
   }
   if (opt.save) gun.save(opt.save);
-  return { above, vis, win, hiY: hiY - H / 2 };
+  return { above, vis, win, hiY: hiY - H / 2, rvis };
 }
 
 const isRest = k => !k || !k.at || k.at === 'rest' || /^gripL/.test(k.at);
@@ -79,9 +80,9 @@ function onRest(keys, t) {
 /** fingertip clearance: how far (shape units) the highest left finger / thumb vertex stands above the top of the held part (the gripL
  *  elements of derive-anchors.js), in the gun frame at the hip. > 0 = the fingers poke out over the top of the handguard / forend
  *  (seen when the gun is canted, e.g. in sprint, or from the side). */
-function tipAbove(S, elems, key = 'gripL') {
+function tipAbove(S, elems, key = 'gripL', st = {}) {   // v051-hands3: st = the pose ({ sprint: 1 }: the anchor's sprint variant)
   if (!handMeshes) handMeshes = ARMS.boneMeshes(ARMS.OUTFITS.field);
-  const { ev, ctx } = ctxFor(S, { ammo: 5 });
+  const { ev, ctx } = ctxFor(S, { ammo: 5, ...st });
   const res = ARMS.solve(ctx);
   const an = S.G.anchors[key], base = an && an.part ? ev.partMats[an.part] : ev.m;
   const cx = [0, 1, 2].map(i => [base[i * 4], base[i * 4 + 1], base[i * 4 + 2]]), s2 = dot(cx[0], cx[0]), t = [base[12], base[13], base[14]];
@@ -136,7 +137,7 @@ if (require.main === module) {
   for (const id of ids.length ? ids : LONG) {
     // --derive: anchors from derive-anchors.js as it is now (not from viewmodel.json): check a change before --write
     const r = audit(id, atts, { clips, anchors: fresh ? require('./derive-anchors.js').derive(id) : null }); all[id + (atts.length ? '+' + atts.join('+') : '')] = r;
-    console.log(id.padEnd(10), 'hip', fmtW(r.hip), ' ads', fmtW(r.ads), ' half', fmtW(r.half), ' sprint', fmtW(r.sprint), ' K hip/ads', f2(r.hip.stretch), f2(r.ads.stretch), ' gap', f2(r.hip.gap), f2(r.ads.gap), ' ADS hand px vis', r.sight.vis, 'above', r.sight.above, 'win', r.sight.win, 'hiY', r.sight.hiY);
+    console.log(id.padEnd(10), 'hip', fmtW(r.hip), ' ads', fmtW(r.ads), ' half', fmtW(r.half), ' sprint', fmtW(r.sprint), ' K hip/ads', f2(r.hip.stretch), f2(r.ads.stretch), ' gap', f2(r.hip.gap), f2(r.ads.gap), ' ADS hand px vis', r.sight.vis, 'above', r.sight.above, 'win', r.sight.win, 'hiY', r.sight.hiY, 'R vis', r.sight.rvis);
     if (clips) for (const [k, c] of Object.entries(r.clips)) console.log('   ', k.padEnd(36), 'on gripL', c.rest ? fmtW(c.rest) + ' @ ' + c.rest.t.toFixed(2) : '   -          ', ' any', fmtW(c), '@', c.t.toFixed(2), ' K', f2(c.stretch), ' gap', f2(c.gap));
   }
   if (json) require('fs').writeFileSync(json, JSON.stringify(all, null, 1));

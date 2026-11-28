@@ -450,11 +450,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 ct = GameMath.Clamp((float)((now - clipStart) / clipDur), 0f, 1f);
                 clip.Gun.Sample(ct, out curPx, out curPy, out curPz, out curRx, out curRy, out curRz, out bool gunHide);
                 GunHidden = gunHide;
-                ax += curPx; ay += curPy; az += curPz; arx += curRx; ary += curRy; arz += curRz;
+                float cd = 1f - g.AdsClipDamp * adsE;   // v051-hands3: the clip's gun track damped at ADS (the cheek stays on the comb)
+                ax += curPx * cd; ay += curPy * cd; az += curPz * cd; arx += curRx * cd; ary += curRy * cd; arz += curRz * cd;
             }
             if (blendW > 0f)
             {
                 float b = Smooth(blendW);
+                b *= 1f - g.AdsClipDamp * adsE;   // v051-hands3
                 ax += bPx * b; ay += bPy * b; az += bPz * b; arx += bRx * b; ary += bRy * b; arz += bRz * b;
             }
             float tth = BayonetRules.ThrustCurve((float)((now - thrustStart) / thrustDur));   // v06-bayonet: lunge forward, muzzle dips a little
@@ -547,6 +549,12 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                         if (g.EmptyLock.TryGetValue(name, out float[] lk)) { qx = lk[0]; qy = lk[1]; qz = lk[2]; }
                         if (Array.IndexOf(g.EmptyHide, name) >= 0) hidden = true;
                     }
+                    if (adsE > 0f && g.AdsParts.Count > 0 && g.AdsParts.TryGetValue(name, out VmAdsPart adp))   // v051-hands3: ADS part offset (stock tilt)
+                    {
+                        float w = adp.Weight(adsE);
+                        qx += adp.Pos[0] * w; qy += adp.Pos[1] * w; qz += adp.Pos[2] * w;
+                        qrx += adp.Rot[0] * w; qry += adp.Rot[1] * w; qrz += adp.Rot[2] * w;
+                    }
                     PartHidden[i] = hidden || set.PartRefs[i] == null;
                     float[] P = PartMats[i];
                     Mat4f.Translate(P, baseM, qx / 16f, qy / 16f, qz / 16f);
@@ -566,7 +574,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
             // client option ViewModelFov (feedback agent): 0 = viewmodel.json default; otherwise hip FOV, ADS FOV scaled by the same ratio
             float userFov = Config.ArsenalClientConfig.Current.ViewModelFov, fk = userFov > 1f && Cfg.Fov > 1f ? userFov / Cfg.Fov : 1f;
-            Fov = Lerp(Cfg.Fov * fk, Cfg.AdsFov * fk, adsE);
+            Fov = Lerp(Cfg.Fov * fk, (float.IsNaN(g.AdsFov) ? Cfg.AdsFov : g.AdsFov) * fk, adsE);   // v051-hands3: per-gun adsFov
             HasPose = true;
 
             // ---- first-person arms (hands on the anchors / clip hand tracks, IK from the shoulders)
@@ -575,7 +583,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 var fr = new ArmsSolver.Frame
                 {
                     Gun = g, Cfg = Cfg.Arms, Set = set, GunMat = M, MotionMat = MotionMat, PartMats = PartMats, PartCount = n,
-                    Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Dt = lastDt, Foregrip = set.Foregrip, GripGl = set.GripGl,
+                    Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Ads = adsE, Dt = lastDt, Foregrip = set.Foregrip, GripGl = set.GripGl,
                 };
                 Arms.Solve(ref fr);
             }

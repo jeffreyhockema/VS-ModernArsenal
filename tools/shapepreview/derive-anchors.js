@@ -235,6 +235,53 @@ const HANDS2 = { mp5: CARBINE_L, ump45: CARBINE_L, m4a1: CARBINE_L, ak47: CARBIN
 for (const [id, o] of Object.entries(HANDS2)) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...o } };
 SPECS.m4a1.gripLgl = CARBINE_L;   // the M203 hand (derive(): guardL on the launcher tube + handguard)
 
+// v051-hands3: PER-POSE variants (withVariants below; runtime blend in ArmsRig.cs VmAnchor.Resolve / arms-emu.js variantBlend). The hip
+// anchors above are unchanged; a variant only acts while the ADS / sprint weight is above 0. Chosen with tools/shapepreview/pose-search.js
+// (wrist bend in the pose and half-way into it, the cycle clip at ADS, ADS sight-window / right-glove pixels, sprint fingertip clearance,
+// stretch, how far the hand turns from its hip anchor), judged with variant-sheet.js and in game (docs/reports/v051-hands3.md).
+// ADS (the cheek-weld eye of v06g-viewmodel-seed.js):
+//  HUNT_L_ADS (both Marlins): the support hand turned 15 deg further along the steeper ADS forearm (palm a little more under the forend):
+//    ADS bend 25 -> 9, half ADS 17 -> 11, lever cycle at ADS 35 -> 18; no hand pixel in the sight window.
+//  Model 70: the hold drops 0.25 u down the forend at ADS (same frame): the ring / little fingertips beside the front sight 486 -> 185 px
+//    at the new eye; bend unchanged (25).
+//  Firing hands (gripR, and the lever anchor that copies it): zShift moves the hand down the wrist / pistol grip at ADS (the index leaves
+//    the trigger line by 0.5-1.3 u, unseen at ADS), so the glove's top edge leaves the lower right of the sight picture.
+const HUNT_L_ADS = { x: [0.883, 0.342, 0.321], y: [0.466, -0.72, -0.514], rAxis: [1, 0, 0] };
+SPECS.marlin39a.gripL = { ...SPECS.marlin39a.gripL, ads: HUNT_L_ADS };
+SPECS.marlin336.gripL = { ...SPECS.marlin336.gripL, ads: HUNT_L_ADS };
+SPECS.model70.gripL = { ...SPECS.model70.gripL, ads: { at: [0.35, -0.5, 0.5] } };
+SPECS.marlin39a.gripR = { ...SPECS.marlin39a.gripR, ads: { zShift: 1.4 } };
+SPECS.marlin336.gripR = { ...SPECS.marlin336.gripR, ads: { zShift: 1.9 } };
+SPECS.model70.gripR = { ...SPECS.model70.gripR, ads: { zShift: 1.25 } };
+// SPRINT (the gun swings down-left and cants): one support anchor bent the wrist 40-72 deg there (mostly flexion and radial deviation)
+// and the wrapped fingertips stood over the thin forends of the Garand, BAR and Model 70. Each sprint frame lays the metacarpals more
+// across the forend (the knuckles under it, towards the far side), back of the hand down; searched with the bend as a bound (28 deg) and
+// the smallest turn from the hip hand as the objective (20-43 deg: a re-grip, not a new hold), fingertip clearance weighted. The Garand,
+// BAR and Model 70 also hold lower on the forend while sprinting (at y), so the fingertips stay below its top.
+const R = [1, 0, 0];
+const SPRINT_L = {
+  carbine: { x: [0.5, 0, 0.866], y: [0.224, -0.966, -0.129], rAxis: R },          // MP5, UMP45, M4A1 (+ M203 hand), AK-47, SCAR-H
+  pump: { x: [0.763, -0.087, 0.64], y: [0.264, -0.863, -0.432], rAxis: R },       // 870, SPAS-12
+  rifle: { x: [0.342, 0, 0.94], y: [-0.243, -0.966, 0.089], rAxis: R },           // M40A3, M249, M79
+  garand: { x: [0.643, 0, 0.766], y: [0, -1, 0], rAxis: R, at: [0.35, -0.4, 0.5] },
+  bar: { x: [0.643, 0, 0.766], y: [0.198, -0.966, -0.166], rAxis: R, at: [0.42, 0, 0.5] },
+  barrett: { x: [0.64, -0.087, 0.763], y: [0.725, -0.258, -0.638], rAxis: R },
+  model70: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.25], rAxis: R, at: [0.35, -0.4, 0.5] },
+  win21: { x: [0.64, -0.087, 0.763], y: [-0.056, -0.996, -0.067], rAxis: R },
+  thompson: { x: [0.64, -0.087, 0.763], y: [0.502, -0.704, -0.502] },             // the front grip (VGRIP_L, no rAxis)
+  hunt: { x: [0.766, 0, 0.643], y: [0.455, -0.707, -0.542], rAxis: R },           // Marlin 39A, 336
+};
+const SPRINT_OF = { mp5: 'carbine', ump45: 'carbine', m4a1: 'carbine', ak47: 'carbine', scarh: 'carbine', r870: 'pump', spas12: 'pump',
+  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21',
+  thompson: 'thompson', marlin39a: 'hunt', marlin336: 'hunt' };
+for (const [id, k] of Object.entries(SPRINT_OF)) SPECS[id].gripL = { ...SPECS[id].gripL, sprint: SPRINT_L[k] };
+SPECS.m4a1.gripLgl = { ...SPECS.m4a1.gripLgl, sprint: SPRINT_L.carbine };
+// Marlin 39A tube load (v051-art-pack row 18): the 'shell' hand turned 90 deg about the forearm so the palm and fingertips face the
+// camera (back of the hand forward-left, metacarpals 30 deg down and 30 deg to the right) and it pinches the .22 at 40 % of its length:
+// the round shows in the fingers on the way to the port (emulator: 29-43 px of a 640 x 360 frame at clip t 0.2-0.5, was 0 at every
+// phase; the old hand covered it with its back), wrist bend <= 18 deg (was 10), stretch 1.11. Chosen with tools/shapepreview/shell-search.js.
+SPECS.marlin39a.shell = { ...SPECS.marlin39a.shell, x: [0.75, -0.5, 0.433], y: [0.5, 0, -0.866], at: [0.4, 0.3, 0.5] };
+
 // ------------------------------------------------------------------ solve one anchor
 function solveAt(spec, E, extra = {}, hs = 1) {
   const els = spec.elems.map(n => { if (!E[n]) throw new Error('missing element ' + n); return E[n]; });
@@ -265,6 +312,16 @@ function solveAt(spec, E, extra = {}, hs = 1) {
   if (spec.part) a.part = spec.part;
   return a;
 }
+// v051-hands3: per-pose anchor variants. A spec may carry 'ads' / 'sprint' = overrides of the spec itself (any solveAt key: x, y, at,
+// palm, r, rAxis, ...); each is solved like the base and stored as anchor.ads / anchor.sprint = { pos, x, y } (same frame / part as the
+// anchor). At runtime (ArmsRig.cs VmAnchor.Resolve, arms-emu.js variantBlend) the hand blends hip -> ads by the smoothed ADS weight, then
+// -> sprint by the smoothed sprint weight, the same curve the gun pose follows. A spec without them gives the anchor exactly as before.
+function withVariants(spec, f) {
+  const { ads, sprint, ...base } = spec;
+  const a = f(base);
+  for (const [k, o] of [['ads', ads], ['sprint', sprint]]) if (o) { const v = f({ ...base, ...o }); a[k] = { pos: v.pos, x: v.x, y: v.y }; }
+  return a;
+}
 const centre = (E, names) => boxFrame(names.map(n => E[n])).point([0.5, 0.5, 0.5]);
 
 // Pistol two-handed grip (thumbs-forward isosceles), shared by the three pistols. Directions in the grip_frame element's own
@@ -288,7 +345,7 @@ function derive(id, opt = {}) {
   const shape = loadShape(path.join(A, 'shapes/item/gun', id + '.json')), E = flat(shape);
   const mp = JSON.parse(fs.readFileSync(path.join(A, 'config/mountpoints', id + '.json'), 'utf8'));
   const sp = SPECS[id], out = {}, hs = opt.hs ?? handScale(cat(id));
-  const solve = (spec, E2, extra) => solveAt(spec, E2, extra, hs);
+  const solve = (spec, E2, extra) => withVariants(spec, q => solveAt(q, E2, extra, hs));
   const trig = sp.trigger && E[sp.trigger] ? boxFrame([E[sp.trigger]]).point([0.5, 0.12, 0.5]) : null;
   const PS = { gripR: { ...PISTOL.gripR, ...(opt.pistol || {}).gripR }, support: { ...PISTOL.support, ...(opt.pistol || {}).support } };
   out.gripR = sp.support ? solve(S.gripR(sp.support, PS.gripR), E, { trigger: trig }) : solve(sp.gripR, E, { trigger: trig });
@@ -368,4 +425,4 @@ if (require.main === module) {
   }
   if (write) { VM.save(vm); console.log('wrote anchors into', path.relative(ROOT, VM.FILE)); }
 }
-module.exports = { derive, SPECS, PISTOL, S };
+module.exports = { derive, SPECS, PISTOL, S, withVariants };

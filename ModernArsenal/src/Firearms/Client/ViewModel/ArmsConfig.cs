@@ -30,12 +30,35 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[] Pos = new float[3], X = { 1, 0, 0 }, Y = { 0, 1, 0 }, P;
         public string Part, Pose;
 
+        /// <summary>v051-hands3: per-pose variant of an anchor (anchor keys "ads" / "sprint": { pos, x, y }, same frame as the anchor).</summary>
+        public sealed class Variant { public float[] Pos, X, Y; }
+
+        /// <summary>v051-hands3: optional variants the hand takes at full ADS / full sprint (null = the anchor itself in that pose). They are
+        /// blended like the gun pose (<see cref="ViewModelAnimator"/>): hip -> ADS by the smoothed ADS weight, then -> sprint by the
+        /// smoothed sprint weight, so the hand follows the same continuous curve as the gun (no pop on enter / exit). An anchor without
+        /// variants behaves exactly as before.</summary>
+        public Variant Ads, Sprint;
+        public bool HasVariants => Ads != null || Sprint != null;
+
+        /// <summary>v051-hands3: wrist position and (unnormalized) hand axes for the given smoothed ADS / sprint weights, in the anchor's
+        /// frame (gun or part shape units). Allocation free: writes into the caller's 3-float arrays.</summary>
+        public void Resolve(float ads, float sprint, float[] pos, float[] x, float[] y)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float p = Pos[i], vx = X[i], vy = Y[i];
+                if (Ads != null && ads > 0f) { p += (Ads.Pos[i] - p) * ads; vx += (Ads.X[i] - vx) * ads; vy += (Ads.Y[i] - vy) * ads; }
+                if (Sprint != null && sprint > 0f) { p += (Sprint.Pos[i] - p) * sprint; vx += (Sprint.X[i] - vx) * sprint; vy += (Sprint.Y[i] - vy) * sprint; }
+                pos[i] = p; x[i] = vx; y[i] = vy;
+            }
+        }
+
         public static VmAnchor Parse(JObject o)
         {
             if (o == null) return null;
             float[] pos = Json.Vec(o["pos"]);
             if (pos == null) return null;   // point-only entries (trigger, selector) are not hand targets
-            return new VmAnchor
+            var a = new VmAnchor
             {
                 Right = Json.S(o["hand"]) != "L",
                 Pos = pos,
@@ -45,6 +68,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 Part = Json.S(o["part"]),
                 Pose = Json.S(o["pose"]),
             };
+            a.Ads = ParseVariant(o["ads"], a);
+            a.Sprint = ParseVariant(o["sprint"], a);
+            return a;
+        }
+
+        /// <summary>A variant needs "pos"; a missing "x" / "y" keeps the anchor's own axis.</summary>
+        private static Variant ParseVariant(JToken t, VmAnchor a)
+        {
+            if (t is not JObject o) return null;
+            float[] pos = Json.Vec(o["pos"]);
+            if (pos == null) return null;
+            return new Variant { Pos = pos, X = Json.Vec(o["x"]) ?? a.X, Y = Json.Vec(o["y"]) ?? a.Y };
         }
     }
 

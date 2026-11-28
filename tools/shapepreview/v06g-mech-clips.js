@@ -506,8 +506,12 @@ const CLIPS = {
 const NOMAG = { reloadEmpty: null, reloadTactical: null };
 const GUNS = {
   marlin39a: {
-    parts: { lever: ['lever*'], action: ['bolt'], shell: ['round_load*'] },
-    pivots: { lever: [13.2, 4, 8] },
+    // v051-hands3: stock = the butt stock behind the wrist (comb, butt, belly, plates); at the cheek-weld ADS eye (v06g-viewmodel-seed.js,
+    // eye over the comb) it tilts 12 deg down about the comb nose as the ADS weight passes 0.5, so the comb (0.66 u under the sight line,
+    // the cheek rests on it) stays below the near clip plane instead of showing cut open at the bottom of the screen
+    parts: { lever: ['lever*'], action: ['bolt'], shell: ['round_load*'], stock: ['stock_comb', 'stock_butt', 'stock_belly', 'butt_plate', 'butt_spacer'] },
+    pivots: { lever: [13.2, 4, 8], stock: [10.25, 3.5, 8] },
+    adsParts: { stock: { rot: [0, 0, 12], from: 0.5 } },
     clips: Object.assign({ cycle: 'lever-cycle-39a', pumpRack: 'lever-cycle-39a', shellInsert: 'tube-insert-front' }, NOMAG),
     // v06p-hands-a: held up by the wrist, muzzle high and left, pulled back towards the body, rolled so the port (right side) faces up:
     // the front of the tube comes into the left hand's reach (was [0.06, -0.02, 0] / [20, 32, 4]: the port 25 cm out of reach)
@@ -570,7 +574,7 @@ const POSES = {
 // v06p-hands-b: a gun-specific copy of a category inspect clip's gun track, without its hand and part tracks (the rifle inspect taps a
 // magazine the en-bloc Garand does not have; its hand fell back to the forend with an open hand)
 function inspectFrom(name) { return (vm) => { const c = vm.clips[name]; if (!c) throw new Error('clip ' + name + ' not found'); return { duration: c.duration, gun: c.gun, events: [] }; }; }
-const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide'];
+const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide', 'adsParts'];   // v051-hands3: adsParts
 
 // ------------------------------------------------------------------ write (the shared layout of tools/shapepreview/autoshot/vmjson.js, the same
 // one derive-anchors.js writes, so the two scripts never reformat each other)

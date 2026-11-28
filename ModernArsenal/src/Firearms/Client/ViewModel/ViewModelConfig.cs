@@ -17,6 +17,21 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmPose Clone() => new VmPose { Pos = (float[])Pos.Clone(), Rot = (float[])Rot.Clone() };
     }
 
+    /// <summary>v051-hands3: one "adsParts" entry (see <see cref="VmGunConfig.AdsParts"/>).</summary>
+    public sealed class VmAdsPart
+    {
+        public float[] Pos = new float[3], Rot = new float[3];
+        public float From;
+
+        /// <summary>Weight of the offset at the smoothed ADS weight adsE (0 below From, 1 at full ADS, smoothstep between).</summary>
+        public float Weight(float adsE)
+        {
+            if (adsE <= From) return 0f;
+            float x = Math.Min(1f, (adsE - From) / (1f - From));
+            return x * x * (3f - 2f * x);
+        }
+    }
+
     public static class VmEase
     {
         public const int Linear = 0, In = 1, Out = 2, InOut = 3, Snap = 4, Back = 5;
@@ -187,6 +202,17 @@ namespace ModernArsenal.Firearms.Client.ViewModel
     {
         public string GunId, Category;
         public float Scale = 0.5f, SightHeight = 1f, AdsDist = 0.2f, SlideTravel = 1.5f;
+        /// <summary>v051-hands3: view-model FOV at full ADS for this gun / category ("adsFov"); NaN = the global <see cref="ViewModelConfig.AdsFov"/>.
+        /// The hunting rifles use a narrower one with their cheek-weld eye: the sights read larger and the wrist under the eye leaves the frame.</summary>
+        public float AdsFov = float.NaN;
+        /// <summary>v051-hands3: eye-space shift of both shoulders [right, up, forward] (blocks) at full ADS, weighted by the ADS weight
+        /// ("adsShoulder"). A gun whose ADS eye sits forward on the comb (small adsDist) brings the head forward, not the shoulders: they stay
+        /// with the butt, so in eye space they move back by the same amount and the arms hold the gun as they did with the eye further back.</summary>
+        public float[] AdsShoulder;
+        /// <summary>v051-hands3: share of a clip's gun track removed at full ADS ("adsClipDamp", 0..1, weighted by the ADS weight). The lever
+        /// cycle lifts and rolls the gun; with the cheek-weld eye that put the comb into the near clip plane, so the gun stays at the cheek and
+        /// only the lever and the hands move.</summary>
+        public float AdsClipDamp;
         /// <summary>Animation pivot, gun-local blocks relative to the grip.</summary>
         public float[] Pivot = { 0.1f, 0.02f, 0f };
         /// <summary>Optional absolute sight point (shape units) for iron sights / integral scopes; null = optic mount + SightHeight.</summary>
@@ -206,6 +232,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public Dictionary<string, float[]> EmptyLock = new Dictionary<string, float[]>();
         /// <summary>v06g-mech: parts hidden while the gun is empty and no clip moves them ("emptyHide": the en-bloc clip after it pinged out).</summary>
         public string[] EmptyHide = Array.Empty<string>();
+        /// <summary>v051-hands3: part offsets taken towards full ADS ("adsParts": { part: { pos [shape u], rot [deg], from } }): weight
+        /// smoothstep((adsE - from) / (1 - from)), added to the part's clip / empty-state offset. The hunting rifles tilt the butt stock down about
+        /// the comb nose as the cheek comes onto it, so the comb under the eye stays out of the near clip plane at the forward ADS eye.</summary>
+        public Dictionary<string, VmAdsPart> AdsParts = new Dictionary<string, VmAdsPart>();
         /// <summary>First-person arms: hand anchors (derived by tools/shapepreview/derive-anchors.js), by name (gripR, gripL, gripLfg, mag, charge...).</summary>
         public Dictionary<string, VmAnchor> Anchors = new Dictionary<string, VmAnchor>();
         /// <summary>Anchor the left hand rests on (null = gripL, or gripLfg with a foregrip mounted).</summary>
@@ -429,6 +459,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             g.Scale = Json.F(o["scale"], g.Scale);
             g.SightHeight = Json.F(o["sightHeight"], g.SightHeight);
             g.AdsDist = Json.F(o["adsDist"], g.AdsDist);
+            g.AdsFov = Json.F(o["adsFov"], g.AdsFov);   // v051-hands3
+            g.AdsShoulder = Vec(o["adsShoulder"]) ?? g.AdsShoulder;   // v051-hands3
+            g.AdsClipDamp = Math.Max(0f, Math.Min(1f, Json.F(o["adsClipDamp"], g.AdsClipDamp)));   // v051-hands3
             g.SlideTravel = Json.F(o["slideTravel"], g.SlideTravel);
             g.Pivot = Vec(o["pivot"]) ?? g.Pivot;
             g.Sight = Vec(o["sight"]) ?? g.Sight;
@@ -458,6 +491,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (o["emptyLock"] is JObject el)   // v06g-mech
                 foreach (var p in el.Properties()) { float[] v = Vec(p.Value); if (v != null) g.EmptyLock[p.Name] = v; }
             if (o["emptyHide"] is JArray eh) g.EmptyHide = Json.Strings(eh);
+            if (o["adsParts"] is JObject ap)   // v051-hands3
+                foreach (var p in ap.Properties())
+                    if (p.Value is JObject po) g.AdsParts[p.Name] = new VmAdsPart { Pos = Vec(po["pos"]) ?? new float[3], Rot = Vec(po["rot"]) ?? new float[3], From = Math.Max(0f, Math.Min(0.95f, Json.F(po["from"], 0f))) };
             if (o["pivots"] is JObject piv)
                 foreach (var p in piv.Properties()) { float[] v = Vec(p.Value); if (v != null) g.Pivots[p.Name] = v; }
             if (o["anchors"] is JObject an)

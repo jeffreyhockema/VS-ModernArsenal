@@ -23,11 +23,11 @@ function catCfg(cat) { return CFG.categories[cat] || CFG.categories.rifle; }
 function gunCfg(id, cat) {
   const c = catCfg(cat), g = (CFG.guns || {})[id] || {};
   return {
-    scale: g.scale ?? c.scale ?? 0.5, sightHeight: g.sightHeight ?? c.sightHeight ?? 1, adsDist: g.adsDist ?? c.adsDist ?? 0.2,
+    scale: g.scale ?? c.scale ?? 0.5, sightHeight: g.sightHeight ?? c.sightHeight ?? 1, adsDist: g.adsDist ?? c.adsDist ?? 0.2, adsFov: g.adsFov ?? c.adsFov ?? null,   // v051-hands3: adsFov
     pivot: g.pivot || c.pivot || [0.1, 0, 0], hip: g.hip || c.hip, sprint: g.sprint || c.sprint, kick: Object.assign({}, c.kick, g.kick),
     shellPose: g.shellPose || c.shellPose, clips: Object.assign({}, c.clips, g.clips), sounds: Object.assign({}, c.sounds, g.sounds),
     hipAlign: g.hipAlign !== undefined ? g.hipAlign : c.hipAlign ?? null,   // v06p-pistols (null on a gun = off)
-    sight: g.sight || null, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
+    sight: g.sight || null, adsParts: g.adsParts || {}, adsShoulder: g.adsShoulder || null, adsClipDamp: g.adsClipDamp ?? 0, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
   };
 }
 
@@ -129,8 +129,8 @@ function evaluate(S, st) {
   if (G.shellPose && st.shell) { aPos = lerp3(aPos, G.shellPose.pos, smooth(st.shell)); aRot = lerp3(aRot, G.shellPose.rot, smooth(st.shell)); }
   const C = st.clip ? clip(st.clip) : null;
   if (C) {
-    const g = sampleTrack(C.gun, st.t);
-    aPos = aPos.map((v, i) => v + g.pos[i]); aRot = aRot.map((v, i) => v + g.rot[i]);
+    const g = sampleTrack(C.gun, st.t), cd = 1 - (G.adsClipDamp || 0) * ae;   // v051-hands3: adsClipDamp (the clip's gun track damped at ADS)
+    aPos = aPos.map((v, i) => v + g.pos[i] * cd); aRot = aRot.map((v, i) => v + g.rot[i] * cd);
     for (const [p, keys] of Object.entries(C.parts)) {
       const r = sampleTrack(keys, st.t);
       const k = p === 'action' && C.actionUnit === 'slideTravel' ? G.slideTravel : 1;
@@ -141,6 +141,12 @@ function evaluate(S, st) {
   if (S.G.parts.warhead && st.ammo === 0 && !(C && C.parts.warhead)) parts.warhead = { pos: [0, 0, 0], rot: [0, 0, 0], hidden: true };
   // v06g-mech: empty-gun state (ViewModelAnimator: emptyLock offsets, emptyHide parts) for parts the clip does not move
   if (st.ammo === 0) for (const p of Object.keys(S.G.parts)) if (!(C && C.parts[p]) && (G.emptyLock[p] || G.emptyHide.includes(p))) parts[p] = { pos: G.emptyLock[p] || [0, 0, 0], rot: [0, 0, 0], hidden: G.emptyHide.includes(p) };
+  // v051-hands3: ADS part offsets (ViewModelAnimator / VmAdsPart: weight smoothstep((adsE - from) / (1 - from)), added to the part offset)
+  for (const [p, a] of Object.entries(G.adsParts)) {
+    const from = Math.max(0, Math.min(0.95, a.from || 0)); if (!(ae > from) || !S.G.parts[p]) continue;
+    const w = smooth(Math.min(1, (ae - from) / (1 - from))), cur = parts[p] || { pos: [0, 0, 0], rot: [0, 0, 0], hidden: false };
+    parts[p] = { ...cur, pos: cur.pos.map((v, i) => v + (a.pos || [0, 0, 0])[i] * w), rot: cur.rot.map((v, i) => v + (a.rot || [0, 0, 0])[i] * w) };
+  }
   const k = st.kick || 0;
   aPos[0] -= G.kick.back * k; aRot[2] += G.kick.pitch * k; aRot[0] += G.kick.roll * k * (st.kickRollSign || 1);
   const mot = st.motion || { pos: [0, 0, 0], rot: [0, 0, 0] };
@@ -170,7 +176,7 @@ function evaluate(S, st) {
   };
   for (const p of Object.keys(S.G.parts)) partMat(p);
   const hidden = p => (parts[p] && parts[p].hidden) || (S.G.parents[p] && hidden(S.G.parents[p]));
-  return { m, partMats, hidden, fov: lerp(CFG.fov, CFG.adsFov, ae), C, mot };
+  return { m, partMats, hidden, fov: lerp(CFG.fov, G.adsFov ?? CFG.adsFov, ae), C, mot };   // v051-hands3: per-gun / category adsFov
 }
 /** ViewModelAnimator.EyePoint: shape point -> [right, up, forward] blocks in the WORLD-fov frame (what the FX code uses). */
 function fxPoint(ev, shapePt, worldFov = WORLD_FOV) {
@@ -191,7 +197,7 @@ function drawTile(cv, vp, S, st, label) {
   if (CFG.arms && CFG.arms.enabled !== false && !st.noArms) {
     const restL = S.G.leftRest || (S.gl && S.G.anchors.gripLgl ? 'gripLgl' : S.foregrip && S.G.anchors.gripLfg ? 'gripLfg' : 'gripL');   // v06-launchers: gripLgl
     const motion = M.T(M.ident(), ev.mot.pos[0], ev.mot.pos[1], -ev.mot.pos[2]);
-    const res = ARMS.draw(cv, { CFG, cat: S.cat, gun: ev.m, partMats: ev.partMats, anchors: S.G.anchors, restL, scale: S.G.scale, motion, clip: ev.C, t: st.t || 0, sprint: smooth(st.sprint || 0) }, proj, vp, ARMS.OUTFITS[st.outfit || 'field']);
+    const res = ARMS.draw(cv, { CFG, cat: S.cat, gun: ev.m, partMats: ev.partMats, anchors: S.G.anchors, restL, scale: S.G.scale, motion, clip: ev.C, t: st.t || 0, sprint: smooth(st.sprint || 0), ads: smooth(st.ads || 0), adsShoulder: S.G.adsShoulder }, proj, vp, ARMS.OUTFITS[st.outfit || 'field']);
     if (st.debugArms) for (const h of ['R', 'L']) { const c = M.pt(proj, res[h].elbow); E.text(cv, h + ' K' + res[h].stretch.toFixed(2) + ' GAP' + (res[h].reach * 100).toFixed(1), vp[0] + 4, vp[1] + vp[3] - (h === 'R' ? 14 : 26), [255, 255, 0], 1); void c; }
   }
   const cx = vp[0] + vp[2] / 2 | 0, cy = vp[1] + vp[3] / 2 | 0; if (!st.cam) for (let d = -5; d <= 5; d++) { cv.px(cx + d, cy, [255, 255, 255]); cv.px(cx, cy + d, [255, 255, 255]); }
