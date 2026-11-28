@@ -163,7 +163,7 @@ namespace ModernArsenal.Firearms.Client
 
         private void Add(Shot s, int pellets)
         {
-            System.Func<BlockPos, bool> glass = ArsenalConfig.Current.BulletsBreakGlass ? (_ => true) : null;
+            System.Func<BlockPos, bool> glass = ArsenalConfig.Current.BulletsBreakGlass ? (pos => !Explosives.BlockDestruction.IsBlastProofAt(capi.World, pos)) : null;   // v051: predict the server's blast-proof glass rule
             s.World = new VsFlightWorld(capi.World, glass, s.ShooterId);
             s.Start = Now;
             s.P = new Pellet[pellets];

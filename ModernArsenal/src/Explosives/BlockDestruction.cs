@@ -191,6 +191,14 @@ namespace ModernArsenal.Explosives
         private static bool IsBlastProof(IWorldAccessor world, Block block, BlockPos pos)
             => BlastRules.IsBlastProof(block.GetBlastResistance(world, pos, BlastDir, EnumBlastType.RockBlast));
 
+        /// <summary>v051: the same guard for bullets. Glass whose rock-blast resistance says "never" (Backrooms' protected glass,
+        /// GetBlastResistance &gt;= 1000) is not shot out: the round stops on it like on any solid block. Never throws.</summary>
+        public static bool IsBlastProofAt(IWorldAccessor world, BlockPos pos)
+        {
+            try { Block b = world?.BlockAccessor?.GetBlock(pos); return b != null && IsBlastProof(world, b, pos); }
+            catch { return false; }
+        }
+
         private static long Key(int x, int y, int z) => ((long)(x + 512) << 40) | ((long)(y + 512) << 20) | (long)(z + 512);
 
         private static bool CanDestroy(IServerWorldAccessor world, IBlockAccessor ba, ModSystemBlockReinforcement reinforcement, BlockPos pos, Block block,

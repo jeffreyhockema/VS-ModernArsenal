@@ -92,8 +92,9 @@ namespace ModernArsenal.Firearms.Server
             if (cfg.BulletsBreakGlass)
             {
                 IWorldAccessor world = sapi.World;
-                glassRule = pos => world.Claims == null
-                    || world.Claims.TestAccess(player, pos, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted;
+                glassRule = pos => (world.Claims == null
+                    || world.Claims.TestAccess(player, pos, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted)
+                    && !Explosives.BlockDestruction.IsBlastProofAt(world, pos);   // v051: blast-proof glass (Backrooms) stays solid
             }
             var run = new Run
             {

@@ -81,8 +81,9 @@ namespace ModernArsenal.Firearms.Server
             if (cfg.BulletsBreakGlass)
             {
                 // Respect land claims: glass in a claim the shooter may not build in stays solid.
-                glassRule = pos => world.Claims == null
-                    || world.Claims.TestAccess(player, pos, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted;
+                glassRule = pos => (world.Claims == null
+                    || world.Claims.TestAccess(player, pos, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted)
+                    && !Explosives.BlockDestruction.IsBlastProofAt(world, pos);   // v051: blast-proof glass (Backrooms) stays solid
             }
 
             var exclude = new HashSet<long>();

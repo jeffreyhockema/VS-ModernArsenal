@@ -740,7 +740,7 @@ namespace ModernArsenal.Firearms.Client
             }
             else
             {
-                System.Func<BlockPos, bool> glass = ArsenalConfig.Current.BulletsBreakGlass ? (_ => true) : null;
+                System.Func<BlockPos, bool> glass = ArsenalConfig.Current.BulletsBreakGlass ? (pos => !Explosives.BlockDestruction.IsBlastProofAt(capi.World, pos)) : null;   // v051: predict the server's blast-proof glass rule
                 Entity[] cands = ShotTracer.Candidates(capi.World, eye, fwd, System.Math.Min(stats.Range, 160.0) + 2.0, ent.EntityId);
                 CaliberClass goreCls = CaliberProfileTable.Current.For(props.Caliber, stats.Ammo?.Type).Class;   // gore FX (damage visuals)
                 for (int i = 0; i < pellets; i++)
