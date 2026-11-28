@@ -14,7 +14,7 @@
   "orange": "modernarsenal:item/gun/mat/orange-tip",
   "brass": "modernarsenal:item/gun/mat/brass",
   "steel": "modernarsenal:item/gun/mat/steel-worn",
-  "alu": "modernarsenal:item/gun/mat/aluminum",
+  "gm": "modernarsenal:item/gun/mat/gunmetal",
   "detail": "modernarsenal:item/gun/spas12/detail"
  },
  "elements": [

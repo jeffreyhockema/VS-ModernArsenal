@@ -52,7 +52,7 @@ class Gun{
  uniq(name){if(this.el.some(q=>q.name===name))throw new Error('dup '+name);}
  base(name,tex,x,y,z,rot){
   const zz=typeof z==='number'?[-z,z]:z;
-  const sn=(lo,hi)=>{const th=hi-lo;let a=Math.round(lo*4)/4,b=Math.round(hi*4)/4;if(b-a<0.25){const m=(a+b)/2;a=m-0.125;b=m+0.125;a=Math.round(a*4)/4;b=a+(th>=0.4?0.5:0.25);}else if(b-a<0.5&&th>=0.4){b=a+0.5;}return [a,b];};
+  const sn=this._ns?((lo,hi)=>[lo,hi]):(lo,hi)=>{const th=hi-lo;let a=Math.round(lo*4)/4,b=Math.round(hi*4)/4;if(b-a<0.25){const m=(a+b)/2;a=m-0.125;b=m+0.125;a=Math.round(a*4)/4;b=a+(th>=0.4?0.5:0.25);}else if(b-a<0.5&&th>=0.4){b=a+0.5;}return [a,b];};
   const sx=sn(x[0],x[1]),sy=sn(y[0],y[1]),sz=sn(zz[0],zz[1]);
   const f=[sx[0],sy[0],8+sz[0]],t=[sx[1],sy[1],8+sz[1]];
   const dx=t[0]-f[0],dy=t[1]-f[1],dz=t[2]-f[2];
@@ -63,6 +63,8 @@ class Gun{
   this.used.add(tex);this.uniq(name);this.el.push(e);return e;
  }
  b(name,tex,x,y,z,rot){this.base(name,tex,x,y,z,rot);return this;}
+ // bf: like b() but WITHOUT the 0.25 u grid snap (thin sight ears, low rail ribs); the caller keeps the geometry sensible.
+ bf(name,tex,x,y,z,rot){this._ns=true;try{this.base(name,tex,x,y,z,rot);}finally{this._ns=false;}return this;}
  mirror(name,tex,x,y,z,rot){this.b(name+'_r',tex,x,y,[z[0],z[1]],rot);this.b(name+'_l',tex,x,y,[-z[1],-z[0]],rot);return this;}
  // round part along X: centre (cy, cz offset), radius rad. Two overlapping cuboids -> octagon-ish cross section.
  r(name,tex,x,cy,rad,cz=0){

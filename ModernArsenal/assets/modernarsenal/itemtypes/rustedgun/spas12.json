@@ -148,8 +148,8 @@
 		"steel": {
 			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
-		"alu": {
-			"base": "modernarsenal:item/gun/rust/mat/aluminum"
+		"gm": {
+			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
 		},
 		"detail": {
 			"base": "modernarsenal:item/gun/rust/spas12/detail"

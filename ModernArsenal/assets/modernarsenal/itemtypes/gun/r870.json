@@ -74,9 +74,9 @@
 			"sprintAnimation": "ma-sprint-shotgun",
 			"reloadAnimation": "ma-reload-shotgun",
 			"viewModel": {
-				"adsX": -1.222,
-				"adsY": -0.609,
-				"adsZ": 0.641,
+				"adsX": -1.212,
+				"adsY": -0.599,
+				"adsZ": 0.653,
 				"adsRotX": 2.13,
 				"adsRotY": -3.34,
 				"adsRotZ": -2.38
@@ -86,7 +86,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.621,
-				"y": -0.18,
+				"y": -0.19,
 				"z": 0
 			},
 			"rotation": {
@@ -100,7 +100,7 @@
 			"translation": {
 				"x": -0.292,
 				"y": -0.445,
-				"z": 0.11
+				"z": 0.101
 			},
 			"rotation": {
 				"x": 90,
@@ -141,7 +141,7 @@
 		},
 		"origin": {
 			"x": 1.017,
-			"y": 0.306,
+			"y": 0.321,
 			"z": 0.5
 		},
 		"scale": 1.096
@@ -177,7 +177,7 @@
 		},
 		"origin": {
 			"x": 1.017,
-			"y": 0.306,
+			"y": 0.321,
 			"z": 0.563
 		},
 		"scale": 2.5
