@@ -2,11 +2,11 @@
 
 *Steel, powder and patience.*
 
-> **Early pre-release 0.510.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, multiplayer has had little testing, and the translations are machine-drafted.
+> **Early pre-release 0.520.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, multiplayer has had little testing, and the translations are machine-drafted.
 
 The ModDB page itself is [docs/moddb-description.html](docs/moddb-description.html). This file is a short summary for GitHub readers; the full player guide is the [README](README.md).
 
-You start with a worn .22 lever rifle and 119 rounds. Everything after that you make yourself: black powder, cast bullets, spent brass reloaded in a copper press and, in time, barrels and receivers forged on your own anvil. Twenty-three firearms from 1915 onward for Vintage Story 1.22.7, up to a .50 BMG rifle, a rocket launcher and a grenade launcher, plus grenades. Every bullet is simulated in flight with its real weight, velocity, drop and drag at 1 block = 1 m.
+You start with a worn .22 lever rifle and 119 rounds. Everything after that you make yourself: black powder, cast bullets, spent brass reloaded in a copper press and, in time, barrels and receivers forged on your own anvil. Twenty-four firearms from 1915 onward for Vintage Story 1.22.7, up to a .50 BMG rifle, a rocket launcher and a grenade launcher, plus grenades. Every bullet is simulated in flight with its real weight, velocity, drop and drag at 1 block = 1 m.
 
 **Required on the server and on every client** (the same version for everyone). No other mods required.
 
@@ -17,11 +17,11 @@ You start with a worn .22 lever rifle and 119 rounds. Everything after that you 
 1. **Day one**: every new survival player gets a Marlin 39A (.22 LR) at half durability with 19 rounds loaded and 100 loose. The .22 cannot be reloaded. Ruins hold corroded rounds, cases, primers and, rarely, a rusted gun; a survival goods trader may sell an M1911A1, a Marlin 39A or a Winchester Model 21.
 2. **Copper age**: a Crude Reloading Press, a bullet mould, primers and black powder (saltpeter, sulfur, charcoal) reload the cases you recover, five at a time (ten for pistol calibers).
 3. **Iron age**: forge the M1911A1, Marlin 39A, Remington 870 and Winchester Model 21; build a Gunsmith Bench; draw new cases from brass with a case die and load full batches in the iron Reloading Press.
-4. **Steel age**: the other nineteen guns, optics, suppressors and the rest.
+4. **Steel age**: the other twenty guns, optics, suppressors and the rest.
 
 ## What is in it
 
-- **23 guns, 14 calibers**: M1911A1, M9, Desert Eagle, S&W .357 Magnum; MP5, UMP45, Thompson M1928A1; Marlin 39A, Marlin 336, Winchester Model 70, M1 Garand, M4A1, AK-47, SCAR-H; Winchester Model 21, Remington 870, SPAS-12; M40A3, Barrett M82; BAR, M249; M79; RPG-7. Each works like the real one: lever actions, a break-open side-by-side, a swing-out revolver and the Garand's en-bloc clip that pings out with the last shot. Plus frag grenades, flashbangs and ten attachments (including two bayonets and the M203).
+- **24 guns, 14 calibers**: M1911A1, M9, Desert Eagle, S&W .357 Magnum; MP5, UMP45, Thompson M1928A1; Marlin 39A, Marlin 336, Winchester Model 70, M1 Garand, M4A1, AK-47, SCAR-H; Winchester Model 21, Remington 870, SPAS-12; M40A3, Barrett M82; BAR, Lewis gun, M249; M79; RPG-7. Each works like the real one: lever actions, a break-open side-by-side, a swing-out revolver and the Garand's en-bloc clip that pings out with the last shot, the Lewis gun's pan that turns as it fires. Plus frag grenades, flashbangs and ten attachments (including two bayonets and the M203).
 - **Simulated ballistics**: every bullet and buckshot pellet flies with its real velocity, gravity and drag, arrives after its flight time, and does damage from the energy it still carries. Rifle sights zeroed at 100 m, pistols and shotguns at 25 m, red dots at 50 m, ACOG and scopes dialled with PageUp / PageDown, gentle wind. Servers can switch back to instant hitscan shots.
 - **Penetration and ricochets**: rounds pass through planks, glass, leaves and bodies by their energy and glance off stone and metal.
 - **Precise hits**: bullets must strike the creature's posed model, not its oversized hitbox; headshots are hits on the head. Works for creatures from other mods when their models allow it.
