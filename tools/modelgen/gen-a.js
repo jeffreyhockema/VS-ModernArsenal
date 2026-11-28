@@ -237,8 +237,8 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('barrel_tip', -0.1, -0.25, 0.0, 0.2, 7.75, 8.25, 'bp');
   for (let i = 0; i < 4; i++) { const x = -5.35 + i * 0.3; g.r('slide_serr_R' + (i + 1), x, -0.4, x + 0.2, 0.2, 8.5, 8.65, 'bp', 0, 0, { up: 'ridge' }); g.r('slide_serr_L' + (i + 1), x, -0.4, x + 0.2, 0.2, 7.35, 7.5, 'bp', 0, 0, { up: 'ridge' }); }
   g.r('sight_front', -0.9, 0.2, -0.4, 0.45, 7.875, 8.125, 'bp');
-  g.r('sight_rear_L', -5.9, 0.4, -5.4, 0.65, 7.65, 7.9, 'bp');
-  g.r('sight_rear_R', -5.9, 0.4, -5.4, 0.65, 8.1, 8.35, 'bp');
+  g.r('sight_rear_L', -5.9, 0.4, -5.4, 0.65, 7.68, 7.85, 'bp'); // art pass: thinner M9 ears, 0.3 u notch
+  g.r('sight_rear_R', -5.9, 0.4, -5.4, 0.65, 8.15, 8.32, 'bp');
   g.r('hammer', -6.5, -0.45, -5.8, 0.15, 7.85, 8.15, 'bl');
   g.r('decocker', -5.6, -0.25, -4.8, 0.1, 8.5, 8.7, 'bl');
   g.r('decocker_L', -5.6, -0.25, -4.8, 0.1, 7.3, 7.5, 'bl');
@@ -280,8 +280,8 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('rail_base', -4.9, 0.25, -0.1, 0.35, 7.7, 8.3, 'rail', 0, 0, { up: 'rail_top' });
   for (let i = 0; i < 9; i++) { const x = -4.7 + i * 0.5; g.r('rail_rib' + (i + 1), x, 0.35, x + 0.25, 0.6, 7.7, 8.3, 'rail', 0, 0, { up: 'rib' }); }
   for (let i = 0; i < 5; i++) { const x = -6.0 + i * 0.3; g.r('slide_serr_R' + (i + 1), x, -0.35, x + 0.2, 0.4, 8.8, 8.95, 'gm', 0, 0, { up: 'ridge' }); g.r('slide_serr_L' + (i + 1), x, -0.35, x + 0.2, 0.4, 7.05, 7.2, 'gm', 0, 0, { up: 'ridge' }); }
-  g.r('sight_rear_L', -7.3, 0.45, -6.8, 0.75, 7.6, 7.9, 'bp');
-  g.r('sight_rear_R', -7.3, 0.45, -6.8, 0.75, 8.1, 8.4, 'bp');
+  g.r('sight_rear_L', -7.3, 0.45, -6.9, 0.75, 7.66, 7.85, 'bp'); // art pass: Deagle rear sight 0.4 u deep (was a 0.5 cube), 0.3 u notch
+  g.r('sight_rear_R', -7.3, 0.45, -6.9, 0.75, 8.15, 8.34, 'bp');
   g.r('sight_front', -0.8, 0.55, -0.35, 0.8, 7.875, 8.125, 'bp');
   g.r('hammer', -7.9, 0.0, -7.4, 0.5, 7.85, 8.15, 'gm');
   g.r('safety', -6.9, -0.1, -6.0, 0.35, 8.8, 9.0, 'ch');
@@ -323,10 +323,10 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('receiver_top', -14.5, 0.8, -6.2, 1.15, 7.5, 8.5, 'gm', 0, 0, { up: 'topP' });
   g.r('trigger_housing', -15.1, -2.0, -7.2, -0.5, 7.3, 8.7, 'pb', 0, 0, { R: 'hous_R', L: 'hous_L' });
   g.r('rear_sight_base', -13.3, 1.15, -11.9, 1.4, 7.5, 8.5, 'gm');
-  g.r('rear_sight_drum', -13.0, 1.4, -12.2, 1.85, 7.6, 8.4, 'gm');
-  g.r('rear_sight_drum_b', -12.9, 1.45, -12.3, 1.8, 7.45, 8.55, 'gm');
-  g.r('rear_sight_hole_L', -12.9, 1.5, -12.3, 1.8, 7.4, 7.5, 'sw');
-  g.r('rear_sight_hole_R', -12.9, 1.5, -12.3, 1.8, 8.5, 8.6, 'sw');
+  g.r('rear_sight_drum', -13.0, 1.4, -12.2, 1.85, 7.7, 8.3, 'gm'); // art pass: narrower drum
+  g.r('rear_sight_drum_b', -12.9, 1.45, -12.3, 1.8, 7.6, 8.4, 'gm');
+  g.r('rear_sight_hole_L', -12.9, 1.5, -12.3, 1.8, 7.5, 7.6, 'sw');
+  g.r('rear_sight_hole_R', -12.9, 1.5, -12.3, 1.8, 8.4, 8.5, 'sw');
   g.r('cocking_tube', -10.0, 0.25, -6.5, 0.6, 6.9, 7.25, 'gm');
   g.r('cocking_handle', -10.1, 0.55, -9.4, 1.15, 6.5, 7.2, 'bl');
   g.r('handguard', -6.2, -0.45, -1.6, 0.6, 7.0, 9.0, 'pb', 0, 0, { side: 'hguard' });
@@ -383,12 +383,12 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('receiver_rib_R', -15.5, 0.0, -7.6, 0.25, 8.8, 8.92, 'pb');
   g.r('receiver_lower', -14.0, -1.8, -7.4, -0.5, 7.3, 8.7, 'pb');
   g.r('rail_base', -12.8, 1.18, -6.8, 1.35, 7.55, 8.45, 'rail', 0, 0, { up: 'top' });
-  for (let i = 0; i < 12; i++) { const x = -12.7 + i * 0.5; g.r('rail_rib' + (i + 1), x, 1.35, x + 0.25, 1.6, 7.55, 8.45, 'rail', 0, 0, { up: 'rib' }); }
+  for (let i = 0; i < 12; i++) { const x = -12.7 + i * 0.5; g.r('rail_rib' + (i + 1), x, 1.35, x + 0.25, 1.48, 7.6, 8.4, 'rail', 0, 0, { up: 'rib' }); }
   // HK rotary diopter: short base, two short ears (7.9..8.1 sight gap), lighter drum so it reads as a part, not a slab
-  g.r('sight_rear_base', -14.4, 1.18, -13.4, 1.45, 7.65, 8.35, 'bp');
-  g.r('sight_rear_drum', -14.3, 1.45, -13.5, 1.85, 7.75, 8.25, 'gm');
-  g.r('sight_rear_L', -14.2, 1.5, -13.7, 1.98, 7.72, 7.9, 'bp');
-  g.r('sight_rear_R', -14.2, 1.5, -13.7, 1.98, 8.1, 8.28, 'bp');
+  g.r('sight_rear_base', -14.4, 1.18, -13.4, 1.45, 7.7, 8.3, 'bp');
+  g.r('sight_rear_drum', -14.3, 1.45, -13.5, 1.7, 7.85, 8.15, 'gm'); // art pass: low drum + thin ears leave a 0.3 u notch the front post shows in
+  g.r('sight_rear_L', -14.2, 1.45, -13.7, 2.05, 7.74, 7.85, 'bp');
+  g.r('sight_rear_R', -14.2, 1.45, -13.7, 2.05, 8.15, 8.26, 'bp');
   g.r('charge_handle', -7.0, 0.4, -5.9, 1.0, 6.6, 7.2, 'gm', 0, 0, { up: 'chtop' });
   g.r('handguard', -6.3, -0.9, -2.2, 0.6, 7.1, 8.9, 'pb', 0, 0, { side: 'hguard' });
   g.r('accessory_rail', -6.0, -1.15, -2.4, -0.9, 7.6, 8.4, 'rail');
@@ -454,17 +454,17 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('ejection_deflector', -14.6, -0.5, -14.0, -0.1, 8.65, 8.95, 'bp');
   g.r('forward_assist', -12.3, 0.0, -11.5, 0.5, 8.65, 9.0, 'bp');
   g.r('fwd_assist_cap', -12.2, 0.1, -11.6, 0.4, 8.97, 9.1, 'sw');
-  g.r('charge_handle', -18.3, 1.05, -17.3, 1.35, 7.4, 8.6, 'bp');
+  g.r('charge_handle', -18.3, 1.05, -17.3, 1.25, 7.5, 8.5, 'bp');
   g.r('charge_latch', -18.0, 0.9, -17.3, 1.05, 7.75, 8.25, 'bp');
-  g.r('sight_rear_base', -17.0, 1.05, -15.9, 1.3, 7.6, 8.4, 'bp');
-  // Flip-up BUIS with a peep aperture (visual pass): the 0.3 u hole is centred on the sight line (B(1.9) = sight y 9.35), so at
-  // ADS the front post sits inside a ring instead of behind a solid notch block.
-  g.r('sight_rear_L', -17.0, 1.3, -16.5, 2.05, 7.6, 7.85, 'bp');
-  g.r('sight_rear_R', -17.0, 1.3, -16.5, 2.05, 8.15, 8.4, 'bp');
-  g.r('sight_rear_cap_L', -17.0, 2.05, -16.5, 2.3, 7.75, 7.85, 'bp');
-  g.r('sight_rear_cap_R', -17.0, 2.05, -16.5, 2.3, 8.15, 8.25, 'bp');
-  g.r('sight_rear_low', -17.0, 1.3, -16.5, 1.75, 7.85, 8.15, 'bp');
-  g.r('sight_rear_top', -17.0, 2.05, -16.5, 2.3, 7.85, 8.15, 'bp');
+  g.r('sight_rear_base', -17.0, 1.05, -16.2, 1.3, 7.7, 8.3, 'bp');
+  // A2-style flip-up peep (art pass): thin 0.13 u ears, the 0.3 u aperture centred on the sight line (B(1.9) = sight y 9.35); the
+  // housing is 0.56 u wide (was 0.8) so it reads as a ring around the front post instead of a screen-filling slab.
+  g.r('sight_rear_L', -16.9, 1.3, -16.6, 2.05, 7.72, 7.85, 'bp');
+  g.r('sight_rear_R', -16.9, 1.3, -16.6, 2.05, 8.15, 8.28, 'bp');
+  g.r('sight_rear_cap_L', -16.9, 2.05, -16.6, 2.2, 7.72, 7.85, 'bp');
+  g.r('sight_rear_cap_R', -16.9, 2.05, -16.6, 2.2, 8.15, 8.28, 'bp');
+  g.r('sight_rear_low', -16.9, 1.3, -16.6, 1.75, 7.85, 8.15, 'bp');
+  g.r('sight_rear_top', -16.9, 2.05, -16.6, 2.2, 7.85, 8.15, 'bp');
   g.r('delta_ring', -10.7, -0.95, -10.0, 0.9, 7.0, 9.0, 'gm');
   g.r('handguard_core', -10.0, -0.65, -4.9, 0.55, 7.2, 8.8, 'bp', 0, 0, { side: 'hg_core' });
   g.r('hg_rail_top', -10.0, 0.55, -4.9, 0.7, 7.5, 8.5, 'rail');

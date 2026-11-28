@@ -6169,6 +6169,282 @@
    }
   },
   {
+   "name": "scope_eyecup_t",
+   "from": [
+    8.45,
+    10.05,
+    7.25
+   ],
+   "to": [
+    9,
+    10.25,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      56.5,
+      6.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      56.5,
+      6.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "scope_eyecup_b",
+   "from": [
+    8.45,
+    8.75,
+    7.25
+   ],
+   "to": [
+    9,
+    8.95,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      56.5,
+      6.5
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      56.5,
+      6.5
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "scope_eyecup_l",
+   "from": [
+    8.45,
+    8.95,
+    7.25
+   ],
+   "to": [
+    9,
+    10.05,
+    7.45
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.1
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.5,
+      7.1
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.1
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.5,
+      7.1
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "scope_eyecup_r",
+   "from": [
+    8.45,
+    8.95,
+    8.55
+   ],
+   "to": [
+    9,
+    10.05,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.1
+     ]
+    },
+    "east": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.5,
+      7.1
+     ]
+    },
+    "south": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      7.1
+     ]
+    },
+    "west": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.5,
+      7.1
+     ]
+    },
+    "up": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    },
+    "down": {
+     "texture": "#detail",
+     "uv": [
+      55,
+      6,
+      55.55,
+      6.5
+     ]
+    }
+   }
+  },
+  {
    "name": "scope_turret",
    "from": [
     14,
