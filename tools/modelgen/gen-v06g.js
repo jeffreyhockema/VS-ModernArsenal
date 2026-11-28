@@ -47,7 +47,8 @@ let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
   if (key === 'woodg') {   // v06p-win21: the Winchester 21's stock: warmer, lighter figured walnut (the photographed gun's reddish stock), same kind of figure as 'wood'
-    const L = [1.5, 1.45, 1.3], row = (hash(0, y, 4) - 0.5) * 8, fig = Math.sin(y * 0.45 + 5 * Math.sin(x * 0.04 + y * 0.02 + hash(0, 0, 22) * 6)) * 8,
+    const L = [1.36, 1.33, 1.24], row = (hash(0, y, 4) - 0.5) * 8,   // v051-art-pack: was [1.5, 1.45, 1.3], visibly more orange than the other walnut (audit P3)
+      fig = Math.sin(y * 0.45 + 5 * Math.sin(x * 0.04 + y * 0.02 + hash(0, 0, 22) * 6)) * 8,
       low = Math.sin(x * 0.07 + hash(0, y, 5) * 6) * 3, grain = (hash(x, y, 6) - 0.5) * 3;
     let d = row + fig + low + grain; if (hash(Math.floor(x / 9), y, 12) < 0.04) d -= 10;            // v051: long, light pore dashes (was 3 px, -18: black 8x8 screen-pixel holes)
     if (hash(Math.floor(x / 40), Math.floor(y / 4), 13) < 0.08) d -= 8;
@@ -309,10 +310,10 @@ if (want('marlin39a')) (() => {
   g.x('receiver_collar', 'blued', [14.2, 14.5], [y(-0.33), y(0.36)], 0.34);          // the barrel's shoulder in front of the receiver
   g.x('lever_pin_head_r', 'gm', [13.05, 13.35], [y(-1.12), y(-0.82)], [0.5, 0.54]);   // lever pin heads, both sides (v051-art-pack: dark steel, flatter)
   g.x('lever_pin_head_l', 'gm', [13.05, 13.35], [y(-1.12), y(-0.82)], [-0.54, -0.5]);
-  // hammer: spur curls back over the tang, like the photo; it was 0.5 u behind the receiver. v051-art-pack: gunmetal (reads apart from the
-  // blued receiver behind it at ADS), exact, spur top level with the receiver top + 0.05 (the grid had it at +0.5)
-  g.x('hammer', 'gm', [10.05, 10.55], Y(-0.25, 0.28), 0.13);
-  g.x('hammer_spur', 'gm', [9.75, 10.45], Y(0.2, 0.45), 0.15);
+  // hammer: spur curls back over the tang, like the photo; it was 0.5 u behind the receiver. v051-art-pack: exact (blued; gunmetal read as a grey
+  // square under the notch at ADS), spur top level with the receiver top + 0.05 (the grid had it at +0.5)
+  g.x('hammer', 'blued', [10.05, 10.55], Y(-0.25, 0.28), 0.13);
+  g.x('hammer_spur', 'blued', [9.75, 10.45], Y(0.2, 0.45), 0.15);
   g.b('trigger', 'brass', [11.15, 11.4], Y(-1.95, -1.15), 0.12);   // Golden 39A: gold-plated trigger
   g.part('bolt', [12.1, B, 0], 'slides straight back 1.6 u (rear end comes out of the receiver over the tang) when the lever opens');
   // v051-art-pack: dark polished bolt (gunmetal) with a thin lit edge instead of the light-grey steel block that read as a white/black checker
@@ -377,8 +378,8 @@ if (want('marlin336')) (() => {
   g.x('lever_pin_head_l', 'gm', [13.2, 13.5], [y(-1.45), y(-1.15)], [-0.54, -0.5]);
   // loading gate: spring cover on the right, lower front of the receiver (rounds are pushed in nose first through it)
   g.dx('loading_gate', 'blued', [13.4, 14.7], [y(-0.85), y(-0.37)], [0.5, 0.56], [['r', 'south', [13.4, 14.7], [y(-0.85), y(-0.75)], C.seam], ['r', 'south', [13.6, 13.9], [y(-0.7), y(-0.5)], C.dk]], { nograime: true });
-  g.x('hammer', 'gm', [10.6, 11.15], [y(-0.35), y(0.3)], 0.13);   // v051-art-pack: gunmetal, reads apart from the receiver at ADS
-  g.x('hammer_spur', 'gm', [10.45, 11.1], [y(0.12), y(0.45)], 0.16);
+  g.x('hammer', 'blued', [10.6, 11.15], [y(-0.35), y(0.3)], 0.13);   // (v051-art-pack: a lighter hammer read as a grey square under the notch at ADS)
+  g.x('hammer_spur', 'blued', [10.45, 11.1], [y(0.12), y(0.45)], 0.16);
   g.b('trigger', 'steel', [11.3, 11.55], Y(-2.2, -1.4), 0.12);
   g.part('bolt', [12.9, B, 0], 'slides straight back 2.9 u (the .30-30 is 2.07 u long), the rear comes out over the tang');
   g.ro('bolt', 'gm', [10.6, 14.9], y(-0.12), 0.34);            // round bolt, visible in the port (v051-art-pack: dark steel, was light grey)
@@ -616,9 +617,9 @@ if (want('model70')) (() => {
   g.x('trigger', 'gm', [11.0, 11.25], [y(-1.95), y(-0.9)], 0.12);
   // bolt: body + shroud + handle; lifts 90 deg about the BORE axis (X), then slides back 3.4 u. Handle at rest swept 32 deg down.
   g.part('bolt', [11.0, B, 0], 'rotates about the bore axis (X) ~90 deg (handle up), then slides straight back 3.4 u; shroud and safety do not rotate on the real gun');
-  // v051-art-pack: the bolt in dark polished steel (gunmetal) and the shroud / cocking piece / safety blued: at ADS they sit just under the
+  // v051-art-pack: the bolt body, shroud, cocking piece and safety blued: at ADS they sit just under the
   // sight line, where the light-grey steel read as two grey squares; the knob was a light cube at the hip
-  g.ro('bolt_body', 'gm', [10.0, 15.73], B, 0.27);
+  g.ro('bolt_body', 'blued', [10.0, 15.73], B, 0.27);
   g.x('bolt_shroud', 'blued', [9.3, 10.05], [B - 0.3, B + 0.3], 0.3);
   g.x('bolt_body_cocking', 'blued', [9.05, 9.35], [B - 0.12, B + 0.12], 0.12);     // cocking piece sticking out of the shroud
   g.x('bolt_safety', 'blued', [9.4, 9.8], [B + 0.3, B + 0.46], [-0.05, 0.25]);
