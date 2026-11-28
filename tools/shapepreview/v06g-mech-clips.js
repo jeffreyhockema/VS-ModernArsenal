@@ -466,6 +466,57 @@ const tommyUnjam = {
     k(0.78, { at: 'rest', pose: 'grip' })] },
 };
 
+// ------------------------------------------------------------------ 0.520: Lewis gun, pan magazine (Small Arms Training vol. II pamphlet 4 drill, simplified)
+// Change magazines: the left hand goes flat on the pan, the thumb presses the catch in the centre block, the pan is lifted straight off
+// the magazine post and put away; a full pan is placed on the post, pressed down and turned until the catch engages. After the last round
+// the bolt is forward (open-bolt gun), so the empty reload ends with the cocking handle (left side) pulled fully back and let go; with
+// rounds left the bolt is already held back by the sear, so the tactical reload only changes the pan.
+// Parts: mag = the whole pan (centre block + drum), drum = the turning body (child of mag), action = the cocking handle.
+// Hands: panL (left palm on the pan, rides the mag part), chargeL (left hand on the cocking handle, rides the action part).
+const LEWIS_PAN = { pos: [-0.01, -0.035, -0.02], rot: [10, 5, -5] };    // lowered, muzzle dipped, top turned to the eye: the pan and the hand on it sit mid-view
+const LEWIS_CHG = { pos: [0.03, 0.02, -0.05], rot: [-22, 10, 6] };     // rolled right: the left side and the cocking handle face the eye
+const LEWIS_BACK = [-3.6, 0, 0];                                        // cocking-handle stroke (shape u)
+const LEWIS_UP = [0, 1.5, 0], LEWIS_AWAY = [-3, -9, -11];               // pan: clear of the post, then down to the left (the pouch)
+function lewisPanKeys(t0, span) {
+  const q = (x) => +(t0 + x * span).toFixed(3);
+  return {
+    mag: [k(0, { pos: Z }), k(q(0.1), { pos: Z }), k(q(0.17), { pos: LEWIS_UP, ease: 'out' }), k(q(0.32), { pos: LEWIS_AWAY, rot: [0, 0, 25], ease: 'in' }), k(q(0.33), { hide: true }),
+      k(q(0.47), { hide: true, pos: LEWIS_AWAY, rot: [0, 0, 25] }), k(q(0.48), { hide: false }), k(q(0.68), { pos: LEWIS_UP, rot: [0, 30, 0], ease: 'out' }), k(q(0.76), { pos: [0, 0.15, 0], rot: [0, 30, 0], ease: 'in' }),
+      k(q(0.86), { pos: Z, rot: Z, ease: 'inout' })],
+    L: [k(0, { at: 'rest' }), k(q(0.02), { at: 'rest' }), k(q(0.09), { at: 'panL', pose: 'cup' }), k(q(0.1), { at: 'panL' }), k(q(0.17), { at: 'panL', ease: 'out' }), k(q(0.32), { at: 'panL', ease: 'in' }),
+      k(q(0.48), { at: 'panL' }), k(q(0.68), { at: 'panL', ease: 'out' }), k(q(0.76), { at: 'panL', ease: 'in' }), k(q(0.86), { at: 'panL', ease: 'inout' }), k(q(0.9), { at: 'panL', off: [0, 0.5, -0.3], pose: 'open' })],
+    events: [k(q(0.11), { sound: 'magout' }), k(q(0.75), { sound: 'magin' })],
+  };
+}
+const lewisPanEmpty = (() => {
+  const m = lewisPanKeys(0.04, 0.68);
+  return {
+    gun: [k(0, { pos: Z, rot: Z }), k(0.08, Object.assign({ ease: 'out' }, LEWIS_PAN)), k(0.55, LEWIS_PAN), k(0.57, nudge(LEWIS_PAN, [0, -0.006, 0], [0, 0, -1.2], { ease: 'out' })), k(0.61, LEWIS_PAN),
+      k(0.74, Object.assign({ ease: 'inout' }, LEWIS_CHG)), k(0.9, LEWIS_CHG), k(1, { pos: Z, rot: Z })],
+    parts: { mag: m.mag, action: [k(0, { pos: Z }), k(0.78, { pos: Z }), k(0.85, { pos: LEWIS_BACK, ease: 'out' }), k(0.87, { pos: LEWIS_BACK }), k(0.91, { pos: Z, ease: 'in' })] },
+    events: m.events.concat([k(0.84, { sound: 'charge' })]),
+    hands: { L: m.L.concat([k(0.76, { at: 'chargeL', pose: 'hook' }), k(0.78, { at: 'chargeL' }), k(0.85, { at: 'chargeL', ease: 'out' }), k(0.87, { at: 'chargeL' }),
+      k(0.9, { at: 'chargeL', off: [0.4, -1.4, -0.8], pose: 'open' }), k(0.98, { at: 'rest', pose: 'grip' })]) },
+  };
+})();
+const lewisPanTactical = (() => {
+  const m = lewisPanKeys(0.05, 0.86);
+  return {
+    gun: [k(0, { pos: Z, rot: Z }), k(0.1, Object.assign({ ease: 'out' }, LEWIS_PAN)), k(0.7, LEWIS_PAN), k(0.72, nudge(LEWIS_PAN, [0, -0.006, 0], [0, 0, -1.2], { ease: 'out' })), k(0.77, LEWIS_PAN), k(1, { pos: Z, rot: Z })],
+    parts: { mag: m.mag }, events: m.events, hands: { L: m.L.concat([k(0.97, { at: 'rest', pose: 'grip' })]) },
+  };
+})();
+const lewisUnjam = {
+  gun: [k(0, { pos: Z, rot: Z }), k(0.18, Object.assign({ ease: 'out' }, LEWIS_CHG)), k(0.62, LEWIS_CHG), k(0.66, nudge(LEWIS_CHG, [0, -0.005, 0], [0, 0, -1.2], { ease: 'out' })), k(1, { pos: Z, rot: Z })],
+  parts: { action: [k(0, { pos: Z }), k(0.3, { pos: Z }), k(0.4, { pos: LEWIS_BACK, ease: 'out' }), k(0.46, { pos: LEWIS_BACK }), k(0.56, { pos: Z, ease: 'inout' })] },
+  events: [k(0.38, { sound: 'charge' })],
+  hands: { L: [k(0, { at: 'rest' }), k(0.22, { at: 'chargeL', pose: 'hook' }), k(0.3, { at: 'chargeL' }), k(0.4, { at: 'chargeL', ease: 'out' }), k(0.46, { at: 'chargeL' }),
+    k(0.56, { at: 'chargeL', ease: 'inout' }), k(0.62, { at: 'chargeL', off: [0.4, -1.4, -0.8], pose: 'open' }), k(0.82, { at: 'rest', pose: 'grip' })] },
+};
+// every shot turns the drum one 16th (22.5 deg, clockwise from above); the drum is 16-fold symmetric, so the end of the clip (the part snaps
+// back to 0) is unseen and the turns add up. The real pan turns 1/47 per round; the step is larger so the turn reads at 550 rpm.
+const lewisShot = { grip: true, gun: [k(0, { pos: Z, rot: Z })], parts: { drum: [k(0, { rot: Z }), k(0.75, { rot: [0, -22.5, 0], ease: 'inout' }), k(1, { rot: [0, -22.5, 0] })] } };
+
 // staged reloads: the open / eject / insert clips hold their last frame (the action stays open between stages) and the next stage
 // chains on without a cross-fade (ViewModelAnimator: VmClip.Hold / Chain)
 const HOLD = { hold: true }, CHAIN = { chain: true }, HOLDCHAIN = { hold: true, chain: true };
@@ -500,6 +551,11 @@ const CLIPS = {
   'tommy-mag-empty': tommyMagEmpty,
   'tommy-mag-tactical': tommyMagTactical,
   'tommy-unjam': tommyUnjam,
+  // 0.520
+  'lewis-pan-empty': lewisPanEmpty,
+  'lewis-pan-tactical': lewisPanTactical,
+  'lewis-unjam': lewisUnjam,
+  'lewis-shot': lewisShot,
 };
 
 // ------------------------------------------------------------------ per-gun wiring (only these keys; anchors / poses / sight are left alone)
@@ -562,6 +618,14 @@ const GUNS = {
     parts: { mag: ['mag', 'mag_base', 'mag_rib'], action: ['charging_handle*'] },
     clips: { reloadEmpty: 'tommy-mag-empty', reloadTactical: 'tommy-mag-tactical', unjam: 'tommy-unjam' },
     sounds: { magout: 'thompson-magout', magin: 'thompson-magin' },
+  },
+  // 0.520: the Lewis gun (pan magazine: the centre block and the turning drum; pivot = the magazine post)
+  lewis: {
+    parts: { mag: ['pan_*'], drum: ['drum*'], action: ['charging_handle*'] },
+    parents: { drum: 'mag' },
+    pivots: { mag: [17, 6.56, 8], drum: [17, 6.56, 8] },
+    clips: { reloadEmpty: 'lewis-pan-empty', reloadTactical: 'lewis-pan-tactical', unjam: 'lewis-unjam', shot: 'lewis-shot' },
+    sounds: { magout: 'lewis-panoff', magin: 'lewis-panon' },
   },
 };
 // v06p-hands-b: finger poses the pack clips add to arms.poses (new names only: no existing pose is changed). Thumb [yaw, pitch, roll, curl2],

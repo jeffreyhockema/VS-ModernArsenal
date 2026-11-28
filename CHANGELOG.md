@@ -2,6 +2,16 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.1] - in progress
+
+Game version 1.22.7. Saves stay compatible. Server and clients must update together (a new item).
+
+### Added
+- **Lewis gun** (`modernarsenal:gun-lewis`, light machine gun, steel tier): the Lewis automatic machine gun of the First World War in its U.S. Model 1917 form (Savage Arms, .30-06, so it shares cartridges, cases and dies with the Garand, the BAR and the Model 70). Automatic only, about 550 rounds a minute, a 47 round pan magazine on top that turns as the gun fires, the wide radiator casing around the barrel, a ladder rear sight with an aperture and the field bipod folded back under the casing. It hits like the BAR (10 per shot) and holds more than twice as much, but it is heavy: the slowest gun to carry (held speed 0.80), wide at the hip and a 4.2 second pan change. Reloading lifts the pan off its post and seats a new one; from empty the cocking handle on the left is pulled as well. Grid recipe from two heavy barrels, two large receivers, a mechanism, a stock and a grip (all steel). Own model made against a museum photo at true scale, own shot and pan sounds, a rusted ruin find (rarer than the BAR), handbook entry and a line on the "Hunting and the 1915+ guns" page. No attachments and no camo finishes, like the other 1915+ guns.
+
+### Changed
+- The bridge reply for other mods reports 24 guns (`guns`).
+
 ## [0.510.0-pre.1] - in progress
 
 **Game balance and early gameplay.** Theme of this pre-release; more entries follow as the feature set is settled.

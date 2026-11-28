@@ -240,6 +240,17 @@
     "grip": 1
    },
    "pattern": "LHS,RMG,_M_"
+  },
+  "lewis": {
+   "metal": "steel",
+   "cost": {
+    "barrelheavy": 2,
+    "stock": 1,
+    "receiverlarge": 2,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "HHS,RMG,_R_"
   }
  },
  "SMITHVOX": {

@@ -4347,6 +4347,373 @@
   "op": "add",
   "path": "/animations/-",
   "value": {
+   "name": "Modern Arsenal aim lewis (first person)",
+   "code": "ma-aim-lewis-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 30.57,
+       "rotationY": -15.1,
+       "rotationZ": -51.9,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.24,
+       "rotationY": -27.16,
+       "rotationZ": -8.14
+      },
+      "ItemAnchor": {
+       "rotationX": -45.28,
+       "rotationY": 38.25,
+       "rotationZ": -55.63
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim lewis",
+   "code": "ma-aim-lewis",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 34.94,
+       "rotationY": 19.77,
+       "rotationZ": -37.58
+      },
+      "LowerArmR": {
+       "rotationX": -0.04,
+       "rotationY": 2.72,
+       "rotationZ": -104.76
+      },
+      "ItemAnchor": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperArmL": {
+       "rotationX": 60.19,
+       "rotationY": -6.86,
+       "rotationZ": -91.5
+      },
+      "LowerArmL": {
+       "rotationX": -0.72,
+       "rotationY": -82.16,
+       "rotationZ": 17.12
+      },
+      "Head": {
+       "rotationX": -10,
+       "rotationY": 0,
+       "rotationZ": 9
+      },
+      "Neck": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -6,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold lewis (first person)",
+   "code": "ma-hold-lewis-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 30.57,
+       "rotationY": -15.1,
+       "rotationZ": -51.9,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.24,
+       "rotationY": -27.16,
+       "rotationZ": -8.14
+      },
+      "ItemAnchor": {
+       "rotationX": -45.28,
+       "rotationY": 38.25,
+       "rotationZ": -55.63
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold lewis",
+   "code": "ma-hold-lewis",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 6.94,
+       "rotationY": 35.52,
+       "rotationZ": -10.86
+      },
+      "LowerArmR": {
+       "rotationX": 8.49,
+       "rotationY": -1.01,
+       "rotationZ": -103.13
+      },
+      "ItemAnchor": {
+       "rotationX": -15.24,
+       "rotationY": 1.65,
+       "rotationZ": 0.45
+      },
+      "UpperArmL": {
+       "rotationX": 22.62,
+       "rotationY": 3.37,
+       "rotationZ": -58.45
+      },
+      "LowerArmL": {
+       "rotationX": -0.65,
+       "rotationY": 22.26,
+       "rotationZ": -15.19
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint lewis (first person)",
+   "code": "ma-sprint-lewis-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 30.57,
+       "rotationY": -15.1,
+       "rotationZ": -51.9,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.24,
+       "rotationY": -27.16,
+       "rotationZ": -8.14
+      },
+      "ItemAnchor": {
+       "rotationX": -45.28,
+       "rotationY": 38.25,
+       "rotationZ": -55.63
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint lewis",
+   "code": "ma-sprint-lewis",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -5.55,
+       "rotationY": 53.96,
+       "rotationZ": 5.36
+      },
+      "LowerArmR": {
+       "rotationX": 32.39,
+       "rotationY": -4.09,
+       "rotationZ": -87.72
+      },
+      "ItemAnchor": {
+       "rotationX": -45.89,
+       "rotationY": 16.21,
+       "rotationZ": -18.58
+      },
+      "UpperArmL": {
+       "rotationX": 4.96,
+       "rotationY": 15.06,
+       "rotationZ": -26.33
+      },
+      "LowerArmL": {
+       "rotationX": -0.48,
+       "rotationY": 18.53,
+       "rotationZ": -18.94
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload lewis (first person)",
+   "code": "ma-reload-lewis-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 30.57,
+       "rotationY": -15.1,
+       "rotationZ": -51.9,
+       "offsetX": 0.04,
+       "offsetY": -1.06,
+       "offsetZ": -0.14
+      },
+      "LowerArmR": {
+       "rotationX": 4.24,
+       "rotationY": -27.16,
+       "rotationZ": -8.14
+      },
+      "ItemAnchor": {
+       "rotationX": -45.28,
+       "rotationY": 38.25,
+       "rotationZ": -55.63
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload lewis",
+   "code": "ma-reload-lewis",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 8.26,
+       "rotationY": 30.57,
+       "rotationZ": -26.19
+      },
+      "LowerArmR": {
+       "rotationX": -1.84,
+       "rotationY": 0.89,
+       "rotationZ": -93.58
+      },
+      "ItemAnchor": {
+       "rotationX": -7.72,
+       "rotationY": 1.41,
+       "rotationZ": -11.29
+      },
+      "UpperArmL": {
+       "rotationX": 2.74,
+       "rotationY": -11.11,
+       "rotationZ": -48.75
+      },
+      "LowerArmL": {
+       "rotationX": -0.05,
+       "rotationY": 3.07,
+       "rotationZ": -65.35
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 4,
+       "rotationZ": 12
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
    "name": "Modern Arsenal aim tommy (first person)",
    "code": "ma-aim-tommy-fp",
    "quantityframes": 30,
@@ -7427,6 +7794,206 @@
   "value": {
    "code": "ma-reload-bar-fp",
    "animation": "ma-reload-bar-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-lewis",
+   "animation": "ma-aim-lewis",
+   "blendMode": "Add",
+   "easeInSpeed": 12,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-lewis-fp",
+   "animation": "ma-aim-lewis-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-lewis",
+   "animation": "ma-hold-lewis",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-lewis-fp",
+   "animation": "ma-hold-lewis-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-lewis",
+   "animation": "ma-sprint-lewis",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-lewis-fp",
+   "animation": "ma-sprint-lewis-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-lewis",
+   "animation": "ma-reload-lewis",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-lewis-fp",
+   "animation": "ma-reload-lewis-fp",
    "blendMode": "Add",
    "easeInSpeed": 10,
    "easeOutSpeed": 10,

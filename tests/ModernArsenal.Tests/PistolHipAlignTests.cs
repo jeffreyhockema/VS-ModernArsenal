@@ -191,7 +191,7 @@ namespace ModernArsenal.Tests
             Assert.True(c.Grip);
             Assert.Null(c.HandsR);
             foreach (var p in ((JObject)Vm["clips"]).Properties())
-                if (p.Name != "revolver-shot") Assert.False(cfg.Clip(p.Name).Grip, p.Name);
+                if (p.Name != "revolver-shot" && p.Name != "lewis-shot") Assert.False(cfg.Clip(p.Name).Grip, p.Name);   // 0.520: the Lewis pan step is the second parts-only shot clip
         }
     }
 }

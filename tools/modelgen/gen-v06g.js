@@ -26,7 +26,7 @@ const IN = 0.8128; // u per inch
 // ---------------- materials (lib keys + the three v06g tiles + existing tiles lib does not map)
 const MATN = { gm: 'gunmetal', blued: 'blued-steel', steel: 'steel-worn', park: 'parkerized', poly: 'polymer-black', wood: 'wood-walnut', woodg: 'wood-walnut', woodl: 'wood-light',
   brass: 'brass', rubber: 'rubber-grip', glass: 'glass-lens', knurl: 'knurled', black: 'black-paint', chrome: 'chrome',
-  case: 'case-hardened', parkd: 'parkerized-dark', check: 'wood-checkered', copper: 'copper', lead: 'lead', shellred: 'shell-red' };
+  alu: 'aluminum', case: 'case-hardened', parkd: 'parkerized-dark', check: 'wood-checkered', copper: 'copper', lead: 'lead', shellred: 'shell-red' };
 const avgC = {};
 function avg(key) {
   if (avgC[key]) return avgC[key]; let a = [90, 90, 90];
@@ -37,12 +37,12 @@ function avg(key) {
 }
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; h ^= h >>> 16; return ((h >>> 0) % 10007) / 10007; };
 const POLY = new Set(['brass', 'chrome', 'copper', 'lead', 'shellred', 'poly']);
-const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black']);
+const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black', 'alu']);
 // Same swatch rules as gen-b.js (fine stipple / brushed streaks / long grain), plus case colours and checkering from gen-v06g texgen.
 // v06p: the three hunting rifles of the polish pass (marlin39a, marlin336, model70) use finer, truer finishes (SKIN is set per gun in the G6
 // constructor; every other gun keeps the exact old swatches): walnut with cathedral figure and pores, deep blue-black blueing with polish
 // lines, and a finer (3 px) checkering.
-const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
+const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
 let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
@@ -844,6 +844,158 @@ if (want('bar')) (() => {
   g.save({ muzzle: [38.2, B, 8], eject: [16.5, y(0.0), 8.65], optic: [15.5, y(0.6), 8], muzzleAttach: [38.2, B, 8], underbarrel: [24, y(-1.4), 8], magazine: [15.45, y(-5.25), 8] },
     { sight: [13.5, y(0.95), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'charging handle on the LEFT (left hand hooks it: S.hookL side -1)' });
 })();
+
+// LEWIS-BLOCK-START
+// =====================================================================================================================================
+// Lewis gun (v0.52). Lewis automatic machine gun, U.S. Model 1917 (Savage Arms, .30-06; the British Mk I of 1915 is the .303 original):
+// OAL 50.5 in = 1283 mm = 41.06 u, barrel 26.25 in = 667 mm (inside the radiator casing), 47-round pan magazine on TOP (8.3 in = 212 mm
+// across, 1.4 in deep; it turns one round per shot), aluminium radiator in a steel casing 3.2 in across that necks down to a 2.7 in
+// front casing (the mouth draws cooling air over the fins), clock-type return spring in the round casing under the receiver, cocking
+// handle on the LEFT here (it fits either side), tangent leaf rear sight raised, blade front sight on the casing band, wooden butt and
+// pistol grip, field-mount bipod folded back under the casing. Proportions: photo overlay, see docs/reports/v052-lewis.md.
+/** true octagon along X: four slabs (two square to the axes, two turned 45 deg about X), ends staggered 0.01 u. o.paint(kind 'ud' | 'sn',
+ *  x, y, z) returns painter ops for that slab's two outer faces; o.st = end stagger step. */
+function octX(g, name, tex, x, cy, r, o = {}) {
+  const w = r3(r * 0.4142), cz = o.cz || 0, org = [x[0], cy, 8 + cz], st = o.st === undefined ? 0.01 : o.st;
+  const mkd = (n, i, yy, zz, rot, kind) => {
+    const xx = [x[0] + st * i, x[1] - st * i];
+    if (o.paint) g.dx(n, tex, xx, yy, zz, o.paint(kind, xx, yy, zz), { rot, nograime: true, k: o.k || 1 }); else g.x(n, tex, xx, yy, zz, rot);
+  };
+  mkd(name, 0, [cy - r, cy + r], [cz - w, cz + w], null, 'ud');
+  mkd(name + '_b', 1, [cy - w, cy + w], [cz - r, cz + r], null, 'sn');
+  mkd(name + '_c', 2, [cy - r, cy + r], [cz - w, cz + w], ['x', 45, org], 'ud');
+  mkd(name + '_d', 3, [cy - w, cy + w], [cz - r, cz + r], ['x', 45, org], 'sn');
+}
+/** painter for octX: dark rings at [x0, x1] and an optional sheen line along the middle of every flat */
+const tubePaint = (rings, hi) => (kind, xx, yy, zz) => {
+  const ops = [], F = kind === 'ud' ? ['up', 'down'] : ['south', 'north'], Bn = kind === 'ud' ? zz : yy, m = (Bn[0] + Bn[1]) / 2;
+  for (const f of F) { if (hi) ops.push(['sh', f, xx, [m - 0.14, m + 0.14], hi]); for (const [a, b, col] of rings) ops.push(['r', f, [a, b], Bn, col]); }
+  return ops;
+};
+/** true octagon disc whose axis is the gun's Z (a side drum): four slabs turned 0 / 45 / 90 / 135 deg about Z, z faces staggered */
+function discZ8(g, name, tex, cx, cy, r, z) {
+  const w = r3(r * 0.4142);
+  for (let i = 0; i < 4; i++) g.x(name + (i ? '_' + 'bcd'[i - 1] : ''), tex, [cx - r, cx + r], [cy - w, cy + w], [z[0] - 0.01 * i, z[1] + 0.01 * i], i ? ['z', 45 * i, [cx, cy, 8]] : undefined);
+}
+if (want('lewis')) (() => {
+  const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('lewis');
+  const RING = [0, 0, 0, 120], SHEEN = 12;
+  // ---- butt: straight-combed walnut butt, wrist rising to the receiver's butt cap (photo: heel -0.46, toe -4.4, comb nose at x 4.5)
+  stock(g, Q, { pad: 'gm', wood: 'woodg', heel: -0.42, x1: 4.6, comb: -0.1, toe: -4.35, xb: 5.2, belly: -2.35, ct: 1.75, seed: 5, swivel: 1.5 });
+  { const e = g.el.find(q => q.name === 'stock_butt'); e.from[1] = r3(y(-3.55)); }   // the butt core stops above the belly line (the belly slab closes the toe)
+  { // wrist: a slab whose top runs from behind the comb nose up to the butt cap
+    const a = [4.4, y(-0.62)], b = [8.95, y(0.42)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = r3(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI), rot = ['z', ang, [a[0], a[1], 8]];
+    g.dx('stock_wrist', 'woodg', [a[0], a[0] + L], [a[1] - 1.85, a[1]], 0.55, GR(7), { rot });
+    g.x('butt_tang_r', 'gm', [a[0] + 3.0, a[0] + L - 0.1], [a[1] - 1.1, a[1] - 0.8], [0.55, 0.6], rot);    // the butt tang straps
+    g.x('butt_tang_l', 'gm', [a[0] + 3.0, a[0] + L - 0.1], [a[1] - 1.1, a[1] - 0.8], [-0.6, -0.55], rot);
+  }
+  discZ(g, 'butt_disc', 'brass', 3.1, y(-2.35), 0.26, [0.74, 0.79]);   // brass marking disc on the right of the butt
+  // ---- receiver: butt cap, body (rear part to the feed cover, front part under the pan), trigger frame
+  g.d('butt_cap', 'blued', [8.75, 9.45], Y(-1.7, 0.78), 0.82, [['r', 'sn', [9.3, 9.45], Y(-1.7, 0.78), C.seam], ['r', 'sn', [8.95, 9.15], Y(-0.6, -0.4), SCREW]], { nograime: true });
+  g.x('butt_latch', 'steel', [8.85, 9.2], [y(-2.0), y(-1.7)], 0.16);
+  g.dx('receiver', 'blued', [9.45, 13.7], Y(-1.3, 0.69), 0.78, [
+    ['r', 'sn', [9.9, 13.7], Y(-1.08, -0.9), PORT],                       // the cocking-handle slot (both sides)
+    ['r', 'sn', [9.45, 13.7], Y(-0.5, -0.44), C.seam], ['r', 'sn', [9.45, 13.7], Y(0.3, 0.36), [70, 78, 98, 255]],
+    ['r', 'sn', [10.3, 10.5], Y(-0.3, -0.1), SCREW], ['r', 'sn', [12.9, 13.1], Y(-0.3, -0.1), SCREW]]);
+  g.dx('receiver_front', 'blued', [13.7, 18.9], Y(-1.3, 0.5), 0.78, [
+    ['r', 'sn', [13.7, 14.6], Y(-1.08, -0.9), PORT],
+    ['r', 'south', [14.3, 16.8], Y(-0.32, 0.2), PORT], ['r', 'south', [14.8, 16.3], Y(-0.18, 0.04), BOLT], ['r', 'south', [14.8, 16.3], Y(0.0, 0.04), BOLT_HI],   // ejection opening, bolt
+    ['r', 'sn', [13.7, 18.9], Y(-0.5, -0.44), C.seam], ['r', 'north', [15.0, 17.6], Y(-0.2, 0.1), [70, 78, 98, 255]],
+    ['r', 'sn', [18.3, 18.5], Y(-1.3, 0.5), C.seam],
+    ['r', 'up', [15.9, 18.0], [-0.34, 0.34], PORT], ['r', 'up', [16.2, 17.7], [-0.16, 0.16], C.brass]]);   // feed opening under the pan (seen with the pan off)
+  g.b('guard_frame', 'blued', [9.45, 15.3], Y(-1.62, -1.3), 0.5);
+  // rear sight: bed on the body cover, tangent leaf RAISED at its rear hinge, aperture on the sight line
+  g.d('rear_sight_bed', 'blued', [9.5, 12.3], Y(0.69, 1.3), 0.5, [['r', 'up', [10.2, 12.1], [-0.3, 0.3], PORT], ['grid', 'up', [10.4, 12.0], [-0.3, 0.3], 0.4, 99, 0.08, 99, [78, 84, 98, 255]], ['r', 'sn', [9.5, 12.3], Y(0.95, 1.0), C.seam]], { nograime: true, k: 2 });
+  g.x('rear_sight_ear_r', 'blued', [9.55, 10.3], [y(1.3), y(1.52)], [0.36, 0.5]);
+  g.x('rear_sight_ear_l', 'blued', [9.55, 10.3], [y(1.3), y(1.52)], [-0.5, -0.36]);
+  // ladder leaf: two uprights and a top bar, the slide with the aperture between them (open under the slide, like the real frame)
+  g.x('rear_sight_leaf_l', 'blued', [9.72, 9.86], [y(1.3), y(2.44)], [-0.27, -0.2]);
+  g.x('rear_sight_leaf_r', 'blued', [9.72, 9.86], [y(1.3), y(2.44)], [0.2, 0.27]);
+  g.x('rear_sight_leaf_top', 'blued', [9.72, 9.86], [y(2.44), y(2.52)], 0.27);
+  peepSight(g, 'rear_sight_slide', 'blued', [9.7, 9.88], y(1.74), y(2.2), 0.2, y(1.94), 0.1);
+  g.x('rear_sight_slide_knob', 'steel', [9.72, 9.86], [y(1.84), y(1.98)], [0.27, 0.4]);
+  discZ(g, 'rear_sight_knob', 'steel', 9.8, y(1.4), 0.17, [0.5, 0.74]);
+  g.b('feed_cover', 'blued', [12.3, 13.65], Y(0.69, 1.05), 0.62);
+  g.x('feed_cover_latch', 'steel', [12.45, 12.85], [y(1.05), y(1.2)], 0.2);
+  g.x('feed_pawl', 'gm', [13.15, 13.62], [y(1.05), y(1.2)], [0.12, 0.56]);          // feed arm pawl housing beside the pan
+  g.x('safety_r', 'gm', [10.6, 13.2], [y(-1.27), y(-1.13)], [0.78, 0.84]);          // the safety slides under the cocking slot, both sides
+  g.x('safety_l', 'gm', [10.6, 13.2], [y(-1.27), y(-1.13)], [-0.84, -0.78]);
+  g.x('safety_stud_l', 'steel', [11.7, 12.0], [y(-1.3), y(-1.1)], [-0.93, -0.84]);
+  g.x('mag_post', 'steel', [16.74, 17.26], [y(0.5), y(1.62)], 0.26);       // the magazine post the pan sits on
+  g.x('mag_post_b', 'steel', [16.75, 17.25], [y(0.51), y(1.61)], 0.25, ['y', 45, [17.0, y(1.0), 8]]);
+  // pistol grip (9.6 deg rake), guard, trigger
+  g.dx('pistol_grip', 'wood', [11.12, 12.75], Y(-4.75, -1.6), 0.5, [['r', 'sn', [11.8, 12.05], Y(-3.0, -2.75), SCREW], ['sh', 'sn', [11.12, 12.75], Y(-4.75, -4.55), -18], ['sh', 'sn', [11.12, 11.3], Y(-4.75, -1.6), -10], ['sh', 'sn', [12.5, 12.75], Y(-4.75, -1.6), 10]], { rot: ['z', -9.6, [11.97, y(-1.6), 8]], nograime: true, k: 2 });
+  g.x('grip_cap', 'gm', [11.05, 12.82], [y(-1.72), y(-1.58)], 0.54, ['z', -9.6, [11.97, y(-1.6), 8]]);   // the steel strap the grip hangs from
+  g.x('guard_bottom', 'blued', [12.6, 14.33], [y(-2.62), y(-2.42)], 0.18);
+  g.x('guard_front', 'blued', [14.1, 14.33], [y(-2.62), y(-1.62)], 0.18);
+  g.x('trigger', 'steel', [13.3, 13.52], [y(-2.32), y(-1.6)], 0.1);
+  // return-spring casing (the "clock spring") under the receiver, tension pin heads both sides
+  discZ8(g, 'spring_casing', 'blued', 16.3, y(-2.0), 1.0, [-0.5, 0.5]);
+  discZ(g, 'spring_pin_r', 'steel', 16.3, y(-2.0), 0.3, [0.53, 0.62]);
+  discZ(g, 'spring_pin_l', 'steel', 16.3, y(-2.0), 0.3, [-0.62, -0.53]);
+  // cocking handle, LEFT side, forward (bolt closed)
+  g.part('charging_handle', [14.4, y(-1.0), -0.8], 'slides straight BACK 3.6 u along the slot on the LEFT of the receiver');
+  g.x('charging_handle', 'blued', [14.15, 14.65], [y(-1.12), y(-0.88)], [-1.0, -0.76]);
+  g.x('charging_handle_knob', 'steel', [14.08, 14.72], [y(-1.2), y(-0.8)], [-1.5, -1.0]);
+  g.end();
+  // ---- pan magazine: a 16-sided drum (8 slabs through the centre, turned 22.5 deg apart about the post), corrugation ribs, hub and catch
+  const PX = 17.0, PR = 3.23, PW = r3(PR * Math.tan(Math.PI / 16)), PB = y(0.56), PT = y(1.7);
+  g.part('pan', [PX, PB, 0], 'lifts straight UP off the magazine post (1.2 u) and away; turns about the post (Y axis), one round = 7.66 deg per shot');
+  for (let i = 0; i < 8; i++) {
+    const st = 0.012 * i, x = [PX - PR, PX + PR], rot = ['y', 22.5 * i, [PX, PB, 8]], ops = [];
+    for (const f of ['east', 'west']) ops.push(['r', f, [-PW, PW], [PB, PB + 0.14], RING], ['sh', f, [-PW, PW], [PT - 0.2, PT], 16],
+      ['r', f, [-PW, -PW + 0.09], [PB, PT], C.seam], ['r', f, [-0.05, 0.05], [PB + 0.14, PT - 0.2], C.seam],
+      ['r', f, [-0.4, -0.28], [PB + 0.3, PB + 0.42], SCREW], ['r', f, [0.28, 0.4], [PB + 0.3, PB + 0.42], SCREW]);
+    ops.push(['r', 'up', x, [-PW, -PW + 0.1], C.seam], ['r', 'up', x, [PW - 0.1, PW], C.seam], ['sh', 'up', [x[0], x[0] + 0.22], [-PW, PW], 18], ['sh', 'up', [x[1] - 0.22, x[1]], [-PW, PW], 18]);
+    for (const out of [true, false]) {   // the rounds seen from below: cases outwards, bullets towards the post
+      const a = out ? x[0] + 0.3 : x[1] - 2.4, b = a + 2.1;
+      ops.push(['r', 'down', [a, b], [-0.42, 0.42], PORT]);
+      ops.push(['r', 'down', out ? [a + 0.05, a + 1.55] : [b - 1.55, b - 0.05], [-0.24, 0.24], C.brass], ['r', 'down', out ? [a + 1.55, a + 2.05] : [b - 2.05, b - 1.55], [-0.17, 0.17], [176, 104, 62, 255]]);
+    }
+    g.dx('drum' + (i ? '_s' + i : ''), 'park', x, [PB + st, PT - st], [-PW, PW], ops, { rot, nograime: true, k: 2 });
+    g.x('drum_rib' + i, 'park', [PX - PR + 0.1, PX + PR - 0.1], [PT - 0.12 - 0.006 * i, PT + 0.08 - 0.006 * i], [-0.2, 0.2], rot);
+  }
+  { // hub: a true octagon (4 slabs about the post), a dark ring groove and the bright centre plate with the catch
+    const HR = 1.5, HW = r3(HR * 0.4142);
+    for (let i = 0; i < 4; i++) g.dx('pan_hub' + (i ? '_' + 'bcd'[i - 1] : ''), 'park', [PX - HR, PX + HR], [PT - 0.2 - 0.008 * i, PT + 0.13 - 0.008 * i], [-HW, HW],
+      [['r', 'up', [PX - 1.16, PX + 1.16], [-HW, HW], RING], ['r', 'up', [PX - 1.0, PX + 1.0], [-HW, HW], [104, 108, 102, 255]], ['sh', 'up', [PX - HR, PX - HR + 0.16], [-HW, HW], 16], ['sh', 'up', [PX + HR - 0.16, PX + HR], [-HW, HW], 16]],
+      { rot: ['y', 45 * i, [PX, PB, 8]], nograime: true, k: 2 });
+  }
+  g.dx('pan_catch', 'steel', [PX - 0.42, PX + 0.42], [PT, PT + 0.2], [-0.42, 0.42], [['r', 'up', [PX - 0.16, PX + 0.16], [-0.16, 0.16], C.hole]], { nograime: true, k: 4 });
+  g.end();
+  // ---- radiator casing: bright aluminium fins flaring out of the receiver, rear band, main casing, bipod band, sight band, front casing, mouth
+  const FIN = (kind, xx, yy, zz) => { const Bn = kind === 'ud' ? zz : yy, ops = []; for (const f of kind === 'ud' ? ['up', 'down'] : ['south', 'north']) ops.push(['grid', f, xx, Bn, 99, 0.25, 99, 0.09, [60, 62, 66, 200]]); return ops; };
+  octX(g, 'radiator', 'alu', [18.9, 19.7], B, 0.86, { paint: FIN, k: 4 });
+  octX(g, 'radiator_flare', 'alu', [19.7, 20.45], B, 1.12, { paint: FIN, k: 4 });
+  g.ro('gas_cylinder', 'blued', [18.86, 20.5], y(-0.95), 0.36);   // gas cylinder / piston housing running into the casing under the barrel
+  octX(g, 'jacket_neck', 'black', [34.9, 35.7], B, 1.2);
+  octX(g, 'jacket_rear', 'black', [20.4, 22.65], B, 1.38, { paint: tubePaint([], SHEEN), k: 2 });
+  octX(g, 'jacket_ring_a', 'gm', [20.5, 20.8], B, 1.45);       // the two beads of the rear clamp ring
+  octX(g, 'jacket_ring_b', 'gm', [22.3, 22.6], B, 1.45);
+  octX(g, 'jacket', 'black', [22.6, 35.0], B, 1.28, { paint: tubePaint([[28.4, 28.5, [0, 0, 0, 60]]], SHEEN), k: 2 });
+  octX(g, 'bipod_band', 'gm', [32.15, 33.0], B, 1.37);
+  g.x('bipod_clamp', 'gm', [32.3, 32.85], [y(1.3), y(1.58)], 0.2);
+  g.x('bipod_clamp_screw', 'steel', [32.45, 32.7], [y(1.4), y(1.52)], [-0.32, 0.32]);
+  octX(g, 'front_sight_band', 'gm', [34.4, 35.05], B, 1.4);
+  octX(g, 'jacket_front', 'black', [35.0, 40.35], B, 1.1, { paint: tubePaint([[37.6, 37.72, [0, 0, 0, 60]]], SHEEN), k: 2 });
+  octX(g, 'jacket_mouth', 'black', [40.3, 41.06], B, 1.2);
+  octX(g, 'jacket_bore', 'black', [40.9, 41.1], B, 0.94, { st: 0.008 });   // the open mouth (the muzzle is 3 u inside)
+  g.x('front_sight_base', 'blued', [34.45, 35.0], [y(1.3), y(1.56)], 0.28);
+  g.x('front_sight', 'blued', [34.62, 34.8], [y(1.5), y(1.94)], 0.06);
+  g.x('swivel_front', 'steel', [39.4, 39.8], [y(-1.5), y(-1.05)], 0.1);
+  g.x('gas_regulator', 'steel', [30.9, 31.6], [y(-1.5), y(-1.2)], 0.22);
+  // field-mount bipod, legs folded back under the casing
+  g.x('bipod_yoke', 'gm', [32.2, 32.95], [y(-1.72), y(-1.3)], 0.66);
+  g.x('bipod_leg_r', 'parkd', [23.9, 32.6], [y(-1.66), y(-1.4)], [0.36, 0.6]);
+  g.x('bipod_leg_l', 'parkd', [23.9, 32.6], [y(-1.66), y(-1.4)], [-0.6, -0.36]);
+  g.x('bipod_foot_r', 'gm', [23.4, 24.1], [y(-1.9), y(-1.38)], [0.3, 0.66]);
+  g.x('bipod_foot_l', 'gm', [23.4, 24.1], [y(-1.9), y(-1.38)], [-0.66, -0.3]);
+  g.x('bipod_strap', 'gm', [26.3, 26.6], [y(-1.7), y(-1.25)], 0.66);
+  anchorBox(g, 'forend', [20.6, 26.0], [y(-1.7), y(0.6)], 1.2);   // name only: the support hand cradles the rear of the casing
+  g.save({ muzzle: [41.06, B, 8], eject: [15.5, y(-0.05), 8.8], optic: [11.0, y(1.0), 8], muzzleAttach: [41.06, B, 8], underbarrel: [28, y(-1.4), 8], magazine: [PX, y(1.1), 8] },
+    { sight: [9.8, y(1.94), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'pan magazine on top (part pan, pivot = the post); cocking handle on the LEFT (S.hookL side -1); no attachments' });
+})();
+// LEWIS-BLOCK-END
 
 // parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
 const MF = path.join(__dirname, 'v06g-parts.json');

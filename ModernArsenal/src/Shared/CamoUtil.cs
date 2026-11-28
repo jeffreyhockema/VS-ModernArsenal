@@ -74,7 +74,7 @@ namespace ModernArsenal.Shared
         /// The 1915+ pack guns take no finishes by design (MODDB / README: finishes are for the modern guns; they get rusted versions
         /// instead). tools/texgen/camo.js SKIP_CAMO writes no camo atlas for them, so a finish would be paid for and never show.
         /// </summary>
-        public static readonly HashSet<string> NoFinishGuns = new HashSet<string> { "marlin39a", "marlin336", "model70", "win21", "sw27", "thompson", "garand", "bar" };
+        public static readonly HashSet<string> NoFinishGuns = new HashSet<string> { "marlin39a", "marlin336", "model70", "win21", "sw27", "thompson", "garand", "bar", "lewis" };
 
         /// <summary>False for guns that have no camo atlas (the pack). Takes the gun id without the "gun-" prefix.</summary>
         public static bool CanFinishGun(string gunId) => !string.IsNullOrEmpty(gunId) && !NoFinishGuns.Contains(gunId);

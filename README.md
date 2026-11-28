@@ -9,7 +9,7 @@
 >
 > Bug reports and balance opinions shape the next versions: see [Reporting bugs](docs/FAQ.md#reporting-bugs).
 
-*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 23 guns, from a .22 lever rifle and the classics of 1918 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
+*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 24 guns, from a .22 lever rifle and the classics of 1918 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
 
 **The mod must be installed on the server and on every client.** It has no required dependencies besides the game itself.
 
@@ -18,7 +18,7 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 
 ## Features
 
-- **23 firearms in 14 calibers**: pistols (M1911A1, M9, Desert Eagle) and a revolver (S&W .357 Magnum), SMGs (MP5, UMP45, Thompson M1928A1), rifles (M4A1, AK-47, SCAR-H, M1 Garand), hunting rifles (Marlin 39A, Marlin 336, Winchester Model 70), shotguns (Remington 870, SPAS-12, Winchester Model 21), snipers (M40A3, Barrett M82), light machine guns (M249, BAR), a rocket launcher (RPG-7) and a 40 mm grenade launcher (M79; the M4A1 also takes an M203).
+- **24 firearms in 14 calibers**: pistols (M1911A1, M9, Desert Eagle) and a revolver (S&W .357 Magnum), SMGs (MP5, UMP45, Thompson M1928A1), rifles (M4A1, AK-47, SCAR-H, M1 Garand), hunting rifles (Marlin 39A, Marlin 336, Winchester Model 70), shotguns (Remington 870, SPAS-12, Winchester Model 21), snipers (M40A3, Barrett M82), light machine guns (M249, BAR, Lewis gun), a rocket launcher (RPG-7) and a 40 mm grenade launcher (M79; the M4A1 also takes an M203).
 - **The 1915+ gun pack**: eight guns from 1918 to 1948, the Marlin 39A (.22 LR lever, 1938), the Winchester Model 21 (side-by-side 12 gauge), the S&W .357 Magnum (swing-out revolver), the Winchester Model 70 (.30-06 bolt), the Marlin 336 (.30-30 lever), the Thompson M1928A1, the M1 Garand and the BAR, with the .22 LR, .30-30, .30-06 and .357 Magnum (and .38 Special) calibers, 12 gauge birdshot (a hare at 20 m dies, a deer only takes about a fifth), rusted versions, handloading for the new cases and a hunting page in the handbook.
 - **Real ballistics**: every bullet and buckshot pellet is simulated with its real muzzle velocity (from the gun's barrel length), gravity and G1/G7 drag at 1 block = 1 m, so it drops, slows and takes time to arrive: lead your targets at range, zero your ACOG or scope (PageUp / PageDown) and mind the gentle wind. Damage follows the energy the bullet still carries. Rifles punch through plank walls and glass, a .50 BMG through several wooden blocks, nothing through stone; shallow hits on stone and metal ricochet with sparks and a whine. Supersonic near misses crack past your ear, subsonic ones whiz. Headshots, recoil, hip-fire bloom, ADS zoom and scope overlays. Bullets pass through grass and water and can break glass (a round too weak to get through a pane stops at it and leaves it intact, so birdshot never breaks a window). Crouching steadies the aim (see below). Servers can switch back to instant hitscan shots (`BallisticsMode`). See [How shots work](#how-shots-work).
 - **Precise hits**: a bullet must strike the creature's actual posed model, not its much bigger hitbox: a round over a bear's back flies on and hits what is behind, and a headshot is a hit on the head part. It works for other mods' creatures too.
@@ -136,7 +136,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 
 1. **Metal parts** (smithing, iron or steel ingots): short, long and heavy barrels (heavy: steel only), small and large receivers, firing mechanism, launch tube (steel only).
 2. **Wood parts** (grid): stock (2 planks + saw), grip (2 planks + leather + flax twine), lens (2 clear quartz + glass).
-3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911A1, Remington 870, Winchester Model 21, Marlin 39A. Steel tier: M9, MP5, UMP45, AK-47, Desert Eagle, S&W .357 Magnum, Thompson M1928A1, SPAS-12, M4A1, SCAR-H, M1 Garand, Marlin 336, Winchester Model 70, M40A3, Barrett M82, M249, BAR, RPG-7, M79 (steel launch tube, small receiver, stock, firing mechanism and a plank).
+3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911A1, Remington 870, Winchester Model 21, Marlin 39A. Steel tier: M9, MP5, UMP45, AK-47, Desert Eagle, S&W .357 Magnum, Thompson M1928A1, SPAS-12, M4A1, SCAR-H, M1 Garand, Marlin 336, Winchester Model 70, M40A3, Barrett M82, M249, BAR, Lewis gun, RPG-7, M79 (steel launch tube, small receiver, stock, firing mechanism and a plank).
 4. **Ammunition** (0.510): there is **no recipe for a finished cartridge**. Every round is a case + primer + powder + bullet put together in a press (see [Handloading](#handloading-reloading-spent-cases)), with the powder following the load's real charge. New cases come from a smithed **case die** and brass ingots; the rimfire .22 LR is made whole in the **.22 LR rimfire die** (brass bits, priming compound, powder, lead), and the steel-cased military 7.62x39 (and its AP and API-T) in the 7.62x39 die from an iron or steel ingot. Special rounds use the same cases with another bullet row: AP a steel core (steel bits), HP and match their own bullet, incendiary sulfur, the 12 gauge slug, #4 buck and birdshot their own shot. The RPG rocket still needs iron, steel and 4 blasting powder. **40 mm rounds**: 2 M406 HE grenades from 2 blasting powder, an iron ingot and a brass ingot; 3 M576 buckshot rounds from 2 blasting powder, a lead ingot and a brass ingot. They cannot be reloaded. Every recipe is in the handbook entry of its round.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat. The **6Kh2 bayonet** is 2 steel ingots and a plank, the **M9 bayonet** 2 steel ingots and a gun grip, and the **M203** a steel launch tube, a steel firing mechanism and a steel ingot.
 6. **Slings, holsters and the tripod**: Leather Rifle Sling (3 leather, flax twine, nails and strips), Leather Holster (2 leather, flax twine, nails and strips) and the **M192 Tripod** (a steel firing mechanism, a steel plate and 3 steel ingots).
@@ -167,6 +167,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 | Barrett M82 | Sniper | .50 BMG | steel | 45 | 60 | 5 | 200 / 280 | x2 | 90 |
 | M249 SAW | LMG | 5.56x45 | steel | 6 | 700 | 100 | 55 / 120 | x1.4 | 64 |
 | Browning Automatic Rifle | LMG | .30-06 | steel | 10 | 550 | 20 | 55 / 125 | x1.4 | 64 |
+| Lewis Gun | LMG (pan magazine) | .30-06 | steel | 10 | 550 | 47 | 55 / 130 | x1.4 | 64 |
 | RPG-7 | Launcher | PG-7V rocket | steel | 40 + 30 blast | 30 | 1 | - | - | 64 |
 | M79 | Grenade launcher | 40x46mm | steel | 6 + 26 blast (M406 HE) | 60 | 1 | - | - | 36 |
 
@@ -238,7 +239,7 @@ Vanilla armor reduces a hit by comparing the **tier of the round** with the armo
 | 7.62x51 (SCAR-H, M40A3) | 4 | 6 | 3 | 4 | |
 | .22 LR (Marlin 39A) | 1 | - | 0 | - | Subsonic: tier 1 |
 | .30-30 (Marlin 336) | 3 (soft point) | - | - | - | Polymer tip: tier 3 |
-| .30-06 (Model 70, M1 Garand, BAR) | 4 | 5 | 3 (180 gr soft point) | - | |
+| .30-06 (Model 70, M1 Garand, BAR, Lewis gun) | 4 | 5 | 3 (180 gr soft point) | - | |
 | .357 Magnum (S&W) | 3 (JSP) | - | 2 | - | .38 Special: tier 2 |
 | .50 BMG (Barrett) | 5 | 6 | - | 5 | |
 | 12 gauge (R870, SPAS-12, Winchester 21) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3; birdshot: tier 0 |
@@ -512,7 +513,7 @@ Removing the zip deletes every Modern Arsenal item from inventories, and the Gun
 - Slung guns and holsters: observers see the gun simply appear in the hand when you draw (the raise is first person only), and the right arm can swing through the front edge of the hip holster for a moment. A slung rifle with a bayonet fitted may clip the head or shoulder; its placement was not checked.
 - Bayonet: the thrust does not hit blocks, and in third person it shows as the raised aim pose for a moment, not a stab animation. Only the AK-47 and the M4A1 take one.
 - Grenade launchers: other players see the M203's muzzle flash at the rifle's muzzle, the view model does not tilt up to the leaf angle, the M203's barrel does not slide visibly, and a `GunOverrides` entry for `m79` also changes the M203. The M203 model is shorter than the real one so that it fits the M4A1.
-- The 1915+ guns: the Thompson has no 50 or 100 round drum and the BAR no bipod; the Winchester 21 fires both barrels with one pattern; the pack has no camo finishes (they get rusted versions); the M9 still sells at the treasure hunter although it is now steel tier.
+- The 1915+ guns: the Thompson has no 50 or 100 round drum and the BAR no bipod; the Lewis gun carries its bipod folded (it cannot be set up) and only has the 47 round pan; the Winchester 21 fires both barrels with one pattern; the pack has no camo finishes (they get rusted versions); the M9 still sells at the treasure hunter although it is now steel tier.
 - Tripod: there is no prone pose in Vintage Story, so you stand behind the tripod on a wall one block high or sit on the ground behind it; only the M249 fits; a laser on the tripod gun is not drawn; shots start at the gunner's eye.
 - Bodies hit by a bullet that the server then rejects (the client's pose differs from the server's by more than `HitForgiveness`) can show a thud and spray without a hitmarker.
 - Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.

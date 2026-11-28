@@ -9,7 +9,9 @@ const path = require('path');
 const GP = require('./v06g-guns-proposal.json');
 const AP = require('./v06g-ammo-proposal.json');
 
-const IDS = GP.guns.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23)
+const V052 = require('./v052-guns.json');   // 0.520: guns added after the pack (the Lewis gun), same row format
+const ALL = GP.guns.concat(V052.guns);
+const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23)
 
 // per-gun overrides of the phase-1 proposal (the lead's decisions)
 const OVERRIDE = {
@@ -21,7 +23,7 @@ const OVERRIDE = {
   marlin39a: { soundRange: 48 },   // v051 sound: the quietest unsuppressed gun carried a larger soundRange (56) than the M1911 (48); v051-loud: 40 -> 48 (pistols 64)
   sw27: { barrelMm: 152, reload: 0.5, soundRange: 80 },   // barrel 152 mm = 6 in, the common hunting length (the proposal had 5 in); v051-loud: soundRange 64 -> 80 (pistols 64)
 };
-const rows = GP.guns.map((g) => ({ ...g, ...(OVERRIDE[g.id] || {}) }));
+const rows = ALL.map((g) => ({ ...g, ...(OVERRIDE[g.id] || {}) }));
 const by = Object.fromEntries(rows.map((g) => [g.id, g]));
 
 // [id, name, cat, caliber, dmg, pellets, rpm, modes, action, cycle, mag, reload, rtype, hip, ads, recP, recY, falloffStart, range, zoom, durability, headshot, reliability]
@@ -54,6 +56,8 @@ const GUNREC = {
   thompson:  ['BrS,GMG', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, G: null, M: 'mechanism' }],
   garand:    ['LRS,RMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
   bar:       ['LHS,RMG,_M_', 'steel', { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  // 0.520 Lewis: two heavy barrels (the barrel and its radiator casing), two large receivers like the M249
+  lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
@@ -65,6 +69,7 @@ const SOUNDS = {
   sw27: { reload: 'revolver-open' },
   thompson: { reload: 'thompson-magin' },
   garand: { reload: 'enbloc-insert' },
+  lewis: { reload: 'reload-lewis' },                      // 0.520: pan off, pan on, cocking handle
   bar: { reload: 'reload-bar' },                          // v051 sound: a magazine rifle, not the LMG belt chain (was reload-lmg, the category default)
 };
 

@@ -1,0 +1,216 @@
+{
+	"code": "gun-lewis",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 3000,
+	"shape": {
+		"base": "modernarsenal:item/gun/lewis"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "lmg",
+			"caliber": "3006",
+			"damage": 10,
+			"pellets": 1,
+			"headshotMult": 1.4,
+			"penetration": 0,
+			"rpm": 550,
+			"fireModes": [
+				"auto"
+			],
+			"burstCount": 3,
+			"action": "auto",
+			"cycleTime": 0,
+			"magSize": 47,
+			"reloadTime": 4.2,
+			"reloadType": "mag",
+			"hipSpread": 6,
+			"adsSpread": 0.75,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 2,
+			"recoilYaw": 0.8,
+			"falloffStart": 55,
+			"range": 130,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.4,
+			"adsTime": 0.45,
+			"adsMoveSpeedMult": 0.45,
+			"heldMoveSpeedMult": 0.8,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 64,
+			"reliability": 0.9,
+			"barrelMm": 667,
+			"attachmentSlots": [],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/lewis-fire",
+				"fireSuppressed": null,
+				"reload": "modernarsenal:sounds/weapon/reload-lewis",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"holdAnimation": "ma-hold-lewis",
+			"aimAnimation": "ma-aim-lewis",
+			"sprintAnimation": "ma-sprint-lewis",
+			"reloadAnimation": "ma-reload-lewis",
+			"viewModel": {
+				"adsX": -1.226,
+				"adsY": -0.515,
+				"adsZ": 0.924,
+				"adsRotX": 2.73,
+				"adsRotY": -2.92,
+				"adsRotZ": -2.59
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.69,
+				"y": -0.207,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.529
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.351,
+				"y": -0.439,
+				"z": 0.087
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.448
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 1.282,
+			"y": 0.303,
+			"z": 0.5
+		},
+		"scale": 0.842
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -1.326,
+			"y": -0.382,
+			"z": -0.909
+		},
+		"rotation": {
+			"x": -140.67,
+			"y": -165.23,
+			"z": 44.92
+		},
+		"origin": {
+			"x": 0.73,
+			"y": 0.21,
+			"z": 0.5
+		},
+		"scale": 0.55
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.282,
+			"y": 0.303,
+			"z": 0.702
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"woodg": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"park": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
+		},
+		"alu": {
+			"base": "modernarsenal:item/gun/mat/aluminum"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"parkd": {
+			"base": "modernarsenal:item/gun/mat/parkerized-dark"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/lewis/detail"
+		}
+	}
+}

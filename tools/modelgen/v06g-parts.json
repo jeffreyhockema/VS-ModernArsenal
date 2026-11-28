@@ -702,5 +702,93 @@
   "grip": "stock_wrist",
   "handguard": "forend",
   "notes": "charging handle on the LEFT (left hand hooks it: S.hookL side -1)"
+ },
+ "lewis": {
+  "length": 41.1,
+  "mountpoints": {
+   "muzzle": [
+    41.06,
+    6,
+    8
+   ],
+   "eject": [
+    15.5,
+    5.95,
+    8.8
+   ],
+   "optic": [
+    11,
+    7,
+    8
+   ],
+   "muzzleAttach": [
+    41.06,
+    6,
+    8
+   ],
+   "underbarrel": [
+    28,
+    4.6,
+    8
+   ],
+   "magazine": [
+    17,
+    7.1,
+    8
+   ]
+  },
+  "parts": {
+   "charging_handle": {
+    "pivot": [
+     14.4,
+     5,
+     7.2
+    ],
+    "motion": "slides straight BACK 3.6 u along the slot on the LEFT of the receiver",
+    "elements": [
+     "charging_handle",
+     "charging_handle_knob"
+    ]
+   },
+   "pan": {
+    "pivot": [
+     17,
+     6.56,
+     8
+    ],
+    "motion": "lifts straight UP off the magazine post (1.2 u) and away; turns about the post (Y axis), one round = 7.66 deg per shot",
+    "elements": [
+     "drum",
+     "drum_rib0",
+     "drum_s1",
+     "drum_rib1",
+     "drum_s2",
+     "drum_rib2",
+     "drum_s3",
+     "drum_rib3",
+     "drum_s4",
+     "drum_rib4",
+     "drum_s5",
+     "drum_rib5",
+     "drum_s6",
+     "drum_rib6",
+     "drum_s7",
+     "drum_rib7",
+     "pan_hub",
+     "pan_hub_b",
+     "pan_hub_c",
+     "pan_hub_d",
+     "pan_catch"
+    ]
+   }
+  },
+  "sight": [
+   9.8,
+   7.9399999999999995,
+   8
+  ],
+  "grip": "pistol_grip",
+  "handguard": "forend",
+  "notes": "pan magazine on top (part pan, pivot = the post); cocking handle on the LEFT (S.hookL side -1); no attachments"
  }
 }
