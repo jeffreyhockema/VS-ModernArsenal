@@ -54,6 +54,7 @@ namespace ModernArsenal.Shared
             // Client side: the player's WeaponVolume option scales every gun sound (the server never plays them, see GunSoundPacket),
             // GunshotVolume (v051-loud) the shots and explosions on top.
             if (world.Side == EnumAppSide.Client) volume *= ClientVolume(path);
+            volume *= SoundTuning.Factor(path);   // v052-soundtest: live gain of the sound test (1 unless a session is active)
             if (volume <= 0.001f) return;
             world.PlaySoundAt(loc, x, y, z, exceptPlayer, randomizePitch, range, volume);
         }
@@ -90,7 +91,7 @@ namespace ModernArsenal.Shared
         {
             AssetLocation loc = Resolve(capi, path);
             if (loc == null) return;
-            volume *= Config.ArsenalClientConfig.Current.WeaponVolume;
+            volume *= Config.ArsenalClientConfig.Current.WeaponVolume * SoundTuning.Factor(path);   // v052-soundtest
             if (volume <= 0.001f) return;
             try
             {

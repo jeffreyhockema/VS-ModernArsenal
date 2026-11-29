@@ -179,7 +179,7 @@ namespace ModernArsenal.Gore.Body
             List<ItemStack> stacks = RollHarvest(byEntity, player);
             int given = 0;
             foreach (ItemStack st in stacks) { given += st.StackSize; Give(player, st); }
-            World.PlaySoundAt(new AssetLocation("game:sounds/effect/squish1"), this, null, true, 12f, 0.8f);
+            World.PlaySoundAt(new AssetLocation("game:sounds/effect/squish1"), this, null, true, 12f, 0.8f * ModernArsenal.Shared.SoundTuning.Factor("game:sounds/effect/squish1"));
             World.Logger.Audit("[ModernArsenal] Gore: {0} harvested gib {1} of {2} (share {3:0.000}): {4} item(s)", byEntity.GetName(),
                 WatchedAttributes.GetString(GoreIds.AttrGibPart), WatchedAttributes.GetString(GoreIds.AttrGibSourceCode), Attributes.GetFloat(GoreIds.AttrGibShare), given);
             (World as IServerWorldAccessor)?.DespawnEntity(this, new EntityDespawnData { Reason = EnumDespawnReason.PickedUp });

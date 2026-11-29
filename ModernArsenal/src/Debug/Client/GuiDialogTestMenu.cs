@@ -81,12 +81,12 @@ namespace ModernArsenal.Debug.Client
         }
 
         /// <summary>Server reply: toggle state plus feedback line.</summary>
-        public void OnReply(TestMenuReplyPacket p)
+        public void OnReply(TestMenuReplyPacket p, bool showMessage = true)
         {
             infAmmo = p.InfiniteAmmo;
             noDura = p.NoDurability;
             god = p.God;
-            if (!string.IsNullOrEmpty(p.Message)) status = p.Message;
+            if (showMessage && !string.IsNullOrEmpty(p.Message)) status = p.Message;
             if (!IsOpened() || SingleComposer == null) return;
 
             GuiElementSwitch s;
@@ -175,7 +175,7 @@ namespace ModernArsenal.Debug.Client
                 case 3: return 26 + Rows(parts, 6) * CellH(k);
                 case 4: return 26 + Rows(misc, 6) * CellH(k);
                 case 5: return 26 + Rows(creatures, 6) * CreatureCellH(k) + 12 + BtnH + 8 + BtnH + 8 + BtnH + 8 + HintH;
-                default: return 6 + 134 + BtnH;
+                default: return 6 + 134 + BtnH + 8 + BtnH;
             }
         }
 
@@ -329,9 +329,11 @@ namespace ModernArsenal.Debug.Client
             c = AddSwitchRow(c, y + 80, "sw-god", L("testmenu-toggle-god"), TestToggle.God);
             y += 134;
             double bw = Math.Floor((W - 16) / 3);
-            return c.AddSmallButton(L("testmenu-btn-day"), () => Act(TestOp.SetTime, null, 0), Btn(0, y, bw), EnumButtonStyle.Normal, "b-day")
+            c = c.AddSmallButton(L("testmenu-btn-day"), () => Act(TestOp.SetTime, null, 0), Btn(0, y, bw), EnumButtonStyle.Normal, "b-day")
                 .AddSmallButton(L("testmenu-btn-night"), () => Act(TestOp.SetTime, null, 1), Btn(bw + 8, y, bw), EnumButtonStyle.Normal, "b-night")
                 .AddSmallButton(L("testmenu-btn-weather"), () => Act(TestOp.ClearWeather), Btn(2 * (bw + 8), y, bw), EnumButtonStyle.Normal, "b-weather");
+            // v052-soundtest: the sound test panel (also on its own hotkey)
+            return c.AddSmallButton(L("soundtest-open"), () => { TryClose(); client.SoundTest?.OpenPanel(); return true; }, Btn(0, y + BtnH + 8, bw), EnumButtonStyle.Normal, "b-soundtest");
         }
 
         private GuiComposer AddSwitchRow(GuiComposer c, double y, string key, string label, int toggle)

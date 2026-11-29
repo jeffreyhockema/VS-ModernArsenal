@@ -15,6 +15,8 @@ namespace ModernArsenal.Debug.Client
         private readonly IClientNetworkChannel channel;
         private GuiDialogTestMenu dialog;
         private DummyOverlayRenderer overlay;
+        /// <summary>v052-soundtest: the sound test session (panel, HUD strip, hotkeys).</summary>
+        public SoundTestClient SoundTest { get; private set; }
         private bool disposed;
 
         public TestMenuClient(ICoreClientAPI capi)
@@ -30,6 +32,7 @@ namespace ModernArsenal.Debug.Client
             overlay = new DummyOverlayRenderer(capi);
             capi.Event.RegisterRenderer(overlay, EnumRenderStage.Ortho, "matestmenu-dummy");
 
+            SoundTest = new SoundTestClient(capi, this);
             channel.SetMessageHandler<TestMenuReplyPacket>(OnReply);
             channel.SetMessageHandler<TestMenuOpenPacket>(_ => dialog?.TryOpen());
             channel.SetMessageHandler<DummyHitPacket>(p => overlay?.OnHit(p));
@@ -45,6 +48,7 @@ namespace ModernArsenal.Debug.Client
 
         private void OnReply(TestMenuReplyPacket p)
         {
+            if (SoundTest != null && SoundTest.OnReply(p)) { dialog?.OnReply(p, false); return; }   // a running sound test shows the feedback line itself
             if (dialog != null && dialog.IsOpened())
             {
                 dialog.OnReply(p);
@@ -67,6 +71,8 @@ namespace ModernArsenal.Debug.Client
             if (disposed) return;
             disposed = true;
             capi.Event.LeaveWorld -= OnLeaveWorld;
+            SoundTest?.Dispose();
+            SoundTest = null;
             if (overlay != null)
             {
                 capi.Event.UnregisterRenderer(overlay, EnumRenderStage.Ortho);

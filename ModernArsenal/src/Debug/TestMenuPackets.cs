@@ -40,6 +40,10 @@ namespace ModernArsenal.Debug
         /// <summary>A = 0 day, 1 night.</summary>
         public const int SetTime = 12;
         public const int ClearWeather = 13;
+        /// <summary>v052-soundtest: Code = sound test id; overwrites hotbar slots 1..N with the test's loadout (gun loaded, ammo, grenades ...).</summary>
+        public const int SoundTestEquip = 14;
+        /// <summary>v052-soundtest: Code = sound test id; replaces the player's own spawned test entities by the test's setup (dummy, creature, targets).</summary>
+        public const int SoundTestSetup = 15;
     }
 
     public static class TestToggle
