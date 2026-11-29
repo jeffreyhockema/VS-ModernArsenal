@@ -23,6 +23,7 @@ namespace ModernArsenal.Onboarding
             FirearmClient.HotkeyReload, FirearmClient.HotkeyFireMode, FirearmClient.HotkeyAmmoType, FirearmClient.HotkeyInspect, TestMenuIds.Hotkey,
             Debug.Client.SoundTestClient.HkPanel, Debug.Client.SoundTestClient.HkVolUp, Debug.Client.SoundTestClient.HkVolDown,   // v052-soundtest
             Debug.Client.SoundTestClient.HkNextSound, Debug.Client.SoundTestClient.HkPrevTest, Debug.Client.SoundTestClient.HkNextTest,
+            Debug.Client.SoundTestClient.HkSet,   // v052-loudset
             FirearmClient.HotkeyBayonet,   // v06-bayonet (added at integration: V must report clashes too)
             Holster.HolsterClient.Hotkey,   // v06-holster
             FirearmClient.HotkeyZeroUp, FirearmClient.HotkeyZeroDown,   // v06r-client CLI-14 / UI-8: the adjustable-optic zero keys

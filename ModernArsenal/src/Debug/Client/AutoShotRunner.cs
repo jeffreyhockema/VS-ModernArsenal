@@ -383,7 +383,16 @@ namespace ModernArsenal.Debug.Client
                     case "vanilla": st.PreviewVanilla(0); break;
                     case "equip": st.Equip(); break;
                     case "end": st.EndSession(); break;
+                    case "seta": st.SetGunshotSet(false); break;   // v052-loudset: gunshot set A / B
+                    case "setb": st.SetGunshotSet(true); break;
+                    case "toggleset": st.ToggleSet(); break;
+                    default:
+                        // v052-loudset: "gain=250" sets the selected sound to 250 %, "prefer=B" the preferred set of the current test
+                        if (cmd.StartsWith("gain=") && float.TryParse(cmd.Substring(5), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float pct) && st.SelectedKey != null) st.SetGain(st.SelectedKey, pct / 100f);
+                        else if (cmd.StartsWith("prefer=")) st.SetPreferred(cmd.Substring(7));
+                        break;
                 }
+                if (panel.IsOpened()) panel.Refresh();
                 Log("  soundtest act " + cmd + " -> test " + (st.Current + 1) + " sound " + st.SelectedKey + " gain " + (st.SelectedKey == null ? 1f : st.Gain(st.SelectedKey)));
                 return;
             }

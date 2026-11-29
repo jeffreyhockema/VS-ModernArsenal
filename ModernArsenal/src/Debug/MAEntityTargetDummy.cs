@@ -86,7 +86,7 @@ namespace ModernArsenal.Debug
                 && byEntity is EntityPlayer pp && pp.Player != null && !byEntity.Controls.ShiftKey && (itemslot == null || itemslot.Empty))
             {
                 ModernArsenal.Gore.Shared.GoreAttr.ClearWounds(this);
-                World.PlaySoundAt(new AssetLocation("game:sounds/block/planks"), this, null, true, 16f, 0.6f * ModernArsenal.Shared.SoundTuning.Factor("game:sounds/block/planks"));
+                ModernArsenal.Shared.SoundUtil.PlayTunedAt(World, new AssetLocation("game:sounds/block/planks"), this, null, true, 16f, 0.6f);
                 return;
             }
             base.OnInteract(byEntity, itemslot, hitPosition, mode);

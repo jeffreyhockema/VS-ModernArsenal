@@ -31,6 +31,7 @@ namespace ModernArsenal.Tests
             foreach (string f in Directory.GetFiles(soundsDir, "*.ogg", SearchOption.AllDirectories))
             {
                 string rel = f.Substring(soundsDir.Length + 1).Replace(Path.DirectorySeparatorChar, '/');
+                if (rel.StartsWith("weapon/" + SoundUtil.LoudFolder)) continue;   // v052-loudset: set B files are the A/B variants of covered sounds (LoudSetTests)
                 bases.Add(SoundTuning.Key("modernarsenal:sounds/" + rel));
             }
             Assert.True(bases.Count > 100);

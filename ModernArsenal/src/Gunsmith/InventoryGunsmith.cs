@@ -281,7 +281,7 @@ namespace ModernArsenal.Gunsmith
         public void PlayBenchSound(string location)
         {
             if (Api == null || BenchPos == null) return;
-            Api.World.PlaySoundAt(new AssetLocation(location), BenchPos.X + 0.5, BenchPos.Y + 0.5, BenchPos.Z + 0.5, null, true, 16f, 1f * ModernArsenal.Shared.SoundTuning.Factor(location));
+            ModernArsenal.Shared.SoundUtil.PlayTunedAt(Api.World, new AssetLocation(location), BenchPos.X + 0.5, BenchPos.Y + 0.5, BenchPos.Z + 0.5, null, true, 16f, 1f);
         }
     }
 

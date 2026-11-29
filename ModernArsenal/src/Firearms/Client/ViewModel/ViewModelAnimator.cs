@@ -290,8 +290,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (e == null || string.IsNullOrEmpty(path)) return;
             AssetLocation loc = SoundUtil.Resolve(capi, path, warn: false);
             if (loc == null) return;
-            float vol = 0.9f * Config.ArsenalClientConfig.Current.WeaponVolume * SoundTuning.Factor(path);   // v052-soundtest: reload keyframe sounds are tunable too   // WeaponVolume client option
-            if (vol > 0.001f) capi.World.PlaySoundAt(loc, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, true, 16f, vol);
+            float factor = SoundTuning.Factor(path);   // v052-soundtest: reload keyframe sounds are tunable too
+            float vol = 0.9f * Config.ArsenalClientConfig.Current.WeaponVolume * factor;   // WeaponVolume client option
+            if (vol > 0.001f) SoundUtil.PlayLayeredAt(capi.World, loc, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, true, 16f, vol, factor);   // v052-loudset: layered above 100 %
         }
 
         // ================================================================== per frame

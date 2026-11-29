@@ -94,6 +94,27 @@ namespace ModernArsenal.Shared
 
         public static Dictionary<string, float> Snapshot() => new Dictionary<string, float>(gains);
 
+        // ---------------------------------------------------------------- v052-loudset: layered playback above 100 %
+
+        /// <summary>
+        /// Most identical voices a layered play uses. A single Vintage Story sound is clamped to volume 1 (SoundParams.Volume and the
+        /// OpenAL gain), so a gain above 100 % is played as n = ceil(volume) identical voices (same file, pitch, position, start) at
+        /// volume / n each; in-phase copies add coherently (+6 dB for 2, +9.5 dB for 3), OpenAL Soft's output limiter catches overs.
+        /// </summary>
+        public const int MaxVoices = 3;
+
+        /// <summary>Voices for a requested volume: 1 up to 1.0, else ceil(volume), at most <see cref="MaxVoices"/>.</summary>
+        public static int Voices(float volume) => volume <= 1.0001f ? 1 : Math.Min(MaxVoices, (int)Math.Ceiling(volume - 0.0001f));
+
+        /// <summary>Volume of each of <paramref name="voices"/> voices (volume / voices, at most 1).</summary>
+        public static float VoiceVolume(float volume, int voices) => Math.Min(1f, Math.Max(0f, volume) / Math.Max(1, voices));
+
+        /// <summary>Ideal level of a layered play relative to one voice at full volume, dB (20 log10 of the coherent sum).</summary>
+        public static double LayeredDb(float volume) { int n = Voices(volume); return Db(n * VoiceVolume(volume, n)); }
+
+        /// <summary>Observer (sound-test session): (key, played file, voices, volume per voice) for every layered play.</summary>
+        public static Action<string, string, int, float> Layered;
+
         /// <summary>Gain as decibels (20 log10); -infinity for 0.</summary>
         public static double Db(float gain) => gain <= 0.00001f ? double.NegativeInfinity : 20.0 * Math.Log10(gain);
 
