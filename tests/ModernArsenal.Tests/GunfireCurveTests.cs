@@ -88,7 +88,8 @@ namespace ModernArsenal.Tests
 
         [Theory]
         [InlineData("modernarsenal:sounds/weapon/rpg7-fire", 4.5f)]
-        [InlineData("modernarsenal:sounds/weapon/m79-fire*", 3.0f)]
+        [InlineData("modernarsenal:sounds/weapon/m79-fire*", -4.0f)]
+        [InlineData("modernarsenal:sounds/weapon/marlin39a-fire", -4.5f)]
         [InlineData("weapon/m9-fire", -2.0f)]
         [InlineData("modernarsenal:sounds/weapon/m4a1-fire", 0f)]
         [InlineData(null, 0f)]

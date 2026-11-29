@@ -60,7 +60,7 @@ const CLASSES = [
   ['^weapon/(m4a1|ak47)-fire', 'rifle', -19.7, undefined, { pre: -22.5, bake: 'x3' }],              // was -25 (m4a1-fire1 tops out at -22.0)
   ['^weapon/scarh-fire', 'battle rifle', -19.8, undefined, { pre: -21.5, bake: 'x3' }],             // was -24
   ['^weapon/(r870|spas12)-fire', 'shotgun', -18.6, undefined, { pre: -21.5, bake: 'x3' }],          // was -23
-  ['^weapon/m79-fire', 'grenade launcher', -14.5, undefined, { pre: -23, bake: 'x3' }],   // v06-launchers: a low-pressure thoomp, no crack: under the rifle class (v051-loud: was -27)
+  ['^weapon/m79-fire', 'grenade launcher', -21.1, undefined, { pre: -31, bake: 'x3' }],   // v052-gunfire ladder fix: pre lowered from -23 (the dense thoomp kept almost all of the 300 %): level with the pistols
   ['^weapon/m249-fire', 'lmg', -18.9, 7, { pre: -22.5, bake: 'x3' }],   // v051 sound: was -26, below the M4A1 on the same 5.56 round; v051-loud: level with the rifles (6-7 dB of crack limiting)
   // v06-audio: distant variants (played from afar, the engine attenuates them further), about 5 LU below their close counterpart, same
   // ladder. v051-loud: chosen so the switch from the close sound at 85 % of the range is a step of 2 dB or less (pistol, rifle, Barrett).
@@ -82,7 +82,7 @@ const CLASSES = [
   ['^weapon/(m79-(open|insert|close)|m203-(open|close))$', 'handling', -30],   // v06-launchers
   // v06g-gunpack (v051-loud ladder: .22 -24.5 < pistol -23 = smg < .357 magnum -22.5 = rifle < BAR = Garand = Model 70 -21.5 <
   // Win 21 -21 = sniper < Barrett -20.5; the .22 stays the quietest unsuppressed gun, 5.5 LU over an anvil strike)
-  ['^weapon/marlin39a-fire', 'rimfire rifle', -19.1, undefined, { pre: -24.5, bake: 'x3' }],      // was -34 (-34.3 measured: under a vanilla anvil strike)
+  ['^weapon/marlin39a-fire', 'rimfire rifle', -23.0, undefined, { pre: -32.5, bake: 'x3' }],   // v052-gunfire ladder fix: pre lowered from -24.5 so the baked .22 sits 1.5 LU under the quietest pistol (S&W 27 -21.5)
   ['^weapon/sw27-fire', 'magnum revolver', -21.5, undefined, { pre: -22.5, bake: 'x3' }],          // was -26.5
   ['^weapon/thompson-fire', 'smg', -21.2, undefined, { pre: -23, bake: 'x3' }],
   ['^weapon/marlin336-fire', 'rifle', -19.9, undefined, { pre: -22.5, bake: 'x3' }],

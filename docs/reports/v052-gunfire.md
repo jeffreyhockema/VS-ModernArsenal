@@ -73,7 +73,7 @@ What the numbers say:
 
 **Hand-over and caps.** The near-to-distant hand-over moves to 0.85 x R x 10/3 (it is the same point on the stretched curve, so the step there is the old step plus the bake's lift difference). The remote close range cap (`GunAcoustics.MaxCloseRange`) is now 160 instead of 128: it was a sanity clamp on the packet value that gave other players' M40A3 / Barrett / RPG shots a shorter curve than the shooter's own; 160 is the largest category range, so every gun now uses one curve for everyone. The distant layer's curve range stays min(320, 2.5 R) (`MaxDistantRange`, `DistantRangeMult`), its audible end becomes min(640, that x 10/3); the server's packet fan-out radius follows the audible end (`FirearmServer.PlayShotRemote`, at most 644 blocks). 640 m (`MaxAudibleDistance`) bounds the fan-out and the speed-of-sound delay (1.9 s); the stretched rifle distant curve would reach the old 320-block end level (-46 LUFS) only at 1067 m, at 640 m it is still -42 (small but audible; the old far end was -46..-50).
 
-**Hand-over steps** (distant level minus close level at the hand-over, LUFS from the measured files; `node tools/soundsrc/gunfire-curve.js --check` requires |step| <= 2 dB): within 2 dB for 21 guns as they are; three needed a per-gun trim of the distant layer, applied through its reference distance (exact beyond the reference, which works upward too, unlike the volume that clamps at 1): **M79 / M203 +3 dB** (step -2.9 -> +0.1: the baked thoomp is +8.5 LU), **M9 -2 dB** (+2.2 -> +0.2), **RPG-7 +4.5 dB** (-4.7 -> -0.2; it was already -3.2 before). The .22's old 4.3 dB jump is now +0.8 (its close shot rose more than the distant pop). All 24 guns: -1.9 .. +1.8 dB (table below, last column).
+**Hand-over steps** (distant level minus close level at the hand-over, LUFS from the measured files; `node tools/soundsrc/gunfire-curve.js --check` requires |step| <= 2 dB): within 2 dB for 21 guns as they are; three needed a per-gun trim of the distant layer, applied through its reference distance (exact beyond the reference, which works upward too, unlike the volume that clamps at 1): **M9 -2 dB** (+2.2 -> +0.2), **RPG-7 +4.5 dB** (-4.7 -> -0.2; it was already -3.2 before), and after the ladder fix (section 9) **.22 -4.5 dB** (+4.7 -> +0.2; the old 4.3 dB jump is gone) and **M79 / M203 -4 dB** (+3.8 -> -0.2). All 24 guns: -1.9 .. +1.8 dB (table below, last column; the .22 and M79 rows are the pre-fix ones, section 9 has theirs).
 
 ### Gain of the curve alone, old / **new** (dB, 0 = full volume, "-" = not played)
 
@@ -178,6 +178,17 @@ So in the real client: OpenAL holds exactly the rolloff of the old range and the
 3. Suppressed shots: they rose 2-3 LU with their class, not 9.5 dB. If they should be at a literal 300 % too, say so (one CLASSES change each).
 4. Full auto (M249, Lewis, Thompson): the tails now carry 9.5 dB more; check that bursts do not smear.
 5. If 300 % in the sound test sounded distorted before, that was the summed overs; the baked files are limited, never clipped.
+
+## 9. Ladder fix (lead review)
+
+The bake put the .22 (-19.1) above the pistols and the M79 / M203 (-14.5) above every gun but the RPG. Fixed in the same branch through the rows' `pre` in `loudness.js` (the bake itself unchanged): **.22 pre -24.5 -> -32.5, M -19.1 -> -23.0** (1.5 LU under the quietest pistol, the S&W 27 at -21.5; 2.0 under the M1911 / M9 at -21.0); **M79 / M203 pre -23 -> -31, M -14.5 -> -21.1** (level with the pistols). At the lower pre level the limiter barely acts (the M79 now peaks at -6 dBTP, the .22 at -1.5), so most of the +9.54 dB survives. Their suppressed and distant layers come from the pistol / rifle classes and are unchanged. New hand-over trims: .22 -4.5 dB (step +4.7 -> +0.2), M79 / M203 -4 dB (+3.8 -> -0.2). Files changed: the six marlin39a / m79 fire files. Levels at the listener, old / **new**:
+
+| Gun (range) | 5 m | 10 m | 30 m | 60 m | 100 m | 200 m | 300 m | 500 m | 640 m | hand-over old -> new (step) | audible to |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| m79 (80) | -23 / **-21** | -26 / **-21** | -36 / **-24** | -43 / **-30** | -44 / **-34** | -49 / **-41** | - / **-44** | - / **-48** | - / **-50** | 68 m (+2.8 dB) -> 227 m (-0.2 dB, trim -4 dB) | 640 m |
+| marlin39a (48) | -25 / **-23** | -32 / **-23** | -43 / **-29** | -45 / **-36** | -50 / **-42** | - / **-48** | - / **-51** | - / **-** | - / **-** | 41 m (+4.3 dB) -> 136 m (+0.2 dB, trim -4.5 dB) | 400 m |
+
+Checks after the fix: `loudness.js --check` OK, `gunfire-curve.js --check` OK (all 24 steps within 2 dB), dotnet test, build.ps1 and boot-test as in section 7. The per-class table of section 3 and the appendix show the bake before this fix for these two rows.
 
 ## Appendix: every gunfire file
 

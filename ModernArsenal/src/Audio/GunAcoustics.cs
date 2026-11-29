@@ -146,8 +146,9 @@ namespace ModernArsenal.Audio
         /// </summary>
         public static readonly IReadOnlyDictionary<string, float> DistantTrims = new Dictionary<string, float>
         {
-            { "weapon/m79-fire", 3.0f },    // a dense thoomp (+8 LU from the bake) handing over to the rolling distant crack
+            { "weapon/m79-fire", -4.0f },   // the M79 / M203 thoomp (baked to the pistol level) is louder than the rolling distant crack it hands over to
             { "weapon/m9-fire", -2.0f },    // the quietest pistol report handing over to the distant pop
+            { "weapon/marlin39a-fire", -4.5f },   // the .22 (baked 1.5 LU under the pistols) hands over to the pistols' distant pop
             { "weapon/rpg7-fire", 4.5f },   // the launch is far louder than any distant boom (was -3.2 dB before, -4.7 after the bake)
         };
 
