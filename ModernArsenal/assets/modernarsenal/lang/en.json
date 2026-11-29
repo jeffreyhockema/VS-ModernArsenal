@@ -1431,5 +1431,5 @@
 	"soundtest-h-bench": "Place the bench (right-click the ground), put a gun and a suppressor on it and attach it; use the gun kit to repair.",
 	"soundtest-t-gear": "Holster, sling, gun rack and tripod",
 	"soundtest-h-gear": "Place the rack and the tripod, hang a gun on the rack, mount the M249 on the tripod. Move the holster and the sling into your bag slots, then use them with the Z key.",
-	"soundtest-msg-nosetup": "Sound test: nothing to set up for this test (earlier targets removed)."
+	"soundtest-msg-nosetup": "Sound test: no setup for this test."
 }

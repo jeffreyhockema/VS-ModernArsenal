@@ -48,7 +48,7 @@
 	"soundtest-van-thunder": "Thunder",
 	"soundtest-msg-equipped": "Sound test: {0} hotbar slot(s) equipped.",
 	"soundtest-msg-setup": "Sound test: {0} target(s) set up ahead of you.",
-	"soundtest-msg-nosetup": "Sound test: nothing to set up for this test (earlier targets removed).",
+	"soundtest-msg-nosetup": "Sound test: no setup for this test.",
 	"soundtest-hud-1": "Sound test {0}/{1}  -  {2}",
 	"soundtest-hud-2": "> {0}  {1} % ({2})",
 	"soundtest-hud-keys": "{0} {1} volume  -  {2} next sound  -  {3} {4} test  -  {5} panel",

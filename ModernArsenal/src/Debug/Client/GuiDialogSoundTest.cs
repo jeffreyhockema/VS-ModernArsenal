@@ -152,7 +152,7 @@ namespace ModernArsenal.Debug.Client
                 .AddDialogTitleBar(L("soundtest-title"), () => TryClose())
                 .BeginChildElements(bg);
 
-            double rightH = U(28) + helpH + U(2) + btnH + U(2) + U(28) + U(20) + reserveRows * rowH + U(32) + (U(22) + U(24)) + U(17) + noteH + U(6) + U(17) + vanH;
+            double rightH = U(28) + helpH + U(2) + btnH + U(2) + U(28) + U(24) + reserveRows * rowH + U(32) + (U(26) + U(24)) + U(17) + noteH + U(6) + U(17) + vanH;
             double y = tb + 6;
 
             // ---------------- left column: list + navigation
@@ -196,7 +196,7 @@ namespace ModernArsenal.Debug.Client
 
             // sound rows
             c.AddStaticText(L("soundtest-sounds"), gold, B(x0, y, rightW, U(18)));
-            y += U(20);
+            y += U(24);
             double nameW = U(214), playW = U(50), pctW = U(118);
             double slW = rightW - nameW - playW - pctW - 3 * g6;
             for (int i = 0; i < test.Sounds.Length; i++)
@@ -223,7 +223,7 @@ namespace ModernArsenal.Debug.Client
             y += U(32);
 
             // ratings
-            double half = (rightW - U(12)) / 2, rg = U(22);
+            double half = (rightW - U(12)) / 2, rg = U(26);
             c.AddDynamicText(L("soundtest-loudness", LoudText(rec.Loudness)), small, B(x0, y, half, U(18)), "lbl-loud")
              .AddSlider(v => { rec.Loudness = v; st.Touch(rec); SingleComposer?.GetDynamicText("lbl-loud")?.SetNewText(L("soundtest-loudness", LoudText(v))); return true; }, B(x0, y + rg, half, U(20)), "sl-loud")
              .AddDynamicText(RatingText(rec.Rating), small, B(x0 + half + U(12), y, half, U(18)), "lbl-rate")

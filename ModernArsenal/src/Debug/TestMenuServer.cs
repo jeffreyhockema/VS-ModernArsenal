@@ -296,12 +296,35 @@ namespace ModernArsenal.Debug
             return test.Setup.Length == 0 ? LFor(pl, "soundtest-msg-nosetup") : LFor(pl, "soundtest-msg-setup", built);
         }
 
+        /// <summary>Removes the sound test's own target blocks from one column (a few blocks around <paramref name="aroundY"/>); returns how many.</summary>
+        private int ClearTestBlocksInColumn(int bx, int bz, int aroundY, int dim)
+        {
+            IBlockAccessor ba = sapi.World.BlockAccessor;
+            var pos = new BlockPos(bx, 0, bz, dim);
+            int n = 0;
+            for (int y = aroundY - 12; y <= aroundY + 16; y++)
+            {
+                pos.Y = y;
+                Block b = ba.GetBlock(pos);
+                if (b?.Code == null || b.Code.Domain != ArsenalIds.ModId) continue;
+                string p = b.Code.Path;
+                if (!p.StartsWith("steeltarget-") && p != "geltarget" && p != "melontarget") continue;
+                ba.SetBlock(0, pos);
+                n++;
+            }
+            return n;
+        }
+
         private bool PlaceTestBlock(IServerPlayer pl, SetupStep s)
         {
             if (s.Code == null || !SoundTestBlocks.Contains(s.Code)) return false;
             Block block = sapi.World.GetBlock(new AssetLocation(ArsenalIds.ModId, s.Code));
             if (block == null) return false;
-            Vec3d at = GroundAhead(pl.Entity, Math.Clamp(s.Distance, MinDistance, MaxDistance), s.Lateral);
+            double dist = Math.Clamp(s.Distance, MinDistance, MaxDistance);
+            Vec3d at = GroundAhead(pl.Entity, dist, s.Lateral);
+            if (at == null) return false;
+            // targets of an earlier setup in this column would raise the ground: remove them first, then find the real ground
+            if (ClearTestBlocksInColumn((int)Math.Floor(at.X), (int)Math.Floor(at.Z), (int)Math.Floor(at.Y), pl.Entity.Pos.Dimension) > 0) at = GroundAhead(pl.Entity, dist, s.Lateral);
             if (at == null) return false;
             var pos = new BlockPos((int)Math.Floor(at.X), (int)Math.Floor(at.Y), (int)Math.Floor(at.Z), pl.Entity.Pos.Dimension);
             if (sapi.World.BlockAccessor.GetBlock(pos).Id != 0) return false;
