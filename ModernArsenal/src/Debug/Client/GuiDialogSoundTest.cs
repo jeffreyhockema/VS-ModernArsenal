@@ -156,8 +156,8 @@ namespace ModernArsenal.Debug.Client
                 .AddDialogTitleBar(L("soundtest-title"), () => TryClose())
                 .BeginChildElements(bg);
 
-            double setH = U(30), layH = U(20);   // v052-loudset: gunshot set row, layered-preview note
-            double rightH = U(28) + helpH + U(2) + btnH + U(2) + U(28) + setH + U(24) + reserveRows * rowH + layH + U(32) + (U(26) + U(24)) + U(17) + noteH + U(6) + U(17) + vanH;
+            double layH = U(20);   // v052-loudset: layered-preview note
+            double rightH = U(28) + helpH + U(2) + btnH + U(2) + U(28) + U(24) + reserveRows * rowH + layH + U(32) + (U(26) + U(24)) + U(17) + noteH + U(6) + U(17) + vanH;
             double y = tb + 6;
 
             // ---------------- left column: list + navigation
@@ -198,31 +198,6 @@ namespace ModernArsenal.Debug.Client
             c.AddSwitch(on => st.SetAutoSetup(on), B(sx, y, sw, sw), "sw-auto", sw)
              .AddStaticText(L("soundtest-autosetup"), small, B(sx + sw + g6, y + U(3), sl - g6, U(20)));
             y += U(28);
-
-            // v052-loudset: gunshot set A (current) / B (loud) for the whole session (hotkey too), and the tester's preference for this test
-            {
-                CairoFont tf = CairoFont.WhiteSmallText().WithFontSize(F(13));
-                double lw = Math.Round(rightW * 0.15), tbw = Math.Round(rightW * 0.165), kw = Math.Round(rightW * 0.1), plw = Math.Round(rightW * 0.165);
-                double pw = (rightW - lw - 2 * tbw - kw - plw - 6 * g6) / 3, th = U(24), sx2 = x0;
-                c.AddStaticText(L("soundtest-set"), small, B(sx2, y + U(3), lw, U(20)));
-                sx2 += lw;
-                c.AddToggleButton(L("soundtest-set-a"), tf, on => { st.SetGunshotSet(false); Compose(); }, B(sx2, y, tbw, th), "set-a");
-                sx2 += tbw + g6;
-                c.AddToggleButton(L("soundtest-set-b"), tf, on => { st.SetGunshotSet(true); Compose(); }, B(sx2, y, tbw, th), "set-b");
-                sx2 += tbw + g6;
-                c.AddStaticText(L("soundtest-set-key", st.KeyText(SoundTestClient.HkSet)), dim, B(sx2, y + U(4), kw, U(20)));
-                sx2 += kw + g6;
-                c.AddStaticText(L("soundtest-prefer"), small, B(sx2, y + U(3), plw, U(20)));
-                sx2 += plw;
-                string[] pref = { "A", "B", "" };
-                for (int i = 0; i < pref.Length; i++)
-                {
-                    string p = pref[i];
-                    c.AddToggleButton(p.Length == 0 ? L("soundtest-prefer-none") : p, tf, on => { st.SetPreferred(p); Compose(); }, B(sx2, y, pw, th), "pf-" + i);
-                    sx2 += pw + g6;
-                }
-            }
-            y += setH;
 
             // sound rows
             c.AddStaticText(L("soundtest-sounds"), gold, B(x0, y, rightW, U(18)));
@@ -288,12 +263,6 @@ namespace ModernArsenal.Debug.Client
             SingleComposer.GetSwitch("sw-ammo")?.SetValue(st.InfiniteAmmo);
             SingleComposer.GetSwitch("sw-apply")?.SetValue(st.Data.ApplyTuned);
             SingleComposer.GetSwitch("sw-auto")?.SetValue(st.Data.AutoSetup);
-            SingleComposer.GetToggleButton("set-a")?.SetValue(!st.SetB);
-            SingleComposer.GetToggleButton("set-b")?.SetValue(st.SetB);
-            string pf = rec.PreferredSet ?? "";
-            SingleComposer.GetToggleButton("pf-0")?.SetValue(pf == "A");
-            SingleComposer.GetToggleButton("pf-1")?.SetValue(pf == "B");
-            SingleComposer.GetToggleButton("pf-2")?.SetValue(pf.Length == 0);
             for (int i = 0; i < test.Sounds.Length; i++)
             {
                 SingleComposer.GetToggleButton("sn-" + i)?.SetValue(i == st.SelectedSound);

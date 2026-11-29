@@ -103,9 +103,7 @@ const CLASSES = [
 const MAX_BOOST_DB = 4;
 const classOf = (rel) => { for (const [src, name, t, boost] of CLASSES) if (new RegExp(src).test(rel)) return { name, target: t, maxBoost: boost || MAX_BOOST_DB }; return null; };
 
-// v052-loudset: sounds/weapon/loud/ is the experimental set B, built and checked by design-loud.js; this pass never reads or writes it
-const LOUD_DIR = path.join(SND, 'weapon', 'loud');
-function walk(d, f) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory() && p === LOUD_DIR) continue; e.isDirectory() ? walk(p, f) : f(p); } }
+function walk(d, f) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p, f) : f(p); } }
 
 // ---- measurement
 function measure(file) {

@@ -21,57 +21,13 @@ namespace ModernArsenal.Shared
         public static AssetLocation Resolve(ICoreAPI api, string path, bool warn)
         {
             if (string.IsNullOrEmpty(path) || api == null) return null;
-            if (LoudSet && api.Side == EnumAppSide.Client)   // v052-loudset: A/B test of the loud gunshot set (sound-test session only)
-            {
-                string lp = LoudPath(path);
-                if (lp != null)
-                {
-                    AssetLocation l = cache.GetOrAdd(lp, p => LookupLoud(api, p));
-                    if (!ReferenceEquals(l, None)) return l;
-                }
-            }
             AssetLocation res = cache.GetOrAdd(path, p => Lookup(api, p, warn));
             return ReferenceEquals(res, None) ? null : res;
         }
 
         public static void ClearCache() { cache.Clear(); variants.Clear(); }
 
-        // ---------------------------------------------------------------- v052-loudset: set B and layered playback
-
-        /// <summary>
-        /// v052-loudset: true while a sound-test session plays the experimental loud gunshot set B (client only, set by
-        /// <c>SoundTestClient</c>). Then a weapon sound (sounds folder weapon/NAME of this mod) resolves to weapon/loud/NAME when
-        /// that file (or its numbered variants) exists; everything else, and every sound outside a session, plays set A.
-        /// </summary>
-        public static volatile bool LoudSet;
-
-        public const string LoudFolder = "loud/";
-
-        /// <summary>
-        /// "modernarsenal:sounds/weapon/m4a1-fire" -> "modernarsenal:sounds/weapon/loud/m4a1-fire" (a trailing "*" is kept). Null for
-        /// paths of other domains (or without one), outside sounds/weapon/, in a sub-folder of it, or already in loud/.
-        /// </summary>
-        public static string LoudPath(string path)
-        {
-            if (string.IsNullOrEmpty(path)) return null;
-            int colon = path.IndexOf(':');
-            if (colon <= 0 || path.Substring(0, colon) != ArsenalIds.ModId) return null;
-            const string weapon = "sounds/weapon/";
-            string p = path.Substring(colon + 1);
-            if (!p.StartsWith(weapon, System.StringComparison.Ordinal)) return null;
-            string rest = p.Substring(weapon.Length);
-            if (rest.Length == 0 || rest.IndexOf('/') >= 0) return null;
-            return ArsenalIds.ModId + ":" + weapon + LoudFolder + rest;
-        }
-
-        private static AssetLocation LookupLoud(ICoreAPI api, string path)
-        {
-            string p = path.TrimEnd('*');
-            var loc = new AssetLocation(p);
-            if (!path.EndsWith("*") && api.Assets.Exists(new AssetLocation(loc.Domain, loc.Path + ".ogg"))) return loc;
-            if (api.Assets.Exists(new AssetLocation(loc.Domain, loc.Path + "1.ogg"))) return new AssetLocation(loc.Domain, loc.Path + "*");
-            return None;
-        }
+        // ---------------------------------------------------------------- v052-loudset: layered playback (sound test above 100 %)
 
         private static readonly ConcurrentDictionary<string, int> variants = new ConcurrentDictionary<string, int>();
 
