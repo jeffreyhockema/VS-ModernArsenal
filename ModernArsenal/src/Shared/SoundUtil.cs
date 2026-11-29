@@ -153,6 +153,95 @@ namespace ModernArsenal.Shared
             PlayLayeredAt(world, loc, x, y, z, exceptPlayer, randomizePitch, range, volume, factor);   // v052-loudset: above 100 % as layered voices
         }
 
+        // ---------------------------------------------------------------- v052-gunfire: gunfire with an explicit distance curve
+
+        /// <summary>What one gunfire play did (sound-test trace and the AutoShot proof): layer, the played voices and their SoundParams.</summary>
+        public sealed class GunfireTraceInfo
+        {
+            public string Layer, Path;
+            public double Distance;
+            public int Voices;
+            public float VolumePerVoice;
+            public Audio.GunAcoustics.GunfireCurve Curve;
+            /// <summary>The first voice as the engine loaded it (its Params are the SoundParams OpenAL got); null when skipped.</summary>
+            public Vintagestory.API.Client.ILoadedSound Sound;
+            public string Skipped;
+        }
+
+        /// <summary>Observer of every gunfire play (set by a sound-test session; null otherwise).</summary>
+        public static System.Action<GunfireTraceInfo> GunfireTrace;
+
+        /// <summary>
+        /// v052-gunfire, CLIENT: plays a gunfire sound (close shot, suppressed shot, distant layer) on its stretched distance curve
+        /// (<see cref="Audio.GunAcoustics.Curve"/>). PlaySoundAt cannot do it: its only knob is the range, which sets the rolloff, the
+        /// reference distance and the cut-off together. Here the voice is loaded with SoundParams Range (rolloff ln 100 / ln Range, as
+        /// before), ReferenceDistance (old reference x 10/3) and the mod skips it beyond the curve's end, as the engine skips a PlaySoundAt
+        /// beyond its range. Otherwise as <see cref="PlayAt"/>: WeaponVolume x GunshotVolume, the sound-test gain with layered voices above
+        /// 100 %, the engine's random pitch (0.75..1.25), the sound slider at 0 plays nothing, under water the engine's low-pass.
+        /// </summary>
+        public static void PlayGunfireAt(Vintagestory.API.Client.ICoreClientAPI capi, string path, double x, double y, double z,
+            Audio.GunAcoustics.GunfireCurve curve, float volume, bool randomizePitch, string layer)
+        {
+            if (capi?.World?.Player?.Entity == null) return;
+            AssetLocation loc = Resolve(capi, path);
+            if (loc == null) return;
+            volume *= ClientVolume(path);
+            float factor = SoundTuning.Factor(path);
+            volume *= factor;
+            var info = GunfireTrace == null ? null : new GunfireTraceInfo { Layer = layer, Path = path, Curve = curve };
+            var me = capi.World.Player.Entity;
+            double dx = me.Pos.X - x, dy = me.Pos.InternalY + me.LocalEyePos.Y - y, dz = me.Pos.Z - z;
+            double d = System.Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            if (info != null) info.Distance = d;
+            string skip = volume <= 0.001f ? "volume 0" : d > curve.End ? "beyond the curve end" : capi.Settings.Int["soundLevel"] <= 0 ? "sound level 0" : null;
+            if (skip != null) { if (info != null) { info.Skipped = skip; GunfireTrace?.Invoke(info); } return; }
+
+            int n = SoundTuning.Active && factor > 1.0001f ? SoundTuning.Voices(volume) : 1;
+            float per = n > 1 ? SoundTuning.VoiceVolume(volume, n) : System.Math.Min(1f, volume);
+            AssetLocation file = n > 1 ? Concrete(capi, loc, capi.World.Rand) : loc;   // one voice: the engine picks the variant, as PlaySoundAt does
+            float pitch = randomizePitch ? (float)capi.World.Rand.NextDouble() * 0.5f + 0.75f : 1f;
+            float lowPass = EyesInWater(capi) ? Audio.HearingClient.VanillaUnderwaterLowPass : 1f;
+            Vintagestory.API.Client.ILoadedSound first = null;
+            try
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    Vintagestory.API.Client.ILoadedSound s = capi.World.LoadSound(new Vintagestory.API.Client.SoundParams
+                    {
+                        Location = file,
+                        Position = new Vintagestory.API.MathTools.Vec3f((float)x, (float)y, (float)z),
+                        RelativePosition = false,
+                        ShouldLoop = false,
+                        DisposeOnFinish = true,
+                        SoundType = EnumSoundType.Sound,
+                        Range = curve.Range,
+                        ReferenceDistance = curve.ReferenceDistance,
+                        Volume = per,
+                        Pitch = pitch,
+                        LowPassFilter = lowPass,
+                    });
+                    s?.Start();
+                    first ??= s;
+                }
+            }
+            catch (System.Exception e) { capi.Logger.Warning("[ModernArsenal] Gunfire sound failed: {0}", e.Message); return; }
+            if (n > 1) SoundTuning.Layered?.Invoke(SoundTuning.Key(loc), file.ToString(), n, per);
+            if (info != null) { info.Voices = n; info.VolumePerVoice = per; info.Sound = first; GunfireTrace?.Invoke(info); }
+        }
+
+        /// <summary>As the engine's EyesInWaterDepth() &gt; 0: a water block at the camera (eye) position.</summary>
+        private static bool EyesInWater(Vintagestory.API.Client.ICoreClientAPI capi)
+        {
+            try
+            {
+                Entity e = capi.World.Player.Entity;
+                var pos = new Vintagestory.API.MathTools.BlockPos((int)System.Math.Floor(e.Pos.X), (int)System.Math.Floor(e.Pos.InternalY + e.LocalEyePos.Y), (int)System.Math.Floor(e.Pos.Z));
+                string lc = capi.World.BlockAccessor.GetBlock(pos, BlockLayersAccess.Fluid)?.LiquidCode;
+                return lc == "water" || lc == "seawater" || lc == "saltwater";
+            }
+            catch (System.Exception) { return false; }
+        }
+
         /// <summary>
         /// v051-loud: true for the sounds the GunshotVolume option scales: gunshots (`-fire`, `suppressed-*`, `distant-*`) and blasts
         /// (`explosive/explosion`, `explosive/flashbang`). Reloads, handling, casings, impacts and UI ticks are not blasts.
@@ -169,6 +258,9 @@ namespace ModernArsenal.Shared
                 return name.StartsWith("explosion", System.StringComparison.Ordinal) || name.StartsWith("flashbang", System.StringComparison.Ordinal);
             return false;
         }
+
+        /// <summary>v052-gunfire: true for gunfire (the weapon/ fire, suppressed and distant shots), which plays on the stretched distance curve.</summary>
+        public static bool IsGunfire(string path) => IsBlast(path) && (path.IndexOf("/weapon/", System.StringComparison.Ordinal) >= 0 || path.StartsWith("weapon/", System.StringComparison.Ordinal));
 
         /// <summary>Client volume factor of a Modern Arsenal sound: WeaponVolume, times GunshotVolume for blasts (<see cref="IsBlast"/>).</summary>
         public static float ClientVolume(string path)

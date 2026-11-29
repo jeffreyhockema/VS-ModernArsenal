@@ -68,29 +68,59 @@ namespace ModernArsenal.Audio
         {
             if (pkt == null) return;
             Ensure(capi);
-            EntityPlayer me = capi.World?.Player?.Entity;
-            ArsenalClientConfig cfg = ArsenalClientConfig.Current;
-            double dx = me != null ? me.Pos.X - pkt.X : 0, dy = me != null ? me.Pos.InternalY - pkt.Y : 0, dz = me != null ? me.Pos.Z - pkt.Z : 0;
-            double d = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            double d = ListenerDistance(capi, pkt.X, pkt.Y, pkt.Z);
+            PlayShot(capi, pkt, d, false);
+            if (pkt.Ring > 0f && d <= RingRadius) OnLoudShot(capi, pkt.Ring);
+        }
 
-            float closeRange = Math.Min(pkt.Range, 128f);
-            bool distantOk = cfg.DistantGunshotSounds && pkt.NearRange > 0f && !string.IsNullOrEmpty(pkt.DistantPath);
-            ShotAudibility a = GunAcoustics.Choose(d, closeRange, distantOk ? Math.Min(pkt.NearRange, closeRange) : 0f, distantOk ? pkt.DistantRange : 0f);
+        /// <summary>Distance from the listener (the camera at the player's eyes) to a point.</summary>
+        public static double ListenerDistance(ICoreClientAPI capi, double x, double y, double z)
+        {
+            EntityPlayer me = capi.World?.Player?.Entity;
+            if (me == null) return 0;
+            double dx = me.Pos.X - x, dy = me.Pos.InternalY + me.LocalEyePos.Y - y, dz = me.Pos.Z - z;
+            return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+        }
+
+        /// <summary>
+        /// The sound part of a packet for a listener at <paramref name="d"/>: the layer choice and the playback. Gunfire (SoundUtil.IsGunfire:
+        /// fire, suppressed and distant shots) plays on the v052-gunfire stretched curve (GunAcoustics.Curve: the level at 100 m is the old
+        /// level at 30 m), the hand-over and the audible ends stretched alike, the distant layer trimmed per gun (hand-over step within 2 dB).
+        /// Other packet sounds (explosions, flashbangs, handling) keep the plain PlaySoundAt with their range. <paramref name="forceDistant"/>:
+        /// the sound test's preview of a distant variant (plays the distant layer at any distance). Also the sound test's preview path for
+        /// gun sounds, so a preview equals gameplay. Returns the layer played.
+        /// </summary>
+        public static ShotAudibility PlayShot(ICoreClientAPI capi, GunSoundPacket pkt, double d, bool forceDistant)
+        {
+            ArsenalClientConfig cfg = ArsenalClientConfig.Current;
+            if (!SoundUtil.IsGunfire(pkt.Path))
+            {
+                float range = Math.Min(pkt.Range, 128f);   // the pre-v052 rule for every non-gunfire packet sound (blasts, flashbangs, handling)
+                if (d > range) return ShotAudibility.Silent;
+                SoundUtil.PlayAt(capi.World, pkt.Path, pkt.X, pkt.Y, pkt.Z, null, range, pkt.Volume, !pkt.FixedPitch);
+                return ShotAudibility.Close;
+            }
+            float closeRange = Math.Min(pkt.Range, GunAcoustics.MaxCloseRange);
+            GunAcoustics.GunfireCurve close = GunAcoustics.Curve(closeRange);
+            bool distantOk = (cfg.DistantGunshotSounds || forceDistant) && pkt.NearRange > 0f && !string.IsNullOrEmpty(pkt.DistantPath);
+            GunAcoustics.GunfireCurve far = GunAcoustics.Curve(Math.Min(pkt.DistantRange, GunAcoustics.MaxDistantRange), GunAcoustics.DistantTrimDb(pkt.Path));
+            ShotAudibility a = forceDistant && distantOk ? ShotAudibility.Distant
+                : GunAcoustics.Choose(d, close.End, distantOk ? GunAcoustics.HandOver(pkt.NearRange, closeRange) : 0f, distantOk ? far.End : 0f);
             if (a == ShotAudibility.Close)
             {
-                SoundUtil.PlayAt(capi.World, pkt.Path, pkt.X, pkt.Y, pkt.Z, null, closeRange, pkt.Volume, !pkt.FixedPitch);
+                SoundUtil.PlayGunfireAt(capi, pkt.Path, pkt.X, pkt.Y, pkt.Z, close, pkt.Volume, !pkt.FixedPitch, "close");
             }
             else if (a == ShotAudibility.Distant)
             {
                 string path = pkt.DistantPath;
-                float range = Math.Min(pkt.DistantRange, GunAcoustics.MaxDistantRange), vol = pkt.Volume;
+                float vol = pkt.Volume;
                 double x = pkt.X, y = pkt.Y, z = pkt.Z;
                 int delay = GunAcoustics.DelayMs(d, pkt.SoundSpeed);
-                if (delay < 30) SoundUtil.PlayAt(capi.World, path, x, y, z, null, range, vol, true);
-                else capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, Ctx, () => SoundUtil.PlayAt(capi.World, path, x, y, z, null, range, vol, true)), delay);
+                if (delay < 30) SoundUtil.PlayGunfireAt(capi, path, x, y, z, far, vol, true, "distant");
+                else capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, Ctx, () => SoundUtil.PlayGunfireAt(capi, path, x, y, z, far, vol, true, "distant, delayed " + delay + " ms")), delay);
             }
-
-            if (pkt.Ring > 0f && d <= RingRadius) OnLoudShot(capi, pkt.Ring);
+            else SoundUtil.GunfireTrace?.Invoke(new SoundUtil.GunfireTraceInfo { Layer = "silent", Path = pkt.Path, Distance = d, Curve = distantOk ? far : close, Skipped = "beyond the audible end" });
+            return a;
         }
 
         // ------------------------------------------------------------------ ear ringing
