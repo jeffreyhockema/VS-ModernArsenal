@@ -125,13 +125,13 @@ namespace ModernArsenal.Debug.Client
             BuildRows();
 
             double U(double v) => Math.Round(v * k);
-            float F(double v) => (float)Math.Max(9.0, v * k);
+            float F(double v) => (float)Math.Max(10.0, v * k);
             double scale = Math.Max(0.5, RuntimeEnv.GUIScale);
             double availW = capi.Render.FrameWidth / scale * 0.96;
             double tb = GuiStyle.TitleBarHeight, pad = GuiStyle.ElementToDialogPadding;
             double listW = U(232), gap = U(14);
             double rightW = Math.Min(U(700), Math.Max(U(480), availW - 2 * pad - listW - gap));
-            double rowH = U(26), helpH = U(56), noteH = U(46), vanH = U(24), btnH = U(28);
+            double rowH = U(24), helpH = U(42), noteH = U(38), vanH = U(24), btnH = U(28);
             const int reserveRows = 8;
 
             var kids = new List<ElementBounds>();
@@ -141,6 +141,7 @@ namespace ModernArsenal.Debug.Client
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(pad);
             bg.BothSizing = ElementSizing.FitToChildren;
 
+            CairoFont btnFont = CairoFont.SmallButtonText().WithFontSize(F(14));
             CairoFont small = CairoFont.WhiteSmallText().WithFontSize(F(14));
             CairoFont dim = CairoFont.WhiteSmallText().WithFontSize(F(13)).WithColor(new double[] { 0.82, 0.82, 0.82, 1 });
             CairoFont head = CairoFont.WhiteSmallText().WithFontSize(F(20)).WithWeight(Cairo.FontWeight.Bold);
@@ -151,20 +152,20 @@ namespace ModernArsenal.Debug.Client
                 .AddDialogTitleBar(L("soundtest-title"), () => TryClose())
                 .BeginChildElements(bg);
 
-            double rightH = U(28) + helpH + U(4) + btnH + U(4) + U(30) + U(20) + reserveRows * rowH + U(32) + (U(22) + U(26)) + U(17) + noteH + U(6) + U(17) + vanH;
+            double rightH = U(28) + helpH + U(2) + btnH + U(2) + U(28) + U(20) + reserveRows * rowH + U(32) + (U(22) + U(24)) + U(17) + noteH + U(6) + U(17) + vanH;
             double y = tb + 6;
 
             // ---------------- left column: list + navigation
             double navH = 2 * btnH + U(6);
             double listTop = y;
             double listH = Math.Max(U(160), rightH - navH - U(8));
-            list = new GuiElementTestList(capi, B(0, listTop, listW, listH), rows, Math.Max(16, 22 * k), idx => OnPickTest(idx));
+            list = new GuiElementTestList(capi, B(0, listTop, listW, listH), rows, Math.Max(16, 22 * k), k, idx => OnPickTest(idx));
             c.AddInteractiveElement(list, "testlist");
             double nb = listTop + listH + U(8), bw = (listW - U(6)) / 2;
-            c.AddSmallButton(L("soundtest-prev"), () => { st.Step(-1); Compose(); return true; }, B(0, nb, bw, btnH), EnumButtonStyle.Normal, "b-prev")
-             .AddSmallButton(L("soundtest-next"), () => { st.Step(+1); Compose(); return true; }, B(bw + U(6), nb, bw, btnH), EnumButtonStyle.Normal, "b-next")
-             .AddSmallButton(L(rec.Done ? "soundtest-undone" : "soundtest-done"), () => { rec.Done = !rec.Done; st.Touch(rec); Compose(); return true; }, B(0, nb + btnH + U(4), bw, btnH), EnumButtonStyle.Normal, "b-done")
-             .AddSmallButton(L("soundtest-end"), () => { st.EndSession(); TryClose(); return true; }, B(bw + U(6), nb + btnH + U(4), bw, btnH), EnumButtonStyle.Normal, "b-end");
+            c.AddButton(L("soundtest-prev"), () => { st.Step(-1); Compose(); return true; }, B(0, nb, bw, btnH), btnFont, EnumButtonStyle.Normal, "b-prev")
+             .AddButton(L("soundtest-next"), () => { st.Step(+1); Compose(); return true; }, B(bw + U(6), nb, bw, btnH), btnFont, EnumButtonStyle.Normal, "b-next")
+             .AddButton(L(rec.Done ? "soundtest-undone" : "soundtest-done"), () => { rec.Done = !rec.Done; st.Touch(rec); Compose(); return true; }, B(0, nb + btnH + U(4), bw, btnH), btnFont, EnumButtonStyle.Normal, "b-done")
+             .AddButton(L("soundtest-end"), () => { st.EndSession(); TryClose(); return true; }, B(bw + U(6), nb + btnH + U(4), bw, btnH), btnFont, EnumButtonStyle.Normal, "b-end");
 
             // ---------------- right column
             double x0 = listW + gap;
@@ -172,15 +173,15 @@ namespace ModernArsenal.Debug.Client
             c.AddStaticText(L("soundtest-count", st.Current + 1, SoundTestCatalog.Tests.Length) + (test.PreviewOnly ? "  -  " + L("soundtest-previewonly") : ""), gold, B(x0 + rightW - U(260), y + U(6), U(260), U(20)), "count");
             y += U(28);
             c.AddStaticText(L(test.HelpKey), dim, B(x0, y, rightW, helpH), "help");
-            y += helpH + U(4);
+            y += helpH + U(2);
 
             // buttons row
             double w1 = U(96), w2 = U(116), w3 = U(190), g6 = U(6);
-            c.AddSmallButton(L("soundtest-equip"), () => { st.Equip(); return true; }, B(x0, y, w1, btnH), EnumButtonStyle.Normal, "b-equip")
-             .AddSmallButton(L("soundtest-setup"), () => { st.Setup(); return true; }, B(x0 + w1 + g6, y, w2, btnH), EnumButtonStyle.Normal, "b-setup")
-             .AddSmallButton(L("soundtest-resetgains"), () => { st.ResetTestGains(); Compose(); return true; }, B(x0 + w1 + w2 + 2 * g6, y, w3, btnH), EnumButtonStyle.Normal, "b-reset")
+            c.AddButton(L("soundtest-equip"), () => { st.Equip(); return true; }, B(x0, y, w1, btnH), btnFont, EnumButtonStyle.Normal, "b-equip")
+             .AddButton(L("soundtest-setup"), () => { st.Setup(); return true; }, B(x0 + w1 + g6, y, w2, btnH), btnFont, EnumButtonStyle.Normal, "b-setup")
+             .AddButton(L("soundtest-resetgains"), () => { st.ResetTestGains(); Compose(); return true; }, B(x0 + w1 + w2 + 2 * g6, y, w3, btnH), btnFont, EnumButtonStyle.Normal, "b-reset")
              .AddDynamicText(st.Status ?? "", gold, B(x0 + w1 + w2 + w3 + U(20), y + U(2), rightW - (w1 + w2 + w3 + U(20)), btnH), "status");
-            y += btnH + U(4);
+            y += btnH + U(2);
             // switches row
             double sw = U(24), sx = x0, sl = (rightW - 3 * (sw + g6)) / 3;
             c.AddSwitch(on => st.SetInfiniteAmmo(on), B(sx, y, sw, sw), "sw-ammo", sw)
@@ -191,7 +192,7 @@ namespace ModernArsenal.Debug.Client
             sx += sw + g6 + sl;
             c.AddSwitch(on => st.SetAutoSetup(on), B(sx, y, sw, sw), "sw-auto", sw)
              .AddStaticText(L("soundtest-autosetup"), small, B(sx + sw + g6, y + U(3), sl - g6, U(20)));
-            y += U(30);
+            y += U(28);
 
             // sound rows
             c.AddStaticText(L("soundtest-sounds"), gold, B(x0, y, rightW, U(18)));
@@ -205,7 +206,7 @@ namespace ModernArsenal.Debug.Client
                 c.AddToggleButton(key, CairoFont.WhiteSmallText().WithFontSize(F(12.5)), on => { st.SelectSound(idx); Compose(); }, B(x0, y, nameW, rowH - 2), "sn-" + i)
                  .AddSlider(v => { st.SetGain(key, v / 100f); SingleComposer?.GetDynamicText("pct-" + idx)?.SetNewText(PctText(st.Gain(key))); return true; }, B(x0 + nameW + g6, y + (rowH - U(22)) / 2, slW, U(22)), "gs-" + i)
                  .AddDynamicText(PctText(st.Gain(key)), CairoFont.WhiteSmallText().WithFontSize(F(13)), B(x0 + nameW + slW + 2 * g6, y + U(3), pctW, U(20)), "pct-" + i)
-                 .AddSmallButton(L("soundtest-play"), () => { st.Preview(key); return true; }, B(x0 + rightW - playW, y, playW, rowH - 2), EnumButtonStyle.Normal, "pl-" + i);
+                 .AddButton(L("soundtest-play"), () => { st.Preview(key); return true; }, B(x0 + rightW - playW, y, playW, rowH - 2), btnFont, EnumButtonStyle.Normal, "pl-" + i);
                 y += rowH;
             }
             y += (reserveRows - test.Sounds.Length) * rowH;   // fixed height: the panel does not jump between tests
@@ -227,7 +228,7 @@ namespace ModernArsenal.Debug.Client
              .AddSlider(v => { rec.Loudness = v; st.Touch(rec); SingleComposer?.GetDynamicText("lbl-loud")?.SetNewText(L("soundtest-loudness", LoudText(v))); return true; }, B(x0, y + rg, half, U(20)), "sl-loud")
              .AddDynamicText(RatingText(rec.Rating), small, B(x0 + half + U(12), y, half, U(18)), "lbl-rate")
              .AddSlider(v => { rec.Rating = v; st.Touch(rec); SingleComposer?.GetDynamicText("lbl-rate")?.SetNewText(RatingText(v)); return true; }, B(x0 + half + U(12), y + rg, half, U(20)), "sl-rate");
-            y += rg + U(26);
+            y += rg + U(24);
 
             // notes
             c.AddStaticText(L("soundtest-notes"), gold, B(x0, y, rightW, U(16)));
@@ -243,7 +244,7 @@ namespace ModernArsenal.Debug.Client
             for (int i = 0; i < nv; i++)
             {
                 int vi = i;
-                c.AddSmallButton(L("soundtest-van-" + SoundTestCatalog.Vanilla[i].label), () => { st.PreviewVanilla(vi); return true; }, B(x0 + i * vw, y, vw - 3, vanH), EnumButtonStyle.Normal, "van-" + i);
+                c.AddButton(L("soundtest-van-" + SoundTestCatalog.Vanilla[i].label), () => { st.PreviewVanilla(vi); return true; }, B(x0 + i * vw, y, vw - 3, vanH), btnFont, EnumButtonStyle.Normal, "van-" + i);
             }
 
             bg.WithChildren(kids.ToArray());

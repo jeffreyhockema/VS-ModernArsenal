@@ -32,14 +32,14 @@ namespace ModernArsenal.Debug.Client
         private int selectedTest = -1;
         private int hoverRow = -1;
 
-        public GuiElementTestList(ICoreClientAPI capi, ElementBounds bounds, List<TestListRow> rows, double rowH, Action<int> onSelect) : base(capi, bounds)
+        public GuiElementTestList(ICoreClientAPI capi, ElementBounds bounds, List<TestListRow> rows, double rowH, double fontScale, Action<int> onSelect) : base(capi, bounds)
         {
             this.rows = rows;
             this.rowH = rowH;
             this.onSelect = onSelect;
             tex = new LoadedTexture(capi);
-            font = CairoFont.WhiteSmallText().WithFontSize(14f);
-            headerFont = CairoFont.WhiteSmallText().WithFontSize(12f).WithColor(new double[] { 0.95, 0.8, 0.45, 1 }).WithWeight(FontWeight.Bold);
+            font = CairoFont.WhiteSmallText().WithFontSize((float)Math.Max(10, 14 * fontScale));
+            headerFont = CairoFont.WhiteSmallText().WithFontSize((float)Math.Max(9, 12 * fontScale)).WithColor(new double[] { 0.95, 0.8, 0.45, 1 }).WithWeight(FontWeight.Bold);
         }
 
         private int VisibleRows => Math.Max(1, (int)(Bounds.OuterHeight / (rowH * RuntimeEnv.GUIScale)));
