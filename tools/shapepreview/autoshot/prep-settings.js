@@ -29,6 +29,9 @@ set('intSettings', 'viewDistance', parseInt(process.env.MA_VIEWDIST || '128', 10
 set('intSettings', 'maxDynamicLights', 10);
 // Silent: the harness fires guns and plays reloads; do not blast the user's speakers.
 for (const k of ['soundLevel', 'musicLevel', 'entitySoundLevel', 'ambientSoundLevel', 'weatherSoundLevel']) set('intSettings', k, 0);
+// v052-gunfire: MA_SOUNDPATH=1 keeps the engine's sound path alive (the sound slider at 100, so PlaySoundAt / LoadSound create real OpenAL
+// sources whose parameters can be logged) and silences the output with the master level (the OpenAL listener gain) at 0 instead.
+if (process.env.MA_SOUNDPATH === '1') { set('intSettings', 'soundLevel', 100); set('intSettings', 'masterSoundLevel', 0); }
 // v06-reliability (tools/mp): a second test identity on a server that does not verify logins; a custom window size.
 if (process.env.MA_PLAYERNAME) { j.stringSettings = j.stringSettings || {}; j.stringSettings.playername = process.env.MA_PLAYERNAME; changed.push('stringSettings.playername'); }
 if (process.env.MA_PLAYERUID) { j.stringSettings = j.stringSettings || {}; j.stringSettings.playeruid = process.env.MA_PLAYERUID; changed.push('stringSettings.playeruid'); }

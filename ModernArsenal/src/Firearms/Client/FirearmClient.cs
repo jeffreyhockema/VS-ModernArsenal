@@ -764,7 +764,7 @@ namespace ModernArsenal.Firearms.Client
             // ---------------- sound, casing, cycle
             string snd = stats.Suppressed && props.Sounds.FireSuppressed != null ? props.Sounds.FireSuppressed : props.Sounds.Fire;
             float range = Server.FirearmServer.SoundRangeOf(props, stats, ballistic);
-            SoundUtil.PlayAt(capi.World, snd, eye.X, eye.Y, eye.Z, null, range, 1f);
+            SoundUtil.PlayGunfireAt(capi, snd, eye.X, eye.Y, eye.Z, ModernArsenal.Audio.GunAcoustics.Curve(range), 1f, true, "own");   // v052-gunfire: the stretched curve
             ModernArsenal.Audio.HearingClient.OnOwnShot(capi, props, stats);   // v06-audio: ear ringing in enclosed spaces
 
             if (props.NeedsCycle)

@@ -1,5 +1,7 @@
 # 0.520 louder gunshots: set B for an A/B listening test, and audible sound-test gains above 100 %
 
+> **Outcome (v052-gunfire, 2026-11-28): set B rejected by the user on listening** ("The new B sounds were not good."). Set B, `design-loud.js`, the A/B switch, the comma key, the remap and the per-test preference were removed; the layered playback above 100 % (section 1) stays. The user then chose set A at the sound test's 300 % for all gunfire and a longer distance fall-off, both now shipped: [v052-gunfire.md](v052-gunfire.md). This report is kept as history; its scripts (`v052-loudset-run.ps1`, `-shots.js`) are gone with the feature.
+
 Branch `v052-loudset` (from v051-integration @fabe5e0). The request, after the user tried the sound test: "the volume adjustment isn't making the sounds any louder than at 100 %. In general all of the gunshot sounds need to be louder... the vanilla explosions are definitely louder sounding. Something like the wind sound on a windy day about matches the sound of the .22 rounds."
 
 **Nothing was listened to here** (no audio device; AutoShot mutes the game). Everything below is either *measured* (ffmpeg 4.3.1 EBU R128 on the encoded files, the generator's own meter, the client log) or *needs the user's ear* (marked "listen"). The new set does not replace anything: outside a sound-test session the shipped set A plays, unchanged and byte-identical.

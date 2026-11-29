@@ -383,13 +383,11 @@ namespace ModernArsenal.Debug.Client
                     case "vanilla": st.PreviewVanilla(0); break;
                     case "equip": st.Equip(); break;
                     case "end": st.EndSession(); break;
-                    case "seta": st.SetGunshotSet(false); break;   // v052-loudset: gunshot set A / B
-                    case "setb": st.SetGunshotSet(true); break;
-                    case "toggleset": st.ToggleSet(); break;
                     default:
-                        // v052-loudset: "gain=250" sets the selected sound to 250 %, "prefer=B" the preferred set of the current test
+                        // v052-loudset: "gain=250" sets the selected sound to 250 %; v052-gunfire: "dist=2" selects preview distance 2 (0, 10, 30, 100, 200 m), "play=weapon/m4a1-fire" previews that sound
                         if (cmd.StartsWith("gain=") && float.TryParse(cmd.Substring(5), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float pct) && st.SelectedKey != null) st.SetGain(st.SelectedKey, pct / 100f);
-                        else if (cmd.StartsWith("prefer=")) st.SetPreferred(cmd.Substring(7));
+                        else if (cmd.StartsWith("dist=") && int.TryParse(cmd.Substring(5), out int di)) st.SetPreviewDistance(di);
+                        else if (cmd.StartsWith("play=")) st.Preview(cmd.Substring(5));   // v052-gunfire: preview a sound by base key at the selected distance
                         break;
                 }
                 if (panel.IsOpened()) panel.Refresh();

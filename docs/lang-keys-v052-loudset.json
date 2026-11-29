@@ -1,14 +1,4 @@
 {
-	"hotkey-soundtest-set": "Modern Arsenal: sound test, gunshot set A / B",
-	"soundtest-set": "Gunshot set:",
-	"soundtest-set-a": "A (current)",
-	"soundtest-set-b": "B (loud)",
-	"soundtest-set-key": "key {0}",
-	"soundtest-prefer": "Preferred here:",
-	"soundtest-prefer-none": "-",
 	"soundtest-layered": "Above 100 %: layered preview (approximate): 2 or 3 identical voices, as one voice cannot exceed full volume.",
-	"soundtest-layered-x": "x{0}",
-	"soundtest-hud-set-a": "Set A",
-	"soundtest-hud-set-b": "Set B (loud)",
-	"soundtest-hud-setkey": "{0} set A/B"
+	"soundtest-layered-x": "x{0}"
 }

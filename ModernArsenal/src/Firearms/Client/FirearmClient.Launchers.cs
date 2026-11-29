@@ -154,7 +154,7 @@ namespace ModernArsenal.Firearms.Client
                 CaliberClass goreCls = CaliberProfileTable.Current.For(gp.Caliber, gs.Ammo?.Type).Class;
                 Ballistic.StartLocal(sb, ent.EntityId, seq, shotSeed, eye, dirs, wx, wz, gs.Ammo?.Penetrates ?? true, muzzle, goreCls);
             }
-            SoundUtil.PlayAt(capi.World, gp.Sounds.Fire, eye.X, eye.Y, eye.Z, null, Server.FirearmServer.SoundRangeOf(gp, gs, sb), 1f);
+            SoundUtil.PlayGunfireAt(capi, gp.Sounds.Fire, eye.X, eye.Y, eye.Z, ModernArsenal.Audio.GunAcoustics.Curve(Server.FirearmServer.SoundRangeOf(gp, gs, sb)), 1f, true, "own");   // v052-gunfire
             poseShotMs = capi.ElapsedMilliseconds;
             Recoil.Kick(gs.RecoilPitch * 0.8f, gs.RecoilYaw * 0.8f);
             VmAnim.Kick(1.3f);
@@ -181,7 +181,7 @@ namespace ModernArsenal.Firearms.Client
             bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
             GunMounts m = Mounts.Get(props);
             Fx.MuzzleFlash(GunPointWorld(m, eye, pitch, yaw, m.Muzzle, fp), fwd, false, false, true);
-            SoundUtil.PlayAt(capi.World, props.Sounds.Fire, eye.X, eye.Y, eye.Z, null, Server.FirearmServer.SoundRangeOf(props, stats, null), 1f);
+            SoundUtil.PlayGunfireAt(capi, props.Sounds.Fire, eye.X, eye.Y, eye.Z, ModernArsenal.Audio.GunAcoustics.Curve(Server.FirearmServer.SoundRangeOf(props, stats, null)), 1f, true, "own");   // v052-gunfire
             float adsRecoil = Ads.T > 0.5f ? 0.8f : 1f;
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
             VmAnim.Kick(1.4f);

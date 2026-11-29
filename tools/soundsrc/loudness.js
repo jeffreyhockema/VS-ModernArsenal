@@ -6,6 +6,7 @@
 //   node tools/soundsrc/loudness.js --apply --filter m9   only files whose path contains "m9"
 //   node tools/soundsrc/loudness.js --check            exit 1 unless every file is within +-1 LU of its target and the hierarchy holds
 //   --json                                              machine readable output
+//   --apply --stage1                                    gunfire classes: write only stage 1 (their pre-bake level, = the files before v052-gunfire)
 //
 // Metric: the MAXIMUM MOMENTARY loudness (EBU R128 400 ms window, LUFS) of the file. For a one-shot effect that is the loudness a
 // listener perceives and it does not depend on how long the tail is (integrated loudness of a 0.5 s shot vs. a 2 s shot is not comparable).
@@ -17,9 +18,24 @@
 //
 // Targets: see CLASSES. Audit I3/I4: suppressed shots at least 10 LU below the unsuppressed gun, pistols < rifles < Barrett/RPG.
 // Output stays mono 44.1 kHz Ogg Vorbis q5 and a true peak of at most -1 dBTP (limiter ceiling -2 dBFS, then verified).
+//
+// v052-gunfire bake (docs/reports/v052-gunfire.md): the user set all gunfire to the sound test's 300 % (three identical voices at volume 1,
+// +9.54 dB, through OpenAL Soft's output limiter) and asked for that as the default. Gunfire classes therefore have two stages:
+//   1. the level the class had before (`pre`, the old ladder, exactly the old pass: gain + alimiter -2 dBFS),
+//   2. `bake: 'x3'`: x3 amplitude (+9.54 dB) through a model of OpenAL Soft 1.23's output limiter (openal-limiter.js) with its
+//      threshold lowered until the encoded file is <= -1 dBTP; `bake: 'follow'` (suppressed and distant shots): the same limiter, the
+//      gain chosen so the class rises exactly as much as its reference close class (`ref`), which keeps the suppressed-to-unsuppressed
+//      gap and the near-to-distant hand-over step. `target` is the level of the shipped (baked) file, checked by --check.
+// Both stages run from the pristine masters in loudness-orig/ in one go (stage 1 is rendered as float, not encoded twice).
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync, spawnSync } = require('child_process');
+const OpenAL = require('./openal-limiter.js');
+// v052-gunfire: one ffmpeg for every encode and measurement (the committed oggs are miniconda's 4.3.1 encodes; WinGet's 7.1.1 on the
+// PowerShell PATH re-encodes everything with up to 0.3 LU differences). MA_FFMPEG overrides.
+const FFMPEG_PINNED = 'C:/ProgramData/miniconda3/Library/bin/ffmpeg.exe';
+const FFMPEG = process.env.MA_FFMPEG || (fs.existsSync(FFMPEG_PINNED) ? FFMPEG_PINNED : 'ffmpeg');
+const SR = 44100;
 
 const SND = path.resolve(__dirname, '../../ModernArsenal/assets/modernarsenal/sounds');
 const ORIG = path.join(__dirname, 'loudness-orig');
@@ -36,24 +52,24 @@ const filter = (() => { const i = args.indexOf('--filter'); return i >= 0 ? args
 // -21.9, arrow impact -21.2) and far above an anvil strike as vanilla plays it (-30). The weakest variant of each set sets the class
 // target (check tolerance +-1 LU). How much bigger a rifle is than a pistol for other players comes from soundRange (FirearmProps).
 const CLASSES = [
-  ['^weapon/suppressed-pistol', 'suppressed pistol', -34],   // v051-loud: was -40 (11 LU under the pistol; also the .22, SMG and Deagle suppressed shot)
-  ['^weapon/suppressed-rifle', 'suppressed rifle', -33],     // v051-loud: was -37
-  ['^weapon/(m1911|m9)-fire', 'pistol', -23],                // v051-loud: was -28 (m9-fire3 reaches -23.6 at full drive)
-  ['^weapon/deagle-fire', 'magnum pistol', -22.5],           // was -26
-  ['^weapon/(mp5|ump45)-fire', 'smg', -23],                  // was -26
-  ['^weapon/(m4a1|ak47)-fire', 'rifle', -22.5],              // was -25 (m4a1-fire1 tops out at -22.0)
-  ['^weapon/scarh-fire', 'battle rifle', -21.5],             // was -24
-  ['^weapon/(r870|spas12)-fire', 'shotgun', -21.5],          // was -23
-  ['^weapon/m79-fire', 'grenade launcher', -23],   // v06-launchers: a low-pressure thoomp, no crack: under the rifle class (v051-loud: was -27)
-  ['^weapon/m249-fire', 'lmg', -22.5, 7],   // v051 sound: was -26, below the M4A1 on the same 5.56 round; v051-loud: level with the rifles (6-7 dB of crack limiting)
+  ['^weapon/suppressed-pistol', 'suppressed pistol', null, undefined, { pre: -34, bake: 'follow', ref: 'pistol' }],   // v051-loud: was -40 (11 LU under the pistol; also the .22, SMG and Deagle suppressed shot)
+  ['^weapon/suppressed-rifle', 'suppressed rifle', null, undefined, { pre: -33, bake: 'follow', ref: 'rifle' }],     // v051-loud: was -37
+  ['^weapon/(m1911|m9)-fire', 'pistol', -21.0, undefined, { pre: -23, bake: 'x3' }],                // v051-loud: was -28 (m9-fire3 reaches -23.6 at full drive)
+  ['^weapon/deagle-fire', 'magnum pistol', -20.6, undefined, { pre: -22.5, bake: 'x3' }],           // was -26
+  ['^weapon/(mp5|ump45)-fire', 'smg', -20.2, undefined, { pre: -23, bake: 'x3' }],                  // was -26
+  ['^weapon/(m4a1|ak47)-fire', 'rifle', -19.7, undefined, { pre: -22.5, bake: 'x3' }],              // was -25 (m4a1-fire1 tops out at -22.0)
+  ['^weapon/scarh-fire', 'battle rifle', -19.8, undefined, { pre: -21.5, bake: 'x3' }],             // was -24
+  ['^weapon/(r870|spas12)-fire', 'shotgun', -18.6, undefined, { pre: -21.5, bake: 'x3' }],          // was -23
+  ['^weapon/m79-fire', 'grenade launcher', -21.1, undefined, { pre: -31, bake: 'x3' }],   // v052-gunfire ladder fix: pre lowered from -23 (the dense thoomp kept almost all of the 300 %): level with the pistols
+  ['^weapon/m249-fire', 'lmg', -18.9, 7, { pre: -22.5, bake: 'x3' }],   // v051 sound: was -26, below the M4A1 on the same 5.56 round; v051-loud: level with the rifles (6-7 dB of crack limiting)
   // v06-audio: distant variants (played from afar, the engine attenuates them further), about 5 LU below their close counterpart, same
   // ladder. v051-loud: chosen so the switch from the close sound at 85 % of the range is a step of 2 dB or less (pistol, rifle, Barrett).
-  ['^weapon/distant-pistol', 'distant pistol', -29.5],      // was -33
-  ['^weapon/distant-rifle', 'distant rifle', -28],          // was -30
-  ['^weapon/distant-heavy', 'distant heavy', -26],          // was -27
-  ['^weapon/m40a3-fire', 'sniper', -21],                    // was -22
-  ['^weapon/barrett-fire', 'barrett', -20.5],               // unchanged: already at its full-scale ceiling (-20.7)
-  ['^weapon/rpg7-fire', 'rpg', -15.5],                      // was -19 (-14.5 needed up to 3 dB of limiting through the dense launch)
+  ['^weapon/distant-pistol', 'distant pistol', null, undefined, { pre: -29.5, bake: 'follow', ref: 'pistol' }],      // was -33
+  ['^weapon/distant-rifle', 'distant rifle', null, undefined, { pre: -28, bake: 'follow', ref: 'rifle' }],          // was -30
+  ['^weapon/distant-heavy', 'distant heavy', null, undefined, { pre: -26, bake: 'follow', ref: 'barrett' }],          // was -27
+  ['^weapon/m40a3-fire', 'sniper', -18.2, undefined, { pre: -21, bake: 'x3' }],                    // was -22
+  ['^weapon/barrett-fire', 'barrett', -18.0, undefined, { pre: -20.5, bake: 'x3' }],               // unchanged: already at its full-scale ceiling (-20.7)
+  ['^weapon/rpg7-fire', 'rpg', -14.0, undefined, { pre: -15.5, bake: 'x3' }],                      // was -19 (-14.5 needed up to 3 dB of limiting through the dense launch)
   ['^explosive/explosion', 'explosion', -11.5],             // was -15; vanilla bombs -12.1 (small) / -9.2 (medium) / -10.6 (large), thunder -10.1 (-10.5 needed 3-4 dB of limiting through the body)
   ['^explosive/rocket-loop', 'rocket loop', -22],
   // bullet flight (tools/ballistics/gen-sounds.js): a supersonic crack at the ear is as sharp as a rifle report but shorter;
@@ -66,14 +82,14 @@ const CLASSES = [
   ['^weapon/(m79-(open|insert|close)|m203-(open|close))$', 'handling', -30],   // v06-launchers
   // v06g-gunpack (v051-loud ladder: .22 -24.5 < pistol -23 = smg < .357 magnum -22.5 = rifle < BAR = Garand = Model 70 -21.5 <
   // Win 21 -21 = sniper < Barrett -20.5; the .22 stays the quietest unsuppressed gun, 5.5 LU over an anvil strike)
-  ['^weapon/marlin39a-fire', 'rimfire rifle', -24.5],      // was -34 (-34.3 measured: under a vanilla anvil strike)
-  ['^weapon/sw27-fire', 'magnum revolver', -22.5],          // was -26.5
-  ['^weapon/thompson-fire', 'smg', -23],
-  ['^weapon/marlin336-fire', 'rifle', -22.5],
-  ['^weapon/(bar|lewis)-fire', 'automatic rifle', -21.5],           // was -24
-  ['^weapon/garand-fire', 'battle rifle .30-06', -21.5],    // was -23.5
-  ['^weapon/model70-fire', 'hunting rifle .30-06', -21.5],  // was -23
-  ['^weapon/win21-fire', 'double shotgun', -21],            // was -22.5
+  ['^weapon/marlin39a-fire', 'rimfire rifle', -23.0, undefined, { pre: -32.5, bake: 'x3' }],   // v052-gunfire ladder fix: pre lowered from -24.5 so the baked .22 sits 1.5 LU under the quietest pistol (S&W 27 -21.5)
+  ['^weapon/sw27-fire', 'magnum revolver', -21.5, undefined, { pre: -22.5, bake: 'x3' }],          // was -26.5
+  ['^weapon/thompson-fire', 'smg', -21.2, undefined, { pre: -23, bake: 'x3' }],
+  ['^weapon/marlin336-fire', 'rifle', -19.9, undefined, { pre: -22.5, bake: 'x3' }],
+  ['^weapon/(bar|lewis)-fire', 'automatic rifle', -17.3, undefined, { pre: -21.5, bake: 'x3' }],           // was -24
+  ['^weapon/garand-fire', 'battle rifle .30-06', -19.1, undefined, { pre: -21.5, bake: 'x3' }],    // was -23.5
+  ['^weapon/model70-fire', 'hunting rifle .30-06', -19.0, undefined, { pre: -21.5, bake: 'x3' }],  // was -23
+  ['^weapon/win21-fire', 'double shotgun', -18.1, undefined, { pre: -21, bake: 'x3' }],            // was -22.5
   // v051 sound (audit rows #16/#26): gore, bayonet, grenade handling and the tinnitus never went through the ladder; the effective level at the
   // call site is file LUFS + 20*log10(volume): impacts and gore sit clearly UNDER the gunshot that caused them (pistol -28, rifle -25),
   // handling sounds at the handling level (-30), tinnitus under the explosion that caused it and just above the ear ring (-22).
@@ -101,15 +117,22 @@ const CLASSES = [
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
 ];
 const MAX_BOOST_DB = 4;
-const classOf = (rel) => { for (const [src, name, t, boost] of CLASSES) if (new RegExp(src).test(rel)) return { name, target: t, maxBoost: boost || MAX_BOOST_DB }; return null; };
+// v052-gunfire: a 'follow' class rises exactly as much as its reference close class (the first row of that name): target = pre + lift.
+const rowOf = (name) => CLASSES.find((r) => r[1] === name);
+const followTarget = (opts) => { const r = rowOf(opts.ref); return opts.pre + (r[2] - r[4].pre); };
+const classOf = (rel) => {
+  for (const [src, name, t, boost, opts] of CLASSES) if (new RegExp(src).test(rel)) {
+    const o = opts || {};
+    return { name, src, target: o.bake === 'follow' ? followTarget(o) : t, maxBoost: boost || MAX_BOOST_DB, pre: o.pre, bake: o.bake || null };
+  }
+  return null;
+};
 
-// v052-loudset: sounds/weapon/loud/ is the experimental set B, built and checked by design-loud.js; this pass never reads or writes it
-const LOUD_DIR = path.join(SND, 'weapon', 'loud');
-function walk(d, f) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory() && p === LOUD_DIR) continue; e.isDirectory() ? walk(p, f) : f(p); } }
+function walk(d, f) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p, f) : f(p); } }
 
 // ---- measurement
 function measure(file) {
-  const r = spawnSync('ffmpeg', ['-nostats', '-hide_banner', '-i', file, '-af', 'apad=whole_dur=2,ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const r = spawnSync(FFMPEG, ['-nostats', '-hide_banner', '-i', file, '-af', 'apad=whole_dur=2,ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const log = (r.stderr || '');
   let mmax = -Infinity;
   for (const m of log.matchAll(/\bM:\s*(-?[\d.]+|-inf)/g)) { const v = m[1] === '-inf' ? -Infinity : parseFloat(m[1]); if (v > mmax) mmax = v; }
@@ -138,19 +161,22 @@ function ensureOriginals() {
   });
 }
 
-function applyOne(f) {
+// stage-1 filter chain (the pre-v052 pass): gain, then the safety limiter at -2 dBFS
+const stage1Af = (gain) => `volume=${gain.toFixed(2)}dB,alimiter=limit=0.794:attack=1:release=40:level=0`;
+
+/** Gain search to the class target (or `target` given), encoded to `out` (default: the shipped file). */
+function applyOne(f, target = f.cls.target, out = f.file) {
   const src = path.join(ORIG, f.rel + '.ogg');
   const before = measure(src);
-  let gain = Math.min(f.cls.maxBoost, f.cls.target - before.m);   // never crush a file with a big boost: a loud class target may be missed instead (reported)
+  let gain = Math.min(f.cls.maxBoost, target - before.m);   // never crush a file with a big boost: a loud class target may be missed instead (reported)
   // limiter: ceiling -2 dBFS (0.794) leaves headroom for the Vorbis encoder overshoot. Positive gains are limited, not clipped, so a
   // boost can undershoot; up to 3 refinement passes add the residual (always from the original, never re-encoding a result).
   // v051-loud: when a pass under-delivers (the limiter is working, so +1 dB of gain gives well under +1 LU), the next step follows the
   // measured slope (secant) instead of adding the raw residual; up to 5 refinement passes; at the max boost it stops.
   let prev = null;
   for (let it = 0; it < 6; it++) {
-    const af = `volume=${gain.toFixed(2)}dB,alimiter=limit=0.794:attack=1:release=40:level=0`;
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-af', af, '-ac', '1', '-ar', '44100', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', f.file]);
-    const got = measure(f.file).m, err = f.cls.target - got;
+    execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', src, '-af', stage1Af(gain), '-ac', '1', '-ar', '44100', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', out]);
+    const got = measure(out).m, err = target - got;
     if (Math.abs(err) <= 0.4) break;
     if (err > 0 && gain >= f.cls.maxBoost) break;   // capped: the target is missed, --check reports it
     let step = err;
@@ -159,6 +185,46 @@ function applyOne(f) {
     gain = Math.min(f.cls.maxBoost, gain + step);
   }
   return { gain, before };
+}
+
+// ---- v052-gunfire: the bake (stage 2)
+const X3_DB = 20 * Math.log10(3);           // the sound test's 300 %: three coherent voices at volume 1
+const BAKE_THRESHOLD_DB = -0.8;             // limiter threshold of the bake (OpenAL's own is 0 dBFS); lowered per file until the encode is <= -1 dBTP
+const TP_MAX = -1.0;
+
+function renderFloat(src, af) {
+  const b = execFileSync(FFMPEG, ['-v', 'error', '-i', src, '-af', af, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
+  return new Float32Array(b.buffer, b.byteOffset, b.length >> 2).slice();
+}
+
+function encodeFloat(pcm, out) {
+  const r = spawnSync(FFMPEG, ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', 'pipe:0', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', out],
+    { input: Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength), maxBuffer: 1 << 26 });
+  if (r.status !== 0) throw new Error('encode failed: ' + (r.stderr || '').toString());
+}
+
+const scaled = (pcm, db) => { const k = Math.pow(10, db / 20), o = new Float32Array(pcm.length); for (let i = 0; i < pcm.length; i++) o[i] = pcm[i] * k; return o; };
+
+/**
+ * Stage 1 to the class's old level (gain search exactly as before, on a scratch encode), rendered as float from the master; stage 2:
+ * +9.54 dB ('x3') or the follow gain through the OpenAL limiter model; encoded once to the shipped file.
+ */
+function applyBake(f) {
+  if (flag('--stage1')) { const s = applyOne(f, f.cls.pre); return { ...s, gain2: 0, threshold: 0, grDb: 0 }; }   // the pre-bake file only (reproducibility check)
+  const tmp = path.join(os.tmpdir(), 'ma-loudness-stage1-' + process.pid + '.ogg');
+  const s1 = applyOne(f, f.cls.pre, tmp);
+  try { fs.unlinkSync(tmp); } catch (e) { /* scratch */ }
+  const pcm = renderFloat(path.join(ORIG, f.rel + '.ogg'), stage1Af(s1.gain));
+  let g2 = f.cls.bake === 'x3' ? X3_DB : f.cls.target - f.cls.pre, thr = BAKE_THRESHOLD_DB, r = null, got = null;
+  for (let it = 0; it < 8; it++) {
+    r = OpenAL.limit(scaled(pcm, g2), SR, { thresholdDb: thr });
+    encodeFloat(r.out, f.file);
+    got = measure(f.file);
+    if (got.tp > TP_MAX - 0.05) { thr -= got.tp - (TP_MAX - 0.05) + 0.05; continue; }
+    if (f.cls.bake === 'follow') { const err = f.cls.target - got.m; if (Math.abs(err) > 0.25) { g2 += err; continue; } }
+    break;
+  }
+  return { gain: s1.gain, before: s1.before, gain2: g2, threshold: thr, grDb: r.maxGrDb };
 }
 
 const files = listFiles();
@@ -175,8 +241,12 @@ if (flag('--apply')) ensureOriginals();
 
 for (const f of files) {
   const before = fs.existsSync(path.join(ORIG, f.rel + '.ogg')) ? measure(path.join(ORIG, f.rel + '.ogg')) : measure(f.file);
-  const row = { file: f.rel, class: f.cls ? f.cls.name : '(untouched)', target: f.cls ? f.cls.target : null, before: before.m, beforeTp: before.tp };
-  if (flag('--apply') && f.cls) { const r = applyOne(f); row.gain = +r.gain.toFixed(2); }
+  const row = { file: f.rel, class: f.cls ? f.cls.name : '(untouched)', target: f.cls ? f.cls.target : null, before: before.m, beforeTp: before.tp, cls: f.cls };
+  if (flag('--apply') && f.cls) {
+    const r = f.cls.bake ? applyBake(f) : applyOne(f);
+    row.gain = +r.gain.toFixed(2);
+    if (f.cls.bake) { row.bake = f.cls.bake; row.gain2 = +r.gain2.toFixed(2); row.threshold = +r.threshold.toFixed(2); row.grDb = +r.grDb.toFixed(1); }
+  }
   if (flag('--apply') || flag('--check') || fs.existsSync(path.join(ORIG, f.rel + '.ogg'))) {
     const after = measure(f.file); row.after = after.m; row.afterTp = after.tp;
   }
@@ -202,17 +272,29 @@ if (!filter) {
   lt('distant pistol', 'distant rifle', 'distant pistols are not quieter than distant rifles');   // v06-audio
   lt('distant rifle', 'distant heavy', 'distant rifles are not quieter than the distant boom');
 }
+// v052-gunfire: an 'x3' file keeps the spread the 300 % gave its variants (the limiter takes the crack, the tail gets the full +9.54 dB,
+// and the variants' tails differ), so each file must lie between its old level and old level + 9.54 dB (it is baked, and not more),
+// and the average of its CLASSES row must be within +-1 LU of the row's target.
+const rowAvg = {};
+for (const r of rows) if (r.cls && r.cls.bake === 'x3') { const v = r.after !== undefined ? r.after : r.before; (rowAvg[r.cls.src] = rowAvg[r.cls.src] || []).push(v); }
+if (flag('--check') && !filter) for (const [src, v] of Object.entries(rowAvg)) {
+  const c = CLASSES.find((x) => x[0] === src), a = avg(v);
+  if (Math.abs(a - c[2]) > 1.0) problems.push(`${src}: average ${a.toFixed(1)} LUFS is outside the baked target ${c[2]} +-1`);
+}
 for (const r of rows) {
   const v = r.after !== undefined ? r.after : r.before;
-  if (r.target !== null && flag('--check') && Math.abs(v - r.target) > 1.0) problems.push(`${r.file}: ${v.toFixed(1)} LUFS is outside target ${r.target} +-1`);
+  if (r.cls && r.cls.bake === 'x3') {
+    if (flag('--check') && (v < r.cls.pre - 1.0 || v > r.cls.pre + X3_DB + 0.5)) problems.push(`${r.file}: ${v.toFixed(1)} LUFS is not between its pre-bake level ${r.cls.pre} and +9.54 dB`);
+  } else if (r.target !== null && flag('--check') && Math.abs(v - r.target) > 1.0) problems.push(`${r.file}: ${v.toFixed(1)} LUFS is outside target ${r.target.toFixed(1)} +-1`);
   const tp = r.afterTp !== undefined ? r.afterTp : r.beforeTp;
   if (r.target !== null && flag('--check') && tp > -0.9) problems.push(`${r.file}: true peak ${tp} dBTP above -1`);
 }
 
+for (const r of rows) delete r.cls;
 if (flag('--json')) console.log(JSON.stringify({ rows, classAvg, problems }, null, 1));
 else {
   console.log('file'.padEnd(34) + 'class'.padEnd(20) + 'target'.padStart(7) + 'before'.padStart(8) + 'after'.padStart(8) + 'gain'.padStart(7) + 'TPafter'.padStart(9));
-  for (const r of rows) console.log(r.file.padEnd(34) + r.class.padEnd(20) + String(r.target === null ? '-' : r.target).padStart(7) + r.before.toFixed(1).padStart(8) + (r.after !== undefined ? r.after.toFixed(1) : '-').padStart(8) + (r.gain !== undefined ? String(r.gain) : '-').padStart(7) + (r.afterTp !== undefined ? String(r.afterTp) : (r.beforeTp !== undefined ? '(' + r.beforeTp + ')' : '-')).padStart(9));
+  for (const r of rows) console.log(r.file.padEnd(34) + r.class.padEnd(20) + String(r.target === null ? '-' : +r.target.toFixed(1)).padStart(7) + r.before.toFixed(1).padStart(8) + (r.after !== undefined ? r.after.toFixed(1) : '-').padStart(8) + (r.gain !== undefined ? String(r.gain) : '-').padStart(7) + (r.afterTp !== undefined ? String(r.afterTp) : (r.beforeTp !== undefined ? '(' + r.beforeTp + ')' : '-')).padStart(9));
   console.log('\nclass averages (max momentary LUFS):');
   for (const [k, v] of Object.entries(classAvg).sort((a, b) => a[1] - b[1])) console.log('  ' + k.padEnd(20) + v.toFixed(1));
   if (problems.length) { console.log('\nPROBLEMS:'); for (const p of problems) console.log('  ' + p); } else if (flag('--check')) console.log('\nloudness check OK');

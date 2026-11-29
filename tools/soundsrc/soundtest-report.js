@@ -3,9 +3,9 @@
 //
 //   node tools/soundsrc/soundtest-report.js <modernarsenal-soundtest.json> [--out report.md]
 //
-// Input: ModConfig/modernarsenal-soundtest.json written by the in-game sound test (per test: rating, loudness felt, notes, done, the
-// preferred gunshot set A / B (v052-loudset); per sound: gain factor). Output: the tests with ratings and notes, the A / B preference
-// with a proposal, every tuned sound with its gain in % and dB grouped by loudness class
+// Input: ModConfig/modernarsenal-soundtest.json written by the in-game sound test (per test: rating, loudness felt, notes, done; per
+// sound: gain factor; files saved before v052-gunfire may also hold the removed A/B fields GunshotSet / PreferredSet, which are ignored).
+// Output: the tests with ratings and notes, every tuned sound with its gain in % and dB grouped by loudness class
 // (CLASSES of tools/soundsrc/loudness.js), and concrete proposals for new defaults. NOTHING is changed: baking the volumes in is a
 // separate step (loudness class targets: edit CLASSES and run loudness.js --apply; call-site volumes: edit the code location printed).
 'use strict';
@@ -20,7 +20,14 @@ if (!file || args.includes('--help')) {
   process.exit(file ? 0 : 2);
 }
 const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
-const gains = data.Gains || data.gains || {};
+const rawGains = data.Gains || data.gains || {};
+// v052-gunfire: gains of gunfire sounds saved against the levels before the gunfire bake (GainBaseline missing or 0) would apply twice;
+// the game moves them to SupersededGains when it loads the file, and this report treats a not yet migrated file the same way.
+const baseline = data.GainBaseline ?? data.gainBaseline ?? 0;
+const isGunfireKey = (k) => !k.includes(':') && /^weapon\/([a-z0-9]+-fire$|suppressed-|distant-)/.test(k);
+const superseded = Object.assign({}, data.SupersededGains || data.supersededGains || {});
+const gains = {};
+for (const [k, g] of Object.entries(rawGains)) { if (baseline < 1 && isGunfireKey(k)) superseded[k] = g; else gains[k] = g; }
 const tests = data.Tests || data.tests || {};
 
 // ---- loudness classes (read from loudness.js without running it)
@@ -29,7 +36,12 @@ const start = src.indexOf('const CLASSES = [');
 const classes = start < 0 ? [] : new Function('return [' + src.slice(start + 'const CLASSES = ['.length, src.indexOf('\n];', start)) + ']')();
 function classOf(key) {
   if (key.includes(':')) return null;
-  for (const [re, name, target] of classes) if (new RegExp(re).test(key)) return { name, target, re };
+  for (const [re, name, t, , opts] of classes) if (new RegExp(re).test(key)) {
+    // v052-gunfire: a 'follow' row has no literal target (pre + the lift of its reference class); a baked row is tuned through its `pre`
+    let target = t;
+    if (opts && opts.bake === 'follow') { const r = classes.find((c) => c[1] === opts.ref); target = opts.pre + (r[2] - r[4].pre); }
+    return { name, target, re, baked: !!(opts && opts.bake) };
+  }
   return null;
 }
 
@@ -77,40 +89,31 @@ out();
 out(`- File: \`${path.basename(file)}\`, saved ${data.Saved || data.saved || '?'} (mod ${data.ModVersion || data.modVersion || '?'})`);
 out(`- Tests with notes or ratings: ${Object.keys(tests).length} of ${order.length || '?'}, marked done: ${done}`);
 out(`- Tuned sounds: ${Object.keys(gains).length}; "apply tuned volumes" was ${data.ApplyTuned === false ? 'OFF' : 'on'} when saved`);
-out(`- Gunshot set selected when saved: ${(data.GunshotSet || data.gunshotSet) === 'B' ? 'B (loud)' : 'A (current)'}`);
+out(`- Gain baseline: ${baseline < 1 ? '0 (saved before the v052-gunfire bake)' : baseline}${Object.keys(superseded).length ? `; ${Object.keys(superseded).length} gunfire gain(s) superseded by the v052-gunfire bake (below, not proposed)` : ''}`);
 out();
 out('## Tests');
 out();
-out('| # | Test | Done | Quality | Loudness felt | Preferred set | Notes |');
-out('|---|---|---|---|---|---|---|');
+out('| # | Test | Done | Quality | Loudness felt | Notes |');
+out('|---|---|---|---|---|---|');
 const ids = order.length ? order : Object.keys(tests);
-const prefOf = (r) => { const p = String(r.PreferredSet ?? r.preferredSet ?? ''); return p === 'A' || p === 'B' ? p : ''; };   // v052-loudset
-const setName = (p) => (p === 'B' ? 'B (loud)' : p === 'A' ? 'A (current)' : '-');
 ids.forEach((id, i) => {
   const r = tests[id];
   if (!r) return;
   const loud = r.Loudness ?? r.loudness ?? 0, q = r.Rating ?? r.rating ?? 0;
   const notes = String(r.Notes ?? r.notes ?? '').replace(/\r?\n/g, ' ').replace(/\|/g, '/');
-  out(`| ${i + 1} | ${title(id)} (\`${id}\`) | ${(r.Done ?? r.done) ? 'yes' : ''} | ${q ? q + '/5' : '-'} | ${loud > 0 ? '+' : ''}${loud} (${loudWord[loud + 3]}) | ${setName(prefOf(r))} | ${notes} |`);
+  out(`| ${i + 1} | ${title(id)} (\`${id}\`) | ${(r.Done ?? r.done) ? 'yes' : ''} | ${q ? q + '/5' : '-'} | ${loud > 0 ? '+' : ''}${loud} (${loudWord[loud + 3]}) | ${notes} |`);
 });
 
-// ---- v052-loudset: gunshot set A (current) / B (loud) preference
 out();
-out('## Gunshot set A (current) vs B (loud)');
-out();
-{
-  const pa = [], pb = [];
-  for (const id of ids) { const r = tests[id]; if (!r) continue; const p = prefOf(r); if (p === 'A') pa.push(id); else if (p === 'B') pb.push(id); }
-  const list = (a) => a.map((id) => '`' + id + '`').join(', ');
-  if (!pa.length && !pb.length) out('_No test has a preferred set yet ("Preferred here" in the panel)._');
-  else {
-    out(`- Prefer **B (loud)**: ${pb.length} test(s)${pb.length ? ': ' + list(pb) : ''}`);
-    out(`- Prefer **A (current)**: ${pa.length} test(s)${pa.length ? ': ' + list(pa) : ''}`);
-    out();
-    if (pb.length && !pa.length) out('Proposal: make set B the default: copy the files of `sounds/weapon/loud/` over set A (and into `tools/soundsrc/loudness-orig/weapon/`), set the classes in `tools/soundsrc/loudness.js` to the B targets (`node tools/soundsrc/design-loud.js --measure`), then drop the loud/ folder and the A/B remap.');
-    else if (pb.length) out('Proposal: mixed preference. Adopt B for the guns of the tests listed under B (their files from `sounds/weapon/loud/`, their classes at the B targets) and keep A for the rest, or retune the B design in `tools/soundsrc/design-loud.js` (CLASSES: target, tail, body) and listen again.');
-    else out('Proposal: keep set A; remove or retune the loud set (`tools/soundsrc/design-loud.js`).');
-  }
+if (Object.keys(superseded).length) {
+  out();
+  out('## Superseded by the v052-gunfire bake');
+  out();
+  out('These gains were tuned against the gunfire levels before v052-gunfire, which baked the sound test\'s 300 % into every fire, suppressed and distant file (docs/reports/v052-gunfire.md). Applied now they would count twice, so the game ignores them (it shows 100 %) and this report proposes nothing for them; tune them again if needed.');
+  out();
+  out('| Sound | Gain when saved |');
+  out('|---|---|');
+  for (const [k, g] of Object.entries(superseded).sort()) out(`| \`${k}\` | ${pct(g)} (${db(g)}) - superseded by the v052-gunfire bake |`);
 }
 
 out();
@@ -161,7 +164,8 @@ for (const [key, g] of Object.entries(gains).sort((a, b) => a[0].localeCompare(b
   if (isFinite(dbv(g)) && Math.abs(dbv(g)) < 0.5) continue;
   const c = classOf(key), site = callSite(key);
   n++;
-  if (c) out(`${n}. **\`${key}\`** (${c.name}): ${pct(g)} (${db(g)}). Either give the file its own target of ${(c.target + dbv(g)).toFixed(1)} LUFS-M (a per-file row before the class row in CLASSES), or multiply the volume at its call site${site ? ' (' + site + ')' : ''} by ${g.toFixed(2)}.`);
+  if (c && c.baked) out(`${n}. **\`${key}\`** (${c.name}, baked v052-gunfire class): ${pct(g)} (${db(g)}). Move its CLASSES row's \`pre\` by ${dbv(g) >= 0 ? '+' : ''}${dbv(g).toFixed(1)} dB (the level before the 300 % bake; the limiter makes the result non-linear), run \`node tools/soundsrc/loudness.js --apply --filter <name>\` and set the row's target to the new class average, or multiply the volume at its call site${site ? ' (' + site + ')' : ''} by ${g.toFixed(2)}.`);
+  else if (c) out(`${n}. **\`${key}\`** (${c.name}): ${pct(g)} (${db(g)}). Either give the file its own target of ${(c.target + dbv(g)).toFixed(1)} LUFS-M (a per-file row before the class row in CLASSES), or multiply the volume at its call site${site ? ' (' + site + ')' : ''} by ${g.toFixed(2)}.`);
   else out(`${n}. **\`${key}\`**: ${pct(g)} (${db(g)}). Multiply the volume at its call site${site ? ' (' + site + ')' : ''} by ${g.toFixed(2)}.`);
 }
 if (!n) out('_No gain was changed: nothing to bake in._');
