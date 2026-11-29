@@ -20,6 +20,8 @@ namespace ModernArsenal.Debug.Client
         public string Notes = "";
         public bool Done;
         public string Updated = "";
+        /// <summary>v052-loudset: the gunshot set the tester prefers for this test: "A" (current), "B" (loud) or "" (no choice yet).</summary>
+        public string PreferredSet = "";
     }
 
     /// <summary>The whole sound test file: per-test ratings and notes, per-sound gains, plus bookkeeping.</summary>
@@ -32,6 +34,9 @@ namespace ModernArsenal.Debug.Client
         public bool AutoSetup = true;
         public string CurrentTest = "";
         public int PreviewDistance = 1;
+        /// <summary>v052-loudset: gunshot set played during a session, "A" (current, shipped) or "B" (experimental loud set). Outside a
+        /// session set A always plays.</summary>
+        public string GunshotSet = "A";
         /// <summary>Sound base key -> gain factor (1 = shipped volume); only the changed sounds are stored.</summary>
         public Dictionary<string, float> Gains = new Dictionary<string, float>();
         public Dictionary<string, SoundTestRec> Tests = new Dictionary<string, SoundTestRec>();
@@ -47,6 +52,8 @@ namespace ModernArsenal.Debug.Client
         public const string HkPanel = "modernarsenal-soundtest";
         public const string HkVolUp = "modernarsenal-soundtest-up", HkVolDown = "modernarsenal-soundtest-down";
         public const string HkNextSound = "modernarsenal-soundtest-sound", HkPrevTest = "modernarsenal-soundtest-prev", HkNextTest = "modernarsenal-soundtest-next";
+        /// <summary>v052-loudset: flips the gunshot set A / B (default ",": free in vanilla, "/" is the server command key).</summary>
+        public const string HkSet = "modernarsenal-soundtest-set";
         public const string FileName = "modernarsenal-soundtest.json";
         public static readonly int[] DistanceM = { 0, 10, 30, 100 };
         public const float NudgeStep = 0.1f;
@@ -87,11 +94,13 @@ namespace ModernArsenal.Debug.Client
             capi.Input.RegisterHotKey(HkNextSound, Lang.Get("modernarsenal:hotkey-soundtest-sound"), GlKeys.BackSlash, HotkeyType.CharacterControls);
             capi.Input.RegisterHotKey(HkPrevTest, Lang.Get("modernarsenal:hotkey-soundtest-prev"), GlKeys.Semicolon, HotkeyType.CharacterControls);
             capi.Input.RegisterHotKey(HkNextTest, Lang.Get("modernarsenal:hotkey-soundtest-next"), GlKeys.Quote, HotkeyType.CharacterControls);
+            capi.Input.RegisterHotKey(HkSet, Lang.Get("modernarsenal:hotkey-soundtest-set"), GlKeys.Comma, HotkeyType.CharacterControls);   // v052-loudset
             capi.Input.SetHotKeyHandler(HkVolDown, _ => Active && Nudge(-1));
             capi.Input.SetHotKeyHandler(HkVolUp, _ => Active && Nudge(+1));
             capi.Input.SetHotKeyHandler(HkNextSound, _ => Active && CycleSound());
             capi.Input.SetHotKeyHandler(HkPrevTest, _ => Active && Step(-1));
             capi.Input.SetHotKeyHandler(HkNextTest, _ => Active && Step(+1));
+            capi.Input.SetHotKeyHandler(HkSet, _ => Active && ToggleSet());
 
             panel = new GuiDialogSoundTest(capi, this);
             capi.Gui.RegisterDialog(panel);
@@ -110,6 +119,7 @@ namespace ModernArsenal.Debug.Client
             data.Tests ??= new Dictionary<string, SoundTestRec>();
             Current = Math.Max(0, SoundTestCatalog.IndexOf(data.CurrentTest));
             data.PreviewDistance = Math.Max(0, Math.Min(DistanceM.Length - 1, data.PreviewDistance));
+            data.GunshotSet = data.GunshotSet == "B" ? "B" : "A";
             SoundTuning.Replace(data.Gains);
         }
 
@@ -117,10 +127,11 @@ namespace ModernArsenal.Debug.Client
         {
             if (!data.Tests.TryGetValue(id, out SoundTestRec r)) data.Tests[id] = r = new SoundTestRec();
             r.Notes ??= "";
+            r.PreferredSet ??= "";
             return r;
         }
 
-        public bool HasRec(string id) => data.Tests.TryGetValue(id, out SoundTestRec r) && (r.Done || r.Rating > 0 || r.Loudness != 0 || !string.IsNullOrEmpty(r.Notes));
+        public bool HasRec(string id) => data.Tests.TryGetValue(id, out SoundTestRec r) && (r.Done || r.Rating > 0 || r.Loudness != 0 || !string.IsNullOrEmpty(r.Notes) || !string.IsNullOrEmpty(r.PreferredSet));
 
         /// <summary>Autosave: writes the file shortly after the last change (sliders fire many changes in a row).</summary>
         public void SaveSoon()
@@ -164,7 +175,9 @@ namespace ModernArsenal.Debug.Client
             SoundTuning.Replace(data.Gains);
             SoundTuning.Active = data.ApplyTuned;
             SoundTuning.Played = OnPlayed;
-            capi.Logger.Notification("[ModernArsenal] Sound test: session started ({0} tests, {1} tuned sounds, apply={2})", SoundTestCatalog.Tests.Length, data.Gains.Count, data.ApplyTuned);
+            SoundTuning.Layered = OnLayered;
+            ApplySet();
+            capi.Logger.Notification("[ModernArsenal] Sound test: session started ({0} tests, {1} tuned sounds, apply={2}, gunshot set {3})", SoundTestCatalog.Tests.Length, data.Gains.Count, data.ApplyTuned, data.GunshotSet);
             menu.Send(TestOp.StateRequest);   // learns the infinite-ammo state
             RefreshHud();
         }
@@ -175,6 +188,8 @@ namespace ModernArsenal.Debug.Client
             Active = false;
             SoundTuning.Active = false;
             SoundTuning.Played = null;
+            SoundTuning.Layered = null;
+            ApplySet();   // back to set A
             Flush();
             capi.Logger.Notification("[ModernArsenal] Sound test: session ended");
             RefreshHud();
@@ -190,6 +205,34 @@ namespace ModernArsenal.Debug.Client
         }
 
         public void SetAutoSetup(bool on) { data.AutoSetup = on; SaveSoon(); }
+
+        // ---------------------------------------------------------------- v052-loudset: gunshot set A / B
+
+        /// <summary>True when the session plays the loud set B.</summary>
+        public bool SetB => data.GunshotSet == "B";
+
+        /// <summary>Set B only while a session is active: outside it every sound plays set A.</summary>
+        private void ApplySet() => SoundUtil.LoudSet = Active && SetB;
+
+        public void SetGunshotSet(bool b)
+        {
+            data.GunshotSet = b ? "B" : "A";
+            ApplySet();
+            capi.Logger.Notification("[ModernArsenal] Sound test: gunshot set {0} ({1})", data.GunshotSet, b ? "loud, sounds/weapon/loud/" : "current");
+            SaveSoon();
+            Changed?.Invoke();
+        }
+
+        public bool ToggleSet() { SetGunshotSet(!SetB); panel?.Refresh(); return true; }
+
+        /// <summary>The preferred set of the current test: "A", "B" or "" (none).</summary>
+        public void SetPreferred(string set)
+        {
+            SoundTestRec r = Rec(Test.Id);
+            r.PreferredSet = set == "A" || set == "B" ? set : "";
+            capi.Logger.Notification("[ModernArsenal] Sound test: {0} preferred set = {1}", Test.Id, r.PreferredSet.Length == 0 ? "-" : r.PreferredSet);
+            Touch(r);
+        }
 
         public void SetPreviewDistance(int idx) { data.PreviewDistance = Math.Max(0, Math.Min(DistanceM.Length - 1, idx)); SaveSoon(); Changed?.Invoke(); }
 
@@ -212,6 +255,12 @@ namespace ModernArsenal.Debug.Client
             if (lastLog.TryGetValue(key, out long prev) && now - prev < 250) return;
             lastLog[key] = now;
             capi.Logger.Notification("[ModernArsenal] Sound test: played {0} gain {1:0.00} ({2})", key, factor, SoundTuning.DbText(factor));
+        }
+
+        private void OnLayered(string key, string file, int voices, float perVoice)
+        {
+            capi.Logger.Notification("[ModernArsenal] Sound test: layered {0} file {1} x{2} at {3:0.00} each ({4})", key, file, voices, perVoice,
+                SoundTuning.DbText(voices * perVoice));
         }
 
         private void OnLeaveWorld()
@@ -311,7 +360,8 @@ namespace ModernArsenal.Debug.Client
             Vec3d at = AheadOfPlayer(data.PreviewDistance);
             float range = SoundTestCatalog.RangeOf(key);
             if (key.StartsWith("game:", StringComparison.Ordinal)) full = ResolveVanilla(full.Substring(5)) ?? full;
-            capi.Logger.Notification("[ModernArsenal] Sound test: preview {0} at {1} m, range {2:0}, gain {3:0.00}", key, DistanceM[data.PreviewDistance], range, SoundTuning.Active ? SoundTuning.Get(key) : 1f);
+            capi.Logger.Notification("[ModernArsenal] Sound test: preview {0} at {1} m, range {2:0}, gain {3:0.00}, set {4} -> {5}", key, DistanceM[data.PreviewDistance], range, SoundTuning.Active ? SoundTuning.Get(key) : 1f,
+                data.GunshotSet, SoundUtil.Resolve(capi, full, false)?.ToString() ?? "-");
             SoundUtil.PlayAt(capi.World, full, at.X, at.Y, at.Z, null, range, 1f, true);
         }
 
@@ -362,7 +412,7 @@ namespace ModernArsenal.Debug.Client
             if (disposed) return;
             disposed = true;
             capi.Event.LeaveWorld -= OnLeaveWorld;
-            if (Active) { Active = false; SoundTuning.Active = false; SoundTuning.Played = null; }
+            if (Active) { Active = false; SoundTuning.Active = false; SoundTuning.Played = null; SoundTuning.Layered = null; SoundUtil.LoudSet = false; }
             Flush();
             if (panel != null) { if (panel.IsOpened()) panel.TryClose(); panel.Dispose(); panel = null; }
             if (hud != null) { hud.TryClose(); hud.Dispose(); hud = null; }
@@ -406,13 +456,16 @@ namespace ModernArsenal.Debug.Client
             }
             SoundTest t = st.Test;
             string title = Lang.Get("modernarsenal:" + t.TitleKey);
-            l1 = Lang.Get("modernarsenal:soundtest-hud-1", st.Current + 1, SoundTestCatalog.Tests.Length, title);
+            l1 = Lang.Get("modernarsenal:soundtest-hud-1", st.Current + 1, SoundTestCatalog.Tests.Length, title)
+                + "   |   " + Lang.Get(st.SetB ? "modernarsenal:soundtest-hud-set-b" : "modernarsenal:soundtest-hud-set-a");   // v052-loudset
             string key = st.SelectedKey;
             float g = key == null ? 1f : st.Gain(key);
             string status = string.IsNullOrEmpty(st.Status) ? "" : "   |   " + st.Status;
             l2 = Lang.Get("modernarsenal:soundtest-hud-2", key ?? "-", ((int)Math.Round(g * 100f)).ToString(CultureInfo.InvariantCulture), SoundTuning.DbText(g))
+                + (SoundTuning.Voices(g) > 1 ? " " + Lang.Get("modernarsenal:soundtest-layered-x", SoundTuning.Voices(g)) : "")
                 + "   |   " + Lang.Get("modernarsenal:soundtest-hud-keys", st.KeyText(SoundTestClient.HkVolDown), st.KeyText(SoundTestClient.HkVolUp), st.KeyText(SoundTestClient.HkNextSound),
-                    st.KeyText(SoundTestClient.HkPrevTest), st.KeyText(SoundTestClient.HkNextTest), st.KeyText(SoundTestClient.HkPanel)) + status;
+                    st.KeyText(SoundTestClient.HkPrevTest), st.KeyText(SoundTestClient.HkNextTest), st.KeyText(SoundTestClient.HkPanel))
+                + "  -  " + Lang.Get("modernarsenal:soundtest-hud-setkey", st.KeyText(SoundTestClient.HkSet)) + status;
             Compose();
             shown = true;
             if (!IsOpened()) TryOpen();

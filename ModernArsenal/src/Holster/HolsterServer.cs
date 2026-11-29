@@ -235,11 +235,11 @@ namespace ModernArsenal.Holster
             var e = player.Entity;
             double y = e.Pos.Y + 1.0;
             AssetLocation leather = SoundUtil.Resolve(sapi, SoundLeather);
-            if (leather != null) sapi.World.PlaySoundAt(leather, e.Pos.X, y, e.Pos.Z, null, true, 12f, 0.7f * ModernArsenal.Shared.SoundTuning.Factor(SoundLeather));
+            if (leather != null) ModernArsenal.Shared.SoundUtil.PlayTunedAt(sapi.World, leather, e.Pos.X, y, e.Pos.Z, null, true, 12f, 0.7f);
             // a holster snap / sling swivel when a gun comes out (or goes in)
             bool gunMoved = plan.DrawFrom != HolsterPlace.None || plan.StowTo == HolsterPlace.Sling || plan.StowTo == HolsterPlace.Holster;
             AssetLocation click = gunMoved ? SoundUtil.Resolve(sapi, SoundClick) : null;
-            if (click != null) sapi.World.PlaySoundAt(click, e.Pos.X, y, e.Pos.Z, null, true, 10f, 0.35f * ModernArsenal.Shared.SoundTuning.Factor(SoundClick));
+            if (click != null) ModernArsenal.Shared.SoundUtil.PlayTunedAt(sapi.World, click, e.Pos.X, y, e.Pos.Z, null, true, 10f, 0.35f);
         }
     }
 }

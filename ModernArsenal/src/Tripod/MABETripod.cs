@@ -341,7 +341,7 @@ namespace ModernArsenal.Tripod
 
         private void Sound(string path, float vol)
         {
-            Api.World.PlaySoundAt(new AssetLocation(path), Pos.X + 0.5, Pos.Y + 0.4, Pos.Z + 0.5, null, true, 16f, vol * ModernArsenal.Shared.SoundTuning.Factor(path));
+            ModernArsenal.Shared.SoundUtil.PlayTunedAt(Api.World, new AssetLocation(path), Pos.X + 0.5, Pos.Y + 0.4, Pos.Z + 0.5, null, true, 16f, vol);
         }
 
         /// <summary>Server: a live operator is mounted here (stale state is cleared on the way).</summary>

@@ -237,6 +237,10 @@ for (const f of soundFiles) {
   if (!f.endsWith('.ogg')) continue;
   const r = f.replace(/\.ogg$/, '');
   const stem = r.replace(/\d+$/, '');
+  // v052-loudset: sounds/weapon/loud/<x> is the A/B variant of sounds/weapon/<x> (SoundUtil.LoudPath remaps to it during a sound-test
+  // session): referenced exactly when its set-A file exists; a loud file without one is an error
+  const loud = /^sounds\/weapon\/loud\/([^/]+\.ogg)$/.exec(f);
+  if (loud) { if (!soundFiles.has('sounds/weapon/' + loud[1])) err(f, 'set-B (loud) sound without a set-A file sounds/weapon/' + loud[1]); continue; }
   if (soundRefs.includes(r) || soundRefs.includes(stem)) continue;
   // directory-wise dynamic use: code that resolves a whole folder by name prefix
   const dir = r.split('/').slice(0, -1).join('/') + '/';
