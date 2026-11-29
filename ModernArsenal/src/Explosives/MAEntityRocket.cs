@@ -241,7 +241,7 @@ namespace ModernArsenal.Explosives
                         ShouldLoop = true,
                         Position = cur.ToVec3f(),
                         DisposeOnFinish = false,
-                        Volume = 0.6f,
+                        Volume = 0.6f * ModernArsenal.Shared.SoundTuning.Factor("modernarsenal:sounds/explosive/rocket-loop"),
                         Range = 48f,
                         SoundType = EnumSoundType.Sound
                     });

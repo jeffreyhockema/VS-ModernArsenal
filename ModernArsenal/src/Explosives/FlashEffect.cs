@@ -74,7 +74,7 @@ namespace ModernArsenal.Explosives
                     Location = new AssetLocation("modernarsenal:sounds/explosive/tinnitus"),
                     ShouldLoop = false,
                     DisposeOnFinish = true,
-                    Volume = 0.25f + 0.75f * intensity,
+                    Volume = (0.25f + 0.75f * intensity) * ModernArsenal.Shared.SoundTuning.Factor("modernarsenal:sounds/explosive/tinnitus"),
                     Range = 16f,
                     Position = new Vec3f(),
                     RelativePosition = true,   // relative to the listener: otherwise the source sits at world (0,0,0)

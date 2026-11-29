@@ -90,7 +90,7 @@ namespace ModernArsenal.Holster
             {
                 AssetLocation loc = SoundUtil.Resolve(capi, SoundFail);
                 var e = plr.Entity;
-                if (loc != null) capi.World.PlaySoundAt(loc, e.Pos.X, e.Pos.InternalY + 1.0, e.Pos.Z, null, 0.7f, 6f, 0.3f);   // a dull, quiet rustle
+                if (loc != null) capi.World.PlaySoundAt(loc, e.Pos.X, e.Pos.InternalY + 1.0, e.Pos.Z, null, 0.7f, 6f, 0.3f * ModernArsenal.Shared.SoundTuning.Factor(SoundFail));   // a dull, quiet rustle
                 string key = (HolsterFail)p.Reason switch
                 {
                     HolsterFail.NothingToDraw => "holster-err-nothing",

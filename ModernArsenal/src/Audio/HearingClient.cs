@@ -133,7 +133,7 @@ namespace ModernArsenal.Audio
                     Location = new AssetLocation(RingSound),
                     ShouldLoop = false,
                     DisposeOnFinish = true,
-                    Volume = GameMath.Clamp(volume, 0f, 1f),
+                    Volume = GameMath.Clamp(volume * ModernArsenal.Shared.SoundTuning.Factor(RingSound), 0f, 1f),
                     Range = 16f,
                     Position = new Vec3f(),
                     RelativePosition = true,   // relative to the listener

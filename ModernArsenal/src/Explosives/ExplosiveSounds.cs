@@ -28,7 +28,7 @@ namespace ModernArsenal.Explosives
             if (loc == null) return;
             if (world.Side == EnumAppSide.Client)
             {
-                volume *= Shared.SoundUtil.ClientVolume(path);   // client-played: the WeaponVolume option applies (GunshotVolume too for the blasts, v051-loud)
+                volume *= Shared.SoundUtil.ClientVolume(path) * Shared.SoundTuning.Factor(path);   // v052-soundtest   // client-played: the WeaponVolume option applies (GunshotVolume too for the blasts, v051-loud)
                 if (volume <= 0.001f) return;
                 world.PlaySoundAt(loc, x, y, z, null, randomPitch, range, volume);
                 return;
@@ -36,7 +36,7 @@ namespace ModernArsenal.Explosives
             // Server: the world would broadcast the sound with no way for a client to scale it, so every client in range plays its own
             // copy (GunSoundPacket on the firearms channel) and the WeaponVolume option applies to explosions and grenades too.
             if (world.Api is ICoreServerAPI sapi && BroadcastToClients(sapi, loc, x, y, z, range, volume, !randomPitch)) return;
-            world.PlaySoundAt(loc, x, y, z, null, randomPitch, range, volume);   // fallback (channel unavailable)
+            world.PlaySoundAt(loc, x, y, z, null, randomPitch, range, volume * Shared.SoundTuning.Factor(path));   // fallback (channel unavailable)
         }
 
         private static bool BroadcastToClients(ICoreServerAPI sapi, AssetLocation loc, double x, double y, double z, float range, float volume, bool fixedPitch)

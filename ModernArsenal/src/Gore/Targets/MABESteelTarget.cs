@@ -199,7 +199,7 @@ namespace ModernArsenal.Gore.Targets
             DownDir = 0;
             paint++;
             MarkDirty();
-            Api.World.PlaySoundAt(new AssetLocation("game:sounds/block/heavymetal-hit"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 24f, 0.5f);
+            Api.World.PlaySoundAt(new AssetLocation("game:sounds/block/heavymetal-hit"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 24f, 0.5f * ModernArsenal.Shared.SoundTuning.Factor("game:sounds/block/heavymetal-hit"));
         }
 
         // ------------------------------------------------------------------ client

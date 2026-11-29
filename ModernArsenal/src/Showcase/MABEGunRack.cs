@@ -103,7 +103,7 @@ namespace ModernArsenal.Showcase
             inventory[target].Itemstack = one;
             hand.MarkDirty();
             inventory[target].MarkDirty();
-            Api.World.PlaySoundAt(new AssetLocation("game:sounds/player/build"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 16f, 0.6f);
+            Api.World.PlaySoundAt(new AssetLocation("game:sounds/player/build"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 16f, 0.6f * ModernArsenal.Shared.SoundTuning.Factor("game:sounds/player/build"));
             MarkDirty(true);
         }
 
@@ -117,7 +117,7 @@ namespace ModernArsenal.Showcase
             inventory[slot].MarkDirty();
             if (st != null && !player.InventoryManager.TryGiveItemstack(st, true))
                 Api.World.SpawnItemEntity(st, Pos.ToVec3d().Add(0.5, 0.5, 0.5));
-            Api.World.PlaySoundAt(new AssetLocation("game:sounds/player/build"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 16f, 0.5f);
+            Api.World.PlaySoundAt(new AssetLocation("game:sounds/player/build"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 16f, 0.5f * ModernArsenal.Shared.SoundTuning.Factor("game:sounds/player/build"));
             MarkDirty(true);
         }
 

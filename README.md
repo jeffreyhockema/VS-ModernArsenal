@@ -89,6 +89,7 @@ Guns go to the hotbar, everything else to the backpack.
 | Draw / stow: swap long gun and pistol between hand, sling and holster (needs a sling or holster; also works with an empty hand) | `Z` |
 | Bayonet thrust (needs a bayonet on the held gun) | `V` |
 | Test menu (testers; needs the `gamemode` privilege) | `F8` |
+| Sound test panel (testers, same privilege; five more keys act only while it runs) | `K` |
 | Use a block or entity while holding a gun | Sneak + right mouse button |
 | Lean a gun against a wall / put it on the floor | Sneak + Ctrl + right mouse button |
 | Grenade: pull the pin and cook the fuse / throw | Hold right mouse button / release |
@@ -96,7 +97,7 @@ Guns go to the hotbar, everything else to the backpack.
 | Tripod: let go of the gun | Sneak or any movement key |
 | Tripod: take the gun back / fold the empty tripod | Sneak + right mouse button on the tripod with an empty hand / on the empty tripod |
 
-Grenades: only your throwing hand is visible; when you start the pull, your left hand comes in, pulls the pin and drops out of frame while the right arm winds back and holds the fuse. All nine keys (R, B, N, I, PageUp, PageDown, Z, V and F8) are rebindable under Settings > Controls; search for "Modern Arsenal" to find them together. The gun keys only act while a firearm is held and pass through to other mods otherwise; **Z** also works with an empty hand while you wear a sling or holster (and passes through when you wear neither), **V** only with a bayonet fitted, and Z does nothing while you man the tripod. While a gun is held, the left mouse button never breaks blocks or melees. A tenth key, "Modern Arsenal: settings dialog", is unbound by default: give it a key under Settings > Controls to open and close the settings dialog. When one of our keys shares its key with another binding (or two of ours share one), a chat warning names both once.
+Grenades: only your throwing hand is visible; when you start the pull, your left hand comes in, pulls the pin and drops out of frame while the right arm winds back and holds the fuse. All nine keys (R, B, N, I, PageUp, PageDown, Z, V and F8) are rebindable under Settings > Controls; search for "Modern Arsenal" to find them together. The tester-only sound test adds K and five keys that act only while its session runs (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#sound-test)). The gun keys only act while a firearm is held and pass through to other mods otherwise; **Z** also works with an empty hand while you wear a sling or holster (and passes through when you wear neither), **V** only with a bayonet fitted, and Z does nothing while you man the tripod. While a gun is held, the left mouse button never breaks blocks or melees. A tenth key, "Modern Arsenal: settings dialog", is unbound by default: give it a key under Settings > Controls to open and close the settings dialog. When one of our keys shares its key with another binding (or two of ours share one), a chat warning names both once.
 
 ## Client settings
 

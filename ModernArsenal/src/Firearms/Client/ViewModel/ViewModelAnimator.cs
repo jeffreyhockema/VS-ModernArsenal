@@ -290,7 +290,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (e == null || string.IsNullOrEmpty(path)) return;
             AssetLocation loc = SoundUtil.Resolve(capi, path, warn: false);
             if (loc == null) return;
-            float vol = 0.9f * Config.ArsenalClientConfig.Current.WeaponVolume;   // WeaponVolume client option
+            float vol = 0.9f * Config.ArsenalClientConfig.Current.WeaponVolume * SoundTuning.Factor(path);   // v052-soundtest: reload keyframe sounds are tunable too   // WeaponVolume client option
             if (vol > 0.001f) capi.World.PlaySoundAt(loc, e.Pos.X, e.Pos.InternalY + e.LocalEyePos.Y, e.Pos.Z, null, true, 16f, vol);
         }
 

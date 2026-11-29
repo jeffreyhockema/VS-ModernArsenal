@@ -21,6 +21,8 @@ namespace ModernArsenal.Onboarding
         internal static readonly string[] OurCodes =
         {
             FirearmClient.HotkeyReload, FirearmClient.HotkeyFireMode, FirearmClient.HotkeyAmmoType, FirearmClient.HotkeyInspect, TestMenuIds.Hotkey,
+            Debug.Client.SoundTestClient.HkPanel, Debug.Client.SoundTestClient.HkVolUp, Debug.Client.SoundTestClient.HkVolDown,   // v052-soundtest
+            Debug.Client.SoundTestClient.HkNextSound, Debug.Client.SoundTestClient.HkPrevTest, Debug.Client.SoundTestClient.HkNextTest,
             FirearmClient.HotkeyBayonet,   // v06-bayonet (added at integration: V must report clashes too)
             Holster.HolsterClient.Hotkey,   // v06-holster
             FirearmClient.HotkeyZeroUp, FirearmClient.HotkeyZeroDown,   // v06r-client CLI-14 / UI-8: the adjustable-optic zero keys
@@ -28,7 +30,7 @@ namespace ModernArsenal.Onboarding
         };
 
         /// <summary>v06r-integration: our keys that act at any time, not only while a firearm is held (they get their own conflict text).</summary>
-        internal static bool ActsAlways(string code) => code == TestMenuIds.Hotkey || code == Config.GuiDialogClientConfig.Hotkey;
+        internal static bool ActsAlways(string code) => code == TestMenuIds.Hotkey || code == Config.GuiDialogClientConfig.Hotkey || code == Debug.Client.SoundTestClient.HkPanel;
 
         public struct Clash
         {

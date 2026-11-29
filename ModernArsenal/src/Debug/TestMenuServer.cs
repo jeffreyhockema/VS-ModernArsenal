@@ -97,6 +97,8 @@ namespace ModernArsenal.Debug
                         // same privilege as vanilla /weather
                         msg = !from.HasPrivilege(Privilege.controlserver) ? LFor(from, "testmenu-noperm-weather") : ClearWeather(from);
                         break;
+                    case TestOp.SoundTestEquip: msg = SoundTestEquip(from, p.Code); break;
+                    case TestOp.SoundTestSetup: msg = SoundTestSetup(from, p.Code); break;
                     default: return; // unknown op: ignore (never throw on client input)
                 }
             }
@@ -190,16 +192,172 @@ namespace ModernArsenal.Debug
             return LFor(pl, "cmd-kit-done", "all", stacks.Count, dropped) + " " + LFor(pl, "cmd-kit-bags", bags);
         }
 
+        // ---------------------------------------------------------------- sound test (v052-soundtest)
+
+        /// <summary>Overwrites hotbar slots 1..N with the loadout of a sound test (the rest of the inventory is left alone) and selects slot 1.</summary>
+        private string SoundTestEquip(IServerPlayer pl, string id)
+        {
+            SoundTest test = SoundTestCatalog.Find(id);
+            if (test == null) return LFor(pl, "testmenu-badcode");
+            IInventory hot = pl.InventoryManager.GetOwnInventory(GlobalConstants.hotBarInvClassName);
+            if (hot == null) return LFor(pl, "testmenu-failed");
+
+            ItemStack lastGun = null;
+            int slot = 0;
+            foreach (LoadoutEntry e in test.Loadout)
+            {
+                if (slot >= Math.Min(hot.Count, 10)) break;
+                ItemStack stack = null;
+                switch (e.Kind)
+                {
+                    case LoadoutKind.Gun:
+                        stack = SoundTestGun(e);
+                        if (stack != null) lastGun = stack;
+                        break;
+                    case LoadoutKind.AmmoForGun:
+                        if (lastGun != null)
+                        {
+                            Item ammo = AmmoUtil.AmmoItem(sapi.World, FirearmProps.FromStack(lastGun).Caliber);
+                            if (ammo != null) stack = new ItemStack(ammo, Math.Max(1, ammo.MaxStackSize));
+                        }
+                        break;
+                    default:
+                        stack = SoundTestItem(e);
+                        break;
+                }
+                if (stack == null) { sapi.Logger.Warning("[ModernArsenal] Sound test {0}: could not build {1}", id, e.Code ?? e.Kind.ToString()); continue; }
+                hot[slot].Itemstack = stack;
+                hot[slot].MarkDirty();
+                slot++;
+            }
+            // clear slots an earlier sound-test equip wrote that this loadout does not use (only if they still hold what we put there)
+            if (soundTestSlots.TryGetValue(pl.PlayerUID, out List<(int slot, string code)> prev))
+            {
+                foreach ((int ps, string pc) in prev)
+                {
+                    if (ps < slot || ps >= hot.Count) continue;
+                    ItemStack held = hot[ps].Itemstack;
+                    if (held?.Collectible?.Code != null && held.Collectible.Code.ToString() == pc) { hot[ps].Itemstack = null; hot[ps].MarkDirty(); }
+                }
+            }
+            var written = new List<(int, string)>();
+            for (int i = 0; i < slot; i++) written.Add((i, hot[i].Itemstack?.Collectible?.Code?.ToString()));
+            soundTestSlots[pl.PlayerUID] = written;
+            pl.InventoryManager.ActiveHotbarSlotNumber = 0;
+            sapi.Logger.Notification("[ModernArsenal] Sound test {0}: equipped {1} hotbar slot(s) for {2}", id, slot, pl.PlayerName);
+            return LFor(pl, "soundtest-msg-equipped", slot);
+        }
+
+        private ItemStack SoundTestGun(LoadoutEntry e)
+        {
+            Item gun = sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, e.Code ?? ""));
+            if (gun == null || !TestCatalog.IsGiveable(gun.Code)) return null;
+            ItemStack stack = TestKit.LoadedGun(gun);
+            foreach (string code in e.Attach)
+            {
+                Item att = sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, code));
+                if (att == null || !TestCatalog.IsGiveable(att.Code)) continue;
+                var a = new ItemStack(att);
+                if (AttachmentUtil.CanAttach(stack, a, out _, sapi.World)) AttachmentUtil.SetAttachment(stack, AttachmentProps.FromStack(a).Slot, a);
+            }
+            FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
+            GunStackUtil.SetAmmo(stack, Math.Max(stats.MagSize, stats.Base.MagSize));   // the extended magazine counts
+            if (e.Durability >= 0f)
+            {
+                int max = stack.Collectible.GetMaxDurability(stack);
+                if (max > 0) stack.Collectible.SetDurability(stack, Math.Max(1, (int)(max * Math.Min(1f, e.Durability))));
+            }
+            return stack;
+        }
+
+        private ItemStack SoundTestItem(LoadoutEntry e)
+        {
+            var loc = new AssetLocation(e.Code != null && e.Code.IndexOf(':') >= 0 ? e.Code : ArsenalIds.ModId + ":" + e.Code);
+            if (!TestCatalog.IsGiveable(loc)) return null;
+            Item item = sapi.World.GetItem(loc);
+            if (item != null) return new ItemStack(item, Math.Max(1, Math.Min(e.Qty, Math.Max(1, item.MaxStackSize))));
+            Block block = sapi.World.GetBlock(loc);
+            return block != null ? new ItemStack(block, Math.Max(1, Math.Min(e.Qty, 16))) : null;
+        }
+
+        /// <summary>Per player: the hotbar slots (and the item code put there) the last sound-test equip wrote.</summary>
+        private readonly Dictionary<string, List<(int slot, string code)>> soundTestSlots = new Dictionary<string, List<(int slot, string code)>>();
+
+        private static readonly HashSet<string> SoundTestBlocks = new HashSet<string> { "steeltarget-north", "geltarget", "melontarget" };
+
+        /// <summary>Removes the player's own earlier test entities (within 80 blocks) and builds the test's setup ahead of the player.</summary>
+        private string SoundTestSetup(IServerPlayer pl, string id)
+        {
+            SoundTest test = SoundTestCatalog.Find(id);
+            if (test == null) return LFor(pl, "testmenu-badcode");
+            ClearSpawned(pl, 80, false);
+            int built = 0;
+            foreach (SetupStep s in test.Setup)
+            {
+                switch (s.Kind)
+                {
+                    case SetupKind.Dummy:
+                        if (SpawnDummy(pl, s.Distance, s.Lateral) == LFor(pl, "testmenu-spawned-dummy")) built++;
+                        break;
+                    case SetupKind.Creature:
+                        SpawnCreatures(pl, s.Code, s.Count, s.Distance, CreatureMode.Inert);
+                        built += s.Count;
+                        break;
+                    case SetupKind.Block:
+                        if (PlaceTestBlock(pl, s)) built++;
+                        break;
+                }
+            }
+            sapi.Logger.Notification("[ModernArsenal] Sound test {0}: setup built {1} of {2} step(s)", id, built, test.Setup.Length);
+            return test.Setup.Length == 0 ? LFor(pl, "soundtest-msg-nosetup") : LFor(pl, "soundtest-msg-setup", built);
+        }
+
+        /// <summary>Removes the sound test's own target blocks from one column (a few blocks around <paramref name="aroundY"/>); returns how many.</summary>
+        private int ClearTestBlocksInColumn(int bx, int bz, int aroundY, int dim)
+        {
+            IBlockAccessor ba = sapi.World.BlockAccessor;
+            var pos = new BlockPos(bx, 0, bz, dim);
+            int n = 0;
+            for (int y = aroundY - 12; y <= aroundY + 16; y++)
+            {
+                pos.Y = y;
+                Block b = ba.GetBlock(pos);
+                if (b?.Code == null || b.Code.Domain != ArsenalIds.ModId) continue;
+                string p = b.Code.Path;
+                if (!p.StartsWith("steeltarget-") && p != "geltarget" && p != "melontarget") continue;
+                ba.SetBlock(0, pos);
+                n++;
+            }
+            return n;
+        }
+
+        private bool PlaceTestBlock(IServerPlayer pl, SetupStep s)
+        {
+            if (s.Code == null || !SoundTestBlocks.Contains(s.Code)) return false;
+            Block block = sapi.World.GetBlock(new AssetLocation(ArsenalIds.ModId, s.Code));
+            if (block == null) return false;
+            double dist = Math.Clamp(s.Distance, MinDistance, MaxDistance);
+            Vec3d at = GroundAhead(pl.Entity, dist, s.Lateral);
+            if (at == null) return false;
+            // targets of an earlier setup in this column would raise the ground: remove them first, then find the real ground
+            if (ClearTestBlocksInColumn((int)Math.Floor(at.X), (int)Math.Floor(at.Z), (int)Math.Floor(at.Y), pl.Entity.Pos.Dimension) > 0) at = GroundAhead(pl.Entity, dist, s.Lateral);
+            if (at == null) return false;
+            var pos = new BlockPos((int)Math.Floor(at.X), (int)Math.Floor(at.Y), (int)Math.Floor(at.Z), pl.Entity.Pos.Dimension);
+            if (sapi.World.BlockAccessor.GetBlock(pos).Id != 0) return false;
+            sapi.World.BlockAccessor.SetBlock(block.Id, pos);
+            return true;
+        }
+
         // ---------------------------------------------------------------- spawning
 
-        private string SpawnDummy(IServerPlayer pl, int distance)
+        private string SpawnDummy(IServerPlayer pl, int distance, double lateral = 0)
         {
             EntityProperties type = sapi.World.GetEntityType(new AssetLocation(TestCatalog.DummyCode));
             if (type == null) return LFor(pl, "testmenu-badcode");
             double dist = Math.Clamp(distance <= 0 ? 4 : distance, MinDistance, MaxDistance);
             if (CountSpawned() >= MaxSpawnedTotal) return LFor(pl, "testmenu-toomany");
 
-            Vec3d at = GroundAhead(pl.Entity, dist, 0);
+            Vec3d at = GroundAhead(pl.Entity, dist, lateral);
             if (at == null) return LFor(pl, "testmenu-nospot", 1);
             Entity e = sapi.World.ClassRegistry.CreateEntity(type);
             Place(e, pl.Entity, at);
