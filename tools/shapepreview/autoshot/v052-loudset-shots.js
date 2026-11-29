@@ -19,6 +19,8 @@ shots.push({ name: `panel_m4a1_setA_${tag}`, ui: `soundtest:${ix('m4a1')}`, sett
 shots.push(act('panel_setb', 'setb', 0.8));
 shots.push(act('panel_gain250', 'gain=250', 0.8));
 shots.push(act('panel_preferB', 'prefer=B', 0.8));
+// the harness closes the panel after each ui shot: reopen it to show set B, 250 % (x3) and the preference
+shots.push({ name: `panel_m4a1_setB_${tag}`, ui: `soundtest:${ix('m4a1')}`, settle: 1.0 });
 // HUD strip with the equipped M4A1: set B at 250 % (3 voices), fire, preview; set A, fire; back to 100 %, fire (no layering)
 shots.push({ name: `hud_m4a1_${tag}`, ui: `soundtest-hud:${ix('m4a1')}`, settle: 2.0 });
 shots.push(act('hud_setb', 'setb', 0.6));
