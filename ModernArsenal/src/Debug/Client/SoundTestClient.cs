@@ -60,6 +60,9 @@ namespace ModernArsenal.Debug.Client
         private bool disposed;
         private readonly ConcurrentDictionary<string, long> lastLog = new ConcurrentDictionary<string, long>();
 
+        /// <summary>True while the sound test panel is open (the ammo HUD hides itself).</summary>
+        public static volatile bool PanelShown;
+
         public bool Active { get; private set; }
         public int Current { get; private set; }
         public int SelectedSound { get; private set; }

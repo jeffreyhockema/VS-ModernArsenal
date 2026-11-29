@@ -489,7 +489,7 @@ namespace ModernArsenal.Firearms.Client
             vmGun = vmCfg.For(props);
             VmAnim.SetGun(vmGun);
             if (drawSec > 0f) VmAnim.SetRaiseSeconds(drawSec);   // v06-holster: the raise from below lasts the draw
-            if (hud != null && !hud.IsOpened()) hud.TryOpen();
+            if (hud != null && !hud.IsOpened() && !Debug.Client.SoundTestClient.PanelShown) hud.TryOpen();
         }
 
         private void Unequip()
@@ -1159,7 +1159,7 @@ namespace ModernArsenal.Firearms.Client
         private void OnHudTick(float dt)
         {
             if (hud == null) return;
-            if (props == null || stack == null)
+            if (props == null || stack == null || Debug.Client.SoundTestClient.PanelShown)   // v052-soundtest: the panel covers the HUD, hide the counter while it is open
             {
                 if (hud.IsOpened()) hud.TryClose();
                 return;

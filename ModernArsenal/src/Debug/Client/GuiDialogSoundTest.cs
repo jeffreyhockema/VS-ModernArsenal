@@ -49,6 +49,7 @@ namespace ModernArsenal.Debug.Client
         public override void OnGuiOpened()
         {
             base.OnGuiOpened();
+            SoundTestClient.PanelShown = true;
             st.StartSession();
             Compose();
             st.RefreshHud();
@@ -56,6 +57,7 @@ namespace ModernArsenal.Debug.Client
 
         public override void OnGuiClosed()
         {
+            SoundTestClient.PanelShown = false;
             st.Flush();
             base.OnGuiClosed();
             st.RefreshHud();

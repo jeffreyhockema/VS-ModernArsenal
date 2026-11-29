@@ -230,6 +230,19 @@ namespace ModernArsenal.Debug
                 hot[slot].MarkDirty();
                 slot++;
             }
+            // clear slots an earlier sound-test equip wrote that this loadout does not use (only if they still hold what we put there)
+            if (soundTestSlots.TryGetValue(pl.PlayerUID, out List<(int slot, string code)> prev))
+            {
+                foreach ((int ps, string pc) in prev)
+                {
+                    if (ps < slot || ps >= hot.Count) continue;
+                    ItemStack held = hot[ps].Itemstack;
+                    if (held?.Collectible?.Code != null && held.Collectible.Code.ToString() == pc) { hot[ps].Itemstack = null; hot[ps].MarkDirty(); }
+                }
+            }
+            var written = new List<(int, string)>();
+            for (int i = 0; i < slot; i++) written.Add((i, hot[i].Itemstack?.Collectible?.Code?.ToString()));
+            soundTestSlots[pl.PlayerUID] = written;
             pl.InventoryManager.ActiveHotbarSlotNumber = 0;
             sapi.Logger.Notification("[ModernArsenal] Sound test {0}: equipped {1} hotbar slot(s) for {2}", id, slot, pl.PlayerName);
             return LFor(pl, "soundtest-msg-equipped", slot);
@@ -266,6 +279,9 @@ namespace ModernArsenal.Debug
             Block block = sapi.World.GetBlock(loc);
             return block != null ? new ItemStack(block, Math.Max(1, Math.Min(e.Qty, 16))) : null;
         }
+
+        /// <summary>Per player: the hotbar slots (and the item code put there) the last sound-test equip wrote.</summary>
+        private readonly Dictionary<string, List<(int slot, string code)>> soundTestSlots = new Dictionary<string, List<(int slot, string code)>>();
 
         private static readonly HashSet<string> SoundTestBlocks = new HashSet<string> { "steeltarget-north", "geltarget", "melontarget" };
 
