@@ -202,7 +202,7 @@ Screenshots: the [panel](img/v052-loudset/panel-1600x900.jpg) with the new "Guns
 
 ## 6. Checks
 
-* `node tools/merge/validate-json.js` OK; `validate-refs.js` 0 errors; `validate-completeness.js` 0 errors (the loud files are not orphans); `tools/lang/check-guide-links.js` 846 links, 0 broken; `tools/datagen/test-ballistics.js` passed; `node tools/datagen/merge-lang.js` added the 12 keys of `docs/lang-keys-v052-loudset.json` (English only, like the other dev-tool strings).
+* `node tools/merge/validate-json.js` OK; `validate-refs.js` 0 errors; `validate-completeness.js` 0 errors (the loud files are not orphans); `tools/lang/check-guide-links.js` 846 links, 0 broken; `tools/datagen/test-ballistics.js` passed; `node tools/datagen/merge-lang.js` added the 12 keys of `docs/lang-keys-v052-loudset.json` (English only, like the other dev-tool strings); its `--check` reports "out of date (0 to add, 0 to override)" on this Windows checkout only because git's autocrlf gives `en.json` CRLF line endings while the tool writes LF (no content difference, as on the base commit).
 * `node tools/soundsrc/loudness.js --check` OK and `git status` shows no change to any set-A file (byte-identical); `node tools/soundsrc/design-loud.js --check` OK (82 files).
 * `dotnet test`: 727 passed (706 + 21 new in `LoudSetTests`).
 * `build.ps1`: 0 errors, `dist/modernarsenal_0.520.0-pre.1.zip` 10972 KB; `boot-test.ps1 -FailOnError`: errors=0.
