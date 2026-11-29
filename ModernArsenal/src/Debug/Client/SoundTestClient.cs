@@ -325,9 +325,11 @@ namespace ModernArsenal.Debug.Client
             if (loc != null) capi.World.PlaySoundAt(loc, at.X, at.Y, at.Z, null, true, v.range, 1f);
         }
 
-        /// <summary>"sounds/effect/anvilhit" -> "game:..." or "survival:..." whichever domain has the file (vanilla sounds live in both).</summary>
+        /// <summary>A vanilla sound path (with or without a domain) -> the "game:" or "survival:" location that has the file.</summary>
         private string ResolveVanilla(string path)
         {
+            int colon = path.IndexOf(':');
+            if (colon >= 0) path = path.Substring(colon + 1);
             foreach (string domain in new[] { "game", "survival" })
             {
                 string full = domain + ":" + path;
@@ -416,11 +418,13 @@ namespace ModernArsenal.Debug.Client
         private void Compose()
         {
             ElementBounds dlg = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterTop).WithFixedAlignmentOffset(0, 6);
-            ElementBounds bg = ElementBounds.Fixed(0, 0, 1000, 44);
-            ElementBounds a = ElementBounds.Fixed(8, 3, 984, 18), b = ElementBounds.Fixed(8, 23, 984, 18);
+            // fits the window: narrower windows (or a large GUI scale) shrink the strip and its fonts
+            double w = Math.Min(1000, capi.Render.FrameWidth / Math.Max(0.5, RuntimeEnv.GUIScale) * 0.96), fs = Math.Min(1.0, w / 1000.0);
+            ElementBounds bg = ElementBounds.Fixed(0, 0, w, 44 * fs + 4);
+            ElementBounds a = ElementBounds.Fixed(8, 3, w - 16, 18 * fs), b = ElementBounds.Fixed(8, 3 + 20 * fs, w - 16, 18 * fs);
             bg.WithChildren(a, b);
-            CairoFont f1 = CairoFont.WhiteSmallText().WithFontSize(15f).WithWeight(Cairo.FontWeight.Bold).WithOrientation(EnumTextOrientation.Center);
-            CairoFont f2 = CairoFont.WhiteSmallText().WithFontSize(13f).WithColor(new double[] { 0.95, 0.85, 0.55, 1 }).WithOrientation(EnumTextOrientation.Center);
+            CairoFont f1 = CairoFont.WhiteSmallText().WithFontSize((float)(15 * fs)).WithWeight(Cairo.FontWeight.Bold).WithOrientation(EnumTextOrientation.Center);
+            CairoFont f2 = CairoFont.WhiteSmallText().WithFontSize((float)(13 * fs)).WithColor(new double[] { 0.95, 0.85, 0.55, 1 }).WithOrientation(EnumTextOrientation.Center);
             SingleComposer?.Dispose();
             SingleComposer = capi.Gui.CreateCompo("masoundtest-hud", dlg)
                 .AddGameOverlay(bg, new double[] { 0, 0, 0, 0.55 })

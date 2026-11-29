@@ -293,7 +293,7 @@ namespace ModernArsenal.Debug
                 }
             }
             sapi.Logger.Notification("[ModernArsenal] Sound test {0}: setup built {1} of {2} step(s)", id, built, test.Setup.Length);
-            return LFor(pl, "soundtest-msg-setup", built);
+            return test.Setup.Length == 0 ? LFor(pl, "soundtest-msg-nosetup") : LFor(pl, "soundtest-msg-setup", built);
         }
 
         private bool PlaceTestBlock(IServerPlayer pl, SetupStep s)

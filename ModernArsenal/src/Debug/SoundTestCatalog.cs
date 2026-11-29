@@ -73,16 +73,16 @@ namespace ModernArsenal.Debug
         /// <summary>Vanilla sounds for the comparison row: label lang suffix, asset path (survival / game domain, resolved on the client), range.</summary>
         public static readonly (string label, string path, float range)[] Vanilla =
         {
-            ("anvil", "sounds/effect/anvilhit", 48f),
-            ("smallexplosion", "sounds/effect/smallexplosion", 64f),
-            ("mediumexplosion", "sounds/effect/mediumexplosion", 96f),
-            ("largeexplosion", "sounds/effect/largeexplosion", 128f),
-            ("toolbreak", "sounds/effect/toolbreak", 32f),
-            ("treefell", "sounds/effect/treefell", 64f),
-            ("bow", "sounds/bow-release", 32f),
-            ("arrow", "sounds/arrow-impact", 32f),
-            ("wolf", "sounds/creature/wolf/growl", 48f),
-            ("thunder", "sounds/weather/lightning-near", 160f),
+            ("anvil", "game:sounds/effect/anvilhit", 48f),
+            ("smallexplosion", "game:sounds/effect/smallexplosion", 64f),
+            ("mediumexplosion", "game:sounds/effect/mediumexplosion", 96f),
+            ("largeexplosion", "game:sounds/effect/largeexplosion", 128f),
+            ("toolbreak", "game:sounds/effect/toolbreak", 32f),
+            ("treefell", "game:sounds/effect/treefell", 64f),
+            ("bow", "game:sounds/bow-release", 32f),
+            ("arrow", "game:sounds/arrow-impact", 32f),
+            ("wolf", "game:sounds/creature/wolf/growl", 48f),
+            ("thunder", "game:sounds/weather/lightning-near", 160f),
         };
 
         /// <summary>Approximate audible range of a sound for the positional preview (the real values come from the gun JSON and the call sites).</summary>

@@ -340,6 +340,7 @@ namespace ModernArsenal.Debug.Client
                     return;
                 }
                 if (what.StartsWith("config")) { int.TryParse(what.Length > 7 ? what.Substring(7) : "4", out int tab); Config.ClientConfigUi.OpenOnTab(tab); return; }   // the .maconfig dialog: "config:4" = tab index (3 hud, 4 gore)
+                if (what.StartsWith("soundtest")) { OpenSoundTest(what); return; }   // v052-soundtest: "soundtest:N" panel on test N, "soundtest-hud:N" session + HUD strip, "soundtest-act:<cmd>"
                 if (what == "bench")
                 {
                     BlockPos p0 = capi.World.Player.Entity.Pos.AsBlockPos;
@@ -358,6 +359,40 @@ namespace ModernArsenal.Debug.Client
                 Log("  unknown ui " + what);
             }
             catch (Exception e) { Log("  ui " + what + ": " + e.Message); }
+        }
+
+        /// <summary>v052-soundtest harness: "soundtest:7" (panel on test 7), "soundtest-hud:7" (equip test 7, panel closed, HUD strip), "soundtest-act:preview|nudge+|nudge-|sound|next|prev|vanilla|end|equip".</summary>
+        private void OpenSoundTest(string what)
+        {
+            GuiDialogSoundTest panel = null;
+            foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.LoadedGuis)) if (d is GuiDialogSoundTest p) panel = p;
+            SoundTestClient st = panel?.Client;
+            if (st == null) { Log("  soundtest: no panel"); return; }
+            string cmd = what.Contains(":") ? what.Substring(what.IndexOf(':') + 1) : "";
+            string mode = what.Contains(":") ? what.Substring(0, what.IndexOf(':')) : what;
+            if (mode == "soundtest-act")
+            {
+                switch (cmd)
+                {
+                    case "preview": st.Preview(st.SelectedKey); break;
+                    case "nudge+": st.Nudge(+1); break;
+                    case "nudge-": st.Nudge(-1); break;
+                    case "sound": st.CycleSound(); break;
+                    case "next": st.Step(+1); break;
+                    case "prev": st.Step(-1); break;
+                    case "vanilla": st.PreviewVanilla(0); break;
+                    case "equip": st.Equip(); break;
+                    case "end": st.EndSession(); break;
+                }
+                Log("  soundtest act " + cmd + " -> test " + (st.Current + 1) + " sound " + st.SelectedKey + " gain " + (st.SelectedKey == null ? 1f : st.Gain(st.SelectedKey)));
+                return;
+            }
+            if (!panel.IsOpened()) panel.TryOpen();
+            int.TryParse(cmd, out int n);
+            st.SelectTest(n, true);
+            panel.Refresh();
+            if (mode == "soundtest-hud") { panel.TryClose(); st.RefreshHud(); }
+            Log("  soundtest " + mode + " test " + (st.Current + 1) + " " + st.Test.Id + " active=" + st.Active);
         }
 
         private void CloseUi()
