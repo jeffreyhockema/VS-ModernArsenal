@@ -15,7 +15,9 @@ Game version 1.22.7. Saves stay compatible. Server and clients must update toget
 - **Gunshots are louder and carry much further.** Every gun's shot (all 24 guns, the M79 / M203 and the RPG-7 launch, suppressed shots and the distant echoes) is now as loud as the sound test's 300 %, the level chosen by ear: the crack stays at full scale, the body and echo of the shot are 9.5 dB louder. And the sound fades over more than three times the distance: a shot 100 m away sounds as one 30 m away did, one 33 m away as one 10 m away did. Rifles, shotguns and machine guns are loud to about 30 m and heard to 640 m, pistols to 533 m, the .22 to 400 m; the switch to the distant echo moved out with it (rifles at 363 m, pistols at 181 m) and stays smooth. Suppressed shots fade out by about 50 m. Creature hearing, ear ringing and every other gameplay range are unchanged. The Gunshot volume option still turns them down.
 - Sound test: volumes saved before this change for gunshot sounds are ignored (they would count on top of the new level; the panel shows 100 %), and kept in the file for the report.
 - The bridge reply for other mods reports 24 guns (`guns`).
-### Fixed- First-person arms: a flickering patch at the wrist (the glove's wrist block shared a face with the gauntlet, which z-fought at every wrist angle; the bare-arm outfit had the same at the forearm). Every part that overlaps the gauntlet now sits inside it.
+
+### Fixed
+- First-person arms: a flickering patch at the wrist (the glove's wrist block shared a face with the gauntlet, which z-fought at every wrist angle; the bare-arm outfit had the same at the forearm). Every part that overlaps the gauntlet now sits inside it.
 
 ## [0.510.0-pre.1] - in progress
 
