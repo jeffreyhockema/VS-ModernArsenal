@@ -16,6 +16,9 @@ Game version 1.22.7. Saves stay compatible. Server and clients must update toget
 - Sound test: volumes saved before this change for gunshot sounds are ignored (they would count on top of the new level; the panel shows 100 %), and kept in the file for the report.
 - The bridge reply for other mods reports 24 guns (`guns`).
 
+### Fixed
+- First-person arms: a flickering patch at the wrist (the glove's wrist block shared a face with the gauntlet, which z-fought at every wrist angle; the bare-arm outfit had the same at the forearm). Every part that overlaps the gauntlet now sits inside it.
+
 ## [0.510.0-pre.1] - in progress
 
 **Game balance and early gameplay.** Theme of this pre-release; more entries follow as the feature set is settled.
