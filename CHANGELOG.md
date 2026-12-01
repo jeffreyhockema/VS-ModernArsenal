@@ -2,23 +2,31 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
-## [0.520.0-pre.1] - in progress
+## [0.520.0-pre.2] - 2026-11-30
 
-Game version 1.22.7. Saves stay compatible. Server and clients must update together (a new item).
+Game version 1.22.7. Saves stay compatible. Server and clients must update together.
 
 ### Added
 - **Sound test** (dev / tester tool, needs the `gamemode` privilege like the test menu): a panel (K, or the Sound test button of the F8 menu) with 38 tests that equip the right gun, ammo and targets and list every sound of the mod; per sound a live volume slider (0 to 300 %, in dB), a preview at 0 / 10 / 30 / 100 / 200 m (gunshots through the same path as in play, near or distant sound by distance), ten vanilla sounds for comparison, per test loudness felt, quality and notes, all autosaved to `ModConfig/modernarsenal-soundtest.json`; a HUD strip with [ ] ;  and quote hotkeys while you play. Players who never open it hear the unchanged shipped volumes. `tools/soundsrc/soundtest-report.js` turns the saved file into a report with proposed default changes.
 - Sound test sliders above 100 % are audible (played as 2 or 3 identical voices, "layered preview"). The experimental louder gunshot set B that was compared there for a while was rejected on listening and removed (`sounds/weapon/loud/`, the A / B switch and its comma key).
-- **Lewis gun** (`modernarsenal:gun-lewis`, light machine gun, steel tier): the Lewis automatic machine gun of the First World War in its U.S. Model 1917 form (Savage Arms, .30-06, so it shares cartridges, cases and dies with the Garand, the BAR and the Model 70). Automatic only, about 550 rounds a minute, a 47 round pan magazine on top that turns as the gun fires, the wide radiator casing around the barrel, a ladder rear sight with an aperture and the field bipod folded back under the casing. It hits like the BAR (10 per shot) and holds more than twice as much, but it is heavy: the slowest gun to carry (held speed 0.80), wide at the hip and a 4.2 second pan change. Reloading lifts the pan off its post and seats a new one; from empty the cocking handle on the left is pulled as well. Grid recipe from two heavy barrels, two large receivers, a mechanism, a stock and a grip (all steel). Own model made against a museum photo at true scale, own shot and pan sounds, a rusted ruin find (rarer than the BAR), handbook entry and a line on the "Hunting and the 1915+ guns" page. No attachments and no camo finishes, like the other 1915+ guns.
 
 ### Changed
 - **Gunshots are louder and carry much further.** Every gun's shot (all 24 guns, the M79 / M203 and the RPG-7 launch, suppressed shots and the distant echoes) is now as loud as the sound test's 300 %, the level chosen by ear: the crack stays at full scale, the body and echo of the shot are 9.5 dB louder. And the sound fades over more than three times the distance: a shot 100 m away sounds as one 30 m away did, one 33 m away as one 10 m away did. Rifles, shotguns and machine guns are loud to about 30 m and heard to 640 m, pistols to 533 m, the .22 to 400 m; the switch to the distant echo moved out with it (rifles at 363 m, pistols at 181 m) and stays smooth. Suppressed shots fade out by about 50 m. Creature hearing, ear ringing and every other gameplay range are unchanged. The Gunshot volume option still turns them down.
 - Sound test: volumes saved before this change for gunshot sounds are ignored (they would count on top of the new level; the panel shows 100 %), and kept in the file for the report.
-- The bridge reply for other mods reports 24 guns (`guns`).
 
 ### Fixed
 - First-person arms: a flickering patch at the wrist (the glove's wrist block shared a face with the gauntlet, which z-fought at every wrist angle; the bare-arm outfit had the same at the forearm). Every part that overlaps the gauntlet now sits inside it.
 - First-person grenades: the arms reach the hands again. The 0.510 icon pass shrank the grenade view model (scale 0.5 -> 0.32) and the arms shrank with it, so they could no longer reach the grip (a floating left hand and a cut-off forearm while pulling the pin). Scale is back at 0.5 and the hold sits further out (hip at 0.45 instead of 0.36), so the grenade still looks smaller than before 0.510. The throw no longer pulls the right hand off the arm at the release and follow-through.
+
+## [0.520.0-pre.1] - 2026-11-28
+
+Game version 1.22.7. Saves stay compatible. Server and clients must update together (a new item).
+
+### Added
+- **Lewis gun** (`modernarsenal:gun-lewis`, light machine gun, steel tier): the Lewis automatic machine gun of the First World War in its U.S. Model 1917 form (Savage Arms, .30-06, so it shares cartridges, cases and dies with the Garand, the BAR and the Model 70). Automatic only, about 550 rounds a minute, a 47 round pan magazine on top that turns as the gun fires, the wide radiator casing around the barrel, a ladder rear sight with an aperture and the field bipod folded back under the casing. It hits like the BAR (10 per shot) and holds more than twice as much, but it is heavy: the slowest gun to carry (held speed 0.80), wide at the hip and a 4.2 second pan change. Reloading lifts the pan off its post and seats a new one; from empty the cocking handle on the left is pulled as well. Grid recipe from two heavy barrels, two large receivers, a mechanism, a stock and a grip (all steel). Own model made against a museum photo at true scale, own shot and pan sounds, a rusted ruin find (rarer than the BAR), handbook entry and a line on the "Hunting and the 1915+ guns" page. No attachments and no camo finishes, like the other 1915+ guns.
+
+### Changed
+- The bridge reply for other mods reports 24 guns (`guns`).
 
 ## [0.510.0-pre.1] - in progress
 
