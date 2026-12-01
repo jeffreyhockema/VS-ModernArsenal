@@ -962,6 +962,16 @@ SETS.v51D = () => {
   return s;
 };
 
+// v052-grenadearms: re-take of 10-grenade.jpg (the 0.510 capture showed the left forearm cut off: the grenade view model was
+// shrunk to 0.32 and the arms could not reach the hands). Same place, times and pin-pull frames as the v51D grenade shots.
+SETS.v52G = () => {
+  const s = [{ name: 'g_setup', cmds: [...BASE, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '17:00' }];
+  s.push({ name: 'g_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY, 'peace'], waitMs: 2500, yaw: 255, time: '17:00' });
+  for (const tm of ['16:30', '17:20'])
+    s.push({ name: `gren4_${tm.replace(':', '')}`, time: tm, yaw: 255, pitch: -4, item: 'modernarsenal:grenade-frag', hud: false, clip: 'grenade-cook', clipSeconds: 0.8, clipT: [0.3, 0.32, 0.34, 0.36, 0.4] });
+  return s;
+};
+
 SETS.v51W2 = () => {
   const s = [{ name: 'w_setup', cmds: [...BASE, ...TP_LOOK, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 9 24'], waitMs: 9000, yaw: 0, time: '17:30', gun: 'm4a1', hotbar: [] }];
   s.push({ name: 'w_sky', cmds: [...SKY, 'peace'], waitMs: 2000, yaw: 0, time: '17:30' });
