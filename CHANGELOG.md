@@ -18,7 +18,7 @@ Game version 1.22.7. Saves stay compatible. Server and clients must update toget
 
 ### Fixed
 - First-person arms: a flickering patch at the wrist (the glove's wrist block shared a face with the gauntlet, which z-fought at every wrist angle; the bare-arm outfit had the same at the forearm). Every part that overlaps the gauntlet now sits inside it.
-- First-person grenades: the arms reach the hands again. The 0.510 icon pass shrank the grenade view model (scale 0.5 -> 0.32) and the arms shrank with it, so they could no longer reach the grip (a floating left hand and a cut-off forearm while pulling the pin). Scale is back at 0.5 and the hold sits further out (hip at 0.45 instead of 0.36), so the grenade still looks smaller than before 0.510.
+- First-person grenades: the arms reach the hands again. The 0.510 icon pass shrank the grenade view model (scale 0.5 -> 0.32) and the arms shrank with it, so they could no longer reach the grip (a floating left hand and a cut-off forearm while pulling the pin). Scale is back at 0.5 and the hold sits further out (hip at 0.45 instead of 0.36), so the grenade still looks smaller than before 0.510. The throw no longer pulls the right hand off the arm at the release and follow-through.
 
 ## [0.510.0-pre.1] - in progress
 
