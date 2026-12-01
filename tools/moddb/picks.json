@@ -1,5 +1,5 @@
 {
-  "_comment": "Picked captures for docs/moddb/img (finish.js). src is relative to the shots root (%TEMP%/ma-shots/out by default): <run>/<capture>.png. Runs: r3 = siteA, r4 = siteB, r5 = siteC, r6 = siteB2, r7 = final1, r8 = gui2, r9 = final2, r10 = final3, r11 = final4, r12 = final5, r13 = final6 (sets in shots.js). Re-take after pre.1 (tools/moddb/shots.js reshoot1..4, run-shots.ps1 -TrackingRange 10): rs2 = reshoot2, rs3 = reshoot3, rs4 = reshoot4. 0.510.0-pre.1 re-take (shots.js sets v51A..v51W2, run-shots.ps1): v51a/v51h = hero candidates at site A, v51b/v51d = site B first person + RPG reload + grenade, v51s/v51s2 = survival GUIs, v51k2 = the starting kit with a full tube, v51e/v51e2 = patch E (shotgun, blast, third person, M79), v51f/v51r/v51r2 = racks and sling / holster, v51g = tripod, v51k = wolf, v51n = night pistol, v51w = hit box wireframes (needs the dev-only 'client' and 'setting' commands of AutoShotRunner.Cmd). 13-pistol-night keeps its 0.500 capture (the v51 retake was too dark); 20-wooden-guns and 22-precise-hits were shot (v51 runs) but not used.",
+  "_comment": "Picked captures for docs/moddb/img (finish.js). src is relative to the shots root (%TEMP%/ma-shots/out by default): <run>/<capture>.png. Runs: r3 = siteA, r4 = siteB, r5 = siteC, r6 = siteB2, r7 = final1, r8 = gui2, r9 = final2, r10 = final3, r11 = final4, r12 = final5, r13 = final6 (sets in shots.js). Re-take after pre.1 (tools/moddb/shots.js reshoot1..4, run-shots.ps1 -TrackingRange 10): rs2 = reshoot2, rs3 = reshoot3, rs4 = reshoot4. 0.510.0-pre.1 re-take (shots.js sets v51A..v51W2, run-shots.ps1): v51a/v51h = hero candidates at site A, v51b/v51d = site B first person + RPG reload + grenade, v51s/v51s2 = survival GUIs, v51k2 = the starting kit with a full tube, v51e/v51e2 = patch E (shotgun, blast, third person, M79), v51f/v51r/v51r2 = racks and sling / holster, v51g = tripod, v51k = wolf, v51n = night pistol, v51w = hit box wireframes (needs the dev-only 'client' and 'setting' commands of AutoShotRunner.Cmd); v52g = the 10-grenade re-take after the grenade arm fix (set v52G). 13-pistol-night keeps its 0.500 capture (the v51 retake was too dark); 20-wooden-guns and 22-precise-hits were shot (v51 runs) but not used.",
   "hero.jpg": {
     "src": "v51h/hero2_garand_1904_h345_p7.png",
     "crop": [
@@ -76,7 +76,7 @@
     "src": "v51r/rk2_1815_d1_f70_y90.png"
   },
   "10-grenade.jpg": {
-    "src": "v51d/gren3_1720_t34.png"
+    "src": "v52g/gren4_1720_t36.png"
   },
   "11-rpg-reload.jpg": {
     "src": "v51d/rpg3_1720_t42.png"
