@@ -457,14 +457,14 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('charge_handle', -18.3, 1.05, -17.3, 1.25, 7.5, 8.5, 'bp');
   g.r('charge_latch', -18.0, 0.9, -17.3, 1.05, 7.75, 8.25, 'bp');
   g.r('sight_rear_base', -17.0, 1.05, -16.2, 1.3, 7.7, 8.3, 'bp');
-  // A2-style flip-up peep (art pass): thin 0.13 u ears, the 0.3 u aperture centred on the sight line (B(1.9) = sight y 9.35); the
-  // housing is 0.56 u wide (was 0.8) so it reads as a ring around the front post instead of a screen-filling slab.
-  g.r('sight_rear_L', -16.9, 1.3, -16.6, 2.05, 7.72, 7.85, 'bp');
-  g.r('sight_rear_R', -16.9, 1.3, -16.6, 2.05, 8.15, 8.28, 'bp');
-  g.r('sight_rear_cap_L', -16.9, 2.05, -16.6, 2.2, 7.72, 7.85, 'bp');
-  g.r('sight_rear_cap_R', -16.9, 2.05, -16.6, 2.2, 8.15, 8.28, 'bp');
-  g.r('sight_rear_low', -16.9, 1.3, -16.6, 1.75, 7.85, 8.15, 'bp');
-  g.r('sight_rear_top', -16.9, 2.05, -16.6, 2.2, 7.85, 8.15, 'bp');
+  // Ghost-ring flip-up peep (v052-m4sight; was a 0.56 x 0.9 u housing with a 0.3 x 0.3 hole and a 0.15 u top cap that read as a screen-filling
+  // box at ADS): 0.08 u walls, a 0.36 x 0.44 u aperture centred on the sight line (B(1.9) = sight y 9.35), 0.08 u top bar. Same six part names (foldWithOptic).
+  g.r('sight_rear_L', -16.9, 1.3, -16.6, 2.12, 7.74, 7.82, 'bp');
+  g.r('sight_rear_R', -16.9, 1.3, -16.6, 2.12, 8.18, 8.26, 'bp');
+  g.r('sight_rear_cap_L', -16.9, 2.12, -16.6, 2.2, 7.74, 7.82, 'bp');
+  g.r('sight_rear_cap_R', -16.9, 2.12, -16.6, 2.2, 8.18, 8.26, 'bp');
+  g.r('sight_rear_low', -16.9, 1.3, -16.6, 1.68, 7.82, 8.18, 'bp');
+  g.r('sight_rear_top', -16.9, 2.12, -16.6, 2.2, 7.82, 8.18, 'bp');
   g.r('delta_ring', -10.7, -0.95, -10.0, 0.9, 7.0, 9.0, 'gm');
   g.r('handguard_core', -10.0, -0.65, -4.9, 0.55, 7.2, 8.8, 'bp', 0, 0, { side: 'hg_core' });
   g.r('hg_rail_top', -10.0, 0.55, -4.9, 0.7, 7.5, 8.5, 'rail');

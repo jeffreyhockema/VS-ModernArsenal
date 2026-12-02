@@ -2,6 +2,11 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.3] - in progress
+
+### Fixed
+- **M4A1 iron sights no longer block the view.** The rear peep at ADS was a screen-filling box with a tiny hole that hid the horizon and distant targets. It is now a thin ghost ring with a larger aperture (about 30 % smaller on screen), and the eye sits a little further back.
+
 ## [0.520.0-pre.2] - 2026-11-30
 
 Game version 1.22.7. Saves stay compatible. Server and clients must update together.
