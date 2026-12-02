@@ -2,6 +2,11 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.3] - in progress
+
+### Added
+- **Quivers and Sheaths Fork compatibility** (soft, only active when that mod is installed): every Modern Arsenal round (and 40 mm / rocket round) fits the firearms pouch and the bandolier, pistols fit the pistol sheaths and holsters, and all other guns fit the shoulder firearms sling, drawn with stand-in models. Nothing changes without that mod. ArdynLeveling: see docs/reports/v052-compat.md (needs a change on its side).
+
 ## [0.520.0-pre.2] - 2026-11-30
 
 Game version 1.22.7. Saves stay compatible. Server and clients must update together.
