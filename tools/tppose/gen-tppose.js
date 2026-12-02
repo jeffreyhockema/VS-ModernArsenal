@@ -60,6 +60,7 @@ const GUNS = {
   win21: { group: 'hunt', scale: RIF, left: [21.0, 6.1], mag: [14.75, 5.95] },   // v06p-win21: new stock_wrist and forend: same offsets from the grip as the Marlins and the Garand (left 10.5 u ahead and 0.36 u under the grip height, reload hand 4.25 u ahead)
   garand: { group: 'hunt', scale: RIF, left: [20.0, 6.0], mag: [13.75, 5.89] },
   model70: { group: 'm70', scale: SNP, left: [21.0, 5.25], mag: [13.9, 5.5] },
+  smle: { group: 'm70', scale: SNP, left: [18.0, 5.45], mag: [13.6, 3.75] },   // v052-303: Lee-Enfield, hand under the fore-end behind the rear sight
   bar: { group: 'bar', scale: LMG, left: [23.0, 6.5], mag: [14.6, 5.0] },
   // 0.520 Lewis: own group (pistol grip under a long receiver, the support hand under the rear of the radiator casing, the reload hand on the pan on top)
   lewis: { group: 'lewis', scale: LMG, left: [23.0, 5.4], mag: [17.0, 7.8] },

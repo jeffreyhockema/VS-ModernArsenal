@@ -8,6 +8,7 @@ Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives
 
 ### Added
 - **.303 British** caliber: the rimmed cartridge of the Lee-Enfield and the Lewis gun. Three sourced loads (174 gr Mk VII ball, 174 gr W Mk I armor-piercing, 180 gr soft point) and the black powder handload; once-fired, worn and tired cases (about 4 reloads: Lee-Enfield brass stretches), a .303 British case die, reload recipes for the iron and the crude press, corroded rounds and an ammo tray, ruin loot, the commodities trader buys the cases, handbook and guide pages.
+- **Lee-Enfield SMLE Mk III*** (.303 British, 1916): the British service rifle of both world wars. Bolt action that cocks on closing, a 10-round magazine filled from the top through the open bolt with two 5-round chargers (a reload step loads a whole charger: 1.2 s), 15 damage, iron sights only (a front blade between two protecting ears and a U notch), no attachments and no bayonet yet. Steel tier, gunsmith grid recipe, rusted version in the ruins, its own shot sounds and charger sound, handbook entries and a paragraph on the hunting page.
 
 ### Changed
 - **Lewis gun** is now the British **Lewis Mk I in .303 British** (it was the U.S. Model 1917 in .30-06; same item code, same model, which was already traced from a Mk I). 9.5 damage per shot (was 10). A Lewis gun that still holds .30-06 rounds from an older save unloads them the moment you hold it: the rounds come back to your inventory with their type and case wear (what does not fit drops at your feet) and a chat line says so.

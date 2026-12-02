@@ -436,6 +436,28 @@
 			"extraSections": [
 				{
 					"title": "modernarsenal:handbook-extra-ammo-title",
+					"text": "modernarsenal:handbook-extra-ammo-smle"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-slots-title",
+					"text": "modernarsenal:handbook-extra-slots-smle"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-rusted-title",
+					"text": "modernarsenal:handbook-extra-rusted-smle"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/gun/smle.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-ammo-title",
 					"text": "modernarsenal:handbook-extra-ammo-spas12"
 				},
 				{
@@ -807,6 +829,20 @@
 			]
 		},
 		"file": "modernarsenal:itemtypes/rustedgun/scarh.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-rusted-smle"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/rustedgun/smle.json",
 		"side": "Universal"
 	},
 	{

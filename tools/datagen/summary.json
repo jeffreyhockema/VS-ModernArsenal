@@ -251,6 +251,17 @@
     "grip": 1
    },
    "pattern": "HHS,RMG,_R_"
+  },
+  "smle": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 1,
+    "stock": 2,
+    "grip": 1,
+    "mechanism": 1
+   },
+   "pattern": "LRS,GMS"
   }
  },
  "SMITHVOX": {

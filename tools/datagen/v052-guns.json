@@ -47,6 +47,53 @@
       ],
       "balance": "9.5 per shot (the .303 Mk VII ball carries about 92 % of the .30-06 M2 ball's energy: 0.95 x the damage) and 550 rpm, a little under the BAR's 10, but 47 rounds per pan against 20. Paid for with weight: held speed 0.80 (13 kg; the BAR 0.88, the M249 0.85), hip 6.0 / ADS 0.75, a 4.2 s pan change (BAR 3.0, M249 6.0) and reliability 0.9 (the Lewis was known for its many kinds of stoppage). Recoil 2.0 / 0.8, softer than the BAR's 2.6 because the gun weighs almost twice as much. A 26 in barrel: range 130. No attachments. Steel tier. 0.520.0-pre.1 / pre.2 had the U.S. Model 1917 in .30-06: the item code is the same and rounds of the old caliber come out of the gun (CaliberMigration).",
       "description": "Lewis automatic machine gun Mk I (British, 1915): the light machine gun of the First World War, known by the wide radiator casing around its barrel and the flat pan magazine on top. Gas-operated, automatic only, about 550 rounds a minute, 47 rounds of .303 British in a pan that turns as it fires. It fires more than twice as long as the BAR, but at 28 pounds it slows you down and the pan takes time to change. Steel tier."
+    },
+    {
+      "id": "smle",
+      "name": "Lee-Enfield SMLE Mk III*",
+      "year": 1916,
+      "cat": "battle",
+      "caliber": "303",
+      "dmg": 15,
+      "pellets": 1,
+      "rpm": 60,
+      "modes": [
+        "semi"
+      ],
+      "action": "bolt",
+      "cycle": 0.8,
+      "mag": 10,
+      "reload": 1.2,
+      "rtype": "charger",
+      "hip": 4.5,
+      "ads": 0.3,
+      "recP": 3.8,
+      "recY": 0.7,
+      "fall": 80,
+      "range": 180,
+      "zoom": 1.4,
+      "dur": 2200,
+      "hs": 2.2,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 640,
+      "noiseRadius": 52,
+      "attachmentSlots": [],
+      "real": {
+        "barrel": "25.2 in (640 mm)",
+        "capacity": "10 rounds in a detachable sheet-steel box magazine, filled from the top through the open bolt with two 5-round chargers (or single rounds)",
+        "weight": "8.7 lb (3.96 kg)",
+        "action": "bolt action, rear locking lugs, cocks on closing: a short, fast bolt throw (the \"mad minute\": 20 to 30 aimed rounds a minute)",
+        "year": "the SMLE Mk III was adopted on 26 January 1907; the simplified Mk III* (no magazine cut-off, no volley sights) from late 1915 / January 1916; overall length 44.57 in (1132 mm); over 5 million SMLEs made in the First World War"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lee%E2%80%93Enfield",
+        "https://www.americanrifleman.org/content/lee-enfield-rifle-workhorse-of-the-british-empire",
+        "https://rifleman.org.uk/The_Rifle_Short_Magazine_Lee-Enfield.html",
+        "https://www.home-guard.org.uk/hg/smle.html"
+      ],
+      "balance": "15.0 per shot: the bolt-gun rule of the pack (the Model 70 does 1.6 x the Garand with the same .30-06 ball; the .303 Mk VII is 0.95 x the .30-06), a little under the Model 70's 17 because it is a service rifle with iron sights (ADS spread 0.3 against 0.2, headshot 2.2 against 2.4) and no optic slot. In return the bolt cycles in 0.8 s (Model 70 1.1 s), the magazine holds 10 and fills from chargers: 1.2 s per charger of 5, so an empty rifle is full again in 0.3 + 2 x 1.2 + 0.35 = 3.05 s (the Model 70 needs 4.5 s for 5). Hip 4.5 (shorter and handier than the Model 70). Recoil 3.8 / 0.7. Range 80 / 180 from the 25.2 in barrel. Rusted loot weight 3 (as common as the Model 70: 17 million Lee-Enfields were made). Steel tier.",
+      "description": "Short Magazine Lee-Enfield Mk III* (British, 1916): the service rifle of the British Empire in the First World War. A smooth, fast bolt that cocks on closing, ten rounds of .303 British in a magazine filled from the top with five-round chargers, wood to the muzzle and a ladder rear sight. Trained soldiers fired fifteen aimed rounds a minute and more. It hits nearly as hard as the Model 70 and keeps shooting twice as long. Steel tier."
     }
   ],
   "ammo": {

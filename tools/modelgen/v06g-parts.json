@@ -790,5 +790,98 @@
   "grip": "pistol_grip",
   "handguard": "forend",
   "notes": "pan magazine on top (part pan, pivot = the post); cocking handle on the LEFT (S.hookL side -1); no attachments"
+ },
+ "smle": {
+  "length": 36.22,
+  "mountpoints": {
+   "muzzle": [
+    36.05,
+    5.75,
+    8
+   ],
+   "eject": [
+    13.8,
+    6.05,
+    8.6
+   ],
+   "optic": [
+    13,
+    6.45,
+    8
+   ],
+   "muzzleAttach": [
+    36.05,
+    5.75,
+    8
+   ],
+   "underbarrel": [
+    24,
+    4.45,
+    8
+   ],
+   "magazine": [
+    13.6,
+    3.75,
+    8
+   ]
+  },
+  "parts": {
+   "bolt": {
+    "pivot": [
+     10.6,
+     5.75,
+     8
+    ],
+    "motion": "the handle lifts about 60 deg about the bore axis (X), then the bolt slides straight back 3.0 u; cocks on closing",
+    "elements": [
+     "bolt_body",
+     "bolt_body_b",
+     "bolt_cock",
+     "bolt_cock_grip",
+     "bolt_stem",
+     "bolt_knob",
+     "bolt_knob_b"
+    ]
+   },
+   "charger": {
+    "pivot": [
+     12.34,
+     4.59,
+     8
+    ],
+    "motion": "hidden at rest; the insert clip lifts it into the bridge guide (+0.3, +2.29) and hides it after the rounds are stripped",
+    "elements": [
+     "charger_clip"
+    ]
+   },
+   "round_load": {
+    "pivot": [
+     13.6,
+     4.59,
+     8
+    ],
+    "motion": "hidden at rest in the magazine; the insert clip lifts the five rounds into the guide and the thumb presses them down",
+    "elements": [
+     "round_load",
+     "round_load_tip",
+     "round_load_1",
+     "round_load_1_tip",
+     "round_load_2",
+     "round_load_2_tip",
+     "round_load_3",
+     "round_load_3_tip",
+     "round_load_4",
+     "round_load_4_tip"
+    ]
+   }
+  },
+  "sight": [
+   19.54,
+   6.53,
+   8
+  ],
+  "grip": "pistol_grip",
+  "handguard": "forend",
+  "notes": "charger-loaded bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); no attachments"
  }
 }

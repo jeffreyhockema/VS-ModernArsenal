@@ -42,7 +42,7 @@ const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black', 'alu'])
 // v06p: the three hunting rifles of the polish pass (marlin39a, marlin336, model70) use finer, truer finishes (SKIN is set per gun in the G6
 // constructor; every other gun keeps the exact old swatches): walnut with cathedral figure and pores, deep blue-black blueing with polish
 // lines, and a finer (3 px) checkering.
-const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
+const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis', 'smle']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
 let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
@@ -1009,6 +1009,102 @@ if (want('lewis')) (() => {
     { sight: [9.8, y(1.94), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'pan magazine on top (part pan, pivot = the post); cocking handle on the LEFT (S.hookL side -1); no attachments' });
 })();
 // LEWIS-BLOCK-END
+// SMLE-BLOCK-START
+// =====================================================================================================================================
+// Lee-Enfield SMLE Mk III* (v052-303): the Short Magazine Lee-Enfield Mk III (1907) in its simplified wartime form of January 1916 (no volley
+// sights, no magazine cut-off), .303 British. OAL 44.57 in = 1132 mm = 36.22 u, barrel 25.2 in = 640 mm, 3.96 kg (en.wikipedia.org/wiki/
+// Lee-Enfield, fetched). 10-round detachable box (two staggered columns) under the action, filled from the top with two 5-round chargers
+// pressed down through the charger bridge; rear-locking bolt that cocks on closing, the handle lifts about 60 deg and the bolt runs back
+// about 3 in. Full-length wood: butt with a brass butt plate and the marking disc, semi-pistol grip, fore-end to the muzzle under two
+// upper handguards, a middle band with the front swivel, the steel nose cap with the bayonet boss under the muzzle and the two protecting
+// ears round the front blade; tangent-leaf rear sight on the barrel ahead of the receiver (laid flat: battle sight, U notch).
+// Proportions: overlay on the Armemuseum photo "Lee-Enfield Mk III (No 1 Mk 3) - AM.032056" (Wikimedia Commons, public domain), scaled to
+// 1132 mm butt to muzzle, aligned at the butt, levelled 1.17 deg (refs-v06p.json 'smle'); docs/reports/v052-303.md.
+// Measured (u, rel = height over the bore): butt heel -1.44, toe -5.06, comb -1.0 at x 8 rising to -0.4 at the socket (x 10.3); grip bottom
+// -2.7; socket band x 10.25-10.95; receiver top +0.36, charger bridge x 12.5-13.1 top +0.69, ring x 14.6-15.3; trigger guard x 10.3-12.2,
+// bottom -2.88; magazine x 12.3-14.9, bottom -2.95 at the rear to -2.55 at the front; handguard top +0.53 behind the rear sight (x 19.2-20.1),
+// +0.45 ahead of it; fore-end bottom -1.42 at x 16 to -1.02 at x 32; middle band x 26.0-26.4; nose cap x 31.9-35.95; ears x 34.75-35.6 up to
+// +0.9; bayonet boss centre -0.72 to x 36.22.
+if (want('smle')) (() => {
+  const Q = mk(5.75), { B, Y, y } = Q; const g = new G6('smle');
+  const SL = 0.78;   // sight line over the bore: front blade top; the rear U notch is cut SL - 0.08 deep with its shoulders at SL + 0.03
+  // ---- butt, wrist, semi-pistol grip
+  stock(g, Q, { pad: 'brass', heel: -1.44, x1: 8.0, comb: -1.0, toe: -5.06, xb: 7.75, belly: -3.0, ct: 1.4, w: 0.72, seed: 7, swivel: 2.0 });
+  discZ(g, 'butt_disc', 'brass', 1.9, y(-3.2), 0.36, [0.72, 0.75]);   // the brass marking disc on the right of the butt
+  slab(g, 'stock_wrist_top', 'wood', [7.7, y(-0.98)], [10.45, y(-0.38)], 0.9, 0.6);   // the comb line rises steeply to the socket
+  g.dx('stock_wrist', 'wood', [7.6, 10.45], Y(-2.55, -1.1), 0.6, GR(9));
+  g.dx('pistol_grip', 'wood', [8.45, 10.1], Y(-2.72, -1.2), 0.56, GR(11), { rot: ['z', -18, [9.3, y(-1.2), 8]] });   // firing-hand anchor
+  // ---- socket, receiver ("body"), charger bridge, ring
+  g.dx('socket', 'blued', [10.25, 10.95], Y(-1.8, 0.05), 0.63, [['r', 'sn', [10.3, 10.9], Y(-1.75, -1.7), C.seam]], { nograime: true });
+  g.x('receiver_l', 'blued', [10.95, 12.5], Y(-0.5, 0.36), [-0.42, -0.24]);
+  g.x('receiver_l_front', 'blued', [13.1, 14.6], Y(-0.5, 0.2), [-0.42, -0.24]);
+  g.x('receiver_r', 'blued', [10.95, 12.5], Y(-0.5, 0.18), [0.24, 0.42]);
+  g.x('receiver_r_front', 'blued', [13.1, 14.6], Y(-0.5, -0.02), [0.24, 0.42]);   // loading / ejection opening ahead of the bridge
+  g.x('receiver_floor', 'blued', [10.95, 14.6], Y(-0.55, -0.27), 0.24);
+  g.x('charger_bridge_l', 'blued', [12.5, 13.1], Y(-0.5, 0.69), [-0.44, -0.2]);   // the charger guide is the gap between the two cheeks
+  g.x('charger_bridge_r', 'blued', [12.5, 13.1], Y(-0.5, 0.69), [0.2, 0.44]);
+  g.ro('receiver_ring', 'blued', [14.6, 15.3], B, 0.44);
+  g.ro('barrel_knox', 'blued', [15.3, 16.1], B, 0.38);
+  g.x('safety', 'gm', [11.3, 11.9], Y(-0.02, 0.24), [-0.5, -0.42]);   // safety catch, left rear of the receiver
+  // ---- bolt (bright): body, cocking piece, handle with the round knob, turned down over the right of the wrist
+  g.part('bolt', [10.6, B, 0], 'the handle lifts about 60 deg about the bore axis (X), then the bolt slides straight back 3.0 u; cocks on closing');
+  g.ro('bolt_body', 'steel', [10.3, 14.95], B, 0.26);
+  g.x('bolt_cock', 'blued', [9.45, 10.3], [B - 0.32, B + 0.2], 0.2);   // cocking piece
+  g.x('bolt_cock_grip', 'knurl', [9.55, 10.15], [B - 0.22, B + 0.26], 0.14);
+  const HR = ['x', 25, [10.6, B, 8]];   // static droop of the handle about the bore axis (rotationX > 0 turns +Z down)
+  g.x('bolt_stem', 'steel', [10.42, 10.78], [B - 0.1, B + 0.1], [0.24, 1.25], HR);
+  g.x('bolt_knob', 'steel', [10.3, 10.9], [B - 0.19, B + 0.19], [1.05, 1.62], HR);
+  g.x('bolt_knob_b', 'steel', [10.41, 10.79], [B - 0.3, B + 0.3], [1.08, 1.59], HR);
+  g.end();
+  // ---- wood: fore-end from the socket to the nose cap, the two upper handguards
+  g.dx('stock_fore_rear', 'wood', [10.95, 16.05], Y(-1.45, -0.12), 0.55, GR(13));
+  g.dx('forend', 'wood', [16.05, 33.95], Y(-0.95, -0.05), 0.5, GR(15));   // runs on inside the nose cap sleeve
+  g.dx('forend_belly', 'wood', [16.05, 32.0], Y(-1.02, -0.4), 0.5, GR(17), { rot: ['z', 1.43, [32.0, y(-1.02), 8]], nograime: true });   // bottom -1.42 at the rear, -1.02 at the front
+  g.dx('handguard_rear', 'wood', [16.1, 19.2], Y(-0.1, 0.53), 0.42, GR(19));
+  g.dx('handguard', 'wood', [20.1, 34.05], Y(-0.1, 0.45), 0.42, GR(21));
+  g.x('forend_screw', 'gm', [23.55, 23.85], Y(-0.6, -0.3), [0.5, 0.52]);
+  // ---- rear sight: bed on the barrel, the leaf laid forward (battle sight), the U notch on its hinge end
+  g.ro('barrel_rs', 'blued', [19.15, 20.15], B, 0.3);   // the barrel shows between the handguards under the sight bed
+  g.x('rear_sight_bed', 'blued', [19.2, 20.1], Y(0.2, 0.6), 0.3);
+  buckhornSight(g, 'rear_sight', 'blued', [19.5, 19.58], y(0.6), y(SL), { hz: 0.3, nz: 0.1, depth: 0.08, horn: 0, diamond: false });
+  g.x('rear_sight_leaf', 'blued', [20.1, 22.3], Y(0.46, 0.54), 0.15);
+  g.x('rear_sight_slide', 'blued', [21.75, 22.25], Y(0.46, 0.64), 0.19);
+  // ---- middle band and swivel
+  g.x('band_middle', 'blued', [26.0, 26.4], Y(-1.1, 0.5), 0.53);
+  g.x('swivel_front', 'gm', [25.98, 26.38], Y(-1.68, -1.05), 0.07);
+  // ---- nose cap: sleeve over the fore-end, the cap round the muzzle, protecting ears and front blade, bayonet bar and boss
+  g.x('nosecap_lower', 'blued', [31.9, 35.95], Y(-1.06, -0.35), 0.52);
+  g.x('nosecap', 'blued', [34.0, 35.95], Y(-0.4, 0.47), 0.45);
+  for (const [s, z] of [['l', [-0.36, -0.25]], ['r', [0.25, 0.36]]]) {
+    g.x('sight_ear_' + s, 'blued', [34.75, 35.6], Y(0.45, 0.82), z);
+    g.x('sight_ear_top_' + s, 'blued', [34.9, 35.45], Y(0.8, 0.9), z);
+  }
+  g.x('front_sight_base', 'blued', [34.95, 35.4], Y(0.45, 0.52), 0.14);
+  g.x('front_sight', 'black', [35.1, 35.22], Y(0.5, SL), 0.055);   // the blade: its top is the sight line
+  g.x('bayonet_bar', 'blued', [32.5, 33.6], Y(-1.25, -1.0), 0.13);
+  g.ro('bayonet_boss', 'blued', [35.9, 36.22], y(-0.72), 0.2);
+  g.ro('muzzle', 'blued', [35.9, 36.05], B, 0.27);
+  // ---- trigger guard, magazine
+  g.x('guard_bottom', 'blued', [10.3, 12.2], Y(-2.88, -2.7), 0.15);
+  g.x('guard_rear', 'blued', [10.3, 10.5], Y(-2.88, -1.4), 0.15);
+  g.x('guard_front', 'blued', [12.0, 12.2], Y(-2.88, -1.4), 0.15);
+  g.x('trigger', 'gm', [10.95, 11.2], Y(-2.4, -1.4), 0.1);
+  g.x('guard_plate', 'blued', [12.2, 15.05], Y(-1.55, -1.38), 0.42);
+  g.dx('mag', 'blued', [12.3, 14.9], Y(-2.55, -1.45), 0.36, [['r', 'sn', [13.95, 14.02], Y(-2.5, -1.5), C.seam]], { nograime: true });
+  g.x('mag_base', 'blued', [12.3, 14.9], Y(-2.55, -2.0), 0.36, ['z', 8.75, [14.9, y(-2.55), 8]]);   // the bottom slants up to the front
+  // ---- the loading charger and its five rounds: at rest in the magazine and the wood (never seen); the charger clip lifts them into the
+  // guide of the bridge (+0.3, +2.29) and the thumb strips the rounds down into the magazine
+  const CL = 2.222 * IN, TL = (3.075 - 2.222) * IN;
+  g.part('charger', [12.34, y(-1.16), 0], 'hidden at rest; the insert clip lifts it into the bridge guide (+0.3, +2.29) and hides it after the rounds are stripped');
+  g.x('charger_clip', 'brass', [12.3, 12.38], Y(-2.05, -0.3), 0.2);
+  g.end();
+  g.part('round_load', [13.6, y(-1.16), 0], 'hidden at rest in the magazine; the insert clip lifts the five rounds into the guide and the thumb presses them down');
+  for (let i = 0; i < 5; i++) cart(g, 'round_load' + (i ? '_' + i : ''), 12.38, CL, TL, y(-0.48 - 0.34 * i), 0, 0.165);
+  g.end();
+  g.save({ muzzle: [36.05, B, 8], eject: [13.8, y(0.3), 8.6], optic: [13.0, y(0.7), 8], muzzleAttach: [36.05, B, 8], underbarrel: [24, y(-1.3), 8], magazine: [13.6, y(-2.0), 8] },
+    { sight: [19.54, y(SL), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'charger-loaded bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); no attachments' });
+})();
+// SMLE-BLOCK-END
 
 // parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
 const MF = path.join(__dirname, 'v06g-parts.json');

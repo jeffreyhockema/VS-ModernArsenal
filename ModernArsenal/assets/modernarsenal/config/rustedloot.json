@@ -120,6 +120,12 @@
 						"max": 1
 					},
 					{
+						"code": "modernarsenal:rustedgun-smle",
+						"weight": 3,
+						"min": 1,
+						"max": 1
+					},
+					{
 						"code": "modernarsenal:rustedgun-spas12",
 						"weight": 4,
 						"min": 1,
@@ -1091,6 +1097,34 @@
 						"code": "modernarsenal:casing-762x51",
 						"weight": 1,
 						"min": 3,
+						"max": 4
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-smle": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammocorroded-303",
+						"weight": 1,
+						"min": 5,
+						"max": 6
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-303",
+						"weight": 1,
+						"min": 2,
 						"max": 4
 					}
 				]

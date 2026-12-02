@@ -89,6 +89,7 @@ const CLASSES = [
   ['^weapon/(bar|lewis)-fire', 'automatic rifle', -17.3, undefined, { pre: -21.5, bake: 'x3' }],           // was -24
   ['^weapon/garand-fire', 'battle rifle .30-06', -19.1, undefined, { pre: -21.5, bake: 'x3' }],    // was -23.5
   ['^weapon/model70-fire', 'hunting rifle .30-06', -19.0, undefined, { pre: -21.5, bake: 'x3' }],  // was -23
+  ['^weapon/smle-fire', 'service rifle .303', -19.7, undefined, { pre: -21.5, bake: 'x3' }],      // v052-303: the full-power bolt rifle class (Garand, Model 70)
   ['^weapon/win21-fire', 'double shotgun', -18.1, undefined, { pre: -21, bake: 'x3' }],            // was -22.5
   // v051 sound (audit rows #16/#26): gore, bayonet, grenade handling and the tinnitus never went through the ladder; the effective level at the
   // call site is file LUFS + 20*log10(volume): impacts and gore sit clearly UNDER the gunshot that caused them (pistol -28, rifle -25),
@@ -109,7 +110,7 @@ const CLASSES = [
   ['^explosive/flashbang', 'flashbang', -20],       // the limiter ceiling also fixes the -0.7 dBTP of the master (v051-loud: was -20.5; flashbang1 tops out at -19.1)
   ['^explosive/tinnitus', 'tinnitus', -22],         // was -12.9: louder than the explosion; the volume is already scaled by intensity
   ['^weapon/enbloc-ping', 'enbloc ping', -27],      // the Garand's signature cue sits ~3 LU above the handling class
-  ['^weapon/(lever|round-insert|break|revolver-(open|close|cock|eject)|enbloc|thompson-mag|lewis-pan)', 'handling', -30],
+  ['^weapon/(lever|round-insert|break|revolver-(open|close|cock|eject)|enbloc|thompson-mag|lewis-pan|smle-charger)', 'handling', -30],
   ['^weapon/hull-eject', 'casing', -34],
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],

@@ -73,12 +73,12 @@
 			"sprintAnimation": "ma-sprint-m70",
 			"reloadAnimation": "ma-reload-m70",
 			"viewModel": {
-				"adsX": -1.368,
-				"adsY": -0.585,
-				"adsZ": 0.903,
-				"adsRotX": 2.33,
-				"adsRotY": -3.18,
-				"adsRotZ": -2.2
+				"adsX": -1.395,
+				"adsY": -0.594,
+				"adsZ": 0.855,
+				"adsRotX": 2.22,
+				"adsRotY": -3.27,
+				"adsRotZ": -2.24
 			}
 		},
 		"rackable": true,
@@ -152,9 +152,9 @@
 			"z": -0.833
 		},
 		"rotation": {
-			"x": -136.88,
-			"y": -172.22,
-			"z": 38.39
+			"x": -137.09,
+			"y": -171.09,
+			"z": 36.34
 		},
 		"origin": {
 			"x": 0.542,

@@ -59,7 +59,7 @@ const GUNREC = {
   // 0.520 Lewis: two heavy barrels (the barrel and its radiator casing), two large receivers like the M249
   lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
-  //SMLE smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
+  smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
@@ -72,7 +72,7 @@ const SOUNDS = {
   thompson: { reload: 'thompson-magin' },
   garand: { reload: 'enbloc-insert' },
   lewis: { reload: 'reload-lewis' },                      // 0.520: pan off, pan on, cocking handle
-  //SMLE smle: { reload: 'smle-charger', cycle: 'smle-bolt' },   // 0.520: a 5-round charger stripped into the magazine; the short cock-on-closing bolt
+  smle: { reload: 'smle-charger' },                       // 0.520: a 5-round charger stripped into the magazine (cycle = bolt-cycle, gen.js: action bolt)
   bar: { reload: 'reload-bar' },                          // v051 sound: a magazine rifle, not the LMG belt chain (was reload-lmg, the category default)
 };
 
