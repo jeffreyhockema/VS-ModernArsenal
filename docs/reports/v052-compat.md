@@ -31,7 +31,7 @@ Research date 2026-12-01 (mods.vintagestory.at pages and API, mod zips downloade
 ## Decisions for the lead / user
 
 1. Stand-in models: guns show as the fork's musket / carbine / arquebus / repeating / steel pistol shapes in slings and sheaths. Real models would mean shipping our own shapes into the `quiversandsheaths` asset domain (per gun, per side).
-2. The fork's sling pouch is the sling-bullet pouch (no MA ammo); only the firearms pouch and the bandolier take rounds. Rocket and 40 mm rounds are accepted by the wildcard (as in our own sling); narrow it if undesired.
+2. The fork's sling pouch is the sling-bullet pouch (no MA ammo); only the firearms pouch and the bandolier take rounds. Rockets and 40 mm grenades are kept out (user decision 2026-12-01): one wildcard per caliber of ammo.json (`modernarsenal:ammo-<caliber>*`) plus `modernarsenal:ammocorroded-*`, so a new caliber needs the generator re-run (release.ps1 does).
 3. The fork binds R for its swap hotkeys, the same key as our reload; players rebind in Controls. Not changed.
 4. Letting rounds into the vanilla / hunter's quiver (storageFlags 513 on every round) was not done: it is not soft (changes the game without any other mod).
 5. ArdynLeveling needs the author; send the comment above.

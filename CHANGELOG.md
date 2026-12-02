@@ -5,7 +5,7 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 ## [0.520.0-pre.3] - in progress
 
 ### Added
-- **Quivers and Sheaths Fork compatibility** (soft, only active when that mod is installed): every Modern Arsenal round (and 40 mm / rocket round) fits the firearms pouch and the bandolier, pistols fit the pistol sheaths and holsters, and all other guns fit the shoulder firearms sling, drawn with stand-in models. Nothing changes without that mod. ArdynLeveling: see docs/reports/v052-compat.md (needs a change on its side).
+- **Quivers and Sheaths Fork compatibility** (soft, only active when that mod is installed): every Modern Arsenal cartridge and shotgun shell (not the 40 mm grenades or the rocket) fits the firearms pouch and the bandolier, pistols fit the pistol sheaths and holsters, and all other guns fit the shoulder firearms sling, drawn with stand-in models. Nothing changes without that mod. ArdynLeveling: see docs/reports/v052-compat.md (needs a change on its side).
 
 ## [0.520.0-pre.2] - 2026-11-30
 

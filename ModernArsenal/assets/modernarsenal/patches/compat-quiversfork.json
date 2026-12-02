@@ -3,7 +3,19 @@
 		"op": "addmerge",
 		"path": "/behaviors/0/properties/canHoldWildcards",
 		"value": [
-			"modernarsenal:ammo-*"
+			"modernarsenal:ammo-357*",
+			"modernarsenal:ammo-556*",
+			"modernarsenal:ammo-3006*",
+			"modernarsenal:ammo-3030*",
+			"modernarsenal:ammo-9mm*",
+			"modernarsenal:ammo-45acp*",
+			"modernarsenal:ammo-50ae*",
+			"modernarsenal:ammo-762x39*",
+			"modernarsenal:ammo-762x51*",
+			"modernarsenal:ammo-12ga*",
+			"modernarsenal:ammo-50bmg*",
+			"modernarsenal:ammo-22lr*",
+			"modernarsenal:ammocorroded-*"
 		],
 		"file": "quiversandsheaths:itemtypes/beltbags/pouch-firearms.json",
 		"dependsOn": [
@@ -16,7 +28,19 @@
 		"op": "addmerge",
 		"path": "/behaviors/0/properties/slots/0/canHoldWildcards",
 		"value": [
-			"modernarsenal:ammo-*"
+			"modernarsenal:ammo-357*",
+			"modernarsenal:ammo-556*",
+			"modernarsenal:ammo-3006*",
+			"modernarsenal:ammo-3030*",
+			"modernarsenal:ammo-9mm*",
+			"modernarsenal:ammo-45acp*",
+			"modernarsenal:ammo-50ae*",
+			"modernarsenal:ammo-762x39*",
+			"modernarsenal:ammo-762x51*",
+			"modernarsenal:ammo-12ga*",
+			"modernarsenal:ammo-50bmg*",
+			"modernarsenal:ammo-22lr*",
+			"modernarsenal:ammocorroded-*"
 		],
 		"file": "quiversandsheaths:itemtypes/front/bandolier.json",
 		"dependsOn": [

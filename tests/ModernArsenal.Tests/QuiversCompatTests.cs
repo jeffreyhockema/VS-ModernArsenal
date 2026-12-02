@@ -42,15 +42,23 @@ namespace ModernArsenal.Tests
         }
 
         [Fact]
-        public void AmmoWildcardCoversEveryRoundAndTheTargetsExist()
+        public void AmmoWildcardsCoverEveryCartridgeButNoRocketOr40mm()
         {
             JArray patch = Patch();
-            foreach (string target in new[] { "pouch-firearms", "bandolier" })
-                Assert.Contains(patch, o => ((string)o["file"]).Contains(target) && ((string)o["path"]).EndsWith("canHoldWildcards") && o["value"].Any(v => (string)v == "modernarsenal:ammo-*"));
-            // every item code of the ammo item types starts with ammo- (the wildcard's assumption)
             string dir = Path.Combine(ModAssets(), "itemtypes");
-            foreach (string f in new[] { Path.Combine(dir, "ammo.json"), Path.Combine(dir, "launcher", "ammo-40mm.json") })
-                Assert.StartsWith("ammo", (string)JObject.Parse(File.ReadAllText(f))["code"]);
+            JObject ammo = JObject.Parse(File.ReadAllText(Path.Combine(dir, "ammo.json")));
+            var states = ammo["variantgroups"].First(g => (string)g["code"] == "caliber")["states"].Select(v => (string)v).ToList();
+            foreach (string target in new[] { "pouch-firearms", "bandolier" })
+            {
+                JObject op = patch.Cast<JObject>().Single(o => ((string)o["file"]).Contains(target) && ((string)o["path"]).EndsWith("canHoldWildcards"));
+                string[] wild = op["value"].Select(v => (string)v).ToArray();
+                bool Fits(string code) => wild.Any(w => Vintagestory.API.Util.WildcardUtil.Match(w, code));
+                foreach (string s in states)
+                    Assert.Equal(s != "rocket", Fits("modernarsenal:ammo-" + s));
+                Assert.False(Fits("modernarsenal:ammo-40mm"));
+                Assert.False(Fits("modernarsenal:ammo-40mm-buck4"));
+                Assert.True(Fits("modernarsenal:ammocorroded-9mm"));
+            }
         }
     }
 }

@@ -10,8 +10,8 @@
 //   pistol sheaths use item tags ("firearm" / "pistol"). The stored item is drawn from item attribute InSheathVariantCodeByType (shape name under
 //   quiversandsheaths:shapes/slings/weapons/<side>/ or sheaths/empty/); the default "default" has no shape for guns, so we name one.
 // What this adds:
-//   - ammo: "modernarsenal:ammo-*" (every round incl. 40 mm and rocket, like our own sling pouch) into the firearms pouch and the bandolier. A wildcard on the
-//     code pattern, so new calibers need no regeneration.
+//   - ammo: cartridges and shells only, one "modernarsenal:ammo-<caliber>*" wildcard per caliber of ammo.json plus "modernarsenal:ammocorroded-*",
+//     into the firearms pouch and the bandolier. Rockets and 40 mm grenades stay out (user decision 2026-12-01). A new caliber needs this script re-run.
 //   - guns: tag "pistol" (category pistol) or "firearm" (everything else) plus InSheathVariantCodeByType/MetalVariantCodeByType, one op pair per
 //     gun item file in itemtypes/gun. A new gun (e.g. the SMLE) needs this script re-run (it runs in tools/release.ps1 after gen.js; the unit test
 //     QuiversCompatTests fails when a gun is missing).
@@ -30,8 +30,15 @@ const SHAPE_OVERRIDE = { marlin336: 'repeating', marlin39a: 'repeating' };   // 
 const ops = [];
 const add = (file, p, value, op = 'addmerge') => ops.push({ op, path: p, value, file, dependsOn: DEP });
 
-add('quiversandsheaths:itemtypes/beltbags/pouch-firearms.json', '/behaviors/0/properties/canHoldWildcards', ['modernarsenal:ammo-*']);
-add('quiversandsheaths:itemtypes/front/bandolier.json', '/behaviors/0/properties/slots/0/canHoldWildcards', ['modernarsenal:ammo-*']);
+// Cartridges and shotgun shells only (user decision 2026-12-01): no RPG-7 rocket (ammo-rocket) and no 40 mm grenades (ammo-40mm*). One wildcard per
+// caliber of itemtypes/ammo.json (plus the corroded rounds), so a new caliber is picked up when this script runs (release.ps1 runs it after gen.js).
+const ammoJson = JSON.parse(fs.readFileSync(path.join(MOD, 'itemtypes', 'ammo.json'), 'utf8'));
+const calStates = (ammoJson.variantgroups || ammoJson.variantGroups).find((g) => g.code === 'caliber').states;
+const AMMO_EXCLUDE = new Set(['rocket']);
+const calibers = [...new Set(calStates.map((st) => st.split('-')[0]))].filter((c) => !AMMO_EXCLUDE.has(c));
+const AMMO_WILDCARDS = [...calibers.map((c) => `modernarsenal:ammo-${c}*`), 'modernarsenal:ammocorroded-*'];
+add('quiversandsheaths:itemtypes/beltbags/pouch-firearms.json', '/behaviors/0/properties/canHoldWildcards', AMMO_WILDCARDS);
+add('quiversandsheaths:itemtypes/front/bandolier.json', '/behaviors/0/properties/slots/0/canHoldWildcards', AMMO_WILDCARDS);
 
 const gunDir = path.join(MOD, 'itemtypes', 'gun');
 const summary = [];
