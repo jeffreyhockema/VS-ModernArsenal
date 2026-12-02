@@ -20,11 +20,11 @@ const TD = {
   shellcrimp: { p: 'modernarsenal:item/ammo/shellcrimp', m: 's' }, flashhole: { p: 'modernarsenal:item/grenade/hole', m: 's' },
   leathermat: { p: 'modernarsenal:item/misc/leathermat', m: 's' }, traylabel: { p: 'modernarsenal:item/ammo/traylabel', m: 's' }
 };
-const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357'];
+const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303'];   // 0.520: + .303 British (the name stays)
 TD.anodblue = { p: 'modernarsenal:item/attachment/anodblue', m: 't', k: 5 }; TD.iron = { p: 'modernarsenal:item/gunpart/iron', m: 't', k: 6 };
 for (const f of CALS12) { TD['traylabel-' + f] = { p: 'modernarsenal:item/ammo/traylabel-' + f, m: 's' }; TD['dieband-' + f] = { p: 'modernarsenal:item/handloading/dieband-' + f, m: 's' }; }
 for (const k of ['small', 'largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) { TD['plabel-' + k] = { p: 'modernarsenal:item/handloading/primerlabel-' + k, m: 's' }; TD['pcup-' + k] = { p: 'modernarsenal:item/handloading/primercup-' + k, m: 's' }; }
-for (const f of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357']) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
+for (const f of CALS12) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
 // every optic's glass: only the face pointing out of the optic carries the lens texture, the other 5 faces take the housing material
 const LENS_TEX = new Set(['lens', 'lensclear', 'reddotlens', 'glass-lens', 'glass-red']);
 const LENS_OUT = [[/^lens_(front|red)(_[bc])?$|^emitter/, 'east'], [/^lens_rear(_[bc])?$/, 'west']];   // the stepped-octagon cylinder adds _b/_c slices that must follow the same rule
@@ -313,6 +313,8 @@ cluster('22lr', 5, 3, { len: 15.6, dia: 5.7, bl: 13.8, bd: 5.6, seat: 4, rim: 7.
 cluster('3030', 3, 3, { len: 51, dia: 11.9, bl: 22, bd: 7.8, neckLen: 9.5, seat: 8, rim: 12.7, btex: 'copper', ntex: 'lead' });   // flat-nose soft point: the lead nose is the tip key
 cluster('3006', 3, 3, rifle(63.3, 11.9, 27.5, 7.8, 10, 'copper', 'copper'));
 cluster('357', 4, 3, { len: 32.8, dia: 9.6, bl: 14.2, bd: 9.1, seat: 7, rim: 9.8, btex: 'copper', ntex: 'copper' });
+// 0.520 .303 British (C.I.P.): case 56.4 mm, base 11.7 mm (0.460 in), RIM 13.7 mm (0.540 in), neck 8.4 mm long, bullet 7.92 mm, cartridge 78.1 mm (21.7 mm of the Mk VII spitzer shows)
+cluster('303', 3, 3, { len: 56.4, dia: 11.7, bl: 27.7, bd: 7.9, neckLen: 8.4, seat: 6, rim: 13.7, btex: 'copper', ntex: 'copper' });
 { // 12ga shells
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
   const cols = 3, rows = 2, pitch = 0.95, W = cols * pitch, Dp = rows * pitch;
@@ -371,6 +373,7 @@ const CASEP = {
   '22lr': { len: 15.6, dia: 5.7, bd: 5.6, rim: 7.0 },
   '3030': { len: 51, dia: 11.9, bd: 7.8, neckLen: 9.5, rim: 12.7 }, '3006': { len: 63.3, dia: 11.9, bd: 7.8, neckLen: 10, rim: 12 },
   '357': { len: 32.8, dia: 9.6, bd: 9.1, rim: 9.8 }, '38spl': { len: 29.3, dia: 9.6, bd: 9.1, rim: 9.8 },
+  '303': { len: 56.4, dia: 11.7, bd: 7.9, neckLen: 8.4, rim: 13.7 },   // 0.520: rimmed
 };
 for (const [cal, p] of Object.entries(CASEP)) {
   const d = mm(p.rim), L = mm(p.len);
@@ -472,7 +475,7 @@ for (const [code, [k, R, cr, th]] of Object.entries(PRIMERS)) {
 // beside it. 0.510 art: one shape per caliber; the body is wider for a fatter case and taller for a longer one, so the .22 die is a small stub and the
 // .50 BMG die a big barrel (the band colour matches the ammo tray of that caliber).
 const DIEP = { '22lr': [15.6, 5.7], '9mm': [19, 9.9], '45acp': [23, 12], '50ae': [32.6, 14], '556': [45, 9.5], '762x39': [38.7, 11.3], '762x51': [51, 11.9], '50bmg': [99, 20.4],
-  '12ga': [70, 20], '3030': [51, 11.9], '3006': [63.3, 11.9], '357': [32.8, 9.6] };
+  '12ga': [70, 20], '3030': [51, 11.9], '3006': [63.3, 11.9], '357': [32.8, 9.6], '303': [56.4, 11.7] };
 for (const [cal, [len, dia]] of Object.entries(DIEP)) {
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6; const h = 1.2 + len * 0.012, r = 0.42 + dia * 0.022, B = 'dieband-' + cal;
   s.cyl('y', 'die_body', [0, 0, 0], h, r, 'steel-worn');

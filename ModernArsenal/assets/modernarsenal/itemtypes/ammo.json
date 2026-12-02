@@ -5,6 +5,10 @@
 		{
 			"code": "caliber",
 			"states": [
+				"303",
+				"303-ap",
+				"303-hp",
+				"303-bp",
 				"357",
 				"357-hp",
 				"357-38spl",
@@ -83,6 +87,10 @@
 		}
 	],
 	"maxstacksizeByType": {
+		"ammo-303": 64,
+		"ammo-303-ap": 64,
+		"ammo-303-hp": 64,
+		"ammo-303-bp": 64,
 		"ammo-357": 64,
 		"ammo-357-hp": 64,
 		"ammo-357-38spl": 64,
@@ -143,6 +151,18 @@
 		"ammo-22lr-bp": 100
 	},
 	"shapeByType": {
+		"ammo-303": {
+			"base": "modernarsenal:item/ammo/303"
+		},
+		"ammo-303-ap": {
+			"base": "modernarsenal:item/ammo/303"
+		},
+		"ammo-303-hp": {
+			"base": "modernarsenal:item/ammo/303"
+		},
+		"ammo-303-bp": {
+			"base": "modernarsenal:item/ammo/303"
+		},
 		"ammo-357": {
 			"base": "modernarsenal:item/ammo/357"
 		},
@@ -319,6 +339,214 @@
 		}
 	},
 	"attributesByType": {
+		"ammo-303": {
+			"ammo": {
+				"caliber": "303",
+				"type": "fmj",
+				"tag": "FMJ",
+				"tier": 4,
+				"casing": "modernarsenal:casing-303",
+				"reloads": 4,
+				"load": "174 gr Mk VII ball",
+				"v0": 744,
+				"energyJ": 3118
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.191,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.966
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-303-ap": {
+			"ammo": {
+				"caliber": "303",
+				"type": "ap",
+				"tag": "AP",
+				"tier": 5,
+				"casing": "modernarsenal:casing-303",
+				"reloads": 4,
+				"load": "174 gr W Mk I armour-piercing",
+				"v0": 762,
+				"energyJ": 3273,
+				"damageMult": 0.85,
+				"armouredMult": 1.15
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.191,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.966
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-303-hp": {
+			"ammo": {
+				"caliber": "303",
+				"type": "hp",
+				"tag": "HP",
+				"tier": 3,
+				"casing": "modernarsenal:casing-303",
+				"reloads": 4,
+				"load": "180 gr Power-Shok soft point",
+				"v0": 750,
+				"energyJ": 3279,
+				"damageMult": 1.25,
+				"armouredMult": 0.75,
+				"penetrates": false
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.191,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.966
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-303-bp": {
+			"ammo": {
+				"caliber": "303",
+				"type": "bp",
+				"tag": "BP",
+				"tier": 4,
+				"casing": "modernarsenal:casing-303",
+				"reloads": 4,
+				"load": "174 gr Mk VII ball, black powder",
+				"v0": 521,
+				"energyJ": 1528,
+				"damageMult": 0.65,
+				"rangeMult": 0.7,
+				"blackPowder": true
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.191,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.966
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
 		"ammo-357": {
 			"ammo": {
 				"caliber": "357",
@@ -3343,6 +3571,24 @@
 		]
 	},
 	"guiTransformByType": {
+		"ammo-303": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 6.664
+		},
 		"ammo-357": {
 			"translation": {
 				"x": 0,
@@ -3414,6 +3660,60 @@
 				"z": 0.498
 			},
 			"scale": 7.636
+		},
+		"ammo-303-ap": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 6.664
+		},
+		"ammo-303-hp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 6.664
+		},
+		"ammo-303-bp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 6.664
 		},
 		"ammo-357-hp": {
 			"translation": {
@@ -4389,6 +4689,24 @@
 		}
 	},
 	"tpHandTransformByType": {
+		"ammo-303": {
+			"translation": {
+				"x": -0.416,
+				"y": -0.317,
+				"z": -0.278
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 1.516
+		},
 		"ammo-357": {
 			"translation": {
 				"x": -0.297,
@@ -4460,6 +4778,60 @@
 				"z": 0.498
 			},
 			"scale": 1.659
+		},
+		"ammo-303-ap": {
+			"translation": {
+				"x": -0.416,
+				"y": -0.317,
+				"z": -0.278
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 1.516
+		},
+		"ammo-303-hp": {
+			"translation": {
+				"x": -0.416,
+				"y": -0.317,
+				"z": -0.278
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 1.516
+		},
+		"ammo-303-bp": {
+			"translation": {
+				"x": -0.416,
+				"y": -0.317,
+				"z": -0.278
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.442,
+				"z": 0.498
+			},
+			"scale": 1.516
 		},
 		"ammo-357-hp": {
 			"translation": {
@@ -5435,6 +5807,24 @@
 		}
 	},
 	"groundTransformByType": {
+		"ammo-303": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 8.424
+		},
 		"ammo-357": {
 			"translation": {
 				"x": 0,
@@ -5506,6 +5896,60 @@
 				"z": 0.498
 			},
 			"scale": 9.877
+		},
+		"ammo-303-ap": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 8.424
+		},
+		"ammo-303-hp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 8.424
+		},
+		"ammo-303-bp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 8.424
 		},
 		"ammo-357-hp": {
 			"translation": {
@@ -6481,6 +6925,74 @@
 		}
 	},
 	"texturesByType": {
+		"ammo-303": {
+			"tray-303": {
+				"base": "modernarsenal:item/ammo/tray-303"
+			},
+			"traylabel-303": {
+				"base": "modernarsenal:item/ammo/traylabel-303"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			}
+		},
+		"ammo-303-ap": {
+			"tray-303": {
+				"base": "modernarsenal:item/ammo/tray-303"
+			},
+			"traylabel-303": {
+				"base": "modernarsenal:item/ammo/traylabel-303"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/tip-ap"
+			}
+		},
+		"ammo-303-hp": {
+			"tray-303": {
+				"base": "modernarsenal:item/ammo/tray-303"
+			},
+			"traylabel-303": {
+				"base": "modernarsenal:item/ammo/traylabel-303"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/tip-hp"
+			}
+		},
+		"ammo-303-bp": {
+			"tray-303": {
+				"base": "modernarsenal:item/ammo/tray-303"
+			},
+			"traylabel-303": {
+				"base": "modernarsenal:item/ammo/traylabel-303"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/tip-bp"
+			}
+		},
 		"ammo-357": {
 			"tray-357": {
 				"base": "modernarsenal:item/ammo/tray-357"

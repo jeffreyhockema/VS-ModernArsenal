@@ -2,6 +2,16 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.3] - in progress
+
+Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives its rounds back, see Changed). Server and clients must update together.
+
+### Added
+- **.303 British** caliber: the rimmed cartridge of the Lee-Enfield and the Lewis gun. Three sourced loads (174 gr Mk VII ball, 174 gr W Mk I armor-piercing, 180 gr soft point) and the black powder handload; once-fired, worn and tired cases (about 4 reloads: Lee-Enfield brass stretches), a .303 British case die, reload recipes for the iron and the crude press, corroded rounds and an ammo tray, ruin loot, the commodities trader buys the cases, handbook and guide pages.
+
+### Changed
+- **Lewis gun** is now the British **Lewis Mk I in .303 British** (it was the U.S. Model 1917 in .30-06; same item code, same model, which was already traced from a Mk I). 9.5 damage per shot (was 10). A Lewis gun that still holds .30-06 rounds from an older save unloads them the moment you hold it: the rounds come back to your inventory with their type and case wear (what does not fit drops at your feet) and a chat line says so.
+
 ## [0.520.0-pre.2] - 2026-11-30
 
 Game version 1.22.7. Saves stay compatible. Server and clients must update together.

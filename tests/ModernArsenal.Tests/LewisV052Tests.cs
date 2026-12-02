@@ -15,7 +15,7 @@ namespace ModernArsenal.Tests
             FirearmProps p = BTest.Gun("lewis");
             Assert.NotNull(p);
             Assert.Equal("lmg", p.Category);
-            Assert.Equal("3006", p.Caliber);
+            Assert.Equal("303", p.Caliber);   // v052-303: the British Mk I in .303 British (was the U.S. M1917 in .30-06)
             Assert.NotNull(BTest.Table.Get("ammo-" + p.Caliber));
             Assert.Equal(47, p.MagSize);
             Assert.Equal(667f, p.BarrelMm);

@@ -19,6 +19,7 @@ namespace ModernArsenal.Shared
         public static void SetAmmo(ItemStack stack, int value)
         {
             stack?.Attributes?.SetInt(ArsenalAttr.Ammo, Math.Max(0, value));
+            CaliberMigration.NoteAmmo(stack, Math.Max(0, value));   // 0.520: a gun whose caliber changed records the caliber of its rounds
         }
 
         /// <summary>Ammo type of the rounds in the gun ("fmj" when never set). Server-written.</summary>

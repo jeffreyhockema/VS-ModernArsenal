@@ -1,4 +1,10 @@
 {
+	"item-casing-303": "Once-fired .303 British Cases",
+	"itemdesc-casing-303": "Brass from a fired round, or new from the .303 British case die (a brass ingot for 12). A .303 British case lasts about 4 reloads. Reload 20 of them with primers, powder, lead and jacket metal in a reloading press, or 6 in a crude press.",
+	"item-casing-303-worn": "Worn .303 British Cases",
+	"itemdesc-casing-303-worn": "Reloaded a few times: some of these split at the press. A .303 British case lasts about 4 reloads. Reload 20 of them with primers, powder, lead and jacket metal in a reloading press, or 6 in a crude press.",
+	"item-casing-303-tired": "Tired .303 British Cases",
+	"itemdesc-casing-303-tired": "Nearly worn out: many split at the press and they will soon be scrap. Melts down to brass in a crucible (19 cases make an ingot). A .303 British case lasts about 4 reloads. Reload 20 of them with primers, powder, lead and jacket metal in a reloading press, or 8 in a crude press.",
 	"item-casing-357": "Once-fired .357 Magnum Cases",
 	"itemdesc-casing-357": "Brass from a fired round, or new from the .357 Magnum case die (a brass ingot for 30). A .357 Magnum case lasts about 10 reloads. Reload 30 of them with primers, powder, lead and jacket metal in a reloading press, or 11 in a crude press.",
 	"item-casing-357-worn": "Worn .357 Magnum Cases",

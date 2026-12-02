@@ -551,6 +551,7 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>Loaded rounds as the server will see them: server value minus our unacknowledged shots.</summary>
         public int PredictedAmmo(long now)
         {
+            if (CaliberMigration.HasStaleRounds(stack)) return 0;   // 0.520: rounds of the gun's old caliber never fire (the server gives them back)
             int serverSeq = ShotSeq.Normalize(GunStackUtil.GetSeq(stack));   // v06r-security: a poisoned ma:seq reads as 0, like on the server
             for (int i = pending.Count - 1; i >= 0; i--)
                 if (pending[i].seq <= serverSeq || now - pending[i].ms > 2000) pending.RemoveAt(i);

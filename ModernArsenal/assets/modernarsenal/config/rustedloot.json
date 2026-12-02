@@ -157,6 +157,12 @@
 				"kind": "ammo",
 				"entries": [
 					{
+						"code": "modernarsenal:ammocorroded-303",
+						"weight": 5,
+						"min": 2,
+						"max": 5
+					},
+					{
 						"code": "modernarsenal:ammocorroded-357",
 						"weight": 8,
 						"min": 3,
@@ -235,6 +241,12 @@
 				"chance": 0.06,
 				"kind": "ammo",
 				"entries": [
+					{
+						"code": "modernarsenal:casing-303",
+						"weight": 5,
+						"min": 4,
+						"max": 12
+					},
 					{
 						"code": "modernarsenal:casing-357",
 						"weight": 8,
@@ -379,6 +391,12 @@
 				"kind": "ammo",
 				"entries": [
 					{
+						"code": "modernarsenal:ammocorroded-303",
+						"weight": 5,
+						"min": 2,
+						"max": 5
+					},
+					{
 						"code": "modernarsenal:ammocorroded-357",
 						"weight": 8,
 						"min": 3,
@@ -457,6 +475,12 @@
 				"chance": 0.03,
 				"kind": "ammo",
 				"entries": [
+					{
+						"code": "modernarsenal:casing-303",
+						"weight": 5,
+						"min": 4,
+						"max": 12
+					},
 					{
 						"code": "modernarsenal:casing-357",
 						"weight": 8,
@@ -743,7 +767,7 @@
 				"kind": "ammo",
 				"entries": [
 					{
-						"code": "modernarsenal:ammocorroded-3006",
+						"code": "modernarsenal:ammocorroded-303",
 						"weight": 1,
 						"min": 6,
 						"max": 6
@@ -756,7 +780,7 @@
 				"kind": "ammo",
 				"entries": [
 					{
-						"code": "modernarsenal:casing-3006",
+						"code": "modernarsenal:casing-303",
 						"weight": 1,
 						"min": 3,
 						"max": 4

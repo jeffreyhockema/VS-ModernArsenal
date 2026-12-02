@@ -847,7 +847,9 @@ if (want('bar')) (() => {
 
 // LEWIS-BLOCK-START
 // =====================================================================================================================================
-// Lewis gun (v0.52). Lewis automatic machine gun, U.S. Model 1917 (Savage Arms, .30-06; the British Mk I of 1915 is the .303 original):
+// Lewis gun (v0.52). Lewis automatic machine gun Mk I (British, 1915, .303 British; 0.520.0-pre.1 / pre.2 called it the U.S. Model 1917 in
+// .30-06, which differs only in its markings, sight graduation and bolt / feed details, none of them visible at 1 u = 31 mm: the shape was
+// traced from a Mk I photo from the start, so v052-303 changed no geometry):
 // OAL 50.5 in = 1283 mm = 41.06 u, barrel 26.25 in = 667 mm (inside the radiator casing), 47-round pan magazine on TOP (8.3 in = 212 mm
 // across, 1.4 in deep; it turns one round per shot), aluminium radiator in a steel casing 3.2 in across that necks down to a 2.7 in
 // front casing (the mouth draws cooling air over the fins), clock-type return spring in the round casing under the receiver, cocking

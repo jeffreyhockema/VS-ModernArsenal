@@ -168,7 +168,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 | Barrett M82 | Sniper | .50 BMG | steel | 45 | 60 | 5 | 200 / 280 | x2 | 90 |
 | M249 SAW | LMG | 5.56x45 | steel | 6 | 700 | 100 | 55 / 120 | x1.4 | 64 |
 | Browning Automatic Rifle | LMG | .30-06 | steel | 10 | 550 | 20 | 55 / 125 | x1.4 | 64 |
-| Lewis Gun | LMG (pan magazine) | .30-06 | steel | 10 | 550 | 47 | 55 / 130 | x1.4 | 64 |
+| Lewis Gun | LMG (pan magazine) | .303 British | steel | 9.5 | 550 | 47 | 55 / 130 | x1.4 | 64 |
 | RPG-7 | Launcher | PG-7V rocket | steel | 40 + 30 blast | 30 | 1 | - | - | 64 |
 | M79 | Grenade launcher | 40x46mm | steel | 6 + 26 blast (M406 HE) | 60 | 1 | - | - | 36 |
 
@@ -240,7 +240,8 @@ Vanilla armor reduces a hit by comparing the **tier of the round** with the armo
 | 7.62x51 (SCAR-H, M40A3) | 4 | 6 | 3 | 4 | |
 | .22 LR (Marlin 39A) | 1 | - | 0 | - | Subsonic: tier 1 |
 | .30-30 (Marlin 336) | 3 (soft point) | - | - | - | Polymer tip: tier 3 |
-| .30-06 (Model 70, M1 Garand, BAR, Lewis gun) | 4 | 5 | 3 (180 gr soft point) | - | |
+| .30-06 (Model 70, M1 Garand, BAR) | 4 | 5 | 3 (180 gr soft point) | - | |
+| .303 British (Lewis gun) | 4 | 5 | 3 (180 gr soft point) | - | |
 | .357 Magnum (S&W) | 3 (JSP) | - | 2 | - | .38 Special: tier 2 |
 | .50 BMG (Barrett) | 5 | 6 | - | 5 | |
 | 12 gauge (R870, SPAS-12, Winchester 21) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3; birdshot: tier 0 |
@@ -270,7 +271,7 @@ There is no grid recipe for a finished cartridge (0.510): every round is loaded 
 | Small Pistol Primers | 9mm, .357 Magnum | 16 | 1 copper or brass |
 | Small Rifle Primers | 5.56x45mm | 16 | 2 copper or brass |
 | Large Pistol Primers | .45 ACP, .50 AE | 12 | 1 copper or brass |
-| Large Rifle Primers | 7.62x39mm, 7.62x51mm, .30-30, .30-06 | 12 | 2 copper or brass |
+| Large Rifle Primers | 7.62x39mm, 7.62x51mm, .30-30, .30-06, .303 British | 12 | 2 copper or brass |
 | Shotshell Primers | 12 gauge | 8 | 1 brass |
 | .50 BMG Primers | .50 BMG | 6 | 2 brass |
 <!-- PRIMER-TABLE-END -->
@@ -292,6 +293,7 @@ There is no grid recipe for a finished cartridge (0.510): every round is loaded 
 | .30-30 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 20 from 1 brass ingot | large rifle |
 | .30-06 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 12 from 1 brass ingot | large rifle |
 | .357 Magnum | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | 11 / 12 / 14 | 30 from 1 brass ingot | small pistol |
+| .303 British | about 4 | 1 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | 6 / 6 / 8 | 12 from 1 brass ingot | large rifle |
 <!-- WEAR-TABLE-END -->
 
 - **Steel-cased 7.62x39 cannot be reloaded**: the military round (M43), its AP (BP) and its API-T tracer are Berdan-primed in steel cases and leave scrap. New ones are drawn and loaded in one craft in the 7.62x39 die from an iron or steel ingot (21 rounds). The brass-cased 7.62x39 and its hollow point can be reloaded.
@@ -359,6 +361,10 @@ All 57 loads (45 real loads and 12 black powder handloads), with the batch that 
 | .357 Magnum | 125 gr JHP (HP) | 125 gr | 439 m/s | 780 J |  | 30 cases, 29 primers, 6 powder (20.5 gr/round), 20 lead, 5 jacket = 29 rounds |
 | .357 Magnum | 158 gr LRN .38 Special (.38) | 158 gr | 235 m/s | 282 J |  | 30 cases, 29 primers, 1 powder (3.8 gr/round), 31 lead = 29 rounds |
 | .357 Magnum | 158 gr JSP, black powder (BP) | 158 gr | 321 m/s | 528 J |  | 30 cases, 29 primers, 5 powder (15.8 gr/round), 26 lead, 6 jacket = 29 rounds (black powder) |
+| .303 British | 174 gr Mk VII ball (FMJ) | 174 gr | 744 m/s | 3118 J |  | 20 cases, 19 primers, 7 powder (38.5 gr/round), 17 lead, 6 jacket = 19 rounds |
+| .303 British | 174 gr W Mk I armour-piercing (AP) | 174 gr | 762 m/s | 3273 J |  | 20 cases, 19 primers, 7 powder (37 gr/round), 6 lead, 5 jacket, 12 core = 19 rounds |
+| .303 British | 180 gr Power-Shok soft point (HP) | 180 gr | 750 m/s | 3279 J |  | 20 cases, 19 primers, 7 powder (39 gr/round), 19 lead, 4 jacket = 19 rounds |
+| .303 British | 174 gr Mk VII ball, black powder (BP) | 174 gr | 521 m/s | 1528 J |  | 20 cases, 19 primers, 7 powder (38.5 gr/round), 17 lead, 6 jacket = 19 rounds (black powder) |
 <!-- LOADS-TABLE-END -->
 
 Velocity and energy are at the load's reference barrel (see the handbook); a shorter gun barrel is slower. The tables above are generated from `config/ballistics/loads.json` and the handloading data by `node tools/docs/gen-readme-tables.js`.

@@ -239,7 +239,7 @@ namespace ModernArsenal.Firearms
             var modes = new List<string>();
             foreach (string m in p.FireModes) modes.Add(Lang.Get("modernarsenal:firemode-" + m));
             dsc.AppendLine(L("tooltip-modes", string.Join(", ", modes)));
-            dsc.AppendLine(p.ReloadsSingly ? L(GunActions.StagesOf(p) != null || GunActions.IsLever(p) ? "tooltip-reload-round" : "tooltip-reload-shell", s.ReloadTime.ToString("0.0#", ci)) : L("tooltip-reload", s.ReloadTime.ToString("0.0#", ci)));   // v06g-mech: "per round"
+            dsc.AppendLine(p.ReloadsSingly ? L(p.ReloadType == GunActions.Charger ? "tooltip-reload-charger" : GunActions.StagesOf(p) != null || GunActions.IsLever(p) ? "tooltip-reload-round" : "tooltip-reload-shell", s.ReloadTime.ToString("0.0#", ci)) : L("tooltip-reload", s.ReloadTime.ToString("0.0#", ci)));   // 0.520: per charger   // v06g-mech: "per round"
             if (GunActions.TooltipKey(p) is string actKey) dsc.AppendLine(L(actKey));   // v06g-mech: how the action works
             dsc.AppendLine(L("tooltip-spread", s.HipSpread.ToString("0.0#", ci), s.AdsSpread.ToString("0.0#", ci)));
             dsc.AppendLine(L("tooltip-recoil", s.RecoilPitch.ToString("0.0#", ci)));
