@@ -100,6 +100,9 @@
 		},
 		"casedie-357": {
 			"base": "modernarsenal:item/handloading/casedie-357"
+		},
+		"casedie-303": {
+			"base": "modernarsenal:item/handloading/casedie-303"
 		}
 	},
 	"maxstacksize": 1,
@@ -120,7 +123,8 @@
 				"22lr",
 				"3030",
 				"3006",
-				"357"
+				"357",
+				"303"
 			]
 		}
 	],
@@ -405,6 +409,26 @@
 			},
 			"dieband-357": {
 				"base": "modernarsenal:item/handloading/dieband-357"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-303": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-303": {
+				"base": "modernarsenal:item/handloading/dieband-303"
 			},
 			"knurl": {
 				"base": "modernarsenal:item/attachment/knurl"

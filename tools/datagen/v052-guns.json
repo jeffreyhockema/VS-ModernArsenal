@@ -1,24 +1,26 @@
 {
-  "_about": "0.520: guns added after the v0.6 \"1915+\" pack, in the same row format as v06g-guns-proposal.json (the GUNS fields of tools/datagen/gen.js plus barrelMm, noiseRadius, attachmentSlots, heldMoveSpeedMult, a handbook description and the real specs with sources). tools/datagen/gen-v06g.js appends these rows to the pack rows, so every pack hook (gen.js, gen-rusted.js, the guide) sees them.",
+  "_about": "0.520: guns added after the v0.6 \"1915+\" pack, in the same row format as v06g-guns-proposal.json (the GUNS fields of tools/datagen/gen.js plus barrelMm, noiseRadius, attachmentSlots, heldMoveSpeedMult, a handbook description and the real specs with sources). tools/datagen/gen-v06g.js appends these rows to the pack rows, so every pack hook (gen.js, gen-rusted.js, the guide) sees them. \"ammo\": names and descriptions of the 0.520 .303 British loads (data: ballistics-data-v052.js; the black powder round is named by gen-handloading.js).",
   "guns": [
     {
       "id": "lewis",
       "name": "Lewis Gun",
-      "year": 1917,
+      "year": 1915,
       "cat": "lmg",
-      "caliber": "3006",
-      "dmg": 10,
+      "caliber": "303",
+      "dmg": 9.5,
       "pellets": 1,
       "rpm": 550,
-      "modes": ["auto"],
+      "modes": [
+        "auto"
+      ],
       "action": "auto",
       "cycle": 0,
       "mag": 47,
       "reload": 4.2,
       "rtype": "mag",
-      "hip": 6.0,
+      "hip": 6,
       "ads": 0.75,
-      "recP": 2.0,
+      "recP": 2,
       "recY": 0.8,
       "fall": 55,
       "range": 130,
@@ -34,15 +36,78 @@
       "real": {
         "barrel": "26.25 in (667 mm) inside the aluminium radiator and its steel casing",
         "capacity": "47 round pan magazine on top of the receiver (a 97 round pan was made for aircraft guns)",
-        "weight": "28 lb (13 kg) with the radiator casing",
+        "weight": "28 lb (12.7 kg) with the radiator casing",
         "action": "gas-operated, rotating bolt, fires from an open bolt, automatic only; clock-type return spring in the round casing under the receiver",
-        "year": "designed by Isaac Newton Lewis in 1911, British Mk I (.303) adopted in 1915, U.S. Model 1917 in .30-06 built by Savage Arms; 500 to 600 rpm; overall length 50.5 in (1283 mm)"
+        "year": "designed by Isaac Newton Lewis in 1911; adopted by the British Army as the Mk I in .303 British in 1915 (BSA built about 145,000 in the war; Savage Arms built Mk I guns in .303 from 1915 and later the U.S. Model 1917 in .30-06); 500 to 600 rpm; overall length 50.5 in (1283 mm)"
       },
       "sources": [
-        "https://en.wikipedia.org/wiki/Lewis_gun"
+        "https://en.wikipedia.org/wiki/Lewis_gun",
+        "https://www.americanrifleman.org/content/the-american-lewis-gun",
+        "https://sadefensejournal.com/the-lewis-gun/2"
       ],
-      "balance": "10.0 per shot and 550 rpm like the BAR (the same .30-06 ball, 92 damage per second at the muzzle), but 47 rounds per pan against 20. Paid for with weight: held speed 0.80 (13 kg; the BAR 0.88, the M249 0.85), hip 6.0 / ADS 0.75, a 4.2 s pan change (BAR 3.0, M249 6.0) and reliability 0.9 (the Lewis was known for its many kinds of stoppage). Recoil 2.0 / 0.8, softer than the BAR's 2.6 because the gun weighs almost twice as much. A 26 in barrel: range 130. No attachments. Steel tier.",
-      "description": "Lewis automatic machine gun (U.S. Model 1917, built by Savage Arms): the light machine gun of the First World War, known by the wide radiator casing around its barrel and the flat pan magazine on top. Gas-operated, automatic only, about 550 rounds a minute, 47 rounds of .30-06 in a pan that turns as it fires. It hits like the BAR and fires more than twice as long, but at 28 pounds it slows you down and the pan takes time to change. Steel tier."
+      "balance": "9.5 per shot (the .303 Mk VII ball carries about 92 % of the .30-06 M2 ball's energy: 0.95 x the damage) and 550 rpm, a little under the BAR's 10, but 47 rounds per pan against 20. Paid for with weight: held speed 0.80 (13 kg; the BAR 0.88, the M249 0.85), hip 6.0 / ADS 0.75, a 4.2 s pan change (BAR 3.0, M249 6.0) and reliability 0.9 (the Lewis was known for its many kinds of stoppage). Recoil 2.0 / 0.8, softer than the BAR's 2.6 because the gun weighs almost twice as much. A 26 in barrel: range 130. No attachments. Steel tier. 0.520.0-pre.1 / pre.2 had the U.S. Model 1917 in .30-06: the item code is the same and rounds of the old caliber come out of the gun (CaliberMigration).",
+      "description": "Lewis automatic machine gun Mk I (British, 1915): the light machine gun of the First World War, known by the wide radiator casing around its barrel and the flat pan magazine on top. Gas-operated, automatic only, about 550 rounds a minute, 47 rounds of .303 British in a pan that turns as it fires. It fires more than twice as long as the BAR, but at 28 pounds it slows you down and the pan takes time to change. Steel tier."
+    },
+    {
+      "id": "smle",
+      "name": "Lee-Enfield SMLE Mk III*",
+      "year": 1916,
+      "cat": "battle",
+      "caliber": "303",
+      "dmg": 15,
+      "pellets": 1,
+      "rpm": 60,
+      "modes": [
+        "semi"
+      ],
+      "action": "bolt",
+      "cycle": 0.8,
+      "mag": 10,
+      "reload": 1.2,
+      "rtype": "charger",
+      "hip": 4.5,
+      "ads": 0.3,
+      "recP": 3.8,
+      "recY": 0.7,
+      "fall": 80,
+      "range": 180,
+      "zoom": 1.4,
+      "dur": 2200,
+      "hs": 2.2,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 640,
+      "noiseRadius": 52,
+      "attachmentSlots": [],
+      "real": {
+        "barrel": "25.2 in (640 mm)",
+        "capacity": "10 rounds in a detachable sheet-steel box magazine, filled from the top through the open bolt with two 5-round chargers (or single rounds)",
+        "weight": "8.7 lb (3.96 kg)",
+        "action": "bolt action, rear locking lugs, cocks on closing: a short, fast bolt throw (the \"mad minute\": 20 to 30 aimed rounds a minute)",
+        "year": "the SMLE Mk III was adopted on 26 January 1907; the simplified Mk III* (no magazine cut-off, no volley sights) from late 1915 / January 1916; overall length 44.57 in (1132 mm); over 5 million SMLEs made in the First World War"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lee%E2%80%93Enfield",
+        "https://www.americanrifleman.org/content/lee-enfield-rifle-workhorse-of-the-british-empire",
+        "https://rifleman.org.uk/The_Rifle_Short_Magazine_Lee-Enfield.html",
+        "https://www.home-guard.org.uk/hg/smle.html"
+      ],
+      "balance": "15.0 per shot: the bolt-gun rule of the pack (the Model 70 does 1.6 x the Garand with the same .30-06 ball; the .303 Mk VII is 0.95 x the .30-06), a little under the Model 70's 17 because it is a service rifle with iron sights (ADS spread 0.3 against 0.2, headshot 2.2 against 2.4) and no optic slot. In return the bolt cycles in 0.8 s (Model 70 1.1 s), the magazine holds 10 and fills from chargers: 1.2 s per charger of 5, so an empty rifle is full again in 0.3 + 2 x 1.2 + 0.35 = 3.05 s (the Model 70 needs 4.5 s for 5). Hip 4.5 (shorter and handier than the Model 70). Recoil 3.8 / 0.7. Range 80 / 180 from the 25.2 in barrel. Rusted loot weight 3 (as common as the Model 70: 17 million Lee-Enfields were made). Steel tier.",
+      "description": "Short Magazine Lee-Enfield Mk III* (British, 1916): the service rifle of the British Empire in the First World War. A smooth, fast bolt that cocks on closing, ten rounds of .303 British in a magazine filled from the top with five-round chargers, wood to the muzzle and a ladder rear sight. Trained soldiers fired fifteen aimed rounds a minute and more. It hits nearly as hard as the Model 70 and keeps shooting twice as long. Steel tier."
     }
-  ]
+  ],
+  "ammo": {
+    "ammo-303": {
+      "name": ".303 British Rounds",
+      "description": "The Mk VII ball of the British Empire, 174 grains at 2440 fps: the round of the Lee-Enfield and the Lewis gun from 1910 through both world wars. A rimmed case, nearly as strong as the .30-06."
+    },
+    "ammo-303-ap": {
+      "name": ".303 British AP Rounds",
+      "description": "W Mk I armor-piercing, 174 grains with a hardened steel core: goes through plate and wood, but does less to flesh. Its steel core takes steel bits."
+    },
+    "ammo-303-hp": {
+      "name": ".303 British Soft Point Rounds",
+      "description": "180 grain hunting soft point at 2460 fps, the load that took deer and moose across the Commonwealth: expands on impact for more damage to unarmored game, poor against armor, never passes through a second target."
+    }
+  }
 }

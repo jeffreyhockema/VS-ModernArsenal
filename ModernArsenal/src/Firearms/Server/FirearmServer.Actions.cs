@@ -145,7 +145,7 @@ namespace ModernArsenal.Firearms.Server
             Advance(st, now, st.ShellSeconds);
         }
 
-        /// <summary>One round goes in (same bookkeeping as the shell reload: case tiers, type swap of a bolt gun, creative).</summary>
+        /// <summary>One round (or one charger, <see cref="ReloadStages.PerInsert"/>) goes in (same bookkeeping as the shell reload: case tiers, type swap of a bolt gun, creative).</summary>
         private void InsertRound(IServerPlayer player, ItemSlot slot, FirearmProps props, ShooterState st, ReloadStages sp, long now)
         {
             ItemStack stack = slot.Itemstack;
@@ -155,7 +155,8 @@ namespace ModernArsenal.Firearms.Server
             int loaded = st.ReloadSwap ? 0 : GunStackUtil.GetAmmo(stack);
             int want = Math.Max(0, stats.MagSize - loaded);
             List<(int tier, int count)> gotTiers = null;
-            int got = want <= 0 ? 0 : (creative ? 1 : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, 1, rtype, out gotTiers));
+            int step = Math.Min(want, Math.Max(1, sp.PerInsert));   // 0.520: a charger loads up to 5 at once
+            int got = want <= 0 ? 0 : (creative ? step : AmmoUtil.TakeAmmo(player.Entity, props.Caliber, step, rtype, out gotTiers));
             if (got > 0)
             {
                 SwapOut(player, stack, props, st, creative);

@@ -25,6 +25,8 @@ const SEED = {
   bar: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [13.5, 6.95, 8] },
   // 0.520 Lewis: parts, pivots, clips and sounds belong to v06g-mech-clips.js
   lewis: { sight: [13.0, 7.94, 8] },
+  // 0.520 (v052-303) SMLE: parts, pivots, clips and sounds belong to v06g-mech-clips.js
+  smle: { sight: [14.5, 6.53, 8] },
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
 // sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore
@@ -46,6 +48,8 @@ const POSES = {
   bar: { sight: [13.5, 6.95, 8] },
   // 0.520 Lewis: the rear aperture stands at x 9.8, far back on the receiver; the sight point at x 13 puts the eye 4.5 u behind it (cheek on the butt)
   lewis: { sight: [13.0, 7.94, 8] },
+  // 0.520 (v052-303) SMLE: the sight line 0.78 u over the bore (front blade top, rear U notch); x 14.5 like the Model 70 (eye over the comb)
+  smle: { sight: [14.5, 6.53, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },   // adsFov 32: the front blade 32 u from the eye read as 4 px at 38
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };

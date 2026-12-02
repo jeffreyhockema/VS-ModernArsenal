@@ -56,8 +56,8 @@ namespace ModernArsenal.Tests
             Assert.True(tree.GetBool("rustedLoot"));
             Assert.Equal(1.5f, tree.GetFloat("lootMult"));
             Assert.Equal(new[] { "m1911", "barrett" }, ((StringArrayAttribute)tree["disabledGuns"]).value);
-            Assert.Equal(24, tree.GetInt("guns"));
-            Assert.Equal(12, ((StringArrayAttribute)tree["calibers"]).value.Length);
+            Assert.Equal(25, tree.GetInt("guns"));
+            Assert.Equal(13, ((StringArrayAttribute)tree["calibers"]).value.Length);   // v052-303: + .303
             Assert.True(tree.GetBool("corrodedAmmo"));
             Assert.Equal(0.5f, tree.GetFloat("ammoLootMult"));   // 0.510 additions
             Assert.False(tree.GetBool("ammoTypes", true));
@@ -84,7 +84,8 @@ namespace ModernArsenal.Tests
             Assert.Equal(new[] { "9mm", "556" }, BridgeRules.CalibersFrom(paths));
             Assert.False(BridgeRules.AllCorroded(BridgeRules.CalibersFrom(paths)));
             Assert.True(BridgeRules.AllCorroded(BridgeRules.CalibersFrom(CorrodedRounds.Calibers.Select(CorrodedRounds.ItemPath))));
-            Assert.Equal(12, CorrodedRounds.Calibers.Length);
+            Assert.Equal(13, CorrodedRounds.Calibers.Length);   // v052-303: "303" appended (additive)
+            Assert.Equal("303", CorrodedRounds.Calibers[12]);
         }
 
         [Fact]

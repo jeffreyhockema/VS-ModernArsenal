@@ -255,7 +255,7 @@ def('weapon/enbloc-ping', [{ s: 'fs:725398', t: 0, d: 1.1 }], { ...MECH, max: 1.
 def('weapon/thompson-magout', [{ s: 'fs:880305', t: 0.07, d: 0.5 }], { ...MECH, max: 0.5, fade: 0.08 });
 def('weapon/thompson-magin', [{ s: 'fs:880302', t: 0.40, d: 0.6 }], { ...MECH, max: 0.6, fade: 0.08 });
 
-// ---------------- v052 Lewis gun (US Savage M1917 Lewis, .30-06, 47-round pan, ~550 rpm open bolt) ----------------
+// ---------------- v052 Lewis gun (0.520.0-pre.1 / pre.2 the US Savage M1917 in .30-06, since v052-303 the British Mk I in .303; 47-round pan, ~550 rpm open bolt) ----------------
 // Fire: Mosin Nagant (7.62x54R, near-.30-06 ballistics) takes the BAR/Barrett/Model 70/Garand do not use, pitched down for the heavy gun, plus a
 // second layer from an unused Springfield 1917 / Tikka take; low-mid shelf + a 450 Hz bump for the hollow radiator-shroud body, a faint
 // metallic clack from the bolt. Short tail (max 0.68 s) for 550 rpm.
@@ -276,5 +276,19 @@ const lewisPan = {
 def('weapon/lewis-panoff', lewisPan.off, { ...MECH, max: 0.55, fade: 0.1 });
 def('weapon/lewis-panon', lewisPan.on, { ...MECH, max: 0.65, fade: 0.1 });
 def('weapon/reload-lewis', seq(lewisPan.off, lewisPan.on.map(l => ({ ...l, at: (l.at || 0) + 1.3 })), at('charge-rifle', 2.4, { r: 0.9 })), RL);
+
+// ---------------- v052-303 Lee-Enfield SMLE Mk III* (.303 British, bolt action) ----------------
+// Fire: the library has no Lee-Enfield; the Mosin Nagant (7.62x54R: a rimmed full-power military bolt rifle of the same era and power
+// as the .303) is the closest real recording. Takes the Lewis gun does not use (it uses M_21P 9.154 / 14.133 and M_26P 6.101, pitched
+// down with a shroud EQ; the Barrett pitches 1.033 / 5.019 down by 0.7), plain and at their own pitch, a Model 70 length tail.
+// Charger: the charger seated in the guide (a short steel click) and the five rounds thumbed down into the magazine (the quick run of
+// cartridge clicks of the Sauer 404 magazine take, sped up a little). Bolt open / close / cycle: the shared Mosin bolt sounds.
+{
+  const S3 = { ...SHOT, max: 1.5, fade: 0.7 };
+  def('weapon/smle-fire1', [gun('Mosin Nagant', 'M_21P', 5.019, { hp: 40 })], S3);
+  def('weapon/smle-fire2', [gun('Mosin Nagant', 'M_21P', 1.033, { hp: 40, r: 0.98, eq: 'treble=g=-2:f=3500' })], S3);
+  def('weapon/smle-fire3', [gun('Mosin Nagant', 'M_26P', 10.741, { hp: 40, r: 1.01 })], S3);
+}
+def('weapon/smle-charger', [{ s: metal('lock_open_01'), t: 0, d: 0.16, hp: 250, r: 1.25 }, { s: 'fs:431830', t: 6.45, d: 0.8, r: 1.15, at: 0.2 }], { ...MECH, max: 1.0, fade: 0.12 });
 
 module.exports = { R };

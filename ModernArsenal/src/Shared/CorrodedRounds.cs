@@ -19,7 +19,7 @@ namespace ModernArsenal.Shared
         public const float DamageMult = 0.9f;
 
         /// <summary>Calibers that have a corroded round (the bridge contract's list; the order is the display order).</summary>
-        public static readonly string[] Calibers = { "9mm", "45acp", "22lr", "12ga", "357", "3030", "3006", "556", "762x39", "762x51", "50ae", "50bmg" };
+        public static readonly string[] Calibers = { "9mm", "45acp", "22lr", "12ga", "357", "3030", "3006", "556", "762x39", "762x51", "50ae", "50bmg", "303" };   // 0.520: .303 British appended (additive: the existing order stays)
 
         // RNG stream of the misfire roll (BallisticRng): event -11 / channel 11 are used by nothing else (flight uses events >= 0, the pattern -7)
         public const int RollEvent = -11, RollChannel = 11;

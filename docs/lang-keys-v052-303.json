@@ -1,0 +1,5 @@
+{
+	"tooltip-reload-charger": "Reload: {0} s per charger of 5 rounds",
+	"tooltip-action-charger": "Bolt action: the magazine is filled from the top with 5-round chargers through the open bolt",
+	"caliber-migrated": "Your {0} now fires {1}. The {2} {3} that were in it were given back (anything that did not fit is at your feet)."
+}

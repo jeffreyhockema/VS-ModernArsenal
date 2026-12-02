@@ -58,7 +58,7 @@ function run() {
   const slotName = { optic: 'Optic', muzzle: 'Muzzle', magazine: 'Magazine', underbarrel: 'Underbarrel', bayonet: 'Bayonet' };   // v06-bayonet
   const join = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
   const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket', '40mm': '40x46mm',
-    '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum' };   // v06-launchers: 40mm; v06g-gunpack: the 1915+ calibers
+    '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '303': '.303 British' };   // v06-launchers: 40mm; v06g-gunpack: the 1915+ calibers; 0.520: .303
   const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased',
     tip: 'polymer-tip', '38spl': '.38 Special', bird: 'birdshot', bp: 'black powder' };   // v06g-gunpack; 0.510: black powder
 
@@ -113,7 +113,7 @@ function run() {
     P('A key clash with another mod? Rebind either one in Settings &gt; Controls.'));
 
   // ---------------- 03 ammunition and armor
-  const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357'].map((c) => item('ammo-' + c, calName[c]));
+  const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357', '303'].map((c) => item('ammo-' + c, calName[c]));
   addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armor'),
     H('Calibers') +
     P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. There is no recipe for a finished cartridge: every round is loaded from a case, a primer, powder and a bullet in a reloading press, with the real powder charge of each load (see ', page('modernarsenal-handloading', 'Handloading'), '). New cases are drawn from brass in a case die; the rimfire .22 LR and the steel-cased military 7.62x39 are made whole in their die. Rockets take iron, steel and four blasting powder; the 40 mm grenades have their own recipes.') +

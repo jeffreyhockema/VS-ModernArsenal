@@ -190,6 +190,11 @@ Object.assign(SPECS, {
   // Model 70 shellR: palm down over the open action, fingers forward along it, thumb and fingers on the round (press it down and back)
   model70: { gripR: S.gripR('pistol_grip', HUNT), gripL: S.guardL(['forend'], 0.35, { at: [0.35, 0.3, 0.5], pose: 'forendL' }), bolt: 'bolt_knob', port: 'receiver_r', trigger: 'trigger', selector: 'bolt_safety', shell: 'round_load',
     shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
+  // 0.520 (v052-303) Lee-Enfield SMLE: held like the Model 70 (same low forend top under a handguard, same hunting grip), the support hand
+  // just ahead of the receiver (12 % of the long fore-end, about x 18: behind the rear sight); shellR = the right thumb on the top round
+  // of the charger (the part 'shell' carries the five rounds; the hand rides them down into the magazine)
+  smle: { gripR: S.gripR('pistol_grip', HUNT), gripL: S.guardL(['forend'], 0.12, { at: [0.12, 0.3, 0.5], pose: 'forendL' }), bolt: 'bolt_knob', port: 'receiver_r_front', trigger: 'trigger', selector: 'safety', shell: 'round_load',
+    shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
 });
 
 // v06p-ads: ADS clutter fixes of the older shotguns (the right hand stood in the sight picture as a dark block, as the Model 70's did).
@@ -239,7 +244,8 @@ const W21_L = { x: [0.863, -0.087, 0.498], y: [0.1, -0.936, -0.337], rAxis: [1, 
 const BARRETT_L = { x: [0.671, 0.574, 0.47], y: [0.574, 0, -0.819], rAxis: [1, 0, 0] };
 const VGRIP_L = { x: [0.709, 0.5, 0.497], y: [0.636, -0.15, -0.757] };
 const HANDS2 = { mp5: CARBINE_L, ump45: CARBINE_L, m4a1: CARBINE_L, ak47: CARBINE_L, scarh: CARBINE_L, r870: PUMP_L, spas12: PUMP_L,
-  m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, lewis: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L };
+  m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, lewis: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L,
+  smle: { ...M70_L, at: [0.12, 0.0, 0.5] } };   // v052-303: the Model 70 frame, held just ahead of the receiver
 for (const [id, o] of Object.entries(HANDS2)) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...o } };
 SPECS.m4a1.gripLgl = CARBINE_L;   // the M203 hand (derive(): guardL on the launcher tube + handguard)
 
@@ -258,9 +264,11 @@ const HUNT_L_ADS = { x: [0.883, 0.342, 0.321], y: [0.466, -0.72, -0.514], rAxis:
 SPECS.marlin39a.gripL = { ...SPECS.marlin39a.gripL, ads: HUNT_L_ADS };
 SPECS.marlin336.gripL = { ...SPECS.marlin336.gripL, ads: HUNT_L_ADS };
 SPECS.model70.gripL = { ...SPECS.model70.gripL, ads: { at: [0.35, -0.5, 0.5] } };
+SPECS.smle.gripL = { ...SPECS.smle.gripL, ads: { at: [0.12, -0.5, 0.5] } };   // v052-303: as the Model 70
 SPECS.marlin39a.gripR = { ...SPECS.marlin39a.gripR, ads: { zShift: 1.4 } };
 SPECS.marlin336.gripR = { ...SPECS.marlin336.gripR, ads: { zShift: 1.9 } };
 SPECS.model70.gripR = { ...SPECS.model70.gripR, ads: { zShift: 1.25 } };
+SPECS.smle.gripR = { ...SPECS.smle.gripR, ads: { zShift: 1.25 } };
 SPECS.bar.gripR = { ...SPECS.bar.gripR, ads: { zShift: 1.9 } };   // v051-art-pack2: the BAR firing hand 1 u down the wrist at ADS (like the hunting rifles): it crossed the camera near plane (cut open, near-clip.js 688 px) and its back filled the lower right
 // SPRINT (the gun swings down-left and cants): one support anchor bent the wrist 40-72 deg there (mostly flexion and radial deviation)
 // and the wrapped fingertips stood over the thin forends of the Garand, BAR and Model 70. Each sprint frame lays the metacarpals more
@@ -277,11 +285,12 @@ const SPRINT_L = {
   barrett: { x: [0.64, -0.087, 0.763], y: [0.725, -0.258, -0.638], rAxis: R },
   model70: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.25], rAxis: R, at: [0.35, -0.4, 0.5] },
   win21: { x: [0.64, -0.087, 0.763], y: [-0.056, -0.996, -0.067], rAxis: R },
+  smle: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.25], rAxis: R, at: [0.12, -0.4, 0.5] },   // v052-303: the Model 70 frame
   thompson: { x: [0.64, -0.087, 0.763], y: [0.502, -0.704, -0.502] },             // the front grip (VGRIP_L, no rAxis)
   hunt: { x: [0.766, 0, 0.643], y: [0.455, -0.707, -0.542], rAxis: R },           // Marlin 39A, 336
 };
 const SPRINT_OF = { mp5: 'carbine', ump45: 'carbine', m4a1: 'carbine', ak47: 'carbine', scarh: 'carbine', r870: 'pump', spas12: 'pump',
-  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', lewis: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21',
+  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', lewis: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21', smle: 'smle',
   thompson: 'thompson', marlin39a: 'hunt', marlin336: 'hunt' };
 for (const [id, k] of Object.entries(SPRINT_OF)) SPECS[id].gripL = { ...SPECS[id].gripL, sprint: SPRINT_L[k] };
 SPECS.m4a1.gripLgl = { ...SPECS.m4a1.gripLgl, sprint: SPRINT_L.carbine };

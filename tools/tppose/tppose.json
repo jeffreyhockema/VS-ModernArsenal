@@ -485,13 +485,38 @@
      "z": -0.833
     },
     "rotation": {
-     "x": -136.88,
-     "y": -172.22,
-     "z": 38.39
+     "x": -137.09,
+     "y": -171.09,
+     "z": 36.34
     },
     "origin": {
      "x": 0.542,
      "y": 0.198,
+     "z": 0.5
+    },
+    "scale": 0.6
+   },
+   "holdAnimation": "ma-hold-m70",
+   "aimAnimation": "ma-aim-m70",
+   "sprintAnimation": "ma-sprint-m70",
+   "reloadAnimation": "ma-reload-m70"
+  },
+  "smle": {
+   "group": "m70",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.942,
+     "y": -0.43,
+     "z": -0.833
+    },
+    "rotation": {
+     "x": -137.09,
+     "y": -171.09,
+     "z": 36.34
+    },
+    "origin": {
+     "x": 0.565,
+     "y": 0.258,
      "z": 0.5
     },
     "scale": 0.6

@@ -3196,6 +3196,142 @@
    "scale": 20.408
   }
  },
+ "item/ammo/303": {
+  "bbox": {
+   "min": [
+    7.098,
+    5.65,
+    7.048
+   ],
+   "max": [
+    8.902,
+    8.499,
+    8.902
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.442,
+    "z": 0.498
+   },
+   "scale": 6.664
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.416,
+    "y": -0.317,
+    "z": -0.278
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.442,
+    "z": 0.498
+   },
+   "scale": 1.516
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.353,
+    "z": 0.498
+   },
+   "scale": 8.424
+  }
+ },
+ "item/casing/303": {
+  "bbox": {
+   "min": [
+    6.376,
+    5.97,
+    7.123
+   ],
+   "max": [
+    9.271,
+    7.825,
+    9.283
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0.568,
+    "y": -4.929,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.489,
+    "y": 0.431,
+    "z": 0.513
+   },
+   "scale": 8.292
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.519,
+    "y": -0.394,
+    "z": -0.365
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.489,
+    "y": 0.431,
+    "z": 0.513
+   },
+   "scale": 1.194
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.489,
+    "y": 0.373,
+    "z": 0.513
+   },
+   "scale": 8.29
+  }
+ },
  "item/handloading/primer": {
   "bbox": {
    "min": [

@@ -18,6 +18,8 @@ namespace ModernArsenal.Shared
     public static class GunActions
     {
         public const string Lever = "lever", Break = "break", Revolver = "revolver", Enbloc = "enbloc";
+        /// <summary>0.520 (v052-303): a bolt gun whose magazine is filled from the top with chargers (stripper clips) of <see cref="ReloadStages.PerInsert"/> rounds (the SMLE).</summary>
+        public const string Charger = "charger";
 
         /// <summary>Stack attribute: spent cases still in the chambers of a break-open or a revolver, "type:tier" entries in firing order.</summary>
         public const string AttrSpent = "ma:spent";
@@ -39,7 +41,7 @@ namespace ModernArsenal.Shared
         public static bool IsEnbloc(FirearmProps p) => p != null && (p.Action == Enbloc || p.ReloadType == Enbloc);
 
         /// <summary>Reload types that load one round per reloadTime (in addition to "single").</summary>
-        public static bool LoadsSinglyType(string reloadType) => reloadType == Break || reloadType == Revolver;
+        public static bool LoadsSinglyType(string reloadType) => reloadType == Break || reloadType == Revolver || reloadType == Charger;   // 0.520: one charger per reloadTime
 
         /// <summary>The fired cases stay in the chambers until the reload (no case flies at the shot; they are recovered at the open / eject).</summary>
         public static bool KeepsSpent(FirearmProps p) => IsBreak(p) || IsRevolver(p);
@@ -54,6 +56,7 @@ namespace ModernArsenal.Shared
             if (IsBreak(p)) return ReloadStages.BreakOpen;
             if (IsRevolver(p)) return ReloadStages.SwingOut;
             if (p.IsBolt && p.ReloadType == "single") return ReloadStages.BoltTop;
+            if (p.IsBolt && p.ReloadType == Charger) return ReloadStages.BoltCharger;   // 0.520
             return null;
         }
 
@@ -65,6 +68,7 @@ namespace ModernArsenal.Shared
             if (IsRevolver(p)) return "tooltip-action-revolver";
             if (IsEnbloc(p)) return "tooltip-action-enbloc";
             if (p != null && p.IsBolt && p.ReloadType == "single") return "tooltip-action-bolttop";
+            if (p != null && p.IsBolt && p.ReloadType == Charger) return "tooltip-action-charger";   // 0.520
             return null;
         }
 
@@ -183,6 +187,8 @@ namespace ModernArsenal.Shared
     {
         public StageKind Kind;
         public float Open, Eject, Close;
+        /// <summary>Rounds one insert step loads (1; a charger: 5, or fewer when the magazine or the reserve has less room).</summary>
+        public int PerInsert = 1;
         public string OpenSound, EjectSound, CloseSound;
 
         /// <summary>Winchester Model 21: top lever, barrels drop (the ejectors throw the fired hulls), shells in, snap shut.</summary>
@@ -191,12 +197,18 @@ namespace ModernArsenal.Shared
         public static readonly ReloadStages SwingOut = new ReloadStages { Kind = StageKind.SwingOut, Open = 0.45f, Eject = 0.6f, Close = 0.4f, OpenSound = "revolver-open", EjectSound = "revolver-eject", CloseSound = "revolver-close" };
         /// <summary>Model 70: bolt up and back, rounds pressed down into the internal magazine, bolt forward (chambers the top round).</summary>
         public static readonly ReloadStages BoltTop = new ReloadStages { Kind = StageKind.BoltTop, Open = 0.35f, Close = 0.4f, OpenSound = "bolt-open", CloseSound = "bolt-close" };
+        /// <summary>0.520 Lee-Enfield SMLE: bolt back, a 5-round charger in the charger guide, the rounds thumbed down into the magazine (one charger per
+        /// reloadTime), bolt forward (it knocks the empty charger out and chambers the top round). The bolt is short and cocks on closing: quicker.</summary>
+        public static readonly ReloadStages BoltCharger = new ReloadStages { Kind = StageKind.BoltTop, Open = 0.3f, Close = 0.35f, PerInsert = 5, OpenSound = "bolt-open", CloseSound = "bolt-close" };
 
         /// <summary>Time of the action being opened, before the first round goes in (open + eject).</summary>
         public float BeforeInsert => Open + Eject;
 
         /// <summary>Total reload time for <paramref name="rounds"/> rounds of <paramref name="perRound"/> seconds.</summary>
-        public float Total(int rounds, float perRound) => Open + Eject + Math.Max(0, rounds) * perRound + Close;
+        public float Total(int rounds, float perRound) => Open + Eject + Inserts(rounds) * perRound + Close;
+
+        /// <summary>Insert steps for <paramref name="rounds"/> rounds (one per round, or one per charger).</summary>
+        public int Inserts(int rounds) => (Math.Max(0, rounds) + Math.Max(1, PerInsert) - 1) / Math.Max(1, PerInsert);
     }
 
     /// <summary>What leaves the chambers at the open: spent cases (recovered), unfired rounds (back to the inventory), rounds that stay.</summary>

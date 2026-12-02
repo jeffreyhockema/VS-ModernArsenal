@@ -1,4 +1,4 @@
-# Modern Arsenal, weapon/lewis-fire1, weapon/lewis-fire2, weapon/lewis-fire3, weapon/lewis-panoff, weapon/reload-lewis, weapon/lewis-panon
+# Modern Arsenal
 
 > **Early pre-release 0.510.0-pre.1, for testers.** This is still an early test version and few people have played it so far.
 >
@@ -9,7 +9,7 @@
 >
 > Bug reports and balance opinions shape the next versions: see [Reporting bugs](docs/FAQ.md#reporting-bugs).
 
-*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 24 guns, from a .22 lever rifle and the classics of 1918 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
+*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 25 guns, from a .22 lever rifle and the classics of 1918 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
 
 **The mod must be installed on the server and on every client.** It has no required dependencies besides the game itself.
 
@@ -18,13 +18,13 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 
 ## Features
 
-- **24 firearms in 14 calibers**: pistols (M1911A1, M9, Desert Eagle) and a revolver (S&W .357 Magnum), SMGs (MP5, UMP45, Thompson M1928A1), rifles (M4A1, AK-47, SCAR-H, M1 Garand), hunting rifles (Marlin 39A, Marlin 336, Winchester Model 70), shotguns (Remington 870, SPAS-12, Winchester Model 21), snipers (M40A3, Barrett M82), light machine guns (M249, BAR, Lewis gun), a rocket launcher (RPG-7) and a 40 mm grenade launcher (M79; the M4A1 also takes an M203).
+- **25 firearms in 15 calibers**: pistols (M1911A1, M9, Desert Eagle) and a revolver (S&W .357 Magnum), SMGs (MP5, UMP45, Thompson M1928A1), rifles (M4A1, AK-47, SCAR-H, M1 Garand, Lee-Enfield SMLE), hunting rifles (Marlin 39A, Marlin 336, Winchester Model 70), shotguns (Remington 870, SPAS-12, Winchester Model 21), snipers (M40A3, Barrett M82), light machine guns (M249, BAR, Lewis gun), a rocket launcher (RPG-7) and a 40 mm grenade launcher (M79; the M4A1 also takes an M203).
 - **Hunting rifles, a revolver and service arms**: the Marlin 39A (.22 LR lever), the Winchester Model 21 (side-by-side 12 gauge), the S&W .357 Magnum (swing-out revolver), the Winchester Model 70 (.30-06 bolt), the Marlin 336 (.30-30 lever), the Thompson M1928A1, the M1 Garand and the BAR, with the .22 LR, .30-30, .30-06 and .357 Magnum (and .38 Special) calibers, 12 gauge birdshot (a hare at 20 m dies, a deer only takes about a fifth), rusted versions, handloading for the new cases and a hunting page in the handbook.
 - **Real ballistics**: every bullet and buckshot pellet is simulated with its real muzzle velocity (from the gun's barrel length), gravity and G1/G7 drag at 1 block = 1 m, so it drops, slows and takes time to arrive: lead your targets at range, zero your ACOG or scope (PageUp / PageDown) and mind the gentle wind. Damage follows the energy the bullet still carries. Rifles punch through plank walls and glass, a .50 BMG through several wooden blocks, nothing through stone; shallow hits on stone and metal ricochet with sparks and a whine. Supersonic near misses crack past your ear, subsonic ones whiz. Headshots, recoil, hip-fire bloom, ADS zoom and scope overlays. Bullets pass through grass and water and can break glass (a round too weak to get through a pane stops at it and leaves it intact, so birdshot never breaks a window). Crouching steadies the aim (see below). Servers can switch back to instant hitscan shots (`BallisticsMode`). See [How shots work](#how-shots-work).
 - **Precise hits**: a bullet must strike the creature's actual posed model, not its much bigger hitbox: a round over a bear's back flies on and hits what is behind, and a headshot is a hit on the head part. It works for other mods' creatures too.
 - **Reading your shots**: a miss shows as a dust, chip, splinter or splash puff where the bullet lands (bigger and longer lasting with distance, so you can see it through a scope); a hit on a body gives a thud and a puff on the body. Muzzle, rocket and blast smoke is soft and round, drifts with the wind and builds a thin haze in sustained fire.
 - **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions. The lever guns, the break-open shotgun, the revolver and the Garand have their real actions: work the lever of the Marlins after every shot and load their tubes round by round; break the Winchester 21 open (only the fired hulls fly out) and drop in one or two shells; swing out the S&W's cylinder, punch out all six (unfired rounds go back to your bag) and load round by round; the M1 Garand takes a full en-bloc clip only when empty and pings it out with the last shot (hold R to eject a partly fired clip). Firing during one of these reloads closes the action with what is loaded. Out of ammunition, R still opens the Winchester 21 or the S&W to throw out the fired cases.
-- **Ammo types and armor**: 45 real, sourced loads in 12 calibers, plus a black powder handload for each caliber (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 ball and M2 AP .30-06, 00 and #4 buckshot, birdshot, the Foster slug, subsonic 9mm and .22 LR, .45 ACP +P, brass-cased 7.62x39, .30-30 soft point and polymer tip, .357 Magnum and .38 Special and more): FMJ, armor-piercing, hollow point and soft point, incendiary, match, subsonic, +P, polymer-tip, birdshot and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
+- **Ammo types and armor**: 48 real, sourced loads in 13 calibers, plus a black powder handload for each caliber (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 ball and M2 AP .30-06, .303 Mk VII ball, W Mk I AP and soft point, 00 and #4 buckshot, birdshot, the Foster slug, subsonic 9mm and .22 LR, .45 ACP +P, brass-cased 7.62x39, .30-30 soft point and polymer tip, .357 Magnum and .38 Special and more): FMJ, armor-piercing, hollow point and soft point, incendiary, match, subsonic, +P, polymer-tip, birdshot and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
 - **Ammunition is earned, not crafted**: there is no recipe for a finished cartridge. Fired rounds leave spent cases that you reload with a press, a mould, primers in six sizes, real powder charges and lead by bullet weight: five at a time (ten for pistol calibers) in a copper-age crude press with black powder, a full batch in the iron press with blasting powder. An iron-age case die draws new cases from brass (by the real weight of the case), a rimfire die makes new .22 LR, and worn-out and .22 cases melt back down to brass. Cases wear out (once-fired, worn, tired, scrap); steel-cased military 7.62x39 cannot be reloaded.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
 - **Noise and prey**: shots attract hostile creatures and send prey animals running (`NoiseScaresAnimals`); a bullet that whizzes past a creature startles it even from a suppressed gun (`NearMissStartles`). Suppressors cut the noise.
@@ -158,6 +158,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 | AK-47 | Rifle | 7.62x39 | steel | 8.5 | 600 | 30 | 45 / 100 | x1.6 | 40 |
 | SCAR-H | Battle rifle | 7.62x51 | steel | 9.5 | 550 | 20 | 60 / 130 | x1.6 | 40 |
 | M1 Garand | Battle rifle | .30-06 | steel | 10.5 | 300 | 8 (en-bloc clip) | 60 / 135 | x1.6 | 46 |
+| Lee-Enfield SMLE Mk III* | Battle rifle (bolt) | .303 British | steel | 15 | 60 | 10 (two 5-round chargers) | 80 / 180 | x2.2 | 52 |
 | Marlin 39A | Hunting rifle (lever) | .22 LR | iron | 3.6 | 130 | 19 | 25 / 60 | x2 | 24 |
 | Marlin 336 | Hunting rifle (lever) | .30-30 | steel | 9 | 90 | 6 | 50 / 110 | x1.8 | 44 |
 | Winchester Model 70 | Hunting rifle (bolt) | .30-06 | steel | 17 | 45 | 5 | 90 / 190 | x2.4 | 52 |
@@ -168,7 +169,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 | Barrett M82 | Sniper | .50 BMG | steel | 45 | 60 | 5 | 200 / 280 | x2 | 90 |
 | M249 SAW | LMG | 5.56x45 | steel | 6 | 700 | 100 | 55 / 120 | x1.4 | 64 |
 | Browning Automatic Rifle | LMG | .30-06 | steel | 10 | 550 | 20 | 55 / 125 | x1.4 | 64 |
-| Lewis Gun | LMG (pan magazine) | .30-06 | steel | 10 | 550 | 47 | 55 / 130 | x1.4 | 64 |
+| Lewis Gun | LMG (pan magazine) | .303 British | steel | 9.5 | 550 | 47 | 55 / 130 | x1.4 | 64 |
 | RPG-7 | Launcher | PG-7V rocket | steel | 40 + 30 blast | 30 | 1 | - | - | 64 |
 | M79 | Grenade launcher | 40x46mm | steel | 6 + 26 blast (M406 HE) | 60 | 1 | - | - | 36 |
 
@@ -240,7 +241,8 @@ Vanilla armor reduces a hit by comparing the **tier of the round** with the armo
 | 7.62x51 (SCAR-H, M40A3) | 4 | 6 | 3 | 4 | |
 | .22 LR (Marlin 39A) | 1 | - | 0 | - | Subsonic: tier 1 |
 | .30-30 (Marlin 336) | 3 (soft point) | - | - | - | Polymer tip: tier 3 |
-| .30-06 (Model 70, M1 Garand, BAR, Lewis gun) | 4 | 5 | 3 (180 gr soft point) | - | |
+| .30-06 (Model 70, M1 Garand, BAR) | 4 | 5 | 3 (180 gr soft point) | - | |
+| .303 British (SMLE, Lewis gun) | 4 | 5 | 3 (180 gr soft point) | - | |
 | .357 Magnum (S&W) | 3 (JSP) | - | 2 | - | .38 Special: tier 2 |
 | .50 BMG (Barrett) | 5 | 6 | - | 5 | |
 | 12 gauge (R870, SPAS-12, Winchester 21) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3; birdshot: tier 0 |
@@ -251,7 +253,7 @@ The gun remembers the selected type. **N** selects the next type you carry for t
 
 ## Corroded rounds
 
-Every loose round in the ruins is a **corroded round** (`ammocorroded-<caliber>`, one item for each of 12 calibers): the loot vessels, the rounds that come with a rusted gun or part, and the chests and crates. They fit the same guns, are their own ammo type (the ammo type key selects them, tag **OLD**), hit about 10 percent softer and misfire about 15 percent of the time (`CorrodedMisfireChance`): the round is lost and the gun jams, so press the reload key to clear it. With `EnableAmmoTypes` off they are inert and the ruins drop plain rounds instead. **Pull-down:** a corroded round and a knife in the crafting grid give its components back, never a new cartridge: lead bits (by bullet weight) and a worn case (a worn hull for the 12 gauge) to reload; four .22 LR give one lead bit and their four spent rimfire cases (not reloadable, they melt down to brass); the steel-cased 7.62x39mm gives lead plus an iron scrap bit. The powder and primer are spoiled and do not come back. Handbook page "Corroded rounds".
+Every loose round in the ruins is a **corroded round** (`ammocorroded-<caliber>`, one item for each of 13 calibers): the loot vessels, the rounds that come with a rusted gun or part, and the chests and crates. They fit the same guns, are their own ammo type (the ammo type key selects them, tag **OLD**), hit about 10 percent softer and misfire about 15 percent of the time (`CorrodedMisfireChance`): the round is lost and the gun jams, so press the reload key to clear it. With `EnableAmmoTypes` off they are inert and the ruins drop plain rounds instead. **Pull-down:** a corroded round and a knife in the crafting grid give its components back, never a new cartridge: lead bits (by bullet weight) and a worn case (a worn hull for the 12 gauge) to reload; four .22 LR give one lead bit and their four spent rimfire cases (not reloadable, they melt down to brass); the steel-cased 7.62x39mm gives lead plus an iron scrap bit. The powder and primer are spoiled and do not come back. Handbook page "Corroded rounds".
 
 ## Handloading (reloading spent cases)
 
@@ -270,7 +272,7 @@ There is no grid recipe for a finished cartridge (0.510): every round is loaded 
 | Small Pistol Primers | 9mm, .357 Magnum | 16 | 1 copper or brass |
 | Small Rifle Primers | 5.56x45mm | 16 | 2 copper or brass |
 | Large Pistol Primers | .45 ACP, .50 AE | 12 | 1 copper or brass |
-| Large Rifle Primers | 7.62x39mm, 7.62x51mm, .30-30, .30-06 | 12 | 2 copper or brass |
+| Large Rifle Primers | 7.62x39mm, 7.62x51mm, .30-30, .30-06, .303 British | 12 | 2 copper or brass |
 | Shotshell Primers | 12 gauge | 8 | 1 brass |
 | .50 BMG Primers | .50 BMG | 6 | 2 brass |
 <!-- PRIMER-TABLE-END -->
@@ -292,12 +294,13 @@ There is no grid recipe for a finished cartridge (0.510): every round is loaded 
 | .30-30 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 20 from 1 brass ingot | large rifle |
 | .30-06 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 12 from 1 brass ingot | large rifle |
 | .357 Magnum | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | 11 / 12 / 14 | 30 from 1 brass ingot | small pistol |
+| .303 British | about 4 | 1 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | 6 / 6 / 8 | 12 from 1 brass ingot | large rifle |
 <!-- WEAR-TABLE-END -->
 
 - **Steel-cased 7.62x39 cannot be reloaded**: the military round (M43), its AP (BP) and its API-T tracer are Berdan-primed in steel cases and leave scrap. New ones are drawn and loaded in one craft in the 7.62x39 die from an iron or steel ingot (21 rounds). The brass-cased 7.62x39 and its hollow point can be reloaded.
 - **Recipe layout** (grid, press and mould as tools): cases, primers and the press in the top row; powder (blasting or black), lead bits and the mould in the middle row; the bullet row at the bottom (jacket, core, sulfur or wad, different for every load so each recipe is unique). The table gives the iron press batch for once-fired cases; worn and tired cases give fewer rounds, the crude press always 5 (see above).
 
-All 57 loads (45 real loads and 12 black powder handloads), with the batch that reloads them in the iron press:
+All 61 loads (48 real loads and 13 black powder handloads), with the batch that reloads them in the iron press:
 
 <!-- LOADS-TABLE-START -->
 | Caliber | Load (tag) | Bullet | Velocity | Energy | Tracer | Reload batch from once-fired cases |
@@ -359,6 +362,10 @@ All 57 loads (45 real loads and 12 black powder handloads), with the batch that 
 | .357 Magnum | 125 gr JHP (HP) | 125 gr | 439 m/s | 780 J |  | 30 cases, 29 primers, 6 powder (20.5 gr/round), 20 lead, 5 jacket = 29 rounds |
 | .357 Magnum | 158 gr LRN .38 Special (.38) | 158 gr | 235 m/s | 282 J |  | 30 cases, 29 primers, 1 powder (3.8 gr/round), 31 lead = 29 rounds |
 | .357 Magnum | 158 gr JSP, black powder (BP) | 158 gr | 321 m/s | 528 J |  | 30 cases, 29 primers, 5 powder (15.8 gr/round), 26 lead, 6 jacket = 29 rounds (black powder) |
+| .303 British | 174 gr Mk VII ball (FMJ) | 174 gr | 744 m/s | 3118 J |  | 20 cases, 19 primers, 7 powder (38.5 gr/round), 17 lead, 6 jacket = 19 rounds |
+| .303 British | 174 gr W Mk I armour-piercing (AP) | 174 gr | 762 m/s | 3273 J |  | 20 cases, 19 primers, 7 powder (37 gr/round), 6 lead, 5 jacket, 12 core = 19 rounds |
+| .303 British | 180 gr Power-Shok soft point (HP) | 180 gr | 750 m/s | 3279 J |  | 20 cases, 19 primers, 7 powder (39 gr/round), 19 lead, 4 jacket = 19 rounds |
+| .303 British | 174 gr Mk VII ball, black powder (BP) | 174 gr | 521 m/s | 1528 J |  | 20 cases, 19 primers, 7 powder (38.5 gr/round), 17 lead, 6 jacket = 19 rounds (black powder) |
 <!-- LOADS-TABLE-END -->
 
 Velocity and energy are at the load's reference barrel (see the handbook); a shorter gun barrel is slower. The tables above are generated from `config/ballistics/loads.json` and the handloading data by `node tools/docs/gen-readme-tables.js`.
@@ -514,7 +521,7 @@ Removing the zip deletes every Modern Arsenal item from inventories, and the Gun
 - Slung guns and holsters: observers see the gun simply appear in the hand when you draw (the raise is first person only), and the right arm can swing through the front edge of the hip holster for a moment. A slung rifle with a bayonet fitted may clip the head or shoulder; its placement was not checked.
 - Bayonet: the thrust does not hit blocks, and in third person it shows as the raised aim pose for a moment, not a stab animation. Only the AK-47 and the M4A1 take one.
 - Grenade launchers: other players see the M203's muzzle flash at the rifle's muzzle, the view model does not tilt up to the leaf angle, the M203's barrel does not slide visibly, and a `GunOverrides` entry for `m79` also changes the M203. The M203 model is shorter than the real one so that it fits the M4A1.
-- The Thompson has no 50 or 100 round drum and the BAR no bipod; the Lewis gun carries its bipod folded (it cannot be set up) and only has the 47 round pan; the Winchester 21 fires both barrels with one pattern; the guns of walnut and blued steel have no camo finishes (they get rusted versions); the M9 still sells at the treasure hunter although it is now steel tier.
+- The Thompson has no 50 or 100 round drum and the BAR no bipod; the Lewis gun carries its bipod folded (it cannot be set up) and only has the 47 round pan; the Lee-Enfield SMLE takes no bayonet (the real one carried the 1907 sword bayonet) and no attachments; the Winchester 21 fires both barrels with one pattern; the guns of walnut and blued steel have no camo finishes (they get rusted versions); the M9 still sells at the treasure hunter although it is now steel tier.
 - Tripod: there is no prone pose in Vintage Story, so you stand behind the tripod on a wall one block high or sit on the ground behind it; only the M249 fits; a laser on the tripod gun is not drawn; shots start at the gunner's eye.
 - Bodies hit by a bullet that the server then rejects (the client's pose differs from the server's by more than `HitForgiveness`) can show a thud and spray without a hitmarker.
 - Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.
@@ -557,7 +564,7 @@ The weapon, handling and explosion sounds are edited real recordings (CC0 / CC B
 
 | Ref | Source | Author | License | Used for |
 |---|---|---|---|---|
-| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/m1911-fire1, weapon/m1911-fire2, weapon/m1911-fire3, weapon/m9-fire1, weapon/m9-fire2, weapon/m9-fire3, ... (67 files) |
+| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/m1911-fire1, weapon/m1911-fire2, weapon/m1911-fire3, weapon/m9-fire1, weapon/m9-fire2, weapon/m9-fire3, ... (73 files) |
 | P2 | [249 single shot.wav](https://freesound.org/people/Baelphazoar/sounds/568007/) | Baelphazoar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/m249-fire1, weapon/m249-fire2, weapon/m249-fire3 |
 | P3 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/rpg7-fire1, weapon/rpg7-fire2, weapon/rpg7-fire3, explosive/flashbang1, explosive/flashbang2, weapon/m79-fire1, ... (8 files) |
 | P4 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/rpg7-fire1, weapon/rpg7-fire2, weapon/rpg7-fire3, explosive/explosion2, weapon/m79-fire1, weapon/m79-fire2, ... (7 files) |
@@ -567,9 +574,9 @@ The weapon, handling and explosion sounds are edited real recordings (CC0 / CC B
 | P8 | [Pistol slide release.mp3](https://freesound.org/people/ngphil22/sounds/233320/) | ngphil22 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/slide-release, weapon/reload-pistol |
 | P9 | [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) | SpringySpringo | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/magout-smg, weapon/magin-smg, weapon/magin-sniper, weapon/reload-smg, weapon/reload-sniper |
 | P10 | [Gun Reload](https://freesound.org/people/SecureSubset/sounds/787669/) | SecureSubset | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/charge-smg, weapon/reload-smg |
-| P11 | [Assault Rifle Reload](https://freesound.org/people/Kodack/sounds/256912/) | Kodack | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/magout-rifle, weapon/magin-rifle, weapon/magout-lmg, weapon/magin-lmg, weapon/reload-rifle, weapon/reload-bar, ... (7 files) |
-| P12 | [Gun Cocking Sound.wav](https://freesound.org/people/ricexzeeb/sounds/262598/) | ricexzeeb | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/charge-rifle, weapon/reload-rifle, weapon/reload-lmg, weapon/reload-bar, weapon/reload-barrett |
-| P13 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/magout-lmg, weapon/magin-lmg, weapon/lmg-lid-open, weapon/lmg-lid-close, weapon/rpg-load, weapon/reload-lmg, ... (24 files) |
+| P11 | [Assault Rifle Reload](https://freesound.org/people/Kodack/sounds/256912/) | Kodack | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/magout-rifle, weapon/magin-rifle, weapon/magout-lmg, weapon/magin-lmg, weapon/reload-rifle, weapon/reload-bar, ... (9 files) |
+| P12 | [Gun Cocking Sound.wav](https://freesound.org/people/ricexzeeb/sounds/262598/) | ricexzeeb | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/charge-rifle, weapon/reload-rifle, weapon/reload-lmg, weapon/reload-bar, weapon/reload-barrett, weapon/reload-lewis |
+| P13 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/magout-lmg, weapon/magin-lmg, weapon/lmg-lid-open, weapon/lmg-lid-close, weapon/rpg-load, weapon/reload-lmg, ... (31 files) |
 | P14 | [Rifle-or-shotgun-reload.wav](https://freesound.org/people/MaximBomba/sounds/432141/) | MaximBomba | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/magout-sniper, weapon/reload-sniper, weapon/reload-barrett |
 | P15 | [Mosin Nagant Bolt.wav](https://freesound.org/people/rammbostein/sounds/263459/) | rammbostein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/bolt-open, weapon/bolt-close, weapon/reload-sniper, weapon/bolt-cycle, weapon/unjam1, weapon/unjam2 |
 | P16 | [Pump Action Shotgun Cycle](https://freesound.org/people/Zott820/sounds/370344/) | Zott820 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/pump-back, weapon/pump-forward |
@@ -589,7 +596,7 @@ The weapon, handling and explosion sounds are edited real recordings (CC0 / CC B
 | P30 | [Lever action cocking 2.wav](https://freesound.org/people/C-V/sounds/523402/) | C-V | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/lever-open, weapon/lever-close, weapon/lever-cycle |
 | P31 | [Marlin 1894 Lever Close (2).ogg](https://freesound.org/people/smill.and.welson/sounds/698487/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/lever-close, weapon/lever-cycle |
 | P32 | [Realoding a 30-30 Rifle. OWI.wav](https://freesound.org/people/JesterWhoo/sounds/706980/) | JesterWhoo | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/round-insert1, weapon/round-insert2 |
-| P33 | [Loading bullets into Sauer 404 mag.wav](https://freesound.org/people/moosegravy/sounds/431830/) | moosegravy | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/round-insert3 |
+| P33 | [Loading bullets into Sauer 404 mag.wav](https://freesound.org/people/moosegravy/sounds/431830/) | moosegravy | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/round-insert3, weapon/smle-charger |
 | P34 | [Single Barreled Shotgun Loading.wav](https://freesound.org/people/sentryx86/sounds/52202/) | sentryx86 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/break-open, weapon/break-close |
 | P35 | [Stoeger Coach Gun Break (2) Release](https://freesound.org/people/smill.and.welson/sounds/858556/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/break-open |
 | P36 | [Stoeger Coach Gun Break (3) Close](https://freesound.org/people/smill.and.welson/sounds/858557/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/break-close |

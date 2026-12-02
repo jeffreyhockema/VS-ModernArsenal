@@ -22,7 +22,7 @@ The user listened in the sound test and set all gunfire to 300 % (three identica
 | Marlin 336 | -22.5 | **-19.9** | | Winchester 21 | -21 | **-18.1** |
 | M79 / M203 | -31 (v051: -23) | **-21.1** | | Barrett M82 | -20.5 | **-17.7** |
 | RPG-7 launch | -15.5 | **-13.5** | | suppressed pistol / rifle | -34 / -33 | **-31.9 / -30.1** |
-| distant pistol / rifle / heavy | -29.5 / -28 / -26 | **-27.5 / -25.1 / -23.4** | | | | |
+| distant pistol / rifle / heavy | -29.5 / -28 / -26 | **-27.5 / -25.1 / -23.4** | | SMLE (v052-303) | -21.5 | **-19.7** |
 
 A baked file keeps the spread the 300 % gave its variants (the third variants with long tails sit up to 4 LU over the first two), so `--check` tests each baked file between its pre level and pre + 9.54 dB and the row average within +-1 LU of its target. Per-file numbers, the 300 % path rendered offline and the hard-clip bracket: `node tools/soundsrc/gunfire-report.js`.
 
@@ -79,9 +79,9 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/barrett-fire1` | Gunshot | 2.40 | P1 Mosin Nagant/M_21P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1917/B_24P.wav (Ben Jaszczak et al., CC0 1.0) |
 | `modernarsenal:sounds/weapon/barrett-fire2` | Gunshot | 2.40 | P1 Mosin Nagant/M_21P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1917/B_24P.wav (Ben Jaszczak et al., CC0 1.0) |
 | `modernarsenal:sounds/weapon/barrett-fire3` | Gunshot | 2.40 | P1 Mosin Nagant/M_26P.wav (Ben Jaszczak et al., CC0 1.0) + P1 1917/B_16P.wav (Ben Jaszczak et al., CC0 1.0) |
-| `modernarsenal:sounds/weapon/m249-fire1` | Gunshot | 1.00 | P2 249 single shot.wav (Baelphazoar, CC BY 4.0) + P1 AR-15/D_32P.wav (Ben Jaszczak et al., CC0 1.0) |
-| `modernarsenal:sounds/weapon/m249-fire2` | Gunshot | 1.00 | P2 249 single shot.wav (Baelphazoar, CC BY 4.0) + P1 AR-15/D_32P.wav (Ben Jaszczak et al., CC0 1.0) |
-| `modernarsenal:sounds/weapon/m249-fire3` | Gunshot | 1.00 | P2 249 single shot.wav (Baelphazoar, CC BY 4.0) + P1 AR-15/D_32P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/m249-fire1` | Gunshot | 0.80 | P2 249 single shot.wav (Baelphazoar, CC BY 4.0) + P1 AR-15/D_32P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/m249-fire2` | Gunshot | 0.80 | P2 249 single shot.wav (Baelphazoar, CC BY 4.0) + P1 AR-15/D_32P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/m249-fire3` | Gunshot | 0.77 | P2 249 single shot.wav (Baelphazoar, CC BY 4.0) + P1 AR-15/D_32P.wav (Ben Jaszczak et al., CC0 1.0) |
 | `modernarsenal:sounds/weapon/rpg7-fire1` | Gunshot | 2.19 | P3 cannon_01.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P5 swish-7.wav (artisticdude, CC0 1.0) |
 | `modernarsenal:sounds/weapon/rpg7-fire2` | Gunshot | 2.20 | P3 cannon_02.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P5 swish-9.wav (artisticdude, CC0 1.0) |
 | `modernarsenal:sounds/weapon/rpg7-fire3` | Gunshot | 1.99 | P3 cannon_03.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P5 swish-3.wav (artisticdude, CC0 1.0) |
@@ -150,9 +150,9 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/explosive/rocket-loop` | Seamless looping rocket hiss | 2.70 | P28 Rocket Flight Loop (qubodup, CC0 1.0) |
 | `modernarsenal:sounds/block/bench-attach` | Gunsmith: attach part | 0.24 | P13 metal_hit_02.ogg (rubberduck, CC0 1.0) + P21 click12.wav (OwlishMedia, CC0 1.0) |
 | `modernarsenal:sounds/block/bench-repair` | Gunsmith: repair | 0.93 | P13 hammer_01.ogg (rubberduck, CC0 1.0) + P13 hammer_03.ogg (rubberduck, CC0 1.0) + P13 metal_spring_01.ogg (rubberduck, CC0 1.0) |
-| `modernarsenal:sounds/weapon/m79-fire1` | Gunshot | 0.70 | P3 cannon_04.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) + P3 shot_03.ogg (rubberduck, CC0 1.0) |
-| `modernarsenal:sounds/weapon/m79-fire2` | Gunshot | 0.70 | P3 cannon_05.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) + P3 shot_03.ogg (rubberduck, CC0 1.0) |
-| `modernarsenal:sounds/weapon/m79-fire3` | Gunshot | 0.70 | P3 cannon_04.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) + P3 shot_03.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-fire1` | Gunshot | 0.60 | P3 cannon_04.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) + P3 shot_03.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-fire2` | Gunshot | 0.60 | P3 cannon_05.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) + P3 shot_03.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/m79-fire3` | Gunshot | 0.60 | P3 cannon_04.ogg (rubberduck, CC0 1.0) + P4 Muffled Distant Explosion (NenadSimic, CC0 1.0) + P3 shot_02.ogg (rubberduck, CC0 1.0) + P3 shot_03.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/m79-open` | M79 barrel open | 0.69 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/m79-insert` | M79 round inserted | 0.53 | P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/m79-close` | M79 barrel close | 0.43 | P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
@@ -207,6 +207,10 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/lewis-panoff` | Lewis gun pan magazine lifted off its post | 0.55 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P11 Assault Rifle Reload (Kodack, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/lewis-panon` | Lewis gun pan magazine dropped on and latched | 0.57 | P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/reload-lewis` | Combined Lewis gun reload (what other players hear) | 3.01 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P11 Assault Rifle Reload (Kodack, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) + P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P12 Gun Cocking Sound.wav (ricexzeeb, CC0 1.0) |
+| `modernarsenal:sounds/weapon/smle-fire1` | Gunshot | 1.50 | P1 Mosin Nagant/M_21P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/smle-fire2` | Gunshot | 1.50 | P1 Mosin Nagant/M_21P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/smle-fire3` | Gunshot | 1.50 | P1 Mosin Nagant/M_26P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/smle-charger` | Lee-Enfield charger seated and the five rounds thumbed down into the magazine | 0.87 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P33 Loading bullets into Sauer 404 mag.wav (moosegravy, CC0 1.0) |
 | `modernarsenal:sounds/explosive/tinnitus` | Ringing after flashbang/blast (quiet, class -22 LUFS-M) | 3.20 | synthesized (tools/soundgen/gen.js) |
 | `modernarsenal:sounds/explosive/grenade-throw1..2` | Grenade throw whoosh (synthesized, 2 variants) | 0.48 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |
 | `modernarsenal:sounds/explosive/grenade40-dud1..2` | 40 mm dud impact (synthesized clink, 2 variants; v052-dud) | 0.62 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |

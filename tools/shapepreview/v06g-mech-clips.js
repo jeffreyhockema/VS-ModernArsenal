@@ -289,6 +289,63 @@ const m70Close = {
   hands: { R: [k(0, { at: 'shellR', off: M70_ROUND_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: M70_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: M70_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: HT })] },
 };
 
+// ------------------------------------------------------------------ 0.520 (v052-303) Lee-Enfield SMLE: charger loading
+// The rear-locking bolt: the handle lifts about 60 deg (from its 25 deg droop: SMLE_LIFT -65) and the bolt runs back 3.0 u, so the bolt face
+// (x 11.95) clears the charger guide in the bridge (x 12.5-13.1). Knob offset with the handle lifted: the knob sits 1.335 u out from the bore
+// axis, turned from -25 to +40 deg -> [0, 1.42, -0.19]. The gun is pushed forward and in while the bolt works (the Model 70 poses: the bolt
+// is behind the sight point as on the Model 70).
+// Charger insert (one step per 5-round charger, ReloadStages.BoltCharger): the right hand brings the charger with its five rounds down
+// from above into the guide (part 'charger' = the brass clip, part 'shell' = the five rounds; both lie hidden in the magazine at rest), the
+// thumb presses the rounds down out of the charger into the magazine (the hand rides on them: anchor shellR), the hand lifts away and
+// the empty charger is pulled out (hidden), and the hand comes back above the action with the next charger (chain).
+const SMLE_LIFT = -65, SMLE_BACK = -3.0, SMLE_KNOB = [0, 1.42, -0.19];
+const CH_GUIDE = [0.3, 2.29, 0], CH_FROM = [0.3, 4.0, 0];   // the charger in the bridge guide / shown above it
+const CH_OUT = [0.3, 3.6, 1.2];                              // the empty charger pulled out up and to the right
+const smleCycle = {
+  gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.24, M70_CYC), k(0.62, M70_CYC), k(0.72, half(M70_CYC)), k(1, { pos: Z, rot: Z })],
+  parts: {
+    boltHandle: [k(0, { rot: Z }), k(0.16, { rot: Z }), k(0.27, { rot: [SMLE_LIFT, 0, 0], ease: 'out' }), k(0.62, { rot: [SMLE_LIFT, 0, 0] }), k(0.72, { rot: Z, ease: 'in' })],
+    action: [k(0, { pos: Z }), k(0.28, { pos: Z }), k(0.41, { pos: [SMLE_BACK, 0, 0], ease: 'out' }), k(0.47, { pos: [SMLE_BACK, 0, 0] }), k(0.6, { pos: Z, ease: 'in' })],
+  },
+  events: [k(0.25, { sound: 'bolt-open' }), k(0.66, { sound: 'bolt-close' })],
+  hands: { R: [k(0, { at: 'rest' }), k(0.14, { at: 'bolt', pose: 'pinch' }), k(0.27, { at: 'bolt', off: SMLE_KNOB, ease: 'out' }), k(0.62, { at: 'bolt', off: SMLE_KNOB }), k(0.72, { at: 'bolt', ease: 'in' }), k(0.88, { at: 'rest', pose: HT })] },
+};
+const smleOpen = {
+  gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.3, M70_CYC), k(0.75, M70_CYC), k(1, M70_PORT)],
+  parts: {
+    boltHandle: [k(0, { rot: Z }), k(0.12, { rot: Z }), k(0.4, { rot: [SMLE_LIFT, 0, 0], ease: 'out' }), k(1, { rot: [SMLE_LIFT, 0, 0] })],
+    action: [k(0, { pos: Z }), k(0.42, { pos: Z }), k(0.75, { pos: [SMLE_BACK, 0, 0], ease: 'out' }), k(1, { pos: [SMLE_BACK, 0, 0] })],
+    shell: [k(0, { hide: true })], charger: [k(0, { hide: true })],
+  },
+  events: [k(0.3, { sound: 'bolt-open' })],
+  hands: { R: [k(0, { at: 'rest' }), k(0.12, { at: 'bolt', pose: 'pinch' }), k(0.4, { at: 'bolt', off: SMLE_KNOB, ease: 'out' }), k(0.75, { at: 'bolt', off: SMLE_KNOB }),
+    k(1, { at: 'shellR', off: CH_FROM, pose: 'pinch' })] },
+};
+const smleInsert = {
+  gun: [k(0, M70_PORT), k(0.5, nudge(M70_PORT, [0, -0.015, 0], [0, 0, -1], { ease: 'out' })), k(1, M70_PORT)],
+  parts: {
+    boltHandle: [k(0, { rot: [SMLE_LIFT, 0, 0] })],
+    action: [k(0, { pos: [SMLE_BACK, 0, 0] })],
+    charger: [k(0, { hide: true, pos: CH_FROM }), k(0.06, { hide: false, pos: CH_FROM }), k(0.24, { pos: CH_GUIDE, ease: 'out' }), k(0.76, { pos: CH_GUIDE }),
+      k(0.86, { pos: CH_OUT, ease: 'out' }), k(0.88, { hide: true, pos: CH_OUT })],
+    shell: [k(0, { hide: true, pos: CH_FROM }), k(0.06, { hide: false, pos: CH_FROM }), k(0.24, { pos: CH_GUIDE, ease: 'out' }), k(0.34, { pos: CH_GUIDE }),
+      k(0.68, { pos: Z, ease: 'in' }), k(0.7, { hide: true, pos: Z })],
+  },
+  events: [k(0.2, { sound: 'smle-charger' })],
+  hands: { R: [k(0, { at: 'shellR', pose: 'pinch' }), k(0.24, { at: 'shellR', ease: 'out' }), k(0.34, { at: 'shellR' }), k(0.68, { at: 'shellR', ease: 'in' }),
+    k(0.78, { at: 'shellR', off: addv(CH_GUIDE, [0, 0.2, 0.3]) }), k(0.86, { at: 'shellR', off: addv(CH_OUT, [0, 0.3, 0.3]), pose: 'open' }), k(1, { at: 'shellR', off: CH_FROM, pose: 'pinch' })] },
+};
+const smleClose = {
+  gun: [k(0, M70_PORT), k(0.15, M70_CYC), k(0.6, M70_CYC), k(1, { pos: Z, rot: Z })],
+  parts: {
+    boltHandle: [k(0, { rot: [SMLE_LIFT, 0, 0] }), k(0.45, { rot: [SMLE_LIFT, 0, 0] }), k(0.62, { rot: Z, ease: 'in' })],
+    action: [k(0, { pos: [SMLE_BACK, 0, 0] }), k(0.15, { pos: [SMLE_BACK, 0, 0] }), k(0.42, { pos: Z, ease: 'in' })],
+    shell: [k(0, { hide: true })], charger: [k(0, { hide: true })],
+  },
+  events: [k(0.5, { sound: 'bolt-close' })],
+  hands: { R: [k(0, { at: 'shellR', off: CH_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: SMLE_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: SMLE_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: HT })] },
+};
+
 // ------------------------------------------------------------------ en-bloc (M1 Garand): op rod 3.3 back when empty, the clip pings out / is thumbed in
 // v06p-hands-b: the reloads follow the manual of arms, FM 23-5 (1943 / 1965):
 //   para 12b, loading: the right hand puts the clip on the follower and the thumb presses it straight down until it catches, while the edge
@@ -556,6 +613,11 @@ const CLIPS = {
   'lewis-pan-tactical': lewisPanTactical,
   'lewis-unjam': lewisUnjam,
   'lewis-shot': lewisShot,
+  // 0.520 (v052-303)
+  'smle-bolt-cycle': smleCycle,
+  'smle-bolt-open': Object.assign(smleOpen, HOLD),
+  'smle-charger-insert': Object.assign(smleInsert, HOLDCHAIN),
+  'smle-bolt-close': Object.assign(smleClose, CHAIN),
 };
 
 // ------------------------------------------------------------------ per-gun wiring (only these keys; anchors / poses / sight are left alone)
@@ -626,6 +688,14 @@ const GUNS = {
     pivots: { mag: [17, 6.56, 8], drum: [17, 6.56, 8] },
     clips: { reloadEmpty: 'lewis-pan-empty', reloadTactical: 'lewis-pan-tactical', unjam: 'lewis-unjam', shot: 'lewis-shot' },
     sounds: { magout: 'lewis-panoff', magin: 'lewis-panon' },
+  },
+  // 0.520 (v052-303): the Lee-Enfield SMLE (bolt as on the Model 70; shell = the five rounds of a charger, charger = the brass clip)
+  smle: {
+    parts: { action: ['bolt_body*', 'bolt_cock*'], boltHandle: ['bolt_stem', 'bolt_knob*'], shell: ['round_load*'], charger: ['charger_clip'] },
+    parents: { boltHandle: 'action' },
+    pivots: { boltHandle: [10.6, 5.75, 8] },
+    clips: Object.assign({ cycle: 'smle-bolt-cycle', reloadOpen: 'smle-bolt-open', shellInsert: 'smle-charger-insert', reloadClose: 'smle-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
+    sounds: { open: 'bolt-open', close: 'bolt-close' },
   },
 };
 // v06p-hands-b: finger poses the pack clips add to arms.poses (new names only: no existing pose is changed). Thumb [yaw, pitch, roll, curl2],

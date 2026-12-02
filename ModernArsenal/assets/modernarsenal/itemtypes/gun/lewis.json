@@ -21,8 +21,8 @@
 	"attributes": {
 		"firearm": {
 			"category": "lmg",
-			"caliber": "3006",
-			"damage": 10,
+			"caliber": "303",
+			"damage": 9.5,
 			"pellets": 1,
 			"headshotMult": 1.4,
 			"penetration": 0,
