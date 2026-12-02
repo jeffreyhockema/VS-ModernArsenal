@@ -134,6 +134,13 @@ namespace ModernArsenal.Launchers
         public static bool IsArmed(double travelledM, double armDistanceM) => travelledM >= armDistanceM;
     }
 
+    /// <summary>v052-dud: the "why did it not explode" hint is shown once per player per server session (the set holds the uids already told).</summary>
+    public static class DudHint
+    {
+        /// <summary>True the first time for this uid (and records it); never for a missing uid.</summary>
+        public static bool ShouldShow(System.Collections.Generic.ISet<string> told, string uid) => !string.IsNullOrEmpty(uid) && told.Add(uid);
+    }
+
     /// <summary>One flight state, SI units (1 block = 1 m).</summary>
     public struct Grenade40State
     {

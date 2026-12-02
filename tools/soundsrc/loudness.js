@@ -78,7 +78,7 @@ const CLASSES = [
   ['^weapon/bullet-whiz', 'bullet whiz', -36],
   ['^weapon/ricochet', 'ricochet', -30],
   ['^weapon/(hitmarker|killconfirm|headshot)$', 'ui', -31],
-  ['^explosive/grenade40-dud', 'dud impact', -32],   // v06-launchers: quiet metal thunk
+  ['^explosive/grenade40-dud', 'dud impact', -26],   // v052-dud: was -32 (quiet thunk); a metallic clink the shooter must notice, between handling (-30) and the bayonet break (-27)
   ['^weapon/(m79-(open|insert|close)|m203-(open|close))$', 'handling', -30],   // v06-launchers
   // v06g-gunpack (v051-loud ladder: .22 -24.5 < pistol -23 = smg < .357 magnum -22.5 = rifle < BAR = Garand = Model 70 -21.5 <
   // Win 21 -21 = sniper < Barrett -20.5; the .22 stays the quietest unsuppressed gun, 5.5 LU over an anvil strike)

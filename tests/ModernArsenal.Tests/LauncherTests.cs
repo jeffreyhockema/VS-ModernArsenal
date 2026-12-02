@@ -42,6 +42,17 @@ namespace ModernArsenal.Tests
             => Assert.Equal(armed, Arming.IsArmed(travelled, arm));
 
         [Fact]
+        public void Dud_hint_is_shown_once_per_player()
+        {
+            var told = new System.Collections.Generic.HashSet<string>();
+            Assert.True(DudHint.ShouldShow(told, "a"));
+            Assert.False(DudHint.ShouldShow(told, "a"));
+            Assert.True(DudHint.ShouldShow(told, "b"));
+            Assert.False(DudHint.ShouldShow(told, null));
+            Assert.False(DudHint.ShouldShow(told, ""));
+        }
+
+        [Fact]
         public void Point_blank_shot_cannot_arm()
         {
             // a round fired at a wall 8 m away has flown about 8 m: below any arming distance of the window, so it never explodes in the shooter's face

@@ -159,7 +159,6 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/m203-open` | M203 launcher slide forward (open) | 0.78 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/m203-close` | M203 launcher slide back (locked) | 0.61 | P13 metal_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/reload-m79` | Combined reload (sequence of the component sounds) | 2.27 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_01.ogg (rubberduck, CC0 1.0) |
-| `modernarsenal:sounds/explosive/grenade40-dud` | 40 mm dud impact | 0.90 | P13 metal_hit_03.ogg (rubberduck, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/weapon/marlin39a-fire1` | Gunshot | 0.45 | P1 Ruger Single Six/S_14P.wav (Ben Jaszczak et al., CC0 1.0) |
 | `modernarsenal:sounds/weapon/marlin39a-fire2` | Gunshot | 0.45 | P1 Ruger Single Six/S_11P.wav (Ben Jaszczak et al., CC0 1.0) |
 | `modernarsenal:sounds/weapon/marlin39a-fire3` | Gunshot | 0.45 | P1 Ruger Mark III/R_35P.wav (Ben Jaszczak et al., CC0 1.0) |
@@ -210,6 +209,7 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/reload-lewis` | Combined Lewis gun reload (what other players hear) | 3.01 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P11 Assault Rifle Reload (Kodack, CC0 1.0) + P13 metal_falling_02.ogg (rubberduck, CC0 1.0) + P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 metal_hit_05.ogg (rubberduck, CC0 1.0) + P13 metal_close_01.ogg (rubberduck, CC0 1.0) + P12 Gun Cocking Sound.wav (ricexzeeb, CC0 1.0) |
 | `modernarsenal:sounds/explosive/tinnitus` | Ringing after flashbang/blast (quiet, class -22 LUFS-M) | 3.20 | synthesized (tools/soundgen/gen.js) |
 | `modernarsenal:sounds/explosive/grenade-throw1..2` | Grenade throw whoosh (synthesized, 2 variants) | 0.48 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |
+| `modernarsenal:sounds/explosive/grenade40-dud1..2` | 40 mm dud impact (synthesized clink, 2 variants; v052-dud) | 0.62 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |
 
 ## Source packs
 

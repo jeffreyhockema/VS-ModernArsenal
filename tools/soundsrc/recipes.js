@@ -189,7 +189,6 @@ const m79c = {
 };
 for (const [k, l] of Object.entries(m79c)) def('weapon/' + k, l, { ...MECH, max: 0.8, fade: 0.1 });
 def('weapon/reload-m79', seq(m79c['m79-open'].map(l => ({ ...l, at: (l.at || 0) + 0 })), m79c['m79-insert'].map(l => ({ ...l, at: (l.at || 0) + 0.85 })), m79c['m79-close'].map(l => ({ ...l, at: (l.at || 0) + 1.8 }))), { ...MECH, fade: 0.25, noTrim: true, max: 2.6 });
-def('explosive/grenade40-dud', [{ s: metal('metal_hit_03'), t: 0, d: 0.35, r: 0.6, lp: 4000 }, { s: metal('metal_falling_02'), t: 0, d: 0.9, g: 0.6, r: 0.8, at: 0.04, lp: 6000 }], { ...MECH, max: 0.9, fade: 0.3 });
 // ---------------- v06g gun pack (1915+): Marlin 39A, Win 21, S&W .357, Model 70, Marlin 336, Thompson, Garand, BAR ----------------
 // Real recordings only (Free Firearm Sound Library + Freesound CC0 / CC BY, see sources.js). Clip offsets measured with onsets.js.
 {
