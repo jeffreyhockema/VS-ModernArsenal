@@ -594,11 +594,6 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Source: [P13] 100 CC0 metal and wood SFX, metal_hit_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 - Modifications: clip 1: 0s+0.45s, HP 150 Hz | clip 2: 0.1s+0.5s, pitch x0.9, gain 0.8, placed at 0.16s | clip 3: 0s+0.4s, pitch x0.7, HP 150 Hz, LP 3000 Hz, placed at 0.85s | clip 4: 0s+0.25s, pitch x0.75, LP 2500 Hz, gain 0.5, placed at 0.97s | clip 5: 0s+0.45s, pitch x0.95, placed at 1.8s | clip 6: 0s+0.2s, pitch x1.1, HP 300 Hz, gain 0.6, placed at 1.83s. Then: layered/sequenced 6 clips; converted to mono 44.1 kHz; not trimmed; cosine fade-out 0.25s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
 
-### explosive/grenade40-dud.ogg (0.90 s)
-- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_03.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
-- Source: [P13] 100 CC0 metal and wood SFX, metal_falling_02.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
-- Modifications: clip 1: 0s+0.35s, pitch x0.6, LP 4000 Hz | clip 2: 0s+0.9s, pitch x0.8, LP 6000 Hz, gain 0.6, placed at 0.04s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.3s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
-
 ### weapon/marlin39a-fire1.ogg (0.45 s)
 - Source: [P1] The Free Firearm Sound Library, Ruger Single Six/S_14P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
 - Modifications: clip 1: 0.643s+0.6s, pitch x1.1, HP 250 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.18s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
@@ -836,6 +831,9 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### explosive/grenade-throw1.ogg, grenade-throw2.ogg
 - Synthesized (band-limited noise sweep) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material.
+
+### explosive/grenade40-dud1.ogg, grenade40-dud2.ogg
+- Synthesized (thunk plus inharmonic steel partials) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material.
 
 ### weapon/headshot.ogg (0.32 s)
 - Synthesized (decaying sine partials at 2637 / 3951 / 5274 Hz) by `tools/soundgen/gen-feedback.js`; no third-party material. Mono 44.1 kHz, peak -8 dBFS, Ogg Vorbis q5.

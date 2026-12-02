@@ -1,5 +1,6 @@
 using System;
 using Vintagestory.API.Client;
+using Vintagestory.API.Config;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
@@ -35,6 +36,9 @@ namespace ModernArsenal.Launchers
 
         // client
         private double lastPuffMs;
+
+        // v052-dud: players already shown the dud hint in this server session
+        private static readonly System.Collections.Generic.HashSet<string> dudHinted = new System.Collections.Generic.HashSet<string>();
 
         public override bool IsInteractable => false;
         public override bool CanSwivel => false;
@@ -181,14 +185,34 @@ namespace ModernArsenal.Launchers
                 }
                 else
                 {
-                    // a dud: it breaks on impact (no item: a live round that never armed is not something to pick up again)
-                    ExplosiveSounds.PlayAt(World, "modernarsenal:sounds/explosive/grenade40-dud", at.X, at.Y, at.Z, 24f, 1f);
-                    World.SpawnParticles(6, ColorUtil.ToRgba(255, 70, 72, 60), at.AddCopy(-0.1, 0, -0.1), at.AddCopy(0.1, 0.2, 0.1),
-                        new Vec3f(-1.2f, 0.5f, -1.2f), new Vec3f(1.2f, 2.5f, 1.2f), 1.2f, 1f, 0.35f, EnumParticleModel.Cube);
+                    // a dud: it breaks on impact (no item: a live round that never armed is not something to pick up again).
+                    // v052-dud: a clear "that did not go off": a metallic clink (heard to 32 m, same server-to-clients path as the blasts) and a modest grey puff
+                    ExplosiveSounds.PlayAt(World, "modernarsenal:sounds/explosive/grenade40-dud", at.X, at.Y, at.Z, 32f, 1f);
+                    SpawnDudPuff(at);
+                    HintShooter(shooter);
                 }
             }
             catch (Exception e) { World.Logger.Warning("[ModernArsenal] 40mm grenade impact failed: {0}", e.Message); }
             finally { Die(EnumDespawnReason.Expire); }
+        }
+
+        /// <summary>A small grey dust puff that rises and thins out (about 22 particles over 1.6 s, clearly not a blast). SpawnParticles on the server reaches the clients.</summary>
+        private void SpawnDudPuff(Vec3d at)
+        {
+            World.SpawnParticles(14, ColorUtil.ToRgba(190, 175, 175, 170), at.AddCopy(-0.15, -0.05, -0.15), at.AddCopy(0.15, 0.15, 0.15),
+                new Vec3f(-0.5f, 0.2f, -0.5f), new Vec3f(0.5f, 0.9f, 0.5f), 1.6f, -0.02f, 0.7f, EnumParticleModel.Quad);
+            World.SpawnParticles(8, ColorUtil.ToRgba(230, 70, 70, 66), at.AddCopy(-0.1, 0, -0.1), at.AddCopy(0.1, 0.2, 0.1),
+                new Vec3f(-1.4f, 0.4f, -1.4f), new Vec3f(1.4f, 2.2f, 1.4f), 0.9f, 0.6f, 0.2f, EnumParticleModel.Cube);   // a few dark chips
+        }
+
+        /// <summary>The first dud of a player's session tells them why (the fuze arms after 14-27 m); later duds stay quiet.</summary>
+        private void HintShooter(Entity shooter)
+        {
+            if (!(shooter is EntityPlayer ep) || !(World.PlayerByUid(ep.PlayerUID) is IServerPlayer sp)) return;
+            if (!DudHint.ShouldShow(dudHinted, ep.PlayerUID)) return;
+            LauncherConfig lc = ArsenalConfig.Current.Launchers;
+            sp.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(sp.LanguageCode, "modernarsenal:grenade40-dud-hint",
+                lc.ArmingMinM.ToString("0", System.Globalization.CultureInfo.InvariantCulture), lc.ArmingMaxM.ToString("0", System.Globalization.CultureInfo.InvariantCulture)), EnumChatType.Notification);
         }
 
         private void ContactDamage(Entity target, Entity shooter, float dmg, bool armed)

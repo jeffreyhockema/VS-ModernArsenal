@@ -69,7 +69,7 @@ function write(R, S, LIC, OUT) {
     r.used.forEach(u => { c += `- Source: [P${u.p.n}] ${u.p.title}, ${u.f} - ${u.p.author} - ${LIC[u.p.lic].name} - ${u.p.url}\n`; });
     c += `- Modifications: ${r.m.layers.map((x, i) => `clip ${i + 1}: ${x}`).join(' | ')}. Then: ${r.m.general}.\n\n`;
   }
-  c += `### explosive/tinnitus.ogg\n- Synthesized (sine tone) by \`tools/soundgen/gen.js\`; no third-party material.\n\n\n### explosive/grenade-throw1.ogg, grenade-throw2.ogg\n- Synthesized (band-limited noise sweep) by \`tools/ballistics/gen-bayonet-sounds.js\`; no third-party material.\n`;
+  c += `### explosive/tinnitus.ogg\n- Synthesized (sine tone) by \`tools/soundgen/gen.js\`; no third-party material.\n\n\n### explosive/grenade-throw1.ogg, grenade-throw2.ogg\n- Synthesized (band-limited noise sweep) by \`tools/ballistics/gen-bayonet-sounds.js\`; no third-party material.\n\n\n### explosive/grenade40-dud1.ogg, grenade40-dud2.ogg\n- Synthesized (thunk plus inharmonic steel partials) by \`tools/ballistics/gen-bayonet-sounds.js\`; no third-party material.\n`;
   // NOT inside assets/.../sounds/: VS's sound loader decodes EVERY asset under sounds/ as Ogg, and a .md there
   // crashes the async LoadSounds thread (csogg.Page.serialno NRE) so later sounds never load. Ship it at the mod root.
   const extraPath = path.join(__dirname, 'credits-extra.md');
@@ -98,7 +98,7 @@ function write(R, S, LIC, OUT) {
     if (r.rc.out === 'weapon/hitmarker') t += '| `modernarsenal:sounds/weapon/headshot` | Headshot ding (client option) | 0.32 | synthesized, `tools/soundgen/gen-feedback.js` |\n' +
       '| `modernarsenal:sounds/weapon/killconfirm` | Kill confirm (client option) | 0.22 | synthesized, `tools/soundgen/gen-feedback.js` |\n';
   }
-  t += `| \`modernarsenal:sounds/explosive/tinnitus\` | ${purpose('tinnitus')} | 3.20 | synthesized (tools/soundgen/gen.js) |\n| \`modernarsenal:sounds/explosive/grenade-throw1..2\` | ${purpose('grenade-throw')} | 0.48 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |\n\n## Source packs\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
+  t += `| \`modernarsenal:sounds/explosive/tinnitus\` | ${purpose('tinnitus')} | 3.20 | synthesized (tools/soundgen/gen.js) |\n| \`modernarsenal:sounds/explosive/grenade-throw1..2\` | ${purpose('grenade-throw')} | 0.48 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |\n| \`modernarsenal:sounds/explosive/grenade40-dud1..2\` | ${purpose('grenade40-dud')} | 0.62 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |\n\n## Source packs\n\n| Ref | Title | Author | License | URL |\n|---|---|---|---|---|\n`;
   for (const p of plist) t += `| P${p.n} | ${p.title} | ${p.author} | ${link(p.lic)} | ${p.url} |\n`;
   // keep the hand-written sections after the source packs (synthesized gore and bullet flight sounds)
   const old = fs.existsSync(path.join(ROOT, 'docs/SOUNDS.md')) ? fs.readFileSync(path.join(ROOT, 'docs/SOUNDS.md'), 'utf8') : '';

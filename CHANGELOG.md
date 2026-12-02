@@ -4,6 +4,11 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 
 ## [0.520.0-pre.3] - in progress
 
+Game version 1.22.7. Saves stay compatible. Server and clients must update together.
+
+### Changed
+- **40 mm duds are easy to see and hear.** A round that hits inside its fuze arming distance (14 to 27 m, by design) used to break with a quiet thunk and a few dark specks, which was easy to miss and read as "the grenade did not explode". It now rings with a sharp metallic clink (new sound, audible to 32 m) and a grey dust puff, and the first dud of a session tells the shooter why in chat ("the 40 mm fuze arms only after 14 to 27 m of flight"). Applies to the M79 and the M203; the RPG-7 has no arming distance.
+
 ### Fixed
 - **M4A1 iron sights no longer block the view.** The rear peep at ADS was a screen-filling box with a tiny hole that hid the horizon and distant targets. It is now a thin ghost ring with a larger aperture (about 30 % smaller on screen), and the eye sits a little further back.
 

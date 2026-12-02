@@ -3,6 +3,7 @@
 //   sounds/weapon/bayonet-swish1..2   air whoosh of a quick thrust (band-limited noise swelling and falling, slight pitch glide)
 //   sounds/weapon/bayonet-stab1..2    blade into flesh/cloth: a dull low thud plus a short wet noise burst
 //   sounds/weapon/bayonet-break1      steel snapping: bright inharmonic ring plus a click
+//   sounds/explosive/grenade40-dud1..2  (v052-dud) a dud 40 mm round hitting: dull thunk, a bright inharmonic steel clink and a smaller second tink
 //   sounds/explosive/grenade-throw1..2  (v051 sound) an overarm throw: a wider, slower whoosh than the swish (the sourced swishes are all sub-300 Hz rumble)
 // Pure Node + ffmpeg (libvorbis, +bitexact like the other generators). Deterministic. Usage: node tools/ballistics/gen-bayonet-sounds.js
 'use strict';
@@ -95,9 +96,21 @@ def('grenade-throw', 2, (R, v) => {
   const body = env(bp(noise(L, R), 320, 0.8), 0.06, 0.18); mixInto(y, body, 0.02, 0.35);
   return finish(lp(y, 6500, 0.6), -3, 0.06);
 });
+// v052-dud: the old sourced dud was a quiet thunk. A dud has to read as "that did not go off": a sharp metallic CLINK (inharmonic partials of a struck
+// steel case, bright, ~0.3 s ring) on a short dull thunk, then a smaller tink as the round skips (0.11-0.14 s later).
+def('grenade40-dud', 2, (R, v) => {
+  const L = 0.62, y = buf(L), k = 1 + v * 0.07;
+  mixInto(y, env(tone(0.18, 150 - v * 20, 70), 0.001, 0.07), 0, 0.8);                          // dull thunk of the body
+  mixInto(y, env(hp(noise(0.02, R), 2800), 0.0001, 0.007), 0, 0.7);                            // impact tick
+  for (const [f, g, d] of [[1210, 0.55, 0.30], [2260, 0.5, 0.24], [3340, 0.4, 0.18], [4870, 0.3, 0.12], [6930, 0.18, 0.07]]) mixInto(y, env(tone(L, f * k, f * k * 0.997), 0.0002, d), 0.001, g);   // the clink
+  const t2 = 0.11 + v * 0.03;
+  mixInto(y, env(hp(noise(0.015, R), 3500), 0.0001, 0.006), t2, 0.3);
+  for (const [f, g, d] of [[1830 * k, 0.35, 0.16], [3780 * k, 0.25, 0.1], [5600 * k, 0.15, 0.06]]) mixInto(y, env(tone(L, f, f * 0.996), 0.0002, d), t2, g);   // the second, smaller tink
+  return finish(y, -3, 0.08);
+});
 const EXPL = path.resolve(OUT, '../explosive');
 for (const [name, fn] of Object.entries(J)) {
-  if (name.startsWith('grenade-throw')) {
+  if (name.startsWith('grenade-throw') || name.startsWith('grenade40-dud')) {
     writeOgg(name, fn(), EXPL);
     fs.rmSync(path.resolve(__dirname, '../soundsrc/loudness-orig/explosive', name + '.ogg'), { force: true });   // stale loudness master
   } else writeOgg(name, fn());
