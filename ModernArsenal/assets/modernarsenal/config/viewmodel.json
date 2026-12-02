@@ -280,7 +280,7 @@
   "m4a1": {
    "parts": { "mag": ["mag1", "mag2"], "action": ["charge_handle", "charge_latch"] },
    "sight": [13.5, 9.35, 8],
-   "adsDist": 0.24,
+   "adsDist": 0.3,
    "foldWithOptic": ["sight_rear_L", "sight_rear_R", "sight_rear_low", "sight_rear_top", "sight_rear_cap_L", "sight_rear_cap_R"],
    "anchors": {
     "gripR": { "hand": "R", "pos": [8.295, 5.189, 9.1], "x": [0.924, -0.383, 0], "y": [0, 0, 1], "p": [10.339, 3.721, 8], "pose": "trigger" },
