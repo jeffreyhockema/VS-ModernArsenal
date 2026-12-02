@@ -24,7 +24,7 @@ Research date 2026-12-01 (mods.vintagestory.at pages and API, mod zips downloade
 
 ## Files
 
-- `tools/datagen/gen-v052-compat.js` writes `ModernArsenal/assets/modernarsenal/patches/compat-quiversfork.json`; wired into `tools/release.ps1` after the holster generator. **Re-run after a gun is added** (the SMLE from v052-303): `node tools/datagen/gen-v052-compat.js`. `QuiversCompatTests.EveryGunItemIsTaggedAndGivenASheathShape` fails if a gun is missing. New calibers need no re-run (wildcard `modernarsenal:ammo-*`; the .303 rounds must keep an `ammo-` code).
+- `tools/datagen/gen-v052-compat.js` writes `ModernArsenal/assets/modernarsenal/patches/compat-quiversfork.json`; wired into `tools/release.ps1` after the holster generator. **Re-run after a gun is added** (the SMLE from v052-303): `node tools/datagen/gen-v052-compat.js`. `QuiversCompatTests.EveryGunItemIsTaggedAndGivenASheathShape` fails if a gun is missing. A new caliber also needs the re-run (one wildcard per caliber of ammo.json); release.ps1 runs it.
 - `tests/ModernArsenal.Tests/QuiversCompatTests.cs`.
 - Scratch research (zips, decompiled sources): `%TEMP%\ma-v052-compat`.
 
