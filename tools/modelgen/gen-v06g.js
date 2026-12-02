@@ -1080,7 +1080,7 @@ if (want('smle')) (() => {
     g.x('sight_ear_top_' + s, 'blued', [34.9, 35.45], Y(0.8, 0.9), z);
   }
   g.x('front_sight_base', 'blued', [34.95, 35.4], Y(0.45, 0.52), 0.14);
-  g.x('front_sight', 'black', [35.1, 35.22], Y(0.5, SL), 0.055);   // the blade: its top is the sight line
+  g.x('front_sight', 'black', [35.1, 35.22], Y(0.5, SL), 0.075);   // the blade: its top is the sight line (0.15 u wide: about 6 px at the ADS lens; 0.11 hid under the crosshair)
   g.x('bayonet_bar', 'blued', [32.5, 33.6], Y(-1.25, -1.0), 0.13);
   g.ro('bayonet_boss', 'blued', [35.9, 36.22], y(-0.72), 0.2);
   g.ro('muzzle', 'blued', [35.9, 36.05], B, 0.27);

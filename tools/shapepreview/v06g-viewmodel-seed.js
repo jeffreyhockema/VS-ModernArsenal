@@ -49,7 +49,7 @@ const POSES = {
   // 0.520 Lewis: the rear aperture stands at x 9.8, far back on the receiver; the sight point at x 13 puts the eye 4.5 u behind it (cheek on the butt)
   lewis: { sight: [13.0, 7.94, 8] },
   // 0.520 (v052-303) SMLE: the sight line 0.78 u over the bore (front blade top, rear U notch); x 14.5 like the Model 70 (eye over the comb)
-  smle: { sight: [14.5, 6.53, 8], adsDist: 0.36, adsFov: 38, adsShoulder: [0, 0, -0.14] },
+  smle: { sight: [14.5, 6.53, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },   // adsFov 32: the front blade 32 u from the eye read as 4 px at 38
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };
