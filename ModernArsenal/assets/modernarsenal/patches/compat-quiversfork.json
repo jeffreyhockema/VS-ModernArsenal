@@ -3,6 +3,7 @@
 		"op": "addmerge",
 		"path": "/behaviors/0/properties/canHoldWildcards",
 		"value": [
+			"modernarsenal:ammo-303*",
 			"modernarsenal:ammo-357*",
 			"modernarsenal:ammo-556*",
 			"modernarsenal:ammo-3006*",
@@ -28,6 +29,7 @@
 		"op": "addmerge",
 		"path": "/behaviors/0/properties/slots/0/canHoldWildcards",
 		"value": [
+			"modernarsenal:ammo-303*",
 			"modernarsenal:ammo-357*",
 			"modernarsenal:ammo-556*",
 			"modernarsenal:ammo-3006*",
@@ -784,6 +786,45 @@
 			"*": "steel"
 		},
 		"file": "modernarsenal:itemtypes/gun/scarh.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
+		"file": "modernarsenal:itemtypes/gun/smle.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "carbine"
+		},
+		"file": "modernarsenal:itemtypes/gun/smle.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/smle.json",
 		"dependsOn": [
 			{
 				"modid": "quiversfork"
