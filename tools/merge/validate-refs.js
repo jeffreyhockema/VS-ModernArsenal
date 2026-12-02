@@ -162,7 +162,7 @@ walk(path.join(MOD, 'recipes'), (p) => {
 
 // ---------- patches ----------
 walk(path.join(MOD, 'patches'), (p) => {
-  for (const op of readJson(p)) { if (!op.file) { err(rel(p) + ': patch without file'); continue; } const [d, f] = splitLoc(op.file, 'game'); if (!fileExists(d, f)) err(`${rel(p)}: patch target missing ${op.file}`); }
+  for (const op of readJson(p)) { if (!op.file) { err(rel(p) + ': patch without file'); continue; } const [d, f] = splitLoc(op.file, 'game'); if (d !== 'game' && d !== 'modernarsenal' && (op.dependsOn || []).some((m) => m && m.modid)) continue; /* soft compat patch into another mod (v052-compat): only applied when that mod is loaded */ if (!fileExists(d, f)) err(`${rel(p)}: patch target missing ${op.file}`); }
 });
 
 // ---------- player pose animations (patches/player-tppose.json, tools/tppose/gen-tppose.js) ----------
