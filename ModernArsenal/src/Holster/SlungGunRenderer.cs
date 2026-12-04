@@ -275,8 +275,8 @@ namespace ModernArsenal.Holster
                     IAnimationManager am = e.AnimManager;
                     IAnimator anim = am?.Animator;
                     if (anim == null || (am.ActiveAnimationsByAnimCode != null && am.ActiveAnimationsByAnimCode.ContainsKey("lie"))) continue;
-                    bool longOn = c.Long.Mesh != null && !c.Long.Mesh.Disposed;
-                    bool pistolOn = c.Pistol.Mesh != null && !c.Pistol.Mesh.Disposed;
+                    bool longOn = c.Long.Mesh != null && !c.Long.Mesh.Disposed && !BeingDrawn(e, am, c.Long.Stack);
+                    bool pistolOn = c.Pistol.Mesh != null && !c.Pistol.Mesh.Disposed && !BeingDrawn(e, am, c.Pistol.Stack);
                     if (!longOn && !pistolOn && !c.HolsterWorn) continue;
 
                     if (prog == null)
@@ -342,6 +342,19 @@ namespace ModernArsenal.Holster
             prog.UniformMatrix("projectionMatrix", rapi.CurrentProjectionMatrix);
             prog.UniformMatrix("viewMatrix", rapi.CameraMatrixOriginf);
             return prog;
+        }
+
+        /// <summary>
+        /// v052-gaps: the gun on the back / hip is the one this player is drawing (same item in the hand and its third-person draw animation
+        /// running): the bag contents are read every 250 ms, so for a moment the gun would be both on the back and coming over the shoulder.
+        /// A second gun of the same kind held normally (no draw animation) is still drawn on the sling.
+        /// </summary>
+        private static bool BeingDrawn(EntityPlayer e, IAnimationManager am, ItemStack slung)
+        {
+            ItemStack held = e.RightHandItemSlot?.Itemstack;
+            if (held == null || slung == null || held.Collectible != slung.Collectible) return false;
+            string draw = FirearmProps.FromCollectible(held.Collectible).DrawAnimation;
+            return draw != null && am.ActiveAnimationsByAnimCode != null && am.ActiveAnimationsByAnimCode.ContainsKey(draw);
         }
 
         private void Draw(IShaderProgram prog, float[] modelMat, AttachmentPointAndPose ap, MultiTextureMeshRef mesh, float[] local)

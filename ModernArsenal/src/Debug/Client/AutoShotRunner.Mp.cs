@@ -240,8 +240,133 @@ namespace ModernArsenal.Debug.Client
                 case "B3":
                     foreach (object o in MpAfterRelog()) yield return o;
                     break;
+                case "GA":   // v052-gaps: A watches B's third-person draw, stab, block hit and stow
+                    foreach (object o in MpGapsObserver()) yield return o;
+                    break;
+                case "GB":
+                    foreach (object o in MpGapsActor()) yield return o;
+                    break;
             }
             MpFinish();
+        }
+
+        // ================================================================== v052-gaps: what OTHER players see (run-mp.ps1 -Scenario gaps)
+        // B (actor) wears a sling with an AK-47 + 6Kh2 bayonet, draws it, thrusts once in the air, once into the ground (a block hit), and
+        // stows it again. A (observer) looks at B from the side and, for each phase, captures frames and checks that B's entity on A's
+        // client runs the server-synced third-person animation (ma-draw-*, ma-stab-*, ma-stow-long) and that the block-hit packet arrived.
+
+        private bool MpPeerAnim(string prefix)
+        {
+            var am = MpPeer()?.Entity?.AnimManager;
+            if (am?.ActiveAnimationsByAnimCode == null) return false;
+            foreach (string code in am.ActiveAnimationsByAnimCode.Keys) if (code.StartsWith(prefix, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        private IEnumerable<object> MpGapsWatch(string phase, string animPrefix, double seconds, double every)
+        {
+            foreach (object o in MpWaitSignal("B:" + phase + "-go", 120)) yield return o;
+            if (!mpWaitOk) { MpCheck("gaps: B started " + phase, false); yield break; }
+            MpAimAtPeer(1.1);
+            bool seen = false;
+            double until = now + seconds;
+            for (int i = 0; now < until; i++)
+            {
+                if (animPrefix != null && MpPeerAnim(animPrefix)) seen = true;
+                yield return new Capture { Name = "gaps_" + phase + "_" + i.ToString("00", CultureInfo.InvariantCulture) };
+                if (animPrefix != null && MpPeerAnim(animPrefix)) seen = true;
+                double next = now + every;
+                while (now < next) { if (animPrefix != null && MpPeerAnim(animPrefix)) seen = true; yield return null; }
+            }
+            if (animPrefix != null) MpCheck("gaps: A sees B's " + animPrefix + "* animation (" + phase + ")", seen);
+            MpSignal("A:" + phase + "-seen");
+        }
+
+        private IEnumerable<object> MpGapsObserver()
+        {
+            MpChat("/gamemode creative");
+            yield return 1.0;
+            foreach (object o in MpBarrier("gaps-ready", 120)) yield return o;
+            yield return 1.5;
+            MpAimAtPeer(1.1);
+            yield return 0.5;
+            yield return new Capture { Name = "gaps_slung" };
+            MpSignal("A:slung-seen");
+            foreach (object o in MpGapsWatch("draw", "ma-draw-", 1.6, 0.08)) yield return o;
+            foreach (object o in MpGapsWatch("stab", "ma-stab-", 1.0, 0.06)) yield return o;
+            int before = FirearmClient.DebugBayonetImpacts;
+            foreach (object o in MpGapsWatch("ground", null, 1.2, 0.2)) yield return o;
+            foreach (object o in MpWaitUntil(() => FirearmClient.DebugBayonetImpacts > before, 3)) yield return o;
+            MpCheck("gaps: A got B's bayonet block hit", mpWaitOk, (FirearmClient.DebugBayonetImpacts - before) + " packet(s)");
+            foreach (object o in MpGapsWatch("stow", "ma-stow-long", 1.0, 0.08)) yield return o;
+            yield return 1.0;
+            MpAimAtPeer(1.1);
+            yield return new Capture { Name = "gaps_restowed" };
+            foreach (object o in MpBarrier("gaps-done", 60)) yield return o;
+        }
+
+        private IEnumerable<object> MpGapsGo(string phase)
+        {
+            MpSignal("B:" + phase + "-go");
+            yield return 0.35;   // A sees the marker within a frame and starts its frames before the action
+        }
+
+        private IEnumerable<object> MpGapsActor()
+        {
+            MpChat("/gamemode survival");
+            yield return 0.8;
+            MpChat("/mashot hotbar");   // empty hands: the draw lands in slot 0
+            yield return 0.5;
+            try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select: " + e.Message); }
+            MpChat("/maholster equip");
+            yield return 0.8;
+            MpChat("/maholster sling ak47 bayonet-6kh2");
+            yield return 0.8;
+            MpChat("/tp ~ ~ ~3");
+            yield return 2.0;
+            camYaw = -(float)(Math.PI / 2); camPitch = (float)Math.PI;   // face west: A (north of B) sees B's right side, the sling and the bayonet hand
+            holdCam = true;
+            ApplyCamera();
+            foreach (object o in MpBarrier("gaps-ready", 120)) yield return o;
+            foreach (object o in MpWaitSignal("A:slung-seen", 30)) yield return o;
+
+            foreach (object o in MpGapsGo("draw")) yield return o;
+            MpChat("/maholster press");
+            foreach (object o in MpWaitUntil(() => MpHeld()?.Collectible is ModernArsenal.Firearms.MAItemFirearm, 5)) yield return o;
+            MpCheck("gaps: B drew the AK-47 from the sling", mpWaitOk);
+            foreach (object o in MpWaitSignal("A:draw-seen", 30)) yield return o;
+            yield return 0.5;
+
+            foreach (object o in MpGapsGo("stab")) yield return o;
+            MpPressBayonet();
+            foreach (object o in MpWaitSignal("A:stab-seen", 30)) yield return o;
+            yield return 1.0;   // the thrust cooldown (0.9 s)
+
+            int before = FirearmClient.DebugBayonetImpacts;
+            camPitch = (float)(Math.PI + 1.45);   // nearly straight down: the ground is 1.6 blocks from the eye, inside the 2.8 reach
+            ApplyCamera();
+            yield return 0.4;
+            foreach (object o in MpGapsGo("ground")) yield return o;
+            MpPressBayonet();
+            foreach (object o in MpWaitUntil(() => FirearmClient.DebugBayonetImpacts > before, 3)) yield return o;
+            MpCheck("gaps: B (the thruster) got its own block hit", mpWaitOk);
+            foreach (object o in MpWaitSignal("A:ground-seen", 30)) yield return o;
+            camPitch = (float)Math.PI;
+            ApplyCamera();
+            yield return 1.0;
+
+            foreach (object o in MpGapsGo("stow")) yield return o;
+            MpChat("/maholster press");
+            foreach (object o in MpWaitUntil(() => MpHeld() == null, 5)) yield return o;
+            MpCheck("gaps: B stowed the AK-47 on the sling", mpWaitOk);
+            foreach (object o in MpWaitSignal("A:stow-seen", 30)) yield return o;
+            foreach (object o in MpBarrier("gaps-done", 60)) yield return o;
+        }
+
+        private void MpPressBayonet()
+        {
+            try { var hk = capi.Input.HotKeys["modernarsenal-bayonet"]; Log("  bayonet key -> " + hk?.Handler?.Invoke(hk.CurrentMapping)); }
+            catch (Exception e) { Log("  bayonet key failed: " + e.Message); }
         }
 
         private void MpFinish()

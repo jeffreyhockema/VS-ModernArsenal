@@ -259,7 +259,8 @@ namespace ModernArsenal.Debug.Client
 
         // ---- third-person pose shots: "walk": true holds the walk-forward key (real movement: legs, server controls),
         //      "walkSprint": true also the sprint key; "tpPose": hold|aim|sprint|reload forces the local pose state.
-        private int walkKey = -1, sprintKey = -1;
+        //      v052-gaps: "tpSneak": true holds the sneak key (third-person crouch, with or without "walk").
+        private int walkKey = -1, sprintKey = -1, sneakKey = -1;
 
         private void HoldMoveKeys()
         {
@@ -268,8 +269,9 @@ namespace ModernArsenal.Debug.Client
                 bool[] ks = capi.Input.KeyboardKeyState;
                 if (walkKey >= 0 && walkKey < ks.Length) ks[walkKey] = true;
                 if (sprintKey >= 0 && sprintKey < ks.Length) ks[sprintKey] = true;
+                if (sneakKey >= 0 && sneakKey < ks.Length) ks[sneakKey] = true;
             }
-            catch (Exception) { walkKey = sprintKey = -1; }
+            catch (Exception) { walkKey = sprintKey = sneakKey = -1; }
         }
 
         private void ReleaseMoveKeys()
@@ -279,15 +281,21 @@ namespace ModernArsenal.Debug.Client
                 bool[] ks = capi.Input.KeyboardKeyState;
                 if (walkKey >= 0 && walkKey < ks.Length) ks[walkKey] = false;
                 if (sprintKey >= 0 && sprintKey < ks.Length) ks[sprintKey] = false;
+                if (sneakKey >= 0 && sneakKey < ks.Length) ks[sneakKey] = false;
             }
             catch (Exception) { }
-            walkKey = sprintKey = -1;
+            walkKey = sprintKey = sneakKey = -1;
         }
 
         private void SetupTpPoseShot(JObject s)
         {
             ReleaseMoveKeys();
             FirearmClient.DebugTpState = S(s, "tpPose", null);
+            if (B(s, "tpSneak", false))
+            {
+                try { sneakKey = capi.Input.HotKeys["sneak"].CurrentMapping.KeyCode; }
+                catch (Exception e) { Log("  sneak key unavailable: " + e.Message); }
+            }
             if (!B(s, "walk", false)) return;
             try
             {

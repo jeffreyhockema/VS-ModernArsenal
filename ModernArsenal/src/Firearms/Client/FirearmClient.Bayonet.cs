@@ -72,11 +72,15 @@ namespace ModernArsenal.Firearms.Client
         private const int ImpactChips = 7, ImpactSparks = 5;
         private SimpleParticleProperties bayonetSparks;
         private long lastBayonetImpactMs = -100000;
+        /// <summary>Dev harness (AutoShot MP check): block-hit packets this client received.</summary>
+        internal static int DebugBayonetImpacts;
 
         /// <summary>The server says a thrust struck a block: material sound, chips of the block, sparks on stone and metal (client setting BayonetImpactFx).</summary>
         private void OnBayonetImpact(BayonetImpactPacket pkt)
         {
-            if (pkt == null || !ArsenalClientConfig.Current.BayonetImpactFx) return;
+            if (pkt == null) return;
+            DebugBayonetImpacts++;
+            if (!ArsenalClientConfig.Current.BayonetImpactFx) return;
             var kind = (BayonetImpact)pkt.Kind;
             string sound = BayonetRules.ImpactSound(kind);
             if (sound == null) return;

@@ -352,9 +352,11 @@ function blendedPose(name, anims) {
   return out;
 }
 /** AnimModelMatrix of every seraph element (model space of the entity shape, block units). */
-function seraphPose(anims) {
+// v052-gaps: offs = { Head: { ry, rz }, ... } degree offsets added to the blended pose (ElementPose.degOffY / degOffZ of the head controller)
+function seraphPose(anims, offs) {
   const S = seraph(); const mats = {}; const elems = {};
-  (function walk(list, parent) { for (const e of list) { const m = M.mul(parent, elemLocal(e, blendedPose(e.name, anims))); mats[e.name] = m; elems[e.name] = e; if (e.children) walk(e.children, m); } })(S.shape.elements, M.ident());
+  const poseOf = (name) => { const p = blendedPose(name, anims), o = offs && offs[name]; if (o) { p.rx += o.rx || 0; p.ry += o.ry || 0; p.rz += o.rz || 0; } return p; };
+  (function walk(list, parent) { for (const e of list) { const m = M.mul(parent, elemLocal(e, poseOf(e.name))); mats[e.name] = m; elems[e.name] = e; if (e.children) walk(e.children, m); } })(S.shape.elements, M.ident());
   return { mats, elems };
 }
 /** Boxes of the arm elements (FP mesh = UpperArmR/L subtrees) as triangles in entity-model space. */

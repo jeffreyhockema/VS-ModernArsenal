@@ -4,19 +4,19 @@
 		"attachPoint": "Back",
 		"fallbackAttachPoint": null,
 		"pos": [
-			1.55,
-			-0.4,
-			0
+			3.05,
+			-1.9,
+			-1.5
 		],
 		"barrel": [
 			0,
-			0.766,
-			-0.643
+			0.574,
+			-0.819
 		],
 		"up": [
 			0,
-			0.643,
-			0.766
+			0.819,
+			0.574
 		],
 		"categoryPos": {
 			"sniper": [

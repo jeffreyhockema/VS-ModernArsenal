@@ -7,6 +7,7 @@
 .EXAMPLE
   powershell -File tools/mp/run-mp.ps1             # builds the worktree first
   powershell -File tools/mp/run-mp.ps1 -SkipBuild  # reuse the last build (BuildTag mp)
+  powershell -File tools/mp/run-mp.ps1 -Scenario gaps   # v052-gaps: A watches B draw from the sling, thrust, hit a block, stow (frames in out-a)
 .NOTES
   Works because a server with "VerifyPlayerAuth": false takes the name and uid a client sends, so the login session in the scratch copy of
   clientsettings.json is not checked and the second client only needs a different playername / playeruid (rewritten in ITS scratch copy).
@@ -18,7 +19,8 @@ param(
     [string]$BuildTag = "mp",
     [string]$Game = "G:\Games\Vintagestory",
     [int]$Port = 0,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [ValidateSet("default", "gaps")][string]$Scenario = "default"
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -64,7 +66,7 @@ try {
     if ($SkipBuild) { $pack.SkipBuild = $true }
     & $run @pack
     Copy-Item (Join-Path $Work "clientA\Mods\modernarsenal_dev.zip") $srvMods -Force
-    node (Join-Path $PSScriptRoot "make-mp-shotlists.js") $Work $Port
+    node (Join-Path $PSScriptRoot "make-mp-shotlists.js") $Work $Port $Scenario
 
     # ---- server
     $save = (Join-Path $srvData "Saves\mptest.vcdbs") -replace '\\', '/'
@@ -82,6 +84,15 @@ try {
     if (-not $ready) { throw "server did not start, see $log" }
     Write-Host "server ready on port $Port (pid $($server.Id))"
 
+    if ($Scenario -eq "gaps") {
+        # ---- v052-gaps: A observes, B acts; both end on their own
+        $pA = Start-Client "clientA" "MaA" "matesta0000000000000001" (Join-Path $Work "a.json")
+        Start-Sleep 8
+        $pB1 = Start-Client "clientB1" "MaB" "matestb0000000000000002" (Join-Path $Work "b1.json")
+        $end = (Get-Date).AddMinutes(10)
+        while ((Get-Date) -lt $end -and -not ($pA.HasExited -and $pB1.HasExited)) { Start-Sleep 2 }
+        Start-Sleep 3
+    } else {
     # ---- clients: A stays; B logs in three times
     $pA = Start-Client "clientA" "MaA" "matesta0000000000000001" (Join-Path $Work "a.json")
     Start-Sleep 8
@@ -97,6 +108,7 @@ try {
     $end = (Get-Date).AddMinutes(8)
     while ((Get-Date) -lt $end -and -not ($pA.HasExited -and $pB3.HasExited)) { Start-Sleep 2 }
     Start-Sleep 3
+    }
 }
 finally {
     foreach ($t in "clientA", "clientB1", "clientB2", "clientB3") { Stop-ClientByData (Join-Path $Work $t) }
