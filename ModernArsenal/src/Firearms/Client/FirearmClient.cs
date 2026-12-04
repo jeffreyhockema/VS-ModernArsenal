@@ -38,7 +38,7 @@ namespace ModernArsenal.Firearms.Client
         private const long TriggerBufferMs = 150;
 
         // SafeRun contexts (one per entry point; see Shared/SafeRun.cs). Any exception escaping a client renderer / tick / callback is fatal.
-        private const string CtxFrame = "client.frame", CtxNet = "client.net", CtxInput = "client.input", CtxHud = "client.hud", CtxLasers = "client.lasers";
+        private const string CtxFrame = "client.frame", CtxNet = "client.net", CtxInput = "client.input", CtxHud = "client.hud";
         private float frameDt;
         private Action hudInner;   // guarded immediate HUD refresh (after every shot / server event)
         private readonly Action frameInner;
@@ -65,7 +65,7 @@ namespace ModernArsenal.Firearms.Client
         public MountPoints Mounts { get; }
         private readonly OverlayRenderer overlay;
         private HudAmmo hud;
-        private long hudTickId, laserTickId;
+        private long hudTickId;
 
         // --- held gun
         private ItemSlot slot;
@@ -116,7 +116,7 @@ namespace ModernArsenal.Firearms.Client
             Instance = this;
             MAItemFirearm.ResetRendererFailed();
             this.capi = capi;
-            foreach (string ctx in new[] { CtxFrame, CtxNet, CtxInput, CtxHud, CtxLasers, CtxHeat }) SafeRun.Reset(ctx);   // v052-heavy: CtxHeat
+            foreach (string ctx in new[] { CtxFrame, CtxNet, CtxInput, CtxHud, CtxHeat }) SafeRun.Reset(ctx);   // v052-heavy: CtxHeat
             frameInner = () => RenderFrameInner(frameDt);
             channel = capi.Network.GetChannel(ArsenalIds.ChannelFire);
             // Packet handlers run as main-thread tasks: an exception there is as fatal as one in a renderer.
@@ -171,7 +171,6 @@ namespace ModernArsenal.Firearms.Client
             // The errorHandler overload catches whatever the body throws (a plain listener would rethrow into the game loop).
             hudTickId = capi.Event.RegisterGameTickListener(OnHudTick, SafeRun.ErrorHandler(capi.Logger, CtxHud), 50);
             hudInner = () => OnHudTick(0f);
-            laserTickId = capi.Event.RegisterGameTickListener(RefreshOtherLasers, SafeRun.ErrorHandler(capi.Logger, CtxLasers), 500);
             StartHeat();   // v052-heavy: barrel smoke (FirearmClient.Smoke.cs)
             capi.Event.LeaveWorld += Teardown;
             capi.Event.LeaveWorld += fpHands.Flush;   // v06r-client CLI-5: the synchronous settings save stays on the leave path
@@ -199,7 +198,6 @@ namespace ModernArsenal.Firearms.Client
             capi.Event.ReloadTextures -= ViewModelMeshes.Dispose;
             ViewModelMeshes.Dispose();
             if (hudTickId != 0) capi.Event.UnregisterGameTickListener(hudTickId);
-            if (laserTickId != 0) capi.Event.UnregisterGameTickListener(laserTickId);
             StopHeat();   // v052-heavy
             overlay.Dispose();
             Ballistic.Dispose();
@@ -274,7 +272,6 @@ namespace ModernArsenal.Firearms.Client
                 if (Ads.T > 0f || Ads.Target) Ads.Update(dt, false, 1f, 0.2f, 1f);
                 overlay.ScopeAlpha = 0f;
                 overlay.DotAlpha = 0f; overlay.DotSpec = null;   // v06r-client CLI-1
-                DrawLasers(plr);   // other players' lasers are visible even without a gun in hand
                 return;
             }
 
@@ -352,7 +349,6 @@ namespace ModernArsenal.Firearms.Client
 
             bloom = Math.Max(0f, bloom - 4f * dt);
             HandleTrigger(now, lmb, sprinting);
-            DrawLasers(plr);
         }
 
         // ------------------------------------------------------------------ hold animation (third-person pose)
@@ -1380,7 +1376,7 @@ namespace ModernArsenal.Firearms.Client
         private bool vmFailed;
 
         /// <summary>
-        /// A gun shape point in world space for effects (muzzle flash, tracer start, casings, laser). With the custom view model the
+        /// A gun shape point in world space for effects (muzzle flash, tracer start, casings). With the custom view model the
         /// point follows the drawn pose (sway, bob, recoil, reload clip), rescaled from the view-model FOV to the world FOV.
         /// Otherwise (third person, legacy) the derived mount-point frames are used.
         /// </summary>

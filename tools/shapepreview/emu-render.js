@@ -74,7 +74,7 @@ const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 
   'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle'];   // v06g-gunpack
 function modItems() {
   const list = GUNS.map(g => ({ file: path.join(MODA, 'gun', g + '.json'), code: 'gun-' + g, vars: {} }));
-  for (const a of ['reddot', 'acog', 'scope', 'suppressor', 'extmag', 'foregrip', 'laser', 'drum50']) list.push({ file: path.join(MODA, 'attachment', a + '.json'), code: 'attachment-' + a, vars: {} });
+  for (const a of ['reddot', 'acog', 'scope', 'suppressor', 'extmag', 'foregrip', 'drum50']) list.push({ file: path.join(MODA, 'attachment', a + '.json'), code: 'attachment-' + a, vars: {} });
   for (const c of ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357']) list.push({ file: path.join(MODA, 'ammo.json'), code: 'ammo-' + c, vars: { caliber: c } });
   for (const g of ['frag', 'flash']) list.push({ file: path.join(MODA, 'grenade.json'), code: 'grenade-' + g, vars: { type: g } });
   // v06-launchers: M79, M203, 40 mm rounds

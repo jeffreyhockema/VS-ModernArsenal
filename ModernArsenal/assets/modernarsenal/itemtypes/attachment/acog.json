@@ -40,7 +40,6 @@
 			"rangeMult": 1,
 			"adsTimeMult": 1.25,
 			"suppressed": false,
-			"laser": false,
 			"adsZoom": 4
 		},
 		"groundStorageTransform": {

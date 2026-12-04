@@ -86,7 +86,7 @@ function mergeAttrs(obj, st) {
 
 // ---------------------------------------------------------------- guns
 const CAT = {
-  pistol:   { slots: ['muzzle', 'magazine', 'underbarrel'], adsMove: 0.8,  adsTime: 0.15, noise: 32, held: 1.0,  fire: 'suppressed-pistol', reload: 'reload-pistol', anim: 'holdbothhands' },
+  pistol:   { slots: ['muzzle', 'magazine'], adsMove: 0.8,  adsTime: 0.15, noise: 32, held: 1.0,  fire: 'suppressed-pistol', reload: 'reload-pistol', anim: 'holdbothhands' },
   smg:      { slots: ['optic', 'muzzle', 'magazine', 'underbarrel'], adsMove: 0.75, adsTime: 0.18, noise: 40, held: 1.0, fire: 'suppressed-pistol', reload: 'reload-smg', anim: 'holdbothhands' },
   rifle:    { slots: ['optic', 'muzzle', 'magazine', 'underbarrel'], adsMove: 0.65, adsTime: 0.25, noise: 40, held: 1.0, fire: 'suppressed-rifle', reload: 'reload-rifle', anim: 'holdbothhandslarge' },
   shotgun:  { slots: ['optic', 'underbarrel'], adsMove: 0.7, adsTime: 0.22, noise: 48, held: 1.0, fire: null, reload: 'shell-insert', anim: 'holdbothhandslarge' },
@@ -239,13 +239,12 @@ const ATT = {
   // no 'lmg': a 150-round box on a 100-round belt gun is not a thing (review2 B5)
   extmag:     { slot: 'magazine', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], magMult: 1.5 },
   foregrip:   { slot: 'underbarrel', compatible: ['smg', 'rifle', 'battle', 'lmg', 'shotgun'], recoilMult: 0.75, hipSpreadMult: 0.9 },
-  laser:      { slot: 'underbarrel', compatible: ['pistol', 'smg', 'rifle', 'battle', 'shotgun'], hipSpreadMult: 0.6, laser: true },
 };
 for (const n of V06G.ATT_HUNTING) ATT[n].compatible = ATT[n].compatible.concat('hunting');   // v06g-gunpack: the hunting category takes scopes, red dots and suppressors
 Object.assign(ATT, BAYONET.ATT);   // v06-bayonet: bayonet-6kh2, bayonet-m9
 Object.assign(ATT, HEAVY.ATT);     // v052-heavy: the Thompson 50-round drum
 for (const [n, a] of Object.entries(ATT)) {
-  const att = { slot: a.slot, compatible: a.compatible, scopeOverlay: false, hipSpreadMult: 1.0, adsSpreadMult: 1.0, recoilMult: 1.0, magMult: 1.0, noiseMult: 1.0, damageMult: 1.0, rangeMult: 1.0, adsTimeMult: 1.0, suppressed: false, laser: false };
+  const att = { slot: a.slot, compatible: a.compatible, scopeOverlay: false, hipSpreadMult: 1.0, adsSpreadMult: 1.0, recoilMult: 1.0, magMult: 1.0, noiseMult: 1.0, damageMult: 1.0, rangeMult: 1.0, adsTimeMult: 1.0, suppressed: false };
   Object.assign(att, a); delete att.durability;   // v06-bayonet: item-level durability, not an attachment attribute
   w(`itemtypes/attachment/${n}.json`, {
     code: `attachment-${n}`, class: 'MAItemAttachment', maxstacksize: 1, durability: a.durability,
@@ -435,7 +434,6 @@ G('attachment-extmag', 'II,MI', { I: INGOT('iron'), M: partAny('mechanism') }, o
 G('attachment-foregrip', 'P,L,P', { P: PL, L: LEA }, out('attachment-foregrip'));
 BAYONET.recipes({ G, ing, INGOT, PL, part, out });   // v06-bayonet
 HEAVY.recipes({ G, INGOT, part, out, STEEL });   // v052-heavy: the Thompson drum (steel tier)
-G('attachment-laser', 'N,C,G', { N: LN(), C: INGOT('copper'), G: ing('glass-plain', {}, 'block') }, out('attachment-laser'));
 
 // bench + kit
 G('gunsmithbench', 'PPP,IHI,P_P', { P: PL, I: INGOT('iron'), H: { type: 'item', tags: ['tool-hammer'], isTool: true, toolDurabilityCost: 10 } }, out('gunsmithbench-north', 1, 'block'));
@@ -532,7 +530,7 @@ lang['item-grenade-frag'] = 'M67 Fragmentation Grenade';
 lang['itemdesc-grenade-frag'] = 'Hold right mouse to pull the pin, release to throw. 3.5 second fuse; it starts when you pull the pin.';
 lang['item-grenade-flash'] = 'M84 Flashbang';
 lang['itemdesc-grenade-flash'] = 'Blinds and stuns nearby targets. 1.8 second fuse; it starts when you pull the pin.';
-const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic with a clear aiming point: tighter aimed spread.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault, battle and hunting rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'Increases magazine capacity by 50%.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'], laser: ['Laser Sight', 'Greatly tightens hip-fire spread.'] };
+const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic with a clear aiming point: tighter aimed spread.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault, battle and hunting rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'Increases magazine capacity by 50%.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'] };
 for (const [k, [n, d]] of Object.entries(ATTN)) { lang[`item-attachment-${k}`] = n; lang[`itemdesc-attachment-${k}`] = d + ' Install at a Gunsmith Bench.'; }
 const PARTN = { barrelshort: 'Short Barrel', barrellong: 'Long Barrel', barrelheavy: 'Heavy Barrel', receiversmall: 'Small Receiver', receiverlarge: 'Large Receiver', mechanism: 'Firing Mechanism', launchtube: 'Launch Tube', stock: 'Gun Stock', grip: 'Gun Grip', lens: 'Optical Lens' };
 for (const s of PARTS) {
@@ -552,7 +550,7 @@ for (const sx of PARTS) {
 }
 lang['itemdesc-gunpart-stock'] = 'A wooden gun stock. Part of most long guns.';
 lang['itemdesc-gunpart-grip'] = 'A wooden grip wrapped in leather. Part of every firearm.';
-lang['itemdesc-gunpart-lens'] = 'A ground optical lens. Used for scopes, sights and lasers.';
+lang['itemdesc-gunpart-lens'] = 'A ground optical lens. Used for scopes and sights.';
 lang['item-gunkit'] = 'Gun Repair Kit';
 lang['itemdesc-gunkit'] = 'Used at a Gunsmith Bench to repair a firearm and clear jams (1 use each) or to restore a rusted gun (2 uses). 4 uses.';
 lang['block-gunsmithbench-north'] = 'Gunsmith Bench';

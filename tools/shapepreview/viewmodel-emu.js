@@ -76,7 +76,7 @@ function gunSetup(id, atts = []) {
   for (const t of all) { const p = partOf(t.name); (p ? meshes[p] : meshes.body).push(t); }
   // attachments: optic / muzzle / underbarrel on the body, extmag on the mag part (moves with it)
   let sightH = G.sightHeight, opticOn = false;
-  const slotOf = { reddot: 'optic', acog: 'optic', scope: 'optic', suppressor: 'muzzleAttach', extmag: 'magazine', foregrip: 'underbarrel', laser: 'underbarrel', m203: 'underbarrel' };   // v06-launchers: m203
+  const slotOf = { reddot: 'optic', acog: 'optic', scope: 'optic', suppressor: 'muzzleAttach', extmag: 'magazine', foregrip: 'underbarrel', m203: 'underbarrel' };   // v06-launchers: m203
   for (const a of atts) {
     const at = E.tesselate(E.loadShape('modernarsenal:item/attachment/' + a), { domain: 'modernarsenal' });
     const mount = mp[slotOf[a]]; if (!mount) continue;
@@ -232,9 +232,9 @@ function gunSheet(id, atts) {
 }
 /** Attachment check: per combo a side view (gun turned 90 degrees, far away), the hip pose and full ADS. */
 function attSheet() {
-  const combos = [['m4a1', ['reddot', 'suppressor', 'foregrip', 'extmag']], ['m4a1', ['acog', 'laser']], ['m4a1', ['scope']], ['ak47', ['reddot', 'suppressor', 'extmag']],
-    ['mp5', ['reddot', 'suppressor', 'laser']], ['scarh', ['acog', 'suppressor', 'foregrip']], ['m1911', ['suppressor', 'laser']], ['m9', ['suppressor']], ['deagle', ['laser']],
-    ['ump45', ['reddot', 'suppressor']], ['m249', ['acog']], ['r870', ['reddot', 'laser']], ['spas12', ['reddot']]];
+  const combos = [['m4a1', ['reddot', 'suppressor', 'foregrip', 'extmag']], ['m4a1', ['acog']], ['m4a1', ['scope']], ['ak47', ['reddot', 'suppressor', 'extmag']],
+    ['mp5', ['reddot', 'suppressor']], ['scarh', ['acog', 'suppressor', 'foregrip']], ['m1911', ['suppressor']], ['m9', ['suppressor']], ['deagle', ['extmag']],
+    ['ump45', ['reddot', 'suppressor']], ['m249', ['acog']], ['r870', ['reddot', 'foregrip']], ['spas12', ['reddot']]];
   const tw = 400, th = 225, cols = 3;
   const cv = new E.Canvas(cols * tw + (cols + 1) * 6, combos.length * (th + 6) + 26, [24, 26, 30]);
   E.text(cv, 'ATTACHMENTS: SIDE VIEW / HIP / ADS', 6, 6, [230, 230, 230], 2);

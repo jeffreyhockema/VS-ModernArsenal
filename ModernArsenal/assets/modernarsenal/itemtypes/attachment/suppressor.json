@@ -41,8 +41,7 @@
 			"damageMult": 0.92,
 			"rangeMult": 0.85,
 			"adsTimeMult": 1,
-			"suppressed": true,
-			"laser": false
+			"suppressed": true
 		},
 		"groundStorageTransform": {
 			"translation": {

@@ -619,7 +619,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         /// <summary>
         /// Shape point (shape units) -> [right, up, forward] blocks relative to the eye, in the WORLD-FOV frame: the lateral offsets are
-        /// rescaled by tan(worldFov/2)/tan(vmFov/2) so a particle spawned there lands on the drawn pixel (muzzle flash, casings, laser).
+        /// rescaled by tan(worldFov/2)/tan(vmFov/2) so a particle spawned there lands on the drawn pixel (muzzle flash, casings).
         /// </summary>
         public bool EyePoint(float sx, float sy, float sz, float worldFovDeg, out double right, out double up, out double fwd)
         {

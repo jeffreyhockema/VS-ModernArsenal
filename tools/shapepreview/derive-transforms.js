@@ -177,7 +177,6 @@ const MISC = {
   'item/attachment/suppressor': { gui: 'side', size: 0.24, ground: 2.6 },
   'item/attachment/extmag': { gui: 'side', size: 0.22, ground: 2.8 },
   'item/attachment/foregrip': { gui: 'side', size: 0.14, ground: 3.2 },
-  'item/attachment/laser': { gui: 'iso', size: 0.14, ground: 3.2 },
   'item/attachment/bayonet-6kh2': { gui: 'side', size: 0.3, ground: 2.6 }, 'item/attachment/bayonet-m9': { gui: 'side', size: 0.3, ground: 2.6 },   // v06-bayonet
   'item/attachment/drum50': { gui: 'side', size: 0.2, ground: 2.8 },   // v052-heavy: the Thompson drum
   'item/ammo/9mm': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/45acp': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/50ae': { gui: 'iso', size: 0.13, ground: 6 },

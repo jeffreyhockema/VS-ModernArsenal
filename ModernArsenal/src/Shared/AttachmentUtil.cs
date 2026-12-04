@@ -11,20 +11,24 @@ namespace ModernArsenal.Shared
     /// </summary>
     public static class AttachmentUtil
     {
-        /// <summary>Returns the installed attachment stack (resolved, StackSize 1) or null. Needs a world to resolve item ids.</summary>
+        /// <summary>
+        /// Returns the installed attachment stack (resolved, StackSize 1) or null. Needs a world to resolve item ids.
+        /// v052-nolaser: an entry that is no usable attachment any more (an attachment removed from the mod, such as the laser: VS resolves
+        /// it to a "missing" placeholder item) reads as an empty slot (<see cref="AttachmentMigration.IsStale"/>; the server strips it).
+        /// </summary>
         public static ItemStack GetAttachment(ItemStack gun, string slot, IWorldAccessor world)
         {
             if (gun?.Attributes == null || slot == null) return null;
             ITreeAttribute tree = gun.Attributes.GetTreeAttribute(ArsenalAttr.Attach);
             if (tree == null || !tree.HasAttribute(slot)) return null;
 
-            ItemStack stack = tree.GetItemstack(slot);
+            ItemStack stack = (tree[slot] as ItemstackAttribute)?.value;   // v052-nolaser: a damaged entry of another type reads as empty (GetItemstack would throw)
             if (stack == null) return null;
             if (stack.Collectible == null)
             {
                 if (world == null || !stack.ResolveBlockOrItem(world)) return null;
             }
-            return stack;
+            return AttachmentMigration.IsStale(stack, world) ? null : stack;
         }
 
         /// <summary>Installs (att != null) or removes (att == null) the attachment in <paramref name="slot"/>. Stores a 1-item copy.</summary>
@@ -94,7 +98,7 @@ namespace ModernArsenal.Shared
             }
 
             ITreeAttribute tree = gun.Attributes?.GetTreeAttribute(ArsenalAttr.Attach);
-            if (tree != null && tree.HasAttribute(ap.Slot))
+            if (tree != null && tree.HasAttribute(ap.Slot) && !AttachmentMigration.IsStaleEntry(tree, ap.Slot, world))   // v052-nolaser: a stale entry (removed attachment) is no obstacle
             {
                 reasonLangKey = ArsenalIds.LangAttachErrOccupied;
                 return false;

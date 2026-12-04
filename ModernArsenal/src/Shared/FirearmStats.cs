@@ -17,7 +17,7 @@ namespace ModernArsenal.Shared
 
         public float Damage, HipSpread, AdsSpread, RecoilPitch, RecoilYaw, Range, FalloffStart, AdsZoom, AdsTime, NoiseRadius;
         public int MagSize;
-        public bool Suppressed, Laser, ScopeOverlay;
+        public bool Suppressed, ScopeOverlay;
 
         // Ammo type (see AmmoProps): effective pellet count, penetration, armour tier of a shot and the type's props.
         public int Pellets, Penetration, DamageTier;
@@ -87,7 +87,6 @@ namespace ModernArsenal.Shared
                     s.AdsTime *= a.AdsTimeMult;
                     s.ReloadTime *= a.ReloadMult;   // v052-heavy: the Thompson drum
                     s.Suppressed |= a.Suppressed;
-                    s.Laser |= a.Laser;
                 }
             }
             s.MagSize = Math.Max(1, (int)Math.Floor(magF + 1e-4f)); // "rounded down", never below 1

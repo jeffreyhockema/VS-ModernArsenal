@@ -20,6 +20,7 @@ namespace ModernArsenal.Debug.Client
     /// spec = gun[@camo][+att,att] | rusted:gun; slotN = item code[*count] or - (5 kit, 6..8 restoration parts).</item>
     /// <item><c>/mashot grid spec x9</c>: the player's crafting grid, row by row; spec = item code[*count[*casetier]] or -.</item>
     /// <item><c>/mashot dropat &lt;code&gt; dx dy dz [count]</c>: an item entity at rest at the player's block centre + offset.</item>
+    /// <item><c>/mashot swap a b</c>: swaps two hotbar slots (v052-nolaser: brings a gun from an old save into the held slot 0).</item>
     /// </list>
     /// </summary>
     internal static class AutoShotStaging
@@ -31,6 +32,17 @@ namespace ModernArsenal.Debug.Client
             switch (w[0])
             {
                 case "goto": return Goto(sapi, plr, w);
+                case "swap":
+                    {
+                        IInventory hb = plr.InventoryManager.GetHotbarInventory();
+                        if (w.Length < 3 || !int.TryParse(w[1], out int a) || !int.TryParse(w[2], out int b) || a < 0 || b < 0 || a >= hb.Count || b >= hb.Count)
+                            return TextCommandResult.Error("usage: swap <slot> <slot>");
+                        ItemStack sa = hb[a].Itemstack;
+                        hb[a].Itemstack = hb[b].Itemstack;
+                        hb[b].Itemstack = sa;
+                        hb[a].MarkDirty(); hb[b].MarkDirty();
+                        return TextCommandResult.Success("swapped hotbar " + a + " and " + b + ": now holding " + (hb[a].Itemstack?.Collectible?.Code?.ToString() ?? "nothing"));
+                    }
                 case "invset":
                     // invset <inventory class> <first slot> spec spec ...: the player's own inventory (backpack: slots 0-3 are the bags,
                     // their contents follow), spec as in grid
