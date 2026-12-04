@@ -128,6 +128,11 @@ function handbook() {
     `<strong>On the ground, crouched</strong>: crouch behind a wall, a rock or a step one block high and aim over it. This is the usual firing position (real gunners lie prone; the game's crouch stands in for it).<br>` +
     `<strong>On a ledge, standing</strong>: stand at a chest-high support (a block with a slab on it, a fence, a wall top with your floor one step lower) and aim over it.<br>` +
     `You hear a click as the legs lock. While the bipod stands the gun kicks less than half as much, sways a third as much and spreads less (recoil x0.4, sway x0.3, spread x0.7 by default). Moving, jumping, sprinting or leaving the sights folds it again; a reload keeps it up. A gun on the ${'<a href="handbook://modernarsenal-tripod">M192 tripod</a>'} uses the tripod instead.<br><br>`);
+  sec.push(H('Barrel heat') +
+    `Every shot heats the barrel a little, more for big powder charges and thin barrels, and the barrel cools by itself between shots (fast at first, then slower; a light barrel cools quicker). The heat stays with the gun when you put it away. After a long burst you see thin smoke curling from the muzzle for a few seconds.<br>` +
+    `The machine guns feel it: once the barrel of the BAR, the Lewis gun or the M249 is hot, the rate of fire drops step by step (at most about 15 % slower) and jams become more likely (up to twice as often). One magazine or a short belt does not do it; several in a row do. Fire in bursts and let it cool. The Lewis gun's aluminium radiator cools its barrel faster than the BAR's.<br><br>`);
+  sec.push(H('The Thompson drum') +
+    `The ${'<a href="handbook://item-modernarsenal:attachment-drum50">Thompson 50-Round Drum</a>'} is the Type L drum magazine of the ${gunLink('thompson', 'Thompson')}: 50 rounds instead of the 20 of the stick magazine. Craft it from four steel ingots and a steel firing mechanism and fit it in the magazine slot at the Gunsmith Bench (it fits no other gun). It is heavy and slow: a reload takes half as long again, because the drum slides out of the receiver sideways and the next one has to be slid in with the bolt held back, and the gun comes up to the shoulder a little slower.<br><br>`);
   return sec.join('');
 }
 const HEAVY_PAGE = '30-modernarsenal-heavy.json';
@@ -135,13 +140,26 @@ function lang() {
   return {
     'handbook-heavy-title': 'Modern Arsenal 23: Machine guns',
     'handbook-heavy-text': handbook(),
+    'item-attachment-drum50': 'Thompson 50-Round Drum',
+    'itemdesc-attachment-drum50': 'Type L drum magazine for the Thompson: 50 rounds instead of 20, but slower to reload and a little slower to aim. Install at a Gunsmith Bench.',
     'admin-sec-heavy': 'Machine guns: bipods and barrel heat',
     'soundtest-t-bipods': 'Bipods',
     'soundtest-h-bipods': 'Crouch behind a one-block wall (or stand at a chest-high ledge) with the M249, the BAR or the Lewis gun and aim over it: the legs fold out with a click-thunk. Move or stop aiming to fold them.',
   };
 }
 
-module.exports = { BIPOD, LMG, patchGun, vmBipod, bipodOf, heatOf, lang };
+// ---------------------------------------------------------------- the Thompson 50-round drum (Type L)
+// 20-round stick x2.5 = 50; reloads take 1.5x as long (wind the spring, slide the drum in sideways with the bolt back); a loaded drum
+// weighs about 2.2 kg against 0.6 kg for a stick, so the gun comes up a little slower. It replaces the stick magazine of the model.
+const ATT = {
+  drum50: { slot: 'magazine', compatible: ['smg'], compatibleGuns: ['thompson'], magMult: 2.5, reloadMult: 1.5, adsTimeMult: 1.1, hideGunElements: ['mag', 'mag_base', 'mag_rib'] },
+};
+/** gen.js hook: the drum's grid recipe (steel tier: four steel ingots around a steel mechanism, the spring and winding gear). */
+function recipes({ G, INGOT, part, out, STEEL }) {
+  G('attachment-drum50', '_S_,SMS,_S_', { S: INGOT('steel'), M: part('mechanism', STEEL) }, out('attachment-drum50'));
+}
+
+module.exports = { BIPOD, LMG, ATT, patchGun, vmBipod, bipodOf, heatOf, lang, recipes };
 
 if (require.main === module) {
   const NL = String.fromCharCode(10);

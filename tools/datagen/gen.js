@@ -243,6 +243,7 @@ const ATT = {
 };
 for (const n of V06G.ATT_HUNTING) ATT[n].compatible = ATT[n].compatible.concat('hunting');   // v06g-gunpack: the hunting category takes scopes, red dots and suppressors
 Object.assign(ATT, BAYONET.ATT);   // v06-bayonet: bayonet-6kh2, bayonet-m9
+Object.assign(ATT, HEAVY.ATT);     // v052-heavy: the Thompson 50-round drum
 for (const [n, a] of Object.entries(ATT)) {
   const att = { slot: a.slot, compatible: a.compatible, scopeOverlay: false, hipSpreadMult: 1.0, adsSpreadMult: 1.0, recoilMult: 1.0, magMult: 1.0, noiseMult: 1.0, damageMult: 1.0, rangeMult: 1.0, adsTimeMult: 1.0, suppressed: false, laser: false };
   Object.assign(att, a); delete att.durability;   // v06-bayonet: item-level durability, not an attachment attribute
@@ -433,6 +434,7 @@ G('attachment-suppressor', 'S,B,S', { S: INGOT('steel'), B: part('barrelshort', 
 G('attachment-extmag', 'II,MI', { I: INGOT('iron'), M: partAny('mechanism') }, out('attachment-extmag'));
 G('attachment-foregrip', 'P,L,P', { P: PL, L: LEA }, out('attachment-foregrip'));
 BAYONET.recipes({ G, ing, INGOT, PL, part, out });   // v06-bayonet
+HEAVY.recipes({ G, INGOT, part, out, STEEL });   // v052-heavy: the Thompson drum (steel tier)
 G('attachment-laser', 'N,C,G', { N: LN(), C: INGOT('copper'), G: ing('glass-plain', {}, 'block') }, out('attachment-laser'));
 
 // bench + kit

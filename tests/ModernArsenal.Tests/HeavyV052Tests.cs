@@ -267,7 +267,48 @@ namespace ModernArsenal.Tests
             Assert.Equal(0.1f, BarrelHeat.Get(stack, spec, 1000 + 120 * Math.Log(2), coolMult: 0.5f), 3);   // cooling twice as slow: half after twice the time
         }
 
-        // ------------------------------------------------------------------ server options
+        // ------------------------------------------------------------------ the Thompson drum
+
+        private static JObject Asset(params string[] parts) => JObject.Parse(File.ReadAllText(Path.Combine(BTest.AssetDir(), Path.Combine(parts))));
+
+        [Fact]
+        public void DrumFitsOnlyTheThompsonAndHoldsFifty()
+        {
+            JObject att = (JObject)Asset("itemtypes", "attachment", "drum50.json")["attributes"]["attachment"];
+            Assert.Equal("magazine", (string)att["slot"]);
+            Assert.Equal(new[] { "thompson" }, att["compatibleGuns"].ToObject<string[]>());
+            Assert.Equal(50, (int)Math.Floor(BTest.Gun("thompson").MagSize * (float)att["magMult"] + 1e-4f));
+            Assert.Equal(1.5f, (float)att["reloadMult"], 3);
+            Assert.True(AttachmentProps.FitsGun(att["compatibleGuns"].ToObject<string[]>(), "thompson"));
+            Assert.False(AttachmentProps.FitsGun(att["compatibleGuns"].ToObject<string[]>(), "mp5"));
+            Assert.Contains("magazine", BTest.Gun("thompson").AttachmentSlots);
+        }
+
+        [Fact]
+        public void DrumHidesTheStickMagazineOfTheModel()
+        {
+            string[] hide = Asset("itemtypes", "attachment", "drum50.json")["attributes"]["attachment"]["hideGunElements"].ToObject<string[]>();
+            string gun = File.ReadAllText(Path.Combine(BTest.AssetDir(), "shapes", "item", "gun", "thompson.json"));
+            Assert.NotEmpty(hide);
+            foreach (string n in hide) Assert.Contains("\"name\": \"" + n + "\"", gun.Replace("\"name\":\"", "\"name\": \""));
+            // the drum shape is real size: 6.75 in (171 mm) across at 32 u = 1 m
+            JArray els = (JArray)Asset("shapes", "item", "attachment", "drum50.json")["elements"];
+            double y0 = double.MaxValue, y1 = double.MinValue;
+            foreach (JToken e in els) if (((string)e["name"]).StartsWith("drum_body")) { y0 = Math.Min(y0, (double)e["from"][1]); y1 = Math.Max(y1, (double)e["to"][1]); }
+            Assert.InRange((y1 - y0) / 32.0 * 1000, 165, 175);
+        }
+
+        [Fact]
+        public void DrumHasItsRecipeAndReloadClips()
+        {
+            JObject r = Asset("recipes", "grid", "attachment-drum50.json");
+            Assert.Contains("ingot-steel", r.ToString());
+            Assert.Contains("gunpart-mechanism-steel", r.ToString());
+            JObject vm = Asset("config", "viewmodel.json");
+            JObject ac = (JObject)vm["guns"]["thompson"]["attachClips"]["attachment-drum50"];
+            foreach (string role in new[] { "reloadEmpty", "reloadTactical" }) Assert.NotNull(vm["clips"][(string)ac[role]]);
+        }
+
 
         [Fact]
         public void ServerOptionsAreInTheSchemaAndClamped()

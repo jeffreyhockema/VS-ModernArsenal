@@ -514,6 +514,34 @@ const tommyMagTactical = (() => {
     parts: { mag: m.mag }, events: m.events, hands: { L: [k(0, { at: 'rest' })].concat(m.L, [k(0.94, { at: 'rest', pose: 'grip' })]), R: m.R },
   };
 })();
+// v052-heavy: the 50-round drum (Type L). It does not drop out of the bottom: with the bolt back the drum slides out of the receiver's
+// guides sideways (to the left, towards the support hand), the full one slides in from the left until the catch clicks. The hand holds
+// the drum's left face. Same timing as the stick-magazine clips (the reload itself is 1.5x as long: attachment reloadMult).
+const DRUM_L = [2.0, -0.3, -0.3], DRUM_AWAY = [-0.5, -9, -12], DRUM_SLIDE = [0, 0, -2.4];
+function tommyDrumKeys(t0, span) {
+  const q = (x) => +(t0 + x * span).toFixed(3);
+  const H = (o) => ({ at: 'mag', off: [DRUM_L[0] + o[0], DRUM_L[1] + o[1], DRUM_L[2] + o[2]] });
+  return {
+    mag: [k(0, { pos: Z }), k(q(0.1), { pos: Z }), k(q(0.18), { pos: DRUM_SLIDE, ease: 'out' }), k(q(0.36), { pos: DRUM_AWAY, rot: [0, 25, -10], ease: 'in' }), k(q(0.37), { hide: true }),
+      k(q(0.48), { hide: false, pos: DRUM_AWAY, rot: [0, 25, -10] }), k(q(0.68), { pos: DRUM_SLIDE, rot: Z, ease: 'out' }), k(q(0.78), { pos: Z, ease: 'in' })],
+    L: [k(q(0), Object.assign(H([0, 0, 0]), { pose: 'mag' })), k(q(0.1), H([0, 0, 0])), k(q(0.18), Object.assign(H([0, 0, 0]), { ease: 'out' })), k(q(0.36), Object.assign(H([0, 0, 0]), { ease: 'in' })), k(q(0.48), H([0, 0, 0])),
+      k(q(0.68), Object.assign(H([0, 0, 0]), { ease: 'out' })), k(q(0.78), Object.assign(H([0, 0, 0]), { ease: 'in' })), k(q(0.82), Object.assign(H([0, -1.5, -1]), { pose: 'open', ease: 'out' })), k(q(0.86), Object.assign(H([0, -1.2, -1]), { pose: 'open' }))],
+    R: [k(0, { at: 'rest', pose: 'trigger' }), k(q(0.02), { at: 'rest', pose: 'triggerOff' }), k(q(0.2), { at: 'rest', pose: 'triggerOff' }), k(q(0.3), { at: 'rest', pose: 'trigger' })],
+    events: [k(q(0.15), { sound: 'magout' }), k(q(0.77), { sound: 'magin' })],
+  };
+}
+const tommyDrumEmpty = (() => {
+  const m = tommyDrumKeys(0.3, 0.6);
+  return {
+    gun: tommyMagEmpty.gun, parts: { action: tommyMagEmpty.parts.action, mag: m.mag }, events: [k(0.17, { sound: 'charge' })].concat(m.events),
+    hands: { L: tommyMagEmpty.hands.L.slice(0, 5).concat(m.L, [k(0.88, { at: 'rest', pose: 'grip' })]), R: m.R },
+  };
+})();
+const tommyDrumTactical = (() => {
+  const m = tommyDrumKeys(0.1, 0.78);
+  return { gun: tommyMagTactical.gun, parts: { mag: m.mag }, events: m.events, hands: { L: [k(0, { at: 'rest' })].concat(m.L, [k(0.94, { at: 'rest', pose: 'grip' })]), R: m.R } };
+})();
+
 // unjam: the left hand pulls the actuator fully back (the bolt is caught cocked) and lets go
 const tommyUnjam = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.18, Object.assign({ ease: 'out' }, TOMMY_CHG)), k(0.6, TOMMY_CHG), k(0.64, nudge(TOMMY_CHG, [0, -0.005, 0], [0, 0, -1.2], { ease: 'out' })), k(1, { pos: Z, rot: Z })],
@@ -608,6 +636,8 @@ const CLIPS = {
   'tommy-mag-empty': tommyMagEmpty,
   'tommy-mag-tactical': tommyMagTactical,
   'tommy-unjam': tommyUnjam,
+  'tommy-drum-empty': tommyDrumEmpty,   // v052-heavy
+  'tommy-drum-tactical': tommyDrumTactical,
   // 0.520
   'lewis-pan-empty': lewisPanEmpty,
   'lewis-pan-tactical': lewisPanTactical,
@@ -679,6 +709,7 @@ const GUNS = {
   thompson: {
     parts: { mag: ['mag', 'mag_base', 'mag_rib'], action: ['charging_handle*'] },
     clips: { reloadEmpty: 'tommy-mag-empty', reloadTactical: 'tommy-mag-tactical', unjam: 'tommy-unjam' },
+    attachClips: { 'attachment-drum50': { reloadEmpty: 'tommy-drum-empty', reloadTactical: 'tommy-drum-tactical' } },   // v052-heavy
     sounds: { magout: 'thompson-magout', magin: 'thompson-magin' },
   },
   // 0.520: the Lewis gun (pan magazine: the centre block and the turning drum; pivot = the magazine post)
@@ -717,7 +748,7 @@ for (const id of Object.keys(HEAVY.BIPOD)) {
   if (GUNS[id]) { const g = GUNS[id]; g.parts = Object.assign({}, g.parts, b.parts); g.pivots = Object.assign({}, g.pivots, b.pivots); g.bipodParts = b.bipodParts; }
   else HEAVY_MERGED.push([id, b]);
 }
-const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide', 'adsParts', 'bipodParts'];   // v051-hands3: adsParts; v052-heavy: bipodParts
+const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide', 'adsParts', 'bipodParts', 'attachClips'];   // v051-hands3: adsParts; v052-heavy: bipodParts
 
 // ------------------------------------------------------------------ write (the shared layout of tools/shapepreview/autoshot/vmjson.js, the same
 // one derive-anchors.js writes, so the two scripts never reformat each other)

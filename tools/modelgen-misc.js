@@ -260,6 +260,28 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.box('clip_link', [-0.3, -0.4, 0.5], [0.3, 0, 0.8], 'steel-worn');
   save('item/attachment/extmag', s);
 }
+{ // v052-heavy: Thompson 50-round drum (Type L), only for the Thompson. Real size: 6.75 in (171 mm) across, about 60 mm thick, blued
+  // pressed steel, a winding key on the right face. Origin = the Thompson's magazine mount (gun 14.8, 0.7, 8): the drum sits between the
+  // trigger guard and the vertical foregrip, its T-rib slid into the receiver's guides (it slides in and out sideways, either side).
+  const s = S();
+  const C = [2.22, 0.82, 0], R = 5.36 / 2 / Math.cos(11.25 * Math.PI / 180), T = 0.94;   // R: the stepped disc's flats span the real 171 mm
+  // a 16-gon as four axis-aligned slabs whose corners lie on the circle (at 11.25 + 22.5 k degrees): a stepped disc, no star points
+  const disc = (name, r, z0, z1, tex) => {
+    [11.25, 33.75, 56.25, 78.75].forEach((deg, i) => {
+      const a = r * Math.cos(deg * Math.PI / 180), b = r * Math.sin(deg * Math.PI / 180), ins = i * 0.01;   // each slab inset a hair more (no coplanar faces)
+      s.box(name + (i ? '_' + 'abc'[i - 1] : ''), [C[0] - a, C[1] - b, z0 + ins], [C[0] + a, C[1] + b, z1 - ins], tex);
+    });
+  };
+  disc('drum_body', R, -T, T, 'blued-steel');
+  disc('drum_face_r', R * 0.86, T - 0.04, T + 0.08, 'gunmetal');
+  disc('drum_face_l', R * 0.86, -T - 0.08, -T + 0.04, 'gunmetal');
+  s.cyl('z', 'drum_hub', [C[0], C[1], T + 0.06], 0.14, 0.5, 'steel-worn');
+  s.box('drum_key', [C[0] - 0.15, C[1] - 0.12, T + 0.18], [C[0] + 1.5, C[1] + 0.12, T + 0.28], 'steel-worn');
+  s.box('drum_key_tab', [C[0] + 1.2, C[1] - 0.3, T + 0.18], [C[0] + 1.55, C[1] + 0.3, T + 0.34], 'steel-worn');
+  s.box('drum_neck', [-0.4, 3.4, -0.5], [2.9, 4.05, 0.5], 'blued-steel');
+  s.box('drum_rib', [0.3, 3.85, -0.75], [2.7, 4.05, 0.75], 'gunmetal');
+  save('item/attachment/drum50', s);
+}
 
 // ================= AMMO =================
 const mm = v => v / 31.25;
