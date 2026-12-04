@@ -196,7 +196,12 @@ namespace ModernArsenal.Feedback
                 int n = ModernArsenal.Shared.CloseImpactRules.Fragments(style, pelletsInShot, dist), sp = ModernArsenal.Shared.CloseImpactRules.Sparks(style);
                 if (n > 0) SpawnFragments(hit, nx, ny, nz, tx / tl, ty / tl, tz / tl, n, style, block, pos, face);
                 if (sp > 0) SpawnSparks(hit, nx, ny, nz, tx / tl, ty / tl, tz / tl, pelletsInShot > 4 ? Math.Max(1, sp / 2) : sp);
-                if (Trace) capi.Logger.Notification("[ModernArsenal] feedback: close impact {0:0.0} m style {1} fragments {2} sparks {3}", dist, style, n, sp);
+                if (Trace)
+                {
+                    bool dim = ArsenalClientConfig.Current.ReducedFlash;
+                    int shown = sp > 0 ? ModernArsenal.Shared.CloseImpactRules.ShownSparks(pelletsInShot > 4 ? Math.Max(1, sp / 2) : sp, dim) : 0;
+                    capi.Logger.Notification("[ModernArsenal] feedback: close impact {0:0.0} m style {1} fragments {2} sparks {3}{4}", dist, style, n, shown, dim ? " (ReducedFlash: unlit)" : "");
+                }
             }
             if (snapCap.TryTake(now))
             {

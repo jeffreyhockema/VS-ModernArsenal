@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Dev only (0.520 v052-world): in-game proof of the bird flush, the ground muzzle blast, the far bullet hole and the terrain echoes through
+  Dev only (0.520 v052-world): in-game proof of the ground muzzle blast, the far bullet hole and the terrain echoes through
   AutoShot, inside the one-client-at-a-time lock (%TEMP%\ma-autoshot.lock), on a scratch data path. MA_FEEDBACK_TRACE=1 logs the decisions,
   MA_SOUNDPATH=1 creates real sound sources (the master volume stays 0), MA_VIEWDIST=448 loads the 300 m wall and the far granite walls.
 .EXAMPLE
@@ -43,6 +43,6 @@ $log = Join-Path $shots "autoshot.log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "WARNING|ERROR|unknown|usage" | ForEach-Object { $_.Line } }
 $out = Join-Path $Work ("log-" + $Tag + ".txt")
 Get-ChildItem (Join-Path $data "Logs") -Filter "client-main.log" -ErrorAction SilentlyContinue | ForEach-Object {
-    Select-String -Path $_.FullName -Pattern "echoes:|echo voice|muzzle blast|backblast on|bird flush|bird sound|decal added|decal refused|\[Error\]|Exception|ModernArsenal.*(Warning|failed)" | ForEach-Object { $_.Line } | Set-Content $out
+    Select-String -Path $_.FullName -Pattern "echoes:|echo voice|muzzle blast|backblast on|decal added|decal refused|\[Error\]|Exception|ModernArsenal.*(Warning|failed)" | ForEach-Object { $_.Line } | Set-Content $out
 }
 Write-Host "log lines: $out"

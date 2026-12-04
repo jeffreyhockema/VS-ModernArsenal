@@ -1099,6 +1099,7 @@ namespace ModernArsenal.Firearms.Client
                     break;
                 case GunEvent.Jammed:
                     localJamUntil = now + 1500; // until the stack sync carrying ma:jammed arrives
+                    if (ViewModel.VmDebug.Enabled) capi.Logger.Notification("[ModernArsenal] gun jammed (server event)");   // dev screenshot harness only (v052-trim: why a long burst stops)
                     burstLeft = 0;
                     // The jam cue is not a sentence: a click, a short stuck-slide twitch, and the HUD counter turns red with a warning glyph.
                     DryClick(now);
