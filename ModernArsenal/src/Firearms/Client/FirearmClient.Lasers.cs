@@ -46,18 +46,19 @@ namespace ModernArsenal.Firearms.Client
             {
                 Vec3d eye = ent.Pos.XYZ.Add(ent.LocalEyePos);
                 Vec3d fwd = AimMath.Forward(ent.Pos.Pitch, ent.Pos.Yaw);
-                // The dot sits where the crosshair points; the beam starts at the gun.
-                Vec3d end = LaserEnd(eye, fwd, ent.EntityId, withEntities: true);
                 GunMounts m = Mounts.Get(props);
                 bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
                 if (!fp && Tripod.TripodHooks.TryGunLine(ent, m.Muzzle, out Vec3d tStart, out Vec3d tDir))   // v052-gapfix: third person on a tripod: from the mounted gun along its barrel
                 {
-                    end = LaserEnd(tStart, tDir, ent.EntityId, withEntities: true);
+                    // one trace per frame along the barrel (the eye ray must not fill the shared distance cache first: the dot sat at the eye distance)
+                    Vec3d end = LaserEnd(tStart, tDir, ent.EntityId, withEntities: true);
                     Fx.Lines.AddLaser(tStart, end, FirearmEffects.LaserColor);
                     SpawnDot(end, tDir);
                 }
                 else
                 {
+                    // The dot sits where the crosshair points; the beam starts at the gun.
+                    Vec3d end = LaserEnd(eye, fwd, ent.EntityId, withEntities: true);
                     Vec3d start = GunPointWorld(m, eye, ent.Pos.Pitch, ent.Pos.Yaw, m.Muzzle, fp).Add(0, fp && ViewModelActive ? -0.012 : -0.03, 0);
                     Fx.Lines.AddLaser(start, end, FirearmEffects.LaserColor);
                     SpawnDot(end, fwd);
