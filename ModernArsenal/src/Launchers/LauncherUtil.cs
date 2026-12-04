@@ -54,6 +54,13 @@ namespace ModernArsenal.Launchers
             return p.GrenadeLauncher ? p : null;
         }
 
+        /// <summary>The M203 attachment item (its muzzle point is the observers' flash position), null without it.</summary>
+        public static Item M203Item(IWorldAccessor world) => world?.GetItem(new AssetLocation(ArsenalIds.ModId, LauncherIds.M203Code));
+
+        /// <summary>The launcher muzzle in gun shape units: the host gun's underbarrel mount plus the attachment's muzzle offset. Null when the gun has no underbarrel mount.</summary>
+        public static Vec3f GlMuzzleMount(float[] underbarrel, GlAttachmentProps gl)
+            => underbarrel == null || underbarrel.Length < 3 || gl == null ? null : new Vec3f(underbarrel[0] + gl.Muzzle.X, underbarrel[1] + gl.Muzzle.Y, underbarrel[2] + gl.Muzzle.Z);
+
         public static bool HasGl(ItemStack gun, IWorldAccessor world) => FittedGl(gun, world) != null;
 
         /// <summary>The held gun is in GL mode (launcher fitted and the mode index on the launcher).</summary>
@@ -103,7 +110,7 @@ namespace ModernArsenal.Launchers
             var s = new ItemStack(m79);
             GunStackUtil.SetAmmo(s, 1);
             GunStackUtil.SetLoadedType(s, type);
-            return FirearmStats.Compute(s, world);
+            return FirearmStats.Compute(s, world, ArsenalConfig.M203OverrideId, LauncherIds.M79Id);   // v052-gapfix: GunOverrides "m203", then "m79" per key
         }
 
         /// <summary>Leaf range in use: the M79's zero (ma:zero) or the M203's own (ma:glzero).</summary>

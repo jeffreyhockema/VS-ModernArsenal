@@ -189,6 +189,16 @@ namespace ModernArsenal.Config
             return perGun.TryGetValue(key, out value);
         }
 
+        /// <summary>Id of the M203 grenade launcher in <see cref="GunOverrides"/> (an attachment, so no gun-m203 item exists).</summary>
+        public const string M203OverrideId = "m203";
+
+        /// <summary>
+        /// v052-gapfix: override lookup with a fallback id. The M203 fires the M79's round, so it asks for "m203" first and falls back to "m79" per key:
+        /// an old "m79" entry keeps applying to the M203 for every key the server did not set under "m203" (set the key under "m203" to split them).
+        /// </summary>
+        public bool TryGetOverride(string gunId, string fallbackId, string key, out float value)
+            => TryGetOverride(gunId, key, out value) || (fallbackId != null && TryGetOverride(fallbackId, key, out value));
+
         /// <summary>True when the server disabled this gun (gunId = "barrett"; case-insensitive, an optional "gun-" prefix is ignored).</summary>
         public bool IsGunDisabled(string gunId)
         {
@@ -278,7 +288,7 @@ namespace ModernArsenal.Config
             if (GunOverrides == null || GunOverrides.Count == 0) return;
             foreach (var gun in GunOverrides)
             {
-                if (sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gun.Key.ToLowerInvariant())) == null)
+                if (!string.Equals(gun.Key, M203OverrideId, StringComparison.OrdinalIgnoreCase) && sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gun.Key.ToLowerInvariant())) == null)
                     sapi.Logger.Warning("[ModernArsenal] GunOverrides: unknown gun \"{0}\" (ignored)", gun.Key);
             }
         }

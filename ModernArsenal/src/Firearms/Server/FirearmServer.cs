@@ -439,7 +439,7 @@ namespace ModernArsenal.Firearms.Server
             catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gunsound", "Gun sound broadcast failed", e); }
         }
 
-        private void BroadcastFx(IServerPlayer shooter, ItemStack stack, Vec3d origin, Vec3d[] dirs, ShotOutcome outcome, bool suppressed, bool projectile, float radius)
+        private void BroadcastFx(IServerPlayer shooter, ItemStack stack, Vec3d origin, Vec3d[] dirs, ShotOutcome outcome, bool suppressed, bool projectile, float radius, bool gl = false)
         {
             var pkt = new ShotFxPacket
             {
@@ -448,6 +448,7 @@ namespace ModernArsenal.Firearms.Server
                 OriginX = origin.X, OriginY = origin.Y, OriginZ = origin.Z,
                 Suppressed = suppressed,
                 Projectile = projectile,
+                Gl = gl,
             };
             int n = outcome?.Ends?.Length ?? 0;
             pkt.Ends = new float[n * 3];

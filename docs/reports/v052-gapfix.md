@@ -1,0 +1,25 @@
+# v052-gapfix: three known issues fixed
+
+Branch `v052-gapfix` (from 049257d). Removed from the FAQ / README known issues: the M40A3 bolt cycle under the scope, the M203 observer flash and `GunOverrides` clash, the tripod laser.
+
+## 1. Bolt cycle off the scope
+- `Shared/ScopeCycle.cs` (pure timing, unit tested): after a shot, while aiming through a full-screen scope (`stats.ScopeOverlay` or a view-model overlay) and `props.NeedsCycle`, the ADS blend is capped at 0.15 until `cycleEnd - lead`, then released. The blend moves 1/0.6 times faster than the gun's ADS time (the overlay is gone in about 0.1 s on the way out); `lead = 0.85 x that ADS time` (M40A3: 205 ms) so the scope is back, overlay faded in, exactly when the bolt is closed. Cycles that would leave less than 0.2 s off the scope do not apply (the rule is generic: any gun with `NeedsCycle` and a scope, so the M40A3, a scoped Model 70 and the lever rifles; the SMLE takes no scope, the Barrett is semi-auto).
+- `AdsController.Update(..., cap)` (new optional parameter, default 1 = old behaviour); `FirearmClient.cs` sets `scopeCycleEndMs` at the shot (next to `VmAnim.Cycle`) and passes cap and the faster ADS time. The ADS target stays true, so no ADS packets are sent and the server state is untouched.
+- No gameplay change: the client refuses to fire before `cycleUntilMs` and the server enforces `interval >= CycleTime` for `NeedsCycle` guns (`FirearmServer.cs`); the view is back at full ADS at the moment that interval ends.
+- Client option `ScopeBoltCycleOffScope` (default on; Aiming tab, ConfigLib, `.maconfig`), translated in all languages.
+- Evidence (`img/v052-gapfix/m40a3-bolt-off-scope.jpg`, `model70-scope-bolt.jpg`): frames at 60 ms ... 1650 ms after the shot. Overlay is down by 60 ms, bolt lifted, pulled back (casing flies at 500 ms), pushed forward and closed, scope back at 800 to 950 ms. Log: ads 1.00 -> 0.41 (60 ms) -> 0.15 -> 0.51 (800 ms) -> 1.00 (950 ms).
+
+## 2. M203
+- Observers: `ShotFxPacket.Gl` (ProtoMember 19, optional so old peers still decode; `networkVersion` not bumped, mixed versions only see the old flash position). The server sets it for the M203 HE path and for M203 buckshot (`FireBallistic(..., gl: true)`); `OnShotFx` moves the muzzle to `LauncherUtil.GlMuzzleMount(host underbarrel mount, M203 attachment muzzle)`, the same point the shooter's own flash uses. Flash, smoke and the realistic-ballistics tracer start there.
+- Overrides: `GunOverrides["m203"]` is read first, then `"m79"`, per key (`ArsenalConfig.TryGetOverride(id, fallback, key)`, `FirearmStats.Compute(..., overrideId, fallbackId)`, `LauncherUtil.GlStats`). Decision: an old `m79` entry keeps applying to the M203 for every key not set under `m203` (so no config silently changes); `m203` never changes the M79 or the M4A1. `m203` is accepted by the unknown-gun check. Documented in the README server configuration table and the CHANGELOG; tests in `GapfixTests`.
+- Evidence (`m203-observer-flash-gl-old-rifle.jpg`): the first frame of the observer flash (camera beside the shooter), top = new packet (flash at the launcher, nearer and lower), middle = old behaviour (no Gl flag: at the rifle muzzle), bottom = a rifle round. Harness limit: one client only, so the packet is synthetic (`FirearmClient.DebugObserverShot`, shot key `observerShot` in AutoShot) with the player as the shooter, fed to the real `OnShotFx`. The server side setting `Gl` is two obvious lines and was not run with two players (`run-mp.ps1` has no M203 scenario).
+
+## 3. Tripod laser
+- `FirearmClient.Lasers.cs`: a gunner is treated as holding the tripod gun (`TripodHooks.MannedGunSlot`) when scanning other players; the beam starts at the mounted gun's muzzle and follows its barrel (`TripodHooks.TryGunLine`: muzzle point and direction from the cradle's clamped yaw and elevation). The local gunner in third person uses the same line; in first person the existing view-model path stays.
+- Note for the lead: the laser's `compatible` list is pistol, smg, rifle, battle, shotgun, so the M249 (lmg, the only gun the tripod takes) cannot be fitted with one at the bench today; the fix is generic (any laser gun on the tripod). The test fitted one with the new tester option `/matripod emplaced man laser`. Adding `lmg` to the laser's `compatible` would be a gameplay decision; not done.
+- Evidence (`tripod-laser-tpside.jpg`): beam from the M249 on the tripod, third person, two angles. Not dusk: the harness `time` did not take effect before the shot (bright sun); the beam is still clearly visible. Other players' view uses the same `TryGunLine` code but was not seen with a second client.
+
+## Other
+- Tests 766 pass (base 759), boot test errors=0, build OK. `lang-coverage` fails with 2008 errors both on the base and here (missing keys of earlier branches); none of them is mine.
+- AutoShot lists/scripts: `tools/shapepreview/autoshot/v052-gapfix-shots.js`, `v052-gapfix-run.ps1`. 2 in-game rounds used.
+- A `NullReferenceException` in `GuiScreenRunningGame.RenderToPrimary` is logged when the harness closes the window (after DONE); it is the game's own render during shutdown.

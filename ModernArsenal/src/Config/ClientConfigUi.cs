@@ -114,6 +114,7 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.AdsSensitivityExponent), 0f, 1.5f, 0.05f),
             (nameof(ArsenalClientConfig.AdsZoomStrength), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ScopeZoomAlways), 0, 0, 0),
+            (nameof(ArsenalClientConfig.ScopeBoltCycleOffScope), 0, 0, 0),   // v052-gapfix
             (nameof(ArsenalClientConfig.MuzzleFlashIntensity), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.WeaponVolume), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.GunshotVolume), 0f, 1f, 0.05f),   // v051-loud
@@ -158,7 +159,7 @@ namespace ModernArsenal.Config
         // tab sections (keys of Rows); each tab lays its rows out in two columns
         private static readonly (string title, string[] keys)[] Sections =
         {
-            ("cfg-tab-aiming", new[] { nameof(ArsenalClientConfig.AdsToggle), nameof(ArsenalClientConfig.AdsSensitivityMult), nameof(ArsenalClientConfig.AdsSensitivityExponent), nameof(ArsenalClientConfig.AdsZoomStrength), nameof(ArsenalClientConfig.ScopeZoomAlways) }),
+            ("cfg-tab-aiming", new[] { nameof(ArsenalClientConfig.AdsToggle), nameof(ArsenalClientConfig.AdsSensitivityMult), nameof(ArsenalClientConfig.AdsSensitivityExponent), nameof(ArsenalClientConfig.AdsZoomStrength), nameof(ArsenalClientConfig.ScopeZoomAlways), nameof(ArsenalClientConfig.ScopeBoltCycleOffScope) }),
             ("cfg-tab-viewmodel", new[] { nameof(ArsenalClientConfig.ViewModelBob), nameof(ArsenalClientConfig.ViewModelSway), nameof(ArsenalClientConfig.ViewModelFov), nameof(ArsenalClientConfig.KeepFpHands) }),
             ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.BodyHitSoundVolume), nameof(ArsenalClientConfig.WeaponVolume), nameof(ArsenalClientConfig.GunshotVolume), nameof(ArsenalClientConfig.EarRinging), nameof(ArsenalClientConfig.EarRingingVolume), nameof(ArsenalClientConfig.MuffleAudio), nameof(ArsenalClientConfig.DistantGunshotSounds) }),
             ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground), nameof(ArsenalClientConfig.HudTextFull) }),

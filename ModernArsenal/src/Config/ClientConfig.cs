@@ -34,6 +34,8 @@ namespace ModernArsenal.Config
         public float AdsZoomStrength = 1f;
         /// <summary>true (default): guns with a real scope (scope overlay: snipers, scoped rifles) keep their full zoom whatever AdsZoomStrength says. false: scopes follow AdsZoomStrength too (with a mild 1.25x floor so the overlay still makes sense).</summary>
         public bool ScopeZoomAlways = true;
+        /// <summary>true (default): after a shot with a full-screen scope the view comes off the scope while the bolt (lever, pump) is worked, so the first-person cycle is visible, then settles back into the scope. false: the scope stays up.</summary>
+        public bool ScopeBoltCycleOffScope = true;
 
         // ---- first-person view model
         /// <summary>Walk bob intensity of the first-person gun (0 = off, 1 = default).</summary>

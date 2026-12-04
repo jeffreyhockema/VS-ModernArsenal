@@ -10,6 +10,7 @@ using ModernArsenal.Firearms.Ballistics;
 using ModernArsenal.Firearms.Client.ViewModel;
 using ModernArsenal.Firearms.Net;
 using ModernArsenal.Gore.Shared;
+using ModernArsenal.Launchers;
 using ModernArsenal.Shared;
 
 namespace ModernArsenal.Firearms.Client
@@ -79,6 +80,7 @@ namespace ModernArsenal.Firearms.Client
         // --- trigger
         private double nextShotMs;
         private long cycleUntilMs, burstLockUntilMs, bufferedPressUntil, lastDryMs;
+        private long scopeCycleEndMs;   // v052-gapfix: end of the bolt cycle that is being worked off the scope (0 = none)
         private int burstLeft;
         private bool triggerPrev;
         private long sprintCueUntil, lastSprintErrMs, dryFlashUntil;
@@ -322,7 +324,14 @@ namespace ModernArsenal.Firearms.Client
             bool aimInput = ccfg.AdsToggle ? adsToggled : rmb;
             bool adsWanted = aimInput && !sprinting && !(reloading && !reloadSingle) && !unjamming && !BayonetBlocksAds(now) && !glReloading && !MechBlocksAds;   // v06g-mech: not with the action open   // v06-bayonet: a thrust drops the sights; v06-launchers: not while loading the M203
             if (ccfg.AdsToggle && (sprinting || (reloading && !reloadSingle) || unjamming || !inWorld)) adsToggled = false;
-            if (Ads.Update(dt, adsWanted, zoom, stats.AdsTime, props.AdsMoveSpeedMult))
+            // v052-gapfix: after a shot with a full-screen scope the view comes off the scope for the bolt cycle (ScopeCycle)
+            float adsCap = 1f, adsTimeNow = stats.AdsTime;
+            if (scopeCycleEndMs > 0)
+            {
+                if (now >= scopeCycleEndMs) scopeCycleEndMs = 0;
+                else if (adsWanted) { adsTimeNow = ScopeCycle.AdsTime(stats.AdsTime); if (ScopeCycle.OffScope(now, scopeCycleEndMs, stats.AdsTime)) adsCap = ScopeCycle.OffScopeAds; }
+            }
+            if (Ads.Update(dt, adsWanted, zoom, adsTimeNow, props.AdsMoveSpeedMult, adsCap))
             {
                 channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = Ads.Target ? 1 : 0, HotbarSlot = slotNum });
             }
@@ -497,6 +506,7 @@ namespace ModernArsenal.Firearms.Client
             // The server also drops ADS on slot change, but not when a different gun lands in the same slot.
             if (Ads.Target) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = 0, HotbarSlot = slotNum });
             Ads.Reset();
+            scopeCycleEndMs = 0;
             VmAnim.Reset();
             GoreClientHooks.WipeGun();
             ViewModelActive = false;
@@ -774,6 +784,8 @@ namespace ModernArsenal.Firearms.Client
                 // Pump / bolt clip with its component sounds (pump-back/forward, bolt-open/close); the old single cycle sound
                 // plays at +0.3 s only when none of the component files exist.
                 VmAnim.Cycle(props.CycleTime, props.Sounds.Cycle, CycleSoundDelay);
+                if (ArsenalClientConfig.Current.ScopeBoltCycleOffScope && fp && Ads.Target && (stats.ScopeOverlay || VmOverlay != null) && ScopeCycle.Applies(props.CycleTime, stats.AdsTime))
+                    scopeCycleEndMs = cycleUntilMs;   // v052-gapfix
                 FirearmProps p = props;
                 capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, CtxNet + ".casing", () =>
                 {
@@ -1110,6 +1122,8 @@ namespace ModernArsenal.Firearms.Client
             GunMounts m = Mounts.Get(fp);
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
             if (Tripod.TripodHooks.TryGunPoint(shooter, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
+            if (p.Gl && shooter != null && LauncherUtil.GlMuzzleMount(m.Underbarrel, GlAttachmentProps.From(LauncherUtil.M203Item(capi.World))) is Vec3f glMp)
+                muzzle = MountPoints.ToWorld(m, origin, pitch, yaw, glMp, false, 0f);   // v052-gapfix: the M203 shot starts at the launcher under the barrel
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false, AmmoTypes.IsBlackPowder(p.Load));   // v06r-client CLI-3: remote shot, never own; 0.510: the load code tells a black powder shot (realistic ballistics)
 

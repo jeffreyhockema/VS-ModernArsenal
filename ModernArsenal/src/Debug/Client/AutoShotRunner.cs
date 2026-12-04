@@ -582,6 +582,9 @@ namespace ModernArsenal.Debug.Client
             FirearmClient fc = FirearmClient.Instance;
             string reloadKey = S(s, "reloadKey", null);   // v06g-mech: "tap" | "hold" (en-bloc partial clip): one press of the reload key, then "seq" / "fire" capture it
             if (reloadKey != null && fc != null) { fc.DebugReload(reloadKey == "hold"); Log("  reload key " + reloadKey + ", predicted ammo " + fc.PredictedAmmo(capi.ElapsedMilliseconds)); }
+            // v052-gapfix: "observerShot": "gl" | "gl-old" | "rifle" feeds the observer-side shot effect of an M203 round (with / without the Gl flag) or a rifle round
+            string obs = S(s, "observerShot", null);
+            if (obs != null && fc != null) { fc.DebugObserverShot(obs.StartsWith("gl"), obs == "gl"); Log("  observer shot " + obs); }
             string clip = S(s, "clip", null);
             if (clip != null && fc != null)
             {

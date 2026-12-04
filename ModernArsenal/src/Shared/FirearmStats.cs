@@ -28,7 +28,13 @@ namespace ModernArsenal.Shared
 
         public float SecondsPerRound => 60f / Math.Max(1f, Rpm);
 
-        public static FirearmStats Compute(ItemStack gun, IWorldAccessor world)
+        public static FirearmStats Compute(ItemStack gun, IWorldAccessor world) => Compute(gun, world, null, null);
+
+        /// <summary>
+        /// <paramref name="overrideId"/> / <paramref name="fallbackOverrideId"/> replace the gun id used for GunOverrides (the M203 computes on the M79 stack
+        /// but reads "m203" first, then "m79"). Null = the stack's own gun id.
+        /// </summary>
+        public static FirearmStats Compute(ItemStack gun, IWorldAccessor world, string overrideId, string fallbackOverrideId)
         {
             FirearmProps b = FirearmProps.FromStack(gun);
             ArsenalConfig cfg = ArsenalConfig.Current;
@@ -96,26 +102,26 @@ namespace ModernArsenal.Shared
             s.HeadshotMult = cfg.EnableHeadshots ? s.HeadshotMult * cfg.HeadshotMult : 1f;
 
             // --- per-gun overrides (replace the final value; "damage" is a base damage and still follows GlobalDamageMult)
-            string id = b.GunId;
+            string id = overrideId ?? b.GunId;
             if (cfg.GunOverrides != null && cfg.GunOverrides.Count > 0)
             {
                 float v;
-                if (cfg.TryGetOverride(id, "damage", out v)) s.Damage = v * cfg.GlobalDamageMult;
-                if (cfg.TryGetOverride(id, "rpm", out v)) s.Rpm = v;
-                if (cfg.TryGetOverride(id, "hipSpread", out v)) s.HipSpread = v;
-                if (cfg.TryGetOverride(id, "adsSpread", out v)) s.AdsSpread = v;
-                if (cfg.TryGetOverride(id, "recoilPitch", out v)) s.RecoilPitch = v;
-                if (cfg.TryGetOverride(id, "recoilYaw", out v)) s.RecoilYaw = v;
-                if (cfg.TryGetOverride(id, "range", out v)) s.Range = v;
-                if (cfg.TryGetOverride(id, "falloffStart", out v)) s.FalloffStart = v;
-                if (cfg.TryGetOverride(id, "adsZoom", out v)) s.AdsZoom = v;
-                if (cfg.TryGetOverride(id, "adsTime", out v)) s.AdsTime = v;
-                if (cfg.TryGetOverride(id, "noiseRadius", out v)) s.NoiseRadius = v;
-                if (cfg.TryGetOverride(id, "magSize", out v)) s.MagSize = Math.Max(1, (int)Math.Floor(v + 1e-4f));
-                if (cfg.TryGetOverride(id, "reloadTime", out v)) s.ReloadTime = v;
-                if (cfg.TryGetOverride(id, "headshotMult", out v)) s.HeadshotMult = v;
-                if (cfg.TryGetOverride(id, "minDamageMult", out v)) s.MinDamageMult = v;
-                if (cfg.TryGetOverride(id, "cycleTime", out v)) s.CycleTime = Math.Max(0f, v);
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "damage", out v)) s.Damage = v * cfg.GlobalDamageMult;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "rpm", out v)) s.Rpm = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "hipSpread", out v)) s.HipSpread = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "adsSpread", out v)) s.AdsSpread = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "recoilPitch", out v)) s.RecoilPitch = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "recoilYaw", out v)) s.RecoilYaw = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "range", out v)) s.Range = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "falloffStart", out v)) s.FalloffStart = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "adsZoom", out v)) s.AdsZoom = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "adsTime", out v)) s.AdsTime = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "noiseRadius", out v)) s.NoiseRadius = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "magSize", out v)) s.MagSize = Math.Max(1, (int)Math.Floor(v + 1e-4f));
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "reloadTime", out v)) s.ReloadTime = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "headshotMult", out v)) s.HeadshotMult = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "minDamageMult", out v)) s.MinDamageMult = v;
+                if (cfg.TryGetOverride(id, fallbackOverrideId, "cycleTime", out v)) s.CycleTime = Math.Max(0f, v);
             }
 
             // --- ammo type (applied last: it scales whatever the final numbers are)

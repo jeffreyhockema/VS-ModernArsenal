@@ -1245,5 +1245,7 @@
 	"handbook-extra-ammo-smle": "可发射<a href=\"handbook://item-modernarsenal:ammo-303\">.303 British子弹</a>、<a href=\"handbook://item-modernarsenal:ammo-303-ap\">.303 British AP</a>、<a href=\"handbook://item-modernarsenal:ammo-303-hp\">.303 British HP</a>和<a href=\"handbook://item-modernarsenal:ammo-303-bp\">.303 British黑火药弹</a>。按弹药类型键可在你携带的子弹之间切换。",
 	"handbook-extra-slots-smle": "不能安装配件。<br>在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>安装它们。",
 	"handbook-extra-rusted-smle": "废墟的战利品陶罐中可能出现<a href=\"handbook://item-modernarsenal:rustedgun-smle\">锈蚀的Lee-Enfield SMLE Mk III*</a>。请在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>将其修复。",
-	"handbook-extra-source-rusted-smle": "可在废墟和地牢的黏土战利品陶罐中找到。在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>用击发机构、枪管、脂肪块和<a href=\"handbook://item-modernarsenal:gunkit\">枪械维修包</a>修复，即可得到可用的<a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a>。参见<a href=\"handbook://modernarsenal-rusted\">锈蚀枪械</a>。"
+	"handbook-extra-source-rusted-smle": "可在废墟和地牢的黏土战利品陶罐中找到。在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>用击发机构、枪管、脂肪块和<a href=\"handbook://item-modernarsenal:gunkit\">枪械维修包</a>修复，即可得到可用的<a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a>。参见<a href=\"handbook://modernarsenal-rusted\">锈蚀枪械</a>。",
+	"ScopeBoltCycleOffScope": "拉栓时离开瞄准镜",
+	"ScopeBoltCycleOffScopeComment": "使用全屏瞄准镜开火后（M40A3、带瞄准镜的猎枪），在拉栓或扳动拉杆期间视角会离开瞄准镜，让你看到动作，然后在你继续瞄准时回到瞄准镜。关闭：瞄准镜保持不动并遮住动作。"
 }

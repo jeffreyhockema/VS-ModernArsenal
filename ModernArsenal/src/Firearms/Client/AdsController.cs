@@ -50,8 +50,9 @@ namespace ModernArsenal.Firearms.Client
         /// <param name="zoom">effective zoom of the held gun (sniper integral scope / optic / gun)</param>
         /// <param name="adsTime">seconds from hip to full ADS</param>
         /// <param name="adsMoveMult">walk speed multiplier while aiming</param>
+        /// <param name="cap">highest blend allowed this frame (1 = no limit)</param>
         /// <returns>true when <see cref="Target"/> changed (caller tells the server)</returns>
-        public bool Update(float dt, bool target, float zoom, float adsTime, float adsMoveMult)
+        public bool Update(float dt, bool target, float zoom, float adsTime, float adsMoveMult, float cap = 1f)
         {
             // Something else (a zoom-key mod, the settings dialog) wrote FOV / sensitivity while we were aiming: it owns them now.
             // Give up ownership instead of fighting it (and never overwrite its value on exit).
@@ -76,7 +77,10 @@ namespace ModernArsenal.Firearms.Client
             Target = target;
 
             float rate = dt / Math.Max(0.01f, adsTime);
-            T = target ? Math.Min(1f, T + rate) : Math.Max(0f, T - rate * 1.4f);
+            // v052-gapfix: cap < 1 holds the blend part way (off the scope while the bolt is worked); the default 1 is the old behaviour
+            float goal = target ? Math.Min(1f, cap) : 0f;
+            if (T < goal) T = Math.Min(goal, T + rate);
+            else if (T > goal) T = Math.Max(goal, T - rate * 1.4f);
 
             if (T > 0f)
             {

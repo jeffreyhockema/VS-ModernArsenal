@@ -53,6 +53,12 @@
       "comment": "ScopeZoomAlwaysComment"
     },
     {
+      "code": "ScopeBoltCycleOffScope",
+      "type": "boolean",
+      "default": true,
+      "comment": "ScopeBoltCycleOffScopeComment"
+    },
+    {
       "type": "separator",
       "title": "cfg-sep-Effects"
     },

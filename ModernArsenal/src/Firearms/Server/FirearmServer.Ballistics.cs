@@ -29,7 +29,7 @@ namespace ModernArsenal.Firearms.Server
         /// Starts the simulated flight of a validated shot and tells the observers (who simulate it themselves). The directions are
         /// the client's own floats when the server kept them (bit-identical prediction), otherwise the server's corrected ones.
         /// </summary>
-        private void FireBallistic(IServerPlayer player, ItemStack stack, FirearmStats stats, ShotBallistics sb, Vec3d origin, Vec3d[] dirs, FirePacket p, float radius, int seed)
+        private void FireBallistic(IServerPlayer player, ItemStack stack, FirearmStats stats, ShotBallistics sb, Vec3d origin, Vec3d[] dirs, FirePacket p, float radius, int seed, bool gl = false)
         {
             float[] raw = WireFloats(p.Dirs, dirs, sb.Pellets);
             var wire = new Vec3d[dirs.Length];
@@ -58,6 +58,7 @@ namespace ModernArsenal.Firearms.Server
                     WindX = (float)wx,
                     WindZ = (float)wz,
                     NoOverPen = !(stats.Ammo?.Penetrates ?? true),
+                    Gl = gl,
                 }, audience);
             }
             Ballistic.Fire(player, stats, sb, origin, wire, p.Seq, seed, wx, wz, audience);

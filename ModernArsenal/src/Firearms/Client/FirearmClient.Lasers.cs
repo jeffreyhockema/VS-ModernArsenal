@@ -32,7 +32,7 @@ namespace ModernArsenal.Firearms.Client
             {
                 if (pl == me || pl.Entity is not EntityAgent agent || !agent.Alive) continue;
                 if (agent.Pos.SquareDistanceTo(me.Entity.Pos.XYZ) > r2) continue;
-                ItemStack held = agent.RightHandItemSlot?.Itemstack;
+                ItemStack held = (Tripod.TripodHooks.MannedGunSlot(agent) ?? agent.RightHandItemSlot)?.Itemstack;   // v052-gapfix: a gunner on a tripod holds the tripod gun
                 if (held?.Collectible is not MAItemFirearm) continue;
                 if (!AttachmentUtil.HasAnyAttachment(held)) continue;
                 if (FirearmStats.Compute(held, capi.World).Laser) otherLasers.Add(agent.EntityId);
@@ -50,17 +50,33 @@ namespace ModernArsenal.Firearms.Client
                 Vec3d end = LaserEnd(eye, fwd, ent.EntityId, withEntities: true);
                 GunMounts m = Mounts.Get(props);
                 bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
-                Vec3d start = GunPointWorld(m, eye, ent.Pos.Pitch, ent.Pos.Yaw, m.Muzzle, fp).Add(0, fp && ViewModelActive ? -0.012 : -0.03, 0);
-                Fx.Lines.AddLaser(start, end, FirearmEffects.LaserColor);
-                SpawnDot(end, fwd);
+                if (!fp && Tripod.TripodHooks.TryGunLine(ent, m.Muzzle, out Vec3d tStart, out Vec3d tDir))   // v052-gapfix: third person on a tripod: from the mounted gun along its barrel
+                {
+                    end = LaserEnd(tStart, tDir, ent.EntityId, withEntities: true);
+                    Fx.Lines.AddLaser(tStart, end, FirearmEffects.LaserColor);
+                    SpawnDot(end, tDir);
+                }
+                else
+                {
+                    Vec3d start = GunPointWorld(m, eye, ent.Pos.Pitch, ent.Pos.Yaw, m.Muzzle, fp).Add(0, fp && ViewModelActive ? -0.012 : -0.03, 0);
+                    Fx.Lines.AddLaser(start, end, FirearmEffects.LaserColor);
+                    SpawnDot(end, fwd);
+                }
             }
 
             if (otherLasers.Count == 0) return;
             foreach (long id in otherLasers)
             {
                 if (capi.World.GetEntityById(id) is not EntityAgent other || !other.Alive) continue;
-                FirearmProps op = FirearmProps.FromStack(other.RightHandItemSlot?.Itemstack);
+                FirearmProps op = FirearmProps.FromStack((Tripod.TripodHooks.MannedGunSlot(other) ?? other.RightHandItemSlot)?.Itemstack);
                 if (!op.Valid) continue;
+                if (Tripod.TripodHooks.TryGunLine(other, Mounts.Get(op).Muzzle, out Vec3d gStart, out Vec3d gDir))   // v052-gapfix: another player manning a tripod
+                {
+                    Vec3d gEnd = LaserEnd(gStart, gDir, other.EntityId, withEntities: false);
+                    Fx.Lines.AddLaser(gStart, gEnd, FirearmEffects.LaserColor);
+                    SpawnDot(gEnd, gDir);
+                    continue;
+                }
                 Vec3d eye = other.Pos.XYZ.Add(other.LocalEyePos);
                 Vec3d fwd = AimMath.Forward(other.Pos.Pitch, other.Pos.Yaw);
                 Vec3d end = LaserEnd(eye, fwd, other.EntityId, withEntities: false);

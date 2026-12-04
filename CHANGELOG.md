@@ -16,6 +16,10 @@ Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives
 - **40 mm duds are easy to see and hear.** A round that hits inside its fuze arming distance (14 to 27 m, by design) used to break with a quiet thunk and a few dark specks, which was easy to miss and read as "the grenade did not explode". It now rings with a sharp metallic clink (new sound, audible to 32 m) and a grey dust puff, and the first dud of a session tells the shooter why in chat ("the 40 mm fuze arms only after 14 to 27 m of flight"). Applies to the M79 and the M203; the RPG-7 has no arming distance.
 
 ### Fixed
+- **Bolt cycle under the scope.** After a shot with a full-screen scope (the M40A3, or a Model 70 or lever rifle wearing a scope) your view now comes off the scope while the bolt is worked: the overlay fades out in about 0.1 s, the zoom eases out, the first-person bolt animation plays in view, and the scope fades back in as the bolt closes if you are still aiming. The gun could not fire during the cycle before and cannot now; the next shot is possible at the same moment. Client option `ScopeBoltCycleOffScope` (default on).
+- **Laser on the tripod gun.** The laser of a gun on the M192 tripod is drawn for the gunner (third person) and for other players, starting at the mounted gun and following its barrel.
+- **M203 seen by other players.** The muzzle flash, smoke and (with realistic ballistics and 40 mm buckshot) the tracer of an M203 shot now start at the launcher under the barrel instead of at the rifle's muzzle.
+- **M203 `GunOverrides` key.** The M203 can be tuned on its own with `"m203"` in `GunOverrides`. An existing `"m79"` entry still applies to the M203 for every key that `"m203"` does not set, so old configs behave as before; `"m203"` never changes the M79 or the M4A1.
 - **M4A1 iron sights no longer block the view.** The rear peep at ADS was a screen-filling box with a tiny hole that hid the horizon and distant targets. It is now a thin ghost ring with a larger aperture (about 30 % smaller on screen), and the eye sits a little further back.
 
 ## [0.520.0-pre.2] - 2026-11-30
