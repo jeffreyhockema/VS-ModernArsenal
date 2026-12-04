@@ -192,7 +192,7 @@ namespace ModernArsenal.Firearms.Server
 
             FirearmStats stats = FirearmStats.Compute(stack, sapi.World);
             string lobType = Launchers.LauncherUtil.FiresGrenade(stack, props, sapi.World) ? GunStackUtil.GetLoadedType(stack) : null;   // v06-launchers: an M406 in the M79
-            double interval = HeatInterval(stats.SecondsPerRound, stack, props);   // v052-heavy: a hot LMG barrel fires slower
+            double interval = stats.SecondsPerRound;
             if (props.NeedsCycle) interval = Math.Max(interval, stats.CycleTime);
             if (now < st.NoFireUntilMs - 150) { Reject(GunEvent.ShotRejected); return; }   // pump rack after an empty shell reload
             if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now, stack)) { Reject(GunEvent.ShotRejected); return; }   // v06-holster: the drawn gun is still coming up (v06r-security: that stack only)
@@ -277,7 +277,6 @@ namespace ModernArsenal.Firearms.Server
             string firedType = GunStackUtil.GetLoadedType(stack);   // v07-bridge
             int roundTier = infinite ? 0 : GunStackUtil.ConsumeRound(stack);   // test menu: infinite ammo; the case wear of THIS round
             if (MisfireNow(player, slot, stack, props, p, st, now, firedType, shotSeed, origin)) return;   // v07-bridge: a corroded round misfired (no shot, the gun jams)
-            HeatOnShot(stack, props);   // v052-heavy: the barrel heats (value + stamp on the stack, saved by the MarkDirty below)
             if (!infinite && props.EjectsCasings && GunActions.KeepsSpent(props)) GunActions.AddSpent(stack, GunStackUtil.GetLoadedType(stack), roundTier, stats.MagSize);   // v06g-mech: the case stays in the chamber until the reload (v06r-security SRV-4: the effective mag size)
             else if (!infinite && props.EjectsCasings)
             {
@@ -389,7 +388,7 @@ namespace ModernArsenal.Firearms.Server
 
             if (cfg.EnableJamming && !brokeNow && !GunStackUtil.IsJammed(stack))
             {
-                if (sapi.World.Rand.NextDouble() < GunStackUtil.JamChance(stack, props) * HeatJamMult(stack, props))   // v052-heavy: a hot LMG barrel jams more
+                if (sapi.World.Rand.NextDouble() < GunStackUtil.JamChance(stack, props))
                 {
                     GunStackUtil.SetJammed(stack, true);
                     jammedNow = true;

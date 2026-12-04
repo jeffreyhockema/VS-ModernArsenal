@@ -100,8 +100,7 @@
 			},
 			"heat": {
 				"perShot": 0.0046,
-				"coolSec": 54,
-				"lmg": true
+				"coolSec": 54
 			},
 			"holdAnimation": "ma-hold-lewis",
 			"aimAnimation": "ma-aim-lewis",

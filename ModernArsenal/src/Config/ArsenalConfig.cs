@@ -167,16 +167,6 @@ namespace ModernArsenal.Config
         public float BipodSwayMult = Shared.BipodRules.DefaultSwayMult;
         /// <summary>Hip / aimed spread and bloom while the bipod stands (0.05..1).</summary>
         public float BipodSpreadMult = Shared.BipodRules.DefaultSpreadMult;
-        /// <summary>A hot LMG barrel (BAR, Lewis, M249) fires slower and jams more (Shared/BarrelHeat.cs). Off: heat is only smoke.</summary>
-        public bool EnableBarrelHeat = true;
-        /// <summary>Largest drop of the cyclic rate at full heat (0.15 = 15 % slower).</summary>
-        public float BarrelHeatMaxRateLoss = Shared.BarrelHeat.DefaultMaxRateLoss;
-        /// <summary>Jam chance multiplier at full heat.</summary>
-        public float BarrelHeatMaxJamMult = Shared.BarrelHeat.DefaultMaxJamMult;
-        /// <summary>Scales the heat every round adds (all guns; 0 = barrels never heat).</summary>
-        public float BarrelHeatGainMult = 1f;
-        /// <summary>Scales how fast barrels cool (2 = twice as fast).</summary>
-        public float BarrelHeatCoolingMult = 1f;
         // --- v052-gaps ---
         /// <summary>A bayonet thrust that strikes a block (it never breaks it) costs the bayonet the same durability as a landed stab (times BayonetWearMult). false = block hits are free.</summary>
         public bool BayonetBlockWear = true;

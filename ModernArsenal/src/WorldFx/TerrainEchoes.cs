@@ -17,7 +17,8 @@ namespace ModernArsenal.WorldFx
     /// listener moved <see cref="WorldFxRules.RescanMoveM"/> or the cache is 20 s old, under a budget of <see cref="WorldFxRules.MaxRaysPerSecond"/>
     /// rays per second. <see cref="WorldFxRules.PlanEchoes"/> turns the surfaces into at most three distinct echoes (the strongest; one, very
     /// quiet, for a suppressed shot): a quieter, duller copy of the distant layer (<c>sounds/world/echo-*</c>) from the direction of the surface,
-    /// delayed by the reflected path (shooter to surface to listener) over 343 m/s. A valley gives several echoes, an open plain none, a forest a
+    /// started after the direct sound (the delay <c>HearingClient.PlayShot</c> really used) plus the extra reflected path (shooter to surface to
+    /// listener, minus the direct path) over 343 m/s, and never above half the direct sound's gain. A valley gives several echoes, an open plain none, a forest a
     /// diffuse short tail. In an enclosed space (the cave reverb's own test, <see cref="EnclosureScore.Enclosed"/>) there is no terrain echo.
     /// Setting TerrainEchoes. Main thread only.
     /// </summary>
@@ -47,10 +48,11 @@ namespace ModernArsenal.WorldFx
         }
 
         /// <summary>
-        /// A shot the player heard (own or remote). <paramref name="cls"/> picks the echo file (0 pistol, 1 rifle, 2 heavy), <paramref name="loudness"/> 0..1.
+        /// A shot the player heard (own or remote). <paramref name="cls"/> picks the echo file (0 pistol, 1 rifle, 2 heavy), <paramref name="loudness"/> 0..1,
+        /// <paramref name="directDelayMs"/> and <paramref name="directGain"/>: when and how loud the direct sound was played (0 and 1 for the own shot).
         /// Returns the number of echoes scheduled.
         /// </summary>
-        public int OnShotHeard(double sx, double sy, double sz, int cls, float loudness, bool suppressed)
+        public int OnShotHeard(double sx, double sy, double sz, int cls, float loudness, bool suppressed, int directDelayMs, float directGain)
         {
             if (!ArsenalClientConfig.Current.TerrainEchoes) return 0;
             EntityPlayerRef(out double lx, out double ly, out double lz, out bool ok);
@@ -70,7 +72,7 @@ namespace ModernArsenal.WorldFx
             if (stale && tokens >= WorldFxRules.EchoRays) { Scan(lx, ly, lz, now); rescanned = true; }
             if (!scanned) return 0;   // no budget yet and nothing cached
 
-            int n = WorldFxRules.PlanEchoes(surfaces, surfaces.Length, sx, sy, sz, lx, ly, lz, loudness, suppressed, plans);
+            int n = WorldFxRules.PlanEchoes(surfaces, surfaces.Length, sx, sy, sz, lx, ly, lz, loudness, suppressed, directDelayMs, directGain, plans);
             lastSetMs = now;
             int scheduled = 0;
             for (int i = 0; i < n; i++)
@@ -125,7 +127,7 @@ namespace ModernArsenal.WorldFx
                     s.Range = (float)d;
                     s.X = lx + dx * (d - 0.5); s.Y = ly + dy * (d - 0.5); s.Z = lz + dz * (d - 0.5);
                     EnumBlockMaterial m = hit.BlockMaterial;
-                    s.Foliage = m == EnumBlockMaterial.Leaves || m == EnumBlockMaterial.Wood || m == EnumBlockMaterial.Plant;
+                    s.Foliage = WorldFxRules.IsFoliage(m);   // v052-trim: leaves only; wood (plank walls, log cabins, trunks) counts as a wall and needs the wall score like rock
                     s.Wall = WallScore(ba, ix, iy, iz);
                     break;
                 }
@@ -177,11 +179,11 @@ namespace ModernArsenal.WorldFx
             int slot = -1;
             for (int i = 0; i < voiceEnd.Length; i++) if (voiceEnd[i] <= now) { slot = i; break; }
             if (slot < 0) return false;   // the voice budget is used up
-            voiceEnd[slot] = now + p.DelayMs + 3500;
             ArsenalClientConfig c = ArsenalClientConfig.Current;
             string path = WorldFxRules.EchoFiles[Math.Max(0, Math.Min(2, cls))];
             float vol = Math.Min(1f, p.Gain * c.WeaponVolume * c.GunshotVolume * SoundTuning.Factor(path));
-            if (vol <= 0.004f) return false;
+            if (vol <= 0.004f) return false;   // inaudible: never takes a voice
+            voiceEnd[slot] = now + p.DelayMs + 3500;   // v052-trim: reserved only for an echo that really plays
             float pitch = p.Pitch * (0.96f + (float)rand.NextDouble() * 0.08f);
             bool diffuse = p.Surface < 0;
             double ex = diffuse ? 0 : surfaces[p.Surface].X, ey = diffuse ? 0 : surfaces[p.Surface].Y, ez = diffuse ? 0 : surfaces[p.Surface].Z;

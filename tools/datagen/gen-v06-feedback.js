@@ -28,7 +28,7 @@ const text =
   H('Smoke') +
   P('Muzzle smoke, rocket trails and impact dust are now soft round puffs that drift with the wind and hang around for a second or two; a long burst leaves a thin haze. If you prefer the old square smoke, turn off Soft round smoke in the settings.') +
   H('Settings') +
-P('Client settings (open them with .maconfig, or ConfigLib): Hitmarker, Far impact puffs, Soft round smoke, Body hit thud volume, Suppression effect (0 = off; the camera shake setting also scales the flinch), Close impact fragments and Brass sounds by surface. Server admins: PreciseHits switches precise hits on or off, and HitForgiveness sets how near a miss can pass a limb and still count (see ', page('modernarsenal-server', 'Server settings'), '). Gore settings are on the ', page('modernarsenal-gore', 'gore page'), '. Under fire: when another player’s bullet passes within about 3 m of your head, or an explosion goes off near you, the screen edges darken a little and your view flinches for a quarter of a second (at most 1.5 degrees, and it always comes back). Several rounds in a row build it up and it fades with a half-life of 3 seconds. Rifle rounds count more than pistol rounds, a .50 BMG most, a buckshot pellet barely. It is only what you see: your aim, spread and damage are not touched, and your own shots never do it. A bullet that strikes a block within 3 m of you also throws a few fragments toward you (clods, splinters, chips and sparks, snow, splash) with a sharp snap on top of the impact sound, and ejected cases and hulls ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water.');
+P('Client settings (open them with .maconfig, or ConfigLib): Hitmarker, Far impact puffs, Soft round smoke, Body hit thud volume, Close impact fragments and Brass sounds by surface. Server admins: PreciseHits switches precise hits on or off, and HitForgiveness sets how near a miss can pass a limb and still count (see ', page('modernarsenal-server', 'Server settings'), '). Gore settings are on the ', page('modernarsenal-gore', 'gore page'), '. A bullet that strikes a block within 3 m of you throws a few fragments toward you (clods, splinters, chips and sparks, snow, splash) with a sharp snap on top of the impact sound, and ejected cases and hulls ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water.');
 
 fs.mkdirSync(path.join(MOD, 'config', 'handbook'), { recursive: true });
 fs.writeFileSync(path.join(MOD, 'config', 'handbook', '25-modernarsenal-feedback.json'),
@@ -39,7 +39,7 @@ const lang = {
   'handbook-feedback-text': text,
 };
 fs.writeFileSync(path.join(ROOT, 'docs', 'lang-keys-v06-feedback.json'), JSON.stringify(lang, null, 2) + '\n');
-// v052-underfire: the text changed after the first merge, and merge-lang never changes an existing value: write it into en.json too (as gen-v06-smallwins does)
+// v052-underfire (and v052-trim, which took the suppression sentences out): the text changed after the first merge, and merge-lang never changes an existing value: write it into en.json too (as gen-v06-smallwins does)
 const enPath = path.join(MOD, 'lang', 'en.json');
 if (fs.existsSync(enPath)) {
   const raw = fs.readFileSync(enPath, 'utf8'), en = JSON.parse(raw), nl = raw.includes('\r\n') ? '\r\n' : '\n';

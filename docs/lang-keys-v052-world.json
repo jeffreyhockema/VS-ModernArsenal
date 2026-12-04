@@ -1,4 +1,4 @@
 {
-	"soundtest-t-worldfx": "World reacts: birds and terrain echoes",
-	"soundtest-h-worldfx": "Wing flutter and alarm call of the bird flush, and the three terrain echo files (pistol, rifle, heavy). In game they play at a canopy or a cliff face; the Play buttons preview them at the chosen distance."
+	"soundtest-t-worldfx": "World reacts: terrain echoes",
+	"soundtest-h-worldfx": "The three terrain echo files (pistol, rifle, heavy). In game they play from a cliff face or a big wall; the Play buttons preview them at the chosen distance."
 }

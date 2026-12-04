@@ -1,5 +1,7 @@
 # v052-heavy: bipods, the Thompson drum, barrel heat and smoke (0.520.0-pre.3)
 
+> **Note (2026-12-03, user decision, branch v052-trim):** barrel heat became smoke-only before release: no LMG rate or jam penalty, the five `BarrelHeat` server options are gone and nothing is stored on the gun (`ma:heat` / `ma:heatT` are ignored); each client tracks heat on its own clock for the smoke. This report is kept as history; see docs/reports/v052-trim.md.
+
 Branch `v052-heavy` (cut from `v051-integration` @ 049257d, worktree `~Projects\VS Arsenal-v052\heavy`). Goal: the machine guns
 should feel like machine guns. Commits: 548a28e (bipods), 5cb5ff7 (drum), 43dbac0 (heat and smoke), then the in-game fixes,
 the docs and this report (b280324).

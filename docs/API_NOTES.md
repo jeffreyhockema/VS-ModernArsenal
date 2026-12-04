@@ -680,6 +680,8 @@ Modern Arsenal pushes it **always**, regardless of `NoiseAttractsMobs` / `NoiseS
 
 Explosion radii, each times `NoiseRadiusMult`: frag 64, flash 48, 40 mm HE 72, rocket 90. A throwing listener is caught and logged (one warning per 10 s), it never breaks the shot.
 
+**Wildlife mods** (since v052-trim the mod draws no birds of its own): a bird or wildlife mod can flush animals from the server event `modernarsenal:noise`, for example scatter the birds within `radius` of `x, y, z` when `kind` is `shot` and `suppressed` is false.
+
 **One code path.** The shot / launch radius and push are `BridgeNoise.PushShot` and every explosion goes through `BridgeNoise.PushExplosion`; `/arsenal noisetest` calls the same two functions, so it exercises the real path, not a copy.
 
 ### 3. Blast protection

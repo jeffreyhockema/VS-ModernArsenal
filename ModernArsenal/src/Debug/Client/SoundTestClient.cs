@@ -414,7 +414,7 @@ namespace ModernArsenal.Debug.Client
             double d = Audio.HearingClient.ListenerDistance(capi, at.X, at.Y, at.Z);
             capi.Logger.Notification("[ModernArsenal] Sound test: preview {0} at {1} m as gun-{2} (sound range {3:0}, near {4:0}, distant {5} range {6:0}), gain {7:0.00}", key, DistanceM[data.PreviewDistance],
                 gunId, range, pkt.NearRange, pkt.DistantPath ?? "-", pkt.DistantRange, SoundTuning.Active ? SoundTuning.Get(key) : 1f);
-            Audio.ShotAudibility a = Audio.HearingClient.PlayShot(capi, pkt, d, distant);
+            Audio.ShotAudibility a = Audio.HearingClient.PlayShot(capi, pkt, d, distant).Layer;
             capi.Logger.Notification("[ModernArsenal] Sound test: preview {0} at {1:0.0} m -> layer {2}", key, d, a);
             return true;
         }

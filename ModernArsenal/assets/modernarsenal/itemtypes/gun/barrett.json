@@ -70,8 +70,7 @@
 			},
 			"heat": {
 				"perShot": 0.024,
-				"coolSec": 102,
-				"lmg": false
+				"coolSec": 102
 			},
 			"holdAnimation": "ma-hold-barrett",
 			"aimAnimation": "ma-aim-barrett",

@@ -72,8 +72,7 @@
 			},
 			"heat": {
 				"perShot": 0.0025,
-				"coolSec": 38,
-				"lmg": false
+				"coolSec": 38
 			},
 			"holdAnimation": "ma-hold-tommy",
 			"aimAnimation": "ma-aim-tommy",

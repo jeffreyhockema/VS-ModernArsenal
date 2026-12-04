@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Dev only (0.520, v052-underfire): runs the in-game check of suppression, close impacts and brass by surface in the real client through AutoShot
+  Dev only (0.520, v052-underfire): runs the in-game check of close impacts and brass by surface in the real client through AutoShot
   (v052-underfire-shots.js), inside the one-client-at-a-time lock (%TEMP%\ma-autoshot.lock), on a scratch data path. Prints warnings and
   errors from the logs. Waits while another run holds the lock (never removes it).
 .EXAMPLE
@@ -9,7 +9,7 @@
 #>
 param(
     [string]$Work = (Join-Path $env:TEMP "ma-v052-underfire"),
-    [string]$Sets = "suppress,impact,brass",
+    [string]$Sets = "impact,brass",
     [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"

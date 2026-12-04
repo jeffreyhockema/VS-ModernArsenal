@@ -262,7 +262,6 @@ namespace ModernArsenal.Firearms.Client
             catch (Exception e) { SafeRun.Warn(capi.Logger, "client.tpaim.ensure", "Third-person aim follow setup failed", e); }
             MountPoints.UpdateFovScale(capi);
             Recoil.Update(dt);
-            Fx.Suppress.AdsT = props != null ? Ads.T : 0f;   // v052-underfire: the flinch is eased while aiming
 
             if (props == null)
             {
@@ -665,7 +664,7 @@ namespace ModernArsenal.Firearms.Client
 
                 FireOne(now);
 
-                double interval = stats.SecondsPerRound * 1000.0 * HeatIntervalMult();   // v052-heavy: a hot LMG fires slower (the server enforces the same)
+                double interval = stats.SecondsPerRound * 1000.0;
                 nextShotMs = now - nextShotMs < interval * 1.5 ? nextShotMs + interval : now + interval;
                 if (burstLeft > 0)
                 {
@@ -759,7 +758,7 @@ namespace ModernArsenal.Firearms.Client
             if (!fp && Tripod.TripodHooks.TryGunPoint(ent, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: third person, the gun on the tripod
             bool big = props.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big, true, stats.Ammo?.BlackPowder ?? false);   // 0.510: black powder smoke
-            WorldFx.WorldFxClient.OnShot(capi, props, stats.Suppressed, muzzle, fwd);   // v052-world: muzzle blast on the ground, bird flush
+            WorldFx.WorldFxClient.OnShot(capi, props, stats.Suppressed, muzzle, fwd);   // v052-world: muzzle blast on the ground
 
             if (props.HasProjectile)
             {
@@ -831,7 +830,7 @@ namespace ModernArsenal.Firearms.Client
             float adsRecoil = (Ads.T > 0.5f ? 0.8f : 1f) * Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil();   // v06-tripod: the tripod and T&E take the recoil; v052-heavy: so does a bipod
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
             VmAnim.Kick((props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f) * Math.Max(0.35f, Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil()));
-            HeatOnOwnShot();   // v052-heavy: predicted barrel heat
+            HeatOnOwnShot();   // v052-heavy: barrel heat for the smoke (client only, no gameplay effect)
             bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
             RefreshHud();
         }
@@ -1098,6 +1097,7 @@ namespace ModernArsenal.Firearms.Client
                     break;
                 case GunEvent.Jammed:
                     localJamUntil = now + 1500; // until the stack sync carrying ma:jammed arrives
+                    if (ViewModel.VmDebug.Enabled) capi.Logger.Notification("[ModernArsenal] gun jammed (server event)");   // dev screenshot harness only (v052-trim: why a long burst stops)
                     burstLeft = 0;
                     // The jam cue is not a sentence: a click, a short stuck-slide twitch, and the HUD counter turns red with a warning glyph.
                     DryClick(now);
@@ -1150,8 +1150,13 @@ namespace ModernArsenal.Firearms.Client
             if (p.Gl && shooter != null && LauncherUtil.GlMuzzleMount(m.Underbarrel, GlAttachmentProps.From(LauncherUtil.M203Item(capi.World))) is Vec3f glMp)
                 muzzle = MountPoints.ToWorld(m, origin, pitch, yaw, glMp, false, 0f);   // v052-gapfix: the M203 shot starts at the launcher under the barrel
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
-            WorldFx.WorldFxClient.OnShot(capi, fp, p.Suppressed, muzzle, look);   // v052-world: muzzle blast on the ground, bird flush (the same on every client)
-            HeatOnRemoteShot(shooter, fp);   // v052-heavy: their barrel heats (smoke)
+            // v052-trim: a 40 mm grenade shot (the M203 under a rifle, p.Gl, or a grenade lobbed by the M79) kicks up no ground blast and heats no
+            // barrel in the shooter's own view (FireGl, FireLobbed), so other players see neither (before, an M203 shot used the host rifle's values)
+            if (!p.Gl && !(p.Projectile && !fp.HasProjectile))
+            {
+                WorldFx.WorldFxClient.OnShot(capi, fp, p.Suppressed, muzzle, look);   // v052-world: muzzle blast on the ground (the same on every client)
+                HeatOnRemoteShot(shooter, fp);   // v052-heavy: their barrel heats (smoke)
+            }
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false, AmmoTypes.IsBlackPowder(p.Load));   // v06r-client CLI-3: remote shot, never own; 0.510: the load code tells a black powder shot (realistic ballistics)
 
             if (p.Projectile && !fp.HasProjectile) return;   // v06-launchers: a 40 mm grenade (M79 / M203): muzzle flash only, no backblast
@@ -1170,13 +1175,11 @@ namespace ModernArsenal.Firearms.Client
             }
             int n = p.Ballistic ? 0 : Math.Min(p.Ends?.Length / 3 ?? 0, p.HitTypes?.Length ?? 0);
             CaliberClass obsCls = CaliberProfileTable.Current.For(fp.Caliber, null).Class;
-            bool passed = false;   // v052-underfire: once per shot
             for (int i = 0; i < n; i++)
             {
                 var end = new Vec3d(origin.X + p.Ends[i * 3], origin.Y + p.Ends[i * 3 + 1], origin.Z + p.Ends[i * 3 + 2]);
                 Vec3d dir = AimMath.Normalized(end.SubCopy(origin));
                 Fx.Tracer(muzzle, end);
-                if (!passed) passed = SuppressInstant(p, origin, end, obsCls);
                 var type = (ShotHitType)p.HitTypes[i];
                 if (type == ShotHitType.Block)
                 {
@@ -1192,24 +1195,6 @@ namespace ModernArsenal.Firearms.Client
             }
             if (shooter != null && !fp.NeedsCycle && !GunActions.KeepsSpent(fp))   // v06g-mech: a break-open / revolver keeps its cases
                 Fx.Casing(Tripod.TripodHooks.TryGunPoint(shooter, m.Eject, out Vec3d te) ? te : MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp, false);   // v06-tripod
-        }
-
-        /// <summary>
-        /// v052-underfire: an instant (non-simulated) shot of another player: the bullet's path is the segment muzzle to end point. When it passes
-        /// within 3 m of the local head, suppression starts when the bullet gets there (800 m/s). True when it did.
-        /// </summary>
-        private bool SuppressInstant(ShotFxPacket p, Vec3d origin, Vec3d end, CaliberClass cls)
-        {
-            EntityPlayer me = capi.World?.Player?.Entity;
-            if (me == null || me.EntityId == p.ShooterId) return false;
-            Vec3d ear = me.Pos.XYZ.Add(me.LocalEyePos);
-            double miss = Suppression.SegmentDistance(origin.X, origin.Y, origin.Z, end.X, end.Y, end.Z, ear.X, ear.Y, ear.Z, out double u);
-            if (!(miss < Suppression.PassRadius)) return false;
-            double delayMs = u * origin.DistanceTo(end) / 800.0 * 1000.0;
-            Feedback.SuppressionFx fxs = Fx.Suppress;
-            if (delayMs < 20) fxs.Pass(cls, miss);
-            else capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.suppress", () => fxs.Pass(cls, miss)), (int)delayMs);
-            return true;
         }
 
         // ================================================================== HUD

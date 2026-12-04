@@ -10,28 +10,26 @@ using ModernArsenal.Shared;
 namespace ModernArsenal.Firearms.Client
 {
     /// <summary>
-    /// v052-heavy: barrel heat on the client (Shared/BarrelHeat.cs; the server's value is authoritative for gameplay).
-    /// <list type="bullet">
-    /// <item><b>Rate prediction</b>: the held LMG's time between rounds follows the predicted heat (the larger of the stack's synced
-    /// value and a local model that adds this client's own shots at once), so the client never fires faster than the server allows.</item>
-    /// <item><b>Barrel smoke</b> (client setting <c>BarrelSmoke</c>): thin wisps rise from the muzzle of a hot gun for a few seconds after
-    /// sustained fire, stronger the hotter (every gun, own and other players'). Other players' heat is the larger of their held stack's
-    /// synced value and a model fed by their shot packets. Checked 10 times a second; at most one wisp per gun per check and
-    /// <see cref="SmokeMaxPerTick"/> per check in all, other players within <see cref="SmokeRange"/> blocks. Drawn by the soft smoke
-    /// renderer (Feedback/SoftSmoke.cs); with SoftSmoke off there are no wisps.</item>
-    /// </list>
+    /// v052-heavy: barrel smoke (client setting <c>BarrelSmoke</c>): thin wisps rise from the muzzle of a hot gun for a few seconds after
+    /// sustained fire, stronger the hotter (every gun, own and other players').
+    /// v052-trim (2026-12-03): the heat behind it is client-only bookkeeping with no gameplay effect (Shared/BarrelHeat.cs): this client's own
+    /// guns heat from its own shots (per hotbar slot and gun, so a gun put away and drawn again is still warm), other players' guns from their
+    /// shot packets, both on this client's clock (<c>capi.ElapsedMilliseconds</c>). Nothing is read from or written to the gun stack.
+    /// Checked 10 times a second; at most one wisp per gun per check and <see cref="SmokeMaxPerTick"/> per check in all, other players within
+    /// <see cref="SmokeRange"/> blocks. Drawn by the soft smoke renderer (Feedback/SoftSmoke.cs); with SoftSmoke off there are no wisps.
     /// A glow on very hot barrels is not drawn: the barrel is not a separate mesh in third person and no shader input exists for it.
     /// </summary>
     public partial class FirearmClient
     {
         private const string CtxHeat = "client.heat";
-        private const int SmokeMaxPerTick = 6;
+        private const int SmokeMaxPerTick = 6, MaxHeatTracks = 128;
         private const double SmokeRange = 48, SmokeDelay = 0.25;
         private long heatTickId;
-        private int heatTickN, heatLogN;
-        private float ownHeat;
-        private double ownHeatT, ownLastShot = -1e9;
-        private struct HeatTrack { public float H; public double T; }
+        private int heatTickN, heatLogN, heatLogGaps;
+        private double heatLogLast, heatLogGapSum;
+        /// <summary>Own guns, keyed by hotbar slot and item id (<see cref="OwnHeatKey"/>).</summary>
+        private readonly Dictionary<long, HeatTrack> ownHeat = new Dictionary<long, HeatTrack>();
+        /// <summary>Other players' held guns, keyed by entity id.</summary>
         private readonly Dictionary<long, HeatTrack> remoteHeat = new Dictionary<long, HeatTrack>();
         private readonly Random smokeRand = new Random();
         private IPlayer[] smokePlayers = Array.Empty<IPlayer>();
@@ -43,50 +41,48 @@ namespace ModernArsenal.Firearms.Client
             if (heatTickId != 0) capi.Event.UnregisterGameTickListener(heatTickId);
             heatTickId = 0;
             remoteHeat.Clear();
+            ownHeat.Clear();
         }
 
-        private static float CoolOf(HeatSpec spec) => BarrelHeat.CoolSec(spec, ArsenalConfig.Current.BarrelHeatCoolingMult);
+        /// <summary>This client's clock in seconds (never a wall clock: nothing here is compared with another machine).</summary>
+        private double HeatNow() => capi.ElapsedMilliseconds / 1000.0;
 
-        /// <summary>The held gun's heat now: the larger of the server's (synced on the stack) and this client's own model.</summary>
-        private float OwnHeat(double now)
-        {
-            if (props?.Heat == null) return 0f;
-            float local = BarrelHeat.Decay(ownHeat, ownHeatT, now, CoolOf(props.Heat));
-            return Math.Max(local, BarrelHeat.Get(stack, props.Heat, now, ArsenalConfig.Current.BarrelHeatCoolingMult));
-        }
+        private long OwnHeatKey() => ((long)slotNum << 32) | (uint)heldItemId;
 
-        /// <summary>A predicted own shot (FireOne): the local model heats at once, without waiting for the server's stack.</summary>
+        /// <summary>The held gun's heat track (an empty one when it has not fired).</summary>
+        private HeatTrack OwnTrack() => ownHeat.TryGetValue(OwnHeatKey(), out HeatTrack t) ? t : default;
+
+        /// <summary>An own shot (FireOne): the held gun heats.</summary>
         private void HeatOnOwnShot()
         {
             if (props?.Heat == null) return;
-            double now = BarrelHeat.Clock();
-            ownHeat = BarrelHeat.AddShot(OwnHeat(now), props.Heat.PerShot, ArsenalConfig.Current.BarrelHeatGainMult);
-            ownHeatT = now;
-            ownLastShot = now;
-            if (ViewModel.VmDebug.Enabled && ++heatLogN % 25 == 0)   // dev screenshot harness only: the heat of a long burst in the log
-                capi.Logger.Notification("[ModernArsenal] barrel heat {0:0.000} after {1} rounds (rate x{2:0.00}, smoke {3:0.00})", ownHeat, heatLogN,
-                    1f / HeatIntervalMult(), BarrelHeat.SmokeStrength(ownHeat));
+            double now = HeatNow();
+            HeatTrack t = OwnTrack();
+            t.Shot(now, props.Heat);
+            if (ownHeat.Count >= MaxHeatTracks) ownHeat.Clear();   // never grows without bound
+            ownHeat[OwnHeatKey()] = t;
+            if (!ViewModel.VmDebug.Enabled) return;
+            // dev screenshot harness only: every 10 rounds the heat and the measured time between rounds over those rounds (gaps over 1 s, a
+            // reload or a new burst, are left out), next to the gun's stat: the heat never changes the rate
+            if (++heatLogN > 1 && now - heatLogLast < 1.0) { heatLogGapSum += now - heatLogLast; heatLogGaps++; }
+            heatLogLast = now;
+            if (heatLogN % 10 != 0) return;
+            capi.Logger.Notification("[ModernArsenal] barrel heat {0:0.000} after {1} rounds (smoke {2:0.00}); measured {3:0} ms per round, gun stat {4:0} ms", t.H, heatLogN,
+                BarrelHeat.SmokeStrength(t.H), heatLogGaps > 0 ? heatLogGapSum * 1000.0 / heatLogGaps : 0.0, stats != null ? stats.SecondsPerRound * 1000.0 : 0.0);
+            heatLogGapSum = 0; heatLogGaps = 0;
         }
 
-        private void ResetOwnHeat() { ownHeat = 0f; ownHeatT = 0; ownLastShot = -1e9; heatLogN = 0; }
+        /// <summary>Gun change: only the harness's burst counter restarts (the heat of each own gun keeps cooling in its track).</summary>
+        private void ResetOwnHeat() { heatLogN = 0; heatLogGaps = 0; heatLogGapSum = 0; }
 
-        /// <summary>Multiplier on the held gun's time between rounds (1 unless a hot LMG with the server's heat option on).</summary>
-        private float HeatIntervalMult()
-        {
-            ArsenalConfig cfg = ArsenalConfig.Current;
-            if (!cfg.EnableBarrelHeat || props?.Heat == null || !props.Heat.Lmg) return 1f;
-            return BarrelHeat.IntervalMult(OwnHeat(BarrelHeat.Clock()), cfg.BarrelHeatMaxRateLoss);
-        }
-
-        /// <summary>Another player's shot packet: their barrel heats in our model too (for the smoke only).</summary>
+        /// <summary>Another player's shot packet: their barrel heats in this client's model (for the smoke only).</summary>
         private void HeatOnRemoteShot(Entity shooter, FirearmProps fp)
         {
-            if (shooter == null || fp?.Heat == null) return;
-            double now = BarrelHeat.Clock();
+            if (shooter == null || fp?.Heat == null || shooter.EntityId == capi.World?.Player?.Entity?.EntityId) return;
+            double now = HeatNow();
             remoteHeat.TryGetValue(shooter.EntityId, out HeatTrack t);
-            if (remoteHeat.Count > 128) remoteHeat.Clear();   // shooters come and go: never grows without bound
-            t.H = BarrelHeat.AddShot(BarrelHeat.Decay(t.H, t.T, now, CoolOf(fp.Heat)), fp.Heat.PerShot, ArsenalConfig.Current.BarrelHeatGainMult);
-            t.T = now;
+            if (remoteHeat.Count >= MaxHeatTracks) remoteHeat.Clear();   // shooters come and go: never grows without bound
+            t.Shot(now, fp.Heat);
             remoteHeat[shooter.EntityId] = t;
         }
 
@@ -98,15 +94,14 @@ namespace ModernArsenal.Firearms.Client
             IClientPlayer me = capi.World?.Player;
             EntityPlayer ent = me?.Entity;
             if (ent == null) return;
-            double now = BarrelHeat.Clock();
+            double now = HeatNow();
             int budget = SmokeMaxPerTick;
 
             // own gun
             if (props?.Heat != null && ent.Alive && !(stats != null && stats.ScopeOverlay && Ads.T > 0.5f))
             {
-                float h = OwnHeat(now);
-                double last = Math.Max(ownLastShot, stack?.Attributes?.GetDouble(BarrelHeat.AttrTime, -1e9) ?? -1e9);
-                if (Smoking(h, now - last, out float strength))
+                HeatTrack t = OwnTrack();
+                if (Smoking(t.At(now, props.Heat), t.SinceShot(now), out float strength))
                 {
                     bool fp = me.CameraMode == EnumCameraMode.FirstPerson;
                     GunMounts m = Mounts.Get(props);
@@ -119,26 +114,19 @@ namespace ModernArsenal.Firearms.Client
             }
 
             // other players: every other check (5 times a second)
-            if ((++heatTickN & 1) == 0) return;
+            if ((++heatTickN & 1) == 0 || remoteHeat.Count == 0) return;
             smokePlayers = capi.World.AllOnlinePlayers ?? Array.Empty<IPlayer>();
             double r2 = SmokeRange * SmokeRange;
             foreach (IPlayer pl in smokePlayers)
             {
                 if (budget <= 0) break;
                 if (pl == me || pl.Entity is not EntityPlayer agent || !agent.Alive) continue;
+                if (!remoteHeat.TryGetValue(agent.EntityId, out HeatTrack t)) continue;
                 if (agent.Pos.SquareDistanceTo(ent.Pos.XYZ) > r2) continue;
                 ItemSlot slot = Tripod.TripodHooks.MannedGunSlot(agent) ?? agent.RightHandItemSlot;
                 ItemStack held = slot?.Itemstack;
                 if (held?.Collectible is not MAItemFirearm gun || gun.Props?.Heat == null) continue;
-                HeatSpec spec = gun.Props.Heat;
-                float h = BarrelHeat.Get(held, spec, now, ArsenalConfig.Current.BarrelHeatCoolingMult);
-                double last = held.Attributes?.GetDouble(BarrelHeat.AttrTime, -1e9) ?? -1e9;
-                if (remoteHeat.TryGetValue(agent.EntityId, out HeatTrack t))
-                {
-                    h = Math.Max(h, BarrelHeat.Decay(t.H, t.T, now, CoolOf(spec)));
-                    last = Math.Max(last, t.T);
-                }
-                if (!Smoking(h, now - last, out float strength) || smokeRand.NextDouble() > 0.5 + 0.5 * strength) continue;
+                if (!Smoking(t.At(now, gun.Props.Heat), t.SinceShot(now), out float strength) || smokeRand.NextDouble() > 0.5 + 0.5 * strength) continue;
                 GunMounts m = Mounts.Get(gun.Props);
                 Vec3d eye = agent.Pos.XYZ.Add(agent.LocalEyePos);
                 Vec3d muzzle = MountPoints.ToWorld(m, eye, agent.Pos.Pitch, agent.Pos.Yaw, m.Muzzle, false, 0f);

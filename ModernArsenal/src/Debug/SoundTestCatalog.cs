@@ -208,8 +208,8 @@ namespace ModernArsenal.Debug
             Add("gear", "world", new[] { It("gunholster"), It("gunsling"), G("m9"), G("m4a1"), It("gunrack-north"), It("tripod-m192-north"), G("m249") },
                 S("game:wearable/leather", "weapon/firemode", "game:player/build", "game:block/heavymetal-hit"));
 
-            // v052-world: bird flush and the terrain echoes (played in game by WorldFx; the Play buttons preview them at the chosen distance)
-            Add("worldfx", "world", new[] { G("m4a1"), Ammo() }, S("world/bird-flush", "world/bird-alarm", "world/echo-pistol", "world/echo-rifle", "world/echo-heavy"), previewOnly: true);
+            // v052-world: the terrain echoes (played in game by WorldFx; the Play buttons preview them at the chosen distance)
+            Add("worldfx", "world", new[] { G("m4a1"), Ammo() }, S("world/echo-pistol", "world/echo-rifle", "world/echo-heavy"), previewOnly: true);
             // v052-underfire: brass landing by surface (case: ring / tick / thud / plop; hull: clack / tock / dull) and the close impact snap
             Add("underfire", "impact", new[] { G("m4a1"), Ammo(), G("r870"), Ammo() },
                 S("weapon/brass-ring", "weapon/brass-tick", "weapon/brass-thud", "weapon/brass-plop", "weapon/hull-clack", "weapon/hull-tock", "weapon/hull-dull", "weapon/impact-snap"), previewOnly: true);

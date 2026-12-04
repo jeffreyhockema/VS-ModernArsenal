@@ -7,15 +7,13 @@ using ModernArsenal.Shared;
 namespace ModernArsenal.Firearms.Server
 {
     /// <summary>
-    /// v052-heavy: the server side of bipods and barrel heat.
+    /// v052-heavy: the server side of bipods. (Barrel heat has no server side: it is client-only smoke since v052-trim, FirearmClient.Smoke.cs.)
     /// <list type="bullet">
     /// <item><b>Bipods</b>: the server decides (Shared/BipodRules.cs on the server's own view of the player: eye, look, controls, ADS)
     /// at most every <see cref="BipodCheckMs"/> and publishes the result in the player's watched attribute <c>ma:bipod</c> (0 folded,
     /// 1 on a ledge, 2 on the ground), only when it changes. Every client reads it: the shooter's client for the recoil / sway / spread
     /// multipliers (its own geometry check only predicts the legs), the others for the third-person legs. Others hear the click-thunk
     /// from here; the shooter's client plays its own copy.</item>
-    /// <item><b>Barrel heat</b>: every shot adds heat to the stack (value + stamp, Shared/BarrelHeat.cs). LMGs (heat.lmg) fire slower
-    /// and jam more above the threshold while <c>EnableBarrelHeat</c> is on.</item>
     /// </list>
     /// </summary>
     public partial class FirearmServer
@@ -69,35 +67,6 @@ namespace ModernArsenal.Firearms.Server
             if (st == null || st.Bipod == BipodRest.None) return;
             st.Bipod = BipodRest.None;
             try { player?.Entity?.WatchedAttributes.SetInt(BipodRules.AttrKey, 0); } catch (Exception) { /* entity torn down */ }
-        }
-
-        // ================================================================== barrel heat
-
-        private static double HeatClock() => BarrelHeat.Clock();
-
-        /// <summary>The time between rounds of this gun right now (the LMG heat penalty included).</summary>
-        private static double HeatInterval(double interval, ItemStack stack, FirearmProps props)
-        {
-            ArsenalConfig cfg = ArsenalConfig.Current;
-            if (!cfg.EnableBarrelHeat || props?.Heat == null || !props.Heat.Lmg) return interval;
-            float h = BarrelHeat.Get(stack, props.Heat, HeatClock(), cfg.BarrelHeatCoolingMult);
-            return interval * BarrelHeat.IntervalMult(h, cfg.BarrelHeatMaxRateLoss);
-        }
-
-        /// <summary>A round was fired: the barrel heats (every gun; the caller marks the slot dirty).</summary>
-        private static void HeatOnShot(ItemStack stack, FirearmProps props)
-        {
-            if (props?.Heat == null) return;
-            ArsenalConfig cfg = ArsenalConfig.Current;
-            BarrelHeat.OnShot(stack, props.Heat, HeatClock(), cfg.BarrelHeatGainMult, cfg.BarrelHeatCoolingMult);
-        }
-
-        /// <summary>Jam chance multiplier of a hot LMG barrel (1 otherwise).</summary>
-        private static float HeatJamMult(ItemStack stack, FirearmProps props)
-        {
-            ArsenalConfig cfg = ArsenalConfig.Current;
-            if (!cfg.EnableBarrelHeat || props?.Heat == null || !props.Heat.Lmg) return 1f;
-            return BarrelHeat.JamMult(BarrelHeat.Get(stack, props.Heat, HeatClock(), cfg.BarrelHeatCoolingMult), cfg.BarrelHeatMaxJamMult);
         }
     }
 }

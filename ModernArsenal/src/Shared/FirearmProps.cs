@@ -114,7 +114,7 @@ namespace ModernArsenal.Shared
 
         /// <summary>v052-heavy: bipod geometry (JSON <c>bipod</c>; null = the gun has no bipod). See BipodRules.</summary>
         public BipodSpec Bipod;
-        /// <summary>v052-heavy: barrel heat (JSON <c>heat</c>; null = no heat model, e.g. launchers). See BarrelHeat.</summary>
+        /// <summary>v052-heavy: barrel heat for the barrel smoke (JSON <c>heat</c>; null = no heat model, e.g. launchers). See BarrelHeat. Client visuals only.</summary>
         public HeatSpec Heat;
 
         /// <summary>
@@ -293,7 +293,7 @@ namespace ModernArsenal.Shared
             JsonObject ht = j["heat"];   // v052-heavy
             if (ht != null && ht.Exists)
             {
-                var h = new HeatSpec { PerShot = ht["perShot"].AsFloat(0f), CoolSec = ht["coolSec"].AsFloat(60f), Lmg = ht["lmg"].AsBool(false) };
+                var h = new HeatSpec { PerShot = ht["perShot"].AsFloat(0f), CoolSec = ht["coolSec"].AsFloat(60f) };
                 if (h.Valid) p.Heat = h;
             }
 

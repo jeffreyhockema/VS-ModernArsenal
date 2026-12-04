@@ -131,15 +131,11 @@ namespace ModernArsenal.Config
         public float BodyHitSoundVolume = 0.5f;
 
         // --- v052-world ---
-        /// <summary>An unsuppressed shot can flush birds out of a tree canopy near the shooter (a visual and audible effect only; chance below one, never at night or in rain, a few minutes of cooldown per canopy).</summary>
-        public bool BirdFlush = true;
         /// <summary>The muzzle blast kicks up dust, snow, grass bits or spray when the muzzle is within about 1.2 m of the ground, and the RPG-7 throws a cloud from the ground behind the shooter.</summary>
         public bool MuzzleBlastDust = true;
         /// <summary>Shots you hear echo off cliffs, hillsides and big structures within 300 m, delayed by the distance (none in caves, which have their own reverb).</summary>
         public bool TerrainEchoes = true;
         // ---- v052-underfire
-        /// <summary>Suppression (0..1, 0 = off): a dark edge vignette and a short camera flinch when another player's bullet passes close or an explosion goes off near you. The flinch also scales with CameraShakeIntensity.</summary>
-        public float SuppressionEffect = 1f;
         /// <summary>Bullets striking a block within 3 m of you throw a few fragments toward you and add a close snap.</summary>
         public bool CloseImpactEffects = true;
         /// <summary>Ejected cases and hulls ring, tick, thud or plop by the block they land on (off: the single old tinkle).</summary>
@@ -192,7 +188,6 @@ namespace ModernArsenal.Config
             MaxDecalsClient = GameMath.Clamp(MaxDecalsClient, 0, 2000);
             DecalLifetimeClient = S(nameof(DecalLifetimeClient), DecalLifetimeClient, 1f, 3600f, Fresh.DecalLifetimeClient);
             GoreLodDistance = S(nameof(GoreLodDistance), GoreLodDistance, 8f, 256f, Fresh.GoreLodDistance);
-            SuppressionEffect = S(nameof(SuppressionEffect), SuppressionEffect, 0f, 1f, Fresh.SuppressionEffect);   // v052-underfire
         }
 
         private static string PathOf(ICoreClientAPI capi) => Path.Combine(GamePaths.ModConfig, FileName);

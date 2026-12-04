@@ -121,17 +121,14 @@ Far gunshots arrive at the speed of sound (343 m/s: a shot 300 m away is heard a
 **Can I turn the camera shake off?**
 Yes: `CameraShakeIntensity` 0 in the client settings. It covers the rocket backblast, nearby blasts and the flashbang; gun recoil is server-controlled and not a shake.
 
-**The screen darkens and my view jerks when someone shoots at me. Can I turn it off?**
-That is suppression: a dark vignette and a short flinch (at most 1.5 degrees, it always returns) when another player's bullet passes within 3 m of your head or an explosion goes off near you. Your own shots never do it and it never changes where your shots go. `SuppressionEffect` 0 in the client settings turns it off, `CameraShakeIntensity` scales the flinch (0 = no flinch, the vignette stays), `ReducedFlash` softens the vignette. A shot from a creature or another mod's gun does not suppress, only players' shots and explosions do (see docs/reports/v052-underfire.md).
-
 **How do grenades work?**
 Hold the right mouse button: your left hand pulls the pin and the fuse starts (3.5 s for the frag grenade, 1.8 s for the flashbang). Release to throw. Do not hold it too long.
 
 **How do I set up the bipod of the BAR, the Lewis gun or the M249?**
 Stand still and aim at a chest-high ledge (a block with a slab on top), or crouch behind a wall one block high and aim: the legs unfold by themselves with a click and recoil, sway and spread drop. Moving, sprinting, jumping or letting go of the aim folds them. There is no prone pose in Vintage Story, so the ground itself never counts. Servers: `EnableBipods` and the `Bipod...Mult` options.
 
-**Why does my machine gun slow down in a long burst?**
-The barrel heats up. Past about a third of full heat the BAR, the Lewis gun and the M249 fire up to 15 % slower and jam up to twice as often; let it cool for a minute (the Lewis gun cools faster). Every gun smokes from the muzzle after sustained fire (client setting `BarrelSmoke`). Servers: `EnableBarrelHeat` and the `BarrelHeat...` options.
+**Why does smoke rise from my barrel after a long burst?**
+That is barrel smoke: every gun smokes from the muzzle for a few seconds after sustained fire, more the hotter the barrel got (a machine gun after a belt or two). It is only a visual: the barrel heat never changes the rate of fire or the jam chance. Client setting `BarrelSmoke` turns it off.
 
 **Can I turn the gore off?**
 Yes. Each player: `GoreLevel` 0 in `.maconfig`. Servers: `Gore.GoreEnabled` false, or `Gore.MaxGoreLevel` to cap what clients can use. Players are never dismembered.

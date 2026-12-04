@@ -34,8 +34,6 @@ namespace ModernArsenal.Explosives
             catch (Exception e) { world.Logger.Warning("[ModernArsenal] Explosion damage failed: {0}", e.Message); }
             if (gore != null) { Gore.Fx.ExplosionGoreContext.AddDirectHit(gore, directHit); Gore.Shared.GoreServerHooks.Explosion(gore); }
 
-            BlastSuppression.Notify(world, pos, injureRadius, shooter);   // v052-underfire: players near the blast are suppressed (visual only)
-
             // 2) vanilla visuals + sound (+ blocks if allowed). injureRadius 0 => the engine damages nobody.
             string blockMode = BlastRules.NormalizeMode(cfg.ExplosionBlockDamage);
             // "all": the vanilla RockBlast (whole-blast land-claim check, and no blast at all when it reaches a reinforced block or a protected container). "material": our own per-block crater below; the vanilla call stays cosmetic.

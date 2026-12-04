@@ -75,8 +75,7 @@
 			},
 			"heat": {
 				"perShot": 0.0073,
-				"coolSec": 51,
-				"lmg": false
+				"coolSec": 51
 			},
 			"holdAnimation": "ma-hold-rifle",
 			"aimAnimation": "ma-aim-rifle",
