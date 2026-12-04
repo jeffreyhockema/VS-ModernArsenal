@@ -65,6 +65,8 @@ const S = [
   // v06r-config
   ['sep:Cues', 'Accessibility cues'],
   ['VisualSoundCues', 'boolean', false, 0, 0, 0, 'Visual cues for sound-only events', 'Shows a small, brief click mark beside the ammo counter when the game answers with a sound only: a jam, an empty-magazine click, an unavailable ammo choice. A worn gun always shows a diamond next to the counter.'],
+  // v052-heavy
+  ['BarrelSmoke', 'boolean', true, 0, 0, 0, 'Barrel smoke', 'Thin smoke wisps rising from a hot barrel for a few seconds after sustained fire, the hotter the barrel the more (every gun, yours and other players). Off: none.'],
 ];
 
 const lang = {};

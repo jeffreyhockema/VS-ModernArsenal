@@ -114,7 +114,7 @@ namespace ModernArsenal.Firearms.Client
             Instance = this;
             MAItemFirearm.ResetRendererFailed();
             this.capi = capi;
-            foreach (string ctx in new[] { CtxFrame, CtxNet, CtxInput, CtxHud, CtxLasers }) SafeRun.Reset(ctx);
+            foreach (string ctx in new[] { CtxFrame, CtxNet, CtxInput, CtxHud, CtxLasers, CtxHeat }) SafeRun.Reset(ctx);   // v052-heavy: CtxHeat
             frameInner = () => RenderFrameInner(frameDt);
             channel = capi.Network.GetChannel(ArsenalIds.ChannelFire);
             // Packet handlers run as main-thread tasks: an exception there is as fatal as one in a renderer.
@@ -169,6 +169,7 @@ namespace ModernArsenal.Firearms.Client
             hudTickId = capi.Event.RegisterGameTickListener(OnHudTick, SafeRun.ErrorHandler(capi.Logger, CtxHud), 50);
             hudInner = () => OnHudTick(0f);
             laserTickId = capi.Event.RegisterGameTickListener(RefreshOtherLasers, SafeRun.ErrorHandler(capi.Logger, CtxLasers), 500);
+            StartHeat();   // v052-heavy: barrel smoke (FirearmClient.Smoke.cs)
             capi.Event.LeaveWorld += Teardown;
             capi.Event.LeaveWorld += fpHands.Flush;   // v06r-client CLI-5: the synchronous settings save stays on the leave path
             capi.Event.LeaveWorld += ViewModelMeshes.Dispose;
@@ -196,6 +197,7 @@ namespace ModernArsenal.Firearms.Client
             ViewModelMeshes.Dispose();
             if (hudTickId != 0) capi.Event.UnregisterGameTickListener(hudTickId);
             if (laserTickId != 0) capi.Event.UnregisterGameTickListener(laserTickId);
+            StopHeat();   // v052-heavy
             overlay.Dispose();
             Ballistic.Dispose();
             Fx.Dispose();
@@ -500,6 +502,7 @@ namespace ModernArsenal.Firearms.Client
             Ads.Reset();
             VmAnim.Reset();
             ResetBipod();   // v052-heavy
+            ResetOwnHeat();
             GoreClientHooks.WipeGun();
             ViewModelActive = false;
             VmSet = null;
@@ -638,7 +641,7 @@ namespace ModernArsenal.Firearms.Client
 
                 FireOne(now);
 
-                double interval = stats.SecondsPerRound * 1000.0;
+                double interval = stats.SecondsPerRound * 1000.0 * HeatIntervalMult();   // v052-heavy: a hot LMG fires slower (the server enforces the same)
                 nextShotMs = now - nextShotMs < interval * 1.5 ? nextShotMs + interval : now + interval;
                 if (burstLeft > 0)
                 {
@@ -797,6 +800,7 @@ namespace ModernArsenal.Firearms.Client
             float adsRecoil = (Ads.T > 0.5f ? 0.8f : 1f) * Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil();   // v06-tripod: the tripod and T&E take the recoil; v052-heavy: so does a bipod
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
             VmAnim.Kick((props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f) * Math.Max(0.35f, Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil()));
+            HeatOnOwnShot();   // v052-heavy: predicted barrel heat
             bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
             RefreshHud();
         }
@@ -1113,6 +1117,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
             if (Tripod.TripodHooks.TryGunPoint(shooter, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
+            HeatOnRemoteShot(shooter, fp);   // v052-heavy: their barrel heats (smoke)
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false, AmmoTypes.IsBlackPowder(p.Load));   // v06r-client CLI-3: remote shot, never own; 0.510: the load code tells a black powder shot (realistic ballistics)
 
             if (p.Projectile && !fp.HasProjectile) return;   // v06-launchers: a 40 mm grenade (M79 / M203): muzzle flash only, no backblast

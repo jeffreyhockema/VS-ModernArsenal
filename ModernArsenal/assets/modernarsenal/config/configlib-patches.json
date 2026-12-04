@@ -425,6 +425,12 @@
       "type": "boolean",
       "default": false,
       "comment": "VisualSoundCuesComment"
+    },
+    {
+      "code": "BarrelSmoke",
+      "type": "boolean",
+      "default": true,
+      "comment": "BarrelSmokeComment"
     }
   ]
 }

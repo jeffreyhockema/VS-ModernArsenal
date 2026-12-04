@@ -128,6 +128,10 @@ namespace ModernArsenal.Config
         /// <summary>Volume (0..1) of the quiet thud of your bullet striking a creature when the gore system plays no hit sound itself. 0 = off.</summary>
         public float BodyHitSoundVolume = 0.5f;
 
+        // --- v052-heavy ---
+        /// <summary>Thin smoke wisps rising from a hot barrel for a few seconds after sustained fire (every gun, own and other players').</summary>
+        public bool BarrelSmoke = true;
+
         // ------------------------------------------------------------------ runtime
 
         /// <summary>The active settings; never null (defaults until <see cref="Load"/> ran or when the file is unreadable).</summary>
