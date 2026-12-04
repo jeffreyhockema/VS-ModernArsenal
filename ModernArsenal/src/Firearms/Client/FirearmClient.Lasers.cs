@@ -58,9 +58,9 @@ namespace ModernArsenal.Firearms.Client
                 }
                 else
                 {
-                Vec3d start = GunPointWorld(m, eye, ent.Pos.Pitch, ent.Pos.Yaw, m.Muzzle, fp).Add(0, fp && ViewModelActive ? -0.012 : -0.03, 0);
-                Fx.Lines.AddLaser(start, end, FirearmEffects.LaserColor);
-                SpawnDot(end, fwd);
+                    Vec3d start = GunPointWorld(m, eye, ent.Pos.Pitch, ent.Pos.Yaw, m.Muzzle, fp).Add(0, fp && ViewModelActive ? -0.012 : -0.03, 0);
+                    Fx.Lines.AddLaser(start, end, FirearmEffects.LaserColor);
+                    SpawnDot(end, fwd);
                 }
             }
 
