@@ -36,7 +36,6 @@ namespace ModernArsenal.Shared
         public float RangeMult = 1f;
         public float AdsTimeMult = 1f;
         public bool Suppressed;
-        public bool Laser;
 
         /// <summary>v06-bayonet: gun ids this attachment fits (empty = every gun of the compatible categories).</summary>
         public string[] CompatibleGuns = Array.Empty<string>();
@@ -105,7 +104,6 @@ namespace ModernArsenal.Shared
             p.RangeMult = j["rangeMult"].AsFloat(1f);
             p.AdsTimeMult = j["adsTimeMult"].AsFloat(1f);
             p.Suppressed = j["suppressed"].AsBool(false);
-            p.Laser = j["laser"].AsBool(false);
             // v06-bayonet
             p.CompatibleGuns = j["compatibleGuns"].AsArray<string>(null) ?? Array.Empty<string>();
             p.BlocksSlots = j["blocksSlots"].AsArray<string>(null) ?? Array.Empty<string>();

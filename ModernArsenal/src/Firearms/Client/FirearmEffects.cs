@@ -27,7 +27,6 @@ namespace ModernArsenal.Firearms.Client
 
         // Line colours are MESH vertex colours (bytes r,g,b,a) -> ColorFromRgba. Particle colours use ToRgba (a,r,g,b).
         public static readonly int TracerColor = ColorUtil.ColorFromRgba(255, 214, 120, 255);
-        public static readonly int LaserColor = ColorUtil.ColorFromRgba(255, 30, 30, 255);
 
         /// <summary>v06-feedback: soft round smoke renderer and the far-impact / body-hit cues (also reachable through SoftSmoke.Current).</summary>
         public Feedback.SoftSmoke Soft { get; }

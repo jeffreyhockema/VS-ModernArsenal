@@ -115,7 +115,7 @@ function run(ctx) {
         scopeOverlay: false,
         // +1.36 kg under the handguard (Wikipedia): slower to aim, harder to hold steady, the heavier rifle kicks a little less
         hipSpreadMult: 1.0, adsSpreadMult: 1.1, recoilMult: 0.9, magMult: 1.0, noiseMult: 1.0, damageMult: 1.0, rangeMult: 1.0, adsTimeMult: 1.3,
-        suppressed: false, laser: false,
+        suppressed: false,
         grenadeLauncher: true, swayMult: 1.35, reloadTime: 2.6, muzzle: m203Muzzle,
       },
       launcher: { leaf: LEAF },
@@ -210,7 +210,7 @@ function run(ctx) {
     'item-gun-m79': 'M79 Grenade Launcher',
     'itemdesc-gun-m79': 'Break-action 40mm grenade launcher with a folding leaf sight. Fires high-explosive grenades in a high arc, or buckshot at close range. Steel tier.',
     'item-attachment-m203': 'M203 Grenade Launcher',
-    'itemdesc-attachment-m203': 'Under-barrel 40mm grenade launcher for the M4A1. Takes the underbarrel slot (no foregrip or laser with it); adds weight: slower to aim and less steady. With it fitted, the fire mode key also selects GL. Install at a Gunsmith Bench.',
+    'itemdesc-attachment-m203': 'Under-barrel 40mm grenade launcher for the M4A1. Takes the underbarrel slot (no foregrip with it); adds weight: slower to aim and less steady. With it fitted, the fire mode key also selects GL. Install at a Gunsmith Bench.',
     'caliber-40mm': '40x46mm grenade',
     'gun-category-launcher-gl': 'Grenade Launcher',
     'firemode-gl': 'GL',
@@ -229,7 +229,7 @@ function run(ctx) {
   L['handbook-launchers-title'] = 'Modern Arsenal 21: Grenade launchers';
   L['handbook-launchers-text'] =
     H('Two launchers, one round') +
-    P('The ', item('gun-m79', 'M79'), ' is a break-action launcher of its own; the ', item('attachment-m203', 'M203'), ' clips under the handguard of an ', item('gun-m4a1', 'M4A1'), ' at the ', block('gunsmithbench-north', 'Gunsmith Bench'), ' (underbarrel slot, so no foregrip or laser with it). Both fire the same 40x46mm rounds: ', item('ammo-40mm', 'M406 HE'), ' and ', item('ammo-40mm-buck4', 'M576 buckshot'), '. Press ', hk('modernarsenal-ammotype'), ' to choose which one you load next.') +
+    P('The ', item('gun-m79', 'M79'), ' is a break-action launcher of its own; the ', item('attachment-m203', 'M203'), ' clips under the handguard of an ', item('gun-m4a1', 'M4A1'), ' at the ', block('gunsmithbench-north', 'Gunsmith Bench'), ' (underbarrel slot, so no foregrip with it). Both fire the same 40x46mm rounds: ', item('ammo-40mm', 'M406 HE'), ' and ', item('ammo-40mm-buck4', 'M576 buckshot'), '. Press ', hk('modernarsenal-ammotype'), ' to choose which one you load next.') +
     H('Lobbing') +
     P('A 40mm grenade leaves the barrel at only 76 m/s, so it flies in a high arc and takes seconds to arrive. Set the leaf sight to the range of the target with ', hk('modernarsenal-zeroup'), ' and ', hk('modernarsenal-zerodown'), ' (50 to 350 m in 25 m steps; the HUD shows it while you aim). The crosshair then marks where the grenade comes down at that range on level ground. The greatest range is about 400 m.') +
     H('Arming distance') +

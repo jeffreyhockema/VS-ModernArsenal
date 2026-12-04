@@ -61,23 +61,6 @@ namespace ModernArsenal.Tripod
         }
 
         /// <summary>
-        /// v052-gapfix: the line of the mounted gun: the world position of <paramref name="muzzle"/> and the unit direction the barrel points
-        /// (the clamped yaw / elevation of the cradle, which can differ from the gunner's look at the edge of the arc). False when not manning.
-        /// </summary>
-        public static bool TryGunLine(Entity e, Vec3f muzzle, out Vec3d start, out Vec3d dir)
-        {
-            start = null; dir = null;
-            MABETripod be = MannedTripod(e);
-            if (be == null || muzzle == null) return false;
-            start = be.GunPointWorld(muzzle.X, muzzle.Y, muzzle.Z);
-            Vec3d back = be.GunPointWorld(muzzle.X - 8f, muzzle.Y, muzzle.Z);   // shape units, the barrel runs along +X
-            double dx = start.X - back.X, dy = start.Y - back.Y, dz = start.Z - back.Z, l = System.Math.Sqrt(dx * dx + dy * dy + dz * dz);
-            if (l < 1e-6) return false;
-            dir = new Vec3d(dx / l, dy / l, dz / l);
-            return true;
-        }
-
-        /// <summary>
         /// Third-person pose of a gunner (both sides pick the gun's TpPose from these flags). Fighting position: always the aim pose,
         /// which shoulders the tripod gun (the seat is placed for it). Ground: the gunner sits and the gun is low, so the hold
         /// (low ready) pose is kept even while firing / aiming: its hands come closest to the low gun.

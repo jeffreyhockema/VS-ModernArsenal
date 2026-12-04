@@ -152,7 +152,7 @@ function run() {
     P('Put the attachment next to the gun and click the slot. Each gun only accepts the slots and categories that make sense for it. The sniper rifles have integral scopes, and the RPG-7 takes no attachments.') +
     P(attLines.join(BR)) +
     H('Slots per category') +
-    P('Pistols: muzzle, magazine, underbarrel. SMGs, rifles and battle rifles: optic, muzzle, magazine, underbarrel. Shotguns: optic and underbarrel. Machine gun: optic and underbarrel. Snipers: muzzle and magazine.'));
+    P('Pistols: muzzle and magazine. SMGs, rifles and battle rifles: optic, muzzle, magazine, underbarrel. Shotguns: optic and underbarrel. Machine gun: optic and underbarrel. Snipers: muzzle and magazine.'));
 
   // ---------------- 05 wear, jams, repair
   addPage('13-modernarsenal-wear.json', 'modernarsenal-wear', 'wear', T(5, 'Wear, jams and repair'),

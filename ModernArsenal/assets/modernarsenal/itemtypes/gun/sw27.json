@@ -53,9 +53,7 @@
 			"noiseRadius": 40,
 			"reliability": 1,
 			"barrelMm": 152,
-			"attachmentSlots": [
-				"underbarrel"
-			],
+			"attachmentSlots": [],
 			"projectile": null,
 			"sounds": {
 				"fire": "modernarsenal:sounds/weapon/sw27-fire",

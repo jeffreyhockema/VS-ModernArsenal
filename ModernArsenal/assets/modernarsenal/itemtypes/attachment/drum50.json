@@ -37,7 +37,6 @@
 			"rangeMult": 1,
 			"adsTimeMult": 1.1,
 			"suppressed": false,
-			"laser": false,
 			"compatibleGuns": [
 				"thompson"
 			],

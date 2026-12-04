@@ -141,6 +141,7 @@ namespace ModernArsenal.Firearms.Server
             if (p.HotbarSlot != GunSlotNumber(player)) return; // stale packet from a previous slot (v06-tripod: or the tripod)
             if (!TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props)) return;
             MigrateCaliber(player, slot);   // 0.520: stale rounds of the old caliber come out first (the shot then finds the gun empty)
+            MigrateAttachments(player, slot);   // v052-nolaser: a removed attachment (the laser) comes off before the shot
 
             ItemStack stack = slot.Itemstack;
             // A replayed or reused Seq is dropped (an honest client counts up per gun: FirearmClient.seqCounter starts above the gun's last
@@ -516,6 +517,7 @@ namespace ModernArsenal.Firearms.Server
             }
             if (!player.Entity.Alive) return;
             MigrateCaliber(player, slot);   // 0.520: stale rounds of the old caliber come out before a reload, unjam or type swap
+            MigrateAttachments(player, slot);   // v052-nolaser
             ItemStack stack = slot.Itemstack;
             long now = sapi.World.ElapsedMilliseconds;
             if (TryHandleGlAction(player, slot, props, st, p, now)) return;   // v06-launchers: M203 modes, reload, ammo type, leaf range
@@ -677,6 +679,7 @@ namespace ModernArsenal.Firearms.Server
                 bool holding = TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props);
                 int slotNum = GunSlotNumber(player);   // v06-tripod
                 if (holding && player.Entity.Alive && !st.Reloading) MigrateCaliber(player, slot);   // 0.520: a held gun whose caliber changed gives its old rounds back
+                if (holding && player.Entity.Alive && !st.Reloading) MigrateAttachments(player, slot);   // v052-nolaser: a held gun drops a removed attachment (the laser)
 
                 if (st.RejectSeq >= 0) FlushReject(player, st, holding ? slot.Itemstack : null, now);   // trailing edge of coalesced rejects
 
