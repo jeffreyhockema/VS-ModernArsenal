@@ -98,7 +98,8 @@ namespace ModernArsenal.WorldFx
 
             long now = capi.ElapsedMilliseconds;
             long cell = WorldFxRules.CanopyCell(fx, fz);
-            if (nextAllowed.TryGetValue(cell, out long until) && !WorldFxRules.CooldownOver(until, now)) return false;
+            for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++)
+                if (nextAllowed.TryGetValue(WorldFxRules.CanopyNeighbour(fx, fz, ox, oz), out long until) && !WorldFxRules.CooldownOver(until, now)) return false;
             if (nextAllowed.Count > 128) Prune(now);
             nextAllowed[cell] = now + WorldFxRules.BirdCooldownMs;
 
@@ -201,7 +202,7 @@ namespace ModernArsenal.WorldFx
                 double fade = t < 0.75f ? 1.0 : 1.0 - (t - 0.75f) / 0.25f;
                 double distMul = 1.0;
                 if (cam != null) { double dx = b.X - cam.X, dy = b.Y - cam.Y, dz = b.Z - cam.Z; distMul = Math.Max(1.0, Math.Min(3.0, 1.0 + Math.Sqrt(dx * dx + dy * dy + dz * dz) / 45.0)); }
-                float s = (float)((beat ? 0.34 : 0.15) * b.Size * distMul * fade);
+                float s = (float)((beat ? 0.5 : 0.22) * b.Size * distMul * fade);
                 if (s < 0.02f) continue;
                 speck.MinPos.Set(b.X, b.Y, b.Z);
                 speck.AddPos.Set(0, 0, 0);

@@ -212,5 +212,12 @@ namespace ModernArsenal.Tests
             Assert.Equal(GoreSettings.MaxHoleRange, GoreSettings.HoleDistance(5000f));
             Assert.True(GoreSettings.HoleDistance(16f) >= lod);   // never below the gore LOD distance
         }
-    }
+    
+        [Fact]
+        public void CanopyNeighbourZeroIsTheCellItself()
+        {
+            Assert.Equal(WorldFxRules.CanopyCell(100.3, 52.7), WorldFxRules.CanopyNeighbour(100.3, 52.7, 0, 0));
+            Assert.NotEqual(WorldFxRules.CanopyCell(100.3, 52.7), WorldFxRules.CanopyNeighbour(100.3, 52.7, 1, 0));
+        }
+}
 }

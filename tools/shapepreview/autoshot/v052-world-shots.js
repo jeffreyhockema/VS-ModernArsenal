@@ -18,10 +18,12 @@ if (want('bird')) {
     `fill game:log-placed-oak-ud ${cx} 0 ${cz} ${cx} ${h} ${cz}`,
     `fill ${block} ${cx - r} ${h - 1} ${cz - r} ${cx + r} ${h + 3} ${cz + r}`,
   ];
-  add({ name: 'bird_build', scene: 'day', gun: 'barrett', cmds: [...tree(-6, -14, 5, 3), ...tree(7, -11, 4, 2), ...tree(-1, -19, 6, 3)], waitMs: 2500, settle: 0.4, yaw: 200, pitch: -14 });
+  add({ name: 'bird_build', scene: 'day', gun: 'barrett', cmds: [...tree(-6, -14, 5, 3), ...tree(7, -11, 4, 2), ...tree(-1, -19, 6, 3)], waitMs: 2500, settle: 0.4, yaw: 200, pitch: -20, hud: false });
   // the shot, then the flock every few hundred ms; the seeded dice may say no (chance < 1): a second try after the 8 s time bucket changed
-  add({ name: 'bird_shot', scene: 'day', gun: 'barrett', yaw: 200, pitch: -14, fire: 1, afterMs: [250, 600, 1000, 1500, 2300, 3300], settle: 0.4 });
-  add({ name: 'bird_again', scene: 'day', gun: 'barrett', yaw: 200, pitch: -14, waitMs: 9000, fire: 1, afterMs: [700, 1500], settle: 0.4 });   // the same canopy: cooldown, nothing happens
+  add({ name: 'bird_shot', scene: 'day', gun: 'barrett', yaw: 200, pitch: -20, hud: false, fire: 1, afterMs: [250, 600, 1000, 1500, 2300, 3300], settle: 0.4 });
+  add({ name: 'bird_again', scene: 'day', gun: 'barrett', yaw: 200, pitch: -20, hud: false, waitMs: 9000, fire: 1, afterMs: [700, 1500], settle: 0.4 });   // the same canopy: cooldown, nothing happens
+  add({ name: "bird_try3", scene: "day", gun: "barrett", yaw: 200, pitch: -20, hud: false, waitMs: 9000, fire: 1, afterMs: [300, 700, 1200, 2000], settle: 0.4 });
+  add({ name: "bird_try4", scene: "day", gun: "barrett", yaw: 200, pitch: -20, hud: false, waitMs: 9000, fire: 1, afterMs: [300, 700, 1200, 2000], settle: 0.4 });
 }
 
 // ---------------------------------------------------------------- muzzle blast on the ground
@@ -44,8 +46,8 @@ if (want('blast')) {
 if (want('hole')) {
   add({ name: 'hole_load', gun: 'm40a3', cmds: ['range 300 40'], waitMs: 9000 });
   add({ name: 'hole_fire', gun: 'm40a3', ads: true, cmds: ['gore clear', 'range 300 40'], waitMs: 1500, aim: [300, 1.5], fire: 1, afterMs: [700, 1400, 2200] });
-  add({ name: 'hole_view', gun: 'm40a3', cmds: ['rangeview 300 40 3'], waitMs: 3000, aim: [3, 1.5] });
-  add({ name: 'hole_view_close', gun: 'm40a3', cmds: ['rangeview 300 40 1'], waitMs: 1500, aim: [1, 1.5] });
+  add({ name: 'hole_view', gun: 'm40a3', cmds: ['rangeview 300 40 3'], waitMs: 3000, aim: [3, 0.6] });
+  add({ name: 'hole_view_close', gun: 'm40a3', cmds: ['rangeview 300 40 1'], waitMs: 1500, aim: [1, 0.6] });
 }
 
 // ---------------------------------------------------------------- terrain echoes

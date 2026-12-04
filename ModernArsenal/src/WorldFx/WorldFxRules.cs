@@ -69,6 +69,9 @@ namespace ModernArsenal.WorldFx
             return (cx << 32) ^ (cz & 0xFFFFFFFFL);
         }
 
+        /// <summary>The nine cooldown cells around a canopy point: a flock that left from one side of a crown must also block a flush from its other side.</summary>
+        public static long CanopyNeighbour(double x, double z, int dx, int dz) => CanopyCell(x + dx * BirdCellSize, z + dz * BirdCellSize);
+
         public static bool CooldownOver(long nextAllowedMs, long nowMs) => nowMs >= nextAllowedMs;
 
         /// <summary>The birds may fly: day, dry.</summary>
