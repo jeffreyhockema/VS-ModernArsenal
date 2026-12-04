@@ -68,20 +68,26 @@ namespace ModernArsenal.WorldFx
             var rng = new Random(WorldFxRules.FlushSeed(shot.X, shot.Y, shot.Z, w.Calendar.TotalHours));
             if (rng.NextDouble() >= WorldFxRules.BirdChance(loudness)) return false;
 
-            // probe the canopy: seeded points in a 24 block disc, from 2 below to 18 above the muzzle; a leaf block near the top of its column counts
+            // probe the canopy: seeded columns in a 24 block disc; a column whose topmost rain-blocking block is leaves (the crown, open to the sky)
+            // within 2 below to 22 above the muzzle counts (a crown under more canopy or a roof is not the top of its column)
             int hits = 0; double mx = 0, my = 0, mz = 0;
             double[] hx = new double[WorldFxRules.BirdProbes], hy = new double[WorldFxRules.BirdProbes], hz = new double[WorldFxRules.BirdProbes];
             for (int i = 0; i < WorldFxRules.BirdProbes; i++)
             {
                 double a = rng.NextDouble() * Math.PI * 2, r = WorldFxRules.BirdRadius * Math.Sqrt(rng.NextDouble());
-                double x = shot.X + Math.Cos(a) * r, y = shot.Y - 2 + rng.NextDouble() * 20, z = shot.Z + Math.Sin(a) * r;
-                int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y), iz = (int)Math.Floor(z);
-                pos.Set(ix, iy, iz);
-                Block b = ba.GetBlock(pos);
+                double x = shot.X + Math.Cos(a) * r, z = shot.Z + Math.Sin(a) * r;
+                int ix = (int)Math.Floor(x), iz = (int)Math.Floor(z);
+                int top = ba.GetRainMapHeightAt(ix, iz);
+                if (top < sy - 2 || top > sy + 22) continue;
+                Block b = null;
+                for (int dy = 0; dy >= -1 && (b == null || b.BlockMaterial != EnumBlockMaterial.Leaves); dy--)
+                {
+                    pos.Set(ix, top + dy, iz);
+                    b = ba.GetBlock(pos);
+                }
                 if (b == null || b.Id == 0 || b.BlockMaterial != EnumBlockMaterial.Leaves) continue;
-                if (ba.GetRainMapHeightAt(ix, iz) > iy + 3) continue;   // buried under more canopy or a roof: not the crown
-                hx[hits] = x; hy[hits] = y; hz[hits] = z; hits++;
-                mx += x; my += y; mz += z;
+                hx[hits] = x; hy[hits] = top + 0.5; hz[hits] = z; hits++;
+                mx += x; my += top + 0.5; mz += z;
             }
             if (hits < 3) return false;
             // the flush point: the probed leaf nearest to the centroid of the hits
@@ -162,9 +168,9 @@ namespace ModernArsenal.WorldFx
         {
             // the wings a moment after the shot, the alarm call a little later; positional, from the canopy
             capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.birdflush", () =>
-                SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/world/bird-flush", fx, fy, fz, null, 64f, 0.75f, true)), 150);
+                { if (ShotFeedback.Trace) capi.Logger.Notification("[ModernArsenal] bird sound: wing flutter at {0:0},{1:0},{2:0}", fx, fy, fz); SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/world/bird-flush", fx, fy, fz, null, 64f, 0.75f, true); }), 150);
             capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.birdflush", () =>
-                SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/world/bird-alarm", fx, fy + 1, fz, null, 96f, 0.6f, true)), 380 + cosmetic.Next(200));
+                { if (ShotFeedback.Trace) capi.Logger.Notification("[ModernArsenal] bird sound: alarm call at {0:0},{1:0},{2:0}", fx, fy + 1, fz); SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/world/bird-alarm", fx, fy + 1, fz, null, 96f, 0.6f, true); }), 380 + cosmetic.Next(200));
         }
 
         private void Tick(float dt)

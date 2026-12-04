@@ -78,12 +78,12 @@ namespace ModernArsenal.WorldFx
         public static int FlockSize(int leafHits, int probes, double rand01)
         {
             if (leafHits <= 0 || probes <= 0) return 0;
-            double density = Math.Min(1.0, leafHits / (probes * 0.35));
+            double density = Math.Min(1.0, leafHits / (probes * 0.15));
             int n = (int)Math.Round(3 + 7 * density + rand01 * 3);
             return Math.Max(3, Math.Min(MaxFlock, n));
         }
 
-        public const int BirdProbes = 72;
+        public const int BirdProbes = 144;
         public const int MaxFlock = 12;
 
         // ------------------------------------------------------------------ muzzle blast on the ground
@@ -140,7 +140,7 @@ namespace ModernArsenal.WorldFx
         public const int MaxEchoesPerShot = 3;
         public const int MaxEchoDelayMs = 2500;
         /// <summary>Two echoes of one shot must differ by this many ms to count as distinct (closer ones merge into the stronger).</summary>
-        public const int MinEchoSeparationMs = 60;
+        public const int MinEchoSeparationMs = 120;
         /// <summary>An echo arriving less than this many metres of path after the direct sound is part of it, not an echo.</summary>
         public const float MinExtraPathM = 20f;
         public const float MinEchoGain = 0.035f;

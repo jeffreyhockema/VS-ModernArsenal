@@ -52,8 +52,8 @@ namespace ModernArsenal.Tests
         [Fact]
         public void FlockSizeFollowsTheCanopy()
         {
-            Assert.Equal(0, WorldFxRules.FlockSize(0, 72, 0.5));
-            int thin = WorldFxRules.FlockSize(3, 72, 0.0), thick = WorldFxRules.FlockSize(40, 72, 1.0);
+            Assert.Equal(0, WorldFxRules.FlockSize(0, 144, 0.5));
+            int thin = WorldFxRules.FlockSize(3, 144, 0.0), thick = WorldFxRules.FlockSize(40, 144, 1.0);
             Assert.InRange(thin, 3, 6);
             Assert.True(thick > thin);
             Assert.True(thick <= WorldFxRules.MaxFlock);
@@ -127,7 +127,7 @@ namespace ModernArsenal.Tests
             s[0] = Wall(60f, 0, 0, 0);     // 350 ms
             s[4] = Wall(130f, 120, 0, 0);  // 760 ms
             s[8] = Wall(250f, 240, 0, 0);  // 1460 ms
-            s[9] = Wall(252f, 270, 0, 0);  // within 60 ms of the previous one: merged
+            s[9] = Wall(252f, 270, 0, 0);  // within 120 ms of the previous one: merged
             var plans = new EchoPlan[5];
             int n = Plan(s, 0, 0, false, plans);
             Assert.Equal(3, n);

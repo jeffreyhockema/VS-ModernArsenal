@@ -209,6 +209,7 @@ namespace ModernArsenal.WorldFx
                 Pitch = pitch,
             });
             s?.Start();
+            if (ShotFeedback.Trace) capi.Logger.Notification("[ModernArsenal] echo voice: {0} volume {1:0.000} pitch {2:0.00} {3} -> {4}", path, vol, pitch, diffuse ? "diffuse (listener relative)" : "from " + x.ToString("0") + "," + y.ToString("0") + "," + z.ToString("0"), s == null ? "not loaded" : "started");
         }
 
         private void Report(double sx, double sy, double sz, double lx, double ly, double lz, int cls, bool suppressed, int n, int scheduled, bool rescanned)
