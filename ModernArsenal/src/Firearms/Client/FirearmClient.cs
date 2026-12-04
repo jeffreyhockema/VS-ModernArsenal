@@ -231,6 +231,7 @@ namespace ModernArsenal.Firearms.Client
             Step("holdanim", StopHoldAnimation);
             Step("gl", ResetGl);   // v06-launchers
             Step("mech", MechReset);   // v06g-mech
+            Step("bipodvisuals", BipodVisuals.Clear);   // v052-fixes: other players bipod weights never leave the world
         }
 
         /// <summary>Hotkey handlers run from the input event: never throw, and pass the key through when something went wrong.</summary>
@@ -701,8 +702,9 @@ namespace ModernArsenal.Firearms.Client
             // v06-smallwins: crouching steadies hip and ADS spread (not the bloom): the same CrouchAim factor the server's checks use
             // v06-tripod: the mount steadies the gun (spread and bloom x Tripod.SpreadMult)
             // v06-integration: on the tripod the mount replaces the stance: no crouch factor (sneaking dismounts anyway), so the two never stack
+            float bipod = BipodSpread();
             float steady = manned ? 1f : CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, ArsenalConfig.Current.CrouchSpreadMult);
-            return (GameMath.Lerp(hip, stats.AdsSpread, e) * steady + bloom) * Tripod.TripodHooks.SpreadMult(ent) * BipodSpread();   // v052-heavy: bipod
+            return (GameMath.Lerp(hip, stats.AdsSpread, e) * BipodRules.Steady(steady, bipod) + bloom * bipod) * Tripod.TripodHooks.SpreadMult(ent);   // v052-heavy: bipod; v052-fixes: replaces the crouch factor (bloom keeps the bipod factor)
         }
 
         private void FireOne(long now)

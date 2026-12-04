@@ -890,6 +890,23 @@ namespace ModernArsenal.Firearms.Server
             }
         }
 
+        /// <summary>v052-fixes: stops the recorded pose (draw, stab, hold ...); the tick restarts the right one for the gun in hand.</summary>
+        private static void StopPose(IServerPlayer player, ShooterState st)
+        {
+            if (st.HoldAnim == null) return;
+            try { player.Entity?.AnimManager?.StopAnimation(st.HoldAnim); } catch (Exception) { /* cosmetic */ }
+            st.HoldAnim = null;
+            st.PoseSpeed = 1f;
+        }
+
+        /// <summary>v052-fixes: HolsterServer.DrawPose starts the draw pose through here so it is recorded as the hold animation (and stopped on a slot change or death).</summary>
+        private void StartDrawPose(IServerPlayer player, string code, float speed)
+        {
+            ShooterState st = StateOf(player);
+            st.PoseSpeed = speed;
+            SetHoldAnimation(player, st, code);
+        }
+
         private void OnSlotChanged(IServerPlayer player, ActiveSlotChangeEventArgs args)
         {
             if (!states.TryGetValue(player.PlayerUID, out ShooterState st)) return;

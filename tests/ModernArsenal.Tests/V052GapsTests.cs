@@ -76,7 +76,7 @@ namespace ModernArsenal.Tests
         }
 
         [Fact]
-        public void ServerDrawPoseCoversTheWholeWindowOfTheDrawnStackOnly()
+        public void ServerDrawPoseCoversTheWindowMinusToleranceOfTheDrawnStackOnly()
         {
             var drawn = new ItemStack();
             var other = new ItemStack();
@@ -86,8 +86,9 @@ namespace ModernArsenal.Tests
                 HolsterHooks.SetServerDraw(uid, 1800, drawn, 1000);
                 Assert.True(HolsterHooks.ServerDrawPose(uid, 1000, drawn, out float sec));
                 Assert.Equal(0.8f, sec, 3);
-                Assert.True(HolsterHooks.ServerDrawPose(uid, 1750, drawn, out _));      // inside the fire-lockout tolerance too
-                Assert.False(HolsterHooks.ServerDrawing(uid, 1750, drawn));             // (the lockout ends 100 ms early)
+                Assert.True(HolsterHooks.ServerDrawPose(uid, 1699, drawn, out _));      // v052-fixes: the last 100 ms (the lockout tolerance) belong to a thrust, not the draw pose
+                Assert.False(HolsterHooks.ServerDrawPose(uid, 1750, drawn, out _));
+                Assert.False(HolsterHooks.ServerDrawing(uid, 1750, drawn));             // (same tolerance as the pose)
                 Assert.False(HolsterHooks.ServerDrawPose(uid, 1800, drawn, out _));
                 Assert.False(HolsterHooks.ServerDrawPose(uid, 1200, other, out _));     // another gun in the hand
                 HolsterHooks.SetServerDraw(uid, 1800, drawn);                            // no start time: no draw pose

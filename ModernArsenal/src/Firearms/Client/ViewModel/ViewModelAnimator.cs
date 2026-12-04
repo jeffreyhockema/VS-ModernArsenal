@@ -362,10 +362,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             }
             prevYaw = yaw; prevPitch = pitch; havePrev = true;
             // v06-smallwins: a crouched shooter is steadier (CrouchAim, same factor as the spread; sway and breathing are scaled by it)
-            steadyK = Shared.CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, Config.ArsenalConfig.Current.CrouchSpreadMult);
+            steadyK = Shared.BipodRules.Steady(Shared.CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, Config.ArsenalConfig.Current.CrouchSpreadMult), BipodSteady);   // v052-fixes: a deployed bipod replaces the crouch bonus
             float swayK = (1f - (1f - m.SwayAds) * adsE) * Config.ArsenalClientConfig.Current.ViewModelSway * steadyK   // client option ViewModelSway (feedback agent)
-                * SwayMult   // v06-launchers: a heavy under-barrel launcher (M203) sways more
-                * BipodSteady;   // v052-heavy: a standing bipod holds the gun
+                * SwayMult;   // v06-launchers: a heavy under-barrel launcher (M203) sways more
             float max = m.SwayMaxDeg;
             float tYaw = GameMath.Clamp(yawRate * m.SwayYaw, -max, max) * swayK;            // turning left: muzzle lags right (−yaw)
             float tPitch = GameMath.Clamp(pitchRate * m.SwayPitch, -max, max) * swayK;      // looking down: muzzle lags up
@@ -478,7 +477,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             float bobK = Config.ArsenalClientConfig.Current.ViewModelBob * Lerp(1f, m.BobAds, adsE) * bobAmp *   // client option ViewModelBob (feedback agent)
                         (sprintW > 0.5f ? Lerp(1f, m.BobSprintMult, sw) : 1f);
             float bs = (float)Math.Sin(bobPhase), b2 = (float)Math.Sin(2 * bobPhase);
-            float breathK = Lerp(1f, m.BreathAds, adsE) * Config.ArsenalClientConfig.Current.ViewModelSway * steadyK * BipodSteady;   // client option (feedback agent); v052-heavy: bipod
+            float breathK = Lerp(1f, m.BreathAds, adsE) * Config.ArsenalClientConfig.Current.ViewModelSway * steadyK;   // client option (feedback agent); v052-heavy: bipod
             float br = (float)Math.Sin(breathT * GameMath.TWOPI * m.BreathFreq), br2 = (float)Math.Sin(breathT * GameMath.TWOPI * m.BreathFreq + 0.6);
             float mpx = swayX + bs * m.BobX * bobK;
             float mpy = swayY + b2 * m.BobY * 0.5f * bobK - Math.Abs(bs) * m.BobY * 0.5f * bobK + br * m.BreathY * breathK + land;
