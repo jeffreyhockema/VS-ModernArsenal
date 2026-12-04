@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ModernArsenal.Config;
 using ModernArsenal.Launchers;
+using ModernArsenal.Shared;
 using Vintagestory.API.MathTools;
 using Xunit;
 
@@ -55,6 +56,38 @@ namespace ModernArsenal.Tests
             Assert.Null(LauncherUtil.GlMuzzleMount(null, gl));
             Assert.Null(LauncherUtil.GlMuzzleMount(new[] { 1f, 2f }, gl));
             Assert.Null(LauncherUtil.GlMuzzleMount(new[] { 1f, 2f, 3f }, null));
+        }
+
+        [Fact]
+        public void ScopeCycleTimingOfTheM40A3()
+        {
+            // M40A3: ADS time 0.4 s, bolt cycle 1.2 s: it comes off at once and is back exactly when the bolt is closed
+            Assert.Equal(0.24f, ScopeCycle.AdsTime(0.4f), 3);
+            Assert.InRange(ScopeCycle.ReturnLeadMs(0.4f), 204L, 205L);
+            Assert.True(ScopeCycle.Applies(1.2f, 0.4f));
+            Assert.True(ScopeCycle.OffScope(1000, 2200, 0.4f));      // shot at t=1000, cycle ends 2200: off scope until about 1995
+            Assert.True(ScopeCycle.OffScope(1990, 2200, 0.4f));
+            Assert.False(ScopeCycle.OffScope(2000, 2200, 0.4f));
+            Assert.False(ScopeCycle.OffScope(2200, 2200, 0.4f));
+        }
+
+        [Fact]
+        public void ShortCyclesStayOnTheScope()
+        {
+            Assert.False(ScopeCycle.Applies(0.35f, 0.405f));   // a 0.35 s cycle with a scope: a blink, so no
+            Assert.True(ScopeCycle.Applies(0.45f, 0.405f));    // Marlin 39A with a scope: about 0.24 s off the scope
+            Assert.False(ScopeCycle.Applies(0f, 0.4f));
+            Assert.True(ScopeCycle.Applies(1.1f, 0.405f));     // Model 70 with a scope
+            Assert.True(ScopeCycle.Applies(0.8f, 0.3f));
+        }
+
+        [Fact]
+        public void LeadNeverMakesTheViewWaitLongerThanTheCycle()
+        {
+            foreach (float ads in new[] { 0.1f, 0.27f, 0.4f, 0.6f, 1.5f })
+                foreach (float cyc in new[] { 0.45f, 0.6f, 1.1f, 1.2f, 3f })
+                    if (ScopeCycle.Applies(cyc, ads))
+                        Assert.True(ScopeCycle.ReturnLeadMs(ads) < cyc * 1000f);
         }
     }
 }

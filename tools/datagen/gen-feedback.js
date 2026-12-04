@@ -14,6 +14,7 @@ const S = [
   ['AdsSensitivityExponent', 'float', 1.0, 0.0, 1.5, 0.05, 'Aim sensitivity zoom scaling', '1 = sensitivity drops in proportion to the zoom, 0 = same turn speed at any zoom.'],
   ['AdsZoomStrength', 'float', 1.0, 0.0, 1.0, 0.05, 'Aim zoom strength', 'How much the field of view narrows when aiming down sights. 0 = no zoom, 1 = full magnification. Applies to iron sights, red dots and optics.'],
   ['ScopeZoomAlways', 'boolean', true, 0, 0, 0, 'Scopes always zoom fully', 'Guns with a real scope (scope overlay) keep their full zoom even when the aim zoom strength is lowered. Turn off to make scopes follow the strength too (they keep at least 1.25x).'],
+  ['ScopeBoltCycleOffScope', 'boolean', true, 0, 0, 0, 'Come off the scope to work the bolt', 'After a shot with a full-screen scope (M40A3, a scoped hunting rifle) the view comes off the scope while the bolt or lever is worked, so you see the animation, then settles back into the scope while you keep aiming. Off: the scope stays up and hides the cycle.'],
   ['sep:Effects', 'Effects and audio'],
   ['MuzzleFlashIntensity', 'float', 1.0, 0.0, 1.0, 0.05, 'Muzzle flash intensity', 'Size and brightness of the muzzle flash and its dynamic light. 0 turns both off (for photosensitive players).'],
   ['WeaponVolume', 'float', 1.0, 0.0, 1.0, 0.05, 'Weapon volume', 'Volume of all Modern Arsenal gun sounds: your shots, the shots of other players, reloads and hit ticks.'],
