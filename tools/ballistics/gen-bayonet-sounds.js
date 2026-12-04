@@ -5,7 +5,11 @@
 //   sounds/weapon/bayonet-break1      steel snapping: bright inharmonic ring plus a click
 //   sounds/explosive/grenade40-dud1..2  (v052-dud) a dud 40 mm round hitting: dull thunk, a bright inharmonic steel clink and a smaller second tink
 //   sounds/explosive/grenade-throw1..2  (v051 sound) an overarm throw: a wider, slower whoosh than the swish (the sourced swishes are all sub-300 Hz rumble)
-// Pure Node + ffmpeg (libvorbis, +bitexact like the other generators). Deterministic. Usage: node tools/ballistics/gen-bayonet-sounds.js
+//   sounds/weapon/bayonet-wood1..3, -soil1..2, -stone1..3, -metal1..2  (v052-gaps) the thrust striking a block: a hollow thunk into wood, a dull
+//     crunching thud into soil, a gritty scrape with a tick on stone, a scrape and a short inharmonic clank on metal
+// Pure Node + ffmpeg (libvorbis, +bitexact like the other generators). Deterministic. Usage: node tools/ballistics/gen-bayonet-sounds.js [name prefix ...]
+// (v052-gaps) With prefixes only the matching files are written: the shipped files went through the loudness pass, rewriting them all would
+// replace them with the raw masters (run tools/soundsrc/loudness.js --apply after a full run).
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
@@ -108,8 +112,55 @@ def('grenade40-dud', 2, (R, v) => {
   for (const [f, g, d] of [[1830 * k, 0.35, 0.16], [3780 * k, 0.25, 0.1], [5600 * k, 0.15, 0.06]]) mixInto(y, env(tone(L, f, f * 0.996), 0.0002, d), t2, g);   // the second, smaller tink
   return finish(y, -3, 0.08);
 });
+// ---------------------------------------------------------------- v052-gaps: the blade strikes a block
+// Steel point meets a surface: a first tick (the point), then the material: wood resonates (band-passed body at a few hundred Hz, short),
+// soil swallows it (low-passed thud plus a little grit), stone grinds (a gritty band of noise with granular flutter as the point skids)
+// and metal rings (a few inharmonic partials, much shorter and quieter than the break) over the same scrape.
+function grit(len, R, f, q, rate) {   // band noise with random granular amplitude: a point skidding over a rough surface
+  const y = bp(noise(len, R), f, q); let g = 0, n = 0;
+  for (let i = 0; i < y.length; i++) { if (n-- <= 0) { g = 0.25 + R() * 0.75; n = Math.round(SR / (rate * (0.6 + R() * 0.8))); } y[i] *= g; }
+  return y;
+}
+def('bayonet-wood', 3, (R, v) => {
+  const L = 0.3, y = buf(L), k = 1 + (v - 1) * 0.08;
+  mixInto(y, env(hp(noise(0.012, R), 2200), 0.0002, 0.005), 0, 0.5);                          // the point
+  mixInto(y, env(bp(noise(0.2, R), 420 * k, 3.5), 0.001, 0.06), 0.002, 1.0);                  // hollow body of the board
+  mixInto(y, env(bp(noise(0.2, R), 980 * k, 4), 0.001, 0.035), 0.002, 0.5);
+  mixInto(y, env(tone(0.15, 190 * k, 120 * k), 0.002, 0.05), 0.002, 0.5);                     // low knock
+  mixInto(y, env(grit(0.08, R, 1600 * k, 1.5, 180), 0.004, 0.04), 0.012, 0.25);               // fibres giving way
+  return finish(lp(y, 7000), -3, 0.04);
+});
+def('bayonet-soil', 2, (R, v) => {
+  const L = 0.26, y = buf(L);
+  mixInto(y, env(lp(noise(0.2, R), 320 + v * 60, 0.9), 0.003, 0.07), 0, 1.0);                 // dull thud
+  mixInto(y, env(tone(0.12, 95 - v * 10, 60), 0.003, 0.05), 0, 0.5);
+  mixInto(y, env(grit(0.1, R, 2400 + v * 400, 0.9, 260), 0.003, 0.045), 0.006, 0.22);          // grit and crumbs
+  return finish(y, -3, 0.04);
+});
+def('bayonet-stone', 3, (R, v) => {
+  const L = 0.34, y = buf(L), k = 1 + (v - 1) * 0.1;
+  mixInto(y, env(hp(noise(0.01, R), 3500), 0.0001, 0.004), 0, 0.9);                           // tick of the point
+  const sc = grit(0.22, R, 3100 * k, 1.6, 140 + v * 30);                                       // the skid
+  for (let i = 0; i < sc.length; i++) { const t = i / sc.length; sc[i] *= Math.min(1, t / 0.08) * Math.pow(1 - t, 1.6); }
+  mixInto(y, sc, 0.004, 0.75);
+  mixInto(y, env(bp(noise(0.12, R), 700 * k, 2), 0.001, 0.035), 0, 0.45);                     // the blow into the rock
+  for (const [f, g, d] of [[2650 * k, 0.12, 0.07], [4180 * k, 0.08, 0.05]]) mixInto(y, env(tone(0.25, f, f * 0.996), 0.0002, d), 0.001, g);   // faint ring of the blade
+  return finish(lp(y, 9000), -3, 0.05);
+});
+def('bayonet-metal', 2, (R, v) => {
+  const L = 0.45, y = buf(L), k = 1 + v * 0.06;
+  mixInto(y, env(hp(noise(0.012, R), 3000), 0.0001, 0.005), 0, 0.8);
+  for (const [f, g, d] of [[910 * k, 0.5, 0.16], [1530 * k, 0.45, 0.13], [2470 * k, 0.32, 0.1], [3710 * k, 0.2, 0.07]]) mixInto(y, env(tone(L, f, f * 0.997), 0.0002, d), 0.001, g);   // clank
+  const sc = grit(0.16, R, 4200 * k, 2, 200);
+  for (let i = 0; i < sc.length; i++) { const t = i / sc.length; sc[i] *= Math.min(1, t / 0.1) * Math.pow(1 - t, 1.4); }
+  mixInto(y, sc, 0.01, 0.5);                                                                   // the edge scraping off
+  return finish(y, -3, 0.06);
+});
+
+const ONLY = process.argv.slice(2);
 const EXPL = path.resolve(OUT, '../explosive');
 for (const [name, fn] of Object.entries(J)) {
+  if (ONLY.length && !ONLY.some((p) => name.startsWith(p))) continue;
   if (name.startsWith('grenade-throw') || name.startsWith('grenade40-dud')) {
     writeOgg(name, fn(), EXPL);
     fs.rmSync(path.resolve(__dirname, '../soundsrc/loudness-orig/explosive', name + '.ogg'), { force: true });   // stale loudness master

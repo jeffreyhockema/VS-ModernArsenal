@@ -125,6 +125,8 @@ namespace ModernArsenal.Config
             new ConfigOption("Gore.PointBlankDistance", "gore", 0f, 10f),
             new ConfigOption("Gore.FxBroadcastRange", "gore", 16f, 256f),
             new ConfigOption("Gore.SeverChanceMult", "gore", 0f, 10f),
+            // v052-gaps
+            new ConfigOption("BayonetBlockWear", "bayonet"),
         };
 
         /// <summary>Section ids in display order.</summary>

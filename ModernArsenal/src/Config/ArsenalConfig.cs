@@ -158,6 +158,10 @@ namespace ModernArsenal.Config
         /// <summary>M192 tripod for the M249 (Tripod/): on/off, spread and recoil multipliers on the tripod, traverse / elevation limits. Getters clamp (Tripod/TripodConfig.cs).</summary>
         public ModernArsenal.Tripod.TripodConfig Tripod = new ModernArsenal.Tripod.TripodConfig();
 
+        // --- v052-gaps ---
+        /// <summary>A bayonet thrust that strikes a block (it never breaks it) costs the bayonet the same durability as a landed stab (times BayonetWearMult). false = block hits are free.</summary>
+        public bool BayonetBlockWear = true;
+
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;

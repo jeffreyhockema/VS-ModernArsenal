@@ -196,4 +196,25 @@ namespace ModernArsenal.Firearms.Net
 
         public ShotResultPacket() { }
     }
+
+    /// <summary>
+    /// v052-gaps: server -> nearby clients (the thruster included): a bayonet thrust struck a block (it never breaks it). Each client plays
+    /// the material sound and throws a few chips of the block (sparks on stone and metal) if its BayonetImpactFx setting is on.
+    /// </summary>
+    [ProtoContract]
+    public class BayonetImpactPacket
+    {
+        /// <summary>Hit point on the block face.</summary>
+        [ProtoMember(1)] public double X;
+        [ProtoMember(2)] public double Y;
+        [ProtoMember(3)] public double Z;
+        /// <summary>The struck block.</summary>
+        [ProtoMember(4)] public int BlockX;
+        [ProtoMember(5)] public int BlockY;
+        [ProtoMember(6)] public int BlockZ;
+        /// <summary>BlockFacing index of the struck face (chips fly out of it).</summary>
+        [ProtoMember(7)] public int Face;
+        /// <summary>(int)BayonetImpact.</summary>
+        [ProtoMember(8)] public int Kind;
+    }
 }

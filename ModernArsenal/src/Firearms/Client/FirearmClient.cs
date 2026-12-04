@@ -140,6 +140,7 @@ namespace ModernArsenal.Firearms.Client
             Mounts = new MountPoints(capi);
             Ballistic = new ClientBallistics(capi, Fx);   // simulated bullets (realistic mode)
             channel.SetMessageHandler<ShotResultPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => Ballistic.OnResult(pkt)));
+            channel.SetMessageHandler<BayonetImpactPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnBayonetImpact(pkt)));   // v052-gaps
             RegisterZeroKeys();
             overlay = new OverlayRenderer(capi);
 

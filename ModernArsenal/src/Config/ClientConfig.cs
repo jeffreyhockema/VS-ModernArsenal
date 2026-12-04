@@ -128,6 +128,10 @@ namespace ModernArsenal.Config
         /// <summary>Volume (0..1) of the quiet thud of your bullet striking a creature when the gore system plays no hit sound itself. 0 = off.</summary>
         public float BodyHitSoundVolume = 0.5f;
 
+        // --- v052-gaps ---
+        /// <summary>A bayonet thrust that meets a block: a thud (wood, soil) or a scrape with a few sparks (stone, metal), plus chips of the block. Off: silent, no particles.</summary>
+        public bool BayonetImpactFx = true;
+
         // ------------------------------------------------------------------ runtime
 
         /// <summary>The active settings; never null (defaults until <see cref="Load"/> ran or when the file is unreadable).</summary>

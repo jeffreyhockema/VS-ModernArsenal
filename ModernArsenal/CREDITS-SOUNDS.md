@@ -875,3 +875,6 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### weapon/bayonet-swish1-2, bayonet-stab1-2, bayonet-break1 (v06 bayonet)
 - Synthesized (band-limited noise whoosh with a slight pitch glide; a dull low thud plus a short wet noise burst; a bright inharmonic ring plus a click) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact).
+
+### weapon/bayonet-wood1-3, bayonet-soil1-2, bayonet-stone1-3, bayonet-metal1-2 (v052-gaps: the bayonet striking a block)
+- Synthesized (a high noise tick for the point; a band-passed hollow body with a low knock for wood; a low-passed thud with grit for soil; a granular band-noise skid with a faint blade ring for stone; inharmonic clank partials over a scrape for metal) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js` (class 'bayonet block hit', -29 LUFS-M).

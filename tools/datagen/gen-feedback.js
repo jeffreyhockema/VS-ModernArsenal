@@ -65,6 +65,9 @@ const S = [
   // v06r-config
   ['sep:Cues', 'Accessibility cues'],
   ['VisualSoundCues', 'boolean', false, 0, 0, 0, 'Visual cues for sound-only events', 'Shows a small, brief click mark beside the ammo counter when the game answers with a sound only: a jam, an empty-magazine click, an unavailable ammo choice. A worn gun always shows a diamond next to the counter.'],
+  // v052-gaps
+  ['sep:Bayonet', 'Bayonet'],
+  ['BayonetImpactFx', 'boolean', true, 0, 0, 0, 'Bayonet block hits', 'A bayonet thrust that meets a block makes a sound and throws a few chips: a thud into wood and soil, a scrape and a few sparks on stone and metal. Off: silent and without particles (the thrust still stops at the block).'],
 ];
 
 const lang = {};

@@ -206,6 +206,11 @@ namespace ModernArsenal.Debug
             Add("gear", "world", new[] { It("gunholster"), It("gunsling"), G("m9"), G("m4a1"), It("gunrack-north"), It("tripod-m192-north"), G("m249") },
                 S("game:wearable/leather", "weapon/firemode", "game:player/build", "game:block/heavymetal-hit"));
 
+            // v052-gaps: the bayonet striking blocks (the steel target is metal; the ground, a wall or a tree give the rest)
+            Add("bayonet-blocks", "melee", new[] { G("ak47", "attachment-bayonet-6kh2"), Ammo() },
+                S("weapon/bayonet-wood", "weapon/bayonet-soil", "weapon/bayonet-stone", "weapon/bayonet-metal"),
+                new[] { new SetupStep { Kind = SetupKind.Block, Code = "steeltarget-north", Distance = 2 } });
+
             return list.ToArray();
         }
     }
