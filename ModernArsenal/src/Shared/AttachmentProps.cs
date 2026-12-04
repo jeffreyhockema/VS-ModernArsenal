@@ -40,6 +40,8 @@ namespace ModernArsenal.Shared
 
         /// <summary>v06-bayonet: gun ids this attachment fits (empty = every gun of the compatible categories).</summary>
         public string[] CompatibleGuns = Array.Empty<string>();
+        /// <summary>0.520: gun ids this attachment does NOT fit although their category does (the laser: the 1920s-30s guns, older than lasers).</summary>
+        public string[] ExcludeGuns = Array.Empty<string>();
         /// <summary>v06-bayonet: slots that must be empty while this one is fitted (a bayonet needs the muzzle free).</summary>
         public string[] BlocksSlots = Array.Empty<string>();
         /// <summary>v06-bayonet: thrust numbers of a bayonet (null = not a bayonet).</summary>
@@ -53,7 +55,16 @@ namespace ModernArsenal.Shared
 
         /// <summary>v06-integration: the one gun-restriction rule. <c>attachment.compatibleGuns</c> (gun ids, case-insensitive) limits an attachment to those guns
         /// (the bayonets, the M203); empty or missing = every gun of a <see cref="Compatible"/> category.</summary>
-        public bool FitsGun(string gunId) => FitsGun(CompatibleGuns, gunId);
+        public bool FitsGun(string gunId) => FitsGun(CompatibleGuns, gunId) && !Excludes(gunId);
+
+        /// <summary>0.520: true when <c>attachment.excludeGuns</c> names this gun (case-insensitive).</summary>
+        public bool Excludes(string gunId) => Excludes(ExcludeGuns, gunId);
+
+        public static bool Excludes(string[] excludeGuns, string gunId)
+        {
+            if (excludeGuns == null || excludeGuns.Length == 0 || gunId == null) return false;
+            return Array.Exists(excludeGuns, g => string.Equals(g, gunId, StringComparison.OrdinalIgnoreCase));
+        }
 
         public static bool FitsGun(string[] compatibleGuns, string gunId)
         {
@@ -108,6 +119,7 @@ namespace ModernArsenal.Shared
             p.Laser = j["laser"].AsBool(false);
             // v06-bayonet
             p.CompatibleGuns = j["compatibleGuns"].AsArray<string>(null) ?? Array.Empty<string>();
+            p.ExcludeGuns = j["excludeGuns"].AsArray<string>(null) ?? Array.Empty<string>();   // 0.520
             p.BlocksSlots = j["blocksSlots"].AsArray<string>(null) ?? Array.Empty<string>();
             p.HideGunElements = j["hideGunElements"].AsArray<string>(null) ?? Array.Empty<string>();   // v052-heavy
             p.ReloadMult = j["reloadMult"].AsFloat(1f);   // v052-heavy

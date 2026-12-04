@@ -59,6 +59,14 @@ namespace ModernArsenal.Gunsmith
         {
             base.Initialize(api); // LateInitialize + resolve of the inventory
             inventory.BenchPos = Pos;
+            // 0.520: a gun left on the bench gives back an attachment that no longer fits it (the laser on a 1920s-30s gun);
+            // deferred one tick (Initialize runs while the chunk loads)
+            if (api.Side == EnumAppSide.Server)
+                api.Event.RegisterCallback(_ =>
+                {
+                    try { if (Api != null && api.World.BlockAccessor.GetBlockEntity(Pos) == this && inventory.ReturnRetiredAttachments()) MarkDirty(true); }
+                    catch (Exception e) { SafeRun.Warn(api.Logger, "server.bench-retired", "Gunsmith bench: giving back an attachment that no longer fits failed", e); }
+                }, 0);
         }
 
         public override bool OnPlayerRightClick(IPlayer byPlayer, BlockSelection blockSel)

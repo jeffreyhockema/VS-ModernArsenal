@@ -29,6 +29,7 @@
 				"smg",
 				"rifle",
 				"battle",
+				"lmg",
 				"shotgun"
 			],
 			"scopeOverlay": false,
@@ -41,7 +42,12 @@
 			"rangeMult": 1,
 			"adsTimeMult": 1,
 			"suppressed": false,
-			"laser": true
+			"laser": true,
+			"excludeGuns": [
+				"thompson",
+				"win21",
+				"sw27"
+			]
 		},
 		"groundStorageTransform": {
 			"translation": {

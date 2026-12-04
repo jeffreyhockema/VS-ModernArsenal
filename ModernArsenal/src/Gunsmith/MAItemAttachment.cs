@@ -35,6 +35,12 @@ namespace ModernArsenal.Gunsmith
                 foreach (string c in p.Compatible) names.Add(Lang.Get("modernarsenal:gun-category-" + c));
                 dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-compat", string.Join(", ", names)));
             }
+            if (p.ExcludeGuns != null && p.ExcludeGuns.Length > 0)   // 0.520: the laser does not fit the 1920s-30s guns
+            {
+                var notNames = new List<string>();
+                foreach (string g in p.ExcludeGuns) notNames.Add(Lang.Get("modernarsenal:item-gun-" + g));
+                dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-notguns", string.Join(", ", notNames)));
+            }
 
             if (p.HasAdsZoom) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-zoom", p.AdsZoom.ToString("0.#", CultureInfo.InvariantCulture)));
             if (p.ScopeOverlay) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-overlay"));

@@ -1,0 +1,4 @@
+{
+	"attach-tt-notguns": "Does not fit: {0}",
+	"attachment-retired": "The {1} no longer fits your {0}, so it was taken off and given back (if your inventory was full, it is at your feet)."
+}

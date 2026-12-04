@@ -87,6 +87,7 @@ namespace ModernArsenal.Shared
             }
             // v06-bayonet / v06-launchers: some attachments only fit particular guns (attachment.compatibleGuns: the 6Kh2 bayonet the AK-47,
             // the M9 bayonet and the M203 the M4A1). One attribute and one rule since the v0.6 integration (AttachmentProps.FitsGun).
+            // 0.520: FitsGun also honours attachment.excludeGuns (the laser: not the Thompson, Winchester Model 21 or S&W Model 27).
             if (!ap.FitsGun(gp.GunId))
             {
                 reasonLangKey = ArsenalIds.LangAttachErrIncompatible;

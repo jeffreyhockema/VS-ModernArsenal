@@ -40,7 +40,7 @@ function run() {
   });
   const atts = fs.readdirSync(path.join(MOD, 'itemtypes', 'attachment')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const o = readJ(path.join(MOD, 'itemtypes', 'attachment', f)); const a = o.attributes.attachment;
-    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [], guns: a.compatibleGuns || [] };   // v06-bayonet / v06-launchers: compatibleGuns = only these guns (bayonets, the M203)
+    return { id: o.code.replace(/^attachment-/, ''), code: o.code, slot: a.slot, compat: a.compatible || [], guns: a.compatibleGuns || [], excl: a.excludeGuns || [] };   // v06-bayonet / v06-launchers: compatibleGuns = only these guns (bayonets, the M203); 0.520: excludeGuns = not these (the laser: the 1920s-30s guns)
   });
   const ammoDef = readJ(path.join(MOD, 'itemtypes', 'ammo.json'));
   const ammoStates = ammoDef.variantgroups[0].states; // '9mm', '9mm-ap', ...
@@ -143,7 +143,8 @@ function run() {
   // ---------------- 04 bench and attachments
   const attLines = atts.map((a) => {
     const cats = a.guns.length ? join(a.guns.map((g) => name('gun-' + g))) : a.compat.length ? join(a.compat.map((c) => catName[c] || c)) : 'every firearm with that slot';
-    return `${item(a.code, name(a.code))} (${slotName[a.slot] || a.slot}): ${cats}.`;
+    const not = a.excl.length ? ` (not the ${join(a.excl.map((g) => name('gun-' + g))).replace(/ and ([^,]*)$/, ' or $1')})` : '';   // 0.520: the laser
+    return `${item(a.code, name(a.code))} (${slotName[a.slot] || a.slot}): ${cats}${not}.`;
   });
   addPage('12-modernarsenal-bench.json', 'modernarsenal-bench', 'bench', T(4, 'Gunsmith Bench and attachments'),
     H('The Gunsmith Bench') +
@@ -343,7 +344,7 @@ function run() {
     const lines = [];
     for (const slot of ['optic', 'muzzle', 'magazine', 'underbarrel', 'bayonet']) {
       if (!g.slots.includes(slot)) continue;
-      const fit = atts.filter((a) => a.slot === slot && (!a.compat.length || a.compat.includes(g.cat)) && (!a.guns.length || a.guns.includes(g.id)));
+      const fit = atts.filter((a) => a.slot === slot && (!a.compat.length || a.compat.includes(g.cat)) && (!a.guns.length || a.guns.includes(g.id)) && !a.excl.includes(g.id));
       if (fit.length) lines.push(`<strong>${slotName[slot]}: </strong>${join(fit.map((a) => item(a.code, name(a.code))))}`);
     }
     if (g.integral) lines.push('Integral scope.');

@@ -239,7 +239,10 @@ const ATT = {
   // no 'lmg': a 150-round box on a 100-round belt gun is not a thing (review2 B5)
   extmag:     { slot: 'magazine', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], magMult: 1.5 },
   foregrip:   { slot: 'underbarrel', compatible: ['smg', 'rifle', 'battle', 'lmg', 'shotgun'], recoilMult: 0.75, hipSpreadMult: 0.9 },
-  laser:      { slot: 'underbarrel', compatible: ['pistol', 'smg', 'rifle', 'battle', 'shotgun'], hipSpreadMult: 0.6, laser: true },
+  // 0.520 (user decision 2026-12-04): the laser fits the M249 (real ones carry AN/PEQ-2 / PEQ-15 aiming lasers on their rails; the
+  // other 'lmg' guns, the BAR and the Lewis, have no underbarrel slot) and no longer fits the 1920s-30s guns: lasers came in the 1960s.
+  // A laser already fitted on one of excludeGuns is taken off and given back (Shared/AttachmentMigration.cs).
+  laser:      { slot: 'underbarrel', compatible: ['pistol', 'smg', 'rifle', 'battle', 'lmg', 'shotgun'], excludeGuns: ['thompson', 'win21', 'sw27'], hipSpreadMult: 0.6, laser: true },
 };
 for (const n of V06G.ATT_HUNTING) ATT[n].compatible = ATT[n].compatible.concat('hunting');   // v06g-gunpack: the hunting category takes scopes, red dots and suppressors
 Object.assign(ATT, BAYONET.ATT);   // v06-bayonet: bayonet-6kh2, bayonet-m9

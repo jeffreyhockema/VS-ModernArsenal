@@ -255,9 +255,11 @@ Ammo (`itemtypes/ammo.json`, code `ammo`; the original variant was `caliber`, no
 | attachment-suppressor | muzzle | pistol, smg, rifle, battle, sniper | suppressed, noiseMult 0.3, damageMult 0.92, rangeMult 0.85, no muzzle flash |
 | attachment-extmag | magazine | pistol, smg, rifle, battle, sniper | magMult 1.5 (rounded down) |
 | attachment-foregrip | underbarrel | smg, rifle, battle, lmg, shotgun | recoilMult 0.75, hipSpreadMult 0.9 |
-| attachment-laser | underbarrel | pistol, smg, rifle, battle, shotgun | hipSpreadMult 0.6, renders a thin red beam |
+| attachment-laser | underbarrel | pistol, smg, rifle, battle, lmg, shotgun; `excludeGuns` thompson, win21, sw27 (0.520: older than lasers) | hipSpreadMult 0.6, renders a thin red beam |
 
 A gun only accepts an attachment if the attachment's `slot` is in the gun's `attachmentSlots` **and** the gun's `category` is in the attachment's `compatible`. Snipers: slots `muzzle, magazine` (integral scope). Shotguns: `optic, underbarrel`. Pistols: `muzzle, magazine, underbarrel`. LMG: `optic, magazine, underbarrel`. RPG: none.
+
+0.520: `attachment.excludeGuns` (gun ids) removes single guns from a fitting category (`AttachmentProps.FitsGun` checks both lists). The laser excludes the Thompson, Winchester Model 21 and S&W Model 27 (user decision 2026-12-04: lasers came in the 1960s). A gun from an older save that still carries an excluded attachment loses it to `Shared/AttachmentMigration.TakeOffRetired`: the server runs it when the gun is held (tick, shot, action; `FirearmServer.MigrateAttachments`, which gives the attachment back and posts a chat line) and the Gunsmith Bench runs it when a gun is put on it or the bench loads (the attachment goes to the player using the bench or drops on it). An excluded attachment must not change the magazine size or carry a launcher, because that path hands back no rounds.
 
 ### ItemStack runtime attributes (`Shared/ArsenalAttr` constants)
 | key | type | meaning |

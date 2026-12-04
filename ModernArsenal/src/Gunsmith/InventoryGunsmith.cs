@@ -149,6 +149,8 @@ namespace ModernArsenal.Gunsmith
         private void SyncAttachmentSlotsFromGun()
         {
             ItemStack gun = GunStack;
+            // 0.520: the server takes an attachment that no longer fits this gun (the laser on a 1920s-30s gun) off and gives it back
+            if (gun != null && Api.Side == EnumAppSide.Server) TakeOffRetired(gun);
             busy = true;
             try
             {
@@ -179,6 +181,31 @@ namespace ModernArsenal.Gunsmith
             {
                 busy = false;
             }
+        }
+
+        /// <summary>
+        /// 0.520, server: takes the attachments that no longer fit the gun off it (rules: <see cref="AttachmentMigration"/>) and gives them
+        /// to the player using the bench, or drops them on the bench. True when anything was taken off (the gun slot is marked dirty).
+        /// </summary>
+        private bool TakeOffRetired(ItemStack gun)
+        {
+            List<ItemStack> back = AttachmentMigration.TakeOffRetired(gun, Api.World);
+            if (back == null) return false;
+            MarkSlotDirty(GunSlotId);
+            foreach (ItemStack att in back) ReturnStack(att);
+            Api.Logger.Notification("[ModernArsenal] Gunsmith Bench at {0}: {1} attachment(s) that no longer fit a {2} taken off and given back", BenchPos, back.Count, gun.Collectible?.Code);
+            return true;
+        }
+
+        /// <summary>0.520, server, bench loaded from the save: a gun left on the bench gives back an attachment that no longer fits it.</summary>
+        public bool ReturnRetiredAttachments()
+        {
+            if (Api == null || Api.Side != EnumAppSide.Server) return false;
+            ItemStack gun = GunStack;
+            if (gun == null || !AttachmentUtil.HasAnyAttachment(gun)) return false;
+            if (!TakeOffRetired(gun)) return false;
+            SyncAttachmentSlotsFromGun();
+            return true;
         }
 
         /// <summary>An attachment slot was changed by a player: write it into / remove it from the gun's ma:attach tree.</summary>
@@ -260,6 +287,15 @@ namespace ModernArsenal.Gunsmith
             FirearmProps props = FirearmProps.FromStack(gun);
             Item ammo = AmmoUtil.AmmoItem(Api.World, props.Caliber, GunStackUtil.GetLoadedType(gun));   // the surplus keeps the type it was loaded as
             ReturnItem(ammo, count, caseTier);
+        }
+
+        /// <summary>0.520: gives one stack to the player using the bench, or drops it on the bench.</summary>
+        private void ReturnStack(ItemStack stack)
+        {
+            if (stack == null) return;
+            Vec3d at = BenchPos != null ? new Vec3d(BenchPos.X + 0.5, BenchPos.Y + 1.0, BenchPos.Z + 0.5) : Actor?.Entity?.Pos?.XYZ;
+            bool given = Actor?.InventoryManager != null && Actor.InventoryManager.TryGiveItemstack(stack, true);
+            if ((!given || stack.StackSize > 0) && at != null) Api.World.SpawnItemEntity(stack, at);
         }
 
         private void ReturnItem(Item ammo, int count, int caseTier)
