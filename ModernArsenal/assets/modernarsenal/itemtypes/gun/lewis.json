@@ -65,6 +65,44 @@
 				"jam": "modernarsenal:sounds/weapon/jam",
 				"unjam": "modernarsenal:sounds/weapon/unjam"
 			},
+			"bipod": {
+				"fwd": 0.8,
+				"drop": 0.108,
+				"leg": 0.288,
+				"legs": [
+					{
+						"elems": [
+							"bipod_leg_r",
+							"bipod_foot_r"
+						],
+						"pivot": [
+							32.6,
+							4.47,
+							8.48
+						],
+						"fold": 95,
+						"splay": -18
+					},
+					{
+						"elems": [
+							"bipod_leg_l",
+							"bipod_foot_l"
+						],
+						"pivot": [
+							32.6,
+							4.47,
+							7.52
+						],
+						"fold": 95,
+						"splay": 18
+					}
+				]
+			},
+			"heat": {
+				"perShot": 0.0046,
+				"coolSec": 54,
+				"lmg": true
+			},
 			"holdAnimation": "ma-hold-lewis",
 			"aimAnimation": "ma-aim-lewis",
 			"sprintAnimation": "ma-sprint-lewis",

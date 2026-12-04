@@ -44,6 +44,10 @@ namespace ModernArsenal.Shared
         public string[] BlocksSlots = Array.Empty<string>();
         /// <summary>v06-bayonet: thrust numbers of a bayonet (null = not a bayonet).</summary>
         public BayonetProps Bayonet;
+        /// <summary>v052-heavy: gun shape elements this attachment replaces (the Thompson's stick magazine under the 50-round drum).</summary>
+        public string[] HideGunElements = Array.Empty<string>();
+        /// <summary>v052-heavy: reload time multiplier (the drum: x1.5 of the stick magazine).</summary>
+        public float ReloadMult = 1f;
 
         public bool HasAdsZoom => AdsZoom > 0f;
 
@@ -105,6 +109,8 @@ namespace ModernArsenal.Shared
             // v06-bayonet
             p.CompatibleGuns = j["compatibleGuns"].AsArray<string>(null) ?? Array.Empty<string>();
             p.BlocksSlots = j["blocksSlots"].AsArray<string>(null) ?? Array.Empty<string>();
+            p.HideGunElements = j["hideGunElements"].AsArray<string>(null) ?? Array.Empty<string>();   // v052-heavy
+            p.ReloadMult = j["reloadMult"].AsFloat(1f);   // v052-heavy
             JsonObject bj = j["bayonet"];
             if (bj != null && bj.Exists)
                 p.Bayonet = new BayonetProps

@@ -158,6 +158,26 @@ namespace ModernArsenal.Config
         /// <summary>M192 tripod for the M249 (Tripod/): on/off, spread and recoil multipliers on the tripod, traverse / elevation limits. Getters clamp (Tripod/TripodConfig.cs).</summary>
         public ModernArsenal.Tripod.TripodConfig Tripod = new ModernArsenal.Tripod.TripodConfig();
 
+        // --- v052-heavy ---
+        /// <summary>Bipods of the BAR, the Lewis gun and the M249 set up on a ledge or on the ground (server-decided, Shared/BipodRules.cs).</summary>
+        public bool EnableBipods = true;
+        /// <summary>Camera recoil while the bipod stands (0..1).</summary>
+        public float BipodRecoilMult = Shared.BipodRules.DefaultRecoilMult;
+        /// <summary>Gun sway and breathing while the bipod stands (0..1).</summary>
+        public float BipodSwayMult = Shared.BipodRules.DefaultSwayMult;
+        /// <summary>Hip / aimed spread and bloom while the bipod stands (0.05..1).</summary>
+        public float BipodSpreadMult = Shared.BipodRules.DefaultSpreadMult;
+        /// <summary>A hot LMG barrel (BAR, Lewis, M249) fires slower and jams more (Shared/BarrelHeat.cs). Off: heat is only smoke.</summary>
+        public bool EnableBarrelHeat = true;
+        /// <summary>Largest drop of the cyclic rate at full heat (0.15 = 15 % slower).</summary>
+        public float BarrelHeatMaxRateLoss = Shared.BarrelHeat.DefaultMaxRateLoss;
+        /// <summary>Jam chance multiplier at full heat.</summary>
+        public float BarrelHeatMaxJamMult = Shared.BarrelHeat.DefaultMaxJamMult;
+        /// <summary>Scales the heat every round adds (all guns; 0 = barrels never heat).</summary>
+        public float BarrelHeatGainMult = 1f;
+        /// <summary>Scales how fast barrels cool (2 = twice as fast).</summary>
+        public float BarrelHeatCoolingMult = 1f;
+
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;

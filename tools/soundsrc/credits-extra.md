@@ -23,3 +23,6 @@
 
 ### weapon/bayonet-swish1-2, bayonet-stab1-2, bayonet-break1 (v06 bayonet)
 - Synthesized (band-limited noise whoosh with a slight pitch glide; a dull low thud plus a short wet noise burst; a bright inharmonic ring plus a click) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact).
+
+### weapon/bipod-deploy1-2, bipod-fold1-2 (v052 heavy weapons: bipods)
+- Synthesized (a short band-limited spring scrape, a high-passed noise latch click with inharmonic steel partials, a low sine thunk of the yoke and feet settling; folded: the click first, a lighter scrape and a small tap) by `tools/ballistics/gen-heavy-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js` (handling class).

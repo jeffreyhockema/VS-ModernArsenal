@@ -79,6 +79,7 @@ namespace ModernArsenal.Shared
                     s.Range *= a.RangeMult;
                     s.FalloffStart *= a.RangeMult;
                     s.AdsTime *= a.AdsTimeMult;
+                    s.ReloadTime *= a.ReloadMult;   // v052-heavy: the Thompson drum
                     s.Suppressed |= a.Suppressed;
                     s.Laser |= a.Laser;
                 }

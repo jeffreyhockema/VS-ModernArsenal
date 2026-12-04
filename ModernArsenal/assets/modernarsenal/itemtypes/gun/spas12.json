@@ -69,6 +69,11 @@
 				"jam": "modernarsenal:sounds/weapon/jam",
 				"unjam": "modernarsenal:sounds/weapon/unjam"
 			},
+			"heat": {
+				"perShot": 0.0124,
+				"coolSec": 48,
+				"lmg": false
+			},
 			"holdAnimation": "ma-hold-shotgun",
 			"aimAnimation": "ma-aim-shotgun",
 			"sprintAnimation": "ma-sprint-shotgun",

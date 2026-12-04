@@ -4,6 +4,7 @@ using ModernArsenal.Shared;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
 
 namespace ModernArsenal.Gunsmith
 {
@@ -28,6 +29,9 @@ namespace ModernArsenal.Gunsmith
             public ItemStack A0, A1, A2, A3, A4;   // A4: v06-bayonet
             public string Camo;
             public MultiTextureMeshRef Ref;
+            public string Key;   // v052-heavy: the cache key of this look (bipod stages append to it)
+            public readonly MultiTextureMeshRef[] Bipod = new MultiTextureMeshRef[BipodStages + 1];
+            public readonly bool[] BipodTried = new bool[BipodStages + 1];
         }
 
         private static readonly ConditionalWeakTable<ItemStack, Entry> entries = new ConditionalWeakTable<ItemStack, Entry>();
@@ -41,9 +45,14 @@ namespace ModernArsenal.Gunsmith
         /// <summary>Bumped on Dispose (texture reload, leaving the world): atlas positions held anywhere else are stale when it changes.</summary>
         public static int Generation => generation;
 
-        public static void ApplyToRender(ICoreClientAPI capi, ItemStack gun, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo)
+        /// <summary>v052-heavy: third-person bipod meshes per gun look: the legs at 1/4, 2/4, 3/4 and fully deployed.</summary>
+        public const int BipodStages = 4;
+
+        /// <param name="bipodStage">v052-heavy: 0 = legs as modelled (folded), 1..<see cref="BipodStages"/> = unfolding / deployed.</param>
+        public static void ApplyToRender(ICoreClientAPI capi, ItemStack gun, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo, int bipodStage = 0)
         {
             if (capi == null || gun?.Attributes == null) return;
+            if (bipodStage < 0 || bipodStage > BipodStages) bipodStage = 0;
             string camo = CamoUtil.GetCamo(gun);   // finish (camo): a camo'd gun needs its own mesh even without attachments
             ITreeAttribute tree = gun.Attributes.GetTreeAttribute(ArsenalAttr.Attach);
             if ((tree == null || tree.Count == 0) && camo == null) return;
@@ -57,7 +66,7 @@ namespace ModernArsenal.Gunsmith
                 a3 = tree.GetItemstack(ArsenalAttr.SlotUnderbarrel);
                 a4 = tree.GetItemstack(ArsenalAttr.SlotBayonet);   // v06-bayonet
             }
-            if (a0 == null && a1 == null && a2 == null && a3 == null && a4 == null && camo == null) return;
+            if (a0 == null && a1 == null && a2 == null && a3 == null && a4 == null && camo == null && bipodStage == 0) return;
 
             Entry e = entries.GetValue(gun, newEntry);
             if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3 || e.A4 != a4 || e.Camo != camo)
@@ -67,6 +76,9 @@ namespace ModernArsenal.Gunsmith
                 e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3; e.A4 = a4; e.Camo = camo;
 
                 string key = gun.Collectible?.Code + "|" + AttachmentUtil.CacheKey(gun) + CamoUtil.CacheKeySuffix(gun);
+                e.Key = key;
+                System.Array.Clear(e.Bipod, 0, e.Bipod.Length);
+                System.Array.Clear(e.BipodTried, 0, e.BipodTried.Length);
                 if (!cache.TryGetValue(key, out MultiTextureMeshRef mr))
                 {
                     mr = Build(capi, gun);
@@ -75,14 +87,30 @@ namespace ModernArsenal.Gunsmith
                 e.Ref = mr;
             }
 
+            if (bipodStage > 0)   // v052-heavy: bipod legs out (third person)
+            {
+                if (!e.BipodTried[bipodStage])
+                {
+                    e.BipodTried[bipodStage] = true;
+                    string bkey = e.Key + "|bipod" + bipodStage;
+                    if (!cache.TryGetValue(bkey, out MultiTextureMeshRef br))
+                    {
+                        br = Build(capi, gun, (float)bipodStage / BipodStages);
+                        cache[bkey] = br;
+                    }
+                    e.Bipod[bipodStage] = br;
+                }
+                if (e.Bipod[bipodStage] != null) { renderinfo.ModelRef = e.Bipod[bipodStage]; return; }
+            }
+
             if (e.Ref != null) renderinfo.ModelRef = e.Ref;
         }
 
-        private static MultiTextureMeshRef Build(ICoreClientAPI capi, ItemStack gun)
+        private static MultiTextureMeshRef Build(ICoreClientAPI capi, ItemStack gun, float bipodW = 0f)
         {
             try
             {
-                MeshData mesh = BuildMeshData(capi, gun, false, false);
+                MeshData mesh = BuildMeshData(capi, gun, false, bipodW > 0f, bipodW);
                 return mesh == null ? null : capi.Render.UploadMultiTextureMesh(mesh);
             }
             catch (System.Exception ex)
@@ -97,22 +125,61 @@ namespace ModernArsenal.Gunsmith
         /// (terrain meshes: gun racks). Returns null when there is nothing to draw beyond the vanilla item mesh, unless
         /// <paramref name="always"/> (racks always need a mesh). Not uploaded: the caller owns the MeshData.
         /// </summary>
-        internal static MeshData BuildMeshData(ICoreClientAPI capi, ItemStack gun, bool blockAtlas, bool always)
+        /// <param name="bipodW">v052-heavy: bipod deploy weight (0 = the legs as modelled); the legs are posed like the view model's.</param>
+        internal static MeshData BuildMeshData(ICoreClientAPI capi, ItemStack gun, bool blockAtlas, bool always, float bipodW = 0f)
         {
             Item gunItem = gun?.Item;
             if (gunItem == null) return null;
+
+            // v052-heavy: gun elements an attachment replaces (the Thompson drum hides the stick magazine) and bipod legs posed apart
+            List<string> hide = null;
+            foreach (string slot in ArsenalAttr.Slots)
+            {
+                ItemStack att = AttachmentUtil.GetAttachment(gun, slot, capi.World);
+                string[] he = att == null ? null : AttachmentProps.FromStack(att).HideGunElements;
+                if (he == null || he.Length == 0) continue;
+                hide ??= new List<string>();
+                hide.AddRange(he);
+            }
+            BipodLeg[] legs = bipodW > 0f ? FirearmProps.FromStack(gun).Bipod?.Legs : null;
+            if (legs != null && legs.Length > 0)
+            {
+                hide ??= new List<string>();
+                foreach (BipodLeg l in legs) hide.AddRange(l.Elems);
+            }
+            else legs = null;
 
             MeshData gunMesh;
             ITexPositionSource baseSrc = blockAtlas ? new BlockAtlasItemSource(capi, gunItem) : capi.Tesselator.GetTextureSource(gunItem);
             ITexPositionSource src = CamoUtil.WrapTextureSource(capi, gun, baseSrc, blockAtlas);
             bool camo = !ReferenceEquals(src, baseSrc);
-            if (blockAtlas || camo) capi.Tesselator.TesselateItem(gunItem, out gunMesh, src);
+            if (hide != null) gunMesh = TesselateShapePart(capi, gunItem, src, hide.ToArray(), null);
+            else if (blockAtlas || camo) capi.Tesselator.TesselateItem(gunItem, out gunMesh, src);
             else capi.Tesselator.TesselateItem(gunItem, out gunMesh);
             if (gunMesh == null) return null;
             MeshData mesh = gunMesh.Clone();
 
             MountFile mount = null;
-            int added = 0;
+            int added = hide != null ? 1 : 0;
+            if (legs != null)
+            {
+                float ew = BipodRules.Ease(bipodW);
+                float[] mat = new float[16];
+                foreach (BipodLeg l in legs)
+                {
+                    MeshData lm = TesselateShapePart(capi, gunItem, src, null, l.Elems);
+                    if (lm == null) continue;
+                    lm = lm.Clone();
+                    float px = l.Pivot[0] / 16f, py = l.Pivot[1] / 16f, pz = l.Pivot[2] / 16f;
+                    Mat4f.Identity(mat);
+                    Mat4f.Translate(mat, mat, px, py, pz);
+                    Mat4f.RotateX(mat, mat, l.Splay * ew * GameMath.DEG2RAD);
+                    Mat4f.RotateZ(mat, mat, l.Fold * ew * GameMath.DEG2RAD);
+                    Mat4f.Translate(mat, mat, -px, -py, -pz);
+                    lm.MatrixTransform(mat);
+                    mesh.AddMeshData(lm);
+                }
+            }
             foreach (string slot in ArsenalAttr.Slots)
             {
                 ItemStack att = AttachmentUtil.GetAttachment(gun, slot, capi.World);
@@ -143,6 +210,22 @@ namespace ModernArsenal.Gunsmith
 
             if (added == 0 && !camo && !always) return null; // nothing to draw: keep the vanilla gun mesh
             return mesh;
+        }
+
+        /// <summary>v052-heavy: the gun shape with some elements left out (<paramref name="ignore"/>) or only some (<paramref name="selective"/>).</summary>
+        private static MeshData TesselateShapePart(ICoreClientAPI capi, Item item, ITexPositionSource src, string[] ignore, string[] selective)
+        {
+            if (item.Shape?.Base == null) return null;
+            Shape shape = capi.TesselatorManager.GetCachedShape(item.Shape.Base)
+                          ?? Shape.TryGet(capi, item.Shape.Base.CopyWithPathPrefixAndAppendixOnce("shapes/", ".json"));
+            if (shape == null) return null;
+            if (ignore != null && ignore.Length > 0)
+            {
+                shape = shape.Clone();
+                shape.RemoveElements(ignore);
+            }
+            capi.Tesselator.TesselateShape("ma-gun " + item.Code, shape, out MeshData m, src, null, 0, 0, 0, null, selective);
+            return m;
         }
 
         /// <summary>Cached, NOT-to-be-modified gun mesh (block atlas, camo + attachments) for gun racks. Clone before posing it.</summary>

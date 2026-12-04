@@ -6,6 +6,7 @@ const ROOT = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'mod
 const D = 'modernarsenal';
 const BAYONET = require('./gen-v06-bayonet.js');   // v06-bayonet
 const V06G = require('./gen-v06g.js');   // v06g-gunpack: the 1915+ gun pack data (8 guns, ammo texts, traders)
+const HEAVY = require('./gen-v052-heavy.js');   // v052-heavy: bipods, barrel heat, the Thompson drum
 
 function w(rel, obj) {
   const p = path.join(ROOT, rel);
@@ -167,6 +168,7 @@ for (const g of GUNS) {
   };
   if (id === 'barrett') obj.attributes.firearm.sounds.reload = 'modernarsenal:sounds/weapon/reload-barrett';   // v051 sound: semi-auto, no Mosin bolt in the remote reload
   V06G.patchGun(id, obj.attributes.firearm, c);   // v06g-gunpack: soundRange, held speed, slots, per-gun sounds
+  HEAVY.patchGun(id, obj.attributes.firearm, cat);   // v052-heavy: bipod geometry, barrel heat
   // storage: pistols lie in a ground quadrant and fit shelves/display cases; every gun hangs on a tool rack
   mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, shelf: cat === 'pistol' }));
   if (id === 'rpg7') obj.attributes.firearm.launchSpeed = 32; // blocks per second (rocket drop comes from the entity's gravityFactor)

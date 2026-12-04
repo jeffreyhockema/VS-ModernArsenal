@@ -330,6 +330,7 @@ namespace ModernArsenal.Firearms.Client
             overlay.ScopeTexOverride = stats.ScopeOverlay ? null : VmOverlay;
             overlay.ScopeAlpha = fpView && (stats.ScopeOverlay || VmOverlay != null) ? GameMath.Clamp((Ads.T - ScopeRampStart) / 0.15f, 0f, 1f) : 0f;
 
+            UpdateBipod(ent, dt, now, sprinting);   // v052-heavy: before the view model (leg pose, sway)
             UpdateViewModel(plr, dt, sprinting, now);
             float[] dotSpec = fpView && ViewModelActive ? VmSet?.OpticDot : null;
             overlay.DotSpec = dotSpec;
@@ -498,6 +499,7 @@ namespace ModernArsenal.Firearms.Client
             if (Ads.Target) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = 0, HotbarSlot = slotNum });
             Ads.Reset();
             VmAnim.Reset();
+            ResetBipod();   // v052-heavy
             GoreClientHooks.WipeGun();
             ViewModelActive = false;
             VmSet = null;
@@ -670,7 +672,7 @@ namespace ModernArsenal.Firearms.Client
             // v06-tripod: the mount steadies the gun (spread and bloom x Tripod.SpreadMult)
             // v06-integration: on the tripod the mount replaces the stance: no crouch factor (sneaking dismounts anyway), so the two never stack
             float steady = manned ? 1f : CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, ArsenalConfig.Current.CrouchSpreadMult);
-            return (GameMath.Lerp(hip, stats.AdsSpread, e) * steady + bloom) * Tripod.TripodHooks.SpreadMult(ent);
+            return (GameMath.Lerp(hip, stats.AdsSpread, e) * steady + bloom) * Tripod.TripodHooks.SpreadMult(ent) * BipodSpread();   // v052-heavy: bipod
         }
 
         private void FireOne(long now)
@@ -792,9 +794,9 @@ namespace ModernArsenal.Firearms.Client
             MechAfterShot(now);   // v06g-mech: revolver hammer / cylinder, en-bloc ping
 
             // ---------------- feel
-            float adsRecoil = (Ads.T > 0.5f ? 0.8f : 1f) * Tripod.TripodHooks.RecoilMult(ent);   // v06-tripod: the tripod and T&E take the recoil
+            float adsRecoil = (Ads.T > 0.5f ? 0.8f : 1f) * Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil();   // v06-tripod: the tripod and T&E take the recoil; v052-heavy: so does a bipod
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
-            VmAnim.Kick((props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f) * Math.Max(0.35f, Tripod.TripodHooks.RecoilMult(ent)));
+            VmAnim.Kick((props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f) * Math.Max(0.35f, Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil()));
             bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
             RefreshHud();
         }

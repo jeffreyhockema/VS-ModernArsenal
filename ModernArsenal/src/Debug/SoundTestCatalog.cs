@@ -206,6 +206,9 @@ namespace ModernArsenal.Debug
             Add("gear", "world", new[] { It("gunholster"), It("gunsling"), G("m9"), G("m4a1"), It("gunrack-north"), It("tripod-m192-north"), G("m249") },
                 S("game:wearable/leather", "weapon/firemode", "game:player/build", "game:block/heavymetal-hit"));
 
+            // v052-heavy: bipods (crouch behind a one-block wall, or stand at a chest-high ledge, and aim)
+            Add("bipods", "lmg", new[] { G("m249"), Ammo(), G("bar"), Ammo(), G("lewis"), Ammo() }, S("weapon/bipod-deploy", "weapon/bipod-fold"));
+
             return list.ToArray();
         }
     }

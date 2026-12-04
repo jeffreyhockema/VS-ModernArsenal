@@ -139,7 +139,13 @@ namespace ModernArsenal.Firearms
             // 1. Composite gun + attachments mesh (GUNSMITH). Guarded so a renderer bug can never break item rendering.
             if (!rendererFailed)
             {
-                try { AttachmentRenderer.ApplyToRender(capi, itemstack, target, ref renderinfo); }
+                try
+                {
+                    // v052-heavy: a player's bipod legs out (third person): the stage of the unfold
+                    int bipodStage = target == EnumItemRenderTarget.HandTp && Props.Bipod != null
+                        ? Client.BipodVisuals.StageFor(capi, (renderinfo.InSlot?.Inventory as InventoryBasePlayer)?.Player?.Entity, Props) : 0;
+                    AttachmentRenderer.ApplyToRender(capi, itemstack, target, ref renderinfo, bipodStage);
+                }
                 catch (Exception e)
                 {
                     rendererFailed = true;

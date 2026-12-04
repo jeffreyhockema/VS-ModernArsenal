@@ -115,6 +115,7 @@ const CLASSES = [
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],
   ['^block/', 'bench', -30],
+  ['^weapon/bipod', 'handling', -30],               // v052-heavy: bipod click-thunk (tools/ballistics/gen-heavy-sounds.js)
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
 ];
 const MAX_BOOST_DB = 4;

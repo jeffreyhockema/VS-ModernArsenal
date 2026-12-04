@@ -708,7 +708,16 @@ const POSES = {
 // v06p-hands-b: a gun-specific copy of a category inspect clip's gun track, without its hand and part tracks (the rifle inspect taps a
 // magazine the en-bloc Garand does not have; its hand fell back to the forend with an open hand)
 function inspectFrom(name) { return (vm) => { const c = vm.clips[name]; if (!c) throw new Error('clip ' + name + ' not found'); return { duration: c.duration, gun: c.gun, events: [] }; }; }
-const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide', 'adsParts'];   // v051-hands3: adsParts
+// v052-heavy: the bipod guns get two more parts (the legs), their hinge pivots and the deployed pose (bipodParts; tools/datagen/gen-v052-heavy.js).
+// The pack guns (BAR, Lewis) own these keys here; the M249 is not a pack gun, so its bipod keys are merged into its hand-written entry.
+const HEAVY = require('../datagen/gen-v052-heavy.js');
+const HEAVY_MERGED = [];
+for (const id of Object.keys(HEAVY.BIPOD)) {
+  const b = HEAVY.vmBipod(id);
+  if (GUNS[id]) { const g = GUNS[id]; g.parts = Object.assign({}, g.parts, b.parts); g.pivots = Object.assign({}, g.pivots, b.pivots); g.bipodParts = b.bipodParts; }
+  else HEAVY_MERGED.push([id, b]);
+}
+const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide', 'adsParts', 'bipodParts'];   // v051-hands3: adsParts; v052-heavy: bipodParts
 
 // ------------------------------------------------------------------ write (the shared layout of tools/shapepreview/autoshot/vmjson.js, the same
 // one derive-anchors.js writes, so the two scripts never reformat each other)
@@ -719,6 +728,11 @@ function apply(src) {
     const g = vm.guns[id];
     if (!g) throw new Error('guns.' + id + ' not found');
     for (const key of OWNED) { if (cfg[key] !== undefined) g[key] = cfg[key]; else delete g[key]; }
+  }
+  for (const [id, b] of HEAVY_MERGED) {   // v052-heavy: additive (only the bipod keys of a gun this script does not own)
+    const g = vm.guns[id];
+    if (!g) throw new Error('guns.' + id + ' not found');
+    g.parts = Object.assign({}, g.parts, b.parts); g.pivots = Object.assign({}, g.pivots, b.pivots); g.bipodParts = b.bipodParts;
   }
   for (const [name, p] of Object.entries(POSES)) vm.arms.poses[name] = p;   // v06p-hands-b
   for (const [name, c0] of Object.entries(CLIPS)) {
