@@ -131,7 +131,7 @@ function deriveGun(id) {
   //      offset), muzzle forward, slight inward yaw
   const tpp = TPPOSE[id];
   const hold = tpp ? tpp.holdAnimation : C.hold;
-  const anims = tpp ? { holdAnimation: tpp.holdAnimation, aimAnimation: tpp.aimAnimation, sprintAnimation: tpp.sprintAnimation, reloadAnimation: tpp.reloadAnimation } : { holdAnimation: C.hold };
+  const anims = tpp ? { holdAnimation: tpp.holdAnimation, aimAnimation: tpp.aimAnimation, sprintAnimation: tpp.sprintAnimation, reloadAnimation: tpp.reloadAnimation, stabAnimation: tpp.stabAnimation, drawAnimation: tpp.drawAnimation } : { holdAnimation: C.hold };   // v052-gaps: stab / draw
   const tp = tpp ? tpp.tpHandTransform : S.solveHand({ ready: C.hold, grip, worldRot: S.gunWorldRot(C.hip), scale: C.scale, worldOffset: [-C.off[0], C.off[1], C.off[2]] });
   // ---- ADS: sight point on the view axis at adsDist, bore parallel to the view. Sight point = the per-gun "sight" of
   //      config/viewmodel.json (iron-sight post tip / scope axis, shape units) when present, else optic mount + sightH.
@@ -240,7 +240,7 @@ function main() {
     const p = path.join(A, 'config/mountpoints', g.id + '.json');
     const mp = g.mp;
     mp.transforms = { guiTransform: g.gui, tpHandTransform: g.tp, groundTransform: g.ground };
-    delete mp.aimAnimation; delete mp.sprintAnimation; delete mp.reloadAnimation;
+    delete mp.aimAnimation; delete mp.sprintAnimation; delete mp.reloadAnimation; delete mp.stabAnimation; delete mp.drawAnimation;
     Object.assign(mp, g.anims);
     mp.viewModel = g.vm;
     mp.view = g.view;

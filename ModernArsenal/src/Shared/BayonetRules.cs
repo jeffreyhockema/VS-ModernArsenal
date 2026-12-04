@@ -32,8 +32,6 @@ namespace ModernArsenal.Shared
         public const long CooldownToleranceMs = 150;
         /// <summary>Extra reach (blocks) the server grants beyond the item's reach: network / pose lag.</summary>
         public const float ReachSlack = 0.35f;
-        /// <summary>How long (ms) the third-person pose keeps the gun raised after a thrust.</summary>
-        public const long PoseMs = 450;
 
         // v06-integration: the gun restriction (compatibleGuns) is AttachmentProps.FitsGun, shared with the M203.
 

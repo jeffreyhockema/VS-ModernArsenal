@@ -16,9 +16,10 @@ namespace ModernArsenal.Holster
 
         // ---------------- server (per player uid; the server's ElapsedMilliseconds)
         // v06r-security (SRV-3): the lockout belongs to the drawn stack only; another gun in the hand fires at once (as on the client)
-        private static readonly ConcurrentDictionary<string, (long end, ItemStack stack)> drawEnd = new ConcurrentDictionary<string, (long, ItemStack)>();
+        private static readonly ConcurrentDictionary<string, (long end, ItemStack stack, long start)> drawEnd = new ConcurrentDictionary<string, (long, ItemStack, long)>();
 
-        public static void SetServerDraw(string uid, long endMs, ItemStack drawn) { if (uid != null) drawEnd[uid] = (endMs, drawn); }
+        /// <param name="startMs">v052-gaps: when the draw began (the third-person draw animation runs from here to <paramref name="endMs"/>); -1 = unknown (no draw pose).</param>
+        public static void SetServerDraw(string uid, long endMs, ItemStack drawn, long startMs = -1) { if (uid != null) drawEnd[uid] = (endMs, drawn, startMs); }
 
         public static void ClearServer(string uid) { if (uid != null) drawEnd.TryRemove(uid, out _); }
 
@@ -26,6 +27,17 @@ namespace ModernArsenal.Holster
         public static bool ServerDrawing(string uid, long nowMs, ItemStack held)
             => uid != null && held != null && drawEnd.TryGetValue(uid, out var d) && ReferenceEquals(d.stack, held) && nowMs < d.end - ServerToleranceMs;
 
+        /// <summary>
+        /// v052-gaps: FirearmServer.PoseFor: true while <paramref name="held"/> is the freshly drawn gun and its draw is running (the whole
+        /// window, no tolerance: this is the third-person draw animation other players see); <paramref name="seconds"/> = the draw length.
+        /// </summary>
+        public static bool ServerDrawPose(string uid, long nowMs, ItemStack held, out float seconds)
+        {
+            seconds = 0f;
+            if (uid == null || held == null || !drawEnd.TryGetValue(uid, out var d) || d.start < 0 || !ReferenceEquals(d.stack, held) || nowMs >= d.end) return false;
+            seconds = (d.end - d.start) / 1000f;
+            return true;
+        }
         // ---------------- client (the local player only; capi.ElapsedMilliseconds)
         private static float clientDrawSec;
         private static ItemStack clientBefore;

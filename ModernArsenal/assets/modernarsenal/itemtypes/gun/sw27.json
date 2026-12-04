@@ -72,6 +72,7 @@
 			"aimAnimation": "ma-aim-revolver",
 			"sprintAnimation": "ma-sprint-revolver",
 			"reloadAnimation": "ma-reload-revolver",
+			"drawAnimation": "ma-draw-revolver",
 			"viewModel": {
 				"adsX": -0.157,
 				"adsY": 0.136,

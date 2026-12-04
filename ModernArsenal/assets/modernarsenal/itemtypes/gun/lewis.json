@@ -69,6 +69,7 @@
 			"aimAnimation": "ma-aim-lewis",
 			"sprintAnimation": "ma-sprint-lewis",
 			"reloadAnimation": "ma-reload-lewis",
+			"drawAnimation": "ma-draw-lewis",
 			"viewModel": {
 				"adsX": -1.228,
 				"adsY": -0.522,

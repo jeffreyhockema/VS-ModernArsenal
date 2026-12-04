@@ -202,10 +202,12 @@ walk(path.join(MOD, 'patches'), (p) => {
     const d = path.join(MOD, 'itemtypes', dir); if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).filter((n) => n.endsWith('.json'))) {
       const o = readJson(path.join(d, f)), fa = (o.attributes || {}).firearm || {};
-      for (const k of ['holdAnimation', 'aimAnimation', 'sprintAnimation', 'reloadAnimation']) checkAnim(`${dir}/${f} ${k}`, fa[k]);
+      for (const k of ['holdAnimation', 'aimAnimation', 'sprintAnimation', 'reloadAnimation', 'stabAnimation', 'drawAnimation']) checkAnim(`${dir}/${f} ${k}`, fa[k]);   // v052-gaps: stab / draw
       checkAnim(`${dir}/${f} heldTpIdleAnimation`, o.heldTpIdleAnimation);
     }
   }
+  // v052-gaps: the stow animations are started by code (src/Holster/HolsterServer.cs, TpPose.StowLong / StowPistol)
+  for (const code of ['ma-stow-long', 'ma-stow-pistol']) checkAnim('TpPose stow', code);
 }
 
 // ---------- first-person view model (config/viewmodel.json): clips, parts, component sounds ----------

@@ -49,7 +49,14 @@ namespace ModernArsenal.Firearms.Client
             adsToggled = false;
             noAdsUntilMs = now + (long)(ThrustSeconds * 1000f);
             burstLeft = 0;
-            poseShotMs = now - (TpPose.FireRaiseMs - BayonetRules.PoseMs);   // third person: the gun is raised forward for a moment
+            // third person (v052-gaps): the stab animation for TpPose.StabMs (the server shows it to everybody else); a thrust while the
+            // last stab still runs starts it again
+            stabUntilMs = now + TpPose.StabMs;
+            if (holdAnim != null && props.StabAnimation != null && holdAnim == props.StabAnimation)
+            {
+                try { plr.Entity.AnimManager?.StopAnimation(holdAnim); } catch (Exception) { /* cosmetic */ }
+                holdAnim = null;
+            }
             VmAnim.StartThrust(ThrustSeconds);
 
             var e = plr.Entity;

@@ -24,7 +24,8 @@
    "holdAnimation": "ma-hold-pistol",
    "aimAnimation": "ma-aim-pistol",
    "sprintAnimation": "ma-sprint-pistol",
-   "reloadAnimation": "ma-reload-pistol"
+   "reloadAnimation": "ma-reload-pistol",
+   "drawAnimation": "ma-draw-pistol"
   },
   "m9": {
    "group": "pistol",
@@ -49,7 +50,8 @@
    "holdAnimation": "ma-hold-pistol",
    "aimAnimation": "ma-aim-pistol",
    "sprintAnimation": "ma-sprint-pistol",
-   "reloadAnimation": "ma-reload-pistol"
+   "reloadAnimation": "ma-reload-pistol",
+   "drawAnimation": "ma-draw-pistol"
   },
   "deagle": {
    "group": "pistol",
@@ -74,7 +76,8 @@
    "holdAnimation": "ma-hold-pistol",
    "aimAnimation": "ma-aim-pistol",
    "sprintAnimation": "ma-sprint-pistol",
-   "reloadAnimation": "ma-reload-pistol"
+   "reloadAnimation": "ma-reload-pistol",
+   "drawAnimation": "ma-draw-pistol"
   },
   "mp5": {
    "group": "smg",
@@ -99,7 +102,8 @@
    "holdAnimation": "ma-hold-smg",
    "aimAnimation": "ma-aim-smg",
    "sprintAnimation": "ma-sprint-smg",
-   "reloadAnimation": "ma-reload-smg"
+   "reloadAnimation": "ma-reload-smg",
+   "drawAnimation": "ma-draw-smg"
   },
   "ump45": {
    "group": "smg",
@@ -124,7 +128,8 @@
    "holdAnimation": "ma-hold-smg",
    "aimAnimation": "ma-aim-smg",
    "sprintAnimation": "ma-sprint-smg",
-   "reloadAnimation": "ma-reload-smg"
+   "reloadAnimation": "ma-reload-smg",
+   "drawAnimation": "ma-draw-smg"
   },
   "m4a1": {
    "group": "rifle",
@@ -149,7 +154,9 @@
    "holdAnimation": "ma-hold-rifle",
    "aimAnimation": "ma-aim-rifle",
    "sprintAnimation": "ma-sprint-rifle",
-   "reloadAnimation": "ma-reload-rifle"
+   "reloadAnimation": "ma-reload-rifle",
+   "stabAnimation": "ma-stab-rifle",
+   "drawAnimation": "ma-draw-rifle"
   },
   "ak47": {
    "group": "rifle",
@@ -174,7 +181,9 @@
    "holdAnimation": "ma-hold-rifle",
    "aimAnimation": "ma-aim-rifle",
    "sprintAnimation": "ma-sprint-rifle",
-   "reloadAnimation": "ma-reload-rifle"
+   "reloadAnimation": "ma-reload-rifle",
+   "stabAnimation": "ma-stab-rifle",
+   "drawAnimation": "ma-draw-rifle"
   },
   "scarh": {
    "group": "rifle",
@@ -199,7 +208,9 @@
    "holdAnimation": "ma-hold-rifle",
    "aimAnimation": "ma-aim-rifle",
    "sprintAnimation": "ma-sprint-rifle",
-   "reloadAnimation": "ma-reload-rifle"
+   "reloadAnimation": "ma-reload-rifle",
+   "stabAnimation": "ma-stab-rifle",
+   "drawAnimation": "ma-draw-rifle"
   },
   "r870": {
    "group": "shotgun",
@@ -224,7 +235,8 @@
    "holdAnimation": "ma-hold-shotgun",
    "aimAnimation": "ma-aim-shotgun",
    "sprintAnimation": "ma-sprint-shotgun",
-   "reloadAnimation": "ma-reload-shotgun"
+   "reloadAnimation": "ma-reload-shotgun",
+   "drawAnimation": "ma-draw-shotgun"
   },
   "spas12": {
    "group": "shotgun",
@@ -249,7 +261,8 @@
    "holdAnimation": "ma-hold-shotgun",
    "aimAnimation": "ma-aim-shotgun",
    "sprintAnimation": "ma-sprint-shotgun",
-   "reloadAnimation": "ma-reload-shotgun"
+   "reloadAnimation": "ma-reload-shotgun",
+   "drawAnimation": "ma-draw-shotgun"
   },
   "m40a3": {
    "group": "sniper",
@@ -274,7 +287,8 @@
    "holdAnimation": "ma-hold-sniper",
    "aimAnimation": "ma-aim-sniper",
    "sprintAnimation": "ma-sprint-sniper",
-   "reloadAnimation": "ma-reload-sniper"
+   "reloadAnimation": "ma-reload-sniper",
+   "drawAnimation": "ma-draw-sniper"
   },
   "barrett": {
    "group": "barrett",
@@ -299,7 +313,8 @@
    "holdAnimation": "ma-hold-barrett",
    "aimAnimation": "ma-aim-barrett",
    "sprintAnimation": "ma-sprint-barrett",
-   "reloadAnimation": "ma-reload-barrett"
+   "reloadAnimation": "ma-reload-barrett",
+   "drawAnimation": "ma-draw-barrett"
   },
   "m249": {
    "group": "lmg",
@@ -324,7 +339,8 @@
    "holdAnimation": "ma-hold-lmg",
    "aimAnimation": "ma-aim-lmg",
    "sprintAnimation": "ma-sprint-lmg",
-   "reloadAnimation": "ma-reload-lmg"
+   "reloadAnimation": "ma-reload-lmg",
+   "drawAnimation": "ma-draw-lmg"
   },
   "rpg7": {
    "group": "rpg",
@@ -349,7 +365,8 @@
    "holdAnimation": "ma-hold-rpg",
    "aimAnimation": "ma-aim-rpg",
    "sprintAnimation": "ma-sprint-rpg",
-   "reloadAnimation": "ma-reload-rpg"
+   "reloadAnimation": "ma-reload-rpg",
+   "drawAnimation": "ma-draw-rpg"
   },
   "m79": {
    "group": "gl",
@@ -374,7 +391,8 @@
    "holdAnimation": "ma-hold-gl",
    "aimAnimation": "ma-aim-gl",
    "sprintAnimation": "ma-sprint-gl",
-   "reloadAnimation": "ma-reload-gl"
+   "reloadAnimation": "ma-reload-gl",
+   "drawAnimation": "ma-draw-gl"
   },
   "marlin39a": {
    "group": "hunt",
@@ -399,7 +417,8 @@
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
    "sprintAnimation": "ma-sprint-hunt",
-   "reloadAnimation": "ma-reload-hunt"
+   "reloadAnimation": "ma-reload-hunt",
+   "drawAnimation": "ma-draw-hunt"
   },
   "marlin336": {
    "group": "hunt",
@@ -424,7 +443,8 @@
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
    "sprintAnimation": "ma-sprint-hunt",
-   "reloadAnimation": "ma-reload-hunt"
+   "reloadAnimation": "ma-reload-hunt",
+   "drawAnimation": "ma-draw-hunt"
   },
   "win21": {
    "group": "hunt",
@@ -449,7 +469,8 @@
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
    "sprintAnimation": "ma-sprint-hunt",
-   "reloadAnimation": "ma-reload-hunt"
+   "reloadAnimation": "ma-reload-hunt",
+   "drawAnimation": "ma-draw-hunt"
   },
   "garand": {
    "group": "hunt",
@@ -474,7 +495,8 @@
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
    "sprintAnimation": "ma-sprint-hunt",
-   "reloadAnimation": "ma-reload-hunt"
+   "reloadAnimation": "ma-reload-hunt",
+   "drawAnimation": "ma-draw-hunt"
   },
   "model70": {
    "group": "m70",
@@ -499,7 +521,8 @@
    "holdAnimation": "ma-hold-m70",
    "aimAnimation": "ma-aim-m70",
    "sprintAnimation": "ma-sprint-m70",
-   "reloadAnimation": "ma-reload-m70"
+   "reloadAnimation": "ma-reload-m70",
+   "drawAnimation": "ma-draw-m70"
   },
   "smle": {
    "group": "m70",
@@ -524,7 +547,8 @@
    "holdAnimation": "ma-hold-m70",
    "aimAnimation": "ma-aim-m70",
    "sprintAnimation": "ma-sprint-m70",
-   "reloadAnimation": "ma-reload-m70"
+   "reloadAnimation": "ma-reload-m70",
+   "drawAnimation": "ma-draw-m70"
   },
   "bar": {
    "group": "bar",
@@ -549,7 +573,8 @@
    "holdAnimation": "ma-hold-bar",
    "aimAnimation": "ma-aim-bar",
    "sprintAnimation": "ma-sprint-bar",
-   "reloadAnimation": "ma-reload-bar"
+   "reloadAnimation": "ma-reload-bar",
+   "drawAnimation": "ma-draw-bar"
   },
   "lewis": {
    "group": "lewis",
@@ -574,7 +599,8 @@
    "holdAnimation": "ma-hold-lewis",
    "aimAnimation": "ma-aim-lewis",
    "sprintAnimation": "ma-sprint-lewis",
-   "reloadAnimation": "ma-reload-lewis"
+   "reloadAnimation": "ma-reload-lewis",
+   "drawAnimation": "ma-draw-lewis"
   },
   "thompson": {
    "group": "tommy",
@@ -599,7 +625,8 @@
    "holdAnimation": "ma-hold-tommy",
    "aimAnimation": "ma-aim-tommy",
    "sprintAnimation": "ma-sprint-tommy",
-   "reloadAnimation": "ma-reload-tommy"
+   "reloadAnimation": "ma-reload-tommy",
+   "drawAnimation": "ma-draw-tommy"
   },
   "sw27": {
    "group": "revolver",
@@ -624,7 +651,8 @@
    "holdAnimation": "ma-hold-revolver",
    "aimAnimation": "ma-aim-revolver",
    "sprintAnimation": "ma-sprint-revolver",
-   "reloadAnimation": "ma-reload-revolver"
+   "reloadAnimation": "ma-reload-revolver",
+   "drawAnimation": "ma-draw-revolver"
   }
  }
 }

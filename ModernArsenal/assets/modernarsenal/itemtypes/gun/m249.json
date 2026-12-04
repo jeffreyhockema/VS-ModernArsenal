@@ -72,6 +72,7 @@
 			"aimAnimation": "ma-aim-lmg",
 			"sprintAnimation": "ma-sprint-lmg",
 			"reloadAnimation": "ma-reload-lmg",
+			"drawAnimation": "ma-draw-lmg",
 			"viewModel": {
 				"adsX": -1.229,
 				"adsY": -0.474,

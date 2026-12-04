@@ -141,5 +141,6 @@
  },
  "aimAnimation": "ma-aim-revolver",
  "sprintAnimation": "ma-sprint-revolver",
- "reloadAnimation": "ma-reload-revolver"
+ "reloadAnimation": "ma-reload-revolver",
+ "drawAnimation": "ma-draw-revolver"
 }

@@ -73,6 +73,7 @@
 			"aimAnimation": "ma-aim-shotgun",
 			"sprintAnimation": "ma-sprint-shotgun",
 			"reloadAnimation": "ma-reload-shotgun",
+			"drawAnimation": "ma-draw-shotgun",
 			"viewModel": {
 				"adsX": -1.212,
 				"adsY": -0.599,

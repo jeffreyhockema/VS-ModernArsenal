@@ -329,14 +329,16 @@ function elemPoseAt(anim, name, f) {
 /** Blend running animations for one element exactly like calculateMatrices (weights, Add / Average / AddAverage). */
 function blendedPose(name, anims) {
   const S = seraph();
-  const entries = anims.map(code => {
+  const entries = anims.map(code0 => {
+    // v052-gaps: "code@frame" evaluates a keyframed animation at that frame (default 0)
+    const at = String(code0).split('@'), code = at[0], frame = at.length > 1 ? +at[1] : 0;
     const meta = S.metaByCode[code] || { code, animation: code, blendMode: 'Average' };
     const anim = S.animByCode[(meta.animation || code).toLowerCase()] || S.animByCode[meta.animation || code];
     if (!anim) throw new Error('no animation ' + code);
     const ew = (meta.elementWeight || {})[name];
     const weight = ew !== undefined ? ew : (meta.weight ?? 1);
     const mode = (meta.elementBlendMode || {})[name] || meta.blendMode || 'Average';
-    return { meta, anim, weight, mode, frame: 0 };
+    return { meta, anim, weight, mode, frame };
   });
   let sum = 0; for (const e of entries) if (e.mode !== 'Add') sum += e.weight * 1; // easing factor 1 (fully eased in)
   const out = { rx: 0, ry: 0, rz: 0, tx: 0, ty: 0, tz: 0, sx: 1, sy: 1, sz: 1 };

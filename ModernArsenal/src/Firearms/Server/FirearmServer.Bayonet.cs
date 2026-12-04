@@ -39,9 +39,15 @@ namespace ModernArsenal.Firearms.Server
             if (!BayonetRules.CooldownReady(now, st.BayonetNextMs)) return;
             st.BayonetNextMs = now + BayonetRules.CooldownMs(bp.CooldownSec, cfg.BayonetCooldownMult);
 
-            // a thrust drops the sights: ADS ends, and the third-person pose raises the gun forward for a moment (TpPose "just fired")
+            // a thrust drops the sights: ADS ends, and every player sees the third-person stab (v052-gaps: ma-stab-<group>, TpPose.StabMs;
+            // a gun without a stab animation raises the gun like a shot, as before). A new thrust while the last stab still runs restarts it.
             if (st.Ads) { st.Ads = false; ApplyMoveStats(player, st, props); }
-            st.LastShotMs = now - (TpPose.FireRaiseMs - BayonetRules.PoseMs);
+            st.StabUntilMs = now + TpPose.StabMs;
+            if (props.StabAnimation != null && st.HoldAnim == TpPose.Resolve(shooter, props.StabAnimation, sapi.Logger))
+            {
+                try { shooter.AnimManager?.StopAnimation(st.HoldAnim); } catch (Exception) { /* cosmetic, re-asserted next tick */ }
+                st.HoldAnim = null;
+            }
             SetHoldAnimation(player, st, PoseFor(player, st, props, now));
 
             Vec3d origin = shooter.Pos.XYZ.Add(shooter.LocalEyePos);

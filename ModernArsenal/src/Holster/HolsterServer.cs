@@ -146,11 +146,49 @@ namespace ModernArsenal.Holster
 
             float drawSec = HolsterRules.DrawSeconds(plan, ArsenalConfig.Current.HolsterDrawTimeMult);
             int drawMs = (int)Math.Round(drawSec * 1000f);
-            if (drawMs > 0) HolsterHooks.SetServerDraw(player.PlayerUID, now + drawMs, hand.Itemstack);   // v06r-security (SRV-3): the drawn stack
+            if (drawMs > 0) HolsterHooks.SetServerDraw(player.PlayerUID, now + drawMs, hand.Itemstack, now);   // v06r-security (SRV-3): the drawn stack; v052-gaps: + start (draw pose)
             else HolsterHooks.ClearServer(player.PlayerUID);
             PlaySounds(player, plan);
-            QueueBroadcast(player);
+            StowPose(player, plan);
+            BroadcastNow(player);
             Reply(player, true, HolsterFail.None, drawMs);
+        }
+
+        /// <summary>
+        /// v052-gaps: other players see the new sling / holster contents at once (the drawn gun leaves the back while the draw animation
+        /// starts). Key presses are already limited to one per <see cref="HolsterRules.MinIntervalMs"/>; a failure falls back to the queue.
+        /// </summary>
+        private void BroadcastNow(IServerPlayer player)
+        {
+            pendingBroadcast.Remove(player.PlayerUID);
+            try { player.BroadcastPlayerData(false); }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.holster-broadcast", "Holster contents broadcast failed", e); QueueBroadcast(player); }
+        }
+
+        /// <summary>
+        /// v052-gaps: a gun put away with nothing drawn: the empty right hand reaches over the shoulder (sling) or down to the hip (holster),
+        /// synced to every player (ma-stow-long / -pistol, an EaseOut one-shot; the server unlists it after its motion). A draw uses the
+        /// drawn gun's own draw pose instead (FirearmServer.PoseFor), so any running stow is stopped then.
+        /// </summary>
+        private void StowPose(IServerPlayer player, HolsterPlan plan)
+        {
+            var am = player.Entity?.AnimManager;
+            if (am == null) return;
+            try
+            {
+                if (plan.DrawFrom != HolsterPlace.None) { am.StopAnimation(TpPose.StowLong); am.StopAnimation(TpPose.StowPistol); return; }
+                if (plan.StowTo != HolsterPlace.Sling && plan.StowTo != HolsterPlace.Holster) return;
+                string code = plan.StowTo == HolsterPlace.Sling ? TpPose.StowLong : TpPose.StowPistol;
+                if (TpPose.Resolve(player.Entity, code, sapi.Logger) != code) return;   // another mod's player shape: no stow motion
+                am.StopAnimation(code);
+                am.StartAnimation(code);
+                string uid = player.PlayerUID;
+                sapi.Event.RegisterCallback(_ => SafeRun.Guard(sapi.Logger, "server.holster-stow", () =>
+                {
+                    if (sapi.World.PlayerByUid(uid) is IServerPlayer p && p.ConnectionState == EnumClientState.Playing) p.Entity?.AnimManager?.StopAnimation(code);
+                }), (int)TpPose.StowMs);
+            }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.holster-stow", "Stow pose failed (cosmetic)", e); }
         }
 
         /// <summary>The gun slots of the first sling and the first holster in the player's bag slots (null when not worn).</summary>

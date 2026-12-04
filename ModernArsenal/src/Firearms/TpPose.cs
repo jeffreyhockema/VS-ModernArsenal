@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Concurrent;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -19,15 +20,60 @@ namespace ModernArsenal.Firearms
         /// <summary>Vanilla fallback when the player shape lacks our animations (another mod replaced the seraph shape).</summary>
         public const string Fallback = "holdinglanternrighthand";
 
+        /// <summary>v052-gaps: length of the third-person bayonet stab (ms): the first-person lunge (FirearmClient.ThrustSeconds) and
+        /// the ma-stab-* animation (16 frames at 30 fps, tools/tppose/actions.js) are this long.</summary>
+        public const long StabMs = 500;
+
+        /// <summary>v052-gaps: the empty right hand putting a gun away (started by the server on a stow without a draw, HolsterServer).</summary>
+        public const string StowLong = "ma-stow-long", StowPistol = "ma-stow-pistol";
+        /// <summary>v052-gaps: how long the server keeps a stow animation listed (its 0.4 s motion; it then eases out by itself).</summary>
+        public const long StowMs = 450;
+
         /// <summary>The pose animation for the current state (null = no gun / no pose).</summary>
         public static string Select(FirearmProps p, bool aiming, bool firedRecently, bool sprinting, bool busy)
+            => Select(p, aiming, firedRecently, sprinting, busy, false, false);
+
+        /// <summary>
+        /// v052-gaps: as above with the one-shot actions: a reload / unjam wins, then the draw from the sling / holster, then the bayonet
+        /// stab, then aim, sprint, hold. A gun without the action's animation falls back to the old choice (a stab without its animation
+        /// raises the gun like a shot, as before v052-gaps).
+        /// </summary>
+        public static string Select(FirearmProps p, bool aiming, bool firedRecently, bool sprinting, bool busy, bool stabbing, bool drawing)
         {
             if (p == null) return null;
             string a = null;
             if (busy) a = p.ReloadAnimation;
-            else if (aiming || firedRecently) a = p.AimAnimation;
+            else if (drawing && p.DrawAnimation != null) a = p.DrawAnimation;
+            else if (stabbing && p.StabAnimation != null) a = p.StabAnimation;
+            else if (aiming || firedRecently || stabbing) a = p.AimAnimation;
             else if (sprinting) a = p.SprintAnimation;
             return a ?? p.HoldAnimation;
+        }
+
+        /// <summary>
+        /// v052-gaps: playback speed of a draw animation authored for <paramref name="baseSeconds"/> that must last
+        /// <paramref name="actualSeconds"/> (HolsterDrawTimeMult); 1 for degenerate input, clamped to 0.2..8.
+        /// </summary>
+        public static float DrawSpeed(float baseSeconds, float actualSeconds)
+        {
+            if (!(baseSeconds > 0f) || !(actualSeconds > 0.01f) || float.IsInfinity(actualSeconds)) return 1f;
+            return Math.Clamp(baseSeconds / actualSeconds, 0.2f, 8f);
+        }
+
+        /// <summary>
+        /// v052-gaps: starts a player animation at <paramref name="speed"/>. Speed 1 (or first person, where the "-fp" variant is static)
+        /// uses the shared metadata; another speed starts a clone (the shared metadata object is never changed here). The server syncs
+        /// the speed to every client with the animation.
+        /// </summary>
+        public static void Start(IAnimationManager am, Entity e, string code, float speed)
+        {
+            if (am == null || code == null) return;
+            AnimationMetaData meta = null;
+            e?.Properties?.Client?.AnimationsByMetaCode?.TryGetValue(code, out meta);   // (a received server sync may have changed the shared speed)
+            if (meta == null || Math.Abs(meta.AnimationSpeed - speed) < 0.01f) { am.StartAnimation(code); return; }
+            AnimationMetaData m = meta.Clone();
+            m.AnimationSpeed = speed;
+            am.StartAnimation(m);
         }
 
         private static readonly ConcurrentDictionary<string, bool> known = new ConcurrentDictionary<string, bool>();

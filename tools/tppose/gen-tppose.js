@@ -16,6 +16,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const L = require('./lib.js');
+const ACTIONS = require('./actions.js');   // v052-gaps
 const { E, SV, M, D2R } = L;
 const A = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal');
 const OUT = path.join(__dirname, 'out');
@@ -261,6 +262,17 @@ function main() {
       out.guns[g.id] = { group: grp, tpHandTransform: handTransform(sol, g), holdAnimation: animCode('hold', grp), aimAnimation: animCode('aim', grp),
         sprintAnimation: animCode('sprint', grp), reloadAnimation: animCode('reload', grp) };
     }
+  }
+  // v052-gaps: one-shot actions (bayonet stab, draw from the sling / holster, stow), tools/tppose/actions.js; appended after the static
+  // poses so the existing ops keep their order
+  const bayonetGroups = new Set(Object.keys(require('../datagen/gen-v06-bayonet.js').BAYONET_OF).map(id => GUNS[id] && GUNS[id].group).filter(Boolean));
+  const act = ACTIONS.build(sols, GROUPS, bayonetGroups);
+  for (const line of act.report) console.log(line);
+  shapeOps.push(...act.shapeOps); metaOps.push(...act.metaOps);
+  for (const g of Object.values(out.guns)) {
+    const c = act.codes[g.group] || {};
+    if (c.stab) g.stabAnimation = c.stab;
+    if (c.draw) g.drawAnimation = c.draw;
   }
   fs.mkdirSync(OUT, { recursive: true });
   const patch = shapeOps.concat(metaOps);

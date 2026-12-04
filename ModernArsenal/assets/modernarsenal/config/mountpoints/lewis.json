@@ -141,5 +141,6 @@
  },
  "aimAnimation": "ma-aim-lewis",
  "sprintAnimation": "ma-sprint-lewis",
- "reloadAnimation": "ma-reload-lewis"
+ "reloadAnimation": "ma-reload-lewis",
+ "drawAnimation": "ma-draw-lewis"
 }

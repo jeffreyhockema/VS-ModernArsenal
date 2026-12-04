@@ -33,7 +33,7 @@ for (const f of fs.readdirSync(path.join(A, 'itemtypes/gun'))) {
   o.attributes.heldItemPitchFollow = 1; // the gun follows the camera pitch exactly (vanilla default 0.75)
   const fa = o.attributes.firearm || (o.attributes.firearm = {});
   // third-person pose animations (tools/tppose/gen-tppose.js): hold / aim (also while firing) / sprint / reload
-  for (const k of ['holdAnimation', 'aimAnimation', 'sprintAnimation', 'reloadAnimation']) { if (mp[k]) fa[k] = mp[k]; else delete fa[k]; }
+  for (const k of ['holdAnimation', 'aimAnimation', 'sprintAnimation', 'reloadAnimation', 'stabAnimation', 'drawAnimation']) { if (mp[k]) fa[k] = mp[k]; else delete fa[k]; }   // v052-gaps: stab / draw
   if (mp.viewModel) fa.viewModel = Object.assign({}, fa.viewModel || {}, mp.viewModel);
   wr(p, o);
 }

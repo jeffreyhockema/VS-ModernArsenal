@@ -130,6 +130,13 @@ namespace ModernArsenal.Shared
         public string AimAnimation, SprintAnimation, ReloadAnimation;
 
         /// <summary>
+        /// v052-gaps: one-shot third-person actions (JSON <c>stabAnimation</c>, <c>drawAnimation</c>; tools/tppose/actions.js, null = none):
+        /// the bayonet thrust (only guns whose pose group has a bayonet gun) and the draw from the sling / holster. TpPose selects them
+        /// for the length of the action, ahead of aim / sprint / hold.
+        /// </summary>
+        public string StabAnimation, DrawAnimation;
+
+        /// <summary>
         /// Tactical (not empty) magazine reloads take ReloadTime x this (JSON <c>tacticalReloadMult</c>, default 0.8): the view model
         /// skips the charge, so the server shortens the reload to match. Empty reloads, shell reloads and single-round launchers use 1.
         /// </summary>
@@ -257,6 +264,8 @@ namespace ModernArsenal.Shared
             p.AimAnimation = NullIfBlank(j["aimAnimation"].AsString(null));
             p.SprintAnimation = NullIfBlank(j["sprintAnimation"].AsString(null));
             p.ReloadAnimation = NullIfBlank(j["reloadAnimation"].AsString(null));
+            p.StabAnimation = NullIfBlank(j["stabAnimation"].AsString(null));   // v052-gaps
+            p.DrawAnimation = NullIfBlank(j["drawAnimation"].AsString(null));
 
             JsonObject vm = j["viewModel"];
             if (vm != null && vm.Exists)

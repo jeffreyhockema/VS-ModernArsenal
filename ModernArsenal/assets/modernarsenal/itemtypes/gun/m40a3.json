@@ -72,6 +72,7 @@
 			"aimAnimation": "ma-aim-sniper",
 			"sprintAnimation": "ma-sprint-sniper",
 			"reloadAnimation": "ma-reload-sniper",
+			"drawAnimation": "ma-draw-sniper",
 			"viewModel": {
 				"adsX": -1.008,
 				"adsY": -0.671,
