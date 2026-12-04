@@ -63,7 +63,7 @@ namespace ModernArsenal.Gunsmith
             if (api.Side == EnumAppSide.Server)
                 api.Event.RegisterCallback(_ =>
                 {
-                    try { if (Api != null && api.World.BlockAccessor.GetBlockEntity(Pos) == this && inventory.DropStaleAttachments()) MarkDirty(true); }
+                    try { if (Api != null && api.World.BlockAccessor.GetBlockEntity(Pos) == this && inventory.DropStaleAttachments()) { MarkDirty(true); api.Logger.Notification("[ModernArsenal] Gunsmith bench at {0}: a removed attachment came off the gun on it", Pos); } }
                     catch (Exception e) { SafeRun.Warn(api.Logger, "server.bench-stale", "Gunsmith bench: dropping a removed attachment failed", e); }
                 }, 0);
         }
