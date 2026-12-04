@@ -152,6 +152,7 @@ namespace ModernArsenal.Feedback
         private readonly RateCap closeCap = new RateCap(ModernArsenal.Shared.CloseImpactRules.MaxPerSecond, 1.0);
         private readonly RateCap snapCap = new RateCap(ModernArsenal.Shared.CloseImpactRules.MaxSnapsPerSecond, 1.0, 0.08);
         private SimpleParticleProperties frag, closeSpark;
+        private static readonly int SparkLight = ColorUtil.ToRgba(255, 255, 190, 90);
 
         private void EnsureCloseParticles()
         {
@@ -161,7 +162,7 @@ namespace ModernArsenal.Feedback
             closeSpark = new SimpleParticleProperties(2, 0, ColorUtil.ToRgba(255, 255, 214, 120), new Vec3d(), new Vec3d(), new Vec3f(), new Vec3f(), 0.3f, 0.8f, 0.04f, 0.07f, EnumParticleModel.Quad)
             {
                 VertexFlags = 255,
-                LightEmission = ColorUtil.ToRgba(255, 255, 190, 90),
+                LightEmission = SparkLight,
                 SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -0.1f),
                 WithTerrainCollision = true,
                 Bounciness = 0.4f,
@@ -233,7 +234,10 @@ namespace ModernArsenal.Feedback
             closeSpark.AddPos.Set(0.04, 0.04, 0.04);
             closeSpark.MinVelocity.Set((float)(ux * 2.5 + nx) - 1f, (float)(uy * 2.5 + ny) - 0.4f, (float)(uz * 2.5 + nz) - 1f);
             closeSpark.AddVelocity.Set(2f, 1.6f, 2f);
-            closeSpark.MinQuantity = n;
+            // v052-trim: accessibility, as the bayonet's block sparks: with ReducedFlash fewer sparks and no light of their own
+            bool dim = ArsenalClientConfig.Current.ReducedFlash;
+            closeSpark.LightEmission = dim ? 0 : SparkLight;
+            closeSpark.MinQuantity = ModernArsenal.Shared.CloseImpactRules.ShownSparks(n, dim);
             closeSpark.AddQuantity = 0;
             capi.World.SpawnParticles(closeSpark);
         }

@@ -1,64 +1,15 @@
 using System;
+using ModernArsenal.Audio;
 using ModernArsenal.Gore.Shared;
 using ModernArsenal.WorldFx;
+using Vintagestory.API.Common;
 using Xunit;
 
 namespace ModernArsenal.Tests
 {
-    /// <summary>v052-world: bird flush gating and seeding, the muzzle blast scale, the terrain echo model, the far bullet hole range.</summary>
+    /// <summary>v052-world: the muzzle blast scale, the terrain echo model, the far bullet hole range. (v052-trim: the bird flush tests went with the effect.)</summary>
     public class WorldFxTests
     {
-        // ---------------------------------------------------------------- birds
-
-        [Fact]
-        public void FlushSeedIsTheSameNearTheShotAndInTheSameTimeBucket()
-        {
-            int a = WorldFxRules.FlushSeed(100.2, 70.1, 200.4, 5000.00001);
-            int b = WorldFxRules.FlushSeed(100.9, 70.8, 200.9, 5000.00002);   // the other client: the origin differs a little (same 3 m cell, same 8 s bucket)
-            Assert.Equal(a, b);
-            Assert.NotEqual(a, WorldFxRules.FlushSeed(130.2, 70.1, 200.4, 5000.00001));   // another place
-            Assert.NotEqual(a, WorldFxRules.FlushSeed(100.2, 70.1, 200.4, 5000.0 + 60.0 / 3600.0));   // a minute later
-        }
-
-        [Fact]
-        public void BirdChanceIsBelowOneAndGrowsWithLoudness()
-        {
-            Assert.InRange(WorldFxRules.BirdChance(0.3f), 0.3f, 0.5f);
-            Assert.True(WorldFxRules.BirdChance(1f) < 1f);
-            Assert.True(WorldFxRules.BirdChance(1f) > WorldFxRules.BirdChance(0.3f));
-            Assert.True(WorldFxRules.BirdChance(5f) < 1f);
-        }
-
-        [Fact]
-        public void NoBirdsAtNightOrInRain()
-        {
-            Assert.True(WorldFxRules.BirdWeatherOk(0.9f, 0f));
-            Assert.False(WorldFxRules.BirdWeatherOk(0.1f, 0f));
-            Assert.False(WorldFxRules.BirdWeatherOk(0.9f, 0.6f));
-        }
-
-        [Fact]
-        public void CanopyCooldownIsPerCellAndLastsMinutes()
-        {
-            Assert.Equal(WorldFxRules.CanopyCell(100.5, 200.5), WorldFxRules.CanopyCell(105.0, 207.0));   // same 16 m cell
-            Assert.NotEqual(WorldFxRules.CanopyCell(100.5, 200.5), WorldFxRules.CanopyCell(130.0, 200.5));
-            Assert.NotEqual(WorldFxRules.CanopyCell(-3, -3), WorldFxRules.CanopyCell(3, 3));
-            Assert.True(WorldFxRules.BirdCooldownMs >= 3 * 60 * 1000);
-            long next = 1000 + WorldFxRules.BirdCooldownMs;
-            Assert.False(WorldFxRules.CooldownOver(next, 1000 + 10_000));
-            Assert.True(WorldFxRules.CooldownOver(next, next));
-        }
-
-        [Fact]
-        public void FlockSizeFollowsTheCanopy()
-        {
-            Assert.Equal(0, WorldFxRules.FlockSize(0, 144, 0.5));
-            int thin = WorldFxRules.FlockSize(3, 144, 0.0), thick = WorldFxRules.FlockSize(40, 144, 1.0);
-            Assert.InRange(thin, 3, 6);
-            Assert.True(thick > thin);
-            Assert.True(thick <= WorldFxRules.MaxFlock);
-        }
-
         // ---------------------------------------------------------------- muzzle blast
 
         [Fact]
@@ -98,8 +49,9 @@ namespace ModernArsenal.Tests
             return new EchoSurface { Azimuth = az, Range = range, Wall = wall, Foliage = foliage, X = lx + Math.Cos(a) * range, Y = 70, Z = lz + Math.Sin(a) * range };
         }
 
-        private static int Plan(EchoSurface[] s, double sx, double sz, bool suppressed, EchoPlan[] plans, float loud = 0.65f)
-            => WorldFxRules.PlanEchoes(s, s.Length, sx, 70, sz, 0, 70, 0, loud, suppressed, plans);
+        /// <summary>The player's own shot (or one whose direct sound started at once at full gain).</summary>
+        private static int Plan(EchoSurface[] s, double sx, double sz, bool suppressed, EchoPlan[] plans, float loud = 0.65f, int directDelayMs = 0, float directGain = 1f)
+            => WorldFxRules.PlanEchoes(s, s.Length, sx, 70, sz, 0, 70, 0, loud, suppressed, directDelayMs, directGain, plans);
 
         [Fact]
         public void OpenPlainHasNoEchoes()
@@ -174,10 +126,79 @@ namespace ModernArsenal.Tests
             var s = new EchoSurface[12];
             s[0] = Wall(100f, 0, 0, 0);   // the surface is at (100, 70, 0); the shooter 100 m behind the listener on the other side
             var plans = new EchoPlan[5];
-            int n = WorldFxRules.PlanEchoes(s, 12, -100, 70, 0, 0, 70, 0, 0.65f, false, plans);
+            // the distant layer delayed by the speed of sound (100 m: 292 ms): the echo follows it by the extra 200 m (583 ms)
+            int delayed = GunAcoustics.LayerDelayMs(ShotAudibility.Distant, 100, GunAcoustics.SpeedOfSound);
+            Assert.InRange(delayed, 290, 293);
+            int n = Plan(s, -100, 0, false, plans, directDelayMs: delayed, directGain: 0.4f);
             Assert.Equal(1, n);
             Assert.InRange(plans[0].PathM, 299f, 301f);   // 200 m to the wall and 100 m back
-            Assert.InRange(plans[0].DelayMs, 870, 880);
+            Assert.InRange(plans[0].DelayMs, 870, 880);   // 300 m / 343 m/s after the shot: right, because the direct sound was delayed too
+        }
+
+        [Fact]
+        public void EchoOfAnUndelayedCloseLayerFollowsByTheExtraPathOnly()
+        {
+            // v052-trim: HearingClient.PlayShot starts the close layer at once at any distance, and the distant layer at once when SpeedOfSoundDelay
+            // is off; the echoes were scheduled as if the direct sound came after distance / 343 m/s, so they came late (here by 292 ms)
+            Assert.Equal(0, GunAcoustics.LayerDelayMs(ShotAudibility.Close, 100, GunAcoustics.SpeedOfSound));
+            Assert.Equal(0, GunAcoustics.LayerDelayMs(ShotAudibility.Distant, 300, 0f));    // delay option off: the server sends speed 0
+            Assert.Equal(0, GunAcoustics.LayerDelayMs(ShotAudibility.Distant, 5, GunAcoustics.SpeedOfSound));   // under 30 ms: played at once
+            Assert.Equal(0, GunAcoustics.LayerDelayMs(ShotAudibility.Silent, 500, GunAcoustics.SpeedOfSound));
+            var s = new EchoSurface[12];
+            s[0] = Wall(100f, 0, 0, 0);
+            var plans = new EchoPlan[5];
+            int n = Plan(s, -100, 0, false, plans, directDelayMs: GunAcoustics.LayerDelayMs(ShotAudibility.Close, 100, GunAcoustics.SpeedOfSound), directGain: 0.4f);
+            Assert.Equal(1, n);
+            Assert.InRange(plans[0].DelayMs, 580, 586);   // (300 - 100) m / 343 m/s after the shot, which is when the close layer started
+            Assert.Equal(WorldFxRules.EchoDelayMs(300f, 100.0, 0), plans[0].DelayMs);
+            Assert.Equal(1000, WorldFxRules.EchoDelayMs(343f, 0.0, 0));   // the own shot: the whole round trip
+        }
+
+        [Fact]
+        public void AnEchoIsNeverLouderThanHalfTheDirectSound()
+        {
+            var s = new EchoSurface[12];
+            s[0] = Wall(30f, 0, 0, 0);   // a near cliff behind a listener far from the shooter: a strong reflection
+            var loud = new EchoPlan[5]; var capped = new EchoPlan[5];
+            Assert.Equal(1, Plan(s, 0, 0, false, loud));
+            Assert.True(loud[0].Gain > 0.2f);
+            // a remote shot whose direct sound arrives at gain 0.12: the echo is held at 0.06
+            int n = Plan(s, 0, 0, false, capped, directGain: 0.12f);
+            Assert.Equal(1, n);
+            Assert.Equal(0.06f, capped[0].Gain, 4);
+            Assert.True(capped[0].Gain <= WorldFxRules.MaxEchoToDirect * 0.12f + 1e-6f);
+            // so quiet that the cap pushes it under the audible floor: no echo at all
+            Assert.Equal(0, Plan(s, 0, 0, false, new EchoPlan[5], directGain: 0.05f));
+            Assert.Equal(0.3f, WorldFxRules.CapEchoGain(0.3f, float.NaN));   // a NaN direct gain caps nothing below 0.5
+        }
+
+        [Fact]
+        public void StrongestThreeWinEvenWhenTheyComeLast()
+        {
+            // v052-trim: four weak walls fill the candidate list first, then two strong ones: they must replace the weakest (before, they were dropped)
+            var s = new EchoSurface[12];
+            s[0] = Wall(80f, 0, 0, 0, 0.6f);
+            s[1] = Wall(110f, 30, 0, 0, 0.6f);
+            s[2] = Wall(140f, 60, 0, 0, 0.6f);
+            s[3] = Wall(170f, 90, 0, 0, 0.6f);
+            s[4] = Wall(20f, 120, 0, 0, 1f);
+            s[5] = Wall(50f, 150, 0, 0, 1f);
+            var plans = new EchoPlan[5];
+            int n = Plan(s, 0, 0, false, plans);
+            Assert.Equal(3, n);
+            Assert.Equal(4, plans[0].Surface);   // the strongest first
+            Assert.Equal(5, plans[1].Surface);
+            Assert.Equal(0, plans[2].Surface);   // then the strongest of the weak walls
+            Assert.True(plans[0].Gain >= plans[1].Gain && plans[1].Gain >= plans[2].Gain);
+        }
+
+        [Fact]
+        public void OnlyLeavesAreForestWoodIsAWall()
+        {
+            Assert.True(WorldFxRules.IsFoliage(EnumBlockMaterial.Leaves));
+            Assert.False(WorldFxRules.IsFoliage(EnumBlockMaterial.Wood));    // plank walls and log cabins echo like rock
+            Assert.False(WorldFxRules.IsFoliage(EnumBlockMaterial.Plant));
+            Assert.False(WorldFxRules.IsFoliage(EnumBlockMaterial.Stone));
         }
 
         [Fact]
@@ -212,12 +233,5 @@ namespace ModernArsenal.Tests
             Assert.Equal(GoreSettings.MaxHoleRange, GoreSettings.HoleDistance(5000f));
             Assert.True(GoreSettings.HoleDistance(16f) >= lod);   // never below the gore LOD distance
         }
-    
-        [Fact]
-        public void CanopyNeighbourZeroIsTheCellItself()
-        {
-            Assert.Equal(WorldFxRules.CanopyCell(100.3, 52.7), WorldFxRules.CanopyNeighbour(100.3, 52.7, 0, 0));
-            Assert.NotEqual(WorldFxRules.CanopyCell(100.3, 52.7), WorldFxRules.CanopyNeighbour(100.3, 52.7, 1, 0));
-        }
-}
+    }
 }

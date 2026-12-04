@@ -197,7 +197,7 @@ function run() {
       '<strong>Tripod:</strong> the Tripod block: Enabled, SpreadMult (0.35) and RecoilMult (0.3) on the mount, TraverseDeg (25.3), ElevationDeg (17.4) and DepressionDeg (11.25), the real M192 limits (see ', page('modernarsenal-tripod', 'Tripod-mounted machine gun'), ').' + BR +   // v06-tripod
       '<strong>Bayonets:</strong> EnableBayonet, BayonetDamageMult, BayonetCooldownMult and BayonetWearMult (see ', page('modernarsenal-bayonet', 'Bayonets'), ').' + BR +
       '<strong>Slings and holsters:</strong> EnableHolster (the draw / stow key) and HolsterDrawTimeMult (time until a drawn gun can fire; see ', page('modernarsenal-holster', 'Slings and holsters'), ').' + BR +
-      '<strong>Machine guns (0.520):</strong> EnableBipods, BipodRecoilMult (0.4), BipodSwayMult (0.3) and BipodSpreadMult (0.7); EnableBarrelHeat, BarrelHeatMaxRateLoss (0.15), BarrelHeatMaxJamMult (2), BarrelHeatGainMult and BarrelHeatCoolingMult (1) (see ', page('modernarsenal-heavy', 'Machine guns'), ').') +   // v052-heavy
+      '<strong>Machine guns (0.520):</strong> EnableBipods, BipodRecoilMult (0.4), BipodSwayMult (0.3) and BipodSpreadMult (0.7) (see ', page('modernarsenal-heavy', 'Machine guns'), ').') +   // v052-heavy
     H('PvP tip') +
     P('Players have 15 HP, so snipers, close-range shotguns, the RPG and frag grenades kill in one hit by default. Try PlayerDamageMult 0.5 and a PlayerHeadshotMult below 1, or disable the guns you do not want.') +
     P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.'));

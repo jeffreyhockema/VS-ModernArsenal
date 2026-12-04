@@ -215,13 +215,12 @@ namespace ModernArsenal.Tests
         // ------------------------------------------------------------------ barrel heat
 
         [Fact]
-        public void EveryFirearmHeatsAndOnlyTheLmgsSlowDown()
+        public void EveryFirearmHeats()
         {
             foreach (string id in new[] { "m4a1", "ak47", "scarh", "garand", "m1911", "m9", "deagle", "mp5", "ump45", "thompson", "r870", "barrett", "m40a3", "smle", "marlin39a", "bar", "lewis", "m249" })
             {
                 FirearmProps p = BTest.Gun(id);
                 Assert.True(p.Heat != null && p.Heat.Valid, id);
-                Assert.Equal(id == "bar" || id == "lewis" || id == "m249", p.Heat.Lmg);
             }
             Assert.True(BTest.Gun("lewis").Heat.CoolSec < BTest.Gun("bar").Heat.CoolSec, "the Lewis gun's radiator cools faster than the BAR");
             Assert.True(BTest.Gun("m1911").Heat.CoolSec < BTest.Gun("m249").Heat.CoolSec, "a light barrel cools faster");
@@ -235,23 +234,17 @@ namespace ModernArsenal.Tests
             Assert.Equal(0.8f, BarrelHeat.Decay(0.8f, 100, 50, 60f), 4);   // a stamp in the future: no cooling, no growth
             Assert.Equal(0f, BarrelHeat.Decay(1f, 0, 60 * 20, 60f));         // cold after 20 time constants
             Assert.Equal(0f, BarrelHeat.Decay(float.NaN, 0, 1, 60f));
-            Assert.Equal(1f, BarrelHeat.AddShot(0.99f, 0.05f, 1f));
-            Assert.Equal(0.1f, BarrelHeat.AddShot(0f, 0.05f, 2f), 4);
+            Assert.Equal(1f, BarrelHeat.AddShot(0.99f, 0.05f));
+            Assert.Equal(0.05f, BarrelHeat.AddShot(float.NaN, 0.05f), 4);
         }
 
         [Fact]
-        public void PenaltiesStartAtTheThresholdAndCapAtFullHeat()
+        public void SmokeStrengthAndDuration()
         {
-            Assert.Equal(1f, BarrelHeat.IntervalMult(BarrelHeat.Threshold, 0.15f));
-            Assert.Equal(1f / 0.85f, BarrelHeat.IntervalMult(1f, 0.15f), 4);   // cyclic rate at most 15 % slower
-            Assert.Equal(1f, BarrelHeat.IntervalMult(1f, 0f));
-            Assert.Equal(2f, BarrelHeat.JamMult(1f, 2f), 4);
-            Assert.Equal(1f, BarrelHeat.JamMult(0.2f, 2f));
-            Assert.InRange(BarrelHeat.JamMult((1f + BarrelHeat.Threshold) / 2f, 2f), 1.45f, 1.55f);
             Assert.Equal(0f, BarrelHeat.SmokeStrength(0.05f));
             Assert.Equal(1f, BarrelHeat.SmokeStrength(0.9f));
             Assert.InRange(BarrelHeat.SmokeSeconds(1f), 8f, 10f);
-            Assert.Equal(0f, BarrelHeat.Glow(0.6f));
+            Assert.Equal(0f, BarrelHeat.SmokeSeconds(0.05f));
         }
 
         /// <summary>Continuous fire at the cyclic rate: one magazine warms, a belt makes it hot.</summary>
@@ -259,33 +252,59 @@ namespace ModernArsenal.Tests
         {
             float heat = 0f;
             double dt = 60.0 / rpm;
-            for (int i = 0; i < rounds; i++) heat = BarrelHeat.AddShot(BarrelHeat.Decay(heat, 0, dt, h.CoolSec), h.PerShot, 1f);
+            for (int i = 0; i < rounds; i++) heat = BarrelHeat.AddShot(BarrelHeat.Decay(heat, 0, dt, h.CoolSec), h.PerShot);
             return heat;
         }
 
         [Fact]
-        public void SustainedFireHeatsAnLmgButOneMagazineDoesNot()
+        public void SustainedFireSmokesMoreThanOneMagazine()
         {
             HeatSpec m249 = BTest.Gun("m249").Heat;
-            Assert.True(Burst(m249, 30, 850) < BarrelHeat.Threshold, "a 30-round burst only warms the M249");
-            Assert.True(Burst(m249, 30, 850) > BarrelHeat.SmokeStart, "but it smokes");
+            Assert.True(Burst(m249, 30, 850) > BarrelHeat.SmokeStart, "a 30-round burst of the M249 smokes");
             Assert.True(Burst(m249, 200, 850) > 0.6f, "a 200-round belt makes it hot");
+            Assert.True(BarrelHeat.SmokeSeconds(Burst(m249, 200, 850)) > BarrelHeat.SmokeSeconds(Burst(m249, 30, 850)), "a long belt smokes longer");
             HeatSpec bar = BTest.Gun("bar").Heat;
-            Assert.True(Burst(bar, 20, 550) < BarrelHeat.Threshold, "one BAR magazine stays below the penalty");
-            Assert.True(Burst(bar, 100, 550) > BarrelHeat.Threshold, "five magazines back to back do not");
+            Assert.True(Burst(bar, 100, 550) > Burst(bar, 20, 550), "five BAR magazines back to back are hotter than one");
         }
 
         [Fact]
-        public void HeatIsStoredOnTheStack()
+        public void HeatTrackRunsOnTheClientClockOnly()
         {
-            var stack = new ItemStack();
-            var spec = new HeatSpec { PerShot = 0.1f, CoolSec = 60f, Lmg = true };
-            Assert.Equal(0f, BarrelHeat.Get(stack, spec, 1000));
-            BarrelHeat.OnShot(stack, spec, 1000, 1f);
-            BarrelHeat.OnShot(stack, spec, 1000, 1f);
-            Assert.Equal(0.2f, BarrelHeat.Get(stack, spec, 1000), 3);
-            Assert.Equal(0.1f, BarrelHeat.Get(stack, spec, 1000 + 60 * Math.Log(2)), 3);
-            Assert.Equal(0.1f, BarrelHeat.Get(stack, spec, 1000 + 120 * Math.Log(2), coolMult: 0.5f), 3);   // cooling twice as slow: half after twice the time
+            // v052-trim: client-only bookkeeping (own shots, other players' shot packets), seconds of one client's clock
+            var spec = new HeatSpec { PerShot = 0.1f, CoolSec = 60f };
+            var t = default(HeatTrack);
+            Assert.Equal(0f, t.At(1000, spec));
+            Assert.Equal(double.MaxValue, t.SinceShot(1000));
+            t.Shot(1000, spec);
+            t.Shot(1000, spec);
+            Assert.Equal(0.2f, t.At(1000, spec), 3);
+            Assert.Equal(0.1f, t.At(1000 + 60 * Math.Log(2), spec), 3);
+            Assert.Equal(5.0, t.SinceShot(1005), 6);
+            t.Shot(1000 + 60 * Math.Log(2), spec);   // the next round adds to what is left
+            Assert.Equal(0.2f, t.At(1000 + 60 * Math.Log(2), spec), 3);
+            t.Shot(2000, null);                       // no heat spec (a launcher): nothing changes
+            Assert.Equal(0.2f, t.H, 3);
+        }
+
+        [Fact]
+        public void BarrelHeatHasNoGameplayHooks()
+        {
+            // v052-trim: heat is smoke only. No server option, no stack attribute, no rate or jam multiplier.
+            foreach (string name in new[] { "EnableBarrelHeat", "BarrelHeatMaxRateLoss", "BarrelHeatMaxJamMult", "BarrelHeatGainMult", "BarrelHeatCoolingMult" })
+            {
+                Assert.Null(ConfigSchema.Find(name));
+                Assert.Null(typeof(ArsenalConfig).GetField(name));
+            }
+            foreach (string member in new[] { "IntervalMult", "JamMult", "Get", "OnShot", "Clock", "AttrHeat", "AttrTime" })
+                Assert.Empty(typeof(BarrelHeat).GetMember(member));
+            Assert.Null(typeof(HeatSpec).GetField("Lmg"));
+            // an old world file with the removed options still loads (unknown fields are ignored)
+            var old = Newtonsoft.Json.JsonConvert.DeserializeObject<ArsenalConfig>("{\"EnableBarrelHeat\": true, \"BarrelHeatMaxJamMult\": 3, \"EnableBipods\": false}");
+            Assert.False(old.EnableBipods);
+            // and so does an old gun stack: the pre-trim heat attributes are not read by anything
+            string src = File.ReadAllText(Path.Combine(BTest.AssetDir(), "..", "..", "src", "Firearms", "Client", "FirearmClient.Smoke.cs"));
+            Assert.DoesNotContain("ma:heat", src);
+            Assert.DoesNotContain("Attributes", src);
         }
 
         // ------------------------------------------------------------------ the Thompson drum
@@ -334,23 +353,20 @@ namespace ModernArsenal.Tests
         [Fact]
         public void ServerOptionsAreInTheSchemaAndClamped()
         {
-            foreach (string name in new[] { "EnableBipods", "BipodRecoilMult", "BipodSwayMult", "BipodSpreadMult", "EnableBarrelHeat", "BarrelHeatMaxRateLoss", "BarrelHeatMaxJamMult", "BarrelHeatGainMult", "BarrelHeatCoolingMult" })
+            foreach (string name in new[] { "EnableBipods", "BipodRecoilMult", "BipodSwayMult", "BipodSpreadMult" })
             {
                 ConfigOption o = ConfigSchema.Find(name);
                 Assert.NotNull(o);
                 Assert.Equal("heavy", o.Section);
             }
-            var cfg = new ArsenalConfig { BipodRecoilMult = 5f, BarrelHeatMaxRateLoss = 0.9f, BarrelHeatMaxJamMult = 0f };
+            var cfg = new ArsenalConfig { BipodRecoilMult = 5f };
             ConfigSchema.Apply(cfg, "");
             Assert.Equal(1f, cfg.BipodRecoilMult);
-            Assert.Equal(0.5f, cfg.BarrelHeatMaxRateLoss);
-            Assert.Equal(1f, cfg.BarrelHeatMaxJamMult);
+            Assert.True(Array.IndexOf(ConfigSchema.Sections, "heavy") < Array.IndexOf(ConfigSchema.Sections, "admin"), "admin stays the last section");
             var d = new ArsenalConfig();
             Assert.Equal(BipodRules.DefaultRecoilMult, d.BipodRecoilMult);
             Assert.Equal(BipodRules.DefaultSwayMult, d.BipodSwayMult);
             Assert.Equal(BipodRules.DefaultSpreadMult, d.BipodSpreadMult);
-            Assert.Equal(BarrelHeat.DefaultMaxRateLoss, d.BarrelHeatMaxRateLoss);
-            Assert.Equal(BarrelHeat.DefaultMaxJamMult, d.BarrelHeatMaxJamMult);
         }
     }
 }

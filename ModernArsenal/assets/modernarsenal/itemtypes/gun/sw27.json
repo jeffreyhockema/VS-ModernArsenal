@@ -70,8 +70,7 @@
 			"soundRange": 80,
 			"heat": {
 				"perShot": 0.0234,
-				"coolSec": 30,
-				"lmg": false
+				"coolSec": 30
 			},
 			"holdAnimation": "ma-hold-revolver",
 			"aimAnimation": "ma-aim-revolver",

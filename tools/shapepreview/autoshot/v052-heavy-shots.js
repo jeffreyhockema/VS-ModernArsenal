@@ -5,7 +5,7 @@
 //    The client logs every deploy / fold click ("[ModernArsenal] bipod ..." in client-main.log, dev harness only).
 //  - The Thompson 50-round drum: hip, ADS, third person, the drum reload (frozen keyframes and a live reload from empty),
 //    on the gun rack and slung on the back.
-//  - Barrel smoke: a long M249 burst, then the cooling barrel in third and first person ("barrel heat ..." log lines every 25 rounds).
+//  - Barrel smoke: a long M249 burst, then the cooling barrel in third and first person ("barrel heat ..." log lines every 10 rounds).
 // Usage: node tools/shapepreview/autoshot/v052-heavy-shots.js <out.json> <shotsDir> [bipod,drum,smoke]
 //        powershell -File tools/shapepreview/autoshot/v052-heavy-run.ps1   (takes the AutoShot lock, runs, releases it)
 'use strict';

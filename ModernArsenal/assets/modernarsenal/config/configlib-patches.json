@@ -443,12 +443,6 @@
       "comment": "TerrainEchoesComment"
     },
     {
-      "code": "BirdFlush",
-      "type": "boolean",
-      "default": true,
-      "comment": "BirdFlushComment"
-    },
-    {
       "code": "MuzzleBlastDust",
       "type": "boolean",
       "default": true,
@@ -457,17 +451,6 @@
     {
       "type": "separator",
       "title": "cfg-sep-UnderFire"
-    },
-    {
-      "code": "SuppressionEffect",
-      "type": "float",
-      "default": 1,
-      "comment": "SuppressionEffectComment",
-      "range": {
-        "min": 0,
-        "max": 1,
-        "step": 0.05
-      }
     },
     {
       "code": "CloseImpactEffects",

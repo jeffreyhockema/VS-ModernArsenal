@@ -1,10 +1,8 @@
-// v052-world: builds the sounds of "the world reacts". Pure Node + ffmpeg, deterministic (seeded noise, bitexact encodes).
-//   world/bird-flush1..2   a flock leaving a canopy: overlapping trains of wing claps (band-limited noise bursts at 8-13 Hz) over a leaf rustle
-//   world/bird-alarm1..2   alarm calls: 1 = three or four harsh falling caws (sawtooth through two formants), 2 = a run of rising chirps
+// v052-world: builds the sounds of "the world reacts". Pure Node + ffmpeg, deterministic (bitexact encodes).
 //   world/echo-pistol, echo-rifle, echo-heavy   the terrain echo of a shot: the mod's own gunshot masters, hard low-passed (a reflection off
 //                          rock or trees keeps only the low end), with a short tail; played by WorldFx/TerrainEchoes.cs at the surface's direction
-// The bird sounds are synthesized (no third-party material). The echoes are DERIVED from the pristine masters of our own CC0 gunshots
-// (tools/soundsrc/loudness-orig/, the same sources as the distant shots: see tools/soundsrc/credits-extra.md).
+// The echoes are DERIVED from the pristine masters of our own CC0 gunshots (tools/soundsrc/loudness-orig/, the same sources as the distant
+// shots: see tools/soundsrc/credits-extra.md). (v052-trim, 2026-12-03: the bird flush sounds were removed with the bird flush.)
 // After running: node tools/soundsrc/loudness.js --apply --filter world
 // Usage: node tools/soundgen/gen-world.js
 'use strict';
@@ -18,14 +16,6 @@ const FFMPEG_PINNED = 'C:/ProgramData/miniconda3/Library/bin/ffmpeg.exe';
 const FFMPEG = process.env.MA_FFMPEG || (fs.existsSync(FFMPEG_PINNED) ? FFMPEG_PINNED : 'ffmpeg');
 
 // ---- helpers
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-// RBJ band-pass (constant 0 dB peak gain) as a stateful function
-function bandpass(fc, q) {
-  const w = 2 * Math.PI * fc / SR, al = Math.sin(w) / (2 * q), cw = Math.cos(w);
-  const b0 = al, b2 = -al, a0 = 1 + al, a1 = -2 * cw, a2 = 1 - al;
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  return (x) => { const y = (b0 * x + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
-}
 function wav(x) {
   const n = x.length, b = Buffer.alloc(44 + n * 2);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
@@ -52,70 +42,6 @@ function encode(x, rel) {
   fs.rmSync(path.join(ORIG, rel + '.ogg'), { force: true });   // the loudness pass starts from pristine copies: a stale one would shadow this rebuild
   console.log(rel + '.ogg ' + (x.length / SR).toFixed(2) + 's');
 }
-
-// ---- bird flush: a flock taking off
-function birdFlush(seed, birds, len) {
-  const r = rng(seed), x = new Float32Array(Math.round(len * SR));
-  for (let b = 0; b < birds; b++) {
-    const t0 = 0.02 + r() * 0.3, rate = 8 + r() * 5, dur = 0.55 + r() * 0.55, amp = 0.5 + r() * 0.5, fc = 900 + r() * 1400;
-    const bp = bandpass(fc, 0.8), bp2 = bandpass(fc * 2.1, 1.2);
-    const flaps = Math.floor(dur * rate);
-    for (let k = 0; k < flaps; k++) {
-      const tk = t0 + k / rate + (r() - 0.5) * 0.012, bl = Math.round((0.022 + r() * 0.012) * SR), s0 = Math.round(tk * SR);
-      const a = amp * Math.exp(-(k / rate) / 0.75) * (0.55 + 0.45 * r());
-      for (let i = 0; i < bl && s0 + i < x.length; i++) {
-        const env = Math.pow(Math.sin(Math.PI * i / bl), 2);
-        const n = r() * 2 - 1;
-        x[s0 + i] += a * env * (bp(n) + 0.4 * bp2(n));
-      }
-    }
-  }
-  // leaf rustle: a short band of noise as the branches whip back
-  const rb = bandpass(4200, 0.6), rr = rng(seed + 99);
-  for (let i = 0; i < x.length; i++) { const t = i / SR; x[i] += 0.22 * rb(rr() * 2 - 1) * Math.min(1, t / 0.02) * Math.exp(-t * 3.2); }
-  return finish(x, 0.3, -3);
-}
-
-// ---- alarm call 1: harsh falling caws
-function caws(seed, count) {
-  const r = rng(seed), len = 0.1 + count * 0.3 + 0.3, x = new Float32Array(Math.round(len * SR));
-  for (let c = 0; c < count; c++) {
-    const t0 = 0.06 + c * (0.27 + r() * 0.06), dur = 0.15 + r() * 0.05, f0 = 480 + r() * 160, f1 = f0 * (0.62 + r() * 0.12);
-    const f1b = bandpass(950 + r() * 150, 4), f2b = bandpass(1900 + r() * 400, 5), nb = bandpass(2600, 1.5);
-    const s0 = Math.round(t0 * SR), n = Math.round(dur * SR);
-    let ph = 0;
-    for (let i = 0; i < n && s0 + i < x.length; i++) {
-      const u = i / n, f = f0 + (f1 - f0) * u + 18 * Math.sin(2 * Math.PI * 38 * (i / SR));   // a harsh flutter on the pitch
-      ph += f / SR; const saw = 2 * (ph - Math.floor(ph)) - 1;
-      const src = saw + 0.25 * (r() * 2 - 1);
-      const env = Math.min(1, i / (0.012 * SR)) * Math.min(1, (n - i) / (0.06 * SR)) * (0.75 + 0.25 * Math.sin(Math.PI * u));
-      x[s0 + i] += env * (1.1 * f1b(src) + 0.8 * f2b(src) + 0.12 * nb(src));
-    }
-  }
-  return finish(x, 0.25, -3);
-}
-
-// ---- alarm call 2: a run of rising chirps
-function chirps(seed, count) {
-  const r = rng(seed), len = 0.15 + count * 0.095 + 0.35, x = new Float32Array(Math.round(len * SR));
-  for (let c = 0; c < count; c++) {
-    const t0 = 0.05 + c * (0.085 + r() * 0.025), dur = 0.055 + r() * 0.02, f0 = 2300 + r() * 500, f1 = f0 + 900 + r() * 600, amp = 0.55 + 0.45 * Math.sin(Math.PI * (c + 0.5) / count) * (0.7 + 0.3 * r());
-    const s0 = Math.round(t0 * SR), n = Math.round(dur * SR);
-    let ph = 0;
-    for (let i = 0; i < n && s0 + i < x.length; i++) {
-      const u = i / n, f = f0 + (f1 - f0) * u * u;
-      ph += f / SR;
-      const env = Math.pow(Math.sin(Math.PI * u), 0.8);
-      x[s0 + i] += amp * env * (Math.sin(2 * Math.PI * ph) + 0.35 * Math.sin(4 * Math.PI * ph + 0.7));
-    }
-  }
-  return finish(x, 0.2, -3);
-}
-
-encode(birdFlush(7001, 6, 1.7), 'world/bird-flush1');
-encode(birdFlush(7002, 8, 1.9), 'world/bird-flush2');
-encode(caws(7101, 3), 'world/bird-alarm1');
-encode(chirps(7102, 7), 'world/bird-alarm2');
 
 // ---- echoes: [output, master, ffmpeg filter chain, seconds, fade]
 function decode(file, filter, seconds) {

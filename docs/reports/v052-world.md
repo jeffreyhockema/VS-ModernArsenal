@@ -1,5 +1,7 @@
 # v052-world: the world reacts
 
+> **Note (2026-12-03, user decision, branch v052-trim):** the bird flush (particle birds, bird sounds, the `BirdFlush` setting) was removed before release; a bird or wildlife mod can listen to the server event `modernarsenal:noise`. Muzzle blast, far bullet holes and terrain echoes stay (echo timing, gain cap and selection fixed in v052-trim). This report is kept as history; see docs/reports/v052-trim.md.
+
 Branch `v052-world` (from v051-integration 049257d). Four client-side features, each with a setting in the Feedback tab (default on):
 `BirdFlush`, `MuzzleBlastDust`, `TerrainEchoes`, plus a fix for far bullet holes (no setting, it is a bug fix).
 

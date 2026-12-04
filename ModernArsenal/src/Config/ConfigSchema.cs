@@ -125,23 +125,18 @@ namespace ModernArsenal.Config
             new ConfigOption("Gore.PointBlankDistance", "gore", 0f, 10f),
             new ConfigOption("Gore.FxBroadcastRange", "gore", 16f, 256f),
             new ConfigOption("Gore.SeverChanceMult", "gore", 0f, 10f),
-            // v052-heavy: bipods and barrel heat
+            // v052-heavy: bipods (barrel heat is client-only smoke since v052-trim: no server option)
             new ConfigOption("EnableBipods", "heavy"),
             new ConfigOption("BipodRecoilMult", "heavy", 0f, 1f),
             new ConfigOption("BipodSwayMult", "heavy", 0f, 1f),
             new ConfigOption("BipodSpreadMult", "heavy", 0.05f, 1f),
-            new ConfigOption("EnableBarrelHeat", "heavy"),
-            new ConfigOption("BarrelHeatMaxRateLoss", "heavy", 0f, 0.5f),
-            new ConfigOption("BarrelHeatMaxJamMult", "heavy", 1f, 5f),
-            new ConfigOption("BarrelHeatGainMult", "heavy", 0f, 5f),
-            new ConfigOption("BarrelHeatCoolingMult", "heavy", 0.1f, 10f),
             // v052-gaps
             new ConfigOption("BayonetBlockWear", "bayonet"),
         };
 
         /// <summary>Section ids in display order.</summary>
         public static readonly string[] Sections =
-            { "damage", "handling", "wear", "hits", "noise", "ballistics", "ammo", "explosions", "loot", "guns", "startkit", "bayonet", "holster", "launchers", "tripod", "gore", "admin", "heavy" };   // v052-heavy: heavy
+            { "damage", "handling", "wear", "hits", "noise", "ballistics", "ammo", "explosions", "loot", "guns", "startkit", "bayonet", "holster", "launchers", "tripod", "gore", "heavy", "admin" };   // v052-heavy: heavy (v052-trim: before admin, which stays last)
 
         private static readonly Dictionary<string, ConfigOption> ByPath = Build();
         private static Dictionary<string, ConfigOption> Build()

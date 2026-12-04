@@ -1,5 +1,7 @@
 # v052-underfire: suppression, close impacts, brass by surface
 
+> **Note (2026-12-03, user decision, branch v052-trim):** the suppression effect (vignette, flinch, bullet-pass detection, the blast SuppressPacket and the `SuppressionEffect` setting) was removed before release. Close impacts and brass by surface stay. This report is kept as history; see docs/reports/v052-trim.md.
+
 Branch `v052-underfire` (from 049257d), 0.520.0-pre.3 in progress. Three client-side feedback features, each with a client setting (default on). Nothing here changes damage, spread, recoil or any server rule.
 
 ## What was built

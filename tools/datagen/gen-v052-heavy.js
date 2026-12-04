@@ -1,4 +1,4 @@
-// v052-heavy: data of the "heavy weapons" pack (bipods, barrel heat), written into every gun's attributes.firearm by gen.js
+// v052-heavy: data of the "heavy weapons" pack (bipods, barrel heat for the barrel smoke), written into every gun's attributes.firearm by gen.js
 // (HEAVY.patchGun, called once per gun after the pack hooks) and into config/viewmodel.json by tools/shapepreview/v06g-mech-clips.js
 // (bipod parts, pivots and the deployed pose: HEAVY.vmBipod).
 //
@@ -9,12 +9,11 @@
 //   leg  = hinge to the tip of the foot (the longest leg element corner).
 // Shared/BipodRules.cs turns these into the two deploy rules (rested on a ledge, on the ground while crouched).
 //
-// attributes.firearm.heat = { perShot, coolSec, lmg }:
+// attributes.firearm.heat = { perShot, coolSec } (client-only smoke since v052-trim, 2026-12-03: no rate of fire or jam effect):
 //   perShot = powder charge of the caliber's reference FMJ load (config/ballistics/loads.json powderGr) / (HEAT_K x barrel mass),
 //             barrel mass = barrelMm x the category's linear density (kg/m); 1.0 is "as hot as the mod lets a barrel get";
 //   coolSec = time constant of the exponential cooling: 25 s + 35 s per kg of barrel (light barrels cool faster), x COOL_SHROUD for
-//             the Lewis gun's aluminium radiator and casing;
-//   lmg     = true for the three guns whose rate of fire and jam chance follow the heat (BAR, Lewis, M249; Shared/BarrelHeat.cs).
+//             the Lewis gun's aluminium radiator and casing (Shared/BarrelHeat.cs, FirearmClient.Smoke.cs).
 // docs/reports/v052-heavy.md has the numbers and why.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -34,7 +33,6 @@ const BIPOD = {
 const HEAT_K = 4444;            // perShot = powderGr / (HEAT_K * kg): 5.56 FMJ (24 gr) in the M249's 1.3 kg barrel = 0.0042 per round
 const DENSITY = { pistol: 1.0, smg: 1.4, rifle: 2.0, battle: 2.2, hunting: 1.8, shotgun: 1.2, sniper: 3.0, lmg: 2.8 };   // kg per m of barrel
 const COOL_BASE = 25, COOL_PER_KG = 35, COOL_SHROUD = 0.6;
-const LMG = new Set(['bar', 'lewis', 'm249']);
 const SHROUD = new Set(['lewis']);
 
 const r3 = (v) => Math.round(v * 1000) / 1000, r4 = (v) => Math.round(v * 10000) / 10000;
@@ -101,7 +99,7 @@ function heatOf(id, cat, caliber, barrelMm) {
   if (!gr || !barrelMm || !DENSITY[cat]) return null;
   const kg = barrelMm / 1000 * DENSITY[cat];
   const cool = (COOL_BASE + COOL_PER_KG * kg) * (SHROUD.has(id) ? COOL_SHROUD : 1);
-  return { perShot: r4(gr / (HEAT_K * kg)), coolSec: Math.round(cool), lmg: LMG.has(id) };
+  return { perShot: r4(gr / (HEAT_K * kg)), coolSec: Math.round(cool) };
 }
 
 /** gen.js hook: adds bipod and heat to a gun's attributes.firearm (in place). */
@@ -128,9 +126,8 @@ function handbook() {
     `<strong>On the ground, crouched</strong>: crouch behind a wall, a rock or a step one block high and aim over it. This is the usual firing position (real gunners lie prone; the game's crouch stands in for it).<br>` +
     `<strong>On a ledge, standing</strong>: stand at a chest-high support (a block with a slab on it, a wall top with your floor one step lower) and aim over it.<br>` +
     `You hear a click as the legs lock. While the bipod stands the gun kicks less than half as much, sways a third as much and spreads less (recoil x0.4, sway x0.3, spread x0.7 by default). Moving, jumping, sprinting or leaving the sights folds it again; a reload keeps it up. A gun on the ${'<a href="handbook://modernarsenal-tripod">M192 tripod</a>'} uses the tripod instead.<br><br>`);
-  sec.push(H('Barrel heat') +
-    `Every shot heats the barrel a little, more for big powder charges and thin barrels, and the barrel cools by itself between shots (fast at first, then slower; a light barrel cools quicker). The heat stays with the gun when you put it away. After a long burst you see thin smoke curling from the muzzle for a few seconds.<br>` +
-    `The machine guns feel it: once the barrel of the BAR, the Lewis gun or the M249 is hot, the rate of fire drops step by step (at most about 15 % slower) and jams become more likely (up to twice as often). One magazine or a short belt does not do it; several in a row do. Fire in bursts and let it cool. The Lewis gun's aluminium radiator cools its barrel faster than the BAR's.<br><br>`);
+  sec.push(H('Barrel smoke') +
+    `Every shot warms the barrel a little, more for big powder charges and thin barrels, and the barrel cools by itself between shots (fast at first, then slower; a light barrel cools quicker, and the Lewis gun's aluminium radiator quicker still). After a long burst you see thin smoke curling from the muzzle for a few seconds, longer the hotter the barrel, on your own gun and on other players' guns. It is only something to see: a hot barrel fires just as fast and jams no more often than a cold one. Client setting: Barrel smoke.<br><br>`);
   sec.push(H('The Thompson drum') +
     `The ${'<a href="handbook://item-modernarsenal:attachment-drum50">Thompson 50-Round Drum</a>'} is the Type L drum magazine of the ${gunLink('thompson', 'Thompson')}: 50 rounds instead of the 20 of the stick magazine. Craft it from four steel ingots and a steel firing mechanism and fit it in the magazine slot at the Gunsmith Bench (it fits no other gun). It is heavy and slow: a reload takes half as long again, because the drum slides out of the receiver sideways and the next one has to be slid in with the bolt held back, and the gun comes up to the shoulder a little slower.<br><br>`);
   return sec.join('');
@@ -142,7 +139,7 @@ function lang() {
     'handbook-heavy-text': handbook(),
     'item-attachment-drum50': 'Thompson 50-Round Drum',
     'itemdesc-attachment-drum50': 'Type L drum magazine for the Thompson: 50 rounds instead of 20, but slower to reload and a little slower to aim. Install at a Gunsmith Bench.',
-    'admin-sec-heavy': 'Machine guns: bipods and barrel heat',
+    'admin-sec-heavy': 'Machine guns: bipods',
     'soundtest-t-bipods': 'Bipods',
     'soundtest-h-bipods': 'Crouch behind a one-block wall (or stand at a chest-high ledge) with the M249, the BAR or the Lewis gun and aim over it: the legs fold out with a click-thunk. Move or stop aiming to fold them.',
   };
@@ -159,7 +156,7 @@ function recipes({ G, INGOT, part, out, STEEL }) {
   G('attachment-drum50', '_S_,SMS,_S_', { S: INGOT('steel'), M: part('mechanism', STEEL) }, out('attachment-drum50'));
 }
 
-module.exports = { BIPOD, LMG, ATT, patchGun, vmBipod, bipodOf, heatOf, lang, recipes };
+module.exports = { BIPOD, ATT, patchGun, vmBipod, bipodOf, heatOf, lang, recipes };
 
 if (require.main === module) {
   const NL = String.fromCharCode(10);

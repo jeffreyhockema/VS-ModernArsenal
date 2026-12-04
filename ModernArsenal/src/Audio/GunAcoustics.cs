@@ -10,6 +10,20 @@ namespace ModernArsenal.Audio
     public enum ShotAudibility { Silent, Close, Distant }
 
     /// <summary>
+    /// v052-trim: what <c>HearingClient.PlayShot</c> actually played of a remote shot: the layer, the delay it was started after (ms; 0 = at once)
+    /// and the direct sound's linear gain at the listener (packet volume x the layer's curve gain at the distance). The terrain echoes are timed and
+    /// capped from it.
+    /// </summary>
+    public readonly struct ShotPlayback
+    {
+        public readonly ShotAudibility Layer;
+        public readonly int DelayMs;
+        public readonly float Gain;
+        public ShotPlayback(ShotAudibility layer, int delayMs, float gain) { Layer = layer; DelayMs = delayMs; Gain = gain; }
+        public static readonly ShotPlayback Silent = new ShotPlayback(ShotAudibility.Silent, 0, 0f);
+    }
+
+    /// <summary>
     /// v06-audio: pure rules of the hearing system (no game objects, unit-tested): sound class of a gun, how loud its report rings the
     /// ears, near range, distant range and the speed-of-sound delay. Server and client both use it.
     /// </summary>
@@ -162,6 +176,20 @@ namespace ModernArsenal.Audio
             if (p.StartsWith("sounds/", StringComparison.Ordinal)) p = p.Substring(7);
             p = p.TrimEnd('*');
             return DistantTrims.TryGetValue(p, out float t) ? t : 0f;
+        }
+
+        /// <summary>Below this many ms the distant layer is started at once instead of through a callback.</summary>
+        public const int MinScheduledDelayMs = 30;
+
+        /// <summary>
+        /// v052-trim: the delay (ms) <c>HearingClient.PlayShot</c> starts a layer after: the close layer at once, the distant layer after the speed-of-sound
+        /// delay (none with the delay off, <paramref name="soundSpeed"/> 0, or below <see cref="MinScheduledDelayMs"/>).
+        /// </summary>
+        public static int LayerDelayMs(ShotAudibility layer, double distance, float soundSpeed)
+        {
+            if (layer != ShotAudibility.Distant) return 0;
+            int d = DelayMs(distance, soundSpeed);
+            return d < MinScheduledDelayMs ? 0 : d;
         }
 
         /// <summary>Travel time of sound over <paramref name="distance"/> blocks in ms (0 when the delay is off).</summary>

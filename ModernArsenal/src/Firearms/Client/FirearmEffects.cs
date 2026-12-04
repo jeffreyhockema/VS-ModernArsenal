@@ -32,8 +32,6 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>v06-feedback: soft round smoke renderer and the far-impact / body-hit cues (also reachable through SoftSmoke.Current).</summary>
         public Feedback.SoftSmoke Soft { get; }
         public Feedback.ShotFeedback Shots { get; }
-        /// <summary>v052-underfire: suppression vignette and flinch of the local player.</summary>
-        public Feedback.SuppressionFx Suppress { get; }
 
         public LineFxRenderer Lines { get; }
         /// <summary>Short-lived dynamic point lights at the muzzle (config/viewmodel.json "muzzleLight").</summary>
@@ -47,7 +45,6 @@ namespace ModernArsenal.Firearms.Client
             Lights = new MuzzleLights(capi);
             Soft = new Feedback.SoftSmoke(capi);          // v06-feedback
             Shots = new Feedback.ShotFeedback(capi);      // v06-feedback
-            Suppress = new Feedback.SuppressionFx(capi);  // v052-underfire
 
             flash = new SimpleParticleProperties(5, 8, ColorUtil.ToRgba(255, 255, 220, 120), new Vec3d(), new Vec3d(),
                 new Vec3f(-0.4f, -0.4f, -0.4f), new Vec3f(0.4f, 0.4f, 0.4f), 0.06f, 0f, 0.25f, 0.55f, EnumParticleModel.Quad)
@@ -242,13 +239,17 @@ namespace ModernArsenal.Firearms.Client
             casing.AddVelocity.Set((float)(rand.NextDouble() - 0.5) * 0.8f, 0.8f, (float)(rand.NextDouble() - 0.5) * 0.8f);
             capi.World.SpawnParticles(casing);
 
+            // Roughly where it lands: ~1 block to the right, at the feet.
+            var land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
+            // v052-trim: only a case the listener can hear (within the landing sound's 14 m of the camera) reaches the voice gate and the surface
+            // lookup; before, every shooter's cases on the map shared one gate, so far-away fire could take the voices of the player's own gun
+            Vec3d cam = capi.World.Player?.Entity?.CameraPos;
+            if (cam == null || !BrassRules.InEarshot(land.X - cam.X, land.Y - cam.Y, land.Z - cam.Z)) return;
             // v052-underfire: every case is offered to the gate (at most 3 voices alive, thinned by the rate of fire; the old fixed 140 ms spacing is its floor)
             brassOffered++;
             if (!brassGate.Offer(capi.ElapsedMilliseconds / 1000.0)) return;
             brassPlayed++;
             bool hull = props.Category == "shotgun";
-            // Roughly where it lands: ~1 block to the right, at the feet.
-            var land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
             double fromY = ejectPos.Y;
             // v06r-client CLI-12: the only unguarded client callback; a throw would escape into the game tick.
             capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.casing", () => PlayLanding(land, fromY, hull)), 450);
@@ -289,7 +290,6 @@ namespace ModernArsenal.Firearms.Client
             Lines.Dispose();
             Lights.Dispose();
             Soft.Dispose();   // v06-feedback
-            Suppress.Dispose();   // v052-underfire
         }
     }
 }

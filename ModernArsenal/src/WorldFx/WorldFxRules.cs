@@ -1,4 +1,5 @@
 using System;
+using Vintagestory.API.Common;
 
 namespace ModernArsenal.WorldFx
 {
@@ -11,7 +12,7 @@ namespace ModernArsenal.WorldFx
         public float Range;
         /// <summary>0..1: how much of a patch (+-6 blocks across, +-6 up and down along the surface) is solid at the hit: a cliff or a hall wall scores 1, a tree trunk or a rock 0.</summary>
         public float Wall;
-        /// <summary>The hit block is leaves or wood (a forest rather than rock).</summary>
+        /// <summary>The hit block is leaves (a forest rather than rock; v052-trim: wood is a wall, so plank walls and log cabins echo).</summary>
         public bool Foliage;
         public double X, Y, Z;
     }
@@ -27,68 +28,12 @@ namespace ModernArsenal.WorldFx
     }
 
     /// <summary>
-    /// v052-world: the pure rules of the "world reacts" pack (no game objects, unit-tested): bird flush gating and seeding, the muzzle blast
-    /// scale and reach, and the terrain echo model (how the surfaces found around the listener turn into delayed, quieter copies of the shot).
+    /// v052-world: the pure rules of the "world reacts" pack (no game objects, unit-tested): the muzzle blast scale and reach, and the terrain echo
+    /// model (how the surfaces found around the listener turn into delayed, quieter copies of the shot). (v052-trim, 2026-12-03: the bird flush
+    /// was removed; a wildlife mod can listen to the server event <c>modernarsenal:noise</c>.)
     /// </summary>
     public static class WorldFxRules
     {
-        // ------------------------------------------------------------------ bird flush
-
-        /// <summary>Leaf blocks are looked for this far from the shooter (blocks).</summary>
-        public const float BirdRadius = 24f;
-        /// <summary>A canopy that was flushed stays empty this long (ms): a few minutes, so a firefight does not loop the effect.</summary>
-        public const long BirdCooldownMs = 4 * 60 * 1000;
-        /// <summary>The canopy cooldown is kept per cell of this size (blocks) around the flush point.</summary>
-        public const double BirdCellSize = 16.0;
-        /// <summary>Below this daylight strength (0..1) it is night for the birds (they roost).</summary>
-        public const float MinDaylight = 0.4f;
-        /// <summary>At or above this rainfall (0..1) the birds stay in.</summary>
-        public const float MaxRainfall = 0.1f;
-
-        /// <summary>Chance that a shot flushes a canopy: a quiet .22 rarely does, a rifle often, the Barrett nearly always (never 1).</summary>
-        public static float BirdChance(float loudness) => 0.25f + 0.55f * Math.Max(0f, Math.Min(1f, loudness));
-
-        /// <summary>Seed of the flush, derived from where the shot was fired (3 block cells) and an 8 second time bucket, so every client near the shot rolls the same dice.</summary>
-        public static int FlushSeed(double x, double y, double z, double totalHours)
-        {
-            unchecked
-            {
-                int cx = (int)Math.Floor(x / 3.0), cy = (int)Math.Floor(y / 3.0), cz = (int)Math.Floor(z / 3.0);
-                int bucket = (int)Math.Floor(totalHours * 3600.0 / 8.0);
-                int h = 17;
-                h = h * 31 + cx; h = h * 31 + cy; h = h * 31 + cz; h = h * 31 + bucket;
-                h ^= h >> 15; h *= (int)0x2C1B3C6D; h ^= h >> 12; h *= (int)0x297A2D39; h ^= h >> 15;
-                return h;
-            }
-        }
-
-        /// <summary>Key of the cooldown cell of a canopy point.</summary>
-        public static long CanopyCell(double x, double z)
-        {
-            long cx = (long)Math.Floor(x / BirdCellSize), cz = (long)Math.Floor(z / BirdCellSize);
-            return (cx << 32) ^ (cz & 0xFFFFFFFFL);
-        }
-
-        /// <summary>The nine cooldown cells around a canopy point: a flock that left from one side of a crown must also block a flush from its other side.</summary>
-        public static long CanopyNeighbour(double x, double z, int dx, int dz) => CanopyCell(x + dx * BirdCellSize, z + dz * BirdCellSize);
-
-        public static bool CooldownOver(long nextAllowedMs, long nowMs) => nowMs >= nextAllowedMs;
-
-        /// <summary>The birds may fly: day, dry.</summary>
-        public static bool BirdWeatherOk(float daylight, float rainfall) => daylight >= MinDaylight && rainfall < MaxRainfall;
-
-        /// <summary>Birds in the flock for this many probed leaf blocks (of <see cref="BirdProbes"/>): a thin canopy flushes a few, a thick one up to a dozen.</summary>
-        public static int FlockSize(int leafHits, int probes, double rand01)
-        {
-            if (leafHits <= 0 || probes <= 0) return 0;
-            double density = Math.Min(1.0, leafHits / (probes * 0.15));
-            int n = (int)Math.Round(3 + 7 * density + rand01 * 3);
-            return Math.Max(3, Math.Min(MaxFlock, n));
-        }
-
-        public const int BirdProbes = 144;
-        public const int MaxFlock = 12;
-
         // ------------------------------------------------------------------ muzzle blast on the ground
 
         /// <summary>The muzzle blows material up when it is this close to a surface (blocks).</summary>
@@ -147,6 +92,8 @@ namespace ModernArsenal.WorldFx
         /// <summary>An echo arriving less than this many metres of path after the direct sound is part of it, not an echo.</summary>
         public const float MinExtraPathM = 20f;
         public const float MinEchoGain = 0.035f;
+        /// <summary>v052-trim: an echo is never louder than this fraction of the direct sound's gain at the listener (-6 dB): a reflection travels further and loses energy at the surface.</summary>
+        public const float MaxEchoToDirect = 0.5f;
         /// <summary>Echoes of a suppressed shot: one at most, at this fraction of the gain.</summary>
         public const float SuppressedEchoScale = 0.2f;
         /// <summary>A wall must score this to echo (foliage walls need it too, at half the gain).</summary>
@@ -164,6 +111,9 @@ namespace ModernArsenal.WorldFx
         public const int ForestMinHits = 3;
         public const float ForestRange = 80f;
 
+        /// <summary>v052-trim: only leaves make a forest for the echo model; wood (plank walls, log cabins, trunks) is a wall like rock.</summary>
+        public static bool IsFoliage(EnumBlockMaterial m) => m == EnumBlockMaterial.Leaves;
+
         public static double Dist(double ax, double ay, double az, double bx, double by, double bz)
         {
             double dx = ax - bx, dy = ay - by, dz = az - bz;
@@ -178,31 +128,49 @@ namespace ModernArsenal.WorldFx
         }
 
         /// <summary>
-        /// Turns the surfaces around the listener into echoes of a shot at (sx,sy,sz) heard at (lx,ly,lz): each surface delays the shot by its reflected
-        /// path (shooter to surface to listener) over the speed of sound, minus nothing (the echo is scheduled from the moment of the shot); the
-        /// strongest <see cref="MaxEchoesPerShot"/> distinct ones are kept, a forest (several foliage hits close by) adds one diffuse short tail.
-        /// Returns the number of plans written to <paramref name="plans"/> (at least <see cref="MaxEchoesPerShot"/> + 1 long).
+        /// The delay (ms after the moment of the shot) of a sound that travelled <paramref name="pathM"/>: the direct sound's own delay as it was
+        /// really played (<paramref name="directDelayMs"/>, see <c>GunAcoustics.LayerDelayMs</c>: 0 for the close layer and for an undelayed distant
+        /// layer) plus the extra path over the speed of sound. v052-trim: before, the planner assumed the direct sound always came after direct / 343 m/s,
+        /// so the echoes of another player's shot came late.
+        /// </summary>
+        public static int EchoDelayMs(float pathM, double directM, int directDelayMs)
+            => Math.Max(0, directDelayMs) + (int)(Math.Max(0.0, pathM - directM) / SpeedOfSound * 1000.0);
+
+        /// <summary>The loudest an echo may be: <see cref="MaxEchoToDirect"/> of the direct gain (no cap for a NaN or negative direct gain: treated as 1).</summary>
+        public static float CapEchoGain(float gain, float directGain)
+        {
+            float d = float.IsNaN(directGain) || directGain < 0f ? 1f : directGain;
+            return Math.Min(gain, MaxEchoToDirect * d);
+        }
+
+        /// <summary>
+        /// Turns the surfaces around the listener into echoes of a shot at (sx,sy,sz) heard at (lx,ly,lz): each surface delays the shot by its extra
+        /// reflected path (shooter to surface to listener, minus the direct path) over the speed of sound, counted from the moment the direct sound
+        /// started (<paramref name="directDelayMs"/> after the shot; <see cref="EchoDelayMs"/>); the strongest <see cref="MaxEchoesPerShot"/> distinct
+        /// ones are kept, a forest (several foliage hits close by) adds one diffuse short tail. No echo is louder than <see cref="MaxEchoToDirect"/> of
+        /// <paramref name="directGain"/> (the direct sound's gain at the listener; 1 for the player's own shot). Returns the number of plans written to
+        /// <paramref name="plans"/> (at least <see cref="MaxEchoesPerShot"/> + 2 long).
         /// </summary>
         public static int PlanEchoes(EchoSurface[] surfaces, int count, double sx, double sy, double sz, double lx, double ly, double lz,
-            float loudness, bool suppressed, EchoPlan[] plans)
+            float loudness, bool suppressed, int directDelayMs, float directGain, EchoPlan[] plans)
         {
             if (surfaces == null || plans == null || count <= 0) return 0;
             double direct = Dist(sx, sy, sz, lx, ly, lz);
             float vol = 0.5f + 0.5f * Math.Max(0f, Math.Min(1f, loudness));
             float scale = suppressed ? SuppressedEchoScale : 1f;
             int max = suppressed ? 1 : MaxEchoesPerShot;
+            int room = Math.Max(0, plans.Length - 1);   // one slot stays free for the forest tail
 
             int n = 0;
-            // candidates, strongest first (insertion into a tiny sorted list)
             for (int i = 0; i < count; i++)
             {
                 EchoSurface s = surfaces[i];
                 if (s.Range <= 0f || s.Wall < MinWall) continue;
                 float path = (float)(Dist(sx, sy, sz, s.X, s.Y, s.Z) + Dist(s.X, s.Y, s.Z, lx, ly, lz));
                 if (path - direct < MinExtraPathM) continue;
-                int delay = (int)(path / SpeedOfSound * 1000f);
+                int delay = EchoDelayMs(path, direct, directDelayMs);
                 if (delay > MaxEchoDelayMs) continue;
-                float gain = PathGain(path, s.Wall, s.Foliage) * vol * scale;
+                float gain = CapEchoGain(PathGain(path, s.Wall, s.Foliage) * vol * scale, directGain);
                 if (gain < MinEchoGain) continue;
                 // distinct: merge with an existing echo that is too close in time (keep the stronger)
                 int merged = -1;
@@ -212,7 +180,12 @@ namespace ModernArsenal.WorldFx
                     if (gain > plans[merged].Gain) plans[merged] = new EchoPlan { Surface = i, DelayMs = delay, Gain = gain, Pitch = EchoPitch(path), PathM = path };
                     continue;
                 }
-                if (n < plans.Length - 1) plans[n++] = new EchoPlan { Surface = i, DelayMs = delay, Gain = gain, Pitch = EchoPitch(path), PathM = path };
+                var plan = new EchoPlan { Surface = i, DelayMs = delay, Gain = gain, Pitch = EchoPitch(path), PathM = path };
+                if (n < room) { plans[n++] = plan; continue; }
+                // v052-trim: the list is full: a stronger candidate replaces the weakest (before, later surfaces were dropped whatever their strength)
+                int weakest = -1;
+                for (int k = 0; k < n; k++) if (weakest < 0 || plans[k].Gain < plans[weakest].Gain) weakest = k;
+                if (weakest >= 0 && gain > plans[weakest].Gain) plans[weakest] = plan;
             }
             // keep the strongest `max`
             for (int a = 0; a < n; a++)
@@ -230,8 +203,8 @@ namespace ModernArsenal.WorldFx
                 {
                     float mean = sum / hits;
                     float path = (float)direct + 2f * mean;   // a short tail: the average round trip to the trees around
-                    int delay = (int)(path / SpeedOfSound * 1000f);
-                    float gain = 0.22f * Math.Min(1f, hits / (float)EchoRays * 2f) * vol / (1f + mean / 80f);
+                    int delay = EchoDelayMs(path, direct, directDelayMs);
+                    float gain = CapEchoGain(0.22f * Math.Min(1f, hits / (float)EchoRays * 2f) * vol / (1f + mean / 80f), directGain);
                     if (gain >= MinEchoGain && delay <= MaxEchoDelayMs && path - direct >= 8f)
                         plans[n++] = new EchoPlan { Surface = -1, DelayMs = delay, Gain = gain, Pitch = 0.8f, PathM = path };
                 }

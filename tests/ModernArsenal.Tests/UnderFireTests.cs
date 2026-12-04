@@ -2,161 +2,16 @@ using System;
 using System.IO;
 using System.Linq;
 using ModernArsenal.Config;
-using ModernArsenal.Explosives;
 using ModernArsenal.Gore.Shared;
 using ModernArsenal.Shared;
-using ProtoBuf;
 using Vintagestory.API.Common;
 using Xunit;
 
 namespace ModernArsenal.Tests
 {
-    /// <summary>v052-underfire: suppression, close impacts and brass by surface (the pure rules in Shared/UnderFire.cs), the blast packet size and the defaults.</summary>
+    /// <summary>v052-underfire: close impacts and brass by surface (the pure rules in Shared/UnderFire.cs) and the defaults. (v052-trim: the suppression tests went with the effect.)</summary>
     public class UnderFireTests
     {
-        // ---------------------------------------------------------------- suppression
-
-        [Fact]
-        public void DecayHasAThreeSecondHalfLife()
-        {
-            Assert.Equal(0.5f, Suppression.Decay(1f, 3f), 3);
-            Assert.Equal(0.25f, Suppression.Decay(1f, 6f), 3);
-            float v = 0.8f;
-            for (int i = 0; i < 300; i++) v = Suppression.Decay(v, 0.01f);   // 3 s in 10 ms steps
-            Assert.Equal(0.4f, v, 2);
-            Assert.Equal(0f, Suppression.Decay(0f, 1f));
-            Assert.Equal(0.7f, Suppression.Decay(0.7f, 0f));
-            Assert.Equal(0f, Suppression.Decay(0.01f, 30f));   // fully gone, not a forever-tiny tail
-        }
-
-        [Fact]
-        public void CombineSaturatesBelowOne()
-        {
-            Assert.Equal(0.3f, Suppression.Combine(0f, 0.3f), 4);
-            float v = 0f;
-            for (int i = 0; i < 50; i++) v = Suppression.Combine(v, 0.3f);
-            Assert.InRange(v, 0.99f, 1f);
-            Assert.Equal(1f, Suppression.Combine(2f, 3f));
-            Assert.True(Suppression.Combine(0.5f, 0.3f) > 0.5f);
-        }
-
-        [Fact]
-        public void CloserPassesAndBiggerCalibersAddMore()
-        {
-            foreach (CaliberClass c in new[] { CaliberClass.Pistol, CaliberClass.Intermediate, CaliberClass.FullPower, CaliberClass.AntiMateriel })
-            {
-                float prev = float.MaxValue;
-                for (double d = 0; d < Suppression.PassRadius; d += 0.25)
-                {
-                    float a = Suppression.PassAmount(c, d);
-                    Assert.True(a > 0f && a <= prev, c + " at " + d);
-                    prev = a;
-                }
-                Assert.Equal(0f, Suppression.PassAmount(c, Suppression.PassRadius));
-                Assert.Equal(0f, Suppression.PassAmount(c, 10));
-            }
-            Assert.True(Suppression.PassAmount(CaliberClass.AntiMateriel, 1) > Suppression.PassAmount(CaliberClass.FullPower, 1));
-            Assert.True(Suppression.PassAmount(CaliberClass.FullPower, 1) > Suppression.PassAmount(CaliberClass.Intermediate, 1));
-            Assert.True(Suppression.PassAmount(CaliberClass.Intermediate, 1) > Suppression.PassAmount(CaliberClass.Pistol, 1));
-            Assert.True(Suppression.PassAmount(CaliberClass.Buckshot, 0.2) < Suppression.PassAmount(CaliberClass.Pistol, 0.2));
-            Assert.InRange(Suppression.PassAmount(CaliberClass.Intermediate, 0.3), 0.2f, 0.4f);   // one close rifle round: a clear but modest jolt
-        }
-
-        [Fact]
-        public void ABurstBuildsUpAndDecaysAway()
-        {
-            float v = 0f;
-            for (int i = 0; i < 6; i++) v = Suppression.Combine(v, Suppression.PassAmount(CaliberClass.Intermediate, 0.8));
-            Assert.InRange(v, 0.6f, 0.95f);
-            Assert.True(Suppression.Decay(v, 9f) < v * 0.15f);
-        }
-
-        [Fact]
-        public void BlastAmountFollowsTheInjureRadius()
-        {
-            Assert.Equal(0.9f, Suppression.BlastAmount(2, 4, true), 3);          // inside the injure radius
-            Assert.Equal(0.9f, Suppression.BlastAmount(4, 4, true), 3);
-            float a = Suppression.BlastAmount(7, 4, true), b = Suppression.BlastAmount(9, 4, true);
-            Assert.True(a < 0.9f && a > b && b > 0f);
-            Assert.Equal(0f, Suppression.BlastAmount(4 + 8, 4, true));            // injure + max(6, 2 x injure) = 12
-            Assert.Equal(0f, Suppression.BlastAmount(50, 4, true));
-            Assert.Equal(Suppression.BlastAmount(7, 4, true) * 0.5f, Suppression.BlastAmount(7, 4, false), 4);   // no line of sight: half
-            Assert.True(Suppression.BlastAmount(3, 0, true) > 0f);                 // a no-injury blast still rattles at 3 m
-            Assert.Equal(0f, Suppression.BlastAmount(6, 0, true));
-            Assert.True(Suppression.BlastReach(4) >= 4 + 8);                       // the server's search radius covers the whole falloff
-            Assert.True(Suppression.BlastReach(0) >= 6);
-        }
-
-        [Fact]
-        public void FlinchNeverExceedsOneAndAHalfDegrees()
-        {
-            foreach (float amount in new[] { 0.01f, 0.2f, 0.5f, 1f, 5f })
-                foreach (float effect in new[] { 0f, 0.5f, 1f, 3f })
-                    foreach (float shake in new[] { 0f, 0.5f, 1f, 3f })
-                        foreach (float ads in new[] { 0f, 0.5f, 1f })
-                        {
-                            float d = Suppression.FlinchDegrees(amount, effect, shake, ads);
-                            Assert.InRange(d, 0f, Suppression.MaxFlinchDeg);
-                        }
-            Assert.Equal(0f, Suppression.FlinchDegrees(0.5f, 0f, 1f, 0f));      // SuppressionEffect 0: no flinch
-            Assert.Equal(0f, Suppression.FlinchDegrees(0.5f, 1f, 0f, 0f));      // CameraShakeIntensity 0: no flinch
-            Assert.Equal(0f, Suppression.FlinchDegrees(0f, 1f, 1f, 0f));
-            Assert.Equal(Suppression.FlinchDegrees(0.5f, 1f, 1f, 0f) * 0.5f, Suppression.FlinchDegrees(0.5f, 1f, 0.5f, 0f), 4);   // the shake slider scales it
-            Assert.True(Suppression.FlinchDegrees(0.5f, 1f, 1f, 1f) < Suppression.FlinchDegrees(0.5f, 1f, 1f, 0f));   // eased while aiming
-            Assert.Equal(1.5f, Suppression.FlinchDegrees(1f, 1f, 1f, 0f), 3);
-            Assert.True(Suppression.FlinchDegrees(0.3f, float.NaN, float.NaN, 0f) > 0f);   // NaN settings fall back to 1
-        }
-
-        [Fact]
-        public void FlinchCurveRisesFastAndReturnsToZeroWithinAQuarterSecond()
-        {
-            Assert.Equal(0f, Suppression.FlinchCurve(0));
-            Assert.Equal(0f, Suppression.FlinchCurve(-1));
-            Assert.Equal(1f, Suppression.FlinchCurve(Suppression.FlinchRiseSeconds), 3);
-            Assert.Equal(0f, Suppression.FlinchCurve(Suppression.FlinchSeconds));
-            Assert.Equal(0f, Suppression.FlinchCurve(1));
-            float prevUp = -1f;
-            for (double t = 0.001; t <= Suppression.FlinchRiseSeconds; t += 0.002) { float c = Suppression.FlinchCurve(t); Assert.True(c >= prevUp); prevUp = c; }
-            float prevDown = 2f;
-            for (double t = Suppression.FlinchRiseSeconds; t < Suppression.FlinchSeconds; t += 0.005) { float c = Suppression.FlinchCurve(t); Assert.InRange(c, 0f, 1f); Assert.True(c <= prevDown + 1e-6); prevDown = c; }
-            Assert.InRange(Suppression.FlinchCurve(0.2), 0f, 0.15f);   // nearly back by 0.2 s
-        }
-
-        [Fact]
-        public void VignetteScalesWithValueAndSettings()
-        {
-            Assert.Equal(0f, Suppression.VignetteAlpha(0f, 1f, false));
-            Assert.Equal(0.65f, Suppression.VignetteAlpha(1f, 1f, false), 4);
-            Assert.Equal(0f, Suppression.VignetteAlpha(1f, 0f, false));
-            Assert.Equal(0.325f, Suppression.VignetteAlpha(0.5f, 1f, false), 4);
-            Assert.Equal(0.325f, Suppression.VignetteAlpha(1f, 0.5f, false), 4);
-            Assert.True(Suppression.VignetteAlpha(1f, 1f, true) < Suppression.VignetteAlpha(1f, 1f, false));   // ReducedFlash dims it
-            Assert.True(Suppression.DesaturateAlpha(1f, 1f, false) < Suppression.VignetteAlpha(1f, 1f, false));
-            // the shown value rises quickly (slowly with ReducedFlash) and never overshoots
-            Assert.Equal(1f, Suppression.Shown(0f, 1f, 0.2f, false));
-            Assert.Equal(0.5f, Suppression.Shown(0f, 1f, 0.06f, false), 3);
-            Assert.True(Suppression.Shown(0f, 1f, 0.06f, true) < 0.2f);
-            Assert.Equal(0.3f, Suppression.Shown(0.8f, 0.3f, 0.016f, false));   // falling: follows the real value
-        }
-
-        [Fact]
-        public void SegmentDistanceFindsTheClosestPointOfAShot()
-        {
-            // a shot along +x from 40 m away, passing 0.8 m beside the head at the origin
-            double d = Suppression.SegmentDistance(-40, 0, 0.8, 40, 0, 0.8, 0, 0, 0, out double u);
-            Assert.Equal(0.8, d, 6);
-            Assert.Equal(0.5, u, 6);
-            // a shot that ends before it gets there: the end point is the closest
-            d = Suppression.SegmentDistance(-40, 0, 0.8, -10, 0, 0.8, 0, 0, 0, out u);
-            Assert.Equal(Math.Sqrt(100 + 0.64), d, 6);
-            Assert.Equal(1.0, u, 6);
-            // behind the muzzle
-            d = Suppression.SegmentDistance(5, 0, 0, 40, 0, 0, 0, 0, 0, out u);
-            Assert.Equal(5.0, d, 6);
-            Assert.Equal(0.0, u, 6);
-            Assert.Equal(3.0, Suppression.SegmentDistance(1, 1, 1, 1, 1, 1, 1, 4, 1, out _), 6);   // a zero-length segment
-        }
-
         // ---------------------------------------------------------------- rate caps
 
         [Fact]
@@ -283,29 +138,46 @@ namespace ModernArsenal.Tests
         // ---------------------------------------------------------------- packet and defaults
 
         [Fact]
-        public void SuppressPacketIsTiny()
-        {
-            using var ms = new MemoryStream();
-            Serializer.Serialize(ms, new SuppressPacket { Amount = 0.73f });
-            Assert.True(ms.Length <= 8, "SuppressPacket " + ms.Length + " B");
-            ms.SetLength(0);
-            Serializer.Serialize(ms, new SuppressPacket { Amount = 1f });
-            Assert.True(ms.Length <= 8);
-        }
-
-        [Fact]
         public void NewClientSettingsDefaultOnAndSanitise()
         {
             var c = new ArsenalClientConfig();
-            Assert.Equal(1f, c.SuppressionEffect);
             Assert.True(c.CloseImpactEffects);
             Assert.True(c.BrassSurfaceSounds);
-            c.SuppressionEffect = 7f; c.Clamp();
-            Assert.Equal(1f, c.SuppressionEffect);
-            c.SuppressionEffect = -1f; c.Clamp();
-            Assert.Equal(0f, c.SuppressionEffect);
-            c.SuppressionEffect = float.NaN; c.Clamp();
-            Assert.Equal(1f, c.SuppressionEffect);
+            // v052-trim: the suppression setting is gone (an old client file that still has it loads: unknown fields are ignored)
+            Assert.Null(typeof(ArsenalClientConfig).GetField("SuppressionEffect"));
+            var old = Newtonsoft.Json.JsonConvert.DeserializeObject<ArsenalClientConfig>("{\"SuppressionEffect\": 0.4, \"BirdFlush\": false, \"CloseImpactEffects\": false}");
+            Assert.False(old.CloseImpactEffects);
+        }
+
+        // ---------------------------------------------------------------- v052-trim fixes
+
+        [Fact]
+        public void CloseImpactSparksFollowReducedFlash()
+        {
+            Assert.Equal(4, CloseImpactRules.ShownSparks(CloseImpactRules.Sparks("sparks"), false));
+            Assert.True(CloseImpactRules.ShownSparks(CloseImpactRules.Sparks("sparks"), true) < CloseImpactRules.Sparks("sparks"));   // fewer
+            Assert.InRange(CloseImpactRules.ShownSparks(CloseImpactRules.Sparks("sparks"), true), 1, 2);
+            Assert.Equal(0, CloseImpactRules.ShownSparks(0, true));
+            Assert.Equal(1, CloseImpactRules.ShownSparks(1, true));
+        }
+
+        [Fact]
+        public void OnlyCasesInEarshotReachTheVoiceGate()
+        {
+            Assert.True(BrassRules.InEarshot(1, -1.4, 0.5));          // the player's own case at the feet
+            Assert.True(BrassRules.InEarshot(10, 0, 9));               // 13.5 m: still heard
+            Assert.False(BrassRules.InEarshot(40, 0, 0));              // a machine gunner 40 m away: never takes a voice
+            Assert.False(BrassRules.InEarshot(double.NaN, 0, 0));
+            Assert.Equal(14.0, BrassRules.HearRange);                  // the landing sound's range in FirearmEffects.PlayLanding
+        }
+
+        [Fact]
+        public void CaliberWeightOrdersTheSnap()
+        {
+            Assert.True(CloseImpactRules.CaliberWeight(CaliberClass.AntiMateriel) > CloseImpactRules.CaliberWeight(CaliberClass.FullPower));
+            Assert.True(CloseImpactRules.CaliberWeight(CaliberClass.FullPower) > CloseImpactRules.CaliberWeight(CaliberClass.Intermediate));
+            Assert.True(CloseImpactRules.CaliberWeight(CaliberClass.Intermediate) > CloseImpactRules.CaliberWeight(CaliberClass.Pistol));
+            Assert.True(CloseImpactRules.CaliberWeight(CaliberClass.Buckshot) < CloseImpactRules.CaliberWeight(CaliberClass.Pistol));
         }
 
         private static string AssetsDir()

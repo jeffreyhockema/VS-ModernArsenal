@@ -117,12 +117,10 @@ const CLASSES = [
   ['^weapon/(brass-|hull-(clack|tock|dull))', 'brass landing', -34],   // v052-underfire: the landing sound by surface sits with the old casing tinkle
   ['^weapon/impact-snap', 'impact snap', -32],   // v052-underfire: a short crack on top of a close strike (3 m); under the bullet crack's perceived level, over the casing
   ['^block/', 'bench', -30],
-  // v052-world (tools/soundgen/gen-world.js): the terrain echoes sit under the distant layer they imitate (the in-game gain, at most 0.7 and falling with the reflected path, does the rest); the bird sounds are scenery
+  // v052-world (tools/soundgen/gen-world.js): the terrain echoes sit under the distant layer they imitate (the in-game gain, at most 0.7 and falling with the reflected path, does the rest)
   ['^world/echo-pistol', 'echo pistol', -29],
   ['^world/echo-rifle', 'echo rifle', -28],
   ['^world/echo-heavy', 'echo heavy', -27],
-  ['^world/bird-flush', 'bird flush', -31],
-  ['^world/bird-alarm', 'bird alarm', -30],
   ['^weapon/bipod', 'handling', -30],               // v052-heavy: bipod click-thunk (tools/ballistics/gen-heavy-sounds.js)
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
   // v052-gaps: the thrust striking a block (played 0.7-0.85): level with the stab into flesh, under any shot
