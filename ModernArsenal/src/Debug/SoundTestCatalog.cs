@@ -215,6 +215,10 @@ namespace ModernArsenal.Debug
                 S("weapon/brass-ring", "weapon/brass-tick", "weapon/brass-thud", "weapon/brass-plop", "weapon/hull-clack", "weapon/hull-tock", "weapon/hull-dull", "weapon/impact-snap"), previewOnly: true);
             // v052-heavy: bipods (crouch behind a one-block wall, or stand at a chest-high ledge, and aim)
             Add("bipods", "lmg", new[] { G("m249"), Ammo(), G("bar"), Ammo(), G("lewis"), Ammo() }, S("weapon/bipod-deploy", "weapon/bipod-fold"));
+            // v052-gaps: the bayonet striking blocks (the steel target is metal; the ground, a wall or a tree give the rest)
+            Add("bayonet-blocks", "melee", new[] { G("ak47", "attachment-bayonet-6kh2"), Ammo() },
+                S("weapon/bayonet-wood", "weapon/bayonet-soil", "weapon/bayonet-stone", "weapon/bayonet-metal"),
+                new[] { new SetupStep { Kind = SetupKind.Block, Code = "steeltarget-north", Distance = 2 } });
 
             return list.ToArray();
         }

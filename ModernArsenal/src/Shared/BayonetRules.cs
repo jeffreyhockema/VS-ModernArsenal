@@ -13,6 +13,9 @@ namespace ModernArsenal.Shared
         public SlotBlock(string slot, string[] blocks) { Slot = slot; Blocks = blocks; }
     }
 
+    /// <summary>v052-gaps: what a bayonet thrust sounds like when it strikes a block.</summary>
+    public enum BayonetImpact { None = 0, Wood = 1, Soft = 2, Stone = 3, Metal = 4 }
+
     public static class BayonetRules
     {
         /// <summary>Attachment slot of bayonets.</summary>
@@ -32,8 +35,6 @@ namespace ModernArsenal.Shared
         public const long CooldownToleranceMs = 150;
         /// <summary>Extra reach (blocks) the server grants beyond the item's reach: network / pose lag.</summary>
         public const float ReachSlack = 0.35f;
-        /// <summary>How long (ms) the third-person pose keeps the gun raised after a thrust.</summary>
-        public const long PoseMs = 450;
 
         // v06-integration: the gun restriction (compatibleGuns) is AttachmentProps.FitsGun, shared with the M203.
 
@@ -87,6 +88,43 @@ namespace ModernArsenal.Shared
 
         /// <summary>Remaining durability after wear (never below 0); max = the item's durability, remaining = current or -1 when untouched.</summary>
         public static int Remaining(int max, int current, int wear) => Math.Max(0, (current < 0 ? max : current) - Math.Max(0, wear));
+
+        // ---------------------------------------------------------------- v052-gaps: block hits
+
+        /// <summary>
+        /// Impact class of a block material, matched by the NAME of EnumBlockMaterial so unknown / future materials get a sane class:
+        /// wood and plants thud, soil / sand / snow / leaves / cloth thud softly, stone / ore / brick / ceramic / glass / ice scrape with
+        /// sparks, metal scrapes with sparks and rings; air, liquids, fire and lava are not struck (None). Anything else: Soft.
+        /// </summary>
+        public static BayonetImpact ImpactOf(string material)
+        {
+            switch (material)
+            {
+                case null: case "": case "Air": case "Liquid": case "Lava": case "Fire": return BayonetImpact.None;
+                case "Wood": case "Plant": return BayonetImpact.Wood;
+                case "Stone": case "Ore": case "Brick": case "Ceramic": case "Glass": case "Ice": case "Mantle": return BayonetImpact.Stone;
+                case "Metal": return BayonetImpact.Metal;
+                default: return BayonetImpact.Soft;   // Soil, Gravel, Sand, Snow, Leaves, Cloth, Meta, Other, modded
+            }
+        }
+
+        /// <summary>True when the impact throws sparks (steel on stone or metal).</summary>
+        public static bool Sparks(BayonetImpact k) => k == BayonetImpact.Stone || k == BayonetImpact.Metal;
+
+        /// <summary>Base sound of an impact class (numbered variants 1..n on disk), or null.</summary>
+        public static string ImpactSound(BayonetImpact k) => k switch
+        {
+            BayonetImpact.Wood => "modernarsenal:sounds/weapon/bayonet-wood",
+            BayonetImpact.Soft => "modernarsenal:sounds/weapon/bayonet-soil",
+            BayonetImpact.Stone => "modernarsenal:sounds/weapon/bayonet-stone",
+            BayonetImpact.Metal => "modernarsenal:sounds/weapon/bayonet-metal",
+            _ => null,
+        };
+
+        /// <summary>
+        /// Durability a block hit costs: the landed-stab wear (wearPerHit x wearMult) when the server's BayonetBlockWear is on, else 0.
+        /// </summary>
+        public static int BlockWear(float wearPerHit, float wearMult, bool blockWear) => blockWear ? Wear(wearPerHit, wearMult) : 0;
 
         private static float Sane(float v, float fallback) => float.IsNaN(v) || float.IsInfinity(v) || v < 0f ? fallback : v;
 

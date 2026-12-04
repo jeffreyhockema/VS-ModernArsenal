@@ -78,6 +78,7 @@
 			"aimAnimation": "ma-aim-hunt",
 			"sprintAnimation": "ma-sprint-hunt",
 			"reloadAnimation": "ma-reload-hunt",
+			"drawAnimation": "ma-draw-hunt",
 			"viewModel": {
 				"adsX": -1.191,
 				"adsY": -0.67,

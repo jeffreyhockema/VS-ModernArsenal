@@ -62,6 +62,9 @@ namespace ModernArsenal.Holster
         public const float PistolDrawSeconds = 0.4f;
         /// <summary>Base time until a long gun brought around from the back can fire (seconds).</summary>
         public const float LongDrawSeconds = 0.8f;
+        /// <summary>v052-gaps: the unscaled draw time of a gun of <paramref name="category"/> (what the third-person draw animation is authored for).</summary>
+        public static float BaseDrawSeconds(string category) => KindOfCategory(category) == HeldKind.Pistol ? PistolDrawSeconds : LongDrawSeconds;
+
         /// <summary>Server: minimum time between two accepted key presses (ms).</summary>
         public const long MinIntervalMs = 250;
 

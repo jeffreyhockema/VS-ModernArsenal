@@ -16,6 +16,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const L = require('./lib.js');
+const ACTIONS = require('./actions.js');   // v052-gaps
 const { E, SV, M, D2R } = L;
 const A = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal');
 const OUT = path.join(__dirname, 'out');
@@ -262,8 +263,26 @@ function main() {
         sprintAnimation: animCode('sprint', grp), reloadAnimation: animCode('reload', grp) };
     }
   }
+  // v052-gaps: one-shot actions (bayonet stab, draw from the sling / holster, stow), tools/tppose/actions.js; appended after the static
+  // poses so the existing ops keep their order
+  const bayonetGroups = new Set(Object.keys(require('../datagen/gen-v06-bayonet.js').BAYONET_OF).map(id => GUNS[id] && GUNS[id].group).filter(Boolean));
+  const act = ACTIONS.build(sols, GROUPS, bayonetGroups);
+  for (const line of act.report) console.log(line);
+  shapeOps.push(...act.shapeOps); metaOps.push(...act.metaOps);
+  for (const g of Object.values(out.guns)) {
+    const c = act.codes[g.group] || {};
+    if (c.stab) g.stabAnimation = c.stab;
+    if (c.draw) g.drawAnimation = c.draw;
+  }
   fs.mkdirSync(OUT, { recursive: true });
   const patch = shapeOps.concat(metaOps);
+  // a key that sets one axis of a group must set all three (the game reads them all; see completeGroups in actions.js)
+  for (const op of shapeOps) for (const kf of op.value.keyframes || []) for (const [el, k] of Object.entries(kf.elements)) {
+    for (const g of [['offsetX', 'offsetY', 'offsetZ'], ['rotationX', 'rotationY', 'rotationZ'], ['stretchX', 'stretchY', 'stretchZ']]) {
+      const n = g.filter(x => k[x] !== undefined).length;
+      if (n && n < 3) throw new Error(`partial key group in ${op.value.code} frame ${kf.frame} ${el}: ${JSON.stringify(k)}`);
+    }
+  }
   if (write) {
     fs.writeFileSync(path.join(A, 'patches/player-tppose.json'), JSON.stringify(patch, null, 1) + '\n');
     fs.writeFileSync(path.join(__dirname, 'tppose.json'), JSON.stringify(out, null, 1) + '\n');

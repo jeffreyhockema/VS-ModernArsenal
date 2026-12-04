@@ -141,5 +141,6 @@
  },
  "aimAnimation": "ma-aim-rpg",
  "sprintAnimation": "ma-sprint-rpg",
- "reloadAnimation": "ma-reload-rpg"
+ "reloadAnimation": "ma-reload-rpg",
+ "drawAnimation": "ma-draw-rpg"
 }

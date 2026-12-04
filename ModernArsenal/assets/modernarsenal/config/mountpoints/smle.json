@@ -141,5 +141,6 @@
  },
  "aimAnimation": "ma-aim-m70",
  "sprintAnimation": "ma-sprint-m70",
- "reloadAnimation": "ma-reload-m70"
+ "reloadAnimation": "ma-reload-m70",
+ "drawAnimation": "ma-draw-m70"
 }

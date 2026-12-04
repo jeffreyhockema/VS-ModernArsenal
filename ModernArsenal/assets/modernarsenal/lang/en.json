@@ -1496,5 +1496,10 @@
 	"itemdesc-attachment-drum50": "Type L drum magazine for the Thompson: 50 rounds instead of 20, but slower to reload and a little slower to aim. Install at a Gunsmith Bench.",
 	"admin-sec-heavy": "Machine guns: bipods and barrel heat",
 	"soundtest-t-bipods": "Bipods",
-	"soundtest-h-bipods": "Crouch behind a one-block wall (or stand at a chest-high ledge) with the M249, the BAR or the Lewis gun and aim over it: the legs fold out with a click-thunk. Move or stop aiming to fold them."
+	"soundtest-h-bipods": "Crouch behind a one-block wall (or stand at a chest-high ledge) with the M249, the BAR or the Lewis gun and aim over it: the legs fold out with a click-thunk. Move or stop aiming to fold them.",
+	"cfg-sep-Bayonet": "Bayonet",
+	"BayonetImpactFx": "Bayonet block hits",
+	"BayonetImpactFxComment": "A bayonet thrust that meets a block makes a sound and throws a few chips: a thud into wood and soil, a scrape and a few sparks on stone and metal. Off: silent and without particles (the thrust still stops at the block).",
+	"soundtest-t-bayonet-blocks": "AK-47 bayonet on blocks",
+	"soundtest-h-bayonet-blocks": "Press V at the steel target (metal), the ground (soil or sand), a stone wall and a tree or planks (wood): each material has its own sound. The blade never breaks a block."
 }

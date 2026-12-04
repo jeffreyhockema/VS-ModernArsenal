@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -39,9 +40,15 @@ namespace ModernArsenal.Firearms.Server
             if (!BayonetRules.CooldownReady(now, st.BayonetNextMs)) return;
             st.BayonetNextMs = now + BayonetRules.CooldownMs(bp.CooldownSec, cfg.BayonetCooldownMult);
 
-            // a thrust drops the sights: ADS ends, and the third-person pose raises the gun forward for a moment (TpPose "just fired")
+            // a thrust drops the sights: ADS ends, and every player sees the third-person stab (v052-gaps: ma-stab-<group>, TpPose.StabMs;
+            // a gun without a stab animation raises the gun like a shot, as before). A new thrust while the last stab still runs restarts it.
             if (st.Ads) { st.Ads = false; ApplyMoveStats(player, st, props); }
-            st.LastShotMs = now - (TpPose.FireRaiseMs - BayonetRules.PoseMs);
+            st.StabUntilMs = now + TpPose.StabMs;
+            if (props.StabAnimation != null && st.HoldAnim == TpPose.Resolve(shooter, props.StabAnimation, sapi.Logger))
+            {
+                try { shooter.AnimManager?.StopAnimation(st.HoldAnim); } catch (Exception) { /* cosmetic, re-asserted next tick */ }
+                st.HoldAnim = null;
+            }
             SetHoldAnimation(player, st, PoseFor(player, st, props, now));
 
             Vec3d origin = shooter.Pos.XYZ.Add(shooter.LocalEyePos);
@@ -58,6 +65,9 @@ namespace ModernArsenal.Firearms.Server
             if (target == null || !BayonetRules.InReach(origin.DistanceTo(hit), bp.Reach))
             {
                 PlayRemote(SoundSwish, origin.X, origin.Y, origin.Z, player, 24f, 0.7f);
+                // v052-gaps: the blade met a block before any creature (the entity trace already stops at the block): it stops there with a
+                // material sound and chips, never breaks the block, and wears the bayonet like a landed stab (BayonetBlockWear)
+                if (target == null && bt.BlockSel != null && BayonetRules.InReach(bt.Distance, bp.Reach)) BayonetBlockHit(player, slot, gun, bay, bp, bt);
                 return;
             }
 
@@ -104,6 +114,40 @@ namespace ModernArsenal.Firearms.Server
             if (!accepted) return;
             channel.SendPacket(new HitConfirmPacket { Headshot = false, Kill = wasAlive && !target.Alive }, player);
             if (!IsCreative(player)) WearBayonet(player, slot, gun, bay, BayonetRules.Wear(bp.WearPerHit, cfg.BayonetWearMult));
+        }
+
+        /// <summary>Range (blocks) within which players get the block-hit packet (sound and chips).</summary>
+        private const float BayonetImpactRange = 20f;
+
+        /// <summary>v052-gaps: a thrust that strikes a block. Server-authoritative: the server's own trace picks the block; clients only show it.</summary>
+        private void BayonetBlockHit(IServerPlayer player, ItemSlot slot, ItemStack gun, ItemStack bay, BayonetProps bp, BlockTraceResult bt)
+        {
+            BlockPos pos = bt.BlockSel.Position;
+            Block block = sapi.World.BlockAccessor.GetBlock(pos);
+            if (block == null || block.Id == 0) return;
+            BayonetImpact kind = BayonetRules.ImpactOf(block.BlockMaterial.ToString());
+            if (kind == BayonetImpact.None) return;
+            Vec3d at = bt.End;
+            try
+            {
+                var pkt = new BayonetImpactPacket
+                {
+                    X = at.X, Y = at.Y, Z = at.Z, BlockX = pos.X, BlockY = pos.InternalY, BlockZ = pos.Z,   // InternalY: the client reads the block back with the same accessor
+                    Face = bt.BlockSel.Face?.Index ?? BlockFacing.UP.Index, Kind = (int)kind,
+                };
+                float r2 = BayonetImpactRange * BayonetImpactRange;
+                var targets = new List<IServerPlayer>();
+                foreach (IPlayer pl in sapi.World.AllOnlinePlayers)
+                {
+                    if (pl is not IServerPlayer sp || sp.Entity == null || sp.ConnectionState != EnumClientState.Playing) continue;
+                    if (sp.Entity.Pos.SquareDistanceTo(at) <= r2) targets.Add(sp);
+                }
+                if (targets.Count > 0) channel.SendPacket(pkt, targets.ToArray());
+            }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.bayonet-block", "Bayonet block hit broadcast failed", e); }
+
+            ArsenalConfig cfg = ArsenalConfig.Current;
+            if (!IsCreative(player)) WearBayonet(player, slot, gun, bay, BayonetRules.BlockWear(bp.WearPerHit, cfg.BayonetWearMult, cfg.BayonetBlockWear));
         }
 
         /// <summary>Costs the bayonet durability; at zero it breaks and leaves the gun.</summary>

@@ -34,3 +34,6 @@
 
 ### weapon/bipod-deploy1-2, bipod-fold1-2 (v052 heavy weapons: bipods)
 - Synthesized (a short band-limited spring scrape, a high-passed noise latch click with inharmonic steel partials, a low sine thunk of the yoke and feet settling; folded: the click first, a lighter scrape and a small tap) by `tools/ballistics/gen-heavy-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js` (handling class).
+
+### weapon/bayonet-wood1-3, bayonet-soil1-2, bayonet-stone1-3, bayonet-metal1-2 (v052-gaps: the bayonet striking a block)
+- Synthesized (a high noise tick for the point; a band-passed hollow body with a low knock for wood; a low-passed thud with grit for soil; a granular band-noise skid with a faint blade ring for stone; inharmonic clank partials over a scrape for metal) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js` (class 'bayonet block hit', -29 LUFS-M).

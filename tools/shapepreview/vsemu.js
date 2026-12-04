@@ -329,14 +329,16 @@ function elemPoseAt(anim, name, f) {
 /** Blend running animations for one element exactly like calculateMatrices (weights, Add / Average / AddAverage). */
 function blendedPose(name, anims) {
   const S = seraph();
-  const entries = anims.map(code => {
+  const entries = anims.map(code0 => {
+    // v052-gaps: "code@frame" evaluates a keyframed animation at that frame (default 0)
+    const at = String(code0).split('@'), code = at[0], frame = at.length > 1 ? +at[1] : 0;
     const meta = S.metaByCode[code] || { code, animation: code, blendMode: 'Average' };
     const anim = S.animByCode[(meta.animation || code).toLowerCase()] || S.animByCode[meta.animation || code];
     if (!anim) throw new Error('no animation ' + code);
     const ew = (meta.elementWeight || {})[name];
     const weight = ew !== undefined ? ew : (meta.weight ?? 1);
     const mode = (meta.elementBlendMode || {})[name] || meta.blendMode || 'Average';
-    return { meta, anim, weight, mode, frame: 0 };
+    return { meta, anim, weight, mode, frame };
   });
   let sum = 0; for (const e of entries) if (e.mode !== 'Add') sum += e.weight * 1; // easing factor 1 (fully eased in)
   const out = { rx: 0, ry: 0, rz: 0, tx: 0, ty: 0, tz: 0, sx: 1, sy: 1, sz: 1 };
@@ -350,9 +352,11 @@ function blendedPose(name, anims) {
   return out;
 }
 /** AnimModelMatrix of every seraph element (model space of the entity shape, block units). */
-function seraphPose(anims) {
+// v052-gaps: offs = { Head: { ry, rz }, ... } degree offsets added to the blended pose (ElementPose.degOffY / degOffZ of the head controller)
+function seraphPose(anims, offs) {
   const S = seraph(); const mats = {}; const elems = {};
-  (function walk(list, parent) { for (const e of list) { const m = M.mul(parent, elemLocal(e, blendedPose(e.name, anims))); mats[e.name] = m; elems[e.name] = e; if (e.children) walk(e.children, m); } })(S.shape.elements, M.ident());
+  const poseOf = (name) => { const p = blendedPose(name, anims), o = offs && offs[name]; if (o) { p.rx += o.rx || 0; p.ry += o.ry || 0; p.rz += o.rz || 0; } return p; };
+  (function walk(list, parent) { for (const e of list) { const m = M.mul(parent, elemLocal(e, poseOf(e.name))); mats[e.name] = m; elems[e.name] = e; if (e.children) walk(e.children, m); } })(S.shape.elements, M.ident());
   return { mats, elems };
 }
 /** Boxes of the arm elements (FP mesh = UpperArmR/L subtrees) as triangles in entity-model space. */

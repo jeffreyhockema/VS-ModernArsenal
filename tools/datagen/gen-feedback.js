@@ -78,6 +78,9 @@ const S = [
   ['BrassSurfaceSounds', 'boolean', true, 0, 0, 0, 'Brass sounds by surface', 'Ejected cases ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water; shotgun hulls sound hollow and also change with the surface. Off: the single old tinkle.'],
   // v052-heavy
   ['BarrelSmoke', 'boolean', true, 0, 0, 0, 'Barrel smoke', 'Thin smoke wisps rising from a hot barrel for a few seconds after sustained fire, the hotter the barrel the more (every gun, yours and other players). Off: none.'],
+  // v052-gaps
+  ['sep:Bayonet', 'Bayonet'],
+  ['BayonetImpactFx', 'boolean', true, 0, 0, 0, 'Bayonet block hits', 'A bayonet thrust that meets a block makes a sound and throws a few chips: a thud into wood and soil, a scrape and a few sparks on stone and metal. Off: silent and without particles (the thrust still stops at the block).'],
 ];
 
 const lang = {};

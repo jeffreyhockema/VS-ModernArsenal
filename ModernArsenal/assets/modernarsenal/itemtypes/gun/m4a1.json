@@ -82,6 +82,8 @@
 			"aimAnimation": "ma-aim-rifle",
 			"sprintAnimation": "ma-sprint-rifle",
 			"reloadAnimation": "ma-reload-rifle",
+			"stabAnimation": "ma-stab-rifle",
+			"drawAnimation": "ma-draw-rifle",
 			"viewModel": {
 				"adsX": -1.112,
 				"adsY": -0.259,

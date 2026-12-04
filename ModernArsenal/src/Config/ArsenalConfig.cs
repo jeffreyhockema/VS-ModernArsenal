@@ -177,6 +177,9 @@ namespace ModernArsenal.Config
         public float BarrelHeatGainMult = 1f;
         /// <summary>Scales how fast barrels cool (2 = twice as fast).</summary>
         public float BarrelHeatCoolingMult = 1f;
+        // --- v052-gaps ---
+        /// <summary>A bayonet thrust that strikes a block (it never breaks it) costs the bayonet the same durability as a landed stab (times BayonetWearMult). false = block hits are free.</summary>
+        public bool BayonetBlockWear = true;
 
         // Per-side storage: in singleplayer the client config packet must not overwrite the server's own copy.
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();

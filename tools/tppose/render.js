@@ -26,11 +26,23 @@ function bodyTris(pose) {
   return tris;
 }
 const meshCache = {};
-function gunTris(id) {
+function gunTris(id, bayonet) {
+  if (bayonet) return bayonetTris(id);
   if (meshCache[id]) return meshCache[id];
   const item = JSON.parse(fs.readFileSync(path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal/itemtypes/gun', id + '.json'), 'utf8'));
   const tex = {}; for (const [k, v] of Object.entries(item.textures || {})) tex[k] = v.base || v;
   return meshCache[id] = E.tesselate(E.loadShape('modernarsenal:item/gun/' + id), { textures: tex, domain: 'modernarsenal' });
+}
+// v052-gaps: the gun with its bayonet on the muzzle mount (AttachmentRenderer: the bayonet shape's origin is the muzzle tip)
+const BAYONET_OF = require('../datagen/gen-v06-bayonet.js').BAYONET_OF;
+function bayonetTris(id) {
+  const k = id + '+bayonet'; if (meshCache[k]) return meshCache[k];
+  const tris = gunTris(id).slice(); const b = BAYONET_OF[id];
+  if (b) {
+    const mp = JSON.parse(fs.readFileSync(path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal/config/mountpoints', id + '.json'), 'utf8')).muzzleAttach;
+    for (const t of E.tesselate(E.loadShape('modernarsenal:item/attachment/' + b), { domain: 'modernarsenal' })) tris.push(Object.assign({}, t, { p: t.p.map(q => [q[0] + mp[0] / 16, q[1] + mp[1] / 16, q[2] + mp[2] / 16]) }));
+  }
+  return meshCache[k] = tris;
 }
 // world at yaw 0: right = -X, forward = +Z
 const VIEWS = {
@@ -39,22 +51,33 @@ const VIEWS = {
   back: { eye: [-0.85, 2.05, -2.2], at: [0, 1.4, 0.4] },
   top: { eye: [-0.05, 3.6, 0.35], at: [0, 1.3, 0.36], up: [0, 0, 1] },
 };
-function draw(cv, vp, id, state, view) {
-  const g = TP[id]; const code = g[state + 'Animation'];
-  const pose = E.seraphPose(['idle', code]);
+function draw(cv, vp, id, state, view, frame) {
+  const g = TP[id]; const stow = state.startsWith('stow-'); const code = stow ? 'ma-' + state : g[state + 'Animation'];   // stow: the empty hand
+  const pose = E.seraphPose(['idle', frame !== undefined ? code + '@' + frame : code]);
   const V = VIEWS[view];
   const VP = M.mul(M.perspective(40 * D2R, vp[2] / vp[3], 0.05, 100), M.lookAt(V.eye, V.at, V.up || [0, 1, 0]));
   for (let y = vp[1]; y < vp[1] + vp[3]; y++) { for (let x = vp[0]; x < vp[0] + vp[2]; x++) cv.px(x, y, [150, 170, 190]); cv.z.fill(Infinity, y * cv.w + vp[0], y * cv.w + vp[0] + vp[2]); }
   const floor = []; for (let gx = -2; gx < 2; gx++) for (let gz = -2; gz < 2; gz++) { const c = (gx + gz) & 1 ? [110, 130, 90] : [100, 120, 82]; floor.push({ p: [[gx, 0, gz], [gx + 1, 0, gz], [gx + 1, 0, gz + 1]], col: c }, { p: [[gx, 0, gz], [gx + 1, 0, gz + 1], [gx, 0, gz + 1]], col: c }); }
   E.drawMesh(cv, floor, M.ident(), VP, { viewport: vp, ambient: 1 });
   E.drawMesh(cv, bodyTris(pose), M.ident(), VP, { viewport: vp });
-  E.drawMesh(cv, gunTris(id), E.heldItemMatrix(MM, pose, g.tpHandTransform), VP, { viewport: vp, backTint: true });
-  E.text(cv, `${id} ${state} ${view}`, vp[0] + 4, vp[1] + 4, [20, 20, 20], 2);
+  if (!stow) E.drawMesh(cv, gunTris(id, state === 'stab'), E.heldItemMatrix(MM, pose, g.tpHandTransform), VP, { viewport: vp, backTint: true });
+  E.text(cv, `${id} ${state} ${view}${frame !== undefined ? ' f' + frame : ''}`, vp[0] + 4, vp[1] + 4, [20, 20, 20], 2);
 }
 function main() {
   const arg = process.argv[2] || 'm4a1,m1911,rpg7';
   const W = 300, H = 300;
   fs.mkdirSync(OUT, { recursive: true });
+  // v052-gaps: node tools/tppose/render.js action <stab|draw|stow-long|stow-pistol> <gun> [view,view] [every]  -> out/<gun>-<action>.png (rows: frames)
+  if (arg === 'action') {
+    const act = process.argv[3] || 'stab', id = process.argv[4] || 'm4a1', views = (process.argv[5] || 'side,front,back').split(','), every = +(process.argv[6] || 2);
+    const code = act.startsWith('stow-') ? 'ma-' + act : TP[id][act + 'Animation']; if (!code) throw new Error(id + ' has no ' + act + ' animation');
+    const n = E.seraph().animByCode[code].quantityframes; const frames = []; for (let f = 0; f < n; f += every) frames.push(f); if (frames[frames.length - 1] !== n - 1) frames.push(n - 1);
+    const cols = Math.min(frames.length, 7), rows = Math.ceil(frames.length / cols);
+    const cv = new E.Canvas(W * cols, H * rows * views.length);
+    views.forEach((v, j) => frames.forEach((f, i) => draw(cv, [(i % cols) * W, (j * rows + Math.floor(i / cols)) * H, W, H], id, act, v, f)));
+    const file = path.join(OUT, id + '-' + act + '.png'); cv.save(file); console.log('written', file);
+    return;
+  }
   if (arg === 'sheet') {
     const ids = Object.keys(TP);
     for (const st of STATES) {

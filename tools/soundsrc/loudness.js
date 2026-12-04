@@ -125,6 +125,8 @@ const CLASSES = [
   ['^world/bird-alarm', 'bird alarm', -30],
   ['^weapon/bipod', 'handling', -30],               // v052-heavy: bipod click-thunk (tools/ballistics/gen-heavy-sounds.js)
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
+  // v052-gaps: the thrust striking a block (played 0.7-0.85): level with the stab into flesh, under any shot
+  ['^weapon/bayonet-(wood|soil|stone|metal)', 'bayonet block hit', -29],
 ];
 const MAX_BOOST_DB = 4;
 // v052-gunfire: a 'follow' class rises exactly as much as its reference close class (the first row of that name): target = pre + lift.

@@ -112,7 +112,7 @@ function gauss(A, b) {
  * rotation (3x3 in a 4x4, world), pole (preferred elbow direction, world). Returns the pose entries of the arm elements.
  *   bw: blended weight the animation will actually get in game (elementWeight W vs. the idle animation's 1: W/(W+1)).
  */
-function solveArm(side, base, { hand, rot = null, pole, bw = 1, wristWeight = 1, offsets = false, elbowW = 3, x0, mm = MM_TP } = {}) {
+function solveArm(side, base, { hand, rot = null, pole, bw = 1, wristWeight = 1, offsets = false, elbowW = 3, x0, mm = MM_TP, only = false } = {}) {
   const A = ARM[side];
   // desired elbow from the 2-bone construction
   const shoulder = jointPos(chainMats(base, A.up, mm), A.up);
@@ -147,8 +147,12 @@ function solveArm(side, base, { hand, rot = null, pole, bw = 1, wristWeight = 1,
   };
   let best = null;
   const starts = x0 ? [x0] : [];
-  starts.push(new Array(nv).fill(0));
-  for (const rz of [-40, -80, -120]) for (const ry of [-40, 0, 40]) { const s = new Array(nv).fill(0); s[2] = rz; s[1] = ry * A.side; s[5] = -40; starts.push(s); }
+  // v052-gaps: only = warm start from x0 alone (keyframe sequences: stay on the previous frame's solution branch, so the linear
+  // keyframe interpolation never flips between two equivalent arm solutions)
+  if (!(only && x0)) {
+    starts.push(new Array(nv).fill(0));
+    for (const rz of [-40, -80, -120]) for (const ry of [-40, 0, 40]) { const s = new Array(nv).fill(0); s[2] = rz; s[1] = ry * A.side; s[5] = -40; starts.push(s); }
+  }
   for (const s0 of starts) { const res = solveLM(s0, residual, { iters: 200 }); if (!best || res.cost < best.cost) best = res; }
   const pose = unpack(best.x); const m = chainMats(pose, A.an, mm);
   const handErr = len(sub(apPos(m, A.an), hand));

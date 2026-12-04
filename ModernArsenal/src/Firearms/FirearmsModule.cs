@@ -28,7 +28,8 @@ namespace ModernArsenal.Firearms
                 .RegisterMessageType<HitConfirmPacket>()
                 .RegisterMessageType<ShotFxPacket>()
                 .RegisterMessageType<GunSoundPacket>()
-                .RegisterMessageType<ShotResultPacket>();
+                .RegisterMessageType<ShotResultPacket>()
+                .RegisterMessageType<BayonetImpactPacket>();   // v052-gaps (keep last: message ids follow the order)
         }
 
         public void StartServerSide(ICoreServerAPI sapi)

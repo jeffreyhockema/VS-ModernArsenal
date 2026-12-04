@@ -135,6 +135,8 @@ namespace ModernArsenal.Config
             new ConfigOption("BarrelHeatMaxJamMult", "heavy", 1f, 5f),
             new ConfigOption("BarrelHeatGainMult", "heavy", 0f, 5f),
             new ConfigOption("BarrelHeatCoolingMult", "heavy", 0.1f, 10f),
+            // v052-gaps
+            new ConfigOption("BayonetBlockWear", "bayonet"),
         };
 
         /// <summary>Section ids in display order.</summary>

@@ -142,6 +142,7 @@ namespace ModernArsenal.Firearms.Client
             Mounts = new MountPoints(capi);
             Ballistic = new ClientBallistics(capi, Fx);   // simulated bullets (realistic mode)
             channel.SetMessageHandler<ShotResultPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => Ballistic.OnResult(pkt)));
+            channel.SetMessageHandler<BayonetImpactPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnBayonetImpact(pkt)));   // v052-gaps
             RegisterZeroKeys();
             overlay = new OverlayRenderer(capi);
 
@@ -355,8 +356,12 @@ namespace ModernArsenal.Firearms.Client
 
         // ------------------------------------------------------------------ hold animation (third-person pose)
         private string holdAnim;
+        private float poseSpeed = 1f;
         private FirearmProps poseProps;
         private long poseShotMs = -100000;
+        /// <summary>v052-gaps: local third-person stab / draw windows (capi.ElapsedMilliseconds) and the draw animation speed.</summary>
+        private long stabUntilMs = -100000, localDrawUntilMs;
+        private float localDrawSpeed = 1f;
         /// <summary>Dev screenshot harness only (MA_AUTOSHOT, VmDebug.Enabled): forces the local pose state (hold|aim|sprint|reload).</summary>
         internal static string DebugTpState;
 
@@ -386,12 +391,16 @@ namespace ModernArsenal.Firearms.Client
                     if (VmDebug.Enabled && VmDebug.Sprint.HasValue) sprinting = VmDebug.Sprint.Value;   // dev screenshot harness only
                     bool fired = capi.ElapsedMilliseconds - poseShotMs < TpPose.FireRaiseMs;
                     bool aiming = Ads.Target, busy = reloading || unjamming;
+                    long nowMs = capi.ElapsedMilliseconds;
+                    bool stabbing = nowMs < stabUntilMs, drawing = nowMs < localDrawUntilMs;   // v052-gaps
                     Tripod.TripodHooks.GunnerPose(ent, ref aiming, ref fired);   // v06-tripod: a gunner's hands stay on the mounted gun
                     if (VmDebug.Enabled && DebugTpState != null)
                     {
                         aiming = DebugTpState == "aim"; busy = DebugTpState == "reload"; sprinting = DebugTpState == "sprint"; fired = false;
+                        stabbing &= DebugTpState == "stab"; drawing &= DebugTpState == "draw";
                     }
-                    want = TpPose.Resolve(ent, TpPose.Select(props, aiming, fired, sprinting, busy), capi.Logger);
+                    want = TpPose.Resolve(ent, TpPose.Select(props, aiming, fired, sprinting, busy, stabbing, drawing), capi.Logger);
+                    poseSpeed = drawing && want != null && want == props.DrawAnimation ? localDrawSpeed : 1f;
                 }
                 if (!ReferenceEquals(props, poseProps))
                 {
@@ -404,7 +413,7 @@ namespace ModernArsenal.Firearms.Client
                     holdAnim = want;
                     if (want != null) ReadHandAttachPoint(ent);
                 }
-                if (holdAnim != null && !am.IsAnimationActive(holdAnim)) am.StartAnimation(holdAnim);
+                if (holdAnim != null && !am.IsAnimationActive(holdAnim)) TpPose.Start(am, ent, holdAnim, poseSpeed);   // v052-gaps: draw speed
                 StopPoses(am, props, holdAnim);
             }
             catch (Exception e)
@@ -423,6 +432,8 @@ namespace ModernArsenal.Firearms.Client
             StopPose(am, p.AimAnimation, keep);
             StopPose(am, p.SprintAnimation, keep);
             StopPose(am, p.ReloadAnimation, keep);
+            StopPose(am, p.StabAnimation, keep);   // v052-gaps
+            StopPose(am, p.DrawAnimation, keep);
             StopPose(am, TpPose.Fallback, keep);
         }
 
@@ -502,6 +513,9 @@ namespace ModernArsenal.Firearms.Client
             vmGun = vmCfg.For(props);
             VmAnim.SetGun(vmGun);
             if (drawSec > 0f) VmAnim.SetRaiseSeconds(drawSec);   // v06-holster: the raise from below lasts the draw
+            // v052-gaps: the third-person draw pose runs for the same time (own third-person view; others see the server's)
+            localDrawUntilMs = drawSec > 0f ? capi.ElapsedMilliseconds + (long)(drawSec * 1000f) : 0;
+            localDrawSpeed = drawSec > 0f ? TpPose.DrawSpeed(Holster.HolsterRules.BaseDrawSeconds(props.Category), drawSec) : 1f;
             if (hud != null && !hud.IsOpened() && !Debug.Client.SoundTestClient.PanelShown) hud.TryOpen();
         }
 
@@ -514,6 +528,8 @@ namespace ModernArsenal.Firearms.Client
             VmAnim.Reset();
             ResetBipod();   // v052-heavy
             ResetOwnHeat();
+            localDrawUntilMs = 0;   // v052-gaps
+            stabUntilMs = -100000;
             GoreClientHooks.WipeGun();
             ViewModelActive = false;
             VmSet = null;

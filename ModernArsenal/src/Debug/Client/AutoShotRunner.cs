@@ -259,6 +259,7 @@ namespace ModernArsenal.Debug.Client
 
         // ---- third-person pose shots: "walk": true holds the walk-forward key (real movement: legs, server controls),
         //      "walkSprint": true also the sprint key; "tpPose": hold|aim|sprint|reload forces the local pose state.
+        //      v052-gaps: "tpSneak": true holds the sneak key (third-person crouch, with or without "walk").
         private int walkKey = -1, sprintKey = -1, sneakKey = -1;   // v052-heavy: "sneak": true holds the sneak key (real crouch, the server sees it)
 
         private void HoldMoveKeys()
@@ -270,7 +271,7 @@ namespace ModernArsenal.Debug.Client
                 if (sprintKey >= 0 && sprintKey < ks.Length) ks[sprintKey] = true;
                 if (sneakKey >= 0 && sneakKey < ks.Length) ks[sneakKey] = true;
             }
-            catch (Exception) { walkKey = sprintKey = -1; }
+            catch (Exception) { walkKey = sprintKey = sneakKey = -1; }
         }
 
         private void ReleaseMoveKeys()
@@ -290,7 +291,7 @@ namespace ModernArsenal.Debug.Client
         {
             ReleaseMoveKeys();
             FirearmClient.DebugTpState = S(s, "tpPose", null);
-            if (B(s, "sneak", false))
+            if (B(s, "sneak", false) || B(s, "tpSneak", false))   // v052-heavy "sneak", v052-gaps "tpSneak": the same real crouch
             {
                 try { sneakKey = capi.Input.HotKeys["sneak"].CurrentMapping.KeyCode; }
                 catch (Exception e) { Log("  sneak key unavailable: " + e.Message); }

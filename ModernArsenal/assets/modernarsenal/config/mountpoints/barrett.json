@@ -141,5 +141,6 @@
  },
  "aimAnimation": "ma-aim-barrett",
  "sprintAnimation": "ma-sprint-barrett",
- "reloadAnimation": "ma-reload-barrett"
+ "reloadAnimation": "ma-reload-barrett",
+ "drawAnimation": "ma-draw-barrett"
 }

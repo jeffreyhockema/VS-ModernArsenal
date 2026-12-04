@@ -1,7 +1,9 @@
 // v06-holster: offline preview of slung long guns (on the "Back" attachment point) and holstered pistols (on the patched "MaHolster"
 // point) with exactly the placement the game uses: config/holster.json + the same local-matrix rule as
 // ModernArsenal/src/Holster/HolsterPlacement.cs (T(pos/16) * basis(barrel, up) * S(tp scale) * T(-ref)).
-// Usage: node tools/shapepreview/render-holster.js [long,long,...] [pistol] [--anim walk]
+// Usage: node tools/shapepreview/render-holster.js [long,long,...] [pistol] [--anim walk] [--look pitch,yaw] [--bayonet]
+//        (v052-gaps: --look turns the head as other players see it, e.g. --look -67.5,43 = looking fully up and left; --bayonet fits the
+//        AK-47 / M4A1 bayonet on the muzzle mount)
 //        -> tools/shapepreview/out/holster/<long>+<pistol>.png (views: back, right side, front quarter, third-person camera)
 //        node tools/shapepreview/render-holster.js sheet   -> every long gun with the M1911 (back + side views)
 'use strict';
@@ -27,13 +29,19 @@ function bodyTris(pose) {
   return tris;
 }
 const gunCache = {};
+const BAYONET = process.argv.includes('--bayonet') ? require('../datagen/gen-v06-bayonet.js').BAYONET_OF : {};
 function gun(id) {
   if (gunCache[id]) return gunCache[id];
   const item = JSON.parse(fs.readFileSync(path.join(A, 'itemtypes/gun', id + '.json'), 'utf8'));
   const tex = {}; for (const [k, v] of Object.entries(item.textures || {})) tex[k] = v.base || v;
   const tris = E.tesselate(E.loadShape('modernarsenal:item/gun/' + id), { textures: tex, domain: 'modernarsenal' });
   const sc = (item.tpHandTransform && item.tpHandTransform.scale) || 1;
-  return gunCache[id] = { tris, b: E.bounds(tris), scale: sc, cat: item.attributes.firearm.category };
+  const b = E.bounds(tris);   // the bare gun's bounds: the game's reference point ignores attachments
+  if (BAYONET[id]) {
+    const mp = JSON.parse(fs.readFileSync(path.join(A, 'config/mountpoints', id + '.json'), 'utf8')).muzzleAttach;
+    for (const t of E.tesselate(E.loadShape('modernarsenal:item/attachment/' + BAYONET[id]), { domain: 'modernarsenal' })) tris.push(Object.assign({}, t, { p: t.p.map(q => [q[0] + mp[0] / 16, q[1] + mp[1] / 16, q[2] + mp[2] / 16]) }));
+  }
+  return gunCache[id] = { tris, b, scale: sc, cat: item.attributes.firearm.category };
 }
 const holsterTris = E.tesselate(E.loadShape('modernarsenal:item/gear/gunholster'), { domain: 'modernarsenal' });
 
@@ -77,7 +85,8 @@ const VIEWS = {
   hipback: { eye: [-0.5, 1.1, -1.7], at: [-0.1, 0.8, 0.3] },
 };
 function draw(cv, vp, longId, pistolId, view, anims) {
-  const pose = E.seraphPose(anims);
+  const li = process.argv.indexOf('--look'); const lk = li > 0 ? process.argv[li + 1].split(',').map(Number) : null;
+  const pose = E.seraphPose(anims, lk ? { Head: { ry: lk[1] * 0.45, rz: lk[0] * 0.35 }, Neck: { ry: lk[1] * 0.35, rz: lk[0] * 0.4 } } : null);
   const V = VIEWS[view];
   const VP = M.mul(M.perspective(40 * Math.PI / 180, vp[2] / vp[3], 0.05, 100), M.lookAt(V.eye, V.at, V.up || [0, 1, 0]));
   for (let y = vp[1]; y < vp[1] + vp[3]; y++) { for (let x = vp[0]; x < vp[0] + vp[2]; x++) cv.px(x, y, [150, 170, 190]); cv.z.fill(Infinity, y * cv.w + vp[0], y * cv.w + vp[0] + vp[2]); }
@@ -91,7 +100,7 @@ function draw(cv, vp, longId, pistolId, view, anims) {
   E.text(cv, `${longId || '-'} ${pistolId || '-'} ${view} ${anims.slice(1).join('+')}`, vp[0] + 4, vp[1] + 4, [20, 20, 20], 2);
 }
 function main() {
-  const args = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && !(i > 0 && all[i - 1].startsWith('--')));
+  const args = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && !(i > 0 && /^--(anim|size|views|look)$/.test(all[i - 1])));
   const ai = process.argv.indexOf('--anim'); const anims = ['idle'].concat(ai > 0 ? process.argv[ai + 1].split(',') : []);
   const si = process.argv.indexOf("--size"); const W = si > 0 ? +process.argv[si + 1] : 300, H = W;
   const vi = process.argv.indexOf("--views"); const VSEL = vi > 0 ? process.argv[vi + 1].split(",") : null;
@@ -110,7 +119,8 @@ function main() {
     const views = VSEL || Object.keys(VIEWS);
     const cv = new E.Canvas(W * views.length, H);
     views.forEach((v, j) => draw(cv, [j * W, 0, W, H], id, pistol, v, anims));
-    const f = path.join(OUT, `${id}+${pistol}${anims.length > 1 ? '-' + anims.slice(1).join('+') : ''}.png`);
+    const li = process.argv.indexOf('--look');
+    const f = path.join(OUT, `${id}+${pistol}${anims.length > 1 ? '-' + anims.slice(1).join('+') : ''}${li > 0 ? '-look' + process.argv[li + 1].replace(/,/g, '_') : ''}.png`);
     cv.save(f);
     console.log('written', f);
   }

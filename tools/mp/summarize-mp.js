@@ -8,10 +8,12 @@ let fail = 0;
 const lines = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split(/\r?\n/) : []);
 // the vanilla / harness exit noise that is not ours (see tools/reliability/summarize-sweep.js)
 const noise = /RenderToPrimary|AutoShot|Server overloaded|advertise/;
-for (const f of ['a', 'b1', 'b2', 'b3']) {
+// v052-gaps: the "gaps" scenario has only a.json and b1.json, and nobody is killed
+const gaps = !fs.existsSync(path.join(work, 'b2.json'));
+for (const f of gaps ? ['a', 'b1'] : ['a', 'b1', 'b2', 'b3']) {
   const res = path.join(work, 'out-' + f, 'mp-result.json');
   const log = path.join(work, 'out-' + f, 'autoshot.log');
-  if (f === 'b1' || f === 'b2') {
+  if (!gaps && (f === 'b1' || f === 'b2')) {
     // these two are killed on purpose; the checks they reached are still in autoshot.log
     const checks = lines(log).filter(l => /CHECK /.test(l));
     console.log(`client ${f} (killed on purpose): ${checks.filter(l => /PASS/.test(l)).length} pass, ${checks.filter(l => /FAIL/.test(l)).length} fail`);
@@ -49,7 +51,7 @@ for (const d of ['clientA', 'clientB1', 'clientB2', 'clientB3']) {
   for (const l of all) {
     if (bad.test(l) && !noise.test(l) && !(isExitCrash && /\[Fatal\] Game Version|NullReferenceException/.test(l))) b.push(l);
   }
-  const killed = d === 'clientB1' || d === 'clientB2';
+  const killed = !gaps && (d === 'clientB1' || d === 'clientB2');
   console.log(`${d} client-main.log: ${b.length} error/warning lines${killed ? ' (killed client)' : ''}`);
   for (const l of b.slice(0, 15)) console.log('  ' + l.slice(0, 240));
   fail += b.length;

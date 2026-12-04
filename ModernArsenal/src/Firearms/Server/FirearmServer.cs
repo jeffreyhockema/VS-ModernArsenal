@@ -854,7 +854,11 @@ namespace ModernArsenal.Firearms.Server
             bool sprinting = c != null && c.Sprint && c.TriesToMove;
             bool aim = st.Ads, fired = now - st.LastShotMs < TpPose.FireRaiseMs;
             Tripod.TripodHooks.GunnerPose(e, ref aim, ref fired);   // v06-tripod: a gunner's hands stay on the mounted gun
-            string code = TpPose.Select(props, aim, fired, sprinting, st.Busy);
+            // v052-gaps: the bayonet stab and the draw from the sling / holster (its speed follows the draw time, HolsterDrawTimeMult)
+            bool stabbing = now < st.StabUntilMs;
+            bool drawing = Holster.HolsterHooks.ServerDrawPose(player.PlayerUID, now, player.InventoryManager?.ActiveHotbarSlot?.Itemstack, out float drawSec);
+            string code = TpPose.Select(props, aim, fired, sprinting, st.Busy, stabbing, drawing);
+            st.PoseSpeed = drawing && code != null && code == props?.DrawAnimation ? TpPose.DrawSpeed(Holster.HolsterRules.BaseDrawSeconds(props.Category), drawSec) : 1f;
             return TpPose.Resolve(e, code, sapi.Logger);
         }
 
@@ -876,7 +880,7 @@ namespace ModernArsenal.Firearms.Server
                     if (st.HoldAnim != null) am.StopAnimation(st.HoldAnim);
                     st.HoldAnim = anim;
                 }
-                if (anim != null && !am.IsAnimationActive(anim)) am.StartAnimation(anim);
+                if (anim != null && !am.IsAnimationActive(anim)) TpPose.Start(am, player.Entity, anim, st.PoseSpeed);   // v052-gaps: draw speed
             }
             catch (System.Exception)
             {

@@ -70,6 +70,7 @@
 			"aimAnimation": "ma-aim-rpg",
 			"sprintAnimation": "ma-sprint-rpg",
 			"reloadAnimation": "ma-reload-rpg",
+			"drawAnimation": "ma-draw-rpg",
 			"viewModel": {
 				"adsX": -0.899,
 				"adsY": -0.504,

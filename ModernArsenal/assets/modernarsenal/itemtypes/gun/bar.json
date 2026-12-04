@@ -108,6 +108,7 @@
 			"aimAnimation": "ma-aim-bar",
 			"sprintAnimation": "ma-sprint-bar",
 			"reloadAnimation": "ma-reload-bar",
+			"drawAnimation": "ma-draw-bar",
 			"viewModel": {
 				"adsX": -1.418,
 				"adsY": -0.731,

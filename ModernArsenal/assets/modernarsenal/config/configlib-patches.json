@@ -486,6 +486,16 @@
       "type": "boolean",
       "default": true,
       "comment": "BarrelSmokeComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-Bayonet"
+    },
+    {
+      "code": "BayonetImpactFx",
+      "type": "boolean",
+      "default": true,
+      "comment": "BayonetImpactFxComment"
     }
   ]
 }

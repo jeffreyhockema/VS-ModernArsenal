@@ -147,6 +147,9 @@ namespace ModernArsenal.Config
         // --- v052-heavy ---
         /// <summary>Thin smoke wisps rising from a hot barrel for a few seconds after sustained fire (every gun, own and other players').</summary>
         public bool BarrelSmoke = true;
+        // --- v052-gaps ---
+        /// <summary>A bayonet thrust that meets a block: a thud (wood, soil) or a scrape with a few sparks (stone, metal), plus chips of the block. Off: silent, no particles.</summary>
+        public bool BayonetImpactFx = true;
 
         // ------------------------------------------------------------------ runtime
 

@@ -19,6 +19,8 @@ namespace ModernArsenal.Firearms.Server
         public long LastShotMs;
         /// <summary>v06-bayonet: the next bayonet thrust is allowed from this time (server clock, ms).</summary>
         public long BayonetNextMs;
+        /// <summary>v052-gaps: the third-person stab animation runs until this time (server clock, ms; TpPose.StabMs after an accepted thrust).</summary>
+        public long StabUntilMs = -100000;
         public long LastNoiseMs = -100000;
         /// <summary>Firing is not allowed before this time (pump rack after an empty shell reload).</summary>
         public long NoFireUntilMs;
@@ -68,6 +70,8 @@ namespace ModernArsenal.Firearms.Server
         public long AdsOffMs = -100000;
         /// <summary>Pose animation (hold / aim / sprint / reload, TpPose) currently kept running by the server (FirearmServer.SetHoldAnimation).</summary>
         public string HoldAnim;
+        /// <summary>v052-gaps: playback speed for the pose PoseFor chose (a draw follows HolsterDrawTimeMult; 1 otherwise).</summary>
+        public float PoseSpeed = 1f;
         public float AppliedAdsMod;
         public float AppliedHeldMod;
 
