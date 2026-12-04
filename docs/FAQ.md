@@ -159,6 +159,7 @@ Early pre-release 0.500.0-pre.2:
 - No 50 or 100 round Thompson drum, no BAR bipod, a Lewis bipod that stays folded, one pattern for both barrels of the Winchester 21 and no camo finishes for the guns of walnut and blued steel (they get rusted versions).
 - Observers see the M203's muzzle flash at the rifle's muzzle, and a `GunOverrides` entry for `m79` also changes the M203.
 - With a mod that replaces the player model, the third-person stab, draw and stow animations and the slung guns may not fit it (they are made for the vanilla seraph).
+- While sprinting, the swinging right arm can brush the stock of a slung long gun for a moment (the head and shoulders stay clear).
 - The distant gunshot sounds are derived from our own recordings and have not been tuned by ear. The muffle after a flashbang or a strong ear ring is on or off, its strength cannot be set.
 - Multiplayer is barely tested (a scripted two-player session passes, but not every 0.500.0-pre.2 feature has been played with two people): please report desync, lag with many shooters, and other players' poses, slung guns and tripod gunners.
 - Balance (damage, ranges, reload costs, drop rates) will change between pre-releases.

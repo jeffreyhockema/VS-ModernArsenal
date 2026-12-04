@@ -149,6 +149,7 @@ namespace ModernArsenal.Holster
             if (drawMs > 0) HolsterHooks.SetServerDraw(player.PlayerUID, now + drawMs, hand.Itemstack, now);   // v06r-security (SRV-3): the drawn stack; v052-gaps: + start (draw pose)
             else HolsterHooks.ClearServer(player.PlayerUID);
             PlaySounds(player, plan);
+            if (drawMs > 0) DrawPose(player, hand.Itemstack, drawSec);
             StowPose(player, plan);
             BroadcastNow(player);
             Reply(player, true, HolsterFail.None, drawMs, TpPose.StowFor(plan.DrawFrom, plan.StowTo) != null ? plan.StowTo : HolsterPlace.None);   // v052-gaps: the own client starts the stow motion itself
@@ -163,6 +164,25 @@ namespace ModernArsenal.Holster
             pendingBroadcast.Remove(player.PlayerUID);
             try { player.BroadcastPlayerData(false); }
             catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.holster-broadcast", "Holster contents broadcast failed", e); QueueBroadcast(player); }
+        }
+
+        /// <summary>
+        /// v052-gaps: starts the drawn gun's draw pose in the same tick the gun reaches the hand. FirearmServer.PoseFor picks the same
+        /// animation from its next tick on and keeps it running; without this start other players saw the drawn gun in the hold pose
+        /// for a tick before the draw (MP check, docs/reports/v052-gaps.md).
+        /// </summary>
+        private void DrawPose(IServerPlayer player, ItemStack drawn, float drawSec)
+        {
+            var am = player.Entity?.AnimManager;
+            if (am == null || drawn?.Collectible == null) return;
+            try
+            {
+                FirearmProps props = FirearmProps.FromCollectible(drawn.Collectible);
+                string code = props.DrawAnimation;
+                if (code == null || TpPose.Resolve(player.Entity, code, sapi.Logger) != code) return;
+                TpPose.Start(am, player.Entity, code, TpPose.DrawSpeed(HolsterRules.BaseDrawSeconds(props.Category), drawSec));
+            }
+            catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.holster-draw", "Draw pose failed (cosmetic)", e); }
         }
 
         /// <summary>
