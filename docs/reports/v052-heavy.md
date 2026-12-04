@@ -2,7 +2,7 @@
 
 Branch `v052-heavy` (cut from `v051-integration` @ 049257d, worktree `~Projects\VS Arsenal-v052\heavy`). Goal: the machine guns
 should feel like machine guns. Commits: 548a28e (bipods), 5cb5ff7 (drum), 43dbac0 (heat and smoke), then the in-game fixes,
-the docs and this report (see the end).
+the docs and this report (b280324).
 
 ## 1. Bipods (BAR, Lewis gun, M249)
 
