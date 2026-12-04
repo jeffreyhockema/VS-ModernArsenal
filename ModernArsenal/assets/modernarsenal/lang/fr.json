@@ -1252,5 +1252,7 @@
 	"CloseImpactEffects": "Éclats des impacts proches",
 	"CloseImpactEffectsComment": "Une balle qui frappe un bloc à moins de 3 m de vous projette quelques éclats vers vous (terre, échardes, éclats de pierre et étincelles, neige, éclaboussures) et ajoute un claquement sec au bruit de l'impact.",
 	"BrassSurfaceSounds": "Sons des douilles selon la surface",
-	"BrassSurfaceSoundsComment": "Les douilles éjectées tintent sur la pierre et le métal, claquent sec sur le bois, font un bruit sourd sur la terre, le sable et la neige et font « ploc » dans l'eau ; les douilles de fusil à pompe sonnent creux et changent aussi selon la surface. Désactivé : le tintement unique d'avant."
+	"BrassSurfaceSoundsComment": "Les douilles éjectées tintent sur la pierre et le métal, claquent sec sur le bois, font un bruit sourd sur la terre, le sable et la neige et font « ploc » dans l'eau ; les douilles de fusil à pompe sonnent creux et changent aussi selon la surface. Désactivé : le tintement unique d'avant.",
+	"soundtest-t-underfire": "Douilles selon la surface et claquement d'impact proche",
+	"soundtest-h-underfire": "Tirez au M4A1 ou au fusil à pompe au-dessus de la pierre, du bois, de la terre, du sable, de la neige et de l'eau et écoutez retomber les douilles et les cartouches (tintement, claquement sec, bruit sourd, ploc ; les cartouches de fusil claquent, résonnent ou tombent sourdement). Tirez sur un mur à moins de 3 m pour le claquement. Les boutons de lecture jouent chaque son."
 }

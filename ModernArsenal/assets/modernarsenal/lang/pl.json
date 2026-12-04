@@ -1252,5 +1252,7 @@
 	"CloseImpactEffects": "Odłamki bliskich trafień",
 	"CloseImpactEffectsComment": "Pocisk, który trafi w blok w odległości do 3 m od ciebie, rzuca w twoją stronę kilka odłamków (ziemia, drzazgi, okruchy kamienia i iskry, śnieg, bryzgi) i dodaje ostry trzask do dźwięku trafienia.",
 	"BrassSurfaceSounds": "Dźwięki łusek zależne od podłoża",
-	"BrassSurfaceSoundsComment": "Wyrzucone łuski dzwonią na kamieniu i metalu, stukają na drewnie, głucho uderzają o ziemię, piasek i śnieg, a w wodzie chlupią; łuski śrutówek brzmią głucho i też zmieniają się z podłożem. Wyłączone: dawny pojedynczy brzdęk."
+	"BrassSurfaceSoundsComment": "Wyrzucone łuski dzwonią na kamieniu i metalu, stukają na drewnie, głucho uderzają o ziemię, piasek i śnieg, a w wodzie chlupią; łuski śrutówek brzmią głucho i też zmieniają się z podłożem. Wyłączone: dawny pojedynczy brzdęk.",
+	"soundtest-t-underfire": "Łuski zależne od podłoża i trzask bliskiego trafienia",
+	"soundtest-h-underfire": "Strzelaj z M4A1 lub strzelby nad kamieniem, drewnem, ziemią, piaskiem, śniegiem i wodą i posłuchaj, jak lądują łuski i łuski śrutowe (dzwonienie, stukanie, głuchy odgłos, chlupnięcie; łuski śrutowe trzaskają, stukają lub dudnią). Strzel w ścianę bliżej niż 3 m, by usłyszeć trzask. Przyciski odtwarzania grają każdy dźwięk."
 }

@@ -1252,5 +1252,7 @@
 	"CloseImpactEffects": "Fragmentos de impactos cercanos",
 	"CloseImpactEffectsComment": "Una bala que golpea un bloque a menos de 3 m de ti lanza unos pocos fragmentos hacia ti (tierra, astillas, esquirlas y chispas, nieve, salpicaduras) y agrega un chasquido seco al sonido del impacto.",
 	"BrassSurfaceSounds": "Sonidos de los casquillos según la superficie",
-	"BrassSurfaceSoundsComment": "Los casquillos expulsados tintinean sobre piedra y metal, golpetean sobre madera, suenan sordos sobre tierra, arena y nieve y chapotean en el agua; los casquillos de escopeta suenan huecos y también cambian con la superficie. Desactivado: el tintineo único de antes."
+	"BrassSurfaceSoundsComment": "Los casquillos expulsados tintinean sobre piedra y metal, golpetean sobre madera, suenan sordos sobre tierra, arena y nieve y chapotean en el agua; los casquillos de escopeta suenan huecos y también cambian con la superficie. Desactivado: el tintineo único de antes.",
+	"soundtest-t-underfire": "Casquillos según la superficie y chasquido de impacto cercano",
+	"soundtest-h-underfire": "Dispara el M4A1 o la escopeta sobre piedra, madera, tierra, arena, nieve y agua y escucha cómo caen casquillos y cartuchos (tintineo, golpeteo, sonido sordo, chapoteo; los cartuchos de escopeta chasquean, tocan o golpean sordo). Dispara a una pared a menos de 3 m para el chasquido. Los botones de reproducir tocan cada sonido."
 }

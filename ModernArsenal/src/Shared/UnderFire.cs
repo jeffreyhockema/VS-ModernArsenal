@@ -104,15 +104,15 @@ namespace ModernArsenal.Shared
             return (float)(0.5 * (1.0 + Math.Cos(Math.PI * w)));
         }
 
-        /// <summary>Peak opacity of the dark edge vignette for a suppression value (0.6 at full effect and full suppression).</summary>
+        /// <summary>Peak opacity of the dark edge vignette for a suppression value (0.65 at full effect and full suppression).</summary>
         public static float VignetteAlpha(float value, float effect, bool reducedFlash)
         {
-            float a = 0.6f * Clamp01(value) * Clamp01(float.IsNaN(effect) ? 1f : effect);
+            float a = 0.65f * Clamp01(value) * Clamp01(float.IsNaN(effect) ? 1f : effect);
             return reducedFlash ? a * 0.7f : a;
         }
 
         /// <summary>Peak opacity of the grey edge layer that desaturates the screen edges a little (0.28 at full effect and full suppression).</summary>
-        public static float DesaturateAlpha(float value, float effect, bool reducedFlash) => VignetteAlpha(value, effect, reducedFlash) * (0.28f / 0.6f);
+        public static float DesaturateAlpha(float value, float effect, bool reducedFlash) => VignetteAlpha(value, effect, reducedFlash) * (0.28f / 0.65f);
 
         /// <summary>The value shown on screen follows the real one: it rises in 0.12 s (0.45 s with ReducedFlash) and falls with the decay itself.</summary>
         public static float Shown(float shown, float target, float dt, bool reducedFlash)

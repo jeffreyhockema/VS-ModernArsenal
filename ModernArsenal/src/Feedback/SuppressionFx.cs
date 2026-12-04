@@ -30,10 +30,12 @@ namespace ModernArsenal.Feedback
         private readonly Vec4f dark = new Vec4f(0.02f, 0.02f, 0.03f, 0f), grey = new Vec4f(0.55f, 0.56f, 0.58f, 0f);
         private float value, shown;
         private double lastFlinchT = double.NegativeInfinity;
+        private long lastDrawLog;
 
         // active flinches: peak radians (pitch, yaw), age seconds
         private readonly float[] fp = new float[MaxFlinches], fy = new float[MaxFlinches], fage = new float[MaxFlinches];
         private int fcount;
+        private float peakPitch, peakYaw, pitch0;   // dev harness log only
         private float appliedPitch, appliedYaw;   // what the flinch has moved the look by so far (radians, pitch positive = down)
 
         /// <summary>Set every frame by the gun controller: 0..1 how far the held gun is aimed down sights (eases the flinch).</summary>
@@ -52,26 +54,9 @@ namespace ModernArsenal.Feedback
             capi.Event.RegisterRenderer(this, EnumRenderStage.Before, "ma-suppress-flinch");
             capi.Event.RegisterRenderer(this, EnumRenderStage.Ortho, "ma-suppress-vignette");
             capi.Event.LeaveWorld += Reset;
-            edge = new LoadedTexture(capi, 0, 64, 64);
-            try { capi.Render.LoadOrUpdateTextureFromRgba(EdgePixels(64), false, 0, ref edge); }
+            edge = new LoadedTexture(capi, 0, 1, 1);   // a 1x1 white texture tinted per band (the scope bars do the same; a 64x64 alpha ramp texture drew nothing in game)
+            try { capi.Render.LoadOrUpdateTextureFromRgba(new[] { -1 }, false, 0, ref edge); }
             catch (Exception e) { capi.Logger.Warning("[ModernArsenal] suppression vignette texture: {0}", e.Message); }
-        }
-
-        /// <summary>A white square whose alpha rises from 0 at the centre ring to 1 in the corners (tinted and scaled by the render call).</summary>
-        private static int[] EdgePixels(int n)
-        {
-            var px = new int[n * n];
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    double dx = (x + 0.5) / n * 2 - 1, dy = (y + 0.5) / n * 2 - 1;
-                    double r = Math.Sqrt(dx * dx + dy * dy) / 1.4142;   // 0 centre .. 1 corner
-                    double a = Math.Min(1.0, Math.Max(0.0, (r - 0.38) / 0.62));
-                    a = a * a * (3 - 2 * a);
-                    int al = (int)Math.Round(255 * a);
-                    px[y * n + x] = (al << 24) | 0xFFFFFF;   // ARGB as the engine takes it: opaque-white scaled by alpha, premultiplication happens in the shader tint
-                }
-            return px;
         }
 
         public void Dispose()
@@ -111,6 +96,7 @@ namespace ModernArsenal.Feedback
                 fp[fcount] = rad * 0.8f;                                  // the head dips
                 fy[fcount] = rad * 0.6f * (rand.Next(2) == 0 ? -1f : 1f); // and turns a little
                 fage[fcount] = 0f;
+                if (fcount == 0 && capi.World?.Player?.Entity != null) { pitch0 = capi.World.Player.Entity.Pos.Pitch; peakPitch = 0f; peakYaw = 0f; }
                 fcount++;
                 flinched = true;
             }
@@ -128,12 +114,30 @@ namespace ModernArsenal.Feedback
             shown = Suppression.Shown(shown, value, d, cfg.ReducedFlash);
             if (cfg.SuppressionEffect <= 0.001f) { value = 0f; shown = 0f; return; }
             float da = Suppression.VignetteAlpha(shown, cfg.SuppressionEffect, cfg.ReducedFlash);
+            if (Debug.Client.AutoShotSystem.Active && capi.ElapsedMilliseconds - lastDrawLog > 400) { lastDrawLog = capi.ElapsedMilliseconds; capi.Logger.Notification("[ModernArsenal] vignette: value {0:0.00} shown {1:0.00} alpha {2:0.00} texture {3}", value, shown, da, edge?.TextureId ?? -1); }
             if (da <= 0.004f || edge == null || edge.TextureId == 0) return;
             float w = capi.Render.FrameWidth, h = capi.Render.FrameHeight;
-            grey.W = Suppression.DesaturateAlpha(shown, cfg.SuppressionEffect, cfg.ReducedFlash);
-            capi.Render.Render2DTexture(edge.TextureId, 0, 0, w, h, 190f, grey);
-            dark.W = da;
-            capi.Render.Render2DTexture(edge.TextureId, 0, 0, w, h, 191f, dark);
+            Bands(w, h, grey, Suppression.DesaturateAlpha(shown, cfg.SuppressionEffect, cfg.ReducedFlash), 38f, 0.16f);
+            Bands(w, h, dark, da, 39f, 0.30f);
+        }
+
+        private const int BandCount = 9;
+
+        /// <summary>Stepped edge gradient: BandCount rings from the screen edge inward over <paramref name="depth"/> of the short side, each lighter than the one outside it (alpha follows (1 - t)^1.6, so it is strongest at the edge).</summary>
+        private void Bands(float w, float h, Vec4f color, float alpha, float z, float depth)
+        {
+            if (alpha <= 0.003f) return;
+            float step = Math.Min(w, h) * depth / BandCount;
+            for (int k = 0; k < BandCount; k++)
+            {
+                float t = (k + 0.5f) / BandCount;
+                color.W = alpha * (float)Math.Pow(1f - t, 1.6);
+                float o = k * step, inner = o + step;
+                capi.Render.Render2DTexture(edge.TextureId, 0, o, w, step, z, color);                 // bottom
+                capi.Render.Render2DTexture(edge.TextureId, 0, h - inner, w, step, z, color);         // top
+                capi.Render.Render2DTexture(edge.TextureId, o, inner, step, h - 2f * inner, z, color);          // left
+                capi.Render.Render2DTexture(edge.TextureId, w - inner, inner, step, h - 2f * inner, z, color);  // right
+            }
         }
 
         /// <summary>Moves the look by the flinch curve and gives it all back: the offset of each flinch follows <see cref="Suppression.FlinchCurve"/> and is gone after 0.25 s.</summary>
@@ -151,7 +155,8 @@ namespace ModernArsenal.Feedback
                 wantY += fy[i] * c;
                 if (fage[i] >= (float)Suppression.FlinchSeconds) { fp[i] = fp[fcount - 1]; fy[i] = fy[fcount - 1]; fage[i] = fage[fcount - 1]; fcount--; i--; }
             }
-            if (fcount == 0) { wantP = 0f; wantY = 0f; }   // exact return
+            bool ending = fcount == 0;
+            if (ending) { wantP = 0f; wantY = 0f; }   // exact return
             float dP = wantP - appliedPitch, dY = wantY - appliedYaw;
             if (Math.Abs(dP) < 1e-6f && Math.Abs(dY) < 1e-6f) return;
             float before = ent.Pos.Pitch;
@@ -164,6 +169,10 @@ namespace ModernArsenal.Feedback
                 ent.Pos.Yaw = capi.Input.MouseYaw;
                 appliedYaw += dY;
             }
+            peakPitch = Math.Max(peakPitch, Math.Abs(appliedPitch)); peakYaw = Math.Max(peakYaw, Math.Abs(appliedYaw));
+            if (ending && Debug.Client.AutoShotSystem.Active)
+                capi.Logger.Notification("[ModernArsenal] flinch finished: peak {0:0.00} deg pitch, {1:0.00} deg yaw; look pitch changed by {2:0.0000} deg in total, left over {3:0.0000} / {4:0.0000} deg",
+                    peakPitch * GameMath.RAD2DEG, peakYaw * GameMath.RAD2DEG, (ent.Pos.Pitch - pitch0) * GameMath.RAD2DEG, appliedPitch * GameMath.RAD2DEG, appliedYaw * GameMath.RAD2DEG);
         }
 
         private void Reset()

@@ -1252,5 +1252,7 @@
 	"CloseImpactEffects": "Fragmentos de impactos próximos",
 	"CloseImpactEffectsComment": "Uma bala que atinge um bloco a menos de 3 m de você lança alguns fragmentos em sua direção (terra, lascas, cacos e faíscas, neve, respingos) e acrescenta um estalo seco ao som do impacto.",
 	"BrassSurfaceSounds": "Sons dos estojos conforme a superfície",
-	"BrassSurfaceSoundsComment": "Os estojos ejetados tilintam na pedra e no metal, batem seco na madeira, fazem um som abafado na terra, na areia e na neve e fazem \"plop\" na água; os cartuchos de escopeta soam ocos e também mudam com a superfície. Desligado: o único tilintar de antes."
+	"BrassSurfaceSoundsComment": "Os estojos ejetados tilintam na pedra e no metal, batem seco na madeira, fazem um som abafado na terra, na areia e na neve e fazem \"plop\" na água; os cartuchos de escopeta soam ocos e também mudam com a superfície. Desligado: o único tilintar de antes.",
+	"soundtest-t-underfire": "Estojos conforme a superfície e estalo de impacto próximo",
+	"soundtest-h-underfire": "Atire com o M4A1 ou a escopeta sobre pedra, madeira, terra, areia, neve e água e ouça os estojos e cartuchos caírem (tilintar, batida seca, som abafado, plop; os cartuchos de escopeta estalam, batem ou fazem um baque surdo). Atire em uma parede a menos de 3 m para ouvir o estalo. Os botões de reproduzir tocam cada som."
 }

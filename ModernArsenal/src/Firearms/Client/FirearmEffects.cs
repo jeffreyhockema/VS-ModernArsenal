@@ -17,6 +17,7 @@ namespace ModernArsenal.Firearms.Client
         private readonly ICoreClientAPI capi;
         private readonly Random rand = new Random();
         private readonly SimpleParticleProperties flash, smoke, blood, casing, dust;
+        private int brassOffered, brassPlayed;   // dev harness log only
         private readonly BrassVoiceGate brassGate = new BrassVoiceGate();   // v052-underfire: caps and thins the landing voices of fast-firing guns
         /// <summary>True while the local gun is hidden behind the scope overlay: its flash, smoke and casings would be magnified into the scope view.</summary>
         public Func<bool> OwnGunHidden;
@@ -242,7 +243,9 @@ namespace ModernArsenal.Firearms.Client
             capi.World.SpawnParticles(casing);
 
             // v052-underfire: every case is offered to the gate (at most 3 voices alive, thinned by the rate of fire; the old fixed 140 ms spacing is its floor)
+            brassOffered++;
             if (!brassGate.Offer(capi.ElapsedMilliseconds / 1000.0)) return;
+            brassPlayed++;
             bool hull = props.Category == "shotgun";
             // Roughly where it lands: ~1 block to the right, at the feet.
             var land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
@@ -265,18 +268,19 @@ namespace ModernArsenal.Firearms.Client
             }
             BrassSurface surf = BrassSurface.Soft;
             double y = land.Y;
+            string probe = "none";
             var ba = capi.World.BlockAccessor;
             var bp = new BlockPos((int)Math.Floor(land.X), 0, (int)Math.Floor(land.Z));
             for (int dy = 0; dy < 7; dy++)
             {
                 bp.Y = (int)Math.Floor(fromY) - dy;
                 Block fluid = ba.GetBlock(bp, BlockLayersAccess.Fluid);
-                if (fluid != null && fluid.Id != 0 && fluid.IsLiquid()) { surf = BrassSurface.Water; y = bp.Y + 0.9; break; }
+                if (fluid != null && fluid.Id != 0 && fluid.IsLiquid()) { surf = BrassSurface.Water; y = bp.Y + 0.9; probe = "fluid " + fluid.Code + " at dy -" + dy; break; }
                 Block b = ba.GetBlock(bp);
-                if (b != null && b.Id != 0 && b.CollisionBoxes != null && b.CollisionBoxes.Length > 0) { surf = BrassRules.Classify(b.BlockMaterial); y = bp.Y + 1.0; break; }
+                if (b != null && b.Id != 0 && b.CollisionBoxes != null && b.CollisionBoxes.Length > 0) { surf = BrassRules.Classify(b.BlockMaterial); y = bp.Y + 1.0; probe = b.Code + " (" + b.BlockMaterial + ") at dy -" + dy; break; }
             }
             string path = BrassRules.SoundFor(surf, hull);
-            if (Debug.Client.AutoShotSystem.Active) capi.Logger.Notification("[ModernArsenal] brass landing: {0} -> {1} ({2})", surf, path, hull ? "hull" : "case");
+            if (Debug.Client.AutoShotSystem.Active) capi.Logger.Notification("[ModernArsenal] brass landing: {0} -> {1} ({2}) on {5} near ({6:0.0}, {7:0.0}, {8:0.0}); {3} voices for {4} cases so far", surf, path, hull ? "hull" : "case", brassPlayed, brassOffered, probe, land.X, fromY, land.Z);
             SoundUtil.PlayAt(capi.World, path, land.X, y, land.Z, null, 14f, BrassRules.VolumeFor(surf));
         }
 

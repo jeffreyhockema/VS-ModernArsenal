@@ -121,6 +121,9 @@ Far gunshots arrive at the speed of sound (343 m/s: a shot 300 m away is heard a
 **Can I turn the camera shake off?**
 Yes: `CameraShakeIntensity` 0 in the client settings. It covers the rocket backblast, nearby blasts and the flashbang; gun recoil is server-controlled and not a shake.
 
+**The screen darkens and my view jerks when someone shoots at me. Can I turn it off?**
+That is suppression: a dark vignette and a short flinch (at most 1.5 degrees, it always returns) when another player's bullet passes within 3 m of your head or an explosion goes off near you. Your own shots never do it and it never changes where your shots go. `SuppressionEffect` 0 in the client settings turns it off, `CameraShakeIntensity` scales the flinch (0 = no flinch, the vignette stays), `ReducedFlash` softens the vignette. A shot from a creature or another mod's gun does not suppress, only players' shots and explosions do (see docs/reports/v052-underfire.md).
+
 **How do grenades work?**
 Hold the right mouse button: your left hand pulls the pin and the fuse starts (3.5 s for the frag grenade, 1.8 s for the flashbang). Release to throw. Do not hold it too long.
 

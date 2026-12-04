@@ -13,8 +13,8 @@ namespace ModernArsenal.Debug.Client
     /// produce (the shooter's own shots never suppress). All three go through the real client path from the packet on.
     /// <c>/mashot suppress pass [missM=0.8] [gun=m4a1] [load=ammo-556] [dist=40]</c>: a scripted shooter dist metres ahead fires a bullet that passes
     /// missM metres to the side of the head (a ShotFxPacket, exactly what the server sends the observers of a real shot).
-    /// <c>/mashot suppress hit [dist=2.5] [gun=m4a1] [load=ammo-556]</c>: the same shooter (30 m ahead, 6 m to the side) fires at the front face of the block
-    /// at the player's eye height dist metres ahead (place it first with setblock): a close impact.
+    /// <c>/mashot suppress hit [dist=2.5] [gun=m4a1] [load=ammo-556]</c>: a scripted shooter 28 m behind the player fires past the head (about 1.3 m away) at
+    /// the front face of the wall dist metres ahead (place the wall first, 1.2 m to the side of the look line): a close impact.
     /// <c>/mashot suppress blast [injureRadius=3] [dx=0] [dy=0] [dz=0]</c>: an explosion with no shooter (like an NPC's) at an offset from the player.
     /// </summary>
     internal static class AutoShotUnderFire
@@ -50,8 +50,8 @@ namespace ModernArsenal.Debug.Client
                 case "hit":
                     {
                         double d = F(w, 2, 2.5f);
-                        var origin = new Vec3d(eye.X + fx * 30 - fz * 6, eye.Y, eye.Z + fz * 30 + fx * 6);
-                        var target = new Vec3d(eye.X + fx * d, eye.Y, eye.Z + fz * d);
+                        var target = new Vec3d(eye.X + fx * d - fz * 1.2, eye.Y, eye.Z + fz * d + fx * 1.2);   // 1.2 m beside the head line, on the wall
+                        var origin = new Vec3d(target.X - fx * 28 - fz * 1.0, target.Y, target.Z - fz * 28 + fx * 1.0);   // 28 m behind, so the bullet goes by the player and strikes the near face
                         return Fire(sapi, plr, w.Length > 3 ? w[3] : "m4a1", w.Length > 4 ? w[4] : "ammo-556", origin, target, "hit at " + d + " m");
                     }
             }

@@ -1252,5 +1252,7 @@
 	"CloseImpactEffects": "Splitter bei nahen Einschlägen",
 	"CloseImpactEffectsComment": "Trifft eine Kugel einen Block innerhalb von 3 m um dich, fliegen ein paar Splitter auf dich zu (Erde, Holzsplitter, Steinbrocken und Funken, Schnee, Gischt) und ein scharfes Knallen legt sich über das Einschlaggeräusch.",
 	"BrassSurfaceSounds": "Hülsengeräusche je nach Untergrund",
-	"BrassSurfaceSoundsComment": "Ausgeworfene Hülsen klingeln auf Stein und Metall, ticken auf Holz, dumpfen auf Erde, Sand und Schnee und plätschern im Wasser; Schrotpatronenhülsen klingen hohl und ändern sich ebenfalls mit dem Untergrund. Aus: das eine alte Klimpern."
+	"BrassSurfaceSoundsComment": "Ausgeworfene Hülsen klingeln auf Stein und Metall, ticken auf Holz, dumpfen auf Erde, Sand und Schnee und plätschern im Wasser; Schrotpatronenhülsen klingen hohl und ändern sich ebenfalls mit dem Untergrund. Aus: das eine alte Klimpern.",
+	"soundtest-t-underfire": "Hülsen nach Untergrund und naher Einschlagknall",
+	"soundtest-h-underfire": "Feuere den M4A1 oder die Schrotflinte über Stein, Holz, Erde, Sand, Schnee und Wasser und höre, wie Hülsen und Schrothülsen landen (Klingeln, Ticken, Dumpfen, Plätschern; Schrothülsen klacken, tocken oder poltern). Schieße auf eine Wand in unter 3 m für den Knall. Die Abspiel-Knöpfe spielen jeden Klang."
 }

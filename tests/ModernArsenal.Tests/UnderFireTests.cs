@@ -126,10 +126,10 @@ namespace ModernArsenal.Tests
         public void VignetteScalesWithValueAndSettings()
         {
             Assert.Equal(0f, Suppression.VignetteAlpha(0f, 1f, false));
-            Assert.Equal(0.6f, Suppression.VignetteAlpha(1f, 1f, false), 4);
+            Assert.Equal(0.65f, Suppression.VignetteAlpha(1f, 1f, false), 4);
             Assert.Equal(0f, Suppression.VignetteAlpha(1f, 0f, false));
-            Assert.Equal(0.3f, Suppression.VignetteAlpha(0.5f, 1f, false), 4);
-            Assert.Equal(0.3f, Suppression.VignetteAlpha(1f, 0.5f, false), 4);
+            Assert.Equal(0.325f, Suppression.VignetteAlpha(0.5f, 1f, false), 4);
+            Assert.Equal(0.325f, Suppression.VignetteAlpha(1f, 0.5f, false), 4);
             Assert.True(Suppression.VignetteAlpha(1f, 1f, true) < Suppression.VignetteAlpha(1f, 1f, false));   // ReducedFlash dims it
             Assert.True(Suppression.DesaturateAlpha(1f, 1f, false) < Suppression.VignetteAlpha(1f, 1f, false));
             // the shown value rises quickly (slowly with ReducedFlash) and never overshoots
