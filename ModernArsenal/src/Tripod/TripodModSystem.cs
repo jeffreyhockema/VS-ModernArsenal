@@ -87,18 +87,18 @@ namespace ModernArsenal.Tripod
         private void RegisterCommand(ICoreServerAPI api)
         {
             api.ChatCommands.Create("matripod")
-                .WithDescription("Modern Arsenal tripod test: /matripod emplaced|ground [man] | leave")
+                .WithDescription("Modern Arsenal tripod test: /matripod emplaced|ground [man [attachment]] | leave")
                 .RequiresPrivilege(Privilege.gamemode)
                 .RequiresPlayer()
-                .WithArgs(api.ChatCommands.Parsers.OptionalWord("mode"), api.ChatCommands.Parsers.OptionalWord("man"))
+                .WithArgs(api.ChatCommands.Parsers.OptionalWord("mode"), api.ChatCommands.Parsers.OptionalWord("man"), api.ChatCommands.Parsers.OptionalWord("att"))
                 .HandleWith(args =>
                 {
-                    try { return Command(args.Caller.Player as IServerPlayer, args[0] as string, args[1] as string); }
+                    try { return Command(args.Caller.Player as IServerPlayer, args[0] as string, args[1] as string, args[2] as string); }
                     catch (Exception e) { api.Logger.Warning("[ModernArsenal] /matripod failed: {0}", e); return TextCommandResult.Error(e.Message); }
                 });
         }
 
-        private TextCommandResult Command(IServerPlayer plr, string mode, string man)
+        private TextCommandResult Command(IServerPlayer plr, string mode, string man, string att = null)
         {
             if (plr?.Entity == null) return TextCommandResult.Error("no player");
             mode = (mode ?? "emplaced").ToLowerInvariant();
@@ -136,6 +136,9 @@ namespace ModernArsenal.Tripod
             if (m249 != null)
             {
                 be.GunSlot.Itemstack = TestKit.LoadedGun(m249);
+                // v052-gapfix: tester only: a fitted attachment (e.g. a laser) to check how the tripod gun draws it (the bench does not offer a laser for the M249)
+                Item attItem = string.IsNullOrEmpty(att) || att == "-" ? null : sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, "attachment-" + att.ToLowerInvariant()));
+                if (attItem != null) { AttachmentProps ap = AttachmentProps.FromStack(new ItemStack(attItem)); if (ap.Valid) AttachmentUtil.SetAttachment(be.GunSlot.Itemstack, ap.Slot, new ItemStack(attItem)); }
                 be.GunSlot.MarkDirty();
                 be.MarkDirty(true);
             }

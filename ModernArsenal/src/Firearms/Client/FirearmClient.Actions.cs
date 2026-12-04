@@ -4,6 +4,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 using ModernArsenal.Config;
+using ModernArsenal.Firearms.Ballistics;
 using ModernArsenal.Firearms.Net;
 using ModernArsenal.Shared;
 
@@ -280,6 +281,23 @@ namespace ModernArsenal.Firearms.Client
         // ================================================================== AutoShot (dev only)
 
         /// <summary>Dev screenshot harness: presses the reload key (hold = the en-bloc partial-clip ejection).</summary>
+        /// <summary>Dev screenshot harness (v052-gapfix): feeds <see cref="OnShotFx"/> the packet another player's shot would produce, with this player as the "shooter", so a camera beside the player sees the observer's flash (gl: an M203 round, with the Gl flag the server sets; control: the same without it).</summary>
+        internal void DebugObserverShot(bool gl, bool glFlag)
+        {
+            EntityPlayer e = capi.World?.Player?.Entity;
+            if (props == null || stack == null || e == null) return;
+            Vec3d eye = e.Pos.XYZ.Add(e.LocalEyePos);
+            Vec3d look = AimMath.Forward(e.Pos.Pitch, e.Pos.Yaw);
+            var pkt = new ShotFxPacket
+            {
+                ShooterId = e.EntityId, ItemId = stack.Id, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z,
+                Ends = gl ? new[] { (float)look.X, (float)look.Y, (float)look.Z } : System.Array.Empty<float>(),
+                HitTypes = gl ? new[] { (byte)ShotHitType.None } : System.Array.Empty<byte>(),
+                Projectile = gl, Gl = gl && glFlag,
+            };
+            OnShotFx(pkt);
+        }
+
         internal void DebugReload(bool hold)
         {
             if (props == null || reloading || unjamming) return;
