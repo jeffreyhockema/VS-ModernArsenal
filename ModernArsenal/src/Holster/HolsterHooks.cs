@@ -21,6 +21,9 @@ namespace ModernArsenal.Holster
         /// <param name="startMs">v052-gaps: when the draw began (the third-person draw animation runs from here to <paramref name="endMs"/>); -1 = unknown (no draw pose).</param>
         public static void SetServerDraw(string uid, long endMs, ItemStack drawn, long startMs = -1) { if (uid != null) drawEnd[uid] = (endMs, drawn, startMs); }
 
+        /// <summary>v052-fixes: set by FirearmServer: starts the draw pose as the player's recorded hold animation (so a slot change or death stops it).</summary>
+        public static System.Action<Vintagestory.API.Server.IServerPlayer, string, float> DrawPoseStart;
+
         public static void ClearServer(string uid) { if (uid != null) drawEnd.TryRemove(uid, out _); }
 
         /// <summary>FirearmServer.HandleFire: true while <paramref name="held"/> is the freshly drawn gun of the player and still coming up.</summary>
@@ -34,7 +37,7 @@ namespace ModernArsenal.Holster
         public static bool ServerDrawPose(string uid, long nowMs, ItemStack held, out float seconds)
         {
             seconds = 0f;
-            if (uid == null || held == null || !drawEnd.TryGetValue(uid, out var d) || d.start < 0 || !ReferenceEquals(d.stack, held) || nowMs >= d.end) return false;
+            if (uid == null || held == null || !drawEnd.TryGetValue(uid, out var d) || d.start < 0 || !ReferenceEquals(d.stack, held) || nowMs >= d.end - ServerToleranceMs) return false;   // v052-fixes: same tolerance as ServerDrawing, so a thrust in the last 100 ms shows the stab, not the draw
             seconds = (d.end - d.start) / 1000f;
             return true;
         }

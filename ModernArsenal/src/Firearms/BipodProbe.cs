@@ -49,10 +49,11 @@ namespace ModernArsenal.Firearms
             return best;
         }
 
+        // v052-fixes: ray endpoints are in InternalY (y + dimension * 32768, like EntityPos.XYZ), the callers pass the local Y
         public bool Clear(double ax, double ay, double az, double bx, double by, double bz)
         {
             if (world == null) return false;
-            return Explosives.Explosion.HasLineOfSight(world, new Vec3d(ax, ay, az), new Vec3d(bx, by, bz));
+            return Explosives.Explosion.HasLineOfSight(world, new Vec3d(ax, ay + dim * 32768.0, az), new Vec3d(bx, by + dim * 32768.0, bz));
         }
     }
 }

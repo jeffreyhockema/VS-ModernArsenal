@@ -38,7 +38,7 @@ namespace ModernArsenal.Firearms.Server
                 st.BipodCheckMs = now;
                 EntityControls c = e.Controls;
                 bool keep = st.Bipod != BipodRest.None;
-                bool still = e.OnGround && !c.TriesToMove && !c.Sprint && !c.Jump && !e.Swimming && !e.FeetInLiquid;
+                bool still = e.OnGround && !c.TriesToMove && !(c.Sprint && c.TriesToMove) && !c.Jump && !e.Swimming && !e.FeetInLiquid;
                 bool aimed = st.Ads || (keep && st.Busy);   // a reload / unjam does not fold a standing bipod (the sights drop meanwhile)
                 if (still && aimed)
                     want = BipodRules.Evaluate(props.Bipod, bipodProbe.Bind(sapi.World, e.Pos.Dimension),

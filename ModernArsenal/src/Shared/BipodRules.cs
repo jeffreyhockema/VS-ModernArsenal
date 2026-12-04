@@ -145,6 +145,9 @@ namespace ModernArsenal.Shared
             return 1f + (mult - 1f) * w;
         }
 
+        /// <summary>v052-fixes: the bipod REPLACES the crouch bonus while it is deployed (they used to multiply on the ground: spread 0.49, sway 0.21, but 0.7 / 0.3 on a ledge). <paramref name="bipodBlend"/> = <see cref="Blend"/> (1 when folded, so the crouch factor stays); the better of the two wins.</summary>
+        public static float Steady(float crouchFactor, float bipodBlend) => bipodBlend < crouchFactor ? bipodBlend : crouchFactor;
+
         /// <summary>Deploy weight after <paramref name="dt"/> seconds (unfolds in 0.28 s, folds in 0.2 s).</summary>
         public static float StepWeight(float w, bool deployed, float dt)
         {

@@ -64,6 +64,7 @@ namespace ModernArsenal.Firearms.Server
             Casings = new CasingRecovery(sapi);
             Ballistic = new ServerBallistics(sapi, channel);   // realistic bullet flights (FirearmServer.Ballistics.cs)
             InitLaunchers();   // v06-launchers: M203 reload timer (FirearmServer.Launchers.cs)
+            Holster.HolsterHooks.DrawPoseStart = StartDrawPose;   // v052-fixes: the draw pose is recorded as the hold animation
         }
 
         public void Dispose()
@@ -73,6 +74,7 @@ namespace ModernArsenal.Firearms.Server
             Casings?.Dispose();
             Ballistic?.Dispose();
             DisposeLaunchers();   // v06-launchers
+            Holster.HolsterHooks.DrawPoseStart = null;   // v052-fixes
             states.Clear();
         }
 
@@ -890,6 +892,23 @@ namespace ModernArsenal.Firearms.Server
             }
         }
 
+        /// <summary>v052-fixes: stops the recorded pose (draw, stab, hold ...); the tick restarts the right one for the gun in hand.</summary>
+        private static void StopPose(IServerPlayer player, ShooterState st)
+        {
+            if (st.HoldAnim == null) return;
+            try { player.Entity?.AnimManager?.StopAnimation(st.HoldAnim); } catch (Exception) { /* cosmetic */ }
+            st.HoldAnim = null;
+            st.PoseSpeed = 1f;
+        }
+
+        /// <summary>v052-fixes: HolsterServer.DrawPose starts the draw pose through here so it is recorded as the hold animation (and stopped on a slot change or death).</summary>
+        private void StartDrawPose(IServerPlayer player, string code, float speed)
+        {
+            ShooterState st = StateOf(player);
+            st.PoseSpeed = speed;
+            SetHoldAnimation(player, st, code);
+        }
+
         private void OnSlotChanged(IServerPlayer player, ActiveSlotChangeEventArgs args)
         {
             if (!states.TryGetValue(player.PlayerUID, out ShooterState st)) return;
@@ -898,6 +917,9 @@ namespace ModernArsenal.Firearms.Server
             st.CancelUnjam();
             st.Ads = false;
             FoldBipod(player, st);   // v052-heavy
+            st.StabUntilMs = -100000;   // v052-fixes: the next gun does not replay the lunge
+            if (st.HoldAnim != null && (st.HoldAnim.StartsWith("ma-draw-", StringComparison.Ordinal) || st.HoldAnim.StartsWith("ma-stab-", StringComparison.Ordinal)))
+                StopPose(player, st);   // v052-fixes: a draw / stab pose of the old gun never lingers (a plain hold pose is left for the tick to swap, no gap)
             // Movement stats are re-evaluated on the next tick for the new slot.
         }
 
@@ -910,6 +932,8 @@ namespace ModernArsenal.Firearms.Server
             st.BurstShots = 0;
             st.RejectSeq = -1;
             FoldBipod(player, st);   // v052-heavy
+            st.StabUntilMs = -100000;   // v052-fixes
+            st.PoseSpeed = 1f;
             // StopAnimation is the API that threw during the delayed join, and on death / disconnect the entity is being torn
             // down: it must not stop the stat removal below (or, on disconnect, the state removal).
             if (st.HoldAnim != null)

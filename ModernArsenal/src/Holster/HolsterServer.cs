@@ -180,7 +180,9 @@ namespace ModernArsenal.Holster
                 FirearmProps props = FirearmProps.FromCollectible(drawn.Collectible);
                 string code = props.DrawAnimation;
                 if (code == null || TpPose.Resolve(player.Entity, code, sapi.Logger) != code) return;
-                TpPose.Start(am, player.Entity, code, TpPose.DrawSpeed(HolsterRules.BaseDrawSeconds(props.Category), drawSec));
+                float speed = TpPose.DrawSpeed(HolsterRules.BaseDrawSeconds(props.Category), drawSec);
+                if (HolsterHooks.DrawPoseStart != null) HolsterHooks.DrawPoseStart(player, code, speed);   // v052-fixes: recorded in ShooterState.HoldAnim
+                else TpPose.Start(am, player.Entity, code, speed);
             }
             catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.holster-draw", "Draw pose failed (cosmetic)", e); }
         }

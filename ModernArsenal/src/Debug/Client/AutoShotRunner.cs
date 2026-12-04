@@ -296,6 +296,11 @@ namespace ModernArsenal.Debug.Client
                 try { sneakKey = capi.Input.HotKeys["sneak"].CurrentMapping.KeyCode; }
                 catch (Exception e) { Log("  sneak key unavailable: " + e.Message); }
             }
+            if (B(s, "standSprint", false))   // v052-fixes: the sprint key held while standing still (bipod must not flicker)
+            {
+                try { sprintKey = capi.Input.HotKeys["sprint"].CurrentMapping.KeyCode; }
+                catch (Exception e) { Log("  sprint key unavailable: " + e.Message); }
+            }
             if (!B(s, "walk", false)) return;
             try
             {
