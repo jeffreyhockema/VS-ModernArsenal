@@ -143,7 +143,7 @@ namespace ModernArsenal.Firearms.Client
             // ---------------- predicted visuals
             bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
             GunMounts m = Mounts.Get(props);
-            Vec3f mp = m.Underbarrel != null ? new Vec3f(m.Underbarrel[0] + glProps.Muzzle.X, m.Underbarrel[1] + glProps.Muzzle.Y, m.Underbarrel[2] + glProps.Muzzle.Z) : m.Muzzle;
+            Vec3f mp = LauncherUtil.GlMuzzleMount(m.Underbarrel, glProps) ?? m.Muzzle;
             Vec3d muzzle = GunPointWorld(m, eye, pitch, yaw, mp, fp);
             Fx.MuzzleFlash(muzzle, fwd, false, false, true);
             if (sb != null)

@@ -173,6 +173,8 @@ namespace ModernArsenal.Firearms.Net
         [ProtoMember(17)] public float WindZ;
         /// <summary>The ammo never over-penetrates bodies (hollow points).</summary>
         [ProtoMember(18)] public bool NoOverPen;
+        /// <summary>v052-gapfix: the shot came from an M203 under the barrel (the flash, smoke and tracer start at the launcher, not the rifle muzzle).</summary>
+        [ProtoMember(19)] public bool Gl;
 
         public ShotFxPacket() { }
     }

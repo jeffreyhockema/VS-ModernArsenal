@@ -124,7 +124,7 @@ namespace ModernArsenal.Firearms.Server
             if (proj != null) LaunchLobbed(ent, origin, mean, gs, shotSeed);
             else if (sb != null)
             {
-                try { FireBallistic(player, stack, gs, sb, origin, dirs, p, range + 32f, shotSeed); }
+                try { FireBallistic(player, stack, gs, sb, origin, dirs, p, range + 32f, shotSeed, gl: true); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gl.ballistic", "M203 buckshot failed", e); }
             }
             else
@@ -137,7 +137,7 @@ namespace ModernArsenal.Firearms.Server
             PlayShotRemote(gp.Sounds.Fire, origin, player, gp, gs, range);   // v06-integration: v06-audio distant variant / delay / ear ring like every other shot (was PlayRemote)
             if (sb == null)
             {
-                try { BroadcastFx(player, stack, origin, new[] { mean }, null, false, true, range + 32f); }
+                try { BroadcastFx(player, stack, origin, new[] { mean }, null, false, true, range + 32f, gl: true); }
                 catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gl.fx", "M203 FX broadcast failed", e); }
             }
             // v06-integration: same noise sweep as HandleFire (v06-smallwins prey flees, v06-audio enclosed spaces carry further)

@@ -10,6 +10,7 @@ using ModernArsenal.Firearms.Ballistics;
 using ModernArsenal.Firearms.Client.ViewModel;
 using ModernArsenal.Firearms.Net;
 using ModernArsenal.Gore.Shared;
+using ModernArsenal.Launchers;
 using ModernArsenal.Shared;
 
 namespace ModernArsenal.Firearms.Client
@@ -1110,6 +1111,8 @@ namespace ModernArsenal.Firearms.Client
             GunMounts m = Mounts.Get(fp);
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
             if (Tripod.TripodHooks.TryGunPoint(shooter, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
+            if (p.Gl && shooter != null && LauncherUtil.GlMuzzleMount(m.Underbarrel, GlAttachmentProps.From(LauncherUtil.M203Item(capi.World))) is Vec3f glMp)
+                muzzle = MountPoints.ToWorld(m, origin, pitch, yaw, glMp, false, 0f);   // v052-gapfix: the M203 shot starts at the launcher under the barrel
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false, AmmoTypes.IsBlackPowder(p.Load));   // v06r-client CLI-3: remote shot, never own; 0.510: the load code tells a black powder shot (realistic ballistics)
 
