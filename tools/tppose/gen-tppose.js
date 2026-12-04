@@ -276,6 +276,13 @@ function main() {
   }
   fs.mkdirSync(OUT, { recursive: true });
   const patch = shapeOps.concat(metaOps);
+  // a key that sets one axis of a group must set all three (the game reads them all; see completeGroups in actions.js)
+  for (const op of shapeOps) for (const kf of op.value.keyframes || []) for (const [el, k] of Object.entries(kf.elements)) {
+    for (const g of [['offsetX', 'offsetY', 'offsetZ'], ['rotationX', 'rotationY', 'rotationZ'], ['stretchX', 'stretchY', 'stretchZ']]) {
+      const n = g.filter(x => k[x] !== undefined).length;
+      if (n && n < 3) throw new Error(`partial key group in ${op.value.code} frame ${kf.frame} ${el}: ${JSON.stringify(k)}`);
+    }
+  }
   if (write) {
     fs.writeFileSync(path.join(A, 'patches/player-tppose.json'), JSON.stringify(patch, null, 1) + '\n');
     fs.writeFileSync(path.join(__dirname, 'tppose.json'), JSON.stringify(out, null, 1) + '\n');

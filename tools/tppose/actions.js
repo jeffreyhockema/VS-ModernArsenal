@@ -177,7 +177,16 @@ function solveStow(spec, sol, T) {
 
 const keyR = k => Object.fromEntries(Object.entries(k).map(([a, v]) => [a, r2(v)]));
 
+// VS reads all three axes of a group once one is set (Animation.lerpKeyFrameElement: OffsetZ.Value on a key that only set offsetX/Y
+// throws "Nullable object must have a value" every server tick), so every key that touches a group gets the whole group
+const KEY_GROUPS = [['offsetX', 'offsetY', 'offsetZ', 0], ['rotationX', 'rotationY', 'rotationZ', 0], ['stretchX', 'stretchY', 'stretchZ', 1]];
+function completeGroups(k) {
+  for (const [x, y, z, d] of KEY_GROUPS) if (k[x] !== undefined || k[y] !== undefined || k[z] !== undefined) for (const a of [x, y, z]) if (k[a] === undefined) k[a] = d;
+  return k;
+}
+
 function shapeAnim(code, name, N, frames, endHandling) {
+  for (const fr of frames) for (const k of Object.values(fr.elements)) completeGroups(k);
   return { name, code, quantityframes: N, onActivityStopped: 'EaseOut', onAnimationEnd: endHandling, keyframes: frames };
 }
 
@@ -230,4 +239,4 @@ function build(sols, GROUPS, bayonetGroups) {
   return { shapeOps, metaOps, codes, report };
 }
 
-module.exports = { build, solveAction, STAB, DRAW_LONG, DRAW_PISTOL, STOW, ACT_W, FPS, FREE_L };
+module.exports = { completeGroups, build, solveAction, STAB, DRAW_LONG, DRAW_PISTOL, STOW, ACT_W, FPS, FREE_L };

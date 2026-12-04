@@ -6403,7 +6403,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -0.49,
-       "offsetY": -0.15
+       "offsetY": -0.15,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6470,7 +6471,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.2,
-       "offsetY": -0.38
+       "offsetY": -0.38,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6537,7 +6539,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.56,
-       "offsetY": -0.49
+       "offsetY": -0.49,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6604,7 +6607,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.6,
-       "offsetY": -0.5
+       "offsetY": -0.5,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6671,7 +6675,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.6,
-       "offsetY": -0.5
+       "offsetY": -0.5,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6738,7 +6743,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.6,
-       "offsetY": -0.5
+       "offsetY": -0.5,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6805,7 +6811,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.52,
-       "offsetY": -0.47
+       "offsetY": -0.47,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6872,7 +6879,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.33,
-       "offsetY": -0.42
+       "offsetY": -0.42,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -6939,7 +6947,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -1.08,
-       "offsetY": -0.34
+       "offsetY": -0.34,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -7006,7 +7015,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -0.79,
-       "offsetY": -0.25
+       "offsetY": -0.25,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -7073,7 +7083,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -0.5,
-       "offsetY": -0.15
+       "offsetY": -0.15,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -7140,7 +7151,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -0.24,
-       "offsetY": -0.08
+       "offsetY": -0.08,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -7207,7 +7219,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": -0.07,
-       "offsetY": -0.02
+       "offsetY": -0.02,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,
@@ -7274,7 +7287,8 @@
        "rotationY": 0,
        "rotationZ": 0,
        "offsetX": 0,
-       "offsetY": 0
+       "offsetY": 0,
+       "offsetZ": 0
       },
       "Head": {
        "rotationX": 0,

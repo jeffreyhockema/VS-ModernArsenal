@@ -3,6 +3,7 @@ using ModernArsenal.Firearms;
 using ModernArsenal.Firearms.Net;
 using ModernArsenal.Holster;
 using ModernArsenal.Shared;
+using Newtonsoft.Json.Linq;
 using ProtoBuf;
 using Vintagestory.API.Common;
 using Xunit;
@@ -168,5 +169,30 @@ namespace ModernArsenal.Tests
 
         [Fact]
         public void StabWindowCoversTheAnimation() => Assert.InRange(TpPose.StabMs, 400, 900);
+
+        // VS reads all three axes of a key group once one is set (Animation.lerpKeyFrameElement); a key with offsetX/Y but no
+        // offsetZ threw "Nullable object must have a value" on every server tick while the stab played (AutoShot round 1)
+        [Fact]
+        public void EveryThirdPersonKeySetsWholeAxisGroups()
+        {
+            var patch = JArray.Parse(File.ReadAllText(Path.Combine(AssetsDir(), "patches", "player-tppose.json")));
+            string[][] groups = { new[] { "offsetX", "offsetY", "offsetZ" }, new[] { "rotationX", "rotationY", "rotationZ" }, new[] { "stretchX", "stretchY", "stretchZ" } };
+            int keys = 0;
+            foreach (var op in patch)
+            {
+                if (op["value"]?["keyframes"] is not JArray kfs) continue;
+                foreach (var kf in kfs)
+                    foreach (var el in ((JObject)kf["elements"]).Properties())
+                    {
+                        var k = (JObject)el.Value; keys++;
+                        foreach (var g in groups)
+                        {
+                            int n = 0; foreach (var a in g) if (k[a] != null) n++;
+                            Assert.True(n == 0 || n == 3, $"{op["value"]["code"]} frame {kf["frame"]} {el.Name} sets {n} of {g[0]}..");
+                        }
+                    }
+            }
+            Assert.True(keys > 500);
+        }
     }
 }
