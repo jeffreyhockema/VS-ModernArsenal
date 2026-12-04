@@ -1,0 +1,157 @@
+{
+	"code": "attachment-drum50",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/attachment/drum50"
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"attributes": {
+		"attachment": {
+			"slot": "magazine",
+			"compatible": [
+				"smg"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 1,
+			"adsSpreadMult": 1,
+			"recoilMult": 1,
+			"magMult": 2.5,
+			"noiseMult": 1,
+			"damageMult": 1,
+			"rangeMult": 1,
+			"adsTimeMult": 1.1,
+			"suppressed": false,
+			"laser": false,
+			"compatibleGuns": [
+				"thompson"
+			],
+			"reloadMult": 1.5,
+			"hideGunElements": [
+				"mag",
+				"mag_base",
+				"mag_rib"
+			]
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.342,
+				"y": 0.104,
+				"z": 0.466
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.948
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 3,
+					"height": 6,
+					"length": 6
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 170,
+			"y": -22,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.139,
+			"y": 0.068,
+			"z": 0.008
+		},
+		"scale": 4.485
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.276,
+			"y": -0.11,
+			"z": 0.07
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.139,
+			"y": 0.068,
+			"z": 0.008
+		},
+		"scale": 0.975
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.139,
+			"y": 0.068,
+			"z": 0.08
+		},
+		"scale": 4.061
+	},
+	"textures": {
+		"blued-steel": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		}
+	}
+}

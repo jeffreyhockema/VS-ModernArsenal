@@ -799,7 +799,7 @@ if (want('garand')) (() => {
 // Browning Automatic Rifle M1918 (v06p: original 1918 pattern, plain muzzle: no A2 flash hider or bipod, to match the item name), .30-06. OAL 47 in = 1194 mm = 38.2 u, barrel 24 in = 610 mm = 19.5 u
 // (Wikipedia "M1918 Browning Automatic Rifle": M1918 1194 mm, A2 1215 mm), 20-round box magazine FORWARD of the trigger guard
 // (~3.6 x 1.1 in, ~3 in below the receiver), long receiver (~13 in), charging handle on the LEFT, gas cylinder under the barrel in a
-// wooden forearm, straight-wrist walnut buttstock, leaf rear sight on the receiver. Bipod left off (A2 only, clutters the icon).
+// wooden forearm, straight-wrist walnut buttstock, leaf rear sight on the receiver. v052-heavy: an M1918A1-pattern bipod, legs folded forward.
 if (want('bar')) (() => {
   const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('bar');
   stock(g, Q, { pad: 'parkd', heel: -0.75, x1: 10.0, comb: -0.25, toe: -4.5, xb: 9.5, belly: -2.25, ct: 1.75, seed: 2, swivel: 3.0 });
@@ -841,6 +841,16 @@ if (want('bar')) (() => {
   g.x('front_sight_ear_l', 'parkd', [34.4, 35.0], [y(0.35), y(1.0)], [-0.34, -0.2]);
   g.x('front_sight', 'parkd', [34.6, 34.8], [y(0.35), y(0.95)], 0.07);
   g.x('front_sight_base', 'parkd', [34.3, 35.1], [y(0.25), y(0.4)], 0.36);
+  // v052-heavy: light bipod of the M1918A1 pattern (1937; the closest fit to the 1918 receiver and its plain muzzle, the A2 carried
+  // its bipod at the flash hider): a clamp ring on the gas cylinder at the front of the forearm, a yoke under it and two spiked legs
+  // that fold FORWARD along the gas cylinder (legs 10.2 u = 32 cm; real 12-13 in). Parts bipodL / bipodR turn about the yoke pins
+  // (x 26.0, y(-1.32)) when the bipod is set up (viewmodel.json bipodParts, tools/datagen/gen-v052-heavy.js).
+  g.ro('bipod_clamp', 'parkd', [25.75, 26.3], y(-0.78), 0.36);
+  g.x('bipod_yoke', 'parkd', [25.8, 26.25], [y(-1.5), y(-1.1)], 0.52);
+  g.x('bipod_leg_r', 'parkd', [25.9, 35.3], [y(-1.42), y(-1.22)], [0.3, 0.46]);
+  g.x('bipod_leg_l', 'parkd', [25.9, 35.3], [y(-1.42), y(-1.22)], [-0.46, -0.3]);
+  g.x('bipod_foot_r', 'steel', [35.3, 36.1], [y(-1.38), y(-1.26)], [0.33, 0.43]);
+  g.x('bipod_foot_l', 'steel', [35.3, 36.1], [y(-1.38), y(-1.26)], [-0.43, -0.33]);
   g.save({ muzzle: [38.2, B, 8], eject: [16.5, y(0.0), 8.65], optic: [15.5, y(0.6), 8], muzzleAttach: [38.2, B, 8], underbarrel: [24, y(-1.4), 8], magazine: [15.45, y(-5.25), 8] },
     { sight: [13.5, y(0.95), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'charging handle on the LEFT (left hand hooks it: S.hookL side -1)' });
 })();

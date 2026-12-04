@@ -6,6 +6,7 @@ const ROOT = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'mod
 const D = 'modernarsenal';
 const BAYONET = require('./gen-v06-bayonet.js');   // v06-bayonet
 const V06G = require('./gen-v06g.js');   // v06g-gunpack: the 1915+ gun pack data (8 guns, ammo texts, traders)
+const HEAVY = require('./gen-v052-heavy.js');   // v052-heavy: bipods, barrel heat, the Thompson drum
 
 function w(rel, obj) {
   const p = path.join(ROOT, rel);
@@ -167,6 +168,7 @@ for (const g of GUNS) {
   };
   if (id === 'barrett') obj.attributes.firearm.sounds.reload = 'modernarsenal:sounds/weapon/reload-barrett';   // v051 sound: semi-auto, no Mosin bolt in the remote reload
   V06G.patchGun(id, obj.attributes.firearm, c);   // v06g-gunpack: soundRange, held speed, slots, per-gun sounds
+  HEAVY.patchGun(id, obj.attributes.firearm, cat);   // v052-heavy: bipod geometry, barrel heat
   // storage: pistols lie in a ground quadrant and fit shelves/display cases; every gun hangs on a tool rack
   mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, shelf: cat === 'pistol' }));
   if (id === 'rpg7') obj.attributes.firearm.launchSpeed = 32; // blocks per second (rocket drop comes from the entity's gravityFactor)
@@ -241,6 +243,7 @@ const ATT = {
 };
 for (const n of V06G.ATT_HUNTING) ATT[n].compatible = ATT[n].compatible.concat('hunting');   // v06g-gunpack: the hunting category takes scopes, red dots and suppressors
 Object.assign(ATT, BAYONET.ATT);   // v06-bayonet: bayonet-6kh2, bayonet-m9
+Object.assign(ATT, HEAVY.ATT);     // v052-heavy: the Thompson 50-round drum
 for (const [n, a] of Object.entries(ATT)) {
   const att = { slot: a.slot, compatible: a.compatible, scopeOverlay: false, hipSpreadMult: 1.0, adsSpreadMult: 1.0, recoilMult: 1.0, magMult: 1.0, noiseMult: 1.0, damageMult: 1.0, rangeMult: 1.0, adsTimeMult: 1.0, suppressed: false, laser: false };
   Object.assign(att, a); delete att.durability;   // v06-bayonet: item-level durability, not an attachment attribute
@@ -431,6 +434,7 @@ G('attachment-suppressor', 'S,B,S', { S: INGOT('steel'), B: part('barrelshort', 
 G('attachment-extmag', 'II,MI', { I: INGOT('iron'), M: partAny('mechanism') }, out('attachment-extmag'));
 G('attachment-foregrip', 'P,L,P', { P: PL, L: LEA }, out('attachment-foregrip'));
 BAYONET.recipes({ G, ing, INGOT, PL, part, out });   // v06-bayonet
+HEAVY.recipes({ G, INGOT, part, out, STEEL });   // v052-heavy: the Thompson drum (steel tier)
 G('attachment-laser', 'N,C,G', { N: LN(), C: INGOT('copper'), G: ing('glass-plain', {}, 'block') }, out('attachment-laser'));
 
 // bench + kit

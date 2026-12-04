@@ -76,6 +76,8 @@ const S = [
   ['SuppressionEffect', 'float', 1.0, 0.0, 1.0, 0.05, 'Suppression effect', "A dark vignette at the screen edges and a short flinch of the view when another player's bullet passes close or an explosion goes off near you. Your own shots never do this. The flinch is also scaled by the camera shake intensity. 0 = off."],
   ['CloseImpactEffects', 'boolean', true, 0, 0, 0, 'Close impact fragments', 'A bullet that strikes a block within 3 m of you throws a few fragments toward you (dirt, splinters, chips and sparks, snow, splash) and adds a sharp snap to the impact sound.'],
   ['BrassSurfaceSounds', 'boolean', true, 0, 0, 0, 'Brass sounds by surface', 'Ejected cases ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water; shotgun hulls sound hollow and also change with the surface. Off: the single old tinkle.'],
+  // v052-heavy
+  ['BarrelSmoke', 'boolean', true, 0, 0, 0, 'Barrel smoke', 'Thin smoke wisps rising from a hot barrel for a few seconds after sustained fire, the hotter the barrel the more (every gun, yours and other players). Off: none.'],
 ];
 
 const lang = {};

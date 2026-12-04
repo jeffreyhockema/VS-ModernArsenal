@@ -144,6 +144,9 @@ namespace ModernArsenal.Config
         public bool CloseImpactEffects = true;
         /// <summary>Ejected cases and hulls ring, tick, thud or plop by the block they land on (off: the single old tinkle).</summary>
         public bool BrassSurfaceSounds = true;
+        // --- v052-heavy ---
+        /// <summary>Thin smoke wisps rising from a hot barrel for a few seconds after sustained fire (every gun, own and other players').</summary>
+        public bool BarrelSmoke = true;
 
         // ------------------------------------------------------------------ runtime
 

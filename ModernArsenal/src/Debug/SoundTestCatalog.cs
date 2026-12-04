@@ -213,6 +213,8 @@ namespace ModernArsenal.Debug
             // v052-underfire: brass landing by surface (case: ring / tick / thud / plop; hull: clack / tock / dull) and the close impact snap
             Add("underfire", "impact", new[] { G("m4a1"), Ammo(), G("r870"), Ammo() },
                 S("weapon/brass-ring", "weapon/brass-tick", "weapon/brass-thud", "weapon/brass-plop", "weapon/hull-clack", "weapon/hull-tock", "weapon/hull-dull", "weapon/impact-snap"), previewOnly: true);
+            // v052-heavy: bipods (crouch behind a one-block wall, or stand at a chest-high ledge, and aim)
+            Add("bipods", "lmg", new[] { G("m249"), Ammo(), G("bar"), Ammo(), G("lewis"), Ammo() }, S("weapon/bipod-deploy", "weapon/bipod-fold"));
 
             return list.ToArray();
         }

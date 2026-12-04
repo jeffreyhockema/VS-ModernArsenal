@@ -123,6 +123,7 @@ const CLASSES = [
   ['^world/echo-heavy', 'echo heavy', -27],
   ['^world/bird-flush', 'bird flush', -31],
   ['^world/bird-alarm', 'bird alarm', -30],
+  ['^weapon/bipod', 'handling', -30],               // v052-heavy: bipod click-thunk (tools/ballistics/gen-heavy-sounds.js)
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
 ];
 const MAX_BOOST_DB = 4;

@@ -17,6 +17,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmPose Clone() => new VmPose { Pos = (float[])Pos.Clone(), Rot = (float[])Rot.Clone() };
     }
 
+    /// <summary>v052-heavy: one "bipodParts" entry: the deployed pose of a bipod leg about its pivot (fold about the gun's z axis first,
+    /// then splay about its x axis; degrees, scaled by the deploy weight). See Shared/BipodRules.cs and tools/datagen/gen-v052-heavy.js.</summary>
+    public sealed class VmBipodPart
+    {
+        public float Fold, Splay;
+    }
+
     /// <summary>v051-hands3: one "adsParts" entry (see <see cref="VmGunConfig.AdsParts"/>).</summary>
     public sealed class VmAdsPart
     {
@@ -224,6 +231,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public VmPose Hip = new VmPose(), Sprint = new VmPose(), ShellPose;
         public float KickBack = 0.03f, KickPitch = 2.5f, KickRoll = 1.8f;
         public Dictionary<string, string> Clips = new Dictionary<string, string>();
+        /// <summary>v052-heavy: clips per fitted magazine attachment ("attachClips": { "attachment-drum50": { role: clip } }), over <see cref="Clips"/>.</summary>
+        public Dictionary<string, Dictionary<string, string>> AttachClips = new Dictionary<string, Dictionary<string, string>>();
         public Dictionary<string, string> Sounds = new Dictionary<string, string>();
         public Dictionary<string, string[]> Parts = new Dictionary<string, string[]>();
         public Dictionary<string, string> Parents = new Dictionary<string, string>();
@@ -236,6 +245,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// smoothstep((adsE - from) / (1 - from)), added to the part's clip / empty-state offset. The hunting rifles tilt the butt stock down about
         /// the comb nose as the cheek comes onto it, so the comb under the eye stays out of the near clip plane at the forward ADS eye.</summary>
         public Dictionary<string, VmAdsPart> AdsParts = new Dictionary<string, VmAdsPart>();
+        /// <summary>v052-heavy: the bipod legs' deployed pose ("bipodParts": { part: { fold, splay } }), weighted by the deploy weight.</summary>
+        public Dictionary<string, VmBipodPart> BipodParts = new Dictionary<string, VmBipodPart>();
         /// <summary>First-person arms: hand anchors (derived by tools/shapepreview/derive-anchors.js), by name (gripR, gripL, gripLfg, mag, charge...).</summary>
         public Dictionary<string, VmAnchor> Anchors = new Dictionary<string, VmAnchor>();
         /// <summary>Anchor the left hand rests on (null = gripL, or gripLfg with a foregrip mounted).</summary>
@@ -249,6 +260,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[] HipPoint;
 
         public string ClipName(string role) => Clips.TryGetValue(role, out string n) ? n : null;
+
+        /// <summary>v052-heavy: the clip of a role with this magazine attachment fitted (<paramref name="variant"/> = its item code path, or null).</summary>
+        public string ClipName(string role, string variant)
+            => variant != null && AttachClips.Count > 0 && AttachClips.TryGetValue(variant, out Dictionary<string, string> m) && m.TryGetValue(role, out string v) ? v : ClipName(role);
 
         /// <summary>Sound event key -> asset path. Unknown keys are used as the file name itself (e.g. "bolt-open").</summary>
         public string SoundPath(string key)
@@ -482,6 +497,14 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     if (p.Value.Type == JTokenType.Null) g.Clips[p.Name] = null;
                     else if (Json.S(p.Value) is string cn) g.Clips[p.Name] = cn;
                 }
+            if (o["attachClips"] is JObject ac)   // v052-heavy
+                foreach (var p in ac.Properties())
+                    if (p.Value is JObject roles)
+                    {
+                        var m = new Dictionary<string, string>();
+                        foreach (var r in roles.Properties()) { string cn = Json.S(r.Value); if (cn != null) m[r.Name] = cn; }
+                        g.AttachClips[p.Name] = m;
+                    }
             if (o["sounds"] is JObject s)
                 foreach (var p in s.Properties()) { string v = Json.S(p.Value); if (v != null) g.Sounds[p.Name] = v; }
             if (o["parts"] is JObject parts)
@@ -494,6 +517,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (o["adsParts"] is JObject ap)   // v051-hands3
                 foreach (var p in ap.Properties())
                     if (p.Value is JObject po) g.AdsParts[p.Name] = new VmAdsPart { Pos = Vec(po["pos"]) ?? new float[3], Rot = Vec(po["rot"]) ?? new float[3], From = Math.Max(0f, Math.Min(0.95f, Json.F(po["from"], 0f))) };
+            if (o["bipodParts"] is JObject bp)   // v052-heavy
+                foreach (var p in bp.Properties())
+                    if (p.Value is JObject po) g.BipodParts[p.Name] = new VmBipodPart { Fold = Json.F(po["fold"], 0f), Splay = Json.F(po["splay"], 0f) };
             if (o["pivots"] is JObject piv)
                 foreach (var p in piv.Properties()) { float[] v = Vec(p.Value); if (v != null) g.Pivots[p.Name] = v; }
             if (o["anchors"] is JObject an)

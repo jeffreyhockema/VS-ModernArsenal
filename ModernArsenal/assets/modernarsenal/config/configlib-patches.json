@@ -480,6 +480,12 @@
       "type": "boolean",
       "default": true,
       "comment": "BrassSurfaceSoundsComment"
+    },
+    {
+      "code": "BarrelSmoke",
+      "type": "boolean",
+      "default": true,
+      "comment": "BarrelSmokeComment"
     }
   ]
 }

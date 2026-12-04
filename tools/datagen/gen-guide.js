@@ -101,7 +101,8 @@ function run() {
       hk('sneak'), ' + ', hk('ctrl'), ' + ', hk('rightmouse'), ': lean the gun against a wall or put it on the floor.' + BR +
       'Grenade: hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, release to throw.' + BR +
       'M192 tripod: ', hk('rightmouse'), ' it with an M249 to mount the gun, ', hk('rightmouse'), ' it again to man it (then fire, aim and reload as usual); ', hk('sneak'), ' or a move key lets go; ', hk('sneak'), ' + ', hk('rightmouse'), ' with an empty hand takes the gun back, then folds the tripod. See ', page('modernarsenal-tripod', 'Tripod-mounted machine gun'), '.' + BR +   // v06-tripod
-      'Crouch (', hk('sneak'), ') to steady your aim: less spread and sway while standing still, half the bonus while crouch-walking.') +   // v06-smallwins
+      'Crouch (', hk('sneak'), ') to steady your aim: less spread and sway while standing still, half the bonus while crouch-walking.' + BR +   // v06-smallwins
+      'Bipods (M249, BAR, Lewis gun): aim while standing still with the legs resting on a block edge in front of you, crouched behind a one-block wall or standing at a chest-high ledge; they fold out by themselves. See ', page('modernarsenal-heavy', 'Machine guns'), '.') +   // v052-heavy
     P('Every key can be rebound under Settings &gt; Controls: search for "Modern Arsenal". The keys only act while you hold a firearm (the draw / stow key while you wear a sling or holster), so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
     H('The ammo display') +
     P('Shows the rounds in the gun and what you carry, the fire mode and the loaded ammo type, with almost no text: a red counter and a warning sign mean jammed or broken, a flashing red counter means empty, an orange counter means worn, and dots show the fire mode (1 semi, 3 burst, 5 auto). A bar shows reload and jam-clearing progress. The client setting HudTextFull brings back written messages.') +
@@ -195,7 +196,8 @@ function run() {
       '<strong>Grenade launchers:</strong> the Launchers block: Enabled, DamageMult, BlockDamageRadiusMult, ArmingMinM and ArmingMaxM (fuze arming distance, 14 to 27 m); DisabledGuns also accepts m79 and m203 (see ', page('modernarsenal-launchers', 'Grenade launchers'), ').' + BR +   // v06-launchers
       '<strong>Tripod:</strong> the Tripod block: Enabled, SpreadMult (0.35) and RecoilMult (0.3) on the mount, TraverseDeg (25.3), ElevationDeg (17.4) and DepressionDeg (11.25), the real M192 limits (see ', page('modernarsenal-tripod', 'Tripod-mounted machine gun'), ').' + BR +   // v06-tripod
       '<strong>Bayonets:</strong> EnableBayonet, BayonetDamageMult, BayonetCooldownMult and BayonetWearMult (see ', page('modernarsenal-bayonet', 'Bayonets'), ').' + BR +
-      '<strong>Slings and holsters:</strong> EnableHolster (the draw / stow key) and HolsterDrawTimeMult (time until a drawn gun can fire; see ', page('modernarsenal-holster', 'Slings and holsters'), ').') +
+      '<strong>Slings and holsters:</strong> EnableHolster (the draw / stow key) and HolsterDrawTimeMult (time until a drawn gun can fire; see ', page('modernarsenal-holster', 'Slings and holsters'), ').' + BR +
+      '<strong>Machine guns (0.520):</strong> EnableBipods, BipodRecoilMult (0.4), BipodSwayMult (0.3) and BipodSpreadMult (0.7); EnableBarrelHeat, BarrelHeatMaxRateLoss (0.15), BarrelHeatMaxJamMult (2), BarrelHeatGainMult and BarrelHeatCoolingMult (1) (see ', page('modernarsenal-heavy', 'Machine guns'), ').') +   // v052-heavy
     H('PvP tip') +
     P('Players have 15 HP, so snipers, close-range shotguns, the RPG and frag grenades kill in one hit by default. Try PlayerDamageMult 0.5 and a PlayerHeadshotMult below 1, or disable the guns you do not want.') +
     P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.'));

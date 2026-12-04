@@ -112,6 +112,11 @@ namespace ModernArsenal.Shared
 
         public FirearmViewModel ViewModel = new FirearmViewModel();
 
+        /// <summary>v052-heavy: bipod geometry (JSON <c>bipod</c>; null = the gun has no bipod). See BipodRules.</summary>
+        public BipodSpec Bipod;
+        /// <summary>v052-heavy: barrel heat (JSON <c>heat</c>; null = no heat model, e.g. launchers). See BarrelHeat.</summary>
+        public HeatSpec Heat;
+
         /// <summary>
         /// Player animation that holds the gun (JSON <c>holdAnimation</c>; default by category). Started/kept running by code on
         /// both sides (FirearmServer tick, FirearmClient frame) instead of the vanilla held-ready/idle keys, because vanilla stops
@@ -257,6 +262,31 @@ namespace ModernArsenal.Shared
             p.AimAnimation = NullIfBlank(j["aimAnimation"].AsString(null));
             p.SprintAnimation = NullIfBlank(j["sprintAnimation"].AsString(null));
             p.ReloadAnimation = NullIfBlank(j["reloadAnimation"].AsString(null));
+
+            JsonObject bp = j["bipod"];   // v052-heavy
+            if (bp != null && bp.Exists)
+            {
+                var b = new BipodSpec { Fwd = bp["fwd"].AsFloat(0f), Drop = bp["drop"].AsFloat(0f), Leg = bp["leg"].AsFloat(0f) };
+                if (bp["legs"].Exists && bp["legs"].AsArray() is JsonObject[] legs)
+                {
+                    var list = new System.Collections.Generic.List<BipodLeg>();
+                    foreach (JsonObject lo in legs)
+                    {
+                        string[] el = lo["elems"].AsArray<string>(null);
+                        float[] pv = lo["pivot"].AsArray<float>(null);
+                        if (el == null || el.Length == 0 || pv == null || pv.Length < 3) continue;
+                        list.Add(new BipodLeg { Elems = el, Pivot = pv, Fold = lo["fold"].AsFloat(0f), Splay = lo["splay"].AsFloat(0f) });
+                    }
+                    b.Legs = list.ToArray();
+                }
+                if (b.Valid) p.Bipod = b;
+            }
+            JsonObject ht = j["heat"];   // v052-heavy
+            if (ht != null && ht.Exists)
+            {
+                var h = new HeatSpec { PerShot = ht["perShot"].AsFloat(0f), CoolSec = ht["coolSec"].AsFloat(60f), Lmg = ht["lmg"].AsBool(false) };
+                if (h.Valid) p.Heat = h;
+            }
 
             JsonObject vm = j["viewModel"];
             if (vm != null && vm.Exists)

@@ -111,6 +111,8 @@
 	"CloseImpactEffectsComment": "A bullet that strikes a block within 3 m of you throws a few fragments toward you (dirt, splinters, chips and sparks, snow, splash) and adds a sharp snap to the impact sound.",
 	"BrassSurfaceSounds": "Brass sounds by surface",
 	"BrassSurfaceSoundsComment": "Ejected cases ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water; shotgun hulls sound hollow and also change with the surface. Off: the single old tinkle.",
+	"BarrelSmoke": "Barrel smoke",
+	"BarrelSmokeComment": "Thin smoke wisps rising from a hot barrel for a few seconds after sustained fire, the hotter the barrel the more (every gun, yours and other players). Off: none.",
 	"hud-noammo-cal": "! NO {0} AMMO",
 	"hud-noammo-cal-type": "! NO {0} AMMO  ({1}: type)",
 	"hud-jammed-key": "! JAMMED  [{0}] to clear",

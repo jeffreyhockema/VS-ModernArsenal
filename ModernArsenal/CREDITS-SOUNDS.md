@@ -883,3 +883,6 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### weapon/brass-ring1-3, brass-tick1-3, brass-thud1-3, brass-plop1-2, hull-clack1-2, hull-tock1-2, hull-dull1-2, impact-snap1-3 (v052 underfire)
 - Synthesized (inharmonic decaying partials of a struck brass case with bounces; a dry wooden knock; low-passed thumps; a rising bubble; two-resonance hollow plastic hull; a high-passed noise crack with a small pop) by `tools/ballistics/gen-underfire-sounds.js`; no third-party material (CC0 like the other generated sounds). Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js`.
+
+### weapon/bipod-deploy1-2, bipod-fold1-2 (v052 heavy weapons: bipods)
+- Synthesized (a short band-limited spring scrape, a high-passed noise latch click with inharmonic steel partials, a low sine thunk of the yoke and feet settling; folded: the click first, a lighter scrape and a small tap) by `tools/ballistics/gen-heavy-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js` (handling class).

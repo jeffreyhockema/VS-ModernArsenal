@@ -160,6 +160,7 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.SuppressionEffect), 0f, 1f, 0.05f),   // v052-underfire
             (nameof(ArsenalClientConfig.CloseImpactEffects), 0, 0, 0),
             (nameof(ArsenalClientConfig.BrassSurfaceSounds), 0, 0, 0),
+            (nameof(ArsenalClientConfig.BarrelSmoke), 0, 0, 0),   // v052-heavy
         };
 
         // tab sections (keys of Rows); each tab lays its rows out in two columns
@@ -169,7 +170,7 @@ namespace ModernArsenal.Config
             ("cfg-tab-viewmodel", new[] { nameof(ArsenalClientConfig.ViewModelBob), nameof(ArsenalClientConfig.ViewModelSway), nameof(ArsenalClientConfig.ViewModelFov), nameof(ArsenalClientConfig.KeepFpHands) }),
             ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.BodyHitSoundVolume), nameof(ArsenalClientConfig.WeaponVolume), nameof(ArsenalClientConfig.GunshotVolume), nameof(ArsenalClientConfig.EarRinging), nameof(ArsenalClientConfig.EarRingingVolume), nameof(ArsenalClientConfig.MuffleAudio), nameof(ArsenalClientConfig.DistantGunshotSounds), nameof(ArsenalClientConfig.TerrainEchoes), nameof(ArsenalClientConfig.BirdFlush), nameof(ArsenalClientConfig.MuzzleBlastDust), nameof(ArsenalClientConfig.CloseImpactEffects), nameof(ArsenalClientConfig.BrassSurfaceSounds) }),
             ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground), nameof(ArsenalClientConfig.HudTextFull) }),
-            ("cfg-tab-gore", new[] { nameof(ArsenalClientConfig.GoreLevel), nameof(ArsenalClientConfig.BloodOnGun), nameof(ArsenalClientConfig.MaxDecalsClient), nameof(ArsenalClientConfig.DecalLifetimeClient), nameof(ArsenalClientConfig.GoreLodDistance), nameof(ArsenalClientConfig.ShowWoundsOnPlayers), nameof(ArsenalClientConfig.BulletHoles), nameof(ArsenalClientConfig.ImpactPuffs), nameof(ArsenalClientConfig.SoftSmoke) }),
+            ("cfg-tab-gore", new[] { nameof(ArsenalClientConfig.GoreLevel), nameof(ArsenalClientConfig.BloodOnGun), nameof(ArsenalClientConfig.MaxDecalsClient), nameof(ArsenalClientConfig.DecalLifetimeClient), nameof(ArsenalClientConfig.GoreLodDistance), nameof(ArsenalClientConfig.ShowWoundsOnPlayers), nameof(ArsenalClientConfig.BulletHoles), nameof(ArsenalClientConfig.ImpactPuffs), nameof(ArsenalClientConfig.SoftSmoke), nameof(ArsenalClientConfig.BarrelSmoke) }),   // v052-heavy: BarrelSmoke
             ("cfg-tab-access", new[] { nameof(ArsenalClientConfig.MuzzleFlashIntensity), nameof(ArsenalClientConfig.FlashMaxOpacity), nameof(ArsenalClientConfig.ReducedFlash), nameof(ArsenalClientConfig.CameraShakeIntensity), nameof(ArsenalClientConfig.VisualSoundCues), nameof(ArsenalClientConfig.SuppressionEffect) }),
         };
         private static int selectedTab;

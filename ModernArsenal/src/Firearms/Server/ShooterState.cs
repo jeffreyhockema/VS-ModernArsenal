@@ -73,6 +73,10 @@ namespace ModernArsenal.Firearms.Server
 
         public bool Busy => Reloading || Unjamming;
 
+        // v052-heavy: the bipod as the server decided it (mirrored in the player's watched attribute ma:bipod) and when it last checked
+        public BipodRest Bipod;
+        public long BipodCheckMs = -100000;
+
         // v06-reliability: GunActionPacket flood guard. Honest clients send a few per second at most (ADS edges, reload, fire mode);
         // a modified client could spam ADS / CycleAmmo / FireMode and force a pose update or a slot sync per packet.
         public const int MaxActionsPerSecond = 40;

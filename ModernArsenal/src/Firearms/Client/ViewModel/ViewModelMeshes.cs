@@ -167,6 +167,17 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 foreach (ShapeElement e in all)
                     if (e.Name != null && Matches(e.Name, gcfg.FoldWithOptic)) hidden.Add(e.Name);
 
+            // ---- v052-heavy: gun elements a fitted attachment replaces (the Thompson drum hides the stick magazine): in no mesh at all
+            HashSet<string> attHide = null;
+            foreach (string slot in ArsenalAttr.Slots)
+            {
+                ItemStack att = AttachmentUtil.GetAttachment(stack, slot, capi.World);
+                string[] he = att == null ? null : AttachmentProps.FromStack(att).HideGunElements;
+                if (he == null || he.Length == 0) continue;
+                attHide ??= new HashSet<string>();
+                foreach (string n in he) { attHide.Add(n); hidden.Add(n); }
+            }
+
             // ---- body
             MeshData body;
             if (hidden.Count > 0)
@@ -187,8 +198,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             {
                 if (partElems[i].Count == 0) continue;
                 CompositeShape cs = item.Shape.Clone();
-                var sel = new string[partElems[i].Count];
-                for (int k = 0; k < sel.Length; k++) sel[k] = partElems[i][k].Name;
+                var selList = new List<string>(partElems[i].Count);
+                foreach (ShapeElement pe in partElems[i]) if (attHide == null || !attHide.Contains(pe.Name)) selList.Add(pe.Name);   // v052-heavy
+                if (selList.Count == 0) continue;
+                string[] sel = selList.ToArray();
                 cs.SelectiveElements = sel;
                 cs.IgnoreElements = null;
                 CamoUtil.TesselateItem(capi, stack, item, cs, out MeshData pm);   // CAMO
@@ -219,7 +232,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (am == null) continue;
                 am = am.Clone();
                 am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);
-                if (slot == ArsenalAttr.SlotMagazine && magIdx >= 0 && partMeshes[magIdx] != null) partMeshes[magIdx].AddMeshData(am);
+                if (slot == ArsenalAttr.SlotMagazine && magIdx >= 0 && partMeshes[magIdx] == null && attHide != null) partMeshes[magIdx] = am;   // v052-heavy: the drum IS the magazine part
+                else if (slot == ArsenalAttr.SlotMagazine && magIdx >= 0 && partMeshes[magIdx] != null) partMeshes[magIdx].AddMeshData(am);
                 else body.AddMeshData(am);
                 if (slot == ArsenalAttr.SlotOptic && !props.IntegralScope && cfg.OpticSightHeight.TryGetValue(attItem.Code.Path, out float h))
                 {
