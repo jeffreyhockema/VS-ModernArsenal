@@ -29,6 +29,17 @@ namespace ModernArsenal.Firearms
         /// <summary>v052-gaps: how long the server keeps a stow animation listed (its 0.4 s motion; it then eases out by itself).</summary>
         public const long StowMs = 450;
 
+        /// <summary>
+        /// v052-gaps: the stow motion of a holster key press (HolsterRules.Plan): only a pure stow (nothing drawn) into the sling or the
+        /// holster has one; a draw uses the drawn gun's own draw pose. Shared by the server (synced to other players) and the own client
+        /// (started locally, as the server's animation sync does not reliably reach the own player).
+        /// </summary>
+        public static string StowFor(Holster.HolsterPlace drawFrom, Holster.HolsterPlace stowTo)
+        {
+            if (drawFrom != Holster.HolsterPlace.None) return null;
+            return stowTo == Holster.HolsterPlace.Sling ? StowLong : stowTo == Holster.HolsterPlace.Holster ? StowPistol : null;
+        }
+
         /// <summary>The pose animation for the current state (null = no gun / no pose).</summary>
         public static string Select(FirearmProps p, bool aiming, bool firedRecently, bool sprinting, bool busy)
             => Select(p, aiming, firedRecently, sprinting, busy, false, false);

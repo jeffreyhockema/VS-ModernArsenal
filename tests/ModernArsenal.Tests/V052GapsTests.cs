@@ -170,6 +170,28 @@ namespace ModernArsenal.Tests
         [Fact]
         public void StabWindowCoversTheAnimation() => Assert.InRange(TpPose.StabMs, 400, 900);
 
+        [Theory]
+        [InlineData(HolsterPlace.None, HolsterPlace.Sling, TpPose.StowLong)]
+        [InlineData(HolsterPlace.None, HolsterPlace.Holster, TpPose.StowPistol)]
+        [InlineData(HolsterPlace.None, HolsterPlace.FreeSlot, null)]
+        [InlineData(HolsterPlace.None, HolsterPlace.None, null)]
+        [InlineData(HolsterPlace.Sling, HolsterPlace.Holster, null)]   // a swap: the drawn gun's draw pose plays instead
+        [InlineData(HolsterPlace.Holster, HolsterPlace.Sling, null)]
+        [InlineData(HolsterPlace.Sling, HolsterPlace.None, null)]
+        public void StowMotionOnlyForAPureStow(HolsterPlace drawFrom, HolsterPlace stowTo, string want)
+            => Assert.Equal(want, TpPose.StowFor(drawFrom, stowTo));
+
+        [Fact]
+        public void HolsterResultCarriesTheStowPlace()
+        {
+            using var ms = new MemoryStream();
+            Serializer.Serialize(ms, new HolsterResultPacket { Ok = true, Stow = (int)HolsterPlace.Holster });
+            ms.Position = 0;
+            var back = Serializer.Deserialize<HolsterResultPacket>(ms);
+            Assert.Equal((int)HolsterPlace.Holster, back.Stow);
+            Assert.Equal(0, back.DrawMs);
+        }
+
         // VS reads all three axes of a key group once one is set (Animation.lerpKeyFrameElement); a key with offsetX/Y but no
         // offsetZ threw "Nullable object must have a value" on every server tick while the stab played (AutoShot round 1)
         [Fact]

@@ -102,5 +102,7 @@ namespace ModernArsenal.Holster
         [ProtoMember(2)] public int Reason;
         /// <summary>Milliseconds until the drawn gun may fire (0 = nothing was drawn).</summary>
         [ProtoMember(3)] public int DrawMs;
+        /// <summary>v052-gaps: HolsterPlace (as int) a gun was put away to with nothing drawn (0 = none): the own client plays the stow motion.</summary>
+        [ProtoMember(4)] public int Stow;
     }
 }

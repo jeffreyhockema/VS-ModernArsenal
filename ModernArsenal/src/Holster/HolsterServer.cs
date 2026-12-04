@@ -97,9 +97,9 @@ namespace ModernArsenal.Holster
             OnRequest(player, new HolsterRequestPacket { HotbarSlot = player.InventoryManager.ActiveHotbarSlotNumber });
         }
 
-        private void Reply(IServerPlayer player, bool ok, HolsterFail why, int drawMs = 0)
+        private void Reply(IServerPlayer player, bool ok, HolsterFail why, int drawMs = 0, HolsterPlace stow = HolsterPlace.None)
         {
-            channel.SendPacket(new HolsterResultPacket { Ok = ok, Reason = (int)why, DrawMs = drawMs }, player);
+            channel.SendPacket(new HolsterResultPacket { Ok = ok, Reason = (int)why, DrawMs = drawMs, Stow = (int)stow }, player);
         }
 
         private void Handle(IServerPlayer player, HolsterRequestPacket p)
@@ -151,7 +151,7 @@ namespace ModernArsenal.Holster
             PlaySounds(player, plan);
             StowPose(player, plan);
             BroadcastNow(player);
-            Reply(player, true, HolsterFail.None, drawMs);
+            Reply(player, true, HolsterFail.None, drawMs, TpPose.StowFor(plan.DrawFrom, plan.StowTo) != null ? plan.StowTo : HolsterPlace.None);   // v052-gaps: the own client starts the stow motion itself
         }
 
         /// <summary>
@@ -177,8 +177,8 @@ namespace ModernArsenal.Holster
             try
             {
                 if (plan.DrawFrom != HolsterPlace.None) { am.StopAnimation(TpPose.StowLong); am.StopAnimation(TpPose.StowPistol); return; }
-                if (plan.StowTo != HolsterPlace.Sling && plan.StowTo != HolsterPlace.Holster) return;
-                string code = plan.StowTo == HolsterPlace.Sling ? TpPose.StowLong : TpPose.StowPistol;
+                string code = TpPose.StowFor(plan.DrawFrom, plan.StowTo);
+                if (code == null) return;
                 if (TpPose.Resolve(player.Entity, code, sapi.Logger) != code) return;   // another mod's player shape: no stow motion
                 am.StopAnimation(code);
                 am.StartAnimation(code);

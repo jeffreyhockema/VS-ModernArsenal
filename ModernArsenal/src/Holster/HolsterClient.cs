@@ -105,6 +105,21 @@ namespace ModernArsenal.Holster
             if (p.DrawMs > 0)
                 HolsterHooks.SetClientDraw(Math.Min(5f, p.DrawMs / 1000f), plr.InventoryManager?.ActiveHotbarSlot?.Itemstack, capi.ElapsedMilliseconds,
                     plr.InventoryManager?.ActiveHotbarSlotNumber ?? -1);   // v06r-security (SRV-3)
+            else if (p.Stow != 0) LocalStow(plr.Entity, (HolsterPlace)p.Stow);
+        }
+
+        /// <summary>
+        /// v052-gaps: the stow motion on the own player (third person). The server starts the same animation for everyone else; its
+        /// sync does not reliably reach the own player, whose gun poses are run locally anyway (FirearmClient.UpdateHoldAnimation).
+        /// </summary>
+        private void LocalStow(Vintagestory.API.Common.Entities.Entity ent, HolsterPlace to)
+        {
+            string code = Firearms.TpPose.StowFor(HolsterPlace.None, to);
+            IAnimationManager am = ent?.AnimManager;
+            if (code == null || am == null || Firearms.TpPose.Resolve(ent, code, capi.Logger) != code) return;
+            am.StopAnimation(code);
+            am.StartAnimation(code);
+            capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, CtxNet, () => capi.World?.Player?.Entity?.AnimManager?.StopAnimation(code)), (int)Firearms.TpPose.StowMs);
         }
     }
 }
