@@ -22,6 +22,7 @@ uniform mat4 projectionMatrix;
 uniform mat4 modelViewMatrix;
 uniform float nowSec;
 uniform float lodDist;
+uniform float holeLodDist;
 uniform float pullBase;
 uniform float pullScale;
 uniform int debugMode;
@@ -67,7 +68,9 @@ void main(void)
 
 	vec4 truePos = vec4(p + origin, 1.0);   // camera-relative world position
 	float dist = length(truePos.xyz);
-	a *= 1.0 - smoothstep(lodDist * 0.8, lodDist, dist);
+	// fluids (timeIn.w > 0) fade at the gore LOD distance, holes / chips / scorch (no drying time) at the much larger hole distance (v052-world)
+	float lodUse = timeIn.w > 0.0 ? lodDist : holeLodDist;
+	a *= 1.0 - smoothstep(lodUse * 0.8, lodUse, dist);
 	vFade = a;
 
 	// --- pull towards the camera along the view ray: no screen-space shift, only depth (anti z-fight at every distance)

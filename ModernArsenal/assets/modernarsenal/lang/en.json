@@ -1467,5 +1467,14 @@
 	"cfg-tab-feedback": "Feedback",
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
-	"cfg-tab-access": "Accessibility"
+	"cfg-tab-access": "Accessibility",
+	"cfg-sep-World": "World reacts",
+	"TerrainEchoes": "Terrain echoes",
+	"TerrainEchoesComment": "Shots you hear echo back from cliffs, hillsides and big structures within 300 m, delayed by the distance: a valley gives several echoes, an open plain almost none, a forest a short diffuse tail. No terrain echo in caves (they have their own reverb).",
+	"BirdFlush": "Birds flush from the trees",
+	"BirdFlushComment": "An unsuppressed shot can startle a flock of birds out of a tree canopy near the shooter. Visual and sound only; never at night or in rain, and a canopy stays empty for a few minutes after.",
+	"MuzzleBlastDust": "Muzzle blast on the ground",
+	"MuzzleBlastDustComment": "When the muzzle is close to the ground (crouched, from a ledge, over snow or water) the blast kicks up dust, snow, grass bits or spray; the RPG-7 also throws a cloud from the ground behind the shooter. Suppressors reduce it.",
+	"soundtest-t-worldfx": "World reacts: birds and terrain echoes",
+	"soundtest-h-worldfx": "Wing flutter and alarm call of the bird flush, and the three terrain echo files (pistol, rifle, heavy). In game they play at a canopy or a cliff face; the Play buttons preview them at the chosen distance."
 }

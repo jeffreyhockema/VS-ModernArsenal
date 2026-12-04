@@ -115,6 +115,7 @@ namespace ModernArsenal.Gore.Decals
                 prog.UniformMatrix("modelViewMatrix", r.CameraMatrixOriginf);
                 prog.Uniform("nowSec", now);
                 prog.Uniform("lodDist", Math.Max(lod, 16f));
+                prog.Uniform("holeLodDist", Math.Max(GoreSettings.HoleDistance(GoreDecals.ViewDistance(capi)), 16f));   // v052-world: bullet holes fade out much further than blood
                 prog.Uniform("debugMode", DebugMode);
                 prog.BindTexture2D("decalTex", atlas.TextureId, 0);   // unit 0: leaves the active texture unit at 0 for vanilla code
 

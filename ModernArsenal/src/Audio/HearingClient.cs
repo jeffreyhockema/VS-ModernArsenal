@@ -69,7 +69,8 @@ namespace ModernArsenal.Audio
             if (pkt == null) return;
             Ensure(capi);
             double d = ListenerDistance(capi, pkt.X, pkt.Y, pkt.Z);
-            PlayShot(capi, pkt, d, false);
+            ShotAudibility heard = PlayShot(capi, pkt, d, false);
+            WorldFx.WorldFxClient.OnRemoteShotHeard(capi, pkt, heard);   // v052-world: terrain echoes of a shot the player hears
             if (pkt.Ring > 0f && d <= RingRadius) OnLoudShot(capi, pkt.Ring);
         }
 

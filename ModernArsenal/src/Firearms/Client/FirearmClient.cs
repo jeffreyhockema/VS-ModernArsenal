@@ -729,10 +729,12 @@ namespace ModernArsenal.Firearms.Client
             if (!fp && Tripod.TripodHooks.TryGunPoint(ent, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: third person, the gun on the tripod
             bool big = props.Category is "sniper" or "shotgun" or "lmg" or "launcher";
             Fx.MuzzleFlash(muzzle, fwd, stats.Suppressed, big, true, stats.Ammo?.BlackPowder ?? false);   // 0.510: black powder smoke
+            WorldFx.WorldFxClient.OnShot(capi, props, stats.Suppressed, muzzle, fwd);   // v052-world: muzzle blast on the ground, bird flush
 
             if (props.HasProjectile)
             {
                 Fx.Backblast(eye.AddCopy(-fwd.X * 0.9, -fwd.Y * 0.9 - 0.2, -fwd.Z * 0.9), fwd);
+                WorldFx.WorldFxClient.OnBackblast(capi, eye, fwd);   // v052-world: the cloud from the ground behind the shooter
                 CameraShakeUtil.Add(capi, 0.25f);   // v06-smallwins: scaled by CameraShakeIntensity
             }
             else if (ballistic != null)
@@ -767,6 +769,7 @@ namespace ModernArsenal.Firearms.Client
             float range = Server.FirearmServer.SoundRangeOf(props, stats, ballistic);
             SoundUtil.PlayGunfireAt(capi, snd, eye.X, eye.Y, eye.Z, ModernArsenal.Audio.GunAcoustics.Curve(range), 1f, true, "own");   // v052-gunfire: the stretched curve
             ModernArsenal.Audio.HearingClient.OnOwnShot(capi, props, stats);   // v06-audio: ear ringing in enclosed spaces
+            WorldFx.WorldFxClient.OnOwnShotHeard(capi, props, stats.Suppressed, muzzle);   // v052-world: terrain echoes
 
             if (props.NeedsCycle)
             {
@@ -1111,6 +1114,7 @@ namespace ModernArsenal.Firearms.Client
             Vec3d muzzle = shooter != null ? MountPoints.ToWorld(m, origin, pitch, yaw, m.Muzzle, false, 0f) : origin;
             if (Tripod.TripodHooks.TryGunPoint(shooter, m.Muzzle, out Vec3d tripodMuzzle)) muzzle = tripodMuzzle;   // v06-tripod: a gunner on a tripod
             bool big = fp.Category is "sniper" or "shotgun" or "lmg" or "launcher";
+            WorldFx.WorldFxClient.OnShot(capi, fp, p.Suppressed, muzzle, look);   // v052-world: muzzle blast on the ground, bird flush (the same on every client)
             Fx.MuzzleFlash(muzzle, look, p.Suppressed, big, false, AmmoTypes.IsBlackPowder(p.Load));   // v06r-client CLI-3: remote shot, never own; 0.510: the load code tells a black powder shot (realistic ballistics)
 
             if (p.Projectile && !fp.HasProjectile) return;   // v06-launchers: a 40 mm grenade (M79 / M203): muzzle flash only, no backblast
@@ -1118,6 +1122,7 @@ namespace ModernArsenal.Firearms.Client
             {
                 Vec3d dir = p.Ends != null && p.Ends.Length >= 3 ? AimMath.Normalized(new Vec3d(p.Ends[0], p.Ends[1], p.Ends[2])) : look;
                 Fx.Backblast(origin.AddCopy(-dir.X * 0.9, -dir.Y * 0.9 - 0.2, -dir.Z * 0.9), dir);
+                WorldFx.WorldFxClient.OnBackblast(capi, origin, dir);   // v052-world
                 return;
             }
 

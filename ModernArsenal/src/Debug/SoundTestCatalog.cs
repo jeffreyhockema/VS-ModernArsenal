@@ -206,6 +206,9 @@ namespace ModernArsenal.Debug
             Add("gear", "world", new[] { It("gunholster"), It("gunsling"), G("m9"), G("m4a1"), It("gunrack-north"), It("tripod-m192-north"), G("m249") },
                 S("game:wearable/leather", "weapon/firemode", "game:player/build", "game:block/heavymetal-hit"));
 
+            // v052-world: bird flush and the terrain echoes (played in game by WorldFx; the Play buttons preview them at the chosen distance)
+            Add("worldfx", "world", new[] { G("m4a1"), Ammo() }, S("world/bird-flush", "world/bird-alarm", "world/echo-pistol", "world/echo-rifle", "world/echo-heavy"), previewOnly: true);
+
             return list.ToArray();
         }
     }

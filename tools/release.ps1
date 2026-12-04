@@ -116,6 +116,7 @@ if (-not $SkipGen) {
                 Add-Step "gen sounds: soundsrc/process.js SKIPPED (set SOUNDDL to the downloads, see tools/soundsrc/fetch.sh)" "gen" { Write-Host "  (downloads not available: keeping the shipped masters)" }
             }
             Node-Step "gen sounds: distant gunshots + ear ring (soundgen/gen-hearing)" "gen" "tools/soundgen/gen-hearing.js"   # v06-audio: before the loudness pass
+            Node-Step "gen sounds: bird flush, bird alarm, terrain echoes (soundgen/gen-world)" "gen" "tools/soundgen/gen-world.js"   # v052-world: before the loudness pass
             Node-Step "gen sounds: loudness pass (soundsrc/loudness --apply)" "gen" "tools/soundsrc/loudness.js" @("--apply")
         }
         # always: data generators, in dependency order
