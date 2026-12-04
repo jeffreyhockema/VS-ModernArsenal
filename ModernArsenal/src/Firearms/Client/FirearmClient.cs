@@ -260,6 +260,7 @@ namespace ModernArsenal.Firearms.Client
             catch (Exception e) { SafeRun.Warn(capi.Logger, "client.tpaim.ensure", "Third-person aim follow setup failed", e); }
             MountPoints.UpdateFovScale(capi);
             Recoil.Update(dt);
+            Fx.Suppress.AdsT = props != null ? Ads.T : 0f;   // v052-underfire: the flinch is eased while aiming
 
             if (props == null)
             {
@@ -770,6 +771,7 @@ namespace ModernArsenal.Firearms.Client
                     {
                         if (!GoreClientHooks.BlockImpact(capi, end, dirs[i], bt.BlockSel.Position, bt.BlockSel.Face, goreCls)) Fx.BlockImpact(end, dirs[i]);
                         Fx.Shots.FarImpact(end, dirs[i], bt.BlockSel.Position, bt.BlockSel.Face, goreCls, pellets);   // v06-feedback
+                        Fx.Shots.CloseImpact(end, dirs[i], bt.BlockSel.Position, bt.BlockSel.Face, goreCls, pellets);   // v052-underfire
                     }
                 }
             }
@@ -1146,17 +1148,21 @@ namespace ModernArsenal.Firearms.Client
                 Ballistic.StartRemote(p, muzzle, CaliberProfileTable.Current.For(fp.Caliber, null).Class);
             }
             int n = p.Ballistic ? 0 : Math.Min(p.Ends?.Length / 3 ?? 0, p.HitTypes?.Length ?? 0);
+            CaliberClass obsCls = CaliberProfileTable.Current.For(fp.Caliber, null).Class;
+            bool passed = false;   // v052-underfire: once per shot
             for (int i = 0; i < n; i++)
             {
                 var end = new Vec3d(origin.X + p.Ends[i * 3], origin.Y + p.Ends[i * 3 + 1], origin.Z + p.Ends[i * 3 + 2]);
                 Vec3d dir = AimMath.Normalized(end.SubCopy(origin));
                 Fx.Tracer(muzzle, end);
+                if (!passed) passed = SuppressInstant(p, origin, end, obsCls);
                 var type = (ShotHitType)p.HitTypes[i];
                 if (type == ShotHitType.Block)
                 {
                     // gore system: needs the struck face, found with a short trace along the shot (the packet only has the end point)
                     BlockTraceResult fbt = ShotTracer.TraceBlocks(capi.World, end.AddCopy(-dir.X * 0.5, -dir.Y * 0.5, -dir.Z * 0.5), dir, 0.7, null);
-                    if (fbt.BlockSel == null || !GoreClientHooks.BlockImpact(capi, end, dir, fbt.BlockSel.Position, fbt.BlockSel.Face, CaliberProfileTable.Current.For(fp.Caliber, null).Class)) Fx.BlockImpact(end, dir);
+                    if (fbt.BlockSel == null || !GoreClientHooks.BlockImpact(capi, end, dir, fbt.BlockSel.Position, fbt.BlockSel.Face, obsCls)) Fx.BlockImpact(end, dir);
+                    if (fbt.BlockSel != null) Fx.Shots.CloseImpact(end, dir, fbt.BlockSel.Position, fbt.BlockSel.Face, obsCls, n);   // v052-underfire
                 }
                 else if (type == ShotHitType.Entity)
                 {
@@ -1165,6 +1171,24 @@ namespace ModernArsenal.Firearms.Client
             }
             if (shooter != null && !fp.NeedsCycle && !GunActions.KeepsSpent(fp))   // v06g-mech: a break-open / revolver keeps its cases
                 Fx.Casing(Tripod.TripodHooks.TryGunPoint(shooter, m.Eject, out Vec3d te) ? te : MountPoints.ToWorld(m, origin, pitch, yaw, m.Eject, false, 0f), yaw, fp, false);   // v06-tripod
+        }
+
+        /// <summary>
+        /// v052-underfire: an instant (non-simulated) shot of another player: the bullet's path is the segment muzzle to end point. When it passes
+        /// within 3 m of the local head, suppression starts when the bullet gets there (800 m/s). True when it did.
+        /// </summary>
+        private bool SuppressInstant(ShotFxPacket p, Vec3d origin, Vec3d end, CaliberClass cls)
+        {
+            EntityPlayer me = capi.World?.Player?.Entity;
+            if (me == null || me.EntityId == p.ShooterId) return false;
+            Vec3d ear = me.Pos.XYZ.Add(me.LocalEyePos);
+            double miss = Suppression.SegmentDistance(origin.X, origin.Y, origin.Z, end.X, end.Y, end.Z, ear.X, ear.Y, ear.Z, out double u);
+            if (!(miss < Suppression.PassRadius)) return false;
+            double delayMs = u * origin.DistanceTo(end) / 800.0 * 1000.0;
+            Feedback.SuppressionFx fxs = Fx.Suppress;
+            if (delayMs < 20) fxs.Pass(cls, miss);
+            else capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.suppress", () => fxs.Pass(cls, miss)), (int)delayMs);
+            return true;
         }
 
         // ================================================================== HUD

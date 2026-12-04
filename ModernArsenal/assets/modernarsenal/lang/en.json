@@ -1478,5 +1478,14 @@
 	"cfg-tab-feedback": "Feedback",
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
-	"cfg-tab-access": "Accessibility"
+	"cfg-tab-access": "Accessibility",
+	"cfg-sep-UnderFire": "Under fire",
+	"SuppressionEffect": "Suppression effect",
+	"SuppressionEffectComment": "A dark vignette at the screen edges and a short flinch of the view when another player's bullet passes close or an explosion goes off near you. Your own shots never do this. The flinch is also scaled by the camera shake intensity. 0 = off.",
+	"CloseImpactEffects": "Close impact fragments",
+	"CloseImpactEffectsComment": "A bullet that strikes a block within 3 m of you throws a few fragments toward you (dirt, splinters, chips and sparks, snow, splash) and adds a sharp snap to the impact sound.",
+	"BrassSurfaceSounds": "Brass sounds by surface",
+	"BrassSurfaceSoundsComment": "Ejected cases ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water; shotgun hulls sound hollow and also change with the surface. Off: the single old tinkle.",
+	"soundtest-t-underfire": "Brass by surface and close impact snap",
+	"soundtest-h-underfire": "Fire the M4A1 or the shotgun over stone, wood, soil, sand, snow and water and listen to the cases and hulls land (ring, tick, thud, plop; hulls clack, tock or thump). Shoot a wall within 3 m for the snap. The Play buttons play each sound."
 }

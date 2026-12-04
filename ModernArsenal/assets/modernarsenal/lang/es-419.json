@@ -1254,5 +1254,14 @@
 	"BirdFlush": "Las aves salen volando de los árboles",
 	"BirdFlushComment": "Un disparo sin silenciador puede espantar una bandada de aves de la copa de un árbol cercano al tirador. Solo visual y sonoro; nunca de noche ni con lluvia, y una copa queda vacía unos minutos después.",
 	"MuzzleBlastDust": "Onda expansiva en el suelo",
-	"MuzzleBlastDustComment": "Cuando la boca del arma está cerca del suelo (agachado, desde un saliente, sobre nieve o agua), la onda levanta polvo, nieve, trozos de hierba o salpicaduras; el RPG-7 también lanza una nube desde el suelo detrás del tirador. Los silenciadores la reducen."
+	"MuzzleBlastDustComment": "Cuando la boca del arma está cerca del suelo (agachado, desde un saliente, sobre nieve o agua), la onda levanta polvo, nieve, trozos de hierba o salpicaduras; el RPG-7 también lanza una nube desde el suelo detrás del tirador. Los silenciadores la reducen.",
+	"cfg-sep-UnderFire": "Bajo fuego",
+	"SuppressionEffect": "Efecto de supresión",
+	"SuppressionEffectComment": "Un viñeteado oscuro en los bordes de la pantalla y un breve sobresalto de la vista cuando la bala de otro jugador pasa cerca o explota algo a tu lado. Tus propios disparos nunca lo provocan. El sobresalto también depende de la intensidad de la sacudida de cámara. 0 = desactivado.",
+	"CloseImpactEffects": "Fragmentos de impactos cercanos",
+	"CloseImpactEffectsComment": "Una bala que golpea un bloque a menos de 3 m de ti lanza unos pocos fragmentos hacia ti (tierra, astillas, esquirlas y chispas, nieve, salpicaduras) y agrega un chasquido seco al sonido del impacto.",
+	"BrassSurfaceSounds": "Sonidos de los casquillos según la superficie",
+	"BrassSurfaceSoundsComment": "Los casquillos expulsados tintinean sobre piedra y metal, golpetean sobre madera, suenan sordos sobre tierra, arena y nieve y chapotean en el agua; los casquillos de escopeta suenan huecos y también cambian con la superficie. Desactivado: el tintineo único de antes.",
+	"soundtest-t-underfire": "Casquillos según la superficie y chasquido de impacto cercano",
+	"soundtest-h-underfire": "Dispara el M4A1 o la escopeta sobre piedra, madera, tierra, arena, nieve y agua y escucha cómo caen casquillos y cartuchos (tintineo, golpeteo, sonido sordo, chapoteo; los cartuchos de escopeta chasquean, tocan o golpean sordo). Dispara a una pared a menos de 3 m para el chasquido. Los botones de reproducir tocan cada sonido."
 }

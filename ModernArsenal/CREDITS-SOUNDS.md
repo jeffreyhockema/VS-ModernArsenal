@@ -878,6 +878,8 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### world/bird-flush1-2, bird-alarm1-2 (v052 world reacts)
 - Synthesized (overlapping trains of band-limited noise wing claps at 8 to 13 Hz over a leaf rustle; falling sawtooth caws through two formant filters; a run of rising chirps) by `tools/soundgen/gen-world.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js`.
-
 ### world/echo-pistol, echo-rifle, echo-heavy (v052 terrain echoes)
-- Derived (no new third-party material) by `tools/soundgen/gen-world.js` from the mod's own gunshot masters (m1911-fire1, m4a1-fire1, barrett-fire1: see the distant shots above for their sources, all CC0 1.0): pitched down, hard low-passed (about 0.4 to 0.85 kHz), a short train of echoes, 20 ms attack, cosine fade-out, loudness-matched by `tools/soundsrc/loudness.js`. Mono 44.1 kHz, Ogg Vorbis q5.
+- Derived (no new third-party material) by `tools/soundgen/gen-world.js` from the mod's own gunshot masters (m1911-fire1, m4a1-fire1, barrett-fire1: see the distant shots above for their sources, all CC0 1.0): pitched down, hard low-passed (about 0.4 to 0.85 kHz), a short train of echoes, 20 ms attack, cosine fade-out, loudness-matched by `tools/soundsrc/loudness.js`. Mono 44.1 kHz, Ogg Vorbis q5.
+
+### weapon/brass-ring1-3, brass-tick1-3, brass-thud1-3, brass-plop1-2, hull-clack1-2, hull-tock1-2, hull-dull1-2, impact-snap1-3 (v052 underfire)
+- Synthesized (inharmonic decaying partials of a struck brass case with bounces; a dry wooden knock; low-passed thumps; a rising bubble; two-resonance hollow plastic hull; a high-passed noise crack with a small pop) by `tools/ballistics/gen-underfire-sounds.js`; no third-party material (CC0 like the other generated sounds). Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js`.

@@ -71,6 +71,11 @@ const S = [
   ['TerrainEchoes', 'boolean', true, 0, 0, 0, 'Terrain echoes', 'Shots you hear echo back from cliffs, hillsides and big structures within 300 m, delayed by the distance: a valley gives several echoes, an open plain almost none, a forest a short diffuse tail. No terrain echo in caves (they have their own reverb).'],
   ['BirdFlush', 'boolean', true, 0, 0, 0, 'Birds flush from the trees', 'An unsuppressed shot can startle a flock of birds out of a tree canopy near the shooter. Visual and sound only; never at night or in rain, and a canopy stays empty for a few minutes after.'],
   ['MuzzleBlastDust', 'boolean', true, 0, 0, 0, 'Muzzle blast on the ground', 'When the muzzle is close to the ground (crouched, from a ledge, over snow or water) the blast kicks up dust, snow, grass bits or spray; the RPG-7 also throws a cloud from the ground behind the shooter. Suppressors reduce it.'],
+  // v052-underfire
+  ['sep:UnderFire', 'Under fire'],
+  ['SuppressionEffect', 'float', 1.0, 0.0, 1.0, 0.05, 'Suppression effect', "A dark vignette at the screen edges and a short flinch of the view when another player's bullet passes close or an explosion goes off near you. Your own shots never do this. The flinch is also scaled by the camera shake intensity. 0 = off."],
+  ['CloseImpactEffects', 'boolean', true, 0, 0, 0, 'Close impact fragments', 'A bullet that strikes a block within 3 m of you throws a few fragments toward you (dirt, splinters, chips and sparks, snow, splash) and adds a sharp snap to the impact sound.'],
+  ['BrassSurfaceSounds', 'boolean', true, 0, 0, 0, 'Brass sounds by surface', 'Ejected cases ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water; shotgun hulls sound hollow and also change with the surface. Off: the single old tinkle.'],
 ];
 
 const lang = {};

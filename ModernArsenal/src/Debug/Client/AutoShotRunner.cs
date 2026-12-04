@@ -859,6 +859,7 @@ namespace ModernArsenal.Debug.Client
         private IEnumerable<object> Cmd(string line)
         {
             Log("  > " + line);
+            if (line.StartsWith("/mashot cfg ", StringComparison.Ordinal)) line = line.Substring(8);   // v052-underfire: RunCmds prefixes /mashot to every line, so "cfg" lines never reached the handler below
             // v06-visual: "cfg <Key> <value>" sets a client option (ArsenalClientConfig.Set) without a server round trip (gore level, puffs, smoke)
             if (line.StartsWith("cfg ", StringComparison.Ordinal))
             {

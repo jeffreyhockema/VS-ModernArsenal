@@ -38,7 +38,7 @@ namespace ModernArsenal.Firearms.Client
         private static int TracerParticleColor(string name) => name == "green" ? ColorUtil.ToRgba(255, 60, 255, 70) : name == "fire" ? ColorUtil.ToRgba(255, 255, 150, 30) : ColorUtil.ToRgba(255, 255, 50, 40);
         private const string Ctx = "client.ballistics";
 
-        private enum FxKind : byte { Entity, Block, Exit, Ricochet, Crack, Whiz }
+        private enum FxKind : byte { Entity, Block, Exit, Ricochet, Crack, Whiz, Pass }
 
         private struct Fx
         {
@@ -50,6 +50,8 @@ namespace ModernArsenal.Firearms.Client
             public Entity Entity;
             public bool Head;
             public int PenIndex;
+            /// <summary>Pass: how far (m) the bullet missed the head (v052-underfire).</summary>
+            public double Miss;
         }
 
         private sealed class Pellet
@@ -79,6 +81,8 @@ namespace ModernArsenal.Firearms.Client
             public CaliberClass GoreCls;
             public Pellet[] P;
             public bool Heard;
+            /// <summary>v052-underfire: this shot already suppressed the local player once.</summary>
+            public bool Passed;
             public bool Done;
             public double DoneAt;
         }
@@ -347,6 +351,7 @@ namespace ModernArsenal.Firearms.Client
                 case FxKind.Block:
                     if (!GoreClientHooks.BlockImpact(capi, f.Pos, f.Dir, f.Block, f.Face, s.GoreCls)) fx.BlockImpact(f.Pos, f.Dir);
                     fx.Shots.FarImpact(f.Pos, f.Dir, f.Block, f.Face, s.GoreCls, s.P.Length);   // v06-feedback: distance-scaled puff, visible in a scope
+                    if (f.Block != null && f.Face != null) fx.Shots.CloseImpact(f.Pos, f.Dir, f.Block, f.Face, s.GoreCls, s.P.Length);   // v052-underfire: fragments and a snap within 3 m
                     break;
                 case FxKind.Exit:
                     // exit hole: debris thrown out of the far face, a decal on it
@@ -369,6 +374,9 @@ namespace ModernArsenal.Firearms.Client
                     break;
                 case FxKind.Crack:
                     SoundUtil.PlayAt(world, "modernarsenal:sounds/weapon/bullet-crack", f.Pos.X, f.Pos.Y, f.Pos.Z, null, 16f, 0.7f);   // v051 sound: a 0.4 ms impulse with a peak as hot as a shot
+                    break;
+                case FxKind.Pass:
+                    fx.Suppress.Pass(s.GoreCls, f.Miss);   // v052-underfire: someone else's bullet went by close
                     break;
                 case FxKind.Whiz:
                     SoundUtil.PlayAt(world, "modernarsenal:sounds/weapon/bullet-whiz", f.Pos.X, f.Pos.Y, f.Pos.Z, null, 8f, 0.8f);
@@ -412,6 +420,7 @@ namespace ModernArsenal.Firearms.Client
                     BlockTraceResult bt = ShotTracer.TraceBlocks(capi.World, end.AddCopy(-dir.X * 0.5, -dir.Y * 0.5, -dir.Z * 0.5), dir, 0.8, null);
                     if (bt.BlockSel == null || !GoreClientHooks.BlockImpact(capi, end, dir, bt.BlockSel.Position, bt.BlockSel.Face, s.GoreCls)) fx.BlockImpact(end, dir);
                     if (bt.BlockSel != null) fx.Shots.FarImpact(end, dir, bt.BlockSel.Position, bt.BlockSel.Face, s.GoreCls, s.P.Length);   // v06-feedback
+                    if (bt.BlockSel != null) fx.Shots.CloseImpact(end, dir, bt.BlockSel.Position, bt.BlockSel.Face, s.GoreCls, s.P.Length);   // v052-underfire
                 }
                 else if (type == ShotHitType.Entity && (s.Local || !GoreClientHooks.HandlesObservedEntityHits))
                 {
@@ -431,7 +440,7 @@ namespace ModernArsenal.Firearms.Client
             Pellet p = s.P[fp.Index];
             if (p.Path.Count == 0 || p.Path[p.Path.Count - 1].t < a.T - 1e-9) p.Path.Add((a.T, new Vec3d(a.X, a.Y, a.Z)));
             p.Path.Add((b.T, new Vec3d(b.X, b.Y, b.Z)));
-            if (!s.Local && !s.Heard) Listen(s, p, a, b);
+            if (!s.Local && (!s.Heard || !s.Passed)) Listen(s, p, a, b);
         }
 
         /// <summary>Near miss of another player's bullet: a crack (supersonic) or a whiz (subsonic) once per shot.</summary>
@@ -448,6 +457,12 @@ namespace ModernArsenal.Firearms.Client
             double cx = a.X + dx * u, cy = a.Y + dy * u, cz = a.Z + dz * u;
             double dist = Math.Sqrt((ear.X - cx) * (ear.X - cx) + (ear.Y - cy) * (ear.Y - cy) + (ear.Z - cz) * (ear.Z - cz));
             if (dist > CrackRadius) return;
+            if (!s.Passed && dist < Suppression.PassRadius)   // v052-underfire: suppression, at the moment the bullet goes by (the crack follows with the sound delay)
+            {
+                s.Passed = true;
+                p.Pending.Add(new Fx { T = a.T + (b.T - a.T) * u, Kind = FxKind.Pass, Pos = new Vec3d(cx, cy, cz), Miss = dist });
+            }
+            if (s.Heard) return;
             double speed = Math.Sqrt(a.Vx * a.Vx + a.Vy * a.Vy + a.Vz * a.Vz);
             bool supersonic = speed > s.F.Params.SpeedOfSound;
             if (!supersonic && dist > WhizRadius) return;

@@ -104,6 +104,8 @@ namespace ModernArsenal.Debug
             if (n.StartsWith("ricochet", StringComparison.Ordinal)) return 40f;
             if (n.StartsWith("bullet-crack", StringComparison.Ordinal)) return 16f;
             if (n.StartsWith("bullet-whiz", StringComparison.Ordinal)) return 8f;
+            if (n.StartsWith("brass-", StringComparison.Ordinal) || n.StartsWith("hull-", StringComparison.Ordinal)) return 14f;   // v052-underfire
+            if (n.StartsWith("impact-snap", StringComparison.Ordinal)) return 12f;
             if (n.StartsWith("flesh-", StringComparison.Ordinal) || n.StartsWith("steel-", StringComparison.Ordinal) || n.StartsWith("gib-", StringComparison.Ordinal)) return 24f;
             return 16f;
         }
@@ -208,6 +210,9 @@ namespace ModernArsenal.Debug
 
             // v052-world: bird flush and the terrain echoes (played in game by WorldFx; the Play buttons preview them at the chosen distance)
             Add("worldfx", "world", new[] { G("m4a1"), Ammo() }, S("world/bird-flush", "world/bird-alarm", "world/echo-pistol", "world/echo-rifle", "world/echo-heavy"), previewOnly: true);
+            // v052-underfire: brass landing by surface (case: ring / tick / thud / plop; hull: clack / tock / dull) and the close impact snap
+            Add("underfire", "impact", new[] { G("m4a1"), Ammo(), G("r870"), Ammo() },
+                S("weapon/brass-ring", "weapon/brass-tick", "weapon/brass-thud", "weapon/brass-plop", "weapon/hull-clack", "weapon/hull-tock", "weapon/hull-dull", "weapon/impact-snap"), previewOnly: true);
 
             return list.ToArray();
         }

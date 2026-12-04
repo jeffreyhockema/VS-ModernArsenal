@@ -17,7 +17,8 @@ namespace ModernArsenal.Firearms.Client
         private readonly ICoreClientAPI capi;
         private readonly Random rand = new Random();
         private readonly SimpleParticleProperties flash, smoke, blood, casing, dust;
-        private long lastCasingSoundMs;
+        private int brassOffered, brassPlayed;   // dev harness log only
+        private readonly BrassVoiceGate brassGate = new BrassVoiceGate();   // v052-underfire: caps and thins the landing voices of fast-firing guns
         /// <summary>True while the local gun is hidden behind the scope overlay: its flash, smoke and casings would be magnified into the scope view.</summary>
         public Func<bool> OwnGunHidden;
 
@@ -31,6 +32,8 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>v06-feedback: soft round smoke renderer and the far-impact / body-hit cues (also reachable through SoftSmoke.Current).</summary>
         public Feedback.SoftSmoke Soft { get; }
         public Feedback.ShotFeedback Shots { get; }
+        /// <summary>v052-underfire: suppression vignette and flinch of the local player.</summary>
+        public Feedback.SuppressionFx Suppress { get; }
 
         public LineFxRenderer Lines { get; }
         /// <summary>Short-lived dynamic point lights at the muzzle (config/viewmodel.json "muzzleLight").</summary>
@@ -44,6 +47,7 @@ namespace ModernArsenal.Firearms.Client
             Lights = new MuzzleLights(capi);
             Soft = new Feedback.SoftSmoke(capi);          // v06-feedback
             Shots = new Feedback.ShotFeedback(capi);      // v06-feedback
+            Suppress = new Feedback.SuppressionFx(capi);  // v052-underfire
 
             flash = new SimpleParticleProperties(5, 8, ColorUtil.ToRgba(255, 255, 220, 120), new Vec3d(), new Vec3d(),
                 new Vec3f(-0.4f, -0.4f, -0.4f), new Vec3f(0.4f, 0.4f, 0.4f), 0.06f, 0f, 0.25f, 0.55f, EnumParticleModel.Quad)
@@ -238,14 +242,46 @@ namespace ModernArsenal.Firearms.Client
             casing.AddVelocity.Set((float)(rand.NextDouble() - 0.5) * 0.8f, 0.8f, (float)(rand.NextDouble() - 0.5) * 0.8f);
             capi.World.SpawnParticles(casing);
 
-            long now = capi.ElapsedMilliseconds;
-            if (now - lastCasingSoundMs < 140) return;
-            lastCasingSoundMs = now;
+            // v052-underfire: every case is offered to the gate (at most 3 voices alive, thinned by the rate of fire; the old fixed 140 ms spacing is its floor)
+            brassOffered++;
+            if (!brassGate.Offer(capi.ElapsedMilliseconds / 1000.0)) return;
+            brassPlayed++;
+            bool hull = props.Category == "shotgun";
             // Roughly where it lands: ~1 block to the right, at the feet.
-            Vec3d land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
+            var land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
+            double fromY = ejectPos.Y;
             // v06r-client CLI-12: the only unguarded client callback; a throw would escape into the game tick.
-            capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.casing", () =>
-                SoundUtil.PlayAt(capi.World, props.Category == "shotgun" ? "modernarsenal:sounds/weapon/hull-eject" : "modernarsenal:sounds/weapon/casing", land.X, land.Y, land.Z, null, 14f, 0.7f)), 450);   // v051 sound: a shotgun hull thuds (hull-eject), brass tinkles; louder and further (the files sit at -34 LUFS)
+            capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, "client.casing", () => PlayLanding(land, fromY, hull)), 450);
+        }
+
+        /// <summary>
+        /// The landing tinkle of a case. v052-underfire: by the block it lands on (ring on stone / metal / ceramic / glass, tick on wood, thud on soil / sand /
+        /// grass / snow, plop in water; hulls have their own hollow sounds), found by looking down from the ejection height at the landing spot. With
+        /// BrassSurfaceSounds off, the single old sound (v051 sound: a shotgun hull thuds, brass tinkles; the files sit at -34 LUFS).
+        /// </summary>
+        private void PlayLanding(Vec3d land, double fromY, bool hull)
+        {
+            if (!Config.ArsenalClientConfig.Current.BrassSurfaceSounds)
+            {
+                SoundUtil.PlayAt(capi.World, hull ? "modernarsenal:sounds/weapon/hull-eject" : "modernarsenal:sounds/weapon/casing", land.X, land.Y, land.Z, null, 14f, 0.7f);
+                return;
+            }
+            BrassSurface surf = BrassSurface.Soft;
+            double y = land.Y;
+            string probe = "none";
+            var ba = capi.World.BlockAccessor;
+            var bp = new BlockPos((int)Math.Floor(land.X), 0, (int)Math.Floor(land.Z));
+            for (int dy = 0; dy < 7; dy++)
+            {
+                bp.Y = (int)Math.Floor(fromY) - dy;
+                Block fluid = ba.GetBlock(bp, BlockLayersAccess.Fluid);
+                if (fluid != null && fluid.Id != 0 && fluid.IsLiquid()) { surf = BrassSurface.Water; y = bp.Y + 0.9; probe = "fluid " + fluid.Code + " at dy -" + dy; break; }
+                Block b = ba.GetBlock(bp);
+                if (b != null && b.Id != 0 && b.CollisionBoxes != null && b.CollisionBoxes.Length > 0) { surf = BrassRules.Classify(b.BlockMaterial); y = bp.Y + 1.0; probe = b.Code + " (" + b.BlockMaterial + ") at dy -" + dy; break; }
+            }
+            string path = BrassRules.SoundFor(surf, hull);
+            if (Debug.Client.AutoShotSystem.Active) capi.Logger.Notification("[ModernArsenal] brass landing: {0} -> {1} ({2}) on {5} near ({6:0.0}, {7:0.0}, {8:0.0}); {3} voices for {4} cases so far", surf, path, hull ? "hull" : "case", brassPlayed, brassOffered, probe, land.X, fromY, land.Z);
+            SoundUtil.PlayAt(capi.World, path, land.X, y, land.Z, null, 14f, BrassRules.VolumeFor(surf));
         }
 
         public void Dispose()
@@ -253,6 +289,7 @@ namespace ModernArsenal.Firearms.Client
             Lines.Dispose();
             Lights.Dispose();
             Soft.Dispose();   // v06-feedback
+            Suppress.Dispose();   // v052-underfire
         }
     }
 }

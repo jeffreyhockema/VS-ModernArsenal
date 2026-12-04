@@ -114,6 +114,8 @@ const CLASSES = [
   ['^weapon/hull-eject', 'casing', -34],
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],
+  ['^weapon/(brass-|hull-(clack|tock|dull))', 'brass landing', -34],   // v052-underfire: the landing sound by surface sits with the old casing tinkle
+  ['^weapon/impact-snap', 'impact snap', -32],   // v052-underfire: a short crack on top of a close strike (3 m); under the bullet crack's perceived level, over the casing
   ['^block/', 'bench', -30],
   // v052-world (tools/soundgen/gen-world.js): the terrain echoes sit under the distant layer they imitate (the in-game gain, at most 0.7 and falling with the reflected path, does the rest); the bird sounds are scenery
   ['^world/echo-pistol', 'echo pistol', -29],

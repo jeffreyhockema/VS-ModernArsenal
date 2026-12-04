@@ -1254,5 +1254,14 @@
 	"BirdFlush": "Ptaki zrywają się z drzew",
 	"BirdFlushComment": "Strzał bez tłumika może spłoszyć stado ptaków z korony drzewa blisko strzelca. Tylko obraz i dźwięk; nigdy w nocy ani w deszczu, a korona po tym przez kilka minut jest pusta.",
 	"MuzzleBlastDust": "Podmuch lufy przy ziemi",
-	"MuzzleBlastDustComment": "Gdy wylot lufy jest blisko ziemi (w przysiadzie, z krawędzi, nad śniegiem lub wodą), podmuch wzbija kurz, śnieg, źdźbła trawy lub bryzgi; RPG-7 wyrzuca też obłok z ziemi za strzelcem. Tłumiki go zmniejszają."
+	"MuzzleBlastDustComment": "Gdy wylot lufy jest blisko ziemi (w przysiadzie, z krawędzi, nad śniegiem lub wodą), podmuch wzbija kurz, śnieg, źdźbła trawy lub bryzgi; RPG-7 wyrzuca też obłok z ziemi za strzelcem. Tłumiki go zmniejszają.",
+	"cfg-sep-UnderFire": "Pod ostrzałem",
+	"SuppressionEffect": "Efekt tłumienia",
+	"SuppressionEffectComment": "Ciemna winieta na brzegach ekranu i krótkie drgnięcie widoku, gdy pocisk innego gracza przeleci blisko albo w pobliżu wybuchnie ładunek. Twoje własne strzały nigdy tego nie wywołują. Drgnięcie zależy też od siły wstrząsów kamery. 0 = wyłączone.",
+	"CloseImpactEffects": "Odłamki bliskich trafień",
+	"CloseImpactEffectsComment": "Pocisk, który trafi w blok w odległości do 3 m od ciebie, rzuca w twoją stronę kilka odłamków (ziemia, drzazgi, okruchy kamienia i iskry, śnieg, bryzgi) i dodaje ostry trzask do dźwięku trafienia.",
+	"BrassSurfaceSounds": "Dźwięki łusek zależne od podłoża",
+	"BrassSurfaceSoundsComment": "Wyrzucone łuski dzwonią na kamieniu i metalu, stukają na drewnie, głucho uderzają o ziemię, piasek i śnieg, a w wodzie chlupią; łuski śrutówek brzmią głucho i też zmieniają się z podłożem. Wyłączone: dawny pojedynczy brzdęk.",
+	"soundtest-t-underfire": "Łuski zależne od podłoża i trzask bliskiego trafienia",
+	"soundtest-h-underfire": "Strzelaj z M4A1 lub strzelby nad kamieniem, drewnem, ziemią, piaskiem, śniegiem i wodą i posłuchaj, jak lądują łuski i łuski śrutowe (dzwonienie, stukanie, głuchy odgłos, chlupnięcie; łuski śrutowe trzaskają, stukają lub dudnią). Strzel w ścianę bliżej niż 3 m, by usłyszeć trzask. Przyciski odtwarzania grają każdy dźwięk."
 }

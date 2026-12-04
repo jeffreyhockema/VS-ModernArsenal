@@ -125,6 +125,9 @@ Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-clie
 | `MuffleAudio` | Muffle the other game sounds for a moment after a strong ring or a flashbang (on) |
 | `DistantGunshotSounds` | Play the distant variant of far gunshots, delayed by the speed of sound (on; the server decides whether they are sent) |
 | `ImpactPuffs` | Soft puffs where bullets land, from 18 m to 700 m (on) |
+| `SuppressionEffect` | 0 to 1 (default 1, 0 = off): a dark vignette with slightly greyer edges and a short flinch of the view (at most 1.5 degrees, back within a quarter second) when another player's bullet passes within 3 m of your head or an explosion goes off near you. Fades with a 3 s half-life, visual only (aim and spread never change), your own shots never do it. The flinch is also scaled by `CameraShakeIntensity` |
+| `CloseImpactEffects` | On: a bullet that strikes a block within 3 m of you throws a few fragments toward you (clods, splinters, chips and sparks, snow, splash) and adds a sharp snap to the impact sound (at most 6 impacts and 4 snaps a second) |
+| `BrassSurfaceSounds` | On: ejected cases ring on stone, metal, ceramic and glass, tick on wood, thud on soil, sand and snow and plop in water; shotgun hulls clack, tock or thump by surface. At most 3 case sounds at once, thinned at high rates of fire. Off: the single old tinkle |
 | `SoftSmoke` | Soft round smoke instead of the old square puffs (on; off falls back to the old quads) |
 | `BodyHitSoundVolume` | The quiet thud you hear when your bullet hits a body and the gore system plays no hit sound, 0 to 1 (default 0.5, 0 = off) |
 | `GoreLevel` | 0 = off (no blood, wounds or severed parts), 1 = reduced, 2 = full (the dialog shows the name). Never exceeds what the server allows |

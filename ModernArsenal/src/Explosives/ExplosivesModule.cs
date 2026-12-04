@@ -19,7 +19,7 @@ namespace ModernArsenal.Explosives
             api.RegisterItemClass("MAItemGrenade", typeof(MAItemGrenade));
             api.RegisterEntity("MAEntityRocket", typeof(MAEntityRocket));
             api.RegisterEntity("MAEntityGrenade", typeof(MAEntityGrenade));
-            api.Network.RegisterChannel(ArsenalIds.ChannelExplosives).RegisterMessageType<FlashPacket>().RegisterMessageType<BlastFxPacket>();
+            api.Network.RegisterChannel(ArsenalIds.ChannelExplosives).RegisterMessageType<FlashPacket>().RegisterMessageType<BlastFxPacket>().RegisterMessageType<SuppressPacket>();
         }
 
         public void StartServerSide(ICoreServerAPI sapi)
@@ -38,6 +38,7 @@ namespace ModernArsenal.Explosives
             debris = new BlastDebrisFx(capi);
             capi.Network.GetChannel(ArsenalIds.ChannelExplosives)
                 .SetMessageHandler<FlashPacket>(p => { flash?.Trigger(p.Intensity, p.Duration); CameraShakeUtil.Add(capi, 0.2f * Math.Min(1f, Math.Max(0f, p.Intensity))); })   // v06-smallwins: the bang shakes a little
+                .SetMessageHandler<SuppressPacket>(p => { try { if (p != null) Feedback.SuppressionFx.Current?.Blast(p.Amount); } catch (System.Exception e) { capi.Logger.Warning("[ModernArsenal] suppression failed: {0}", e.Message); } })   // v052-underfire
                 .SetMessageHandler<BlastFxPacket>(p => { try { debris?.Handle(p); ShakeFromBlast(capi, p); } catch (System.Exception e) { capi.Logger.Warning("[ModernArsenal] blast fx failed: {0}", e.Message); } });
         }
 
