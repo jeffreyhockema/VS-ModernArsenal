@@ -280,7 +280,6 @@ namespace ModernArsenal.Firearms.Client
 
         // ================================================================== AutoShot (dev only)
 
-        /// <summary>Dev screenshot harness: presses the reload key (hold = the en-bloc partial-clip ejection).</summary>
         /// <summary>Dev screenshot harness (v052-gapfix): feeds <see cref="OnShotFx"/> the packet another player's shot would produce, with this player as the "shooter", so a camera beside the player sees the observer's flash (gl: an M203 round, with the Gl flag the server sets; control: the same without it).</summary>
         internal void DebugObserverShot(bool gl, bool glFlag)
         {
@@ -298,6 +297,7 @@ namespace ModernArsenal.Firearms.Client
             OnShotFx(pkt);
         }
 
+        /// <summary>Dev screenshot harness: presses the reload key (hold = the en-bloc partial-clip ejection).</summary>
         internal void DebugReload(bool hold)
         {
             if (props == null || reloading || unjamming) return;
