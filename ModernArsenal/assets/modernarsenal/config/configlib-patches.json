@@ -425,6 +425,33 @@
       "type": "boolean",
       "default": false,
       "comment": "VisualSoundCuesComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-UnderFire"
+    },
+    {
+      "code": "SuppressionEffect",
+      "type": "float",
+      "default": 1,
+      "comment": "SuppressionEffectComment",
+      "range": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "code": "CloseImpactEffects",
+      "type": "boolean",
+      "default": true,
+      "comment": "CloseImpactEffectsComment"
+    },
+    {
+      "code": "BrassSurfaceSounds",
+      "type": "boolean",
+      "default": true,
+      "comment": "BrassSurfaceSoundsComment"
     }
   ]
 }

@@ -104,6 +104,8 @@ namespace ModernArsenal.Debug
             if (n.StartsWith("ricochet", StringComparison.Ordinal)) return 40f;
             if (n.StartsWith("bullet-crack", StringComparison.Ordinal)) return 16f;
             if (n.StartsWith("bullet-whiz", StringComparison.Ordinal)) return 8f;
+            if (n.StartsWith("brass-", StringComparison.Ordinal) || n.StartsWith("hull-", StringComparison.Ordinal)) return 14f;   // v052-underfire
+            if (n.StartsWith("impact-snap", StringComparison.Ordinal)) return 12f;
             if (n.StartsWith("flesh-", StringComparison.Ordinal) || n.StartsWith("steel-", StringComparison.Ordinal) || n.StartsWith("gib-", StringComparison.Ordinal)) return 24f;
             return 16f;
         }
@@ -205,6 +207,10 @@ namespace ModernArsenal.Debug
             Add("bench", "world", new[] { It("gunsmithbench-north"), It("gunkit"), G("m1911"), It("attachment-suppressor"), It("attachment-reddot") }, S("block/bench-attach", "block/bench-repair"));
             Add("gear", "world", new[] { It("gunholster"), It("gunsling"), G("m9"), G("m4a1"), It("gunrack-north"), It("tripod-m192-north"), G("m249") },
                 S("game:wearable/leather", "weapon/firemode", "game:player/build", "game:block/heavymetal-hit"));
+
+            // v052-underfire: brass landing by surface (case: ring / tick / thud / plop; hull: clack / tock / dull) and the close impact snap
+            Add("underfire", "impact", new[] { G("m4a1"), Ammo(), G("r870"), Ammo() },
+                S("weapon/brass-ring", "weapon/brass-tick", "weapon/brass-thud", "weapon/brass-plop", "weapon/hull-clack", "weapon/hull-tock", "weapon/hull-dull", "weapon/impact-snap"), previewOnly: true);
 
             return list.ToArray();
         }

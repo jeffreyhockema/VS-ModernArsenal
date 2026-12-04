@@ -875,3 +875,6 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 
 ### weapon/bayonet-swish1-2, bayonet-stab1-2, bayonet-break1 (v06 bayonet)
 - Synthesized (band-limited noise whoosh with a slight pitch glide; a dull low thud plus a short wet noise burst; a bright inharmonic ring plus a click) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact).
+
+### weapon/brass-ring1-3, brass-tick1-3, brass-thud1-3, brass-plop1-2, hull-clack1-2, hull-tock1-2, hull-dull1-2, impact-snap1-3 (v052 underfire)
+- Synthesized (inharmonic decaying partials of a struck brass case with bounces; a dry wooden knock; low-passed thumps; a rising bubble; two-resonance hollow plastic hull; a high-passed noise crack with a small pop) by `tools/ballistics/gen-underfire-sounds.js`; no third-party material (CC0 like the other generated sounds). Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js`.

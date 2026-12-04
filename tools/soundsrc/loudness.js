@@ -114,6 +114,8 @@ const CLASSES = [
   ['^weapon/hull-eject', 'casing', -34],
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],
+  ['^weapon/(brass-|hull-(clack|tock|dull))', 'brass landing', -34],   // v052-underfire: the landing sound by surface sits with the old casing tinkle
+  ['^weapon/impact-snap', 'impact snap', -32],   // v052-underfire: a short crack on top of a close strike (3 m); under the bullet crack's perceived level, over the casing
   ['^block/', 'bench', -30],
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
 ];

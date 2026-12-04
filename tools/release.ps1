@@ -108,6 +108,7 @@ if (-not $SkipGen) {
             Node-Step "gen sounds: gore sounds (gore/gen-sounds)" "gen" "tools/gore/gen-sounds.js"
             Node-Step "gen sounds: bullet crack, whiz, ricochet (ballistics/gen-sounds)" "gen" "tools/ballistics/gen-sounds.js"
             Node-Step "gen sounds: bayonet swish, stab, break (ballistics/gen-bayonet-sounds)" "gen" "tools/ballistics/gen-bayonet-sounds.js"   # v06-bayonet
+            Node-Step "gen sounds: brass by surface, close impact snap (ballistics/gen-underfire-sounds)" "gen" "tools/ballistics/gen-underfire-sounds.js"   # v052-underfire
             $dl = $env:SOUNDDL
             if ($dl -and (Test-Path $dl)) {
                 Node-Step "gen sounds: sourced recordings (soundsrc/process.js)" "gen" "tools/soundsrc/process.js" @("--docs")

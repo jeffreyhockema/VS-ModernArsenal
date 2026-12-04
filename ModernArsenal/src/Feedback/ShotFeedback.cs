@@ -147,6 +147,97 @@ namespace ModernArsenal.Feedback
             return (r << 16) | (g << 8) | b;
         }
 
+        // ------------------------------------------------------------------ v052-underfire: close impacts
+
+        private readonly RateCap closeCap = new RateCap(ModernArsenal.Shared.CloseImpactRules.MaxPerSecond, 1.0);
+        private readonly RateCap snapCap = new RateCap(ModernArsenal.Shared.CloseImpactRules.MaxSnapsPerSecond, 1.0, 0.08);
+        private SimpleParticleProperties frag, closeSpark;
+
+        private void EnsureCloseParticles()
+        {
+            if (frag != null) return;
+            frag = new SimpleParticleProperties(3, 0, -1, new Vec3d(), new Vec3d(), new Vec3f(), new Vec3f(), 0.5f, 0.9f, 0.05f, 0.1f, EnumParticleModel.Cube)
+            { WithTerrainCollision = true, Bounciness = 0.25f, ShouldDieInLiquid = false, LifeLength = 0.7f, MinSize = 0.05f, MaxSize = 0.1f, SelfPropelled = false };
+            closeSpark = new SimpleParticleProperties(2, 0, ColorUtil.ToRgba(255, 255, 214, 120), new Vec3d(), new Vec3d(), new Vec3f(), new Vec3f(), 0.3f, 0.8f, 0.04f, 0.07f, EnumParticleModel.Quad)
+            {
+                VertexFlags = 255,
+                LightEmission = ColorUtil.ToRgba(255, 255, 190, 90),
+                SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -0.1f),
+                WithTerrainCollision = true,
+                Bounciness = 0.4f,
+            };
+        }
+
+        /// <summary>
+        /// A bullet or pellet struck the block at <paramref name="pos"/> within 3 m of the local player: a few fragments thrown toward the player
+        /// (clods on soil, splinters on wood, chips and sparks on stone and metal, snow, splash on water: the style of the existing impact
+        /// classes) and a short snap layered on top of the normal impact sound. At most 6 impacts and 4 snaps a second. Client setting CloseImpactEffects.
+        /// </summary>
+        public void CloseImpact(Vec3d hit, Vec3d dir, BlockPos pos, BlockFacing face, CaliberClass cal, int pelletsInShot)
+        {
+            if (hit == null || pos == null || face == null || !ArsenalClientConfig.Current.CloseImpactEffects) return;
+            Vec3d cam = capi.World.Player?.Entity?.CameraPos;
+            if (cam == null) return;
+            double dist = cam.DistanceTo(hit);
+            if (!ModernArsenal.Shared.CloseImpactRules.Applies(dist)) return;
+            double now = capi.ElapsedMilliseconds / 1000.0;
+            if (!closeCap.TryTake(now)) return;
+
+            IBlockAccessor ba = capi.World.BlockAccessor;
+            Block block = ba.GetBlock(pos);
+            if (block == null || block.Id == 0) { Block fl = ba.GetBlock(pos, BlockLayersAccess.Fluid); if (fl != null && fl.Id != 0) block = fl; }
+            if (block == null || block.Id == 0) return;
+            string style = ImpactFx.StyleOf(block.BlockMaterial);
+            double nx = face.Normali.X, ny = face.Normali.Y, nz = face.Normali.Z;
+            double tx = cam.X - hit.X, ty = cam.Y - hit.Y, tz = cam.Z - hit.Z, tl = Math.Sqrt(tx * tx + ty * ty + tz * tz);
+            if (tl > 1e-4 && (tx * nx + ty * ny + tz * nz) / tl > 0.05)   // the player is on the open side of the face (nothing flies through the block)
+            {
+                int n = ModernArsenal.Shared.CloseImpactRules.Fragments(style, pelletsInShot, dist), sp = ModernArsenal.Shared.CloseImpactRules.Sparks(style);
+                if (n > 0) SpawnFragments(hit, nx, ny, nz, tx / tl, ty / tl, tz / tl, n, style, block, pos, face);
+                if (sp > 0) SpawnSparks(hit, nx, ny, nz, tx / tl, ty / tl, tz / tl, pelletsInShot > 4 ? Math.Max(1, sp / 2) : sp);
+                if (Trace) capi.Logger.Notification("[ModernArsenal] feedback: close impact {0:0.0} m style {1} fragments {2} sparks {3}", dist, style, n, sp);
+            }
+            if (snapCap.TryTake(now))
+            {
+                if (Debug.Client.AutoShotSystem.Active) capi.Logger.Notification("[ModernArsenal] close impact snap at {0:0.0} m ({1})", dist, style);
+                SoundUtil.PlayAt(capi.World, "modernarsenal:sounds/weapon/impact-snap", hit.X, hit.Y, hit.Z, null, 12f, 0.5f * ModernArsenal.Shared.CloseImpactRules.SnapVolume(cal, pelletsInShot));
+            }
+        }
+
+        private void SpawnFragments(Vec3d hit, double nx, double ny, double nz, double ux, double uy, double uz, int n, string style, Block block, BlockPos pos, BlockFacing face)
+        {
+            EnsureCloseParticles();
+            Style st = StyleFor(style);
+            int c = Tint(block, pos, face, st);
+            frag.Color = ColorUtil.ToRgba(255, (c >> 16) & 255, (c >> 8) & 255, c & 255);
+            double dx = ux * 0.65 + nx * 0.35, dy = uy * 0.65 + ny * 0.35 + 0.15, dz = uz * 0.65 + nz * 0.35, dl = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            if (dl < 1e-6) { dx = nx; dy = ny; dz = nz; dl = 1; }
+            float speed = style == "splash" ? 2.2f : 3.4f;
+            frag.MinPos.Set(hit.X + nx * 0.05 - 0.03, hit.Y + ny * 0.05 - 0.03, hit.Z + nz * 0.05 - 0.03);
+            frag.AddPos.Set(0.06, 0.06, 0.06);
+            frag.MinVelocity.Set((float)(dx / dl) * speed - 0.9f, (float)(dy / dl) * speed - 0.5f, (float)(dz / dl) * speed - 0.9f);
+            frag.AddVelocity.Set(1.8f, 1.2f, 1.8f);
+            frag.MinQuantity = n;
+            frag.AddQuantity = 0;
+            // clods and snow are the biggest, splinters and splash the smallest
+            frag.MinSize = style == "dirt" ? 0.07f : style == "snow" ? 0.06f : style == "splinters" ? 0.04f : style == "splash" ? 0.04f : 0.05f;
+            frag.MaxSize = frag.MinSize * 1.8f;
+            frag.GravityEffect = style == "splash" ? 0.8f : 1f;
+            capi.World.SpawnParticles(frag);
+        }
+
+        private void SpawnSparks(Vec3d hit, double nx, double ny, double nz, double ux, double uy, double uz, int n)
+        {
+            EnsureCloseParticles();
+            closeSpark.MinPos.Set(hit.X + nx * 0.04 - 0.02, hit.Y + ny * 0.04 - 0.02, hit.Z + nz * 0.04 - 0.02);
+            closeSpark.AddPos.Set(0.04, 0.04, 0.04);
+            closeSpark.MinVelocity.Set((float)(ux * 2.5 + nx) - 1f, (float)(uy * 2.5 + ny) - 0.4f, (float)(uz * 2.5 + nz) - 1f);
+            closeSpark.AddVelocity.Set(2f, 1.6f, 2f);
+            closeSpark.MinQuantity = n;
+            closeSpark.AddQuantity = 0;
+            capi.World.SpawnParticles(closeSpark);
+        }
+
         // ------------------------------------------------------------------ body hits
 
         /// <summary>

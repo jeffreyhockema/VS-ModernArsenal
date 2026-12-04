@@ -65,6 +65,11 @@ const S = [
   // v06r-config
   ['sep:Cues', 'Accessibility cues'],
   ['VisualSoundCues', 'boolean', false, 0, 0, 0, 'Visual cues for sound-only events', 'Shows a small, brief click mark beside the ammo counter when the game answers with a sound only: a jam, an empty-magazine click, an unavailable ammo choice. A worn gun always shows a diamond next to the counter.'],
+  // v052-underfire
+  ['sep:UnderFire', 'Under fire'],
+  ['SuppressionEffect', 'float', 1.0, 0.0, 1.0, 0.05, 'Suppression effect', "A dark vignette at the screen edges and a short flinch of the view when another player's bullet passes close or an explosion goes off near you. Your own shots never do this. The flinch is also scaled by the camera shake intensity. 0 = off."],
+  ['CloseImpactEffects', 'boolean', true, 0, 0, 0, 'Close impact fragments', 'A bullet that strikes a block within 3 m of you throws a few fragments toward you (dirt, splinters, chips and sparks, snow, splash) and adds a sharp snap to the impact sound.'],
+  ['BrassSurfaceSounds', 'boolean', true, 0, 0, 0, 'Brass sounds by surface', 'Ejected cases ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water; shotgun hulls sound hollow and also change with the surface. Off: the single old tinkle.'],
 ];
 
 const lang = {};

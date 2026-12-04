@@ -128,6 +128,14 @@ namespace ModernArsenal.Config
         /// <summary>Volume (0..1) of the quiet thud of your bullet striking a creature when the gore system plays no hit sound itself. 0 = off.</summary>
         public float BodyHitSoundVolume = 0.5f;
 
+        // ---- v052-underfire
+        /// <summary>Suppression (0..1, 0 = off): a dark edge vignette and a short camera flinch when another player's bullet passes close or an explosion goes off near you. The flinch also scales with CameraShakeIntensity.</summary>
+        public float SuppressionEffect = 1f;
+        /// <summary>Bullets striking a block within 3 m of you throw a few fragments toward you and add a close snap.</summary>
+        public bool CloseImpactEffects = true;
+        /// <summary>Ejected cases and hulls ring, tick, thud or plop by the block they land on (off: the single old tinkle).</summary>
+        public bool BrassSurfaceSounds = true;
+
         // ------------------------------------------------------------------ runtime
 
         /// <summary>The active settings; never null (defaults until <see cref="Load"/> ran or when the file is unreadable).</summary>
@@ -169,6 +177,7 @@ namespace ModernArsenal.Config
             MaxDecalsClient = GameMath.Clamp(MaxDecalsClient, 0, 2000);
             DecalLifetimeClient = S(nameof(DecalLifetimeClient), DecalLifetimeClient, 1f, 3600f, Fresh.DecalLifetimeClient);
             GoreLodDistance = S(nameof(GoreLodDistance), GoreLodDistance, 8f, 256f, Fresh.GoreLodDistance);
+            SuppressionEffect = S(nameof(SuppressionEffect), SuppressionEffect, 0f, 1f, Fresh.SuppressionEffect);   // v052-underfire
         }
 
         private static string PathOf(ICoreClientAPI capi) => Path.Combine(GamePaths.ModConfig, FileName);

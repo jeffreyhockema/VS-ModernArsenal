@@ -1245,5 +1245,12 @@
 	"handbook-extra-ammo-smle": "可发射<a href=\"handbook://item-modernarsenal:ammo-303\">.303 British子弹</a>、<a href=\"handbook://item-modernarsenal:ammo-303-ap\">.303 British AP</a>、<a href=\"handbook://item-modernarsenal:ammo-303-hp\">.303 British HP</a>和<a href=\"handbook://item-modernarsenal:ammo-303-bp\">.303 British黑火药弹</a>。按弹药类型键可在你携带的子弹之间切换。",
 	"handbook-extra-slots-smle": "不能安装配件。<br>在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>安装它们。",
 	"handbook-extra-rusted-smle": "废墟的战利品陶罐中可能出现<a href=\"handbook://item-modernarsenal:rustedgun-smle\">锈蚀的Lee-Enfield SMLE Mk III*</a>。请在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>将其修复。",
-	"handbook-extra-source-rusted-smle": "可在废墟和地牢的黏土战利品陶罐中找到。在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>用击发机构、枪管、脂肪块和<a href=\"handbook://item-modernarsenal:gunkit\">枪械维修包</a>修复，即可得到可用的<a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a>。参见<a href=\"handbook://modernarsenal-rusted\">锈蚀枪械</a>。"
+	"handbook-extra-source-rusted-smle": "可在废墟和地牢的黏土战利品陶罐中找到。在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>用击发机构、枪管、脂肪块和<a href=\"handbook://item-modernarsenal:gunkit\">枪械维修包</a>修复，即可得到可用的<a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a>。参见<a href=\"handbook://modernarsenal-rusted\">锈蚀枪械</a>。",
+	"cfg-sep-UnderFire": "遭受火力",
+	"SuppressionEffect": "压制效果",
+	"SuppressionEffectComment": "当其他玩家的子弹从你身边近距离掠过，或你附近发生爆炸时，屏幕边缘会出现暗角，视角会短暂晃动一下。你自己的射击永远不会触发。晃动幅度同时受镜头晃动强度影响。0 = 关闭。",
+	"CloseImpactEffects": "近距离弹着碎屑",
+	"CloseImpactEffectsComment": "子弹击中你 3 米以内的方块时，会向你飞溅少量碎屑（泥土、木屑、石屑和火花、雪、水花），并在弹着声上叠加一声清脆的爆响。",
+	"BrassSurfaceSounds": "按地面区分的弹壳声",
+	"BrassSurfaceSoundsComment": "抛出的弹壳落在石头和金属上会发出清脆的叮当声，落在木头上是干脆的敲击声，落在泥土、沙子和雪地上是沉闷的轻响，落入水中是“噗”的一声；霰弹枪的弹壳声音空洞，也会随地面变化。关闭：只有原来的单一叮当声。"
 }
