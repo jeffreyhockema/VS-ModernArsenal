@@ -124,6 +124,12 @@ Yes: `CameraShakeIntensity` 0 in the client settings. It covers the rocket backb
 **How do grenades work?**
 Hold the right mouse button: your left hand pulls the pin and the fuse starts (3.5 s for the frag grenade, 1.8 s for the flashbang). Release to throw. Do not hold it too long.
 
+**How do I set up the bipod of the BAR, the Lewis gun or the M249?**
+Stand still and aim at a chest-high ledge (a block with a slab on top), or crouch behind a wall one block high and aim: the legs unfold by themselves with a click and recoil, sway and spread drop. Moving, sprinting, jumping or letting go of the aim folds them. There is no prone pose in Vintage Story, so the ground itself never counts. Servers: `EnableBipods` and the `Bipod...Mult` options.
+
+**Why does my machine gun slow down in a long burst?**
+The barrel heats up. Past about a third of full heat the BAR, the Lewis gun and the M249 fire up to 15 % slower and jam up to twice as often; let it cool for a minute (the Lewis gun cools faster). Every gun smokes from the muzzle after sustained fire (client setting `BarrelSmoke`). Servers: `EnableBarrelHeat` and the `BarrelHeat...` options.
+
 **Can I turn the gore off?**
 Yes. Each player: `GoreLevel` 0 in `.maconfig`. Servers: `Gore.GoreEnabled` false, or `Gore.MaxGoreLevel` to cap what clients can use. Players are never dismembered.
 
@@ -156,7 +162,7 @@ Early pre-release 0.500.0-pre.2:
 - The scope overlay covers the whole screen, so the M40A3's bolt cycle is hidden while you are scoped.
 - The soft smoke uses a custom shader: if it cannot be compiled, or `SoftSmoke` is off, the old square puffs are used.
 - The tripod has no prone pose (Vintage Story has none): stand behind it on a wall one block high or sit on the ground. A laser on the tripod gun is not drawn.
-- No 50 or 100 round Thompson drum, no BAR bipod, a Lewis bipod that stays folded, one pattern for both barrels of the Winchester 21 and no camo finishes for the guns of walnut and blued steel (they get rusted versions).
+- No 100 round Thompson drum (the 50 round Type L drum exists), no prone bipod (there is no prone pose) and no glow on hot barrels, one pattern for both barrels of the Winchester 21 and no camo finishes for the guns of walnut and blued steel (they get rusted versions).
 - Observers see the M203's muzzle flash at the rifle's muzzle, and a `GunOverrides` entry for `m79` also changes the M203.
 - Slung guns appear in the hand without a draw animation for other players, and a slung rifle with a bayonet fitted may clip the head or shoulder.
 - The bayonet thrust does not hit blocks and shows in third person as the raised aim pose for a moment, not a stab animation.

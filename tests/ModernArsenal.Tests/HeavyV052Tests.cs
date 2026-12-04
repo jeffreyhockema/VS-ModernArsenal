@@ -51,9 +51,14 @@ namespace ModernArsenal.Tests
 
         private const double StandEye = 1.7, SneakEye = 1.7 * 0.8, Deg = Math.PI / 180;
 
-        /// <summary>The player stands at the centre of block (0, 0), feet on the floor, and looks north (yaw 0 = -z).</summary>
+        /// <summary>
+        /// The player stands at the centre of block (0, 0), feet on the floor, and looks north (-z: VS yaw PI). <paramref name="pitchDeg"/> is
+        /// the elevation (positive = up), passed in the VS convention (Pos.Pitch = PI - elevation).
+        /// </summary>
         private static BipodRest Eval(BipodSpec s, Columns w, bool sneak, double pitchDeg = 0, bool keep = false, double feetY = 0)
-            => BipodRules.Evaluate(s, w, 0.5, feetY + (sneak ? SneakEye : StandEye), 0.5, feetY, 0, pitchDeg * Deg, sneak, keep);
+            => BipodRules.Evaluate(s, w, 0.5, feetY + (sneak ? SneakEye : StandEye), 0.5, feetY, North, Math.PI - pitchDeg * Deg, sneak, keep);
+
+        private const double North = Math.PI, Level = Math.PI;
 
         private static Columns WallAhead(double top) { var w = new Columns(); for (int x = -1; x <= 1; x++) w.Tops[(x, -1)] = top; return w; }
 
@@ -156,7 +161,7 @@ namespace ModernArsenal.Tests
             Assert.Equal(BipodRest.None, Eval(s, WallAhead(1.0), sneak: true, pitchDeg: 40));   // aiming at the sky
             Assert.Equal(BipodRest.None, Eval(s, WallAhead(1.0), sneak: true, pitchDeg: -60));  // straight down
             // a top just under the reach of the legs: only a bipod that already stands keeps it
-            BipodRules.Hinge(s, 0.5, SneakEye, 0.5, 0, 0, out _, out double hy, out _);
+            BipodRules.Hinge(s, 0.5, SneakEye, 0.5, North, Level, out _, out double hy, out _);
             double justLow = hy - (s.Leg + BipodRules.GroundLegPlay) - 0.03;
             Assert.Equal(BipodRest.None, Eval(s, WallAhead(justLow), sneak: true));
             Assert.Equal(BipodRest.Ground, Eval(s, WallAhead(justLow), sneak: true, keep: true));
@@ -166,13 +171,29 @@ namespace ModernArsenal.Tests
         public void HingeFollowsTheBore()
         {
             var s = new BipodSpec { Fwd = 0.6f, Drop = 0.1f, Leg = 0.25f };
-            BipodRules.Hinge(s, 0, 1.7, 0, 0, 0, out double hx, out double hy, out double hz);
+            BipodRules.Hinge(s, 0, 1.7, 0, North, Level, out double hx, out double hy, out double hz);
             Assert.Equal(0, hx, 6);
-            Assert.Equal(-0.6, hz, 5);   // yaw 0 looks to -z (AimMath.Forward)
+            Assert.Equal(-0.6, hz, 5);   // VS yaw PI looks to -z (AimMath.Forward)
             Assert.Equal(1.6, hy, 5);
-            BipodRules.Hinge(s, 0, 1.7, 0, Math.PI / 2, -30 * Deg, out hx, out hy, out _);
-            Assert.True(hx < -0.4);     // yaw 90 degrees looks to -x
-            Assert.True(hy < 1.7 - 0.3 - 0.08);   // looking down drops the hinge by fwd * sin 30
+            BipodRules.Hinge(s, 0, 1.7, 0, 1.5 * Math.PI, Level + 30 * Deg, out hx, out hy, out _);
+            Assert.True(hx < -0.4);     // VS yaw 270 degrees looks to -x
+            Assert.True(hy < 1.7 - 0.3 - 0.08);   // looking down (a larger VS pitch) drops the hinge by fwd * sin 30
+        }
+
+        /// <summary>The hinge lies along the game's own view vector (the 0.520 in-game check caught a wrong yaw / pitch convention).</summary>
+        [Theory]
+        [InlineData(Math.PI, Math.PI)]
+        [InlineData(0.0, Math.PI)]
+        [InlineData(1.0, Math.PI - 0.3)]
+        [InlineData(4.0, Math.PI + 0.5)]
+        public void HingeUsesTheGamesViewVector(double yaw, double pitch)
+        {
+            var s = new BipodSpec { Fwd = 0.6f, Drop = 0f, Leg = 0.25f };
+            BipodRules.Hinge(s, 0, 0, 0, yaw, pitch, out double hx, out double hy, out double hz);
+            Vintagestory.API.MathTools.Vec3d f = ModernArsenal.Firearms.Ballistics.AimMath.Forward(pitch, yaw);
+            Assert.Equal(0.6 * f.X, hx, 5);
+            Assert.Equal(0.6 * f.Y, hy, 5);
+            Assert.Equal(0.6 * f.Z, hz, 5);
         }
 
         [Fact]

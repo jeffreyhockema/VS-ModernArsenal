@@ -55,7 +55,7 @@ namespace ModernArsenal.Gunsmith
             if (bipodStage < 0 || bipodStage > BipodStages) bipodStage = 0;
             string camo = CamoUtil.GetCamo(gun);   // finish (camo): a camo'd gun needs its own mesh even without attachments
             ITreeAttribute tree = gun.Attributes.GetTreeAttribute(ArsenalAttr.Attach);
-            if ((tree == null || tree.Count == 0) && camo == null) return;
+            if ((tree == null || tree.Count == 0) && camo == null && bipodStage == 0) return;   // v052-heavy: a plain gun with its legs out needs the posed mesh too
 
             ItemStack a0 = null, a1 = null, a2 = null, a3 = null, a4 = null;
             if (tree != null && tree.Count > 0)

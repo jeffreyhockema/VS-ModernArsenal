@@ -28,7 +28,7 @@ namespace ModernArsenal.Firearms.Client
         private const int SmokeMaxPerTick = 6;
         private const double SmokeRange = 48, SmokeDelay = 0.25;
         private long heatTickId;
-        private int heatTickN;
+        private int heatTickN, heatLogN;
         private float ownHeat;
         private double ownHeatT, ownLastShot = -1e9;
         private struct HeatTrack { public float H; public double T; }
@@ -63,9 +63,12 @@ namespace ModernArsenal.Firearms.Client
             ownHeat = BarrelHeat.AddShot(OwnHeat(now), props.Heat.PerShot, ArsenalConfig.Current.BarrelHeatGainMult);
             ownHeatT = now;
             ownLastShot = now;
+            if (ViewModel.VmDebug.Enabled && ++heatLogN % 25 == 0)   // dev screenshot harness only: the heat of a long burst in the log
+                capi.Logger.Notification("[ModernArsenal] barrel heat {0:0.000} after {1} rounds (rate x{2:0.00}, smoke {3:0.00})", ownHeat, heatLogN,
+                    1f / HeatIntervalMult(), BarrelHeat.SmokeStrength(ownHeat));
         }
 
-        private void ResetOwnHeat() { ownHeat = 0f; ownHeatT = 0; ownLastShot = -1e9; }
+        private void ResetOwnHeat() { ownHeat = 0f; ownHeatT = 0; ownLastShot = -1e9; heatLogN = 0; }
 
         /// <summary>Multiplier on the held gun's time between rounds (1 unless a hot LMG with the server's heat option on).</summary>
         private float HeatIntervalMult()
@@ -153,17 +156,23 @@ namespace ModernArsenal.Firearms.Client
             float secs = BarrelHeat.SmokeSeconds(heat);
             if (sinceShot > secs) return false;
             strength *= 1f - 0.6f * (float)(sinceShot / secs);   // thins out towards the end
-            return smokeRand.NextDouble() < 0.35 + 0.65 * strength;
+            return true;
         }
+
+        private int wispLogN;
 
         private void Wisp(Feedback.SoftSmoke soft, Vec3d at, float strength, bool firstPerson)
         {
+            // sizes and opacity tuned in game (0.520): the first values (0.15 m, 20 %) were invisible in daylight, like the muzzle smoke
+            // before v06-visual; the first-person wisp stays thinner (it is right in front of the sights)
             float j = firstPerson ? 0.01f : 0.03f;
-            float s0 = firstPerson ? 0.012f : 0.025f, s1 = firstPerson ? 0.07f : 0.15f + 0.08f * strength;
-            float alpha = (firstPerson ? 0.09f : 0.2f) * (0.45f + 0.55f * strength);
+            float s0 = firstPerson ? 0.03f : 0.08f, s1 = firstPerson ? 0.16f + 0.1f * strength : 0.4f + 0.35f * strength;
+            float alpha = firstPerson ? 0.12f + 0.14f * strength : 0.3f + 0.35f * strength;
+            if (ViewModel.VmDebug.Enabled && ++wispLogN % 10 == 1)   // dev screenshot harness only
+                capi.Logger.Notification("[ModernArsenal] barrel smoke wisp {0} (strength {1:0.00}, {2})", wispLogN, strength, firstPerson ? "first person" : "third person");
             soft.Spawn(at.X + (smokeRand.NextDouble() - 0.5) * j, at.Y + (smokeRand.NextDouble() - 0.5) * j, at.Z + (smokeRand.NextDouble() - 0.5) * j,
                 (float)(smokeRand.NextDouble() - 0.5) * 0.04f, 0.1f + 0.08f * strength, (float)(smokeRand.NextDouble() - 0.5) * 0.04f,
-                s0, s1, 1.3f + (float)smokeRand.NextDouble() * 0.7f, 0xBEBEBE, alpha, 0.22f, 2.0f, 0.55f);
+                s0, s1, 1.3f + (float)smokeRand.NextDouble() * 0.7f, 0xD2D2D2, alpha, 0.3f, 2.0f, 0.3f);   // rises more than it drifts (in game the 0.55 wind share carried the column about 1 m downwind)
         }
     }
 }

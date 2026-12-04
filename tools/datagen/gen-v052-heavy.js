@@ -126,7 +126,7 @@ function handbook() {
   sec.push(H('Bipods') +
     `The ${gunLink('m249', 'M249')}, the ${gunLink('lewis', 'Lewis gun')} and the ${gunLink('bar', 'BAR')} carry a bipod under the barrel. It folds out by itself when the gun has something to stand on: aim down the sights, stand still, and rest the legs on a block edge in front of you. Two ways work:<br>` +
     `<strong>On the ground, crouched</strong>: crouch behind a wall, a rock or a step one block high and aim over it. This is the usual firing position (real gunners lie prone; the game's crouch stands in for it).<br>` +
-    `<strong>On a ledge, standing</strong>: stand at a chest-high support (a block with a slab on it, a fence, a wall top with your floor one step lower) and aim over it.<br>` +
+    `<strong>On a ledge, standing</strong>: stand at a chest-high support (a block with a slab on it, a wall top with your floor one step lower) and aim over it.<br>` +
     `You hear a click as the legs lock. While the bipod stands the gun kicks less than half as much, sways a third as much and spreads less (recoil x0.4, sway x0.3, spread x0.7 by default). Moving, jumping, sprinting or leaving the sights folds it again; a reload keeps it up. A gun on the ${'<a href="handbook://modernarsenal-tripod">M192 tripod</a>'} uses the tripod instead.<br><br>`);
   sec.push(H('Barrel heat') +
     `Every shot heats the barrel a little, more for big powder charges and thin barrels, and the barrel cools by itself between shots (fast at first, then slower; a light barrel cools quicker). The heat stays with the gun when you put it away. After a long burst you see thin smoke curling from the muzzle for a few seconds.<br>` +

@@ -71,6 +71,9 @@ namespace ModernArsenal.Firearms.Client
                 // the shooter's own click (the server sends it to everyone else)
                 SoundUtil.PlayAt(capi.World, want ? Server.FirearmServer.BipodDeploySound : Server.FirearmServer.BipodFoldSound,
                     ent.Pos.X, ent.Pos.InternalY + ent.LocalEyePos.Y - 0.3, ent.Pos.Z, null, 8f, 0.8f);
+                if (ViewModel.VmDebug.Enabled)   // dev screenshot harness only (sound is muted there): the click shows in the log
+                    capi.Logger.Notification("[ModernArsenal] bipod {0} ({1}, server {2}), sound {3}", want ? "deploy" : "fold", bipodPredicted, server,
+                        want ? Server.FirearmServer.BipodDeploySound : Server.FirearmServer.BipodFoldSound);
             }
             bipodLegW = BipodRules.StepWeight(bipodLegW, bipodShown, dt);
             bipodGameW = BipodRules.StepWeight(bipodGameW, srv, dt);

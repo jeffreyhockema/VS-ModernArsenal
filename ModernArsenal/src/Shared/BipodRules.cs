@@ -48,7 +48,7 @@ namespace ModernArsenal.Shared
     /// no higher than the hinge minus the shortest useful leg (the yoke must clear it). Two rules, one per stance:
     /// <list type="bullet">
     /// <item><b>Ledge</b> (standing): eye 1.7 m, so the top must be about chest high (1.25 to 1.55 m for the three guns: a block and a
-    /// slab, a fence, a wall top with the floor one step lower). A plain one-block wall is too low standing: crouch behind it.</item>
+    /// slab, a wall top with the floor one step lower; a wooden fence only reaches the hinge when you stand pressed against it). A plain one-block wall is too low standing: crouch behind it.</item>
     /// <item><b>Ground</b> (sneaking, eye 0.8 x 1.7 = 1.36 m): a one-block rise in front of you, the top of a wall, a hill crest; the
     /// gun may point further down (prone-like positions) and the legs may splay a little more.</item>
     /// </list>
@@ -77,12 +77,24 @@ namespace ModernArsenal.Shared
         /// <summary>Multipliers while deployed (defaults of the server options).</summary>
         public const float DefaultRecoilMult = 0.4f, DefaultSwayMult = 0.3f, DefaultSpreadMult = 0.7f;
 
-        /// <summary>World position of the hinge for an eye at (ex, ey, ez) looking along yaw / pitch (radians, VS convention).</summary>
+        /// <summary>
+        /// Look elevation in radians (0 = level, positive = up) from a VS entity pitch (<c>Pos.Pitch</c>: level = PI, smaller = looking up;
+        /// view vector (-cos p sin y, sin p, -cos p cos y), Firearms/Ballistics/AimMath.Forward).
+        /// </summary>
+        public static double Elevation(double vsPitch)
+        {
+            double up = Math.PI - vsPitch;
+            up = Math.IEEERemainder(up, 2 * Math.PI);
+            return up;
+        }
+
+        /// <summary>World position of the hinge for an eye at (ex, ey, ez) looking along the VS yaw / pitch (<c>Pos.Yaw</c> / <c>Pos.Pitch</c>).</summary>
         public static void Hinge(BipodSpec s, double ex, double ey, double ez, double yaw, double pitch, out double hx, out double hy, out double hz)
         {
-            // VS: forward = (-sin(yaw) cos(pitch), sin(pitch), -cos(yaw) cos(pitch)) for Pos.Yaw / Pos.Pitch (AimMath.Forward)
-            double cp = Math.Cos(pitch), sp = Math.Sin(pitch);
-            double fx = -Math.Sin(yaw), fz = -Math.Cos(yaw);
+            // VS: forward = (cos(up) sin(yaw), sin(up), cos(up) cos(yaw)) with up = PI - Pos.Pitch (AimMath.Forward; yaw PI looks to -z)
+            double up = Elevation(pitch);
+            double cp = Math.Cos(up), sp = Math.Sin(up);
+            double fx = Math.Sin(yaw), fz = Math.Cos(yaw);
             // along the bore: fwd * (cp, sp); "down" of the gun frame: (sp * horizontal, -cp)
             double along = s.Fwd * cp + s.Drop * sp;
             hx = ex + fx * along;
@@ -99,7 +111,7 @@ namespace ModernArsenal.Shared
             if (s == null || !s.Valid || probe == null) return BipodRest.None;
             if (double.IsNaN(ex + ey + ez + yaw + pitch)) return BipodRest.None;
             BipodRest rule = sneaking ? BipodRest.Ground : BipodRest.Ledge;
-            double pitchDeg = pitch * 180.0 / Math.PI;
+            double pitchDeg = Elevation(pitch) * 180.0 / Math.PI;
             double slackDeg = keep ? 3 : 0;
             double pMin = (rule == BipodRest.Ground ? GroundPitchMin : LedgePitchMin) - slackDeg;
             double pMax = (rule == BipodRest.Ground ? GroundPitchMax : LedgePitchMax) + slackDeg;
@@ -114,7 +126,7 @@ namespace ModernArsenal.Shared
             double lo = Math.Max(hy - legMax, feetY + MinAboveFeet), hi = hy - legMin;
             if (hi < lo) return BipodRest.None;
 
-            double ahx = -Math.Sin(yaw) * FootAhead, ahz = -Math.Cos(yaw) * FootAhead;
+            double ahx = Math.Sin(yaw) * FootAhead, ahz = Math.Cos(yaw) * FootAhead;
             for (int i = 0; i < 2; i++)
             {
                 double x = hx + ahx * i, z = hz + ahz * i;
