@@ -1247,5 +1247,12 @@
 	"handbook-extra-rusted-smle": "<a href=\"handbook://item-modernarsenal:rustedgun-smle\">Zardzewiały Lee-Enfield SMLE Mk III*</a> można znaleźć w glinianych naczyniach z łupem w ruinach. Odnów go na <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">stół rusznikarski</a>.",
 	"handbook-extra-source-rusted-smle": "Znajdowana w glinianych naczyniach z łupem w ruinach i lochach. Odnów ją na <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">stół rusznikarski</a>, mając mechanizm spustowy, lufę, tłuszcz i <a href=\"handbook://item-modernarsenal:gunkit\">zestaw naprawczy do broni</a>, aby otrzymać działającą broń: <a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a>. Zobacz <a href=\"handbook://modernarsenal-rusted\">Zardzewiałe bronie</a>.",
 	"ScopeBoltCycleOffScope": "Odsuwaj oko od lunety przy przeładowaniu zamka",
-	"ScopeBoltCycleOffScopeComment": "Po strzale z lunetą na cały ekran (M40A3, sztucer myśliwski z lunetą) widok schodzi z lunety na czas przeładowania zamka lub dźwigni, więc widzisz animację, a potem wraca do lunety, dopóki dalej celujesz. Wyłączone: luneta zostaje na miejscu i zasłania przeładowanie."
+	"ScopeBoltCycleOffScopeComment": "Po strzale z lunetą na cały ekran (M40A3, sztucer myśliwski z lunetą) widok schodzi z lunety na czas przeładowania zamka lub dźwigni, więc widzisz animację, a potem wraca do lunety, dopóki dalej celujesz. Wyłączone: luneta zostaje na miejscu i zasłania przeładowanie.",
+	"cfg-sep-World": "Świat reaguje",
+	"TerrainEchoes": "Echa terenu",
+	"TerrainEchoesComment": "Strzały, które słyszysz, odbijają się echem od klifów, zboczy i dużych budowli do 300 m, opóźnione zależnie od odległości: dolina daje kilka ech, otwarta równina prawie żadne, las krótki rozproszony pogłos. W jaskiniach nie ma echa terenu (mają własny pogłos).",
+	"BirdFlush": "Ptaki zrywają się z drzew",
+	"BirdFlushComment": "Strzał bez tłumika może spłoszyć stado ptaków z korony drzewa blisko strzelca. Tylko obraz i dźwięk; nigdy w nocy ani w deszczu, a korona po tym przez kilka minut jest pusta.",
+	"MuzzleBlastDust": "Podmuch lufy przy ziemi",
+	"MuzzleBlastDustComment": "Gdy wylot lufy jest blisko ziemi (w przysiadzie, z krawędzi, nad śniegiem lub wodą), podmuch wzbija kurz, śnieg, źdźbła trawy lub bryzgi; RPG-7 wyrzuca też obłok z ziemi za strzelcem. Tłumiki go zmniejszają."
 }

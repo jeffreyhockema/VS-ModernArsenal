@@ -66,6 +66,11 @@ const S = [
   // v06r-config
   ['sep:Cues', 'Accessibility cues'],
   ['VisualSoundCues', 'boolean', false, 0, 0, 0, 'Visual cues for sound-only events', 'Shows a small, brief click mark beside the ammo counter when the game answers with a sound only: a jam, an empty-magazine click, an unavailable ammo choice. A worn gun always shows a diamond next to the counter.'],
+  // v052-world
+  ['sep:World', 'World reacts'],
+  ['TerrainEchoes', 'boolean', true, 0, 0, 0, 'Terrain echoes', 'Shots you hear echo back from cliffs, hillsides and big structures within 300 m, delayed by the distance: a valley gives several echoes, an open plain almost none, a forest a short diffuse tail. No terrain echo in caves (they have their own reverb).'],
+  ['BirdFlush', 'boolean', true, 0, 0, 0, 'Birds flush from the trees', 'An unsuppressed shot can startle a flock of birds out of a tree canopy near the shooter. Visual and sound only; never at night or in rain, and a canopy stays empty for a few minutes after.'],
+  ['MuzzleBlastDust', 'boolean', true, 0, 0, 0, 'Muzzle blast on the ground', 'When the muzzle is close to the ground (crouched, from a ledge, over snow or water) the blast kicks up dust, snow, grass bits or spray; the RPG-7 also throws a cloud from the ground behind the shooter. Suppressors reduce it.'],
 ];
 
 const lang = {};

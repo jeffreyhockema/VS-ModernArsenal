@@ -431,6 +431,28 @@
       "type": "boolean",
       "default": false,
       "comment": "VisualSoundCuesComment"
+    },
+    {
+      "type": "separator",
+      "title": "cfg-sep-World"
+    },
+    {
+      "code": "TerrainEchoes",
+      "type": "boolean",
+      "default": true,
+      "comment": "TerrainEchoesComment"
+    },
+    {
+      "code": "BirdFlush",
+      "type": "boolean",
+      "default": true,
+      "comment": "BirdFlushComment"
+    },
+    {
+      "code": "MuzzleBlastDust",
+      "type": "boolean",
+      "default": true,
+      "comment": "MuzzleBlastDustComment"
     }
   ]
 }

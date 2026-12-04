@@ -115,6 +115,12 @@ const CLASSES = [
   ['^weapon/(reload|magin|magout|charge|bolt|pump|lmg|rpg-load|slide|shell|firemode|dryfire|jam|unjam)', 'handling', -30],
   ['^weapon/casing', 'casing', -34],
   ['^block/', 'bench', -30],
+  // v052-world (tools/soundgen/gen-world.js): the terrain echoes sit under the distant layer they imitate (the in-game gain, at most 0.7 and falling with the reflected path, does the rest); the bird sounds are scenery
+  ['^world/echo-pistol', 'echo pistol', -29],
+  ['^world/echo-rifle', 'echo rifle', -28],
+  ['^world/echo-heavy', 'echo heavy', -27],
+  ['^world/bird-flush', 'bird flush', -31],
+  ['^world/bird-alarm', 'bird alarm', -30],
   // gore, grenade handling, bounce and tinnitus are left as authored (gore has its own pass, tinnitus is a deliberate effect)
 ];
 const MAX_BOOST_DB = 4;

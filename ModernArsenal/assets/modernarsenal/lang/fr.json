@@ -1247,5 +1247,12 @@
 	"handbook-extra-rusted-smle": "Un <a href=\"handbook://item-modernarsenal:rustedgun-smle\">Lee-Enfield SMLE Mk III* rouillé</a> peut se trouver dans les récipients de butin des ruines. Restaurez-le à un <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">établi d'armurier</a>.",
 	"handbook-extra-source-rusted-smle": "Se trouve dans les récipients de butin en argile des ruines et des donjons. Restaurez-le à un <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">établi d'armurier</a> avec un mécanisme de tir, un canon, de la graisse et un <a href=\"handbook://item-modernarsenal:gunkit\">kit de réparation d'arme</a> pour obtenir un <a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a> en état de marche. Voir <a href=\"handbook://modernarsenal-rusted\">Armes rouillées</a>.",
 	"ScopeBoltCycleOffScope": "Quitter la lunette pour manœuvrer la culasse",
-	"ScopeBoltCycleOffScopeComment": "Après un tir avec une lunette plein écran (M40A3, carabine de chasse à lunette), la vue quitte la lunette pendant la manœuvre de la culasse ou du levier, pour que tu voies l’animation, puis y revient tant que tu continues à viser. Désactivé : la lunette reste en place et cache la manœuvre."
+	"ScopeBoltCycleOffScopeComment": "Après un tir avec une lunette plein écran (M40A3, carabine de chasse à lunette), la vue quitte la lunette pendant la manœuvre de la culasse ou du levier, pour que tu voies l’animation, puis y revient tant que tu continues à viser. Désactivé : la lunette reste en place et cache la manœuvre.",
+	"cfg-sep-World": "Le monde réagit",
+	"TerrainEchoes": "Échos du terrain",
+	"TerrainEchoesComment": "Les tirs que vous entendez reviennent des falaises, des versants et des grandes structures jusqu'à 300 m, retardés par la distance : une vallée donne plusieurs échos, une plaine ouverte presque aucun, une forêt une courte queue diffuse. Pas d'écho du terrain dans les grottes (elles ont leur propre réverbération).",
+	"BirdFlush": "Les oiseaux s'envolent des arbres",
+	"BirdFlushComment": "Un tir sans silencieux peut faire s'envoler une volée d'oiseaux de la cime d'un arbre près du tireur. Visuel et sonore seulement ; jamais la nuit ni sous la pluie, et une cime reste vide quelques minutes ensuite.",
+	"MuzzleBlastDust": "Souffle de bouche sur le sol",
+	"MuzzleBlastDustComment": "Quand la bouche du canon est proche du sol (accroupi, depuis un rebord, au-dessus de la neige ou de l'eau), le souffle soulève de la poussière, de la neige, des brins d'herbe ou des embruns ; le RPG-7 projette aussi un nuage depuis le sol derrière le tireur. Les silencieux l'atténuent."
 }

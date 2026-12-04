@@ -152,7 +152,7 @@ Early pre-release 0.500.0-pre.2:
 
 - Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise. Longer shots need loaded terrain.
 - Other players see your shots (flight, tracers) late by their own latency.
-- Very far hits (hundreds of metres) show debris but no bullet hole.
+- Bullet holes appear up to your view distance (the terrain your client has loaded, at most 640 m): a hit beyond it cannot leave a hole because the block is not there on your client. Before 0.520.0-pre.3 holes stopped at the gore draw distance (64 m by default) and the debris at 160 m. A hole 300 m away is a speck of about 1 pixel, so you find it when you walk up to it.
 - The soft smoke uses a custom shader: if it cannot be compiled, or `SoftSmoke` is off, the old square puffs are used.
 - The tripod has no prone pose (Vintage Story has none): stand behind it on a wall one block high or sit on the ground.
 - No 50 or 100 round Thompson drum, no BAR bipod, a Lewis bipod that stays folded, one pattern for both barrels of the Winchester 21 and no camo finishes for the guns of walnut and blued steel (they get rusted versions).

@@ -1247,5 +1247,12 @@
 	"handbook-extra-rusted-smle": "废墟的战利品陶罐中可能出现<a href=\"handbook://item-modernarsenal:rustedgun-smle\">锈蚀的Lee-Enfield SMLE Mk III*</a>。请在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>将其修复。",
 	"handbook-extra-source-rusted-smle": "可在废墟和地牢的黏土战利品陶罐中找到。在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>用击发机构、枪管、脂肪块和<a href=\"handbook://item-modernarsenal:gunkit\">枪械维修包</a>修复，即可得到可用的<a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a>。参见<a href=\"handbook://modernarsenal-rusted\">锈蚀枪械</a>。",
 	"ScopeBoltCycleOffScope": "拉栓时离开瞄准镜",
-	"ScopeBoltCycleOffScopeComment": "使用全屏瞄准镜开火后（M40A3、带瞄准镜的猎枪），在拉栓或扳动拉杆期间视角会离开瞄准镜，让你看到动作，然后在你继续瞄准时回到瞄准镜。关闭：瞄准镜保持不动并遮住动作。"
+	"ScopeBoltCycleOffScopeComment": "使用全屏瞄准镜开火后（M40A3、带瞄准镜的猎枪），在拉栓或扳动拉杆期间视角会离开瞄准镜，让你看到动作，然后在你继续瞄准时回到瞄准镜。关闭：瞄准镜保持不动并遮住动作。",
+	"cfg-sep-World": "世界会回应",
+	"TerrainEchoes": "地形回声",
+	"TerrainEchoesComment": "你听到的枪声会从 300 米内的悬崖、山坡和大型建筑反射回来，延迟取决于距离：山谷有多个回声，开阔平原几乎没有，森林则是短促的弥散尾音。洞穴里没有地形回声（它们有自己的混响）。",
+	"BirdFlush": "鸟群从树上惊飞",
+	"BirdFlushComment": "未装消音器的枪声可能会惊起射手附近树冠中的鸟群。只有画面和声音效果；夜间和下雨时不会发生，之后树冠会空上几分钟。",
+	"MuzzleBlastDust": "地面上的枪口气浪",
+	"MuzzleBlastDustComment": "当枪口靠近地面时（蹲下、站在台阶上、在雪地或水面上方），气浪会扬起尘土、雪、草屑或水花；RPG-7 还会从射手身后的地面抛起一团烟尘。消音器会减弱这种效果。"
 }

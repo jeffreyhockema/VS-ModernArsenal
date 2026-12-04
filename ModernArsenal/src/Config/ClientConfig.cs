@@ -130,6 +130,14 @@ namespace ModernArsenal.Config
         /// <summary>Volume (0..1) of the quiet thud of your bullet striking a creature when the gore system plays no hit sound itself. 0 = off.</summary>
         public float BodyHitSoundVolume = 0.5f;
 
+        // --- v052-world ---
+        /// <summary>An unsuppressed shot can flush birds out of a tree canopy near the shooter (a visual and audible effect only; chance below one, never at night or in rain, a few minutes of cooldown per canopy).</summary>
+        public bool BirdFlush = true;
+        /// <summary>The muzzle blast kicks up dust, snow, grass bits or spray when the muzzle is within about 1.2 m of the ground, and the RPG-7 throws a cloud from the ground behind the shooter.</summary>
+        public bool MuzzleBlastDust = true;
+        /// <summary>Shots you hear echo off cliffs, hillsides and big structures within 300 m, delayed by the distance (none in caves, which have their own reverb).</summary>
+        public bool TerrainEchoes = true;
+
         // ------------------------------------------------------------------ runtime
 
         /// <summary>The active settings; never null (defaults until <see cref="Load"/> ran or when the file is unreadable).</summary>

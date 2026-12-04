@@ -115,5 +115,16 @@ namespace ModernArsenal.Gore.Shared
         public static bool BloodTrails => Server.BloodTrails && EffectiveLevel >= GoreLevel.Reduced;
         public static bool BulletHoles => Client.BulletHoles;
         public static float LodDistance => GameMath.Clamp(Client.GoreLodDistance, 8f, 256f);
+
+        /// <summary>v052-world: furthest a bullet hole is placed or drawn (blocks): what the client has loaded, capped here. Holes are not gore.</summary>
+        public const float MaxHoleRange = 640f;
+
+        /// <summary>
+        /// v052-world: the distance up to which bullet holes (and chips, scorch: the non-fluid decals) are added and drawn. Before it was the gore LOD
+        /// distance (default 64 m), so a hit 100 m or more away left debris but no hole. Now it is the client's view distance (the terrain it has loaded:
+        /// a block that is not loaded cannot be hit or decorated) capped at <see cref="MaxHoleRange"/>, and never below the gore LOD distance.
+        /// Blood and other fluid decals keep the gore LOD distance.
+        /// </summary>
+        public static float HoleDistance(float viewDistance) => Math.Max(LodDistance, Math.Min(MaxHoleRange, viewDistance));
     }
 }

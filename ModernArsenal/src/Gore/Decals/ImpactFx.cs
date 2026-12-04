@@ -123,7 +123,7 @@ namespace ModernArsenal.Gore.Decals
             if (block == null || block.Id == 0) return;
             Vec3d cam = capi.World.Player?.Entity?.CameraPos;
             double dist = cam == null ? 0 : cam.DistanceTo(hit);
-            if (dist > 160) return;
+            if (dist > GoreSettings.HoleDistance(GoreDecals.ViewDistance(capi))) return;   // v052-world: was a fixed 160 for hole AND debris; now only the debris keeps that cap (below)
 
             EnumBlockMaterial mat = block.BlockMaterial;
             GoreBlockSurface surf = GoreMaterialTable.Current.Surface(mat);
@@ -151,6 +151,8 @@ namespace ModernArsenal.Gore.Decals
                 };
                 decals.AddBlockDecal(spec);
             }
+
+            if (dist > 160) return;   // v052-world: the debris (and its LOD) stays within 160 m; the hole above reaches the loaded terrain
 
             // particles (LOD: fewer far away)
             float lodMult = dist < 16 ? 1f : dist < 48 ? 0.55f : 0.3f;

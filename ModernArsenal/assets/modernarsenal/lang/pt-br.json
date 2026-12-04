@@ -1247,5 +1247,12 @@
 	"handbook-extra-rusted-smle": "Um <a href=\"handbook://item-modernarsenal:rustedgun-smle\">Lee-Enfield SMLE Mk III* enferrujado</a> pode aparecer em vasos de saque das ruínas. Restaure-o em uma <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Bancada de armeiro</a>.",
 	"handbook-extra-source-rusted-smle": "Encontrado em vasos de saque de argila em ruínas e masmorras. Restaure-o em uma <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Bancada de armeiro</a> com um mecanismo de disparo, um cano, gordura e um <a href=\"handbook://item-modernarsenal:gunkit\">Kit de reparo de armas</a> para obter um <a href=\"handbook://item-modernarsenal:gun-smle\">Lee-Enfield SMLE Mk III*</a> funcionando. Veja <a href=\"handbook://modernarsenal-rusted\">Armas enferrujadas</a>.",
 	"ScopeBoltCycleOffScope": "Sair da luneta para operar o ferrolho",
-	"ScopeBoltCycleOffScopeComment": "Depois de um tiro com uma luneta em tela cheia (M40A3, rifle de caça com luneta), a visão sai da luneta enquanto o ferrolho ou a alavanca é acionado, para você ver a animação, e depois volta enquanto continuar mirando. Desligado: a luneta fica no lugar e esconde o movimento."
+	"ScopeBoltCycleOffScopeComment": "Depois de um tiro com uma luneta em tela cheia (M40A3, rifle de caça com luneta), a visão sai da luneta enquanto o ferrolho ou a alavanca é acionado, para você ver a animação, e depois volta enquanto continuar mirando. Desligado: a luneta fica no lugar e esconde o movimento.",
+	"cfg-sep-World": "O mundo reage",
+	"TerrainEchoes": "Ecos do terreno",
+	"TerrainEchoesComment": "Os tiros que você ouve ecoam em penhascos, encostas e grandes estruturas até 300 m, com atraso pela distância: um vale dá vários ecos, uma planície aberta quase nenhum, uma floresta uma cauda curta e difusa. Sem eco do terreno em cavernas (elas têm a própria reverberação).",
+	"BirdFlush": "Pássaros voam das árvores",
+	"BirdFlushComment": "Um tiro sem silenciador pode espantar um bando de pássaros da copa de uma árvore perto do atirador. Só visual e sonoro; nunca à noite ou na chuva, e a copa fica vazia por alguns minutos depois.",
+	"MuzzleBlastDust": "Onda de choque no chão",
+	"MuzzleBlastDustComment": "Quando a boca da arma está perto do chão (agachado, de uma saliência, sobre neve ou água), a onda levanta poeira, neve, pedaços de grama ou respingos; o RPG-7 também lança uma nuvem do chão atrás do atirador. Silenciadores a reduzem."
 }

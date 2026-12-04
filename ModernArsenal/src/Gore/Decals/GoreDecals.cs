@@ -35,6 +35,13 @@ namespace ModernArsenal.Gore.Decals
             Impacts = new ImpactFx(capi, this);
         }
 
+        /// <summary>The client's view distance setting in blocks (the loaded terrain radius); 128 when unknown.</summary>
+        public static float ViewDistance(ICoreClientAPI capi)
+        {
+            try { int v = capi.Settings.Int["viewDistance"]; return v > 0 ? v : 128f; }
+            catch (Exception) { return 128f; }
+        }
+
         public int BlockDecalCount => blocks.Count;
         public int AttachedCount => attached.Count;
         public bool Enabled => renderer.ShaderOk;
@@ -104,6 +111,7 @@ namespace ModernArsenal.Gore.Decals
             // distance gate: nobody sees it, do not spend a cap slot on it
             Vec3d cam = capi.World.Player.Entity.CameraPos;
             float lod = GoreSettings.LodDistance;
+            if (!fluid) lod = GoreSettings.HoleDistance(ViewDistance(capi));   // v052-world: bullet holes reach the loaded terrain, not just the gore LOD distance
             why = "distance"; if (cam.SquareDistanceTo(spec.Point) > lod * lod) return false;
 
             int vc = atlas.VariantCount(spec.Set);
