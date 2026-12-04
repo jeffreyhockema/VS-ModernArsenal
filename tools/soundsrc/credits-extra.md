@@ -23,3 +23,9 @@
 
 ### weapon/bayonet-swish1-2, bayonet-stab1-2, bayonet-break1 (v06 bayonet)
 - Synthesized (band-limited noise whoosh with a slight pitch glide; a dull low thud plus a short wet noise burst; a bright inharmonic ring plus a click) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact).
+
+### world/bird-flush1-2, bird-alarm1-2 (v052 world reacts)
+- Synthesized (overlapping trains of band-limited noise wing claps at 8 to 13 Hz over a leaf rustle; falling sawtooth caws through two formant filters; a run of rising chirps) by `tools/soundgen/gen-world.js`; no third-party material. Mono 44.1 kHz, Ogg Vorbis q5 (+bitexact), levelled by `tools/soundsrc/loudness.js`.
+
+### world/echo-pistol, echo-rifle, echo-heavy (v052 terrain echoes)
+- Derived (no new third-party material) by `tools/soundgen/gen-world.js` from the mod's own gunshot masters (m1911-fire1, m4a1-fire1, barrett-fire1: see the distant shots above for their sources, all CC0 1.0): pitched down, hard low-passed (about 0.4 to 0.85 kHz), a short train of echoes, 20 ms attack, cosine fade-out, loudness-matched by `tools/soundsrc/loudness.js`. Mono 44.1 kHz, Ogg Vorbis q5.
