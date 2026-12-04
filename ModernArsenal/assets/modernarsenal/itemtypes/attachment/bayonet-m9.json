@@ -38,6 +38,7 @@
 			"rangeMult": 1,
 			"adsTimeMult": 1.08,
 			"suppressed": false,
+			"laser": false,
 			"compatibleGuns": [
 				"m4a1"
 			],

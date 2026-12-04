@@ -1,7 +1,5 @@
 # v052-gapfix: three known issues fixed
 
-> **2026-12-03, user decision:** the laser attachment was removed from the mod ("too modern technology"), so section 3 (tripod laser) is gone: `TripodHooks.TryGunLine`, the laser drawing and the `/matripod ... man <attachment>` tester argument were deleted in `v052-nolaser` (see [v052-nolaser.md](v052-nolaser.md)). The rest of this report is kept as history.
-
 Branch `v052-gapfix` (from 049257d). Removed from the FAQ / README known issues: the M40A3 bolt cycle under the scope, the M203 observer flash and `GunOverrides` clash, the tripod laser.
 
 ## 1. Bolt cycle off the scope

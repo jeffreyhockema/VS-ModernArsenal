@@ -64,7 +64,7 @@ function avgColorOf(code) {
 }
 const NAMED = { gunmetal: [70, 72, 76], 'blued-steel': [52, 58, 70], 'steel-worn': [120, 122, 125], parkerized: [80, 82, 78], chrome: [190, 192, 196],
   'polymer-black': [35, 35, 38], 'polymer-tan': [170, 150, 110], 'polymer-olive': [90, 95, 60], 'wood-walnut': [100, 60, 35], 'wood-light': [170, 125, 80],
-  brass: [190, 155, 60], copper: [180, 100, 60], lead: [110, 110, 120], 'rubber-grip': [30, 30, 30], 'glass-lens': [90, 140, 200],
+  brass: [190, 155, 60], copper: [180, 100, 60], lead: [110, 110, 120], 'rubber-grip': [30, 30, 30], 'glass-lens': [90, 140, 200], 'glass-red': [220, 40, 40],
   'rpg-olive': [85, 90, 55], 'warhead-olive': [75, 85, 50], 'shell-red': [170, 30, 30], cardboard: [160, 125, 85], leather: [120, 75, 45], aluminum: [165, 168, 172],
   rail: [45, 45, 48], knurled: [60, 60, 62], 'black-paint': [25, 25, 25], 'orange-tip': [230, 120, 30] };
 const texCodes = shape.textures || {};

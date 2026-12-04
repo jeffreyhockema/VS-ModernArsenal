@@ -39,37 +39,5 @@ namespace ModernArsenal.Firearms.Server
                 return false;
             }
         }
-
-        /// <summary>
-        /// v052-nolaser: a gun that still carries an attachment removed from the mod (the laser sight) loses that entry the moment the
-        /// player holds it and before any shot or action (rules: <see cref="AttachmentMigration"/>). Nothing is given back. True when
-        /// something was removed (the slot is then marked dirty).
-        /// </summary>
-        private bool MigrateAttachments(IServerPlayer player, ItemSlot slot)
-        {
-            try
-            {
-                ItemStack stack = slot?.Itemstack;
-                if (stack == null || !AttachmentUtil.HasAnyAttachment(stack)) return false;
-                var removed = AttachmentMigration.Strip(stack, sapi.World);
-                if (removed == null) return false;
-                slot.MarkDirty();
-                string lang = player.LanguageCode ?? Lang.CurrentLocale;
-                string gun = Lang.GetL(lang, stack.Collectible.Code.Domain + ":item-" + stack.Collectible.Code.Path);
-                foreach (string r in removed)
-                {
-                    try { player.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(lang, ArsenalIds.ModId + ":attachment-removed-stale", gun, AttachmentMigration.ShortName(r)), EnumChatType.Notification); }
-                    catch (Exception) { }
-                }
-                sapi.Logger.Notification("[ModernArsenal] {0}: removed attachment(s) {1} taken off a {2} (no longer in the mod)",
-                    player.PlayerName, string.Join(", ", removed), stack.Collectible.Code);
-                return true;
-            }
-            catch (Exception e)
-            {
-                SafeRun.Warn(sapi.Logger, "server.migrate-att", "Attachment migration failed for " + player?.PlayerName, e);
-                return false;
-            }
-        }
     }
 }

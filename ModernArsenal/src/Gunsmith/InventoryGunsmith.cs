@@ -149,8 +149,6 @@ namespace ModernArsenal.Gunsmith
         private void SyncAttachmentSlotsFromGun()
         {
             ItemStack gun = GunStack;
-            // v052-nolaser: the server takes a removed attachment (the laser) off a gun put on the bench, so the slot is free again
-            if (gun != null && Api.Side == EnumAppSide.Server && AttachmentMigration.Strip(gun, Api.World) != null) MarkSlotDirty(GunSlotId);
             busy = true;
             try
             {
@@ -181,25 +179,6 @@ namespace ModernArsenal.Gunsmith
             {
                 busy = false;
             }
-        }
-
-        /// <summary>
-        /// v052-nolaser: server, bench loaded from the save: a gun left on the bench with a removed attachment (the laser) loses the stale
-        /// entry, and an attachment slot that still mirrors it (a "missing" placeholder item) is cleared. True when anything changed.
-        /// </summary>
-        public bool DropStaleAttachments()
-        {
-            if (Api == null || Api.Side != EnumAppSide.Server) return false;
-            bool changed = false;
-            for (int i = 0; i < ArsenalAttr.Slots.Length; i++)
-            {
-                ItemStack s = slots[SlotIdOf(i)].Itemstack;
-                if (s != null && AttachmentMigration.IsStale(s, Api.World)) changed = true;
-            }
-            ItemStack gun = GunStack;
-            if (gun != null && AttachmentMigration.Strip(gun, Api.World) != null) { changed = true; MarkSlotDirty(GunSlotId); }
-            if (changed) SyncAttachmentSlotsFromGun();
-            return changed;
         }
 
         /// <summary>An attachment slot was changed by a player: write it into / remove it from the gun's ma:attach tree.</summary>

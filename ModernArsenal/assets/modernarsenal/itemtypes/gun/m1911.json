@@ -55,7 +55,8 @@
 			"barrelMm": 127,
 			"attachmentSlots": [
 				"muzzle",
-				"magazine"
+				"magazine",
+				"underbarrel"
 			],
 			"projectile": null,
 			"sounds": {

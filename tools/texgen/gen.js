@@ -309,6 +309,16 @@ const MATS = {
     const m = 1 + (fbm(x, y, 51) - 0.5) * 0.1;
     return [clamp(tint[0] * m, 0, 255), clamp(tint[1] * m, 0, 255), clamp(tint[2] * m, 0, 255), clamp(a, 0, 1)];
   }),
+  'glass-red': () => paint(T(), T(), (x, y) => {
+    const body = mixC([74, 10, 10], [122, 20, 18], fbm(x, y, 52));
+    const dx = wrapDist(x, 16, 32), dy = wrapDist(y, 16, 32), d2 = dx * dx + dy * dy;
+    const glow = Math.min(1, 0.9 * Math.exp(-d2 / (2 * 2.5 * 2.5)) + 0.3 * Math.exp(-d2 / (2 * 6 * 6)));
+    let col = mixC(body, [255, 110, 90], glow);
+    col = mixC(col, [255, 225, 215], Math.exp(-d2 / (2 * 1.2 * 1.2)));
+    const w = wrapDist(x - y, 10, 32);
+    col = mixC(col, [255, 255, 255], 0.14 * Math.exp(-(w * w) / (2 * 0.7 * 0.7)));
+    return [clamp(col[0], 0, 255), clamp(col[1], 0, 255), clamp(col[2], 0, 255), 1];
+  }),
   'rpg-olive': () => metal('#55593a', { seed: 61, mot: 0.08, grain: 0.05, wear: 0.08, scratches: 2 })(),
   'warhead-olive': () => metal('#4b5532', { seed: 62, mot: 0.1, grain: 0.04, wear: 0.1, scratches: 2 })(),
   'shell-red': () => paint(T(), T(), (x, y) => {

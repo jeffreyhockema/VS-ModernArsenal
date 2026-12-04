@@ -39,6 +39,7 @@ namespace ModernArsenal.Gunsmith
             if (p.HasAdsZoom) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-zoom", p.AdsZoom.ToString("0.#", CultureInfo.InvariantCulture)));
             if (p.ScopeOverlay) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-overlay"));
             if (p.Suppressed) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-suppressed"));
+            if (p.Laser) dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-laser"));
             if (p.Bayonet != null)   // v06-bayonet
                 dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-bayonet",
                     p.Bayonet.Damage.ToString("0.0", CultureInfo.InvariantCulture), p.Bayonet.Reach.ToString("0.0", CultureInfo.InvariantCulture), p.Bayonet.CooldownSec.ToString("0.0", CultureInfo.InvariantCulture)));

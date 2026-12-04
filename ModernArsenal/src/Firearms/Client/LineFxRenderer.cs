@@ -7,7 +7,7 @@ using ModernArsenal.Shared;
 namespace ModernArsenal.Firearms.Client
 {
     /// <summary>
-    /// Draws bullet tracers (a short bright streak travelling from muzzle to impact) and one-frame segments (the simulated bullet streaks) as world-space lines.
+    /// Draws bullet tracers (a short bright streak travelling from muzzle to impact) and laser-sight beams as world-space lines.
     /// One preallocated dynamic line mesh (EnumDrawMode.Lines, up to <see cref="MaxSeg"/> segments) is refilled and drawn once per
     /// frame with the autocamera shader, the same shader / matrices / 2 px width IRenderAPI.RenderLine uses, but without creating
     /// and deleting a GL mesh per segment per frame. Positions are camera-relative floats. Depth tested, unlit.
@@ -31,7 +31,7 @@ namespace ModernArsenal.Firearms.Client
 
         private readonly ICoreClientAPI capi;
         private readonly List<Tracer> tracers = new List<Tracer>();
-        private readonly List<(Vec3d a, Vec3d b, int color)> segments = new List<(Vec3d, Vec3d, int)>();
+        private readonly List<(Vec3d a, Vec3d b, int color)> lasers = new List<(Vec3d, Vec3d, int)>();
         private double timeSec;
 
         private readonly MeshData mesh;
@@ -72,15 +72,18 @@ namespace ModernArsenal.Firearms.Client
             });
         }
 
-        /// <summary>One segment for this frame only (simulated bullet streaks, re-submitted every frame; cleared after drawing).</summary>
-        public void AddSegment(Vec3d from, Vec3d to, int color) => segments.Add((from, to, color));
+        /// <summary>Laser beams are re-submitted every frame by the controller; cleared after drawing.</summary>
+        public void AddLaser(Vec3d from, Vec3d to, int color) => lasers.Add((from, to, color));
+
+        /// <summary>One segment for this frame only (simulated bullet streaks, re-submitted every frame like the lasers).</summary>
+        public void AddSegment(Vec3d from, Vec3d to, int color) => lasers.Add((from, to, color));
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
         {
             timeSec += dt;
-            if (tracers.Count == 0 && segments.Count == 0) return;
-            SafeRun.Guard(capi.Logger, GuardKey, frame, () => { tracers.Clear(); segments.Clear(); });
-            segments.Clear();
+            if (tracers.Count == 0 && lasers.Count == 0) return;
+            SafeRun.Guard(capi.Logger, GuardKey, frame, () => { tracers.Clear(); lasers.Clear(); });
+            lasers.Clear();
         }
 
         private void Frame()
@@ -101,7 +104,7 @@ namespace ModernArsenal.Firearms.Client
                 Put(t.Start.X + t.Dir.X * tail, t.Start.Y + t.Dir.Y * tail, t.Start.Z + t.Dir.Z * tail,
                     t.Start.X + t.Dir.X * head, t.Start.Y + t.Dir.Y * head, t.Start.Z + t.Dir.Z * head, t.Color);
             }
-            foreach (var (a, b, color) in segments) Put(a.X, a.Y, a.Z, b.X, b.Y, b.Z, color);
+            foreach (var (a, b, color) in lasers) Put(a.X, a.Y, a.Z, b.X, b.Y, b.Z, color);
             if (segs == 0) return;
 
             IRenderAPI r = capi.Render;
@@ -157,7 +160,7 @@ namespace ModernArsenal.Firearms.Client
         {
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Opaque);
             tracers.Clear();
-            segments.Clear();
+            lasers.Clear();
             meshRef?.Dispose();
             meshRef = null;
         }

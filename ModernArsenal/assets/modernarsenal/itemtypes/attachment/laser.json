@@ -1,0 +1,164 @@
+{
+	"code": "attachment-laser",
+	"class": "MAItemAttachment",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/attachment/laser"
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"attributes": {
+		"attachment": {
+			"slot": "underbarrel",
+			"compatible": [
+				"pistol",
+				"smg",
+				"rifle",
+				"battle",
+				"shotgun"
+			],
+			"scopeOverlay": false,
+			"hipSpreadMult": 0.6,
+			"adsSpreadMult": 1,
+			"recoilMult": 1,
+			"magMult": 1,
+			"noiseMult": 1,
+			"damageMult": 1,
+			"rangeMult": 1,
+			"adsTimeMult": 1,
+			"suppressed": false,
+			"laser": true
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.979,
+				"y": 0.694,
+				"z": 0.959
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 1.965
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 2,
+					"length": 3
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.002,
+			"y": -0.049,
+			"z": 0.012
+		},
+		"scale": 8.495
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.093,
+			"y": 0.007,
+			"z": 0.046
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.002,
+			"y": -0.049,
+			"z": 0.012
+		},
+		"scale": 1.415
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.002,
+			"y": -0.097,
+			"z": 0.012
+		},
+		"scale": 8.421
+	},
+	"textures": {
+		"anodized": {
+			"base": "modernarsenal:item/attachment/anodized"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/attachment/knurl"
+		},
+		"parkerized": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
+		},
+		"gunmetal": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"glass-red": {
+			"base": "modernarsenal:item/gun/mat/glass-red"
+		},
+		"glass-lens": {
+			"base": "modernarsenal:item/gun/mat/glass-lens"
+		},
+		"orange-tip": {
+			"base": "modernarsenal:item/gun/mat/orange-tip"
+		}
+	}
+}

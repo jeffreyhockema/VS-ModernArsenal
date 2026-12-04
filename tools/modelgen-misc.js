@@ -26,7 +26,7 @@ for (const f of CALS12) { TD['traylabel-' + f] = { p: 'modernarsenal:item/ammo/t
 for (const k of ['small', 'largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) { TD['plabel-' + k] = { p: 'modernarsenal:item/handloading/primerlabel-' + k, m: 's' }; TD['pcup-' + k] = { p: 'modernarsenal:item/handloading/primercup-' + k, m: 's' }; }
 for (const f of CALS12) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
 // every optic's glass: only the face pointing out of the optic carries the lens texture, the other 5 faces take the housing material
-const LENS_TEX = new Set(['lens', 'lensclear', 'reddotlens', 'glass-lens']);
+const LENS_TEX = new Set(['lens', 'lensclear', 'reddotlens', 'glass-lens', 'glass-red']);
 const LENS_OUT = [[/^lens_(front|red)(_[bc])?$|^emitter/, 'east'], [/^lens_rear(_[bc])?$/, 'west']];   // the stepped-octagon cylinder adds _b/_c slices that must follow the same rule
 class Shape {
   constructor(size, bench) { this.size = size; this.bench = bench; this.els = []; this.tex = {}; this.sx = 0; this.sy = 0; this.sz = 0; this.map = {}; this.nameMap = []; this.housing = 'black-paint'; }
@@ -129,7 +129,7 @@ function save(rel, shape) {
 }
 const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 'reddotlens'], [/^lens_(front|rear|loose)$/, 'lens'], [/^fibre$/, 'fibre'], [/^turret.*cap$|^zoom_ring$|^battery_cap$|^clamp_bolt$/, 'knurl'], [/^turret/, 'turret']]; return s; };
 
-// ===== ATTACHMENTS (real sizes at 32 u = 1 m; mount origins: optics bottom-centre, suppressor rear-centre, foregrip/extmag top-centre) =====
+// ===== ATTACHMENTS (real sizes at 32 u = 1 m; mount origins: optics bottom-centre, suppressor rear-centre, foregrip/laser/extmag top-centre) =====
 { // red dot (Aimpoint/EOTech class): 2.5 u long (8 cm), 1.75 u tall incl. mount, 1.25 u wide; lens axis y=1.1
   const s = S(); s.map = { 'black-paint': 'anodblue' }; s.nameMap.unshift([/^lens_rear$/, 'lensclear']);
   s.box('base', [-1.25, 0, -0.75], [1.25, 0.5, 0.75], 'black-paint');
@@ -234,6 +234,19 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.cyl('y', 'cap', [0, -3.4, 0], -0.3, 0.58, 'rubber-grip');
   s.box('front_groove', [0.42, -3.0, -0.25], [0.5, -1.1, 0.25], 'rubber-grip');
   save('item/attachment/foregrip', s);
+}
+{ // laser / light module: top-centre, -Y; a parkerized-green cylinder 2.4 u (7.5 cm) long with a bright red emitter lens and a switch
+  const s = S(); s.map = { 'black-paint': 'anodized' };
+  s.box('clamp', [-0.8, -0.5, -0.5], [0.8, 0, 0.5], 'black-paint');
+  s.cyl('z', 'clamp_knob', [0.25, -0.25, 0.45], 0.5, 0.25, 'knurl');
+  s.cyl('x', 'body', [-1.1, -1.0, 0], 2.2, 0.5, 'parkerized');
+  s.cyl('x', 'front_bezel', [1.1, -1.0, 0], 0.3, 0.56, 'gunmetal');
+  s.box('emitter', [1.4, -1.25, -0.28], [1.45, -0.75, 0.28], 'glass-red');
+  s.box('emitter_ir', [1.38, -1.5, -0.12], [1.43, -1.38, 0.12], 'glass-lens');
+  s.box('switch', [-0.6, -1.0, 0.45], [0.1, -0.75, 0.62], 'orange-tip');
+  s.cyl('x', 'battery_cap', [-1.4, -1.0, 0], 0.3, 0.46, 'knurl');
+  s.box('adjust', [0.3, -1.55, -0.15], [0.7, -1.3, 0.15], 'gunmetal');
+  save('item/attachment/laser', s);
 }
 { // generic extended magazine: top-centre, -Y; flush solid top face at y=0 (2.2 x 1.3 u), 7.5 u long. Olive polymer, a gentle forward curve, thin ribs
   const s = S();

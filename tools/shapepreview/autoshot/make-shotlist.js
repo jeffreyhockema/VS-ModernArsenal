@@ -21,11 +21,12 @@ const GUNS = {
 };
 // Attachment combos to check (per gun)
 const ATT = {
-  m4a1: [['reddot', 'suppressor', 'foregrip'], ['acog', 'extmag'], ['scope']],
+  m4a1: [['reddot', 'suppressor', 'foregrip'], ['acog', 'laser', 'extmag'], ['scope']],
   ak47: [['reddot', 'suppressor']],
   mp5: [['reddot', 'suppressor']],
   scarh: [['acog', 'foregrip']],
   m9: [['suppressor']],
+  m1911: [['laser']],
   r870: [['reddot']],
   m249: [['reddot']],
 };

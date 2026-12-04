@@ -56,7 +56,7 @@ const cyl64 = x => { const u = x / 63; return 18 * Math.exp(-Math.pow((u - 0.28)
     const rim = Math.max(0, d - 0.84) / 0.16; if (rim > 0 && rim < 1) c = c.map(q => q + 30 * Math.sin(rim * Math.PI));
     if (x === 0 || y === 0 || x === 63 || y === 63) { c = [14, 8, 8]; a = 255; } return [c[0], c[1], c[2], a]; }).save('item/attachment/reddotlens');
 }
-{ // anodized aluminium: matte black with faint horizontal machining streaks (optic bodies)
+{ // anodized aluminium: matte black with faint horizontal machining streaks (optics and laser bodies)
   new Img(64).fill((x, y) => { const b = 30 + n(x, y) * 8 + n(0, y, 77) * 6; return [b, b + 1, b + 4]; }).save('item/attachment/anodized');
 }
 { // navy anodised aluminium (red dot housing)

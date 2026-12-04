@@ -15,7 +15,7 @@
       "reasons": "hunting rifles are rifle-class (ADS move 0.65) but a bolt or lever rifle is shouldered a little slower than an assault rifle (0.27 s, between the rifle 0.25 and the sniper 0.4); noise 40 and sound range 96 like rifle / battle. Per-gun overrides: marlin39a noise 24 / soundRange 56 (a .22 is loud but not a rifle), model70 noise 52, marlin336 noise 44. Optic only by default: no magazine slot (tube and internal magazines), no underbarrel (no rails)."
     },
     "garandBar": "the Garand (battle) keeps the category but overrides attachmentSlots to [\"optic\"], the BAR (lmg) to [] (the real guns had no accessory rails); noise 46 and 64.",
-    "revolverSw27": "the pistol category keeps adsTime 0.15 / noise 32 but the S&W overrides noise 40 / soundRange 64 and slots [] (no magazine, no muzzle device on a revolver; its one option, the laser, was removed from the mod in 0.520)."
+    "revolverSw27": "the pistol category keeps adsTime 0.15 / noise 32 but the S&W overrides noise 40 / soundRange 64 and slots [\"underbarrel\"] (a laser; no magazine, no muzzle device on a revolver)."
   },
   "guns": [
     {
@@ -150,7 +150,9 @@
       "barrelMm": 127,
       "noiseRadius": 40,
       "soundRange": 64,
-      "attachmentSlots": [],
+      "attachmentSlots": [
+        "underbarrel"
+      ],
       "reloadNote": "revolver: open (0.8 s), eject (0.5 s), then 0.5 s per round, close (0.4 s); `reload` is the per-round time like the shotgun's. Cases fall with the ejector rod (revolver-eject), so recovery happens at the reload, not at the shot (phase 2 may ignore this and recover per shot).",
       "real": {
         "barrel": "3.5, 5, 6, 6.5 and 8-3/8 in were offered; 5 in (127 mm) used",

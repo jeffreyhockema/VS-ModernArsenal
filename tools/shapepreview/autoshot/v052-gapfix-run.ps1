@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Dev only (0.520, v052-gapfix): runs the in-game check of the gapfix features (scoped bolt cycle, M203 observer flash; the tripod laser set went with the laser, v052-nolaser) in the real client through AutoShot
+  Dev only (0.520, v052-gapfix): runs the in-game check of the three gapfix features (scoped bolt cycle, M203 observer flash, tripod laser) in the real client through AutoShot
   (v052-gapfix-shots.js), inside the one-client-at-a-time lock (%TEMP%\ma-autoshot.lock), on a scratch data path. Prints warnings and
   errors from the logs. Waits while another run holds the lock (never removes it).
 .EXAMPLE
