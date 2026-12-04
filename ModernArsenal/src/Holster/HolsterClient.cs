@@ -119,6 +119,7 @@ namespace ModernArsenal.Holster
             if (code == null || am == null || Firearms.TpPose.Resolve(ent, code, capi.Logger) != code) return;
             am.StopAnimation(code);
             am.StartAnimation(code);
+            capi.Logger.Debug("[ModernArsenal] stow motion {0} (own player)", code);
             capi.Event.RegisterCallback(_ => SafeRun.Guard(capi.Logger, CtxNet, () => capi.World?.Player?.Entity?.AnimManager?.StopAnimation(code)), (int)Firearms.TpPose.StowMs);
         }
     }

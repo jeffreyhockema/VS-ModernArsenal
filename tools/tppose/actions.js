@@ -67,9 +67,13 @@ const DRAW_PISTOL = {
 };
 // Stow: the gun leaves the hand at once (it is already on the sling / in the holster), so only the empty right hand moves: from the
 // low-ready grip to behind the right shoulder (sling) or down to the hip holster, and the animation then eases out (EaseOut end).
+// Waypoints [t, hand (null = the group's hold grip), elbow pole]: the poles are the draw's (DRAW_LONG / DRAW_PISTOL) in reverse, and
+// the long stow is the long draw path in reverse (up in front of the right shoulder, then behind it), so the arm never swings across the
+// chest or through the shoulder (with one
+// fixed pole the IK flipped to the other elbow solution half way, emulator check in docs/reports/v052-gaps.md).
 const STOW = {
-  long: { group: 'rifle', frames: 13, every: 2, hand: [[0, null], [0.55, [0.25, 1.62, -0.16]], [1, [0.25, 1.58, -0.14]]] },
-  pistol: { group: 'pistol', frames: 13, every: 2, hand: [[0, null], [0.55, [0.28, 1.06, -0.06]], [1, [0.28, 1.03, -0.06]]] },
+  long: { group: 'rifle', frames: 13, every: 1, hand: [[0, null, [0.8, -0.2, 0.2]], [0.35, [0.25, 1.68, 0.1], [0.8, -0.2, 0.2]], [0.65, [0.27, 1.68, -0.2], [0.6, 0.4, 0.6]], [1, [0.27, 1.55, -0.13], [0.6, 0.3, 0.6]]] },
+  pistol: { group: 'pistol', frames: 13, every: 2, hand: [[0, null, [0.6, -0.8, -0.2]], [0.55, [0.28, 1.06, -0.06], [0.35, -0.9, -0.5]], [1, [0.28, 1.03, -0.06], [0.35, -0.9, -0.5]]] },
 };
 
 const EASE = {
@@ -162,13 +166,14 @@ function solveStow(spec, sol, T) {
   let prev = holdR.x, worst = 0;
   const frames = []; for (let f = 0; f < N; f += spec.every) frames.push(f); if (frames[frames.length - 1] !== N - 1) frames.push(N - 1);
   const P = T.hold; const Gw = SV.gunWorldRot(P); const gripHold = L.add(L.bodyToWorld(P.ref), M.dir(Gw, sol.G.grip));
-  const pts = spec.hand.map(([t, p]) => [t, p ? L.bodyToWorld(p) : gripHold]);
+  const pts = spec.hand.map(([t, p, pole]) => [t, p ? L.bodyToWorld(p) : gripHold, pole || [0.7, 0, -0.7]]);
   for (const f of frames) {
     const t = f / (N - 1);
     let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++;
     const s = EASE.io(Math.max(0, Math.min(1, (t - pts[i][0]) / Math.max(1e-6, pts[i + 1][0] - pts[i][0]))));
     const hand = lerp3(pts[i][1], pts[i + 1][1], s);
-    const r = f === 0 ? holdR : L.solveArm('R', {}, { hand, pole: L.bodyToWorld([0.7, 0, -0.7]), bw: ABW, wristWeight: 2, x0: prev, only: true });
+    const pole = L.bodyToWorld(L.nrm(lerp3(pts[i][2], pts[i + 1][2], s)));
+    const r = f === 0 ? holdR : L.solveArm('R', {}, { hand, pole, bw: ABW, wristWeight: 2, x0: prev, only: true });
     prev = r.x; if (f) worst = Math.max(worst, r.handErr);
     out.push({ frame: f, right: r });
   }

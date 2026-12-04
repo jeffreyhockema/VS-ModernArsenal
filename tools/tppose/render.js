@@ -52,7 +52,7 @@ const VIEWS = {
   top: { eye: [-0.05, 3.6, 0.35], at: [0, 1.3, 0.36], up: [0, 0, 1] },
 };
 function draw(cv, vp, id, state, view, frame) {
-  const g = TP[id]; const code = g[state + 'Animation'];
+  const g = TP[id]; const stow = state.startsWith('stow-'); const code = stow ? 'ma-' + state : g[state + 'Animation'];   // stow: the empty hand
   const pose = E.seraphPose(['idle', frame !== undefined ? code + '@' + frame : code]);
   const V = VIEWS[view];
   const VP = M.mul(M.perspective(40 * D2R, vp[2] / vp[3], 0.05, 100), M.lookAt(V.eye, V.at, V.up || [0, 1, 0]));
@@ -60,17 +60,17 @@ function draw(cv, vp, id, state, view, frame) {
   const floor = []; for (let gx = -2; gx < 2; gx++) for (let gz = -2; gz < 2; gz++) { const c = (gx + gz) & 1 ? [110, 130, 90] : [100, 120, 82]; floor.push({ p: [[gx, 0, gz], [gx + 1, 0, gz], [gx + 1, 0, gz + 1]], col: c }, { p: [[gx, 0, gz], [gx + 1, 0, gz + 1], [gx, 0, gz + 1]], col: c }); }
   E.drawMesh(cv, floor, M.ident(), VP, { viewport: vp, ambient: 1 });
   E.drawMesh(cv, bodyTris(pose), M.ident(), VP, { viewport: vp });
-  E.drawMesh(cv, gunTris(id, state === 'stab'), E.heldItemMatrix(MM, pose, g.tpHandTransform), VP, { viewport: vp, backTint: true });
+  if (!stow) E.drawMesh(cv, gunTris(id, state === 'stab'), E.heldItemMatrix(MM, pose, g.tpHandTransform), VP, { viewport: vp, backTint: true });
   E.text(cv, `${id} ${state} ${view}${frame !== undefined ? ' f' + frame : ''}`, vp[0] + 4, vp[1] + 4, [20, 20, 20], 2);
 }
 function main() {
   const arg = process.argv[2] || 'm4a1,m1911,rpg7';
   const W = 300, H = 300;
   fs.mkdirSync(OUT, { recursive: true });
-  // v052-gaps: node tools/tppose/render.js action <stab|draw> <gun> [view,view] [every]  -> out/<gun>-<action>.png (rows: frames)
+  // v052-gaps: node tools/tppose/render.js action <stab|draw|stow-long|stow-pistol> <gun> [view,view] [every]  -> out/<gun>-<action>.png (rows: frames)
   if (arg === 'action') {
     const act = process.argv[3] || 'stab', id = process.argv[4] || 'm4a1', views = (process.argv[5] || 'side,front,back').split(','), every = +(process.argv[6] || 2);
-    const code = TP[id][act + 'Animation']; if (!code) throw new Error(id + ' has no ' + act + ' animation');
+    const code = act.startsWith('stow-') ? 'ma-' + act : TP[id][act + 'Animation']; if (!code) throw new Error(id + ' has no ' + act + ' animation');
     const n = E.seraph().animByCode[code].quantityframes; const frames = []; for (let f = 0; f < n; f += every) frames.push(f); if (frames[frames.length - 1] !== n - 1) frames.push(n - 1);
     const cols = Math.min(frames.length, 7), rows = Math.ceil(frames.length / cols);
     const cv = new E.Canvas(W * cols, H * rows * views.length);
