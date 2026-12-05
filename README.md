@@ -9,7 +9,7 @@
 >
 > Bug reports and balance opinions shape the next versions: see [Reporting bugs](docs/FAQ.md#reporting-bugs).
 
-*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 25 guns, from a .22 lever rifle and the classics of 1918 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
+*Steel, powder and patience.* Modern firearms for Vintage Story 1.22: 25 guns, from a .22 lever rifle and the classics of 1915 to 1948 to an anti-materiel rifle, a rocket launcher and a grenade launcher, grenades, weapon attachments, a gunsmith bench, slings and holsters, a tripod for the machine gun and optional graphic gore, all crafted from the metals, wood and powder you already know. Everything that matters (damage, ammo, jams, reloads) is resolved on the server, so it is safe for multiplayer.
 
 **The mod must be installed on the server and on every client.** It has no required dependencies besides the game itself.
 

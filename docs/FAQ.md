@@ -1,6 +1,6 @@
 # Modern Arsenal: FAQ and known issues
 
-> **Early pre-release 0.510.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
+> **Early pre-release 0.520.0-pre.3, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
 
 For the full feature list and settings see the [README](../README.md); release notes are in the [changelog](../CHANGELOG.md).
 
@@ -136,7 +136,7 @@ Yes. Each player: `GoreLevel` 0 in `.maconfig`. Servers: `Gore.GoreEnabled` fals
 ## Servers and updates
 
 **Does every player need the mod?**
-Yes: it is required on the server and on every client, and everyone needs the same version. 0.500.0-pre.2 changed the network protocol, so a 0.500 client cannot join a 0.600 server or the other way round. Saves and settings carry over.
+Yes: it is required on the server and on every client, and everyone needs the same version. Each release sets its own network version, so a 0.520.0-pre.2 client cannot join a 0.520.0-pre.3 server or the other way round. Saves and settings carry over.
 
 **How do I update safely?**
 Back up the world and `ModConfig` first, replace the zip on the server and on all clients. New config options are added to your existing config automatically. The changelog states, per release, whether saves stay compatible and whether the server and clients must update together.
@@ -154,7 +154,7 @@ Modern Arsenal has no required dependencies and uses additive patches. Mods that
 
 ## Known issues
 
-Early pre-release 0.500.0-pre.2:
+Early pre-release 0.520.0-pre.3:
 
 - Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise. Longer shots need loaded terrain.
 - Other players see your shots (flight, tracers) late by their own latency.
@@ -165,7 +165,7 @@ Early pre-release 0.500.0-pre.2:
 - With a mod that replaces the player model, the third-person stab, draw and stow animations and the slung guns may not fit it (they are made for the vanilla seraph).
 - While sprinting, the swinging right arm can brush the stock of a slung long gun for a moment (the head and shoulders stay clear).
 - The distant gunshot sounds are derived from our own recordings and have not been tuned by ear. The muffle after a flashbang or a strong ear ring is on or off, its strength cannot be set.
-- Multiplayer is barely tested (a scripted two-player session passes, but not every 0.500.0-pre.2 feature has been played with two people): please report desync, lag with many shooters, and other players' poses, slung guns and tripod gunners.
+- Multiplayer is barely tested (a scripted two-player session passes, but not every feature has been played with two people): please report desync, lag with many shooters, and other players' poses, slung guns and tripod gunners.
 - Balance (damage, ranges, reload costs, drop rates) will change between pre-releases.
 
 Older, still open:
