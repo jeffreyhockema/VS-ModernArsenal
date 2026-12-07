@@ -34,6 +34,8 @@ Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives
 - **Bullet holes at long range.** Hits more than 64 m away (the gore draw distance) left debris but no hole; holes now appear up to your view distance (the terrain your client has loaded, at most 640 m).
 - **M4A1 iron sights no longer block the view.** The rear peep at ADS was a screen-filling box with a tiny hole that hid the horizon and distant targets. It is now a thin ghost ring with a larger aperture (about 30 % smaller on screen), and the eye sits a little further back.
 - **Slung guns no longer cut through the head.** Looking up with a long gun on the back (most of all while crouched) pushed the back of the head into the gun; the sling now carries guns a little lower, flatter and further off the back. Checked for every long gun, with and without a bayonet, standing, crouched, walking and sprinting.
+- **Translations complete again.** German, Spanish (Spain and Latin America), French, Polish, Brazilian Portuguese, Russian and Simplified Chinese had fallen behind since 0.510: 225 texts per language were missing (the handloading items and pages, black powder, case dies, the starting kit, the sound test and everything new in 0.520) and about 115 were outdated (for example the M9, MP5, UMP45 and AK-47 still said iron tier). All are translated now (machine-drafted, as before; corrections welcome).
+- **Handbook: guns without attachments** (BAR, Lewis gun, Lee-Enfield, S&W .357 Magnum, M79, RPG-7) no longer say "Install them at a Gunsmith Bench" right after "Takes no attachments".
 
 ## [0.520.0-pre.2] - 2026-11-30
 

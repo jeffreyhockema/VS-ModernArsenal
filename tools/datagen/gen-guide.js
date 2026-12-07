@@ -349,7 +349,9 @@ function run() {
     }
     if (g.integral) lines.push('Integral scope.');
     if (g.id === 'rpg7' || !g.slots.length) lines.push('Takes no attachments.');
-    L[`handbook-extra-slots-${g.id}`] = lines.join('<br>') + '<br>Install them at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + '.';
+    // 0.520 (translation review): a gun with no slot content says only that ("Takes no attachments. Install them at..." contradicted itself)
+    const fits = lines.some((l) => l.startsWith('<strong>'));
+    L[`handbook-extra-slots-${g.id}`] = lines.join('<br>') + (fits ? '<br>Install them at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + '.' : '');
     sections.push(['handbook-extra-slots-title', `handbook-extra-slots-${g.id}`]);
     L[`handbook-extra-rusted-${g.id}`] = `A ${item('rustedgun-' + g.id, 'rusted ' + name(g.code))} can turn up in ruin loot vessels. Restore it at a ${block('gunsmithbench-north', 'Gunsmith Bench')}.`;
     sections.push(['handbook-extra-rusted-title', `handbook-extra-rusted-${g.id}`]);
