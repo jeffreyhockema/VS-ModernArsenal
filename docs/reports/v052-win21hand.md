@@ -157,6 +157,8 @@ What the in-game shots show:
 - **Win 21 unjam pull**: 0.16, was 0.40. The generic `unjam` clip moves the left hand to the missing charge handle, which falls
   back to gripL with an offset, so the thumb brushes the left barrel for about a third of the clip. It is rare (malfunctions
   only), and fixing it would mean a per-gun clip change.
+- Model 70 sprint: the gun is canted, so the fingertips on the far side of the forend show above and behind the barrel
+  silhouette. They are not touching it (0 overlap, 0.8 under its top). A sprint frame with the tips lower still would remove that.
 - The new holds show more of the glove below the gun at ADS: SMLE 1047 -> 1905 px of the frame, all of it below the gun line
   (above-the-gun px 559 -> 603, none in the sight window). Win 21 is 502 -> 350.
 - The Marlin 39A index tip reaches the barrel top at ADS (listed above). I did not change it: it is the user-approved v051-hands
