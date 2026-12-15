@@ -130,11 +130,12 @@ namespace ModernArsenal.Tests
         }
 
         [Fact]
-        public void MissingKeyKeepsTheDefaultAndTheListSurvivesAJsonRoundTrip()
+        public void MissingKeyFollowsTheWorldAndAListSurvivesAJsonRoundTrip()
         {
             var cfg = JsonConvert.DeserializeObject<ArsenalConfig>("{}").Sanitize();
             Assert.True(cfg.StartingKit);
-            Assert.Equal(2, cfg.StartingKitItems.Count);
+            Assert.Null(cfg.StartingKitItems);   // v053-worldopts: null = the world setting "Starter weapon"
+            cfg.StartingKitItems = StartKit.DefaultItems();
             var again = JsonConvert.DeserializeObject<ArsenalConfig>(JsonConvert.SerializeObject(cfg)).Sanitize();
             Assert.Equal(2, again.StartingKitItems.Count);
             Assert.Equal(0.5f, again.StartingKitItems[0].Durability);

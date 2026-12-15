@@ -1,9 +1,24 @@
 {
-	"worldattribute-maEraLimit": "Gun era (Modern Arsenal)",
+	"worldconfig-category-modernarsenal": "Modern Arsenal",
+	"worldattribute-maEraLimit": "Gun era",
 	"worldattribute-maEraLimit-desc": "Limits Modern Arsenal to guns that came out by the chosen year, for a steampunk or period feel. Later guns, and the ammunition, parts and attachments that only serve them, cannot be crafted and are not found in ruins or sold by traders. Guns that already exist keep working. Applies when the world is loaded; the server option EraLimit overrides it. (default: No limit)",
 	"worldconfig-maEraLimit-No limit": "No limit (every gun)",
 	"worldconfig-maEraLimit-Up to 1918": "Up to 1918 (Lewis gun, SMLE, BAR)",
 	"worldconfig-maEraLimit-Up to 1945": "Up to 1945 (adds the pistols, SMGs, shotgun, Garand, Model 70 and the Marlin 39A)",
 	"worldconfig-maEraLimit-Up to 1970": "Up to 1970 (adds the AK-47, Marlin 336, Remington 870, M79, RPG-7 and MP5)",
-	"worldconfig-maEraLimit-Up to 1990": "Up to 1990 (adds the SPAS-12, Barrett, Desert Eagle, M249 and M9)"
+	"worldconfig-maEraLimit-Up to 1990": "Up to 1990 (adds the SPAS-12, Barrett, Desert Eagle, M249 and M9)",
+	"worldattribute-maStarterWeapon": "Starter weapon",
+	"worldattribute-maStarterWeapon-desc": "The gun every player gets once, on their first survival join: worn to half durability, loaded, and with loose standard rounds worth the same damage as the default kit's 100 .22 rounds. Marlin 39A 19 + 100 .22 LR, M1911A1 7 + 60 .45 ACP, Model 27 6 + 46 .357 Magnum, Marlin 336 6 + 40 .30-30, Lee-Enfield 10 + 24 .303, Model 21 2 + 13 and Remington 870 6 + 13 12 gauge shells. A gun past the Gun era limit is swapped for a period one (up to 1918: the Lee-Enfield). The server options StartingKit and StartingKitItems override it. (default: Marlin 39A)",
+	"worldconfig-maStarterWeapon-Marlin 39A (.22)": "Marlin 39A (.22 LR)",
+	"worldconfig-maStarterWeapon-M1911A1": "M1911A1 (.45 ACP)",
+	"worldconfig-maStarterWeapon-Smith & Wesson Model 27": "Smith & Wesson Model 27 (.357)",
+	"worldconfig-maStarterWeapon-Marlin 336": "Marlin 336 (.30-30)",
+	"worldconfig-maStarterWeapon-Lee-Enfield SMLE": "Lee-Enfield SMLE (.303)",
+	"worldconfig-maStarterWeapon-Winchester Model 21": "Winchester Model 21 (12 gauge)",
+	"worldconfig-maStarterWeapon-Remington 870": "Remington 870 (12 gauge)",
+	"worldconfig-maStarterWeapon-None": "None (no gun)",
+	"worldattribute-maFpArms": "First-person arms",
+	"worldattribute-maFpArms-desc": "How the arms that hold a gun look in first person for every player who leaves their own setting (FpArmsStyle) at \"World default\". Native: Vintage Story's blocky arms in the character's own skin and clothes. Gloved: shaped arms with fingers in field gloves. A player who picks native or gloved in .maconfig keeps it. (default: Native)",
+	"worldconfig-maFpArms-Native": "Native (skin and clothes)",
+	"worldconfig-maFpArms-Gloved": "Gloved"
 }

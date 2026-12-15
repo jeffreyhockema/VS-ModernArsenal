@@ -226,25 +226,25 @@ namespace ModernArsenal.Tests
         [Fact]
         public void VisualSoundCuesAreOffByDefault() => Assert.False(new ArsenalClientConfig().VisualSoundCues);
 
-        // v052-nativearms: the first-person arm style; native is the default, unknown values fall back to it, case is ignored
+        // v052-nativearms: the first-person arm style; v053-worldopts: "world" is the default (draws native unless the world says gloved), unknown values fall back to it, case is ignored
         [Theory]
-        [InlineData(null, "native")]
-        [InlineData("", "native")]
+        [InlineData(null, "world")]
+        [InlineData("", "world")]
         [InlineData("Gloved", "gloved")]
         [InlineData(" native ", "native")]
-        [InlineData("fingers", "native")]
+        [InlineData("fingers", "world")]
         public void FpArmsStyleIsSanitised(string v, string expected)
         {
             var c = new ArsenalClientConfig { FpArmsStyle = v };
             Capture(() => c.Clamp());
             Assert.Equal(expected, c.FpArmsStyle);
-            Assert.Equal(expected == "native", c.NativeArms);
+            Assert.Equal(expected != "gloved", c.NativeArms);   // the world default is native
         }
 
         [Fact]
-        public void FpArmsStyleDefaultsToNativeAndStaysOutOfTheFile()
+        public void FpArmsStyleDefaultsToWorldAndStaysOutOfTheFile()
         {
-            Assert.Equal("native", new ArsenalClientConfig().FpArmsStyle);
+            Assert.Equal("world", new ArsenalClientConfig().FpArmsStyle);
             string json = Newtonsoft.Json.JsonConvert.SerializeObject(new ArsenalClientConfig());
             Assert.Contains("\"FpArmsStyle\"", json);
             Assert.DoesNotContain("\"NativeArms\"", json);

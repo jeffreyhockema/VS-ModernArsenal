@@ -3,10 +3,26 @@
     {
       "code": "maEraLimit",
       "dataType": "dropdown",
-      "category": "gamemode",
+      "category": "modernarsenal",
       "values": ["0", "1918", "1945", "1970", "1990"],
       "names": ["No limit", "Up to 1918", "Up to 1945", "Up to 1970", "Up to 1990"],
       "default": "0"
+    },
+    {
+      "code": "maStarterWeapon",
+      "dataType": "dropdown",
+      "category": "modernarsenal",
+      "values": ["marlin39a", "m1911", "sw27", "marlin336", "smle", "win21", "r870", "none"],
+      "names": ["Marlin 39A (.22)", "M1911A1", "Smith & Wesson Model 27", "Marlin 336", "Lee-Enfield SMLE", "Winchester Model 21", "Remington 870", "None"],
+      "default": "marlin39a"
+    },
+    {
+      "code": "maFpArms",
+      "dataType": "dropdown",
+      "category": "modernarsenal",
+      "values": ["native", "gloved"],
+      "names": ["Native", "Gloved"],
+      "default": "native"
     }
   ]
 }

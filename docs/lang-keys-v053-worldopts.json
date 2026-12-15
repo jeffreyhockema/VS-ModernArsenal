@@ -1,0 +1,8 @@
+{
+	"admin-status-startkit": "Starting kit: {0}",
+	"admin-status-startkit-off": "off (server option StartingKit)",
+	"admin-status-startkit-server": "the server's own list (StartingKitItems, {0} entries)",
+	"admin-status-startkit-none": "no gun (world setting Starter weapon: None)",
+	"admin-status-startkit-world": "{0} with {1} loaded + {2} loose rounds (world setting Starter weapon)",
+	"admin-status-startkit-era": ", in place of the {0} (past the gun era limit)"
+}
