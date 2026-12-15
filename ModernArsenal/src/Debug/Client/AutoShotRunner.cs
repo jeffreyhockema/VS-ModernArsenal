@@ -589,7 +589,7 @@ namespace ModernArsenal.Debug.Client
             // v06-visual: "bayonet": true presses the bayonet thrust key (then use "seq" to capture the lunge frames)
             if (B(s, "bayonet", false))
             {
-                try { var hk = capi.Input.HotKeys["modernarsenal-bayonet"]; Log("  bayonet key -> " + hk?.Handler?.Invoke(hk.CurrentMapping)); }
+                try { var hk = capi.Input.HotKeys["modernarsenal-bayonet"]; Log("  bayonet key -> " + (FirearmClient.Instance?.DebugBayonet(hk.CurrentMapping) ?? hk?.Handler?.Invoke(hk.CurrentMapping))); }   // v053-mauser: also without the mouse grab
                 catch (Exception e) { Log("  bayonet key failed: " + e.Message); }
             }
             FirearmClient fc = FirearmClient.Instance;

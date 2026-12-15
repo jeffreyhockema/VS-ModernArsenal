@@ -1178,7 +1178,7 @@ if (want('kar98k')) (() => {
   g.ro('bolt_body', 'steel', [10.6, 16.3], B, 0.28);
   g.ro('bolt_sleeve', 'blued', [9.75, 10.65], B, 0.31);
   g.x('bolt_cock', 'blued', [9.34, 9.8], [B - 0.3, B + 0.18], 0.2);            // cocking piece
-  g.x('bolt_safety', 'steel', [9.95, 10.3], [B + 0.25, B + 0.62], [0.02, 0.14]); // the wing safety, upright (safe off: laid to the left)
+  g.x('bolt_safety', 'steel', [9.95, 10.3], [B + 0.05, B + 0.17], [-0.62, -0.12]); // the wing safety laid to the left = fire (upright it would stand in the sight line: AutoShot round 1)
   const HR = ['x', 48, [11.1, B, 8]];   // the handle is bent down: about 48 deg below the horizontal at rest (rotationX > 0 turns +Z down)
   g.x('bolt_stem', 'steel', [10.92, 11.26], [B - 0.1, B + 0.1], [0.24, 1.42], HR);
   g.x('bolt_knob', 'steel', [10.82, 11.4], [B - 0.27, B + 0.27], [1.25, 1.86], HR);   // the round knob (20 mm)

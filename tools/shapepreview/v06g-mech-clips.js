@@ -357,6 +357,9 @@ const smleClose = {
 // (On the real rifle closing the bolt also knocks the empty clip out of the guide; the close clip cannot know whether a clip was loaded
 // (an open-only reload to clear cases also ends with it), so the hand takes it out, as the SMLE's does.)
 const K98_LIFT = -90, K98_BACK = -3.3, K98_KNOB = [0, 2.2, 0.12];
+// AutoShot round 1: the knob swings on an arc about the bore and a straight hand path cut through the receiver (the hand vanished at t 0.2):
+// the hand follows the arc through the knob offsets at 25 / 50 / 75 % of the lift (-25.5 / -3 / +19.5 deg), keyed where the eased rotation is there
+const K98_Q1 = [0, 0.49, 0.36], K98_MID = [0, 1.08, 0.51], K98_Q3 = [0, 1.68, 0.43];
 const K98_GUIDE = [12.1, 3.85, 0], K98_FROM = [12.1, 5.6, 0], K98_OUT = [12.1, 5.2, 1.2], K98_MAG = [12.1, 2.2, 0];
 const k98Cycle = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.24, M70_CYC), k(0.64, M70_CYC), k(0.74, half(M70_CYC)), k(1, { pos: Z, rot: Z })],
@@ -365,7 +368,8 @@ const k98Cycle = {
     action: [k(0, { pos: Z }), k(0.3, { pos: Z }), k(0.43, { pos: [K98_BACK, 0, 0], ease: 'out' }), k(0.49, { pos: [K98_BACK, 0, 0] }), k(0.62, { pos: Z, ease: 'in' })],
   },
   events: [k(0.27, { sound: 'bolt-open' }), k(0.68, { sound: 'bolt-close' })],
-  hands: { R: [k(0, { at: 'rest' }), k(0.13, { at: 'bolt', pose: 'pinch' }), k(0.29, { at: 'bolt', off: K98_KNOB, ease: 'out' }), k(0.63, { at: 'bolt', off: K98_KNOB }), k(0.74, { at: 'bolt', ease: 'in' }), k(0.9, { at: 'rest', pose: HT })] },
+  hands: { R: [k(0, { at: 'rest' }), k(0.13, { at: 'bolt', pose: 'pinch' }), k(0.15, { at: 'bolt' }), k(0.169, { at: 'bolt', off: K98_Q1 }), k(0.191, { at: 'bolt', off: K98_MID }), k(0.22, { at: 'bolt', off: K98_Q3 }), k(0.29, { at: 'bolt', off: K98_KNOB }),
+    k(0.63, { at: 'bolt', off: K98_KNOB }), k(0.685, { at: 'bolt', off: K98_Q3 }), k(0.708, { at: 'bolt', off: K98_MID }), k(0.725, { at: 'bolt', off: K98_Q1 }), k(0.74, { at: 'bolt' }), k(0.9, { at: 'rest', pose: HT })] },
 };
 const k98Open = {
   gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.3, M70_CYC), k(0.75, M70_CYC), k(1, M70_PORT)],
@@ -375,7 +379,8 @@ const k98Open = {
     shell: [k(0, { hide: true })], charger: [k(0, { hide: true })],
   },
   events: [k(0.3, { sound: 'bolt-open' })],
-  hands: { R: [k(0, { at: 'rest' }), k(0.12, { at: 'bolt', pose: 'pinch' }), k(0.42, { at: 'bolt', off: K98_KNOB, ease: 'out' }), k(0.75, { at: 'bolt', off: K98_KNOB }),
+  hands: { R: [k(0, { at: 'rest' }), k(0.12, { at: 'bolt', pose: 'pinch' }), k(0.16, { at: 'bolt', off: K98_Q1 }), k(0.208, { at: 'bolt', off: K98_MID }), k(0.27, { at: 'bolt', off: K98_Q3 }),
+    k(0.42, { at: 'bolt', off: K98_KNOB }), k(0.75, { at: 'bolt', off: K98_KNOB }),
     k(1, { at: 'shellR', off: K98_FROM, pose: 'pinch' })] },
 };
 const k98Insert = {
@@ -401,7 +406,8 @@ const k98Close = {
     shell: [k(0, { hide: true })], charger: [k(0, { hide: true })],
   },
   events: [k(0.5, { sound: 'bolt-close' })],
-  hands: { R: [k(0, { at: 'shellR', off: K98_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: K98_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: K98_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: HT })] },
+  hands: { R: [k(0, { at: 'shellR', off: K98_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: K98_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: K98_KNOB }), k(0.535, { at: 'bolt', off: K98_Q3 }), k(0.57, { at: 'bolt', off: K98_MID }),
+    k(0.597, { at: 'bolt', off: K98_Q1 }), k(0.62, { at: 'bolt' }), k(0.85, { at: 'rest', pose: HT })] },
 };
 
 // ------------------------------------------------------------------ en-bloc (M1 Garand): op rod 3.3 back when empty, the clip pings out / is thumbed in
