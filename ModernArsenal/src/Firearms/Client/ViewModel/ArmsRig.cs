@@ -28,6 +28,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public int Upper = -1, Fore = -1, Hand = -1, Thumb1 = -1, Thumb2 = -1;
         public readonly int[] F1 = new int[4], F2 = new int[4], F3 = new int[4];
         public static readonly string[] FingerNames = { "index", "middle", "ring", "pinky" };
+        /// <summary>v052-nativearms: the Native style's cut and scales (config/fparms.json "native").</summary>
+        public NativeArmsConfig Native;
 
         public int BoneCount => Bones.Length;
 
@@ -79,6 +81,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 elems.Add(new Elem { Name = Json.S(e["name"]), Bone = idx, Layout = layout[bn], Tint = Json.S(e["tint"]) ?? "none", Variant = Json.S(e["variant"]) ?? "all" });
             }
             rig.Elements = elems.ToArray();
+            rig.Native = NativeArmsConfig.Parse(o["native"] as JObject);   // v052-nativearms
             rig.Upper = names.IndexOf("upper"); rig.Fore = names.IndexOf("fore"); rig.Hand = names.IndexOf("hand");
             rig.Thumb1 = names.IndexOf("thumb1"); rig.Thumb2 = names.IndexOf("thumb2");
             for (int f = 0; f < 4; f++)
@@ -136,9 +139,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// knuckles (<see cref="GloveBackX"/>), +Y is the back of the hand (surface at <see cref="GloveBackY"/>), the glove spans
         /// <see cref="GloveBackZ"/> across. The left matrix is mirrored (negative determinant). Same projection / FOV as GunMat.
         /// </summary>
+        /// <remarks>v052-nativearms: with the Native style the same matrix carries the block hand; the patch then is the back of the block
+        /// (<see cref="NativeArmsMeshes.BackX"/> ...), so the hook works unchanged for both styles.</remarks>
         public float[] HandMatrix(bool right) => Active && ViewModelRenderer.ArmsVisible ? Mats[right ? 0 : 1][Rig.Hand] : null;
-        public static readonly float[] GloveBackX = { 0.5f / 16f, 3.2f / 16f }, GloveBackZ = { -1.1f / 16f, 1.05f / 16f };
-        public const float GloveBackY = 0.53f / 16f;
+        private static readonly float[] GlovedBackX = { 0.5f / 16f, 3.2f / 16f }, GlovedBackZ = { -1.1f / 16f, 1.05f / 16f };
+        public static float[] GloveBackX => ViewModelRenderer.NativeArmsDrawn ? NativeArmsMeshes.BackX : GlovedBackX;
+        public static float[] GloveBackZ => ViewModelRenderer.NativeArmsDrawn ? NativeArmsMeshes.BackZ : GlovedBackZ;
+        public static float GloveBackY => ViewModelRenderer.NativeArmsDrawn ? NativeArmsMeshes.BackY : 0.53f / 16f;
 
         /// <summary>A clip started / stopped: fade the hands from where they are now (0.15 s, like the gun's clip cross-fade).</summary>
         public void ClipChanged()

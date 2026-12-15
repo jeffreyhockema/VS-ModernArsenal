@@ -189,10 +189,11 @@ function solve(ctx) {
 let meshCache = {};
 function draw(cv, ctx, proj, vp, outfit) {
   const key = JSON.stringify(outfit);
-  const meshes = meshCache[key] || (meshCache[key] = boneMeshes(outfit));
+  // v052-nativearms: outfit.native = the Native style (blocky VS arm, no fingers; native-arms.js), meshes per arm side
+  const meshes = meshCache[key] || (meshCache[key] = outfit.native ? require('./native-arms.js').meshes(outfit) : boneMeshes(outfit));
   const res = solve(ctx);
   for (const hand of ['R', 'L']) for (const [b, m] of Object.entries(res[hand].mats)) {
-    const tris = meshes[b]; if (!tris || !tris.length) continue;
+    const tris = outfit.native ? meshes[hand][b] : meshes[b]; if (!tris || !tris.length) continue;
     E.drawMesh(cv, tris, m, proj, { viewport: vp, backTint: false, flipNormal: hand === 'L' });
   }
   return res;
@@ -202,5 +203,11 @@ const OUTFITS = {
   navy: { bare: false, sleeve: [0.3, 0.34, 0.46], skin: [0.62, 0.45, 0.34] },
   tan: { bare: false, sleeve: [0.8, 0.68, 0.5], skin: [0.95, 0.8, 0.7] },
   short: { bare: true, sleeve: [0.62, 0.3, 0.26], skin: [0.78, 0.58, 0.45] },
+  // v052-nativearms: the Native style (fallback shape tinted, or the vanilla seraph arms with a skin and vanilla garments step-parented on)
+  nfield: { native: 'fallback', bare: false, sleeve: [0.55, 0.56, 0.44], skin: [0.92, 0.74, 0.62] },
+  nshort: { native: 'fallback', bare: true, sleeve: [0.62, 0.3, 0.26], skin: [0.78, 0.58, 0.45] },
+  nbare: { native: 'seraph', skinTex: 'game:entity/humanoid/seraphskinparts/body/skin5' },
+  nshirt: { native: 'seraph', skinTex: 'game:entity/humanoid/seraphskinparts/body/skin14', garments: [{ shape: 'game:entity/humanoid/seraph/clothing/upperbody/longsleeve', textures: { shirt: 'game:entity/humanoid/seraphclothes/upperbody/merchant-shirt' } }] },
+  ngloves: { native: 'seraph', skinTex: 'game:entity/humanoid/seraphskinparts/body/skin3', garments: [{ shape: 'game:entity/humanoid/seraph/clothing/upperbody/shortsleeve', textures: {} }, { shape: 'game:entity/humanoid/seraph/clothing/hand/gloves4816', textures: {} }] },
 };
 module.exports = { solve, draw, boneMeshes, OUTFITS, RIG, target, armsCfg, variantBlend };

@@ -6,7 +6,8 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 
-// [code, type, default, min, max, step, label, comment]
+// [code, type, default, min, max, step, label, comment, values?]  (values: a 'string' setting chosen from a list; each value gets
+// a label key cfg-<code>-<value>)
 const S = [
   ['sep:Aiming', 'Aiming'],
   ['AdsToggle', 'boolean', false, 0, 0, 0, 'Toggle aim (instead of hold)', 'Press the right mouse button once to aim and again to stop.'],
@@ -23,6 +24,7 @@ const S = [
   ['ViewModelBob', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun walk bob', '0 turns the walking bob of the first-person gun off.'],
   ['ViewModelSway', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun sway', 'Mouse-look sway and breathing of the first-person gun. 0 = off.'],
   ['ViewModelFov', 'float', 0.0, 0.0, 90.0, 1.0, 'Gun field of view (0 = default)', 'Field of view used to draw the first-person gun: 0 (use the default) or 30 to 90. Larger makes the gun look smaller.'],
+  ['FpArmsStyle', 'string', 'native', 0, 0, 0, 'First-person arms', 'How your arms look while you hold a gun or a grenade. Native: blocky arms like the vanilla ones, showing your character\'s own skin and the clothes you wear. Gloved: the shaped arms with fingers in field gloves and sleeves tinted after your clothes.', ['native', 'gloved']],   // v052-nativearms
   ['KeepFpHands', 'boolean', false, 0, 0, 0, 'Keep vanilla hands', 'Keep the vanilla first-person hands and off-hand items visible while holding a gun (they do not follow the gun).'],
   ['sep:Hits', 'Hit feedback'],
   ['HitmarkerEnabled', 'boolean', true, 0, 0, 0, 'Hitmarker', 'Show a marker at the crosshair when you hit something.'],
@@ -90,13 +92,16 @@ for (const row of S) {
     lang[t] = row[1];
     continue;
   }
-  const [code, type, def, min, max, step, label, comment] = row;
+  const [code, type, def, min, max, step, label, comment, values] = row;
   const o = { code, type, default: def };
   // ConfigLib looks labels up by the setting code / title key itself (the demo mod has plain keys named like its codes); the
   // built-in .maconfig dialog (src/Config/ClientConfigUi.cs) uses the same plain keys.
   lang[code] = label;
   if (comment) { o.comment = code + 'Comment'; lang[code + 'Comment'] = comment; }
-  if (type !== 'boolean') o.range = { min, max, step };
+  if (values) {   // v052-nativearms: a choice list instead of a range
+    o.values = values;
+    for (const v of values) lang['cfg-' + code + '-' + v] = { native: 'Native (your skin and clothes)', gloved: 'Gloved' }[v] || v;
+  } else if (type !== 'boolean') o.range = { min, max, step };
   settings.push(o);
 }
 fs.writeFileSync(path.join(ROOT, 'ModernArsenal/assets/modernarsenal/config/configlib-patches.json'),

@@ -278,7 +278,7 @@ function armSheet(id, atts, outfit, only) {
   const cv = new E.Canvas(cols * tw + (cols + 1) * 6, rows * th + (rows + 1) * 6 + 20, [24, 26, 30]);
   E.text(cv, id + (atts.length ? ' + ' + atts.join(' ') : '') + ' ARMS  OUTFIT ' + outfit, 6, 6, [230, 230, 230], 2);
   tiles.forEach(([label, st], i) => drawTile(cv, [6 + (i % cols) * (tw + 6), 26 + Math.floor(i / cols) * (th + 6), tw, th], S, Object.assign({ ammo: 5, outfit, debugArms: true }, st), label));
-  const f = path.join(OUT, 'arms-' + id + (atts.length ? '-' + atts.join('-') : '') + '.png'); cv.save(f); return f;
+  const f = path.join(OUT, 'arms-' + id + (atts.length ? '-' + atts.join('-') : '') + (outfit !== 'field' ? '-' + outfit : '') + '.png'); cv.save(f); return f;   // v052-nativearms: outfit in the name
 }
 
 if (require.main === module) {

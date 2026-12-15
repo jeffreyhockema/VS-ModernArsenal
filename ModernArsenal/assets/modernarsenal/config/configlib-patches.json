@@ -133,6 +133,16 @@
       }
     },
     {
+      "code": "FpArmsStyle",
+      "type": "string",
+      "default": "native",
+      "comment": "FpArmsStyleComment",
+      "values": [
+        "native",
+        "gloved"
+      ]
+    },
+    {
       "code": "KeepFpHands",
       "type": "boolean",
       "default": false,
