@@ -1,0 +1,25 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-meteoriciron"
+	},
+	"pattern": [
+		[
+			"########",
+			"########"
+		],
+		[
+			"########",
+			"########"
+		]
+	],
+	"name": "gunpart-barrelshort-meteoric",
+	"code": "gunpart-barrelshort-meteoriciron",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-barrelshort-iron",
+		"attributes": {
+			"ma:meteoric": true
+		}
+	}
+}

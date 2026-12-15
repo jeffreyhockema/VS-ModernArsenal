@@ -1,0 +1,27 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-meteoriciron"
+	},
+	"pattern": [
+		[
+			"######",
+			"######",
+			"######"
+		],
+		[
+			"######",
+			"#____#",
+			"######"
+		]
+	],
+	"name": "gunpart-receiversmall-meteoric",
+	"code": "gunpart-receiversmall-meteoriciron",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-receiversmall-iron",
+		"attributes": {
+			"ma:meteoric": true
+		}
+	}
+}

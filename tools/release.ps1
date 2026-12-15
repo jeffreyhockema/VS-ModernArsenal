@@ -7,7 +7,7 @@
   Generator order (each step needs the ones above it; see docs/DEVELOPMENT.md):
     [-Textures]  texgen gen, texgen gen-v06g (the palette tiles: FIRST, the model generators colour their detail atlases from them)
     [-Models]    modelgen gen-a, gen-b, misc, rack, bayonet, gen-v06g, arms, dummy, gore chunks   (shapes; slow-ish, art territory; gen-b and misc also build the v0.6 M79, M203 and 40 mm shapes)
-    [-Textures]  texgen-misc, ammo-types, killmarker, rust, camo, arms, fxgen, gore decals/flecks   (PNGs; slow; rust and camo read the models' detail atlases)
+    [-Textures]  texgen-misc, ammo-types, killmarker, rust, camo, meteoric, arms, fxgen, gore decals/flecks   (PNGs; slow; rust and camo read the models' detail atlases)
     [-Sounds]    gore sounds, bullet flight sounds, bayonet sounds, soundsrc/process.js (only if the downloads exist), soundgen/gen-hearing (distant shots, ear ring), then loudness --apply
                  (every sound encoder runs bitexact, so a re-run without recipe changes leaves the files byte-identical)
     always:      gen-feedback -> gore gen-targets -> gore gen-partmaps -> v06g-viewmodel-seed --write -> v06g-mech-clips
@@ -99,6 +99,7 @@ if (-not $SkipGen) {
             Node-Step "gen textures: kill marker (texgen/gen-killmarker)" "gen" "tools/texgen/gen-killmarker.js"
             Node-Step "gen textures: rust variants (texgen/rust)" "gen" "tools/texgen/rust.js"
             Node-Step "gen textures: camo finishes (texgen/camo)" "gen" "tools/texgen/camo.js"
+            Node-Step "gen textures: meteoric iron look (texgen/meteoric)" "gen" "tools/texgen/meteoric.js"   # v053-meteoric: reads the detail atlases and the gun recipes
             Node-Step "gen textures: arms (texgen/arms)" "gen" "tools/texgen/arms.js"
             Node-Step "gen textures: muzzle flash (shapepreview/fxgen)" "gen" "tools/shapepreview/fxgen.js"
             Node-Step "gen textures: gore decal atlas (gore/gen-decals)" "gen" "tools/gore/gen-decals.js"

@@ -340,6 +340,8 @@ namespace ModernArsenal.Gunsmith
                     gunItem.SetDurability(restored, Math.Clamp((int)Math.Round(max * frac), 1, max));
                 }
                 restored.Attributes.SetBool(ArsenalAttr.Worn, true);
+                // v053-meteoric: new mechanism AND barrel both smithed from meteoric iron (a rusted part is never meteoric); look only
+                MeteoricRules.Mark(restored, MeteoricRules.BuiltFromMeteoric(new[] { mechSlot.Itemstack, barrelSlot.Itemstack }));
 
                 // consume + replace in one step (server authoritative, the slots were locked the whole time)
                 // v06r-dataqol: the restoration takes RestoreKitUses of the kit's 4 uses, not the whole kit

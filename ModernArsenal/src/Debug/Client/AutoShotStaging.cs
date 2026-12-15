@@ -169,7 +169,8 @@ namespace ModernArsenal.Debug.Client
                             grid[i].Itemstack = i + 1 < w.Length ? StackSpec(sapi, w[i + 1]) : null;
                             grid[i].MarkDirty();
                         }
-                        return TextCommandResult.Success("grid filled, output " + (grid.Count > 9 ? grid[9].Itemstack?.Collectible?.Code?.ToString() ?? "none" : "?"));
+                        return TextCommandResult.Success("grid filled, output " + (grid.Count > 9 ? grid[9].Itemstack?.Collectible?.Code?.ToString() ?? "none" : "?")
+                            + (grid.Count > 9 && MeteoricRules.IsMeteoric(grid[9].Itemstack) ? " (meteoric)" : ""));   // v053-meteoric
                     }
                 case "dropat":
                     {
@@ -232,16 +233,19 @@ namespace ModernArsenal.Debug.Client
             ba.MarkBlockModified(p);
         }
 
-        /// <summary>code[*count[*casetier]] (a bare code is this mod's domain), or - for nothing.</summary>
+        /// <summary>code[!met][*count[*casetier]] (a bare code is this mod's domain; v053-meteoric: !met marks a part smithed from meteoric iron), or - for nothing.</summary>
         private static ItemStack StackSpec(ICoreServerAPI sapi, string spec)
         {
             if (string.IsNullOrEmpty(spec) || spec == "-") return null;
             string[] p = spec.Split('*');
+            bool met = p[0].EndsWith("!met", StringComparison.Ordinal);
+            if (met) p[0] = p[0].Substring(0, p[0].Length - 4);
             var loc = new AssetLocation(p[0].IndexOf(':') >= 0 ? p[0] : ArsenalIds.ModId + ":" + p[0]);
             CollectibleObject co = (CollectibleObject)sapi.World.GetItem(loc) ?? sapi.World.GetBlock(loc);
             if (co == null || co.Id == 0) return null;
             var st = new ItemStack(co, p.Length > 1 && int.TryParse(p[1], out int n) ? n : 1);
             if (p.Length > 2 && int.TryParse(p[2], out int tier) && tier > 0) st.Attributes.SetInt(ArsenalAttr.CaseTier, tier);
+            if (met) MeteoricRules.Mark(st, true);
             return st;
         }
 
@@ -264,7 +268,8 @@ namespace ModernArsenal.Debug.Client
                 AttachmentProps ap = AttachmentProps.FromCollectible(att);
                 if (att != null && ap.Valid) AttachmentUtil.SetAttachment(st, ap.Slot, new ItemStack(att));
             }
-            if (camo != null) st.Attributes.SetString(ArsenalAttr.Camo, camo);
+            if (camo == "meteoric") MeteoricRules.Mark(st, true);   // v053-meteoric: "gun@meteoric"
+            else if (camo != null) st.Attributes.SetString(ArsenalAttr.Camo, camo);
             if (FirearmProps.FromStack(st).Valid) GunStackUtil.SetAmmo(st, FirearmStats.Compute(st, sapi.World).MagSize);
             return st;
         }

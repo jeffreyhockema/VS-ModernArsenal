@@ -1,0 +1,29 @@
+{
+	"ingredient": {
+		"type": "item",
+		"code": "game:ingot-meteoriciron"
+	},
+	"pattern": [
+		[
+			"##_##",
+			"#####",
+			"##_##",
+			"#####"
+		],
+		[
+			"_###_",
+			"_###_",
+			"_###_",
+			"_###_"
+		]
+	],
+	"name": "gunpart-mechanism-meteoric",
+	"code": "gunpart-mechanism-meteoriciron",
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gunpart-mechanism-iron",
+		"attributes": {
+			"ma:meteoric": true
+		}
+	}
+}

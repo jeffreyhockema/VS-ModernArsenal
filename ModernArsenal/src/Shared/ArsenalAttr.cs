@@ -15,6 +15,9 @@ namespace ModernArsenal.Shared
         public const string Worn = "ma:worn";
         /// <summary>string: finish (camo) id from config/camo.json, absent = factory. Set at the gunsmith bench (CamoUtil).</summary>
         public const string Camo = "ma:camo";
+        /// <summary>bool (v053-meteoric): on an iron gun part, smithed from meteoric iron; on a gun, every metal part it was built or
+        /// restored with was one. Look only (a faint blue-grey on the metal, CamoUtil), never a stat. See MeteoricRules.</summary>
+        public const string Meteoric = "ma:meteoric";
         /// <summary>int: last client shot sequence number the server processed for this gun (client ammo prediction).</summary>
         public const string Seq = "ma:seq";
 
