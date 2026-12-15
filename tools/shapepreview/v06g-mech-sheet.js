@@ -15,6 +15,8 @@ const PLAN = {
   model70: [['m70-bolt-cycle', [0.3, 0.45]], ['m70-bolt-open', [0.45, 1]], ['m70-round-insert', [0.3, 0.58], { shell: 1 }], ['m70-bolt-close', [0.3, 0.6]]],
   garand: [['enbloc-ping', [0.1, 0.3, 0.5], { ammo: 0 }], ['', [0], { ammo: 0, label: 'EMPTY' }], ['enbloc-reload', [0.2, 0.45, 0.6, 0.8], { ammo: 0 }], ['enbloc-eject-reload', [0.1, 0.17, 0.5]]],
 };
+// 0.530 (v053-ppsh): the PPSh-41 (cocking handle at rest = cocked; EMPTY = the handle forward, emptyLock)
+PLAN.ppsh = [['', [0], { ammo: 0, label: 'EMPTY' }], ['ppsh-shot', [0.2, 0.42, 0.7]], ['ppsh-drum-empty', [0.2, 0.45, 0.7, 0.84, 0.92], { ammo: 0 }], ['ppsh-drum-tactical', [0.3, 0.6, 0.85]], ['ppsh-unjam', [0.2, 0.4, 0.5]]];
 
 function run(ids) {
   if (!ids.length) ids = Object.keys(PLAN);

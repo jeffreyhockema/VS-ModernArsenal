@@ -17,7 +17,7 @@ namespace ModernArsenal.Bridge
         /// <summary>Contract version written to "bridge".</summary>
         public const int ContractVersion = 1;
         /// <summary>"guns" in the reply: the number of firearms of the mod (a contract constant; the guns are fixed content).</summary>
-        public const int GunCount = 25;   // 0.520: the Lewis gun, the Lee-Enfield SMLE (v052-303)
+        public const int GunCount = 26;   // 0.520: the Lewis gun, the Lee-Enfield SMLE (v052-303); 0.530: the PPSh-41 (v053-ppsh)
 
         /// <summary>Disabled-gun id as the contract wants it: the id of <c>gun-&lt;id&gt;</c> ("m1911", "barrett"), lower case, no domain.</summary>
         public static string NormalizeGunId(string raw)

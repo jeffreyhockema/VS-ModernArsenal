@@ -1,0 +1,223 @@
+{
+	"code": "gun-ppsh",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 1800,
+	"shape": {
+		"base": "modernarsenal:item/gun/ppsh"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "smg",
+			"caliber": "762x25",
+			"damage": 5.9,
+			"pellets": 1,
+			"headshotMult": 1.5,
+			"penetration": 0,
+			"rpm": 1000,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "auto",
+			"cycleTime": 0,
+			"magSize": 71,
+			"reloadTime": 4,
+			"reloadType": "mag",
+			"hipSpread": 3.8,
+			"adsSpread": 1,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 1.1,
+			"recoilYaw": 0.55,
+			"falloffStart": 30,
+			"range": 65,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.35,
+			"adsTime": 0.18,
+			"adsMoveSpeedMult": 0.75,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 44,
+			"reliability": 0.94,
+			"barrelMm": 269,
+			"attachmentSlots": [],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/ppsh-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-pistol",
+				"reload": "modernarsenal:sounds/weapon/ppsh-drumin",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"heat": {
+				"perShot": 0.0044,
+				"coolSec": 38
+			},
+			"holdAnimation": "ma-hold-ppsh",
+			"aimAnimation": "ma-aim-ppsh",
+			"sprintAnimation": "ma-sprint-ppsh",
+			"reloadAnimation": "ma-reload-ppsh",
+			"drawAnimation": "ma-draw-ppsh",
+			"viewModel": {
+				"adsX": -1.268,
+				"adsY": -0.579,
+				"adsZ": 0.857,
+				"adsRotX": 2.13,
+				"adsRotY": -3.32,
+				"adsRotZ": -2.13
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.55,
+				"y": -0.112,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.81
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.232,
+				"y": -0.376,
+				"z": 0.167
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.685
+		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.167,
+				"y": -0.137,
+				"z": 0.346
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.685
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 0.843,
+			"y": 0.256,
+			"z": 0.5
+		},
+		"scale": 1.326
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.632,
+			"y": -0.415,
+			"z": -0.781
+		},
+		"rotation": {
+			"x": -136.89,
+			"y": -173.46,
+			"z": 34.89
+		},
+		"origin": {
+			"x": 0.405,
+			"y": 0.265,
+			"z": 0.5
+		},
+		"scale": 0.64
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.843,
+			"y": 0.256,
+			"z": 0.652
+		},
+		"scale": 2.6
+	},
+	"textures": {
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"woodg": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/ppsh/detail"
+		}
+	}
+}

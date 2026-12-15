@@ -29,6 +29,9 @@ PLAN.lewis = [['reloadEmpty', [0.06, 0.11, 0.16, 0.22, 0.27, 0.4, 0.5, 0.56, 0.6
 // 0.520 (v052-303): the SMLE (bolt open, two chargers, bolt close; side camera on the right: the right hand works the action)
 PLAN.smle = [['reloadOpen', [0.2, 0.5, 0.8, 1], { ammo: 0 }, 'R'], ['shellInsert', [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1], {}, 'Z'], ['reloadClose', [0.2, 0.45, 0.7, 1], {}, 'R'],
   ['cycle', [0.15, 0.3, 0.45, 0.6, 0.8], {}, 'R'], ['unjam', [0.2, 0.38, 0.5, 0.7], {}, 'R'], ['inspect', [0.3, 0.6, 0.8], {}, 'L']];
+// 0.530 (v053-ppsh): the PPSh-41 (drum change from below-left, the right hand cocks on the right)
+PLAN.ppsh = [['reloadEmpty', [0.06, 0.12, 0.2, 0.3, 0.42, 0.55, 0.62, 0.66, 0.74, 0.8, 0.87, 0.95], { ammo: 0 }, 'B'], ['reloadTactical', [0.12, 0.25, 0.4, 0.6, 0.75, 0.82, 0.9], {}, 'B'],
+  ['unjam', [0.2, 0.34, 0.44, 0.6], {}, 'R'], ['shot', [0.3, 0.7], {}, 'R'], ['inspect', [0.3, 0.6, 0.8], {}, 'L'], ['firemode', [0.4], {}, 'L']];
 const CAM = {
   L: { eye: [-0.9, 0.08, -0.34], at: [0.06, -0.1, -0.34], fov: 40 },
   R: { eye: [0.95, 0.12, -0.3], at: [0.08, -0.1, -0.34], fov: 40 },

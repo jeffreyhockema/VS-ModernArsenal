@@ -211,6 +211,11 @@ Edit its recipe in `tools/soundsrc/recipes.js` (source file, start time, pitch, 
 | `modernarsenal:sounds/weapon/smle-fire2` | Gunshot | 1.50 | P1 Mosin Nagant/M_21P.wav (Ben Jaszczak et al., CC0 1.0) |
 | `modernarsenal:sounds/weapon/smle-fire3` | Gunshot | 1.50 | P1 Mosin Nagant/M_26P.wav (Ben Jaszczak et al., CC0 1.0) |
 | `modernarsenal:sounds/weapon/smle-charger` | Lee-Enfield charger seated and the five rounds thumbed down into the magazine | 0.87 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P33 Loading bullets into Sauer 404 mag.wav (moosegravy, CC0 1.0) |
+| `modernarsenal:sounds/weapon/ppsh-fire1` | Gunshot | 0.50 | P1 PPSh/P_32P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/ppsh-fire2` | Gunshot | 0.50 | P1 PPSh/P_30P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/ppsh-fire3` | Gunshot | 0.50 | P1 PPSh/P_30P.wav (Ben Jaszczak et al., CC0 1.0) |
+| `modernarsenal:sounds/weapon/ppsh-drumout` | PPSh-41 drum magazine unlatched and pulled down off the housing | 0.44 | P13 lock_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_open_01.ogg (rubberduck, CC0 1.0) + P13 metal_spring_01.ogg (rubberduck, CC0 1.0) |
+| `modernarsenal:sounds/weapon/ppsh-drumin` | PPSh-41 drum magazine pushed up into the housing until the catch clicks | 0.43 | P13 metal_hit_03.ogg (rubberduck, CC0 1.0) + P13 metal_slam_01.ogg (rubberduck, CC0 1.0) + P13 lock_open_01.ogg (rubberduck, CC0 1.0) |
 | `modernarsenal:sounds/explosive/tinnitus` | Ringing after flashbang/blast (quiet, class -22 LUFS-M) | 3.20 | synthesized (tools/soundgen/gen.js) |
 | `modernarsenal:sounds/explosive/grenade-throw1..2` | Grenade throw whoosh (synthesized, 2 variants) | 0.48 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |
 | `modernarsenal:sounds/explosive/grenade40-dud1..2` | 40 mm dud impact (synthesized clink, 2 variants; v052-dud) | 0.62 | synthesized (tools/ballistics/gen-bayonet-sounds.js) |

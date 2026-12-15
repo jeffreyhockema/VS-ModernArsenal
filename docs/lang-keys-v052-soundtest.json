@@ -80,6 +80,8 @@
 	"soundtest-h-ump45": "Full-auto bursts and a reload.",
 	"soundtest-t-thompson": "Thompson (.45 ACP)",
 	"soundtest-h-thompson": "Full-auto bursts; the reload plays the drum magazine out and in.",
+	"soundtest-t-ppsh": "PPSh-41 (7.62x25 Tokarev)",
+	"soundtest-h-ppsh": "Full-auto bursts at 1000 rounds a minute; the reload takes the drum off, puts a full one on and cocks the bolt.",
 	"soundtest-t-m4a1": "M4A1 (5.56)",
 	"soundtest-h-m4a1": "Single shots, a full-auto burst, then reload empty and tactical (with rounds left). Charging handle on the empty reload.",
 	"soundtest-t-ak47": "AK-47 (7.62x39)",

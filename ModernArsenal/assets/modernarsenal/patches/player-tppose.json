@@ -5423,6 +5423,373 @@
   "op": "add",
   "path": "/animations/-",
   "value": {
+   "name": "Modern Arsenal aim ppsh (first person)",
+   "code": "ma-aim-ppsh-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.24,
+       "rotationY": -18.17,
+       "rotationZ": -53.38,
+       "offsetX": 0.05,
+       "offsetY": -1.18,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.74,
+       "rotationY": -29.78,
+       "rotationZ": -8.45
+      },
+      "ItemAnchor": {
+       "rotationX": -52.22,
+       "rotationY": 45.01,
+       "rotationZ": -59.76
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim ppsh",
+   "code": "ma-aim-ppsh",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 36.31,
+       "rotationY": 17.35,
+       "rotationZ": -27.64
+      },
+      "LowerArmR": {
+       "rotationX": -0.1,
+       "rotationY": 7.24,
+       "rotationZ": -127.81
+      },
+      "ItemAnchor": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperArmL": {
+       "rotationX": 2.4,
+       "rotationY": -18.45,
+       "rotationZ": -47.12
+      },
+      "LowerArmL": {
+       "rotationX": -0.01,
+       "rotationY": 0.45,
+       "rotationZ": -83.12
+      },
+      "Head": {
+       "rotationX": -10,
+       "rotationY": 0,
+       "rotationZ": 9
+      },
+      "Neck": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -6,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold ppsh (first person)",
+   "code": "ma-hold-ppsh-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.24,
+       "rotationY": -18.17,
+       "rotationZ": -53.38,
+       "offsetX": 0.05,
+       "offsetY": -1.18,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.74,
+       "rotationY": -29.78,
+       "rotationZ": -8.45
+      },
+      "ItemAnchor": {
+       "rotationX": -52.22,
+       "rotationY": 45.01,
+       "rotationZ": -59.76
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold ppsh",
+   "code": "ma-hold-ppsh",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.1,
+       "rotationY": 34.96,
+       "rotationZ": -1.28
+      },
+      "LowerArmR": {
+       "rotationX": 5.62,
+       "rotationY": 0.66,
+       "rotationZ": -126.88
+      },
+      "ItemAnchor": {
+       "rotationX": -18.01,
+       "rotationY": 0.6,
+       "rotationZ": 1.92
+      },
+      "UpperArmL": {
+       "rotationX": 8.08,
+       "rotationY": -14.95,
+       "rotationZ": -16.45
+      },
+      "LowerArmL": {
+       "rotationX": 0,
+       "rotationY": -0.16,
+       "rotationZ": -87.47
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint ppsh (first person)",
+   "code": "ma-sprint-ppsh-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.24,
+       "rotationY": -18.17,
+       "rotationZ": -53.38,
+       "offsetX": 0.05,
+       "offsetY": -1.18,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.74,
+       "rotationY": -29.78,
+       "rotationZ": -8.45
+      },
+      "ItemAnchor": {
+       "rotationX": -52.22,
+       "rotationY": 45.01,
+       "rotationZ": -59.76
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint ppsh",
+   "code": "ma-sprint-ppsh",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -6.22,
+       "rotationY": 53.69,
+       "rotationZ": 20.44
+      },
+      "LowerArmR": {
+       "rotationX": 21.3,
+       "rotationY": -11.3,
+       "rotationZ": -113.45
+      },
+      "ItemAnchor": {
+       "rotationX": -56.39,
+       "rotationY": 14.25,
+       "rotationZ": -17.41
+      },
+      "UpperArmL": {
+       "rotationX": 3.96,
+       "rotationY": -11.57,
+       "rotationZ": 15.91
+      },
+      "LowerArmL": {
+       "rotationX": 0,
+       "rotationY": 0.1,
+       "rotationZ": -85.57
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload ppsh (first person)",
+   "code": "ma-reload-ppsh-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.24,
+       "rotationY": -18.17,
+       "rotationZ": -53.38,
+       "offsetX": 0.05,
+       "offsetY": -1.18,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.74,
+       "rotationY": -29.78,
+       "rotationZ": -8.45
+      },
+      "ItemAnchor": {
+       "rotationX": -52.22,
+       "rotationY": 45.01,
+       "rotationZ": -59.76
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload ppsh",
+   "code": "ma-reload-ppsh",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 9.26,
+       "rotationY": 27.49,
+       "rotationZ": -12.73
+      },
+      "LowerArmR": {
+       "rotationX": -3.9,
+       "rotationY": 6.84,
+       "rotationZ": -117.71
+      },
+      "ItemAnchor": {
+       "rotationX": -9.87,
+       "rotationY": 1.92,
+       "rotationZ": -12.94
+      },
+      "UpperArmL": {
+       "rotationX": 4.22,
+       "rotationY": -6.51,
+       "rotationZ": -45.07
+      },
+      "LowerArmL": {
+       "rotationX": -0.08,
+       "rotationY": 4.91,
+       "rotationZ": -54.77
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 4,
+       "rotationZ": 12
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
    "name": "Modern Arsenal draw pistol",
    "code": "ma-draw-pistol",
    "quantityframes": 13,
@@ -13758,6 +14125,514 @@
   "op": "add",
   "path": "/animations/-",
   "value": {
+   "name": "Modern Arsenal draw ppsh",
+   "code": "ma-draw-ppsh",
+   "quantityframes": 25,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Hold",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -55.42,
+       "rotationY": -0.47,
+       "rotationZ": -119.11
+      },
+      "LowerArmR": {
+       "rotationX": -18.96,
+       "rotationY": 39.55,
+       "rotationZ": -143.29
+      },
+      "ItemAnchor": {
+       "rotationX": -34.19,
+       "rotationY": -16.78,
+       "rotationZ": 31.68
+      },
+      "UpperArmL": {
+       "rotationX": -9.05,
+       "rotationY": -158.34,
+       "rotationZ": 20.78
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.73,
+       "rotationZ": -60.63
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 2,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -46.28,
+       "rotationY": -5.44,
+       "rotationZ": -126.09
+      },
+      "LowerArmR": {
+       "rotationX": -17.33,
+       "rotationY": 28.1,
+       "rotationZ": -136.31
+      },
+      "ItemAnchor": {
+       "rotationX": -32.91,
+       "rotationY": -12.88,
+       "rotationZ": 24.84
+      },
+      "UpperArmL": {
+       "rotationX": -9.76,
+       "rotationY": -156.33,
+       "rotationZ": 19.43
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.72,
+       "rotationZ": -60.73
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -12.64,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 4,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -43.28,
+       "rotationY": -6.12,
+       "rotationZ": -129.84
+      },
+      "LowerArmR": {
+       "rotationX": -17.05,
+       "rotationY": 23.37,
+       "rotationZ": -131.85
+      },
+      "ItemAnchor": {
+       "rotationX": -33.34,
+       "rotationY": -11.82,
+       "rotationZ": 22.41
+      },
+      "UpperArmL": {
+       "rotationX": -10.11,
+       "rotationY": -155.44,
+       "rotationZ": 18.77
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.71,
+       "rotationZ": -60.76
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -13.89,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 6,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -41.97,
+       "rotationY": -10.19,
+       "rotationZ": -122.54
+      },
+      "LowerArmR": {
+       "rotationX": -16.11,
+       "rotationY": 24.19,
+       "rotationZ": -134.01
+      },
+      "ItemAnchor": {
+       "rotationX": -34.11,
+       "rotationY": -10.81,
+       "rotationZ": 20.48
+      },
+      "UpperArmL": {
+       "rotationX": -9.98,
+       "rotationY": -155.77,
+       "rotationZ": 19.02
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.71,
+       "rotationZ": -60.75
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -13.42,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 8,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -24.49,
+       "rotationY": -32.03,
+       "rotationZ": -76.64
+      },
+      "LowerArmR": {
+       "rotationX": -11.04,
+       "rotationY": 25.36,
+       "rotationZ": -142.08
+      },
+      "ItemAnchor": {
+       "rotationX": -36,
+       "rotationY": -0.12,
+       "rotationZ": 0.18
+      },
+      "UpperArmL": {
+       "rotationX": -9.29,
+       "rotationY": -157.64,
+       "rotationZ": 20.33
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.73,
+       "rotationZ": -60.66
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10.88,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 10,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 19.22,
+       "rotationY": -38.75,
+       "rotationZ": -26.9
+      },
+      "LowerArmR": {
+       "rotationX": -8.45,
+       "rotationY": 22.27,
+       "rotationZ": -140.34
+      },
+      "ItemAnchor": {
+       "rotationX": -23.08,
+       "rotationY": 8,
+       "rotationZ": -22.24
+      },
+      "UpperArmL": {
+       "rotationX": -8.65,
+       "rotationY": -159.63,
+       "rotationZ": 21.57
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.75,
+       "rotationZ": -60.56
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -8.44,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 12,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 27.62,
+       "rotationY": -32.26,
+       "rotationZ": -16.07
+      },
+      "LowerArmR": {
+       "rotationX": -6.5,
+       "rotationY": 20.31,
+       "rotationZ": -141.15
+      },
+      "ItemAnchor": {
+       "rotationX": -20.34,
+       "rotationY": 8.57,
+       "rotationZ": -26
+      },
+      "UpperArmL": {
+       "rotationX": -11.29,
+       "rotationY": -129.3,
+       "rotationZ": 26.93
+      },
+      "LowerArmL": {
+       "rotationX": -0.02,
+       "rotationY": 1.4,
+       "rotationZ": -75.9
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -7.75,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 14,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.07,
+       "rotationY": 0.65,
+       "rotationZ": 7.61
+      },
+      "LowerArmR": {
+       "rotationX": 3.82,
+       "rotationY": 5.13,
+       "rotationZ": -144.77
+      },
+      "ItemAnchor": {
+       "rotationX": -16.03,
+       "rotationY": 10.68,
+       "rotationZ": -36.75
+      },
+      "UpperArmL": {
+       "rotationX": 11.6,
+       "rotationY": -26.07,
+       "rotationZ": 36.53
+      },
+      "LowerArmL": {
+       "rotationX": 0.08,
+       "rotationY": -5.71,
+       "rotationZ": -120.99
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -6.15,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 16,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 12.4,
+       "rotationY": 17.82,
+       "rotationZ": 10.96
+      },
+      "LowerArmR": {
+       "rotationX": 7.41,
+       "rotationY": -1.57,
+       "rotationZ": -131.78
+      },
+      "ItemAnchor": {
+       "rotationX": -20.09,
+       "rotationY": 12.16,
+       "rotationZ": -32.71
+      },
+      "UpperArmL": {
+       "rotationX": 7.75,
+       "rotationY": -25.72,
+       "rotationZ": -20.24
+      },
+      "LowerArmL": {
+       "rotationX": 0.02,
+       "rotationY": -1.5,
+       "rotationZ": -96.63
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4.44,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 18,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 9.03,
+       "rotationY": 19.66,
+       "rotationZ": 10.07
+      },
+      "LowerArmR": {
+       "rotationX": 7.22,
+       "rotationY": -1.46,
+       "rotationZ": -127.21
+      },
+      "ItemAnchor": {
+       "rotationX": -22.27,
+       "rotationY": 12.08,
+       "rotationZ": -29.56
+      },
+      "UpperArmL": {
+       "rotationX": 7.64,
+       "rotationY": -24.41,
+       "rotationZ": -31.14
+      },
+      "LowerArmL": {
+       "rotationX": -0.01,
+       "rotationY": 0.4,
+       "rotationZ": -83.27
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 20,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 8.35,
+       "rotationY": 25.14,
+       "rotationZ": 6.97
+      },
+      "LowerArmR": {
+       "rotationX": 6.91,
+       "rotationY": -0.93,
+       "rotationZ": -127.77
+      },
+      "ItemAnchor": {
+       "rotationX": -21.96,
+       "rotationY": 8.02,
+       "rotationZ": -18.84
+      },
+      "UpperArmL": {
+       "rotationX": 7.8,
+       "rotationY": -21.14,
+       "rotationZ": -26.18
+      },
+      "LowerArmL": {
+       "rotationX": 0,
+       "rotationY": 0.21,
+       "rotationZ": -84.63
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 22,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.5,
+       "rotationY": 31.82,
+       "rotationZ": 1.72
+      },
+      "LowerArmR": {
+       "rotationX": 6.19,
+       "rotationY": 0.05,
+       "rotationZ": -127.35
+      },
+      "ItemAnchor": {
+       "rotationX": -19.77,
+       "rotationY": 2.83,
+       "rotationZ": -4.92
+      },
+      "UpperArmL": {
+       "rotationX": 7.98,
+       "rotationY": -16.97,
+       "rotationZ": -19.66
+      },
+      "LowerArmL": {
+       "rotationX": 0,
+       "rotationY": -0.04,
+       "rotationZ": -86.41
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 24,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.08,
+       "rotationY": 34.9,
+       "rotationZ": -1.28
+      },
+      "LowerArmR": {
+       "rotationX": 5.61,
+       "rotationY": 0.66,
+       "rotationZ": -126.65
+      },
+      "ItemAnchor": {
+       "rotationX": -17.98,
+       "rotationY": 0.6,
+       "rotationZ": 1.92
+      },
+      "UpperArmL": {
+       "rotationX": 8.07,
+       "rotationY": -14.92,
+       "rotationZ": -16.43
+      },
+      "LowerArmL": {
+       "rotationX": 0,
+       "rotationY": -0.16,
+       "rotationZ": -87.32
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal ma-draw-ppsh (first person)",
+   "code": "ma-draw-ppsh-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.24,
+       "rotationY": -18.17,
+       "rotationZ": -53.38,
+       "offsetX": 0.05,
+       "offsetY": -1.18,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.74,
+       "rotationY": -29.78,
+       "rotationZ": -8.45
+      },
+      "ItemAnchor": {
+       "rotationX": -52.22,
+       "rotationY": 45.01,
+       "rotationZ": -59.76
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
    "name": "Modern Arsenal stow long",
    "code": "ma-stow-long",
    "quantityframes": 13,
@@ -17226,6 +18101,206 @@
   "op": "add",
   "path": "/client/animations/-",
   "value": {
+   "code": "ma-aim-ppsh",
+   "animation": "ma-aim-ppsh",
+   "blendMode": "Add",
+   "easeInSpeed": 12,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-ppsh-fp",
+   "animation": "ma-aim-ppsh-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-ppsh",
+   "animation": "ma-hold-ppsh",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-ppsh-fp",
+   "animation": "ma-hold-ppsh-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-ppsh",
+   "animation": "ma-sprint-ppsh",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-ppsh-fp",
+   "animation": "ma-sprint-ppsh-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-ppsh",
+   "animation": "ma-reload-ppsh",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-ppsh-fp",
+   "animation": "ma-reload-ppsh-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
    "code": "ma-draw-pistol",
    "animation": "ma-draw-pistol",
    "blendMode": "Add",
@@ -18005,6 +19080,56 @@
   "value": {
    "code": "ma-draw-revolver-fp",
    "animation": "ma-draw-revolver-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-draw-ppsh",
+   "animation": "ma-draw-ppsh",
+   "blendMode": "Add",
+   "easeInSpeed": 40,
+   "easeOutSpeed": 16,
+   "elementWeight": {
+    "UpperArmR": 5000,
+    "LowerArmR": 5000,
+    "ItemAnchor": 5000,
+    "UpperArmL": 5000,
+    "LowerArmL": 5000
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-draw-ppsh-fp",
+   "animation": "ma-draw-ppsh-fp",
    "blendMode": "Add",
    "easeInSpeed": 10,
    "easeOutSpeed": 10,

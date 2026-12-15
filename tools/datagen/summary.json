@@ -269,6 +269,17 @@
     "mechanism": 1
    },
    "pattern": "LRS,GMS"
+  },
+  "ppsh": {
+   "metal": "steel",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "stock": 2,
+    "mechanism": 1,
+    "plate": 2
+   },
+   "pattern": "BrS,PMS,_P_"
   }
  },
  "SMITHVOX": {

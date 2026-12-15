@@ -883,5 +883,83 @@
   "grip": "pistol_grip",
   "handguard": "forend",
   "notes": "charger-loaded bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); no attachments"
+ },
+ "ppsh": {
+  "length": 26.86,
+  "mountpoints": {
+   "muzzle": [
+    26.74,
+    6,
+    8
+   ],
+   "eject": [
+    14,
+    6.62,
+    8.1
+   ],
+   "optic": [
+    12.4,
+    6.9,
+    8
+   ],
+   "muzzleAttach": [
+    26.74,
+    6,
+    8
+   ],
+   "underbarrel": [
+    20.5,
+    5.39,
+    8
+   ],
+   "magazine": [
+    16.12,
+    0.84,
+    8
+   ]
+  },
+  "parts": {
+   "charging_handle": {
+    "pivot": [
+     11.6,
+     6.28,
+     8.6
+    ],
+    "motion": "slides straight FORWARD 1.95 u along the right-side slot when the bolt closes (rest pose = cocked, back)",
+    "elements": [
+     "charging_handle",
+     "charging_handle_knob",
+     "charging_handle_safety"
+    ]
+   },
+   "mag": {
+    "pivot": [
+     16.12,
+     3.27,
+     8
+    ],
+    "motion": "the drum: pulled DOWN out of the magazine housing (feed tower clear) and away; a full one pushed up until the catch clicks",
+    "elements": [
+     "drum",
+     "drum_b",
+     "drum_c",
+     "drum_d",
+     "drum_hub",
+     "drum_hub_b",
+     "drum_hub_c",
+     "drum_hub_d",
+     "drum_key",
+     "drum_tower"
+    ]
+   }
+  },
+  "sight": [
+   12.38,
+   7.17,
+   8
+  ],
+  "grip": "stock_wrist",
+  "handguard": "forend",
+  "notes": "open bolt: part action = the cocking handle (cocked at rest, emptyLock forward); part mag = the 71-round drum; no attachments"
  }
 }

@@ -60,6 +60,9 @@ const GUNREC = {
   lewis:     ['HHS,RMG,_RT', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
+  // 0.520.0-pre.4 PPSh-41: stamped receiver and barrel jacket (short barrel, small receiver), mechanism, and two stock parts: the birch stock is also
+  // the grip; two steel plates in the free cell T: sustained DPS 48.9 at 10 m, the 43+ band of the full-auto plate rule (v052-guns.json balance)
+  ppsh:      ['BrS,TMS', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', T: 'PLATE2' }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
@@ -73,6 +76,7 @@ const SOUNDS = {
   garand: { reload: 'enbloc-insert' },
   lewis: { reload: 'reload-lewis' },                      // 0.520: pan off, pan on, cocking handle
   smle: { reload: 'smle-charger' },                       // 0.520: a 5-round charger stripped into the magazine (cycle = bolt-cycle, gen.js: action bolt)
+  ppsh: { reload: 'ppsh-drumin' },                        // 0.530: the drum pushed home (cycle: none, open bolt)
   bar: { reload: 'reload-bar' },                          // v051 sound: a magazine rifle, not the LMG belt chain (was reload-lmg, the category default)
 };
 
@@ -107,6 +111,7 @@ TRADER_ROWS.push(
   entry('buying', 'commodities', 'casing-3006', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-357', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-303', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520: .303 brass, like the .30-06 (the rounds are not sold: war-surplus finds and handloads only)
+  entry('buying', 'commodities', 'casing-762x25', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.530: 7.62x25 brass, like the .357 (the rounds are not sold: war-surplus finds and handloads only)
 );
 const TRADE_CODES = new Set(TRADER_ROWS.map((r) => r.value.code));
 const GUN_CODES = new Set(IDS.map((i) => `modernarsenal:gun-${i}`));

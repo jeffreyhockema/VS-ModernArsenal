@@ -653,6 +653,32 @@
    "sprintAnimation": "ma-sprint-revolver",
    "reloadAnimation": "ma-reload-revolver",
    "drawAnimation": "ma-draw-revolver"
+  },
+  "ppsh": {
+   "group": "ppsh",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.632,
+     "y": -0.415,
+     "z": -0.781
+    },
+    "rotation": {
+     "x": -136.89,
+     "y": -173.46,
+     "z": 34.89
+    },
+    "origin": {
+     "x": 0.405,
+     "y": 0.265,
+     "z": 0.5
+    },
+    "scale": 0.64
+   },
+   "holdAnimation": "ma-hold-ppsh",
+   "aimAnimation": "ma-aim-ppsh",
+   "sprintAnimation": "ma-sprint-ppsh",
+   "reloadAnimation": "ma-reload-ppsh",
+   "drawAnimation": "ma-draw-ppsh"
   }
  }
 }

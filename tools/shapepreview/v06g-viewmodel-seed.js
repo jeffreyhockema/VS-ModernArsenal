@@ -27,6 +27,8 @@ const SEED = {
   lewis: { sight: [13.0, 7.94, 8] },
   // 0.520 (v052-303) SMLE: parts, pivots, clips and sounds belong to v06g-mech-clips.js
   smle: { sight: [14.5, 6.53, 8] },
+  // 0.530 (v053-ppsh) PPSh-41: parts, pivots, clips and sounds belong to v06g-mech-clips.js
+  ppsh: { sight: [12.38, 7.17, 8] },
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
 // sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore
@@ -50,6 +52,10 @@ const POSES = {
   lewis: { sight: [13.0, 7.94, 8] },
   // 0.520 (v052-303) SMLE: the sight line 0.78 u over the bore (front blade top, rear U notch); x 14.5 like the Model 70 (eye over the comb)
   smle: { sight: [14.5, 6.53, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },   // adsFov 32: the front blade 32 u from the eye read as 4 px at 38
+  // 0.530 (v053-ppsh) PPSh-41: the sight line 1.17 u over the bore (front post tip, L-flip notch); the point at the rear notch puts the eye
+  // over the comb (smg adsDist 0.27 = 8.6 u behind it); adsFov 32: the L-flip notch sits mid-gun, 27 cm from the eye, and the front post
+  // 12 u further: at the smg lens they read as a few pixels (as on the SMLE)
+  ppsh: { sight: [12.38, 7.17, 8], adsFov: 32 },
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };

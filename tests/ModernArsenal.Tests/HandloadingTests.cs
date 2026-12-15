@@ -246,7 +246,7 @@ namespace ModernArsenal.Tests
         public void EveryCasedLoadHasAReloadRecipePerWearTierThatCarriesTheTier()
         {
             var cased = CasedAmmo();
-            Assert.Equal(12, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357, + 0.520: .303 (no rocket, no rimfire .22 LR)
+            Assert.Equal(13, cased.Values.Select(v => v.cal).Distinct().Count());   // 0.530: + 7.62x25; 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357, + 0.520: .303 (no rocket, no rimfire .22 LR)
             Assert.DoesNotContain("rocket", cased.Values.Select(v => v.cal));
             foreach (string press in Presses)   // 0.510: every reloadable load works in the iron press and in the crude press
             {
@@ -294,7 +294,7 @@ namespace ModernArsenal.Tests
             {
                 string baseCase = CasedAmmo()[g.Key].casing;
                 var cs = Suffix.Select(sfx => (int?)CasingIngredient(g.Single(x => CasingIngredient(x.r)["code"].ToString() == baseCase + sfx).r)["quantity"] ?? 1).ToList();
-                int want = System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"^modernarsenal:ammo-(9mm|45acp|50ae|357)(-|$)") ? 10 : 5;
+                int want = System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)") ? 10 : 5;   // 0.530: + 7.62x25 Tokarev
                 Assert.True(g.All(x => (int)x.r["output"]["quantity"] == want), g.Key + ": the crude press loads " + want);
                 Assert.True(cs[0] <= cs[1] && cs[1] <= cs[2] && cs[0] < cs[2], g.Key + " crude cases " + string.Join("/", cs));
             }

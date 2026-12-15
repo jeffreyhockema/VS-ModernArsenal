@@ -42,7 +42,7 @@ const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black', 'alu'])
 // v06p: the three hunting rifles of the polish pass (marlin39a, marlin336, model70) use finer, truer finishes (SKIN is set per gun in the G6
 // constructor; every other gun keeps the exact old swatches): walnut with cathedral figure and pores, deep blue-black blueing with polish
 // lines, and a finer (3 px) checkering.
-const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis', 'smle']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
+const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis', 'smle', 'ppsh']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
 let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
@@ -276,10 +276,10 @@ function marlinLeverSlant(g, { y }, q) {
  *  thick enough to overlap the comb slab everywhere behind the wrist, so the stock has no see-through gap. ct = comb slab thickness. */
 function stock(g, { y }, o) {
   const D = 180 / Math.PI, w = o.w || 0.75, ct = o.ct || 1.5, s = o.seed || 3;
-  const a1 = Math.atan((o.comb - o.heel) / (o.x1 - 0.25)), a2 = Math.atan((o.belly - o.toe) / (o.xb - 0.25)), xs = 2.25;
+  const a1 = Math.atan((o.comb - o.heel) / (o.x1 - 0.25)), a2 = Math.atan((o.belly - o.toe) / (o.xb - 0.25)), xs = o.xs || 2.25;   // v053-ppsh: o.xs = butt box length
   const yc = o.comb - ct - (o.x1 - xs) * Math.tan(a1), bt = Math.max(1.0, yc + 0.25 - o.belly + (o.xb - xs) * Math.tan(a2));
   g.b(o.padName || 'butt_plate', o.pad || 'steel', [0, 0.25], [y(o.toe), y(o.heel)], w);
-  g.d('stock_butt', o.wood || 'wood', [0.25, 2.25], [y(o.toe), y(o.heel)], w, GR(s));
+  g.d('stock_butt', o.wood || 'wood', [0.25, xs], [y(o.toe), y(o.heel)], w, GR(s));
   g.d('stock_comb', o.wood || 'wood', [0.25, o.x1], [y(o.comb - ct), y(o.comb)], w, GR(s + 2), { rot: ['z', r3(a1 * D), [o.x1, y(o.comb), 8]] });
   g.d('stock_belly', o.wood || 'wood', [0.25, o.xb], [y(o.belly), y(o.belly + bt)], w, GR(s + 4), { rot: ['z', r3(a2 * D), [o.xb, y(o.belly), 8]] });
   if (o.swivel) g.x('swivel_rear', 'steel', [o.swivel, o.swivel + 0.35], [y(o.belly) - 0.38, y(o.belly) + 0.05], 0.1, ['z', r3(a2 * D), [o.xb, y(o.belly), 8]]);
@@ -1115,6 +1115,97 @@ if (want('smle')) (() => {
     { sight: [19.54, y(SL), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'charger-loaded bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); no attachments' });
 })();
 // SMLE-BLOCK-END
+// PPSH-BLOCK-START
+// =====================================================================================================================================
+// PPSh-41 (v053-ppsh): Soviet submachine gun, adopted 21 December 1940, made from 1941, 7.62x25mm Tokarev. OAL 843 mm = 26.98 u, barrel
+// 269 mm inside a ventilated sheet-steel barrel jacket whose slanted front end is the muzzle brake / compensator, 3.63 kg empty (en.wikipedia
+// .org/wiki/PPSh-41, ru.wiki, modernfirearms.net; fetched). Blowback, open bolt: the cocking handle runs in a slot on the RIGHT of the receiver
+// (rest pose = cocked, handle back: a loaded open-bolt gun waits with the bolt to the rear); the receiver hinges open at the front. 71-round
+// drum magazine under the receiver ahead of the trigger guard (its axis parallel to the bore: seen edge-on from the side), the drum catch
+// behind it; birch stock with a semi-pistol-grip wrist and a short fore-end under the receiver, steel butt plate; selector lever inside the
+// trigger guard ahead of the trigger; L-flip rear sight (100 / 200 m) on a pyramid base at the front of the receiver cover, hooded post front
+// sight on the jacket.
+// Proportions: overlay on "PPSh-41 from soviet.jpg" (Wikimedia Commons, Lposka, CC BY-SA 3.0; right side, white background), scaled to 843 mm
+// butt to compensator, aligned at the butt, levelled 1.3 deg (refs-v06p.json 'ppsh'); cross-check "Пистолет-пулемет системы Шпагина обр.
+// 1941.jpg" (George Shuklin, CC BY-SA 1.0). docs/reports/v053-ppsh.md. Measured (u, rel = height over the bore): butt heel -1.22, toe -4.9,
+// comb -0.74 at x 5.6, wrist top -0.94 at x 7, grip bottom -3.3 at x 6.2-7, receiver cap x 9.2, wood top under the receiver +0.1, wood bottom
+// -1.2, receiver cover top +0.82 (x 9.3-11.6), rear sight base x 11.6-13.2 (+0.9), L-flip leaf top +1.22 at x 12.3-12.5, front receiver and
+// jacket top +0.62 / bottom -0.6, magazine housing x 14.1-17.3 down to -1.5, drum x 15.35-17.05 from -0.3 to -5.16 (152 mm across, 53 mm
+// thick), trigger guard x 9.9-12.3 bottom -2.6, jacket vents x 18.4-19.9 / 20.2-21.7 / 22.0-23.5 / 23.85-25.3, side port x 25.75-26.45, front
+// sight hood x 24.05-24.5 top +1.34, the slanted front face from x 26.5 (bottom) to 26.98 (top).
+if (want('ppsh')) (() => {
+  const Q = mk(6.0), { B, Y, y } = Q; const g = new G6('ppsh');
+  const SL = 1.17;   // sight line over the bore: the front post tip; the L-flip notch bottom SL - 0.08, its shoulders SL + 0.03
+  const VENTS = [[18.4, 19.9], [20.2, 21.7], [22.0, 23.5], [23.85, 25.3]], RC = [0, 0, 0, 110], BAR = [78, 80, 86, 255];
+  // ---- stock: butt with a steel butt plate, comb, belly; the wrist with its semi-pistol grip (firing hand), the fore-stock under the receiver
+  stock(g, Q, { pad: 'steel', heel: -1.22, x1: 5.6, comb: -0.74, toe: -4.9, xb: 6.1, belly: -3.3, ct: 2.2, w: 0.64, seed: 5, wood: 'woodg', xs: 0.9 });   // ct 2.2: a deep comb slab keeps the belly slab thin enough not to poke out behind the butt plate
+  g.dx('stock_wrist', 'woodg', [5.55, 7.4], Y(-3.3, -0.92), 0.52, GR(9), { k: 4 });   // firing-hand anchor (derive-anchors WR frame): the swell of the semi-pistol grip
+  slab(g, 'stock_grip', 'woodg', [9.15, y(-1.25)], [7.3, y(-3.1)], 1.0, 0.5);   // the front of the grip: its edge rises to the trigger guard (thickness up and back)
+  slab(g, 'stock_wrist_top', 'woodg', [7.6, y(-0.94)], [9.25, y(0.1)], 1.2, 0.53);   // the top of the wrist climbs to the receiver
+  g.x('stock_wrist_mid', 'woodg', [7.3, 8.1], Y(-1.9, -0.94), 0.51);   // fills the wrist between the grip box and the rising top
+  g.dx('stock_fore', 'woodg', [9.15, 12.3], Y(-1.32, 0.1), 0.55, GR(13), { k: 4 });   // k 4 (AutoShot round 1): at k 1 the 3 x 1 texel face read as dark vertical stripes
+  g.dx('forend', 'woodg', [12.3, 14.05], Y(-1.32, 0.1), 0.55, GR(15), { k: 4 });   // support-hand anchor: the short fore-end behind the drum
+  g.x('stock_screw', 'gm', [12.9, 13.2], Y(-0.6, -0.3), [0.55, 0.57]);
+  // ---- receiver: rounded cap, the hinged cover, the rear sight base, the front receiver over the magazine housing; cocking slot on the right
+  const SLOT = (x0, x1) => [['r', 'south', [Math.max(x0, 11.35), Math.min(x1, 13.85)], Y(0.16, 0.4), PORT]];
+  g.x('receiver_cap', 'blued', [9.36, 9.5], Y(0.12, 0.5), 0.42);
+  slab(g, 'receiver_round', 'blued', [9.42, y(0.5)], [9.75, y(0.8)], 0.35, 0.4);   // the rounded back of the cover
+  g.dx('receiver', 'blued', [9.45, 13.2], Y(0.05, 0.62), 0.5, [...SLOT(9.45, 13.2), ['r', 'north', [9.95, 10.15], Y(0.3, 0.45), SCREW], ['r', 'sn', [9.45, 13.2], Y(0.05, 0.1), C.seam]], { nograime: true });
+  g.dx('receiver_cover', 'blued', [9.7, 11.6], Y(0.62, 0.82), 0.4, [['sh', 'up', [9.7, 11.6], [-0.1, 0.1], 10]], { nograime: true });
+  g.dx('receiver_front', 'blued', [13.2, 17.3], Y(0.05, 0.62), 0.5, [...SLOT(13.2, 17.3), ['r', 'up', [13.35, 14.5], [-0.15, 0.3], PORT], ['r', 'sn', [16.85, 17.2], Y(-0.1, 0.25), SCREW]], { nograime: true });
+  g.dx('magwell', 'blued', [14.1, 17.3], Y(-0.95, 0.05), 0.48, [['r', 'sn', [14.1, 14.2], Y(-0.95, 0.05), C.seam]], { nograime: true });
+  g.dx('magwell_rear', 'blued', [14.1, 15.3], Y(-1.45, -0.95), 0.46, [['r', 'sn', [14.1, 14.2], Y(-1.45, -0.95), C.seam]], { nograime: true });   // the catch housing behind the drum
+  g.x('mag_catch', 'gm', [14.0, 15.0], Y(-1.78, -1.5), 0.15);   // the drum catch behind the drum (thumb lever)
+  g.x('mag_catch_tab', 'gm', [14.0, 14.25], Y(-1.95, -1.6), 0.15);
+  // ---- rear sight: pyramid base on the front of the cover, the L-flip leaf with its U notch (the 100 m leaf up)
+  g.x('rear_sight_base', 'blued', [11.6, 13.2], Y(0.62, 0.88), 0.42);
+  g.x('rear_guard_l', 'blued', [12.12, 12.64], Y(0.88, 1.04), [-0.42, -0.32]);   // low guards either side of the leaf
+  g.x('rear_guard_r', 'blued', [12.12, 12.64], Y(0.88, 1.04), [0.32, 0.42]);
+  buckhornSight(g, 'rear_sight', 'blued', [12.32, 12.44], y(0.86), y(SL), { hz: 0.28, nz: 0.085, depth: 0.08, horn: 0, diamond: false });
+  // ---- cocking handle (right side, part 'action'): cocked = at the rear of the slot; slides 2.2 u forward when the bolt runs home
+  g.part('charging_handle', [11.6, y(0.28), 0.6], 'slides straight FORWARD 1.95 u along the right-side slot when the bolt closes (rest pose = cocked, back)');
+  g.x('charging_handle', 'steel', [11.45, 11.75], Y(0.17, 0.39), [0.45, 0.72]);
+  g.x('charging_handle_knob', 'gm', [11.4, 11.8], Y(0.12, 0.5), [0.7, 0.86]);
+  g.x('charging_handle_safety', 'steel', [11.5, 11.7], Y(0.5, 0.6), [0.5, 0.7]);   // the safety slider on the handle
+  g.end();
+  // ---- barrel jacket: collar at the receiver, the round jacket with four vents a side (the barrel shows through them), the side port
+  g.x('jacket_collar', 'blued', [17.3, 18.3], Y(-0.85, 0.6), 0.56);
+  const jp = (kind, xx, yy, zz) => {
+    const ops = [];
+    if (kind === 'sn') for (const f of ['south', 'north']) { ops.push(['sh', f, xx, [B - 0.05, B + 0.05], 10]); for (const [a, b] of VENTS) { ops.push(['r', f, [a, b], [B - 0.24, B + 0.24], PORT]); ops.push(['r', f, [a + 0.12, b - 0.12], [B - 0.09, B + 0.05], BAR]); } }
+    else { ops.push(['sh', 'up', xx, [-0.05, 0.05], 10]); for (const [a, b] of VENTS) ops.push(['r', 'down', [a + 0.3, b - 0.3], [-0.12, 0.12], PORT]); }
+    return ops;
+  };
+  octX(g, 'jacket', 'blued', [18.2, 25.62], B, 0.61, { paint: jp, k: 2 });
+  // ---- compensator: the jacket's front end, cut slanted (the top reaches furthest), a port in each side, the brake face with the bore hole
+  g.dx('comp_top', 'blued', [25.55, 26.86], Y(0.36, 0.61), 0.42, [], { nograime: true });
+  for (const [s, z] of [['l', [-0.6, -0.46]], ['r', [0.46, 0.6]]]) g.dx('comp_side_' + s, 'blued', [25.55, 26.55], Y(-0.55, 0.42), z, [['r', 'sn', [25.75, 26.22], Y(-0.22, 0.22), PORT]], { nograime: true });
+  g.dx('comp_bottom', 'blued', [25.55, 26.5], Y(-0.61, -0.4), 0.42, [], { nograime: true });
+  g.x('comp_face', 'blued', [26.6, 26.74], Y(-0.64, 0.64), 0.6, ['z', -21.8, [26.74, B, 8]]);   // the brake face, tilted top forward (26.98 at the top, 26.5 at the bottom)
+  g.x('comp_hole', 'black', [26.6, 26.78], Y(-0.13, 0.13), 0.13);
+  // ---- front sight: base on the jacket, the hood ring, the post (its tip is the sight line)
+  g.x('front_sight_base', 'blued', [23.6, 25.1], Y(0.5, 0.72), 0.24);
+  hoodSight(g, 'front_hood', 'blued', [23.95, 24.75], y(0.72), y(1.26), y(1.35), 0.28, 0.07);
+  g.x('front_sight', 'black', [24.2, 24.36], Y(0.72, SL), 0.08);   // 0.16 wide (AutoShot round 1: at 0.12 the post hid under the crosshair, as the SMLE blade did)
+  // ---- trigger group: plate under the wood, guard, trigger, the selector lever ahead of the trigger
+  g.x('trigger_plate', 'blued', [9.8, 13.9], Y(-1.42, -1.32), 0.3);
+  g.x('guard_bottom', 'blued', [9.9, 12.3], Y(-2.6, -2.46), 0.12);
+  g.x('guard_rear', 'blued', [9.9, 10.04], Y(-2.6, -1.42), 0.12);
+  g.x('guard_front', 'blued', [12.16, 12.3], Y(-2.6, -1.42), 0.12);
+  g.x('trigger', 'gm', [10.5, 10.72], Y(-2.2, -1.42), 0.08, ['z', 16, [10.61, y(-1.42), 8]]);   // the tip curls forward
+  g.x('selector', 'gm', [11.48, 11.62], Y(-2.1, -1.6), 0.07);   // the selector: pushed forward = automatic, back = single shots
+  g.x('selector_tab', 'gm', [11.15, 11.72], Y(-1.6, -1.42), 0.1);
+  // ---- drum (part 'mag'): edge-on from the side; the cover's latch hub and winding knob on the front face, the feed tower on top
+  g.part('mag', [16.12, y(-2.73), 0], 'the drum: pulled DOWN out of the magazine housing (feed tower clear) and away; a full one pushed up until the catch clicks');
+  octX(g, 'drum', 'blued', [15.27, 16.97], y(-2.73), 2.43, { paint: tubePaint([[15.54, 15.62, RC], [16.62, 16.7, RC]], 9), k: 2 });
+  octX(g, 'drum_hub', 'gm', [16.95, 17.07], y(-2.73), 0.42);
+  g.x('drum_key', 'steel', [17.06, 17.13], [y(-2.73) - 0.07, y(-2.73) + 0.07], 0.32);   // the winding key across the hub
+  g.x('drum_tower', 'blued', [15.67, 16.57], Y(-0.6, -0.05), 0.3);
+  g.end();
+  g.save({ muzzle: [26.74, B, 8], eject: [14.0, y(0.62), 8.1], optic: [12.4, y(0.9), 8], muzzleAttach: [26.74, B, 8], underbarrel: [20.5, y(-0.61), 8], magazine: [16.12, y(-5.16), 8] },
+    { sight: [12.38, y(SL), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'open bolt: part action = the cocking handle (cocked at rest, emptyLock forward); part mag = the 71-round drum; no attachments' });
+})();
+// PPSH-BLOCK-END
 
 // parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
 const MF = path.join(__dirname, 'v06g-parts.json');
