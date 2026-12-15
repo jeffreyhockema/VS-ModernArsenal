@@ -59,8 +59,8 @@ namespace ModernArsenal.Shared
                 AmmoProps.ClearCache();
                 AmmoTypes.ClearCache();
 
-                int gridRemoved = sapi.World.GridRecipes.RemoveAll(r => { EraRecipe er = EraSystem.FromGrid(r); return er != null && rules.IsRecipeInactive(er); });
-                int smithRemoved = smithing?.RemoveAll(r => { EraRecipe er = EraSystem.FromSmithing(r); return er != null && rules.IsRecipeInactive(er); }) ?? 0;
+                int gridRemoved = RecipeRemoval.RemoveGrid(sapi, r => { EraRecipe er = EraSystem.FromGrid(r); return er != null && rules.IsRecipeInactive(er); });
+                int smithRemoved = RecipeRemoval.RemoveSmithing(sapi, smithing, r => { EraRecipe er = EraSystem.FromSmithing(r); return er != null && rules.IsRecipeInactive(er); });
                 sapi.Logger.Notification("[ModernArsenal] Simple Ammo: {0} (world setting {1}{2}, SimpleAmmo {3}): {4} grid and {5} smithing recipes of the other mode removed; further items not made: [{6}].",
                     on ? "on" : "off", world, stored == null ? ", fixed now" : ", fixed at creation", configured, gridRemoved, smithRemoved, string.Join(",", rules.DerivedInactive));
             }
