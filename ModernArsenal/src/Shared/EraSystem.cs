@@ -49,6 +49,10 @@ namespace ModernArsenal.Shared
                 var smithing = sapi.ModLoader.GetModSystem<RecipeRegistrySystem>()?.SmithingRecipes;
                 var recipes = new List<EraRecipe>();
                 foreach (GridRecipe r in sapi.World.GridRecipes) AddIfOurs(recipes, FromGrid(r));
+                // restoring a rusted gun at the bench uses a mechanism and a barrel part: count it as a use so those parts stay craftable for guns past the cap
+                foreach (Item it in sapi.World.Items)
+                    if (it?.Code != null && it.Code.Domain == ArsenalIds.ModId && it.Code.Path.StartsWith("rustedgun-", StringComparison.Ordinal))
+                        AddIfOurs(recipes, EraRecipe.Restoration(it.Code.Path.Substring("rustedgun-".Length), it.Attributes?["rusted"]?["mechTiers"]?.AsArray<string>(null), it.Attributes?["rusted"]?["barrel"]?.AsString(null), it.Attributes?["rusted"]?["barrelTiers"]?.AsArray<string>(null)));
                 if (smithing != null) foreach (SmithingRecipe r in smithing) AddIfOurs(recipes, FromSmithing(r));
 
                 EraLimits limits = EraLimits.Build(data, cap, recipes);
@@ -80,7 +84,8 @@ namespace ModernArsenal.Shared
                 if (EraLimits.Current == null || !EraLimits.Current.HasCap) return;
                 var craftable = sapi.World.GridRecipes.Select(r => r?.Output?.Code).Where(c => c != null && c.Domain == ArsenalIds.ModId && c.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)).Select(c => c.Path.Substring(ArsenalIds.GunCodePrefix.Length)).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
                 bool leak = craftable.Any(g => EraLimits.Current.IsGunBlocked(g));
-                sapi.Logger.Notification("[ModernArsenal] Gun era check: {0} craftable guns [{1}]{2}.", craftable.Count, string.Join(",", craftable), leak ? " ERROR-LEAK: a gun past the cap is still craftable" : ", none past the cap");
+                var parts = (sapi.ModLoader.GetModSystem<RecipeRegistrySystem>()?.SmithingRecipes ?? new List<SmithingRecipe>()).Select(r => r?.Output?.Code).Where(c => c != null && c.Domain == ArsenalIds.ModId && c.Path.StartsWith("gunpart-", StringComparison.Ordinal)).Select(c => c.Path.Substring(8)).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
+                sapi.Logger.Notification("[ModernArsenal] Gun era check: {0} craftable guns [{1}]{2}; forgeable gun parts (for restoring rusted guns too) [{3}].", craftable.Count, string.Join(",", craftable), leak ? " ERROR-LEAK: a gun past the cap is still craftable" : ", none past the cap", string.Join(",", parts));
             });
         }
 
@@ -153,6 +158,7 @@ namespace ModernArsenal.Shared
         {
             EraLimits era = EraLimits.Active;
             if (era == null || !era.HasCap || item?.Code == null || item.Code.Domain != ArsenalIds.ModId || !era.IsBlocked(item.Code.Path)) return null;
+            if (item.Code.Path.StartsWith("rustedgun-", StringComparison.Ordinal)) return Lang.Get("modernarsenal:tooltip-era-rusted", era.Cap);   // already found: still restorable
             int? year = era.YearToShow(item.Code.Path);
             return year.HasValue
                 ? Lang.Get("modernarsenal:tooltip-era", year.Value, era.Cap)

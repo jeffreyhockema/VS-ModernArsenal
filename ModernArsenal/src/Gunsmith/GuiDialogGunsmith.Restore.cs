@@ -73,7 +73,7 @@ namespace ModernArsenal.Gunsmith
                     .AddStaticText(Lang.Get("modernarsenal:bench-kit-slot"), label, kitLabel)
                     .AddItemSlotGrid(Inventory, SendInvPacket, 1, new[] { InventoryGunsmith.KitSlotId }, kitSlot, "kitslot")
                     .AddSmallButton(Lang.Get("modernarsenal:bench-restore"), OnRestoreClicked, restoreBtn, EnumButtonStyle.Normal, "restorebtn")
-                    .AddDynamicText(StatusText(busy, be, ready, RestoreRules.IsDisabled(props), RestoreRules.IsEraBlocked(props)), label, status, "restorestatus")
+                    .AddDynamicText(StatusText(busy, be, ready, RestoreRules.IsDisabled(props)), label, status, "restorestatus")
                     .AddRichtext(NeedsText(rusted, props, kit, mech, barrel, fat), text, needs, "stats")
                     .AddSmallButton(Lang.Get("modernarsenal:bench-settings"), OnSettingsClicked, ElementBounds.Fixed(0, 272, 110, 24), EnumButtonStyle.Normal, "settingsbtn")
                 .EndChildElements()
@@ -85,9 +85,8 @@ namespace ModernArsenal.Gunsmith
             if (hovered != null) SingleComposer.OnMouseMove(new MouseEvent(capi.Input.MouseX, capi.Input.MouseY));
         }
 
-        private static string StatusText(bool busy, MABEGunsmithBench be, bool ready, bool disabled, bool eraBlocked)
+        private static string StatusText(bool busy, MABEGunsmithBench be, bool ready, bool disabled)
         {
-            if (eraBlocked) return Lang.Get("modernarsenal:bench-err-restore-era");   // v052-era
             if (disabled) return Lang.Get("modernarsenal:bench-err-restore-disabled");
             if (busy) return Lang.Get("modernarsenal:bench-restoring", (int)Math.Round((be?.RestoreProgress ?? 0f) * 100f));
             return Lang.Get(ready ? "modernarsenal:bench-restore-ready" : "modernarsenal:bench-restore-hint");
@@ -133,7 +132,7 @@ namespace ModernArsenal.Gunsmith
                 SetupDialog();   // state change (started elsewhere, finished or cancelled): rebuild
                 return;
             }
-            if (busy) SingleComposer.GetDynamicText("restorestatus")?.SetNewText(StatusText(true, be, false, false, false));
+            if (busy) SingleComposer.GetDynamicText("restorestatus")?.SetNewText(StatusText(true, be, false, false));
         }
     }
 }

@@ -57,6 +57,21 @@ namespace ModernArsenal.Shared
     {
         public string Output;
         public List<string[]> Inputs = new List<string[]>();
+
+        /// <summary>
+        /// The bench restoration of a rusted gun as a pseudo recipe (output "restore-&lt;gun&gt;", never blocked): it needs a mechanism part and a barrel part of the
+        /// tiers the rusted gun accepts (default iron and steel, barrelshort). Counting it as a use keeps those parts craftable for a gun past the cap.
+        /// </summary>
+        public static EraRecipe Restoration(string gunId, string[] mechTiers, string barrel, string[] barrelTiers)
+        {
+            string[] mt = mechTiers != null && mechTiers.Length > 0 ? mechTiers : new[] { "iron", "steel" };
+            string[] bt = barrelTiers != null && barrelTiers.Length > 0 ? barrelTiers : new[] { "iron", "steel" };
+            string b = string.IsNullOrEmpty(barrel) ? "barrelshort" : barrel;
+            var r = new EraRecipe { Output = "restore-" + gunId };
+            r.Inputs.Add(mt.Select(t => "gunpart-mechanism-" + t).ToArray());
+            r.Inputs.Add(bt.Select(t => "gunpart-" + b + "-" + t).ToArray());
+            return r;
+        }
     }
 
     /// <summary>

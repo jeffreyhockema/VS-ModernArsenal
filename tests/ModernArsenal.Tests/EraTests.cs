@@ -74,6 +74,14 @@ namespace ModernArsenal.Tests
                     }
                 }
             }
+            foreach (string f in Directory.GetFiles(Path.Combine(Assets(), "itemtypes", "rustedgun"), "*.json"))   // restoring a rusted gun counts as a use of its parts
+            {
+                JObject o = JObject.Parse(File.ReadAllText(f));
+                JToken rusted = o["attributes"]["rusted"];
+                var er = EraRecipe.Restoration(((string)o["code"]).Substring("rustedgun-".Length), rusted["mechTiers"]?.Select(t => (string)t).ToArray(), (string)rusted["barrel"], rusted["barrelTiers"]?.Select(t => (string)t).ToArray());
+                list.Add(er);
+                files[er] = Path.GetRelativePath(Assets(), f);
+            }
             return list;
         }
 
@@ -316,6 +324,26 @@ namespace ModernArsenal.Tests
             var sw = System.Diagnostics.Stopwatch.StartNew();
             EraLimits.Build(Data(), 1945, recipes);
             Assert.True(sw.ElapsedMilliseconds < 1500, "Build took " + sw.ElapsedMilliseconds + " ms");
+        }
+
+        [Fact]
+        public void PartsForRestoringARustedGunPastTheCapStayCraftable()
+        {
+            foreach (int cap in Data().Tiers)
+            {
+                EraLimits era = At(cap);
+                List<EraRecipe> recipes = RealRecipes(out _);
+                // every rusted gun is restorable, so its mechanism and barrel parts are never blocked, whatever the gun's year
+                foreach (EraRecipe r in recipes.Where(r => r.Output != null && r.Output.StartsWith("restore-")))
+                {
+                    Assert.False(era.IsRecipeBlocked(r), r.Output + " at " + cap);
+                    foreach (string[] slot in r.Inputs) foreach (string alt in slot) Assert.False(era.IsBlocked(alt), alt + " at " + cap);
+                }
+                // yet the capped gun's own recipe stays removed, and so does its new rusted loot
+                if (cap < 1961) { Assert.True(era.IsGunBlocked("m79")); Assert.True(era.IsBlocked("rustedgun-m79")); Assert.True(era.IsRecipeBlocked(recipes.First(r => r.Output == "gun-m79"))); }
+            }
+            Assert.False(At(1918).IsBlocked("gunpart-launchtube-steel"));
+            Assert.False(At(1918).IsBlocked("gunpart-mechanism-steel"));
         }
 
         [Fact]
