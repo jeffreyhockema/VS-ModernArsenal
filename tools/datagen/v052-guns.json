@@ -1,5 +1,5 @@
 {
-  "_about": "0.520: guns added after the v0.6 \"1915+\" pack, in the same row format as v06g-guns-proposal.json (the GUNS fields of tools/datagen/gen.js plus barrelMm, noiseRadius, attachmentSlots, heldMoveSpeedMult, a handbook description and the real specs with sources). tools/datagen/gen-v06g.js appends these rows to the pack rows, so every pack hook (gen.js, gen-rusted.js, the guide) sees them. \"ammo\": names and descriptions of the 0.520 .303 British loads (data: ballistics-data-v052.js; the black powder round is named by gen-handloading.js).",
+  "_about": "0.520: guns added after the v0.6 \"1915+\" pack, in the same row format as v06g-guns-proposal.json (the GUNS fields of tools/datagen/gen.js plus barrelMm, noiseRadius, attachmentSlots, heldMoveSpeedMult, a handbook description and the real specs with sources). tools/datagen/gen-v06g.js appends these rows to the pack rows, so every pack hook (gen.js, gen-rusted.js, the guide) sees them. \"ammo\": names and descriptions of the 0.520 .303 British loads (data: ballistics-data-v052.js; the black powder round is named by gen-handloading.js). 0.530 (v053-ppsh): the PPSh-41 and the 7.62x25mm Tokarev loads (data: ballistics-data-v053-762x25.js).",
   "guns": [
     {
       "id": "lewis",
@@ -94,6 +94,56 @@
       ],
       "balance": "15.0 per shot: the bolt-gun rule of the pack (the Model 70 does 1.6 x the Garand with the same .30-06 ball; the .303 Mk VII is 0.95 x the .30-06), a little under the Model 70's 17 because it is a service rifle with iron sights (ADS spread 0.3 against 0.2, headshot 2.2 against 2.4) and no optic slot. In return the bolt cycles in 0.8 s (Model 70 1.1 s), the magazine holds 10 and fills from chargers: 1.2 s per charger of 5, so an empty rifle is full again in 0.3 + 2 x 1.2 + 0.35 = 3.05 s (the Model 70 needs 4.5 s for 5). Hip 4.5 (shorter and handier than the Model 70). Recoil 3.8 / 0.7. Range 80 / 180 from the 25.2 in barrel. Rusted loot weight 3 (as common as the Model 70: 17 million Lee-Enfields were made). Steel tier.",
       "description": "Short Magazine Lee-Enfield Mk III* (British, 1916): the service rifle of the British Empire in the First World War. A smooth, fast bolt that cocks on closing, ten rounds of .303 British in a magazine filled from the top with five-round chargers, wood to the muzzle and a ladder rear sight. Trained soldiers fired fifteen aimed rounds a minute and more. It hits nearly as hard as the Model 70 and keeps shooting twice as long. Steel tier."
+    },
+    {
+      "id": "ppsh",
+      "name": "PPSh-41",
+      "year": 1941,
+      "cat": "smg",
+      "caliber": "762x25",
+      "dmg": 6,
+      "pellets": 1,
+      "rpm": 1000,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "action": "auto",
+      "cycle": 0,
+      "mag": 71,
+      "reload": 4,
+      "rtype": "mag",
+      "hip": 3.8,
+      "ads": 1,
+      "recP": 1.1,
+      "recY": 0.55,
+      "fall": 30,
+      "range": 65,
+      "zoom": 1.35,
+      "dur": 1800,
+      "hs": 1.5,
+      "reliab": 0.94,
+      "tier": "steel",
+      "barrelMm": 269,
+      "noiseRadius": 44,
+      "attachmentSlots": [],
+      "real": {
+        "barrel": "10.6 in (269 mm), chrome-lined, inside a ventilated sheet-steel barrel jacket whose slanted front end is the muzzle brake and compensator",
+        "capacity": "71-round drum magazine (in service the drums were often loaded with about 65 to avoid misfeeds); a 35-round curved box magazine from 1942",
+        "weight": "8.0 lb (3.63 kg) empty, 12.0 lb (5.45 kg) with a loaded drum",
+        "action": "blowback, fires from an open bolt; a selector lever inside the trigger guard ahead of the trigger (forward: automatic, back: single shots); a safety slider on the cocking handle (right side)",
+        "year": "designed by Georgy Shpagin in 1940 and adopted by the Red Army on 21 December 1940, made from 1941; about six million built; 900 to 1250 rpm (sources differ: about 900, 1000, 1250); overall length 33.2 in (843 mm); early guns a tangent rear sight to 500 m, later an L-shaped flip sight for 100 and 200 m"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/PPSh-41",
+        "https://ru.wikipedia.org/wiki/Пистолет-пулемёт_Шпагина",
+        "https://modernfirearms.net/en/submachine-guns/russia-submachine-guns/ppsh-41-eng/",
+        "https://athlonoutdoors.com/article/soviet-ppsh-41-submachine-gun/",
+        "https://hbsa-uk.org/ppsh-41-7-62mmtokarev-sub-machine-gun/",
+        "https://ppsh41.com/Drumload.html"
+      ],
+      "balance": "6.0 per shot: the 85 gr Type P ball carries 665 J from the 269 mm barrel against the Thompson's .45 ACP 606 J from 267 mm, so the energy rule (E / E_ref)^0.6 from the Thompson's 6.0 gives 6.3; held at 6.0 because the light round-nose bullet (BC 0.13 against 0.16) sheds its energy sooner and the gun already fires half again as fast. 1000 rpm (the cited rates run from 900 to 1250) is the fastest gun of the mod: 100 damage per second at the muzzle against the Thompson's 65 and the MP5's 60, paid for with the 71-round drum running dry in 4.3 s, a 4.0 s drum change (the Thompson's drum takes 3.9 s, its stick 2.6 s; tactical 80 % as for every gun), hip 3.8 / ADS 1.0 (the Thompson 3.4 / 0.95: a cruder L-flip sight) and recoil 1.1 / 0.55 per shot (the compensator and the light cartridge, against the Thompson's 1.3 / 0.5, but twice as many shots a second climb faster). Reliability 0.94 (the drum feeds badly when filled to the last rounds; the chrome bore and loose stamped parts were otherwise very robust). Noise 44 (the compensator throws flash and blast sideways; Thompson 40). Range 30 / 65 for hitscan mode (the bottleneck round is flatter than the .45). No attachments: the drum is part of the gun (the 35-round box magazine is not modelled). Rusted loot weight 3 (six million were made; the Thompson 2.5). Steel tier.",
+      "description": "PPSh-41 (Soviet, 1941): the submachine gun of the Red Army, built by the million from stamped steel and a birch stock. Fires from an open bolt at about 1000 rounds a minute, 71 rounds of 7.62x25mm Tokarev in a drum, with a selector for automatic or single shots inside the trigger guard. The slanted end of the barrel jacket is its muzzle brake. It empties the drum in four seconds and the drum takes time to change. Steel tier."
     }
   ],
   "ammo": {
@@ -108,6 +158,14 @@
     "ammo-303-hp": {
       "name": ".303 British Soft Point Rounds",
       "description": "180 grain hunting soft point at 2460 fps, the load that took deer and moose across the Commonwealth: expands on impact for more damage to unarmored game, poor against armor, never passes through a second target."
+    },
+    "ammo-762x25": {
+      "name": "7.62x25mm Tokarev Rounds",
+      "description": "The Soviet Type P ball, 85 grains at about 1600 fps from a submachine gun: the round of the TT-33 pistol and the PPSh-41 from 1930. A small bottleneck pistol case with a fast, flat-flying bullet in a steel jacket."
+    },
+    "ammo-762x25-ap": {
+      "name": "7.62x25mm Tokarev AP Rounds",
+      "description": "Pst steel-core rounds: a hardened steel core under the jacket goes through plate and wood, but does less to flesh. Its steel core takes steel bits."
     }
   }
 }

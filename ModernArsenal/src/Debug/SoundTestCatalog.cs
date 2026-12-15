@@ -138,6 +138,7 @@ namespace ModernArsenal.Debug
             Gun("mp5", "smg", S("weapon/mp5-fire", "weapon/reload-smg", "weapon/magout-smg", "weapon/magin-smg", "weapon/charge-smg", "weapon/casing"));
             Gun("ump45", "smg", S("weapon/ump45-fire", "weapon/reload-smg", "weapon/casing"));
             Gun("thompson", "smg", S("weapon/thompson-fire", "weapon/thompson-magout", "weapon/thompson-magin", "weapon/casing"));
+            Gun("ppsh", "smg", S("weapon/ppsh-fire", "weapon/ppsh-drumout", "weapon/ppsh-drumin", "weapon/charge-smg", "weapon/casing"));   // 0.530 (v053-ppsh)
             // rifles
             Gun("m4a1", "rifle", S("weapon/m4a1-fire", "weapon/reload-rifle", "weapon/magout-rifle", "weapon/magin-rifle", "weapon/charge-rifle", "weapon/casing"));
             Gun("ak47", "rifle", S("weapon/ak47-fire", "weapon/casing"));

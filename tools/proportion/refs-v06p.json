@@ -10,5 +10,7 @@
  "bar_b": { "gun": "bar", "file": "bar/b2.jpg", "flip": false, "L": 1215, "x0": 1355, "x1": 37, "by": 72, "bty": 270, "tilt": 6.8, "up": 0.15, "down": 0.3, "align": "butt" },
  "win21": { "file": "win21-user.png", "flip": false, "L": 1187, "x0": 989, "x1": 11, "by": 21, "up": 0.12, "down": 0.3, "align": "butt" },
  "lewis": { "file": "lewis/deaf.jpg", "flip": false, "L": 1283, "x0": 3592, "x1": 202, "by": 1114, "bty": 1240, "tilt": 0.93, "up": 0.1, "down": 0.2, "align": "butt" },
- "smle": { "file": "smle/smle3.jpg", "flip": false, "L": 1132, "x0": 2043, "x1": 66, "by": 194, "bty": 154, "tilt": -1.17, "up": 0.1, "down": 0.18, "align": "butt" }
+ "smle": { "file": "smle/smle3.jpg", "flip": false, "L": 1132, "x0": 2043, "x1": 66, "by": 194, "bty": 154, "tilt": -1.17, "up": 0.1, "down": 0.18, "align": "butt" },
+ "ppsh": { "file": "ppsh/ppsh41_drum_RIGHTside_whitebg_lposka.jpg", "flip": false, "L": 843, "x0": 1478, "x1": 23, "by": 245.6, "bty": 278.7, "tilt": 1.3, "up": 0.08, "down": 0.22, "align": "butt" },
+ "ppsh_b": { "gun": "ppsh", "file": "ppsh/ppsh41_drum_RIGHTside_whitebg_shuklin_1920px.jpg", "flip": false, "L": 843, "x0": 1889, "x1": 31, "by": 172.3, "bty": 186.9, "tilt": 0.45, "up": 0.08, "down": 0.22, "align": "butt" }
 }
