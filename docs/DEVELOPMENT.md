@@ -236,9 +236,9 @@ Shot-list `clip` names: a name that is a clip role of the held gun (`unjam`, `re
 
 `run.ps1` (switches `-BuildTag`, `-SkipBuild`, `-PackOnly`, `-ExtraMods`, `-PlayStyle`, `-TimeoutMinutes`, `-Cleanup`):
 - builds into `bin/<tag>` / `obj/<tag>` (default `visual`, never `dist/`) and packs its own zip into `<DataPath>\Mods` (that folder holds only the dev zip and any `-ExtraMods`);
-- copies **only** `%APPDATA%\VintagestoryData\clientsettings.json` into the scratch data path (the client needs the login session), then `prep-settings.js` rewrites the copy: `modPaths` = the game's own `Mods` + the scratch mods folder (your real Mods folder, which may contain an installed copy of the mod, is never loaded), 1600x900 windowed, FOV 70, all sound volumes 0, `pauseGameOnLostFocus` off, a clean HUD (`MA_GFX=high` and `MA_SCREEN` select release graphics and the window size). Nothing under `%APPDATA%\VintagestoryData` is modified; `-Cleanup` deletes the copy;
-- lists other running Vintage Story processes and never touches them; it starts `Vintagestory.exe --dataPath <scratch> --openWorld autoshot` (a superflat creative world, created on first use), waits for the game to quit, and only kills its own instance on timeout.
-- Only one client at a time: scripts that run it in a loop take the lock folder `%TEMP%\ma-autoshot.lock` first.
+- copies **only** `%APPDATA%\VintagestoryData\clientsettings.json` into the scratch data path (the client needs the login session), then `prep-settings.js` rewrites the copy: `modPaths` = the game's own `Mods` + the scratch mods folder (your real Mods folder, which may contain an installed copy of the mod, is never loaded), 1920x1080 plain window, FOV 70, all sound volumes 0, `pauseGameOnLostFocus` off, a clean HUD (`MA_GFX=high` and `MA_SCREEN` select release graphics and the window size). Nothing under `%APPDATA%\VintagestoryData` is modified; `-Cleanup` deletes the copy;
+- takes the client locks and waits for any other Vintage Story client (see "Client test runs" below); it starts `Vintagestory.exe --dataPath <scratch> --openWorld autoshot` (a superflat creative world, created on first use), waits for the game to quit, and only kills its own instance on timeout.
+- Only one client at a time: `run.ps1` itself takes the locks (the per-feature `*-run.ps1` scripts no longer do; only `tools/mp/run-mp.ps1` and `v053-worldopts-run.ps1` hold them over a server plus client, through the same module).
 
 **What the harness does in game**
 - Waits until the world is loaded, confirms the character creation dialog of a fresh world, keeps the game unpaused (the window may be in the background), sets clear weather and stops time.
@@ -247,6 +247,16 @@ Shot-list `clip` names: a name that is a clip role of the held gun (`unjam`, `re
 - Capture: in `EnumRenderStage.Done` (after the final composition, with the HUD) through `ClientPlatform.GrabScreenshot`; the PNG is encoded on a worker thread so live sequences are not slowed down. Everything is logged to `<shots>/autoshot.log` (and the client log); a watchdog quits after `timeoutMinutes`. At the end it writes `<shots>/DONE` and closes the window like the close button (soft exit, the world is saved).
 
 Shot list format: see the class comment of `AutoShotRunner` and `make-shotlist.js`.
+
+## Client test runs (focus, mouse, locks)
+
+Every script that starts a game client goes through `tools/clientlaunch/ClientLaunch.psm1` (`run.ps1` and everything built on it), and follows the same rules as the Real World client rig (`VS Real World/tools/clientrig/rig.py`, its `docs/VEGETATION.md` "Building and testing"), so a test run never takes the screen, keyboard or mouse from you:
+
+- **Settings** (merged into the scratch copy by `prep-settings.js`, never your `%APPDATA%\VintagestoryData`): `gameWindowMode` 0 (plain window, never fullscreen), 1920x1080, `multipleInstances` true, every sound level 0 (`masterSoundLevel`, `soundLevel`, `entitySoundLevel`, `ambientSoundLevel`, `weatherSoundLevel`, `musicLevel`), `pauseGameOnLostFocus` false.
+- **Off-screen move**: only after the world is in (AutoShot logs `in world;`; never during the loading screen, a move then crashed a client), `SetWindowPos(hwnd, 0, min(-4000, virtualScreenLeft-2000), 200, 0, 0, SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE)`, then `SetForegroundWindow` back to the window that was in front before the launch (or the shell window). The window is never minimized, and a minimized one is never restored. The launch itself shows the window once, as in the rig.
+- **Locks**, always in this order, each a `mkdir` lock with an `owner` file `"<windows pid> <token>"` (the `rig-locked.sh` format): `%LOCALAPPDATA%\realworld-rig-lane1.lock` (so MA and Real World runs never overlap on screen), `%LOCALAPPDATA%\vs-client.lock` (shared with Backrooms), `%TEMP%\ma-autoshot.lock`. A held lock is waited for; one is cleared only when its owner pid is dead; all are released on error and Ctrl-C. A script that wraps several launches takes them once with `Enter-ClientLocks` / `Exit-ClientLocks` (re-entrant through `$env:MA_CLIENTLOCK_OWNER`).
+- **Other clients**: the run waits while any `Vintagestory.exe` it did not start is running (your own game), and only ever stops the pid it started (on timeout). Never kill clients by name.
+- A new launcher script calls `run.ps1` (or `Invoke-ClientRun` from the module) and takes no locks of its own.
 
 ## Reliability tools (crash sweeps and the two-player test, v0.6)
 

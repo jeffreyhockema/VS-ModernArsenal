@@ -21,29 +21,14 @@ New-Item -ItemType Directory -Force $Work | Out-Null
 Remove-Item $shots -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $data "Logs") -Recurse -Force -ErrorAction SilentlyContinue
 if ($Parts) { node (Join-Path $PSScriptRoot "v053-ppsh-shots.js") $list $shots $Parts } else { node (Join-Path $PSScriptRoot "v053-ppsh-shots.js") $list $shots }
-$clientLock = Join-Path $env:LOCALAPPDATA "vs-client.lock"
-$shotLock = Join-Path $env:TEMP "ma-autoshot.lock"
-$haveClient = $false; $haveShot = $false
+# the client locks (Real World lane 1, vs-client, ma-autoshot) are taken by run.ps1 for the run (tools/clientlaunch)
 try {
-    while (-not ($haveClient -and $haveShot)) {
-        if (-not $haveClient) {
-            try { New-Item -ItemType Directory $clientLock -ErrorAction Stop | Out-Null; Set-Content -Path (Join-Path $clientLock "owner") -Value "Modern Arsenal v053-ppsh" -Encoding utf8; $haveClient = $true }
-            catch { $o = Get-Content (Join-Path $clientLock "owner") -ErrorAction SilentlyContinue; Write-Host "client lock held by '$o'; waiting $WaitSeconds s" }
-        }
-        if ($haveClient -and -not $haveShot) {
-            try { New-Item -ItemType Directory $shotLock -ErrorAction Stop | Out-Null; $haveShot = $true; Set-Content -Path (Join-Path $shotLock "owner") -Value "Modern Arsenal v053-ppsh" -Encoding utf8 }
-            catch { Write-Host "AutoShot lock held; waiting $WaitSeconds s" }
-        }
-        if (-not ($haveClient -and $haveShot)) { Start-Sleep -Seconds $WaitSeconds }
-    }
     $a = @{ DataPath = $data; ShotList = $list; BuildTag = "v053-ppsh"; TimeoutMinutes = 25 }
     if ($SkipBuild) { $a.SkipBuild = $true }
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") @a
 }
 finally {
-    if ($haveClient -or $haveShot) { & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup }
-    if ($haveShot) { Remove-Item $shotLock -Recurse -Force -ErrorAction SilentlyContinue }
-    if ($haveClient) { Remove-Item $clientLock -Recurse -Force -ErrorAction SilentlyContinue }
+    & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
 }
 $log = Join-Path $shots "autoshot.log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "WARNING|ERROR" | ForEach-Object { $_.Line } }

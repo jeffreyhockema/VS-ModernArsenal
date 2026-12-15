@@ -21,27 +21,14 @@ Remove-Item (Join-Path $data "Logs") -Recurse -Force -ErrorAction SilentlyContin
 $shotArgs = @($list, $shots); if ($Guns) { $shotArgs += $Guns }
 node (Join-Path $PSScriptRoot "v053-meteoric-shots.js") @shotArgs
 
-$clientLock = Join-Path $env:LOCALAPPDATA "vs-client.lock"
-$maLock = Join-Path $env:TEMP "ma-autoshot.lock"
-$haveClient = $false; $haveMa = $false
+# the client locks (Real World lane 1, vs-client, ma-autoshot) are taken by run.ps1 for the run (tools/clientlaunch)
 try {
-    while (-not $haveClient) {
-        try { New-Item -ItemType Directory $clientLock -ErrorAction Stop | Out-Null; $haveClient = $true }
-        catch { Write-Host "vs-client.lock held ($((Get-Content (Join-Path $clientLock 'owner') -ErrorAction SilentlyContinue) -join ' ')); waiting 60 s"; Start-Sleep -Seconds 60 }
-    }
-    Set-Content -Path (Join-Path $clientLock "owner") -Value "Modern Arsenal v053-meteoric" -Encoding utf8
-    while (-not $haveMa) {
-        try { New-Item -ItemType Directory $maLock -ErrorAction Stop | Out-Null; $haveMa = $true }
-        catch { Write-Host "ma-autoshot.lock held; waiting 60 s"; Start-Sleep -Seconds 60 }
-    }
     $a = @{ DataPath = $data; ShotList = $list; BuildTag = "v053-meteoric"; TimeoutMinutes = 15 }
     if ($SkipBuild) { $a.SkipBuild = $true }
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") @a
 }
 finally {
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
-    if ($haveMa) { Remove-Item $maLock -Recurse -Force -ErrorAction SilentlyContinue }
-    if ($haveClient) { Remove-Item $clientLock -Recurse -Force -ErrorAction SilentlyContinue }
 }
 $log = Join-Path $shots "autoshot.log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "WARNING|ERROR|grid filled" | ForEach-Object { $_.Line } }

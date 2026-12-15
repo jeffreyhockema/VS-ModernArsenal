@@ -81,41 +81,45 @@ foreach ($em in $ExtraMods) {
 }
 if ($PackOnly) { return }
 
-# ---- scratch settings (local copy of the login session; never printed)
-if (-not (Test-Path $settings)) {
-    Copy-Item (Join-Path $env:APPDATA "VintagestoryData\clientsettings.json") $settings
-    Write-Host "Copied clientsettings.json into the scratch data path (local only; remove with -Cleanup)."
-}
-if ($PlayerName) { $env:MA_PLAYERNAME = $PlayerName }; if ($PlayerUid) { $env:MA_PLAYERUID = $PlayerUid }; if ($Window) { $env:MA_WINDOW = $Window }
-node (Join-Path $PSScriptRoot "prep-settings.js") $settings $mods
-if ($LASTEXITCODE -ne 0) { throw "prep-settings failed" }
-Remove-Item Env:MA_PLAYERNAME, Env:MA_PLAYERUID, Env:MA_WINDOW -ErrorAction SilentlyContinue
+# ---- client launch (tools/clientlaunch: the Real World rig's rules; docs/DEVELOPMENT.md "Client test runs")
+Import-Module (Join-Path $root "tools\clientlaunch\ClientLaunch.psm1") -Force -DisableNameChecking
+$tookLocks = $false
+try {
+    # all three locks (Real World lane 1, vs-client, ma-autoshot) for the whole run; waits while one is held by a live owner, never breaks one.
+    # A wrapper script that already holds them (env MA_CLIENTLOCK_OWNER) makes this a no-op.
+    $tookLocks = Enter-ClientLocks -Label "autoshot $World"
 
-# ---- report other running instances (never touched)
-$others = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like "Vintagestory*" }
-if ($others) { Write-Host "Other Vintage Story processes running (left alone):"; $others | ForEach-Object { Write-Host ("  " + $_.Id + " " + $_.ProcessName) } }
+    # ---- scratch settings (local copy of the login session; never printed)
+    if (-not (Test-Path $settings)) {
+        Copy-Item (Join-Path $env:APPDATA "VintagestoryData\clientsettings.json") $settings
+        Write-Host "Copied clientsettings.json into the scratch data path (local only; remove with -Cleanup)."
+    }
+    if ($PlayerName) { $env:MA_PLAYERNAME = $PlayerName }; if ($PlayerUid) { $env:MA_PLAYERUID = $PlayerUid }; if ($Window) { $env:MA_WINDOW = $Window }
+    Initialize-ClientSettings -Settings $settings -ModsDir $mods
+    Remove-Item Env:MA_PLAYERNAME, Env:MA_PLAYERUID, Env:MA_WINDOW -ErrorAction SilentlyContinue
 
-# ---- launch
-$shotsDir = (Get-Content $ShotList -Raw | ConvertFrom-Json).out
-if ($shotsDir) { New-Item -ItemType Directory -Force $shotsDir | Out-Null; Remove-Item (Join-Path $shotsDir "DONE") -ErrorAction SilentlyContinue }
-$env:MA_AUTOSHOT = (Resolve-Path $ShotList).Path
-$exe = Join-Path $VintageStoryPath "Vintagestory.exe"
-$vsArgs = @("--dataPath", "`"$DataPath`"", "--openWorld", $World)
-if ($PlayStyle) { $vsArgs += @("-p", $PlayStyle) }
-# v06-reliability: a test client with another playeruid fails the online session check ("Bad" = login screen, the client never reaches the world), so
-# the auth server (https://auth3.vintagestory.at) is made unreachable for THIS process only: the client then starts "offline", which is enough
-# to join a server with VerifyPlayerAuth false. (.NET honours HTTPS_PROXY; connections to the local server are not proxied.)
-if ($PlayerUid) { $env:HTTPS_PROXY = "http://127.0.0.1:9"; $env:HTTP_PROXY = "http://127.0.0.1:9"; $env:NO_PROXY = "127.0.0.1,localhost" }
-$p = Start-Process -FilePath $exe -ArgumentList $vsArgs -PassThru -WorkingDirectory $VintageStoryPath
-Remove-Item Env:\MA_AUTOSHOT
-if ($PlayerUid) { Remove-Item Env:\HTTPS_PROXY, Env:\HTTP_PROXY, Env:\NO_PROXY -ErrorAction SilentlyContinue }
-Write-Host ("Started Vintage Story pid " + $p.Id)
-$deadline = (Get-Date).AddMinutes($TimeoutMinutes)
-while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
-if (-not $p.HasExited) {
-    Write-Host "Timeout: stopping our own instance (pid $($p.Id))."
-    Stop-Process -Id $p.Id -Force
+    # ---- launch
+    $shotsDir = (Get-Content $ShotList -Raw | ConvertFrom-Json).out
+    if ($shotsDir) { New-Item -ItemType Directory -Force $shotsDir | Out-Null; Remove-Item (Join-Path $shotsDir "DONE") -ErrorAction SilentlyContinue }
+    $env:MA_AUTOSHOT = (Resolve-Path $ShotList).Path
+    $exe = Join-Path $VintageStoryPath "Vintagestory.exe"
+    $vsArgs = @("--dataPath", "`"$DataPath`"", "--openWorld", $World)
+    if ($PlayStyle) { $vsArgs += @("-p", $PlayStyle) }
+    # v06-reliability: a test client with another playeruid fails the online session check ("Bad" = login screen, the client never reaches the world), so
+    # the auth server (https://auth3.vintagestory.at) is made unreachable for THIS process only: the client then starts "offline", which is enough
+    # to join a server with VerifyPlayerAuth false. (.NET honours HTTPS_PROXY; connections to the local server are not proxied.)
+    if ($PlayerUid) { $env:HTTPS_PROXY = "http://127.0.0.1:9"; $env:HTTP_PROXY = "http://127.0.0.1:9"; $env:NO_PROXY = "127.0.0.1,localhost" }
+    try {
+        $log = if ($shotsDir) { Join-Path $shotsDir "autoshot.log" } else { $null }
+        # the window is moved off-screen (never activated) once AutoShot logs "in world", and focus goes back to the window that had it
+        $p = Invoke-ClientRun -Exe $exe -ArgumentList $vsArgs -WorkingDirectory $VintageStoryPath -WorldInLog $log -TimeoutMinutes $TimeoutMinutes
+    }
+    finally {
+        Remove-Item Env:\MA_AUTOSHOT -ErrorAction SilentlyContinue
+        if ($PlayerUid) { Remove-Item Env:\HTTPS_PROXY, Env:\HTTP_PROXY, Env:\NO_PROXY -ErrorAction SilentlyContinue }
+    }
 }
+finally { if ($tookLocks) { Exit-ClientLocks } }
 $done = if ($shotsDir) { Join-Path $shotsDir "DONE" } else { $null }
 if ($done -and (Test-Path $done)) { Write-Host ("AutoShot finished: " + (Get-Content $done) + " captures in $shotsDir") }
 else { Write-Host "AutoShot did not report DONE; see $shotsDir\autoshot.log and $DataPath\Logs\client-main.log" }

@@ -19,16 +19,17 @@ const set = (group, key, val) => { j[group] = j[group] || {}; j[group][key] = va
 // Only the game's own Mods folder (vanilla) + the scratch mods dir with the dev build. Never the user's real Mods folder.
 set('stringListSettings', 'modPaths', ['Mods', path.resolve(modsDir)]);
 set('stringListSettings', 'disabledMods', []);
-// Deterministic window and view settings.
-set('intSettings', 'screenWidth', 1600);
-set('intSettings', 'screenHeight', 900);
+// Deterministic window and view settings. Same rules as the Real World client rig (tools/clientlaunch): a plain window (never
+// fullscreen: it would take the screen and minimize itself on focus loss), 1920x1080, several instances allowed, all sound off.
+set('intSettings', 'screenWidth', 1920);
+set('intSettings', 'screenHeight', 1080);
 set('intSettings', 'gameWindowMode', 0);
 set('intSettings', 'fieldOfView', 70);
 set('intSettings', 'maxFps', 60);
 set('intSettings', 'viewDistance', parseInt(process.env.MA_VIEWDIST || '128', 10));   // MA_VIEWDIST: long-range ballistics shots
 set('intSettings', 'maxDynamicLights', 10);
 // Silent: the harness fires guns and plays reloads; do not blast the user's speakers.
-for (const k of ['soundLevel', 'musicLevel', 'entitySoundLevel', 'ambientSoundLevel', 'weatherSoundLevel']) set('intSettings', k, 0);
+for (const k of ['masterSoundLevel', 'soundLevel', 'musicLevel', 'entitySoundLevel', 'ambientSoundLevel', 'weatherSoundLevel']) set('intSettings', k, 0);
 // v052-gunfire: MA_SOUNDPATH=1 keeps the engine's sound path alive (the sound slider at 100, so PlaySoundAt / LoadSound create real OpenAL
 // sources whose parameters can be logged) and silences the output with the master level (the OpenAL listener gain) at 0 instead.
 if (process.env.MA_SOUNDPATH === '1') { set('intSettings', 'soundLevel', 100); set('intSettings', 'masterSoundLevel', 0); }
