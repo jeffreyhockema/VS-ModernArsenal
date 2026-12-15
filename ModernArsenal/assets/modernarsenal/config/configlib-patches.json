@@ -135,9 +135,10 @@
     {
       "code": "FpArmsStyle",
       "type": "string",
-      "default": "native",
+      "default": "world",
       "comment": "FpArmsStyleComment",
       "values": [
+        "world",
         "native",
         "gloved"
       ]

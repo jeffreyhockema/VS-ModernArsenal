@@ -58,7 +58,7 @@ namespace ModernArsenal.Config
         public bool NativeArms => ResolveArmsStyle(FpArmsStyle, WorldArmsStyle) != StyleGloved;
 
         /// <summary>
-        /// v053-worldopts: version of this file's format. 0 = written before 0.530 (FpArmsStyle "native" there was the default, so it is moved to "world" once,
+        /// v053-worldopts: version of this file's format. 0 = written before 0.520.0-pre.5 (FpArmsStyle "native" there was the default, so it is moved to "world" once,
         /// see <see cref="Migrate"/>); 1 = current. A property, not a field, so it is no setting (.maconfig, the settings window and ConfigLib skip it).
         /// </summary>
         [Newtonsoft.Json.JsonProperty]
@@ -84,7 +84,7 @@ namespace ModernArsenal.Config
         }
 
         /// <summary>
-        /// v053-worldopts: brings a file of an older version up to date. Before 0.530 "native" was the default of FpArmsStyle and the file is re-saved on every
+        /// v053-worldopts: brings a file of an older version up to date. Before 0.520.0-pre.5 "native" was the default of FpArmsStyle and the file is re-saved on every
         /// load, so a stored "native" cannot be told from a choice: it becomes "world" (which still draws native arms unless the world says gloved).
         /// "gloved" was never the default and is kept. Returns true when something changed. Only run on the startup load (a file another tool rewrote
         /// without the ConfigVersion key is not migrated again).

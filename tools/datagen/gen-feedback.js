@@ -24,7 +24,7 @@ const S = [
   ['ViewModelBob', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun walk bob', '0 turns the walking bob of the first-person gun off.'],
   ['ViewModelSway', 'float', 1.0, 0.0, 1.0, 0.05, 'Gun sway', 'Mouse-look sway and breathing of the first-person gun. 0 = off.'],
   ['ViewModelFov', 'float', 0.0, 0.0, 90.0, 1.0, 'Gun field of view (0 = default)', 'Field of view used to draw the first-person gun: 0 (use the default) or 30 to 90. Larger makes the gun look smaller.'],
-  ['FpArmsStyle', 'string', 'native', 0, 0, 0, 'First-person arms', 'How your arms look while you hold a gun or a grenade. Native: blocky arms like the vanilla ones, showing your character\'s own skin and the clothes you wear. Gloved: the shaped arms with fingers in field gloves and sleeves tinted after your clothes.', ['native', 'gloved']],   // v052-nativearms
+  ['FpArmsStyle', 'string', 'world', 0, 0, 0, 'First-person arms', 'How your arms look while you hold a gun or a grenade. World default: what the world setting First-person arms says (native unless the world was made with gloved arms). Native: blocky arms like the vanilla ones, showing your character\'s own skin and the clothes you wear. Gloved: the shaped arms with fingers in field gloves and sleeves tinted after your clothes.', ['world', 'native', 'gloved']],   // v052-nativearms; v053-worldopts: world (default)
   ['KeepFpHands', 'boolean', false, 0, 0, 0, 'Keep vanilla hands', 'Keep the vanilla first-person hands and off-hand items visible while holding a gun (they do not follow the gun).'],
   ['sep:Hits', 'Hit feedback'],
   ['HitmarkerEnabled', 'boolean', true, 0, 0, 0, 'Hitmarker', 'Show a marker at the crosshair when you hit something.'],
@@ -100,7 +100,7 @@ for (const row of S) {
   if (comment) { o.comment = code + 'Comment'; lang[code + 'Comment'] = comment; }
   if (values) {   // v052-nativearms: a choice list instead of a range
     o.values = values;
-    for (const v of values) lang['cfg-' + code + '-' + v] = { native: 'Native (your skin and clothes)', gloved: 'Gloved' }[v] || v;
+    for (const v of values) lang['cfg-' + code + '-' + v] = { world: 'World default', native: 'Native (your skin and clothes)', gloved: 'Gloved' }[v] || v;
   } else if (type !== 'boolean') o.range = { min, max, step };
   settings.push(o);
 }

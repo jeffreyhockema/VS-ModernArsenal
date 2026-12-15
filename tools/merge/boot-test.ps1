@@ -17,7 +17,11 @@ param(
   [switch]$FailOnError,
   # v052-era: seed the gun era cap. -EraLimit writes ModConfig/modernarsenal.json {EraLimit}; -WorldEra seeds the world setting maEraLimit through --withconfig
   [string]$EraLimit = "",
-  [string]$WorldEra = ""
+  [string]$WorldEra = "",
+  # v053-worldopts: more world settings for --withconfig, as key: 'value' pairs (for example "maStarterWeapon: 'smle', maFpArms: 'gloved'")
+  [string]$WorldConfig = "",
+  # v053-worldopts: a file copied as ModConfig/modernarsenal.json; wins over -EraLimit
+  [string]$ModConfigFile = ""
 )
 if ($Port -le 0) {
   # ask the OS for a free TCP port
@@ -29,6 +33,7 @@ Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $data, $mods -Force | Out-Null
 Copy-Item $Zip $mods -Force
 if ($EraLimit -ne "") { New-Item -ItemType Directory (Join-Path $data "ModConfig") -Force | Out-Null; Set-Content (Join-Path $data "ModConfig\modernarsenal.json") ('{"EraLimit": ' + $EraLimit + '}') -Encoding ascii }
+if ($ModConfigFile -ne "") { New-Item -ItemType Directory (Join-Path $data "ModConfig") -Force | Out-Null; Copy-Item $ModConfigFile (Join-Path $data "ModConfig\modernarsenal.json") -Force }
 foreach ($e in $ExtraMods) {
   if (Test-Path $e -PathType Container) { Get-ChildItem $e -Filter *.zip | ForEach-Object { Copy-Item $_.FullName $mods -Force; "extra mod: $($_.Name)" } }
   elseif (Test-Path $e) { Copy-Item $e $mods -Force; "extra mod: $(Split-Path $e -Leaf)" }
@@ -37,7 +42,8 @@ foreach ($e in $ExtraMods) {
 $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = Join-Path $Game "VintagestoryServer.exe"
 $psi.Arguments = "--dataPath `"$data`" --addModPath `"$mods`" --port $Port"
-if ($WorldEra -ne "") { $psi.Arguments += " --withconfig `"{ WorldConfig: { WorldConfiguration: { maEraLimit: '$WorldEra' } } }`"" }   # v052-era: the world setting, as the Create World screen would set it
+$wc = @(); if ($WorldEra -ne "") { $wc += "maEraLimit: '$WorldEra'" }; if ($WorldConfig -ne "") { $wc += $WorldConfig }
+if ($wc.Count -gt 0) { $psi.Arguments += " --withconfig `"{ WorldConfig: { WorldConfiguration: { " + ($wc -join ", ") + " } } }`"" }   # v052-era / v053-worldopts: the world settings, as the Create World screen would set them
 $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
 $p = [Diagnostics.Process]::Start($psi)
 $null = $p.StandardOutput.ReadToEndAsync()

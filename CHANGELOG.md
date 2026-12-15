@@ -2,6 +2,16 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.5] - in progress
+
+### Added
+- **Starter weapon** (world setting): the Create World screen chooses the gun of the starting kit: Marlin 39A .22 (the default, the kit as before), M1911A1, Smith & Wesson Model 27, Marlin 336, Lee-Enfield SMLE, Winchester Model 21, Remington 870 or none. Each comes at half durability with a full magazine of standard rounds, plus loose standard rounds worth the same damage as the old kit's 100 .22 LR (loose = round(100 x 3.6 / damage of one round), a shotgun shell counting all its pellets): M1911A1 7 + 60, Model 27 6 + 46, Marlin 336 6 + 40, Lee-Enfield 10 + 24, Model 21 2 + 13, Remington 870 6 + 13. The server option `StartingKitItems` now defaults to null, which follows the world setting; a list still replaces the kit, and `StartingKit` false still turns it off. Server configs that still hold the old default list follow the world setting from now on (the same kit unless the world picks another gun). The choices are in `config/starterweapons.json`. New handbook page "World settings"; `/arsenal status` names the kit.
+- **First-person arms** (world setting): the world chooses the default arm style, Native or Gloved. The client setting `FpArmsStyle` has a new default, "World default", which follows it; a player who picks Native or Gloved keeps that, and `KeepFpHands` still shows the vanilla hands. Settings files that held the old default `native` follow the world from now on (still Native unless the world says Gloved); `gloved` is kept.
+- **Modern Arsenal tab** on the Create World screen: Gun era, Starter weapon and First-person arms are together in their own tab (the gun era was in the Game mode tab).
+
+### Fixed
+- **The 1918 starting kit** gave a Lee-Enfield with 100 loose .303 rounds, as many as the .22 rounds it replaced. A starter weapon past the gun era limit is now swapped with its rounds scaled to the same damage: up to 1918 every starter becomes a Lee-Enfield with 10 + 24 .303. A server's own `StartingKitItems` list is scaled the same way.
+
 ## [0.520.0-pre.4] - in progress
 
 ### Added
