@@ -42,6 +42,7 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
 Copy-Item (Join-Path $projDir "modinfo.json") $stage
+Copy-Item (Join-Path $projDir "worldconfig.json") $stage   # v052-era: the Gun era world setting (Create World screen); must sit at the zip root
 $icon = Join-Path $projDir "modicon.png"
 if (Test-Path $icon) { Copy-Item $icon $stage }
 Copy-Item (Join-Path $outDir "ModernArsenal.dll") $stage

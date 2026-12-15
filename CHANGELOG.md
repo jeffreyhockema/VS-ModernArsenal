@@ -10,6 +10,7 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 ### Fixed
 - **Support hand no longer goes through the barrels** of the Winchester Model 21 (thanks for the ModDB report), the Model 70 and the Lee-Enfield in first person. The left hand now cradles the forend from below with the fingers along its right side under the barrel: on the Model 21 the curled fingers came up between and into the barrels, on the Model 70 they wrapped over the top of the barrel, on the Lee-Enfield the index fingertip came out of the left side of the forend. Checked at the hip, aiming, sprinting, walking, firing and in every reload and inspect step. The wrist is also less bent (Model 21: 32 to 21 degrees at the hip, 42 to 8 aiming) and no glove shows in the sight picture any more.
 
+
 ## [0.520.0-pre.3] - 2026-12-06
 
 Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives its rounds back, see Changed). Server and clients must update together.

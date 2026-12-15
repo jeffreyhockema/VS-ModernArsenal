@@ -201,7 +201,7 @@ function run() {
       '<strong>Machine guns (0.520):</strong> EnableBipods, BipodRecoilMult (0.4), BipodSwayMult (0.3) and BipodSpreadMult (0.7) (see ', page('modernarsenal-heavy', 'Machine guns'), ').') +   // v052-heavy
     H('PvP tip') +
     P('Players have 15 HP, so snipers, close-range shotguns, the RPG and frag grenades kill in one hit by default. Try PlayerDamageMult 0.5 and a PlayerHeadshotMult below 1, or disable the guns you do not want.') +
-    P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.'));
+    P('A gun in DisabledGuns cannot be fired, and it is also taken out of trader stock and of the rusted-gun loot at run time.', ' The world setting Gun era (Create World screen) caps the guns by year (see ', page('modernarsenal-era', 'Gun era limit'), '); the server option EraLimit overrides it (a year, 0 = follow the world setting, -1 = no limit) and applies after a restart.'));   // v052-era
 
   // ---------------- 12 handloading (v0.4; 0.5: real powder charges, primer sizes, case wear; data: gen-handloading.js + ballistics-data.js)
   const HL = require('./gen-handloading.js');

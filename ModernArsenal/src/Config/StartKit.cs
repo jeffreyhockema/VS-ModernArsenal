@@ -62,6 +62,56 @@ namespace ModernArsenal.Config
             return result;
         }
 
+        /// <summary>
+        /// v052-era: the kit under an era limit. A gun past the cap is replaced by the first gun of <c>StarterFallback</c> that the cap allows and
+        /// <paramref name="gunUsable"/> accepts (same Loaded and Durability), and the loose standard rounds of the old gun's caliber become rounds of
+        /// the new gun's caliber (same quantity). Any other item of this mod past the cap (a special round, an attachment) is dropped; with no usable
+        /// fallback the gun and its rounds are dropped. <paramref name="notes"/> gets one short line per change (for the log). The input list is not changed.
+        /// </summary>
+        public static List<StartKitEntry> AdaptToEra(List<StartKitEntry> items, Shared.EraLimits era, System.Func<string, bool> gunUsable, List<string> notes = null)
+        {
+            if (items == null || era == null || !era.HasCap) return items;
+            var result = new List<StartKitEntry>();
+            var caliberMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // old caliber -> new caliber
+            var droppedCalibers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (StartKitEntry e in items)
+            {
+                string path = Shared.EraLimits.PathOf(e?.Code);
+                string gunId = Shared.EraLimits.GunIdOfPath(path);
+                if (gunId == null || !era.IsGunBlocked(gunId)) continue;
+                string oldCal = era.CaliberOfGun(gunId);
+                string fallback = null;
+                foreach (string f in era.Data.StarterFallback) if (!era.IsGunBlocked(f) && (gunUsable == null || gunUsable(f))) { fallback = f; break; }
+                if (fallback == null) continue;
+                if (oldCal != null) caliberMap[oldCal] = era.CaliberOfGun(fallback);
+            }
+            foreach (StartKitEntry e in items)
+            {
+                if (e == null) continue;
+                string path = Shared.EraLimits.PathOf(e.Code);
+                string gunId = Shared.EraLimits.GunIdOfPath(path);
+                if (gunId != null && era.IsGunBlocked(gunId))
+                {
+                    string oldCal = era.CaliberOfGun(gunId);
+                    string fallback = null;
+                    foreach (string f in era.Data.StarterFallback) if (!era.IsGunBlocked(f) && (gunUsable == null || gunUsable(f))) { fallback = f; break; }
+                    if (fallback == null) { notes?.Add("the " + gunId + " is past the era limit " + era.Cap + " and no fallback gun is allowed: skipped"); continue; }
+                    notes?.Add("the " + gunId + " is past the era limit " + era.Cap + ": the kit gives the " + fallback + " instead");
+                    result.Add(new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":" + Shared.ArsenalIds.GunCodePrefix + fallback, Quantity = e.Quantity, Loaded = e.Loaded, Durability = e.Durability });
+                    continue;
+                }
+                string cal = path != null && path.StartsWith("ammo-", StringComparison.Ordinal) ? Shared.EraLimits.CaliberOfPath(path) : null;
+                if (cal != null && path.Length == "ammo-".Length + cal.Length && caliberMap.TryGetValue(cal, out string newCal) && newCal != null && !era.IsBlocked("ammo-" + newCal))
+                {
+                    result.Add(new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":ammo-" + newCal, Quantity = e.Quantity, Loaded = e.Loaded, Durability = e.Durability });
+                    continue;
+                }
+                if (path != null && era.IsBlocked(path)) { notes?.Add(path + " is past the era limit " + era.Cap + ": skipped"); continue; }
+                result.Add(e);
+            }
+            return result;
+        }
+
         /// <summary>"gun-m1911" or "modernarsenal:gun-m1911" or "game:apple" as an asset location (lower case); null when blank or malformed.</summary>
         public static AssetLocation ParseCode(string code)
         {

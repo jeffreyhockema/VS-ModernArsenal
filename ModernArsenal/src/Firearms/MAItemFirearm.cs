@@ -205,6 +205,8 @@ namespace ModernArsenal.Firearms
             dsc.AppendLine(L("tooltip-caliber", FirearmClient.CaliberName(p.Caliber)));
 
             if (Config.ArsenalConfig.Current.IsGunDisabled(p.GunId)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-disabled") + "</font>");
+            string eraLine = EraSystem.TooltipLine(this);   // v052-era
+            if (eraLine != null) dsc.AppendLine("<font color=\"#e0b050\">" + eraLine + "</font>");
             if (GunStackUtil.IsBroken(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-broken") + "</font>");
             else if (GunStackUtil.IsJammed(stack)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-jammed") + "</font>");
             if (stack.Attributes.GetBool(Shared.ArsenalAttr.Worn, false)) dsc.AppendLine("<font color=\"#e0b050\">" + L("tooltip-worn") + "</font>");   // restored from rust (Restoration)

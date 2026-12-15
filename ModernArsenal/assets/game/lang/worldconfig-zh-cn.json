@@ -1,0 +1,9 @@
+{
+	"worldattribute-maEraLimit": "枪械年代（Modern Arsenal）",
+	"worldattribute-maEraLimit-desc": "将 Modern Arsenal 限制在所选年份之前问世的枪械，营造蒸汽朋克或年代氛围。更晚的枪械，以及只为它们服务的弹药、零件和配件，无法制作，也不会在废墟中找到或由商人出售。已经存在的枪械仍可使用。在加载世界时生效；服务器选项 EraLimit 可覆盖它。（默认：无限制）",
+	"worldconfig-maEraLimit-No limit": "无限制（所有枪械）",
+	"worldconfig-maEraLimit-Up to 1918": "至1918年（刘易斯机枪、SMLE、BAR）",
+	"worldconfig-maEraLimit-Up to 1945": "至1945年（加入手枪、冲锋枪、霰弹枪、加兰德、70型和马林39A）",
+	"worldconfig-maEraLimit-Up to 1970": "至1970年（加入AK-47、马林336、雷明顿870、M79、RPG-7和MP5）",
+	"worldconfig-maEraLimit-Up to 1990": "至1990年（加入SPAS-12、巴雷特、沙漠之鹰、M249和M9）"
+}

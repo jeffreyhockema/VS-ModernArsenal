@@ -1,0 +1,9 @@
+{
+	"worldattribute-maEraLimit": "Época de las armas (Modern Arsenal)",
+	"worldattribute-maEraLimit-desc": "Limita Modern Arsenal a las armas aparecidas hasta el año elegido, para un ambiente steampunk o de época. Las armas posteriores, y la munición, las piezas y los accesorios que solo sirven para ellas, no se pueden fabricar y no se encuentran en ruinas ni las venden los comerciantes. Las armas que ya existen siguen funcionando. Se aplica al cargar el mundo; la opción de servidor EraLimit la anula. (por defecto: Sin límite)",
+	"worldconfig-maEraLimit-No limit": "Sin límite (todas las armas)",
+	"worldconfig-maEraLimit-Up to 1918": "Hasta 1918 (ametralladora Lewis, SMLE, BAR)",
+	"worldconfig-maEraLimit-Up to 1945": "Hasta 1945 (añade las pistolas, subfusiles, escopeta, Garand, Model 70 y la Marlin 39A)",
+	"worldconfig-maEraLimit-Up to 1970": "Hasta 1970 (añade el AK-47, la Marlin 336, la Remington 870, el M79, el RPG-7 y el MP5)",
+	"worldconfig-maEraLimit-Up to 1990": "Hasta 1990 (añade el SPAS-12, el Barrett, la Desert Eagle, el M249 y la M9)"
+}

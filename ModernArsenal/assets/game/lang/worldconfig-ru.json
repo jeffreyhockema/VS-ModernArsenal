@@ -1,0 +1,9 @@
+{
+	"worldattribute-maEraLimit": "Эпоха оружия (Modern Arsenal)",
+	"worldattribute-maEraLimit-desc": "Ограничивает Modern Arsenal оружием, появившимся не позже выбранного года, для стимпанка или исторической атмосферы. Более позднее оружие, а также боеприпасы, детали и насадки, нужные только ему, нельзя создать, их не найти в руинах и не купить у торговцев. Уже существующее оружие продолжает работать. Применяется при загрузке мира; серверная опция EraLimit переопределяет её. (по умолчанию: Без ограничений)",
+	"worldconfig-maEraLimit-No limit": "Без ограничений (всё оружие)",
+	"worldconfig-maEraLimit-Up to 1918": "До 1918 (пулемёт Льюиса, SMLE, BAR)",
+	"worldconfig-maEraLimit-Up to 1945": "До 1945 (добавляются пистолеты, пистолеты-пулемёты, дробовик, Гаранд, Model 70 и Marlin 39A)",
+	"worldconfig-maEraLimit-Up to 1970": "До 1970 (добавляются АК-47, Marlin 336, Remington 870, M79, РПГ-7 и MP5)",
+	"worldconfig-maEraLimit-Up to 1990": "До 1990 (добавляются SPAS-12, Barrett, Desert Eagle, M249 и M9)"
+}

@@ -11,7 +11,7 @@ using Vintagestory.GameContent;
 namespace ModernArsenal.Restoration
 {
     /// <summary>
-    /// SERVER. DisabledGuns for traders: patches/traders.json is static JSON, so the disabled guns are removed at run time instead. Every
+    /// SERVER. DisabledGuns (and, v052-era, the world's gun era limit) for traders: patches/traders.json is static JSON, so the disabled guns are removed at run time instead. Every
     /// trader entity (EntityTradingHumanoid) gets its own copy of the trade list when it loads or spawns; this takes the disabled
     /// <c>modernarsenal:gun-*</c> rows out of that copy (so a restock never offers them) and empties a stock slot that already holds one.
     /// A change of DisabledGuns (/arsenal reloadconfig, /arsenal config) is noticed by a 5 s check and re-applied to the loaded traders;
@@ -53,13 +53,15 @@ namespace ModernArsenal.Restoration
 
         private bool IsDisabledGun(AssetLocation code)
         {
-            if (code == null || code.Domain != ArsenalIds.ModId || !code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) return false;
+            if (code == null || code.Domain != ArsenalIds.ModId) return false;
+            if (EraLimits.ServerBlocks(code.Path)) return true;   // v052-era: any item of ours past the world's gun era (guns, rounds, primers, attachments, grenades)
+            if (!code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) return false;
             return ArsenalConfig.Current.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
         }
 
         private void Filter(EntityTradingHumanoid trader)
         {
-            if (trader == null || ArsenalConfig.Current.DisabledGuns.Count == 0) return;
+            if (trader == null || (ArsenalConfig.Current.DisabledGuns.Count == 0 && EraLimits.Current?.HasCap != true)) return;
             TradeItem[] list = trader.TradeProps?.Selling?.List;
             if (list != null && list.Any(i => IsDisabledGun(i?.Code))) trader.TradeProps.Selling.List = list.Where(i => !IsDisabledGun(i?.Code)).ToArray();
 

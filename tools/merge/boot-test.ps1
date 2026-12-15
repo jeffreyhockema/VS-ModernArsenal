@@ -14,7 +14,10 @@ param(
   [string]$Zip = ((Get-ChildItem (Join-Path $PSScriptRoot "..\..\dist") -Filter "modernarsenal_*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName),
   [string]$Game = "G:\Games\Vintagestory",
   [string[]]$ExtraMods = @(),
-  [switch]$FailOnError
+  [switch]$FailOnError,
+  # v052-era: seed the gun era cap. -EraLimit writes ModConfig/modernarsenal.json {EraLimit}; -WorldEra seeds the world setting maEraLimit through --withconfig
+  [string]$EraLimit = "",
+  [string]$WorldEra = ""
 )
 if ($Port -le 0) {
   # ask the OS for a free TCP port
@@ -25,6 +28,7 @@ $data = Join-Path $Scratch "data"; $mods = Join-Path $Scratch "mods"
 Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $data, $mods -Force | Out-Null
 Copy-Item $Zip $mods -Force
+if ($EraLimit -ne "") { New-Item -ItemType Directory (Join-Path $data "ModConfig") -Force | Out-Null; Set-Content (Join-Path $data "ModConfig\modernarsenal.json") ('{"EraLimit": ' + $EraLimit + '}') -Encoding ascii }
 foreach ($e in $ExtraMods) {
   if (Test-Path $e -PathType Container) { Get-ChildItem $e -Filter *.zip | ForEach-Object { Copy-Item $_.FullName $mods -Force; "extra mod: $($_.Name)" } }
   elseif (Test-Path $e) { Copy-Item $e $mods -Force; "extra mod: $(Split-Path $e -Leaf)" }
@@ -33,6 +37,7 @@ foreach ($e in $ExtraMods) {
 $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = Join-Path $Game "VintagestoryServer.exe"
 $psi.Arguments = "--dataPath `"$data`" --addModPath `"$mods`" --port $Port"
+if ($WorldEra -ne "") { $psi.Arguments += " --withconfig `"{ WorldConfig: { WorldConfiguration: { maEraLimit: '$WorldEra' } } }`"" }   # v052-era: the world setting, as the Create World screen would set it
 $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
 $p = [Diagnostics.Process]::Start($psi)
 $null = $p.StandardOutput.ReadToEndAsync()
