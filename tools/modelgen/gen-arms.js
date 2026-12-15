@@ -169,7 +169,7 @@ const SERAPH = {   // snapshot of game:shapes/entity/humanoid/seraph-faceless.js
 const NATIVE = {
   handLen: 2.0, overlap: 0.5,
   upperGirth: 1.25, foreGirth: 1.2,
-  hand: { len: 1.6, girth: 1.1, offset: [0.15, -0.6, 0] },
+  hand: { len: 1.6, girth: 1.1, offset: [0.15, -0.6, 0.45] },
 };
 // fallback shape: the four arm boxes (skin) + sleeve shells (long: upper + forearm down to the cuff; short: the top of the upper
 // arm). Each variant sits at its own offset so no two faces are coplanar (z-fight check).

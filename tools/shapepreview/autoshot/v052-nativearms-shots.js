@@ -13,7 +13,7 @@ const GUNS = { m1911: 'pistol', m9: 'pistol', deagle: 'pistol', sw27: 'pistol', 
   r870: 'shotgun', spas12: 'shotgun', win21: 'shotgun', m40a3: 'sniper', barrett: 'sniper', m249: 'lmg', bar: 'lmg', lewis: 'lmg',
   m79: 'launcher', rpg7: 'launcher' };
 const RELOAD = { m1911: ['reloadEmpty', 1.6], mp5: ['reloadEmpty', 2.2], m4a1: ['reloadEmpty', 2.4], marlin336: ['shellInsert', 0.55],
-  r870: ['shellInsert', 0.55], win21: ['reloadEmpty', 2.4], barrett: ['reloadEmpty', 3.2], m249: ['reloadEmpty', 5.5], rpg7: ['reloadEmpty', 3.2], sw27: ['reloadEmpty', 2.4] };
+  r870: ['shellInsert', 0.55], win21: ['reloadEmpty', 2.4], barrett: ['reloadEmpty', 3.2], m249: ['reloadEmpty', 5.5], rpg7: ['reloadEmpty', 3.2], sw27: ['reloadEject', 1.0] };
 const OUTFITS = {
   bare: ['wear UpperBody none', 'wear UpperBodyOver none', 'wear Hand none', 'wear Arm none', 'skin skin5'],
   shirt: ['wear UpperBodyOver none', 'wear Hand none', 'wear Arm none', 'wear UpperBody game:clothes-upperbody-hunter-shirt', 'skin skin4'],
