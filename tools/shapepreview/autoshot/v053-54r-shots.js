@@ -29,13 +29,16 @@ const only = filter && filter !== '-' ? new Set(filter.split(',')) : null;
 const shots = [];
 const count = ['count modernarsenal:ammo-762x54r', 'count modernarsenal:casing-762x54r'];
 const OPEN = 'fill air -6 0 -6 6 4 -1';
+// outfits as v052-nativearms-shots.js: bare arms (native style default) and a shirt sleeve
+const BARE = ['wear UpperBody none', 'wear UpperBodyOver none', 'wear Hand none', 'wear Arm none', 'skin skin5'];
+const SHIRT = ['wear UpperBodyOver none', 'wear Hand none', 'wear Arm none', 'wear UpperBody game:clothes-upperbody-hunter-shirt', 'skin skin4'];
 let first = true;
 const core = set === 'all' || set === 'core', look = set === 'all' || set === 'look';
 for (const [id, g] of Object.entries(G)) {
   if (only && !only.has(id)) continue;
   const add = (s) => shots.push(Object.assign({ gun: id, ammo: g.mag }, s));
   const fire = (name, extra) => add(Object.assign({ name, fire: 1, settle: 0.4, afterMs: g.after }, extra || {}));
-  add({ name: id + '_00hip', cmds: (first ? ['/gamemode survival', 'cfg FpArmsStyle native'] : []).concat(['clear', 'stack modernarsenal:ammo-762x54r 40 1']), waitMs: first ? 2500 : 0, settle: 1.0, post: count });
+  add({ name: id + '_00hip', cmds: (first ? ['/gamemode survival', 'cfg FpArmsStyle native', ...BARE] : []).concat([OPEN, 'clear', 'stack modernarsenal:ammo-762x54r 40 1']), waitMs: first ? 2500 : 0, settle: 1.0, post: count });
   first = false;
   add({ name: id + '_00ads', ads: true, settle: 1.0 });
   add({ name: id + '_00ads_target', scene: 'wall', ads: true, settle: 1.0 });
@@ -57,16 +60,18 @@ for (const [id, g] of Object.entries(G)) {
       add({ name: id + '_11' + cam + '_hip', cam, tpDist: d, hud: false, settle: 1.0 });
       add({ name: id + '_11' + cam + '_ads', cam, tpDist: d, hud: false, ads: true, settle: 1.0 });
     }
-    // the gloved arm style (default native above)
+    // native arms in a shirt, then the gloved arm style (default above: native, bare arms)
+    add({ name: id + '_12shirt_hip', cmds: SHIRT, waitMs: 2500, settle: 1.0 });
+    add({ name: id + '_12shirt_reload', ammo: 0, clip: id === 'mosin' ? 'shellInsert' : 'reloadEmpty', clipSeconds: id === 'mosin' ? 1.2 : 2.6, clipT: [0.3, 0.6], settle: 0.6 });
     add({ name: id + '_12gloved_hip', cmds: ['cfg FpArmsStyle gloved'], waitMs: 2500, settle: 1.0 });
     add({ name: id + '_12gloved_ads', ads: true, settle: 1.0 });
     add({ name: id + '_12gloved_reload', ammo: 0, clip: id === 'mosin' ? 'shellInsert' : 'reloadEmpty', clipSeconds: id === 'mosin' ? 1.2 : 2.6, clipT: [0.3, 0.6], settle: 0.6 });
-    add({ name: id + '_12gloved_sprint', sprint: true, settle: 0.9, post: ['cfg FpArmsStyle native'] });
+    add({ name: id + '_12gloved_sprint', sprint: true, settle: 0.9, post: ['cfg FpArmsStyle native', ...BARE] });
     // the gun in the world: on the ground, leaning on a wall, the rusted find in the hand
     shots.push({ name: id + '_13dropped', scene: 'wall', hotbar: [], pitch: 38, drop: true, dropGun: id, dropDist: 3.2, hud: false, settle: 0.8 });
-    shots.push({ name: id + '_14lean', hud: false, hotbar: [], cmds: [OPEN, 'fill game:rock-granite -2 0 -3 2 3 -3', `lean 0 0 -3 south ${id}`, `lean 1 0 -3 south rusted:${id}`], waitMs: 1200, cam: 'fp', yaw: 180, pitch: 14, settle: 1.2 });
+    shots.push({ name: id + '_14lean', hud: false, hotbar: [], cmds: [OPEN, 'fill game:rock-granite -2 0 -3 2 3 -3', `lean 0 0 -3 south ${id}`, `lean 1 0 -3 south rusted:${id}`].concat(id === 'mosin' ? ['lean -1 0 -3 south mosin+bayonet-mosin'] : []), waitMs: 1200, cam: 'fp', yaw: 180, pitch: 14, settle: 1.2 });
     shots.push({ name: id + '_14lean_tp', hud: false, hotbar: [], cam: 'tp', tpDist: 3.2, yaw: 170, pitch: 10, settle: 1.0 });
-    shots.push({ name: id + '_15rusted', item: 'modernarsenal:rustedgun-' + id, cmds: [OPEN], settle: 1.0 });
+    shots.push({ name: id + '_15rusted', item: 'modernarsenal:rustedgun-' + id, cmds: [OPEN], waitMs: 600, settle: 1.0 });
     shots.push({ name: id + '_15rusted_tp', item: 'modernarsenal:rustedgun-' + id, cam: 'tpside', tpDist: 2.4, hud: false, settle: 1.0 });
   }
   if (look && id === 'mosin') {
