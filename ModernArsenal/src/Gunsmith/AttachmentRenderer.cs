@@ -28,6 +28,7 @@ namespace ModernArsenal.Gunsmith
             public int Generation = -1;
             public ItemStack A0, A1, A2, A3, A4;   // A4: v06-bayonet
             public string Camo;
+            public bool Met;   // v053-meteoric
             public MultiTextureMeshRef Ref;
             public string Key;   // v052-heavy: the cache key of this look (bipod stages append to it)
             public readonly MultiTextureMeshRef[] Bipod = new MultiTextureMeshRef[BipodStages + 1];
@@ -54,8 +55,9 @@ namespace ModernArsenal.Gunsmith
             if (capi == null || gun?.Attributes == null) return;
             if (bipodStage < 0 || bipodStage > BipodStages) bipodStage = 0;
             string camo = CamoUtil.GetCamo(gun);   // finish (camo): a camo'd gun needs its own mesh even without attachments
+            bool met = CamoUtil.IsMeteoric(gun);   // v053-meteoric: so does a gun built from meteoric iron parts (its metal is tinted)
             ITreeAttribute tree = gun.Attributes.GetTreeAttribute(ArsenalAttr.Attach);
-            if ((tree == null || tree.Count == 0) && camo == null && bipodStage == 0) return;   // v052-heavy: a plain gun with its legs out needs the posed mesh too
+            if ((tree == null || tree.Count == 0) && camo == null && !met && bipodStage == 0) return;   // v052-heavy: a plain gun with its legs out needs the posed mesh too
 
             ItemStack a0 = null, a1 = null, a2 = null, a3 = null, a4 = null;
             if (tree != null && tree.Count > 0)
@@ -66,14 +68,14 @@ namespace ModernArsenal.Gunsmith
                 a3 = tree.GetItemstack(ArsenalAttr.SlotUnderbarrel);
                 a4 = tree.GetItemstack(ArsenalAttr.SlotBayonet);   // v06-bayonet
             }
-            if (a0 == null && a1 == null && a2 == null && a3 == null && a4 == null && camo == null && bipodStage == 0) return;
+            if (a0 == null && a1 == null && a2 == null && a3 == null && a4 == null && camo == null && !met && bipodStage == 0) return;
 
             Entry e = entries.GetValue(gun, newEntry);
-            if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3 || e.A4 != a4 || e.Camo != camo)
+            if (e.Generation != generation || e.A0 != a0 || e.A1 != a1 || e.A2 != a2 || e.A3 != a3 || e.A4 != a4 || e.Camo != camo || e.Met != met)
             {
                 // slow path: attachments / finish changed (or first frame for this stack object)
                 e.Generation = generation;
-                e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3; e.A4 = a4; e.Camo = camo;
+                e.A0 = a0; e.A1 = a1; e.A2 = a2; e.A3 = a3; e.A4 = a4; e.Camo = camo; e.Met = met;
 
                 string key = gun.Collectible?.Code + "|" + AttachmentUtil.CacheKey(gun) + CamoUtil.CacheKeySuffix(gun);
                 e.Key = key;

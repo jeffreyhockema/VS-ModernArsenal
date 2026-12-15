@@ -94,11 +94,15 @@ namespace ModernArsenal.Shared
             return string.IsNullOrEmpty(c) ? null : c;
         }
 
+        /// <summary>v053-meteoric: the gun was built from meteoric iron parts (its metal gets the faint blue-grey textures).</summary>
+        public static bool IsMeteoric(ItemStack gun) => MeteoricRules.IsMeteoric(gun);
+
         /// <summary>Append to a mesh cache key ("" for factory). Slow-path use only (allocates).</summary>
         public static string CacheKeySuffix(ItemStack gun)
         {
             string c = GetCamo(gun);
-            return c == null ? "" : "|camo=" + c;
+            string m = IsMeteoric(gun) ? "|met" : "";   // v053-meteoric
+            return c == null ? m : "|camo=" + c + m;
         }
 
         // ------------------------------------------------------------------ texture source
@@ -114,21 +118,26 @@ namespace ModernArsenal.Shared
         public static ITexPositionSource WrapTextureSource(ICoreClientAPI capi, ItemStack gun, ITexPositionSource baseSource, bool blockAtlas)
         {
             string camo = GetCamo(gun);
+            bool met = IsMeteoric(gun);   // v053-meteoric
             Item item = gun?.Item;
-            if (camo == null || item == null || baseSource == null) return baseSource;
-            CamoFinish f = Find(capi, camo);
-            if (f == null) return baseSource;
+            if ((camo == null && !met) || item == null || baseSource == null) return baseSource;
+            CamoFinish f = camo == null ? null : Find(capi, camo);
+            if (f == null && !met) return baseSource;
 
-            string key = camo + "|" + item.Code + (blockAtlas ? "|b" : "|i");
+            string key = (f == null ? "-" : camo) + (met ? "|met|" : "|") + item.Code + (blockAtlas ? "|b" : "|i");
             if (!mapCache.TryGetValue(key, out Dictionary<string, TextureAtlasPosition> map))
             {
-                map = BuildMap(capi, f, item, blockAtlas);
+                map = BuildMap(capi, f, met, item, blockAtlas);
                 mapCache[key] = map;
             }
             return map.Count == 0 ? baseSource : new CamoTextureSource(baseSource, map);
         }
 
-        private static Dictionary<string, TextureAtlasPosition> BuildMap(ICoreClientAPI capi, CamoFinish f, Item item, bool blockAtlas)
+        /// <param name="f">The finish, or null (meteoric only).</param>
+        /// <param name="met">v053-meteoric: texture keys the finish leaves alone resolve to the blue-grey meteoric copies where one exists
+        /// (textures/item/gun/meteoric/: the bare-metal palette materials and the metal regions of the iron-tier guns' detail atlases,
+        /// tools/texgen/meteoric.js). A finish paints over the steel, so on a finished gun the finish wins wherever it applies.</param>
+        private static Dictionary<string, TextureAtlasPosition> BuildMap(ICoreClientAPI capi, CamoFinish f, bool met, Item item, bool blockAtlas)
         {
             var map = new Dictionary<string, TextureAtlasPosition>();
             if (item.Textures == null) return map;
@@ -146,18 +155,27 @@ namespace ModernArsenal.Shared
                 string name = slash >= 0 ? path.Substring(slash + 1) : path;
 
                 AssetLocation target = null;
-                if (path.Contains("/gun/mat/") && Array.IndexOf(f.Mats, name) >= 0)
-                    target = new AssetLocation(ArsenalIds.ModId, "item/gun/camo/" + f.Id + "/mat-" + name);
-                else if (name == "detail" && path.EndsWith("/gun/" + gunId + "/detail"))
+                if (f != null)
                 {
-                    var tex = new AssetLocation(ArsenalIds.ModId, "textures/item/gun/camo/" + f.Id + "/" + gunId + ".png");
-                    if (capi.Assets.Exists(tex)) target = new AssetLocation(ArsenalIds.ModId, "item/gun/camo/" + f.Id + "/" + gunId);
+                    if (path.Contains("/gun/mat/") && Array.IndexOf(f.Mats, name) >= 0)
+                        target = new AssetLocation(ArsenalIds.ModId, "item/gun/camo/" + f.Id + "/mat-" + name);
+                    else if (name == "detail" && path.EndsWith("/gun/" + gunId + "/detail"))
+                    {
+                        var tex = new AssetLocation(ArsenalIds.ModId, "textures/item/gun/camo/" + f.Id + "/" + gunId + ".png");
+                        if (capi.Assets.Exists(tex)) target = new AssetLocation(ArsenalIds.ModId, "item/gun/camo/" + f.Id + "/" + gunId);
+                    }
+                }
+                if (target == null && met)   // v053-meteoric
+                {
+                    string rel = path.Contains("/gun/mat/") ? "item/gun/meteoric/mat-" + name
+                        : name == "detail" && path.EndsWith("/gun/" + gunId + "/detail") ? "item/gun/meteoric/" + gunId : null;
+                    if (rel != null && capi.Assets.Exists(new AssetLocation(ArsenalIds.ModId, "textures/" + rel + ".png"))) target = new AssetLocation(ArsenalIds.ModId, rel);
                 }
                 if (target == null) continue;
 
                 if (!atlas.GetOrInsertTexture(target, out _, out TextureAtlasPosition pos) || pos == null)
                 {
-                    capi.Logger.Warning("[ModernArsenal] Camo texture {0} could not be loaded.", target);
+                    capi.Logger.Warning("[ModernArsenal] Camo/meteoric texture {0} could not be loaded.", target);
                     continue;
                 }
                 map[kv.Key] = pos;

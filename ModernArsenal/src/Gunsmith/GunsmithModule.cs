@@ -22,6 +22,7 @@ namespace ModernArsenal.Gunsmith
             api.RegisterBlockEntityClass("MABEGunsmithBench", typeof(MABEGunsmithBench));
             api.RegisterItemClass("MAItemAttachment", typeof(MAItemAttachment));
             api.RegisterItemClass("MAItemGunKit", typeof(MAItemGunKit));
+            api.RegisterItemClass("MAItemGunPart", typeof(MAItemGunPart));   // v053-meteoric
         }
 
         public void StartServerSide(ICoreServerAPI sapi)

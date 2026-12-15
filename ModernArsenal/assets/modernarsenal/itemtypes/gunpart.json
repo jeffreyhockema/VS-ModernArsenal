@@ -1,6 +1,6 @@
 {
 	"code": "gunpart",
-	"class": "Item",
+	"class": "MAItemGunPart",
 	"behaviors": [
 		{
 			"name": "GroundStorable",

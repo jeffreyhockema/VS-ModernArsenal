@@ -125,7 +125,9 @@ namespace ModernArsenal.Debug.Client
                         int slot = w.Length > 4 && int.TryParse(w[4], out int s) ? s : plr.InventoryManager.ActiveHotbarSlotNumber;
                         ItemStack st = MakeGun(id, ammo, atts);
                         if (st == null) return TextCommandResult.Error("unknown gun " + id);
-                        if (w.Length > 5 && w[5] != "-") st.Attributes.SetString(ArsenalAttr.Camo, w[5]);   // camo finish (showcase)
+                        if (w.Length > 5 && w[5] != "-")   // camo finish (showcase); v053-meteoric: "meteoric" marks the gun as built from meteoric parts, "meteoric,<finish>" both
+                            foreach (string fin in w[5].Split(','))
+                                if (fin == "meteoric") MeteoricRules.Mark(st, true); else st.Attributes.SetString(ArsenalAttr.Camo, fin);
                         if (w.Length > 6 && w[6] != "-") GunStackUtil.SetLoadedType(st, w[6]);   // ammo type in the chamber (W4: slug tests), shot list key "ammoType"
                         if (w.Length > 7 && float.TryParse(w[7], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float durFrac))   // v06r-config: remaining durability 0..1 (worn-gun HUD glyph shots)
                             st.Attributes.SetInt("durability", Math.Max(1, (int)(st.Collectible.GetMaxDurability(st) * durFrac)));

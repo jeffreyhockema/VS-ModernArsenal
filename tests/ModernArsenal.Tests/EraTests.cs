@@ -23,7 +23,7 @@ namespace ModernArsenal.Tests
         private static string Assets() => Path.Combine(Root(), "ModernArsenal", "assets", "modernarsenal");
 
         private static readonly Lazy<EraData> data = new Lazy<EraData>(() => JsonConvert.DeserializeObject<EraData>(File.ReadAllText(Path.Combine(Assets(), "config", "eras.json"))));
-        private static EraData Data() => data.Value;
+        internal static EraData Data() => data.Value;
 
         private static string Path0(string code) { int c = code.IndexOf(':'); string d = c < 0 ? "modernarsenal" : code.Substring(0, c); return d == "modernarsenal" ? code.Substring(c + 1) : null; }
 
@@ -40,7 +40,7 @@ namespace ModernArsenal.Tests
 
         /// <summary>The mod's grid and smithing recipes as the era filter sees them (placeholder outputs expanded over the ingredient's variants like the game's loader).</summary>
         private static readonly Lazy<(List<EraRecipe>, Dictionary<EraRecipe, string>)> real = new Lazy<(List<EraRecipe>, Dictionary<EraRecipe, string>)>(() => { var l = Load(out var f); return (l, f); });
-        private static List<EraRecipe> RealRecipes(out Dictionary<EraRecipe, string> files) { files = real.Value.Item2; return real.Value.Item1; }
+        internal static List<EraRecipe> RealRecipes(out Dictionary<EraRecipe, string> files) { files = real.Value.Item2; return real.Value.Item1; }
 
         private static List<EraRecipe> Load(out Dictionary<EraRecipe, string> files)
         {

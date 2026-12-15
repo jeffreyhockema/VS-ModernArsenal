@@ -127,6 +127,13 @@ namespace ModernArsenal.Firearms
 
         public override string GetHeldTpHitAnimation(ItemSlot slot, Entity byEntity) => null;
 
+        /// <summary>v053-meteoric: a gun assembled only from meteoric iron metal parts is marked (look only, see MeteoricRules).</summary>
+        public override void OnCreatedByCrafting(ItemSlot[] allInputSlots, ItemSlot outputSlot, IRecipeBase byRecipe)
+        {
+            base.OnCreatedByCrafting(allInputSlots, outputSlot, byRecipe);
+            MeteoricRules.ApplyToCrafted(allInputSlots, outputSlot?.Itemstack);
+        }
+
         public override WorldInteraction[] GetHeldInteractionHelp(ItemSlot inSlot)
         {
             return interactions == null ? base.GetHeldInteractionHelp(inSlot) : interactions.Append(base.GetHeldInteractionHelp(inSlot));
@@ -213,6 +220,7 @@ namespace ModernArsenal.Firearms
 
             string camo = CamoUtil.GetCamo(stack);   // finish (camo) applied at the gunsmith bench
             if (camo != null) dsc.AppendLine(L("tooltip-finish", Lang.Get("modernarsenal:finish-" + camo)));
+            if (MeteoricRules.IsMeteoric(stack)) dsc.AppendLine("<font color=\"#a9b8c9\">" + L("tooltip-meteoric") + "</font>");   // v053-meteoric: look only
 
             dsc.AppendLine(L("tooltip-loaded", GunStackUtil.GetAmmo(stack), s.MagSize));
             Launchers.LauncherTooltip.AppendGun(stack, p, dsc, world);   // v06-launchers: leaf sight, 40 mm HE, the fitted M203

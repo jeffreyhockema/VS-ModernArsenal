@@ -282,7 +282,7 @@ for (const s of PARTS) shapeBy[`gunpart-${s}`] = { base: `${D}:item/gunpart/${/-
 const partAttrs = {};
 for (const sx of PARTS) partAttrs[`gunpart-${sx}`] = storage(`item/gunpart/${sx.replace(/-(iron|steel)$/, '')}`, 'Messy12', { shelf: true, groupBy: ['gunpart-*'] }).attributes;
 w('itemtypes/gunpart.json', {
-  code: 'gunpart', class: 'Item',
+  code: 'gunpart', class: 'MAItemGunPart',   // v053-meteoric: names and describes the meteoric iron parts (Gunsmith/MAItemGunPart.cs)
   behaviors: groundStorable('Messy12'),
   attributesByType: partAttrs,
   variantgroups: [{ code: 'type', states: PARTS }],
@@ -472,6 +472,17 @@ function smith(part, metals, layers) {
     name: `gunpart-${part}`,
     code: `gunpart-${part}-{metal}`, // 1.22 warns without a unique code (required in 1.23)
     output: { type: 'item', code: `${D}:gunpart-${part}-{metal}` },
+  });
+  // v053-meteoric (research-balance P9): vanilla meteoric iron is metal tier 3 like iron, and the case dies and presses already take it.
+  // An iron-tier part can be smithed from it too: the output is the IRON part (so it is iron tier in every recipe, restoration and era
+  // rule, and no item, recipe or save changes) marked with ma:meteoric, which only names it and gives a gun built from such parts a
+  // faint blue-grey on its metal (Shared/MeteoricRules.cs, CamoUtil). A separate recipe because a smithing recipe has one output code.
+  if (metals.includes('iron')) w(`recipes/smithing/gunpart-${part}-meteoric.json`, {
+    ingredient: { type: 'item', code: 'game:ingot-meteoriciron' },
+    pattern: layers,
+    name: `gunpart-${part}-meteoric`,
+    code: `gunpart-${part}-meteoriciron`,
+    output: { type: 'item', code: `${D}:gunpart-${part}-iron`, attributes: { 'ma:meteoric': true } },
   });
 }
 const SMITHVOX = {};
