@@ -2,6 +2,11 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.4] - in progress
+
+### Added
+- **Native first-person arms** (new default): the arms that hold your gun or grenade are now Vintage Story's own blocky arms (upper arm, forearm and block hand, no fingers) in your character's real skin and the clothes you actually wear, sleeves, gloves and all. They follow every hold, reload, inspect and grenade animation like before. The client setting `FpArmsStyle` (settings window, ConfigLib) switches back to the shaped gloved arms with fingers (`gloved`), live without re-equipping. `KeepFpHands` still shows the vanilla hands instead of either style.
+
 ## [0.520.0-pre.3] - 2026-12-06
 
 Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives its rounds back, see Changed). Server and clients must update together.

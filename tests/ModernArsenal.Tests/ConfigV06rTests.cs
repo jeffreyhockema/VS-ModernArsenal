@@ -226,6 +226,30 @@ namespace ModernArsenal.Tests
         [Fact]
         public void VisualSoundCuesAreOffByDefault() => Assert.False(new ArsenalClientConfig().VisualSoundCues);
 
+        // v052-nativearms: the first-person arm style; native is the default, unknown values fall back to it, case is ignored
+        [Theory]
+        [InlineData(null, "native")]
+        [InlineData("", "native")]
+        [InlineData("Gloved", "gloved")]
+        [InlineData(" native ", "native")]
+        [InlineData("fingers", "native")]
+        public void FpArmsStyleIsSanitised(string v, string expected)
+        {
+            var c = new ArsenalClientConfig { FpArmsStyle = v };
+            Capture(() => c.Clamp());
+            Assert.Equal(expected, c.FpArmsStyle);
+            Assert.Equal(expected == "native", c.NativeArms);
+        }
+
+        [Fact]
+        public void FpArmsStyleDefaultsToNativeAndStaysOutOfTheFile()
+        {
+            Assert.Equal("native", new ArsenalClientConfig().FpArmsStyle);
+            string json = Newtonsoft.Json.JsonConvert.SerializeObject(new ArsenalClientConfig());
+            Assert.Contains("\"FpArmsStyle\"", json);
+            Assert.DoesNotContain("\"NativeArms\"", json);
+        }
+
         // ---------------------------------------------------------------- option table
 
         private static readonly HashSet<string> NotOptions = new HashSet<string> { "ConfigVersion", "ExplosionsDestroyBlocks", "EnableTestMenu", "Gore", "Launchers", "Tripod" };

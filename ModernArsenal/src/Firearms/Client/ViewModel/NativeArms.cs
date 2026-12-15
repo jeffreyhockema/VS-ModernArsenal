@@ -72,6 +72,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private static int curKey;
         private static MultiTextureMeshRef[][] cur;
         private static bool warned, composedOk;
+        private static int lastGarments;
 
         /// <summary>Back of the block hand for decals (the gore hook, <see cref="ArmsSolver.GloveBackX"/>): bone-local mesh units.</summary>
         public static readonly float[] BackX = { 0.3f / 16f, 3.2f / 16f }, BackZ = { -1.3f / 16f, 1.3f / 16f };
@@ -107,6 +108,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     try { refs = BuildFallback(capi, rig.Native, rig, outfit.Get(cfg, now)); composedOk = false; }
                     catch (Exception e) { Warn(capi, "the stand-in arms failed (" + e.Message + ")"); return cur = null; }
                 }
+                capi.Logger.Debug("[ModernArsenal] Native first-person arms built from {0}.", composedOk ? "the player shape (" + lastGarments + " garment(s))" : "the stand-in shape");
                 if (cache.Count >= 4) Dispose();
                 cache[key] = refs;
             }
@@ -210,6 +212,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             };
             foreach (ShapeElement e in shape.Elements) e.ResolveReferences();
             var collected = new Dictionary<string, CompositeTexture>();
+            lastGarments = 0;
             InventoryBase inv = clothing?.Inventory;
             if (inv != null && !clothing.hideClothing)
             {
@@ -223,6 +226,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                         IAttachableToEntity iatta = IAttachableToEntity.FromCollectible(st.Collectible);
                         if (iatta == null || !iatta.IsAttachable(ep, st)) continue;
                         shape = EntityBehaviorContainer.addGearToShape(capi, ep, capi.EntityTextureAtlas, shape, st, iatta, "default", LogType, ref willDelete, collected);
+                        lastGarments++;
                     }
                     catch (Exception e) { capi.Logger.Debug("[ModernArsenal] Native arms: skipped garment {0}: {1}", st.Collectible.Code, e.Message); }
                 }
@@ -350,7 +354,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (tint != null && e.Name != null && tint.TryGetValue(e.Name, out int tc)) f.Color = tc;
             if (f.HasFaces()) outList.Add(f);
             if (e.Children != null)
-                foreach (ShapeElement ch in e.Children) Flatten(ch, ox + e.From[0], oy + e.From[1], oz + e.From[2], false, skip, outList, null == drop ? null : drop, tint);
+                foreach (ShapeElement ch in e.Children) Flatten(ch, ox + e.From[0], oy + e.From[1], oz + e.From[2], false, skip, outList, drop, tint);
         }
 
         // side faces (N, E, S, W): the uv entries that run along the element's Y axis (bottom, top) for uv rotation 0 / 90 / 180 / 270
