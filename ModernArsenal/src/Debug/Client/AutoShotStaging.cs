@@ -99,6 +99,33 @@ namespace ModernArsenal.Debug.Client
                         Place(sapi, b, p);
                         return TextCommandResult.Success("placed " + w[1] + " at " + p);
                     }
+                case "lean":
+                    // lean dx dy dz face spec: puts the gun in the active slot and leans it against the (existing) block at the offset, clicked on its <face> side (ctrl + sneak held for the call)
+                    {
+                        if (w.Length < 6) return TextCommandResult.Error("usage: lean dx dy dz face spec");
+                        BlockPos wp = Rel(plr, w, 1);
+                        BlockFacing face = BlockFacing.FromCode(w[4]);
+                        ItemSlot slot = plr.InventoryManager.ActiveHotbarSlot;
+                        slot.Itemstack = GunSpec(sapi, w[5]);
+                        if (slot.Itemstack == null || face == null) return TextCommandResult.Error("bad spec or face");
+                        var sel = new BlockSelection { Position = wp, Face = face, HitPosition = new Vec3d(0.5, 0.5, 0.5).Add(face.Normald.X * 0.5, 0, face.Normald.Z * 0.5), Block = sapi.World.BlockAccessor.GetBlock(wp) };
+                        plr.Entity.Controls.CtrlKey = true; plr.Entity.Controls.ShiftKey = true;
+                        BlockPos cell0 = wp.AddCopy(face);
+                        if (sapi.World.BlockAccessor.GetBlockEntity(cell0) is Showcase.MABELeanedGun be0)
+                        {
+                            // second gun into the same wall block (the real click lands on the block's selection box, whose hit x picks the side)
+                            var sel2 = new BlockSelection { Position = cell0, Face = face, HitPosition = new Vec3d(face.Axis == EnumAxis.Z ? 0.85 : 0.5, 0.5, face.Axis == EnumAxis.Z ? 0.5 : 0.85), Block = be0.Block };
+                            plr.Entity.Controls.CtrlKey = true; plr.Entity.Controls.ShiftKey = true;
+                            ItemSlot free0 = be0.FreeSlotFor(sel2);
+                            bool ok2 = free0 != null && be0.PutGun(slot, free0);
+                            if (ok2) be0.MarkDirty(true);
+                            plr.Entity.Controls.CtrlKey = false; plr.Entity.Controls.ShiftKey = false;
+                            return ok2 ? TextCommandResult.Success("second gun") : TextCommandResult.Error("second gun refused");
+                        }
+                        bool ok = Showcase.MABehaviorLeanable.Valid(sapi.World, slot, sel, out Block lb, out BlockPos cell) && Showcase.MABehaviorLeanable.Place(sapi.World, plr, slot, sel, lb, cell);
+                        plr.Entity.Controls.CtrlKey = false; plr.Entity.Controls.ShiftKey = false;
+                        return ok ? TextCommandResult.Success("leaned at " + cell) : TextCommandResult.Error("not leaned");
+                    }
                 case "rack":
                     {
                         if (w.Length < 5) return TextCommandResult.Error("usage: rack dx dy dz side spec...");

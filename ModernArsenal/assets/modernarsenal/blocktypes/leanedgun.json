@@ -1,0 +1,20 @@
+{
+	"code": "leanedgun",
+	"class": "BlockGroundStorage",
+	"entityClass": "MABELeanedGun",
+	"behaviors": [
+		{ "name": "Lockable" }
+	],
+	"entityBehaviors": [
+		{ "name": "Burning" },
+		{ "name": "TemperatureSensitive" },
+		{ "name": "ContainedBagInventory" }
+	],
+	"shape": { "base": "modernarsenal:block/leanedgun" },
+	"sidesolid": { "all": false },
+	"sideopaque": { "all": false },
+	"faceCullMode": "NeverCull",
+	"blockmaterial": "Metal",
+	"lightAbsorption": 0,
+	"drops": []
+}

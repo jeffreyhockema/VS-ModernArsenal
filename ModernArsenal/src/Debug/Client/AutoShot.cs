@@ -282,7 +282,7 @@ namespace ModernArsenal.Debug.Client
                 case "turn": return TurnCmd(plr, w);
                 case "place": return PlaceCmd(plr, w);
                 case "range": case "rangeview": case "zero": case "trail": return AutoShotBallistics.Handle(sapi, plr, w);   // v0.5 ballistics scenes
-                case "goto": case "groundfill": case "invset": case "placeground": case "groundspawn": case "placeblock": case "rack": case "bench": case "grid": case "dropat": case "fly": return AutoShotStaging.Handle(sapi, plr, w);
+                case "goto": case "groundfill": case "invset": case "placeground": case "groundspawn": case "placeblock": case "lean": case "rack": case "bench": case "grid": case "dropat": case "fly": return AutoShotStaging.Handle(sapi, plr, w);
                 case "underfire": return AutoShotUnderFire.Handle(sapi, plr, w);   // v052-underfire: a scripted shooter's bullet striking a block near the player
                 case "gl": return AutoShotVisual.Handle(sapi, plr, w);   // v06-visual: M203 GL mode + loaded round
                 case "gore":

@@ -2,6 +2,11 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.4] - in progress
+
+### Added
+- **Leaning guns against a wall** (asked on ModDB): sneak + Ctrl + right click on the side of a wall block leans a long gun (rifles, shotguns, submachine guns, machine guns, launchers, and their rusted versions) upright against it, muzzle up and butt on the floor; two guns fit in one wall block, a right click with an empty hand takes one back, and breaking the wall or the floor drops them. Sneak + Ctrl + right click on the top of a block still puts any gun flat on the floor as before. Pistols stay floor-only. Guns already lying on the floor in existing worlds are untouched.
+
 ## [0.520.0-pre.3] - 2026-12-06
 
 Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives its rounds back, see Changed). Server and clients must update together.

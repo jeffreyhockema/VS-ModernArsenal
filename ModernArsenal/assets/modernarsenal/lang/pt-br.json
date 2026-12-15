@@ -1500,5 +1500,6 @@
 	"soundtest-t-bench": "Bancada de armeiro",
 	"soundtest-h-bench": "Coloque a bancada (clique direito no chão), ponha uma arma e um supressor nela e instale-o; use o kit de armas para reparar.",
 	"soundtest-t-gear": "Coldre, bandoleira, suporte de armas e tripé",
-	"soundtest-h-gear": "Coloque o suporte e o tripé, pendure uma arma no suporte, monte a M249 no tripé. Mova o coldre e a bandoleira para os seus encaixes de bolsa, depois use-os com a tecla Z."
+	"soundtest-h-gear": "Coloque o suporte e o tripé, pendure uma arma no suporte, monte a M249 no tripé. Mova o coldre e a bandoleira para os seus encaixes de bolsa, depois use-os com a tecla Z.",
+	"block-leanedgun": "Arma encostada"
 }

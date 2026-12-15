@@ -14,6 +14,8 @@ namespace ModernArsenal.Showcase
         {
             api.RegisterBlockClass("MABlockGunRack", typeof(MABlockGunRack));
             api.RegisterBlockEntityClass("MABEGunRack", typeof(MABEGunRack));
+            api.RegisterBlockEntityClass("MABELeanedGun", typeof(MABELeanedGun));
+            api.RegisterCollectibleBehaviorClass(MABehaviorLeanable.Code, typeof(MABehaviorLeanable));
         }
 
         public void StartServerSide(ICoreServerAPI sapi) { }

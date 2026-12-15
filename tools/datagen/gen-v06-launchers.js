@@ -96,7 +96,7 @@ function run(ctx) {
       launcher: { leaf: LEAF },
     },
   };
-  mergeAttrs(m79, st('item/gun/m79', 'SingleCenter', { lying: true, rack: true, ctrl: true }));
+  mergeAttrs(m79, st('item/gun/m79', 'SingleCenter', { lying: true, rack: true, ctrl: true, lean: true }));
   w('itemtypes/gun/m79.json', m79);
 
   // ---------------------------------------------------------------- M203

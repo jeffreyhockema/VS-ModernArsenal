@@ -41,6 +41,19 @@
 			},
 			"scale": 0.398
 		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.065,
+				"y": -0.281,
+				"z": 0.388
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.398
+		},
 		"heldItemPitchFollow": 1,
 		"rusted": {
 			"gun": "modernarsenal:gun-barrett",
@@ -58,6 +71,9 @@
 		}
 	},
 	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
 		{
 			"name": "GroundStorable",
 			"properties": {

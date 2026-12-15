@@ -92,7 +92,7 @@ Guns go to the hotbar, everything else to the backpack.
 | Test menu (testers; needs the `gamemode` privilege) | `F8` |
 | Sound test panel (testers, same privilege; five more keys act only while it runs) | `K` |
 | Use a block or entity while holding a gun | Sneak + right mouse button |
-| Lean a gun against a wall / put it on the floor | Sneak + Ctrl + right mouse button |
+| Lean a long gun against a wall (click the side of the wall) / put any gun on the floor (click the top of a block) | Sneak + Ctrl + right mouse button |
 | Grenade: pull the pin and cook the fuse / throw | Hold right mouse button / release |
 | Bipod (BAR, Lewis gun, M249): set it up | Aim (right mouse button) while standing still at a chest-high ledge, or crouched behind a wall one block high; it folds when you move, sprint, jump or stop aiming |
 | Tripod: mount the M249 / man the tripod | Right mouse button on the tripod with the M249 in hand / right mouse button on the tripod |
@@ -383,7 +383,7 @@ Velocity and energy are at the load's reference barrel (see the handbook); a sho
 
 ## Storage and trading
 
-- Guns hang on **tool racks** (sneak + right click on the rack) and lean against walls or lie on the floor with Sneak + Ctrl + right click. Pistols also fit shelves and display cases. The **Leather Rifle Sling** and **Leather Holster** are worn in your bag slots and carry a gun and ammunition (see [Features](#features)); a gun in them is drawn on your back or hip for other players. The **M192 tripod** is a block: set it on a solid top face, it faces the way you look, and it drops as an item when the ground under it goes. Breaking it drops the tripod and the gun on it. Ammo, parts, grenades and attachments can be put on the ground (sneak + right click), on shelves and in display cases.
+- Guns hang on **tool racks** (sneak + right click on the rack) and, with Sneak + Ctrl + right click, long guns lean upright against a wall (click the side of the wall block, two guns fit per block) and every gun lies on the floor (click the top of a block). Pistols also fit shelves and display cases. The **Leather Rifle Sling** and **Leather Holster** are worn in your bag slots and carry a gun and ammunition (see [Features](#features)); a gun in them is drawn on your back or hip for other players. The **M192 tripod** is a block: set it on a solid top face, it faces the way you look, and it drops as an item when the ground under it goes. Breaking it drops the tripod and the gun on it. Ammo, parts, grenades and attachments can be put on the ground (sneak + right click), on shelves and in display cases.
 - Vanilla traders may stock the basics (each trader offers a random pick of its list): the survival goods trader sells 9mm (also AP, HP and subsonic), .45 (also +P) and 12 gauge (also #4 buck and birdshot) ammo, the hunting rounds (.22 LR, .30-30, .30-06, .357 and .38 Special) and an M1911A1, a Marlin 39A or a Winchester Model 21, the commodities trader sells Gun Repair Kits, lenses and 9mm ammo, and the treasure hunter sells flashbangs and an M9. Several buy ammunition back, and the commodities trader also buys spent .30-06 and .357 cases. The other rifles, the snipers and the launchers are craft-only.
 
 

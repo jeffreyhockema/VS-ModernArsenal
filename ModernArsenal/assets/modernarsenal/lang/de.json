@@ -1500,5 +1500,6 @@
 	"soundtest-t-bench": "Büchsenmacher-Werkbank",
 	"soundtest-h-bench": "Stelle die Werkbank auf (Rechtsklick auf den Boden), lege eine Waffe und einen Schalldämpfer darauf und bringe ihn an; repariere mit dem Waffenreparatursatz.",
 	"soundtest-t-gear": "Holster, Gewehrriemen, Waffenhalter und Dreibein",
-	"soundtest-h-gear": "Stelle den Halter und das Dreibein auf, hänge eine Waffe an den Halter, setze die M249 auf das Dreibein. Lege Holster und Gewehrriemen in deine Taschenplätze und nutze sie dann mit der Taste Z."
+	"soundtest-h-gear": "Stelle den Halter und das Dreibein auf, hänge eine Waffe an den Halter, setze die M249 auf das Dreibein. Lege Holster und Gewehrriemen in deine Taschenplätze und nutze sie dann mit der Taste Z.",
+	"block-leanedgun": "Angelehnte Waffe"
 }

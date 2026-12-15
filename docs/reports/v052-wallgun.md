@@ -1,0 +1,26 @@
+# v052-wallgun: guns lean against a wall (0.520.0-pre.4)
+
+ModDB ask: "place the guns against the wall, like a shovel, not on the floor". The handbook already said "lean the gun against a wall or put it on the floor" but only the floor existed.
+
+## How vanilla does it, and why it did not fit directly
+Vanilla leans shovels with `GroundStorable` layout `WallHalves` (`wallOffY`). The layout is a property of the item, not of the click: `BlockGroundStorage.CreateStorage` always wants a wall next to the target cell and gives the "requires a wall" error otherwise, so a gun with `WallHalves` could no longer be put on the floor. The transform comes from one `groundStorageTransform` attribute. Both facts mean a second, separate lean path is needed; the floor path (SingleCenter, top face, ctrl + sneak) is left exactly as released.
+
+## What was built
+- **Behavior `MALeanable`** (`src/Showcase/MABehaviorLeanable.cs`), first in the gun's behavior list, before `GroundStorable`. With sneak + ctrl and a click on the SIDE of a block (horizontal face) it checks: the item has `groundLeanTransform`, the clicked block is a solid wall face without a block entity, the cell in front of it is replaceable and has a floor under it. The server then places the block `modernarsenal:leanedgun` in that cell and puts the gun in; the client only claims the click. A click on the top face never reaches it, so the vanilla floor placement runs as before.
+- **Block `leanedgun`** (`blocktypes/leanedgun.json`) = vanilla `BlockGroundStorage` class with the entity `MABELeanedGun` (`src/Showcase/MABELeanedGun.cs`), a subclass of vanilla `BlockEntityGroundStorage` that reads `groundLeanTransform` (`AttributeTransformCode`). Its storage properties are forced to `WallHalves` (`ForceStorageProps`, persisted in the entity's tree: verified by reloading the world), so the vanilla code does the rest: two slots at +-0.25 along the wall, pick-up with an empty hand, drops, and the vanilla `OnNeighbourBlockChange` breaks the block (items drop) when the wall or the floor goes. No collision box (walk through, like the shovel), selection box = the cell.
+- **Second gun**: vanilla `putOrGetItemSingle` refuses to add an item whose layout (SingleCenter) differs from the block's (WallHalves), so `MALeanable` handles a ctrl + sneak click on an occupied leaned block itself (`FreeSlotFor` / `PutGun`: the half under the click, else the other one).
+- **Transform** `groundLeanTransform`, generated in `tools/datagen/gen.js` (`leanTransform`, option `lean` of `storage()`) from the shape bounds, the same scale as the floor pose (`min(1.1, 1.15 / length)`), rotation z 90 (muzzle up, the gun's side parallel to the wall), butt on the floor (y 0.02), centred across the block, back plane 0.05 from the wall. No per-gun numbers. Rusted guns copy attributes and behaviors from the gun, so they lean too (`gen-rusted.js` output changed only by the new lines).
+
+## Which guns
+Lean: rifles, sniper rifles, shotguns, SMGs, machine guns, launchers (all 20 non-pistol guns incl. M79 and RPG-7, and the 20 rusted ones). Floor only: the five pistols/revolvers (M1911, M9, Deagle, S&W 27 ... they lie in a ground quadrant and fit shelves; a leaned pistol has no sensible upright pose). Floor placement is unchanged for all.
+
+## Checks
+- AutoShot (`tools/shapepreview/autoshot/v052-wallgun-run.ps1`, shots `v052-wallgun-shots.js`, new staging command `/mashot lean dx dy dz face spec` that calls the same `Valid` + `Place` / `PutGun` code as the click): Marlin 39A, AK-47, M249, Barrett, Win 21, RPG-7, MP5, M79 leaning in a row (muzzle up, butt on the floor, back against the wall, none sunk or floating, the 2.9 block Barrett scaled to the same ~1.15 block height), two guns in one block, rusted AK-47 and M249, a pistol refused (`not leaned`), and the world reloaded: the guns are still there with the lean pose. Image: `docs/reports/img/v052-wallgun.jpg`.
+- `validate-json`, `validate-refs`, `lang-coverage` (1502 keys, 8 languages), generators re-run, `dotnet test`, `build.ps1`, `boot-test.ps1 -FailOnError`: see the end of this report.
+
+## Not verified / imperfect
+- The real mouse path was not exercised (the harness cannot click a block side): ctrl + sneak + right click on a wall, on the top face (floor placement), pick-up with an empty hand, and the second gun by a real click are covered by code reading and by the staged calls, not by a live click. Floor placement code is untouched (behavior returns early for the top face; `GroundStorable` unchanged), and existing floor guns stay plain vanilla ground storage.
+- The staged check places a gun by calling the server code; multiplayer prediction was not tested (the server places the block, the client sees it with the next block update).
+- Selection box is the whole cell, so a leaned gun's block also catches clicks meant for the wall behind it (same as other ground storage).
+- A leaned gun shows the plain item model (no fitted attachments), like the floor pose.
+- The handbook control line ("lean the gun against a wall or put it on the floor") stays as is: still true; the README controls were made specific. No new en.json text except the block name `block-leanedgun` (8 translations).
