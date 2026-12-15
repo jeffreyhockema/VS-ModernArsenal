@@ -195,11 +195,15 @@ namespace ModernArsenal.Tests
 
         private static JObject Read(string path) => JObject.Parse(File.ReadAllText(path));
 
+        /// <summary>v053-simpleammo: recipes/grid/simpleammo/ holds the class recipes, which only live in a Simple Ammo world (where the per-caliber ones are removed).</summary>
+        internal static bool IsSimpleAmmoClassRecipe(string file) => file.Replace('\\', '/').Contains("/recipes/grid/simpleammo/");
+
         private static List<(string file, JObject r)> GridRecipes()
         {
             var res = new List<(string, JObject)>();
             foreach (string f in Directory.GetFiles(Path.Combine(Assets(), "recipes", "grid"), "*.json", SearchOption.AllDirectories))
             {
+                if (IsSimpleAmmoClassRecipe(f)) continue;   // v053-simpleammo: the class recipes of a Simple Ammo world (SimpleAmmoTests); the per-caliber chain is tested here
                 JToken t = JToken.Parse(File.ReadAllText(f));
                 if (t is JArray a) foreach (JObject o in a.OfType<JObject>()) res.Add((f, o));
                 else if (t is JObject o) res.Add((f, o));

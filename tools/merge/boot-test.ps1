@@ -20,8 +20,11 @@ param(
   [string]$WorldEra = "",
   # v053-worldopts: more world settings for --withconfig, as key: 'value' pairs (for example "maStarterWeapon: 'smle', maFpArms: 'gloved'")
   [string]$WorldConfig = "",
-  # v053-worldopts: a file copied as ModConfig/modernarsenal.json; wins over -EraLimit
-  [string]$ModConfigFile = ""
+  # v053-worldopts: a file copied as ModConfig/modernarsenal.json; wins over -EraLimit and -SimpleAmmo
+  [string]$ModConfigFile = "",
+  # v053-simpleammo: -SimpleAmmo writes ModConfig/modernarsenal.json {SimpleAmmo} (-1 off, 0 world setting, 1 on); -WorldSimpleAmmo seeds the world setting maSimpleAmmo (true/false)
+  [string]$SimpleAmmo = "",
+  [string]$WorldSimpleAmmo = ""
 )
 if ($Port -le 0) {
   # ask the OS for a free TCP port
@@ -32,8 +35,11 @@ $data = Join-Path $Scratch "data"; $mods = Join-Path $Scratch "mods"
 Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $data, $mods -Force | Out-Null
 Copy-Item $Zip $mods -Force
-if ($EraLimit -ne "") { New-Item -ItemType Directory (Join-Path $data "ModConfig") -Force | Out-Null; Set-Content (Join-Path $data "ModConfig\modernarsenal.json") ('{"EraLimit": ' + $EraLimit + '}') -Encoding ascii }
-if ($ModConfigFile -ne "") { New-Item -ItemType Directory (Join-Path $data "ModConfig") -Force | Out-Null; Copy-Item $ModConfigFile (Join-Path $data "ModConfig\modernarsenal.json") -Force }
+$cfg = @()
+if ($EraLimit -ne "") { $cfg += ('"EraLimit": ' + $EraLimit) }
+if ($SimpleAmmo -ne "") { $cfg += ('"SimpleAmmo": ' + $SimpleAmmo) }   # v053-simpleammo
+if ($cfg.Count -gt 0) { New-Item -ItemType Directory (Join-Path $data "ModConfig") -Force | Out-Null; Set-Content (Join-Path $data "ModConfig\modernarsenal.json") ('{' + ($cfg -join ', ') + '}') -Encoding ascii }
+if ($ModConfigFile -ne "") { New-Item -ItemType Directory (Join-Path $data "ModConfig") -Force | Out-Null; Copy-Item $ModConfigFile (Join-Path $data "ModConfig\modernarsenal.json") -Force }   # v053-worldopts: wins over -EraLimit / -SimpleAmmo
 foreach ($e in $ExtraMods) {
   if (Test-Path $e -PathType Container) { Get-ChildItem $e -Filter *.zip | ForEach-Object { Copy-Item $_.FullName $mods -Force; "extra mod: $($_.Name)" } }
   elseif (Test-Path $e) { Copy-Item $e $mods -Force; "extra mod: $(Split-Path $e -Leaf)" }
@@ -43,7 +49,8 @@ $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = Join-Path $Game "VintagestoryServer.exe"
 $psi.Arguments = "--dataPath `"$data`" --addModPath `"$mods`" --port $Port"
 $wc = @(); if ($WorldEra -ne "") { $wc += "maEraLimit: '$WorldEra'" }; if ($WorldConfig -ne "") { $wc += $WorldConfig }
-if ($wc.Count -gt 0) { $psi.Arguments += " --withconfig `"{ WorldConfig: { WorldConfiguration: { " + ($wc -join ", ") + " } } }`"" }   # v052-era / v053-worldopts: the world settings, as the Create World screen would set them
+if ($WorldSimpleAmmo -ne "") { $wc += "maSimpleAmmo: $WorldSimpleAmmo" }   # v053-simpleammo
+if ($wc.Count -gt 0) { $psi.Arguments += " --withconfig `"{ WorldConfig: { WorldConfiguration: { " + ($wc -join ", ") + " } } }`"" }   # v052-era / v053-worldopts / v053-simpleammo: the world settings, as the Create World screen would set them
 $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
 $p = [Diagnostics.Process]::Start($psi)
 $null = $p.StandardOutput.ReadToEndAsync()
@@ -62,6 +69,8 @@ $errCount = @(Select-String -Path (Join-Path $data "Logs\server-main.log") -Patt
 # v07-bridge: the mod pushes modernarsenal:bridge and modernarsenal:noise at GameReady and logs the answers; both lines must be there
 $selfTest = @(Select-String -Path (Join-Path $data "Logs\server-main.log") -Pattern 'bridge self-test OK', 'noise self-test OK' -ErrorAction SilentlyContinue).Count
 "bridge-selftest-lines=$selfTest"
+# v053-simpleammo: the mode line and the GameReady leak check
+Select-String -Path (Join-Path $data "Logs\server-main.log") -Pattern 'Simple Ammo' -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { "simpleammo: " + $_.Line }
 Start-Sleep 2
 Remove-Item $Scratch -Recurse -Force -ErrorAction SilentlyContinue   # per-run scratch; logs already printed above
 if ($FailOnError -and $ready -and $selfTest -lt 2) { "BOOT FAIL (bridge / noise self-test lines missing)"; exit 1 }

@@ -55,15 +55,19 @@ namespace ModernArsenal.Restoration
         {
             if (code == null || code.Domain != ArsenalIds.ModId) return false;
             if (EraLimits.ServerBlocks(code.Path)) return true;   // v052-era: any item of ours past the world's gun era (guns, rounds, primers, attachments, grenades)
+            if (SimpleAmmoRules.Current?.IsInactive(code.Path) == true) return true;   // v053-simpleammo: the rows of the other ammo mode (patches/traders.json and traders-simpleammo.json both add theirs)
             if (!code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) return false;
             return ArsenalConfig.Current.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
         }
 
         private void Filter(EntityTradingHumanoid trader)
         {
-            if (trader == null || (ArsenalConfig.Current.DisabledGuns.Count == 0 && EraLimits.Current?.HasCap != true)) return;
+            if (trader == null || (ArsenalConfig.Current.DisabledGuns.Count == 0 && EraLimits.Current?.HasCap != true && SimpleAmmoRules.Current == null)) return;
             TradeItem[] list = trader.TradeProps?.Selling?.List;
             if (list != null && list.Any(i => IsDisabledGun(i?.Code))) trader.TradeProps.Selling.List = list.Where(i => !IsDisabledGun(i?.Code)).ToArray();
+            TradeItem[] buying = trader.TradeProps?.Buying?.List;   // v053-simpleammo: nor does it buy the other mode's rounds and cases
+            if (buying != null && SimpleAmmoRules.Current != null && buying.Any(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && SimpleAmmoRules.Current.IsInactive(i.Code.Path)))
+                trader.TradeProps.Buying.List = buying.Where(i => !(i?.Code != null && i.Code.Domain == ArsenalIds.ModId && SimpleAmmoRules.Current.IsInactive(i.Code.Path))).ToArray();
 
             ItemSlotTrade[] slots = trader.Inventory?.SellingSlots;
             if (slots == null) return;

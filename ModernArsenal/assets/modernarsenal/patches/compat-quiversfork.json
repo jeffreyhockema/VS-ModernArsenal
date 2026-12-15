@@ -16,6 +16,8 @@
 			"modernarsenal:ammo-12ga*",
 			"modernarsenal:ammo-50bmg*",
 			"modernarsenal:ammo-22lr*",
+			"modernarsenal:ammo-pistol*",
+			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
 		],
 		"file": "quiversandsheaths:itemtypes/beltbags/pouch-firearms.json",
@@ -42,6 +44,8 @@
 			"modernarsenal:ammo-12ga*",
 			"modernarsenal:ammo-50bmg*",
 			"modernarsenal:ammo-22lr*",
+			"modernarsenal:ammo-pistol*",
+			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
 		],
 		"file": "quiversandsheaths:itemtypes/front/bandolier.json",

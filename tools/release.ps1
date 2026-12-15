@@ -13,7 +13,7 @@
     always:      gen-feedback -> gore gen-targets -> gore gen-partmaps -> v06g-viewmodel-seed --write -> v06g-mech-clips
                  -> tppose gen --write -> derive-transforms --write -> derive-anchors --write -> ballistics-data -> gen-v06-bayonet
                  -> gen.js (items, recipes, lang, guide, merge-transforms; also runs gen-v06-launchers) -> gen-rusted -> gen-v07-bridge (corroded rounds) -> gen-showcase
-                 -> gen-v06-audio -> gen-v06-holster -> gen-v06-tripod
+                 -> gen-v06-audio -> gen-v06-holster -> gen-v06-tripod -> gen-simpleammo
                  -> gen-guide (second pass: now sees the rusted items) -> gen-v06-smallwins -> gen-v06-feedback -> merge-lang
     validators:  validate-json, validate-refs (+ z-fight), validate-completeness, lang-coverage, check-guide-links, loudness --check
     then:        dotnet test tests/ModernArsenal.Tests, build.ps1 (Release, zip), boot-test.ps1 (fails on errors>0), changelog excerpt, zip path/size.
@@ -145,6 +145,7 @@ if (-not $SkipGen) {
         Node-Step "gen: Quivers and Sheaths soft-compat patch (datagen/gen-v052-compat)" "gen" "tools/datagen/gen-v052-compat.js"   # v052-compat, after gen.js (reads itemtypes/gun)
         Node-Step "gen: v06-tripod M192 tripod block, shapes, recipe, handbook 23 (datagen/gen-v06-tripod)" "gen" "tools/datagen/gen-v06-tripod.js"   # v06-tripod
         Node-Step "gen: v052-heavy machine gun page 30, lang keys (datagen/gen-v052-heavy)" "gen" "tools/datagen/gen-v052-heavy.js"   # v052-heavy
+        Node-Step "gen: v053 Simple Ammo class rounds, recipes, traders, handbook page 32 (datagen/gen-simpleammo)" "gen" "tools/datagen/gen-simpleammo.js"   # v053-simpleammo, after gen.js, gen-v07-bridge and gen-v052-compat (reads ammo, casings, dies, traders)
         Node-Step "gen: guide + extraSections, second pass (datagen/gen-guide)" "gen" "tools/datagen/gen-guide.js"
         Node-Step "gen: v06 small wins: boss list + shots-to-kill page 27 (datagen/gen-v06-smallwins)" "gen" "tools/datagen/gen-v06-smallwins.js"   # v06-smallwins
         Node-Step "gen: v06 feedback handbook page (datagen/gen-v06-feedback)" "gen" "tools/datagen/gen-v06-feedback.js"   # v06-feedback

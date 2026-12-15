@@ -33,11 +33,18 @@ namespace ModernArsenal.Shared
         /// <summary>Wear tier of the case a stack of rounds was reloaded from (0 = factory fresh ammo).</summary>
         public static int CaseTierOf(ItemStack stack) => Math.Max(0, Math.Min(CaseWear.MaxTier, stack?.Attributes?.GetInt(ArsenalAttr.CaseTier, 0) ?? 0));
 
-        /// <summary>True when the stack is ammo of the caliber (and of the type when <paramref name="type"/> is not null).</summary>
+        /// <summary>
+        /// v053-simpleammo: the caliber part of the rounds a gun of <paramref name="caliber"/> takes in this world: the class ("rifle") in a Simple Ammo world,
+        /// else the caliber itself. Every lookup of this class (count, take, give, the ammo item, the type list) goes through it, so the guns, the reload,
+        /// the HUD, unloading, the test menu and the casing recovery follow the world's mode without knowing about it.
+        /// </summary>
+        public static string AmmoKey(string caliber) => SimpleAmmoRules.KeyFor(caliber);
+
+        /// <summary>True when the stack is ammo of the caliber (and of the type when <paramref name="type"/> is not null). In a Simple Ammo world: the caliber's class round.</summary>
         public static bool IsAmmoFor(ItemStack stack, string caliber, string type = null)
         {
             if (string.IsNullOrEmpty(caliber) || stack == null || stack.StackSize <= 0) return false;
-            if (!string.Equals(CaliberOf(stack), caliber, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!string.Equals(CaliberOf(stack), AmmoKey(caliber), StringComparison.OrdinalIgnoreCase)) return false;
             if (!AmmoTypes.Enabled && TypeOf(stack) != AmmoTypes.Fmj) return false;   // special ammo is inert while ammo types are disabled
             return type == null || TypeOf(stack) == AmmoTypes.Normalize(type);
         }
@@ -96,8 +103,11 @@ namespace ModernArsenal.Shared
             return taken;
         }
 
-        /// <summary>The ammo item for a caliber ("modernarsenal:ammo-556"), or null if missing.</summary>
-        public static Item AmmoItem(IWorldAccessor world, string caliber, string type = null)
+        /// <summary>The ammo item for a caliber ("modernarsenal:ammo-556"; in a Simple Ammo world the class round, "ammo-rifle"), or null if missing.</summary>
+        public static Item AmmoItem(IWorldAccessor world, string caliber, string type = null) => AmmoItemOf(world, AmmoKey(caliber), type);
+
+        /// <summary>The ammo item of exactly this caliber or class key, whatever the world's mode ("556" gives ammo-556, "rifle" ammo-rifle).</summary>
+        public static Item AmmoItemOf(IWorldAccessor world, string caliber, string type = null)
         {
             if (world == null || string.IsNullOrEmpty(caliber)) return null;
             type = AmmoTypes.Normalize(type);

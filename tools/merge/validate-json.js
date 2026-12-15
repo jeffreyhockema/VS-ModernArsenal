@@ -37,6 +37,20 @@ function checkCode(code, where) {
   if (!vcodes.has(code) && !vcodes.has(base)) err(`${where}: unknown vanilla code ${code}`);
 }
 // recipes
+// v053-simpleammo: outputs the class recipes replace in a Simple Ammo world (primers of the class, rounds/cases/dies of the mapped calibers)
+const SA = files["config/simpleammo.json"] || { classes: {} };
+const saReplaced = new Set(); const saCals = [];
+for (const c of Object.values(SA.classes)) { (c.primersReplaced || []).forEach((p) => saReplaced.add(p)); saCals.push(...(c.calibers || [])); }
+function saReplacedCode(code) {
+  code = (code || "").replace(/^modernarsenal:/, "");
+  if (saReplaced.has(code)) return true;
+  const m = code.match(/^(ammo|ammocorroded|casing|casedie)-([a-z0-9]+)/); return !!m && saCals.includes(m[2]);
+}
+function saReplaces(a, b) {
+  const sa = (x) => x.startsWith("recipes/grid/simpleammo/");
+  if (sa(a) === sa(b)) return false;
+  const other = sa(a) ? b : a; return saReplacedCode(files[other].output.code);
+}
 const sigs = new Map();
 for (const [f, o] of Object.entries(files)) {
   if (f.startsWith('recipes/grid/')) {
@@ -46,7 +60,8 @@ for (const [f, o] of Object.entries(files)) {
     if (rows.length !== o.height || rows[0].length !== o.width || rows.some((r) => r.length !== o.width)) err(f + ': dims');
     for (const ch of new Set(o.ingredientPattern.replace(/[,_]/g, ''))) if (!o.ingredients[ch]) err(f + ': missing ingredient ' + ch);
     const sig = rows.map((r) => [...r].map((c) => c === '_' ? '_' : JSON.stringify(o.ingredients[c])).join('|')).join('/');
-    if (sigs.has(sig)) err(`${f}: collides with ${sigs.get(sig)}`); sigs.set(sig, f);
+    // v053-simpleammo: a Simple Ammo class recipe may share its layout with the per-caliber recipe it replaces (only one of the two lives in a world)
+    if (sigs.has(sig) && !saReplaces(f, sigs.get(sig))) err(`${f}: collides with ${sigs.get(sig)}`); sigs.set(sig, f);
   }
   if (f.startsWith('recipes/smithing/')) {
     checkCode(o.ingredient.code, f); checkCode(o.output.code, f);

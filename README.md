@@ -47,6 +47,7 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 - **A manual in the handbook**: twenty-two guide pages with live key bindings and links (getting started, controls, ammunition, bench, wear, explosives, gore, server settings, handloading, ballistics and loads, rusted guns, finishes and racks, targets, slings and holsters, grenade launchers, the tripod, machine guns (bipods, barrel heat, the Thompson drum), bayonets, reading your shots, hearing and sound, shots to kill, hunting), plus ammunition, attachment and source sections on the item pages.
 - **Gun era limit (world setting)**: keep a steampunk or period tech level by capping the guns by the year they came out (up to 1918, 1945, 1970 or 1990; see [Gun era](#gun-era)).
 - **Starter weapon and arms (world settings)**: pick the gun every player starts with (Marlin 39A .22, M1911A1, S&W Model 27, Marlin 336, Lee-Enfield, Winchester Model 21, Remington 870 or none) and the default look of the first-person arms (see [World settings](#world-settings)).
+- **Simple Ammo (world setting)**: fewer kinds of rounds to make and carry: all pistols share one pistol round, all rifles one rifle round (see [Simple Ammo](#simple-ammo)).
 - **Test menu (F8)** for testers: weapons, ammo, attachments, gun parts, misc items, targets and creatures, utilities. On by default in this pre-release for anyone with the `gamemode` privilege (singleplayer: you).
 - **Translations (machine-drafted, corrections welcome)**: German, French, Spanish, Russian, Brazilian Portuguese, Polish and Simplified Chinese.
 
@@ -396,11 +397,26 @@ The world setting **Gun era** (Create World screen, Modern Arsenal tab; the defa
 
 ## World settings
 
-The Create World screen (Customize) has a **Modern Arsenal** tab with three settings; an admin can change them later with `/worldconfig` (`maEraLimit`, `maStarterWeapon`, `maFpArms`).
+The Create World screen (Customize) has a **Modern Arsenal** tab with four settings; an admin can change them later with `/worldconfig` (`maEraLimit`, `maStarterWeapon`, `maFpArms`; `maSimpleAmmo` is fixed once the world is created).
 
 - **Gun era**: see [Gun era](#gun-era).
+- **Simple Ammo**: see [Simple Ammo](#simple-ammo).
 - **Starter weapon**: the gun of the starting kit every player gets once, on their first survival join. Each comes at 50 % durability with a full magazine of standard rounds, plus loose standard rounds worth the same damage as the default kit's 100 .22 LR (100 x 3.6 = 360 damage; loose = round(360 / damage of one round), a shotgun shell counting all its pellets; the full magazine comes on top, as the Marlin's tube always did): **Marlin 39A** (default) 19 + 100 .22 LR, **M1911A1** 7 + 60 .45 ACP, **Smith & Wesson Model 27** 6 + 46 .357 Magnum, **Marlin 336** 6 + 40 .30-30, **Lee-Enfield SMLE** 10 + 24 .303, **Winchester Model 21** 2 + 13 and **Remington 870** 6 + 13 12 gauge shells, or **None**. A starter weapon past the world's gun era limit becomes the first allowed of the Lee-Enfield, M1911A1, BAR and Lewis gun, with rounds by the same rule (up to 1918: the Lee-Enfield with 10 + 24). The server options `StartingKit` (false = no kit) and `StartingKitItems` (a list replaces the world's kit; null, the default, follows it) override it. The choices are in `config/starterweapons.json`.
 - **First-person arms**: the default arm style (Native or Gloved) of every player whose own `FpArmsStyle` is `world`, the default. A player who picks `native` or `gloved` keeps it; `KeepFpHands` still shows the vanilla hands.
+
+## Simple Ammo
+
+The world setting **Simple Ammo** (Create World screen, Modern Arsenal tab; off by default) groups the calibers into ammunition classes, so you make and carry fewer kinds of rounds:
+
+| Class | Guns of these calibers | Round |
+|---|---|---|
+| .22 | .22 LR | .22 LR (unchanged) |
+| Pistol | 9mm, .45 ACP, .357 Magnum (also .38 Special), .50 AE, 7.62x25 | Pistol rounds (FMJ, HP, AP, subsonic, black powder) |
+| Rifle | 5.56, 7.62x39, 7.62x51, .30-06, .30-30, .303, 7.62x54R, 7.92x57 | Rifle rounds (FMJ, HP, AP, incendiary, match, black powder) |
+| Shotgun | 12 gauge | 12 gauge shells (unchanged) |
+| Unchanged | .50 BMG, 40 mm, rockets, grenades | as before |
+
+A gun still hits like itself: a rifle round in the M4A1 flies and hits like a 5.56, the same round in the Model 70 like a .30-06. The round only says which guns can use it; the bullet, speed, energy and damage come from the gun and its own caliber (an HP or AP round uses the gun's own HP or AP load; a .30-30 takes rifle HP as its own flat-nose tip load; where the gun's caliber has no load of that type, such as AP in a .357, the gun fires its standard load with the class type's damage multipliers and armour step). Handloading follows the classes: one pistol case and one rifle case, one case die and one primer for each class (the pistol primer is made like the small pistol primer, the rifle primer like the large rifle primer), the same press, mould and powders (black powder too); 12 gauge hulls and the .50 BMG keep their own, and .22 LR stays rimfire (never reloadable). In a Simple Ammo world guns take only the class rounds: ruin loot, rusted-gun finds, traders and the starting kit hand out class rounds, cases and primers, and the per-caliber rounds, cases, dies and primers they replace are not made (their recipes are removed; any you bring from elsewhere say "Not used in this Simple Ammo world" and do not load). Outside a Simple Ammo world the class items are not made and nothing changes. The starting kit stays the Marlin 39A with 100 .22 LR. With a gun era limit, a class is available as soon as any allowed gun uses it. The setting is fixed when the world is created (no conversion of an existing world); the server option `SimpleAmmo` overrides it (1 = on, -1 = off, 0 = follow the world setting). The handbook page "Simple Ammo" lists the classes, and `/arsenal status` shows whether it is on.
 
 ## Gore
 
@@ -460,6 +476,7 @@ The server creates `ModConfig/modernarsenal.json` on first start (Windows: `%APP
 | `CasingRecoveryChance` | 0.8 | Chance per shot (0 to 1) that the case is recovered |
 | `DisabledGuns` | [] | Gun ids that cannot be fired, e.g. `["barrett", "rpg7"]`. Their grid recipes are disabled on the server too, and at run time they are taken out of trader stock (a trader loaded later shows them again once the gun is re-enabled) and out of the rusted-gun loot roll (the roll is made among the other guns). Applies with `/arsenal reloadconfig` or `/arsenal config`; blocks destroyed by an explosion are not covered (see the [FAQ](docs/FAQ.md)) |
 | `EraLimit` | 0 | The gun era cap as a year (see [Gun era](#gun-era)): 0 = follow the world setting made at world creation, a year such as 1945 = that cap whatever the world says, -1 = no limit whatever the world says. Read at server start: a change applies after a restart |
+| `SimpleAmmo` | 0 | Ammunition classes (see [Simple Ammo](#simple-ammo)): 0 = follow the world setting made at world creation (fixed from then on), 1 = on, -1 = off whatever the world says. Read at server start: a change applies after a restart; rounds of the other mode already in a save stay but do not load |
 | `CorrodedMisfireChance` | 0.15 | Chance (0 to 1) that a corroded round (ruin loot, ammo type OLD) misfires: the round is spent, nothing leaves the barrel and the gun jams until you clear it (R). Rolled by the server from the gun's own shot seed, so the client predicts it. 0 = never. Synced |
 | `RustedGunLoot` | true | Master switch of the ruin loot: rusted guns, old rounds, spent cases, primers and rusted parts in vanilla ruin loot vessels, plus small chances of rounds, cases, primers and parts in the chests and crates of underground ruins, translocator sites and ruined houses (chest loot is read at server start and only affects newly generated ruins) |
 | `RustedGunLootMult` | 1.0 | Scales how often that loot appears (0 = never, 2 = twice as often) |

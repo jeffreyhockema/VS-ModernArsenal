@@ -138,6 +138,26 @@ namespace ModernArsenal.Config
             return true;
         }
 
+        /// <summary>
+        /// v053-simpleammo: the kit in a Simple Ammo world: rounds, corroded rounds, cases and primers of a caliber whose class has items of its own become the
+        /// class items (same quantity; "ammo-303" -> "ammo-rifle"). The default kit (Marlin 39A and .22 LR) is unchanged: the .22 is its own class. Guns and
+        /// everything else stay. <paramref name="notes"/> gets one line per change. The input list is not changed.
+        /// </summary>
+        public static List<StartKitEntry> AdaptToSimpleAmmo(List<StartKitEntry> items, Shared.SimpleAmmoRules rules, List<string> notes = null)
+        {
+            if (items == null || rules == null || !rules.Enabled) return items;
+            var result = new List<StartKitEntry>();
+            foreach (StartKitEntry e in items)
+            {
+                if (e == null) continue;
+                string code = rules.ConvertCode(e.Code);
+                if (code == e.Code) { result.Add(e); continue; }
+                notes?.Add(e.Code + " is " + code + " in a Simple Ammo world");
+                result.Add(new StartKitEntry { Code = code, Quantity = e.Quantity, Loaded = e.Loaded, Durability = e.Durability });
+            }
+            return result;
+        }
+
         /// <summary>"gun-m1911" or "modernarsenal:gun-m1911" or "game:apple" as an asset location (lower case); null when blank or malformed.</summary>
         public static AssetLocation ParseCode(string code)
         {

@@ -23,6 +23,12 @@
       "values": ["native", "gloved"],
       "names": ["Native", "Gloved"],
       "default": "native"
+    },
+    {
+      "code": "maSimpleAmmo",
+      "dataType": "bool",
+      "category": "modernarsenal",
+      "default": "false"
     }
   ]
 }

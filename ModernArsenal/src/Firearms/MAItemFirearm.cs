@@ -210,6 +210,7 @@ namespace ModernArsenal.Firearms
             string cat = Lang.Get(catKey);
             dsc.AppendLine(L("tooltip-category", cat == catKey ? p.Category : cat));
             dsc.AppendLine(L("tooltip-caliber", FirearmClient.CaliberName(p.Caliber)));
+            if (SimpleAmmoRules.On && SimpleAmmoRules.Active.HasClassItems(p.Caliber)) dsc.AppendLine(L("tooltip-simpleammo-gun", L("simpleammo-class-" + SimpleAmmoRules.Active.AmmoKey(p.Caliber))));   // v053-simpleammo
 
             if (Config.ArsenalConfig.Current.IsGunDisabled(p.GunId)) dsc.AppendLine("<font color=\"#ff5040\">" + L("tooltip-disabled") + "</font>");
             string eraLine = EraSystem.TooltipLine(this);   // v052-era

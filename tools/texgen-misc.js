@@ -105,8 +105,9 @@ cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead
 // ammo tray card, one distinct hue per caliber (identity at icon size) + a label strip with a caliber colour bar and tick marks
 const trayTint = { '9mm': [96, 128, 176], '45acp': [60, 112, 58], '50ae': [46, 46, 52], '556': [150, 158, 48], '762x39': [168, 72, 44], '762x51': [190, 162, 96], '50bmg': [36, 94, 86], '12ga': [168, 62, 52],
   '22lr': [222, 208, 160], '3030': [102, 54, 40], '3006': [112, 114, 126], '357': [126, 80, 150],   // v06g-gunpack
-  '303': [44, 58, 104] };   // 0.520: .303 British, navy
-const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3, '303': 5 };   // size class: more ticks = bigger round
+  '303': [44, 58, 104],   // 0.520: .303 British, navy
+  pistol: [140, 142, 150], rifle: [92, 102, 60] };   // v053-simpleammo: the class rounds of a Simple Ammo world (light grey pistol, olive drab rifle)
+const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3, '303': 5, pistol: 2, rifle: 5 };   // size class: more ticks = bigger round
 for (const [k, t] of Object.entries(trayTint)) {
   new Img(64).fill((x, y) => { const f = n(x, y) * 10 + (x % 16 < 1 ? -6 : 0); return [t[0] + f, t[1] + f, t[2] + f]; }).save('item/ammo/tray-' + k);
   const dark = t.map(v => Math.max(0, v * 0.45)), im = new Img(16).fill((x, y) => [236 + n(x, y) * 5, 232 + n(x, y) * 5, 216 + n(x, y) * 5]);
@@ -118,7 +119,8 @@ new Img(16).fill((x, y) => [232 + n(x, y) * 6, 228 + n(x, y) * 6, 212 + n(x, y) 
 
 // ---------- primers: a label / band colour and a cup metal per size, so the six sizes read apart ----------
 const PRIMER = { small: { lab: [58, 160, 72], cup: [196, 112, 62] }, largepistol: { lab: [44, 110, 200], cup: [200, 118, 66] }, smallrifle: { lab: [206, 52, 44], cup: [196, 198, 204] },
-  largerifle: { lab: [228, 182, 32], cup: [200, 202, 208] }, shotshell: { lab: [140, 62, 180], cup: [214, 170, 66] }, '50bmg': { lab: [236, 234, 226], cup: [70, 74, 82] } };
+  largerifle: { lab: [228, 182, 32], cup: [200, 202, 208] }, shotshell: { lab: [140, 62, 180], cup: [214, 170, 66] }, '50bmg': { lab: [236, 234, 226], cup: [70, 74, 82] },
+  pistol: { lab: [150, 152, 160], cup: [198, 114, 64] }, rifle: { lab: [96, 108, 62], cup: [200, 202, 208] } };   // v053-simpleammo: the class primers
 for (const [k, p] of Object.entries(PRIMER)) {
   const im = new Img(32).fill((x, y) => p.lab.map(v => v + n(x, y) * 5));
   for (let x = 0; x < 32; x++) for (const y of [2, 3, 28, 29]) im.set(x, y, k === '50bmg' ? [24, 24, 26] : p.lab.map(v => v * 0.45));

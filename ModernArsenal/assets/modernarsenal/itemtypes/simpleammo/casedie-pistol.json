@@ -1,0 +1,147 @@
+{
+	"code": "casedie-pistol",
+	"class": "Item",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"attributes": {
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.065,
+				"y": -0.303,
+				"z": 0.001
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 1.346
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 2,
+					"length": 5
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"handbook": {
+			"groupBy": [
+				"casedie-*"
+			]
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"shape": {
+		"base": "modernarsenal:item/handloading/casedie-9mm"
+	},
+	"maxstacksize": 1,
+	"durability": 300,
+	"materialDensity": 7800,
+	"guiTransform": {
+		"translation": {
+			"x": 1.589,
+			"y": -3.421,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.548,
+			"y": 0.423,
+			"z": 0.499
+		},
+		"scale": 7.884
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.981,
+			"y": -0.667,
+			"z": -0.61
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.548,
+			"y": 0.423,
+			"z": 0.499
+		},
+		"scale": 0.692
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.548,
+			"y": 0.369,
+			"z": 0.499
+		},
+		"scale": 5.769
+	},
+	"textures": {
+		"steel-worn": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"dieband-9mm": {
+			"base": "modernarsenal:item/handloading/dieband-pistol"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/attachment/knurl"
+		},
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		}
+	}
+}

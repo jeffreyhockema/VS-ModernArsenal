@@ -20,5 +20,7 @@
 	"worldattribute-maFpArms": "First-person arms",
 	"worldattribute-maFpArms-desc": "How the arms that hold a gun look in first person for every player who leaves their own setting (FpArmsStyle) at \"World default\". Native: Vintage Story's blocky arms in the character's own skin and clothes. Gloved: shaped arms with fingers in field gloves. A player who picks native or gloved in .maconfig keeps it. (default: Native)",
 	"worldconfig-maFpArms-Native": "Native (skin and clothes)",
-	"worldconfig-maFpArms-Gloved": "Gloved"
+	"worldconfig-maFpArms-Gloved": "Gloved",
+	"worldattribute-maSimpleAmmo": "Simple Ammo",
+	"worldattribute-maSimpleAmmo-desc": "Guns share their ammunition by class: every pistol takes pistol rounds, every rifle rifle rounds; the .22 and the shotgun keep theirs, the .50 BMG, grenades and rockets are unchanged. Each gun still fires a class round as its own caliber. One case, die and primer per class for handloading. Fixed when the world is created (rounds are never converted); the server option SimpleAmmo overrides it. (default: off)"
 }

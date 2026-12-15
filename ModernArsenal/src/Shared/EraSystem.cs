@@ -63,8 +63,9 @@ namespace ModernArsenal.Shared
                     return;
                 }
 
-                int gridRemoved = sapi.World.GridRecipes.RemoveAll(r => { EraRecipe er = FromGrid(r); return er != null && limits.IsRecipeBlocked(er); });
-                int smithRemoved = smithing?.RemoveAll(r => { EraRecipe er = FromSmithing(r); return er != null && limits.IsRecipeBlocked(er); }) ?? 0;
+                // v053-simpleammo: RecipeRemoval also disables the recipe and drops it from the grid's fast-search lists (a plain RemoveAll left it craftable on the server)
+                int gridRemoved = RecipeRemoval.RemoveGrid(sapi, r => { EraRecipe er = FromGrid(r); return er != null && limits.IsRecipeBlocked(er); });
+                int smithRemoved = RecipeRemoval.RemoveSmithing(sapi, smithing, r => { EraRecipe er = FromSmithing(r); return er != null && limits.IsRecipeBlocked(er); });
                 int guns = data.Guns.Keys.Count(g => limits.IsGunBlocked(g));
                 sapi.Logger.Notification("[ModernArsenal] Gun era: up to {0} (world setting \"{1}\", EraLimit {2}): {3} of {4} guns are past it; {5} grid and {6} smithing recipes removed; {7} further items blocked (parts, primers, tools).",
                     cap, world, configured, guns, data.Guns.Count, gridRemoved, smithRemoved, limits.DerivedBlocked.Count);
@@ -100,6 +101,8 @@ namespace ModernArsenal.Shared
         {
             EraData data = api.Assets.TryGet(new AssetLocation(DataAsset))?.ToObject<EraData>();
             if (data == null) throw new InvalidOperationException("config/eras.json is missing or unreadable");
+            SimpleAmmoData sa = SimpleAmmoSystem.LoadData(api);   // v053-simpleammo: a class's rounds appear with the earliest gun of any of its calibers
+            if (sa != null) data.CaliberGroups = SimpleAmmoRules.Direct(sa, true).EraGroups();
             return data;
         }
 

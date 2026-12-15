@@ -1,0 +1,32 @@
+{
+	"_note": "World setting 'Simple Ammo' (worldconfig.json maSimpleAmmo, server option SimpleAmmo; src/Shared/SimpleAmmoRules.cs, docs/reports/v053-simpleammo.md). In a Simple Ammo world every gun of a class takes the class round: ammo-<key>[-<type>], ammocorroded-<key>, casing-<key>[-worn|-tired], casedie-<key>, and the class primer. A class whose key is a caliber (.22, shotgun) keeps that caliber's items. 'calibers' may list calibers that no gun uses yet (762x25, 762x54r, 792x57 are added by the v053 gun streams): they are mapped as soon as a gun fires them. 'unchanged' calibers keep their own rounds in both modes. Every caliber a gun fires must be in a class or in 'unchanged' (unit test SimpleAmmoTests). 'primersReplaced' are the per-size primers that loot gives as the class primer in a Simple Ammo world. 'reference' is the caliber whose handloading data (case brass, powder, batch, primer size, case life) and item models the class items copy (tools/datagen/gen-simpleammo.js). 'types' are the class loads; when a gun's own caliber has no load of that type, 'typeFallback' names the native loads tried in order, and with none the round fires as the gun's standard load with the class load's own numbers (armour tier relative to the gun's standard round). Hand-written (not generated).",
+	"classes": {
+		"22": { "key": "22lr", "calibers": ["22lr"] },
+		"pistol": {
+			"key": "pistol",
+			"calibers": ["9mm", "45acp", "357", "50ae", "762x25"],
+			"reference": "9mm",
+			"primer": "primer-pistol",
+			"primerFrom": "primer",
+			"primersReplaced": ["primer", "primer-largepistol"],
+			"types": ["fmj", "hp", "ap", "sub", "bp"]
+		},
+		"rifle": {
+			"key": "rifle",
+			"calibers": ["556", "762x39", "762x51", "3006", "3030", "303", "762x54r", "792x57"],
+			"reference": "762x51",
+			"primer": "primer-rifle",
+			"primerFrom": "primer-largerifle",
+			"primersReplaced": ["primer-smallrifle", "primer-largerifle"],
+			"types": ["fmj", "hp", "ap", "inc", "match", "bp"]
+		},
+		"shotgun": { "key": "12ga", "calibers": ["12ga"] }
+	},
+	"unchanged": ["50bmg", "40mm", "rocket"],
+	"caliberAlias": { "38spl": "357" },
+	"typeFallback": {
+		"hp": ["hp", "tip"],
+		"sub": ["sub"],
+		"match": ["match"]
+	}
+}

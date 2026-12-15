@@ -106,6 +106,11 @@ namespace ModernArsenal.Config
         /// whatever the world setting says. Guns that already exist keep working. Read at server start (a change applies on restart).
         /// </summary>
         public int EraLimit = 0;
+        /// <summary>
+        /// v053-simpleammo: Simple Ammo (class rounds: pistol, rifle, .22, shotgun). 0 (default) = follow the world setting "Simple Ammo" as it was when the world was
+        /// created; 1 = on, -1 = off whatever the world says. Rounds already in a world are never converted. Read at server start (a change applies on restart).
+        /// </summary>
+        public int SimpleAmmo = 0;
         /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute (range, falloffStart and minDamageMult only matter in hitscan mode). A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
         public Dictionary<string, Dictionary<string, float>> GunOverrides = new Dictionary<string, Dictionary<string, float>>();
 
@@ -429,6 +434,7 @@ namespace ModernArsenal.Config
             clientThreadId = Environment.CurrentManagedThreadId;
             clientCfg = new ArsenalConfig();   // no stale config from the previous server
             ArsenalClientConfig.WorldArmsStyle = ArsenalClientConfig.DefaultWorldArmsStyle;   // v053-worldopts: until this server's packet says otherwise
+            SimpleAmmoRules.ClientView = null;   // v053-simpleammo: nor its ammo mode
             capi.Network.GetChannel(ArsenalIds.ChannelConfig).SetMessageHandler<ConfigSyncPacket>(packet =>
             {
                 try
@@ -437,6 +443,7 @@ namespace ModernArsenal.Config
                     if (received != null) clientCfg = received.Sanitize();
                     EraSystem.SetClientCap(capi, packet.EraCap);   // v052-era
                     ArsenalClientConfig.WorldArmsStyle = ArsenalClientConfig.WorldStyleOf(packet.FpArmsDefault);   // v053-worldopts
+                    SimpleAmmoSystem.SetClientMode(capi, packet.SimpleAmmo);   // v053-simpleammo
                 }
                 catch (Exception e)
                 {
@@ -447,7 +454,7 @@ namespace ModernArsenal.Config
 
         private static void SendTo(IServerNetworkChannel channel, IServerPlayer player)
         {
-            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, FpArmsDefault = WorldArmsDefault(player) }, player);
+            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, FpArmsDefault = WorldArmsDefault(player), SimpleAmmo = SimpleAmmoRules.Current?.Enabled == true }, player);
         }
 
         /// <summary>v053-worldopts: the world setting "First-person arms" (maFpArms: native / gloved), the default of every player whose FpArmsStyle is "world".</summary>
@@ -479,5 +486,8 @@ namespace ModernArsenal.Config
         /// <summary>v053-worldopts: the world setting "First-person arms" ("native" / "gloved"), followed by clients whose FpArmsStyle is "world". Null from an older server = native.</summary>
         [ProtoMember(3)]
         public string FpArmsDefault;
+        /// <summary>v053-simpleammo: the server plays a Simple Ammo world (class rounds), for the guns' accepted ammo, the HUD and the tooltips.</summary>
+        [ProtoMember(4)]
+        public bool SimpleAmmo;
     }
 }

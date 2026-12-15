@@ -1,0 +1,165 @@
+{
+	"code": "ammo-rifle-match",
+	"class": "MAItemAmmo",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"maxstacksize": 64,
+	"shape": {
+		"base": "modernarsenal:item/ammo/762x51"
+	},
+	"attributes": {
+		"ammo": {
+			"caliber": "rifle",
+			"type": "match",
+			"tag": "MATCH",
+			"tier": 4,
+			"casing": "modernarsenal:casing-rifle",
+			"reloads": 6,
+			"damageMult": 1.05,
+			"rangeMult": 1.25,
+			"spreadMult": 0.8,
+			"tierDelta": 0,
+			"simpleClass": true
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0,
+				"y": -0.186,
+				"z": 0.003
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 2
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 3,
+					"length": 2
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"handbook": {
+			"groupBy": [
+				"ammo-*"
+			],
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-simpleammo-rifle"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-firedby-title",
+					"text": "modernarsenal:handbook-extra-firedby-simpleammo-rifle"
+				}
+			]
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.433,
+			"z": 0.498
+		},
+		"scale": 7.435
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.373,
+			"y": -0.279,
+			"z": -0.25
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.433,
+			"z": 0.498
+		},
+		"scale": 1.689
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.353,
+			"z": 0.498
+		},
+		"scale": 9.382
+	},
+	"textures": {
+		"tray-762x51": {
+			"base": "modernarsenal:item/ammo/tray-rifle"
+		},
+		"traylabel-762x51": {
+			"base": "modernarsenal:item/ammo/traylabel-rifle"
+		},
+		"headstamp": {
+			"base": "modernarsenal:item/ammo/headstamp"
+		},
+		"case": {
+			"base": "modernarsenal:item/ammo/case"
+		},
+		"jacket": {
+			"base": "modernarsenal:item/ammo/tip-match"
+		}
+	}
+}

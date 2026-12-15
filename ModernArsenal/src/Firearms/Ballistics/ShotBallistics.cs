@@ -32,7 +32,7 @@ namespace ModernArsenal.Firearms.Ballistics
         public static ShotBallistics For(FirearmProps props, FirearmStats stats)
         {
             if (props == null || stats == null || props.HasProjectile || !ArsenalConfig.Current.RealisticBallistics) return null;
-            BallisticLoad load = Shared.Ballistics.GetLoad(props.Caliber, stats.Ammo?.Type) ?? Shared.Ballistics.StandardLoad(props.Caliber);
+            BallisticLoad load = Shared.Ballistics.GetLoad(props.Caliber, stats.Ammo?.LoadType ?? stats.Ammo?.Type) ?? Shared.Ballistics.StandardLoad(props.Caliber);
             return ForLoad(props, load, stats.Suppressed);
         }
 

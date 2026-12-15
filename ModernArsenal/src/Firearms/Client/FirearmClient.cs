@@ -916,7 +916,7 @@ namespace ModernArsenal.Firearms.Client
                 else if (loadedNow > 0 && AmmoUtil.CountAmmo(capi.World.Player.Entity, props.Caliber) > 0)
                     capi.TriggerIngameError(this, "modernarsenal-notype", Lang.Get("modernarsenal:ammo-none-left", AmmoTypes.Tag(capi.World, props.Caliber, SelectedType)));
                 else
-                    capi.TriggerIngameError(this, "modernarsenal-noammo", Lang.Get("modernarsenal:err-noammo", CaliberName(props.Caliber)));
+                    capi.TriggerIngameError(this, "modernarsenal-noammo", Lang.Get("modernarsenal:err-noammo", AmmoName(props.Caliber)));
                 return;
             }
 
@@ -1249,8 +1249,8 @@ namespace ModernArsenal.Firearms.Client
             {
                 if (creative || reserve > 0) status = Lang.Get("modernarsenal:hud-reload", HotkeyName(HotkeyReload));
                 else status = multiType
-                    ? Lang.Get("modernarsenal:hud-noammo-cal-type", CaliberName(props.Caliber), HotkeyName(HotkeyAmmoType))
-                    : Lang.Get("modernarsenal:hud-noammo-cal", CaliberName(props.Caliber));
+                    ? Lang.Get("modernarsenal:hud-noammo-cal-type", AmmoName(props.Caliber), HotkeyName(HotkeyAmmoType))
+                    : Lang.Get("modernarsenal:hud-noammo-cal", AmmoName(props.Caliber));
             }
 
             string typeText = "";
@@ -1260,6 +1260,8 @@ namespace ModernArsenal.Firearms.Client
                 typeText = AmmoTypes.Tag(capi.World, props.Caliber, shown);
                 if (loaded > 0 && selType != loadedType) typeText += "  >  " + AmmoTypes.Tag(capi.World, props.Caliber, selType);
             }
+            string cls = SimpleAmmoSystem.ClassAmmoName(props.Caliber);   // v053-simpleammo: the class the gun takes ("Rifle FMJ")
+            if (cls != null) typeText = typeText.Length > 0 ? cls + " " + typeText : cls;
 
             // Reload progress 0..1 (negative = hidden). Magazine reloads: the whole reload; shell reloads: the shell being inserted.
             float progress = -1f;
@@ -1290,6 +1292,9 @@ namespace ModernArsenal.Firearms.Client
             try { return capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.ToString() ?? "?"; }
             catch { return "?"; }
         }
+
+        /// <summary>v053-simpleammo: the name of the rounds the gun takes in this world: the class ("Rifle") in a Simple Ammo world, else the caliber name.</summary>
+        public static string AmmoName(string caliber) => SimpleAmmoSystem.ClassAmmoName(caliber) ?? CaliberName(caliber);
 
         public static string CaliberName(string caliber)
         {

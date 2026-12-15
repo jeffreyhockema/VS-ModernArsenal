@@ -1,0 +1,165 @@
+{
+	"code": "ammo-pistol-bp",
+	"class": "MAItemAmmo",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"maxstacksize": 64,
+	"shape": {
+		"base": "modernarsenal:item/ammo/9mm"
+	},
+	"attributes": {
+		"ammo": {
+			"caliber": "pistol",
+			"type": "bp",
+			"tag": "BP",
+			"tier": 2,
+			"casing": "modernarsenal:casing-pistol",
+			"reloads": 10,
+			"damageMult": 0.82,
+			"rangeMult": 0.85,
+			"blackPowder": true,
+			"tierDelta": 0,
+			"simpleClass": true
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0,
+				"y": -0.186,
+				"z": 0.003
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 2
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 2,
+					"length": 2
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"handbook": {
+			"groupBy": [
+				"ammo-*"
+			],
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-simpleammo-pistol"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-firedby-title",
+					"text": "modernarsenal:handbook-extra-firedby-simpleammo-pistol"
+				}
+			]
+		}
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.389,
+			"z": 0.498
+		},
+		"scale": 9.245
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.302,
+			"y": -0.205,
+			"z": -0.202
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.389,
+			"z": 0.498
+		},
+		"scale": 2.087
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.5,
+			"y": 0.353,
+			"z": 0.498
+		},
+		"scale": 13.378
+	},
+	"textures": {
+		"tray-9mm": {
+			"base": "modernarsenal:item/ammo/tray-pistol"
+		},
+		"traylabel-9mm": {
+			"base": "modernarsenal:item/ammo/traylabel-pistol"
+		},
+		"headstamp": {
+			"base": "modernarsenal:item/ammo/headstamp"
+		},
+		"case": {
+			"base": "modernarsenal:item/ammo/case"
+		},
+		"jacket": {
+			"base": "modernarsenal:item/ammo/tip-bp"
+		}
+	}
+}

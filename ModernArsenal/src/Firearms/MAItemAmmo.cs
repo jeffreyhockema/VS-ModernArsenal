@@ -22,10 +22,11 @@ namespace ModernArsenal.Firearms
             CultureInfo ci = CultureInfo.InvariantCulture;
             string L(string key, params object[] args) => Lang.Get("modernarsenal:" + key, args);
             if (a.LoadName.Length > 0 && a.V0 > 0) dsc.AppendLine(L("tooltip-ammoload", a.LoadName, a.V0, a.EnergyJ));   // "<load> - <v0> m/s - <energy> J" (data: loads.json)
+            if (a.ClassRound) dsc.AppendLine(L("tooltip-simpleammo-fires"));   // v053-simpleammo: no load of its own; the armour tier is the gun's
             int caseTier = AmmoUtil.CaseTierOf(stack);
             if (caseTier > 0) dsc.AppendLine(L("tooltip-reloaded", L("casetier-" + caseTier)));
             dsc.AppendLine(L("tooltip-ammotype", a.Tag));
-            dsc.AppendLine(L("tooltip-ammotier", a.Tier));
+            if (!a.ClassRound) dsc.AppendLine(L("tooltip-ammotier", a.Tier));
             // realistic ballistics: damage follows the impact energy and construction, range the real flight; the hitscan multipliers do nothing (v0.500)
             bool hitscan = !Config.ArsenalConfig.Current.RealisticBallistics;
             if (hitscan && Math.Abs(a.DamageMult - 1f) > 0.01f) dsc.AppendLine(L("tooltip-ammodamage", a.DamageMult.ToString("0.##", ci)));
@@ -55,22 +56,29 @@ namespace ModernArsenal.Firearms
             if (caliber == null) return;
 
             dsc.AppendLine(Lang.Get("modernarsenal:tooltip-caliber", FirearmClient.CaliberName(caliber)));
+            string inactive = SimpleAmmoSystem.TooltipLine(this);   // v053-simpleammo: a round of the other ammo mode
+            if (inactive != null) dsc.AppendLine("<font color=\"#ff9040\">" + inactive + "</font>");
             AppendTypeInfo(inSlot.Itemstack, caliber, dsc, world);
 
-            if (usedBy == null)
+            SimpleAmmoRules sa = SimpleAmmoRules.Active;
+            string built = usedBy;
+            if (built == null)
             {
-                // Built once: item list is static after load.
+                // Built once: item list is static after load. A class round ("rifle") is fired by every gun of its class.
+                bool classKey = sa != null && sa.IsClassKey(caliber);
                 var names = new List<string>();
                 foreach (Item item in world.Items)
                 {
                     if (item is not MAItemFirearm) continue;
                     FirearmProps p = FirearmProps.FromCollectible(item);
-                    if (p.Valid && string.Equals(p.Caliber, caliber, System.StringComparison.OrdinalIgnoreCase))
-                        names.Add(new ItemStack(item).GetName());
+                    if (!p.Valid) continue;
+                    bool fires = classKey ? string.Equals(sa.ClassOf(p.Caliber)?.Key, caliber, System.StringComparison.OrdinalIgnoreCase) : string.Equals(p.Caliber, caliber, System.StringComparison.OrdinalIgnoreCase);
+                    if (fires) names.Add(new ItemStack(item).GetName());
                 }
-                usedBy = string.Join(", ", names);
+                built = string.Join(", ", names);
+                if (sa != null) usedBy = built;   // before the server's ammo mode is known the class rounds have no guns yet: try again later
             }
-            if (usedBy.Length > 0) dsc.AppendLine(Lang.Get("modernarsenal:tooltip-usedby", usedBy));
+            if (built.Length > 0) dsc.AppendLine(Lang.Get("modernarsenal:tooltip-usedby", built));
         }
     }
 }

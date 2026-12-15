@@ -81,6 +81,7 @@ namespace ModernArsenal.Config
             // guns
             new ConfigOption("DisabledGuns", "guns", own: true),
             new ConfigOption("EraLimit", "guns", -1f, 3000f),   // v052-era: 0 = the world setting, -1 = no limit, a year = that cap (EraLimits.ResolveCap)
+            new ConfigOption("SimpleAmmo", "guns", -1f, 1f),   // v053-simpleammo: 0 = the world setting, 1 = on, -1 = off (SimpleAmmoRules.ResolveMode)
             new ConfigOption("GunOverrides", "guns", own: true),
             // start kit (v051)
             new ConfigOption("StartingKit", "startkit"),
