@@ -241,7 +241,7 @@ namespace ModernArsenal.Onboarding
         private string NoAmmoText()
         {
             string cal = noAmmoCaliber;
-            string name = string.IsNullOrEmpty(cal) ? null : Lang.GetIfExists("modernarsenal:caliber-" + cal);
+            string name = string.IsNullOrEmpty(cal) ? null : (Shared.SimpleAmmoSystem.ClassRoundsName(cal) ?? Lang.GetIfExists("modernarsenal:caliber-" + cal));   // v053-simpleammo: "pistol rounds" in a Simple Ammo world
             return name == null ? Lang.Get("modernarsenal:tip-noammo") : Lang.Get("modernarsenal:tip-noammo-gun", name);
         }
 

@@ -10,6 +10,7 @@
 param(
     [string]$Work = (Join-Path $env:TEMP "ma-v053-simpleammo"),
     [string]$Tag = "r1",
+    [string]$Only = "",   # shot name prefixes, comma-separated (a short re-check)
     [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"
@@ -21,7 +22,7 @@ Remove-Item (Join-Path $data "Logs") -Recurse -Force -ErrorAction SilentlyContin
 Remove-Item (Join-Path $data "Saves") -Recurse -Force -ErrorAction SilentlyContinue   # a fresh world each run (the mode is fixed at creation)
 New-Item -ItemType Directory -Force (Join-Path $data "ModConfig") | Out-Null
 Set-Content (Join-Path $data "ModConfig\modernarsenal.json") '{"SimpleAmmo": 1}' -Encoding ascii
-node (Join-Path $PSScriptRoot "v053-simpleammo-shots.js") $list $shots
+node (Join-Path $PSScriptRoot "v053-simpleammo-shots.js") $list $shots $Only
 
 $clientLock = Join-Path $env:LOCALAPPDATA "vs-client.lock"
 $shotLock = Join-Path $env:TEMP "ma-autoshot.lock"

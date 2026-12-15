@@ -6,10 +6,10 @@
 //   - the HUD shows the class name next to the load
 //   - handloading: the class reload, the class primer and the class pull-down recipes match in the crafting grid, the per-caliber reload does not
 //   - the handbook page and /arsenal status
-// Usage: node v053-simpleammo-shots.js <out.json> <shotsDir>
+// Usage: node v053-simpleammo-shots.js <out.json> <shotsDir> [only: name prefixes, comma-separated]
 'use strict';
 const fs = require('fs');
-const [outFile, shotsDir] = process.argv.slice(2);
+const [outFile, shotsDir, only = ''] = process.argv.slice(2);   // only: comma-separated shot name prefixes (a short re-check)
 const shots = [];
 const add = (s) => shots.push(s);
 
@@ -60,5 +60,6 @@ add({ name: 'handbook_m4a1', handbook: 'item-modernarsenal:gun-m4a1', hud: true,
 add({ name: 'status', cam: 'fp', cmds: ['/arsenal status'] });
 
 fs.writeFileSync(outFile, JSON.stringify({ out: shotsDir, width: 1600, height: 900, startDelay: 10, timeoutMinutes: 15,
-  defaults: { scene: 'day', yaw: 180, pitch: 0, settle: 0.6, hud: true }, shots }, null, 1));
+  defaults: { scene: 'day', yaw: 180, pitch: 0, settle: 0.6, hud: true },
+  shots: only ? shots.filter((x) => only.split(',').some((p) => x.name.startsWith(p))) : shots }, null, 1));
 console.log('wrote', outFile, shots.length, 'shots');

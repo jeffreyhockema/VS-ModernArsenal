@@ -133,6 +133,14 @@ namespace ModernArsenal.Shared
         }
 
         /// <summary>The short name of the rounds a gun of <paramref name="caliber"/> takes in this world: "Rifle" in a Simple Ammo world, else null (use the caliber name).</summary>
+        /// <summary>"pistol rounds" / "rifle rounds" for a gun caliber in a Simple Ammo world (lang simpleammo-class-&lt;key&gt;); null in a classic world or for a caliber that keeps its rounds.</summary>
+        public static string ClassRoundsName(string caliber)
+        {
+            SimpleAmmoRules sa = SimpleAmmoRules.Active;
+            if (sa == null || !sa.Enabled || !sa.HasClassItems(caliber)) return null;
+            return Lang.Get("modernarsenal:simpleammo-class-" + sa.AmmoKey(caliber));
+        }
+
         public static string ClassAmmoName(string caliber)
         {
             SimpleAmmoRules sa = SimpleAmmoRules.Active;
