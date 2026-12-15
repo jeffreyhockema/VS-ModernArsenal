@@ -842,12 +842,37 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Source: [P33] Loading bullets into Sauer 404 mag.wav, Loading bullets into Sauer 404 mag.wav - moosegravy - CC0 1.0 - https://freesound.org/people/moosegravy/sounds/431830/
 - Modifications: clip 1: 0s+0.16s, pitch x1.25, HP 250 Hz | clip 2: 6.45s+0.8s, pitch x1.15, placed at 0.2s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.12s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
 
+### weapon/ppsh-fire1.ogg (0.50 s)
+- Source: [P1] The Free Firearm Sound Library, PPSh/P_32P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.868s+0.8s, HP 60 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; EQ (bass=g=2:f=110); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/ppsh-fire2.ogg (0.50 s)
+- Source: [P1] The Free Firearm Sound Library, PPSh/P_30P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 15.066s+0.8s, pitch x0.98, HP 60 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; EQ (bass=g=2:f=110); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/ppsh-fire3.ogg (0.50 s)
+- Source: [P1] The Free Firearm Sound Library, PPSh/P_30P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 11.399000000000001s+0.8s, pitch x1.02, HP 60 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.2s; EQ (bass=g=2:f=110); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/ppsh-drumout.ogg (0.44 s)
+- Source: [P13] 100 CC0 metal and wood SFX, lock_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_spring_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.18s, pitch x1.2, HP 200 Hz | clip 2: 0s+0.35s, pitch x0.9, HP 150 Hz, LP 5000 Hz, gain 0.7, placed at 0.08s | clip 3: 0s+0.25s, pitch x1.1, HP 300 Hz, gain 0.3, placed at 0.14s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/ppsh-drumin.ogg (0.43 s)
+- Source: [P13] 100 CC0 metal and wood SFX, metal_hit_03.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, metal_slam_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Source: [P13] 100 CC0 metal and wood SFX, lock_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Modifications: clip 1: 0s+0.2s, pitch x0.85, HP 120 Hz, LP 4000 Hz | clip 2: 0s+0.3s, pitch x0.9, HP 120 Hz, LP 3500 Hz, gain 0.9, placed at 0.12s | clip 3: 0s+0.16s, pitch x1.3, HP 250 Hz, gain 0.6, placed at 0.22s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
+
 ### explosive/tinnitus.ogg
 - Synthesized (sine tone) by `tools/soundgen/gen.js`; no third-party material.
 
 
 ### explosive/grenade-throw1.ogg, grenade-throw2.ogg
 - Synthesized (band-limited noise sweep) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material.
+
 
 ### explosive/grenade40-dud1.ogg, grenade40-dud2.ogg
 - Synthesized (thunk plus inharmonic steel partials) by `tools/ballistics/gen-bayonet-sounds.js`; no third-party material.

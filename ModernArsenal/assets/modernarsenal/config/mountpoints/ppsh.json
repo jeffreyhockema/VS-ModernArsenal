@@ -86,10 +86,6 @@
   }
  },
  "holdAnimation": "ma-hold-ppsh",
- "aimAnimation": "ma-aim-ppsh",
- "sprintAnimation": "ma-sprint-ppsh",
- "reloadAnimation": "ma-reload-ppsh",
- "drawAnimation": "ma-draw-ppsh",
  "viewModel": {
   "adsX": -1.268,
   "adsY": -0.579,
@@ -142,5 +138,9 @@
    0.0014,
    0.0593
   ]
- }
+ },
+ "aimAnimation": "ma-aim-ppsh",
+ "sprintAnimation": "ma-sprint-ppsh",
+ "reloadAnimation": "ma-reload-ppsh",
+ "drawAnimation": "ma-draw-ppsh"
 }
