@@ -254,6 +254,45 @@
 		"value": [
 			"firearm"
 		],
+		"file": "modernarsenal:itemtypes/gun/kar98k.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "carbine"
+		},
+		"file": "modernarsenal:itemtypes/gun/kar98k.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/kar98k.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
 		"file": "modernarsenal:itemtypes/gun/lewis.json",
 		"dependsOn": [
 			{

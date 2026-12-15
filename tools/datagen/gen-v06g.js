@@ -60,6 +60,8 @@ const GUNREC = {
   lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
+  // 0.530 (v053-mauser) Kar98k: the same parts as the SMLE (full-length wood: two stock parts), its own layout (gen.js refuses duplicate layouts)
+  kar98k:    ['LRS,SMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
@@ -73,6 +75,7 @@ const SOUNDS = {
   garand: { reload: 'enbloc-insert' },
   lewis: { reload: 'reload-lewis' },                      // 0.520: pan off, pan on, cocking handle
   smle: { reload: 'smle-charger' },                       // 0.520: a 5-round charger stripped into the magazine (cycle = bolt-cycle, gen.js: action bolt)
+  kar98k: { reload: 'smle-charger' },                     // 0.530 (v053-mauser): a 5-round stripper clip thumbed into the magazine: the same clip-and-rounds sound as the SMLE charger
   bar: { reload: 'reload-bar' },                          // v051 sound: a magazine rifle, not the LMG belt chain (was reload-lmg, the category default)
 };
 
@@ -81,7 +84,7 @@ function patchGun(id, fa, cat) {
   if (!by[id]) return;
   if (SOUND_RANGE[id]) fa.soundRange = SOUND_RANGE[id];
   if (HELD[id]) fa.heldMoveSpeedMult = HELD[id];
-  fa.attachmentSlots = SLOTS[id].slice();
+  fa.attachmentSlots = require('./gen-v06-bayonet.js').slotsFor(id, SLOTS[id].slice());   // 0.530 (v053-mauser): + the bayonet slot of the SMLE and the Kar98k (BAYONET_OF)
   const s = SOUNDS[id] || {};
   if (s.reload) fa.sounds.reload = `modernarsenal:sounds/weapon/${s.reload}`;
   if (s.cycle) fa.sounds.cycle = `modernarsenal:sounds/weapon/${s.cycle}`;

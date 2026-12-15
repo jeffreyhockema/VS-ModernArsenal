@@ -262,6 +262,17 @@
     "mechanism": 1
    },
    "pattern": "LRS,GMS"
+  },
+  "kar98k": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 1,
+    "stock": 2,
+    "grip": 1,
+    "mechanism": 1
+   },
+   "pattern": "LRS,SMG"
   }
  },
  "SMITHVOX": {

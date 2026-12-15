@@ -1,0 +1,231 @@
+{
+	"code": "gun-kar98k",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 2200,
+	"shape": {
+		"base": "modernarsenal:item/gun/kar98k"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "battle",
+			"caliber": "792x57",
+			"damage": 16.5,
+			"pellets": 1,
+			"headshotMult": 2.2,
+			"penetration": 0,
+			"rpm": 50,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "bolt",
+			"cycleTime": 1,
+			"magSize": 5,
+			"reloadTime": 1.2,
+			"reloadType": "charger",
+			"hipSpread": 4.5,
+			"adsSpread": 0.25,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 4.4,
+			"recoilYaw": 0.8,
+			"falloffStart": 85,
+			"range": 185,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.4,
+			"adsTime": 0.25,
+			"adsMoveSpeedMult": 0.65,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 54,
+			"reliability": 1,
+			"barrelMm": 600,
+			"attachmentSlots": [
+				"bayonet"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/kar98k-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-rifle",
+				"reload": "modernarsenal:sounds/weapon/smle-charger",
+				"cycle": "modernarsenal:sounds/weapon/bolt-cycle",
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"heat": {
+				"perShot": 0.0078,
+				"coolSec": 71
+			},
+			"holdAnimation": "ma-hold-k98",
+			"aimAnimation": "ma-aim-k98",
+			"sprintAnimation": "ma-sprint-k98",
+			"reloadAnimation": "ma-reload-k98",
+			"stabAnimation": "ma-stab-k98",
+			"drawAnimation": "ma-draw-k98",
+			"viewModel": {
+				"adsX": -1.389,
+				"adsY": -0.603,
+				"adsZ": 0.888,
+				"adsRotX": 2.2,
+				"adsRotY": -3.28,
+				"adsRotZ": -2.19
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.654,
+				"y": -0.117,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.615
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.32,
+				"y": -0.437,
+				"z": 0.163
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.52
+		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.163,
+				"y": -0.225,
+				"z": 0.39
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.52
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 1.114,
+			"y": 0.215,
+			"z": 0.521
+		},
+		"scale": 1.009
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.852,
+			"y": -0.383,
+			"z": -0.833
+		},
+		"rotation": {
+			"x": -136.84,
+			"y": -172.32,
+			"z": 35.9
+		},
+		"origin": {
+			"x": 0.511,
+			"y": 0.23,
+			"z": 0.5
+		},
+		"scale": 0.6
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.114,
+			"y": 0.215,
+			"z": 0.591
+		},
+		"scale": 2.5
+	},
+	"textures": {
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/mat/copper"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/kar98k/detail"
+		}
+	}
+}

@@ -29,6 +29,9 @@ PLAN.lewis = [['reloadEmpty', [0.06, 0.11, 0.16, 0.22, 0.27, 0.4, 0.5, 0.56, 0.6
 // 0.520 (v052-303): the SMLE (bolt open, two chargers, bolt close; side camera on the right: the right hand works the action)
 PLAN.smle = [['reloadOpen', [0.2, 0.5, 0.8, 1], { ammo: 0 }, 'R'], ['shellInsert', [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1], {}, 'Z'], ['reloadClose', [0.2, 0.45, 0.7, 1], {}, 'R'],
   ['cycle', [0.15, 0.3, 0.45, 0.6, 0.8], {}, 'R'], ['unjam', [0.2, 0.38, 0.5, 0.7], {}, 'R'], ['inspect', [0.3, 0.6, 0.8], {}, 'L']];
+// 0.530 (v053-mauser): the Kar98k (bolt open, one stripper clip, bolt close)
+PLAN.kar98k = [['reloadOpen', [0.2, 0.5, 0.8, 1], { ammo: 0 }, 'R'], ['shellInsert', [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1], {}, 'Z'], ['reloadClose', [0.2, 0.45, 0.7, 1], {}, 'R'],
+  ['cycle', [0.15, 0.3, 0.45, 0.6, 0.8], {}, 'R'], ['unjam', [0.2, 0.38, 0.5, 0.7], {}, 'R'], ['inspect', [0.3, 0.6, 0.8], {}, 'L']];
 const CAM = {
   L: { eye: [-0.9, 0.08, -0.34], at: [0.06, -0.1, -0.34], fov: 40 },
   R: { eye: [0.95, 0.12, -0.3], at: [0.08, -0.1, -0.34], fov: 40 },

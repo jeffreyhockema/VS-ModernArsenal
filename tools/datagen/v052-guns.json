@@ -94,6 +94,53 @@
       ],
       "balance": "15.0 per shot: the bolt-gun rule of the pack (the Model 70 does 1.6 x the Garand with the same .30-06 ball; the .303 Mk VII is 0.95 x the .30-06), a little under the Model 70's 17 because it is a service rifle with iron sights (ADS spread 0.3 against 0.2, headshot 2.2 against 2.4) and no optic slot. In return the bolt cycles in 0.8 s (Model 70 1.1 s), the magazine holds 10 and fills from chargers: 1.2 s per charger of 5, so an empty rifle is full again in 0.3 + 2 x 1.2 + 0.35 = 3.05 s (the Model 70 needs 4.5 s for 5). Hip 4.5 (shorter and handier than the Model 70). Recoil 3.8 / 0.7. Range 80 / 180 from the 25.2 in barrel. Rusted loot weight 3 (as common as the Model 70: 17 million Lee-Enfields were made). Steel tier.",
       "description": "Short Magazine Lee-Enfield Mk III* (British, 1916): the service rifle of the British Empire in the First World War. A smooth, fast bolt that cocks on closing, ten rounds of .303 British in a magazine filled from the top with five-round chargers, wood to the muzzle and a ladder rear sight. Trained soldiers fired fifteen aimed rounds a minute and more. It hits nearly as hard as the Model 70 and keeps shooting twice as long. Steel tier."
+    },
+    {
+      "id": "kar98k",
+      "name": "Mauser Karabiner 98k",
+      "year": 1935,
+      "cat": "battle",
+      "caliber": "792x57",
+      "dmg": 16.5,
+      "pellets": 1,
+      "rpm": 50,
+      "modes": [
+        "semi"
+      ],
+      "action": "bolt",
+      "cycle": 1,
+      "mag": 5,
+      "reload": 1.2,
+      "rtype": "charger",
+      "hip": 4.5,
+      "ads": 0.25,
+      "recP": 4.4,
+      "recY": 0.8,
+      "fall": 85,
+      "range": 185,
+      "zoom": 1.4,
+      "dur": 2200,
+      "hs": 2.2,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 600,
+      "noiseRadius": 54,
+      "attachmentSlots": [],
+      "real": {
+        "barrel": "600 mm (23.6 in)",
+        "capacity": "5 rounds in the internal staggered box magazine under a flush floorplate, loaded from the top through the open bolt with one 5-round stripper clip (Ladestreifen) in the guide at the front of the receiver bridge, or single rounds",
+        "weight": "3.7 to 4.1 kg (8.2 to 9.0 lb), depending on the wood",
+        "action": "Mauser 98 bolt action: two front locking lugs and a safety lug, controlled-round feed with the long claw extractor, cocks on opening; the bolt handle is turned down; three-position wing safety on the bolt shroud",
+        "year": "adopted by the Wehrmacht on 21 June 1935; overall length 1110 mm; tangent rear sight 100-2000 m, the front post hooded from 1939; about 14.6 million made to 1945"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Karabiner_98k",
+        "https://en.wikipedia.org/wiki/Mauser_Model_1898",
+        "https://en.wikipedia.org/wiki/7.92%C3%9757mm_Mauser",
+        "https://commons.wikimedia.org/wiki/File:Kar_98K_-_AM.021488.jpg"
+      ],
+      "balance": "16.5 per shot by the damage rule (lead, 2026-12-15): base = Garand 10.5 x (E / E_Garand)^0.6 with the FMJ load at the gun's barrel: the s.S. ball (198 gr, 759.9 m/s from 600 mm) carries 3704 J against the Garand's M2 ball 3390 J (835 m/s from 610 mm), 10.5 x 1.093^0.6 = 11.07; times the bolt-action factor 1.5 of the SMLE (a service rifle with iron sights; the scoped Model 70 has 1.62): 16.6, rounded to 16.5. That sits between the SMLE (15, .303 Mk VII 3118 J) and the Model 70 (17). The bolt cycles in 1.0 s (cocks on opening, a stiffer throw than the SMLE's 0.8 s, quicker than the Model 70's 1.1 s), 50 rpm aimed. Five rounds from one stripper clip: 0.3 + 1.2 + 0.35 = 1.85 s from empty (the SMLE 3.05 s for 10). Sustained DPS at 10 m about 13.8 between reloads, 10.5 with them (5 x 16.5 / (5 x 1.2 + 1.85)): far under the 38 DPS plate line, so no steel plates in the recipe. ADS spread 0.25 (SMLE 0.3, Model 70 0.2: the Mauser was the more accurate service rifle), hip 4.5, recoil 4.4 / 0.8 (about 19 % more energy than the .303 from a rifle of the same weight; the Model 70 4.2). Falloff / range 85 / 185: the heavy s.S. boat-tail (BC 0.52) holds up better than the .303 Mk VII (0.45). Noise 54. No optic or muzzle slot; the S84/98 bayonet on the lug. Rusted loot weight 3, as the SMLE (14.6 million made). Steel tier.",
+      "description": "Mauser Karabiner 98k (German, 1935): the service rifle of the Wehrmacht in the Second World War and the last of the great Mauser bolt actions. Five rounds of 7.92x57mm Mauser in the internal magazine, loaded from a stripper clip through the open bolt; a turned-down bolt handle, a tangent rear sight and a hooded front post. It hits a little harder than the Lee-Enfield and is more accurate, but holds half as many rounds. Takes the S84/98 bayonet. Steel tier."
     }
   ],
   "ammo": {

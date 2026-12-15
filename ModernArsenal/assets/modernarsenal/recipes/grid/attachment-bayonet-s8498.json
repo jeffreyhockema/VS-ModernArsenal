@@ -1,0 +1,24 @@
+{
+	"ingredientPattern": "S_,S_,PI",
+	"ingredients": {
+		"S": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:plank-*"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		}
+	},
+	"width": 2,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-bayonet-s8498",
+		"quantity": 1
+	}
+}

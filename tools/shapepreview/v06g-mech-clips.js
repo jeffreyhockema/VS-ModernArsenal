@@ -346,6 +346,64 @@ const smleClose = {
   hands: { R: [k(0, { at: 'shellR', off: CH_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: SMLE_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: SMLE_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: HT })] },
 };
 
+// ------------------------------------------------------------------ 0.530 (v053-mauser) Mauser Kar98k: stripper-clip loading
+// Mauser 98 bolt: the turned-down handle (48 deg under the horizontal at rest) lifts 90 deg (K98_LIFT -90, to 42 deg over it) and the bolt
+// runs back 3.3 u, so the bolt face (x 16.3 -> 13.0) clears the port behind the clip guide (x 13.0-13.3). Knob offset with the handle
+// lifted: the knob centre sits 1.555 u out from the bore axis, turned from -48 to +42 deg -> [0, 2.2, 0.12]. Cocks on opening: the lift
+// is the stiff part, so the cycle (1.0 s) dwells a little longer on it than the SMLE's (0.8 s). The gun moves as the Model 70's / SMLE's.
+// Stripper clip (one step: ReloadStages.BoltCharger, 5 rounds): the hand brings the clip with its five rounds down into the guide (parts
+// 'charger' and 'shell' rest hidden INSIDE THE BUTT, so the offsets are large: guide +12.1 / +3.85), the thumb strips the rounds down
+// into the magazine (+12.1 / +2.2, then hidden), the hand pulls the empty clip out up and to the right (hidden) and goes to the bolt.
+// (On the real rifle closing the bolt also knocks the empty clip out of the guide; the close clip cannot know whether a clip was loaded
+// (an open-only reload to clear cases also ends with it), so the hand takes it out, as the SMLE's does.)
+const K98_LIFT = -90, K98_BACK = -3.3, K98_KNOB = [0, 2.2, 0.12];
+const K98_GUIDE = [12.1, 3.85, 0], K98_FROM = [12.1, 5.6, 0], K98_OUT = [12.1, 5.2, 1.2], K98_MAG = [12.1, 2.2, 0];
+const k98Cycle = {
+  gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.24, M70_CYC), k(0.64, M70_CYC), k(0.74, half(M70_CYC)), k(1, { pos: Z, rot: Z })],
+  parts: {
+    boltHandle: [k(0, { rot: Z }), k(0.15, { rot: Z }), k(0.29, { rot: [K98_LIFT, 0, 0], ease: 'out' }), k(0.63, { rot: [K98_LIFT, 0, 0] }), k(0.74, { rot: Z, ease: 'in' })],
+    action: [k(0, { pos: Z }), k(0.3, { pos: Z }), k(0.43, { pos: [K98_BACK, 0, 0], ease: 'out' }), k(0.49, { pos: [K98_BACK, 0, 0] }), k(0.62, { pos: Z, ease: 'in' })],
+  },
+  events: [k(0.27, { sound: 'bolt-open' }), k(0.68, { sound: 'bolt-close' })],
+  hands: { R: [k(0, { at: 'rest' }), k(0.13, { at: 'bolt', pose: 'pinch' }), k(0.29, { at: 'bolt', off: K98_KNOB, ease: 'out' }), k(0.63, { at: 'bolt', off: K98_KNOB }), k(0.74, { at: 'bolt', ease: 'in' }), k(0.9, { at: 'rest', pose: HT })] },
+};
+const k98Open = {
+  gun: [k(0, { pos: Z, rot: Z }), k(0.12, half(M70_CYC, { ease: 'out' })), k(0.3, M70_CYC), k(0.75, M70_CYC), k(1, M70_PORT)],
+  parts: {
+    boltHandle: [k(0, { rot: Z }), k(0.12, { rot: Z }), k(0.42, { rot: [K98_LIFT, 0, 0], ease: 'out' }), k(1, { rot: [K98_LIFT, 0, 0] })],
+    action: [k(0, { pos: Z }), k(0.44, { pos: Z }), k(0.75, { pos: [K98_BACK, 0, 0], ease: 'out' }), k(1, { pos: [K98_BACK, 0, 0] })],
+    shell: [k(0, { hide: true })], charger: [k(0, { hide: true })],
+  },
+  events: [k(0.3, { sound: 'bolt-open' })],
+  hands: { R: [k(0, { at: 'rest' }), k(0.12, { at: 'bolt', pose: 'pinch' }), k(0.42, { at: 'bolt', off: K98_KNOB, ease: 'out' }), k(0.75, { at: 'bolt', off: K98_KNOB }),
+    k(1, { at: 'shellR', off: K98_FROM, pose: 'pinch' })] },
+};
+const k98Insert = {
+  gun: [k(0, M70_PORT), k(0.5, nudge(M70_PORT, [0, -0.015, 0], [0, 0, -1], { ease: 'out' })), k(1, M70_PORT)],
+  parts: {
+    boltHandle: [k(0, { rot: [K98_LIFT, 0, 0] })],
+    action: [k(0, { pos: [K98_BACK, 0, 0] })],
+    charger: [k(0, { hide: true, pos: K98_FROM }), k(0.06, { hide: false, pos: K98_FROM }), k(0.24, { pos: K98_GUIDE, ease: 'out' }), k(0.76, { pos: K98_GUIDE }),
+      k(0.86, { pos: K98_OUT, ease: 'out' }), k(0.88, { hide: true, pos: K98_OUT })],
+    shell: [k(0, { hide: true, pos: K98_FROM }), k(0.06, { hide: false, pos: K98_FROM }), k(0.24, { pos: K98_GUIDE, ease: 'out' }), k(0.34, { pos: K98_GUIDE }),
+      k(0.68, { pos: K98_MAG, ease: 'in' }), k(0.7, { hide: true, pos: K98_MAG })],
+  },
+  events: [k(0.2, { sound: 'smle-charger' })],
+  // shellR rides the part 'shell' (the rounds): no offset while they move; once they are hidden (at K98_MAG) the offsets are taken from there
+  hands: { R: [k(0, { at: 'shellR', pose: 'pinch' }), k(0.24, { at: 'shellR', ease: 'out' }), k(0.34, { at: 'shellR' }), k(0.68, { at: 'shellR', ease: 'in' }),
+    k(0.78, { at: 'shellR', off: addv(subv(K98_GUIDE, K98_MAG), [0, 0.2, 0.3]) }), k(0.86, { at: 'shellR', off: addv(subv(K98_OUT, K98_MAG), [0, 0.3, 0.3]), pose: 'open' }), k(1, { at: 'shellR', off: subv(K98_FROM, K98_MAG), pose: 'pinch' })] },
+};
+const k98Close = {
+  gun: [k(0, M70_PORT), k(0.15, M70_CYC), k(0.6, M70_CYC), k(1, { pos: Z, rot: Z })],
+  parts: {
+    boltHandle: [k(0, { rot: [K98_LIFT, 0, 0] }), k(0.45, { rot: [K98_LIFT, 0, 0] }), k(0.62, { rot: Z, ease: 'in' })],
+    action: [k(0, { pos: [K98_BACK, 0, 0] }), k(0.15, { pos: [K98_BACK, 0, 0] }), k(0.42, { pos: Z, ease: 'in' })],
+    shell: [k(0, { hide: true })], charger: [k(0, { hide: true })],
+  },
+  events: [k(0.5, { sound: 'bolt-close' })],
+  hands: { R: [k(0, { at: 'shellR', off: K98_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: K98_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: K98_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: HT })] },
+};
+
 // ------------------------------------------------------------------ en-bloc (M1 Garand): op rod 3.3 back when empty, the clip pings out / is thumbed in
 // v06p-hands-b: the reloads follow the manual of arms, FM 23-5 (1943 / 1965):
 //   para 12b, loading: the right hand puts the clip on the follower and the thumb presses it straight down until it catches, while the edge
@@ -648,6 +706,11 @@ const CLIPS = {
   'smle-bolt-open': Object.assign(smleOpen, HOLD),
   'smle-charger-insert': Object.assign(smleInsert, HOLDCHAIN),
   'smle-bolt-close': Object.assign(smleClose, CHAIN),
+  // 0.530 (v053-mauser)
+  'k98-bolt-cycle': k98Cycle,
+  'k98-bolt-open': Object.assign(k98Open, HOLD),
+  'k98-clip-insert': Object.assign(k98Insert, HOLDCHAIN),
+  'k98-bolt-close': Object.assign(k98Close, CHAIN),
 };
 
 // ------------------------------------------------------------------ per-gun wiring (only these keys; anchors / poses / sight are left alone)
@@ -726,6 +789,14 @@ const GUNS = {
     parents: { boltHandle: 'action' },
     pivots: { boltHandle: [10.6, 5.75, 8] },
     clips: Object.assign({ cycle: 'smle-bolt-cycle', reloadOpen: 'smle-bolt-open', shellInsert: 'smle-charger-insert', reloadClose: 'smle-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
+    sounds: { open: 'bolt-open', close: 'bolt-close' },
+  },
+  // 0.530 (v053-mauser): the Mauser Kar98k (the sleeve, cocking piece and safety ride back with the bolt but do not turn; the handle turns)
+  kar98k: {
+    parts: { action: ['bolt_body*', 'bolt_sleeve*', 'bolt_cock*', 'bolt_safety*'], boltHandle: ['bolt_stem*', 'bolt_knob*'], shell: ['round_load*'], charger: ['charger_clip*'] },
+    parents: { boltHandle: 'action' },
+    pivots: { boltHandle: [11.1, 5.6, 8] },
+    clips: Object.assign({ cycle: 'k98-bolt-cycle', reloadOpen: 'k98-bolt-open', shellInsert: 'k98-clip-insert', reloadClose: 'k98-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
     sounds: { open: 'bolt-open', close: 'bolt-close' },
   },
 };

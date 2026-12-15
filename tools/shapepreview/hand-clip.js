@@ -146,7 +146,7 @@ function statesOf(S, opt = {}) {
   return st;
 }
 /** held wood per gun (the support hand's part and the wood round it; steel buried in it is hidden): hand-clip scene opt.wood */
-const WOOD = { smle: /^(forend|handguard|stock_fore)/, garand: /^(forend|handguard)/, marlin39a: /^forend/, marlin336: /^forend/ };
+const WOOD = { smle: /^(forend|handguard|stock_fore)/, kar98k: /^(forend|handguard)/, garand: /^(forend|handguard)/, marlin39a: /^forend/, marlin336: /^forend/ };
 const woodOf = id => WOOD[id] || /^forend/;
 /** one state, visible-steel mode -> { steel: [pairs into the steel outside the wood], wood: max depth into the wood, tipTop, woodTop,
  *  steelTop (shape u, the support anchor's frame: highest finger / thumb vertex, highest wood / steel box over the hand's x range) } */
@@ -189,7 +189,7 @@ if (require.main === module) {
   const all = {};
   const ids = args.filter(a => !a.startsWith('--'));
   const f2 = v => (v == null || !isFinite(v) ? '  -  ' : v.toFixed(2));
-  for (const id of ids.length ? ids : ['win21', 'model70', 'marlin336', 'marlin39a', 'smle', 'garand', 'r870', 'spas12']) {
+  for (const id of ids.length ? ids : ['win21', 'model70', 'marlin336', 'marlin39a', 'smle', 'kar98k', 'garand', 'r870', 'spas12']) {
     const r = audit(id, { ...opt, anchors: args.includes('--derive') ? require('./derive-anchors.js').derive(id) : null });
     all[id] = r;
     const worst = r.reduce((a, b) => (b.max > a.max ? b : a), r[0]);

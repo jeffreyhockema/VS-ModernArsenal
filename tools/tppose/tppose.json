@@ -522,6 +522,7 @@
    "aimAnimation": "ma-aim-m70",
    "sprintAnimation": "ma-sprint-m70",
    "reloadAnimation": "ma-reload-m70",
+   "stabAnimation": "ma-stab-m70",
    "drawAnimation": "ma-draw-m70"
   },
   "smle": {
@@ -548,7 +549,35 @@
    "aimAnimation": "ma-aim-m70",
    "sprintAnimation": "ma-sprint-m70",
    "reloadAnimation": "ma-reload-m70",
+   "stabAnimation": "ma-stab-m70",
    "drawAnimation": "ma-draw-m70"
+  },
+  "kar98k": {
+   "group": "k98",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.852,
+     "y": -0.383,
+     "z": -0.833
+    },
+    "rotation": {
+     "x": -136.84,
+     "y": -172.32,
+     "z": 35.9
+    },
+    "origin": {
+     "x": 0.511,
+     "y": 0.23,
+     "z": 0.5
+    },
+    "scale": 0.6
+   },
+   "holdAnimation": "ma-hold-k98",
+   "aimAnimation": "ma-aim-k98",
+   "sprintAnimation": "ma-sprint-k98",
+   "reloadAnimation": "ma-reload-k98",
+   "stabAnimation": "ma-stab-k98",
+   "drawAnimation": "ma-draw-k98"
   },
   "bar": {
    "group": "bar",

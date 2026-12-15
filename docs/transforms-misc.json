@@ -680,6 +680,142 @@
    "scale": 4.061
   }
  },
+ "item/attachment/bayonet-s8498": {
+  "bbox": {
+   "min": [
+    -4.22,
+    -1.508,
+    -0.39
+   ],
+   "max": [
+    8.1,
+    -0.265,
+    0.4
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 170,
+    "y": -22,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.121,
+    "y": -0.055,
+    "z": 0
+   },
+   "scale": 2.387
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.299,
+    "y": 0.02,
+    "z": 0.091
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.121,
+    "y": -0.055,
+    "z": 0
+   },
+   "scale": 0.842
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 90,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.121,
+    "y": -0.055,
+    "z": 0.025
+   },
+   "scale": 2.6
+  }
+ },
+ "item/attachment/bayonet-p1907": {
+  "bbox": {
+   "min": [
+    -3.818,
+    -2.455,
+    -0.38
+   ],
+   "max": [
+    13.846,
+    -0.368,
+    0.365
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 170,
+    "y": -22,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.313,
+    "y": -0.088,
+    "z": 0
+   },
+   "scale": 1.672
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.567,
+    "y": 0.063,
+    "z": 0.099
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.313,
+    "y": -0.088,
+    "z": 0
+   },
+   "scale": 0.783
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 90,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.313,
+    "y": -0.088,
+    "z": 0.023
+   },
+   "scale": 2.6
+  }
+ },
  "item/ammo/9mm": {
   "bbox": {
    "min": [

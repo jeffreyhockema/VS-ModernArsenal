@@ -53,7 +53,9 @@
 			"noiseRadius": 52,
 			"reliability": 1,
 			"barrelMm": 640,
-			"attachmentSlots": [],
+			"attachmentSlots": [
+				"bayonet"
+			],
 			"projectile": null,
 			"sounds": {
 				"fire": "modernarsenal:sounds/weapon/smle-fire",
@@ -73,6 +75,7 @@
 			"aimAnimation": "ma-aim-m70",
 			"sprintAnimation": "ma-sprint-m70",
 			"reloadAnimation": "ma-reload-m70",
+			"stabAnimation": "ma-stab-m70",
 			"drawAnimation": "ma-draw-m70",
 			"viewModel": {
 				"adsX": -1.373,
