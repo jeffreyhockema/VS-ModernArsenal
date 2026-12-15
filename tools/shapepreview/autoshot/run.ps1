@@ -63,6 +63,7 @@ try {
     }
     & $add (Join-Path $proj "modinfo.json") "modinfo.json"
     if (Test-Path (Join-Path $proj "modicon.png")) { & $add (Join-Path $proj "modicon.png") "modicon.png" }
+    if (Test-Path (Join-Path $proj "worldconfig.json")) { & $add (Join-Path $proj "worldconfig.json") "worldconfig.json" }   # v053-worldopts: the world settings (Create World screen, /worldconfig)
     & $add (Join-Path $out "ModernArsenal.dll") "ModernArsenal.dll"
     if (Test-Path (Join-Path $out "ModernArsenal.pdb")) { & $add (Join-Path $out "ModernArsenal.pdb") "ModernArsenal.pdb" }
     $assets = Join-Path $proj "assets"

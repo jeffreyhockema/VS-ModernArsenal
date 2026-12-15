@@ -124,7 +124,7 @@ namespace ModernArsenal.Debug.Client
                 try { Game.Platform.SetWindowSize(w, h); } catch (Exception e) { Log("SetWindowSize failed: " + e.Message); }
                 try { if (plr.InventoryManager.ActiveHotbarSlotNumber != 0) plr.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select failed: " + e.Message); }
                 Log("in world; starting in " + J(list, "startDelay", 10f) + " s");
-                script = (list["mp"] is JObject mpCfg ? MpScript(mpCfg) : Script()).GetEnumerator();   // v06-reliability: "mp" = the multiplayer session script (AutoShotRunner.Mp.cs)
+                script = (list["mp"] is JObject mpCfg && (string)mpCfg["scenario"] != "shots" ? MpScript(mpCfg) : Script()).GetEnumerator();   // v06-reliability: "mp" = the multiplayer session script (AutoShotRunner.Mp.cs); v053-worldopts: scenario "shots" = the normal shot list on the server joined by "hop"
             }
             if (holdCam) ApplyCamera();
             HoldMoveKeys();
@@ -898,6 +898,14 @@ namespace ModernArsenal.Debug.Client
                 yield break;
             }
             if (line.StartsWith("/mashot gore clear", StringComparison.Ordinal)) ClientGoreClear();
+            if (!capi.IsSinglePlayer)
+            {
+                // v053-worldopts: on a joined server ("mp" hop with scenario "shots") the server is another process: send the line as chat
+                // (the reply shows in the chat; /mashot exists there when the server runs with MA_AUTOSHOT)
+                capi.SendChatMessage(line);
+                yield return 0.6;
+                yield break;
+            }
             int target = AutoShotServer.Done + 1;
             AutoShotServer.Queue.Enqueue(line);
             yield return new WaitCmd { Target = target, Timeout = now + 8 };
