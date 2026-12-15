@@ -73,6 +73,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private static MultiTextureMeshRef[][] cur;
         private static bool warned, composedOk;
         private static int lastGarments;
+        private static readonly bool Diag = Environment.GetEnvironmentVariable("MA_NATIVEARMS_DIAG") == "1";
 
         /// <summary>Back of the block hand for decals (the gore hook, <see cref="ArmsSolver.GloveBackX"/>): bone-local mesh units.</summary>
         public static readonly float[] BackX = { 0.3f / 16f, 3.2f / 16f }, BackZ = { -1.3f / 16f, 1.3f / 16f };
@@ -154,18 +155,27 @@ namespace ModernArsenal.Firearms.Client.ViewModel
 
         // ------------------------------------------------------------------ sources
 
-        /// <summary>Texture source of the composed shape: the garments' textures collected while step-parenting, then the player renderer
-        /// (its "seraph" code is the composited skin), else the unknown texture.</summary>
+        /// <summary>Texture source of the composed shape: codes the player entity defines itself go to the player renderer first (its "seraph"
+        /// code is the composited skin; a garment may bring its own "seraph" texture, which must not replace the skin), then the garments'
+        /// textures collected while step-parenting, then the renderer for the rest, else the unknown texture.</summary>
         private sealed class ComposedTex : ITexPositionSource
         {
             private readonly ICoreClientAPI capi;
             private readonly Dictionary<string, CompositeTexture> collected;
             private readonly ITexPositionSource renderer;
-            public ComposedTex(ICoreClientAPI capi, Dictionary<string, CompositeTexture> collected, ITexPositionSource renderer) { this.capi = capi; this.collected = collected; this.renderer = renderer; }
+            private readonly IDictionary<string, CompositeTexture> own;
+            public ComposedTex(ICoreClientAPI capi, Dictionary<string, CompositeTexture> collected, ITexPositionSource renderer, IDictionary<string, CompositeTexture> own)
+            { this.capi = capi; this.collected = collected; this.renderer = renderer; this.own = own; }
             public TextureAtlasPosition this[string code]
             {
                 get
                 {
+                    if (code != null && own != null && own.ContainsKey(code))
+                    {
+                        TextureAtlasPosition op = null;
+                        try { op = renderer[code]; } catch (Exception) { op = null; }
+                        if (op != null) return op;
+                    }
                     if (code != null && collected.TryGetValue(code, out CompositeTexture ct) && ct?.Baked != null)
                     {
                         int id = ct.Baked.TextureSubId;
@@ -231,7 +241,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     catch (Exception e) { capi.Logger.Debug("[ModernArsenal] Native arms: skipped garment {0}: {1}", st.Collectible.Code, e.Message); }
                 }
             }
-            var refs = Build(capi, nc, rig, shape, new ComposedTex(capi, collected, renderer), null, null);
+            if (Diag) { TextureAtlasPosition sk = renderer.skinTexPos; capi.Logger.Notification("[ModernArsenal] Native arms diag: skinTexPos {0}:{1:0.000},{2:0.000} collected [{3}]", sk.atlasTextureId, sk.x1, sk.y1, string.Join(", ", collected.Keys)); }
+            var refs = Build(capi, nc, rig, shape, new ComposedTex(capi, collected, renderer, ep.Properties.Client.Textures), null, null);
             if (refs == null) throw new Exception("arm elements " + nc.Upper[0] + " / " + nc.Lower[0] + " not found in the player shape");
             return refs;
         }
@@ -287,6 +298,18 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     if (y0 < ov - 1e-4) hand.Add(y1 <= ov ? f : Slice(f, y0, Math.Min(y1, ov)));
                 }
                 float[] off = nc.HandOffset;
+                if (Diag && side == 0)
+                {
+                    var sb = new System.Text.StringBuilder();
+                    foreach (var grp in new[] { ("up", up), ("fore", fore), ("hand", hand) })
+                        foreach (ShapeElement e in grp.Item2)
+                        {
+                            sb.Append(grp.Item1).Append(' ').Append(e.Name).Append(" from ").Append(string.Join(",", e.From)).Append(" to ").Append(string.Join(",", e.To)).Append(" faces ");
+                            for (int i = 0; i < 6; i++) { var fc = e.FacesResolved?[i]; if (fc == null) { sb.Append("- "); continue; } TextureAtlasPosition tp = tex[fc.Texture]; sb.Append(fc.Texture).Append(fc.Enabled ? "" : "(off)").Append('@').Append(tp == null ? "null" : tp.atlasTextureId + ":" + tp.x1.ToString("0.000") + "," + tp.y1.ToString("0.000")).Append(' '); }
+                            sb.Append(" | ");
+                        }
+                    capi.Logger.Notification("[ModernArsenal] Native arms diag: {0}", sb.ToString());
+                }
                 meshes[side] = new[]
                 {
                     Tess(capi, shape, up, tex, PieceMat(rig.UpperLen / elbowLen, nc.UpperGirth, sy, ux, uz, left, null)),
@@ -307,6 +330,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             {
                 refs[side] = new MultiTextureMeshRef[3];
                 for (int k = 0; k < 3; k++) if (meshes[side][k] != null) refs[side][k] = capi.Render.UploadMultiTextureMesh(meshes[side][k]);
+                if (Diag) capi.Logger.Notification("[ModernArsenal] Native arms diag: side {0} verts {1} / {2} / {3}", side, meshes[side][0]?.VerticesCount ?? -1, meshes[side][1]?.VerticesCount ?? -1, meshes[side][2]?.VerticesCount ?? -1);
             }
             return refs;
         }
@@ -332,6 +356,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (e == skip || e.From == null || e.To == null || (drop != null && e.Name != null && drop.Contains(e.Name))) return;
             if (!root && (e.RotationX != 0 || e.RotationY != 0 || e.RotationZ != 0 || e.ScaleX != 1 || e.ScaleY != 1 || e.ScaleZ != 1 || e.From[1] > e.To[1]))
             {
+                if (!AnyFaces(e)) return;
                 ShapeElement c = e.Clone();
                 c.From = new[] { e.From[0] + ox, e.From[1] + oy, e.From[2] + oz };
                 c.To = new[] { e.To[0] + ox, e.To[1] + oy, e.To[2] + oz };
@@ -355,6 +380,13 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (f.HasFaces()) outList.Add(f);
             if (e.Children != null)
                 foreach (ShapeElement ch in e.Children) Flatten(ch, ox + e.From[0], oy + e.From[1], oz + e.From[2], false, skip, outList, drop, tint);
+        }
+
+        private static bool AnyFaces(ShapeElement e)
+        {
+            if (e.FacesResolved != null && e.HasFaces()) return true;
+            if (e.Children != null) foreach (ShapeElement c in e.Children) if (AnyFaces(c)) return true;
+            return false;
         }
 
         // side faces (N, E, S, W): the uv entries that run along the element's Y axis (bottom, top) for uv rotation 0 / 90 / 180 / 270
