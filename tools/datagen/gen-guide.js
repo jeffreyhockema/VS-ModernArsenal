@@ -94,7 +94,7 @@ function run() {
       hk(KEY.ammo), ': select the next ammo type (applies on the next reload).' + BR +
       hk(KEY.inspect), ': inspect the weapon.' + BR +
       hk(KEY.holster), ': draw / stow, while you wear a Leather Rifle Sling or Leather Holster in a bag slot (also with no gun in hand): see ', page('modernarsenal-holster', 'Slings and holsters'), '.' + BR +   // v06-holster
-      hk(KEY.bayonet), ': bayonet thrust, with a bayonet fitted to an AK-47 or M4A1: see ', page('modernarsenal-bayonet', 'Bayonets'), '.' + BR +   // v06-bayonet
+      hk(KEY.bayonet), ': bayonet thrust, with a bayonet fitted to an AK-47, M4A1, Lee-Enfield or Kar98k: see ', page('modernarsenal-bayonet', 'Bayonets'), '.' + BR +   // v06-bayonet
       hk('modernarsenal-zeroup'), ' / ', hk('modernarsenal-zerodown'), ': zero an ACOG or a scope (100 to 600 m; the Barrett to 1000 m), or set the leaf sight of the M79 and of the M203 in GL mode (50 to 350 m in 25 m steps). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m.' + BR +
       hk(KEY.menu), ': the test menu (only where the server allows it).' + BR +
       hk('sneak'), ' + ', hk('rightmouse'), ': use a block or entity while holding a gun.' + BR +
