@@ -298,10 +298,10 @@ function run() {
     const gunOf = (id) => { const f = path.join(MOD, 'itemtypes', 'gun', id + '.json'); return fs.existsSync(f) ? readJ(f).attributes.firearm : null; };
     const loose = (fa) => Math.max(1, Math.min(1000, Math.round(pool / (fa.damage * Math.max(1, fa.pellets || 1)))));   // = StarterWeapons.LooseRounds (C# rounds half away from zero; no .5 case here)
     const calText = (c) => (calName[c] || c) + (c === '12ga' ? ' shells' : '');
-    const gn = (id) => name('gun-' + id).replace(/&/g, '&amp;');   // VTML: a bare & breaks the page
+    const gn = (id) => name('gun-' + id).replace(/&/g, '&amp;');   // plain text only: VTML link text shows &amp; literally (seen in game), so item() links get the raw name
     const rows = SW.weapons.filter((id) => gunOf(id)).map((id) => {
       const fa = gunOf(id);
-      return `<strong>${item('gun-' + id, gn(id))}</strong>${id === SW.default ? ' (default)' : ''}: ${fa.magSize} loaded + ${loose(fa)} ${calText(fa.caliber)}`;
+      return `<strong>${item('gun-' + id, name('gun-' + id))}</strong>${id === SW.default ? ' (default)' : ''}: ${fa.magSize} loaded + ${loose(fa)} ${calText(fa.caliber)}`;
     });
     rows.push('<strong>None</strong>: no gun.');
     const fb = ERA.starterFallback.filter((id) => gunOf(id));
