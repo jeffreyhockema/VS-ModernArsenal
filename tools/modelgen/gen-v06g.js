@@ -1139,12 +1139,12 @@ if (want('ppsh')) (() => {
   const VENTS = [[18.4, 19.9], [20.2, 21.7], [22.0, 23.5], [23.85, 25.3]], RC = [0, 0, 0, 110], BAR = [78, 80, 86, 255];
   // ---- stock: butt with a steel butt plate, comb, belly; the wrist with its semi-pistol grip (firing hand), the fore-stock under the receiver
   stock(g, Q, { pad: 'steel', heel: -1.22, x1: 5.6, comb: -0.74, toe: -4.9, xb: 6.1, belly: -3.3, ct: 2.2, w: 0.64, seed: 5, wood: 'woodg', xs: 0.9 });   // ct 2.2: a deep comb slab keeps the belly slab thin enough not to poke out behind the butt plate
-  g.dx('stock_wrist', 'woodg', [5.55, 7.4], Y(-3.3, -0.92), 0.52, GR(9));   // firing-hand anchor (derive-anchors WR frame): the swell of the semi-pistol grip
+  g.dx('stock_wrist', 'woodg', [5.55, 7.4], Y(-3.3, -0.92), 0.52, GR(9), { k: 4 });   // firing-hand anchor (derive-anchors WR frame): the swell of the semi-pistol grip
   slab(g, 'stock_grip', 'woodg', [9.15, y(-1.25)], [7.3, y(-3.1)], 1.0, 0.5);   // the front of the grip: its edge rises to the trigger guard (thickness up and back)
   slab(g, 'stock_wrist_top', 'woodg', [7.6, y(-0.94)], [9.25, y(0.1)], 1.2, 0.53);   // the top of the wrist climbs to the receiver
   g.x('stock_wrist_mid', 'woodg', [7.3, 8.1], Y(-1.9, -0.94), 0.51);   // fills the wrist between the grip box and the rising top
-  g.dx('stock_fore', 'woodg', [9.15, 12.3], Y(-1.32, 0.1), 0.55, GR(13));
-  g.dx('forend', 'woodg', [12.3, 14.05], Y(-1.32, 0.1), 0.55, GR(15));   // support-hand anchor: the short fore-end behind the drum
+  g.dx('stock_fore', 'woodg', [9.15, 12.3], Y(-1.32, 0.1), 0.55, GR(13), { k: 4 });   // k 4 (AutoShot round 1): at k 1 the 3 x 1 texel face read as dark vertical stripes
+  g.dx('forend', 'woodg', [12.3, 14.05], Y(-1.32, 0.1), 0.55, GR(15), { k: 4 });   // support-hand anchor: the short fore-end behind the drum
   g.x('stock_screw', 'gm', [12.9, 13.2], Y(-0.6, -0.3), [0.55, 0.57]);
   // ---- receiver: rounded cap, the hinged cover, the rear sight base, the front receiver over the magazine housing; cocking slot on the right
   const SLOT = (x0, x1) => [['r', 'south', [Math.max(x0, 11.35), Math.min(x1, 13.85)], Y(0.16, 0.4), PORT]];
@@ -1186,7 +1186,7 @@ if (want('ppsh')) (() => {
   // ---- front sight: base on the jacket, the hood ring, the post (its tip is the sight line)
   g.x('front_sight_base', 'blued', [23.6, 25.1], Y(0.5, 0.72), 0.24);
   hoodSight(g, 'front_hood', 'blued', [23.95, 24.75], y(0.72), y(1.26), y(1.35), 0.28, 0.07);
-  g.x('front_sight', 'black', [24.22, 24.34], Y(0.72, SL), 0.06);
+  g.x('front_sight', 'black', [24.2, 24.36], Y(0.72, SL), 0.08);   // 0.16 wide (AutoShot round 1: at 0.12 the post hid under the crosshair, as the SMLE blade did)
   // ---- trigger group: plate under the wood, guard, trigger, the selector lever ahead of the trigger
   g.x('trigger_plate', 'blued', [9.8, 13.9], Y(-1.42, -1.32), 0.3);
   g.x('guard_bottom', 'blued', [9.9, 12.3], Y(-2.6, -2.46), 0.12);
