@@ -3,7 +3,7 @@
 Branch `v053-mauser` (cut from `v051-integration` @ 0f5e75c, worktree `~Projects\VS Arsenal-v053\mauser`). Commits, oldest first:
 a01225f (caliber), 4522cd1 (Kar98k model and overlay), c7925e7 (Kar98k sounds), da69728 (bayonets), d4cd0a8 (Kar98k data, wiring,
 regenerated outputs), 209e37d (support hand, mech sheet plan, AutoShot scripts), 32898ae (third-person left hand), 1ea6de8 (docs), then
-the AutoShot fixes and this report.
+9511384 (AutoShot round 1 fixes), fd79385 (chain re-run, round 2), then this report.
 
 ## 1. The 7.92x57mm Mauser caliber (`792x57`)
 
@@ -218,11 +218,80 @@ SMLE's muzzle, the S84/98 (no ring) on the lug alone. One connected component ea
 
 ![SMLE with the Pattern 1907](img/v053-mauser/smle-p1907-fitted.jpg)
 
-AUTOSHOT_SECTION
+## 4. In-game (AutoShot, `tools/shapepreview/autoshot/v053-mauser-run.ps1`)
+
+The real client on a scratch data path (`%TEMP%\ma-v053-mauser\vsclient`, only the dev zip in its Mods folder; build tag
+`v053-mauser`), survival, real 7.92x57 stacks, both arm styles. Each round took both client locks (`%LOCALAPPDATA%\vs-client.lock` with
+the owner file, and `%TEMP%\ma-autoshot.lock`), waiting while other streams held them, and released them when the client exited.
+Shot list `v053-mauser-shots.js`: 50 shots, 150 captures (hip / ADS / sprint native and gloved, ADS on the wall target, fire and bolt
+cycle, partial reload (2 rounds from a part clip) and empty reload, every clip at keyframes, inspect, unjam, dusk and cave light,
+third person tp / side / front with ADS and the reload, hotbar, on the ground, leaning on a wall, the rusted Kar98k in hand and in third
+person; both bayonets: hip, ADS, thrust in first person, from the side and the front, and thrusts at a target dummy). Every run ended with
+the known vanilla `GuiScreenRunningGame.RenderToPrimary` NullReferenceException at quit (after the mods unload; docs/reports/qa-final.md
+item 14); no other errors or warnings in the client or server logs.
+
+**Round 1** (critique):
+
+1. **ADS sight picture**: a grey slab stood right of the front post in the rear-sight notch. It was the wing safety, modelled upright
+   (the "safe" position, which on the real rifle blocks the line of sight on purpose). In the fire position it lies to the left.
+2. **Bolt cycle**: at t 0.2 the right hand was not on the knob. The knob swings on an arc about the bore (turned down 48 deg to 42 deg
+   up); the hand went in a straight line from the rest knob position to the lifted one, through the receiver.
+3. **Bayonet thrusts**: the S84/98 and P1907 were fitted (visible in first and third person) but no thrust happened: the AutoShot
+   runner presses V through the hotkey handler, which ignores the key while the window has no mouse grab (the client was not focused
+   while other work ran on the desktop).
+4. Fine as they are: hip / sprint / dusk / cave poses in both arm styles; the reload (0 / 28 -> 5 / 23 with the empty magazine,
+   3 / 30 -> 5 / 28 with a part clip, one step each); bolt open / close; inspect; unjam; third person including the reload; ground,
+   hotbar, lean, rusted. The clip insert is mostly hidden by the right hand and forearm in first person, as on the SMLE (the camera sits
+   right behind the action); moving the hand to the right of the clip in the emulator did not help, so it stays.
+
+![round 1: ADS (zoomed)](img/v053-mauser/r1-ads-zoom.jpg) ![round 1: bolt cycle t 0.2](img/v053-mauser/r1-cycle-t20.jpg)
+
+![round 1: poses](img/v053-mauser/r1-poses.jpg)
+
+![round 1: empty reload](img/v053-mauser/r1-empty-reload.jpg)
+
+**Fixes after round 1** (9511384): the wing safety laid to the left (`bolt_safety` Y(+0.05, +0.17), Z(-0.62, -0.12)); the bolt hand
+keyed through the knob arc at 25 / 50 / 75 % of the lift and of the lowering in the cycle, open and close clips (`K98_Q1 / MID / Q3`,
+checked in the emulator at t 0.17 / 0.2); `FirearmClient.DebugBayonet` (AutoShot only) thrusts without the mouse grab.
+
+**Round 2**: the ADS picture is clean (front post in the V notch of the tangent sight, hood around it, the cocking piece and sleeve
+below the line); all 16 thrusts fired (`bayonet key -> True`), first-person lunge and third-person stab on both rifles, and every
+dummy thrust landed (S84/98 4.0, P1907 4.2 headshot damage, server log `gore ctx ... caliber bayonet`). Two harness findings:
+the bolt-cycle frame at t 0.2 still showed the hand lagging, because the first `clipT` frame comes 2 frames after the clip starts and
+`ArmsRig` blends the hands in over 0.15 s (the emulator, without the blend, shows the hand on the knob); and the scratch world kept
+round 1's dummy, so the front-view thrust camera sat inside it. The shot list now captures a throw-away t 0.01 frame first and adds
+t 0.17 / 0.22 / 0.7; the scratch world was reset.
+
+![round 2: ADS (zoomed)](img/v053-mauser/r2-ads-zoom.jpg)
+
+![round 2: Kar98k with the S84/98, thrust](img/v053-mauser/r2-kar98k-thrust.jpg)
+
+![round 2: SMLE with the Pattern 1907, thrust](img/v053-mauser/r2-smle-thrust.jpg)
+
+**Round 3** (fresh scratch world, the same build; 159 captures): the right hand stays on the knob through the lift and the lowering
+(t 0.17 / 0.2 / 0.22 / 0.62 / 0.7, bolt open t 0.3, close t 0.55); the safety is down in the inspect view; the ADS picture is
+unchanged and clean; 8 / 8 thrusts fired and the Kar98k front view shows the third-person stab (the SMLE front view again stood
+inside the Kar98k's dummy: a shot-list ordering limit only, the side views show the SMLE stab). No new issues; no errors in the logs.
+
+![round 3: bolt cycle](img/v053-mauser/r3-bolt-cycle.jpg)
+
+![round 3: front thrust, inspect, ADS, clip insert](img/v053-mauser/r3-misc.jpg)
+
+![round 3: third person ADS](img/v053-mauser/r3-tp-side-ads.jpg)
 
 ## 5. Checks
 
-CHECKS_SECTION
+- Full chain `tools/release.ps1 -Models -Textures` (after the AutoShot fixes): every gen and validate step passes (validate-json,
+  validate-refs with z-fight, validate-completeness) up to "validate: translations", which fails only on this branch's new English keys
+  (34 missing per language) and the formatting-tag mismatches of the rewritten English pages (bayonet, hunting, ammo, corroded,
+  shots-to-kill, bench, handloading ...): those need the translation pass. The chain stops there, so its remaining steps were run by hand:
+- check-guide-links: 937 links, 0 broken. test-ballistics: passed (7.92x57 rimless, Federal 8A table within 3 %). loudness --check: OK.
+- `dotnet test`: **978 passed**, 0 failed. `build.ps1` (Release + zip): 0 warnings, 0 errors, `dist/modernarsenal_0.520.0-pre.4.zip`
+  (10.4 MB; not installed). Boot test (`boot-test.ps1 -FailOnError`): **errors=0**, ready, bridge self-test `guns=26`, calibers ending
+  `303,792x57`.
+- `conn.js`: Kar98k 1 component; the bayonets 1 each. Wrist audit and hand-clip: see section 2.
+- Offline: `viewmodel-emu` / `v06p-hands-sheet` (native bare, native shirt, gloved) / `v06g-mech-sheet` / `emu-render` (GUI, first
+  person, third person, ground) for the Kar98k; `emu-render` for the SMLE with its new slot.
 
 ## 6. Translations
 
@@ -243,5 +312,8 @@ new keys in every language (34 per language plus the tag mismatches it reports),
   that other guns also use, re-pitched and layered. If the user hears a family likeness, a P13 / P2 source would be the next step.
 - **SMLE `bayonet_bar`**: the bayonet agent suggested moving the SMLE's `bayonet_bar` element to x 32.24-33.34 to match the P1907 hilt
   groove exactly. Not done (the gap is under 0.1 u and the SMLE model belongs to pre.3).
+- **Safety wing** now lies to the left (fire position); at ADS it shows as a short grey bar low on the left, below the sight line.
+- **AutoShot harness**: `FirearmClient.DebugBayonet` was added (dev only) so the AutoShot thrust works when the client window is not
+  focused; it touches `FirearmClient.Bayonet.cs` and `AutoShotRunner.cs` (two small, appended changes).
 - **Rear sight** parts are lower than on the photo (see the model section), deliberately.
 - Translations (section 6).
