@@ -26,9 +26,9 @@ const D = 'modernarsenal';
 const BD = require('./ballistics-data.js');
 const AT = require('./ammo-types.js');
 
-const CALIBERS = ['9mm', '45acp', '22lr', '12ga', '357', '3030', '3006', '556', '762x39', '762x51', '50ae', '50bmg', '303'];   // = CorrodedRounds.Calibers (C#); 0.520: .303 British appended (the contract order is kept)
+const CALIBERS = ['9mm', '45acp', '22lr', '12ga', '357', '3030', '3006', '556', '762x39', '762x51', '50ae', '50bmg', '303', '762x54r'];   // = CorrodedRounds.Calibers (C#); 0.530: 7.62x54mmR appended; 0.520: .303 British appended (the contract order is kept)
 const CAL_NAME = { '9mm': '9mm Parabellum', '45acp': '.45 ACP', '22lr': '.22 LR', '12ga': '12 gauge', '357': '.357 Magnum', '3030': '.30-30 Winchester', '3006': '.30-06 Springfield',
-  '556': '5.56x45mm NATO', '762x39': '7.62x39mm', '762x51': '7.62x51mm NATO', '50ae': '.50 AE', '50bmg': '.50 BMG', '303': '.303 British' };
+  '556': '5.56x45mm NATO', '762x39': '7.62x39mm', '762x51': '7.62x51mm NATO', '50ae': '.50 AE', '50bmg': '.50 BMG', '303': '.303 British', '762x54r': '7.62x54mmR' };
 const MISFIRE = 0.15, DAMAGE = 0.9;   // = CorrodedRounds.DefaultMisfireChance / DamageMult (C#)
 const WORN = (code) => code + '-worn';   // wear tier 2 of handloading/casing.json and hull.json
 
@@ -118,7 +118,7 @@ function run() {
   lang['handbook-corroded-title'] = 'Modern Arsenal 22: Corroded rounds';
   lang['handbook-corroded-text'] =
     P('<i>Ammunition that outlived its makers.</i>') +
-    P('Every round you find in the ruins is an old one that survived: pitted brass, green-crusted jackets, chalky lead. They turn up in clay loot vessels, next to a rusted gun or part, and in the chests and crates of underground ruins, translocator sites and ruined houses. There is one item for each of the ' + ({ 12: 'twelve', 13: 'thirteen' }[CALIBERS.length] || String(CALIBERS.length)) + ' calibers that have a loose round (', CALIBERS.map((c) => item('ammocorroded-' + c, CAL_NAME[c])).join(', '), '), and they come from the same loot switches as the ', page('modernarsenal-rusted', 'rusted guns'), '.') +
+    P('Every round you find in the ruins is an old one that survived: pitted brass, green-crusted jackets, chalky lead. They turn up in clay loot vessels, next to a rusted gun or part, and in the chests and crates of underground ruins, translocator sites and ruined houses. There is one item for each of the ' + ({ 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen' }[CALIBERS.length] || String(CALIBERS.length)) + ' calibers that have a loose round (', CALIBERS.map((c) => item('ammocorroded-' + c, CAL_NAME[c])).join(', '), '), and they come from the same loot switches as the ', page('modernarsenal-rusted', 'rusted guns'), '.') +
     H('Firing them') +
     P('A corroded round fits the same guns as the standard round of its caliber and is its own ammo type: <hk>modernarsenal-ammotype</hk> selects it and the counter shows <strong>OLD</strong>. About ', String(Math.round(MISFIRE * 100)), ' percent of the shots misfire: the round is spent, nothing leaves the barrel and the gun jams, so press <hk>modernarsenal-reload</hk> to clear it like any jam. The server rolls it from the gun\'s own shot seed, so every player sees the same result. The rounds that do fire hit about ', String(Math.round((1 - DAMAGE) * 100)), ' percent softer. If a server turns special ammo off, corroded rounds do not work and the ruins give plain rounds instead.') +
     H('Pulling them down') +

@@ -83,13 +83,35 @@ function save(rel, s) {
   save('item/attachment/bayonet-m9', s);
 }
 
+// ---- 0.530 (v053-54r) M91/30 spike bayonet (Mosin-Nagant M91/30): a socket that slides over the muzzle (locked by a spring catch on the
+// front sight base), an elbow, and a four-edged (cruciform) spike that runs forward beside the barrel. Real sizes (worldbayonets.com Russia 2:
+// 502 mm overall, blade 429 to 432 mm, muzzle ring 14.7 mm); proportions from the Commons photo "Shtik3lineika.jpg" (public domain): socket
+// 66 mm long, the spike axis 19.5 mm off the bore, spike 14 mm across at the root tapering to a flat screwdriver point, 412 mm ahead of the
+// muzzle. Mounted on the RIGHT of the barrel and a little below it (as carried on the M91/30). Origin = muzzle tip; +Z = the gun's right side.
+{
+  const s = new Shape();
+  const SY = -0.31, SZ = 0.54;                                                         // spike axis: 0.62 u off the bore, 30 deg under the right side
+  s.ringX('socket', -2.1, 2.2, 0, 0, 0.34, 'blued-steel');                         // tube round the barrel (70 mm)
+  s.ringX('socket_collar', -2.12, 0.32, 0, 0, 0.4, 'blued-steel');                  // locking collar at the rear end
+  s.box('catch', [-1.75, -0.12, 0.3], [-1.05, 0.12, 0.44], 'steel-worn');           // spring catch on the right of the tube
+  s.box('elbow', [-0.25, SY - 0.26, 0.05], [0.45, 0.02, SZ + 0.2], 'blued-steel');  // neck from the tube to the spike root
+  // cruciform spike in four tapering steps: a vertical and a horizontal slab per step (ends staggered so no end faces are coplanar)
+  const steps = [[0.45, 3.9, 0.23], [3.9, 7.4, 0.19], [7.4, 10.9, 0.14], [10.9, 13.2, 0.1]];
+  steps.forEach(([x0, x1, h], i) => {
+    s.box('spike' + i, [x0, SY - h, SZ - 0.05], [x1, SY + h, SZ + 0.05], 'gunmetal');
+    s.box('spike' + i + '_b', [x0 + 0.02, SY - 0.05, SZ - h], [x1 - 0.02, SY + 0.05, SZ + h], 'gunmetal');
+  });
+  s.box('spike_point', [13.2, SY - 0.06, SZ - 0.035], [13.55, SY + 0.06, SZ + 0.035], 'gunmetal');   // the flat screwdriver point
+  save('item/attachment/bayonet-mosin', s);
+}
+
 // ---- previews: the shape alone and mounted on its gun (the gun shape plus the bayonet shifted to the gun's muzzleAttach point)
 if (process.argv.includes('--preview')) {
   const { execFileSync } = require('child_process');
   const PV = path.join(ROOT, 'tools/shapepreview/out'); fs.mkdirSync(PV, { recursive: true });
   const rd = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
   const render = (shape, png, extra = []) => execFileSync('node', [path.join(ROOT, 'tools/shapepreview/render.js'), shape, png, ...extra], { stdio: 'inherit' });
-  for (const [att, gun] of [['bayonet-6kh2', 'ak47'], ['bayonet-m9', 'm4a1']]) {
+  for (const [att, gun] of [['bayonet-6kh2', 'ak47'], ['bayonet-m9', 'm4a1'], ['bayonet-mosin', 'mosin']]) {
     render(path.join(OUT, 'item/attachment', att + '.json'), path.join(PV, att + '.png'), ['--scale', '24']);
     const g = rd(path.join(OUT, 'item/gun', gun + '.json')), a = rd(path.join(OUT, 'item/attachment', att + '.json'));
     const mp = rd(path.join(ROOT, 'ModernArsenal/assets/modernarsenal/config/mountpoints', gun + '.json')).muzzleAttach;
