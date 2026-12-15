@@ -246,7 +246,7 @@ namespace ModernArsenal.Tests
         public void EveryCasedLoadHasAReloadRecipePerWearTierThatCarriesTheTier()
         {
             var cased = CasedAmmo();
-            Assert.Equal(13, cased.Values.Select(v => v.cal).Distinct().Count());   // 0.530: + 7.62x25; 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357, + 0.520: .303 (no rocket, no rimfire .22 LR)
+            Assert.Equal(14, cased.Values.Select(v => v.cal).Distinct().Count());   // 0.520.0-pre.4: + 7.62x25, + 7.62x54R; 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357, + 0.520: .303 (no rocket, no rimfire .22 LR)
             Assert.DoesNotContain("rocket", cased.Values.Select(v => v.cal));
             foreach (string press in Presses)   // 0.510: every reloadable load works in the iron press and in the crude press
             {

@@ -14,5 +14,8 @@
  "ppsh": { "file": "ppsh/ppsh41_drum_RIGHTside_whitebg_lposka.jpg", "flip": false, "L": 843, "x0": 1478, "x1": 23, "by": 245.6, "bty": 278.7, "tilt": 1.3, "up": 0.08, "down": 0.22, "align": "butt" },
  "ppsh_b": { "gun": "ppsh", "file": "ppsh/ppsh41_drum_RIGHTside_whitebg_shuklin_1920px.jpg", "flip": false, "L": 843, "x0": 1889, "x1": 31, "by": 172.3, "bty": 186.9, "tilt": 0.45, "up": 0.08, "down": 0.22, "align": "butt" },
  "mp40": { "file": "mp40/kuehn.jpg", "flip": true, "L": 833, "x0": 40, "x1": 1337, "by": 124, "up": 0.12, "down": 0.36, "align": "butt" },
- "mp40_b": { "gun": "mp40", "file": "mp40/ayf2.jpg", "flip": true, "L": 833, "x0": 45, "x1": 1838, "by": 144, "up": 0.12, "down": 0.36, "align": "butt" }
+ "mp40_b": { "gun": "mp40", "file": "mp40/ayf2.jpg", "flip": true, "L": 833, "x0": 45, "x1": 1838, "by": 144, "up": 0.12, "down": 0.36, "align": "butt" },
+ "mosin": { "file": "mosin-9130-e.jpg", "flip": false, "L": 1232, "x0": 1143, "x1": 40, "by": 83, "bty": 70.7, "tilt": -0.64, "up": 0.1, "down": 0.2, "align": "butt" },
+ "mosin_b": { "gun": "mosin", "file": "mosin-9130-d.jpg", "flip": false, "L": 1232, "x0": 1021, "x1": 18, "by": 227, "bty": 213.8, "tilt": -0.75, "up": 0.1, "down": 0.2, "align": "butt" },
+ "svd": { "file": "svd-a.jpg", "flip": true, "L": 1225, "x0": 34, "x1": 2961, "by": 404.5, "bty": 438.8, "tilt": 0.67, "up": 0.12, "down": 0.14, "align": "butt" }
 }

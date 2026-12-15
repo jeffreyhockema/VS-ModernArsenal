@@ -107,8 +107,9 @@ const trayTint = { '9mm': [96, 128, 176], '45acp': [60, 112, 58], '50ae': [46, 4
   '22lr': [222, 208, 160], '3030': [102, 54, 40], '3006': [112, 114, 126], '357': [126, 80, 150],   // v06g-gunpack
   '303': [44, 58, 104],   // 0.520: .303 British, navy
   '762x25': [118, 104, 64],   // 0.520.0-pre.4 PPSh: 7.62x25 Tokarev, Soviet khaki
+  '762x54r': [86, 96, 52],   // 0.530: 7.62x54mmR, olive drab (the Soviet spam-can green)
   pistol: [140, 142, 150], rifle: [92, 102, 60] };   // v053-simpleammo: the class rounds of a Simple Ammo world (light grey pistol, olive drab rifle)
-const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3, '303': 5, '762x25': 2, pistol: 2, rifle: 5 };   // size class: more ticks = bigger round
+const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3, '303': 5, '762x25': 2, pistol: 2, rifle: 5, '762x54r': 5 };   // size class: more ticks = bigger round
 for (const [k, t] of Object.entries(trayTint)) {
   new Img(64).fill((x, y) => { const f = n(x, y) * 10 + (x % 16 < 1 ? -6 : 0); return [t[0] + f, t[1] + f, t[2] + f]; }).save('item/ammo/tray-' + k);
   const dark = t.map(v => Math.max(0, v * 0.45)), im = new Img(16).fill((x, y) => [236 + n(x, y) * 5, 232 + n(x, y) * 5, 216 + n(x, y) * 5]);

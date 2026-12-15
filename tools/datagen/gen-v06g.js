@@ -11,7 +11,7 @@ const AP = require('./v06g-ammo-proposal.json');
 
 const V052 = require('./v052-guns.json');   // 0.520: guns added after the pack (the Lewis gun), same row format
 const ALL = GP.guns.concat(V052.guns);
-const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle, 0.530: mp40
+const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle, 0.530: ppsh mp40 mosin svd
 
 // per-gun overrides of the phase-1 proposal (the lead's decisions)
 const OVERRIDE = {
@@ -66,6 +66,10 @@ const GUNREC = {
   // v053-mp40 MP40: the submachine-gun parts of the MP5 / UMP45 / Thompson in a layout of its own (the grip ahead of the mechanism), plus one
   // steel plate in the free cell T (v053 balance rule: 5.1 damage x 500 rpm = 42.2 DPS at 10 m, inside the 38-43 band of full-auto guns)
   mp40:      ['BrS,MGT', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null, T: 'PLATE1' }],
+  // 0.530 (v053-54r) Mosin M91/30: two stock parts and a plank (the full-length stock and the upper handguard); no pistol grip
+  mosin:     ['LRS,SMP', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', P: 'PLANK' }],
+  // 0.530 (v053-54r) SVD: the PSO-1 needs a lens (like the M40A3), the skeleton stock and its pistol-grip line
+  svd:       ['LRS,NMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, N: 'LENS', M: 'mechanism', G: null }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
@@ -78,6 +82,8 @@ const SOUNDS = {
   thompson: { reload: 'thompson-magin' },
   garand: { reload: 'enbloc-insert' },
   lewis: { reload: 'reload-lewis' },                      // 0.520: pan off, pan on, cocking handle
+  mosin: { reload: 'smle-charger' },                     // 0.530: a 5-round stripper clip thumbed into the magazine (the SMLE charger sound; cycle = bolt-cycle)
+  svd: { reload: 'reload-rifle' },                        // 0.530: magazine out, magazine in, charging handle (not the sniper default with a bolt)
   smle: { reload: 'smle-charger' },                       // 0.520: a 5-round charger stripped into the magazine (cycle = bolt-cycle, gen.js: action bolt)
   ppsh: { reload: 'ppsh-drumin' },                        // 0.530: the drum pushed home (cycle: none, open bolt)
   bar: { reload: 'reload-bar' },                          // v051 sound: a magazine rifle, not the LMG belt chain (was reload-lmg, the category default)
@@ -115,6 +121,7 @@ TRADER_ROWS.push(
   entry('buying', 'commodities', 'casing-357', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-303', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520: .303 brass, like the .30-06 (the rounds are not sold: war-surplus finds and handloads only)
   entry('buying', 'commodities', 'casing-762x25', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.530: 7.62x25 brass, like the .357 (the rounds are not sold: war-surplus finds and handloads only)
+  entry('buying', 'commodities', 'casing-762x54r', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.530: 7.62x54mmR brass, like the .303
 );
 const TRADE_CODES = new Set(TRADER_ROWS.map((r) => r.value.code));
 const GUN_CODES = new Set(IDS.map((i) => `modernarsenal:gun-${i}`));

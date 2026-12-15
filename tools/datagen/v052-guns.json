@@ -190,6 +190,102 @@
       ],
       "balance": "5.1 per shot, following the MP5 (the mod's damage rule: Garand 10.5 x (energy / Garand energy)^0.6 for the 124 gr FMJ at the barrel length, times the handgun / SMG premium; the MP40 takes the MP5's, about 1.43, which puts the MP5 at 5.0): 371 m/s and 554 J from the 251 mm barrel against the MP5's 368 m/s and 543 J from 225 mm, so 5.0 x (554 / 543)^0.6 = 5.06 (3.54 x 1.43). The slowest automatic gun of the mod (500 rpm; MP5 800, UMP45 600, Thompson 650), so it does less damage per second than all three (42.2 at 10 m against 67, 58 and 65; 25.5 over a magazine and a reload); one steel plate in the recipe (full-auto guns at 38-43 DPS at 10 m), and pays for it with control: recoil 0.65 / 0.3 (MP5 0.8 / 0.35, UMP45 1.1 / 0.4, Thompson 1.3 / 0.5) at 4 kg, and the largest base magazine of the submachine guns, 32 rounds (MP5 30, UMP45 25, Thompson 20) in a 2.5 s change (MP5 2.3, Thompson 2.6). Iron sights with a hood: hip 3.2 / ADS 0.9 (MP5 3.0 / 0.8, Thompson 3.4 / 0.95). Falloff 25 / range 55 as the MP5 (same round, nearly the same velocity). Reliability 0.95 like the Thompson (open bolt; the single-feed magazine was its known weak point). No attachments (a 1940 gun: no rail, no threaded muzzle; folding the stock is not a mechanic). Steel tier; rusted loot weight 2.5 like the Thompson (a common war find).",
       "description": "MP40 (German, 1940): the submachine gun of the German Army in the Second World War, all stamped steel and bakelite, with a folding steel stock (shown open). Fires from an open bolt, automatic only, at a slow and steady 500 rounds a minute: easy to keep on target, but it hits more slowly than the MP5 or the Thompson. 32 rounds of 9 mm in a long stick magazine; hold it by the magazine housing, not the magazine. Steel tier."
+    },
+    {
+      "id": "mosin",
+      "name": "Mosin-Nagant M91/30",
+      "year": 1930,
+      "cat": "battle",
+      "caliber": "762x54r",
+      "dmg": 16.3,
+      "pellets": 1,
+      "rpm": 50,
+      "modes": [
+        "semi"
+      ],
+      "action": "bolt",
+      "cycle": 1,
+      "mag": 5,
+      "reload": 1.2,
+      "rtype": "charger",
+      "hip": 5,
+      "ads": 0.3,
+      "recP": 4.3,
+      "recY": 0.8,
+      "fall": 85,
+      "range": 190,
+      "zoom": 1.4,
+      "dur": 2400,
+      "hs": 2.2,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 730,
+      "noiseRadius": 54,
+      "attachmentSlots": [
+        "bayonet"
+      ],
+      "real": {
+        "barrel": "28.7 in (730 mm)",
+        "capacity": "5 rounds in a fixed box magazine, filled from the top through the open bolt with one 5-round stripper clip (or single rounds); an interrupter keeps the rimmed rounds from overlapping",
+        "weight": "8.8 lb (4.0 kg) without the bayonet",
+        "action": "bolt action, front locking lugs, cocks on opening: a long, stiff bolt throw; the straight bolt handle of the infantry rifle",
+        "year": "the 1891 three-line rifle of Sergei Mosin and Leon Nagant, modernised in 1930 as the M91/30 (a hooded front post, a tangent rear sight graduated in metres, the round receiver from 1936); the standard Soviet infantry rifle 1930 to 1945; overall length 48.5 in (1232 mm), about 65 in (1660 mm) with the bayonet fixed; over 37 million Mosin-Nagant rifles of all models were made"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mosin%E2%80%93Nagant",
+        "https://en.wikipedia.org/wiki/M91/30",
+        "https://www.shootingtimes.com/editorial/longgun_reviews_mosin-nagant_9130_042611/99375",
+        "https://worldbayonets.com/Bayonet_Identification_Guide/Russia/Russia_2.html"
+      ],
+      "balance": "16.3 per shot by the damage rule (lead, 2026-12-15): base = Garand 10.5 x (muzzle energy / Garand energy)^0.6 from the FMJ load at the gun's barrel: the 148 gr L ball at 865 m/s from 730 mm is 3,588 J against the Garand M2 ball's 3,390 J (835 m/s, 610 mm), so base 10.86; bolt-action factor 1.5 as the SMLE (a service rifle with iron sights; the Model 70 1.62): 10.86 x 1.5 = 16.3. One step over the SMLE (15.0), but only 5 rounds and one stripper clip per reload (0.3 + 1.2 + 0.35 = 1.85 s from empty against the SMLE 3.05 s for 10), and the bolt cocks on opening and is stiff: 1.0 s per cycle (SMLE 0.8, Model 70 1.1). Sustained fire at 10 m: about 16 damage a second at the 1.0 s cycle, no steel plates in the recipe (the rule starts at 38 DPS). Hip 5.0 (a long rifle, 1232 mm), ADS 0.3, recoil 4.3 / 0.8 (a steel butt plate and the L ball: the Model 70 kicks 4.2). Range 85 / 190 from the 730 mm barrel (SMLE 640 mm: 80 / 180). Noise 54 (SMLE 52: a louder round from a longer barrel). Bayonet slot only: the M91/30 spike bayonet (no optic: the PU sniper rifle is a different gun). Rusted loot weight 4, the most common rusted rifle after the farm guns (37 million made). Steel tier (centerfire rifle).",
+      "description": "Mosin-Nagant M91/30 (Soviet, 1930): the three-line rifle that armed the Red Army through the Second World War. A long, stiff bolt, five rounds of 7.62x54mmR pressed in from a stripper clip, a hooded front post and a tangent rear sight, and a socket for the spike bayonet that Soviet soldiers kept fixed. It hits harder than the Lee-Enfield but holds half as many rounds. Steel tier."
+    },
+    {
+      "id": "svd",
+      "name": "SVD Dragunov",
+      "year": 1963,
+      "cat": "sniper",
+      "caliber": "762x54r",
+      "dmg": 10.4,
+      "pellets": 1,
+      "rpm": 120,
+      "modes": [
+        "semi"
+      ],
+      "action": "semi",
+      "cycle": 0,
+      "mag": 10,
+      "reload": 2.6,
+      "rtype": "mag",
+      "hip": 7,
+      "ads": 0.1,
+      "recP": 3.6,
+      "recY": 0.8,
+      "fall": 130,
+      "range": 200,
+      "zoom": 4,
+      "dur": 2000,
+      "hs": 2.2,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 620,
+      "noiseRadius": 58,
+      "attachmentSlots": [],
+      "heldMoveSpeedMult": 0.95,
+      "real": {
+        "barrel": "24.4 in (620 mm) with a long slotted flash hider",
+        "capacity": "10 rounds in a detachable box magazine",
+        "weight": "9.5 lb (4.3 kg) with the PSO-1 scope and an empty magazine",
+        "action": "gas-operated (short-stroke piston), rotating bolt, semi-automatic only",
+        "year": "designed by Yevgeny Dragunov and accepted by the Soviet Army in July 1963; overall length 48.2 in (1225 mm); skeleton thumbhole stock (laminated wood, black polymer from the 1980s); the PSO-1 4x24 scope (6 degree field of view, a chevron reticle and a rangefinder for a 1.7 m man from 200 to 1000 m) on the side rail at the left of the receiver; backup iron sights to 1200 m; the 7N1 sniper cartridge followed in 1966"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dragunov_sniper_rifle",
+        "https://en.wikipedia.org/wiki/PSO-1",
+        "https://www.firearmsnews.com/editorial/testing-combloc-sniper-cartridges/454628"
+      ],
+      "balance": "10.4 per shot by the damage rule (lead, 2026-12-15): base = Garand 10.5 x (muzzle energy / Garand energy)^0.6 from the FMJ load at the gun's barrel: the L ball from the 620 mm barrel is 834 m/s, 3,337 J against the Garand's 3,390 J, so base 10.40; semi-automatic factor 1.0. The same hit as the Garand (10.5) but with what makes a marksman rifle: the PSO-1 4x scope built on (zoom 4.0; the M40A3 6, the Barrett 8), ADS spread 0.1 (about 1.5 to 2 MOA with 7N1; the Garand 0.35, the M40A3 0.0), 10 rounds in a detachable magazine (2.6 s change, as the M40A3), 120 rpm semi-automatic. Sustained fire at 10 m: about 21 damage a second at the cap, no steel plates in the recipe (the rule starts at 38 DPS). Hip 7.0 (a long scoped rifle; the M40A3 8.0), recoil 3.6 / 0.8 (gas-operated, 4.3 kg; the M40A3 5.0), range 130 / 200 from the 620 mm barrel (effective 800 m; the M40A3 150 / 220), headshot x2.2. Held speed 0.95 (the sniper default is 0.92: 4.3 kg against 7.5). Noise 58 (the sniper default 60; a flash hider, no brake). No attachment slots: the PSO-1 is part of the gun (integral scope), and the flash hider is fixed. Rusted loot weight 1 (rare: the M40A3 2.5, the Barrett 0.5). Steel tier (centerfire rifle).",
+      "description": "SVD Dragunov (Soviet, 1963): the marksman rifle of the Soviet squad. A long gas-operated semi-automatic with a skeleton thumbhole stock, a slotted flash hider and the PSO-1 4x scope built on, with its chevron reticle and rangefinder curve. Ten rounds of 7.62x54mmR as fast as you can aim: it hits like a Garand, but sees much further. Steel tier."
     }
   ],
   "ammo": {
@@ -212,6 +308,26 @@
     "ammo-762x25-ap": {
       "name": "7.62x25mm Tokarev AP Rounds",
       "description": "Pst steel-core rounds: a hardened steel core under the jacket goes through plate and wood, but does less to flesh. Its steel core takes steel bits."
+    },
+    "ammo-762x54r": {
+      "name": "7.62x54mmR Rounds",
+      "description": "The L light ball of the Mosin-Nagant, 148 grains at 2840 fps: the Russian rimmed rifle round of 1891, the oldest cartridge still in military service, a little stronger than the .30-06."
+    },
+    "ammo-762x54r-ap": {
+      "name": "7.62x54mmR AP Rounds",
+      "description": "7N13 armor-piercing, 145 grains with a heat-hardened steel core: goes through plate and wood, but does less to flesh. Its steel core takes steel bits."
+    },
+    "ammo-762x54r-hp": {
+      "name": "7.62x54mmR Soft Point Rounds",
+      "description": "180 grain hunting soft point at 2625 fps (Sellier & Bellot): expands on impact for more damage to unarmored game, poor against armor, never passes through a second target."
+    },
+    "ammo-762x54r-inc": {
+      "name": "7.62x54mmR Incendiary Rounds",
+      "description": "B-32 armor-piercing incendiary, 160 grains: a hardened steel core behind an incendiary charge that sets what it hits alight. A green trace marks the shot."
+    },
+    "ammo-762x54r-match": {
+      "name": "7.62x54mmR Sniper Rounds",
+      "description": "The 7N1 sniper cartridge made for the SVD in 1966, 152 grains with a steel core and an air pocket in the nose: tighter groups and a flatter path than the ball round."
     }
   }
 }

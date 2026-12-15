@@ -20,7 +20,7 @@ const TD = {
   shellcrimp: { p: 'modernarsenal:item/ammo/shellcrimp', m: 's' }, flashhole: { p: 'modernarsenal:item/grenade/hole', m: 's' },
   leathermat: { p: 'modernarsenal:item/misc/leathermat', m: 's' }, traylabel: { p: 'modernarsenal:item/ammo/traylabel', m: 's' }
 };
-const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25'];   // 0.520: + .303 British, 0.530: + 7.62x25 Tokarev (the name stays)
+const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r'];   // 0.520: + .303 British, 0.530: + 7.62x25 Tokarev (the name stays)
 TD.anodblue = { p: 'modernarsenal:item/attachment/anodblue', m: 't', k: 5 }; TD.iron = { p: 'modernarsenal:item/gunpart/iron', m: 't', k: 6 };
 for (const f of CALS12) { TD['traylabel-' + f] = { p: 'modernarsenal:item/ammo/traylabel-' + f, m: 's' }; TD['dieband-' + f] = { p: 'modernarsenal:item/handloading/dieband-' + f, m: 's' }; }
 for (const k of ['small', 'largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) { TD['plabel-' + k] = { p: 'modernarsenal:item/handloading/primerlabel-' + k, m: 's' }; TD['pcup-' + k] = { p: 'modernarsenal:item/handloading/primercup-' + k, m: 's' }; }
@@ -339,6 +339,8 @@ cluster('357', 4, 3, { len: 32.8, dia: 9.6, bl: 14.2, bd: 9.1, seat: 7, rim: 9.8
 cluster('303', 3, 3, { len: 56.4, dia: 11.7, bl: 27.7, bd: 7.9, neckLen: 8.4, seat: 6, rim: 13.7, btex: 'copper', ntex: 'copper' });
 // 0.530 7.62x25mm Tokarev (C.I.P.): bottleneck case 25.0 mm, base 9.83 mm, rim 9.95 mm, neck 8.5 mm across (about 5.5 mm long), bullet 7.85 mm and about 14 mm long, cartridge 35.2 mm
 cluster('762x25', 4, 3, { len: 25, dia: 9.83, bl: 14, bd: 7.85, neckLen: 5.5, seat: 3.8, rim: 9.95, btex: 'copper', ntex: 'copper' });
+// 0.530 7.62x54mmR (C.I.P.): case 53.72 mm, base 12.37 mm, RIM 14.48 mm, neck about 8.5 mm long, bullet 7.92 mm, cartridge 77.16 mm (23.4 mm of the L spitzer shows)
+cluster('762x54r', 3, 3, { len: 53.7, dia: 12.4, bl: 28.5, bd: 7.9, neckLen: 8.5, seat: 5, rim: 14.5, btex: 'copper', ntex: 'copper' });
 { // 12ga shells
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
   const cols = 3, rows = 2, pitch = 0.95, W = cols * pitch, Dp = rows * pitch;
@@ -399,6 +401,7 @@ const CASEP = {
   '357': { len: 32.8, dia: 9.6, bd: 9.1, rim: 9.8 }, '38spl': { len: 29.3, dia: 9.6, bd: 9.1, rim: 9.8 },
   '303': { len: 56.4, dia: 11.7, bd: 7.9, neckLen: 8.4, rim: 13.7 },   // 0.520: rimmed
   '762x25': { len: 25, dia: 9.83, bd: 7.85, neckLen: 5.5, rim: 9.95 },   // 0.530: rimless bottleneck
+  '762x54r': { len: 53.7, dia: 12.4, bd: 7.9, neckLen: 8.5, rim: 14.5 },   // 0.530: rimmed
 };
 for (const [cal, p] of Object.entries(CASEP)) {
   const d = mm(p.rim), L = mm(p.len);
@@ -500,7 +503,7 @@ for (const [code, [k, R, cr, th]] of Object.entries(PRIMERS)) {
 // beside it. 0.510 art: one shape per caliber; the body is wider for a fatter case and taller for a longer one, so the .22 die is a small stub and the
 // .50 BMG die a big barrel (the band colour matches the ammo tray of that caliber).
 const DIEP = { '22lr': [15.6, 5.7], '9mm': [19, 9.9], '45acp': [23, 12], '50ae': [32.6, 14], '556': [45, 9.5], '762x39': [38.7, 11.3], '762x51': [51, 11.9], '50bmg': [99, 20.4],
-  '12ga': [70, 20], '3030': [51, 11.9], '3006': [63.3, 11.9], '357': [32.8, 9.6], '303': [56.4, 11.7], '762x25': [25, 9.83] };
+  '12ga': [70, 20], '3030': [51, 11.9], '3006': [63.3, 11.9], '357': [32.8, 9.6], '303': [56.4, 11.7], '762x25': [25, 9.83], '762x54r': [53.7, 12.4] };
 for (const [cal, [len, dia]] of Object.entries(DIEP)) {
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6; const h = 1.2 + len * 0.012, r = 0.42 + dia * 0.022, B = 'dieband-' + cal;
   s.cyl('y', 'die_body', [0, 0, 0], h, r, 'steel-worn');

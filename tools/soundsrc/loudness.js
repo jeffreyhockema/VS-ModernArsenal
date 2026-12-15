@@ -92,6 +92,10 @@ const CLASSES = [
   ['^weapon/smle-fire', 'service rifle .303', -19.7, undefined, { pre: -21.5, bake: 'x3' }],      // v052-303: the full-power bolt rifle class (Garand, Model 70)
   ['^weapon/ppsh-fire', 'smg', -21.2, undefined, { pre: -23.5, bake: 'x3' }],                     // 0.530 (v053-ppsh): the SMG class (Thompson); pre 0.5 LU lower than its -23 (the burst take fire1 is denser)
   ['^weapon/mp40-fire', 'smg', -20.1, undefined, { pre: -23, bake: 'x3' }],                     // v053-mp40: the 9 mm SMG class (MP5, Thompson)
+  ['^weapon/mosin-fire', 'service rifle 7.62x54R', -19.7, undefined, { pre: -21.5, bake: 'x3' }],   // v053-54r: the full-power bolt rifle class next to the SMLE (.303)
+  // v053-54r: a semi-auto full-power rifle (SVD, 7.62x54R, 620 mm barrel, flash hider): between the Garand (-19.1, an en-bloc .30-06 battle rifle)
+  // and the M40A3 (-18.2, the match sniper); the shorter, sharper crack than a bolt rifle but not a sniper's: -18.7
+  ['^weapon/svd-fire', 'designated marksman rifle', -18.7, undefined, { pre: -21, bake: 'x3' }],
   ['^weapon/win21-fire', 'double shotgun', -18.1, undefined, { pre: -21, bake: 'x3' }],            // was -22.5
   // v051 sound (audit rows #16/#26): gore, bayonet, grenade handling and the tinnitus never went through the ladder; the effective level at the
   // call site is file LUFS + 20*log10(volume): impacts and gore sit clearly UNDER the gunshot that caused them (pistol -28, rifle -25),

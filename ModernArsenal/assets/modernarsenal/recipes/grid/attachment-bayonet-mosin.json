@@ -1,0 +1,20 @@
+{
+	"ingredientPattern": "S,S,I",
+	"ingredients": {
+		"S": {
+			"type": "item",
+			"code": "game:ingot-steel"
+		},
+		"I": {
+			"type": "item",
+			"code": "game:ingot-iron"
+		}
+	},
+	"width": 1,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:attachment-bayonet-mosin",
+		"quantity": 1
+	}
+}

@@ -71,7 +71,7 @@ const VANILLA = [
 
 const MODA = path.join(E.ROOT, 'ModernArsenal/assets/modernarsenal/itemtypes');
 const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7',
-  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40'];   // v06g-gunpack; 0.530: ppsh
+  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40', 'mosin', 'svd'];   // v06g-gunpack; 0.530: ppsh
 function modItems() {
   const list = GUNS.map(g => ({ file: path.join(MODA, 'gun', g + '.json'), code: 'gun-' + g, vars: {} }));
   for (const a of ['reddot', 'acog', 'scope', 'suppressor', 'extmag', 'foregrip', 'laser', 'drum50']) list.push({ file: path.join(MODA, 'attachment', a + '.json'), code: 'attachment-' + a, vars: {} });
@@ -83,6 +83,8 @@ function modItems() {
   for (const p of ['barrelshort-iron', 'barrellong-steel', 'barrelheavy-steel', 'receiversmall-iron', 'receiverlarge-steel', 'mechanism-iron', 'launchtube-steel', 'stock', 'grip', 'lens'])
     list.push({ file: path.join(MODA, 'gunpart.json'), code: 'gunpart-' + p, vars: { type: p } });
   list.push({ file: path.join(MODA, 'gunkit.json'), code: 'gunkit', vars: {} });
+  for (const a of ['bayonet-6kh2', 'bayonet-m9', 'bayonet-mosin']) list.push({ file: path.join(MODA, 'attachment', a + '.json'), code: 'attachment-' + a, vars: {} });   // v053-54r
+  list.push({ file: path.join(MODA, 'ammo.json'), code: 'ammo-762x54r', vars: { caliber: '762x54r' } });   // v053-54r
   return list;
 }
 function itemCodeFromFile(file) { try { return E.readJsonLoose(file).code; } catch { return null; } }

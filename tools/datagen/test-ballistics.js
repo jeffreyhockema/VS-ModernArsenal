@@ -68,5 +68,18 @@ check('.50 BMG at 29 in barrel is about 2,750 fps (Barrett)', near((BD.loadOf('a
   for (const l of T.LOADS) check(`${l.code} comp sums to the bullet weight`, near(l.comp[0] + l.comp[1] + l.comp[2], l.bulletGr, 0.01), l.comp.join('+'));
   check('7.62x25 has a black powder load', !!BD.loadOf('ammo-762x25-bp'));
 }
+// v053-54r: the 7.62x54mmR loads (ballistics-data-v053-54r.js) against their published velocity table and energies (3 %)
+{
+  const V53 = require('./ballistics-data-v053-54r.js');
+  for (const [code, pts] of Object.entries(V53.TABLES)) {
+    const d = BD.derive(BD.loadOf(code));
+    const r = S.fly({ bc: d.bc, model: d.dragModel, v0: d.refVelocity, ranges: pts.map(([y]) => y * YD) });
+    pts.forEach(([y, v], i) => check(`${code}: v at ${y} yd (published ${v} fps)`, r[i] && near(r[i].v / FPS, v, 0.03), r[i] && (r[i].v / FPS).toFixed(0)));
+  }
+  for (const [code, e] of Object.entries(V53.ENERGY_FTLB)) check(`${code} energy about ${e} ft-lbf`, near(BD.energyJ(BD.loadOf(code)) / 1.3558, e, 0.03), (BD.energyJ(BD.loadOf(code)) / 1.3558).toFixed(0));
+  for (const l of V53.LOADS) check(`${l.code} comp sums to the bullet weight`, near(l.comp[0] + l.comp[1] + l.comp[2], l.bulletGr, 0.01), l.comp.join('+'));
+  check('7.62x54mmR has a black powder load', !!BD.loadOf('ammo-762x54r-bp'));
+  check('7N1 from the SVD 620 mm barrel is about 823 m/s', near(BD.loadOf('ammo-762x54r-match').v - 0.28 * (730 - 620), 823, 0.01));
+}
 console.log(fail ? `${fail} FAILED` : 'ballistics tests passed');
 process.exit(fail ? 1 : 0);

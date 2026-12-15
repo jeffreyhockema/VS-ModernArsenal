@@ -1,0 +1,234 @@
+{
+	"code": "gun-mosin",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 2400,
+	"shape": {
+		"base": "modernarsenal:item/gun/mosin"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "battle",
+			"caliber": "762x54r",
+			"damage": 16.3,
+			"pellets": 1,
+			"headshotMult": 2.2,
+			"penetration": 0,
+			"rpm": 50,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "bolt",
+			"cycleTime": 1,
+			"magSize": 5,
+			"reloadTime": 1.2,
+			"reloadType": "charger",
+			"hipSpread": 5,
+			"adsSpread": 0.3,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 4.3,
+			"recoilYaw": 0.8,
+			"falloffStart": 85,
+			"range": 190,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.4,
+			"adsTime": 0.25,
+			"adsMoveSpeedMult": 0.65,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 54,
+			"reliability": 1,
+			"barrelMm": 730,
+			"attachmentSlots": [
+				"bayonet"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/mosin-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-rifle",
+				"reload": "modernarsenal:sounds/weapon/smle-charger",
+				"cycle": "modernarsenal:sounds/weapon/bolt-cycle",
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"heat": {
+				"perShot": 0.0071,
+				"coolSec": 81
+			},
+			"holdAnimation": "ma-hold-m70",
+			"aimAnimation": "ma-aim-m70",
+			"sprintAnimation": "ma-sprint-m70",
+			"reloadAnimation": "ma-reload-m70",
+			"stabAnimation": "ma-stab-m70",
+			"drawAnimation": "ma-draw-m70",
+			"viewModel": {
+				"adsX": -1.372,
+				"adsY": -0.621,
+				"adsZ": 0.825,
+				"adsRotX": 2.2,
+				"adsRotY": -3.28,
+				"adsRotZ": -2.24
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.679,
+				"y": -0.162,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.552
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.342,
+				"y": -0.438,
+				"z": 0.125
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.467
+		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.125,
+				"y": -0.247,
+				"z": 0.39
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.467
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 1.232,
+			"y": 0.232,
+			"z": 0.539
+		},
+		"scale": 0.91
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.969,
+			"y": -0.442,
+			"z": -0.833
+		},
+		"rotation": {
+			"x": -137.05,
+			"y": -170.9,
+			"z": 35.92
+		},
+		"origin": {
+			"x": 0.581,
+			"y": 0.265,
+			"z": 0.5
+		},
+		"scale": 0.6
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.232,
+			"y": 0.232,
+			"z": 0.629
+		},
+		"scale": 2.5
+	},
+	"textures": {
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"wood": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		},
+		"brass": {
+			"base": "modernarsenal:item/gun/mat/brass"
+		},
+		"copper": {
+			"base": "modernarsenal:item/gun/mat/copper"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/mosin/detail"
+		}
+	}
+}

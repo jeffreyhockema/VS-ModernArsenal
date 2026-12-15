@@ -73,13 +73,14 @@
 			"aimAnimation": "ma-aim-m70",
 			"sprintAnimation": "ma-sprint-m70",
 			"reloadAnimation": "ma-reload-m70",
+			"stabAnimation": "ma-stab-m70",
 			"drawAnimation": "ma-draw-m70",
 			"viewModel": {
-				"adsX": -1.373,
-				"adsY": -0.602,
-				"adsZ": 0.85,
-				"adsRotX": 2.22,
-				"adsRotY": -3.27,
+				"adsX": -1.378,
+				"adsY": -0.606,
+				"adsZ": 0.84,
+				"adsRotX": 2.2,
+				"adsRotY": -3.28,
 				"adsRotZ": -2.24
 			}
 		},
@@ -170,9 +171,9 @@
 			"z": -0.833
 		},
 		"rotation": {
-			"x": -137.09,
-			"y": -171.09,
-			"z": 36.34
+			"x": -137.05,
+			"y": -170.9,
+			"z": 35.92
 		},
 		"origin": {
 			"x": 0.565,

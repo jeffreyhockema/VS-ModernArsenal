@@ -62,6 +62,8 @@ const GUNS = {
   garand: { group: 'hunt', scale: RIF, left: [20.0, 6.0], mag: [13.75, 5.89] },
   model70: { group: 'm70', scale: SNP, left: [21.0, 5.25], mag: [13.9, 5.5] },
   smle: { group: 'm70', scale: SNP, left: [18.0, 5.45], mag: [13.6, 3.75] },   // v052-303: Lee-Enfield, hand under the fore-end behind the rear sight
+  mosin: { group: 'm70', scale: SNP, left: [18.5, 5.45], mag: [13.8, 3.75] },   // v053-54r: Mosin-Nagant, held as the SMLE (same grip-to-hand offsets)
+  svd: { group: 'sniper', scale: SNP, left: [19.5, 5.5], mag: [14.6, 3.0] },     // v053-54r: SVD, with the M40A3 (pistol grip, scope, hand under the handguard)
   bar: { group: 'bar', scale: LMG, left: [23.0, 6.5], mag: [14.6, 5.0] },
   // 0.520 Lewis: own group (pistol grip under a long receiver, the support hand under the rear of the radiator casing, the reload hand on the pan on top)
   lewis: { group: 'lewis', scale: LMG, left: [23.0, 5.4], mag: [17.0, 7.8] },

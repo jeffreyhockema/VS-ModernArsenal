@@ -36,7 +36,7 @@ function groundAtLeast(ground, tris, blocks) {
 // Dropped-item floor (blocks, longest side): a vanilla dropped knife / hammer is about 0.6, small guns and loose items were 0.1-0.3 (1-12 px dots)
 const GROUND_MIN_GUN = { pistol: 0.55, smg: 0.85, launcher: 0.85 }, GROUND_MIN_ITEM = 0.3;
 // Case piles: icon size relative to the .50 BMG pile (the pile is fitted to the slot, so a .22 case looked as big as a .50 BMG case)
-const CASE_FILL = 0.8, CASE_REL = { '22lr': 0.45, '9mm': 0.6, '357': 0.6, '38spl': 0.6, '45acp': 0.7, '50ae': 0.7, '556': 0.8, '762x39': 0.8, '12ga': 0.8, '762x51': 0.9, '3030': 0.9, '3006': 0.9, '50bmg': 1, '303': 0.9, '762x25': 0.6 };
+const CASE_FILL = 0.8, CASE_REL = { '22lr': 0.45, '9mm': 0.6, '357': 0.6, '38spl': 0.6, '45acp': 0.7, '50ae': 0.7, '556': 0.8, '762x39': 0.8, '12ga': 0.8, '762x51': 0.9, '3030': 0.9, '3006': 0.9, '50bmg': 1, '303': 0.9, '762x25': 0.6, '762x54r': 0.9 };
 const TRAY_FILL = 0.78;   // ammo trays: a milder version, fill = 0.78 * (0.75 + 0.25 * rel)
 // GUI crop at the slot top (audit P3): these three fill 0.95 of the slot and the box was centred in 3-D, not as drawn
 const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88, mp40: 0.88 };   // v053-mp40: the butt loop was cut off at the slot's lower left (AutoShot round 1)
@@ -44,7 +44,7 @@ const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88, mp40: 0.88 };   // v0
 // ------------------------------------------------------------------ guns
 const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79',
   // v06g-gunpack: the 1915+ gun pack (rows 16-23)
-  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40'];   // v06-launchers: m79; 0.530: ppsh
+  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40', 'mosin', 'svd'];   // v06-launchers: m79; 0.530: ppsh
 // hold: player animation (driven by code, see MAItemFirearm/FirearmClient). It must persist (shape animation onAnimationEnd
 //   Repeat/Hold): e.g. "axeready" has onAnimationEnd EaseOut, so it fades out after one 2 s cycle and the gun would pulse.
 //   holdinglanternrighthand (single static keyframe, Repeat) is the only vanilla pose with the FP right hand in the lower right.
@@ -199,6 +199,9 @@ const MISC = {
   'item/ammo/303': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/303': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   // 0.530: 7.62x25 Tokarev (a pistol round: the 9mm / .357 sizes)
   'item/ammo/762x25': { gui: 'iso', size: 0.13, ground: 6 }, 'item/casing/762x25': { gui: 'iso', size: 0.09, groundBlocks: 0.16 },
+  // 0.530: 7.62x54mmR (as the .303)
+  'item/ammo/762x54r': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/762x54r': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
+  'item/attachment/bayonet-mosin': { gui: 'side', size: 0.5, ground: 2.6, guiTiltZ: GZ },   // v053-54r: the M91/30 spike bayonet (long and thin: on the slot diagonal like a long gun)
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
   'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
   // 0.510: the .22 LR case pile, case die, crude press, black powder keg
