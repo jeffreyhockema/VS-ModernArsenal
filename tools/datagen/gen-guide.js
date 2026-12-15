@@ -298,21 +298,22 @@ function run() {
     const gunOf = (id) => { const f = path.join(MOD, 'itemtypes', 'gun', id + '.json'); return fs.existsSync(f) ? readJ(f).attributes.firearm : null; };
     const loose = (fa) => Math.max(1, Math.min(1000, Math.round(pool / (fa.damage * Math.max(1, fa.pellets || 1)))));   // = StarterWeapons.LooseRounds (C# rounds half away from zero; no .5 case here)
     const calText = (c) => (calName[c] || c) + (c === '12ga' ? ' shells' : '');
+    const gn = (id) => name('gun-' + id).replace(/&/g, '&amp;');   // VTML: a bare & breaks the page
     const rows = SW.weapons.filter((id) => gunOf(id)).map((id) => {
       const fa = gunOf(id);
-      return `<strong>${item('gun-' + id, name('gun-' + id))}</strong>${id === SW.default ? ' (default)' : ''}: ${fa.magSize} loaded + ${loose(fa)} ${calText(fa.caliber)}`;
+      return `<strong>${item('gun-' + id, gn(id))}</strong>${id === SW.default ? ' (default)' : ''}: ${fa.magSize} loaded + ${loose(fa)} ${calText(fa.caliber)}`;
     });
     rows.push('<strong>None</strong>: no gun.');
     const fb = ERA.starterFallback.filter((id) => gunOf(id));
-    const fbNames = join(fb.map((id) => name('gun-' + id)));
+    const fbNames = join(fb.map((id) => gn(id)));
     const first = fb[0], firstFa = gunOf(first);
-    const lateAt1945 = SW.weapons.filter((id) => ERA.guns[id] && ERA.guns[id].year > 1945).map((id) => name('gun-' + id));
+    const lateAt1945 = SW.weapons.filter((id) => ERA.guns[id] && ERA.guns[id].year > 1945).map((id) => gn(id));
     addPage('32-modernarsenal-world.json', 'modernarsenal-world', 'world', T(24, 'World settings'),
       H('Where') +
       P('Create World screen, Customize, the <strong>Modern Arsenal</strong> tab: Gun era, Starter weapon and First-person arms. On a running world an admin can change them with <strong>/worldconfig</strong> (maEraLimit, maStarterWeapon, maFpArms): the gun era applies after a restart, the starter weapon to players who have not had their kit yet, the arms when a player joins or after <strong>/arsenal reloadconfig</strong>.') +
       H('Starter weapon') +
       P('Every player gets a starting kit once, the first time they join as a survival player: the chosen gun at half durability with a full magazine of standard rounds, plus loose standard rounds worth the same damage as the default kit\'s ' + SW.poolRounds + ' .22 LR rounds (' + SW.poolRounds + ' x ' + SW.poolDamagePerShot + ' = ' + Math.round(pool) + ' damage; loose rounds = ' + Math.round(pool) + ' / the damage of one round, a shotgun shell counting all its pellets). The full magazine comes on top, as the Marlin\'s full tube always did.' + BR + rows.join(BR)) +
-      P('<strong>Gun era:</strong> a starter weapon that came out after the world\'s gun era limit is swapped for the first allowed gun of ' + fbNames + ', with its rounds by the same rule. Up to 1918 that is the ' + name('gun-' + first) + ' with ' + firstFa.magSize + ' + ' + loose(firstFa) + ' ' + calText(firstFa.caliber) + (lateAt1945.length ? '; up to 1945 the ' + join(lateAt1945) + ' become' + (lateAt1945.length === 1 ? 's' : '') + ' the ' + name('gun-' + first) : '') + '. See ', page('modernarsenal-era', 'Gun era limit'), '.') +
+      P('<strong>Gun era:</strong> a starter weapon that came out after the world\'s gun era limit is swapped for the first allowed gun of ' + fbNames + ', with its rounds by the same rule. Up to 1918 that is the ' + gn(first) + ' with ' + firstFa.magSize + ' + ' + loose(firstFa) + ' ' + calText(firstFa.caliber) + (lateAt1945.length ? '; up to 1945 the ' + join(lateAt1945) + ' become' + (lateAt1945.length === 1 ? 's' : '') + ' the ' + gn(first) : '') + '. See ', page('modernarsenal-era', 'Gun era limit'), '.') +
       P('<strong>Servers:</strong> the server option StartingKit false gives no kit at all. StartingKitItems empty (null, the default) follows this world setting; a list of items gives exactly that list instead, whatever the world says (a gun past the era limit is still swapped, its rounds scaled the same way). Configs from before 0.520.0-pre.5 that still held the old default list follow the world setting. <strong>/arsenal status</strong> shows the kit this world gives; <strong>/arsenal startkit give|reset</strong> hands it out again.') +
       H('First-person arms') +
       P('The default look of the arms that hold your gun: Native (Vintage Story\'s blocky arms in your character\'s own skin and clothes, the default) or Gloved (shaped arms with fingers in field gloves). It applies to every player whose own setting FpArmsStyle is World default, which is the default; a player who picks Native or Gloved in <strong>.maconfig</strong> keeps their choice. KeepFpHands still shows the vanilla hands instead of either. Settings saved before 0.520.0-pre.5 that held the old default, Native, now follow the world.') +
