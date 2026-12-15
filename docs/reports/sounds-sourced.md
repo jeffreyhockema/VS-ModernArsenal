@@ -1,12 +1,12 @@
 # Sound sourcing report
 
-Real recordings replace the synthesized placeholders. 167 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
+Real recordings replace the synthesized placeholders. 169 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
 
 ## Sources used
 
 | Ref | Title | Author | License | Files |
 |---|---|---|---|---|
-| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 73 |
+| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 76 |
 | P2 | [249 single shot.wav](https://freesound.org/people/Baelphazoar/sounds/568007/) | Baelphazoar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 3 |
 | P3 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 8 |
 | P4 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 7 |
@@ -18,7 +18,7 @@ Real recordings replace the synthesized placeholders. 167 files are sourced, 1 (
 | P10 | [Gun Reload](https://freesound.org/people/SecureSubset/sounds/787669/) | SecureSubset | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
 | P11 | [Assault Rifle Reload](https://freesound.org/people/Kodack/sounds/256912/) | Kodack | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 9 |
 | P12 | [Gun Cocking Sound.wav](https://freesound.org/people/ricexzeeb/sounds/262598/) | ricexzeeb | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 6 |
-| P13 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 31 |
+| P13 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 30 |
 | P14 | [Rifle-or-shotgun-reload.wav](https://freesound.org/people/MaximBomba/sounds/432141/) | MaximBomba | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 3 |
 | P15 | [Mosin Nagant Bolt.wav](https://freesound.org/people/rammbostein/sounds/263459/) | rammbostein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 6 |
 | P16 | [Pump Action Shotgun Cycle](https://freesound.org/people/Zott820/sounds/370344/) | Zott820 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |

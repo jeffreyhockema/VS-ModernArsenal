@@ -147,6 +147,7 @@ namespace ModernArsenal.Debug
             Add("marlin336", "rifle", new[] { G("marlin336"), Ammo() }, S("weapon/marlin336-fire", "weapon/casing"));
             Add("model70", "rifle", new[] { G("model70"), Ammo() }, S("weapon/model70-fire", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));
             Add("smle", "rifle", new[] { G("smle"), Ammo() }, S("weapon/smle-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.520 (v052-303)
+            Add("kar98k", "rifle", new[] { G("kar98k"), Ammo() }, S("weapon/kar98k-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.530 (v053-mauser)
             // machine guns
             Gun("m249", "lmg", S("weapon/m249-fire", "weapon/reload-lmg", "weapon/magout-lmg", "weapon/magin-lmg", "weapon/lmg-lid-open", "weapon/lmg-lid-close", "weapon/lmg-belt", "weapon/casing"));
             Gun("bar", "lmg", S("weapon/bar-fire", "weapon/reload-bar", "weapon/casing"));
