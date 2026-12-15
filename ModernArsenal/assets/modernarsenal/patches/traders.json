@@ -155,8 +155,8 @@
 				"var": 1
 			},
 			"price": {
-				"avg": 30,
-				"var": 6
+				"avg": 35,
+				"var": 7
 			}
 		},
 		"file": "game:config/tradelists/trader-survivalgoods.json",
@@ -371,8 +371,8 @@
 				"var": 0.5
 			},
 			"price": {
-				"avg": 34,
-				"var": 8
+				"avg": 39,
+				"var": 9
 			}
 		},
 		"file": "game:config/tradelists/trader-treasurehunter.json",
@@ -803,8 +803,8 @@
 				"var": 0.5
 			},
 			"price": {
-				"avg": 22,
-				"var": 5
+				"avg": 25,
+				"var": 6
 			}
 		},
 		"file": "game:config/tradelists/trader-survivalgoods.json",
@@ -827,8 +827,8 @@
 				"var": 0.5
 			},
 			"price": {
-				"avg": 38,
-				"var": 8
+				"avg": 44,
+				"var": 9
 			}
 		},
 		"file": "game:config/tradelists/trader-survivalgoods.json",

@@ -22,7 +22,7 @@
 		"firearm": {
 			"category": "sniper",
 			"caliber": "762x51",
-			"damage": 28,
+			"damage": 17,
 			"pellets": 1,
 			"headshotMult": 2.5,
 			"penetration": 0,

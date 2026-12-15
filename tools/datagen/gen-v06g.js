@@ -50,14 +50,14 @@ const GUNREC = {
   marlin39a: ['LrS,_MG', 'iron', { L: 'barrellong', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
   // the Model 21 is a big boxlock frame: the large receiver (iron or steel) also gives the iron large receiver a use again after the AK-47 moved to steel
   win21:     ['LLR,GMS', 'iron', { L: 'barrellong', R: 'receiverlarge', G: null, M: 'mechanism', S: null }],
-  sw27:      ['BrM,_GM', 'steel', { B: 'barrelshort', r: 'receiversmall', M: 'mechanism', G: null }],
+  sw27:      ['BrM,_GM', 'iron', { B: 'barrelshort', r: 'receiversmall', M: 'mechanism', G: null }],
   model70:   ['LRS,GM_', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
   marlin336: ['LrS,GM_', 'steel', { L: 'barrellong', r: 'receiversmall', S: null, G: null, M: 'mechanism' }],
   thompson:  ['BrS,GMG', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, G: null, M: 'mechanism' }],
   garand:    ['LRS,RMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
-  bar:       ['LHS,RMG,_M_', 'steel', { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  bar:       ['LHS,RMG,_MT', 'steel', { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   // 0.520 Lewis: two heavy barrels (the barrel and its radiator casing), two large receivers like the M249
-  lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  lewis:     ['HHS,RMG,_RT', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
 };
@@ -102,8 +102,8 @@ const entry = (side, trader, code, stacksize, stock, price) => ({
 const TRADER_ROWS = [];
 for (const [code, e] of Object.entries(AP.loads)) if (e.trader && e.trader.sell) TRADER_ROWS.push(entry('selling', 'survivalgoods', code, e.trader.sell.stacksize, e.trader.sell.stock, e.trader.sell.price));
 TRADER_ROWS.push(
-  entry('selling', 'survivalgoods', 'gun-marlin39a', 1, { avg: 1, var: 0.5 }, { avg: 22, var: 5 }),   // next to gun-m1911 (30)
-  entry('selling', 'survivalgoods', 'gun-win21', 1, { avg: 1, var: 0.5 }, { avg: 38, var: 8 }),
+  entry('selling', 'survivalgoods', 'gun-marlin39a', 1, { avg: 1, var: 0.5 }, { avg: 25, var: 6 }),   // next to gun-m1911 (35); 0.520.0-pre.4: prices up about 15 %
+  entry('selling', 'survivalgoods', 'gun-win21', 1, { avg: 1, var: 0.5 }, { avg: 44, var: 9 }),
   entry('buying', 'commodities', 'casing-3006', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-357', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-303', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520: .303 brass, like the .30-06 (the rounds are not sold: war-surplus finds and handloads only)

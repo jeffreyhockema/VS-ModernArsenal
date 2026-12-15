@@ -119,14 +119,14 @@ const GUNS = [
   ['m1911', 'M1911A1', 'pistol', '45acp', 6.0, 1, 400, ['semi'], 'semi', 0, 7, 1.6, 'mag', 2.5, 0.6, 1.6, 0.5, 20, 50, 1.25, 800, 1.6, 1.0],
   ['m9', 'M9 Beretta', 'pistol', '9mm', 5.0, 1, 450, ['semi'], 'semi', 0, 15, 1.5, 'mag', 2.2, 0.5, 1.2, 0.4, 20, 50, 1.25, 900, 1.6, 1.0],
   ['deagle', 'Desert Eagle', 'pistol', '50ae', 14.0, 1, 170, ['semi'], 'semi', 0, 7, 1.9, 'mag', 3.0, 0.6, 4.4, 1.0, 30, 70, 1.3, 600, 1.7, 0.8],
-  ['mp5', 'MP5', 'smg', '9mm', 4.5, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.3, 'mag', 3.0, 0.8, 0.8, 0.35, 25, 55, 1.35, 1500, 1.5, 1.0],
+  ['mp5', 'MP5', 'smg', '9mm', 5.0, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.3, 'mag', 3.0, 0.8, 0.8, 0.35, 25, 55, 1.35, 1500, 1.5, 1.0],
   ['ump45', 'UMP45', 'smg', '45acp', 5.8, 1, 600, ['auto', 'burst', 'semi'], 'auto', 0, 25, 2.4, 'mag', 3.2, 0.9, 1.1, 0.4, 25, 55, 1.35, 1500, 1.5, 1.0],
   ['m4a1', 'M4A1', 'rifle', '556', 6.5, 1, 800, ['auto', 'burst', 'semi'], 'auto', 0, 30, 2.4, 'mag', 3.5, 0.3, 1.1, 0.4, 50, 110, 1.5, 2000, 1.6, 1.0],
   ['ak47', 'AK-47', 'rifle', '762x39', 8.5, 1, 600, ['auto', 'semi'], 'auto', 0, 30, 2.6, 'mag', 4.0, 0.4, 1.6, 0.6, 45, 100, 1.5, 2400, 1.6, 0.5],
   ['scarh', 'SCAR-H', 'battle', '762x51', 9.5, 1, 550, ['auto', 'semi'], 'auto', 0, 20, 2.6, 'mag', 3.8, 0.3, 1.9, 0.6, 60, 130, 1.5, 2000, 1.6, 1.0],
   ['r870', 'Remington 870', 'shotgun', '12ga', 3.5, 8, 70, ['semi'], 'pump', 0.75, 6, 0.55, 'single', 3.0, 1.0, 4.0, 1.0, 8, 25, 1.15, 1200, 1.3, 1.0],
   ['spas12', 'SPAS-12', 'shotgun', '12ga', 3.2, 8, 140, ['semi'], 'semi', 0, 8, 0.5, 'single', 3.0, 1.2, 3.5, 1.0, 8, 25, 1.15, 1200, 1.3, 0.8],
-  ['m40a3', 'M40A3', 'sniper', '762x51', 28.0, 1, 40, ['semi'], 'bolt', 1.2, 5, 2.6, 'mag', 8.0, 0.0, 5.0, 0.8, 150, 220, 6.0, 1200, 2.5, 1.0],
+  ['m40a3', 'M40A3', 'sniper', '762x51', 17.0, 1, 40, ['semi'], 'bolt', 1.2, 5, 2.6, 'mag', 8.0, 0.0, 5.0, 0.8, 150, 220, 6.0, 1200, 2.5, 1.0],
   ['barrett', 'Barrett M82', 'sniper', '50bmg', 45.0, 1, 60, ['semi'], 'semi', 0, 5, 4.2, 'mag', 12.0, 0.05, 9.0, 1.5, 200, 280, 8.0, 800, 2.0, 0.8],
   ['m249', 'M249 SAW', 'lmg', '556', 6.0, 1, 700, ['auto'], 'auto', 0, 100, 6.0, 'mag', 6.0, 0.9, 1.0, 0.5, 55, 120, 1.4, 3000, 1.4, 0.9],
   ['rpg7', 'RPG-7', 'launcher', 'rocket', 40.0, 1, 30, ['semi'], 'semi', 0, 1, 3.5, 'mag', 2.0, 1.0, 6.0, 1.0, 200, 200, 1.4, 200, 1.0, 1.0],
@@ -388,17 +388,17 @@ const GUNREC = {
   deagle: ['Hr,MG',        STEEL, { H: 'barrelheavy', r: 'receiversmall', M: 'mechanism', G: null }],
   mp5:    ['BrS,_MG',      STEEL,  { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
   ump45:  ['BrS,GM_',      STEEL,  { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
-  m4a1:   ['LRS,_MG',      STEEL, { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
-  ak47:   ['LRS,GMP',      STEEL,  { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null, P: 'PLANK' }],
-  scarh:  ['HRS,_MG',      STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
+  m4a1:   ['LRS,_MG,T__',  STEEL, { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null, T: 'PLATE1' }],
+  ak47:   ['LRS,GMP,T__',  STEEL,  { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null, P: 'PLANK', T: 'PLATE2' }],
+  scarh:  ['HRS,_MG,T__',  STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, M: 'mechanism', G: null, T: 'PLATE1' }],
   r870:   ['LLr,_MS',      IRON,  { L: 'barrellong', r: 'receiversmall', M: 'mechanism', S: null }],
   spas12: ['LrS,LMG',      STEEL, { L: 'barrellong', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
   m40a3:  ['HRS,NGM',      STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, N: 'LENS', G: null, M: 'mechanism' }],
-  barrett:['HHS,NRG,RM_',  STEEL, { H: 'barrelheavy', S: null, N: 'LENS', R: 'receiverlarge', G: null, M: 'mechanism' }],
-  m249:   ['LHS,RMG,_R_',  STEEL, { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  barrett:['HHS,NRG,RMT',  STEEL, { H: 'barrelheavy', S: null, N: 'LENS', R: 'receiverlarge', G: null, M: 'mechanism', T: 'PLATE2' }],
+  m249:   ['LHS,RMG,_RT',  STEEL, { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   rpg7:   ['T_S,RMG',      STEEL, { T: 'launchtube', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
 };
-// v06g-gunpack: tier rule (iron = m1911, r870, win21, marlin39a; the rest steel, so m9, mp5, ump45 and ak47 moved to steel) and the 8 pack recipes
+// v06g-gunpack: tier rule (iron = m1911, r870, win21, marlin39a, and from 0.520.0-pre.4 sw27; the rest steel, so m9, mp5, ump45 and ak47 moved to steel) and the 8 pack recipes
 for (const [id, row] of Object.entries(V06G.GUNREC)) GUNREC[id] = row;
 const gunCost = {};
 for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
@@ -409,6 +409,7 @@ for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
       ingredients[k] = k === 'S' ? ST() : GR();
       cost[k === 'S' ? 'stock' : 'grip'] = pat.split('').filter((c) => c === k).length;
     } else if (v === 'PLANK') ingredients[k] = PL;
+    else if (/^PLATE[0-9]$/.test(v)) { const n = +v.slice(5); ingredients[k] = { type: 'item', code: 'game:metalplate-steel', quantity: n }; cost.plate = n; }   // 0.520.0-pre.4: steel plates (2 steel ingots each) on the strongest guns
     else if (v === 'LENS') { ingredients[k] = LN(); cost.lens = 1; }
     else { ingredients[k] = (metal === IRON && v !== 'launchtube') ? partAny(v) : part(v, v === 'launchtube' ? STEEL : metal); cost[v] = (cost[v] || 0) + pat.split('').filter((c) => c === k).length; }
   }
@@ -507,7 +508,7 @@ const DESC = {
   scarh: 'Battle rifle chambered in 7.62x51mm NATO. Heavy recoil, long reach. Steel tier.',
   r870: 'Pump-action 12 gauge shotgun. Loads shell by shell. Iron tier.',
   spas12: 'Semi-automatic 12 gauge combat shotgun. Fast but less reliable than the pump. Steel tier.',
-  m40a3: 'Bolt-action 7.62x51mm sniper rifle with an integral scope. Headshots are devastating. Steel tier.',
+  m40a3: 'Bolt-action 7.62x51mm sniper rifle with an integral scope. It hits as hard as the .30-06 Model 70 (the same bullet energy), and the scope, the x2.5 headshot and the accuracy make it the sniper. Steel tier.',
   barrett: 'Anti-materiel .50 BMG sniper rifle with an integral scope. Slow, loud and powerful; penetrates targets. Steel tier.',
   m249: 'Belt-fed 5.56mm light machine gun with a 100-round box. Slows you down. Steel tier.',
   rpg7: 'Shoulder-fired rocket launcher. Direct hit plus a large blast. Steel tier.',

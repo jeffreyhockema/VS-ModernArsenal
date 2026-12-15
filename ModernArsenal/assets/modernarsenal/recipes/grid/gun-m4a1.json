@@ -1,5 +1,5 @@
 {
-	"ingredientPattern": "LRS,_MG",
+	"ingredientPattern": "LRS,_MG,T__",
 	"ingredients": {
 		"L": {
 			"type": "item",
@@ -20,10 +20,15 @@
 		"G": {
 			"type": "item",
 			"code": "modernarsenal:gunpart-grip"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:metalplate-steel",
+			"quantity": 1
 		}
 	},
 	"width": 3,
-	"height": 2,
+	"height": 3,
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:gun-m4a1",

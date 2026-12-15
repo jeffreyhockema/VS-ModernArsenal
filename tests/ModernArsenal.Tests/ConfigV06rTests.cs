@@ -361,5 +361,54 @@ namespace ModernArsenal.Tests
             Assert.Contains("TestMenuMode=Off", off);
             Assert.DoesNotContain("EnableDurability", off);
         }
+
+        // ---------------------------------------------------------------- 0.520.0-pre.4: BossDamageMult default 0.5 -> 0.17 (ConfigVersion 3)
+
+        private static ArsenalConfig LoadS(string json) => JsonConvert.DeserializeObject<ArsenalConfig>(json).Sanitize();
+
+        [Fact]
+        public void OldFileWithTheOldBossDefaultFollowsTheNewDefault()
+        {
+            ArsenalConfig c = null;
+            var log = Capture(() => c = LoadS("{\"BossDamageMult\":0.5,\"ConfigVersion\":2}"));
+            Assert.Equal(0.17f, c.BossDamageMult);
+            Assert.Equal(3, c.ConfigVersion);
+            Assert.Single(log, m => m.Contains("BossDamageMult"));
+            Assert.Equal(0.17f, LoadS("{\"BossDamageMult\":0.5}").BossDamageMult);   // no version at all (a file from before 0.4)
+        }
+
+        [Fact]
+        public void OldFileWithTheOldHardcoreValueFollowsTheNewPreset()
+        {
+            Assert.Equal(0.12f, LoadS("{\"BossDamageMult\":0.35,\"ConfigVersion\":2}").BossDamageMult);
+        }
+
+        [Fact]
+        public void OldFileWithACustomBossValueKeepsIt()
+        {
+            ArsenalConfig c = null;
+            var log = Capture(() => c = LoadS("{\"BossDamageMult\":0.8,\"ConfigVersion\":2}"));
+            Assert.Equal(0.8f, c.BossDamageMult);
+            Assert.Equal(3, c.ConfigVersion);
+            Assert.DoesNotContain(log, m => m.Contains("BossDamageMult"));
+        }
+
+        [Fact]
+        public void NewFileGetsTheNewDefault()
+        {
+            Assert.Equal(0.17f, new ArsenalConfig().Sanitize().BossDamageMult);
+            Assert.Equal(0.17f, LoadS("{\"ConfigVersion\":3}").BossDamageMult);
+        }
+
+        [Fact]
+        public void NewFileWithADeliberateOldValueIsNotMigrated()
+        {
+            ArsenalConfig c = null;
+            var log = Capture(() => c = LoadS("{\"BossDamageMult\":0.5,\"ConfigVersion\":3}"));
+            Assert.Equal(0.5f, c.BossDamageMult);
+            Assert.DoesNotContain(log, m => m.Contains("BossDamageMult"));
+            Assert.Equal(0.35f, LoadS("{\"BossDamageMult\":0.35,\"ConfigVersion\":3}").BossDamageMult);
+            Assert.Equal(0.5f, c.Sanitize().BossDamageMult);   // a second load (reloadconfig) keeps it too
+        }
     }
 }

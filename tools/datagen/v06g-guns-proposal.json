@@ -146,7 +146,7 @@
       "dur": 1500,
       "hs": 1.7,
       "reliab": 1,
-      "tier": "steel",
+      "tier": "iron",
       "barrelMm": 127,
       "noiseRadius": 40,
       "soundRange": 64,
@@ -163,8 +163,8 @@
         "https://en.wikipedia.org/wiki/Smith_%26_Wesson_Model_27",
         "https://gundigest.com/article/Smith-Wessons-Classic-Model-27-Part-II/"
       ],
-      "balance": "7.8: 158 gr at 1240 fps carries 731 J from the 5 in barrel, 1.5 times the M1911 and 0.4 times the Desert Eagle, so (731 / 477)^0.6 x 6 = 7.8 against 14 for the Deagle (1770 J). Two body shots for a wolf (14 HP) or hyena (12), three for a deer (21). Slow DA trigger (160 rpm), six rounds, a long reload. Steel tier. The 38spl load is the cheap and soft option (about half the damage).",
-      "description": "Smith & Wesson .357 Magnum (1935): the first magnum handgun, made when Elmer Keith and Phil Sharpe pushed S&W to lengthen the .38 Special case. A six-shot double-action revolver on the big N-frame with a swing-out cylinder; every gun was sold with a registration certificate, later the Model 27. It hits harder than any service automatic of its day and also fires the milder .38 Special. Steel tier."
+      "balance": "7.8: 158 gr at 1240 fps carries 731 J from the 5 in barrel, 1.5 times the M1911 and 0.4 times the Desert Eagle, so (731 / 477)^0.6 x 6 = 7.8 against 14 for the Deagle (1770 J). Two body shots for a wolf (14 HP) or hyena (12), three for a deer (21). Slow DA trigger (160 rpm), six rounds, a long reload. Iron tier since 0.520.0-pre.4 (iron or steel parts, like the M1911 it out-hits): a revolver is a handgun, and its sustained damage (6.8) is below the iron M1911's (15.7). The 38spl load is the cheap and soft option (about half the damage).",
+      "description": "Smith & Wesson .357 Magnum (1935): the first magnum handgun, made when Elmer Keith and Phil Sharpe pushed S&W to lengthen the .38 Special case. A six-shot double-action revolver on the big N-frame with a swing-out cylinder; every gun was sold with a registration certificate, later the Model 27. It hits harder than any service automatic of its day and also fires the milder .38 Special. Iron tier (iron or steel parts)."
     },
     {
       "id": "model70",

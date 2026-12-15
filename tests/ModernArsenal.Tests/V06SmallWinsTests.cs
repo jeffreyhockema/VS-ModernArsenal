@@ -90,7 +90,7 @@ namespace ModernArsenal.Tests
         [Theory]
         [InlineData("m4a1", 100, 5.71)]
         [InlineData("barrett", 100, 42.18)]
-        [InlineData("m40a3", 50, 26.46)]
+        [InlineData("m40a3", 50, 16.07)]
         [InlineData("r870", 100, 1.59)]
         public void DamageAtRange_MatchesTheGeneratedTable(string gunId, double range, double expected)
         {

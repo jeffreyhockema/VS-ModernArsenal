@@ -1,5 +1,5 @@
 {
-	"ingredientPattern": "HHS,NRG,RM_",
+	"ingredientPattern": "HHS,NRG,RMT",
 	"ingredients": {
 		"H": {
 			"type": "item",
@@ -24,6 +24,11 @@
 		"M": {
 			"type": "item",
 			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:metalplate-steel",
+			"quantity": 2
 		}
 	},
 	"width": 3,

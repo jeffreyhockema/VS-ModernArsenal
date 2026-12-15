@@ -16,7 +16,7 @@
       "action": "auto",
       "cycle": 0,
       "mag": 47,
-      "reload": 4.2,
+      "reload": 5.5,
       "rtype": "mag",
       "hip": 6,
       "ads": 0.75,
@@ -45,7 +45,7 @@
         "https://www.americanrifleman.org/content/the-american-lewis-gun",
         "https://sadefensejournal.com/the-lewis-gun/2"
       ],
-      "balance": "9.5 per shot (the .303 Mk VII ball carries about 92 % of the .30-06 M2 ball's energy: 0.95 x the damage) and 550 rpm, a little under the BAR's 10, but 47 rounds per pan against 20. Paid for with weight: held speed 0.80 (13 kg; the BAR 0.88, the M249 0.85), hip 6.0 / ADS 0.75, a 4.2 s pan change (BAR 3.0, M249 6.0) and reliability 0.9 (the Lewis was known for its many kinds of stoppage). Recoil 2.0 / 0.8, softer than the BAR's 2.6 because the gun weighs almost twice as much. A 26 in barrel: range 130. No attachments. Steel tier. 0.520.0-pre.1 / pre.2 had the U.S. Model 1917 in .30-06: the item code is the same and rounds of the old caliber come out of the gun (CaliberMigration).",
+      "balance": "9.5 per shot (the .303 Mk VII ball carries about 92 % of the .30-06 M2 ball's energy: 0.95 x the damage) and 550 rpm, a little under the BAR's 10, but 47 rounds per pan against 20. Paid for with weight: held speed 0.80 (13 kg; the BAR 0.88, the M249 0.85), hip 6.0 / ADS 0.75, a 5.5 s pan change (BAR 3.0, M249 6.0; it was 4.2 s before 0.520.0-pre.4, the oldest gun had the best sustained damage of the roster) and reliability 0.9 (the Lewis was known for its many kinds of stoppage). Recoil 2.0 / 0.8, softer than the BAR's 2.6 because the gun weighs almost twice as much. A 26 in barrel: range 130. No attachments. Steel tier. 0.520.0-pre.1 / pre.2 had the U.S. Model 1917 in .30-06: the item code is the same and rounds of the old caliber come out of the gun (CaliberMigration).",
       "description": "Lewis automatic machine gun Mk I (British, 1915): the light machine gun of the First World War, known by the wide radiator casing around its barrel and the flat pan magazine on top. Gas-operated, automatic only, about 550 rounds a minute, 47 rounds of .303 British in a pan that turns as it fires. It fires more than twice as long as the BAR, but at 28 pounds it slows you down and the pan takes time to change. Steel tier."
     },
     {

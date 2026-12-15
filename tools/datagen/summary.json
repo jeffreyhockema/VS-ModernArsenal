@@ -59,9 +59,10 @@
     "receiverlarge": 1,
     "stock": 1,
     "mechanism": 1,
-    "grip": 1
+    "grip": 1,
+    "plate": 1
    },
-   "pattern": "LRS,_MG"
+   "pattern": "LRS,_MG,T__"
   },
   "ak47": {
    "metal": "steel",
@@ -70,9 +71,10 @@
     "receiverlarge": 1,
     "stock": 1,
     "mechanism": 1,
-    "grip": 1
+    "grip": 1,
+    "plate": 2
    },
-   "pattern": "LRS,GMP"
+   "pattern": "LRS,GMP,T__"
   },
   "scarh": {
    "metal": "steel",
@@ -81,9 +83,10 @@
     "receiverlarge": 1,
     "stock": 1,
     "mechanism": 1,
-    "grip": 1
+    "grip": 1,
+    "plate": 1
    },
-   "pattern": "HRS,_MG"
+   "pattern": "HRS,_MG,T__"
   },
   "r870": {
    "metal": "iron",
@@ -126,9 +129,10 @@
     "lens": 1,
     "receiverlarge": 2,
     "grip": 1,
-    "mechanism": 1
+    "mechanism": 1,
+    "plate": 2
    },
-   "pattern": "HHS,NRG,RM_"
+   "pattern": "HHS,NRG,RMT"
   },
   "m249": {
    "metal": "steel",
@@ -138,9 +142,10 @@
     "stock": 1,
     "receiverlarge": 2,
     "mechanism": 1,
-    "grip": 1
+    "grip": 1,
+    "plate": 1
    },
-   "pattern": "LHS,RMG,_R_"
+   "pattern": "LHS,RMG,_RT"
   },
   "rpg7": {
    "metal": "steel",
@@ -176,7 +181,7 @@
    "pattern": "LLR,GMS"
   },
   "sw27": {
-   "metal": "steel",
+   "metal": "iron",
    "cost": {
     "barrelshort": 1,
     "receiversmall": 1,
@@ -237,9 +242,10 @@
     "stock": 1,
     "receiverlarge": 1,
     "mechanism": 2,
-    "grip": 1
+    "grip": 1,
+    "plate": 1
    },
-   "pattern": "LHS,RMG,_M_"
+   "pattern": "LHS,RMG,_MT"
   },
   "lewis": {
    "metal": "steel",
@@ -248,9 +254,10 @@
     "stock": 1,
     "receiverlarge": 2,
     "mechanism": 1,
-    "grip": 1
+    "grip": 1,
+    "plate": 1
    },
-   "pattern": "HHS,RMG,_R_"
+   "pattern": "HHS,RMG,_RT"
   },
   "smle": {
    "metal": "steel",
