@@ -294,6 +294,21 @@ const SPRINT_OF = { mp5: 'carbine', ump45: 'carbine', m4a1: 'carbine', ak47: 'ca
   thompson: 'thompson', marlin39a: 'hunt', marlin336: 'hunt' };
 for (const [id, k] of Object.entries(SPRINT_OF)) SPECS[id].gripL = { ...SPECS[id].gripL, sprint: SPRINT_L[k] };
 SPECS.m4a1.gripLgl = { ...SPECS.m4a1.gripLgl, sprint: SPRINT_L.carbine };
+// v052-win21hand: the Win 21 support hand (ModDB report: "the left hand clips a bit on the barrel"). W21_L held the hand at y 0.3 of the
+// forend with the knuckles level, so the curled index and middle fingers came up the right side of the forend INTO the barrels: the
+// index tip stood 0.26 u above the rib between the barrels (seen from the eye), the middle finger 0.34 u deep in the right barrel and the
+// wrist box 0.40 u in the frame bar (tools/shapepreview/hand-clip.js: oriented-box overlap of every glove / finger box with the steel
+// that is not inside the wood). W21_L2 cradles the forend from below like HUNT_L on the Marlins: the hold point is lower on the forend
+// (at y -0.38) and a little further forward (x 0.36), the metacarpals run forward, up and right across it (x [0.87, 0.34, 0.36]) with
+// the back of the hand down-left, so the fingers wrap its right side BELOW the barrels (every fingertip at or under the forend top,
+// 5.99 vs the rib at 6.40) and the thumb lies along its upper left side; finger pose (forendL) unchanged. Chosen with
+// tools/shapepreview/hand-clip-search.js (cost: wrist bend, visible-steel overlap, fingertip / palm contact with the forend, no finger out
+// of the far side), judged in hand-clip-sheet.js and in game (docs/reports/v052-win21hand.md). Visible steel overlap 0.40 -> 0 at hip,
+// ADS, sprint and every reload / inspect phase (unjam pull 0.16, the thumb brushing the left barrel for a moment); wrist bend hip 32 -> 21,
+// ADS 42 -> 8, half ADS 38 -> 10, sprint 26 -> 22, break-open / insert / close 51 / 42 / 42 -> 29 / 19 / 32 (wrist-audit.js); no glove
+// pixel in the ADS sight window (107 -> 0). The sprint frame (SPRINT_L.win21) is kept; it takes the new hold point.
+const W21_L2 = { x: [0.868, 0.338, 0.364], y: [0.489, -0.708, -0.51], rAxis: [1, 0, 0], at: [0.36, -0.382, 0.5], pad: 0.053, palm: 2.343, z: 0.755 };
+SPECS.win21.gripL = { ...SPECS.win21.gripL, ...W21_L2 };
 // Marlin 39A tube load (v051-art-pack row 18): the 'shell' hand turned 90 deg about the forearm so the palm and fingertips face the
 // camera (back of the hand forward-left, metacarpals 30 deg down and 30 deg to the right) and it pinches the .22 at 40 % of its length:
 // the round shows in the fingers on the way to the port (emulator: 29-43 px of a 640 x 360 frame at clip t 0.2-0.5, was 0 at every
