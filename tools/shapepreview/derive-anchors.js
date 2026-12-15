@@ -294,6 +294,38 @@ const SPRINT_OF = { mp5: 'carbine', ump45: 'carbine', m4a1: 'carbine', ak47: 'ca
   thompson: 'thompson', marlin39a: 'hunt', marlin336: 'hunt' };
 for (const [id, k] of Object.entries(SPRINT_OF)) SPECS[id].gripL = { ...SPECS[id].gripL, sprint: SPRINT_L[k] };
 SPECS.m4a1.gripLgl = { ...SPECS.m4a1.gripLgl, sprint: SPRINT_L.carbine };
+// v052-win21hand: support hands that went through the steel (ModDB report on the Win 21: "the left hand clips a bit on the barrel").
+// Measured with tools/shapepreview/hand-clip.js: oriented-box overlap of every glove / finger box with the gun's steel that is not
+// inside the wood (fingers resting in the wood surface are normal on every gun), at hip, ADS, sprint, half-way into each, bob, kick and
+// every clip phase. The new holds cradle the forend from below like HUNT_L on the Marlins: hold point lower on the forend, metacarpals
+// forward, up and right across it, back of the hand down-left, so the curled fingers wrap its right side under the barrel and the
+// thumb lies along its upper left side; finger pose (forendL) unchanged. Chosen with tools/shapepreview/hand-clip-search.js (cost:
+// wrist bend, visible-steel overlap (also half-way into the pose for the sprint frames), fingertip / palm contact with the wood, no
+// finger out of the near side, fingertips below the barrel top), judged in hand-clip-sheet.js and in game (docs/reports/v052-win21hand.md).
+// Overlap in shape units (a finger box is 0.54 thick), wrist bend in deg (wrist-audit.js):
+//  Win 21 (W21_L): the curled index and middle fingers came up the right side of the forend INTO the barrels (index tip 0.26 above
+//    the rib, middle finger 0.34 deep in the right barrel, wrist box 0.40 in the frame bar). Now 0 at hip / ADS / sprint and in every
+//    reload / inspect phase (unjam pull 0.16, was 0.40: the thumb brushes the left barrel), every fingertip under the forend top (5.99,
+//    rib 6.40); bend hip 32 -> 21, ADS 42 -> 8, half ADS 38 -> 10, sprint 26 -> 17, break-open / inserts / close 51 / 42 / 42 ->
+//    29 / 19 / 32; no glove pixel in the ADS sight window (107 -> 0 px). New sprint frame W21_S2 (the old one, with the new hold
+//    point, put the index into the right barrel half-way into sprint).
+//  Model 70 (M70_L): the fingers wrapped over the top of the barrel (0.38 deep, tips 5.47 vs barrel top 5.63, forend top 4.76),
+//    also at ADS and sprint (0.19, 0.38 half-way). Now 0 everywhere, tips at 4.95; bend hip 18 -> 14, ADS 25 -> 14, half ADS 17 -> 4,
+//    sprint 24 -> 23, bolt clips 18-21 -> 14-18, round insert 6 -> 19; ADS sight window 211 -> 0 px, so the ADS variant (hold
+//    0.25 lower) is no longer needed. New sprint frame M70_S2.
+//  SMLE (Model 70 frame): the index tip came out of the near (left) side of the forend (0.38) and the middle finger touched the
+//    barrel (0.08). Now 0, same hold spot just ahead of the receiver; bend hip 19 -> 14, ADS 22 -> 14, half 15 -> 1, sprint 30
+//    (unchanged frame), bolt clips 19-20 -> 14-24, charger insert 11 -> 24; ADS variant dropped (sight window 0 px either way).
+// Not changed (light side contact, listed in the report): Marlin 336 / 39A index on the barrel side 0.25, Garand op rod 0.20,
+// 870 barrel 0.16, SPAS-12 0.
+const W21_L2 = { x: [0.868, 0.338, 0.364], y: [0.489, -0.708, -0.51], rAxis: [1, 0, 0], at: [0.36, -0.382, 0.5], pad: 0.053, palm: 2.343, z: 0.755 };
+const W21_S2 = { x: [0.639, -0.167, 0.751], y: [0.543, -0.594, -0.594], rAxis: [1, 0, 0], at: [0.361, -0.347, 0.5], pad: 0.032, palm: 2.327, z: 0.435 };
+SPECS.win21.gripL = { ...SPECS.win21.gripL, ...W21_L2, sprint: W21_S2 };
+const M70_L2 = { x: [0.806, 0.352, 0.475], y: [0.591, -0.501, -0.632], rAxis: [1, 0, 0], at: [0.271, -0.678, 0.5], pad: 0.343, palm: 2.085, z: 0.796 };
+const M70_S2 = { x: [0.641, -0.167, 0.749], y: [0.448, -0.711, -0.542], rAxis: [1, 0, 0], at: [0.449, -0.536, 0.5], pad: 0.342, palm: 1.731, z: 0.377 };
+SPECS.model70.gripL = { ...SPECS.model70.gripL, ...M70_L2, ads: undefined, sprint: M70_S2 };
+const SMLE_L2 = { x: [0.753, 0.398, 0.524], y: [0.641, -0.625, -0.445], rAxis: [1, 0, 0], at: [0.122, -0.393, 0.5], pad: 0.074, palm: 2.43, z: 0.717 };
+SPECS.smle.gripL = { ...SPECS.smle.gripL, ...SMLE_L2, ads: undefined };
 // Marlin 39A tube load (v051-art-pack row 18): the 'shell' hand turned 90 deg about the forearm so the palm and fingertips face the
 // camera (back of the hand forward-left, metacarpals 30 deg down and 30 deg to the right) and it pinches the .22 at 40 % of its length:
 // the round shows in the fingers on the way to the port (emulator: 29-43 px of a 640 x 360 frame at clip t 0.2-0.5, was 0 at every
