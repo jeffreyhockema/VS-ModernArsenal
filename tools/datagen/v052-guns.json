@@ -108,6 +108,18 @@
     "ammo-303-hp": {
       "name": ".303 British Soft Point Rounds",
       "description": "180 grain hunting soft point at 2460 fps, the load that took deer and moose across the Commonwealth: expands on impact for more damage to unarmored game, poor against armor, never passes through a second target."
+    },
+    "ammo-792x57": {
+      "name": "7.92x57mm Mauser Rounds",
+      "description": "The s.S. ball of the Wehrmacht, a 198 grain boat-tail at about 2,490 fps: the round of the Kar98k and the MG 34 and MG 42 from the 1930s through the Second World War. A rimless case, a little stronger than the .30-06."
+    },
+    "ammo-792x57-ap": {
+      "name": "7.92x57mm Mauser AP Rounds",
+      "description": "S.m.K. armor-piercing, 183 grains with a hardened steel core: goes through plate and wood, but does less to flesh. Its steel core takes steel bits."
+    },
+    "ammo-792x57-hp": {
+      "name": "7.92x57mm Mauser Soft Point Rounds",
+      "description": "170 grain hunting soft point at 2250 fps, a Federal load: the 8x57 is still one of the most common hunting rounds in Europe. Expands on impact for more damage to unarmored game, poor against armor, never passes through a second target."
     }
   }
 }

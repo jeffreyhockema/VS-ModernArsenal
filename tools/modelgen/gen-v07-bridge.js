@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal', 'shapes', 'item', 'ammo');
-const CALIBERS = ['9mm', '45acp', '22lr', '12ga', '357', '3030', '3006', '556', '762x39', '762x51', '50ae', '50bmg', '303'];   // = CorrodedRounds.Calibers (C#)
+const CALIBERS = ['9mm', '45acp', '22lr', '12ga', '357', '3030', '3006', '556', '762x39', '762x51', '50ae', '50bmg', '303', '792x57'];   // = CorrodedRounds.Calibers (C#)
 // texture key of the standard shape -> corroded texture (keys not listed keep their texture: tray, label, headstamp)
 const SWAP = {
   case: 'modernarsenal:item/ammo/corroded/case', jacket: 'modernarsenal:item/ammo/corroded/jacket', leadj: 'modernarsenal:item/ammo/corroded/lead',

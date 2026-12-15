@@ -107,6 +107,7 @@ TRADER_ROWS.push(
   entry('buying', 'commodities', 'casing-3006', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-357', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-303', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520: .303 brass, like the .30-06 (the rounds are not sold: war-surplus finds and handloads only)
+  entry('buying', 'commodities', 'casing-792x57', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.530: 7.92x57mm Mauser brass, like the .303 (the rounds are not sold)
 );
 const TRADE_CODES = new Set(TRADER_ROWS.map((r) => r.value.code));
 const GUN_CODES = new Set(IDS.map((i) => `modernarsenal:gun-${i}`));

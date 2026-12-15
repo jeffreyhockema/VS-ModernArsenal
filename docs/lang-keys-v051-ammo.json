@@ -31,6 +31,8 @@
 	"itemdesc-casedie-357": "Draws new .357 Magnum cases from brass: one brass ingot makes 30. It also draws the shorter .38 Special case (one ingot makes 34). Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.",
 	"item-casedie-303": ".303 British Case Die",
 	"itemdesc-casedie-303": "Draws new .303 British cases from brass: one brass ingot makes 12. The .303 is a rimmed case: it headspaces on its rim, like the .30-30. Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.",
+	"item-casedie-792x57": "7.92x57mm Mauser Case Die",
+	"itemdesc-casedie-792x57": "Draws new 7.92x57mm Mauser cases from brass: one brass ingot makes 12. The 7.92x57mm is a rimless case: it headspaces on its shoulder, like the .30-06. Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.",
 	"item-ammo-303-bp": ".303 British Black Powder Rounds",
 	"itemdesc-ammo-303-bp": "Handloaded with black powder instead of blasting powder: about 30 % slower and a third less damage than the standard round, and every shot leaves a thick cloud of smoke. The case comes back like any other.",
 	"item-ammo-357-bp": ".357 Magnum Black Powder Rounds",
@@ -57,5 +59,7 @@
 	"itemdesc-ammo-50bmg-bp": "Handloaded with black powder instead of blasting powder: about 30 % slower and a third less damage than the standard round, and every shot leaves a thick cloud of smoke. The case comes back like any other.",
 	"item-ammo-22lr-bp": ".22 LR Black Powder Rounds",
 	"itemdesc-ammo-22lr-bp": "Rimfire rounds made with black powder instead of blasting powder: about 15 % slower and a fifth less damage than the standard round, and every shot leaves a thick cloud of smoke.",
+	"item-ammo-792x57-bp": "7.92x57mm Mauser Black Powder Rounds",
+	"itemdesc-ammo-792x57-bp": "Handloaded with black powder instead of blasting powder: about 30 % slower and a third less damage than the standard round, and every shot leaves a thick cloud of smoke. The case comes back like any other.",
 	"tooltip-ammo-blackpowder": "Black powder: slower, weaker and very smoky"
 }

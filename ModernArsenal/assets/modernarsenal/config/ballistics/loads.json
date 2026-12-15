@@ -1070,6 +1070,72 @@
 			"powderGr": 39,
 			"source": "Federal Power-Shok .303 British 180 gr jacketed soft point (303AS): 2460 fps, G1 BC 0.328, 2206 / 1966 / 1744 / 1542 / 1363 fps at 100 to 500 yd, 2418 ft-lbf (federalpremium.com/rifle/power-shok/11-303AS.html, fetched; test barrel not listed, the 25.2 in reference barrel assumed). Powder: Speer .303 British 180 gr SPRN data, IMR 4895 37.0 gr (2,212 fps) to 41.0 gr (2,420 fps) (reloadingdata.speer.com 303_British_180.pdf, fetched), 39.0 gr mid [verified online]"
 		},
+		"ammo-792x57": {
+			"caliber": "792x57",
+			"name": "198 gr s.S. ball",
+			"bulletGr": 198,
+			"diameterMm": 8.2,
+			"bc": 0.52,
+			"dragModel": "G1",
+			"refVelocity": 759.9,
+			"refBarrelMm": 600,
+			"velPerMm": 0.28,
+			"construction": "fmj",
+			"penetration": 1.2,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 46,
+			"source": "Patrone s.S. (schweres Spitzgeschoss): 12.8 g (198 gr) pointed boat-tail FMJ ball, 760 m/s (2,493 fps) and 3,697 J from the 600 mm Kar98k barrel; the standard German service ball of the 1930s and the Second World War, fired by the Kar98k and the MG 34 / MG 42 (en.wikipedia.org/wiki/7.92%C3%9757mm_Mauser, fetched). No authoritative BC is published for the s.S.: 0.52 G1 is an estimate (the PPU / Prvi Partizan 198 gr FMJ-BT made to the s.S. pattern is quoted at about 0.51 to 0.52). Powder: Speer 8mm Mauser data for its 200 gr spitzer, IMR 4064 42.0 gr (2,196 fps) to 46.0 gr (2,434 fps) (reloadingdata.speer.com 8mm_Mauser_8x57mm_200.pdf, fetched): US data is loaded to the reduced SAAMI pressure, so the C.I.P.-pressure service velocity sits above it; the Speer maximum is used [estimate / stand-in]"
+		},
+		"ammo-792x57-ap": {
+			"caliber": "792x57",
+			"name": "183 gr S.m.K. armour-piercing",
+			"bulletGr": 183,
+			"diameterMm": 8.2,
+			"bc": 0.47,
+			"dragModel": "G1",
+			"refVelocity": 784.9,
+			"refBarrelMm": 600,
+			"velPerMm": 0.28,
+			"construction": "ap",
+			"penetration": 1.9,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 46,
+			"source": "Patrone S.m.K. (Spitzgeschoss mit Kern): 11.85 g (183 gr) pointed bullet with a hardened steel core in a lead sheath, 785 m/s (2,575 fps) (en.wikipedia.org/wiki/7.92%C3%9757mm_Mauser, fetched). No BC is published: 0.47 G1 is an estimate (lighter than the s.S., the steel core moves the centre of mass). Composition (lead / jacket / steel core grains) estimated. Factory-only load, no handloading data; the charge is the s.S. figure [estimate / stand-in]"
+		},
+		"ammo-792x57-hp": {
+			"caliber": "792x57",
+			"name": "170 gr Power-Shok soft point",
+			"bulletGr": 170,
+			"diameterMm": 8.2,
+			"bc": 0.354,
+			"dragModel": "G1",
+			"refVelocity": 685.8,
+			"refBarrelMm": 600,
+			"velPerMm": 0.28,
+			"construction": "sp",
+			"penetration": 0.8,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 45,
+			"source": "Federal Power-Shok 8mm Mauser 170 gr jacketed soft point (8A): 2250 fps, G1 BC 0.354, 2025 / 1814 / 1620 / 1444 / 1292 fps at 100 to 500 yd, 1911 ft-lbf (federalpremium.com/rifle/power-shok/11-8A.html, fetched; test barrel not listed, the 600 mm reference barrel assumed). A US load at the reduced SAAMI pressure. Powder: Speer 8mm Mauser 170 gr Semi Spitzer SP data, IMR 4064 45.0 gr (2,509 fps) to 49.0 gr (2,723 fps) (reloadingdata.speer.com 8mm_Mauser_8x57mm_170.pdf, fetched); the Federal factory load is slower than even the start charge, so the start charge is used [verified online]"
+		},
 		"ammo-303-bp": {
 			"caliber": "303",
 			"name": "174 gr Mk VII ball, black powder",
@@ -1356,6 +1422,28 @@
 			"powderGr": 1.2,
 			"source": "Black powder handload of the 40 gr plated RN (Mini-Mag): the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]",
 			"rimfire": true
+		},
+		"ammo-792x57-bp": {
+			"caliber": "792x57",
+			"name": "198 gr s.S. ball, black powder",
+			"bulletGr": 198,
+			"diameterMm": 8.2,
+			"bc": 0.52,
+			"dragModel": "G1",
+			"refVelocity": 531.9,
+			"refBarrelMm": 600,
+			"velPerMm": 0.28,
+			"construction": "fmj",
+			"penetration": 1.2,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 46,
+			"source": "Black powder handload of the 198 gr s.S. ball: the same bullet and the same powder units, 30 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		}
 	},
 	"calibers": {
@@ -1593,6 +1681,24 @@
 				1
 			],
 			"reloadableLoads": []
+		},
+		"792x57": {
+			"caseReloadable": true,
+			"maxReloads": 6,
+			"caseMaterial": "brass",
+			"standardLoad": "ammo-792x57",
+			"primer": "primer-largerifle",
+			"splitByTier": [
+				0.04,
+				0.1,
+				0.25
+			],
+			"reloadableLoads": [
+				"ammo-792x57",
+				"ammo-792x57-ap",
+				"ammo-792x57-hp",
+				"ammo-792x57-bp"
+			]
 		}
 	}
 }

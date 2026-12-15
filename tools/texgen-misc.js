@@ -105,8 +105,9 @@ cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead
 // ammo tray card, one distinct hue per caliber (identity at icon size) + a label strip with a caliber colour bar and tick marks
 const trayTint = { '9mm': [96, 128, 176], '45acp': [60, 112, 58], '50ae': [46, 46, 52], '556': [150, 158, 48], '762x39': [168, 72, 44], '762x51': [190, 162, 96], '50bmg': [36, 94, 86], '12ga': [168, 62, 52],
   '22lr': [222, 208, 160], '3030': [102, 54, 40], '3006': [112, 114, 126], '357': [126, 80, 150],   // v06g-gunpack
-  '303': [44, 58, 104] };   // 0.520: .303 British, navy
-const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3, '303': 5 };   // size class: more ticks = bigger round
+  '303': [44, 58, 104],   // 0.520: .303 British, navy
+  '792x57': [86, 98, 78] };   // 0.530: 7.92x57mm Mauser, field grey-green
+const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3, '303': 5, '792x57': 5 };   // size class: more ticks = bigger round
 for (const [k, t] of Object.entries(trayTint)) {
   new Img(64).fill((x, y) => { const f = n(x, y) * 10 + (x % 16 < 1 ? -6 : 0); return [t[0] + f, t[1] + f, t[2] + f]; }).save('item/ammo/tray-' + k);
   const dark = t.map(v => Math.max(0, v * 0.45)), im = new Img(16).fill((x, y) => [236 + n(x, y) * 5, 232 + n(x, y) * 5, 216 + n(x, y) * 5]);

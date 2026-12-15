@@ -20,7 +20,7 @@ const NO_SOURCE_OK = {
   // 0.5 case wear: worn / tired cases only come from firing reloaded rounds (CaseWear.NextTier)
   ...Object.fromEntries(['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg'].flatMap((c) => ['worn', 'tired'].map((t) => ['casing-' + c + '-' + t, 'case wear tier: recovered from fired reloaded rounds']))),
   // v06g-gunpack: the pack's calibers; .38 Special is its own case family (casing-38spl, once-fired too: only fired .38 rounds leave it)
-  ...Object.fromEntries(['3030', '3006', '357', '38spl', '303'].flatMap((c) => ['worn', 'tired'].map((t) => ['casing-' + c + '-' + t, 'case wear tier: recovered from fired reloaded rounds']))),
+  ...Object.fromEntries(['3030', '3006', '357', '38spl', '303', '792x57'].flatMap((c) => ['worn', 'tired'].map((t) => ['casing-' + c + '-' + t, 'case wear tier: recovered from fired reloaded rounds']))),
   'casing-38spl': 'recovered from fired .38 Special rounds (ammo-357-38spl)',
   'casing-22lr': 'recovered from fired .22 LR rounds (0.510: rimfire, one wear tier, melts to brass)',
   'hull-12ga-worn': 'case wear tier: recovered from fired reloaded shells',

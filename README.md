@@ -24,7 +24,7 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 - **Precise hits**: a bullet must strike the creature's actual posed model, not its much bigger hitbox: a round over a bear's back flies on and hits what is behind, and a headshot is a hit on the head part. It works for other mods' creatures too.
 - **Reading your shots**: a miss shows as a dust, chip, splinter or splash puff where the bullet lands (bigger and longer lasting with distance, so you can see it through a scope); a hit on a body gives a thud and a puff on the body. Muzzle, rocket and blast smoke is soft and round, drifts with the wind and builds a thin haze in sustained fire.
 - **Fire modes and reloading**: auto, burst and semi per gun; magazine reloads (tactical reloads keep the rounds) and shell-by-shell shotgun reloads; pump and bolt actions. The lever guns, the break-open shotgun, the revolver and the Garand have their real actions: work the lever of the Marlins after every shot and load their tubes round by round; break the Winchester 21 open (only the fired hulls fly out) and drop in one or two shells; swing out the S&W's cylinder, punch out all six (unfired rounds go back to your bag) and load round by round; the M1 Garand takes a full en-bloc clip only when empty and pings it out with the last shot (hold R to eject a partly fired clip). Firing during one of these reloads closes the action with what is loaded. Out of ammunition, R still opens the Winchester 21 or the S&W to throw out the fired cases.
-- **Ammo types and armor**: 48 real, sourced loads in 13 calibers, plus a black powder handload for each caliber (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 ball and M2 AP .30-06, .303 Mk VII ball, W Mk I AP and soft point, 00 and #4 buckshot, birdshot, the Foster slug, subsonic 9mm and .22 LR, .45 ACP +P, brass-cased 7.62x39, .30-30 soft point and polymer tip, .357 Magnum and .38 Special and more): FMJ, armor-piercing, hollow point and soft point, incendiary, match, subsonic, +P, polymer-tip, birdshot and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
+- **Ammo types and armor**: 51 real, sourced loads in 14 calibers, plus a black powder handload for each caliber (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 ball and M2 AP .30-06, .303 Mk VII ball, W Mk I AP and soft point, 7.92x57mm Mauser s.S. ball, S.m.K. AP and soft point, 00 and #4 buckshot, birdshot, the Foster slug, subsonic 9mm and .22 LR, .45 ACP +P, brass-cased 7.62x39, .30-30 soft point and polymer tip, .357 Magnum and .38 Special and more): FMJ, armor-piercing, hollow point and soft point, incendiary, match, subsonic, +P, polymer-tip, birdshot and slug types that interact with vanilla armor tiers. Incendiary rounds are tracers (red, or green for the Russian 7.62x39). The handbook has the numbers.
 - **Ammunition is earned, not crafted**: there is no recipe for a finished cartridge. Fired rounds leave spent cases that you reload with a press, a mould, primers in six sizes, real powder charges and lead by bullet weight: five at a time (ten for pistol calibers) in a copper-age crude press with black powder, a full batch in the iron press with blasting powder. An iron-age case die draws new cases from brass (by the real weight of the case), a rimfire die makes new .22 LR, and worn-out and .22 cases melt back down to brass. Cases wear out (once-fired, worn, tired, scrap); steel-cased military 7.62x39 cannot be reloaded.
 - **Wear and jams**: guns lose durability with every shot and jam more as they wear (the AK-47 is the worst offender). A broken gun is never destroyed: repair it at the bench.
 - **Noise and prey**: shots attract hostile creatures and send prey animals running (`NoiseScaresAnimals`); a bullet that whizzes past a creature startles it even from a suppressed gun (`NearMissStartles`). Suppressors cut the noise.
@@ -256,6 +256,7 @@ Vanilla armor reduces a hit by comparing the **tier of the round** with the armo
 | .30-30 (Marlin 336) | 3 (soft point) | - | - | - | Polymer tip: tier 3 |
 | .30-06 (Model 70, M1 Garand, BAR) | 4 | 5 | 3 (180 gr soft point) | - | |
 | .303 British (SMLE, Lewis gun) | 4 | 5 | 3 (180 gr soft point) | - | |
+| 7.92x57mm Mauser (Kar98k) | 4 | 5 | 3 (170 gr soft point) | - | |
 | .357 Magnum (S&W) | 3 (JSP) | - | 2 | - | .38 Special: tier 2 |
 | .50 BMG (Barrett) | 5 | 6 | - | 5 | |
 | 12 gauge (R870, SPAS-12, Winchester 21) | 1 (buckshot) | - | - | 1 (dragon's breath) | Slug: tier 3; birdshot: tier 0 |
@@ -266,7 +267,7 @@ The gun remembers the selected type. **N** selects the next type you carry for t
 
 ## Corroded rounds
 
-Every loose round in the ruins is a **corroded round** (`ammocorroded-<caliber>`, one item for each of 13 calibers): the loot vessels, the rounds that come with a rusted gun or part, and the chests and crates. They fit the same guns, are their own ammo type (the ammo type key selects them, tag **OLD**), hit about 10 percent softer and misfire about 15 percent of the time (`CorrodedMisfireChance`): the round is lost and the gun jams, so press the reload key to clear it. With `EnableAmmoTypes` off they are inert and the ruins drop plain rounds instead. **Pull-down:** a corroded round and a knife in the crafting grid give its components back, never a new cartridge: lead bits (by bullet weight) and a worn case (a worn hull for the 12 gauge) to reload; four .22 LR give one lead bit and their four spent rimfire cases (not reloadable, they melt down to brass); the steel-cased 7.62x39mm gives lead plus an iron scrap bit. The powder and primer are spoiled and do not come back. Handbook page "Corroded rounds".
+Every loose round in the ruins is a **corroded round** (`ammocorroded-<caliber>`, one item for each of 14 calibers): the loot vessels, the rounds that come with a rusted gun or part, and the chests and crates. They fit the same guns, are their own ammo type (the ammo type key selects them, tag **OLD**), hit about 10 percent softer and misfire about 15 percent of the time (`CorrodedMisfireChance`): the round is lost and the gun jams, so press the reload key to clear it. With `EnableAmmoTypes` off they are inert and the ruins drop plain rounds instead. **Pull-down:** a corroded round and a knife in the crafting grid give its components back, never a new cartridge: lead bits (by bullet weight) and a worn case (a worn hull for the 12 gauge) to reload; four .22 LR give one lead bit and their four spent rimfire cases (not reloadable, they melt down to brass); the steel-cased 7.62x39mm gives lead plus an iron scrap bit. The powder and primer are spoiled and do not come back. Handbook page "Corroded rounds".
 
 ## Handloading (reloading spent cases)
 
@@ -285,7 +286,7 @@ There is no grid recipe for a finished cartridge (0.510): every round is loaded 
 | Small Pistol Primers | 9mm, .357 Magnum | 16 | 1 copper or brass |
 | Small Rifle Primers | 5.56x45mm | 16 | 2 copper or brass |
 | Large Pistol Primers | .45 ACP, .50 AE | 12 | 1 copper or brass |
-| Large Rifle Primers | 7.62x39mm, 7.62x51mm, .30-30, .30-06, .303 British | 12 | 2 copper or brass |
+| Large Rifle Primers | 7.62x39mm, 7.62x51mm, .30-30, .30-06, .303 British, 7.92x57mm Mauser | 12 | 2 copper or brass |
 | Shotshell Primers | 12 gauge | 8 | 1 brass |
 | .50 BMG Primers | .50 BMG | 6 | 2 brass |
 <!-- PRIMER-TABLE-END -->
@@ -308,12 +309,13 @@ There is no grid recipe for a finished cartridge (0.510): every round is loaded 
 | .30-06 | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 12 from 1 brass ingot | large rifle |
 | .357 Magnum | about 10 | 3 / 4 / 3 | 3% / 8% / 20% | 29 / 27 / 24 of 30 | 11 / 12 / 14 | 30 from 1 brass ingot | small pistol |
 | .303 British | about 4 | 1 / 2 / 1 | 5% / 12% / 28% | 19 / 17 / 14 of 20 | 6 / 6 / 8 | 12 from 1 brass ingot | large rifle |
+| 7.92x57mm Mauser | about 6 | 2 / 2 / 2 | 4% / 10% / 25% | 19 / 18 / 15 of 20 | 6 / 6 / 7 | 12 from 1 brass ingot | large rifle |
 <!-- WEAR-TABLE-END -->
 
 - **Steel-cased 7.62x39 cannot be reloaded**: the military round (M43), its AP (BP) and its API-T tracer are Berdan-primed in steel cases and leave scrap. New ones are drawn and loaded in one craft in the 7.62x39 die from an iron or steel ingot (21 rounds). The brass-cased 7.62x39 and its hollow point can be reloaded.
 - **Recipe layout** (grid, press and mould as tools): cases, primers and the press in the top row; powder (blasting or black), lead bits and the mould in the middle row; the bullet row at the bottom (jacket, core, sulfur or wad, different for every load so each recipe is unique). The table gives the iron press batch for once-fired cases; worn and tired cases give fewer rounds, the crude press always 5 (see above).
 
-All 61 loads (48 real loads and 13 black powder handloads), with the batch that reloads them in the iron press:
+All 65 loads (51 real loads and 14 black powder handloads), with the batch that reloads them in the iron press:
 
 <!-- LOADS-TABLE-START -->
 | Caliber | Load (tag) | Bullet | Velocity | Energy | Tracer | Reload batch from once-fired cases |
@@ -379,6 +381,10 @@ All 61 loads (48 real loads and 13 black powder handloads), with the batch that 
 | .303 British | 174 gr W Mk I armour-piercing (AP) | 174 gr | 762 m/s | 3273 J |  | 20 cases, 19 primers, 7 powder (37 gr/round), 6 lead, 5 jacket, 12 core = 19 rounds |
 | .303 British | 180 gr Power-Shok soft point (HP) | 180 gr | 750 m/s | 3279 J |  | 20 cases, 19 primers, 7 powder (39 gr/round), 19 lead, 4 jacket = 19 rounds |
 | .303 British | 174 gr Mk VII ball, black powder (BP) | 174 gr | 521 m/s | 1528 J |  | 20 cases, 19 primers, 7 powder (38.5 gr/round), 17 lead, 6 jacket = 19 rounds (black powder) |
+| 7.92x57mm Mauser | 198 gr s.S. ball (FMJ) | 198 gr | 760 m/s | 3704 J |  | 20 cases, 19 primers, 9 powder (46 gr/round), 19 lead, 7 jacket = 19 rounds |
+| 7.92x57mm Mauser | 183 gr S.m.K. armour-piercing (AP) | 183 gr | 785 m/s | 3653 J |  | 20 cases, 19 primers, 9 powder (46 gr/round), 7 lead, 6 jacket, 12 core = 19 rounds |
+| 7.92x57mm Mauser | 170 gr Power-Shok soft point (HP) | 170 gr | 686 m/s | 2590 J |  | 20 cases, 19 primers, 9 powder (45 gr/round), 18 lead, 4 jacket = 19 rounds |
+| 7.92x57mm Mauser | 198 gr s.S. ball, black powder (BP) | 198 gr | 532 m/s | 1815 J |  | 20 cases, 19 primers, 9 powder (46 gr/round), 19 lead, 7 jacket = 19 rounds (black powder) |
 <!-- LOADS-TABLE-END -->
 
 Velocity and energy are at the load's reference barrel (see the handbook); a shorter gun barrel is slower. The tables above are generated from `config/ballistics/loads.json` and the handloading data by `node tools/docs/gen-readme-tables.js`.

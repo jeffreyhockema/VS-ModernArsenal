@@ -36,7 +36,7 @@ function groundAtLeast(ground, tris, blocks) {
 // Dropped-item floor (blocks, longest side): a vanilla dropped knife / hammer is about 0.6, small guns and loose items were 0.1-0.3 (1-12 px dots)
 const GROUND_MIN_GUN = { pistol: 0.55, smg: 0.85, launcher: 0.85 }, GROUND_MIN_ITEM = 0.3;
 // Case piles: icon size relative to the .50 BMG pile (the pile is fitted to the slot, so a .22 case looked as big as a .50 BMG case)
-const CASE_FILL = 0.8, CASE_REL = { '22lr': 0.45, '9mm': 0.6, '357': 0.6, '38spl': 0.6, '45acp': 0.7, '50ae': 0.7, '556': 0.8, '762x39': 0.8, '12ga': 0.8, '762x51': 0.9, '3030': 0.9, '3006': 0.9, '50bmg': 1, '303': 0.9 };
+const CASE_FILL = 0.8, CASE_REL = { '22lr': 0.45, '9mm': 0.6, '357': 0.6, '38spl': 0.6, '45acp': 0.7, '50ae': 0.7, '556': 0.8, '762x39': 0.8, '12ga': 0.8, '762x51': 0.9, '3030': 0.9, '3006': 0.9, '50bmg': 1, '303': 0.9, '792x57': 0.9 };
 const TRAY_FILL = 0.78;   // ammo trays: a milder version, fill = 0.78 * (0.75 + 0.25 * rel)
 // GUI crop at the slot top (audit P3): these three fill 0.95 of the slot and the box was centred in 3-D, not as drawn
 const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88 };
@@ -197,6 +197,8 @@ const MISC = {
   'item/casing/3030': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/3006': { gui: 'iso', size: 0.12, groundBlocks: 0.22 }, 'item/casing/357': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/38spl': { gui: 'iso', size: 0.09, groundBlocks: 0.16 },
   // 0.520: .303 British (between the .30-30 and the .30-06)
   'item/ammo/303': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/303': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
+  // 0.530: 7.92x57mm Mauser (like the .303 British)
+  'item/ammo/792x57': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/792x57': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
   'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
   // 0.510: the .22 LR case pile, case die, crude press, black powder keg

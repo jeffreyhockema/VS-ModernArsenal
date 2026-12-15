@@ -910,5 +910,29 @@
 				"modid": "survival"
 			}
 		]
+	},
+	{
+		"op": "add",
+		"path": "/buying/list/-",
+		"value": {
+			"code": "modernarsenal:casing-792x57",
+			"type": "item",
+			"stacksize": 32,
+			"stock": {
+				"avg": 32,
+				"var": 8
+			},
+			"price": {
+				"avg": 1,
+				"var": 0.25
+			}
+		},
+		"file": "game:config/tradelists/trader-commodities.json",
+		"side": "Server",
+		"dependsOn": [
+			{
+				"modid": "survival"
+			}
+		]
 	}
 ]

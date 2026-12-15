@@ -239,6 +239,12 @@
 						"weight": 60,
 						"min": 5,
 						"max": 15
+					},
+					{
+						"code": "modernarsenal:ammocorroded-792x57",
+						"weight": 5,
+						"min": 2,
+						"max": 5
 					}
 				]
 			},
@@ -316,6 +322,12 @@
 					{
 						"code": "modernarsenal:casing-50bmg",
 						"weight": 1,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-792x57",
+						"weight": 5,
 						"min": 4,
 						"max": 12
 					}
@@ -473,6 +485,12 @@
 						"weight": 60,
 						"min": 5,
 						"max": 15
+					},
+					{
+						"code": "modernarsenal:ammocorroded-792x57",
+						"weight": 5,
+						"min": 2,
+						"max": 5
 					}
 				]
 			},
@@ -550,6 +568,12 @@
 					{
 						"code": "modernarsenal:casing-50bmg",
 						"weight": 1,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-792x57",
+						"weight": 5,
 						"min": 4,
 						"max": 12
 					}
