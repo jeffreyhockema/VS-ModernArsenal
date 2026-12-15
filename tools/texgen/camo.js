@@ -153,7 +153,7 @@ function recolor(finish, matAvg, x, y, r, g, b, mat, px = x, py = y) {
 
 // ---------------------------------------------------------------- run
 const regions = extract();
-const SKIP_CAMO = new Set(['marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle']);   // v06g-gunpack
+const SKIP_CAMO = new Set(['marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'mp40']);   // v06g-gunpack; v053-mp40
 fs.mkdirSync(OUT, { recursive: true });
 let tiles = 0, atlases = 0;
 const sheetTiles = [];

@@ -11,7 +11,7 @@ const AP = require('./v06g-ammo-proposal.json');
 
 const V052 = require('./v052-guns.json');   // 0.520: guns added after the pack (the Lewis gun), same row format
 const ALL = GP.guns.concat(V052.guns);
-const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle
+const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle, 0.530: mp40
 
 // per-gun overrides of the phase-1 proposal (the lead's decisions)
 const OVERRIDE = {
@@ -60,6 +60,8 @@ const GUNREC = {
   lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
+  // v053-mp40 MP40: the submachine-gun parts of the MP5 / UMP45 / Thompson in a layout of its own (the grip ahead of the mechanism)
+  mp40:      ['BrS,MG_', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.

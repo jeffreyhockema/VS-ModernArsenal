@@ -262,6 +262,17 @@
     "mechanism": 1
    },
    "pattern": "LRS,GMS"
+  },
+  "mp40": {
+   "metal": "steel",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "BrS,MG_"
   }
  },
  "SMITHVOX": {

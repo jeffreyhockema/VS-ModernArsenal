@@ -37,7 +37,8 @@ const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, 
   m79: 0.6,   // v06-launchers: M79 very rare
   // v06g-gunpack: farm and hunting guns are common finds, the war guns rare (the Thompson and Garand like the SCAR, the BAR like the M249)
   marlin39a: 12, win21: 6, sw27: 5, marlin336: 5, model70: 3, thompson: 2.5, garand: 2.5, bar: 0.8, lewis: 0.6,   // 0.520: the Lewis, rarer than the BAR
-  smle: 3 };   // 0.520 (v052-303): the SMLE, a common service rifle (like the Model 70)
+  smle: 3,   // 0.520 (v052-303): the SMLE, a common service rifle (like the Model 70)
+  mp40: 2.5 };   // v053-mp40: the MP40, a common war find like the Thompson
 // loot-vessel rolls: chance = probability per broken vessel of that type (multiplied by RustedGunLootMult)
 const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2],
   '22lr': [60, 5, 15], '3030': [6, 2, 5], '3006': [6, 2, 5], '357': [8, 3, 8],

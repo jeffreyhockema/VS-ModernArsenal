@@ -56,7 +56,7 @@ namespace ModernArsenal.Tests
             Assert.True(tree.GetBool("rustedLoot"));
             Assert.Equal(1.5f, tree.GetFloat("lootMult"));
             Assert.Equal(new[] { "m1911", "barrett" }, ((StringArrayAttribute)tree["disabledGuns"]).value);
-            Assert.Equal(25, tree.GetInt("guns"));
+            Assert.Equal(26, tree.GetInt("guns"));   // 0.530: + the MP40
             Assert.Equal(13, ((StringArrayAttribute)tree["calibers"]).value.Length);   // v052-303: + .303
             Assert.True(tree.GetBool("corrodedAmmo"));
             Assert.Equal(0.5f, tree.GetFloat("ammoLootMult"));   // 0.510 additions

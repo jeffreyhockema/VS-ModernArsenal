@@ -584,7 +584,7 @@ The weapon, handling and explosion sounds are edited real recordings (CC0 / CC B
 
 | Ref | Source | Author | License | Used for |
 |---|---|---|---|---|
-| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/m1911-fire1, weapon/m1911-fire2, weapon/m1911-fire3, weapon/m9-fire1, weapon/m9-fire2, weapon/m9-fire3, ... (73 files) |
+| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/m1911-fire1, weapon/m1911-fire2, weapon/m1911-fire3, weapon/m9-fire1, weapon/m9-fire2, weapon/m9-fire3, ... (76 files) |
 | P2 | [249 single shot.wav](https://freesound.org/people/Baelphazoar/sounds/568007/) | Baelphazoar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon/m249-fire1, weapon/m249-fire2, weapon/m249-fire3 |
 | P3 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/rpg7-fire1, weapon/rpg7-fire2, weapon/rpg7-fire3, explosive/flashbang1, explosive/flashbang2, weapon/m79-fire1, ... (8 files) |
 | P4 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | weapon/rpg7-fire1, weapon/rpg7-fire2, weapon/rpg7-fire3, explosive/explosion2, weapon/m79-fire1, weapon/m79-fire2, ... (7 files) |

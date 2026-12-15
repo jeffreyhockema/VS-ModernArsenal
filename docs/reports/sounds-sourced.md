@@ -1,12 +1,12 @@
 # Sound sourcing report
 
-Real recordings replace the synthesized placeholders. 167 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
+Real recordings replace the synthesized placeholders. 170 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
 
 ## Sources used
 
 | Ref | Title | Author | License | Files |
 |---|---|---|---|---|
-| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 73 |
+| P1 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 76 |
 | P2 | [249 single shot.wav](https://freesound.org/people/Baelphazoar/sounds/568007/) | Baelphazoar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 3 |
 | P3 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 8 |
 | P4 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 7 |

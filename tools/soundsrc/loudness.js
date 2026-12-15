@@ -90,6 +90,7 @@ const CLASSES = [
   ['^weapon/garand-fire', 'battle rifle .30-06', -19.1, undefined, { pre: -21.5, bake: 'x3' }],    // was -23.5
   ['^weapon/model70-fire', 'hunting rifle .30-06', -19.0, undefined, { pre: -21.5, bake: 'x3' }],  // was -23
   ['^weapon/smle-fire', 'service rifle .303', -19.7, undefined, { pre: -21.5, bake: 'x3' }],      // v052-303: the full-power bolt rifle class (Garand, Model 70)
+  ['^weapon/mp40-fire', 'smg', -20.1, undefined, { pre: -23, bake: 'x3' }],                     // v053-mp40: the 9 mm SMG class (MP5, Thompson)
   ['^weapon/win21-fire', 'double shotgun', -18.1, undefined, { pre: -21, bake: 'x3' }],            // was -22.5
   // v051 sound (audit rows #16/#26): gore, bayonet, grenade handling and the tinnitus never went through the ladder; the effective level at the
   // call site is file LUFS + 20*log10(volume): impacts and gore sit clearly UNDER the gunshot that caused them (pistol -28, rifle -25),

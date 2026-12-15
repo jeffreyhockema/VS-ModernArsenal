@@ -51,7 +51,7 @@ namespace ModernArsenal.Tests
             Assert.Contains("m249", fits);
             Assert.Contains("m4a1", fits);
             Assert.Contains("m1911", fits);
-            foreach (string old in new[] { "thompson", "win21", "sw27", "bar", "lewis", "garand", "smle" }) Assert.DoesNotContain(old, fits);
+            foreach (string old in new[] { "thompson", "win21", "sw27", "bar", "lewis", "garand", "smle", "mp40" }) Assert.DoesNotContain(old, fits);
         }
 
         [Fact]
