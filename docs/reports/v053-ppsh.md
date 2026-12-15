@@ -1,4 +1,4 @@
-# v053-ppsh: the 7.62x25mm Tokarev caliber and the PPSh-41 with its 71-round drum (0.530)
+# v053-ppsh: the 7.62x25mm Tokarev caliber and the PPSh-41 with its 71-round drum (0.520.0-pre.4)
 
 Branch `v053-ppsh` (cut from `v051-integration` @ 0f5e75c, worktree `~Projects\VS Arsenal-v053\ppsh`). Never pushed, never installed.
 

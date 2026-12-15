@@ -16,6 +16,7 @@
 			"modernarsenal:ammo-12ga*",
 			"modernarsenal:ammo-50bmg*",
 			"modernarsenal:ammo-22lr*",
+			"modernarsenal:ammo-762x25*",
 			"modernarsenal:ammo-pistol*",
 			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
@@ -44,6 +45,7 @@
 			"modernarsenal:ammo-12ga*",
 			"modernarsenal:ammo-50bmg*",
 			"modernarsenal:ammo-22lr*",
+			"modernarsenal:ammo-762x25*",
 			"modernarsenal:ammo-pistol*",
 			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
@@ -673,6 +675,45 @@
 			"*": "steel"
 		},
 		"file": "modernarsenal:itemtypes/gun/mp5.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
+		"file": "modernarsenal:itemtypes/gun/ppsh.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "carbine"
+		},
+		"file": "modernarsenal:itemtypes/gun/ppsh.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/ppsh.json",
 		"dependsOn": [
 			{
 				"modid": "quiversfork"

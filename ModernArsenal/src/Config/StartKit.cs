@@ -124,7 +124,7 @@ namespace ModernArsenal.Config
             return null;
         }
 
-        /// <summary>v053-worldopts: true when the list is exactly the kit that was the default of <c>StartingKitItems</c> before 0.520.0-pre.5 (<see cref="DefaultItems"/>).</summary>
+        /// <summary>v053-worldopts: true when the list is exactly the kit that was the default of <c>StartingKitItems</c> before 0.520.0-pre.4 (<see cref="DefaultItems"/>).</summary>
         public static bool IsOldDefault(List<StartKitEntry> items)
         {
             List<StartKitEntry> d = DefaultItems();

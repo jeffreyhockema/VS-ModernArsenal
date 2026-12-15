@@ -54,6 +54,16 @@
 		"path": "/attributes/handbook/extraSections/-",
 		"value": {
 			"title": "modernarsenal:handbook-extra-simpleammo-title",
+			"text": "modernarsenal:handbook-extra-simpleammo-ppsh"
+		},
+		"file": "modernarsenal:itemtypes/gun/ppsh.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook/extraSections/-",
+		"value": {
+			"title": "modernarsenal:handbook-extra-simpleammo-title",
 			"text": "modernarsenal:handbook-extra-simpleammo-sw27"
 		},
 		"file": "modernarsenal:itemtypes/gun/sw27.json",

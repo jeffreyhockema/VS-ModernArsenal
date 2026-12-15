@@ -13,7 +13,7 @@
 //   patches/traders-simpleammo.json            the class rows of the trade lists (from patches/traders.json: every ammo / case row of a mapped caliber becomes the
 //                                              class row, first row of a class item per list wins).
 //   patches/handbook-simpleammo.json           a "Simple Ammo" handbook section on every gun of a class (appended to the sections of patches/handbook-extra.json).
-//   config/handbook/32-modernarsenal-simpleammo.json + docs/lang-keys-v053-simpleammo.json
+//   config/handbook/33-modernarsenal-simpleammo.json + docs/lang-keys-v053-simpleammo.json
 // Both item sets are ALWAYS registered; the server removes the recipes of the other mode before the clients get them and filters loot, traders and the
 // starting kit (Shared/SimpleAmmoSystem.cs). Run after gen.js, gen-rusted.js and gen-v07-bridge.js (reads the generated ammo, corroded, casing, case die and
 // primer items) and before gen-guide.js / merge-lang.js.
@@ -296,7 +296,7 @@ function run() {
     P('Ruins, rusted guns and traders give the class rounds and cases where they would give a caliber\'s; the starting kit is unchanged (the Marlin 39A and its .22). With a ', page('modernarsenal-era', 'gun era limit'), ', a class is there as soon as any allowed gun uses it.') +
     H('Server settings') +
     P('SimpleAmmo in ModConfig/modernarsenal.json: 0 follows the world setting (default), 1 turns Simple Ammo on and -1 off whatever the world says. Rounds already in a world are never converted: after switching, the other mode\'s rounds stay in the inventories but the guns no longer take them.');
-  w('config/handbook/32-modernarsenal-simpleammo.json', { pageCode: 'modernarsenal-simpleammo', title: `${D}:handbook-simpleammo-title`, text: `${D}:handbook-simpleammo-text` });
+  w('config/handbook/33-modernarsenal-simpleammo.json', { pageCode: 'modernarsenal-simpleammo', title: `${D}:handbook-simpleammo-title`, text: `${D}:handbook-simpleammo-text` });
 
   // ---------------------------------------------------------------- code-side strings
   Object.assign(lang, {

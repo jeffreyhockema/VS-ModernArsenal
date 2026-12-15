@@ -71,7 +71,7 @@ namespace ModernArsenal.Onboarding
             sapi.Logger.Notification("[ModernArsenal] Starting kit: {0}.", Describe(sapi.World, ArsenalConfig.Current, sapi.Logger, warnedCodes, plain: true));
         }
 
-        /// <summary>The world setting's value (maStarterWeapon) as stored in this world ("" when never set: worlds made before 0.520.0-pre.5).</summary>
+        /// <summary>The world setting's value (maStarterWeapon) as stored in this world ("" when never set: worlds made before 0.520.0-pre.4).</summary>
         private static string WorldValue(IWorldAccessor world)
         {
             try { return world?.Config?.GetString(StarterWeapons.WorldKey, "") ?? ""; } catch (Exception) { return ""; }

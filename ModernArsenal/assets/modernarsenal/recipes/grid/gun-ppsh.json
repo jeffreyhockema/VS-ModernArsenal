@@ -1,5 +1,5 @@
 {
-	"ingredientPattern": "BrS,PMS,_P_",
+	"ingredientPattern": "BrS,TMS",
 	"ingredients": {
 		"B": {
 			"type": "item",
@@ -17,13 +17,14 @@
 			"type": "item",
 			"code": "modernarsenal:gunpart-mechanism-steel"
 		},
-		"P": {
+		"T": {
 			"type": "item",
-			"code": "game:metalplate-steel"
+			"code": "game:metalplate-steel",
+			"quantity": 2
 		}
 	},
 	"width": 3,
-	"height": 3,
+	"height": 2,
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:gun-ppsh",

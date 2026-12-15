@@ -1,4 +1,4 @@
-# v053-worldopts: Starter weapon, First-person arms and the Modern Arsenal tab (0.520.0-pre.5)
+# v053-worldopts: Starter weapon, First-person arms and the Modern Arsenal tab (0.520.0-pre.4)
 
 Branch `v053-worldopts`, cut from `0f5e75c`. User decisions of 2026-12-15: a world setting for the starter weapon (kit scaled to the default kit's damage pool, with the same rule for the era fallback, which is the approved "1918 kit" fix), the first-person arm style as a world default, and every Modern Arsenal world setting together on the Create World screen.
 
@@ -93,10 +93,10 @@ The handbook capture shows "S&amp;W .357 Magnum" as text in the starter list: VT
 - `src/Config/StarterWeapons.cs` (new), `StartKit.cs`, `ArsenalConfig.cs`, `ClientConfig.cs`; `src/Onboarding/StartKitSystem.cs`; `src/Admin/AdminCommands.cs`
 - `tools/datagen/gen-feedback.js` (FpArmsStyle world), `gen-guide.js` (World settings page, Your hands, Server settings), generated `configlib-patches.json`, `docs/lang-keys-feedback.json`, `docs/lang-keys-guide.json`, `handbook/32-modernarsenal-world.json`, `lang/en.json`; `docs/lang-keys-v053-worldopts.json` (status strings), `docs/lang-keys-v052-era.json` (era page: tab name, starting kit paragraph)
 - `tools/merge/boot-test.ps1` (`-WorldConfig`, `-ModConfigFile`), `tools/shapepreview/autoshot/run.ps1` (worldconfig.json in the dev zip), `AutoShotRunner.cs` (mp scenario "shots"; commands go through chat on a joined server), `v053-worldopts-run.ps1` / `-shots.js` (new)
-- `README.md` (feature line, World settings section, FpArmsStyle and StartingKitItems rows, era text), `docs/FAQ.md`, `docs/DEVELOPMENT.md`, `CHANGELOG.md` (pre.5 section), tests
+- `README.md` (feature line, World settings section, FpArmsStyle and StartingKitItems rows, era text), `docs/FAQ.md`, `docs/DEVELOPMENT.md`, `CHANGELOG.md` (pre.4 section), tests
 
 ## For the lead at merge
 - Simple Ammo: category `modernarsenal`, no "(Modern Arsenal)" suffix (see 1).
 - Mosin / Kar98k as starters: one line each in `starterweapons.json` + the dropdown value / name / en key (see 2), then `gen-guide.js`. With the formula the Mosin and the Kar98k get 5 loaded + round(360 / damage) loose.
 - Translations: `worldconfig-<lang>.json` (category name, 2 new options, the era name without the suffix) and the en keys in `lang-keys-v053-worldopts.json`, `cfg-FpArmsStyle-world`, `FpArmsStyleComment`, `handbook-world-*`, and the changed `handbook-era-text`, `handbook-controls-text`, `handbook-server-text`.
-- CHANGELOG: I opened a `[0.520.0-pre.5] - in progress` section like v053-balance did; merge the two.
+- CHANGELOG: the lines sit under the in-progress `[0.520.0-pre.4]` heading (one release; merged with v053-balance at integration).

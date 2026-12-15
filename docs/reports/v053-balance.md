@@ -1,4 +1,4 @@
-# v053-balance: balance changes (0.520.0-pre.5, branch v053-balance, cut from 0f5e75c)
+# v053-balance: balance changes (0.520.0-pre.4, branch v053-balance, cut from 0f5e75c)
 
 Source: the balance audit (section 7), with the user's decisions of 2026-12-15. Not touched: meteoric iron, starter kits and world options, the M40A3, tier moves, steel plates.
 
@@ -11,7 +11,7 @@ Source: the balance audit (section 7), with the user's decisions of 2026-12-15. 
 | 3 | Lewis pan change 4.2 to 5.5 s. Its balance text says so; the handbook description does not mention a number ("the pan takes time to change"), so no handbook change | `tools/datagen/v052-guns.json` |
 | 4 | Crude press: the iron-press powder floor now applies to every batch, not only pistols | `tools/datagen/gen-handloading.js` (`crudePowder`) |
 | 5 | `BossDamageMult` default 0.5 to 0.17, clamp fallback 0.17, hardcore preset 0.35 to 0.12, casual stays 1 | `ArsenalConfig.cs:52,275`, `ConfigPresets.cs`, `gen-v06-smallwins.js` (page 27), `gen-guide.js` (server settings page), FAQ, DESIGN.md:450, README, moddb-description.html. ConfigSchema only holds the 0 to 10 range, no default, so no change there |
-| 6 | CHANGELOG: new `[0.520.0-pre.5] - in progress` heading with Changed and Fixed entries | `CHANGELOG.md` |
+| 6 | CHANGELOG: Changed and Fixed entries under the in-progress `[0.520.0-pre.4]` heading (first written under a pre.5 heading, see Addendum 3) | `CHANGELOG.md` |
 
 ### Crude press detail
 62 crude recipe files changed (all `-crude` twins of 5.56, 7.62x39, .30-06, .303, 7.62x51 and some 12 gauge loads, every wear tier). Examples: 5.56 crude 5 rounds 1 to 2 powder, 7.62x39 1 to 2, .30-06 2 to 3, 7.62x51 2 to 3 (these match the audit's P8 figures). DESIGN.md:378 ("never below the iron press's per-round powder") is true for every caliber again.

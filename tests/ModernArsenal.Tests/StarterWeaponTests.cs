@@ -150,7 +150,7 @@ namespace ModernArsenal.Tests
             Assert.Equal("smle", StarterWeapons.ResolveChoice(d, "smle", notes));
             Assert.Equal("smle", StarterWeapons.ResolveChoice(d, " SMLE ", notes));
             Assert.Equal("none", StarterWeapons.ResolveChoice(d, "none", notes));
-            Assert.Equal("marlin39a", StarterWeapons.ResolveChoice(d, "", notes));      // worlds made before 0.520.0-pre.5 have no value
+            Assert.Equal("marlin39a", StarterWeapons.ResolveChoice(d, "", notes));      // worlds made before 0.520.0-pre.4 have no value
             Assert.Equal("marlin39a", StarterWeapons.ResolveChoice(d, null, notes));
             Assert.Empty(notes);
             Assert.Equal("marlin39a", StarterWeapons.ResolveChoice(d, "barrett", notes));   // not offered
@@ -300,7 +300,7 @@ namespace ModernArsenal.Tests
             Assert.Equal("world", new ArsenalClientConfig().FpArmsStyle);
             Assert.Equal(new[] { "world", "native", "gloved" }, ArsenalClientConfig.FpArmsStyles);
 
-            // a pre-0.520.0-pre.5 file: "native" was the default and was written to every file
+            // a pre-0.520.0-pre.4 file: "native" was the default and was written to every file
             ArsenalClientConfig old = JsonConvert.DeserializeObject<ArsenalClientConfig>("{\"FpArmsStyle\":\"native\"}");
             Assert.True(old.Migrate());
             Assert.Equal("world", old.FpArmsStyle);
