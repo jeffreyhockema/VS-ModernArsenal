@@ -2,12 +2,14 @@
 // Usage: node v052-nativearms-shots.js <out.json> <shotsDir> [set]   set: all (default) | sweep | outfits | extra
 //   sweep:   both styles, a long-sleeved shirt: every gun at hip and ADS, a reload frame per category
 //   outfits: both styles, bare arms (no shirt), long shirt, short shirt + gloves: M4A1 hip / reload, M1911, R870 shell, grenade cook
+//   skincheck: bare arms in skin5 (pale) and skin8 (dark): native next to the vanilla first-person hand (KeepFpHands) and the
+//            character in third person, same scene and light (is the native arm the character's real skin?)
 //   extra:   native only: sprint, grenade throw, flashbang, bipod (crouched behind a wall), tripod gunner, cave light, live switching
 // Env SHOT_FILTER=<regex> keeps only matching shot names.
 'use strict';
 const fs = require('fs'), path = require('path');
 const [out, dir, set = 'all'] = process.argv.slice(2);
-if (!out || !dir) { console.error('usage: v052-nativearms-shots.js <out.json> <shotsDir> [all|sweep|outfits|extra]'); process.exit(2); }
+if (!out || !dir) { console.error('usage: v052-nativearms-shots.js <out.json> <shotsDir> [all|sweep|outfits|skincheck|extra]'); process.exit(2); }
 const GUNS = { m1911: 'pistol', m9: 'pistol', deagle: 'pistol', sw27: 'pistol', mp5: 'smg', ump45: 'smg', thompson: 'smg',
   m4a1: 'rifle', ak47: 'rifle', scarh: 'rifle', garand: 'rifle', smle: 'rifle', model70: 'rifle', marlin39a: 'lever', marlin336: 'lever',
   r870: 'shotgun', spas12: 'shotgun', win21: 'shotgun', m40a3: 'sniper', barrett: 'sniper', m249: 'lmg', bar: 'lmg', lewis: 'lmg',
@@ -62,6 +64,14 @@ add('extra', 'native', 'shirt', { gun: 'ak47', name: 'x_live_a_native' });
 add('extra', 'gloved', 'shirt', { gun: 'ak47', name: 'x_live_b_gloved', waitMs: 300 });
 add('extra', 'native', 'shirt', { gun: 'ak47', name: 'x_live_c_native', waitMs: 300 });
 
+// skin check: the native arm against the vanilla hand and the third-person body of the same character
+for (const sk of ['skin5', 'skin8']) {
+  OUTFITS['bare_' + sk] = OUTFITS.bare.slice(0, -1).concat('skin ' + sk);
+  add('skincheck', 'native', 'bare_' + sk, { gun: 'm4a1', name: 'skin_' + sk + '_native_hip' });
+  add('skincheck', 'native', 'bare_' + sk, { gun: 'm4a1', name: 'skin_' + sk + '_native_tpside', cam: 'tpside', tpDist: 1.6, pitch: 0 });
+  add('skincheck', 'native', 'bare_' + sk, { gun: 'm4a1', name: 'skin_' + sk + '_vanilla_hip', cmds: ['cfg KeepFpHands true'], waitMs: 800, post: ['cfg KeepFpHands false'] });
+  add('skincheck', 'native', 'bare_' + sk, { name: 'skin_' + sk + '_vanilla_empty', hotbar: [], cmds: ['cfg KeepFpHands true'], waitMs: 1200, post: ['cfg KeepFpHands false'] });
+}
 const flt = process.env.SHOT_FILTER ? new RegExp(process.env.SHOT_FILTER) : null;
 const list = { out: path.resolve(dir), width: 1600, height: 900, startDelay: 12, timeoutMinutes: 45,
   defaults: { yaw: 180, pitch: 0, settle: 0.7, hud: false, cam: 'fp' }, shots: flt ? shots.filter(s => flt.test(s.name)) : shots };

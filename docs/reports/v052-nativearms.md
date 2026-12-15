@@ -31,7 +31,7 @@ Round 2 (in game, full sweep) showed that at ADS the support hand's thumb side r
 - both styles x three outfits: bare arms (no shirt, skin5), long shirt (skin4), short-sleeved commoner shirt + hunter gloves (skin14): M4A1 hip and reload, M1911, R870 shell feed, grenade cook;
 - Native only: sprint (rifle, pistol), inspect, foregrip at ADS, grenade hold / throw, flashbang, M249 and Lewis bipods crouched behind a wall, the tripod gunner (hip and ADS), cave light, live switching native -> gloved -> native on a held AK-47.
 
-Before (gloved) / after (native), same pose and outfit. Rows: bare arms, long shirt, short shirt + gloves (M4A1, M1911), R870 shell feed, grenade cook. With no shirt the gloved style falls back to its field-jacket default; the native arm shows the real bare (pale seraph) skin, and with gloves it shows the hunter gloves and the short sleeve:
+Before (gloved) / after (native), same pose and outfit. Rows: bare arms, long shirt, short shirt + gloves (M4A1, M1911), R870 shell feed, grenade cook. With no shirt the gloved style falls back to its field-jacket default; the native arm shows the real bare skin (skin5, a near-white seraph skin, see the skin check below), and with gloves it shows the hunter gloves and the short sleeve:
 
 ![before / after](img/v052-nativearms/before-after.jpg)
 
@@ -42,6 +42,18 @@ Native across the categories (pistol, revolver reload, SMGs, rifles, lever reloa
 Situations: sprint, inspect, grenade throw, flashbang, bipod, tripod gunner, cave light, live switch (native / gloved / native), grenade cook with gloves:
 
 ![situations](img/v052-nativearms/native-situations.jpg)
+
+### Skin check (lead review: "the bare native arm is flat white, the gloved wrist is tan")
+I checked whether the bare native arm really shows the character's composited skin or a blank / wrong atlas region or blown exposure. Set `skincheck` of the shot list puts bare arms in skin5 (the pale skin of the bare rows) and skin8 (dark) next to each other: native first person, the same character in third person (same scene and light), and KeepFpHands. The vanilla first-person hand does not show in the harness (it runs with `hideFpHands`), so third person is the vanilla reference.
+
+![skin check](img/v052-nativearms/skin-check.jpg)
+
+- **The native arm follows the base skin:** skin5 renders pale, skin8 dark blue-grey, the same tones as the third-person arm of the same character (right: third-person crops, skin5 / skin8).
+- **Measured on the lit forearm face, first person:** skin5 (228, 227, 225), skin8 (99, 103, 113). The textures average (207, 212, 223) and (82, 87, 99), so the arm is the texel times about 1.05. That is the view model's exposure (`lighting.exposure` 1.18 x `arms.exposure` 0.88 = 1.04, the same factor the gloved arms use) under warm sunlight; nothing clips. Texel noise is visible in a full-size crop (about 7 texels across the forearm). The third-person arm is darker on its side faces (world side shading); the skin5 / skin8 ratio is the same.
+- **The diagnostic dump** (`MA_NATIVEARMS_DIAG=1`) shows the skin faces mapped into the composited skin at `skinTexPos` (atlas 182, 0.420 / 0.313) with the seraph UVs (`textureSizes.seraph` 32 x 76).
+- **The tan in the gloved style is not the skin:** `OutfitSampler.ClampSkin` caps the brightness of pale skins and forces a warm hue on purpose (0.510, "pale skins read as a blank grey-white forearm under the glove").
+
+Conclusion: no bug. skin5 is a near-white seraph skin, and the native arm shows it as the game does. Nothing was changed. If a softer look is wanted for pale skins in first person, a capped native exposure would be a taste decision for the user, not a fix.
 
 Logs: no Modern Arsenal warning or error. The client logs the known vanilla `GuiScreenRunningGame.RenderToPrimary` NullReferenceException after AutoShot quits (shutdown race, see docs/reports/gore-w2.md), as in every harness run.
 
