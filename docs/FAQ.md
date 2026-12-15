@@ -174,7 +174,7 @@ Older, still open:
 - Other players hear a single reload sound for your reloads; only you hear the per-step sounds.
 - Third-person poses are per weapon category: the left hand is a close fit per gun, not exact.
 - `DisabledGuns` is applied to traders and ruin loot at run time; loot vessels destroyed by an explosion are not filtered (the gun still cannot be fired).
-- A shader or renderer replacement mod may not draw the first-person view model, the gloved arms or the decals correctly. Switch `KeepFpHands` on to use the vanilla hands.
+- A shader or renderer replacement mod may not draw the first-person view model, its arms or the decals correctly. Switch `KeepFpHands` on to use the vanilla hands.
 - The translations are machine-drafted. Corrections are welcome (see [TRANSLATING.md](TRANSLATING.md)).
 
 ## Reporting bugs

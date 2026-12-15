@@ -40,7 +40,7 @@ Pages: [ModDB description](MODDB.md) | [FAQ and known issues](docs/FAQ.md) | [Ch
 - **Finishes and gun racks**: eight camos and paints (Woodland, Desert Tan, Arctic, Urban Digital, Forest Moss, Temporal Rust, Cerakote Black, Gilded) applied at the bench to fifteen of the guns (the guns of walnut and blued steel take none: the bench says so); they show in your hands, the inventory and on the **Gun Rack**, a wall rack for three long guns or four pistols.
 - **Explosives**: frag grenades, flashbangs (hold right mouse to pull the pin and cook the fuse, release to throw; they follow the server's PvP setting and never affect players in Creative or Spectator mode), the RPG rocket and the 40 mm grenades, each with a direct hit plus a blast. Explosions break soft blocks (soil, sand, wood, leaves, glass) by default and never stone, ore or metal (`ExplosionBlockDamage`).
 - **Graphic gore (optional, per player and per server)**: blood sprays, decals and bullet holes, persistent wounds on creatures, heads that burst under heavy calibers, limbs taken by the heaviest rounds, bodies blown apart by rockets, and harvestable gibs. Players are never dismembered. Steel plates, ballistic gel and melons make good targets.
-- **First-person view model** with gloved arms that load, charge and inspect the gun, plus sway, bob and recoil. The sleeves take the color of what you wear.
+- **First-person view model** with arms that load, charge and inspect the gun, plus sway, bob and recoil. By default they are blocky arms in your character's own skin and the clothes you wear; `FpArmsStyle` switches to shaped gloved arms with fingers, whose sleeves take the color of what you wear.
 - **Third-person two-handed poses**: other players see long guns shouldered and pistols held in a two-handed grip, with hold, aim, sprint and reload variants.
 - **Fits the world**: guns, ammo, parts, grenades and attachments can be stored on the ground, on tool racks, shelves and display cases; traders may stock ammo, repair kits, lenses and a few sidearms.
 - **Shots to kill**: a generated handbook page lists how many hits each gun needs for wolves, bears, drifters, players and the bosses at 10, 50 and 100 m. Bosses (the Eidolon, Erel and the rare-storm bosses) take half damage from Modern Arsenal weapons by default (`BossDamageMult`).
@@ -113,7 +113,8 @@ Per-player, cosmetic and ergonomic options live in `ModConfig/modernarsenal-clie
 | `AdsSensitivityMult`, `AdsSensitivityExponent` | Mouse sensitivity while aiming (multiplier; how strongly zoom slows the mouse, 0 to 1.5) |
 | `ViewModelBob`, `ViewModelSway` | Walk bob and mouse sway/breathing of the first-person gun, 0 to 1 |
 | `ViewModelFov` | Field of view used to draw the first-person gun (30 to 90; 0 or anything below 30 = default) |
-| `KeepFpHands` | Keep the vanilla hands / off-hand items visible while a gun is held (switches the gloved arms off) |
+| `FpArmsStyle` | Look of the first-person arms that hold the gun: `native` (default: blocky arms in your own skin and clothes) or `gloved` (shaped arms with fingers in field gloves) |
+| `KeepFpHands` | Keep the vanilla hands / off-hand items visible while a gun is held (switches the mod's arms off, either style) |
 | `MuzzleFlashIntensity` | Muzzle flash sprite and light strength, 0 to 1 (0 = off, for photosensitivity) |
 | `CameraShakeIntensity` | Camera shake of the rocket backblast, nearby blasts and the flashbang bang, 0 to 1 (0 = off). Gun recoil is not a shake and stays server-controlled |
 | `WeaponVolume` | Volume of all Modern Arsenal gun sounds, 0 to 1 |

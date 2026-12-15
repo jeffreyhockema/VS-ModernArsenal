@@ -34,7 +34,7 @@ You start with a worn .22 lever rifle and 119 rounds. Everything after that you 
 - **Bayonets** for the AK-47 and the M4A1 (`V` to thrust) and an **M192 tripod** for the M249 with the real mount's traverse and elevation limits; the BAR, the Lewis gun and the M249 unfold their **bipods** on a ledge or behind a wall.
 - **Reading your shots and hearing**: soft impact puffs and round smoke, ear ringing in caves that you adapt to, distant gunshots that arrive after the speed of sound. Crouching steadies the aim, and a handbook page lists the hits each gun needs to kill.
 - **Gunsmith Bench and Gun Rack**: attachments, repairs, rusted ruin finds, eight camo finishes for fifteen of the guns.
-- **Gloved first-person arms** and shouldered third-person poses; grenade pin pulled with the left hand.
+- **First-person arms in your own skin and clothes** (or gloved, a setting) and shouldered third-person poses; grenade pin pulled with the left hand.
 - **Minimal on-screen text**: jams, empty guns and fire modes show on the ammo counter and through sound; `HudTextFull` brings the messages back.
 - **Explosions break soft blocks** (soil, sand, wood, leaves, glass) by default, never stone, ore or metal; containers and claims are safe.
 - **Optional gore**: wounds, blood, bullet holes, heads that burst under heavy calibers, rarer limbs, harvestable gibs. Players show wounds and blood but are never dismembered. Per-player and per-server levels.
