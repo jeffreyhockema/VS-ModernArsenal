@@ -31,7 +31,7 @@ try {
             catch { $o = Get-Content (Join-Path $clientLock "owner") -ErrorAction SilentlyContinue; Write-Host "client lock held by '$o'; waiting $WaitSeconds s" }
         }
         if ($haveClient -and -not $haveShot) {
-            try { New-Item -ItemType Directory $shotLock -ErrorAction Stop | Out-Null; $haveShot = $true }
+            try { New-Item -ItemType Directory $shotLock -ErrorAction Stop | Out-Null; $haveShot = $true; Set-Content -Path (Join-Path $shotLock "owner") -Value "Modern Arsenal v053-ppsh" -Encoding utf8 }
             catch { Write-Host "AutoShot lock held; waiting $WaitSeconds s" }
         }
         if (-not ($haveClient -and $haveShot)) { Start-Sleep -Seconds $WaitSeconds }
