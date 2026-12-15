@@ -612,6 +612,9 @@ const lewisShot = { grip: true, gun: [k(0, { pos: Z, rot: Z })], parts: { drum: 
 // on every round (the open slot on the left of the tube).
 const MP40_CHG = { pos: [0.08, 0.01, -0.05], rot: [18, 9, 5] };      // rolled left, muzzle up a little: the left side of the tube faces the eye (as LEWIS_CHG)
 const MP40_BACK = [-4.3, 0, 0];                                       // cocking-handle stroke along the slot (x 16.17 -> 11.87)
+// letting go of the handle: the hand goes straight from the handle back to the magazine housing. The Lewis gun's separate open-hand
+// let-go key (off [0.4, -1.4, -0.8], pose open) put the fingers up over the tube, in the line of sight, because the MP40's handle is
+// high on the tube (AutoShot round 2).
 const mp40MagEmpty = (() => {
   const m = tommyMagKeys(0.05, 0.6);
   return {
@@ -620,7 +623,7 @@ const mp40MagEmpty = (() => {
     parts: { mag: m.mag, action: [k(0, { pos: Z }), k(0.7, { pos: Z }), k(0.79, { pos: MP40_BACK, ease: 'out' }), k(0.92, { pos: MP40_BACK }), k(1, { pos: Z, ease: 'inout' })] },
     events: m.events.concat([k(0.78, { sound: 'charge' })]),
     hands: { L: [k(0, { at: 'rest' })].concat(m.L, [k(0.66, { at: 'chargeL', pose: 'hook' }), k(0.7, { at: 'chargeL' }), k(0.79, { at: 'chargeL', ease: 'out' }), k(0.81, { at: 'chargeL' }),
-      k(0.85, { at: 'chargeL', off: [0.4, -1.4, -0.8], pose: 'open' }), k(0.95, { at: 'rest', pose: 'grip' })]), R: m.R },
+      k(0.93, { at: 'rest', pose: 'grip', ease: 'inout' })]), R: m.R },
   };
 })();
 const mp40Unjam = {
@@ -628,7 +631,7 @@ const mp40Unjam = {
   parts: { action: [k(0, { pos: Z }), k(0.3, { pos: Z }), k(0.4, { pos: MP40_BACK, ease: 'out' }), k(0.46, { pos: MP40_BACK }), k(0.56, { pos: Z, ease: 'inout' })] },
   events: [k(0.38, { sound: 'charge' })],
   hands: { L: [k(0, { at: 'rest' }), k(0.22, { at: 'chargeL', pose: 'hook' }), k(0.3, { at: 'chargeL' }), k(0.4, { at: 'chargeL', ease: 'out' }), k(0.46, { at: 'chargeL' }),
-    k(0.56, { at: 'chargeL', ease: 'inout' }), k(0.62, { at: 'chargeL', off: [0.4, -1.4, -0.8], pose: 'open' }), k(0.82, { at: 'rest', pose: 'grip' })] },
+    k(0.56, { at: 'chargeL', ease: 'inout' }), k(0.74, { at: 'rest', pose: 'grip', ease: 'inout' })] },
 };
 const mp40Shot = { grip: true, gun: [k(0, { pos: Z, rot: Z })], parts: { action: [k(0, { pos: Z }), k(0.35, { pos: MP40_BACK, ease: 'out' }), k(1, { pos: Z, ease: 'in' })] } };
 

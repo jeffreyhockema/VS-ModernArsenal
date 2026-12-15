@@ -3220,8 +3220,7 @@
      { "t": 0.7, "at": "chargeL" },
      { "t": 0.79, "at": "chargeL", "ease": "out" },
      { "t": 0.81, "at": "chargeL" },
-     { "t": 0.85, "at": "chargeL", "off": [0.4, -1.4, -0.8], "pose": "open" },
-     { "t": 0.95, "at": "rest", "pose": "grip" }
+     { "t": 0.93, "at": "rest", "pose": "grip", "ease": "inout" }
     ],
     "R": [
      { "t": 0, "at": "rest", "pose": "trigger" },
@@ -3257,8 +3256,7 @@
      { "t": 0.4, "at": "chargeL", "ease": "out" },
      { "t": 0.46, "at": "chargeL" },
      { "t": 0.56, "at": "chargeL", "ease": "inout" },
-     { "t": 0.62, "at": "chargeL", "off": [0.4, -1.4, -0.8], "pose": "open" },
-     { "t": 0.82, "at": "rest", "pose": "grip" }
+     { "t": 0.74, "at": "rest", "pose": "grip", "ease": "inout" }
     ]
    }
   },

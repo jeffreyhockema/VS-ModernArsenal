@@ -16,7 +16,7 @@ const PLAN = {
   garand: [['enbloc-ping', [0.1, 0.3, 0.5], { ammo: 0 }], ['', [0], { ammo: 0, label: 'EMPTY' }], ['enbloc-reload', [0.2, 0.45, 0.6, 0.8], { ammo: 0 }], ['enbloc-eject-reload', [0.1, 0.17, 0.5]]],
 };
 // 0.530 (v053-mp40): the MP40 (magazine change, cocking on the left, unjam, the handle running with the bolt on a shot)
-PLAN.mp40 = [['mp40-mag-empty', [0.15, 0.3, 0.45, 0.55, 0.7, 0.79, 0.9], { ammo: 0 }], ['tommy-mag-tactical', [0.3, 0.6]], ['mp40-unjam', [0.3, 0.42, 0.6]], ['mp40-shot', [0.35, 0.7]]];
+PLAN.mp40 = [['mp40-mag-empty', [0.15, 0.3, 0.45, 0.55, 0.7, 0.79, 0.86, 0.9], { ammo: 0 }], ['tommy-mag-tactical', [0.3, 0.6]], ['mp40-unjam', [0.3, 0.42, 0.6, 0.65, 0.7]], ['mp40-shot', [0.35, 0.7]]];
 
 function run(ids) {
   if (!ids.length) ids = Object.keys(PLAN);
