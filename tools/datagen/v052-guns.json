@@ -286,6 +286,53 @@
       ],
       "balance": "10.4 per shot by the damage rule (lead, 2026-12-15): base = Garand 10.5 x (muzzle energy / Garand energy)^0.6 from the FMJ load at the gun's barrel: the L ball from the 620 mm barrel is 834 m/s, 3,337 J against the Garand's 3,390 J, so base 10.40; semi-automatic factor 1.0. The same hit as the Garand (10.5) but with what makes a marksman rifle: the PSO-1 4x scope built on (zoom 4.0; the M40A3 6, the Barrett 8), ADS spread 0.1 (about 1.5 to 2 MOA with 7N1; the Garand 0.35, the M40A3 0.0), 10 rounds in a detachable magazine (2.6 s change, as the M40A3), 120 rpm semi-automatic. Sustained fire at 10 m: about 21 damage a second at the cap, no steel plates in the recipe (the rule starts at 38 DPS). Hip 7.0 (a long scoped rifle; the M40A3 8.0), recoil 3.6 / 0.8 (gas-operated, 4.3 kg; the M40A3 5.0), range 130 / 200 from the 620 mm barrel (effective 800 m; the M40A3 150 / 220), headshot x2.2. Held speed 0.95 (the sniper default is 0.92: 4.3 kg against 7.5). Noise 58 (the sniper default 60; a flash hider, no brake). No attachment slots: the PSO-1 is part of the gun (integral scope), and the flash hider is fixed. Rusted loot weight 1 (rare: the M40A3 2.5, the Barrett 0.5). Steel tier (centerfire rifle).",
       "description": "SVD Dragunov (Soviet, 1963): the marksman rifle of the Soviet squad. A long gas-operated semi-automatic with a skeleton thumbhole stock, a slotted flash hider and the PSO-1 4x scope built on, with its chevron reticle and rangefinder curve. Ten rounds of 7.62x54mmR as fast as you can aim: it hits like a Garand, but sees much further. Steel tier."
+    },
+    {
+      "id": "kar98k",
+      "name": "Mauser Karabiner 98k",
+      "year": 1935,
+      "cat": "battle",
+      "caliber": "792x57",
+      "dmg": 16.5,
+      "pellets": 1,
+      "rpm": 50,
+      "modes": [
+        "semi"
+      ],
+      "action": "bolt",
+      "cycle": 1,
+      "mag": 5,
+      "reload": 1.2,
+      "rtype": "charger",
+      "hip": 4.5,
+      "ads": 0.25,
+      "recP": 4.4,
+      "recY": 0.8,
+      "fall": 85,
+      "range": 185,
+      "zoom": 1.4,
+      "dur": 2200,
+      "hs": 2.2,
+      "reliab": 1,
+      "tier": "steel",
+      "barrelMm": 600,
+      "noiseRadius": 54,
+      "attachmentSlots": [],
+      "real": {
+        "barrel": "600 mm (23.6 in)",
+        "capacity": "5 rounds in the internal staggered box magazine under a flush floorplate, loaded from the top through the open bolt with one 5-round stripper clip (Ladestreifen) in the guide at the front of the receiver bridge, or single rounds",
+        "weight": "3.7 to 4.1 kg (8.2 to 9.0 lb), depending on the wood",
+        "action": "Mauser 98 bolt action: two front locking lugs and a safety lug, controlled-round feed with the long claw extractor, cocks on opening; the bolt handle is turned down; three-position wing safety on the bolt shroud",
+        "year": "adopted by the Wehrmacht on 21 June 1935; overall length 1110 mm; tangent rear sight 100-2000 m, the front post hooded from 1939; about 14.6 million made to 1945"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Karabiner_98k",
+        "https://en.wikipedia.org/wiki/Mauser_Model_1898",
+        "https://en.wikipedia.org/wiki/7.92%C3%9757mm_Mauser",
+        "https://commons.wikimedia.org/wiki/File:Kar_98K_-_AM.021488.jpg"
+      ],
+      "balance": "16.5 per shot by the damage rule (lead, 2026-12-15): base = Garand 10.5 x (E / E_Garand)^0.6 with the FMJ load at the gun's barrel: the s.S. ball (198 gr, 759.9 m/s from 600 mm) carries 3704 J against the Garand's M2 ball 3390 J (835 m/s from 610 mm), 10.5 x 1.093^0.6 = 11.07; times the bolt-action factor 1.5 of the SMLE (a service rifle with iron sights; the scoped Model 70 has 1.62): 16.6, rounded to 16.5. That sits between the SMLE (15, .303 Mk VII 3118 J) and the Model 70 (17). The bolt cycles in 1.0 s (cocks on opening, a stiffer throw than the SMLE's 0.8 s, quicker than the Model 70's 1.1 s), 50 rpm aimed. Five rounds from one stripper clip: 0.3 + 1.2 + 0.35 = 1.85 s from empty (the SMLE 3.05 s for 10). Sustained DPS at 10 m about 13.8 between reloads, 10.5 with them (5 x 16.5 / (5 x 1.2 + 1.85)): far under the 38 DPS plate line, so no steel plates in the recipe. ADS spread 0.25 (SMLE 0.3, Model 70 0.2: the Mauser was the more accurate service rifle), hip 4.5, recoil 4.4 / 0.8 (about 19 % more energy than the .303 from a rifle of the same weight; the Model 70 4.2). Falloff / range 85 / 185: the heavy s.S. boat-tail (BC 0.52) holds up better than the .303 Mk VII (0.45). Noise 54. No optic or muzzle slot; the S84/98 bayonet on the lug. Rusted loot weight 3, as the SMLE (14.6 million made). Steel tier.",
+      "description": "Mauser Karabiner 98k (German, 1935): the service rifle of the Wehrmacht in the Second World War and the last of the great Mauser bolt actions. Five rounds of 7.92x57mm Mauser in the internal magazine, loaded from a stripper clip through the open bolt; a turned-down bolt handle, a tangent rear sight and a hooded front post. It hits a little harder than the Lee-Enfield and is more accurate, but holds half as many rounds. Takes the S84/98 bayonet. Steel tier."
     }
   ],
   "ammo": {
@@ -328,6 +375,18 @@
     "ammo-762x54r-match": {
       "name": "7.62x54mmR Sniper Rounds",
       "description": "The 7N1 sniper cartridge made for the SVD in 1966, 152 grains with a steel core and an air pocket in the nose: tighter groups and a flatter path than the ball round."
+    },
+    "ammo-792x57": {
+      "name": "7.92x57mm Mauser Rounds",
+      "description": "The s.S. ball of the Wehrmacht, a 198 grain boat-tail at about 2,490 fps: the round of the Kar98k and the MG 34 and MG 42 from the 1930s through the Second World War. A rimless case, a little stronger than the .30-06."
+    },
+    "ammo-792x57-ap": {
+      "name": "7.92x57mm Mauser AP Rounds",
+      "description": "S.m.K. armor-piercing, 183 grains with a hardened steel core: goes through plate and wood, but does less to flesh. Its steel core takes steel bits."
+    },
+    "ammo-792x57-hp": {
+      "name": "7.92x57mm Mauser Soft Point Rounds",
+      "description": "170 grain hunting soft point at 2250 fps, a Federal load: the 8x57 is still one of the most common hunting rounds in Europe. Expands on impact for more damage to unarmored game, poor against armor, never passes through a second target."
     }
   }
 }

@@ -29,9 +29,18 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>True while a thrust keeps the sights down (ADS is not re-entered until the lunge is over).</summary>
         private bool BayonetBlocksAds(long now) => now < noAdsUntilMs;
 
+        // v053-mauser: AutoShot presses the thrust key through this, so a client window without the mouse grab (not focused) still thrusts
+        private bool debugThrust;
+        public bool DebugBayonet(KeyCombination comb)
+        {
+            debugThrust = true;
+            try { return GuardKey(OnBayonetKey, comb); }
+            finally { debugThrust = false; }
+        }
+
         private bool OnBayonetKey(KeyCombination comb)
         {
-            if (props == null || stack == null || !capi.Input.MouseGrabbed) return false;   // no gun: the key passes through
+            if (props == null || stack == null || (!capi.Input.MouseGrabbed && !debugThrust)) return false;   // no gun: the key passes through
             ArsenalConfig cfg = ArsenalConfig.Current;
             ItemStack bay = AttachmentUtil.GetAttachment(stack, ArsenalAttr.SlotBayonet, capi.World);
             BayonetProps bp = AttachmentProps.FromStack(bay).Bayonet;

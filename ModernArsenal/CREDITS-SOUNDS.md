@@ -904,6 +904,18 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Source: [P1] The Free Firearm Sound Library, Mosin Nagant/M_26P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
 - Source: [P1] The Free Firearm Sound Library, SKS/U_19P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
 - Modifications: clip 1: 10.721s+3s, pitch x1.1, HP 90 Hz | clip 2: 12.766s+0.4s, HP 1500 Hz, gain 0.3, placed at 0.025s. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.5s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+### weapon/kar98k-fire1.ogg (1.40 s)
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_18P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.339s+3s, pitch x0.97, HP 45 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.65s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/kar98k-fire2.ogg (1.40 s)
+- Source: [P1] The Free Firearm Sound Library, Arisaka/E_18P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Source: [P1] The Free Firearm Sound Library, 1917/B_16P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.339s+3s, pitch x1.04, HP 45 Hz | clip 2: 0.584s+3s, pitch x1.12, HP 90 Hz, gain 0.35. Then: layered/sequenced 2 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.65s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/kar98k-fire3.ogg (1.40 s)
+- Source: [P1] The Free Firearm Sound Library, 1917/B_24P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 6.71s+3s, pitch x0.9, HP 45 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.65s; soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
 
 ### explosive/tinnitus.ogg
 - Synthesized (sine tone) by `tools/soundgen/gen.js`; no third-party material.

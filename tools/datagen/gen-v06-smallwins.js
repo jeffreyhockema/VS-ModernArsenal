@@ -169,7 +169,7 @@ function table() {
 // ---------------------------------------------------------------- outputs
 const num = (n) => (n == null ? '-' : n > 999 ? '999+' : String(n));
 const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG',
-  '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '303': '.303 British', '762x25': '7.62x25 Tokarev', '762x54r': '7.62x54mmR' };   // v06g-gunpack; 0.520; 0.530
+  '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '303': '.303 British', '762x25': '7.62x25 Tokarev', '762x54r': '7.62x54mmR', '792x57': '7.92x57mm Mauser' };   // v06g-gunpack; 0.520; 0.530
 const fmt = (x) => (Math.round(x * 10) / 10).toString();
 
 function page(t) {

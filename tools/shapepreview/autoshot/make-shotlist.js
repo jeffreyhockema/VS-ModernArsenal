@@ -18,7 +18,7 @@ const GUNS = {
   m249: 'lmg', rpg7: 'launcher',
   // v06g-gunpack (reload times / clips follow the closest existing class)
   marlin39a: 'rifle', marlin336: 'rifle', model70: 'rifle', garand: 'rifle', bar: 'lmg', lewis: 'lmg', smle: 'rifle', thompson: 'smg', ppsh: 'smg', mp40: 'smg', win21: 'shotgun', sw27: 'pistol',
-  mosin: 'rifle', svd: 'sniper',   // v053-54r
+  mosin: 'rifle', svd: 'sniper', kar98k: 'rifle',   // v053-54r; v053-mauser
 };
 // Attachment combos to check (per gun)
 const ATT = {

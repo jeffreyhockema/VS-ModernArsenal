@@ -17,5 +17,6 @@
  "mp40_b": { "gun": "mp40", "file": "mp40/ayf2.jpg", "flip": true, "L": 833, "x0": 45, "x1": 1838, "by": 144, "up": 0.12, "down": 0.36, "align": "butt" },
  "mosin": { "file": "mosin-9130-e.jpg", "flip": false, "L": 1232, "x0": 1143, "x1": 40, "by": 83, "bty": 70.7, "tilt": -0.64, "up": 0.1, "down": 0.2, "align": "butt" },
  "mosin_b": { "gun": "mosin", "file": "mosin-9130-d.jpg", "flip": false, "L": 1232, "x0": 1021, "x1": 18, "by": 227, "bty": 213.8, "tilt": -0.75, "up": 0.1, "down": 0.2, "align": "butt" },
- "svd": { "file": "svd-a.jpg", "flip": true, "L": 1225, "x0": 34, "x1": 2961, "by": 404.5, "bty": 438.8, "tilt": 0.67, "up": 0.12, "down": 0.14, "align": "butt" }
+ "svd": { "file": "svd-a.jpg", "flip": true, "L": 1225, "x0": 34, "x1": 2961, "by": 404.5, "bty": 438.8, "tilt": 0.67, "up": 0.12, "down": 0.14, "align": "butt" },
+ "kar98k": { "file": "kar98k/am021488.jpg", "flip": true, "L": 1110, "x0": 29, "x1": 1901, "by": 605, "bty": 530, "tilt": -2.29, "up": 0.1, "down": 0.2, "align": "butt" }
 }

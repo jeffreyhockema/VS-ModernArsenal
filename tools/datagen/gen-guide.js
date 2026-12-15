@@ -58,7 +58,7 @@ function run() {
   const slotName = { optic: 'Optic', muzzle: 'Muzzle', magazine: 'Magazine', underbarrel: 'Underbarrel', bayonet: 'Bayonet' };   // v06-bayonet
   const join = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
   const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG', rocket: 'PG-7V rocket', '40mm': '40x46mm',
-    '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '303': '.303 British', '762x25': '7.62x25 Tokarev', '762x54r': '7.62x54mmR' };   // v06-launchers: 40mm; v06g-gunpack: the 1915+ calibers; 0.520: .303
+    '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '303': '.303 British', '762x25': '7.62x25 Tokarev', '762x54r': '7.62x54mmR', '792x57': '7.92x57mm Mauser' };   // v06-launchers: 40mm; v06g-gunpack: the 1915+ calibers; 0.520: .303
   const typeTag = { ap: 'AP', hp: 'HP', inc: 'incendiary', slug: 'slug', sub: 'subsonic', m193: 'M193', match: 'match', plusp: '+P', buck4: '#4 buckshot', brass: 'brass-cased',
     tip: 'polymer-tip', '38spl': '.38 Special', bird: 'birdshot', bp: 'black powder' };   // v06g-gunpack; 0.510: black powder
 
@@ -94,7 +94,7 @@ function run() {
       hk(KEY.ammo), ': select the next ammo type (applies on the next reload).' + BR +
       hk(KEY.inspect), ': inspect the weapon.' + BR +
       hk(KEY.holster), ': draw / stow, while you wear a Leather Rifle Sling or Leather Holster in a bag slot (also with no gun in hand): see ', page('modernarsenal-holster', 'Slings and holsters'), '.' + BR +   // v06-holster
-      hk(KEY.bayonet), ': bayonet thrust, with a bayonet fitted to an AK-47 or M4A1: see ', page('modernarsenal-bayonet', 'Bayonets'), '.' + BR +   // v06-bayonet
+      hk(KEY.bayonet), ': bayonet thrust, with a bayonet fitted to an AK-47, M4A1, Lee-Enfield or Kar98k: see ', page('modernarsenal-bayonet', 'Bayonets'), '.' + BR +   // v06-bayonet
       hk('modernarsenal-zeroup'), ' / ', hk('modernarsenal-zerodown'), ': zero an ACOG or a scope (100 to 600 m; the Barrett to 1000 m), or set the leaf sight of the M79 and of the M203 in GL mode (50 to 350 m in 25 m steps). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m.' + BR +
       hk(KEY.menu), ': the test menu (only where the server allows it).' + BR +
       hk('sneak'), ' + ', hk('rightmouse'), ': use a block or entity while holding a gun.' + BR +
@@ -114,7 +114,7 @@ function run() {
     P('A key clash with another mod? Rebind either one in Settings &gt; Controls.'));
 
   // ---------------- 03 ammunition and armor
-  const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r'].map((c) => item('ammo-' + c, calName[c]));
+  const ammoLinks = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '12ga', '50bmg', 'rocket', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r', '792x57'].map((c) => item('ammo-' + c, calName[c]));
   addPage('11-modernarsenal-ammo.json', 'modernarsenal-ammo', 'ammo', T(3, 'Ammunition and armor'),
     H('Calibers') +
     P('Every gun fires one caliber: ', join(ammoLinks), '. Check the caliber in the gun\'s tooltip. There is no recipe for a finished cartridge: every round is loaded from a case, a primer, powder and a bullet in a reloading press, with the real powder charge of each load (see ', page('modernarsenal-handloading', 'Handloading'), '). New cases are drawn from brass in a case die; the rimfire .22 LR and the steel-cased military 7.62x39 are made whole in their die. Rockets take iron, steel and four blasting powder; the 40 mm grenades have their own recipes.') +

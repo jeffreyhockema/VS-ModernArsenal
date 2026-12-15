@@ -56,7 +56,7 @@ function apply(file, mapping) {
   }
   wr(p, o);
 }
-for (const a of ['acog', 'extmag', 'foregrip', 'laser', 'reddot', 'scope', 'suppressor', 'bayonet-6kh2', 'bayonet-m9', 'drum50']) apply('attachment/' + a + '.json', { '': 'item/attachment/' + a });
+for (const a of ['acog', 'extmag', 'foregrip', 'laser', 'reddot', 'scope', 'suppressor', 'bayonet-6kh2', 'bayonet-m9', 'drum50', 'bayonet-s8498', 'bayonet-p1907']) apply('attachment/' + a + '.json', { '': 'item/attachment/' + a });
 apply('attachment/bayonet-mosin.json', { '': 'item/attachment/bayonet-mosin' });   // v053-54r
 const AMMO_TYPES = require(path.resolve(__dirname, '..', 'datagen', 'ammo-types.js'));
 apply('ammo.json', Object.fromEntries(AMMO_TYPES.allItems().map((it) => [it.state, 'item/ammo/' + it.cal])));

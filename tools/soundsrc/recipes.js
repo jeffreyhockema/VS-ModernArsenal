@@ -290,6 +290,17 @@ def('weapon/reload-lewis', seq(lewisPan.off, lewisPan.on.map(l => ({ ...l, at: (
   def('weapon/smle-fire3', [gun('Mosin Nagant', 'M_26P', 10.741, { hp: 40, r: 1.01 })], S3);
 }
 def('weapon/smle-charger', [{ s: metal('lock_open_01'), t: 0, d: 0.16, hp: 250, r: 1.25 }, { s: 'fs:431830', t: 6.45, d: 0.8, r: 1.15, at: 0.2 }], { ...MECH, max: 1.0, fade: 0.12 });
+// ---------------- v053-mauser Mauser Kar98k (7.92x57mm, bolt action, 600 mm barrel) ----------------
+// Fire: the library has no Kar98k. The two full-power military bolt rifles of the era (Springfield 1917 .30-06 and the Arisaka) are the
+// closest recordings, and every loud take of them is already used (Model 70: B_24P 1.307 / 6.730, B_16P 0.604; Lewis: B_16P 5.971; Garand and
+// BAR: E_25P 0.524 / 4.026, E_18P 4.485). The one unused shot is the Arisaka E_18P at 0.359 (fire1 and, with a brighter top and a little
+// B_16P crack, fire2); fire3 is the B_24P 6.730 take pitched well down (0.90) with a duller top, a heavier 7.92 / 600 mm report than the Model 70's 0.98.
+{
+  const S3 = { ...SHOT, max: 1.4, fade: 0.65 };
+  def('weapon/kar98k-fire1', [gun('Arisaka', 'E_18P', 0.359, { hp: 45, r: 0.97 })], S3);
+  def('weapon/kar98k-fire2', [gun('Arisaka', 'E_18P', 0.359, { hp: 45, r: 1.04, eq: 'treble=g=2:f=3000' }), gun('1917', 'B_16P', 0.604, { hp: 90, g: 0.35, r: 1.12 })], S3);
+  def('weapon/kar98k-fire3', [gun('1917', 'B_24P', 6.730, { hp: 45, r: 0.90, eq: 'treble=g=-2:f=3500' })], S3);
+}
 
 // ---------------- 0.530 (v053-ppsh) PPSh-41 (7.62x25 Tokarev, open bolt, about 1000 rpm, 71-round drum) ----------------
 // Fire: the library's own PPSh recordings (near, front of the shooter). fire1 = the second round of the first short burst of P_32P

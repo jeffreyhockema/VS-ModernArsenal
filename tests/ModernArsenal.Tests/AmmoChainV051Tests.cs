@@ -89,7 +89,7 @@ namespace ModernArsenal.Tests
         public void CaseDiesDrawNewCasesFromBrassByRealCaseMass()
         {
             var d = Draws();
-            Assert.Equal(15, d.Count);   // 14 brass case families (v052-303: + .303; 0.520.0-pre.4: + 7.62x25, + 7.62x54R) + 12 gauge hulls
+            Assert.Equal(16, d.Count);   // 15 brass case families (v052-303: + .303; 0.520.0-pre.4: + 7.62x25, + 7.62x54R, + 7.92x57) + 12 gauge hulls
             Assert.All(d.Values, v => Assert.InRange(v.outQ, 8, 64));
             double nine = d["modernarsenal:casing-9mm"].unitsPerCase, bmg = d["modernarsenal:casing-50bmg"].unitsPerCase;
             Assert.True(bmg > 10 * nine, $".50 BMG {bmg:0.0} vs 9mm {nine:0.0} units of brass per case");
@@ -100,7 +100,7 @@ namespace ModernArsenal.Tests
             var reloadCases = new HashSet<string>(Grid().Where(x => Path.GetFileName(x.file).StartsWith("reload-")).SelectMany(x => Ings(x.r)).Select(i => i["code"]?.ToString() ?? ""));
             foreach (string c in d.Keys) Assert.Contains(c, reloadCases);
             // the dies are smithed on the anvil from iron or steel
-            foreach (string cal in new[] { "9mm", "45acp", "50ae", "556", "762x39", "762x51", "50bmg", "12ga", "22lr", "3030", "3006", "357", "303", "762x25", "762x54r" })
+            foreach (string cal in new[] { "9mm", "45acp", "50ae", "556", "762x39", "762x51", "50bmg", "12ga", "22lr", "3030", "3006", "357", "303", "762x25", "762x54r", "792x57" })
             {
                 JObject s = Read($"recipes/smithing/casedie-{cal}.json");
                 Assert.Equal("modernarsenal:casedie-" + cal, s["output"]["code"].ToString());

@@ -106,6 +106,8 @@
 	"soundtest-h-smle": "Fire, work the bolt, load two 5-round chargers.",
 	"soundtest-t-mp40": "MP40 (9 mm)",
 	"soundtest-h-mp40": "Full-auto bursts at 500 rounds a minute, and a reload.",
+	"soundtest-t-kar98k": "Mauser Kar98k (7.92x57mm)",
+	"soundtest-h-kar98k": "Fire, work the bolt, load a 5-round stripper clip.",
 	"soundtest-t-r870": "Remington 870 (12 ga)",
 	"soundtest-h-r870": "Fire and pump after every shot (the pump sound plays with the key press). Load shells one at a time.",
 	"soundtest-t-spas12": "SPAS-12 (12 ga)",

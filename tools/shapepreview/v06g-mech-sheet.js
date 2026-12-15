@@ -14,6 +14,8 @@ const PLAN = {
   sw27: [['revolver-open', [0.5, 1]], ['revolver-eject', [0.3, 0.5]], ['revolver-insert', [0.2, 0.45, 0.6], { shell: 1 }], ['revolver-close', [0.3, 0.7]], ['revolver-shot', [0.05, 0.4]]],
   model70: [['m70-bolt-cycle', [0.3, 0.45]], ['m70-bolt-open', [0.45, 1]], ['m70-round-insert', [0.3, 0.58], { shell: 1 }], ['m70-bolt-close', [0.3, 0.6]]],
   garand: [['enbloc-ping', [0.1, 0.3, 0.5], { ammo: 0 }], ['', [0], { ammo: 0, label: 'EMPTY' }], ['enbloc-reload', [0.2, 0.45, 0.6, 0.8], { ammo: 0 }], ['enbloc-eject-reload', [0.1, 0.17, 0.5]]],
+  // 0.530 (v053-mauser): the Kar98k (bolt, one stripper clip)
+  kar98k: [['k98-bolt-cycle', [0.17, 0.2, 0.3, 0.45, 0.6, 0.7]], ['k98-bolt-open', [0.45, 1]], ['k98-clip-insert', [0.1, 0.24, 0.5, 0.68, 0.82]], ['k98-bolt-close', [0.3, 0.6]]],
 };
 // 0.530 (v053-ppsh): the PPSh-41 (cocking handle at rest = cocked; EMPTY = the handle forward, emptyLock)
 PLAN.ppsh = [['', [0], { ammo: 0, label: 'EMPTY' }], ['ppsh-shot', [0.2, 0.42, 0.7]], ['ppsh-drum-empty', [0.2, 0.45, 0.7, 0.84, 0.92], { ammo: 0 }], ['ppsh-drum-tactical', [0.3, 0.6, 0.85]], ['ppsh-unjam', [0.2, 0.4, 0.5]]];

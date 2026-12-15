@@ -26,9 +26,9 @@ const D = 'modernarsenal';
 const BD = require('./ballistics-data.js');
 const AT = require('./ammo-types.js');
 
-const CALIBERS = ['9mm', '45acp', '22lr', '12ga', '357', '3030', '3006', '556', '762x39', '762x51', '50ae', '50bmg', '303', '762x25', '762x54r'];   // = CorrodedRounds.Calibers (C#); 0.520: .303 British appended (the contract order is kept); 0.530: 7.62x25 Tokarev appended
+const CALIBERS = ['9mm', '45acp', '22lr', '12ga', '357', '3030', '3006', '556', '762x39', '762x51', '50ae', '50bmg', '303', '762x25', '762x54r', '792x57'];   // = CorrodedRounds.Calibers (C#); 0.520: .303 British appended (the contract order is kept); 0.520.0-pre.4: 7.62x25 Tokarev, 7.62x54R, 7.92x57mm Mauser appended in that order
 const CAL_NAME = { '9mm': '9mm Parabellum', '45acp': '.45 ACP', '22lr': '.22 LR', '12ga': '12 gauge', '357': '.357 Magnum', '3030': '.30-30 Winchester', '3006': '.30-06 Springfield',
-  '556': '5.56x45mm NATO', '762x39': '7.62x39mm', '762x51': '7.62x51mm NATO', '50ae': '.50 AE', '50bmg': '.50 BMG', '303': '.303 British', '762x25': '7.62x25mm Tokarev', '762x54r': '7.62x54mmR' };
+  '556': '5.56x45mm NATO', '762x39': '7.62x39mm', '762x51': '7.62x51mm NATO', '50ae': '.50 AE', '50bmg': '.50 BMG', '303': '.303 British', '762x25': '7.62x25mm Tokarev', '762x54r': '7.62x54mmR', '792x57': '7.92x57mm Mauser' };
 const MISFIRE = 0.15, DAMAGE = 0.9;   // = CorrodedRounds.DefaultMisfireChance / DamageMult (C#)
 const WORN = (code) => code + '-worn';   // wear tier 2 of handloading/casing.json and hull.json
 

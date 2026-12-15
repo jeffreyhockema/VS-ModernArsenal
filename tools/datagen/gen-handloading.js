@@ -51,7 +51,7 @@ const ROW3 = { fmj: 'J__', hp: '_J_', sub: '__J', plusp: '__J', brass: 'J__', m1
 const ROW3_SHELL = { fmj: 'F__', buck4: '_F_', slug: '__F', inc: 'FZ_', bird: 'FF_', bp: 'F__' };   // v0.6: bird (two wad cells)
 const casingOf = (key) => AT.CASING[key] || AT.CASING_BY_KEY[key];   // key = caliber, or a load's caseKey (v0.6)
 const caseCode = (cal, tier) => casingOf(cal) + TIERS[tier - 1].suffix;
-const CAL_NAME = { '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '556': '5.56x45mm', '762x39': '7.62x39mm', '762x51': '7.62x51mm', '50bmg': '.50 BMG', '12ga': '12 gauge', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '38spl': '.38 Special', '22lr': '.22 LR', '303': '.303 British', '762x25': '7.62x25mm Tokarev', '762x54r': '7.62x54mmR' };
+const CAL_NAME = { '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '556': '5.56x45mm', '762x39': '7.62x39mm', '762x51': '7.62x51mm', '50bmg': '.50 BMG', '12ga': '12 gauge', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '38spl': '.38 Special', '22lr': '.22 LR', '303': '.303 British', '762x25': '7.62x25mm Tokarev', '762x54r': '7.62x54mmR', '792x57': '7.92x57mm Mauser' };
 const CASE_AMMO = { '38spl': 'ammo-357-38spl' };   // v0.6: the ammo item a case family reloads into (default ammo-<key>)
 const CASING_CALS = Object.keys(AT.CASING).filter((c) => AT.CASING[c].startsWith('casing-')).concat(Object.keys(AT.CASING_BY_KEY));   // v0.6: + case families
 
@@ -89,14 +89,14 @@ const bits = (outRounds, gr) => (gr > 0 ? Math.max(1, Math.ceil(outRounds * gr /
 // ---------------------------------------------------------------- 0.510 brass: case dies, melting
 // Real mass of one new brass case in grains (typical published weights of new commercial / military brass, rounded; the 12 gauge figure is the
 // brass head of a paper hull only). The game ingot is INGOT_GR = 3000 gr, 100 crucible units, so 1 unit = 30 gr of brass.
-const CASE_GR = { '9mm': 60, '45acp': 90, '50ae': 165, '556': 95, '762x39': 110, '762x51': 170, '50bmg': 850, '3030': 120, '3006': 195, '357': 80, '38spl': 70, '22lr': 10, '12ga': 30, '303': 185, '762x25': 72, '762x54r': 190 };   // 0.520: .303 British about 180 to 190 gr; 0.530: 7.62x25 estimate (no published weight found: a bottleneck case between the 9mm, 60, and the longer .357, 80)
+const CASE_GR = { '9mm': 60, '45acp': 90, '50ae': 165, '556': 95, '762x39': 110, '762x51': 170, '50bmg': 850, '3030': 120, '3006': 195, '357': 80, '38spl': 70, '22lr': 10, '12ga': 30, '303': 185, '762x25': 72, '762x54r': 190, '792x57': 190 };   // 0.520: .303 British about 180 to 190 gr; 0.530: 7.62x25 estimate (no published weight found: a bottleneck case between the 9mm, 60, and the longer .357, 80); 7.92x57mm Mauser about 190 gr (like the .30-06)
 const DRAW_EFF = 0.8;    // share of the brass that ends up in the drawn cases (the rest is blanking and trimming scrap)
 const MELT_EFF = 0.9;    // share of a case's brass that comes back when it is melted (dross, burnt primer residue)
 const MIN_DRAW = 10;     // a die batch draws at least this many cases: the .50 BMG die takes 4 ingots
 const UNIT_GR = BD.INGOT_GR / 100;
 const caseStack = (key) => ((AT.CAL[key] || AT.CAL[BD.CASES[key].parent])[1] >= 64 ? 64 : 32);   // v0.6: a case family sizes its stack like its parent caliber
-const DIE_CALS = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r'];   // one die per caliber; the .357 die also draws .38 Special
-const CASE_ORDER = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '3030', '3006', '357', '38spl', '303', '762x25', '762x54r'].filter((k) => CASING_CALS.includes(k));   // display order (Object.keys puts '357' first)
+const DIE_CALS = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r', '792x57'];   // one die per caliber; the .357 die also draws .38 Special
+const CASE_ORDER = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '3030', '3006', '357', '38spl', '303', '762x25', '762x54r', '792x57'].filter((k) => CASING_CALS.includes(k));   // display order (Object.keys puts '357' first)
 if (CASE_ORDER.length !== CASING_CALS.length) throw new Error('CASE_ORDER misses a case family: ' + CASING_CALS.filter((k) => !CASE_ORDER.includes(k)));
 const dieOf = (key) => `casedie-${key === '38spl' ? '357' : key}`;
 // DRAW: brass ingots -> new once-fired-tier cases, per case family; 12 gauge: brass bits (heads) + parchment (tubes)
@@ -399,6 +399,7 @@ function run(ctx) {
       if (cal === '303') txt += ' The .303 is a rimmed case: it headspaces on its rim, like the .30-30.';   // 0.520
       if (cal === '762x25') txt += ' The 7.62x25mm is a small bottleneck case: its neck splits sooner than straight pistol brass.';   // 0.530
       if (cal === '762x54r') txt += ' The 7.62x54mmR is a rimmed case: it headspaces on its rim, like the .303.';   // 0.530
+      if (cal === '792x57') txt += ' The 7.92x57mm is a rimless case: it headspaces on its shoulder, like the .30-06.';   // 0.530
       if (cal === '762x39') txt += ` With an iron or steel ingot it draws the steel cases of the military rounds and loads them in the same craft (${STEEL[0].out} rounds).`;
     }
     langNew[`itemdesc-casedie-${cal}`] = `${txt} Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.`;

@@ -64,6 +64,7 @@ const GUNS = {
   smle: { group: 'm70', scale: SNP, left: [18.0, 5.45], mag: [13.6, 3.75] },   // v052-303: Lee-Enfield, hand under the fore-end behind the rear sight
   mosin: { group: 'm70', scale: SNP, left: [18.5, 5.45], mag: [13.8, 3.75] },   // v053-54r: Mosin-Nagant, held as the SMLE (same grip-to-hand offsets)
   svd: { group: 'sniper', scale: SNP, left: [19.5, 5.5], mag: [14.6, 3.0] },     // v053-54r: SVD, with the M40A3 (pistol grip, scope, hand under the handguard)
+  kar98k: { group: 'k98', scale: SNP, left: [18.9, 5.3], mag: [13.2, 6.0] },   // v053-mauser: own group (keeps the m70 values); hand under the handguard at the rear sight, the reload hand at the clip guide   // v052-303: Lee-Enfield, hand under the fore-end behind the rear sight
   bar: { group: 'bar', scale: LMG, left: [23.0, 6.5], mag: [14.6, 5.0] },
   // 0.520 Lewis: own group (pistol grip under a long receiver, the support hand under the rear of the radiator casing, the reload hand on the pan on top)
   lewis: { group: 'lewis', scale: LMG, left: [23.0, 5.4], mag: [17.0, 7.8] },
@@ -122,6 +123,7 @@ GROUPS.hunt = LONG; GROUPS.tommy = LONG; GROUPS.revolver = GROUPS.pistol;   // v
 GROUPS.m70 = LONG; GROUPS.bar = LONG; GROUPS.lewis = LONG;   // v06g-poses
 GROUPS.ppsh = LONG;   // 0.530
 GROUPS.mp40 = LONG;   // v053-mp40
+GROUPS.k98 = LONG;   // v053-mauser: the Kar98k (own group so the m70 values of the Model 70 / SMLE stay)
 const STATES = ['aim', 'hold', 'sprint', 'reload'];
 const animCode = (state, group) => `ma-${state}-${group}`;
 
@@ -190,7 +192,7 @@ function solveGroup(group, guns) {
 // model draws the gun, but the vanilla held-item path still uses tpHandTransform in first person (rusted guns, the legacy
 // fallback). So the FP right arm is solved to put the gun exactly where the old lantern-based derivation put it in first
 // person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
-const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol', m70: 'rifle', bar: 'lmg', lewis: 'lmg', ppsh: 'smg' };   // v06g-poses: m70 bar   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
+const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol', m70: 'rifle', bar: 'lmg', lewis: 'lmg', ppsh: 'smg', k98: 'rifle' };   // v06g-poses: m70 bar   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
 FP_CAT.mp40 = 'smg';   // v053-mp40
 const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
 function solveFp(group, Rrel) {

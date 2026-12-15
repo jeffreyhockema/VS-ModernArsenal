@@ -1541,6 +1541,124 @@ if (want('svd')) (() => {
     { sight: [5.3, SC, 8], grip: 'pistol_grip', handguard: 'forend', notes: 'semi-auto, AK-pattern action: parts mag (mag, mag_base) and charging_handle; integral PSO-1 (ADS = the pso1 overlay); no attachments' });
 })();
 // SVD-BLOCK-END
+// KAR98K-BLOCK-START
+// =====================================================================================================================================
+// Mauser Karabiner 98k (v053-mauser): the German service rifle adopted on 21 June 1935, 7.92x57mm Mauser. OAL 1110 mm = 35.52 u, barrel
+// 600 mm = 19.2 u (bolt face at x 16.32), 3.7-4.1 kg, sight radius 500 mm (en.wikipedia.org/wiki/Karabiner_98k). Mauser 98 action:
+// two front locking lugs, the bolt turns 90 deg and runs back about 3.3 u; the handle is TURNED DOWN (bent towards the stock, the knob in a
+// relief cut in the wood). 5 rounds in the internal staggered magazine under a flush floorplate, filled from a 5-round stripper clip
+// (Ladestreifen) in the guides at the front of the receiver bridge; closing the bolt throws the empty clip out. Semi-pistol-grip stock with
+// the sling slot and the disassembly disc in the butt, the upper handguard from the rear sight to the lower band, the H-shaped nose cap
+// with the bayonet lug under the barrel and the cleaning rod below it. Tangent rear sight (V notch, 100-2000 m) on the barrel ahead of the
+// receiver ring, the leaf hinged at its front end, the notch at the rear end; barleycorn front post on a ramp band, under the sheet-steel
+// hood fitted from 1939.
+// Proportions: overlay on the Armemuseum photo "Kar 98K - AM.021488" (Wikimedia Commons, public domain; the lower view of the two, muzzle
+// left), scaled to 1110 mm butt to muzzle, aligned at the butt, levelled 2.29 deg (refs-v06p.json 'kar98k'); docs/reports/v053-mauser.md.
+// Measured (u, rel = height over the bore): butt heel -1.46, toe -5.1, comb -0.70 at x 6.9 dipping to -0.95 at the wrist (x 7.9) and rising
+// to -0.29 at x 10.3; grip bottom -3.03 at x 8.1; receiver ring x 15.82-17.28, top +0.61; thumb cut x 14.2-15.82; bridge x 11.8-14.2;
+// cocking piece rear x 9.34; stock bottom -1.55 under the magazine; rear sight base x 18.85-21.85 (notch +0.66 at x 18.95); handguard top
+// +0.55; lower band x 26.95-27.4; nose cap x 29.9-31.3 (+0.3 / -0.9); lug x 31.4-32.6 (-0.41); cleaning rod tip x 34.8 (-0.62); front
+// post top +0.66 at x 34.9.
+SKINNED.add('kar98k');
+if (want('kar98k')) (() => {
+  const Q = mk(5.6), { B, Y, y } = Q; const g = new G6('kar98k');
+  const SL = 0.66;   // sight line over the bore: front post top = rear V-notch bottom (the tangent leaf laid down at 100 m)
+  // ---- butt, wrist, semi-pistol grip (steel butt plate; sling slot and the disassembly disc on the side of the butt)
+  // the butt plate SLANTS (the toe 0.52 u ahead of the heel, as in the photo), so the butt is built here instead of with stock(): the plate is a
+  // slab along heel H -> toe T, a wood core behind it, the comb and belly slabs (their ends stay inside the plate and the core) and a filler
+  const D = 180 / Math.PI, H = [0.1, -1.45], T = [0.62, -5.15], W = 0.74;
+  const wslab = (name, a, b, t, seed, z) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = r3(Math.atan2(b[1] - a[1], b[0] - a[0]) * D);
+    g.dx(name, 'wood', [a[0], a[0] + L], [y(a[1]) - t, y(a[1])], z || W, GR(seed), { rot: ['z', ang, [a[0], y(a[1]), 8]] }); };
+  slab(g, 'butt_plate', 'blued', [T[0], y(T[1])], [H[0], y(H[1])], 0.22, 0.76);   // steel butt plate (its thickness runs forward from the line)
+  { const L = Math.hypot(H[0] - T[0], H[1] - T[1]), u = [(H[0] - T[0]) / L, (H[1] - T[1]) / L], n = [-u[1], u[0]].map(v => -v);   // up the plate, into the stock
+    const at = (p, s) => [p[0] + 0.22 * n[0] + s * u[0], p[1] + 0.22 * n[1] + s * u[1]];
+    wslab('stock_butt', at(T, 0.33), at(H, -0.15), 1.3, 9); }                          // the core behind the plate (shortened so its corners stay inside)
+  { const a1 = Math.atan((-0.72 - H[1]) / (6.9 - H[0])), Lc = (6.9 - 0.2) / Math.cos(a1);   // comb: heel -> -0.72 at x 6.9, 1.4 thick
+    g.dx('stock_comb', 'wood', [6.9 - Lc, 6.9], [y(-0.72) - 1.4, y(-0.72)], W, GR(11), { rot: ['z', r3(a1 * D), [6.9, y(-0.72), 8]] }); }
+  { const a2 = Math.atan((-3.0 - T[1]) / (7.6 - T[0])), Lb = (7.6 - 0.84) / Math.cos(a2);   // belly: toe -> -3.0 at x 7.6, 1.4 thick
+    g.dx('stock_belly', 'wood', [7.6 - Lb, 7.6], [y(-3.0), y(-3.0) + 1.4], W, GR(13), { rot: ['z', r3(a2 * D), [7.6, y(-3.0), 8]] }); }
+  g.dx('stock_butt_fill', 'wood', [1.3, 5.2], Y(-3.6, -2.45), 0.72, GR(15));       // fills between the comb and belly slabs
+  discZ(g, 'butt_disc', 'steel', 4.16, y(-2.39), 0.3, [0.74, 0.78]);          // the bolt-disassembly disc (a steel washer with a hole)
+  discZ(g, 'butt_disc_hole', 'black', 4.16, y(-2.39), 0.1, [0.78, 0.79]);
+  g.x('sling_slot', 'black', [5.68, 5.92], [y(-2.35), y(-1.6)], [0.74, 0.76]);   // the sling slot through the butt (both sides)
+  g.x('sling_slot_l', 'black', [5.68, 5.92], [y(-2.35), y(-1.6)], [-0.76, -0.74]);
+  slab(g, 'stock_wrist_top', 'wood', [6.8, y(-0.72)], [7.9, y(-0.95)], 0.9, 0.6);    // the comb dips into the wrist ...
+  slab(g, 'stock_wrist_rise', 'wood', [7.85, y(-0.95)], [10.45, y(-0.25)], 0.9, 0.6);   // ... and rises to the receiver tang
+  g.dx('stock_wrist', 'wood', [7.2, 10.45], Y(-2.45, -1.1), 0.6, GR(9));
+  g.dx('pistol_grip', 'wood', [7.35, 9.0], Y(-3.08, -1.3), 0.58, GR(17));   // firing-hand anchor: the flat-bottomed semi-pistol grip
+  g.dx('pistol_grip_nose', 'wood', [8.85, 9.45], Y(-2.72, -1.5), 0.56, GR(19));   // its front curving up to the guard
+  // ---- receiver: tang, bridge with the stripper-clip guides, thumb cut, ring; the walls sit in the wood
+  g.x('receiver_tang', 'blued', [9.9, 11.0], Y(-0.42, -0.2), 0.24);
+  // the port runs 13.25-15.88 (2.63 u = 82 mm: room for the 80.6 mm round), the bridge 11.8-13.25 (photo: 11.8-13.3, top +0.53)
+  g.dx('receiver_bridge', 'blued', [11.8, 13.25], Y(-0.45, 0.45), 0.44, [['r', 'sn', [13.0, 13.25], Y(0.2, 0.45), PORT]], { nograime: true });
+  g.x('receiver_bridge_top', 'blued', [11.85, 13.2], Y(0.45, 0.53), 0.3);   // rounded top of the bridge
+  g.x('clip_guide_l', 'blued', [13.0, 13.3], Y(0.25, 0.55), [-0.34, -0.15]);  // the stripper-clip guide: two cheeks with the slot between them
+  g.x('clip_guide_r', 'blued', [13.0, 13.3], Y(0.25, 0.55), [0.15, 0.34]);
+  g.x('receiver_l', 'blued', [13.25, 15.88], Y(-0.45, 0.12), [-0.44, -0.24]);  // the left wall with the thumb cut
+  g.x('receiver_r_front', 'blued', [13.25, 15.88], Y(-0.45, 0.3), [0.24, 0.44]); // the right wall (loading / ejection port above it)
+  g.x('receiver_floor', 'blued', [13.25, 15.88], Y(-0.5, -0.27), 0.24);
+  g.ro('receiver_ring', 'blued', [15.88, 17.28], B, 0.57);
+  g.x('bolt_stop', 'steel', [11.9, 13.0], Y(0.0, 0.32), [-0.5, -0.44]);        // the bolt stop on the left of the bridge (bright in the photo)
+  // ---- bolt: body, sleeve (shroud) with the wing safety, cocking piece; the turned-down handle at the rear, behind the bridge
+  g.part('bolt', [11.1, B, 0], 'the handle lifts 90 deg about the bore axis (X), then the bolt slides straight back 3.3 u');
+  g.ro('bolt_body', 'steel', [10.6, 16.3], B, 0.28);
+  g.ro('bolt_sleeve', 'blued', [9.75, 10.65], B, 0.31);
+  g.x('bolt_cock', 'blued', [9.34, 9.8], [B - 0.3, B + 0.18], 0.2);            // cocking piece
+  g.x('bolt_safety', 'steel', [9.95, 10.3], [B + 0.05, B + 0.17], [-0.62, -0.12]); // the wing safety laid to the left = fire (upright it would stand in the sight line: AutoShot round 1)
+  const HR = ['x', 48, [11.1, B, 8]];   // the handle is bent down: about 48 deg below the horizontal at rest (rotationX > 0 turns +Z down)
+  g.x('bolt_stem', 'steel', [10.92, 11.26], [B - 0.1, B + 0.1], [0.24, 1.42], HR);
+  g.x('bolt_knob', 'steel', [10.82, 11.4], [B - 0.27, B + 0.27], [1.25, 1.86], HR);   // the round knob (20 mm)
+  g.x('bolt_knob_b', 'steel', [10.95, 11.3], [B - 0.33, B + 0.33], [1.29, 1.82], HR);
+  g.end();
+  // ---- wood: the stock under the action, the fore-end to the nose cap, the upper handguard
+  g.dx('stock_mid', 'wood', [10.4, 16.0], Y(-1.55, -0.05), 0.62, GR(21));
+  discZ(g, 'stock_crossbolt', 'steel', 16.35, y(-0.6), 0.22, [0.52, 0.55]);        // the steel washer of the cross bolt under the receiver ring (both sides)
+  discZ(g, 'stock_crossbolt_l', 'steel', 16.35, y(-0.6), 0.22, [-0.55, -0.52]);
+  g.dx('forend', 'wood', [16.0, 30.0], Y(-0.95, 0.02), 0.52, GR(15));              // support-hand anchor
+  g.dx('forend_belly', 'wood', [16.0, 29.95], Y(-1.0, -0.5), 0.52, GR(17), { rot: ['z', 2.0, [29.95, y(-1.0), 8]], nograime: true });   // bottom -1.5 at the magazine, -1.0 at the nose cap
+  g.dx('handguard', 'wood', [21.9, 26.95], Y(-0.05, 0.55), 0.4, GR(19));
+  g.dx('handguard_rear', 'wood', [17.3, 18.85], Y(-0.05, 0.47), 0.42, GR(21));     // the short piece between the ring and the sight base
+  // ---- barrel, rear sight, lower band, nose cap, bayonet lug, cleaning rod, front sight
+  g.ro('barrel', 'blued', [17.28, 21.9], B, 0.4);
+  g.ro('barrel_mid', 'blued', [26.9, 30.0], B, 0.32);
+  g.ro('barrel_front', 'blued', [31.2, 35.52], B, 0.25);
+  g.x('rear_sight_base', 'blued', [18.85, 21.85], Y(0.2, 0.44), 0.3);
+  g.x('rear_sight_hinge', 'blued', [21.3, 21.75], Y(0.44, 0.62), 0.24);
+  g.x('rear_sight_leaf', 'blued', [19.15, 21.4], Y(0.44, 0.52), 0.17);
+  g.x('rear_sight_slide', 'blued', [19.15, 19.55], Y(0.44, 0.6), [-0.22, 0.26]);
+  buckhornSight(g, 'rear_sight', 'blued', [18.9, 19.0], y(0.44), y(SL), { hz: 0.26, nz: 0.07, depth: 0.1, horn: 0, diamond: false });   // the V notch (0.14 u wide at the top)
+  g.x('band_lower', 'blued', [26.95, 27.55], Y(-1.08, 0.58), 0.56);
+  g.x('swivel_band', 'gm', [27.05, 27.45], Y(-1.0, -0.4), [-0.7, -0.56]);           // the sling swivel on the left of the lower band
+  g.dx('nosecap', 'blued', [29.9, 31.3], Y(-0.92, 0.32), 0.5, [['r', 'sn', [30.45, 30.75], Y(-0.6, 0.1), PORT]], { nograime: true });   // the H-shaped nose cap (its side window)
+  g.x('bayonet_lug', 'steel', [31.3, 32.6], Y(-0.55, -0.24), 0.13);
+  g.x('cleaning_rod', 'steel', [31.3, 34.8], Y(-0.71, -0.53), 0.09);
+  g.x('cleaning_rod_head', 'steel', [34.6, 34.8], Y(-0.74, -0.5), 0.12);
+  g.ro('front_sight_band', 'blued', [34.55, 35.2], B, 0.31);
+  g.x('front_sight_ramp', 'blued', [34.6, 35.15], Y(0.25, 0.4), 0.12);
+  g.x('front_sight', 'black', [34.82, 34.97], Y(0.36, SL), 0.065);   // barleycorn post: its top is the sight line
+  // the hood (1939): a sheet-steel arch over the post, open front and back; the side walls and the top stand clear of the post
+  hoodSight(g, 'front_hood', 'blued', [34.6, 35.15], y(0.08), y(SL + 0.12), y(SL + 0.18), 0.25, 0.04);
+  g.ro('muzzle', 'blued', [35.38, 35.52], B, 0.26);
+  // ---- trigger guard, floorplate (flush with the wood), trigger
+  g.x('guard_bottom', 'blued', [10.45, 12.3], Y(-2.6, -2.44), 0.15);
+  g.x('guard_rear', 'blued', [10.45, 10.65], Y(-2.6, -1.5), 0.15);
+  g.x('guard_front', 'blued', [12.1, 12.3], Y(-2.6, -1.5), 0.15);
+  g.x('trigger', 'gm', [11.05, 11.3], Y(-2.25, -1.5), 0.1);
+  g.x('floorplate', 'blued', [12.25, 15.6], Y(-1.6, -1.48), 0.4);
+  // ---- the stripper clip and its five rounds: hidden at rest INSIDE THE BUTT (the magazine under the port is too shallow for the five-round
+  // stack, and the walls of the open port would show it); the insert clip moves them to the clip guide (+12.1, +3.85 over the rest
+  // position), the thumb strips the rounds down into the magazine (+12.1, +2.2) and they are hidden there
+  const CL = 57.0 * 0.032, TL = (80.6 - 57.0) * 0.032;
+  g.part('charger', [1.05, y(-2.85), 0], 'hidden at rest in the butt; the insert clip moves it into the bridge guide and hides it after the rounds are stripped');
+  g.x('charger_clip', 'steel', [1.0, 1.09], Y(-3.7, -2.0), 0.2);
+  g.end();
+  g.part('round_load', [2.4, y(-2.8), 0], 'hidden at rest in the butt; the insert clip moves the five rounds into the guide and the thumb presses them down');
+  for (let i = 0; i < 5; i++) cart(g, 'round_load' + (i ? '_' + i : ''), 1.09, CL, TL, y(-2.2 - 0.3 * i), 0, 0.17);
+  g.end();
+  g.save({ muzzle: [35.52, B, 8], eject: [14.6, y(0.3), 8.6], optic: [13.0, y(0.62), 8], muzzleAttach: [35.52, B, 8], underbarrel: [24, y(-1.3), 8], magazine: [14.0, y(-1.6), 8] },
+    { sight: [18.95, y(SL), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'stripper-clip loaded Mauser 98 bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); attachment: the S84/98 bayonet only' });
+})();
+// KAR98K-BLOCK-END
 
 // parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
 const MF = path.join(__dirname, 'v06g-parts.json');

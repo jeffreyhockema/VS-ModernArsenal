@@ -53,7 +53,9 @@
 			"noiseRadius": 52,
 			"reliability": 1,
 			"barrelMm": 640,
-			"attachmentSlots": [],
+			"attachmentSlots": [
+				"bayonet"
+			],
 			"projectile": null,
 			"sounds": {
 				"fire": "modernarsenal:sounds/weapon/smle-fire",

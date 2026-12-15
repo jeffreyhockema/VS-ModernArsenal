@@ -1,6 +1,8 @@
-// v06-bayonet: shapes of the two bayonet attachments (cuboids, same conventions as tools/modelgen-misc.js attachments).
+// v06-bayonet: shapes of the bayonet attachments (cuboids, same conventions as tools/modelgen-misc.js attachments).
 //   item/attachment/bayonet-6kh2   the 6Kh2 bayonet of the AK-47 (Soviet, adopted with the rifle in 1953): flat double-edged blade, wooden handle
 //   item/attachment/bayonet-m9     the M9 bayonet of the M4A1 (US, 1986; NOT the M9 pistol): clip-point blade with a sawback, polymer grip
+//   item/attachment/bayonet-s8498  v053-mauser: the German S84/98 III of the Kar98k (1934/35): knife bayonet, no muzzle ring, pommel on the lug
+//   item/attachment/bayonet-p1907  v053-mauser: the British Pattern 1907 sword bayonet of the SMLE (1907/08, straight crossguard of 1913 on)
 // Run: node tools/modelgen-bayonet.js [--preview]   (--preview also renders each shape, and mounted on its gun, into tools/shapepreview/out/)
 // Mount: origin = the barrel axis at the muzzle tip (the same point as the suppressor, mountpoints "muzzleAttach"), +X forward, +Y up.
 // Real sizes at 32 units = 1 m: 6Kh2 overall ~31 cm / blade 20 cm (about 9.8 u / 6.2 u), M9 overall 30.5 cm / blade 18 cm (9.5 u / 5.7 u).
@@ -104,6 +106,122 @@ function save(rel, s) {
   s.box('spike_point', [13.2, SY - 0.06, SZ - 0.035], [13.55, SY + 0.06, SZ + 0.035], 'gunmetal');   // the flat screwdriver point
   save('item/attachment/bayonet-mosin', s);
 }
+// v053-mauser: the two period bayonets are built from stations measured on side photos (docs/reports/v053-mauser.md, "Bayonets"):
+// every x is given in mm from the pommel rear (X), every height in mm below the back line of the hilt and the blade spine (Yd);
+// 32 u = 1 m. Helper: a box from x mm a..b, y mm below the spine lo..hi, z either a half-width or a [z0, z1] range.
+const mm = (v) => v * 0.032;
+function hiltShape(PR, S) {
+  const s = new Shape();
+  const X = (v) => PR + mm(v), Yd = (v) => S - mm(v);
+  s.b = (name, xa, xb, ylo, yhi, z, tex) => s.box(name, [X(xa), Yd(ylo), Array.isArray(z) ? z[0] : -z], [X(xb), Yd(yhi), Array.isArray(z) ? z[1] : z], tex);
+  return s;
+}
+
+// ---- S84/98 III (Kar98k): knife bayonet with NO muzzle ring. Real: 385 mm overall, 252 mm blade (en.wikipedia "S84/98 III bayonet").
+// Photos: Armemuseum AM.096923 (wood grip, the primary: clean background, 9.66 px/mm) and the Wikimedia "Bayonet M84/98" (ribbed bakelite,
+// 2.86 px/mm, cross-check). Measured (mm from the pommel rear / below the back line): pommel 0-47.9, deep 25.5, its heel 30.5 at 2-20;
+// grip plates 47.9-125.1, deep 25.4 (wood 19.5 + the steel tang edge; the bakelite plates cover ~29 on the second photo); screws at ~59
+// and ~107; crossguard 125.1-136.2 (8.7-11 thick), from 5 mm ABOVE the back line to 33-37 below; blade 23.3 wide at the hilt, 22 near the
+// point, the point starts 58 mm from the tip on the spine and ~66 on the edge, the tip 9.5 mm below the spine; two fullers (1.4-7.2 and
+// 11.8-19 mm) from 14 mm ahead of the crossguard to ~193.
+// Mount on the Kar98k (gen-v06g.js KAR98K block, relative to muzzleAttach): the nose cap ends at x -4.22, the bayonet lug runs x -4.22..-2.92
+// at y -0.55..-0.27 (half-width 0.13), the barrel underside is y -0.25 and the muzzle y -0.26. So the pommel rear sits on the nose-cap face
+// (x -4.22), the T-slot (between the two rails, floor y -0.56) takes the lug and stops at the lug's front end, and the back line is y -0.42:
+// that puts the top of the crossguard (5 mm over the back line) at y -0.265, touching under the muzzle. The cleaning rod and its head run
+// inside the hilt (as on the rifle, where the rod passes into the bayonet's channel).
+{
+  const PR = -4.22, S = -0.42, s = hiltShape(PR, S);
+  // pommel: the T-slot on the back line between two rails; a stop block closes the slot ahead of the lug; the press button on the right
+  s.b('pommel', 0, 47.9, 25.5, 4.4, 0.34, 'blued-steel');
+  s.b('pommel_rail_l', 0, 47.9, 4.4, 0, [-0.34, -0.13], 'blued-steel');
+  s.b('pommel_rail_r', 0, 47.9, 4.4, 0, [0.13, 0.34], 'blued-steel');
+  s.b('slot_stop', 40.6, 47.9, 4.4, 0, 0.13, 'blued-steel');                         // the lug ends at x -2.92 = 40.6 mm from the pommel rear
+  s.b('pommel_heel', 2, 20, 30.5, 25.5, 0.3, 'blued-steel');                         // the swell at the bottom of the pommel
+  s.b('press_button', 3.5, 14, 23.5, 12, [0.34, 0.4], 'steel-worn');                 // catch button, right side
+  // grip: steel tang with the two bakelite plates (ribbed), two screws through both plates
+  s.b('tang', 47.9, 125.1, 25.4, 0, 0.22, 'blued-steel');
+  s.b('grip_l', 48.5, 124.6, 23, 0.8, [-0.36, -0.22], 'wood-walnut');
+  s.b('grip_r', 48.5, 124.6, 23, 0.8, [0.22, 0.36], 'wood-walnut');
+  for (let i = 0; i < 5; i++) {                                                       // ribs across the lower plate (bakelite grips)
+    const a = 66 + i * 7.5;
+    s.b('rib_l' + i, a, a + 2.6, 22, 6, [-0.39, -0.36], 'wood-checkered');
+    s.b('rib_r' + i, a, a + 2.6, 22, 6, [0.36, 0.39], 'wood-checkered');
+  }
+  for (const [n, c] of [['a', 59], ['b', 107.5]]) {
+    s.b('screw_l' + n, c - 3.5, c + 3.5, 14.5, 7.5, [-0.385, -0.36], 'blued-steel');
+    s.b('screw_r' + n, c - 3.5, c + 3.5, 14.5, 7.5, [0.36, 0.385], 'blued-steel');
+  }
+  // crossguard: an oval plate without a ring, its rounded ends narrower; the top end stops under the muzzle
+  s.b('crossguard', 125.5, 135.5, 32, -3.5, 0.36, 'blued-steel');
+  s.b('crossguard_top', 125.5, 135.5, -3.5, -4.85, 0.26, 'blued-steel');
+  s.b('crossguard_bot', 125.5, 135.5, 34, 32, 0.26, 'blued-steel');
+  // blade: ricasso, then the fullered section (spine land, upper fuller, middle land, lower fuller, edge bevel), then the stepped point
+  s.b('ricasso', 135.5, 149.5, 23.3, 0, 0.085, 'steel-worn');
+  s.b('blade_spine', 149.5, 327, 1.4, 0, 0.085, 'steel-worn');
+  s.b('fuller_a', 149.5, 327, 7.2, 1.4, 0.055, 'gunmetal');
+  s.b('blade_mid', 149.5, 327, 11.8, 7.2, 0.08, 'steel-worn');
+  s.b('fuller_b', 149.5, 327, 19, 11.8, 0.05, 'gunmetal');
+  s.b('blade_edge', 149.5, 327, 22.8, 19, 0.04, 'steel-worn');
+  s.b('point_a', 327, 352, 21, 1.2, 0.07, 'steel-worn');
+  s.b('point_b', 352, 368.4, 18.8, 3.7, 0.06, 'steel-worn');
+  s.b('point_c', 368.4, 379, 15.3, 6.2, 0.045, 'steel-worn');
+  s.b('point_d', 379, 385, 11.3, 8, 0.03, 'steel-worn');
+  save('item/attachment/bayonet-s8498', s);
+}
+
+// ---- Pattern 1907 (SMLE): sword bayonet with the MUZZLE RING on the upper crossguard; straight crossguard (the hooked quillon was dropped in
+// 1913). Real: 21 3/4 in = 552 mm overall, 17 in = 432 mm blade (en.wikipedia "Pattern 1907 bayonet"). Photos: Armemuseum AM.097056
+// (primary, 6.11 px/mm) and the Wikimedia WW1 P1907 with an inch scale (6.52 px/mm at 552 mm, cross-check). Measured (mm from the pommel rear /
+// below the back line): pommel 0-34.7, deep 26, its swell 29.6 at 5-25; grip scales 34.7-116.2, deep 26 with a belly to 30 at 50-98; screws
+// at 51 and 98.5, 11 below; crossguard 116.2-126.2 (10 thick), the ring top 21.8 ABOVE the back line (ring outer diameter ~22, centre 10.8
+// over the back line), the lower quillon 43.4 below (40.3 on the second photo); blade 26 wide at the hilt, 25 to 290, 23.3 to 440, the point
+// from ~110 before the tip mostly on the edge, the tip 5 mm below the spine; one fuller 2-14 below the spine from 149 to 439.
+// Mount on the SMLE (gen-v06g.js SMLE block, relative to muzzleAttach): the bayonet boss is centred at y -0.72 (r 0.2) from x -0.15 to
+// +0.17, the nose cap's front face is x -0.10 (lower sleeve bottom y -1.06), the bayonet bar x -3.55..-2.45, y -1.25..-1.0 (half-width 0.13).
+// So the ring (inner radius 0.24, centre y -0.72) sits on the boss from x -0.10 (against the nose cap) to +0.22, the back line is
+// y -0.72 - 10.8 mm = -1.066 (just under the nose-cap sleeve) and the mortise between the pommel rails (floor y -1.258) takes the bar.
+{
+  const PR = -3.818, S = -1.066, s = hiltShape(PR, S);
+  s.b('pommel', 0, 34.7, 26, 6, 0.33, 'gunmetal');
+  s.b('pommel_rail_l', 0, 34.7, 6, 0, [-0.33, -0.13], 'gunmetal');
+  s.b('pommel_rail_r', 0, 34.7, 6, 0, [0.13, 0.33], 'gunmetal');
+  s.b('pommel_heel', 5, 25, 29.6, 26, 0.3, 'gunmetal');
+  s.b('catch_plate', 7.7, 14.2, 20.8, 4.4, [0.33, 0.36], 'steel-worn');            // spring-catch cover, right side
+  s.b('catch_stud', 8, 15.5, 22.5, 15.5, [-0.38, -0.33], 'steel-worn');             // press stud, left side
+  s.b('tang', 34.7, 116.2, 26.5, 0, 0.2, 'gunmetal');
+  s.b('grip_l', 35.5, 115.5, 26, 0.6, [-0.34, -0.2], 'wood-walnut');
+  s.b('grip_r', 35.5, 115.5, 26, 0.6, [0.2, 0.34], 'wood-walnut');
+  s.b('grip_belly', 50, 98, 29.5, 26, 0.3, 'wood-walnut');
+  for (const [n, c] of [['a', 51], ['b', 98.5]]) {
+    s.b('screw_l' + n, c - 4.5, c + 4.5, 15.5, 6.5, [-0.365, -0.34], 'steel-worn');
+    s.b('screw_r' + n, c - 4.5, c + 4.5, 15.5, 6.5, [0.34, 0.365], 'steel-worn');
+  }
+  // crossguard and the straight lower quillon; the muzzle ring above the back line (octagonal tube: 4 sides + 4 corners)
+  s.b('crossguard', 116.2, 126.2, 30, 0, 0.34, 'gunmetal');
+  s.b('quillon', 116.2, 126.2, 43.4, 30, 0.2, 'gunmetal');
+  {
+    const x0 = PR + mm(116.2), x1 = PR + mm(126.2), cy = -0.72, ri = 0.24, ro = 0.352, k = 0.17, kc = 0.27;
+    s.box('ring_top', [x0, cy + ri, -k], [x1, cy + ro, k], 'gunmetal');
+    s.box('ring_bot', [x0, cy - ro, -k], [x1, cy - ri, k], 'gunmetal');
+    s.box('ring_l', [x0, cy - k, -ro], [x1, cy + k, -ri], 'gunmetal');
+    s.box('ring_r', [x0, cy - k, ri], [x1, cy + k, ro], 'gunmetal');
+    for (const [n, sy, sz] of [['ul', 1, -1], ['ur', 1, 1], ['ll', -1, -1], ['lr', -1, 1]]) {
+      s.box('ring_' + n, [x0, cy + sy * k, sz * k], [x1, cy + sy * kc, sz * kc], 'gunmetal');
+    }
+  }
+  // blade: ricasso, the fullered length in two widths (spine land, fuller, lower land), the point in five steps
+  s.b('ricasso', 126.2, 149, 26, 0, 0.09, 'steel-worn');
+  s.b('blade_spine', 149, 439, 2, 0, 0.09, 'steel-worn');
+  s.b('fuller', 149, 439, 14, 2, 0.05, 'gunmetal');
+  s.b('blade_lower_a', 149, 294, 25.2, 14, 0.06, 'steel-worn');
+  s.b('blade_lower_b', 294, 439, 23.3, 14, 0.06, 'steel-worn');
+  s.b('point_a', 439, 482, 21.3, 0, 0.075, 'steel-worn');
+  s.b('point_b', 482, 512, 19.2, 0, 0.065, 'steel-worn');
+  s.b('point_c', 512, 532, 15.6, 0.3, 0.05, 'steel-worn');
+  s.b('point_d', 532, 544, 11.5, 1.2, 0.04, 'steel-worn');
+  s.b('point_e', 544, 552, 7.5, 2.5, 0.025, 'steel-worn');
+  save('item/attachment/bayonet-p1907', s);
+}
 
 // ---- previews: the shape alone and mounted on its gun (the gun shape plus the bayonet shifted to the gun's muzzleAttach point)
 if (process.argv.includes('--preview')) {
@@ -111,7 +229,7 @@ if (process.argv.includes('--preview')) {
   const PV = path.join(ROOT, 'tools/shapepreview/out'); fs.mkdirSync(PV, { recursive: true });
   const rd = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
   const render = (shape, png, extra = []) => execFileSync('node', [path.join(ROOT, 'tools/shapepreview/render.js'), shape, png, ...extra], { stdio: 'inherit' });
-  for (const [att, gun] of [['bayonet-6kh2', 'ak47'], ['bayonet-m9', 'm4a1'], ['bayonet-mosin', 'mosin']]) {
+  for (const [att, gun] of [['bayonet-6kh2', 'ak47'], ['bayonet-m9', 'm4a1'], ['bayonet-mosin', 'mosin'], ['bayonet-s8498', 'kar98k'], ['bayonet-p1907', 'smle']]) {
     render(path.join(OUT, 'item/attachment', att + '.json'), path.join(PV, att + '.png'), ['--scale', '24']);
     const g = rd(path.join(OUT, 'item/gun', gun + '.json')), a = rd(path.join(OUT, 'item/attachment', att + '.json'));
     const mp = rd(path.join(ROOT, 'ModernArsenal/assets/modernarsenal/config/mountpoints', gun + '.json')).muzzleAttach;

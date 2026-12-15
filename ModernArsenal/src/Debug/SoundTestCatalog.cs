@@ -151,6 +151,7 @@ namespace ModernArsenal.Debug
             Add("smle", "rifle", new[] { G("smle"), Ammo() }, S("weapon/smle-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.520 (v052-303)
             Add("mosin", "rifle", new[] { G("mosin"), Ammo() }, S("weapon/mosin-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.530 (v053-54r)
             Add("svd", "sniper", new[] { G("svd"), Ammo() }, S("weapon/svd-fire", "weapon/magout-sniper", "weapon/magin-sniper", "weapon/charge-rifle", "weapon/casing"));   // 0.530 (v053-54r)
+            Add("kar98k", "rifle", new[] { G("kar98k"), Ammo() }, S("weapon/kar98k-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.520.0-pre.4 (v053-mauser)
             // machine guns
             Gun("m249", "lmg", S("weapon/m249-fire", "weapon/reload-lmg", "weapon/magout-lmg", "weapon/magin-lmg", "weapon/lmg-lid-open", "weapon/lmg-lid-close", "weapon/lmg-belt", "weapon/casing"));
             Gun("bar", "lmg", S("weapon/bar-fire", "weapon/reload-bar", "weapon/casing"));

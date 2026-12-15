@@ -206,6 +206,10 @@ Object.assign(SPECS, {
     shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
   // 0.530 (v053-54r) SVD: the AK-47 hold (raked grip of the thumbhole stock, support hand round the handguard at 10 %: x 18.4, the AK-47's reach (the SVD's forend starts 1.5 u further forward), charging handle on the right)
   svd: { gripR: S.gripR('pistol_grip'), gripL: S.guardL(['forend'], 0.1), magwell: ['mag_trunk'], mag: S.magL(['mag']), charge: S.hookL(['charging_handle'], 1), chargeR: 'charging_handle', trigger: 'trigger', selector: 'selector' },
+  // 0.530 (v053-mauser) Mauser Kar98k: held like the SMLE (hunting grip on the semi-pistol grip), the support hand under the handguard at the
+  // rear sight base (21 % of the fore-end, x 18.9; 25 % stretched the arm to 1.15 at ADS); shellR = the right thumb on the top round of the stripper clip (part 'shell', the five rounds)
+  kar98k: { gripR: S.gripR('pistol_grip', HUNT), gripL: S.guardL(['forend'], 0.21, { at: [0.21, 0.3, 0.5], pose: 'forendL' }), bolt: 'bolt_knob', port: 'receiver_r_front', trigger: 'trigger', selector: 'bolt_safety', shell: 'round_load',
+    shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
 });
 
 // v06p-ads: ADS clutter fixes of the older shotguns (the right hand stood in the sight picture as a dark block, as the Model 70's did).
@@ -257,7 +261,8 @@ const VGRIP_L = { x: [0.709, 0.5, 0.497], y: [0.636, -0.15, -0.757] };
 const HANDS2 = { mp5: CARBINE_L, ump45: CARBINE_L, m4a1: CARBINE_L, ak47: CARBINE_L, scarh: CARBINE_L, r870: PUMP_L, spas12: PUMP_L,
   m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, lewis: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L,
   smle: { ...M70_L, at: [0.12, 0.0, 0.5] },   // v052-303: the Model 70 frame, held just ahead of the receiver
-  ppsh: { ...M70_L, at: [0.5, 0.0, 0.5] }, mosin: { ...M70_L, at: [0.45, 0.0, 0.5] }, svd: CARBINE_L };   // 0.530: the Model 70 frame (the fore-end top is level with the bore)
+  ppsh: { ...M70_L, at: [0.5, 0.0, 0.5] }, mosin: { ...M70_L, at: [0.45, 0.0, 0.5] }, svd: CARBINE_L,   // 0.530: the Model 70 frame (the fore-end top is level with the bore)
+  kar98k: { ...M70_L, at: [0.21, 0.0, 0.5] } };   // v053-mauser: the same frame
 for (const [id, o] of Object.entries(HANDS2)) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...o } };
 SPECS.m4a1.gripLgl = CARBINE_L;   // the M203 hand (derive(): guardL on the launcher tube + handguard)
 
@@ -279,12 +284,14 @@ SPECS.model70.gripL = { ...SPECS.model70.gripL, ads: { at: [0.35, -0.5, 0.5] } }
 SPECS.smle.gripL = { ...SPECS.smle.gripL, ads: { at: [0.12, -0.5, 0.5] } };   // v052-303: as the Model 70
 SPECS.mosin.gripL = { ...SPECS.mosin.gripL, ads: { at: [0.45, -0.5, 0.5] } };   // v053-54r: as the SMLE
 SPECS.svd.gripL = { ...SPECS.svd.gripL, ads: { ...HUNT_L_ADS, at: [0.1, -0.3, 0.5] } };   // v053-54r: the hunting-rifle ADS turn, 0.3 u lower: ADS bend 38 -> 6, half ADS 31 -> 12, sight window 127 -> 0 px (the PSO-1 covers the view at full ADS anyway)
+SPECS.kar98k.gripL = { ...SPECS.kar98k.gripL, ads: { at: [0.21, -0.5, 0.5] } };   // v053-mauser: as the SMLE
 SPECS.marlin39a.gripR = { ...SPECS.marlin39a.gripR, ads: { zShift: 1.4 } };
 SPECS.marlin336.gripR = { ...SPECS.marlin336.gripR, ads: { zShift: 1.9 } };
 SPECS.model70.gripR = { ...SPECS.model70.gripR, ads: { zShift: 1.25 } };
 SPECS.smle.gripR = { ...SPECS.smle.gripR, ads: { zShift: 1.25 } };
 SPECS.ppsh.gripR = { ...SPECS.ppsh.gripR, ads: { zShift: 1.25 } };   // 0.530: the PPSh firing hand down the wrist at ADS (its glove filled the lower right)
 SPECS.mosin.gripR = { ...SPECS.mosin.gripR, ads: { zShift: 1.25 } };   // v053-54r: as the SMLE
+SPECS.kar98k.gripR = { ...SPECS.kar98k.gripR, ads: { zShift: 1.25 } };   // v053-mauser
 SPECS.bar.gripR = { ...SPECS.bar.gripR, ads: { zShift: 1.9 } };   // v051-art-pack2: the BAR firing hand 1 u down the wrist at ADS (like the hunting rifles): it crossed the camera near plane (cut open, near-clip.js 688 px) and its back filled the lower right
 // SPRINT (the gun swings down-left and cants): one support anchor bent the wrist 40-72 deg there (mostly flexion and radial deviation)
 // and the wrapped fingertips stood over the thin forends of the Garand, BAR and Model 70. Each sprint frame lays the metacarpals more
@@ -304,11 +311,12 @@ const SPRINT_L = {
   smle: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.25], rAxis: R, at: [0.12, -0.4, 0.5] },   // v052-303: the Model 70 frame
   ppsh: { x: [0.185, -0.315, 0.931], y: [0.52, -0.772, -0.365], rAxis: R, at: [0.203, -0.247, 0.5], pad: 0.338, palm: 1.809, z: -0.193 },   // 0.530: hand-clip-search --pose sprint (bend 37 -> 9)
   mosin: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.25], rAxis: R, at: [0.45, -0.4, 0.5] },   // v053-54r: the SMLE frame
+  kar98k: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.21], rAxis: R, at: [0.25, -0.4, 0.5] },   // v053-mauser: the SMLE frame
   thompson: { x: [0.64, -0.087, 0.763], y: [0.502, -0.704, -0.502] },             // the front grip (VGRIP_L, no rAxis)
   hunt: { x: [0.766, 0, 0.643], y: [0.455, -0.707, -0.542], rAxis: R },           // Marlin 39A, 336
 };
 const SPRINT_OF = { mp5: 'carbine', ump45: 'carbine', m4a1: 'carbine', ak47: 'carbine', scarh: 'carbine', r870: 'pump', spas12: 'pump',
-  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', lewis: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21', smle: 'smle', ppsh: 'ppsh',
+  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', lewis: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21', smle: 'smle', ppsh: 'ppsh', kar98k: 'kar98k',
   thompson: 'thompson', marlin39a: 'hunt', marlin336: 'hunt', mosin: 'mosin', svd: 'carbine' };   // v053-54r: mosin, svd
 for (const [id, k] of Object.entries(SPRINT_OF)) SPECS[id].gripL = { ...SPECS[id].gripL, sprint: SPRINT_L[k] };
 SPECS.m4a1.gripLgl = { ...SPECS.m4a1.gripLgl, sprint: SPRINT_L.carbine };
@@ -351,6 +359,9 @@ SPECS.smle.gripL = { ...SPECS.smle.gripL, ...SMLE_L2, ads: undefined };
 const PPSH_L2 = { x: [0.135, 0.637, 0.759], y: [0.891, -0.413, 0.188], rAxis: [1, 0, 0], at: [0.387, -0.576, 0.5], pad: -0.188, palm: 2.228, z: 0.699 };
 SPECS.ppsh.gripL = { ...SPECS.ppsh.gripL, ...PPSH_L2 };
 SPECS.mosin.gripL = { ...SPECS.mosin.gripL, ...SMLE_L2, at: [0.45, -0.393, 0.5], ads: undefined };   // v053-54r: the SMLE hold on the Mosin's stock behind the rear sight
+// v053-mauser Kar98k: the SMLE hold frame at its own spot on the fore-end
+const K98_L2 = { ...SMLE_L2, at: [0.21, -0.393, 0.5] };
+SPECS.kar98k.gripL = { ...SPECS.kar98k.gripL, ...K98_L2, ads: undefined };
 // Marlin 39A tube load (v051-art-pack row 18): the 'shell' hand turned 90 deg about the forearm so the palm and fingertips face the
 // camera (back of the hand forward-left, metacarpals 30 deg down and 30 deg to the right) and it pinches the .22 at 40 % of its length:
 // the round shows in the fingers on the way to the port (emulator: 29-43 px of a 640 x 360 frame at clip t 0.2-0.5, was 0 at every
