@@ -47,7 +47,8 @@ const hit = (n) => `${n} ${n === 1 ? 'hit' : 'hits'}`;
 const gunName = { marlin39a: 'Marlin 39A', marlin336: 'Marlin 336', model70: 'Winchester Model 70', win21: 'Winchester Model 21', sw27: 'S&W .357 Magnum', garand: 'M1 Garand', bar: 'Browning Automatic Rifle', lewis: 'Lewis gun', smle: 'Lee-Enfield SMLE', thompson: 'Thompson M1928A1', mp40: 'MP40' };   // v053-mp40
 Object.assign(gunName, { mosin: 'Mosin-Nagant M91/30', svd: 'SVD Dragunov' });   // 0.530 (v053-54r)
 Object.assign(gunName, { kar98k: 'Mauser Kar98k' });   // 0.530 (v053-mauser)
-const G = (id) => item('gun-' + id, gunName[id]);
+Object.assign(gunName, { ppsh: 'PPSh-41' });   // v053-ppsh (name lost in the integration merge)
+const G = (id) => { if (!gunName[id]) throw new Error('gen-v06g-guide: no gunName for ' + id); return item('gun-' + id, gunName[id]); };
 const A = (code, text) => item('ammo-' + code, text);
 
 const TEXT =
