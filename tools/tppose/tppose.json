@@ -679,6 +679,32 @@
    "sprintAnimation": "ma-sprint-ppsh",
    "reloadAnimation": "ma-reload-ppsh",
    "drawAnimation": "ma-draw-ppsh"
+  },
+  "mp40": {
+   "group": "mp40",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.846,
+     "y": -0.503,
+     "z": -0.781
+    },
+    "rotation": {
+     "x": -139.75,
+     "y": -167.02,
+     "z": 40.59
+    },
+    "origin": {
+     "x": 0.541,
+     "y": 0.322,
+     "z": 0.5
+    },
+    "scale": 0.64
+   },
+   "holdAnimation": "ma-hold-mp40",
+   "aimAnimation": "ma-aim-mp40",
+   "sprintAnimation": "ma-sprint-mp40",
+   "reloadAnimation": "ma-reload-mp40",
+   "drawAnimation": "ma-draw-mp40"
   }
  }
 }

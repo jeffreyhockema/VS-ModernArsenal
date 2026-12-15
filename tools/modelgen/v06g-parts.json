@@ -961,5 +961,75 @@
   "grip": "stock_wrist",
   "handguard": "forend",
   "notes": "open bolt: part action = the cocking handle (cocked at rest, emptyLock forward); part mag = the 71-round drum; no attachments"
+ },
+ "mp40": {
+  "length": 26.66,
+  "mountpoints": {
+   "muzzle": [
+    26.66,
+    7.75,
+    8
+   ],
+   "eject": [
+    18.1,
+    7.9,
+    8.7
+   ],
+   "optic": [
+    13.4,
+    8.45,
+    8
+   ],
+   "muzzleAttach": [
+    26.66,
+    7.75,
+    8
+   ],
+   "underbarrel": [
+    22.5,
+    7.25,
+    8
+   ],
+   "magazine": [
+    18.42,
+    5.55,
+    8
+   ]
+  },
+  "parts": {
+   "mag": {
+    "pivot": [
+     18.42,
+     3.75,
+     8
+    ],
+    "motion": "slides straight DOWN out of the magazine housing",
+    "elements": [
+     "mag",
+     "mag_base"
+    ]
+   },
+   "charging_handle": {
+    "pivot": [
+     16.17,
+     7.88,
+     7.1
+    ],
+    "motion": "slides straight BACK 4.4 u along the slot on the LEFT of the tube (cocks the open bolt)",
+    "elements": [
+     "charging_handle",
+     "charging_handle_knob",
+     "charging_handle_knob_b"
+    ]
+   }
+  },
+  "sight": [
+   13.46,
+   8.67,
+   8
+  ],
+  "grip": "pistol_grip",
+  "handguard": "magwell",
+  "notes": "support hand on the magazine housing (derive-anchors S.vgripL); cocking handle on the LEFT (part charging_handle); stock unfolded; no attachments"
  }
 }

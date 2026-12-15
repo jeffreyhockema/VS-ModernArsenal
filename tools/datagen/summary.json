@@ -280,6 +280,18 @@
     "plate": 2
    },
    "pattern": "BrS,TMS"
+  },
+  "mp40": {
+   "metal": "steel",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "stock": 1,
+    "mechanism": 1,
+    "grip": 1,
+    "plate": 1
+   },
+   "pattern": "BrS,MGT"
   }
  },
  "SMITHVOX": {

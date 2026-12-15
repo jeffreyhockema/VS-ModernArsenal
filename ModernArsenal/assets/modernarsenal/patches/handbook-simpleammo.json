@@ -44,6 +44,16 @@
 		"path": "/attributes/handbook/extraSections/-",
 		"value": {
 			"title": "modernarsenal:handbook-extra-simpleammo-title",
+			"text": "modernarsenal:handbook-extra-simpleammo-mp40"
+		},
+		"file": "modernarsenal:itemtypes/gun/mp40.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook/extraSections/-",
+		"value": {
+			"title": "modernarsenal:handbook-extra-simpleammo-title",
 			"text": "modernarsenal:handbook-extra-simpleammo-mp5"
 		},
 		"file": "modernarsenal:itemtypes/gun/mp5.json",
