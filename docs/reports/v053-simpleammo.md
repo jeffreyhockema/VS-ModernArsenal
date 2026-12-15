@@ -3,7 +3,7 @@
 User decision (v053 brief): a world-creation option that groups the calibers into ammunition classes, so a world has four kinds of rounds to make and carry instead of fourteen. Off by default, fixed once the world is created, server ModConfig override. Modelled on the gun era limit (`docs/reports/v052-era.md`).
 
 ## What it does
-- World setting **Simple Ammo (Modern Arsenal)** (`worldconfig.json` at the mod root, bool attribute `maSimpleAmmo`, category Game mode, default false). English texts in `assets/game/lang/worldconfig-en.json` (the other 8 languages: lead).
+- World setting **Simple Ammo** (`worldconfig.json` at the mod root, bool attribute `maSimpleAmmo`, category `modernarsenal` = the Create World tab "Modern Arsenal" of the v053-worldopts branch, whose lang key `worldconfig-category-modernarsenal` comes with that branch; default false). English texts in `assets/game/lang/worldconfig-en.json` (the other 8 languages: lead).
 - Server option `SimpleAmmo` in ModConfig: 0 = follow the world setting (default), 1 = on, -1 = off whatever the world says. In ConfigSchema (range -1..1), shown by `/arsenal config`.
 - **Fixed at creation.** At the first start with this option the world's value is stored in the save (`SaveGame.StoreData("modernarsenal:simpleammo-world")`); later starts use the stored value, so a `/worldconfig maSimpleAmmo` change does not switch an existing world (warning in the log). Nothing is ever converted. The ModConfig override still switches on purpose (admin's call; old rounds then stay in inventories but do not load).
 - Classes (data: `config/simpleammo.json`, hand-written, the only mapping):

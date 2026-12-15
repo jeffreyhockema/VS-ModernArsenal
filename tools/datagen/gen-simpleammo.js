@@ -285,7 +285,7 @@ function run() {
   lang['handbook-simpleammo-title'] = 'Simple Ammo';
   lang['handbook-simpleammo-text'] =
     P('<i>Four boxes instead of fourteen.</i>') +
-    P('Simple Ammo is a world setting (Create World, Customize, "Simple Ammo (Modern Arsenal)"; off by default). It is fixed when the world is created. In a Simple Ammo world the guns share their rounds by class:') +
+    P('Simple Ammo is a world setting (Create World, Customize, Modern Arsenal tab, "Simple Ammo"; off by default). It is fixed when the world is created. In a Simple Ammo world the guns share their rounds by class:') +
     ['22', 'pistol', 'rifle', 'shotgun'].map(classLine).join('<br>') + '<br>' +
     P('The .50 BMG, the 40 mm grenades and the RPG-7 rocket keep their own ammunition.') +
     H('Every gun keeps its own punch') +

@@ -396,7 +396,7 @@ The world setting **Gun era** (Create World screen, Game mode tab; the default i
 
 ## Simple Ammo
 
-The world setting **Simple Ammo (Modern Arsenal)** (Create World screen, Game mode tab; off by default) groups the calibers into ammunition classes, so you make and carry fewer kinds of rounds:
+The world setting **Simple Ammo** (Create World screen, Modern Arsenal tab; off by default) groups the calibers into ammunition classes, so you make and carry fewer kinds of rounds:
 
 | Class | Guns of these calibers | Round |
 |---|---|---|

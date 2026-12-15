@@ -11,7 +11,7 @@
     {
       "code": "maSimpleAmmo",
       "dataType": "bool",
-      "category": "gamemode",
+      "category": "modernarsenal",
       "default": "false"
     }
   ]
