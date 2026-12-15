@@ -37,7 +37,7 @@ Why:
 - A stack with `ma:meteoric` resolves these texture keys to `textures/item/gun/meteoric/`:
   - the palette materials blued-steel, gunmetal, steel-worn, parkerized, parkerized-dark, knurled, rail (full shift), case-hardened (0.6) and chrome (0.5)
   - the gun's `detail` atlas, for the 4 iron-tier guns; inside it only the regions painted from those steels change
-- **The shift:** each pixel moves 60 % of the way toward a cool grey of its own luminance (R x0.86, G x0.97, B x1.16, all x0.97), plus a small fixed lift of (-2, 0, +6). The lift is there because the Win 21 and the Marlin 39A are already blue-black blued steel, and a pure luminance-based shift would do nothing to them. Examples: gunmetal 74,76,80 -> about 65,73,91; worn steel 119,121,124 -> about 107,116,139; blued steel 40,46,56 -> about 36,44,60.
+- **The shift:** each pixel moves 60 % of the way toward a cool grey of its own luminance (R x0.86, G x0.97, B x1.16, all x0.97), plus a small fixed lift of (-2, 0, +6) and, on dark metal only, a grey-blue sheen of up to (+3, +6, +11) that grows as the pixel gets darker (none from mid grey up). The sheen came out of AutoShot round 1: the Win 21 and the Marlin 39A are already blue-black blued steel, and without it their meteoric version looked the same as the plain one in first person. Palette averages: gunmetal 74,76,80 -> 67,76,94; worn steel 119,121,124 -> 106,117,138; blued steel 40,46,56 -> 39,48,66; dark parkerizing 58,61,56 -> 53,61,74.
 - **A finish wins where both apply.** A finish paints over the steel (since v051 every finish covers gunmetal, blued and worn steel), so on a finished meteoric gun the finish textures are used. The meteoric copies show only on the metal the finish leaves alone (chrome, knurling, rails, small parts).
 - The mesh cache keys get `|met` (`CamoUtil.CacheKeySuffix`), and `AttachmentRenderer.ApplyToRender` builds a per-stack mesh for a meteoric gun even without attachments or a finish, exactly as it does for a finished one.
 - **Where it shows:** first-person view model, third person / held, slung, dropped item, hotbar and inventory icon, gun racks, tripod.
@@ -54,12 +54,86 @@ Why:
 - `tools/datagen/gen.js`: the meteoric smithing recipes, the gunpart class. `tools/datagen/gen-guide.js`, `gen-rusted.js`: one sentence each in the guide's "Which tier?" and the rusted-guns page.
 - `tools/texgen/meteoric.js` (new) + `tools/release.ps1` (`-Textures`, after camo).
 - `tools/shapepreview/autoshot/v053-meteoric-shots.js`, `v053-meteoric-run.ps1` (new; the run script takes both client locks).
-- `tests/ModernArsenal.Tests/MeteoricV053Tests.cs` (new, 19 cases); `EraTests.RealRecipes` / `Data` made internal for it.
+- `tests/ModernArsenal.Tests/MeteoricV053Tests.cs` (new, 23 cases); `EraTests.RealRecipes` / `Data` made internal for it.
 - Lang: `docs/lang-keys-v053-meteoric.json` (3 new en keys). Two existing en handbook texts changed (`handbook-guide-text`, `handbook-rusted-text`: one added sentence each), so their translations are now one sentence behind.
 - `CHANGELOG.md` (pre.4 Added), `docs/DESIGN.md` (section 8), `docs/DEVELOPMENT.md` (generator table).
 
 ## Checks
-CHECKS_PLACEHOLDER
+- **Unit tests:** `dotnet test` 999/999 passed, including `MeteoricV053Tests` (23 cases):
+  - the part -> gun mark: all meteoric metal parts give a meteoric gun; one plain iron, steel or rusted part gives a plain gun with no attribute at all; stock and grip are ignored
+  - the crafting hook on real slots, and the mesh cache key (`|met`, next to a finish)
+  - restoration: meteoric parts are accepted for iron-tier rusted guns only, the barrel type still matters, and the restored gun is meteoric only with a meteoric mechanism AND barrel
+  - data: every iron part has a meteoric twin recipe (same voxels, output the iron item with the mark), the heavy barrel and launch tube have none, and `gunpart.json` has no meteoric variant and uses `MAItemGunPart`
+  - era: at every cap (the tiers plus 1918, 1930, 1945, 1970), each meteoric recipe is blocked exactly when its iron recipe is; the existing `EraTests` invariants also run over the new recipes
+  - textures: the iron-tier guns (read from the recipes) are exactly m1911, marlin39a, r870 and win21, each has a meteoric detail atlas, and no non-metal material has a meteoric copy
+- **Release chain** (`tools/release.ps1 -SkipBoot`, then the remaining steps by hand):
+  - every generator PASS, validate-json OK
+  - validate-refs 0 errors (158 warnings, none about the new files), completeness 0 errors
+  - handbook links 0 broken, ballistics and loudness checks OK, merge-lang current
+  - **lang-coverage fails, as expected:** the 3 new keys are en only, so 8 languages x 3 = 24 "missing" errors. The lead's translation pass adds them.
+- **Build** (Release + zip): 0 warnings, 0 errors.
+- **Boot test:** errors=0, both bridge self-test lines.
+- **In game:** the crafting check in the player's grid gave `gun-m1911 (meteoric)` from 3 meteoric metal parts. With one plain iron barrel, or one steel barrel, instead it gave a plain `gun-m1911`. This is the real `OnCreatedByCrafting` path.
+- **Logs:** the client log has no Modern Arsenal warning. The client's NullReferenceException in `GuiScreenRunningGame.RenderToPrimary` at exit is the known AutoShot soft-exit crash (also in v052-303 and earlier reports).
+- **Not tested in game:**
+  - smithing on a real anvil (checked in the 1.22 code instead, see Part 1)
+  - a real bench restoration (the rule is unit tested; the bench calls it with the two slot stacks)
 
 ## In-game (AutoShot)
-CAPTURES_PLACEHOLDER
+Two rounds, run with `tools/shapepreview/autoshot/v053-meteoric-run.ps1`. Both client locks were taken and released; round 2 waited for the v053-ppsh stream. In every pair the **plain iron gun is on the left and the meteoric one on the right**: same shot, 1280x720 captures, cropped.
+
+**Round 1 critique (art director):**
+- The M1911A1 and the Remington 870 read clearly: the grey steel turns a cool blue-grey, and the wood and grips are untouched.
+- The Win 21 and the Marlin 39A showed **no visible difference** in first person. Their metal is already blue-black blued steel, and a shift toward a cool grey of the same luminance barely moves it.
+- The shot list had faults:
+  - the creative player picked up the dropped pistols at 0.9 m
+  - the racks were too small at FOV 70
+  - the second visit to the cave scene landed on the cave's roof (the scene height comes from the rain map)
+
+**Fixes for round 2:**
+- the dark-metal sheen (see Part 2)
+- drops at 1.9 to 2.6 m
+- racks at FOV 30
+- the cave visited once
+
+**Before (round 1) and after (round 2):**
+- the Win 21 in daylight: `img/v053-meteoric/r1-win21_day_fp.jpg` -> `img/v053-meteoric/r2-win21_day_fp.jpg`
+- the Marlin 39A in the cave: `img/v053-meteoric/r1-marlin39a_cave_fp.jpg` -> `img/v053-meteoric/r2-marlin39a_cave_fp.jpg`
+
+![](img/v053-meteoric/r1-win21_day_fp.jpg)
+![](img/v053-meteoric/r2-win21_day_fp.jpg)
+
+**Round 2 (final), daylight, first person:**
+![](img/v053-meteoric/r2-m1911_day_fp.jpg)
+![](img/v053-meteoric/r2-r870_day_fp.jpg)
+![](img/v053-meteoric/r2-marlin39a_day_fp.jpg)
+
+**Torch-lit cave, first person:**
+![](img/v053-meteoric/r2-win21_cave_fp.jpg)
+![](img/v053-meteoric/r2-marlin39a_cave_fp.jpg)
+![](img/v053-meteoric/r2-r870_cave_fp.jpg)
+![](img/v053-meteoric/r2-m1911_cave_fp.jpg)
+
+**Other views:**
+- third person (Win 21)
+- dropped, day and cave: rifles plain left, meteoric right; the pistols the same
+- hotbar: pairs of plain, then meteoric
+- gun rack, day and cave: the Win 21 plain on top, the meteoric one second, then the Marlin 39A
+
+![](img/v053-meteoric/r2-win21_tpside.jpg)
+![](img/v053-meteoric/r2-dropped-day-cave.jpg)
+![](img/v053-meteoric/r2-hotbar.jpg)
+![](img/v053-meteoric/r2-rack-day-cave.jpg)
+
+**Verdict:** subtle, as asked.
+- It reads clearly on the grey-steel guns (M1911A1, Remington 870), both held and dropped.
+- On the blued Win 21 and Marlin 39A it shows as a slightly lighter, cooler blue next to a plain one.
+- It is never cartoon blue, and wood, grips and brass are unchanged.
+- At rack distance and in third person, the blued guns look almost the same as plain ones. That is the honest limit of a "slight" shift on metal that is already blue-black.
+
+## Open points for the user / lead
+- **Strength** is set by two values in `tools/texgen/meteoric.js` (`STRENGTH` 0.6, `DARK_LIFT`). Re-run the script to retune. If the user wants the blued guns to read more, raise `DARK_LIFT`.
+- **Leaned and floor-stored guns** show no meteoric look (and no finish either): vanilla ground storage draws the default item mesh. Fixing both means `IContainedMeshSource` on `MAItemFirearm`. Not done here.
+- **Translations:** 3 new keys, plus 2 en handbook texts that each gained one sentence (`handbook-guide-text`, `handbook-rusted-text`).
+- **New iron-tier guns** get their meteoric atlas automatically, because `meteoric.js` reads the gun recipes. None of the v053 guns is iron tier as briefed. The script runs in `-Textures` after camo and before `gen.js`, so a gun that just moved to iron tier needs a second `-Textures` run.
+- **Meteoric part items** look the same as iron parts; only the name and tooltip differ. A tint on the part items was not asked for and was left out.
