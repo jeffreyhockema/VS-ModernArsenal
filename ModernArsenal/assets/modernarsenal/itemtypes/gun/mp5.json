@@ -22,7 +22,7 @@
 		"firearm": {
 			"category": "smg",
 			"caliber": "9mm",
-			"damage": 4.5,
+			"damage": 5,
 			"pellets": 1,
 			"headshotMult": 1.5,
 			"penetration": 0,

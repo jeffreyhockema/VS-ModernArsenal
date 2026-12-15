@@ -34,7 +34,7 @@ const RANGES = [10, 50, 100];
 const PLAYER_BOX_X = 0.6;               // m, hitbox width of the player
 // Target discs a shotgun pattern must land in (bullets are assumed to hit): torso radius = 0.4 x hitbox width (min 0.25 m), head = 0.12 m x hitbox/0.6 (1..3)
 const bodyR = (w) => Math.max(0.25, 0.4 * w), headR = (w) => 0.12 * Math.max(1, Math.min(3, w / 0.6));
-const BOSS_DAMAGE_MULT = 0.17;          // ArsenalConfig.BossDamageMult default (0.5 until 0.520.0-pre.4, 0.17 since pre.5)
+const BOSS_DAMAGE_MULT = 0.17;          // ArsenalConfig.BossDamageMult default (0.5 before 0.520.0-pre.4, 0.17 since)
 const PLAYER_HP = 15;                   // survival default (the vanilla player's maxhealth)
 
 // Extra rare-storm bosses (mobextraspawns.json rareSpawns, groupCode "boss") that carry no boss tag in their entity JSON.

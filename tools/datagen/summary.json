@@ -181,7 +181,7 @@
    "pattern": "LLR,GMS"
   },
   "sw27": {
-   "metal": "steel",
+   "metal": "iron",
    "cost": {
     "barrelshort": 1,
     "receiversmall": 1,

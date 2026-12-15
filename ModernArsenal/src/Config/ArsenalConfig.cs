@@ -250,7 +250,7 @@ namespace ModernArsenal.Config
             }
             if (ConfigVersion < 3)
             {
-                // 0.520.0-pre.5: BossDamageMult default 0.5 -> 0.17 (hardcore preset 0.35 -> 0.12). A file still holding exactly an old value follows it;
+                // 0.520.0-pre.4: BossDamageMult default 0.5 -> 0.17 (hardcore preset 0.35 -> 0.12). A file still holding exactly an old value follows it;
                 // any other (custom) value is kept. Files at version 3 or later are never touched, so 0.5 can be chosen again on purpose.
                 if (BossDamageMult == 0.5f || BossDamageMult == 0.35f)
                 {

@@ -68,3 +68,32 @@ Rule: +1 plate for full-auto guns at 38 to 43 sustained DPS at 10 m, +2 plates a
 | Barrett | +2 | 6 | 10 |
 
 Final run: full `release.ps1` chain PASS, 981 tests passed, boot errors=0.
+
+## Addendum 3: S&W 27 iron, M40A3 17, MP5 5, damage audit
+- S&W .357 Magnum is iron tier: recipe parts accept iron or steel (gen-v06g.js GUNREC), the rusted restoration follows from the recipe (gen-rusted.js reads it), the handbook crafting text and gun description say iron tier. Era rules are by year, not tier, so they are unchanged.
+- M40A3 damage 28 to 17 and MP5 4.5 to 5 in gen.js. The shots-to-kill page regenerates (hits per target follow). The unit test pinning the M40A3 damage at 50 m moved from 26.46 to 16.07.
+- CHANGELOG: all lines now sit under the in-progress 0.520.0-pre.4 heading (no pre.5 heading); code comments say pre.4 too.
+- The damage audit table is in DESIGN.md (after the tier rule) and is produced by `tools/datagen/damage-audit.js --md`:
+
+| Gun | Category | Caliber | Muzzle energy (J) | Damage | Energy-law base | Role factor |
+|---|---|---|---|---|---|---|
+| m249 | lmg | 556 | 1655 | 6 | 6.8 | 0.88 |
+| lewis | lmg | 303 | 3182 | 9.5 | 10.1 | 0.94 |
+| bar | lmg | 3006 | 3390 | 10 | 10.5 | 0.95 |
+| m4a1 | rifle | 556 | 1550 | 6.5 | 6.6 | 0.99 |
+| scarh | battle | 762x51 | 2906 | 9.5 | 9.6 | 0.99 |
+| garand | battle | 3006 | 3390 | 10.5 | 10.5 | 1.00 |
+| marlin336 | hunting | 3030 | 2381 | 9 | 8.5 | 1.06 |
+| ak47 | rifle | 762x39 | 2009 | 8.5 | 7.7 | 1.11 |
+| mp5 | smg | 9mm | 543 | 5 | 3.5 | 1.43 |
+| m9 | pistol | 9mm | 503 | 5 | 3.3 | 1.50 |
+| smle | battle | 303 | 3118 | 15 | 10.0 | 1.50 |
+| ump45 | smg | 45acp | 578 | 5.8 | 3.6 | 1.60 |
+| thompson | smg | 45acp | 607 | 6 | 3.7 | 1.60 |
+| m40a3 | sniper | 762x51 | 3402 | 17 | 10.5 | 1.62 |
+| model70 | hunting | 3006 | 3390 | 17 | 10.5 | 1.62 |
+| deagle | pistol | 50ae | 2254 | 14 | 8.2 | 1.70 |
+| m1911 | pistol | 45acp | 548 | 6 | 3.5 | 1.70 |
+| barrett | sniper | 50bmg | 15049 | 45 | 25.7 | 1.75 |
+| sw27 | pistol | 357 | 761 | 7.8 | 4.3 | 1.82 |
+| marlin39a | hunting | 22lr | 184 | 3.6 | 1.8 | 1.97 |

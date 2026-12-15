@@ -147,7 +147,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 
 1. **Metal parts** (smithing, iron or steel ingots): short, long and heavy barrels (heavy: steel only), small and large receivers, firing mechanism, launch tube (steel only).
 2. **Wood parts** (grid): stock (2 planks + saw), grip (2 planks + leather + flax twine), lens (2 clear quartz + glass).
-3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911A1, Remington 870, Winchester Model 21, Marlin 39A. Steel tier: M9, MP5, UMP45, AK-47, Desert Eagle, S&W .357 Magnum, Thompson M1928A1, SPAS-12, M4A1, SCAR-H, M1 Garand, Marlin 336, Winchester Model 70, M40A3, Barrett M82, M249, BAR, Lewis gun, RPG-7, M79 (steel launch tube, small receiver, stock, firing mechanism and a plank).
+3. **Guns** (grid, parts laid out like the gun). Iron tier (iron parts; steel parts also work): M1911A1, Remington 870, Winchester Model 21, Marlin 39A and S&W .357 Magnum. Steel tier: M9, MP5, UMP45, AK-47, Desert Eagle, Thompson M1928A1, SPAS-12, M4A1, SCAR-H, M1 Garand, Marlin 336, Winchester Model 70, M40A3, Barrett M82, M249, BAR, Lewis gun, RPG-7, M79 (steel launch tube, small receiver, stock, firing mechanism and a plank).
 4. **Ammunition** (0.510): there is **no recipe for a finished cartridge**. Every round is a case + primer + powder + bullet put together in a press (see [Handloading](#handloading-reloading-spent-cases)), with the powder following the load's real charge. New cases come from a smithed **case die** and brass ingots; the rimfire .22 LR is made whole in the **.22 LR rimfire die** (brass bits, priming compound, powder, lead), and the steel-cased military 7.62x39 (and its AP and API-T) in the 7.62x39 die from an iron or steel ingot. Special rounds use the same cases with another bullet row: AP a steel core (steel bits), HP and match their own bullet, incendiary sulfur, the 12 gauge slug, #4 buck and birdshot their own shot. The RPG rocket still needs iron, steel and 4 blasting powder. **40 mm rounds**: 2 M406 HE grenades from 2 blasting powder, an iron ingot and a brass ingot; 3 M576 buckshot rounds from 2 blasting powder, a lead ingot and a brass ingot. They cannot be reloaded. Every recipe is in the handbook entry of its round.
 5. **Attachments, grenades, Gunsmith Bench and Gun Repair Kit** from planks, iron, steel and copper ingots, lenses, glass, flax twine and fat. The **6Kh2 bayonet** is 2 steel ingots and a plank, the **M9 bayonet** 2 steel ingots and a gun grip, the **M203** a steel launch tube, a steel firing mechanism and a steel ingot, and the Thompson's **50-round drum** 4 steel ingots around a steel firing mechanism.
 6. **Slings, holsters and the tripod**: Leather Rifle Sling (3 leather, flax twine, nails and strips), Leather Holster (2 leather, flax twine, nails and strips) and the **M192 Tripod** (a steel firing mechanism, a steel plate and 3 steel ingots).
@@ -160,8 +160,8 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 | M1911A1 | Pistol | .45 ACP | iron | 6 | 400 | 7 | 20 / 50 | x1.6 | 32 |
 | M9 Beretta | Pistol | 9mm | steel | 5 | 450 | 15 | 20 / 50 | x1.6 | 32 |
 | Desert Eagle | Pistol | .50 AE | steel | 14 | 170 | 7 | 30 / 70 | x1.7 | 44 |
-| S&W .357 Magnum | Revolver | .357 Magnum | steel | 7.8 | 160 | 6 | 28 / 65 | x1.7 | 40 |
-| MP5 | SMG | 9mm | steel | 4.5 | 800 | 30 | 25 / 55 | x1.5 | 40 |
+| S&W .357 Magnum | Revolver | .357 Magnum | iron | 7.8 | 160 | 6 | 28 / 65 | x1.7 | 40 |
+| MP5 | SMG | 9mm | steel | 5 | 800 | 30 | 25 / 55 | x1.5 | 40 |
 | UMP45 | SMG | .45 ACP | steel | 5.8 | 600 | 25 | 25 / 55 | x1.5 | 40 |
 | Thompson M1928A1 | SMG | .45 ACP | steel | 6 | 650 | 20 | 25 / 55 | x1.5 | 40 |
 | M4A1 | Rifle | 5.56x45 | steel | 6.5 | 800 | 30 | 50 / 110 | x1.6 | 40 |
@@ -175,7 +175,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 | Remington 870 | Shotgun | 12 gauge | iron | 28 per shell (9 x 3.1) | 70 | 6 | 8 / 25 | x1.3 | 48 |
 | SPAS-12 | Shotgun | 12 gauge | steel | 25.6 per shell (9 x 2.8) | 140 | 8 | 8 / 25 | x1.3 | 52 |
 | Winchester Model 21 | Shotgun (side-by-side) | 12 gauge | iron | 28 per shell (9 x 3.1) | 180 | 2 | 8 / 25 | x1.3 | 48 |
-| M40A3 | Sniper | 7.62x51 | steel | 28 | 40 | 5 | 150 / 220 | x2.5 | 60 |
+| M40A3 | Sniper | 7.62x51 | steel | 17 | 40 | 5 | 150 / 220 | x2.5 | 60 |
 | Barrett M82 | Sniper | .50 BMG | steel | 45 | 60 | 5 | 200 / 280 | x2 | 90 |
 | M249 SAW | LMG | 5.56x45 | steel | 6 | 700 | 100 | 55 / 120 | x1.4 | 64 |
 | Browning Automatic Rifle | LMG | .30-06 | steel | 10 | 550 | 20 | 55 / 125 | x1.4 | 64 |
