@@ -164,7 +164,7 @@ Minimal on-screen text: with `HudTextFull` off (the default) the game does not p
 | MP5 | SMG | 9mm | steel | 4.5 | 800 | 30 | 25 / 55 | x1.5 | 40 |
 | UMP45 | SMG | .45 ACP | steel | 5.8 | 600 | 25 | 25 / 55 | x1.5 | 40 |
 | Thompson M1928A1 | SMG | .45 ACP | steel | 6 | 650 | 20 | 25 / 55 | x1.5 | 40 |
-| MP40 | SMG (auto only) | 9mm | steel | 4.6 | 500 | 32 | 25 / 55 | x1.5 | 40 |
+| MP40 | SMG (auto only) | 9mm | steel | 5.1 | 500 | 32 | 25 / 55 | x1.5 | 40 |
 | M4A1 | Rifle | 5.56x45 | steel | 6.5 | 800 | 30 | 50 / 110 | x1.6 | 40 |
 | AK-47 | Rifle | 7.62x39 | steel | 8.5 | 600 | 30 | 45 / 100 | x1.6 | 40 |
 | SCAR-H | Battle rifle | 7.62x51 | steel | 9.5 | 550 | 20 | 60 / 130 | x1.6 | 40 |
