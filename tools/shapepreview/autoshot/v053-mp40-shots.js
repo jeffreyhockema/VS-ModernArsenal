@@ -50,7 +50,8 @@ if (set === 'all' || set === 'fp') {
     add(st, of, { name: p + 'k_rle', ammo: 0, clip: 'reloadEmpty', clipSeconds: RELOAD, clipT: full ? T : [0.3, 0.56, 0.78], settle: 0.6 });
     if (full) {
       add(st, of, { name: 'k_rlt', clip: 'reloadTactical', clipSeconds: RELOAD * 0.8, clipT: [0.12, 0.3, 0.5, 0.65, 0.75, 0.9], settle: 0.6 });
-      add(st, of, { name: 'k_unjam', clip: 'unjam', clipSeconds: 1.0, clipT: [0.2, 0.3, 0.42, 0.5, 0.62, 0.8], settle: 0.6 });
+      // clipSeconds 6: the frames are frozen at clipT but the legacy dip runs on the clock; at 1.0 the late frames lost the dip (round 3)
+      add(st, of, { name: 'k_unjam', clip: 'unjam', clipSeconds: 6.0, clipT: [0.2, 0.3, 0.42, 0.5, 0.62, 0.8], settle: 0.6 });
       add(st, of, { name: 'k_shot', clip: 'shot', clipSeconds: 0.12, clipT: [0.35, 0.7], settle: 0.6 });
       add(st, of, { name: 'k_inspect', clip: 'inspect', clipT: [0.08, 0.2, 0.32, 0.45, 0.58, 0.7, 0.82, 0.95], settle: 0.6 });
     }
