@@ -291,4 +291,22 @@ def('weapon/reload-lewis', seq(lewisPan.off, lewisPan.on.map(l => ({ ...l, at: (
 }
 def('weapon/smle-charger', [{ s: metal('lock_open_01'), t: 0, d: 0.16, hp: 250, r: 1.25 }, { s: 'fs:431830', t: 6.45, d: 0.8, r: 1.15, at: 0.2 }], { ...MECH, max: 1.0, fade: 0.12 });
 
+// ---------------- 0.530 (v053-ppsh) PPSh-41 (7.62x25 Tokarev, open bolt, about 1000 rpm, 71-round drum) ----------------
+// Fire: the library's own PPSh recordings (near, front of the shooter). fire1 = the second round of the first short burst of P_32P
+// (its start carries the first round's decay, the burst's body); fire2 / fire3 = single shots of P_30P the other guns do not use as their main
+// layer (the UMP-45 builds on 0.968 / 4.385 / 8.241, the Thompson adds 11.419 / 15.086 / 8.241 as a quiet rattle at 0.4). Short tail
+// (max 0.5 s) so the rounds do not smear at 60 ms a round.
+// Drum (CC0 metal and wood pack): out = the catch clicks, the drum slides down off the housing, the rounds shift inside; in = the feed
+// tower knocks into the housing, the palm slaps it home, the catch clicks.
+{
+  const P = { ...SHOT, max: 0.5, fade: 0.2, eq: 'bass=g=2:f=110' };
+  def('weapon/ppsh-fire1', [gun('PPSh', 'P_32P', 0.888, { hp: 60, d: 0.8 })], P);
+  def('weapon/ppsh-fire2', [gun('PPSh', 'P_30P', 15.086, { hp: 60, r: 0.98, d: 0.8, eq: 'treble=g=-2:f=3500' })], P);   // the second burst of P_32P (4.535) baked 2.8 LU louder than the class
+  def('weapon/ppsh-fire3', [gun('PPSh', 'P_30P', 11.419, { hp: 60, r: 1.02, d: 0.8 })], P);
+}
+def('weapon/ppsh-drumout', [{ s: metal('lock_open_01'), t: 0, d: 0.18, hp: 200, r: 1.2 }, { s: metal('metal_open_01'), t: 0, d: 0.35, g: 0.7, r: 0.9, at: 0.08, lp: 5000, hp: 150 },
+  { s: metal('metal_spring_01'), t: 0, d: 0.25, g: 0.3, r: 1.1, at: 0.14, hp: 300 }], { ...MECH, max: 0.6, fade: 0.1 });
+def('weapon/ppsh-drumin', [{ s: metal('metal_hit_03'), t: 0, d: 0.2, r: 0.85, lp: 4000, hp: 120 }, { s: metal('metal_slam_01'), t: 0, d: 0.3, g: 0.9, r: 0.9, at: 0.12, lp: 3500, hp: 120 },
+  { s: metal('lock_open_01'), t: 0, d: 0.16, g: 0.6, r: 1.3, at: 0.22, hp: 250 }], { ...MECH, max: 0.6, fade: 0.1 });
+
 module.exports = { R };

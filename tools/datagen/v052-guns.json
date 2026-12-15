@@ -101,7 +101,7 @@
       "year": 1941,
       "cat": "smg",
       "caliber": "762x25",
-      "dmg": 6,
+      "dmg": 5.9,
       "pellets": 1,
       "rpm": 1000,
       "modes": [
@@ -142,7 +142,7 @@
         "https://hbsa-uk.org/ppsh-41-7-62mmtokarev-sub-machine-gun/",
         "https://ppsh41.com/Drumload.html"
       ],
-      "balance": "6.0 per shot: the 85 gr Type P ball carries 665 J from the 269 mm barrel against the Thompson's .45 ACP 606 J from 267 mm, so the energy rule (E / E_ref)^0.6 from the Thompson's 6.0 gives 6.3; held at 6.0 because the light round-nose bullet (BC 0.13 against 0.16) sheds its energy sooner and the gun already fires half again as fast. 1000 rpm (the cited rates run from 900 to 1250) is the fastest gun of the mod: 100 damage per second at the muzzle against the Thompson's 65 and the MP5's 60, paid for with the 71-round drum running dry in 4.3 s, a 4.0 s drum change (the Thompson's drum takes 3.9 s, its stick 2.6 s; tactical 80 % as for every gun), hip 3.8 / ADS 1.0 (the Thompson 3.4 / 0.95: a cruder L-flip sight) and recoil 1.1 / 0.55 per shot (the compensator and the light cartridge, against the Thompson's 1.3 / 0.5, but twice as many shots a second climb faster). Reliability 0.94 (the drum feeds badly when filled to the last rounds; the chrome bore and loose stamped parts were otherwise very robust). Noise 44 (the compensator throws flash and blast sideways; Thompson 40). Range 30 / 65 for hitscan mode (the bottleneck round is flatter than the .45). No attachments: the drum is part of the gun (the 35-round box magazine is not modelled). Rusted loot weight 3 (six million were made; the Thompson 2.5). Steel tier.",
+      "balance": "5.9 per shot by the mod rule (lead, 2026-12-15): base = Garand 10.5 x (E / 3390 J)^0.6 with the 85 gr Type P ball from the 269 mm barrel (490 m/s, 665 J) = 3.95, times the handgun / SMG premium 1.5 (M9 1.52, M1911 1.71, Thompson and UMP-45 1.6, MP5 1.29). Sustained DPS at 10 m: 5.9 x 0.964 (the energy left at 10 m, ^0.6) x 71 rounds / (71 x 0.06 s + 4.0 s drum change) = 48.9, in the 43+ band: two steel plates in the recipe. 1000 rpm (the cited rates run from 900 to 1250) is the fastest gun of the mod: 98 damage per second at the muzzle against the Thompson's 65 and the MP5's 60, paid for with the 71-round drum running dry in 4.3 s, a 4.0 s drum change (the Thompson's drum takes 3.9 s, its stick 2.6 s; tactical 80 % as for every gun), hip 3.8 / ADS 1.0 (the Thompson 3.4 / 0.95: a cruder L-flip sight) and recoil 1.1 / 0.55 per shot (the compensator and the light cartridge, against the Thompson's 1.3 / 0.5, but twice as many shots a second climb faster). Reliability 0.94 (the drum feeds badly when filled to the last rounds; the chrome bore and loose stamped parts were otherwise very robust). Noise 44 (the compensator throws flash and blast sideways; Thompson 40). Range 30 / 65 for hitscan mode (the bottleneck round is flatter than the .45). No attachments: the drum is part of the gun (the 35-round box magazine is not modelled). Rusted loot weight 3 (six million were made; the Thompson 2.5). Steel tier.",
       "description": "PPSh-41 (Soviet, 1941): the submachine gun of the Red Army, built by the million from stamped steel and a birch stock. Fires from an open bolt at about 1000 rounds a minute, 71 rounds of 7.62x25mm Tokarev in a drum, with a selector for automatic or single shots inside the trigger guard. The slanted end of the barrel jacket is its muzzle brake. It empties the drum in four seconds and the drum takes time to change. Steel tier."
     }
   ],

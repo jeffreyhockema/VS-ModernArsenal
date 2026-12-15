@@ -1070,6 +1070,50 @@
 			"powderGr": 39,
 			"source": "Federal Power-Shok .303 British 180 gr jacketed soft point (303AS): 2460 fps, G1 BC 0.328, 2206 / 1966 / 1744 / 1542 / 1363 fps at 100 to 500 yd, 2418 ft-lbf (federalpremium.com/rifle/power-shok/11-303AS.html, fetched; test barrel not listed, the 25.2 in reference barrel assumed). Powder: Speer .303 British 180 gr SPRN data, IMR 4895 37.0 gr (2,212 fps) to 41.0 gr (2,420 fps) (reloadingdata.speer.com 303_British_180.pdf, fetched), 39.0 gr mid [verified online]"
 		},
+		"ammo-762x25": {
+			"caliber": "762x25",
+			"name": "85 gr Type P ball",
+			"bulletGr": 85.5,
+			"diameterMm": 7.85,
+			"bc": 0.129,
+			"dragModel": "G1",
+			"refVelocity": 490,
+			"refBarrelMm": 269,
+			"velPerMm": 0.35,
+			"construction": "fmj",
+			"penetration": 1.1,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 7.4,
+			"source": "Soviet 7.62 mm pistol cartridge with the Type P bullet (lead core in a copper-clad steel jacket, 5.5 g / 85.5 gr, factory charge 0.52 g; ru.wikipedia.org/wiki/7,62x25_мм_ТТ, fetched): 488 m/s from the PPSh-41 (en.wikipedia.org/wiki/PPSh-41, fetched; ru.wiki gives about 500 m/s), 420 to 455 m/s from the TT-33. 490 m/s is used for the 269 mm barrel. No BC is published for the Type P: 0.129 G1 is Sellier & Bellot's published BC for its 85 gr FMJ round nose of the same weight and form (sellierbellot.us product sheet SB762TOK, fetched), checked against S&B's own velocity table in test-ballistics.js. Powder: Lee data for 85 / 86 gr jacketed bullets, Accurate No. 7 7.1 to 7.7 gr (makarov.com/tokloaddata.html, fetched; start load 1421 fps from a pistol), 7.4 gr mid. The PPSh needs about 1550 fps to cycle (ppsh41.com/reloading.htm, fetched) [verified online]"
+		},
+		"ammo-762x25-ap": {
+			"caliber": "762x25",
+			"name": "85 gr Pst steel core",
+			"bulletGr": 85.5,
+			"diameterMm": 7.85,
+			"bc": 0.13,
+			"dragModel": "G1",
+			"refVelocity": 484.6,
+			"refBarrelMm": 269,
+			"velPerMm": 0.35,
+			"construction": "ap",
+			"penetration": 1.8,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 8,
+			"source": "Soviet 7.62 mm Pst cartridge with the steel-core bullet (57-N-134S, adopted 1951): 5.5 g at 430 m/s and 508 J from the TT-33 (modernfirearms.net/?p=7578, fetched; ru.wiki 7,62x25 мм ТТ, fetched). Moved to the 269 mm reference barrel at 0.35 m/s per mm: 430 + 0.35 x 153 = 484 m/s (1590 fps). The wartime P-41 armour-piercing incendiary (a 4.8 g steel-core bullet at about 1600 fps from the PPSh, en.wiki) was never formally adopted. Core / jacket / lead split and the BC (0.13 G1, the ball figure with a slightly heavier nose) are estimates. Factory-only load: the service charge of 0.52 g (8.0 gr) [estimate / stand-in]"
+		},
 		"ammo-303-bp": {
 			"caliber": "303",
 			"name": "174 gr Mk VII ball, black powder",
@@ -1356,6 +1400,28 @@
 			"powderGr": 1.2,
 			"source": "Black powder handload of the 40 gr plated RN (Mini-Mag): the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]",
 			"rimfire": true
+		},
+		"ammo-762x25-bp": {
+			"caliber": "762x25",
+			"name": "85 gr Type P ball, black powder",
+			"bulletGr": 85.5,
+			"diameterMm": 7.85,
+			"bc": 0.129,
+			"dragModel": "G1",
+			"refVelocity": 416.5,
+			"refBarrelMm": 269,
+			"velPerMm": 0.35,
+			"construction": "fmj",
+			"penetration": 1.1,
+			"pellets": 1,
+			"pelletGr": 0,
+			"pelletDiameterMm": 0,
+			"pelletBc": 0,
+			"pelletDragModel": "G1",
+			"tracer": false,
+			"tracerColor": "",
+			"powderGr": 7.4,
+			"source": "Black powder handload of the 85 gr Type P ball: the same bullet and the same powder units, 15 % less muzzle velocity (game rule of 0.510: black powder is the weaker, smoky early powder; real black powder loses more than this) [estimate / stand-in]"
 		}
 	},
 	"calibers": {
@@ -1593,6 +1659,23 @@
 				1
 			],
 			"reloadableLoads": []
+		},
+		"762x25": {
+			"caseReloadable": true,
+			"maxReloads": 6,
+			"caseMaterial": "brass",
+			"standardLoad": "ammo-762x25",
+			"primer": "primer",
+			"splitByTier": [
+				0.04,
+				0.1,
+				0.24
+			],
+			"reloadableLoads": [
+				"ammo-762x25",
+				"ammo-762x25-ap",
+				"ammo-762x25-bp"
+			]
 		}
 	}
 }

@@ -66,7 +66,10 @@
 				"22lr",
 				"22lr-hp",
 				"22lr-sub",
-				"22lr-bp"
+				"22lr-bp",
+				"762x25",
+				"762x25-ap",
+				"762x25-bp"
 			]
 		}
 	],
@@ -148,7 +151,10 @@
 		"ammo-22lr": 100,
 		"ammo-22lr-hp": 100,
 		"ammo-22lr-sub": 100,
-		"ammo-22lr-bp": 100
+		"ammo-22lr-bp": 100,
+		"ammo-762x25": 64,
+		"ammo-762x25-ap": 64,
+		"ammo-762x25-bp": 64
 	},
 	"shapeByType": {
 		"ammo-303": {
@@ -336,6 +342,15 @@
 		},
 		"ammo-22lr-bp": {
 			"base": "modernarsenal:item/ammo/22lr"
+		},
+		"ammo-762x25": {
+			"base": "modernarsenal:item/ammo/762x25"
+		},
+		"ammo-762x25-ap": {
+			"base": "modernarsenal:item/ammo/762x25"
+		},
+		"ammo-762x25-bp": {
+			"base": "modernarsenal:item/ammo/762x25"
 		}
 	},
 	"attributesByType": {
@@ -3560,6 +3575,161 @@
 					"ammo-*"
 				]
 			}
+		},
+		"ammo-762x25": {
+			"ammo": {
+				"caliber": "762x25",
+				"type": "fmj",
+				"tag": "FMJ",
+				"tier": 3,
+				"casing": "modernarsenal:casing-762x25",
+				"reloads": 6,
+				"load": "85 gr Type P ball",
+				"v0": 490,
+				"energyJ": 665
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-762x25-ap": {
+			"ammo": {
+				"caliber": "762x25",
+				"type": "ap",
+				"tag": "AP",
+				"tier": 4,
+				"casing": "modernarsenal:casing-762x25",
+				"reloads": 6,
+				"load": "85 gr Pst steel core",
+				"v0": 485,
+				"energyJ": 651,
+				"damageMult": 0.85,
+				"armouredMult": 1.15
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
+		},
+		"ammo-762x25-bp": {
+			"ammo": {
+				"caliber": "762x25",
+				"type": "bp",
+				"tag": "BP",
+				"tier": 3,
+				"casing": "modernarsenal:casing-762x25",
+				"reloads": 6,
+				"load": "85 gr Type P ball, black powder",
+				"v0": 417,
+				"energyJ": 481,
+				"damageMult": 0.82,
+				"rangeMult": 0.85,
+				"blackPowder": true
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.186,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 2,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammo-*"
+				]
+			}
 		}
 	},
 	"creativeinventory": {
@@ -4686,6 +4856,60 @@
 				"z": 0.498
 			},
 			"scale": 10.328
+		},
+		"ammo-762x25": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.399,
+				"z": 0.498
+			},
+			"scale": 9.285
+		},
+		"ammo-762x25-ap": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.399,
+				"z": 0.498
+			},
+			"scale": 9.285
+		},
+		"ammo-762x25-bp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.399,
+				"z": 0.498
+			},
+			"scale": 9.285
 		}
 	},
 	"tpHandTransformByType": {
@@ -5804,6 +6028,60 @@
 				"z": 0.498
 			},
 			"scale": 2.102
+		},
+		"ammo-762x25": {
+			"translation": {
+				"x": -0.301,
+				"y": -0.209,
+				"z": -0.201
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.399,
+				"z": 0.498
+			},
+			"scale": 2.096
+		},
+		"ammo-762x25-ap": {
+			"translation": {
+				"x": -0.301,
+				"y": -0.209,
+				"z": -0.201
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.399,
+				"z": 0.498
+			},
+			"scale": 2.096
+		},
+		"ammo-762x25-bp": {
+			"translation": {
+				"x": -0.301,
+				"y": -0.209,
+				"z": -0.201
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.399,
+				"z": 0.498
+			},
+			"scale": 2.096
 		}
 	},
 	"groundTransformByType": {
@@ -6922,6 +7200,60 @@
 				"z": 0.498
 			},
 			"scale": 14.599
+		},
+		"ammo-762x25": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 13.438
+		},
+		"ammo-762x25-ap": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 13.438
+		},
+		"ammo-762x25-bp": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 13.438
 		}
 	},
 	"texturesByType": {
@@ -8072,6 +8404,57 @@
 				"base": "modernarsenal:item/ammo/case"
 			},
 			"leadj": {
+				"base": "modernarsenal:item/ammo/tip-bp"
+			}
+		},
+		"ammo-762x25": {
+			"tray-762x25": {
+				"base": "modernarsenal:item/ammo/tray-762x25"
+			},
+			"traylabel-762x25": {
+				"base": "modernarsenal:item/ammo/traylabel-762x25"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/jacket"
+			}
+		},
+		"ammo-762x25-ap": {
+			"tray-762x25": {
+				"base": "modernarsenal:item/ammo/tray-762x25"
+			},
+			"traylabel-762x25": {
+				"base": "modernarsenal:item/ammo/traylabel-762x25"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/tip-ap"
+			}
+		},
+		"ammo-762x25-bp": {
+			"tray-762x25": {
+				"base": "modernarsenal:item/ammo/tray-762x25"
+			},
+			"traylabel-762x25": {
+				"base": "modernarsenal:item/ammo/traylabel-762x25"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"jacket": {
 				"base": "modernarsenal:item/ammo/tip-bp"
 			}
 		}

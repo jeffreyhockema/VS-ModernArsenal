@@ -602,6 +602,60 @@ const lewisUnjam = {
 // back to 0) is unseen and the turns add up. The real pan turns 1/47 per round; the step is larger so the turn reads at 550 rpm.
 const lewisShot = { grip: true, gun: [k(0, { pos: Z, rot: Z })], parts: { drum: [k(0, { rot: Z }), k(0.75, { rot: [0, -22.5, 0], ease: 'inout' }), k(1, { rot: [0, -22.5, 0] })] } };
 
+// ------------------------------------------------------------------ 0.530 (v053-ppsh): PPSh-41, 71-round drum, open bolt
+// Rest pose = cocked (the cocking handle at the rear of its slot on the RIGHT of the receiver: a loaded open-bolt gun waits with the bolt
+// back). Empty = the bolt ran home on an empty chamber (no hold-open): emptyLock puts the handle forward. Drum change (Soviet manual drill,
+// simplified): the left hand takes the drum, the thumb presses the catch behind it, the drum is pulled down out of the magazine housing and
+// put away; a full drum is pushed up into the housing until the catch clicks (a slap of the palm). After the last round the right hand
+// leaves the wrist and pulls the cocking handle back (the bolt is caught by the sear). With rounds left the bolt is already back, so the
+// tactical change is the drum only. Unjam: the bolt stopped forward on a bad round; the right hand pulls it back and the round falls out.
+// Each shot runs the handle forward and back (it is part of the bolt). Parts: mag = the drum, action = the cocking handle.
+const PPSH_MAG = { pos: [0.1, 0.05, -0.07], rot: [20, 12, 9] };     // as the Thompson: rolled left, muzzle up, the drum and housing face the eye
+const PPSH_CHG = { pos: [0.06, 0.04, -0.06], rot: [-14, 10, 8] };   // rolled right: the right side and its cocking slot face the eye
+const PPSH_FWD = [1.95, 0, 0];                                        // the handle with the bolt home (emptyLock); rest = cocked (0)
+const PPSH_OUT = [0.2, -1.4, 0], PPSH_AWAY = [-1, -14, -5];           // drum: tower clear below the housing, then down to the left (the pouch)
+function ppshDrumKeys(t0, span) {
+  const q = (x) => +(t0 + x * span).toFixed(3);
+  return {
+    mag: [k(0, { pos: Z }), k(q(0.14), { pos: Z }), k(q(0.24), { pos: PPSH_OUT, ease: 'out' }), k(q(0.42), { pos: PPSH_AWAY, rot: [-10, 0, -14], ease: 'in' }), k(q(0.43), { hide: true }),
+      k(q(0.52), { hide: false, pos: PPSH_AWAY, rot: [-10, 0, -14] }), k(q(0.74), { pos: PPSH_OUT, rot: Z, ease: 'out' }), k(q(0.84), { pos: [0, -0.15, 0], ease: 'in' }), k(q(0.9), { pos: Z, ease: 'snap' })],
+    L: [k(0, { at: 'rest' }), k(q(0.12), { at: 'mag', pose: 'mag' }), k(q(0.14), { at: 'mag' }), k(q(0.24), { at: 'mag', ease: 'out' }), k(q(0.42), { at: 'mag', ease: 'in' }), k(q(0.52), { at: 'mag' }),
+      k(q(0.74), { at: 'mag', ease: 'out' }), k(q(0.84), { at: 'mag', ease: 'in' }), k(q(0.86), { at: 'mag', off: [0, -1.6, -0.6], pose: 'open', ease: 'out' }), k(q(0.9), { at: 'mag', off: [0, -0.4, -0.4], pose: 'open', ease: 'in' }),
+      k(q(0.94), { at: 'mag', off: [0, -1.2, -0.6], pose: 'open' })],
+    events: [k(q(0.16), { sound: 'magout' }), k(q(0.89), { sound: 'magin' })],
+  };
+}
+const ppshDrumEmpty = (() => {
+  const m = ppshDrumKeys(0.02, 0.7);
+  return {
+    gun: [k(0, { pos: Z, rot: Z }), k(0.1, Object.assign({ ease: 'out' }, PPSH_MAG)), k(0.63, PPSH_MAG), k(0.65, nudge(PPSH_MAG, [0, 0.006, 0], [0, 0, 1.5], { ease: 'out' })), k(0.68, PPSH_MAG),
+      k(0.76, Object.assign({ ease: 'inout' }, PPSH_CHG)), k(0.9, PPSH_CHG), k(0.92, nudge(PPSH_CHG, [0, -0.004, 0], [0, 0, -1.0], { ease: 'out' })), k(1, { pos: Z, rot: Z })],
+    parts: { mag: m.mag, action: [k(0, { pos: PPSH_FWD }), k(0.8, { pos: PPSH_FWD }), k(0.87, { pos: [-0.25, 0, 0], ease: 'out' }), k(0.9, { pos: Z, ease: 'in' })] },
+    events: m.events.concat([k(0.86, { sound: 'charge' })]),
+    hands: { L: m.L.concat([k(0.8, { at: 'rest', pose: 'grip' })]),
+      R: [k(0, { at: 'rest', pose: 'trigger' }), k(0.04, { at: 'rest', pose: 'triggerOff' }), k(0.7, { at: 'rest', pose: 'triggerOff' }), k(0.77, { at: 'chargeR', pose: 'hook' }), k(0.8, { at: 'chargeR' }),
+        k(0.87, { at: 'chargeR', ease: 'out' }), k(0.9, { at: 'chargeR' }), k(0.93, { at: 'chargeR', off: [0, -1.6, 1.2], pose: 'open' }), k(0.99, { at: 'rest', pose: 'trigger' })] },
+  };
+})();
+const ppshDrumTactical = (() => {
+  const m = ppshDrumKeys(0.04, 0.84);
+  return {
+    gun: [k(0, { pos: Z, rot: Z }), k(0.12, Object.assign({ ease: 'out' }, PPSH_MAG)), k(0.79, PPSH_MAG), k(0.81, nudge(PPSH_MAG, [0, 0.006, 0], [0, 0, 1.5], { ease: 'out' })), k(0.85, PPSH_MAG), k(1, { pos: Z, rot: Z })],
+    parts: { mag: m.mag }, events: m.events,
+    hands: { L: m.L.concat([k(0.96, { at: 'rest', pose: 'grip' })]),
+      R: [k(0, { at: 'rest', pose: 'trigger' }), k(0.04, { at: 'rest', pose: 'triggerOff' }), k(0.88, { at: 'rest', pose: 'triggerOff' }), k(0.96, { at: 'rest', pose: 'trigger' })] },
+  };
+})();
+const ppshUnjam = {
+  gun: [k(0, { pos: Z, rot: Z }), k(0.18, Object.assign({ ease: 'out' }, PPSH_CHG)), k(0.6, PPSH_CHG), k(0.64, nudge(PPSH_CHG, [0, -0.005, 0], [0, 0, -1.2], { ease: 'out' })), k(1, { pos: Z, rot: Z })],
+  parts: { action: [k(0, { pos: Z }), k(0.12, { pos: [1.3, 0, 0], ease: 'out' }), k(0.34, { pos: [1.3, 0, 0] }), k(0.44, { pos: [-0.25, 0, 0], ease: 'out' }), k(0.48, { pos: Z, ease: 'in' })] },
+  events: [k(0.42, { sound: 'charge' })],
+  hands: { R: [k(0, { at: 'rest', pose: 'trigger' }), k(0.2, { at: 'chargeR', pose: 'hook' }), k(0.34, { at: 'chargeR' }), k(0.44, { at: 'chargeR', ease: 'out' }), k(0.48, { at: 'chargeR' }),
+    k(0.54, { at: 'chargeR', off: [0, -1.6, 1.2], pose: 'open' }), k(0.8, { at: 'rest', pose: 'trigger' })] },
+};
+// every shot: the bolt (and its handle) runs home and back (about 60 ms a round at 1000 rpm: the clip lasts one round)
+const ppshShot = { grip: true, gun: [k(0, { pos: Z, rot: Z })], parts: { action: [k(0, { pos: Z }), k(0.3, { pos: PPSH_FWD, ease: 'in' }), k(0.42, { pos: PPSH_FWD }), k(1, { pos: Z, ease: 'out' })] } };
+
 // staged reloads: the open / eject / insert clips hold their last frame (the action stays open between stages) and the next stage
 // chains on without a cross-fade (ViewModelAnimator: VmClip.Hold / Chain)
 const HOLD = { hold: true }, CHAIN = { chain: true }, HOLDCHAIN = { hold: true, chain: true };
@@ -648,6 +702,11 @@ const CLIPS = {
   'smle-bolt-open': Object.assign(smleOpen, HOLD),
   'smle-charger-insert': Object.assign(smleInsert, HOLDCHAIN),
   'smle-bolt-close': Object.assign(smleClose, CHAIN),
+  // 0.530 (v053-ppsh)
+  'ppsh-drum-empty': ppshDrumEmpty,
+  'ppsh-drum-tactical': ppshDrumTactical,
+  'ppsh-unjam': ppshUnjam,
+  'ppsh-shot': ppshShot,
 };
 
 // ------------------------------------------------------------------ per-gun wiring (only these keys; anchors / poses / sight are left alone)
@@ -727,6 +786,14 @@ const GUNS = {
     pivots: { boltHandle: [10.6, 5.75, 8] },
     clips: Object.assign({ cycle: 'smle-bolt-cycle', reloadOpen: 'smle-bolt-open', shellInsert: 'smle-charger-insert', reloadClose: 'smle-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
     sounds: { open: 'bolt-open', close: 'bolt-close' },
+  },
+  // 0.530 (v053-ppsh): the PPSh-41 (mag = the drum, action = the cocking handle; rest = cocked, emptyLock = the bolt home)
+  ppsh: {
+    parts: { mag: ['drum*'], action: ['charging_handle*'] },
+    pivots: { mag: [16.12, 3.27, 8] },
+    clips: { reloadEmpty: 'ppsh-drum-empty', reloadTactical: 'ppsh-drum-tactical', unjam: 'ppsh-unjam', shot: 'ppsh-shot' },
+    sounds: { magout: 'ppsh-drumout', magin: 'ppsh-drumin' },
+    emptyLock: { action: PPSH_FWD },
   },
 };
 // v06p-hands-b: finger poses the pack clips add to arms.poses (new names only: no existing pose is changed). Thumb [yaw, pitch, roll, curl2],

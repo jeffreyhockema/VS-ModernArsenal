@@ -409,6 +409,7 @@ for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
       ingredients[k] = k === 'S' ? ST() : GR();
       cost[k === 'S' ? 'stock' : 'grip'] = pat.split('').filter((c) => c === k).length;
     } else if (v === 'PLANK') ingredients[k] = PL;
+    else if (v === 'PLATE') { ingredients[k] = { type: 'item', code: 'game:metalplate-steel' }; cost.plate = pat.split('').filter((c) => c === k).length; }   // 0.530: steel plates of the full-auto DPS rule (lead, 2026-12-15)
     else if (v === 'LENS') { ingredients[k] = LN(); cost.lens = 1; }
     else { ingredients[k] = (metal === IRON && v !== 'launchtube') ? partAny(v) : part(v, v === 'launchtube' ? STEEL : metal); cost[v] = (cost[v] || 0) + pat.split('').filter((c) => c === k).length; }
   }

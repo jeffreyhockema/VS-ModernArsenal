@@ -58,5 +58,15 @@ check('.50 BMG at 29 in barrel is about 2,750 fps (Barrett)', near((BD.loadOf('a
   for (const l of V52.LOADS) check(`${l.code} comp sums to the bullet weight`, near(l.comp[0] + l.comp[1] + l.comp[2], l.bulletGr, 0.01), l.comp.join('+'));
   check('.303 has a black powder load', !!BD.loadOf('ammo-303-bp'));
 }
+// 0.530 (v053-ppsh): the 7.62x25 Tokarev (ballistics-data-v053-762x25.js): the solver against the Sellier & Bellot 85 gr FMJ table
+// (1857 fps from its test barrel, G1 0.129), the reference energies and the component weights (3 %)
+{
+  const T = require('./ballistics-data-v053-762x25.js');
+  const r = S.fly({ bc: T.SB_TABLE.bc, model: 'G1', v0: T.SB_TABLE.v0Fps * FPS, ranges: T.SB_TABLE.pts.map(([m]) => m) });
+  T.SB_TABLE.pts.forEach(([m, v], i) => check(`S&B 7.62x25 85 gr: v at ${m} m (published ${v} fps)`, r[i] && near(r[i].v / FPS, v, 0.03), r[i] && (r[i].v / FPS).toFixed(0)));
+  for (const [code, e] of Object.entries(T.ENERGY_FTLB)) check(`${code} energy about ${e} ft-lbf`, near(BD.energyJ(BD.loadOf(code)) / 1.3558, e, 0.03), (BD.energyJ(BD.loadOf(code)) / 1.3558).toFixed(0));
+  for (const l of T.LOADS) check(`${l.code} comp sums to the bullet weight`, near(l.comp[0] + l.comp[1] + l.comp[2], l.bulletGr, 0.01), l.comp.join('+'));
+  check('7.62x25 has a black powder load', !!BD.loadOf('ammo-762x25-bp'));
+}
 console.log(fail ? `${fail} FAILED` : 'ballistics tests passed');
 process.exit(fail ? 1 : 0);

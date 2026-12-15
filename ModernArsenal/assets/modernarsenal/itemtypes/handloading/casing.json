@@ -38,6 +38,9 @@
 				"50bmg",
 				"50bmg-worn",
 				"50bmg-tired",
+				"762x25",
+				"762x25-worn",
+				"762x25-tired",
 				"38spl",
 				"38spl-worn",
 				"38spl-tired",
@@ -95,6 +98,9 @@
 		"casing-50bmg": 32,
 		"casing-50bmg-worn": 32,
 		"casing-50bmg-tired": 32,
+		"casing-762x25": 64,
+		"casing-762x25-worn": 64,
+		"casing-762x25-tired": 64,
 		"casing-38spl": 64,
 		"casing-38spl-worn": 64,
 		"casing-38spl-tired": 64,
@@ -199,6 +205,15 @@
 		},
 		"casing-50bmg-tired": {
 			"base": "modernarsenal:item/casing/50bmg"
+		},
+		"casing-762x25": {
+			"base": "modernarsenal:item/casing/762x25"
+		},
+		"casing-762x25-worn": {
+			"base": "modernarsenal:item/casing/762x25"
+		},
+		"casing-762x25-tired": {
+			"base": "modernarsenal:item/casing/762x25"
 		},
 		"casing-38spl": {
 			"base": "modernarsenal:item/casing/38spl"
@@ -1666,6 +1681,138 @@
 				]
 			}
 		},
+		"casing-762x25": {
+			"casing": {
+				"caliber": "762x25",
+				"tier": 1,
+				"ammo": "modernarsenal:ammo-762x25"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.013,
+					"y": -0.226,
+					"z": 0.004
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 1,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-762x25-worn": {
+			"casing": {
+				"caliber": "762x25",
+				"tier": 2,
+				"ammo": "modernarsenal:ammo-762x25"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.013,
+					"y": -0.226,
+					"z": 0.004
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 1,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
+		"casing-762x25-tired": {
+			"casing": {
+				"caliber": "762x25",
+				"tier": 3,
+				"ammo": "modernarsenal:ammo-762x25"
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": -0.013,
+					"y": -0.226,
+					"z": 0.004
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 2
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 1,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"casing-*"
+				]
+			}
+		},
 		"casing-38spl": {
 			"casing": {
 				"caliber": "38spl",
@@ -1938,6 +2085,15 @@
 			"meltingPoint": 920,
 			"meltingDuration": 30,
 			"smeltedRatio": 4,
+			"smeltedStack": {
+				"type": "item",
+				"code": "game:ingot-brass"
+			}
+		},
+		"casing-762x25-tired": {
+			"meltingPoint": 920,
+			"meltingDuration": 30,
+			"smeltedRatio": 47,
 			"smeltedStack": {
 				"type": "item",
 				"code": "game:ingot-brass"
@@ -2565,6 +2721,60 @@
 				"z": 0.529
 			},
 			"scale": 5.407
+		},
+		"casing-762x25": {
+			"translation": {
+				"x": 3.664,
+				"y": -3.744,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.4,
+				"z": 0.498
+			},
+			"scale": 10.851
+		},
+		"casing-762x25-worn": {
+			"translation": {
+				"x": 3.664,
+				"y": -3.744,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.4,
+				"z": 0.498
+			},
+			"scale": 10.851
+		},
+		"casing-762x25-tired": {
+			"translation": {
+				"x": 3.664,
+				"y": -3.744,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.4,
+				"z": 0.498
+			},
+			"scale": 10.851
 		},
 		"casing-38spl": {
 			"translation": {
@@ -3234,6 +3444,60 @@
 			},
 			"scale": 0.971
 		},
+		"casing-762x25": {
+			"translation": {
+				"x": -0.404,
+				"y": -0.278,
+				"z": -0.267
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.4,
+				"z": 0.498
+			},
+			"scale": 1.578
+		},
+		"casing-762x25-worn": {
+			"translation": {
+				"x": -0.404,
+				"y": -0.278,
+				"z": -0.267
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.4,
+				"z": 0.498
+			},
+			"scale": 1.578
+		},
+		"casing-762x25-tired": {
+			"translation": {
+				"x": -0.404,
+				"y": -0.278,
+				"z": -0.267
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.4,
+				"z": 0.498
+			},
+			"scale": 1.578
+		},
 		"casing-38spl": {
 			"translation": {
 				"x": -0.297,
@@ -3902,6 +4166,60 @@
 			},
 			"scale": 5.059
 		},
+		"casing-762x25": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.373,
+				"z": 0.498
+			},
+			"scale": 14.607
+		},
+		"casing-762x25-worn": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.373,
+				"z": 0.498
+			},
+			"scale": 14.607
+		},
+		"casing-762x25-tired": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.506,
+				"y": 0.373,
+				"z": 0.498
+			},
+			"scale": 14.607
+		},
 		"casing-38spl": {
 			"translation": {
 				"x": 0,
@@ -4329,6 +4647,39 @@
 			}
 		},
 		"casing-50bmg-tired": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-tired"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x25": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x25-worn": {
+			"case": {
+				"base": "modernarsenal:item/ammo/case-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			}
+		},
+		"casing-762x25-tired": {
 			"case": {
 				"base": "modernarsenal:item/ammo/case-tired"
 			},

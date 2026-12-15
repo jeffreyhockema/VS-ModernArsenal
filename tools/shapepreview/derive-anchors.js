@@ -195,6 +195,11 @@ Object.assign(SPECS, {
   // of the charger (the part 'shell' carries the five rounds; the hand rides them down into the magazine)
   smle: { gripR: S.gripR('pistol_grip', HUNT), gripL: S.guardL(['forend'], 0.12, { at: [0.12, 0.3, 0.5], pose: 'forendL' }), bolt: 'bolt_knob', port: 'receiver_r_front', trigger: 'trigger', selector: 'safety', shell: 'round_load',
     shellR: { hand: 'R', elems: ['round_load'], frame: 'box', at: [0.35, 1, 0.5], y: [0.1, 0.9, 0.5], x: [0.9, -0.3, -0.2], palm: 3.2, pose: 'pinch', part: 'shell' } },
+  // 0.530 (v053-ppsh) PPSh-41: firing hand on the wrist (semi-pistol grip, thumb along its side: the sight line is only 2 u over the wrist),
+  // support hand under the short fore-end between the trigger guard and the drum (thumb forward); mag = the left hand on the drum;
+  // chargeR = the right hand on the cocking handle (right side of the receiver)
+  ppsh: { gripR: S.gripR('stock_wrist', { ...WR, ...HUNT }), gripL: S.guardL(['forend'], 0.5, { at: [0.5, 0.3, 0.5], pose: 'forendL' }), mag: S.magL(['drum']), chargeR: 'charging_handle_knob',
+    trigger: 'trigger', selector: 'selector' },
 });
 
 // v06p-ads: ADS clutter fixes of the older shotguns (the right hand stood in the sight picture as a dark block, as the Model 70's did).
@@ -245,7 +250,8 @@ const BARRETT_L = { x: [0.671, 0.574, 0.47], y: [0.574, 0, -0.819], rAxis: [1, 0
 const VGRIP_L = { x: [0.709, 0.5, 0.497], y: [0.636, -0.15, -0.757] };
 const HANDS2 = { mp5: CARBINE_L, ump45: CARBINE_L, m4a1: CARBINE_L, ak47: CARBINE_L, scarh: CARBINE_L, r870: PUMP_L, spas12: PUMP_L,
   m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, lewis: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L,
-  smle: { ...M70_L, at: [0.12, 0.0, 0.5] } };   // v052-303: the Model 70 frame, held just ahead of the receiver
+  smle: { ...M70_L, at: [0.12, 0.0, 0.5] },   // v052-303: the Model 70 frame, held just ahead of the receiver
+  ppsh: { ...M70_L, at: [0.5, 0.0, 0.5] } };   // 0.530: the Model 70 frame (the fore-end top is level with the bore)
 for (const [id, o] of Object.entries(HANDS2)) SPECS[id] = { ...SPECS[id], gripL: { ...SPECS[id].gripL, ...o } };
 SPECS.m4a1.gripLgl = CARBINE_L;   // the M203 hand (derive(): guardL on the launcher tube + handguard)
 
@@ -269,6 +275,7 @@ SPECS.marlin39a.gripR = { ...SPECS.marlin39a.gripR, ads: { zShift: 1.4 } };
 SPECS.marlin336.gripR = { ...SPECS.marlin336.gripR, ads: { zShift: 1.9 } };
 SPECS.model70.gripR = { ...SPECS.model70.gripR, ads: { zShift: 1.25 } };
 SPECS.smle.gripR = { ...SPECS.smle.gripR, ads: { zShift: 1.25 } };
+SPECS.ppsh.gripR = { ...SPECS.ppsh.gripR, ads: { zShift: 1.25 } };   // 0.530: the PPSh firing hand down the wrist at ADS (its glove filled the lower right)
 SPECS.bar.gripR = { ...SPECS.bar.gripR, ads: { zShift: 1.9 } };   // v051-art-pack2: the BAR firing hand 1 u down the wrist at ADS (like the hunting rifles): it crossed the camera near plane (cut open, near-clip.js 688 px) and its back filled the lower right
 // SPRINT (the gun swings down-left and cants): one support anchor bent the wrist 40-72 deg there (mostly flexion and radial deviation)
 // and the wrapped fingertips stood over the thin forends of the Garand, BAR and Model 70. Each sprint frame lays the metacarpals more
@@ -286,11 +293,12 @@ const SPRINT_L = {
   model70: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.25], rAxis: R, at: [0.35, -0.4, 0.5] },
   win21: { x: [0.64, -0.087, 0.763], y: [-0.056, -0.996, -0.067], rAxis: R },
   smle: { x: [0.5, 0, 0.866], y: [-0.433, -0.866, 0.25], rAxis: R, at: [0.12, -0.4, 0.5] },   // v052-303: the Model 70 frame
+  ppsh: { x: [0.185, -0.315, 0.931], y: [0.52, -0.772, -0.365], rAxis: R, at: [0.203, -0.247, 0.5], pad: 0.338, palm: 1.809, z: -0.193 },   // 0.530: hand-clip-search --pose sprint (bend 37 -> 9)
   thompson: { x: [0.64, -0.087, 0.763], y: [0.502, -0.704, -0.502] },             // the front grip (VGRIP_L, no rAxis)
   hunt: { x: [0.766, 0, 0.643], y: [0.455, -0.707, -0.542], rAxis: R },           // Marlin 39A, 336
 };
 const SPRINT_OF = { mp5: 'carbine', ump45: 'carbine', m4a1: 'carbine', ak47: 'carbine', scarh: 'carbine', r870: 'pump', spas12: 'pump',
-  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', lewis: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21', smle: 'smle',
+  m40a3: 'rifle', m249: 'rifle', m79: 'rifle', lewis: 'rifle', garand: 'garand', bar: 'bar', barrett: 'barrett', model70: 'model70', win21: 'win21', smle: 'smle', ppsh: 'ppsh',
   thompson: 'thompson', marlin39a: 'hunt', marlin336: 'hunt' };
 for (const [id, k] of Object.entries(SPRINT_OF)) SPECS[id].gripL = { ...SPECS[id].gripL, sprint: SPRINT_L[k] };
 SPECS.m4a1.gripLgl = { ...SPECS.m4a1.gripLgl, sprint: SPRINT_L.carbine };
@@ -326,6 +334,12 @@ const M70_S2 = { x: [0.641, -0.167, 0.749], y: [0.448, -0.711, -0.542], rAxis: [
 SPECS.model70.gripL = { ...SPECS.model70.gripL, ...M70_L2, ads: undefined, sprint: M70_S2 };
 const SMLE_L2 = { x: [0.753, 0.398, 0.524], y: [0.641, -0.625, -0.445], rAxis: [1, 0, 0], at: [0.122, -0.393, 0.5], pad: 0.074, palm: 2.43, z: 0.717 };
 SPECS.smle.gripL = { ...SPECS.smle.gripL, ...SMLE_L2, ads: undefined };
+// 0.530 (v053-ppsh): the PPSh support hand under its short fore-end (1.75 u between the trigger guard and the drum, 6.5 u ahead of the
+// wrist: the forearm comes up steeply). The Model 70 frame bent the wrist 48 / 82 / 67 deg (hip / ADS / half ADS, radial deviation); this
+// one (hand-clip-search.js ppsh --wood '^(forend|stock_fore)', palm weight 40) cradles it from below with the fingers up its right side:
+// 11 / 25 / 12, palm 0.33 u off the wood, the index tip brushing the trigger plate (0.10), no hand pixel in the ADS sight window.
+const PPSH_L2 = { x: [0.135, 0.637, 0.759], y: [0.891, -0.413, 0.188], rAxis: [1, 0, 0], at: [0.387, -0.576, 0.5], pad: -0.188, palm: 2.228, z: 0.699 };
+SPECS.ppsh.gripL = { ...SPECS.ppsh.gripL, ...PPSH_L2 };
 // Marlin 39A tube load (v051-art-pack row 18): the 'shell' hand turned 90 deg about the forearm so the palm and fingertips face the
 // camera (back of the hand forward-left, metacarpals 30 deg down and 30 deg to the right) and it pinches the .22 at 40 % of its length:
 // the round shows in the fingers on the way to the port (emulator: 29-43 px of a 640 x 360 frame at clip t 0.2-0.5, was 0 at every

@@ -60,8 +60,9 @@ const GUNREC = {
   lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
-  // 0.530 PPSh-41: stamped receiver and barrel jacket (short barrel, small receiver), mechanism, and two stock parts: the birch stock is also the grip
-  ppsh:      ['BrS,_MS', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism' }],
+  // 0.530 PPSh-41: stamped receiver and barrel jacket (short barrel, small receiver), mechanism, and two stock parts: the birch stock is also
+  // the grip; two steel plates (P): sustained DPS 48.9 at 10 m, the 43+ band of the full-auto plate rule (v052-guns.json balance)
+  ppsh:      ['BrS,PMS,_P_', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', P: 'PLATE' }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
