@@ -291,4 +291,23 @@ def('weapon/reload-lewis', seq(lewisPan.off, lewisPan.on.map(l => ({ ...l, at: (
 }
 def('weapon/smle-charger', [{ s: metal('lock_open_01'), t: 0, d: 0.16, hp: 250, r: 1.25 }, { s: 'fs:431830', t: 6.45, d: 0.8, r: 1.15, at: 0.2 }], { ...MECH, max: 1.0, fade: 0.12 });
 
+// ---------------- v053-54r Mosin-Nagant M91/30 and SVD Dragunov (7.62x54R) ----------------
+// The library's Mosin takes are all in use already (smle 5.019 / 1.033 / 10.741, barrett 1.033 / 5.019 / 1.137, lewis 9.154 / 14.133 / 6.101), so the
+// Mosin rifle gets takes at their own pitch: each one raised (x1.04-1.08, the SMLE sits at 0.98-1.01, the Lewis and Barrett pitch down) and with a
+// harsher top end, the bigger and sharper unsuppressed 730 mm bolt rifle. Mosin fire1 pairs the 1.137 take (the Barrett's, pitched down there)
+// with M_26P, fire2 the Lewis's 9.154 shot, fire3 the Lewis's 14.133 shot, each at a different pitch/EQ than there.
+// SVD: shorter and sharper (slotted flash hider, 620 mm barrel): the same cartridge at a higher pitch (x1.10-1.15), HP 90 Hz so it is thinner
+// than the Mosin, a short tail, plus a low-gain layer of the SKS (gas-operated semi-auto, 7.62x39) crack/clack from 1.5 kHz up, 25 ms late: the action.
+{
+  const MS = { ...SHOT, max: 1.7, fade: 0.8 }, SV = { ...SHOT, max: 1.2, fade: 0.5 };
+  def('weapon/mosin-fire1', [gun('Mosin Nagant', 'M_26P', 1.137, { hp: 40, r: 1.05, eq: 'treble=g=2:f=3000' })], MS);
+  def('weapon/mosin-fire2', [gun('Mosin Nagant', 'M_21P', 9.154, { hp: 40, r: 1.04 })], { ...MS, eq: 'bass=g=2:f=120' });
+  def('weapon/mosin-fire3', [gun('Mosin Nagant', 'M_21P', 14.133, { hp: 50, r: 1.08, eq: 'treble=g=1.5:f=3500' })], MS);
+  const svd = (file, on, r, sf, so, eq) => [gun('Mosin Nagant', file, on, { hp: 90, r, eq }),
+    { ...gun('SKS', sf, so, { hp: 1500, g: 0.3, d: 0.4 }), at: 0.025 }];
+  def('weapon/svd-fire1', svd('M_26P', 6.101, 1.12, 'U_19P', 2.614, 'treble=g=3:f=3500'), SV);
+  def('weapon/svd-fire2', svd('M_21P', 5.019, 1.15, 'U_14P', 13.290, 'treble=g=2:f=4000'), SV);
+  def('weapon/svd-fire3', svd('M_26P', 10.741, 1.10, 'U_19P', 12.786, 'treble=g=2.5:f=3000'), SV);
+}
+
 module.exports = { R };
