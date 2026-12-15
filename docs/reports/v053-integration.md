@@ -51,27 +51,29 @@ Nothing was pushed or installed to Mods. The game client and server were never l
 
 ## Checks
 
-The release chain was run after the last merges (3 passes). Every generator and validator passes up to `validate: translations`, which fails as expected:
+Final run on HEAD d93defce (with a71332f9 hunting-page fix and the d93defce translations), testing resumed after the pause. The crash-investigation agent's uncommitted ModernArsenal/worldconfig.json edit and tests/ModernArsenal.Tests/WorldConfigTests.cs were in the worktree and are included in these runs; they are not committed here.
 
-- de (and every other language): 223 missing keys, 13 tag/link mismatches
-- validate-json, validate-refs and validate-completeness pass (completeness: 0 errors, 23 warnings)
-
-The lead paused testing before the remaining checks ran, so these are **outstanding**:
-
-- **Release chain**: one more pass to confirm the fixed point. Pass 3 left the same 75 changed files as pass 2, but the content was not diffed between the two passes.
-- **Hand-run validators**: `check-guide-links`, `test-ballistics` and `loudness --check` since the Mauser merge. After the MP40 merge they passed: 1031 links with 0 broken, ballistics passed, loudness OK.
-- **`dotnet test`**: not run since the 54r, Mauser and autoshotfix merges. The last run was 1110 passed, 1 failed (MeteoricV053Tests, fixed in 2d20eed2).
-- **Release build**: `build.ps1` not run.
-- **Boot tests**: none run. Planned with `-FailOnError`:
-  - defaults
-  - `-WorldSimpleAmmo true`
-  - `-WorldEra 1918 -WorldConfig "maStarterWeapon: 'smle'"`
-  - `-WorldSimpleAmmo true -WorldEra 1945`
-  - `-ModConfigFile` with an old ConfigVersion 2 config (BossDamageMult 0.5 plus the old StartingKitItems; both must migrate)
+- **Full release chain** (`tools/release.ps1 -Models -Textures`, tests and boot included): **PASSED**, 59 of 59 steps in 279 s. It left no diff in tracked files, so the generators are at a fixed point; there was nothing regenerated to commit.
+  - lang-coverage passes: every language has 1737 of 1737 keys.
+  - check-guide-links: 1156 links checked, 0 broken.
+  - test-ballistics passed.
+  - loudness --check OK.
+  - validate-completeness: 0 errors.
+- **dotnet test**: 1122 passed, 0 failed.
+- **Release build**: dist/modernarsenal_0.520.0-pre.4.zip (11,428 KB). Not installed to Mods.
+- **Boot tests** (headless server, `boot-test.ps1 -FailOnError`), all errors=0:
+  - defaults (in the chain): Marlin 39A kit.
+  - `-WorldSimpleAmmo true`: Simple Ammo on, 376 grid and 39 smithing recipes of the other mode removed.
+  - `-WorldEra 1918 -WorldConfig "maStarterWeapon: 'smle'"`: 27 of 30 guns past the cap; craftable guns bar, lewis, smle; kit SMLE loaded 10 + 24 .303.
+  - `-WorldSimpleAmmo true -WorldEra 1945`: 16 of 30 guns past the cap; 14 craftable guns, among them the kar98k, mosin, mp40 and ppsh; class rounds only.
+  - `-ModConfigFile` with the old ConfigVersion 2 config: both settings migrate.
+    - the log warns that BossDamageMult 0.5 is now 0.17
+    - the old default StartingKitItems is cleared, so the kit comes from the world setting (Marlin 39A)
+- No game client was launched. Client checks wait for the rig port (v053-rigalign).
 
 ## Open items
 
-- **Translations**: not done. `docs/reports/v053-integration-lang-todo.json` lists them:
+- **Translations**: drafted by machine in d93defce (1737/1737 keys per language). `docs/reports/v053-integration-lang-todo.json` still lists the keys that were new or changed at integration time, for review:
   - mod lang: 223 new en keys missing in all languages, and 19 en texts changed since 0f5e75c
   - world-settings lang: 19 new keys, 3 changed
 - **Sounds** of the new guns were not listened to in game.
