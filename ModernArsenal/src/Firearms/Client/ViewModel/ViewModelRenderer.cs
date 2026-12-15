@@ -206,17 +206,44 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// hidden (the player's KeepFpHands option keeps the vanilla hands instead and switches our arms off).
         /// </summary>
         public static bool ArmsVisible { get; private set; }
+        /// <summary>v052-nativearms: true when the arms drawn this frame are the Native style (blocky VS arms in the character's own clothes).</summary>
+        public static bool NativeArmsDrawn { get; private set; }
 
         private void DrawArms(IShaderProgram prog, ViewModelAnimator a)
         {
             ArmsSolver arms = a.Arms;
+            NativeArmsDrawn = false;
             ArmsVisible = arms != null && arms.Active && !Config.ArsenalClientConfig.Current.KeepFpHands && capi.Settings.Bool["hideFpHands"];
             if (!ArmsVisible) return;
             outfit ??= new OutfitSampler(capi);
-            ArmsOutfit o = outfit.Get(a.Cfg.Arms, capi.ElapsedMilliseconds / 1000.0);
+            double now = capi.ElapsedMilliseconds / 1000.0;
+            float ex = Pick(VmDebug.LightExposure, a.Cfg?.LightExposure ?? 1f) * a.Cfg.Arms.Exposure;
+            if (Config.ArsenalClientConfig.Current.NativeArms)
+            {
+                // v052-nativearms: the Native style (the default): upper arm, forearm and block hand per arm, posed by the same IK bones
+                MultiTextureMeshRef[][] nrefs = NativeArmsMeshes.Get(capi, arms.Rig, a.Cfg.Arms, outfit, now);
+                if (nrefs != null)
+                {
+                    tint.Set(ex, ex, ex, 1f);
+                    prog.Uniform("rgbaTint", tint);
+                    ArmsRig rig = arms.Rig;
+                    for (int h = 0; h < 2; h++)
+                    {
+                        MultiTextureMeshRef[] arm = nrefs[h];
+                        float[][] mats = arms.Mats[h];
+                        if (arm == null) continue;
+                        if (arm[0] != null) Draw(prog, arm[0], mats[rig.Upper]);
+                        if (arm[1] != null) Draw(prog, arm[1], mats[rig.Fore]);
+                        if (arm[2] != null) Draw(prog, arm[2], mats[rig.Hand]);
+                    }
+                    NativeArmsDrawn = true;
+                    return;
+                }
+                // no native meshes (logged once): the gloved arms below
+            }
+            ArmsOutfit o = outfit.Get(a.Cfg.Arms, now);
             MultiTextureMeshRef[] refs = ArmsMeshes.Get(capi, arms.Rig, o);
             if (refs == null) { ArmsVisible = false; return; }
-            float ex = Pick(VmDebug.LightExposure, a.Cfg?.LightExposure ?? 1f) * a.Cfg.Arms.Exposure;
             tint.Set(ex, ex, ex, 1f);
             prog.Uniform("rgbaTint", tint);
             for (int h = 0; h < 2; h++)

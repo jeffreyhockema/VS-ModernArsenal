@@ -46,6 +46,14 @@ namespace ModernArsenal.Config
         public float ViewModelFov = 0f;
         /// <summary>Keep the vanilla first-person hands / off-hand items visible while a gun is held (they do not follow the gun).</summary>
         public bool KeepFpHands = false;
+        /// <summary>v052-nativearms: look of the first-person arms that hold the gun. "native" (default): Vintage Story's own blocky arms
+        /// wearing your character's skin and clothes; "gloved": the tactical gloved arms with fingers. KeepFpHands overrides both.</summary>
+        public string FpArmsStyle = "native";
+        /// <summary>The allowed <see cref="FpArmsStyle"/> values (the settings dropdown, ConfigLib and <c>.maconfig set</c>).</summary>
+        public static readonly string[] FpArmsStyles = { "native", "gloved" };
+        /// <summary>True unless <see cref="FpArmsStyle"/> is "gloved".</summary>
+        [Newtonsoft.Json.JsonIgnore]
+        public bool NativeArms => !string.Equals(FpArmsStyle, "gloved", StringComparison.OrdinalIgnoreCase);
 
         // ---- effects / audio
         /// <summary>Muzzle flash strength (0..1): sprite size and brightness plus the dynamic light. 0 disables the flash and its light (photosensitivity).</summary>
@@ -188,6 +196,15 @@ namespace ModernArsenal.Config
             MaxDecalsClient = GameMath.Clamp(MaxDecalsClient, 0, 2000);
             DecalLifetimeClient = S(nameof(DecalLifetimeClient), DecalLifetimeClient, 1f, 3600f, Fresh.DecalLifetimeClient);
             GoreLodDistance = S(nameof(GoreLodDistance), GoreLodDistance, 8f, 256f, Fresh.GoreLodDistance);
+            FpArmsStyle = StyleOf(FpArmsStyle);   // v052-nativearms
+        }
+
+        /// <summary>v052-nativearms: an allowed <see cref="FpArmsStyles"/> value (case-insensitive); anything else becomes "native" (one warning).</summary>
+        private static string StyleOf(string v)
+        {
+            foreach (string s in FpArmsStyles) if (string.Equals(s, v?.Trim(), StringComparison.OrdinalIgnoreCase)) return s;
+            ConfigSanity.Report(nameof(FpArmsStyle), v ?? "null", string.Join(" / ", FpArmsStyles), Fresh.FpArmsStyle);
+            return Fresh.FpArmsStyle;
         }
 
         private static string PathOf(ICoreClientAPI capi) => Path.Combine(GamePaths.ModConfig, FileName);
@@ -300,6 +317,13 @@ namespace ModernArsenal.Config
                     if (t is "true" or "on" or "1" or "yes") boxed = true;
                     else if (t is "false" or "off" or "0" or "no") boxed = false;
                     else return Lang.Get("modernarsenal:cfg-err-bool");
+                }
+                else if (f.FieldType == typeof(string))
+                {
+                    // v052-nativearms: FpArmsStyle (the only string key): one of its allowed values
+                    string t = text.Trim().ToLowerInvariant();
+                    if (f.Name == nameof(FpArmsStyle) && Array.IndexOf(FpArmsStyles, t) < 0) return Lang.Get("modernarsenal:cfg-err-value", text, f.Name);
+                    boxed = t;
                 }
                 else if (f.FieldType == typeof(int))
                 {

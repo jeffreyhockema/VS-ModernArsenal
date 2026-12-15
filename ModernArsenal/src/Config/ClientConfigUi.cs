@@ -106,7 +106,7 @@ namespace ModernArsenal.Config
     /// <summary>Simple two-column dialog: a switch per bool, a slider per number. Every change is applied and saved at once.</summary>
     public sealed class GuiDialogClientConfig : GuiDialog
     {
-        // key, min, max, step (step 0 = switch)
+        // key, min, max, step (step 0 = switch, step -1 = a choice: dropdown of the key's allowed values, ChoiceValues)
         private static readonly (string key, float min, float max, float step)[] Rows =
         {
             (nameof(ArsenalClientConfig.AdsToggle), 0, 0, 0),
@@ -122,6 +122,7 @@ namespace ModernArsenal.Config
             (nameof(ArsenalClientConfig.ViewModelSway), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.ViewModelFov), 29f, 90f, 1f),   // v06r-config: 29 = "default" (stored as 0), 30..90 as Clamp
             (nameof(ArsenalClientConfig.KeepFpHands), 0, 0, 0),
+            (nameof(ArsenalClientConfig.FpArmsStyle), 0, 0, -1),   // v052-nativearms
             (nameof(ArsenalClientConfig.HitmarkerEnabled), 0, 0, 0),
             (nameof(ArsenalClientConfig.HitmarkerVolume), 0f, 1f, 0.05f),
             (nameof(ArsenalClientConfig.HitmarkerScale), 0.5f, 3f, 0.1f),
@@ -166,7 +167,7 @@ namespace ModernArsenal.Config
         private static readonly (string title, string[] keys)[] Sections =
         {
             ("cfg-tab-aiming", new[] { nameof(ArsenalClientConfig.AdsToggle), nameof(ArsenalClientConfig.AdsSensitivityMult), nameof(ArsenalClientConfig.AdsSensitivityExponent), nameof(ArsenalClientConfig.AdsZoomStrength), nameof(ArsenalClientConfig.ScopeZoomAlways), nameof(ArsenalClientConfig.ScopeBoltCycleOffScope) }),
-            ("cfg-tab-viewmodel", new[] { nameof(ArsenalClientConfig.ViewModelBob), nameof(ArsenalClientConfig.ViewModelSway), nameof(ArsenalClientConfig.ViewModelFov), nameof(ArsenalClientConfig.KeepFpHands) }),
+            ("cfg-tab-viewmodel", new[] { nameof(ArsenalClientConfig.ViewModelBob), nameof(ArsenalClientConfig.ViewModelSway), nameof(ArsenalClientConfig.ViewModelFov), nameof(ArsenalClientConfig.FpArmsStyle), nameof(ArsenalClientConfig.KeepFpHands) }),
             ("cfg-tab-feedback", new[] { nameof(ArsenalClientConfig.HitmarkerEnabled), nameof(ArsenalClientConfig.HitmarkerVolume), nameof(ArsenalClientConfig.HitmarkerScale), nameof(ArsenalClientConfig.KillSoundEnabled), nameof(ArsenalClientConfig.KillSoundVolume), nameof(ArsenalClientConfig.HeadshotSoundEnabled), nameof(ArsenalClientConfig.HeadshotSoundVolume), nameof(ArsenalClientConfig.BodyHitSoundVolume), nameof(ArsenalClientConfig.WeaponVolume), nameof(ArsenalClientConfig.GunshotVolume), nameof(ArsenalClientConfig.EarRinging), nameof(ArsenalClientConfig.EarRingingVolume), nameof(ArsenalClientConfig.MuffleAudio), nameof(ArsenalClientConfig.DistantGunshotSounds), nameof(ArsenalClientConfig.TerrainEchoes), nameof(ArsenalClientConfig.MuzzleBlastDust), nameof(ArsenalClientConfig.CloseImpactEffects), nameof(ArsenalClientConfig.BrassSurfaceSounds) }),
             ("cfg-tab-hud", new[] { nameof(ArsenalClientConfig.HudCorner), nameof(ArsenalClientConfig.HudOffsetX), nameof(ArsenalClientConfig.HudOffsetY), nameof(ArsenalClientConfig.HudScale), nameof(ArsenalClientConfig.HudBackground), nameof(ArsenalClientConfig.HudTextFull) }),
             ("cfg-tab-gore", new[] { nameof(ArsenalClientConfig.GoreLevel), nameof(ArsenalClientConfig.BloodOnGun), nameof(ArsenalClientConfig.MaxDecalsClient), nameof(ArsenalClientConfig.DecalLifetimeClient), nameof(ArsenalClientConfig.GoreLodDistance), nameof(ArsenalClientConfig.ShowWoundsOnPlayers), nameof(ArsenalClientConfig.BulletHoles), nameof(ArsenalClientConfig.ImpactPuffs), nameof(ArsenalClientConfig.SoftSmoke), nameof(ArsenalClientConfig.BarrelSmoke), nameof(ArsenalClientConfig.BayonetImpactFx) }),   // v052-heavy: BarrelSmoke; v052-gaps: BayonetImpactFx
@@ -215,6 +216,9 @@ namespace ModernArsenal.Config
         }
 
         private static string L(string key) => Lang.Get(ArsenalIds.ModId + ":" + key);
+
+        /// <summary>v052-nativearms: the values of a choice row (step -1); their labels are the lang keys cfg-&lt;Key&gt;-&lt;value&gt;.</summary>
+        private static string[] ChoiceValues(string key) => key == nameof(ArsenalClientConfig.FpArmsStyle) ? ArsenalClientConfig.FpArmsStyles : Array.Empty<string>();
 
         /// <summary>"Ammo display corner: bottom right": the slider only shows a number, so the label names the corner.</summary>
         private static string CornerLabel(int corner) => L("HudCorner") + ": " + L("cfg-HudCorner-" + Math.Max(0, Math.Min(3, corner)));
@@ -275,7 +279,20 @@ namespace ModernArsenal.Config
                 if (corner) label = CornerLabel(ArsenalClientConfig.Current.HudCorner);
                 else if (r.step != 0 && ValueLabel(r.key, ToSlider(r.key, Convert.ToSingle(ArsenalClientConfig.FindKey(r.key).GetValue(ArsenalClientConfig.Current)), r.step)) is string vl) label = vl;
                 string hint = Lang.GetIfExists(ArsenalIds.ModId + ":" + r.key + "Comment");   // shown as a tooltip over the label
-                if (r.step == 0)
+                if (r.step < 0)
+                {
+                    // v052-nativearms: a dropdown of named values (FpArmsStyle: native / gloved)
+                    ElementBounds lb = ElementBounds.Fixed(x, y + 4, colW * 0.5, 24), db = ElementBounds.Fixed(x + colW * 0.52, y, colW * 0.48, 28);
+                    children.Add(lb); children.Add(db);
+                    string key = r.key;
+                    string[] vals = ChoiceValues(key), names = new string[vals.Length];
+                    for (int k = 0; k < vals.Length; k++) names[k] = L("cfg-" + key + "-" + vals[k]);
+                    int sel = Math.Max(0, Array.IndexOf(vals, Convert.ToString(ArsenalClientConfig.FindKey(key).GetValue(ArsenalClientConfig.Current))));
+                    c.AddStaticText(label, font, lb, "lb-" + key)
+                     .AddDropDown(vals, names, sel, (code, selected) => { if (selected) ArsenalClientConfig.Set(capi, key, code); }, db, "dd-" + key);
+                    if (!string.IsNullOrEmpty(hint)) c.AddHoverText(hint, CairoFont.WhiteDetailText(), 320, lb.FlatCopy());
+                }
+                else if (r.step == 0)
                 {
                     ElementBounds lb = ElementBounds.Fixed(x + 40, y + 4, colW - 40, 24), sb = ElementBounds.Fixed(x, y, 30, 30);
                     children.Add(lb); children.Add(sb);
@@ -318,6 +335,7 @@ namespace ModernArsenal.Config
                 var r = rows[i];
                 FieldInfo f = ArsenalClientConfig.FindKey(r.key);
                 object v = f.GetValue(ArsenalClientConfig.Current);
+                if (r.step < 0) continue;   // v052-nativearms: the dropdown got its value when composed
                 if (r.step == 0) SingleComposer.GetSwitch("sw-" + r.key)?.SetValue((bool)v);
                 else
                 {

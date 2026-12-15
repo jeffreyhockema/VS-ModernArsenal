@@ -135,6 +135,82 @@ for (let s = 0; s < 2; s++) {
 // charcoal instead of showing a stray tan strip
 box('hand', 'palmpad', [0.25, -0.5, -0.95], [3.15, -0.38, 0.95], 'glove-palm');
 
+// ------------------------------------------------------------------ native style (v052-nativearms)
+// "Native" arms: Vintage Story's own blocky arm (upper arm, forearm, block hand, no fingers), textured like the character. At runtime
+// (Firearms/Client/ViewModel/NativeArms.cs) the arms are cut out of the player's OWN composed shape (the seraph plus every worn
+// garment step-parented onto it, textured with the composited skin), so sleeves, gloves and bracers look exactly like the
+// character. The pipeline: take the upper / lower arm element subtrees, ignore their rest rotation, cut the lower arm at the wrist
+// (handLen seraph units from its distal end; the hand piece reaches `overlap` units back into the forearm so a bent wrist shows no
+// gap), and map each piece into the IK bone frame (X distal, Y dorsal, mesh -Z = thumb side): lengths so the elbow and wrist pivots
+// land on upperLen / foreLen, the cross section scaled by the girths, centred on the bone axis; the hand by hand.len / hand.girth,
+// its box starting `hand.offset` (rig units, hand frame) from the wrist so the grip runs through the block like a vanilla held item.
+// Seraph local frame (seraph-faceless.json): the arm hangs along -Y, the face looks along -X (thumbs forward), the right arm is on -Z
+// (outward = dorsal = -Z on the right arm, +Z on the left).
+// When the player's shape cannot be used (no player entity yet, another mod replaced the shape) the same pipeline runs on the
+// fallback shape written below (shapes/entity/fparms-native.json): the seraph arm boxes with sleeve shells, tinted like the gloved
+// arms (OutfitSampler: skin colour + sleeve colour from the worn garment; variant long / short / bare sleeves).
+const SERAPH = {   // snapshot of game:shapes/entity/humanoid/seraph-faceless.json (checked against the game files when present)
+  UpperArmR: { from: [1, -2.1, -1.2], to: [4, 4.9, 0.8], ro: [2, 4.7, 0.8] },
+  LowerArmR: { from: [0.1, -7.3, 0.1], to: [2.6, 0.7, 2.1], ro: [1.3, 0.7, 1.1] },
+  UpperArmL: { from: [1, -2.1, 5.4], to: [4, 4.9, 7.4], ro: [2, 4.7, 5.2] },
+  LowerArmL: { from: [0.2, -7.3, -0.1], to: [2.7, 0.7, 1.9], ro: [1.4, 0.7, 0.9] },
+};
+(function checkSeraph() {
+  const f = 'G:/Games/Vintagestory/assets/game/shapes/entity/humanoid/seraph-faceless.json';
+  if (!fs.existsSync(f)) return;
+  let J; try { J = require('vm').runInNewContext('(' + fs.readFileSync(f, 'utf8') + ')', {}, { timeout: 2000 }); } catch (e) { return; }
+  const found = {};
+  (function walk(list) { for (const e of list || []) { if (SERAPH[e.name]) found[e.name] = e; walk(e.children); } })(J.elements);
+  for (const [n, s] of Object.entries(SERAPH)) {
+    const e = found[n];
+    if (!e || [...e.from, ...e.to, ...e.rotationOrigin].some((v, i) => Math.abs(v - [...s.from, ...s.to, ...s.ro][i]) > 1e-6)) console.log('WARN seraph element', n, 'differs from the snapshot in gen-arms.js');
+  }
+})();
+const NATIVE = {
+  handLen: 2.0, overlap: 0.5,
+  upperGirth: 1.25, foreGirth: 1.2,
+  hand: { len: 1.6, girth: 1.1, offset: [0.15, -0.6, 0] },
+};
+// fallback shape: the four arm boxes (skin) + sleeve shells (long: upper + forearm down to the cuff; short: the top of the upper
+// arm). Each variant sits at its own offset so no two faces are coplanar (z-fight check).
+const nat = [], natElems = {};
+let nseed = 7;
+const nrnd = () => { nseed = (nseed * 16807) % 2147483647; return nseed / 2147483647; };
+function nuv(w, h) {
+  w = Math.max(0.25, Math.min(31.5, w)); h = Math.max(0.25, Math.min(31.5, h));
+  const u = Math.floor(nrnd() * (32 - w) * 4) / 4, v = Math.floor(nrnd() * (32 - h) * 4) / 4;
+  return [r3(u), r3(v), r3(u + w), r3(v + h)];
+}
+function nbox(name, from, to, tex, tint, variant, extra) {
+  const dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
+  const face = (w, h) => ({ texture: '#' + tex, uv: nuv(w, h) });
+  natElems[name] = { tint, variant };
+  return Object.assign({ name, from: from.map(r3), to: to.map(r3), faces: {
+    north: face(dx, dy), east: face(dz, dy), south: face(dx, dy), west: face(dz, dy), up: face(dx, dz), down: face(dx, dz) } }, extra || {});
+}
+const shell = (s, d, y0, y1) => [[-d, y0, -d], [s[0] + d, y1, s[2] + d]];
+for (const side of ['R', 'L']) {
+  const U = SERAPH['UpperArm' + side], L = SERAPH['LowerArm' + side];
+  const us = U.to.map((v, i) => v - U.from[i]), ls = L.to.map((v, i) => v - L.from[i]);
+  const cuffY = NATIVE.handLen + 0.35;
+  const lower = nbox('LowerArm' + side, L.from, L.to, 'skin', 'skin', 'all', { rotationOrigin: L.ro, children: [
+    nbox('LowerArm' + side + '-sleeve', ...shell(ls, 0.03, cuffY, ls[1] + 0.03), 'sleeve', 'sleeve', 'long'),
+    nbox('LowerArm' + side + '-cuff', ...shell(ls, 0.06, cuffY - 0.05, cuffY + 0.55), 'sleeve-cuff', 'cuff', 'long'),
+  ] });
+  nat.push(nbox('UpperArm' + side, U.from, U.to, 'skin', 'skin', 'all', { rotationOrigin: U.ro, children: [
+    nbox('UpperArm' + side + '-sleeve', ...shell(us, 0.03, -0.03, us[1] + 0.03), 'sleeve', 'sleeve', 'long'),
+    nbox('UpperArm' + side + '-short', ...shell(us, 0.04, us[1] * 0.45, us[1] + 0.04), 'sleeve', 'sleeve', 'short'),
+    nbox('UpperArm' + side + '-shortcuff', ...shell(us, 0.07, us[1] * 0.45 - 0.05, us[1] * 0.45 + 0.5), 'sleeve-cuff', 'cuff', 'short'),
+    lower,
+  ] }));
+}
+const NATIVE_SHAPE = path.join(A, 'shapes/entity/fparms-native.json');
+fs.writeFileSync(NATIVE_SHAPE, JSON.stringify({
+  editor: { allAngles: false }, textureWidth: 32, textureHeight: 32,
+  textures: Object.fromEntries(['skin', 'sleeve', 'sleeve-cuff'].map(k => [k, 'modernarsenal:entity/fparms/' + k])),
+  elements: nat,
+}, null, 1) + '\n');
+
 // ------------------------------------------------------------------ write
 const shape = {
   editor: { allAngles: false },
@@ -151,6 +227,18 @@ const rig = {
   upperLen: L_UPPER, foreLen: L_FORE,
   bones: bones.map(b => ({ name: b.name, parent: b.parent, layout: b.layout.map(r3), joint: b.joint && b.joint.map(r3), len: r3(b.len), alias: b.alias })),
   elements: rigElems,
+  native: {
+    _doc: 'v052-nativearms: the Native arm style (NativeArms.cs). arms = element names of the upper / lower arm in the player shape (seraph-faceless); ' +
+      'handLen = hand piece at the distal end of the lower arm (seraph units), overlap = how far the hand piece reaches back into the forearm; ' +
+      'upperGirth / foreGirth = cross-section scale (rig units per seraph unit; lengths come from upperLen / foreLen); hand.len / hand.girth = the block hand ' +
+      '(rig units per seraph unit), hand.offset = where its box starts from the wrist (rig units, hand frame: X to the knuckles, Y back of the hand). ' +
+      'fallbackShape / fallbackElements: the tinted stand-in used when the player shape cannot be read (tint channel, variant long / short / all).',
+    arms: { R: { upper: 'UpperArmR', lower: 'LowerArmR' }, L: { upper: 'UpperArmL', lower: 'LowerArmL' } },
+    handLen: NATIVE.handLen, overlap: NATIVE.overlap, upperGirth: NATIVE.upperGirth, foreGirth: NATIVE.foreGirth,
+    hand: NATIVE.hand,
+    fallbackShape: 'modernarsenal:shapes/entity/fparms-native.json',
+    fallbackElements: natElems,
+  },
 };
 fs.mkdirSync(path.dirname(SHAPE), { recursive: true });
 fs.writeFileSync(SHAPE, JSON.stringify(shape, null, 1) + '\n');

@@ -578,5 +578,90 @@
    "tint": "none",
    "variant": "all"
   }
- ]
+ ],
+ "native": {
+  "_doc": "v052-nativearms: the Native arm style (NativeArms.cs). arms = element names of the upper / lower arm in the player shape (seraph-faceless); handLen = hand piece at the distal end of the lower arm (seraph units), overlap = how far the hand piece reaches back into the forearm; upperGirth / foreGirth = cross-section scale (rig units per seraph unit; lengths come from upperLen / foreLen); hand.len / hand.girth = the block hand (rig units per seraph unit), hand.offset = where its box starts from the wrist (rig units, hand frame: X to the knuckles, Y back of the hand). fallbackShape / fallbackElements: the tinted stand-in used when the player shape cannot be read (tint channel, variant long / short / all).",
+  "arms": {
+   "R": {
+    "upper": "UpperArmR",
+    "lower": "LowerArmR"
+   },
+   "L": {
+    "upper": "UpperArmL",
+    "lower": "LowerArmL"
+   }
+  },
+  "handLen": 2,
+  "overlap": 0.5,
+  "upperGirth": 1.25,
+  "foreGirth": 1.2,
+  "hand": {
+   "len": 1.6,
+   "girth": 1.1,
+   "offset": [
+    0.15,
+    -0.6,
+    0
+   ]
+  },
+  "fallbackShape": "modernarsenal:shapes/entity/fparms-native.json",
+  "fallbackElements": {
+   "LowerArmR-sleeve": {
+    "tint": "sleeve",
+    "variant": "long"
+   },
+   "LowerArmR-cuff": {
+    "tint": "cuff",
+    "variant": "long"
+   },
+   "LowerArmR": {
+    "tint": "skin",
+    "variant": "all"
+   },
+   "UpperArmR-sleeve": {
+    "tint": "sleeve",
+    "variant": "long"
+   },
+   "UpperArmR-short": {
+    "tint": "sleeve",
+    "variant": "short"
+   },
+   "UpperArmR-shortcuff": {
+    "tint": "cuff",
+    "variant": "short"
+   },
+   "UpperArmR": {
+    "tint": "skin",
+    "variant": "all"
+   },
+   "LowerArmL-sleeve": {
+    "tint": "sleeve",
+    "variant": "long"
+   },
+   "LowerArmL-cuff": {
+    "tint": "cuff",
+    "variant": "long"
+   },
+   "LowerArmL": {
+    "tint": "skin",
+    "variant": "all"
+   },
+   "UpperArmL-sleeve": {
+    "tint": "sleeve",
+    "variant": "long"
+   },
+   "UpperArmL-short": {
+    "tint": "sleeve",
+    "variant": "short"
+   },
+   "UpperArmL-shortcuff": {
+    "tint": "cuff",
+    "variant": "short"
+   },
+   "UpperArmL": {
+    "tint": "skin",
+    "variant": "all"
+   }
+  }
+ }
 }

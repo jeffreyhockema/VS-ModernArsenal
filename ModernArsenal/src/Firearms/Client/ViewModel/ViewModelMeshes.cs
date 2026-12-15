@@ -123,6 +123,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             lastStack = lastA0 = lastA1 = lastA2 = lastA3 = lastA4 = null;
             lastSet = null;
             ArmsMeshes.Dispose();   // first-person arms meshes share the same lifetime
+            NativeArmsMeshes.Dispose();   // v052-nativearms
         }
 
         private static VmMeshSet Build(ICoreClientAPI capi, ItemStack stack, FirearmProps props, VmGunConfig gcfg, ViewModelConfig cfg, GunMounts mounts)
