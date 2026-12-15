@@ -17,6 +17,7 @@
 			"modernarsenal:ammo-50bmg*",
 			"modernarsenal:ammo-22lr*",
 			"modernarsenal:ammo-762x25*",
+			"modernarsenal:ammo-762x54r*",
 			"modernarsenal:ammo-pistol*",
 			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
@@ -46,6 +47,7 @@
 			"modernarsenal:ammo-50bmg*",
 			"modernarsenal:ammo-22lr*",
 			"modernarsenal:ammo-762x25*",
+			"modernarsenal:ammo-762x54r*",
 			"modernarsenal:ammo-pistol*",
 			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
@@ -648,6 +650,45 @@
 		"value": [
 			"firearm"
 		],
+		"file": "modernarsenal:itemtypes/gun/mosin.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "carbine"
+		},
+		"file": "modernarsenal:itemtypes/gun/mosin.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/mosin.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
 		"file": "modernarsenal:itemtypes/gun/mp40.json",
 		"dependsOn": [
 			{
@@ -948,6 +989,45 @@
 			"*": "steel"
 		},
 		"file": "modernarsenal:itemtypes/gun/spas12.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
+		"file": "modernarsenal:itemtypes/gun/svd.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "musket"
+		},
+		"file": "modernarsenal:itemtypes/gun/svd.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/svd.json",
 		"dependsOn": [
 			{
 				"modid": "quiversfork"

@@ -194,6 +194,16 @@
 		"path": "/attributes/handbook/extraSections/-",
 		"value": {
 			"title": "modernarsenal:handbook-extra-simpleammo-title",
+			"text": "modernarsenal:handbook-extra-simpleammo-mosin"
+		},
+		"file": "modernarsenal:itemtypes/gun/mosin.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook/extraSections/-",
+		"value": {
+			"title": "modernarsenal:handbook-extra-simpleammo-title",
 			"text": "modernarsenal:handbook-extra-simpleammo-scarh"
 		},
 		"file": "modernarsenal:itemtypes/gun/scarh.json",
@@ -207,6 +217,16 @@
 			"text": "modernarsenal:handbook-extra-simpleammo-smle"
 		},
 		"file": "modernarsenal:itemtypes/gun/smle.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook/extraSections/-",
+		"value": {
+			"title": "modernarsenal:handbook-extra-simpleammo-title",
+			"text": "modernarsenal:handbook-extra-simpleammo-svd"
+		},
+		"file": "modernarsenal:itemtypes/gun/svd.json",
 		"side": "Universal"
 	},
 	{

@@ -292,6 +292,28 @@
     "plate": 1
    },
    "pattern": "BrS,MGT"
+  },
+  "mosin": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 1,
+    "stock": 2,
+    "mechanism": 1
+   },
+   "pattern": "LRS,SMP"
+  },
+  "svd": {
+   "metal": "steel",
+   "cost": {
+    "barrellong": 1,
+    "receiverlarge": 1,
+    "stock": 1,
+    "lens": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "LRS,NMG"
   }
  },
  "SMITHVOX": {

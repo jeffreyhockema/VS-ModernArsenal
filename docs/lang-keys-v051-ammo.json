@@ -33,6 +33,8 @@
 	"itemdesc-casedie-303": "Draws new .303 British cases from brass: one brass ingot makes 12. The .303 is a rimmed case: it headspaces on its rim, like the .30-30. Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.",
 	"item-casedie-762x25": "7.62x25mm Tokarev Case Die",
 	"itemdesc-casedie-762x25": "Draws new 7.62x25mm Tokarev cases from brass: one brass ingot makes 33. The 7.62x25mm is a small bottleneck case: its neck splits sooner than straight pistol brass. Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.",
+	"item-casedie-762x54r": "7.62x54mmR Case Die",
+	"itemdesc-casedie-762x54r": "Draws new 7.62x54mmR cases from brass: one brass ingot makes 12. The 7.62x54mmR is a rimmed case: it headspaces on its rim, like the .303. Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.",
 	"item-ammo-303-bp": ".303 British Black Powder Rounds",
 	"itemdesc-ammo-303-bp": "Handloaded with black powder instead of blasting powder: about 30 % slower and a third less damage than the standard round, and every shot leaves a thick cloud of smoke. The case comes back like any other.",
 	"item-ammo-357-bp": ".357 Magnum Black Powder Rounds",
@@ -61,5 +63,7 @@
 	"itemdesc-ammo-22lr-bp": "Rimfire rounds made with black powder instead of blasting powder: about 15 % slower and a fifth less damage than the standard round, and every shot leaves a thick cloud of smoke.",
 	"item-ammo-762x25-bp": "7.62x25mm Tokarev Black Powder Rounds",
 	"itemdesc-ammo-762x25-bp": "Handloaded with black powder instead of blasting powder: about 15 % slower and a fifth less damage than the standard round, and every shot leaves a thick cloud of smoke. The case comes back like any other.",
+	"item-ammo-762x54r-bp": "7.62x54mmR Black Powder Rounds",
+	"itemdesc-ammo-762x54r-bp": "Handloaded with black powder instead of blasting powder: about 30 % slower and a third less damage than the standard round, and every shot leaves a thick cloud of smoke. The case comes back like any other.",
 	"tooltip-ammo-blackpowder": "Black powder: slower, weaker and very smoky"
 }

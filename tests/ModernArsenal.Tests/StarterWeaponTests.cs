@@ -48,7 +48,7 @@ namespace ModernArsenal.Tests
         public void DataListsTheApprovedGunsInOrderAndTheWorldDropdownMatchesIt()
         {
             StarterWeaponData d = Data();
-            Assert.Equal(new[] { "marlin39a", "m1911", "sw27", "marlin336", "smle", "win21", "r870" }, d.Weapons.Take(7));
+            Assert.Equal(new[] { "marlin39a", "m1911", "sw27", "marlin336", "smle", "mosin", "win21", "r870" }, d.Weapons.Take(8));   // v053-54r: the Mosin after the SMLE
             Assert.Equal("marlin39a", d.Default);
             Assert.Equal(0.5f, d.Durability);
             Assert.Equal(360f, d.PoolRounds * d.PoolDamagePerShot, 3);
@@ -104,6 +104,7 @@ namespace ModernArsenal.Tests
         [InlineData("sw27", 6, 46, "modernarsenal:ammo-357")]          // 360 / 7.8 = 46.2
         [InlineData("marlin336", 6, 40, "modernarsenal:ammo-3030")]    // 360 / 9
         [InlineData("smle", 10, 24, "modernarsenal:ammo-303")]         // 360 / 15: 10 + 24 = 34
+        [InlineData("mosin", 5, 22, "modernarsenal:ammo-762x54r")]     // 360 / 16.3 = 22.1: 5 + 22 = 27
         [InlineData("win21", 2, 13, "modernarsenal:ammo-12ga")]        // 360 / (3.5 x 8 pellets) = 12.9
         [InlineData("r870", 6, 13, "modernarsenal:ammo-12ga")]
         public void KitIsTheGunWithAFullMagazinePlusTheDamagePoolLoose(string gun, int loaded, int loose, string ammo)
@@ -193,7 +194,7 @@ namespace ModernArsenal.Tests
         // ---------------------------------------------------------------- era fallback (the approved "1918 kit" fix)
 
         [Theory]
-        [InlineData("marlin39a")] [InlineData("m1911")] [InlineData("sw27")] [InlineData("marlin336")] [InlineData("win21")] [InlineData("r870")] [InlineData("smle")]
+        [InlineData("marlin39a")] [InlineData("m1911")] [InlineData("sw27")] [InlineData("marlin336")] [InlineData("win21")] [InlineData("r870")] [InlineData("smle")] [InlineData("mosin")]
         public void At1918EveryStarterBecomesTheSmleWithTenLoadedAndTwentyFourLoose(string choice)
         {
             var notes = new List<string>();
@@ -209,7 +210,7 @@ namespace ModernArsenal.Tests
         [Fact]
         public void At1945OnlyThePostWarStartersFallBack()
         {
-            foreach (string allowed in new[] { "marlin39a", "m1911", "sw27", "win21", "smle" })
+            foreach (string allowed in new[] { "marlin39a", "m1911", "sw27", "win21", "smle", "mosin" })
             {
                 StarterWeapons.WorldKit(Data(), allowed, Exists, Stats, At(1945), null, out string g);
                 Assert.Equal(allowed, g);
