@@ -39,7 +39,7 @@ const GROUND_MIN_GUN = { pistol: 0.55, smg: 0.85, launcher: 0.85 }, GROUND_MIN_I
 const CASE_FILL = 0.8, CASE_REL = { '22lr': 0.45, '9mm': 0.6, '357': 0.6, '38spl': 0.6, '45acp': 0.7, '50ae': 0.7, '556': 0.8, '762x39': 0.8, '12ga': 0.8, '762x51': 0.9, '3030': 0.9, '3006': 0.9, '50bmg': 1, '303': 0.9 };
 const TRAY_FILL = 0.78;   // ammo trays: a milder version, fill = 0.78 * (0.75 + 0.25 * rel)
 // GUI crop at the slot top (audit P3): these three fill 0.95 of the slot and the box was centred in 3-D, not as drawn
-const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88 };
+const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88, mp40: 0.88 };   // v053-mp40: the butt loop was cut off at the slot's lower left (AutoShot round 1)
 
 // ------------------------------------------------------------------ guns
 const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79',

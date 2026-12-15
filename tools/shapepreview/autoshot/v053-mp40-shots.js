@@ -24,7 +24,7 @@ const add = (st, of, s) => {
   const cmds = [];
   if (first) { cmds.push('/gamemode survival', 'clear', 'stack modernarsenal:ammo-9mm 64 1'); first = false; }
   if (st && style !== st) { cmds.push('cfg FpArmsStyle ' + st); style = st; }
-  if (of && outfit !== of) { cmds.push(...OUTFITS[of]); outfit = of; }
+  if (of && outfit !== of) { cmds.push(...OUTFITS[of], 'stack modernarsenal:ammo-9mm 64 1'); outfit = of; }   // restock: round 1's bare-arm shots ran with 0 reserve
   if (cmds.length) { s.cmds = cmds.concat(s.cmds || []); s.waitMs = Math.max(s.waitMs || 0, 2500); }
   shots.push({ scene: 'day', gun: ID, ammo: MAG, ...s, name: (st ? st + '_' : '') + s.name });
 };
@@ -67,15 +67,15 @@ if (set === 'all' || set === 'world') {
   add('gloved', 'shirt', { name: 'tpside_ads', scene: 'wall', cam: 'tpside', tpDist: 2.2, ads: true, settle: 1.0 });
   add('gloved', 'shirt', { name: 'tpback', scene: 'wall', cam: 'tp', tpDist: 2.6, settle: 1.0 });
   add('gloved', 'shirt', { name: 'tpback_ads', scene: 'wall', cam: 'tp', tpDist: 2.6, ads: true, settle: 1.0 });
-  add('gloved', 'shirt', { name: 'tpside_reload', scene: 'wall', cam: 'tpside', tpDist: 2.2, ammo: 0, reloadKey: 'tap', settle: 0.5, seq: { frames: 5, everyMs: 400 } });
-  add(null, null, { name: 'hotbar', scene: 'wall', gun: undefined, ammo: undefined, hotbar: ['thompson', 'mp40', 'mp5', 'ump45', 'rusted:mp40', 'lewis', 'smle'], hud: true, settle: 1.5 });
+  add('gloved', 'shirt', { name: 'tpside_reload', scene: 'wall', cam: 'tpside', tpDist: 2.2, ammo: 0, cmds: ['stack modernarsenal:ammo-9mm 64 1'], reloadKey: 'tap', settle: 0.5, seq: { frames: 5, everyMs: 400 } });
+  add(null, null, { name: 'hotbar', scene: 'wall', gun: undefined, ammo: undefined, hotbar: ['thompson', 'mp40', 'mp5', 'ump45', 'modernarsenal:rustedgun-mp40', 'lewis', 'smle'], hud: true, settle: 1.5 });
   add(null, null, { name: 'ground', scene: 'wall', gun: undefined, ammo: undefined, hotbar: [], pitch: 38, drop: true, dropGun: ID, dropDist: 2.6, hud: false, settle: 0.6 });
   add(null, null, { name: 'ground_rusted', scene: 'wall', gun: undefined, ammo: undefined, hotbar: [], pitch: 38, drop: true, dropGun: 'rustedgun-mp40', dropDist: 2.6, hud: false, settle: 0.6 });
   const OPEN = 'fill air -4 0 -6 4 4 -1', WALL = 'fill game:rock-granite -4 0 -3 4 3 -3';
   add(null, null, { name: 'wall_lean', gun: 'm4a1', ammo: 30, hud: false, cmds: [OPEN, WALL, 'lean -2 0 -3 south thompson', 'lean 0 0 -3 south mp40', 'lean 2 0 -3 south rusted:mp40'], waitMs: 1500, cam: 'tp', tpDist: 3.2, yaw: 180, pitch: 8, settle: 1.2 });
   add(null, null, { name: 'wall_lean_close', hud: false, hotbar: [], cam: 'fp', yaw: 180, pitch: 14, settle: 1.0 });
   add(null, null, { name: 'wall_clear', hud: false, cmds: [OPEN], waitMs: 400, settle: 0.4 });
-  add('gloved', 'shirt', { name: 'rusted_hand', gun: undefined, ammo: undefined, item: 'rustedgun-mp40', settle: 1.0 });
+  add('gloved', 'shirt', { name: 'rusted_hand', gun: undefined, ammo: undefined, item: 'modernarsenal:rustedgun-mp40', settle: 1.0 });
 }
 for (const s of shots) for (const k of Object.keys(s)) if (s[k] === undefined) delete s[k];
 const flt = process.env.SHOT_FILTER ? new RegExp(process.env.SHOT_FILTER) : null;

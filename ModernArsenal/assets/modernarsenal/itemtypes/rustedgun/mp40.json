@@ -93,8 +93,8 @@
 	"heldTpIdleAnimation": "ma-hold-mp40",
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 5.005,
+			"y": 3.004,
 			"z": 0
 		},
 		"rotation": {
@@ -107,7 +107,7 @@
 			"y": 0.282,
 			"z": 0.484
 		},
-		"scale": 1.325
+		"scale": 1.228
 	},
 	"tpHandTransform": {
 		"translation": {
