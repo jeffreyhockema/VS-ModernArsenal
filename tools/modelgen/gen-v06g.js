@@ -1204,7 +1204,7 @@ if (want('kar98k')) (() => {
   g.x('band_lower', 'blued', [26.95, 27.55], Y(-1.08, 0.58), 0.56);
   g.x('swivel_band', 'gm', [27.05, 27.45], Y(-1.0, -0.4), [-0.7, -0.56]);           // the sling swivel on the left of the lower band
   g.dx('nosecap', 'blued', [29.9, 31.3], Y(-0.92, 0.32), 0.5, [['r', 'sn', [30.45, 30.75], Y(-0.6, 0.1), PORT]], { nograime: true });   // the H-shaped nose cap (its side window)
-  g.x('bayonet_lug', 'steel', [31.3, 32.6], Y(-0.55, -0.27), 0.13);
+  g.x('bayonet_lug', 'steel', [31.3, 32.6], Y(-0.55, -0.24), 0.13);
   g.x('cleaning_rod', 'steel', [31.3, 34.8], Y(-0.71, -0.53), 0.09);
   g.x('cleaning_rod_head', 'steel', [34.6, 34.8], Y(-0.74, -0.5), 0.12);
   g.ro('front_sight_band', 'blued', [34.55, 35.2], B, 0.31);
