@@ -312,7 +312,7 @@ namespace ModernArsenal.Tests
                 double grPerRound = units * unit / (int)r["output"]["quantity"];
                 bool crude = Path.GetFileName(file).Contains("-crude");
                 Assert.True(grPerRound / charge >= 0.7, file);
-                Assert.True(grPerRound / charge <= 1.5 || (crude && units == 1), file + ": " + grPerRound + " gr per round vs " + charge);   // 5 or 10 pistol rounds round up to one unit
+                Assert.True(grPerRound / charge <= (crude ? 2.2 : 1.5) || (crude && units == 1), file + ": " + grPerRound + " gr per round vs " + charge);   // 5 or 10 pistol rounds round up to one unit   // 0.520.0-pre.5: a crude batch of 5 takes the iron press floor in whole units, up to 2.2 x for the rifle and shotshell batches
             }
             // a .50 BMG round takes far more powder than a 9mm round
             double bmg = (double)data["loads"]["ammo-50bmg"]["powderGr"], nine = (double)data["loads"]["ammo-9mm"]["powderGr"];

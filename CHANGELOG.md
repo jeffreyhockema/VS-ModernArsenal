@@ -2,6 +2,17 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.5] - in progress
+
+### Changed
+- **Bosses take a third of what they took from guns.** `BossDamageMult` now defaults to **0.17** (was 0.5), and the hardcore preset to 0.12 (was 0.35); casual stays 1 (guns at full strength). Reason: a machine gun killed the Erel in 5 to 10 seconds, against about 37 seconds for a vanilla steel bow. Now the fastest guns need about 15 to 25 seconds for the Erel, and the Eidolon takes about a minute of sustained fire from the best automatic rifles. **Servers that already have a `modernarsenal.json` keep the value saved in it (0.5 in files written by older versions)**: set `BossDamageMult` to 0.17 there to get the new default. The "Shots to kill" handbook page, the FAQ and the server-settings page follow.
+- **Rockets are cheaper**: one RPG-7 rocket craft (same recipe: iron, steel and four blasting powder) now gives **2 rockets** (was 1). Reason: a rocket did about 17 damage per blasting powder against 32 for the M79's 40 mm grenade with the same blast radius.
+- **Trader gun prices up about 15 %** (the survival-goods and treasure-hunter traders; ammunition prices unchanged): M1911A1 30 to 35 gears, M9 34 to 39, Marlin 39A 22 to 25, Winchester Model 21 38 to 44. Reason: they sold a gun with several times the damage of the best vanilla trader weapon for little more than its price.
+- **Lewis gun pan change 4.2 s to 5.5 s.** Reason: the oldest gun had the best sustained damage of the whole roster, and swapping the 47-round pan was slow in service (the M249's belt box still takes 6.0 s).
+
+### Fixed
+- **Crude press no longer uses less powder than the iron press for rifle rounds** (it already did not for pistol rounds, as the design says). A 5-round crude batch of 5.56, 7.62x39, .30-06, .303 and 7.62x51 now takes the iron press's powder per round rounded up to whole units (for example 2 powder for 5 rounds of 5.56, was 1); the 12 gauge crude batches follow the same rule. The recipes of the crude twins change, the ammo you hold does not.
+
 ## [0.520.0-pre.4] - in progress
 
 ### Added

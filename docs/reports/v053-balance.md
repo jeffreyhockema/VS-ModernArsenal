@@ -1,0 +1,52 @@
+# v053-balance: balance changes (0.520.0-pre.5, branch v053-balance, cut from 0f5e75c)
+
+Source: the balance audit (section 7), with the user's decisions of 2026-12-15. Not touched: meteoric iron, starter kits and world options, the M40A3, tier moves, steel plates.
+
+## What changed
+
+| # | Change | Where |
+|---|---|---|
+| 1 | Rocket craft gives 2 rockets (was 1); recipe unchanged | `recipes/grid/ammo-rocket.json` (hand-written, not generated), DESIGN.md:368, handbook text in `gen-guide.js` |
+| 2 | Trader gun prices +15 %: M1911 30 to 35 (var 7), M9 34 to 39 (var 9), Marlin 39A 22 to 25 (var 6), Win 21 38 to 44 (var 9). These are the only four guns sold. Ammo prices unchanged | `patches/traders.json` (M1911 and M9 are hand-kept rows), `tools/datagen/gen-v06g.js` (Marlin 39A and Win 21 rows) |
+| 3 | Lewis pan change 4.2 to 5.5 s. Its balance text says so; the handbook description does not mention a number ("the pan takes time to change"), so no handbook change | `tools/datagen/v052-guns.json` |
+| 4 | Crude press: the iron-press powder floor now applies to every batch, not only pistols | `tools/datagen/gen-handloading.js` (`crudePowder`) |
+| 5 | `BossDamageMult` default 0.5 to 0.17, clamp fallback 0.17, hardcore preset 0.35 to 0.12, casual stays 1 | `ArsenalConfig.cs:52,275`, `ConfigPresets.cs`, `gen-v06-smallwins.js` (page 27), `gen-guide.js` (server settings page), FAQ, DESIGN.md:450, README, moddb-description.html. ConfigSchema only holds the 0 to 10 range, no default, so no change there |
+| 6 | CHANGELOG: new `[0.520.0-pre.5] - in progress` heading with Changed and Fixed entries | `CHANGELOG.md` |
+
+### Crude press detail
+62 crude recipe files changed (all `-crude` twins of 5.56, 7.62x39, .30-06, .303, 7.62x51 and some 12 gauge loads, every wear tier). Examples: 5.56 crude 5 rounds 1 to 2 powder, 7.62x39 1 to 2, .30-06 2 to 3, 7.62x51 2 to 3 (these match the audit's P8 figures). DESIGN.md:378 ("never below the iron press's per-round powder") is true for every caliber again.
+
+Two side effects, to be aware of:
+- The generator's own sanity check ("powder per round within 30 % of the real charge") failed, since 5 rounds with 2 whole units is up to 2.2x the real charge. I raised the crude upper bound from 1.5x to 2.2x in `gen-handloading.js` (the lower bound is unchanged). This is a consequence of the whole-unit powder, not a new design choice. A cleaner alternative would be a bigger crude batch, which was not asked for.
+- The 12 gauge crude batches also moved (the old code floored only pistol calibers; the 12 gauge was neither). The iron press makes 9 shells from 2 powder, so the floor for 5 shells is 2 powder (was 1). If you do not want shotshells touched, say so and I restrict the floor to the rifle calibers.
+
+## Boss time to kill (BossDamageMult 0.17)
+
+Computed with `table()` from `gen-v06-smallwins.js` (the generator of the handbook page 27, same ballistic solver as the audit), standard load, every bullet hits. Format: hits / seconds, `n` hits, `(n-1) x interval` plus a reload per magazine. Reloads: Lewis 5.5 s, M249 6.0, AK-47 2.6, M40A3 2.6 (5 mag), Barrett 4.2. Body / head, at 10 m (50 m in brackets for the body shot). Effective HP: Eidolon 500, Erel 200, double-headed drifter 54, deepsplit shiver 60.
+
+| Gun | Erel body 10 m (50 m) | Erel head 10 m | Eidolon body 10 m | Eidolon head 10 m | Double-headed drifter body / head | Deepsplit shiver body / head |
+|---|---|---|---|---|---|---|
+| Lewis | 126 / 24.6 s (131 / 25.2 s) | 90 / 15.2 s | 313 / 67 s | 224 / 46 s | 34 / 3.6 s, 25 / 2.6 s | 38 / 4.0 s, 27 / 2.8 s |
+| M249 | 199 / 23.0 s (209 / 29.8 s) | 142 / 18.1 s | 497 / 66.5 s | 355 / 48 s | 54 / 4.5 s, 39 / 3.3 s | 60 / 5.1 s, 43 / 3.6 s |
+| AK-47 | 141 / 24.4 s (151 / 28.0 s) | 88 / 13.9 s | 352 / 64 s | 220 / 40 s | 39 / 6.4 s, 24 / 2.3 s | 43 / 6.8 s, 27 / 2.6 s |
+| M40A3 | 43 / 83.8 s (45 / 86.8 s) | 17 / 31.8 s | 107 / 214 s | 43 / 84 s | 12 / 21.7 s, 5 / 6.0 s | 13 / 23.2 s, 6 / 10.1 s |
+| Barrett | 27 / 47 s (27 / 47 s) | 14 / 21.4 s | 66 / 120 s | 33 / 57 s | 8 / 11.2 s, 4 / 3.0 s | 8 / 11.2 s, 5 / 4.0 s |
+
+Reading:
+- The audit's problem (Erel dead in 5 to 10 s) is gone. The fastest guns now need 23 to 25 s on body hits at 10 m and 14 to 18 s on head hits (AK-47 13.9 s, Lewis 15.2 s, M249 18.1 s). The target of 15 to 20 s for the fastest gun holds for head hits and mixed fire; for pure body hits the Lewis is at 24.6 s and 25 s at 50 m. If you want body-only fire at 20 s, the default would have to be about 0.2, but the Lewis then lands just after a reload boundary (about 23 s), so 0.17 is not a bad choice. No change made.
+- The Lewis's longer pan change (5.5 s) adds about 2.6 s to its Erel time (two changes), which puts it level with the M249.
+- The Eidolon (500 HP) now takes about a minute of continuous fire with an automatic rifle or LMG: roughly 313 to 497 body hits. The Barrett needs 66 hits (2 minutes) and the M40A3 107.
+- The storm bosses are 3.6 to 7 s for the automatics (body), a fair fight for a rare-storm event; the bolt guns take 22 s to kill one by body shots, 6 s by head.
+
+## Does the config loader write old defaults into existing files? Yes.
+
+`ArsenalConfig.cs` (`Load`, around lines 325-345) loads the file with `sapi.LoadModConfig`, sanitises it, then **always re-saves it** (`SaveCurrent`), unless the file failed to parse. DESIGN.md:407 says the same. A file written by any version since the option was added (0.500 pre.2) therefore contains `"BossDamageMult": 0.5` as an explicit value, whether or not the admin ever touched it, and a missing key gets the new class default. So:
+- new servers and servers that deleted the line get 0.17;
+- every existing server keeps 0.5 and will not see the change, and the config cannot tell an untouched 0.5 from a chosen 0.5. The hardcore preset's old 0.35 is likewise stored if applied.
+
+Proposed migration (not implemented): add a `ConfigVersion` (or `BossDamageMultDefaultSeen`) integer to the file, absent in old files. On load, if the version is below the current one and `BossDamageMult` equals exactly the old default 0.5, set it to 0.17, log one line ("BossDamageMult 0.5 was the old default, now 0.17; set it back if you want it"), bump the version and save. A value other than 0.5 is left alone. The same pattern can carry later default changes. Caveat: an admin who deliberately chose 0.5 is moved too, which is why it should log. Doing it without a version field (compare to 0.5 each start) would make it impossible to ever choose 0.5 again, so the field is needed. The FAQ and CHANGELOG already tell admins to set 0.17 by hand.
+
+## Checks
+- Generators: `tools/release.ps1 -SkipTests -SkipBoot` (full generator chain and validators), all PASS. (First attempt failed in `gen.js` on the crude invariant, see above; it left the tree half-generated until fixed and re-run.)
+- Generated output diff: 78 files (62 crude recipes, Lewis item, lang, traders). No hand edit to generated item JSON.
+- `release.ps1 -Check` (validators, dotnet test, Release build, boot test): PASS. 976 tests passed, 0 failed; build 0 warnings 0 errors; boot test errors=0. One unit test (`HandloadingTests.PowderFollowsTheRealChargeInGrains`) needed its crude upper bound raised from 1.5x to 2.2x to match the generator.

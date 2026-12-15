@@ -150,12 +150,12 @@ const MELT = melts();
 
 // every reload recipe: one per reloadable ammo item and wear tier, in the iron press (RELOAD) and in the crude press (RELOAD_CRUDE)
 // a crude-press batch of 5 rounds rounds its powder to the nearest unit like the iron press, but never below 70 % of the real charge (rounded up then)
-// and never below the iron press's per-round powder (a 10-round pistol batch rounds up to whole units)
+// and never below the iron press's per-round powder (pistol and rifle batches alike, since 0.520.0-pre.5; a 10-round pistol batch rounds up to whole units)
 const crudePowder = (outRounds, powderGr, batch, split, pistol) => {
   let p = powderUnits(outRounds, powderGr);
   if (p * BD.GR_PER_POWDER / outRounds < 0.7 * powderGr) p = Math.ceil(outRounds * powderGr / BD.GR_PER_POWDER);
   const ironOut = Math.max(1, Math.floor(batch * (1 - split) + 1e-9)), ironPerRound = powderUnits(ironOut, powderGr) / ironOut;
-  return pistol ? Math.max(p, Math.ceil(ironPerRound * outRounds - 1e-9)) : p;   // the iron floor is for the 10-round pistol batches (the rifle batches were unchanged)
+  return Math.max(p, Math.ceil(ironPerRound * outRounds - 1e-9));   // 0.520.0-pre.5: the iron floor applies to the rifle batches too (they used to use less powder per round than the iron press)
 };
 const crudeOut = (cal) => (BD.isPistolCal(cal) && cal !== '22lr' ? COMPONENTS.crudepress.outPistol : COMPONENTS.crudepress.out);
 const crudeCases = (split, o) => { return Math.max(o + 1, Math.round(o / ((1 - split) * (1 - COMPONENTS.crudepress.crush)))); };
@@ -341,9 +341,9 @@ function run(ctx) {
   // ---------------------------------------------------------------- invariants (fail the generator, not the game)
   for (const r of RELOAD.concat(RELOAD_CRUDE)) {
     if (!(r.out < r.cases)) throw new Error(`reload ${r.key}: yield ${r.out} must be below the ${r.cases} cases put in`);
-    // the integer powder count must stay within 30 % of the real charge per round (grains); a crude-press batch of 5 pistol rounds may round up to 1 unit
+    // the integer powder count must stay within 30 % of the real charge per round (grains); a crude-press batch of 5 pistol rounds may round up to 1 unit (0.520.0-pre.5: a crude batch of 5 rifle rounds may exceed it up to 2 x, the iron press floor rounds the powder up to whole units)
     const gr = r.powder * BD.GR_PER_POWDER / r.out;
-    if (gr < 0.7 * r.powderGr || (gr > 1.5 * r.powderGr && !(r.press === 'crude' && r.powder === 1))) throw new Error(`reload ${r.key}: ${gr.toFixed(1)} gr per round vs the real ${r.powderGr} gr`);
+    if (gr < 0.7 * r.powderGr || (gr > (r.press === 'crude' ? 2.2 : 1.5) * r.powderGr && !(r.press === 'crude' && r.powder === 1))) throw new Error(`reload ${r.key}: ${gr.toFixed(1)} gr per round vs the real ${r.powderGr} gr`);
   }
   for (const cal of CASING_CALS.concat(['12ga'])) {
     const first = RELOAD.find((r) => (r.ck || r.cal) === cal).ammo, std = RELOAD.filter((r) => r.ammo === first);

@@ -34,7 +34,7 @@
 			"action": "auto",
 			"cycleTime": 0,
 			"magSize": 47,
-			"reloadTime": 4.2,
+			"reloadTime": 5.5,
 			"reloadType": "mag",
 			"hipSpread": 6,
 			"adsSpread": 0.75,

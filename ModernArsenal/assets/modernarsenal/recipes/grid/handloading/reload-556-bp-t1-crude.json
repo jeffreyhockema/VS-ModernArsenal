@@ -13,7 +13,8 @@
 		},
 		"P": {
 			"type": "item",
-			"code": "modernarsenal:blackpowder"
+			"code": "modernarsenal:blackpowder",
+			"quantity": 2
 		},
 		"L": {
 			"type": "item",
