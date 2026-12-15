@@ -55,9 +55,9 @@ const GUNREC = {
   marlin336: ['LrS,GM_', 'steel', { L: 'barrellong', r: 'receiversmall', S: null, G: null, M: 'mechanism' }],
   thompson:  ['BrS,GMG', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, G: null, M: 'mechanism' }],
   garand:    ['LRS,RMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
-  bar:       ['LHS,RMG,_M_', 'steel', { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  bar:       ['LHS,RMG,_MT', 'steel', { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   // 0.520 Lewis: two heavy barrels (the barrel and its radiator casing), two large receivers like the M249
-  lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  lewis:     ['HHS,RMG,_RT', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
 };

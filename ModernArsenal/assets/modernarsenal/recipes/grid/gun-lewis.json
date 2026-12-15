@@ -1,5 +1,5 @@
 {
-	"ingredientPattern": "HHS,RMG,_R_",
+	"ingredientPattern": "HHS,RMG,_RT",
 	"ingredients": {
 		"H": {
 			"type": "item",
@@ -20,6 +20,11 @@
 		"G": {
 			"type": "item",
 			"code": "modernarsenal:gunpart-grip"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:metalplate-steel",
+			"quantity": 1
 		}
 	},
 	"width": 3,

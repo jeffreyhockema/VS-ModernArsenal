@@ -388,14 +388,14 @@ const GUNREC = {
   deagle: ['Hr,MG',        STEEL, { H: 'barrelheavy', r: 'receiversmall', M: 'mechanism', G: null }],
   mp5:    ['BrS,_MG',      STEEL,  { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
   ump45:  ['BrS,GM_',      STEEL,  { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
-  m4a1:   ['LRS,_MG',      STEEL, { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
-  ak47:   ['LRS,GMP',      STEEL,  { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null, P: 'PLANK' }],
-  scarh:  ['HRS,_MG',      STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, M: 'mechanism', G: null }],
+  m4a1:   ['LRS,_MG,T__',  STEEL, { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null, T: 'PLATE1' }],
+  ak47:   ['LRS,GMP,T__',  STEEL,  { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', G: null, P: 'PLANK', T: 'PLATE2' }],
+  scarh:  ['HRS,_MG,T__',  STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, M: 'mechanism', G: null, T: 'PLATE1' }],
   r870:   ['LLr,_MS',      IRON,  { L: 'barrellong', r: 'receiversmall', M: 'mechanism', S: null }],
   spas12: ['LrS,LMG',      STEEL, { L: 'barrellong', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
   m40a3:  ['HRS,NGM',      STEEL, { H: 'barrelheavy', R: 'receiverlarge', S: null, N: 'LENS', G: null, M: 'mechanism' }],
-  barrett:['HHS,NRG,RM_',  STEEL, { H: 'barrelheavy', S: null, N: 'LENS', R: 'receiverlarge', G: null, M: 'mechanism' }],
-  m249:   ['LHS,RMG,_R_',  STEEL, { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
+  barrett:['HHS,NRG,RMT',  STEEL, { H: 'barrelheavy', S: null, N: 'LENS', R: 'receiverlarge', G: null, M: 'mechanism', T: 'PLATE2' }],
+  m249:   ['LHS,RMG,_RT',  STEEL, { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   rpg7:   ['T_S,RMG',      STEEL, { T: 'launchtube', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
 };
 // v06g-gunpack: tier rule (iron = m1911, r870, win21, marlin39a; the rest steel, so m9, mp5, ump45 and ak47 moved to steel) and the 8 pack recipes
@@ -409,6 +409,7 @@ for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
       ingredients[k] = k === 'S' ? ST() : GR();
       cost[k === 'S' ? 'stock' : 'grip'] = pat.split('').filter((c) => c === k).length;
     } else if (v === 'PLANK') ingredients[k] = PL;
+    else if (/^PLATE[0-9]$/.test(v)) { const n = +v.slice(5); ingredients[k] = { type: 'item', code: 'game:metalplate-steel', quantity: n }; cost.plate = n; }   // 0.520.0-pre.5: steel plates (2 steel ingots each) on the strongest guns
     else if (v === 'LENS') { ingredients[k] = LN(); cost.lens = 1; }
     else { ingredients[k] = (metal === IRON && v !== 'launchtube') ? partAny(v) : part(v, v === 'launchtube' ? STEEL : metal); cost[v] = (cost[v] || 0) + pat.split('').filter((c) => c === k).length; }
   }

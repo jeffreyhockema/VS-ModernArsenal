@@ -1,5 +1,5 @@
 {
-	"ingredientPattern": "LRS,GMP",
+	"ingredientPattern": "LRS,GMP,T__",
 	"ingredients": {
 		"L": {
 			"type": "item",
@@ -24,10 +24,15 @@
 		"P": {
 			"type": "item",
 			"code": "game:plank-*"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:metalplate-steel",
+			"quantity": 2
 		}
 	},
 	"width": 3,
-	"height": 2,
+	"height": 3,
 	"output": {
 		"type": "item",
 		"code": "modernarsenal:gun-ak47",

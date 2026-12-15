@@ -60,7 +60,7 @@ namespace ModernArsenal.Config
         public List<StartKitEntry> StartingKitItems = StartKit.DefaultItems();
         // --- end v051-startkit ---
 
-        /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 1 = current.</summary>
+        /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 2 = test menu default, 3 = BossDamageMult default 0.17 (current).</summary>
         public int ConfigVersion = 0;
         /// <summary>"off" = explosions never break blocks, "material" (default) = soft materials break, stone/ore/metal never (see BlastRules), "all" = vanilla rock blast of the explosive's radius.</summary>
         public string ExplosionBlockDamage = "material";
@@ -247,6 +247,18 @@ namespace ModernArsenal.Config
                 // 0.500 pre-release: the test menu is on by default; a file still holding the old default "Creative" follows it
                 if (string.Equals(Debug.TestMenuGate.Normalize(TestMenuMode), "Creative", StringComparison.Ordinal)) TestMenuMode = "Always";
                 ConfigVersion = 2;
+            }
+            if (ConfigVersion < 3)
+            {
+                // 0.520.0-pre.5: BossDamageMult default 0.5 -> 0.17 (hardcore preset 0.35 -> 0.12). A file still holding exactly an old value follows it;
+                // any other (custom) value is kept. Files at version 3 or later are never touched, so 0.5 can be chosen again on purpose.
+                if (BossDamageMult == 0.5f || BossDamageMult == 0.35f)
+                {
+                    float to = BossDamageMult == 0.5f ? 0.17f : 0.12f;
+                    ConfigSanity.Warn("[ModernArsenal] Config: BossDamageMult " + ConfigSanity.Show(BossDamageMult) + " was the old default or hardcore value, now " + ConfigSanity.Show(to) + " (guns hit bosses a third as hard). Set it back in ModConfig/modernarsenal.json if you want the old value.");
+                    BossDamageMult = to;
+                }
+                ConfigVersion = 3;
             }
             ExplosionsDestroyBlocks = null;
             ConfigSchema.Apply(this, "");   // v06r-config: NaN / Infinity / negative -> default, then clamp (one table, one warning per corrected key)

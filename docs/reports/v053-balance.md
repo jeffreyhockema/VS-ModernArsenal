@@ -44,9 +44,27 @@ Reading:
 - new servers and servers that deleted the line get 0.17;
 - every existing server keeps 0.5 and will not see the change, and the config cannot tell an untouched 0.5 from a chosen 0.5. The hardcore preset's old 0.35 is likewise stored if applied.
 
-Proposed migration (not implemented): add a `ConfigVersion` (or `BossDamageMultDefaultSeen`) integer to the file, absent in old files. On load, if the version is below the current one and `BossDamageMult` equals exactly the old default 0.5, set it to 0.17, log one line ("BossDamageMult 0.5 was the old default, now 0.17; set it back if you want it"), bump the version and save. A value other than 0.5 is left alone. The same pattern can carry later default changes. Caveat: an admin who deliberately chose 0.5 is moved too, which is why it should log. Doing it without a version field (compare to 0.5 each start) would make it impossible to ever choose 0.5 again, so the field is needed. The FAQ and CHANGELOG already tell admins to set 0.17 by hand.
+Migration (implemented afterwards, `ConfigVersion` 3 in `ArsenalConfig.Sanitize`, tests in `ConfigV06rTests`; the existing `ConfigVersion` field already carried earlier migrations, so no new field was needed). Original proposal: add a `ConfigVersion` (or `BossDamageMultDefaultSeen`) integer to the file, absent in old files. On load, if the version is below the current one and `BossDamageMult` equals exactly the old default 0.5, set it to 0.17, log one line ("BossDamageMult 0.5 was the old default, now 0.17; set it back if you want it"), bump the version and save. A value other than 0.5 is left alone. The same pattern can carry later default changes. Caveat: an admin who deliberately chose 0.5 is moved too, which is why it should log. Doing it without a version field (compare to 0.5 each start) would make it impossible to ever choose 0.5 again, so the field is needed. The FAQ and CHANGELOG already tell admins to set 0.17 by hand.
 
 ## Checks
 - Generators: `tools/release.ps1 -SkipTests -SkipBoot` (full generator chain and validators), all PASS. (First attempt failed in `gen.js` on the crude invariant, see above; it left the tree half-generated until fixed and re-run.)
 - Generated output diff: 78 files (62 crude recipes, Lewis item, lang, traders). No hand edit to generated item JSON.
 - `release.ps1 -Check` (validators, dotnet test, Release build, boot test): PASS. 976 tests passed, 0 failed; build 0 warnings 0 errors; boot test errors=0. One unit test (`HandloadingTests.PowderFollowsTheRealChargeInGrains`) needed its crude upper bound raised from 1.5x to 2.2x to match the generator.
+
+## Addendum 1: ConfigVersion 3 migration
+`ArsenalConfig.Sanitize` now has a `ConfigVersion < 3` step: a saved `BossDamageMult` of exactly 0.5 becomes 0.17 and exactly 0.35 becomes 0.12 (one log line); other values are kept; files at version 3 are never touched (a deliberate 0.5 stays). Tests in `ConfigV06rTests`: old file with 0.5, old file with a custom value, new file, new file with a deliberate 0.5 (plus the 0.35 cases). `BlastRulesTests` now expects ConfigVersion 3. FAQ and CHANGELOG say the value updates automatically. The 12 gauge crude floor is unchanged.
+
+## Addendum 2: steel plates (`game:metalplate-steel`, 2 steel ingots each)
+Rule: +1 plate for full-auto guns at 38 to 43 sustained DPS at 10 m, +2 plates at 43+ DPS or a hit of 40+ that kills most mobs in one shot. Done in `gen.js` (m4a1, ak47, scarh, barrett, m249) and `gen-v06g.js` (bar, lewis) in the free grid cell `T`; the 2-plate guns use one cell with quantity 2 (the Barrett has only one free cell). The duplicate-layout check passes. Rusted restoration is unaffected: it needs a mechanism and a barrel part, never the full recipe. No damage or tier changed.
+
+| Gun | Plates | Steel ingots before | Total now |
+|---|---|---|---|
+| M4A1 | +1 | 4 | 6 |
+| SCAR-H | +1 | 4 | 6 |
+| M249 | +1 | 5 | 7 |
+| BAR | +1 | 6 | 8 |
+| Lewis | +1 | 6 | 8 |
+| AK-47 | +2 | 4 | 8 |
+| Barrett | +2 | 6 | 10 |
+
+Final run: full `release.ps1` chain PASS, 981 tests passed, boot errors=0.
