@@ -348,6 +348,28 @@
 			"extraSections": [
 				{
 					"title": "modernarsenal:handbook-extra-ammo-title",
+					"text": "modernarsenal:handbook-extra-ammo-mosin"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-slots-title",
+					"text": "modernarsenal:handbook-extra-slots-mosin"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-rusted-title",
+					"text": "modernarsenal:handbook-extra-rusted-mosin"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/gun/mosin.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-ammo-title",
 					"text": "modernarsenal:handbook-extra-ammo-mp5"
 				},
 				{
@@ -471,6 +493,28 @@
 			]
 		},
 		"file": "modernarsenal:itemtypes/gun/spas12.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-ammo-title",
+					"text": "modernarsenal:handbook-extra-ammo-svd"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-slots-title",
+					"text": "modernarsenal:handbook-extra-slots-svd"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-rusted-title",
+					"text": "modernarsenal:handbook-extra-rusted-svd"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/gun/svd.json",
 		"side": "Universal"
 	},
 	{
@@ -782,6 +826,20 @@
 			"extraSections": [
 				{
 					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-rusted-mosin"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/rustedgun/mosin.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
 					"text": "modernarsenal:handbook-extra-source-rusted-mp5"
 				}
 			]
@@ -857,6 +915,20 @@
 			]
 		},
 		"file": "modernarsenal:itemtypes/rustedgun/spas12.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-rusted-svd"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/rustedgun/svd.json",
 		"side": "Universal"
 	},
 	{
@@ -1933,6 +2005,102 @@
 	},
 	{
 		"op": "add",
+		"path": "/attributesByType/ammo-762x54r/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-762x54r-ap/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-762x54r-hp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-762x54r-inc/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-762x54r-match/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/ammo-762x54r-bp/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-firedby-title",
+				"text": "modernarsenal:handbook-extra-firedby-ammo"
+			},
+			{
+				"title": "modernarsenal:handbook-extra-soldby-title",
+				"text": "modernarsenal:handbook-extra-soldby-ammo"
+			}
+		],
+		"file": "modernarsenal:itemtypes/ammo.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
 		"path": "/attributes/handbook",
 		"value": {
 			"extraSections": [
@@ -2346,6 +2514,42 @@
 	{
 		"op": "add",
 		"path": "/attributesByType/casing-50bmg-tired/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-762x54r/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-762x54r-worn/handbook/extraSections",
+		"value": [
+			{
+				"title": "modernarsenal:handbook-extra-use-title",
+				"text": "modernarsenal:handbook-extra-use-casing"
+			}
+		],
+		"file": "modernarsenal:itemtypes/handloading/casing.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributesByType/casing-762x54r-tired/handbook/extraSections",
 		"value": [
 			{
 				"title": "modernarsenal:handbook-extra-use-title",

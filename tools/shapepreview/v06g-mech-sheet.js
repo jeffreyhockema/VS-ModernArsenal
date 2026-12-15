@@ -16,6 +16,8 @@ const PLAN = {
   garand: [['enbloc-ping', [0.1, 0.3, 0.5], { ammo: 0 }], ['', [0], { ammo: 0, label: 'EMPTY' }], ['enbloc-reload', [0.2, 0.45, 0.6, 0.8], { ammo: 0 }], ['enbloc-eject-reload', [0.1, 0.17, 0.5]]],
 };
 
+PLAN.mosin = [['mosin-bolt-cycle', [0.27, 0.45, 0.62]], ['mosin-bolt-open', [0.5, 1], { ammo: 0 }], ['mosin-charger-insert', [0.1, 0.3, 0.5, 0.7, 0.9], { shell: 1, ammo: 0 }], ['mosin-bolt-close', [0.3, 0.6]]];   // v053-54r
+
 function run(ids) {
   if (!ids.length) ids = Object.keys(PLAN);
   require('fs').mkdirSync(OUT, { recursive: true });

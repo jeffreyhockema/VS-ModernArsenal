@@ -17,7 +17,8 @@
 				"762x51",
 				"50ae",
 				"50bmg",
-				"303"
+				"303",
+				"762x54r"
 			]
 		}
 	],
@@ -50,7 +51,8 @@
 		"ammocorroded-762x51": 64,
 		"ammocorroded-50ae": 64,
 		"ammocorroded-50bmg": 32,
-		"ammocorroded-303": 64
+		"ammocorroded-303": 64,
+		"ammocorroded-762x54r": 64
 	},
 	"shapeByType": {
 		"ammocorroded-9mm": {
@@ -91,6 +93,9 @@
 		},
 		"ammocorroded-303": {
 			"base": "modernarsenal:item/ammo/corroded/303"
+		},
+		"ammocorroded-762x54r": {
+			"base": "modernarsenal:item/ammo/corroded/762x54r"
 		}
 	},
 	"attributesByType": {
@@ -887,6 +892,67 @@
 					}
 				]
 			}
+		},
+		"ammocorroded-762x54r": {
+			"ammo": {
+				"caliber": "762x54r",
+				"type": "old",
+				"tag": "OLD",
+				"tier": 4,
+				"casing": "modernarsenal:casing-762x54r",
+				"reloads": 5,
+				"load": "148 gr L light ball",
+				"v0": 865,
+				"energyJ": 3588,
+				"damageMult": 0.9
+			},
+			"groundStorageTransform": {
+				"translation": {
+					"x": 0,
+					"y": -0.188,
+					"z": 0.003
+				},
+				"rotation": {
+					"x": 0,
+					"y": 0,
+					"z": 0
+				},
+				"scale": 1.986
+			},
+			"shelvable": true,
+			"displaycaseable": true,
+			"displayable": {
+				"shelf": {
+					"size": {
+						"width": 2,
+						"height": 3,
+						"length": 2
+					}
+				}
+			},
+			"onDisplayTransform": {
+				"origin": {
+					"x": 0.5,
+					"y": 0,
+					"z": 0.5
+				},
+				"scale": 0.75
+			},
+			"handbook": {
+				"groupBy": [
+					"ammocorroded-*"
+				],
+				"extraSections": [
+					{
+						"title": "modernarsenal:handbook-extra-source-title",
+						"text": "modernarsenal:handbook-extra-source-corroded-762x54r"
+					},
+					{
+						"title": "modernarsenal:handbook-extra-use-title",
+						"text": "modernarsenal:handbook-extra-use-corroded-762x54r"
+					}
+				]
+			}
 		}
 	},
 	"creativeinventory": {
@@ -1131,6 +1197,24 @@
 				"z": 0.498
 			},
 			"scale": 6.664
+		},
+		"ammocorroded-762x54r": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 158,
+				"y": -40,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.441,
+				"z": 0.498
+			},
+			"scale": 6.643
 		}
 	},
 	"tpHandTransformByType": {
@@ -1367,6 +1451,24 @@
 				"z": 0.498
 			},
 			"scale": 1.516
+		},
+		"ammocorroded-762x54r": {
+			"translation": {
+				"x": -0.411,
+				"y": -0.313,
+				"z": -0.275
+			},
+			"rotation": {
+				"x": 146.76,
+				"y": 174.87,
+				"z": 109.24
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.441,
+				"z": 0.498
+			},
+			"scale": 1.532
 		}
 	},
 	"groundTransformByType": {
@@ -1603,6 +1705,24 @@
 				"z": 0.498
 			},
 			"scale": 8.424
+		},
+		"ammocorroded-762x54r": {
+			"translation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"origin": {
+				"x": 0.5,
+				"y": 0.353,
+				"z": 0.498
+			},
+			"scale": 8.511
 		}
 	},
 	"texturesByType": {
@@ -1834,6 +1954,23 @@
 			},
 			"traylabel-303": {
 				"base": "modernarsenal:item/ammo/traylabel-303"
+			},
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
+			},
+			"case": {
+				"base": "modernarsenal:item/ammo/corroded/case"
+			},
+			"jacket": {
+				"base": "modernarsenal:item/ammo/corroded/jacket"
+			}
+		},
+		"ammocorroded-762x54r": {
+			"tray-762x54r": {
+				"base": "modernarsenal:item/ammo/tray-762x54r"
+			},
+			"traylabel-762x54r": {
+				"base": "modernarsenal:item/ammo/traylabel-762x54r"
 			},
 			"headstamp": {
 				"base": "modernarsenal:item/ammo/headstamp"

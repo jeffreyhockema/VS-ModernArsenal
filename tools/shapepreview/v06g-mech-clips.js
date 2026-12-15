@@ -729,6 +729,26 @@ const GUNS = {
     sounds: { open: 'bolt-open', close: 'bolt-close' },
   },
 };
+// 0.530 (v053-54r) Mosin-Nagant M91/30: the SMLE charger clips (ReloadStages.BoltCharger, one 5-round stripper clip) with the Mosin bolt:
+// the straight handle stands out level (6 deg droop) and lifts 90 deg (cock on opening), the knob 1.78 u from the bore axis turns from
+// -6 to +84 deg -> offset [0, 1.96, -1.58]; the bolt runs back 3.0 u so its face (x 12.5) clears the clip guides (x 13.55-14.05).
+const MOSIN_LIFT = -90, MOSIN_KNOB = [0, 1.96, -1.58];
+const mosinClip = (c) => JSON.parse(JSON.stringify(c), (key, v) => {
+  if (Array.isArray(v) && v.length === 3 && v[0] === SMLE_LIFT && v[1] === 0 && v[2] === 0) return [MOSIN_LIFT, 0, 0];
+  if (Array.isArray(v) && v.length === 3 && v.every((x, i) => x === SMLE_KNOB[i])) return MOSIN_KNOB.slice();
+  return v;
+});
+CLIPS['mosin-bolt-cycle'] = mosinClip(smleCycle);
+CLIPS['mosin-bolt-open'] = mosinClip(smleOpen);
+CLIPS['mosin-charger-insert'] = mosinClip(smleInsert);
+CLIPS['mosin-bolt-close'] = mosinClip(smleClose);
+GUNS.mosin = {
+  parts: { action: ['bolt_body*', 'bolt_cock*'], boltHandle: ['bolt_stem', 'bolt_knob*'], shell: ['round_load*'], charger: ['charger_clip'] },
+  parents: { boltHandle: 'action' },
+  pivots: { boltHandle: [13.35, 5.75, 8] },
+  clips: Object.assign({ cycle: 'mosin-bolt-cycle', reloadOpen: 'mosin-bolt-open', shellInsert: 'mosin-charger-insert', reloadClose: 'mosin-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
+  sounds: { open: 'bolt-open', close: 'bolt-close' },
+};
 // v06p-hands-b: finger poses the pack clips add to arms.poses (new names only: no existing pose is changed). Thumb [yaw, pitch, roll, curl2],
 // fingers [curl1, curl2, curl3, spread] (config/viewmodel.json arms._doc).
 const POSES = {

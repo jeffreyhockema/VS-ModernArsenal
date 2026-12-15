@@ -273,13 +273,39 @@
      "z": -0.833
     },
     "rotation": {
-     "x": -137.16,
-     "y": -171.67,
-     "z": 44.13
+     "x": -137.85,
+     "y": -170.74,
+     "z": 42.75
     },
     "origin": {
      "x": 0.6,
      "y": 0.203,
+     "z": 0.5
+    },
+    "scale": 0.6
+   },
+   "holdAnimation": "ma-hold-sniper",
+   "aimAnimation": "ma-aim-sniper",
+   "sprintAnimation": "ma-sprint-sniper",
+   "reloadAnimation": "ma-reload-sniper",
+   "drawAnimation": "ma-draw-sniper"
+  },
+  "svd": {
+   "group": "sniper",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.914,
+     "y": -0.321,
+     "z": -0.833
+    },
+    "rotation": {
+     "x": -137.85,
+     "y": -170.74,
+     "z": 42.75
+    },
+    "origin": {
+     "x": 0.548,
+     "y": 0.193,
      "z": 0.5
     },
     "scale": 0.6
@@ -507,9 +533,9 @@
      "z": -0.833
     },
     "rotation": {
-     "x": -137.09,
-     "y": -171.09,
-     "z": 36.34
+     "x": -137.05,
+     "y": -170.9,
+     "z": 35.92
     },
     "origin": {
      "x": 0.542,
@@ -522,6 +548,7 @@
    "aimAnimation": "ma-aim-m70",
    "sprintAnimation": "ma-sprint-m70",
    "reloadAnimation": "ma-reload-m70",
+   "stabAnimation": "ma-stab-m70",
    "drawAnimation": "ma-draw-m70"
   },
   "smle": {
@@ -533,9 +560,9 @@
      "z": -0.833
     },
     "rotation": {
-     "x": -137.09,
-     "y": -171.09,
-     "z": 36.34
+     "x": -137.05,
+     "y": -170.9,
+     "z": 35.92
     },
     "origin": {
      "x": 0.565,
@@ -548,6 +575,34 @@
    "aimAnimation": "ma-aim-m70",
    "sprintAnimation": "ma-sprint-m70",
    "reloadAnimation": "ma-reload-m70",
+   "stabAnimation": "ma-stab-m70",
+   "drawAnimation": "ma-draw-m70"
+  },
+  "mosin": {
+   "group": "m70",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.969,
+     "y": -0.442,
+     "z": -0.833
+    },
+    "rotation": {
+     "x": -137.05,
+     "y": -170.9,
+     "z": 35.92
+    },
+    "origin": {
+     "x": 0.581,
+     "y": 0.265,
+     "z": 0.5
+    },
+    "scale": 0.6
+   },
+   "holdAnimation": "ma-hold-m70",
+   "aimAnimation": "ma-aim-m70",
+   "sprintAnimation": "ma-sprint-m70",
+   "reloadAnimation": "ma-reload-m70",
+   "stabAnimation": "ma-stab-m70",
    "drawAnimation": "ma-draw-m70"
   },
   "bar": {

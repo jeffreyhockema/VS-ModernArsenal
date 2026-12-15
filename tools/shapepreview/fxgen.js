@@ -162,3 +162,79 @@ console.log('wrote ' + out);
   fs.writeFileSync(out3, encodePng(N, N, px));
   console.log('wrote ' + out3);
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// v053-54r: PSO-1 overlay for the SVD's integral scope (textures/gui/pso1-overlay.png, 1024x1024, same layout as the PGO-7 / scope
+// overlays: a circular field of view, black outside). Used through viewmodel.json guns.svd.adsOverlay (FirearmClient: an integral scope
+// with its own adsOverlay draws that texture instead of the generic scope). Reticle from the PSO-1 manual scheme: the main aiming chevron
+// at the centre (zeroed range), three chevrons below it for 1100-1300 m, the vertical post under them, the windage scale left and right
+// of the main chevron (ticks every 1 thousandth, long ticks at 5, labelled 10 at the ends, the shoulders of the scale line out to the
+// sides) and the stadiametric range finder at the lower left: a dashed curve over a 1.7 m target base line, labelled 2-10 (hundreds
+// of metres). All lengths in units of the field radius R measured on the scheme (Kilinkie, Wikimedia Commons, CC BY-SA 4.0).
+{
+  const N = 1024, R = 0.38 * N, C = N / 2;
+  const px = Buffer.alloc(N * N * 4);
+  const ink = (x, y, a) => {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= N || y >= N) return;
+    const o = (y * N + x) * 4;
+    px[o] = 10; px[o + 1] = 8; px[o + 2] = 6; px[o + 3] = Math.max(px[o + 3], Math.round(255 * a));
+  };
+  const line = (x0, y0, x1, y1, w = 2.6) => {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+      for (let dx = -w; dx <= w; dx += 0.5) for (let dy = -w; dy <= w; dy += 0.5) {
+        const d = Math.hypot(dx, dy); if (d <= w) ink(x + dx, y + dy, Math.min(1, (w - d) + 0.4));
+      }
+    }
+  };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const d = Math.hypot(x + 0.5 - C, y + 0.5 - C), o = (y * N + x) * 4;
+    const edge = Math.min(1, Math.max(0, (d - R) / 18));
+    const vign = Math.pow(Math.min(1, d / R), 6) * 0.35;
+    px[o] = 4; px[o + 1] = 3; px[o + 2] = 2; px[o + 3] = Math.round(255 * Math.min(1, Math.max(edge, vign)));
+  }
+  // a small stroke font for the scale numbers (digits and the point; cell 0.5 x 1, origin at the top left)
+  const GLYPH = {
+    0: [[0, 0, 1, 0], [1, 0, 1, 2], [1, 2, 0, 2], [0, 2, 0, 0]], 1: [[0.5, 0, 0.5, 2], [0.2, 0.3, 0.5, 0]], 2: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 2], [0, 2, 1, 2]],
+    4: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 0, 1, 2]], 6: [[1, 0, 0, 0], [0, 0, 0, 2], [0, 2, 1, 2], [1, 2, 1, 1], [1, 1, 0, 1]],
+    7: [[0, 0, 1, 0], [1, 0, 0.4, 2]], 8: [[0, 0, 1, 0], [1, 0, 1, 2], [1, 2, 0, 2], [0, 2, 0, 0], [0, 1, 1, 1]], '.': [[0.45, 1.85, 0.55, 2]],
+  };
+  const text = (s, x, y, h, w = 2.2) => {   // h = glyph height in px, x = left, y = top
+    const k = h / 2; let cx = x;
+    for (const ch of String(s)) { for (const [a, b, c, d] of GLYPH[ch] || []) line(cx + a * k, y + b * k, cx + c * k, y + d * k, w); cx += (ch === '.' ? 0.7 : 1.5) * k; }
+  };
+  const textC = (s, x, y, h, w) => { const k = h / 2, wd = [...String(s)].reduce((a, ch) => a + (ch === '.' ? 0.7 : 1.5) * k, 0) - 0.5 * k; text(s, x - wd / 2, y, h, w); };
+  const r = R;   // scheme units
+  // chevrons: the main one (apex = point of aim) and three below
+  const chev = (dy) => { line(C - 0.046 * r, C + dy + 0.073 * r, C, C + dy, 2.8); line(C, C + dy, C + 0.046 * r, C + dy + 0.073 * r, 2.8); };
+  chev(0); chev(0.119 * r); chev(0.219 * r);
+  line(C, C + 0.302 * r, C, C + 0.777 * r, 2.6);   // the vertical post
+  // windage scale: ticks every 1 thousandth (0.027 R) to 10 each side, long at 5 and 10; the shoulders and the outer lines
+  const T = 0.027 * r;
+  for (let k = 1; k <= 10; k++) for (const sg of [-1, 1]) {
+    const x = C + sg * k * T; if (k === 10) continue;
+    line(x, C - 0.005 * r, x, C + (k === 5 ? 0.083 : 0.03) * r, k === 5 ? 2.4 : 1.9);
+  }
+  for (const sg of [-1, 1]) {
+    const x = C + sg * 10 * T;
+    line(x, C - 0.005 * r, x, C + 0.087 * r, 2.6);            // the scale end (long tick, 10)
+    line(x, C - 0.005 * r, C + sg * 0.456 * r, C - 0.005 * r, 2.6);   // shoulder line out to the side
+    textC('10', x, C + 0.11 * r, 0.055 * r, 2.0);
+  }
+  // range finder: a 1.7 m target base line (ticks every 100 m) under a dashed curve h = 0.6 R / D (D in hundreds of metres, 2 to 10)
+  const xOf = (D) => C - 0.135 * r - (D - 2) / 8 * 0.53 * r, yB = C + 0.656 * r;
+  line(xOf(10), yB, xOf(2), yB, 2.2);
+  for (let D = 2; D <= 10; D++) line(xOf(D), yB, xOf(D), yB - (D % 2 ? 0.02 : 0.03) * r, 1.9);
+  line(xOf(10), yB, xOf(10), yB - 0.06 * r, 2.2); line(xOf(2), yB, xOf(2), yB - 0.035 * r, 2.2);
+  for (let D = 2; D < 10; D += 0.24) {
+    const a = D, b = Math.min(10, D + 0.12);
+    line(xOf(a), yB - 0.6 * r / a, xOf(b), yB - 0.6 * r / b, 2.2);
+  }
+  for (const D of [2, 4, 6, 8, 10]) { const x = xOf(D), y = yB - 0.6 * r / D; line(x, y, x, y + 0.025 * r, 2.0); textC(String(D), x, y - 0.085 * r, 0.05 * r, 1.9); }
+  text('1.7', xOf(2) + 0.03 * r, yB - 0.07 * r, 0.05 * r, 1.9);
+  const out4 = path.resolve(__dirname, '../../ModernArsenal/assets/modernarsenal/textures/gui/pso1-overlay.png');
+  fs.writeFileSync(out4, encodePng(N, N, px));
+  console.log('wrote ' + out4);
+}

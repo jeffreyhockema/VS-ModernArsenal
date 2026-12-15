@@ -658,8 +658,8 @@ The sender pushes the event with a **fresh `TreeAttribute`** (once at RunGame an
 | `rustedLoot` | bool | `ArsenalConfig.RustedGunLoot` |
 | `lootMult` | float | `RustedGunLootMult` |
 | `disabledGuns` | string[] (`StringArrayAttribute`) | `DisabledGuns`, normalised to the id of `gun-<id>` (`m1911`, `barrett`; lower case, `gun-` and domain stripped, no blanks or duplicates) |
-| `guns` | int | the number of firearms: 23 up to 0.510, 24 in 0.520.0-pre.1 / pre.2 (Lewis gun), 25 since 0.520.0-pre.3 (Lee-Enfield SMLE) |
-| `calibers` | string[] | the calibers whose `ammocorroded-<caliber>` item is registered (contract order: 9mm, 45acp, 22lr, 12ga, 357, 3030, 3006, 556, 762x39, 762x51, 50ae, 50bmg, and since 0.520.0-pre.3 303 appended at the end) |
+| `guns` | int | the number of firearms: 23 up to 0.510, 24 in 0.520.0-pre.1 / pre.2 (Lewis gun), 25 since 0.520.0-pre.3 (Lee-Enfield SMLE), 27 since 0.530 (Mosin-Nagant M91/30, SVD) |
+| `calibers` | string[] | the calibers whose `ammocorroded-<caliber>` item is registered (contract order: 9mm, 45acp, 22lr, 12ga, 357, 3030, 3006, 556, 762x39, 762x51, 50ae, 50bmg, and since 0.520.0-pre.3 303 appended at the end, then since 0.530 762x54r appended after it) |
 | `corrodedAmmo` | bool | true only when every one of the variants is registered (12; 13 since 0.520.0-pre.3) |
 | `ammoLootMult` | float | **added in 0.510.0-pre.1.** `RuinAmmoLootMult`: the extra multiplier MA applies on top of `lootMult` to loose ruin ammunition, cases and primers (0 = no loose ammunition; guns and parts still drop). Absent from older versions: read it with a default of 1 |
 | `ammoTypes` | bool | **added in 0.510.0-pre.1.** `EnableAmmoTypes`. When false the corroded rounds (type `old`) are inert in the guns, and MA's own loot gives the plain `ammo-<caliber>` instead; a loot giver should do the same. Absent from older versions: read it with a default of true |

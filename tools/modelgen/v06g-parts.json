@@ -883,5 +883,168 @@
   "grip": "pistol_grip",
   "handguard": "forend",
   "notes": "charger-loaded bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); no attachments"
+ },
+ "mosin": {
+  "length": 39.42,
+  "mountpoints": {
+   "muzzle": [
+    39.42,
+    5.75,
+    8
+   ],
+   "eject": [
+    14.8,
+    6.05,
+    8.6
+   ],
+   "optic": [
+    14.6,
+    6.45,
+    8
+   ],
+   "muzzleAttach": [
+    39.42,
+    5.75,
+    8
+   ],
+   "underbarrel": [
+    27,
+    4.75,
+    8
+   ],
+   "magazine": [
+    14.6,
+    3.75,
+    8
+   ]
+  },
+  "parts": {
+   "bolt": {
+    "pivot": [
+     13.35,
+     5.75,
+     8
+    ],
+    "motion": "the straight handle lifts 90 deg about the bore axis (X), cocking the striker, then the bolt slides straight back 3.0 u",
+    "elements": [
+     "bolt_body",
+     "bolt_body_b",
+     "bolt_cock",
+     "bolt_cock_b",
+     "bolt_cock_grip",
+     "bolt_stem",
+     "bolt_knob",
+     "bolt_knob_b"
+    ]
+   },
+   "charger": {
+    "pivot": [
+     13.29,
+     4.59,
+     8
+    ],
+    "motion": "hidden at rest; the insert clip lifts it into the bridge guides (+0.3, +2.29) and hides it after the rounds are stripped",
+    "elements": [
+     "charger_clip"
+    ]
+   },
+   "round_load": {
+    "pivot": [
+     14.55,
+     4.59,
+     8
+    ],
+    "motion": "hidden at rest in the magazine; the insert clip lifts the five rounds into the guides and the thumb presses them down",
+    "elements": [
+     "round_load",
+     "round_load_tip",
+     "round_load_1",
+     "round_load_1_tip",
+     "round_load_2",
+     "round_load_2_tip",
+     "round_load_3",
+     "round_load_3_tip",
+     "round_load_4",
+     "round_load_4_tip"
+    ]
+   }
+  },
+  "sight": [
+   18.94,
+   6.41,
+   8
+  ],
+  "grip": "pistol_grip",
+  "handguard": "forend",
+  "notes": "stripper-clip bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); attachment: the spike bayonet on muzzleAttach"
+ },
+ "svd": {
+  "length": 39.2,
+  "mountpoints": {
+   "muzzle": [
+    39.2,
+    5,
+    8
+   ],
+   "eject": [
+    13.6,
+    5.3,
+    8.6
+   ],
+   "optic": [
+    12.5,
+    7.08,
+    8
+   ],
+   "muzzleAttach": [
+    39.2,
+    5,
+    8
+   ],
+   "underbarrel": [
+    22,
+    4.1,
+    8
+   ],
+   "magazine": [
+    14.6,
+    2.5,
+    8
+   ]
+  },
+  "parts": {
+   "mag": {
+    "pivot": [
+     14.6,
+     2.5,
+     8
+    ],
+    "motion": "rocks forward about the front lug and drops out (AK pattern; the generic rifle magazine clips)",
+    "elements": [
+     "mag",
+     "mag_base"
+    ]
+   },
+   "charging_handle": {
+    "pivot": [
+     15.3,
+     5.25,
+     8.7
+    ],
+    "motion": "slides straight BACK 3.0 u along the right of the receiver (AK pattern)",
+    "elements": [
+     "charging_handle",
+     "charging_handle_knob"
+    ]
+   }
+  },
+  "sight": [
+   5.3,
+   7.08,
+   8
+  ],
+  "grip": "pistol_grip",
+  "handguard": "forend",
+  "notes": "semi-auto, AK-pattern action: parts mag (mag, mag_base) and charging_handle; integral PSO-1 (ADS = the pso1 overlay); no attachments"
  }
 }

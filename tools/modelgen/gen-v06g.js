@@ -42,7 +42,7 @@ const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black', 'alu'])
 // v06p: the three hunting rifles of the polish pass (marlin39a, marlin336, model70) use finer, truer finishes (SKIN is set per gun in the G6
 // constructor; every other gun keeps the exact old swatches): walnut with cathedral figure and pores, deep blue-black blueing with polish
 // lines, and a finer (3 px) checkering.
-const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis', 'smle']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
+const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis', 'smle', 'mosin', 'svd']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
 let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
@@ -279,7 +279,7 @@ function stock(g, { y }, o) {
   const a1 = Math.atan((o.comb - o.heel) / (o.x1 - 0.25)), a2 = Math.atan((o.belly - o.toe) / (o.xb - 0.25)), xs = 2.25;
   const yc = o.comb - ct - (o.x1 - xs) * Math.tan(a1), bt = Math.max(1.0, yc + 0.25 - o.belly + (o.xb - xs) * Math.tan(a2));
   g.b(o.padName || 'butt_plate', o.pad || 'steel', [0, 0.25], [y(o.toe), y(o.heel)], w);
-  g.d('stock_butt', o.wood || 'wood', [0.25, 2.25], [y(o.toe), y(o.heel)], w, GR(s));
+  g.d('stock_butt', o.wood || 'wood', [0.25, o.bx || 2.25], [y(o.toe), y(o.heel)], w, GR(s));   // v053-54r: bx = shorter butt box (its bottom stood below a rising belly line)
   g.d('stock_comb', o.wood || 'wood', [0.25, o.x1], [y(o.comb - ct), y(o.comb)], w, GR(s + 2), { rot: ['z', r3(a1 * D), [o.x1, y(o.comb), 8]] });
   g.d('stock_belly', o.wood || 'wood', [0.25, o.xb], [y(o.belly), y(o.belly + bt)], w, GR(s + 4), { rot: ['z', r3(a2 * D), [o.xb, y(o.belly), 8]] });
   if (o.swivel) g.x('swivel_rear', 'steel', [o.swivel, o.swivel + 0.35], [y(o.belly) - 0.38, y(o.belly) + 0.05], 0.1, ['z', r3(a2 * D), [o.xb, y(o.belly), 8]]);
@@ -1115,6 +1115,227 @@ if (want('smle')) (() => {
     { sight: [19.54, y(SL), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'charger-loaded bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); no attachments' });
 })();
 // SMLE-BLOCK-END
+// MOSIN-BLOCK-START
+// =====================================================================================================================================
+// Mosin-Nagant M91/30 (v053-54r): the 1891 three-line rifle in its 1930 Red Army form (dragoon length, hooded front post, metric tangent
+// rear sight), 7.62x54mmR. OAL 1232 mm = 39.42 u (without the bayonet), barrel 730 mm, 4.0 kg (en.wikipedia.org/wiki/Mosin-Nagant). Fixed
+// 5-round box magazine filled from the top with a stripper clip pressed down through the guides of the rear receiver bridge; cock-on-opening
+// bolt with a straight handle sticking out to the right, the cocking knob behind the receiver over the tang. Full-length birch / walnut stock
+// with a straight wrist, two spring-held barrel bands, sling slots through the butt and the fore-end, cleaning rod under the barrel; the
+// socket spike bayonet is an attachment (bayonet-mosin, muzzleAttach).
+// Proportions: overlay on "Mosin-Nagant-9130.jpg" (Picanox, Wikimedia Commons, CC BY-SA 4.0; the whole rifle, muzzle included), scaled to
+// 1232 mm butt to muzzle, aligned at the butt, levelled 0.64 deg (refs-v06p.json 'mosin'); the butt and magazine cross-checked on
+// "M1891 30-rifle-USSR.jpg" (Josiah Purtlebaugh, CC BY 2.0; its muzzle is cut off, so the front half reads ~0.3 u long: 'mosin_b');
+// docs/reports/v053-54r.md.
+// Measured (u, rel = height over the bore): heel -1.79, toe -5.0, comb -1.3 from x 3 to 8 rising to -0.3 at the receiver (x 10.45); belly
+// straight to -2.1 at x 10.4; cocking knob x 10.06-10.44; bolt handle root x 13.35; receiver ring x 15.5-17.3 top +0.4; trigger guard
+// x 10.56-12.56; magazine x 12.5-16.95, bottom -2.65 at the rear (photo d: -2.81) rising to -1.65 at the front; rear sight x 18.85-21.65
+// (notch end at the rear, top +0.7); handguard ring x 21.8-22.45; rear band x 22.5-22.8; mid stock bottom -1.6 rising to -1.08 at x 22.8;
+// fore-end top +0.31, bottom -0.82; front band x 33.2-33.5; wood ends x 35.3 (cap 35.3-35.9); front sight hood x 37.95-38.5, top +0.92;
+// cleaning rod head to x 38.63; muzzle x 39.42.
+if (want('mosin')) (() => {
+  const Q = mk(5.75), { B, Y, y } = Q; const g = new G6('mosin');
+  const SL = 0.66;   // sight line over the bore: front post top; the rear notch is cut SL - 0.08 deep with its shoulders at SL + 0.03
+  // ---- butt, straight wrist (the 'pistol_grip' box is the firing-hand anchor inside the wrist)
+  stock(g, Q, { pad: 'blued', bx: 0.7, heel: -1.79, x1: 3.2, comb: -1.32, toe: -5.0, xb: 10.4, belly: -2.1, ct: 1.7, w: 0.7, seed: 9 });
+  slab(g, 'stock_comb2', 'wood', [3.1, y(-1.3)], [8.05, y(-1.3)], 1.4, 0.7);
+  slab(g, 'stock_wrist_top', 'wood', [8.0, y(-1.31)], [10.5, y(-0.3)], 0.9, 0.6);
+  g.dx('stock_wrist', 'wood', [7.6, 10.45], Y(-2.08, -1.3), 0.6, GR(10));
+  g.dx('pistol_grip', 'wood', [8.6, 10.0], Y(-2.18, -1.15), 0.58, GR(11));   // firing-hand anchor (the wrist itself: the M91/30 has no grip)
+  for (const [s, z] of [['l', [-0.71, -0.69]], ['r', [0.69, 0.71]]]) {   // rear sling slot through the butt, steel-lined
+    g.x('sling_slot_butt_' + s, 'steel', [4.75, 5.65], Y(-2.78, -2.52), z);
+    g.x('sling_slot_butt_hole_' + s, 'black', [4.85, 5.55], Y(-2.72, -2.58), [z[0] + (s === 'l' ? -0.01 : 0.01), z[1] + (s === 'l' ? -0.01 : 0.01)]);
+  }
+  // ---- tang, receiver body with the charger guides of the rear bridge, loading port, round receiver ring
+  g.x('tang', 'blued', [10.4, 13.2], Y(-0.45, -0.27), 0.27);
+  g.x('tang_screw', 'gm', [11.2, 11.5], Y(-0.26, -0.24), 0.1);
+  g.x('receiver_l', 'blued', [13.2, 15.5], Y(-0.5, 0.32), [-0.42, -0.22]);
+  g.x('receiver_r', 'blued', [13.2, 15.5], Y(-0.5, -0.06), [0.22, 0.42]);   // the right wall stays low: the bolt shows in the port
+  g.x('receiver_floor', 'blued', [13.2, 15.5], Y(-0.55, -0.27), 0.22);
+  g.x('charger_guide_l', 'blued', [13.55, 14.05], Y(-0.06, 0.42), [-0.44, -0.2]);   // the clip slides down between the two cheeks
+  g.x('charger_guide_r', 'blued', [13.55, 14.05], Y(-0.06, 0.42), [0.2, 0.44]);
+  g.ro('receiver_ring', 'blued', [15.5, 17.3], B, 0.42);
+  g.x('receiver_flat', 'blued', [15.6, 17.2], Y(0.34, 0.4), 0.26);   // the hex-receiver top flat
+  g.ro('barrel_shank', 'blued', [17.3, 18.9], B, 0.36);
+  // ---- bolt (bright): cocking knob, body, straight handle with the ball knob sticking out to the right
+  g.part('bolt', [13.35, B, 0], 'the straight handle lifts 90 deg about the bore axis (X), cocking the striker, then the bolt slides straight back 3.0 u');
+  g.ro('bolt_body', 'steel', [10.44, 15.5], B, 0.24);
+  g.ro('bolt_cock', 'steel', [10.06, 10.44], y(-0.03), 0.28);   // cocking knob
+  g.x('bolt_cock_grip', 'knurl', [10.12, 10.38], [y(-0.33), y(0.27)], 0.12);
+  const HR = ['x', 6, [13.35, B, 8]];   // the handle stands out nearly level (rotationX > 0 turns +Z down)
+  g.x('bolt_stem', 'steel', [13.22, 13.48], [B - 0.1, B + 0.1], [0.22, 1.6], HR);
+  g.x('bolt_knob', 'steel', [13.07, 13.63], [B - 0.2, B + 0.2], [1.5, 2.06], HR);
+  g.x('bolt_knob_b', 'steel', [13.15, 13.55], [B - 0.28, B + 0.28], [1.56, 2.0], HR);
+  g.end();
+  // ---- wood: fore-end round the action, the deep middle section to the rear band, the slim fore-end and upper handguard to the cap
+  g.dx('stock_fore_rear', 'wood', [10.45, 17.0], Y(-1.7, -0.05), 0.56, GR(13));
+  g.dx('stock_fore_mid', 'wood', [17.0, 22.8], Y(-1.08, 0.02), 0.54, GR(15));
+  g.dx('forend_belly_rear', 'wood', [17.0, 22.8], Y(-1.08, -0.5), 0.54, GR(17), { rot: ['z', 5.1, [22.8, y(-1.08), 8]], nograime: true });   // -1.6 at the rear, -1.08 at the band
+  g.dx('forend', 'wood', [22.8, 35.3], Y(-0.82, 0.02), 0.48, GR(19));
+  g.dx('handguard', 'wood', [22.45, 35.3], Y(0.0, 0.31), 0.36, GR(21));
+  for (const [s, z] of [['l', [-0.57, -0.55]], ['r', [0.55, 0.57]]]) {   // the long steel-lined finger groove / slot ahead of the receiver
+    g.x('stock_slot_' + s, 'steel', [15.9, 19.3], Y(-0.5, -0.2), z);
+    g.x('stock_slot_in_' + s, 'black', [16.05, 19.15], Y(-0.44, -0.26), [z[0] + (s === 'l' ? -0.01 : 0.01), z[1] + (s === 'l' ? -0.01 : 0.01)]);
+  }
+  for (const [s, z] of [['l', [-0.5, -0.48]], ['r', [0.48, 0.5]]]) {
+    g.x('sling_slot_' + s, 'black', [23.4, 24.3], Y(-0.42, -0.28), z);   // front sling slot through the fore-end
+    g.x('forend_escutcheon_' + s, 'brass', [30.4, 31.1], Y(-0.5, -0.4), z);
+  }
+  // ---- rear sight: the base on the barrel, the leaf hinged at its front and laid back, the notch on its rear end, the slider
+  g.x('rear_sight_base', 'blued', [18.85, 21.65], Y(0.15, 0.44), 0.32);
+  g.x('rear_sight_leaf', 'blued', [19.0, 21.4], Y(0.44, 0.52), 0.17);
+  buckhornSight(g, 'rear_sight', 'blued', [18.9, 18.98], y(0.44), y(SL), { hz: 0.24, nz: 0.08, depth: 0.08, horn: 0, diamond: false });
+  g.x('rear_sight_slider', 'blued', [19.9, 20.35], Y(0.42, 0.6), 0.3);
+  g.x('rear_sight_hinge', 'blued', [21.05, 21.6], Y(0.44, 0.62), 0.22);
+  g.ro('barrel_rs', 'blued', [21.6, 21.85], B, 0.34);
+  g.ro('handguard_ring', 'steel', [21.8, 22.45], B, 0.38);
+  // ---- bands, fore-end cap, cleaning rod, bare barrel, hooded front post
+  g.x('band_rear', 'blued', [22.5, 22.8], Y(-1.14, 0.38), 0.55);
+  g.x('band_front', 'blued', [33.2, 33.5], Y(-0.88, 0.36), 0.5);
+  g.x('forend_cap', 'blued', [35.3, 35.9], Y(-0.68, 0.3), 0.36);
+  g.x('rod_stop', 'blued', [35.9, 36.5], Y(-0.8, -0.35), 0.16);
+  g.x('cleaning_rod', 'steel', [36.5, 38.45], Y(-0.76, -0.58), 0.09);
+  g.x('cleaning_rod_head', 'steel', [38.45, 38.63], Y(-0.8, -0.54), 0.13);
+  g.ro('barrel', 'blued', [35.9, 39.3], B, 0.24);
+  g.ro('muzzle', 'blued', [39.3, 39.42], B, 0.25);
+  g.x('front_sight_base', 'blued', [37.9, 38.55], Y(0.15, 0.36), 0.2);
+  hoodSight(g, 'front_hood', 'blued', [37.95, 38.5], y(0.3), y(0.84), y(0.92), 0.27, 0.06);
+  g.x('front_sight', 'black', [38.16, 38.28], Y(0.36, SL), 0.06);   // the post: its top is the sight line
+  // ---- trigger guard and the magazine box in one piece under the action
+  g.x('guard_bottom', 'blued', [10.56, 12.6], Y(-2.85, -2.67), 0.15);
+  g.x('guard_rear', 'blued', [10.56, 10.76], Y(-2.85, -1.6), 0.15);
+  g.x('trigger', 'gm', [11.2, 11.42], Y(-2.63, -1.6), 0.1);
+  g.x('guard_plate', 'blued', [10.5, 12.6], Y(-1.82, -1.68), 0.36);
+  g.dx('mag', 'blued', [12.5, 16.95], Y(-1.95, -1.62), 0.42, [['r', 'sn', [15.2, 15.27], Y(-2.0, -1.68), C.seam]], { nograime: true });
+  g.x('mag_base', 'blued', [12.6, 16.6], Y(-2.65, -1.9), 0.42, ['z', 12.8, [12.6, y(-2.65), 8]]);   // the floor plate rises to the front
+  // ---- the stripper clip and its five rounds: at rest inside the magazine and the wood (never seen); the charger clip lifts them into the
+  // guides of the bridge (+0.3, +2.29) and the thumb strips the rounds down into the magazine
+  const CL = 53.7 * 0.032, TL = (77.16 - 53.7) * 0.032;
+  g.part('charger', [13.29, y(-1.16), 0], 'hidden at rest; the insert clip lifts it into the bridge guides (+0.3, +2.29) and hides it after the rounds are stripped');
+  g.x('charger_clip', 'brass', [13.25, 13.33], Y(-2.05, -0.3), 0.2);
+  g.end();
+  g.part('round_load', [14.55, y(-1.16), 0], 'hidden at rest in the magazine; the insert clip lifts the five rounds into the guides and the thumb presses them down');
+  for (let i = 0; i < 5; i++) cart(g, 'round_load' + (i ? '_' + i : ''), 13.33, CL, TL, y(-0.48 - 0.34 * i), 0, 0.17);
+  g.end();
+  g.save({ muzzle: [39.42, B, 8], eject: [14.8, y(0.3), 8.6], optic: [14.6, y(0.7), 8], muzzleAttach: [39.42, B, 8], underbarrel: [27, y(-1.0), 8], magazine: [14.6, y(-2.0), 8] },
+    { sight: [18.94, y(SL), 8], grip: 'pistol_grip', handguard: 'forend', notes: 'stripper-clip bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); attachment: the spike bayonet on muzzleAttach' });
+})();
+// MOSIN-BLOCK-END
+// SVD-BLOCK-START
+// =====================================================================================================================================
+// SVD Dragunov (v053-54r): Snayperskaya Vintovka Dragunova, adopted 1963, 7.62x54mmR. OAL 1225 mm = 39.2 u (with the flash hider), barrel
+// 620 mm, 4.3 kg with the scope (en.wikipedia.org/wiki/SVD_(rifle)). Short-stroke gas piston over the barrel, rotating bolt in an AK-pattern
+// receiver with the charging handle on the right; 10-round detachable box magazine (ribbed steel); skeleton "thumbhole" stock with a
+// removable cheek rest; wooden handguard with three upper and three lower vent slots per side; long slotted flash hider; backup tangent rear
+// sight on the handguard retainer and a hooded front post on the front sight base. The PSO-1 4x24 sight is integral here (side mount on the
+// left receiver rail; the reticle is the ADS overlay textures/gui/pso1-overlay.png, guns.svd.adsOverlay).
+// Proportions: overlay on "SVD Dragunov.jpg" (Hokos, Wikimedia Commons, CC BY-SA 4.0), mirrored, scaled to 1225 mm butt to muzzle, aligned at
+// the butt, levelled 0.67 deg (refs-v06p.json 'svd'); docs/reports/v053-54r.md.
+// Measured (u, rel = height over the bore): butt -0.22 to -3.72, sling slot in the butt x 0.8-1.45; cheek rest x 2.2-6.15 top +0.52; thumbhole
+// x 3.9-7.1 between -1.0 and -2.75; lower bar bottom -3.5; grip bottom -3.9 at x 7.1-8.6, its front edge up to (9.75, -1.4); receiver x 7.9-
+// 17.05, cover top +0.81, bottom -1.25; trigger guard x 9.75-11.4 bottom -2.44; magazine x 13.2-16.05, bottom -4.0 at the rear, -3.45 at the
+// front; handguard x 17.5-26.06, top +1.1, bottom -0.81 to -0.6; gas tube +0.66 to the gas block (x 28.75-29.5); front sight x 35.2-36.12, hood
+// top +1.55; flash hider x 36.5-39.2, r 0.32. PSO-1 axis +2.08: eyecup x 5.3, body x 9.75-14.9, elevation drum top +3.25, objective to x 18.9 (r 0.8).
+if (want('svd')) (() => {
+  const Q = mk(5.0), { B, Y, y } = Q; const g = new G6('svd');
+  const SLI = 1.25;          // backup iron sight line (rear notch bottom + 0.08, front post top)
+  const SC = y(2.08);        // PSO-1 optical axis (centred over the bore)
+  // ---- skeleton stock: butt with the sling slot, cheek rest on the comb, thumbhole, lower bar, raked grip
+  g.x('butt_pad', 'rubber', [0, 0.22], Y(-3.72, -0.22), 0.62);
+  g.dx('stock_butt', 'woodg', [0.22, 0.8], Y(-3.72, -0.22), 0.6, GR(5));
+  g.dx('stock_butt_top', 'woodg', [0.8, 1.45], Y(-0.88, -0.22), 0.6, GR(6));
+  g.dx('stock_butt_bot', 'woodg', [0.8, 1.45], Y(-3.68, -2.44), 0.6, GR(7));
+  g.dx('stock_mid', 'woodg', [1.45, 3.9], Y(-3.58, -0.22), 0.58, GR(8));
+  g.dx('stock_comb', 'woodg', [3.9, 9.75], Y(-1.0, -0.22), 0.5, GR(9));
+  g.dx('stock_lower', 'woodg', [3.9, 7.1], Y(-3.5, -2.75), 0.45, GR(10), { nograime: true });
+  g.dx('stock_grip_rear', 'woodg', [7.0, 8.6], Y(-3.87, -1.0), 0.5, GR(11));
+  g.dx('stock_neck', 'woodg', [7.0, 9.8], Y(-1.6, -0.9), 0.5, GR(12), { nograime: true });
+  g.dx('pistol_grip', 'woodg', [7.6, 8.6], Y(-3.9, -1.0), 0.5, GR(13), { rot: ['z', -25.6, [8.6, y(-3.9), 8]] });   // firing-hand anchor; front edge (8.6, -3.9) to (9.85, -1.28)
+  g.x('cheek_rest', 'rubber', [2.2, 6.0], Y(-0.22, 0.52), 0.48);
+  g.x('cheek_rest_nose', 'rubber', [6.0, 6.15], Y(-0.22, 0.4), 0.44);
+  g.x('cheek_rest_clamp', 'blued', [3.8, 4.5], Y(-0.98, -0.5), [-0.53, -0.5]);
+  // ---- receiver, top cover, left scope rail, selector lever (right), magazine well and catch, trigger guard
+  g.dx('receiver', 'blued', [7.9, 17.05], Y(-1.25, 0.55), 0.45, [
+    ['r', 'south', [12.3, 15.0], Y(-0.1, 0.5), PORT], ['r', 'south', [12.5, 14.8], Y(0.05, 0.35), BOLT], ['r', 'south', [12.5, 14.8], Y(0.3, 0.35), BOLT_HI],
+    ['r', 'north', [9.3, 11.0], Y(0.12, 0.22), C.seam], ['r', 'north', [9.3, 11.0], Y(-0.3, -0.2), C.seam], ['r', 'north', [14.8, 16.8], Y(-0.3, -0.2), C.seam],
+    ['r', 'sn', [7.9, 17.05], Y(0.45, 0.55), C.seam], ['r', 'sn', [16.2, 16.3], Y(-1.25, 0.45), C.seam]], { nograime: true });
+  g.x('receiver_cover', 'blued', [8.0, 17.05], Y(0.55, 0.76), 0.43);
+  g.x('receiver_cover_top', 'blued', [8.1, 17.0], Y(0.76, 0.81), 0.3);
+  g.x('cover_latch', 'gm', [7.75, 8.05], Y(0.15, 0.6), 0.2);
+  g.x('scope_rail', 'blued', [11.2, 14.5], Y(-0.65, 0.3), [-0.6, -0.45]);
+  g.x('selector', 'gm', [9.2, 13.2], Y(0.05, 0.28), [0.45, 0.52]);
+  g.x('selector_tab', 'gm', [9.2, 9.7], Y(-0.35, 0.28), [0.45, 0.53]);
+  g.x('mag_trunk', 'blued', [13.05, 16.1], Y(-1.45, -1.2), 0.46);
+  g.x('mag_catch', 'gm', [12.6, 13.08], Y(-1.95, -1.25), 0.18);
+  g.x('guard_bottom', 'blued', [9.75, 11.4], Y(-2.44, -2.3), 0.12);
+  g.x('guard_front', 'blued', [11.25, 11.4], Y(-2.44, -1.25), 0.12);
+  g.x('trigger', 'gm', [10.1, 10.35], Y(-2.1, -1.25), 0.1);
+  // ---- magazine (ribbed steel, 10 rounds): AK-style, rocks out forward and down
+  g.part('mag', [14.6, y(-2.5), 0], 'rocks forward about the front lug and drops out (AK pattern; the generic rifle magazine clips)');
+  g.dx('mag', 'blued', [13.2, 16.0], Y(-3.5, -1.0), 0.4, [['grid', 'sn', [13.45, 15.8], Y(-3.25, -1.45), 0.62, 0.95, 0.42, 0.7, C.seam]], { nograime: true });
+  g.x('mag_base', 'blued', [13.25, 16.05], Y(-3.45, -2.9), 0.42, ['z', 11.7, [16.05, y(-3.45), 8]]);   // the bottom rises to the front
+  g.end();
+  // ---- charging handle on the right of the bolt carrier
+  g.part('charging_handle', [15.3, y(0.25), 0.7], 'slides straight BACK 3.0 u along the right of the receiver (AK pattern)');
+  g.x('charging_handle', 'steel', [15.05, 15.55], Y(0.12, 0.38), [0.45, 0.95]);
+  g.x('charging_handle_knob', 'steel', [14.95, 15.65], Y(0.05, 0.45), [0.8, 1.05]);
+  g.end();
+  // ---- backup rear sight on the rear handguard retainer (tangent leaf, notch at its rear end)
+  g.x('handguard_retainer_rear', 'blued', [17.05, 17.5], Y(-0.95, 1.12), 0.62);
+  g.x('rear_sight_base', 'blued', [16.95, 17.6], Y(0.81, 1.0), 0.32);
+  buckhornSight(g, 'rear_sight', 'blued', [17.0, 17.08], y(1.0), y(SLI), { hz: 0.2, nz: 0.06, depth: 0.08, horn: 0, diamond: false });
+  g.x('rear_sight_leaf', 'blued', [17.08, 18.9], Y(1.12, 1.2), 0.17);
+  g.x('rear_sight_slider', 'blued', [17.7, 18.1], Y(1.1, 1.28), 0.26);
+  // ---- handguard (two wood halves round the gas tube) with the vent slots, front retainer, gas tube and block, barrel
+  const SLOT = [];
+  for (const [a, b] of [[21.5, 22.3], [23.2, 24.0], [25.0, 25.8]]) SLOT.push(['r', 'sn', [a, b], Y(0.35, 0.53), PORT]);
+  for (const [a, b] of [[20.6, 21.45], [22.3, 23.2], [24.1, 24.95]]) SLOT.push(['r', 'sn', [a, b], Y(-0.1, 0.08), PORT]);
+  g.dx('forend', 'woodg', [17.5, 26.06], Y(-0.6, 0.9), 0.6, [...GR(15), ...SLOT]);   // support-hand anchor
+  g.dx('handguard_top', 'woodg', [17.5, 26.06], Y(0.9, 1.1), 0.46, GR(17), { nograime: true });
+  g.dx('forend_belly', 'woodg', [17.5, 26.0], Y(-0.6, -0.2), 0.58, GR(19), { rot: ['z', 1.42, [26.0, y(-0.6), 8]], nograime: true });   // -0.81 at the rear
+  g.x('handguard_retainer_front', 'blued', [26.06, 26.5], Y(-0.65, 1.1), 0.58);
+  g.ro('gas_tube', 'gm', [26.5, 28.0], y(0.66), 0.2);
+  g.ro('gas_regulator', 'gm', [28.0, 28.95], y(0.66), 0.24);
+  g.x('gas_block', 'blued', [28.75, 29.5], Y(-0.36, 0.86), 0.3);
+  g.x('sling_swivel_front', 'steel', [28.55, 28.95], Y(-0.75, -0.3), 0.06);
+  g.ro('barrel', 'blued', [17.05, 36.55], B, 0.27);
+  // ---- front sight base, hooded post, bayonet lug, slotted flash hider
+  g.x('front_sight_base', 'blued', [35.2, 36.12], Y(-0.56, 0.6), 0.3);
+  g.x('bayonet_lug', 'blued', [35.25, 35.6], Y(-0.75, -0.5), 0.12);
+  hoodSight(g, 'front_hood', 'blued', [35.45, 36.1], y(0.6), y(1.45), y(1.55), 0.3, 0.07);
+  g.x('front_sight', 'black', [35.72, 35.84], Y(0.6, SLI), 0.06);
+  g.ro('flash_hider_collar', 'blued', [36.5, 37.0], B, 0.35);
+  g.ro('flash_hider', 'blued', [37.0, 39.2], B, 0.32);
+  g.x('flash_slot_l', 'black', [37.4, 38.95], Y(-0.05, 0.05), [-0.33, -0.32]);
+  g.x('flash_slot_r', 'black', [37.4, 38.95], Y(-0.05, 0.05), [0.32, 0.33]);
+  g.x('flash_slot_t', 'black', [37.4, 38.95], Y(0.32, 0.33), 0.05);
+  // ---- PSO-1 4x24 on its side mount (left rail): eyecup, eyepiece, body with the elevation drum (top) and windage knob (left), objective
+  g.ro('scope_eyecup', 'rubber', [5.3, 6.0], SC, 0.8);
+  g.ro('scope_eyecup_neck', 'rubber', [6.0, 6.45], SC, 0.74);
+  g.ro('scope_eyepiece', 'black', [6.45, 8.6], SC, 0.68);
+  g.ro('scope_eyepiece_ring', 'black', [7.0, 7.12], SC, 0.71);
+  g.ro('scope_eyepiece_ring2', 'black', [7.75, 7.87], SC, 0.71);
+  g.ro('scope_tube_rear', 'black', [8.6, 9.75], SC, 0.42);
+  g.x('scope_body', 'black', [9.75, 14.9], [SC - 0.63, SC + 0.64], 0.62);
+  g.x('scope_turret_elev', 'black', [12.2, 13.0], [SC + 0.64, SC + 1.12], 0.4);
+  g.x('scope_turret_elev_cap', 'knurl', [12.25, 12.95], [SC + 1.12, SC + 1.17], 0.35);
+  g.x('scope_turret_wind', 'black', [13.0, 13.45], [SC + 0.17, SC + 0.63], [-0.95, -0.62]);
+  g.x('scope_turret_wind_cap', 'knurl', [13.04, 13.41], [SC + 0.21, SC + 0.59], [-1.0, -0.95]);
+  g.ro('scope_objective_cone', 'black', [14.9, 15.6], SC, 0.68);
+  g.ro('scope_objective', 'black', [15.6, 18.0], SC, 0.78);
+  g.ro('scope_sunshade', 'black', [18.0, 18.9], SC, 0.88);
+  g.ro('scope_lens', 'glass', [18.9, 18.92], SC, 0.6);
+  g.ro('scope_lens_rear', 'glass', [5.28, 5.3], SC, 0.5);
+  g.x('scope_mount_bar', 'blued', [11.05, 14.6], [y(1.2), SC - 0.6], [-0.75, 0.0]);
+  g.x('scope_mount_rear', 'blued', [11.05, 12.0], Y(-0.95, 1.25), [-0.75, -0.6]);
+  g.x('scope_mount_front', 'blued', [13.6, 14.6], Y(-0.6, 1.25), [-0.75, -0.6]);
+  g.x('scope_mount_lever', 'blued', [11.3, 12.6], Y(0.2, 0.45), [-0.82, -0.75]);
+  g.x('scope_mount_screw', 'chrome', [11.35, 11.6], Y(-0.28, -0.03), [-0.78, -0.75]);
+  g.x('scope_mount_screw2', 'chrome', [13.85, 14.1], Y(-0.28, -0.03), [-0.78, -0.75]);
+  g.save({ muzzle: [39.2, B, 8], eject: [13.6, y(0.3), 8.6], optic: [12.5, SC, 8], muzzleAttach: [39.2, B, 8], underbarrel: [22, y(-0.9), 8], magazine: [14.6, y(-2.5), 8] },
+    { sight: [5.3, SC, 8], grip: 'pistol_grip', handguard: 'forend', notes: 'semi-auto, AK-pattern action: parts mag (mag, mag_base) and charging_handle; integral PSO-1 (ADS = the pso1 overlay); no attachments' });
+})();
+// SVD-BLOCK-END
 
 // parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
 const MF = path.join(__dirname, 'v06g-parts.json');

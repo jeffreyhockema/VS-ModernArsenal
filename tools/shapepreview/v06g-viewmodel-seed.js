@@ -27,6 +27,10 @@ const SEED = {
   lewis: { sight: [13.0, 7.94, 8] },
   // 0.520 (v052-303) SMLE: parts, pivots, clips and sounds belong to v06g-mech-clips.js
   smle: { sight: [14.5, 6.53, 8] },
+  // 0.530 (v053-54r) Mosin-Nagant: parts, pivots, clips and sounds belong to v06g-mech-clips.js. SVD: the AK-pattern magazine and the
+  // charging handle on the right (the AK-47's right-hand clips); sight = the PSO-1 axis 3 u ahead of the eyecup (as the M40A3 / Barrett)
+  mosin: { sight: [14.5, 6.41, 8] },
+  svd: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [8.3, 7.08, 8], clips: { reloadEmpty: 'mag-empty-rr', unjam: 'unjam-rr' } },
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
 // sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore
@@ -50,6 +54,10 @@ const POSES = {
   lewis: { sight: [13.0, 7.94, 8] },
   // 0.520 (v052-303) SMLE: the sight line 0.78 u over the bore (front blade top, rear U notch); x 14.5 like the Model 70 (eye over the comb)
   smle: { sight: [14.5, 6.53, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },   // adsFov 32: the front blade 32 u from the eye read as 4 px at 38
+  // 0.530 (v053-54r) Mosin-Nagant M91/30: the sight line 0.66 u over the bore (front post top in its hood, rear notch); held like the SMLE
+  mosin: { sight: [14.5, 6.41, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },
+  // 0.530 (v053-54r) SVD: the integral PSO-1 (ADS = the reticle overlay; the gun is hidden at full ADS like the M40A3)
+  svd: { sight: [8.3, 7.08, 8], adsOverlay: 'modernarsenal:textures/gui/pso1-overlay.png', hip: { pos: [0.16, -0.045, 0.38], rot: [-5, 10, 2.5] } },   // the PSO-1 reticle (tools/shapepreview/fxgen.js); hip 0.04 closer than the sniper default (left-arm stretch 1.28 -> 1.22: the forend starts 1.5 u ahead of the AK-47's)
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };

@@ -1,0 +1,36 @@
+{
+	"ingredientPattern": "LRS,NMG",
+	"ingredients": {
+		"L": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrellong-steel"
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiverlarge-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"N": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-lens"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-svd",
+		"quantity": 1
+	}
+}

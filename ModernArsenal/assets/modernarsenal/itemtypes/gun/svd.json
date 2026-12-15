@@ -1,0 +1,234 @@
+{
+	"code": "gun-svd",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 2000,
+	"shape": {
+		"base": "modernarsenal:item/gun/svd"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "sniper",
+			"caliber": "762x54r",
+			"damage": 10.4,
+			"pellets": 1,
+			"headshotMult": 2.2,
+			"penetration": 0,
+			"rpm": 120,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 10,
+			"reloadTime": 2.6,
+			"reloadType": "mag",
+			"hipSpread": 7,
+			"adsSpread": 0.1,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 3.6,
+			"recoilYaw": 0.8,
+			"falloffStart": 130,
+			"range": 200,
+			"minDamageMult": 0.5,
+			"adsZoom": 4,
+			"adsTime": 0.4,
+			"adsMoveSpeedMult": 0.5,
+			"heldMoveSpeedMult": 0.95,
+			"integralScope": true,
+			"scopeOverlay": true,
+			"noiseRadius": 58,
+			"reliability": 1,
+			"barrelMm": 620,
+			"attachmentSlots": [],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/svd-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-rifle",
+				"reload": "modernarsenal:sounds/weapon/reload-rifle",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"heat": {
+				"perShot": 0.0061,
+				"coolSec": 90
+			},
+			"holdAnimation": "ma-hold-sniper",
+			"aimAnimation": "ma-aim-sniper",
+			"sprintAnimation": "ma-sprint-sniper",
+			"reloadAnimation": "ma-reload-sniper",
+			"drawAnimation": "ma-draw-sniper",
+			"viewModel": {
+				"adsX": -0.886,
+				"adsY": -0.719,
+				"adsZ": 0.788,
+				"adsRotX": 2.57,
+				"adsRotY": -2.99,
+				"adsRotZ": -2.3
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": -0.677,
+				"y": -0.195,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.555
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": -0.34,
+				"y": -0.45,
+				"z": 0.098
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.469
+		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.098,
+				"y": -0.245,
+				"z": 0.419
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.469
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "SingleCenter",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 32
+		},
+		"origin": {
+			"x": 1.225,
+			"y": 0.289,
+			"z": 0.502
+		},
+		"scale": 0.893
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.914,
+			"y": -0.321,
+			"z": -0.833
+		},
+		"rotation": {
+			"x": -137.85,
+			"y": -170.74,
+			"z": 42.75
+		},
+		"origin": {
+			"x": 0.548,
+			"y": 0.193,
+			"z": 0.5
+		},
+		"scale": 0.6
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 1.225,
+			"y": 0.289,
+			"z": 0.566
+		},
+		"scale": 2.4
+	},
+	"textures": {
+		"rubber": {
+			"base": "modernarsenal:item/gun/mat/rubber-grip"
+		},
+		"woodg": {
+			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		},
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"gm": {
+			"base": "modernarsenal:item/gun/mat/gunmetal"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		},
+		"glass": {
+			"base": "modernarsenal:item/gun/mat/glass-lens"
+		},
+		"chrome": {
+			"base": "modernarsenal:item/gun/mat/chrome"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/svd/detail"
+		}
+	}
+}

@@ -340,7 +340,8 @@ namespace ModernArsenal.Firearms.Client
                 channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = Ads.Target ? 1 : 0, HotbarSlot = slotNum });
             }
             // A view-model optic overlay (viewmodel.json guns.<id>.adsOverlay, e.g. the RPG-7 PGO-7) works like a scope overlay.
-            overlay.ScopeTexOverride = stats.ScopeOverlay ? null : VmOverlay;
+            // v053-54r: an integral scope with its own reticle texture (the SVD PSO-1: guns.svd.adsOverlay) draws that texture, not the generic scope.
+            overlay.ScopeTexOverride = (stats.ScopeOverlay && !(props.IntegralScope && vmGun?.AdsOverlay != null)) ? null : VmOverlay;
             overlay.ScopeAlpha = fpView && (stats.ScopeOverlay || VmOverlay != null) ? GameMath.Clamp((Ads.T - ScopeRampStart) / 0.15f, 0f, 1f) : 0f;
 
             UpdateBipod(ent, dt, now, sprinting);   // v052-heavy: before the view model (leg pose, sway)

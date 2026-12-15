@@ -96,6 +96,12 @@
 						"max": 1
 					},
 					{
+						"code": "modernarsenal:rustedgun-mosin",
+						"weight": 4,
+						"min": 1,
+						"max": 1
+					},
+					{
 						"code": "modernarsenal:rustedgun-mp5",
 						"weight": 7,
 						"min": 1,
@@ -128,6 +134,12 @@
 					{
 						"code": "modernarsenal:rustedgun-spas12",
 						"weight": 4,
+						"min": 1,
+						"max": 1
+					},
+					{
+						"code": "modernarsenal:rustedgun-svd",
+						"weight": 1,
 						"min": 1,
 						"max": 1
 					},
@@ -239,6 +251,12 @@
 						"weight": 60,
 						"min": 5,
 						"max": 15
+					},
+					{
+						"code": "modernarsenal:ammocorroded-762x54r",
+						"weight": 7,
+						"min": 2,
+						"max": 5
 					}
 				]
 			},
@@ -316,6 +334,12 @@
 					{
 						"code": "modernarsenal:casing-50bmg",
 						"weight": 1,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-762x54r",
+						"weight": 7,
 						"min": 4,
 						"max": 12
 					}
@@ -473,6 +497,12 @@
 						"weight": 60,
 						"min": 5,
 						"max": 15
+					},
+					{
+						"code": "modernarsenal:ammocorroded-762x54r",
+						"weight": 7,
+						"min": 2,
+						"max": 5
 					}
 				]
 			},
@@ -550,6 +580,12 @@
 					{
 						"code": "modernarsenal:casing-50bmg",
 						"weight": 1,
+						"min": 4,
+						"max": 12
+					},
+					{
+						"code": "modernarsenal:casing-762x54r",
+						"weight": 7,
 						"min": 4,
 						"max": 12
 					}
@@ -1018,6 +1054,34 @@
 				]
 			}
 		],
+		"modernarsenal:rustedgun-mosin": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammocorroded-762x54r",
+						"weight": 1,
+						"min": 3,
+						"max": 5
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-762x54r",
+						"weight": 1,
+						"min": 1,
+						"max": 3
+					}
+				]
+			}
+		],
 		"modernarsenal:rustedgun-mp5": [
 			{
 				"name": "matching rounds",
@@ -1154,6 +1218,34 @@
 						"weight": 1,
 						"min": 2,
 						"max": 3
+					}
+				]
+			}
+		],
+		"modernarsenal:rustedgun-svd": [
+			{
+				"name": "matching rounds",
+				"chance": 0.8,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:ammocorroded-762x54r",
+						"weight": 1,
+						"min": 5,
+						"max": 6
+					}
+				]
+			},
+			{
+				"name": "matching cases",
+				"chance": 0.25,
+				"kind": "ammo",
+				"entries": [
+					{
+						"code": "modernarsenal:casing-762x54r",
+						"weight": 1,
+						"min": 2,
+						"max": 4
 					}
 				]
 			}
