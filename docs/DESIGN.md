@@ -530,13 +530,16 @@ Rule for every bullet gun: `base = 10.5 x (E_muzzle / E_garand)^0.6` (the M1 Gar
 | bar | lmg | 3006 | 3390 | 10 | 10.5 | 0.95 |
 | m4a1 | rifle | 556 | 1550 | 6.5 | 6.6 | 0.99 |
 | scarh | battle | 762x51 | 2906 | 9.5 | 9.6 | 0.99 |
+| svd | sniper | 762x54r | 3337 | 10.4 | 10.4 | 1.00 |
 | garand | battle | 3006 | 3390 | 10.5 | 10.5 | 1.00 |
 | marlin336 | hunting | 3030 | 2381 | 9 | 8.5 | 1.06 |
 | ak47 | rifle | 762x39 | 2009 | 8.5 | 7.7 | 1.11 |
 | mp5 | smg | 9mm | 543 | 5 | 3.5 | 1.43 |
 | mp40 | smg | 9mm | 554 | 5.1 | 3.5 | 1.44 |
+| kar98k | battle | 792x57 | 3704 | 16.5 | 11.1 | 1.49 |
 | ppsh | smg | 762x25 | 665 | 5.9 | 4.0 | 1.49 |
 | m9 | pistol | 9mm | 503 | 5 | 3.3 | 1.50 |
+| mosin | battle | 762x54r | 3588 | 16.3 | 10.9 | 1.50 |
 | smle | battle | 303 | 3118 | 15 | 10.0 | 1.50 |
 | ump45 | smg | 45acp | 578 | 5.8 | 3.6 | 1.60 |
 | thompson | smg | 45acp | 607 | 6 | 3.7 | 1.60 |

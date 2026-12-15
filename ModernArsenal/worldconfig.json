@@ -12,8 +12,8 @@
       "code": "maStarterWeapon",
       "dataType": "dropdown",
       "category": "modernarsenal",
-      "values": ["marlin39a", "m1911", "sw27", "marlin336", "smle", "mosin", "win21", "r870", "none"],
-      "names": ["Marlin 39A (.22)", "M1911A1", "Smith & Wesson Model 27", "Marlin 336", "Lee-Enfield SMLE", "Mosin-Nagant M91/30", "Winchester Model 21", "Remington 870", "None"],
+      "values": ["marlin39a", "m1911", "sw27", "marlin336", "smle", "mosin", "kar98k", "win21", "r870", "none"],
+      "names": ["Marlin 39A (.22)", "M1911A1", "Smith & Wesson Model 27", "Marlin 336", "Lee-Enfield SMLE", "Mosin-Nagant M91/30", "Mauser Kar98k", "Winchester Model 21", "Remington 870", "None"],
       "default": "marlin39a"
     },
     {

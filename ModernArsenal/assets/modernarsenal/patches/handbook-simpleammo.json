@@ -134,6 +134,16 @@
 		"path": "/attributes/handbook/extraSections/-",
 		"value": {
 			"title": "modernarsenal:handbook-extra-simpleammo-title",
+			"text": "modernarsenal:handbook-extra-simpleammo-kar98k"
+		},
+		"file": "modernarsenal:itemtypes/gun/kar98k.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook/extraSections/-",
+		"value": {
+			"title": "modernarsenal:handbook-extra-simpleammo-title",
 			"text": "modernarsenal:handbook-extra-simpleammo-lewis"
 		},
 		"file": "modernarsenal:itemtypes/gun/lewis.json",

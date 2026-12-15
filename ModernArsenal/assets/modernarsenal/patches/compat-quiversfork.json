@@ -18,6 +18,7 @@
 			"modernarsenal:ammo-22lr*",
 			"modernarsenal:ammo-762x25*",
 			"modernarsenal:ammo-762x54r*",
+			"modernarsenal:ammo-792x57*",
 			"modernarsenal:ammo-pistol*",
 			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
@@ -48,6 +49,7 @@
 			"modernarsenal:ammo-22lr*",
 			"modernarsenal:ammo-762x25*",
 			"modernarsenal:ammo-762x54r*",
+			"modernarsenal:ammo-792x57*",
 			"modernarsenal:ammo-pistol*",
 			"modernarsenal:ammo-rifle*",
 			"modernarsenal:ammocorroded-*"
@@ -248,6 +250,45 @@
 			"*": "steel"
 		},
 		"file": "modernarsenal:itemtypes/gun/garand.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
+		"file": "modernarsenal:itemtypes/gun/kar98k.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "carbine"
+		},
+		"file": "modernarsenal:itemtypes/gun/kar98k.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/kar98k.json",
 		"dependsOn": [
 			{
 				"modid": "quiversfork"

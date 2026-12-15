@@ -3980,6 +3980,373 @@
   "op": "add",
   "path": "/animations/-",
   "value": {
+   "name": "Modern Arsenal aim k98 (first person)",
+   "code": "ma-aim-k98-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.76,
+       "rotationY": -17.81,
+       "rotationZ": -53.16,
+       "offsetX": 0.05,
+       "offsetY": -1.17,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.86,
+       "rotationY": -29.25,
+       "rotationZ": -8.44
+      },
+      "ItemAnchor": {
+       "rotationX": -51.21,
+       "rotationY": 44.53,
+       "rotationZ": -59.56
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal aim k98",
+   "code": "ma-aim-k98",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 36.3,
+       "rotationY": 18.3,
+       "rotationZ": -33.07
+      },
+      "LowerArmR": {
+       "rotationX": -0.08,
+       "rotationY": 5.66,
+       "rotationZ": -121.04
+      },
+      "ItemAnchor": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperArmL": {
+       "rotationX": 6.34,
+       "rotationY": -12.59,
+       "rotationZ": -70.86
+      },
+      "LowerArmL": {
+       "rotationX": -0.13,
+       "rotationY": 7.58,
+       "rotationZ": -42.7
+      },
+      "Head": {
+       "rotationX": -10,
+       "rotationY": 0,
+       "rotationZ": 9
+      },
+      "Neck": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -6,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold k98 (first person)",
+   "code": "ma-hold-k98-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.76,
+       "rotationY": -17.81,
+       "rotationZ": -53.16,
+       "offsetX": 0.05,
+       "offsetY": -1.17,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.86,
+       "rotationY": -29.25,
+       "rotationZ": -8.44
+      },
+      "ItemAnchor": {
+       "rotationX": -51.21,
+       "rotationY": 44.53,
+       "rotationZ": -59.56
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal hold k98",
+   "code": "ma-hold-k98",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.14,
+       "rotationY": 36.13,
+       "rotationZ": -6.09
+      },
+      "LowerArmR": {
+       "rotationX": 6.47,
+       "rotationY": -0.16,
+       "rotationZ": -120.04
+      },
+      "ItemAnchor": {
+       "rotationX": -17.17,
+       "rotationY": 0.96,
+       "rotationZ": 1.31
+      },
+      "UpperArmL": {
+       "rotationX": 10.1,
+       "rotationY": -6.34,
+       "rotationZ": -39.73
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.81,
+       "rotationZ": -50.3
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint k98 (first person)",
+   "code": "ma-sprint-k98-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.76,
+       "rotationY": -17.81,
+       "rotationZ": -53.16,
+       "offsetX": 0.05,
+       "offsetY": -1.17,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.86,
+       "rotationY": -29.25,
+       "rotationZ": -8.44
+      },
+      "ItemAnchor": {
+       "rotationX": -51.21,
+       "rotationY": 44.53,
+       "rotationZ": -59.56
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal sprint k98",
+   "code": "ma-sprint-k98",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -7.72,
+       "rotationY": 55.49,
+       "rotationZ": 17.23
+      },
+      "LowerArmR": {
+       "rotationX": 24.56,
+       "rotationY": -10.31,
+       "rotationZ": -106.64
+      },
+      "ItemAnchor": {
+       "rotationX": -53.44,
+       "rotationY": 14.92,
+       "rotationZ": -17.83
+      },
+      "UpperArmL": {
+       "rotationX": -0.05,
+       "rotationY": 3.38,
+       "rotationZ": -4.78
+      },
+      "LowerArmL": {
+       "rotationX": -0.08,
+       "rotationY": 5.03,
+       "rotationZ": -54.14
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload k98 (first person)",
+   "code": "ma-reload-k98-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.76,
+       "rotationY": -17.81,
+       "rotationZ": -53.16,
+       "offsetX": 0.05,
+       "offsetY": -1.17,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.86,
+       "rotationY": -29.25,
+       "rotationZ": -8.44
+      },
+      "ItemAnchor": {
+       "rotationX": -51.21,
+       "rotationY": 44.53,
+       "rotationZ": -59.56
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal reload k98",
+   "code": "ma-reload-k98",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 9.27,
+       "rotationY": 28.9,
+       "rotationZ": -18.69
+      },
+      "LowerArmR": {
+       "rotationX": -3.26,
+       "rotationY": 4.83,
+       "rotationZ": -111.21
+      },
+      "ItemAnchor": {
+       "rotationX": -9.01,
+       "rotationY": 1.7,
+       "rotationZ": -12.53
+      },
+      "UpperArmL": {
+       "rotationX": 1.73,
+       "rotationY": -15.31,
+       "rotationZ": -37.08
+      },
+      "LowerArmL": {
+       "rotationX": 0,
+       "rotationY": 0.29,
+       "rotationZ": -84.22
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 4,
+       "rotationZ": 12
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
    "name": "Modern Arsenal aim bar (first person)",
    "code": "ma-aim-bar-fp",
    "quantityframes": 30,
@@ -13805,6 +14172,1649 @@
   "op": "add",
   "path": "/animations/-",
   "value": {
+   "name": "Modern Arsenal stab k98",
+   "code": "ma-stab-k98",
+   "quantityframes": 16,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Hold",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.12,
+       "rotationY": 36.06,
+       "rotationZ": -6.08
+      },
+      "LowerArmR": {
+       "rotationX": 6.46,
+       "rotationY": -0.16,
+       "rotationZ": -119.83
+      },
+      "ItemAnchor": {
+       "rotationX": -17.14,
+       "rotationY": 0.96,
+       "rotationZ": 1.31
+      },
+      "UpperArmL": {
+       "rotationX": 10.08,
+       "rotationY": -6.33,
+       "rotationZ": -39.66
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.8,
+       "rotationZ": -50.21
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 1,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 5.91,
+       "rotationY": 37.58,
+       "rotationZ": 1.93
+      },
+      "LowerArmR": {
+       "rotationX": 10.95,
+       "rotationY": -3.75,
+       "rotationZ": -126.85
+      },
+      "ItemAnchor": {
+       "rotationX": -15.71,
+       "rotationY": 4.06,
+       "rotationZ": -8.81
+      },
+      "UpperArmL": {
+       "rotationX": 8.44,
+       "rotationY": -7.17,
+       "rotationZ": -37.63
+      },
+      "LowerArmL": {
+       "rotationX": -0.05,
+       "rotationY": 3.31,
+       "rotationZ": -63.79
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -8.44,
+       "rotationZ": -2.22
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 2,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 9.46,
+       "rotationY": 30.87,
+       "rotationZ": -7
+      },
+      "LowerArmR": {
+       "rotationX": 14.06,
+       "rotationY": -5.63,
+       "rotationZ": -123.54
+      },
+      "ItemAnchor": {
+       "rotationX": -12.93,
+       "rotationY": 4.6,
+       "rotationZ": -11.11
+      },
+      "UpperArmL": {
+       "rotationX": 8.02,
+       "rotationY": -12.58,
+       "rotationZ": -48.86
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.64,
+       "rotationZ": -61.73
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4.5,
+       "rotationZ": 2.19
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -0.49,
+       "offsetY": -0.15,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -3.67
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -7.94
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 7.33
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3.67
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 2.44
+      }
+     }
+    },
+    {
+     "frame": 3,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 12.57,
+       "rotationY": 19.05,
+       "rotationZ": -20.79
+      },
+      "LowerArmR": {
+       "rotationX": 16.08,
+       "rotationY": -5.35,
+       "rotationZ": -115.75
+      },
+      "ItemAnchor": {
+       "rotationX": -10.91,
+       "rotationY": 4.55,
+       "rotationZ": -10.34
+      },
+      "UpperArmL": {
+       "rotationX": 6.78,
+       "rotationY": -19.97,
+       "rotationZ": -65.48
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.43,
+       "rotationZ": -51.93
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 3.5,
+       "rotationZ": 9.75
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.2,
+       "offsetY": -0.38,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -9
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -19.5
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 18
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 9
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 6
+      }
+     }
+    },
+    {
+     "frame": 4,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 13.13,
+       "rotationY": 12.59,
+       "rotationZ": -26.78
+      },
+      "LowerArmR": {
+       "rotationX": 16.84,
+       "rotationY": -4.94,
+       "rotationZ": -111.89
+      },
+      "ItemAnchor": {
+       "rotationX": -10.23,
+       "rotationY": 4.65,
+       "rotationZ": -10.44
+      },
+      "UpperArmL": {
+       "rotationX": 5.66,
+       "rotationY": -23.69,
+       "rotationZ": -74.04
+      },
+      "LowerArmL": {
+       "rotationX": -0.11,
+       "rotationY": 6.6,
+       "rotationZ": -46.49
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 7.5,
+       "rotationZ": 13.53
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.56,
+       "offsetY": -0.49,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -11.67
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -25.28
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 23.33
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 11.67
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 7.78
+      }
+     }
+    },
+    {
+     "frame": 5,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 13.11,
+       "rotationY": 12.03,
+       "rotationZ": -27.07
+      },
+      "LowerArmR": {
+       "rotationX": 16.99,
+       "rotationY": -5.01,
+       "rotationZ": -111.86
+      },
+      "ItemAnchor": {
+       "rotationX": -10.13,
+       "rotationY": 4.64,
+       "rotationZ": -10.35
+      },
+      "UpperArmL": {
+       "rotationX": 5.31,
+       "rotationY": -24.13,
+       "rotationZ": -74.49
+      },
+      "LowerArmL": {
+       "rotationX": -0.11,
+       "rotationY": 6.53,
+       "rotationZ": -46.78
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 8,
+       "rotationZ": 14
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.6,
+       "offsetY": -0.5,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -12
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -26
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 24
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 12
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 8
+      }
+     }
+    },
+    {
+     "frame": 6,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 12.84,
+       "rotationY": 13.42,
+       "rotationZ": -24.85
+      },
+      "LowerArmR": {
+       "rotationX": 17.38,
+       "rotationY": -5.67,
+       "rotationZ": -114.15
+      },
+      "ItemAnchor": {
+       "rotationX": -9.97,
+       "rotationY": 4.52,
+       "rotationZ": -9.83
+      },
+      "UpperArmL": {
+       "rotationX": 4.49,
+       "rotationY": -24.04,
+       "rotationZ": -71.28
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.47,
+       "rotationZ": -51.67
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 8,
+       "rotationZ": 14
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.6,
+       "offsetY": -0.5,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -12
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -26
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 24
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 12
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 8
+      }
+     }
+    },
+    {
+     "frame": 7,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 12.68,
+       "rotationY": 14.24,
+       "rotationZ": -23.58
+      },
+      "LowerArmR": {
+       "rotationX": 17.61,
+       "rotationY": -6.06,
+       "rotationZ": -115.39
+      },
+      "ItemAnchor": {
+       "rotationX": -9.87,
+       "rotationY": 4.45,
+       "rotationZ": -9.56
+      },
+      "UpperArmL": {
+       "rotationX": 4.14,
+       "rotationY": -24,
+       "rotationZ": -69.54
+      },
+      "LowerArmL": {
+       "rotationX": -0.08,
+       "rotationY": 4.97,
+       "rotationZ": -54.22
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 7.99,
+       "rotationZ": 13.99
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.6,
+       "offsetY": -0.5,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -11.99
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -25.99
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 23.99
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 11.99
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 8
+      }
+     }
+    },
+    {
+     "frame": 8,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 12.58,
+       "rotationY": 15.44,
+       "rotationZ": -22.79
+      },
+      "LowerArmR": {
+       "rotationX": 17.03,
+       "rotationY": -5.8,
+       "rotationZ": -115.64
+      },
+      "ItemAnchor": {
+       "rotationX": -10.21,
+       "rotationY": 4.34,
+       "rotationZ": -9.08
+      },
+      "UpperArmL": {
+       "rotationX": 4.71,
+       "rotationY": -23.18,
+       "rotationZ": -68.1
+      },
+      "LowerArmL": {
+       "rotationX": -0.08,
+       "rotationY": 5.02,
+       "rotationZ": -53.97
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 7.4,
+       "rotationZ": 13.3
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.52,
+       "offsetY": -0.47,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -11.4
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -24.69
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 22.79
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 11.4
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 7.6
+      }
+     }
+    },
+    {
+     "frame": 9,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 12.3,
+       "rotationY": 18.2,
+       "rotationZ": -20.93
+      },
+      "LowerArmR": {
+       "rotationX": 15.67,
+       "rotationY": -5.16,
+       "rotationZ": -116.22
+      },
+      "ItemAnchor": {
+       "rotationX": -11.03,
+       "rotationY": 4.05,
+       "rotationZ": -7.94
+      },
+      "UpperArmL": {
+       "rotationX": 5.92,
+       "rotationY": -21.23,
+       "rotationZ": -64.74
+      },
+      "LowerArmL": {
+       "rotationX": -0.08,
+       "rotationY": 5.13,
+       "rotationZ": -53.41
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 6,
+       "rotationZ": 11.66
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.33,
+       "offsetY": -0.42,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -10
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -21.66
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 20
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 10
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 6.67
+      }
+     }
+    },
+    {
+     "frame": 10,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 11.74,
+       "rotationY": 21.9,
+       "rotationZ": -18.32
+      },
+      "LowerArmR": {
+       "rotationX": 13.82,
+       "rotationY": -4.24,
+       "rotationZ": -116.96
+      },
+      "ItemAnchor": {
+       "rotationX": -12.17,
+       "rotationY": 3.59,
+       "rotationZ": -6.31
+      },
+      "UpperArmL": {
+       "rotationX": 7.33,
+       "rotationY": -18.44,
+       "rotationZ": -60.07
+      },
+      "LowerArmL": {
+       "rotationX": -0.08,
+       "rotationY": 5.28,
+       "rotationZ": -52.68
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 4.07,
+       "rotationZ": 9.42
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -1.08,
+       "offsetY": -0.34,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -8.07
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -17.49
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 16.14
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 8.07
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 5.38
+      }
+     }
+    },
+    {
+     "frame": 11,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 10.87,
+       "rotationY": 25.95,
+       "rotationZ": -15.25
+      },
+      "LowerArmR": {
+       "rotationX": 11.76,
+       "rotationY": -3.17,
+       "rotationZ": -117.76
+      },
+      "ItemAnchor": {
+       "rotationX": -13.49,
+       "rotationY": 3.01,
+       "rotationZ": -4.38
+      },
+      "UpperArmL": {
+       "rotationX": 8.57,
+       "rotationY": -15.18,
+       "rotationZ": -54.71
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.43,
+       "rotationZ": -51.93
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": 1.89,
+       "rotationZ": 6.87
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -0.79,
+       "offsetY": -0.25,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -5.89
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -12.76
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 11.78
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 5.89
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3.93
+      }
+     }
+    },
+    {
+     "frame": 12,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 9.73,
+       "rotationY": 29.82,
+       "rotationZ": -12.05
+      },
+      "LowerArmR": {
+       "rotationX": 9.76,
+       "rotationY": -2.07,
+       "rotationZ": -118.53
+      },
+      "ItemAnchor": {
+       "rotationX": -14.83,
+       "rotationY": 2.33,
+       "rotationZ": -2.37
+      },
+      "UpperArmL": {
+       "rotationX": 9.44,
+       "rotationY": -11.89,
+       "rotationZ": -49.28
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.58,
+       "rotationZ": -51.25
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -0.28,
+       "rotationZ": 4.34
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -0.5,
+       "offsetY": -0.15,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -3.72
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -8.06
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 7.44
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3.72
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 2.48
+      }
+     }
+    },
+    {
+     "frame": 13,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 8.52,
+       "rotationY": 33.05,
+       "rotationZ": -9.11
+      },
+      "LowerArmR": {
+       "rotationX": 8.06,
+       "rotationY": -1.11,
+       "rotationZ": -119.19
+      },
+      "ItemAnchor": {
+       "rotationX": -16,
+       "rotationY": 1.67,
+       "rotationZ": -0.54
+      },
+      "UpperArmL": {
+       "rotationX": 9.89,
+       "rotationY": -9.04,
+       "rotationZ": -44.46
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.69,
+       "rotationZ": -50.71
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -2.17,
+       "rotationZ": 2.14
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -0.24,
+       "offsetY": -0.08,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -1.83
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -3.97
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 3.67
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 1.83
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 1.22
+      }
+     }
+    },
+    {
+     "frame": 14,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.53,
+       "rotationY": 35.25,
+       "rotationZ": -6.93
+      },
+      "LowerArmR": {
+       "rotationX": 6.9,
+       "rotationY": -0.42,
+       "rotationZ": -119.65
+      },
+      "ItemAnchor": {
+       "rotationX": -16.83,
+       "rotationY": 1.16,
+       "rotationZ": 0.8
+      },
+      "UpperArmL": {
+       "rotationX": 10.05,
+       "rotationY": -7.07,
+       "rotationZ": -40.99
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.77,
+       "rotationZ": -50.35
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -3.5,
+       "rotationZ": 0.59
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": -0.07,
+       "offsetY": -0.02,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -0.5
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": -1.09
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 1.01
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0.5
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0.34
+      }
+     }
+    },
+    {
+     "frame": 15,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.12,
+       "rotationY": 36.06,
+       "rotationZ": -6.08
+      },
+      "LowerArmR": {
+       "rotationX": 6.46,
+       "rotationY": -0.16,
+       "rotationZ": -119.83
+      },
+      "ItemAnchor": {
+       "rotationX": -17.14,
+       "rotationY": 0.96,
+       "rotationZ": 1.31
+      },
+      "UpperArmL": {
+       "rotationX": 10.08,
+       "rotationY": -6.33,
+       "rotationZ": -39.66
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.8,
+       "rotationZ": -50.21
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      },
+      "LowerTorso": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": 0,
+       "offsetY": 0,
+       "offsetZ": 0
+      },
+      "Head": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "LowerFootL": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "UpperFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      },
+      "LowerFootR": {
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal ma-stab-k98 (first person)",
+   "code": "ma-stab-k98-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.76,
+       "rotationY": -17.81,
+       "rotationZ": -53.16,
+       "offsetX": 0.05,
+       "offsetY": -1.17,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.86,
+       "rotationY": -29.25,
+       "rotationZ": -8.44
+      },
+      "ItemAnchor": {
+       "rotationX": -51.21,
+       "rotationY": 44.53,
+       "rotationZ": -59.56
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal draw k98",
+   "code": "ma-draw-k98",
+   "quantityframes": 25,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Hold",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -55.7,
+       "rotationY": -0.68,
+       "rotationZ": -119.34
+      },
+      "LowerArmR": {
+       "rotationX": -18.68,
+       "rotationY": 39.2,
+       "rotationZ": -143.39
+      },
+      "ItemAnchor": {
+       "rotationX": -34.23,
+       "rotationY": -17.28,
+       "rotationZ": 32.67
+      },
+      "UpperArmL": {
+       "rotationX": -9.05,
+       "rotationY": -158.34,
+       "rotationZ": 20.78
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.73,
+       "rotationZ": -60.63
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 2,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -46.42,
+       "rotationY": -5.59,
+       "rotationZ": -126.31
+      },
+      "LowerArmR": {
+       "rotationX": -16.96,
+       "rotationY": 27.7,
+       "rotationZ": -136.46
+      },
+      "ItemAnchor": {
+       "rotationX": -32.96,
+       "rotationY": -13.41,
+       "rotationZ": 25.98
+      },
+      "UpperArmL": {
+       "rotationX": -9.76,
+       "rotationY": -156.33,
+       "rotationZ": 19.43
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.72,
+       "rotationZ": -60.73
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -12.64,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 4,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -43.38,
+       "rotationY": -6.25,
+       "rotationZ": -130.05
+      },
+      "LowerArmR": {
+       "rotationX": -16.62,
+       "rotationY": 22.96,
+       "rotationZ": -131.99
+      },
+      "ItemAnchor": {
+       "rotationX": -33.41,
+       "rotationY": -12.36,
+       "rotationZ": 23.57
+      },
+      "UpperArmL": {
+       "rotationX": -10.11,
+       "rotationY": -155.44,
+       "rotationZ": 18.77
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.71,
+       "rotationZ": -60.76
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -13.89,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 6,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -42.07,
+       "rotationY": -10.34,
+       "rotationZ": -122.75
+      },
+      "LowerArmR": {
+       "rotationX": -15.69,
+       "rotationY": 23.77,
+       "rotationZ": -134.16
+      },
+      "ItemAnchor": {
+       "rotationX": -34.16,
+       "rotationY": -11.35,
+       "rotationZ": 21.63
+      },
+      "UpperArmL": {
+       "rotationX": -9.98,
+       "rotationY": -155.77,
+       "rotationZ": 19.02
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.71,
+       "rotationZ": -60.75
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -13.42,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 8,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": -24.49,
+       "rotationY": -32.23,
+       "rotationZ": -76.81
+      },
+      "LowerArmR": {
+       "rotationX": -10.65,
+       "rotationY": 24.85,
+       "rotationZ": -142.28
+      },
+      "ItemAnchor": {
+       "rotationX": -35.96,
+       "rotationY": -0.65,
+       "rotationZ": 1.34
+      },
+      "UpperArmL": {
+       "rotationX": -9.29,
+       "rotationY": -157.64,
+       "rotationZ": 20.33
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.73,
+       "rotationZ": -60.66
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -10.88,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 10,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 19.36,
+       "rotationY": -38.84,
+       "rotationZ": -26.89
+      },
+      "LowerArmR": {
+       "rotationX": -8.08,
+       "rotationY": 21.8,
+       "rotationZ": -140.57
+      },
+      "ItemAnchor": {
+       "rotationX": -23.03,
+       "rotationY": 7.52,
+       "rotationZ": -20.87
+      },
+      "UpperArmL": {
+       "rotationX": -8.65,
+       "rotationY": -159.63,
+       "rotationZ": 21.57
+      },
+      "LowerArmL": {
+       "rotationX": -0.06,
+       "rotationY": 3.75,
+       "rotationZ": -60.56
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -8.44,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 12,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 27.75,
+       "rotationY": -32.32,
+       "rotationZ": -16.07
+      },
+      "LowerArmR": {
+       "rotationX": -6.16,
+       "rotationY": 19.85,
+       "rotationZ": -141.38
+      },
+      "ItemAnchor": {
+       "rotationX": -20.3,
+       "rotationY": 8.12,
+       "rotationZ": -24.58
+      },
+      "UpperArmL": {
+       "rotationX": -12.19,
+       "rotationY": -124.89,
+       "rotationZ": 26.95
+      },
+      "LowerArmL": {
+       "rotationX": -0.02,
+       "rotationY": 1.2,
+       "rotationZ": -77.32
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -7.75,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 14,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.16,
+       "rotationY": 0.65,
+       "rotationZ": 7.59
+      },
+      "LowerArmR": {
+       "rotationX": 4.11,
+       "rotationY": 4.65,
+       "rotationZ": -144.93
+      },
+      "ItemAnchor": {
+       "rotationX": -16,
+       "rotationY": 10.27,
+       "rotationZ": -35.27
+      },
+      "UpperArmL": {
+       "rotationX": 11.14,
+       "rotationY": -20.2,
+       "rotationZ": 26.7
+      },
+      "LowerArmL": {
+       "rotationX": 0.08,
+       "rotationY": -5.7,
+       "rotationZ": -120.99
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -6.15,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 16,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 12.47,
+       "rotationY": 17.85,
+       "rotationZ": 10.9
+      },
+      "LowerArmR": {
+       "rotationX": 7.84,
+       "rotationY": -2.01,
+       "rotationZ": -131.89
+      },
+      "ItemAnchor": {
+       "rotationX": -20.07,
+       "rotationY": 11.71,
+       "rotationZ": -31.27
+      },
+      "UpperArmL": {
+       "rotationX": 7.4,
+       "rotationY": -19.61,
+       "rotationZ": -37.11
+      },
+      "LowerArmL": {
+       "rotationX": -0.02,
+       "rotationY": 1.01,
+       "rotationZ": -79.01
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4.44,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 18,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 9.09,
+       "rotationY": 19.8,
+       "rotationZ": 9.84
+      },
+      "LowerArmR": {
+       "rotationX": 7.78,
+       "rotationY": -1.94,
+       "rotationZ": -127.13
+      },
+      "ItemAnchor": {
+       "rotationX": -22.14,
+       "rotationY": 11.58,
+       "rotationZ": -28.18
+      },
+      "UpperArmL": {
+       "rotationX": 8.91,
+       "rotationY": -18.09,
+       "rotationZ": -49.96
+      },
+      "LowerArmL": {
+       "rotationX": -0.07,
+       "rotationY": 4.26,
+       "rotationZ": -58.11
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 20,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 8.43,
+       "rotationY": 26.12,
+       "rotationZ": 4.99
+      },
+      "LowerArmR": {
+       "rotationX": 7.92,
+       "rotationY": -1.69,
+       "rotationZ": -125.6
+      },
+      "ItemAnchor": {
+       "rotationX": -21.03,
+       "rotationY": 7.55,
+       "rotationZ": -17.79
+      },
+      "UpperArmL": {
+       "rotationX": 9.35,
+       "rotationY": -13.98,
+       "rotationZ": -46.1
+      },
+      "LowerArmL": {
+       "rotationX": -0.07,
+       "rotationY": 4.7,
+       "rotationZ": -55.71
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 22,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.57,
+       "rotationY": 33.1,
+       "rotationZ": -2.3
+      },
+      "LowerArmR": {
+       "rotationX": 7.2,
+       "rotationY": -0.76,
+       "rotationZ": -122.13
+      },
+      "ItemAnchor": {
+       "rotationX": -18.68,
+       "rotationY": 2.89,
+       "rotationZ": -4.79
+      },
+      "UpperArmL": {
+       "rotationX": 9.86,
+       "rotationY": -8.82,
+       "rotationZ": -41.66
+      },
+      "LowerArmL": {
+       "rotationX": -0.08,
+       "rotationY": 5.41,
+       "rotationZ": -52.09
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 24,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 7.12,
+       "rotationY": 36.06,
+       "rotationZ": -6.08
+      },
+      "LowerArmR": {
+       "rotationX": 6.46,
+       "rotationY": -0.16,
+       "rotationZ": -119.83
+      },
+      "ItemAnchor": {
+       "rotationX": -17.14,
+       "rotationY": 0.96,
+       "rotationZ": 1.31
+      },
+      "UpperArmL": {
+       "rotationX": 10.08,
+       "rotationY": -6.33,
+       "rotationZ": -39.66
+      },
+      "LowerArmL": {
+       "rotationX": -0.09,
+       "rotationY": 5.8,
+       "rotationZ": -50.21
+      },
+      "UpperTorso": {
+       "rotationX": 0,
+       "rotationY": -4,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
+   "name": "Modern Arsenal ma-draw-k98 (first person)",
+   "code": "ma-draw-k98-fp",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "UpperArmR": {
+       "rotationX": 26.76,
+       "rotationY": -17.81,
+       "rotationZ": -53.16,
+       "offsetX": 0.05,
+       "offsetY": -1.17,
+       "offsetZ": -0.16
+      },
+      "LowerArmR": {
+       "rotationX": 3.86,
+       "rotationY": -29.25,
+       "rotationZ": -8.44
+      },
+      "ItemAnchor": {
+       "rotationX": -51.21,
+       "rotationY": 44.53,
+       "rotationZ": -59.56
+      }
+     }
+    }
+   ]
+  },
+  "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+  "side": "Universal"
+ },
+ {
+  "op": "add",
+  "path": "/animations/-",
+  "value": {
    "name": "Modern Arsenal draw bar",
    "code": "ma-draw-bar",
    "quantityframes": 25,
@@ -19315,6 +21325,206 @@
   "op": "add",
   "path": "/client/animations/-",
   "value": {
+   "code": "ma-aim-k98",
+   "animation": "ma-aim-k98",
+   "blendMode": "Add",
+   "easeInSpeed": 12,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-aim-k98-fp",
+   "animation": "ma-aim-k98-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-k98",
+   "animation": "ma-hold-k98",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-hold-k98-fp",
+   "animation": "ma-hold-k98-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-k98",
+   "animation": "ma-sprint-k98",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-sprint-k98-fp",
+   "animation": "ma-sprint-k98-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-k98",
+   "animation": "ma-reload-k98",
+   "blendMode": "Add",
+   "easeInSpeed": 8,
+   "easeOutSpeed": 8,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500,
+    "UpperArmL": 500,
+    "LowerArmL": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-reload-k98-fp",
+   "animation": "ma-reload-k98-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
    "code": "ma-aim-bar",
    "animation": "ma-aim-bar",
    "blendMode": "Add",
@@ -21140,6 +23350,106 @@
   "value": {
    "code": "ma-draw-m70-fp",
    "animation": "ma-draw-m70-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-stab-k98",
+   "animation": "ma-stab-k98",
+   "blendMode": "Add",
+   "easeInSpeed": 40,
+   "easeOutSpeed": 16,
+   "elementWeight": {
+    "UpperArmR": 5000,
+    "LowerArmR": 5000,
+    "ItemAnchor": 5000,
+    "UpperArmL": 5000,
+    "LowerArmL": 5000
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-stab-k98-fp",
+   "animation": "ma-stab-k98-fp",
+   "blendMode": "Add",
+   "easeInSpeed": 10,
+   "easeOutSpeed": 10,
+   "elementWeight": {
+    "UpperArmR": 500,
+    "LowerArmR": 500,
+    "ItemAnchor": 500
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-draw-k98",
+   "animation": "ma-draw-k98",
+   "blendMode": "Add",
+   "easeInSpeed": 40,
+   "easeOutSpeed": 16,
+   "elementWeight": {
+    "UpperArmR": 5000,
+    "LowerArmR": 5000,
+    "ItemAnchor": 5000,
+    "UpperArmL": 5000,
+    "LowerArmL": 5000
+   },
+   "elementBlendMode": {
+    "UpperArmR": "AddAverage",
+    "LowerArmR": "AddAverage",
+    "ItemAnchor": "AddAverage",
+    "UpperArmL": "AddAverage",
+    "LowerArmL": "AddAverage"
+   }
+  },
+  "file": "game:entities/humanoid/player.json",
+  "side": "Server"
+ },
+ {
+  "op": "add",
+  "path": "/client/animations/-",
+  "value": {
+   "code": "ma-draw-k98-fp",
+   "animation": "ma-draw-k98-fp",
    "blendMode": "Add",
    "easeInSpeed": 10,
    "easeOutSpeed": 10,

@@ -1194,5 +1194,100 @@
   "grip": "pistol_grip",
   "handguard": "forend",
   "notes": "semi-auto, AK-pattern action: parts mag (mag, mag_base) and charging_handle; integral PSO-1 (ADS = the pso1 overlay); no attachments"
+ },
+ "kar98k": {
+  "length": 35.55,
+  "mountpoints": {
+   "muzzle": [
+    35.52,
+    5.6,
+    8
+   ],
+   "eject": [
+    14.6,
+    5.9,
+    8.6
+   ],
+   "optic": [
+    13,
+    6.22,
+    8
+   ],
+   "muzzleAttach": [
+    35.52,
+    5.6,
+    8
+   ],
+   "underbarrel": [
+    24,
+    4.3,
+    8
+   ],
+   "magazine": [
+    14,
+    4,
+    8
+   ]
+  },
+  "parts": {
+   "bolt": {
+    "pivot": [
+     11.1,
+     5.6,
+     8
+    ],
+    "motion": "the handle lifts 90 deg about the bore axis (X), then the bolt slides straight back 3.3 u",
+    "elements": [
+     "bolt_body",
+     "bolt_body_b",
+     "bolt_sleeve",
+     "bolt_sleeve_b",
+     "bolt_cock",
+     "bolt_safety",
+     "bolt_stem",
+     "bolt_knob",
+     "bolt_knob_b"
+    ]
+   },
+   "charger": {
+    "pivot": [
+     1.05,
+     2.75,
+     8
+    ],
+    "motion": "hidden at rest in the butt; the insert clip moves it into the bridge guide and hides it after the rounds are stripped",
+    "elements": [
+     "charger_clip"
+    ]
+   },
+   "round_load": {
+    "pivot": [
+     2.4,
+     2.8,
+     8
+    ],
+    "motion": "hidden at rest in the butt; the insert clip moves the five rounds into the guide and the thumb presses them down",
+    "elements": [
+     "round_load",
+     "round_load_tip",
+     "round_load_1",
+     "round_load_1_tip",
+     "round_load_2",
+     "round_load_2_tip",
+     "round_load_3",
+     "round_load_3_tip",
+     "round_load_4",
+     "round_load_4_tip"
+    ]
+   }
+  },
+  "sight": [
+   18.95,
+   6.26,
+   8
+  ],
+  "grip": "pistol_grip",
+  "handguard": "forend",
+  "notes": "stripper-clip loaded Mauser 98 bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); attachment: the S84/98 bayonet only"
  }
 }

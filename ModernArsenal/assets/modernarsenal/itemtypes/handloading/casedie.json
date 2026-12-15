@@ -109,6 +109,9 @@
 		},
 		"casedie-762x54r": {
 			"base": "modernarsenal:item/handloading/casedie-762x54r"
+		},
+		"casedie-792x57": {
+			"base": "modernarsenal:item/handloading/casedie-792x57"
 		}
 	},
 	"maxstacksize": 1,
@@ -132,7 +135,8 @@
 				"357",
 				"303",
 				"762x25",
-				"762x54r"
+				"762x54r",
+				"792x57"
 			]
 		}
 	],
@@ -477,6 +481,26 @@
 			},
 			"dieband-762x54r": {
 				"base": "modernarsenal:item/handloading/dieband-762x54r"
+			},
+			"knurl": {
+				"base": "modernarsenal:item/attachment/knurl"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
+			"brass": {
+				"base": "modernarsenal:item/gun/mat/brass"
+			}
+		},
+		"casedie-792x57": {
+			"steel-worn": {
+				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"dieband-792x57": {
+				"base": "modernarsenal:item/handloading/dieband-792x57"
 			},
 			"knurl": {
 				"base": "modernarsenal:item/attachment/knurl"

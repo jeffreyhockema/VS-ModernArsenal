@@ -680,6 +680,142 @@
    "scale": 4.061
   }
  },
+ "item/attachment/bayonet-s8498": {
+  "bbox": {
+   "min": [
+    -4.22,
+    -1.508,
+    -0.39
+   ],
+   "max": [
+    8.1,
+    -0.265,
+    0.4
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 170,
+    "y": -22,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.121,
+    "y": -0.055,
+    "z": 0
+   },
+   "scale": 2.387
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.299,
+    "y": 0.02,
+    "z": 0.091
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.121,
+    "y": -0.055,
+    "z": 0
+   },
+   "scale": 0.842
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 90,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.121,
+    "y": -0.055,
+    "z": 0.025
+   },
+   "scale": 2.6
+  }
+ },
+ "item/attachment/bayonet-p1907": {
+  "bbox": {
+   "min": [
+    -3.818,
+    -2.455,
+    -0.38
+   ],
+   "max": [
+    13.846,
+    -0.368,
+    0.365
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 170,
+    "y": -22,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.313,
+    "y": -0.088,
+    "z": 0
+   },
+   "scale": 1.672
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.567,
+    "y": 0.063,
+    "z": 0.099
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.313,
+    "y": -0.088,
+    "z": 0
+   },
+   "scale": 0.783
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 90,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.313,
+    "y": -0.088,
+    "z": 0.023
+   },
+   "scale": 2.6
+  }
+ },
  "item/ammo/9mm": {
   "bbox": {
    "min": [
@@ -3738,6 +3874,142 @@
     "z": 0.048
    },
    "scale": 2.6
+  }
+ },
+ "item/ammo/792x57": {
+  "bbox": {
+   "min": [
+    7.193,
+    5.65,
+    7.143
+   ],
+   "max": [
+    8.807,
+    8.579,
+    8.807
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.445,
+    "z": 0.498
+   },
+   "scale": 6.679
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.427,
+    "y": -0.328,
+    "z": -0.286
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.445,
+    "z": 0.498
+   },
+   "scale": 1.475
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.353,
+    "z": 0.498
+   },
+   "scale": 8.194
+  }
+ },
+ "item/casing/792x57": {
+  "bbox": {
+   "min": [
+    6.358,
+    5.97,
+    7.235
+   ],
+   "max": [
+    9.109,
+    7.844,
+    9.297
+   ]
+  },
+  "guiTransform": {
+   "translation": {
+    "x": 0.095,
+    "y": -4.96,
+    "z": 0
+   },
+   "rotation": {
+    "x": 158,
+    "y": -40,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.483,
+    "y": 0.432,
+    "z": 0.517
+   },
+   "scale": 8.404
+  },
+  "tpHandTransform": {
+   "translation": {
+    "x": -0.489,
+    "y": -0.375,
+    "z": -0.35
+   },
+   "rotation": {
+    "x": 146.76,
+    "y": 174.87,
+    "z": 109.24
+   },
+   "origin": {
+    "x": 0.483,
+    "y": 0.432,
+    "z": 0.517
+   },
+   "scale": 1.256
+  },
+  "groundTransform": {
+   "translation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": {
+    "x": 0.483,
+    "y": 0.373,
+    "z": 0.517
+   },
+   "scale": 8.724
   }
  },
  "item/handloading/primer": {
