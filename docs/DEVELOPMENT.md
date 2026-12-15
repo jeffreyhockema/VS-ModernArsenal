@@ -232,6 +232,7 @@ node tools/shapepreview/autoshot/sheet.js $T\shots\r1 $T\gif\m4a1-adsin.gif "^m4
 powershell -File tools/shapepreview/autoshot/run.ps1 -DataPath $T\vsclient -Cleanup                       # delete the login copy
 ```
 Other shot lists: `autoshot/arms-shots.js` (first-person arms), `autoshot/make-ammo-shotlist.js` (ammo icons, handbook pages), `tools/tppose/shots.js` (third-person poses), `tools/ballistics/make-shots.js` (drop, penetration, ricochet, shotgun patterns), `tools/gore/make-shots-w4.js` (targets), `tools/moddb/shots.js` (release screenshots, below).
+Shot-list `clip` names: a name that is a clip role of the held gun (`unjam`, `reloadEmpty`, `reloadTactical`, `cycle`, `pumpRack`, `firemode`, ...) plays that gun's role clip, as in gameplay; any other name is played as a literal clip of `viewmodel.json`. Before v053 a literal clip of the same name (the generic `unjam`) won, so older unjam captures show the generic animation.
 
 `run.ps1` (switches `-BuildTag`, `-SkipBuild`, `-PackOnly`, `-ExtraMods`, `-PlayStyle`, `-TimeoutMinutes`, `-Cleanup`):
 - builds into `bin/<tag>` / `obj/<tag>` (default `visual`, never `dist/`) and packs its own zip into `<DataPath>\Mods` (that folder holds only the dev zip and any `-ExtraMods`);

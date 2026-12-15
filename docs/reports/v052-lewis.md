@@ -70,6 +70,7 @@ Measured from the photo (u = model unit, 31.25 mm; "rel" = height over the bore 
 
 - Nothing was judged by ear: listen to the shot (against the BAR) and the two pan sounds first.
 - Cocking handle pose (end of the empty reload, unjam): in the emulator the gun rolls left and the handle shows under the pan rim; in the second in-game run the unjam frame still shows mostly the top of the pan and the left hand is hidden under it. Worth an eye check in game; if it reads badly, roll further left or lower the muzzle in `LEWIS_CHG` (`v06g-mech-clips.js`).
+- Correction (v053-autoshotfix): the AutoShot harness played `clip: 'unjam'` as the generic `unjam` clip of viewmodel.json, not the gun's own role clip (here `lewis-unjam`), so every unjam capture of this and earlier guns showed the generic animation. Fixed in `AutoShotRunner.StartClip` (a name that is a role of the held gun now plays the role clip). The unjam question above stays open: re-shoot the unjam frames, then judge the pose.
 - Translations of the four new item strings are machine drafts, like the other 0.5 and 0.6 strings. The sentence added to the hunting page is not translated yet (the translations of that page were already behind).
 - `docs/moddb-description.html` and `MODDB.md` still say 23 guns and 0.510: another session has uncommitted work on those two files, so this branch leaves them alone.
 - The stat numbers are a first balance pass on paper; they have not been played.
