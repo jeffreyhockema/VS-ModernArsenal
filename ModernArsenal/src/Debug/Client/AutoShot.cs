@@ -55,6 +55,7 @@ namespace ModernArsenal.Debug.Client
     {
         private readonly ICoreServerAPI sapi;
         private readonly HashSet<string> built = new HashSet<string>();
+        private readonly Dictionary<string, int> builtY = new Dictionary<string, int>();   // v053-54r
 
         /// <summary>Commands from the client runner (same process). Executed on the server thread by a tick listener, no chat involved
         /// (so nothing shows up in the HUD). Lines starting with /mashot go to this class, anything else (e.g. /time, /weather) is run
@@ -506,7 +507,10 @@ namespace ModernArsenal.Debug.Client
             }
             int x = ax + ox, z = az + oz;
             int y = sapi.World.BlockAccessor.GetRainMapHeightAt(x, z) + 1;
-            if (built.Add(name)) Build(name, x, y, z);
+            // v053-54r: a scene's floor height is kept from its first build (the cave's roof raised the rain map height, so a second
+            // "scene cave" in one run put the player on top of the cave)
+            if (builtY.TryGetValue(name, out int y0)) y = y0;
+            if (built.Add(name)) { Build(name, x, y, z); builtY[name] = y; }
             // Never show the player's account name in screenshots (third-person shots, gallery).
             var tag = plr.Entity.GetBehavior<Vintagestory.GameContent.EntityBehaviorNameTag>();
             if (tag != null)

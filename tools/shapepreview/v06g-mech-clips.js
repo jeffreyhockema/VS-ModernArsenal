@@ -742,6 +742,16 @@ CLIPS['mosin-bolt-cycle'] = mosinClip(smleCycle);
 CLIPS['mosin-bolt-open'] = mosinClip(smleOpen);
 CLIPS['mosin-charger-insert'] = mosinClip(smleInsert);
 CLIPS['mosin-bolt-close'] = mosinClip(smleClose);
+// v053-54r: the SVD's magazine changes are the AK-47 clips (right hand on the charging handle) with a gentler gun track: the long gun
+// rolled 38-41 deg brought the deep thumbhole stock up into the lower right of the view and hid the magazine well (AutoShot round 1).
+// Roll (x) x SVD_ROLL, yaw / pitch x 0.8, lift x 0.6; the part, hand and sound tracks are the originals.
+const SVD_ROLL = 0.55;
+const svdSoft = (name) => (vm) => { const c = vm.clips[name]; if (!c) throw new Error('clip ' + name + ' not found');
+  const o = JSON.parse(JSON.stringify(c));
+  o.gun = o.gun.map((k) => Object.assign({}, k, k.rot ? { rot: [k.rot[0] * SVD_ROLL, k.rot[1] * 0.8, k.rot[2] * 0.8] } : {}, k.pos ? { pos: [k.pos[0], k.pos[1] * 0.6, k.pos[2]] } : {}));
+  return o; };
+CLIPS['svd-mag-empty'] = svdSoft('mag-empty-rr');
+CLIPS['svd-mag-tactical'] = svdSoft('mag-tactical');
 GUNS.mosin = {
   parts: { action: ['bolt_body*', 'bolt_cock*'], boltHandle: ['bolt_stem', 'bolt_knob*'], shell: ['round_load*'], charger: ['charger_clip'] },
   parents: { boltHandle: 'action' },

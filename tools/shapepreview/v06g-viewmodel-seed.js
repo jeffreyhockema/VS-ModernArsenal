@@ -30,7 +30,7 @@ const SEED = {
   // 0.530 (v053-54r) Mosin-Nagant: parts, pivots, clips and sounds belong to v06g-mech-clips.js. SVD: the AK-pattern magazine and the
   // charging handle on the right (the AK-47's right-hand clips); sight = the PSO-1 axis 3 u ahead of the eyecup (as the M40A3 / Barrett)
   mosin: { sight: [14.5, 6.41, 8] },
-  svd: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [8.3, 7.08, 8], clips: { reloadEmpty: 'mag-empty-rr', unjam: 'unjam-rr' } },
+  svd: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [8.3, 7.08, 8], clips: { reloadEmpty: 'svd-mag-empty', reloadTactical: 'svd-mag-tactical', unjam: 'unjam-rr' } },   // v053-54r: svd-mag-* = the AK clips with a gentler gun track (v06g-mech-clips.js)
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
 // sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore

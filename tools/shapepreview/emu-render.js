@@ -83,6 +83,8 @@ function modItems() {
   for (const p of ['barrelshort-iron', 'barrellong-steel', 'barrelheavy-steel', 'receiversmall-iron', 'receiverlarge-steel', 'mechanism-iron', 'launchtube-steel', 'stock', 'grip', 'lens'])
     list.push({ file: path.join(MODA, 'gunpart.json'), code: 'gunpart-' + p, vars: { type: p } });
   list.push({ file: path.join(MODA, 'gunkit.json'), code: 'gunkit', vars: {} });
+  for (const a of ['bayonet-6kh2', 'bayonet-m9', 'bayonet-mosin']) list.push({ file: path.join(MODA, 'attachment', a + '.json'), code: 'attachment-' + a, vars: {} });   // v053-54r
+  list.push({ file: path.join(MODA, 'ammo.json'), code: 'ammo-762x54r', vars: { caliber: '762x54r' } });   // v053-54r
   return list;
 }
 function itemCodeFromFile(file) { try { return E.readJsonLoose(file).code; } catch { return null; } }

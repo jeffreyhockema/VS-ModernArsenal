@@ -199,6 +199,7 @@ const MISC = {
   'item/ammo/303': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/303': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   // 0.530: 7.62x54mmR (as the .303)
   'item/ammo/762x54r': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/762x54r': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
+  'item/attachment/bayonet-mosin': { gui: 'side', size: 0.5, ground: 2.6, guiTiltZ: GZ },   // v053-54r: the M91/30 spike bayonet (long and thin: on the slot diagonal like a long gun)
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
   'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
   // 0.510: the .22 LR case pile, case die, crude press, black powder keg
