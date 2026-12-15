@@ -60,8 +60,9 @@ const GUNREC = {
   lewis:     ['HHS,RMG,_R_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
-  // v053-mp40 MP40: the submachine-gun parts of the MP5 / UMP45 / Thompson in a layout of its own (the grip ahead of the mechanism)
-  mp40:      ['BrS,MG_', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null }],
+  // v053-mp40 MP40: the submachine-gun parts of the MP5 / UMP45 / Thompson in a layout of its own (the grip ahead of the mechanism), plus one
+  // steel plate (v053 balance rule: 4.57 damage x 500 rpm = 38.1 DPS at 10 m, inside the 38-43 band of full-auto guns)
+  mp40:      ['BrS,MGP', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null, P: 'PLATE' }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.

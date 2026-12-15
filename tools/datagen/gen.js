@@ -409,6 +409,7 @@ for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
       ingredients[k] = k === 'S' ? ST() : GR();
       cost[k === 'S' ? 'stock' : 'grip'] = pat.split('').filter((c) => c === k).length;
     } else if (v === 'PLANK') ingredients[k] = PL;
+    else if (v === 'PLATE') { ingredients[k] = ing('metalplate-steel'); cost.plate = pat.split('').filter((c) => c === k).length; }   // v053 balance rule: +1 / +2 steel plates for full-auto guns at 38-43 / 43+ DPS at 10 m
     else if (v === 'LENS') { ingredients[k] = LN(); cost.lens = 1; }
     else { ingredients[k] = (metal === IRON && v !== 'launchtube') ? partAny(v) : part(v, v === 'launchtube' ? STEEL : metal); cost[v] = (cost[v] || 0) + pat.split('').filter((c) => c === k).length; }
   }

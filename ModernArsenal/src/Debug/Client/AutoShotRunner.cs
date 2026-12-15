@@ -527,6 +527,8 @@ namespace ModernArsenal.Debug.Client
                 {
                     curGunKey = key;
                     foreach (object o in Cmd("/mashot give " + gun + " " + ammo + " " + (atts.Count > 0 ? string.Join(",", atts) : "-") + " 0 " + camo + " " + ammoType)) yield return o;
+                    // v053-mp40: the gun goes into hotbar slot 0; in a new world the character creation (starting kit) can leave another slot active
+                    try { if (capi.World.Player.InventoryManager.ActiveHotbarSlotNumber != 0) capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select failed: " + e.Message); }
                     double until = now + 6;
                     while (now < until && !HoldsGun(gun, atts.Count)) yield return null;
                     if (!HoldsGun(gun, atts.Count)) Log("  WARNING: gun " + gun + " not in hand");

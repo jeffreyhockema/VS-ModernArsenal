@@ -270,9 +270,10 @@
     "receiversmall": 1,
     "stock": 1,
     "mechanism": 1,
-    "grip": 1
+    "grip": 1,
+    "plate": 1
    },
-   "pattern": "BrS,MG_"
+   "pattern": "BrS,MGP"
   }
  },
  "SMITHVOX": {
