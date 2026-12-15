@@ -50,9 +50,10 @@ if (set === 'all' || set === 'fp') {
     add(st, of, { name: p + 'k_rle', ammo: 0, clip: 'reloadEmpty', clipSeconds: RELOAD, clipT: full ? T : [0.3, 0.56, 0.78], settle: 0.6 });
     if (full) {
       add(st, of, { name: 'k_rlt', clip: 'reloadTactical', clipSeconds: RELOAD * 0.8, clipT: [0.12, 0.3, 0.5, 0.65, 0.75, 0.9], settle: 0.6 });
-      add(st, of, { name: 'k_unjam', clip: 'unjam', clipSeconds: 1.0, clipT: [0.2, 0.3, 0.42, 0.5, 0.62, 0.8], settle: 0.6 });
-      // the same clip played live (1 s, as GunTiming.UnjamMs): the frozen frames above showed a much larger arm than the emulator (round 3)
-      add(st, of, { name: 'k_unjamlive', clip: 'unjam', clipSeconds: 1.0, seq: { frames: 10, everyMs: 90 }, settle: 0.6 });
+      // the clip by NAME: viewmodel.json also has a generic clip called "unjam", and AutoShot plays a clip with that name before it
+      // looks up the role, so clip: 'unjam' showed the generic clip, not the MP40's (rounds 1-3). In play the role resolves to mp40-unjam.
+      add(st, of, { name: 'k_unjam', clip: 'mp40-unjam', clipSeconds: 1.0, clipT: [0.2, 0.3, 0.42, 0.5, 0.62, 0.8], settle: 0.6 });
+      add(st, of, { name: 'k_unjamlive', clip: 'mp40-unjam', clipSeconds: 1.0, seq: { frames: 10, everyMs: 90 }, settle: 0.6 });
       add(st, of, { name: 'k_shot', clip: 'shot', clipSeconds: 0.12, clipT: [0.35, 0.7], settle: 0.6 });
       add(st, of, { name: 'k_inspect', clip: 'inspect', clipT: [0.08, 0.2, 0.32, 0.45, 0.58, 0.7, 0.82, 0.95], settle: 0.6 });
     }
