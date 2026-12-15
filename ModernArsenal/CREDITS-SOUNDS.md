@@ -866,6 +866,18 @@ Format: file, sources used (pack ref, file name, author, license), modifications
 - Source: [P13] 100 CC0 metal and wood SFX, lock_open_01.ogg - rubberduck - CC0 1.0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 - Modifications: clip 1: 0s+0.2s, pitch x0.85, HP 120 Hz, LP 4000 Hz | clip 2: 0s+0.3s, pitch x0.9, HP 120 Hz, LP 3500 Hz, gain 0.9, placed at 0.12s | clip 3: 0s+0.16s, pitch x1.3, HP 250 Hz, gain 0.6, placed at 0.22s. Then: layered/sequenced 3 clips; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.1s; peak-normalized to -6 dBFS; encoded Ogg Vorbis q5.
 
+### weapon/mp40-fire1.ogg (0.60 s)
+- Source: [P1] The Free Firearm Sound Library, Carl Gustav M45/G_33P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 0.619s+3s, pitch x0.94, HP 70 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; EQ (bass=g=2:f=120); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/mp40-fire2.ogg (0.60 s)
+- Source: [P1] The Free Firearm Sound Library, Carl Gustav M45/G_33P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 8.181s+3s, pitch x0.91, HP 70 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; EQ (bass=g=2:f=120); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
+### weapon/mp40-fire3.ogg (0.60 s)
+- Source: [P1] The Free Firearm Sound Library, Carl Gustav M45/G_35P.wav - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (uploaded to OGA by bart) - CC0 1.0 - https://opengameart.org/content/the-free-firearm-sound-library
+- Modifications: clip 1: 1.043s+3s, pitch x0.96, HP 70 Hz. Then: single clip; converted to mono 44.1 kHz; leading silence trimmed (transient within ~2 ms); cosine fade-out 0.22s; EQ (bass=g=2:f=120); soft tanh saturation; peak-normalized to -1 dBFS; encoded Ogg Vorbis q5.
+
 ### explosive/tinnitus.ogg
 - Synthesized (sine tone) by `tools/soundgen/gen.js`; no third-party material.
 

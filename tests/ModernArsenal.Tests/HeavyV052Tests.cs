@@ -84,7 +84,7 @@ namespace ModernArsenal.Tests
         [Fact]
         public void OnlyTheMachineGunsHaveABipod()
         {
-            foreach (string id in new[] { "m4a1", "ak47", "garand", "thompson", "barrett", "m1911", "r870", "smle" })
+            foreach (string id in new[] { "m4a1", "ak47", "garand", "thompson", "barrett", "m1911", "r870", "smle", "mp40" })
                 Assert.Null(BTest.Gun(id).Bipod);
         }
 
@@ -217,7 +217,7 @@ namespace ModernArsenal.Tests
         [Fact]
         public void EveryFirearmHeats()
         {
-            foreach (string id in new[] { "m4a1", "ak47", "scarh", "garand", "m1911", "m9", "deagle", "mp5", "ump45", "thompson", "r870", "barrett", "m40a3", "smle", "marlin39a", "bar", "lewis", "m249" })
+            foreach (string id in new[] { "m4a1", "ak47", "scarh", "garand", "m1911", "m9", "deagle", "mp5", "ump45", "thompson", "r870", "barrett", "m40a3", "smle", "marlin39a", "bar", "lewis", "m249", "mp40" })
             {
                 FirearmProps p = BTest.Gun(id);
                 Assert.True(p.Heat != null && p.Heat.Valid, id);

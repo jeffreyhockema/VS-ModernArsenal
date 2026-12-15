@@ -309,4 +309,15 @@ def('weapon/ppsh-drumout', [{ s: metal('lock_open_01'), t: 0, d: 0.18, hp: 200, 
 def('weapon/ppsh-drumin', [{ s: metal('metal_hit_03'), t: 0, d: 0.2, r: 0.85, lp: 4000, hp: 120 }, { s: metal('metal_slam_01'), t: 0, d: 0.3, g: 0.9, r: 0.9, at: 0.12, lp: 3500, hp: 120 },
   { s: metal('lock_open_01'), t: 0, d: 0.16, g: 0.6, r: 1.3, at: 0.22, hp: 250 }], { ...MECH, max: 0.6, fade: 0.1 });
 
+// ---------------- v053-mp40 MP40 (9 mm Parabellum, open bolt, about 500 rpm) ----------------
+// Fire: the library's Carl Gustav M45 (the Swedish K: a 9 mm open-bolt submachine gun of the same kind, 600 rpm) is the closest real
+// recording. The MP5 uses its single-shot take G_31P; the MP40 uses the LAST shot of the near short / long bursts (G_33P, G_35P: a
+// clean tail after the burst), pitched down 4-9 % for the heavier, slower bolt and with a small low shelf; Thompson-length tail.
+{
+  const M4 = { ...SHOT, max: 0.6, fade: 0.22, eq: 'bass=g=2:f=120' };
+  def('weapon/mp40-fire1', [gun('Carl Gustav M45', 'G_33P', 0.639, { r: 0.94, hp: 70 })], M4);
+  def('weapon/mp40-fire2', [gun('Carl Gustav M45', 'G_33P', 8.201, { r: 0.91, hp: 70, eq: 'treble=g=-2:f=4000' })], M4);
+  def('weapon/mp40-fire3', [gun('Carl Gustav M45', 'G_35P', 1.063, { r: 0.96, hp: 70 })], M4);
+}
+
 module.exports = { R };

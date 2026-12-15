@@ -144,6 +144,52 @@
       ],
       "balance": "5.9 per shot by the mod rule (lead, 2026-12-15): base = Garand 10.5 x (E / 3390 J)^0.6 with the 85 gr Type P ball from the 269 mm barrel (490 m/s, 665 J) = 3.95, times the handgun / SMG premium 1.5 (M9 1.52, M1911 1.71, Thompson and UMP-45 1.6, MP5 1.43 at its 0.520.0-pre.4 damage of 5.0). Sustained DPS at 10 m: 5.9 x 0.964 (the energy left at 10 m, ^0.6) x 71 rounds / (71 x 0.06 s + 4.0 s drum change) = 48.9, in the 43+ band: two steel plates in the recipe. 1000 rpm (the cited rates run from 900 to 1250) is the fastest gun of the mod: 98 damage per second at the muzzle against the Thompson's 65 and the MP5's 67, paid for with the 71-round drum running dry in 4.3 s, a 4.0 s drum change (the Thompson's drum takes 3.9 s, its stick 2.6 s; tactical 80 % as for every gun), hip 3.8 / ADS 1.0 (the Thompson 3.4 / 0.95: a cruder L-flip sight) and recoil 1.1 / 0.55 per shot (the compensator and the light cartridge, against the Thompson's 1.3 / 0.5, but twice as many shots a second climb faster). Reliability 0.94 (the drum feeds badly when filled to the last rounds; the chrome bore and loose stamped parts were otherwise very robust). Noise 44 (the compensator throws flash and blast sideways; Thompson 40). Range 30 / 65 for hitscan mode (the bottleneck round is flatter than the .45). No attachments: the drum is part of the gun (the 35-round box magazine is not modelled). Rusted loot weight 3 (six million were made; the Thompson 2.5). Steel tier.",
       "description": "PPSh-41 (Soviet, 1941): the submachine gun of the Red Army, built by the million from stamped steel and a birch stock. Fires from an open bolt at about 1000 rounds a minute, 71 rounds of 7.62x25mm Tokarev in a drum, with a selector for automatic or single shots inside the trigger guard. The slanted end of the barrel jacket is its muzzle brake. It empties the drum in four seconds and the drum takes time to change. Steel tier."
+    },
+    {
+      "id": "mp40",
+      "name": "MP40",
+      "year": 1940,
+      "cat": "smg",
+      "caliber": "9mm",
+      "dmg": 5.1,
+      "pellets": 1,
+      "rpm": 500,
+      "modes": [
+        "auto"
+      ],
+      "action": "auto",
+      "cycle": 0,
+      "mag": 32,
+      "reload": 2.5,
+      "rtype": "mag",
+      "hip": 3.2,
+      "ads": 0.9,
+      "recP": 0.65,
+      "recY": 0.3,
+      "fall": 25,
+      "range": 55,
+      "zoom": 1.35,
+      "dur": 1600,
+      "hs": 1.5,
+      "reliab": 0.95,
+      "tier": "steel",
+      "barrelMm": 251,
+      "noiseRadius": 40,
+      "attachmentSlots": [],
+      "real": {
+        "barrel": "251 mm (9.9 in), with a resting bar under it (aluminium, steel or Margolit bakelite) to steady the gun on the edge of an open vehicle",
+        "capacity": "32-round double-column, single-feed stick magazine (its weak point: feed failures with dirt, and when the magazine itself was used as a handhold)",
+        "weight": "3.97 kg (8.75 lb)",
+        "action": "straight blowback, fires from an open bolt, automatic only; cocking handle on the left with a safety notch at the rear of its slot; forward-folding steel stock (the first on a submachine gun)",
+        "year": "designed by Heinrich Vollmer (Erma) in 1938 as the MP 38; the MP 40 with a stamped and spot-welded receiver was made from 1940 to 1945 by Erma, Haenel and Steyr, about 1.1 million; 500 to 550 rpm; overall length 833 mm with the stock unfolded, 630 mm folded"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/MP_40",
+        "https://commons.wikimedia.org/wiki/File:Maschinenpistole_MP40.jpg",
+        "https://commons.wikimedia.org/wiki/File:MP_40_AYF_2.JPG"
+      ],
+      "balance": "5.1 per shot, following the MP5 (the mod's damage rule: Garand 10.5 x (energy / Garand energy)^0.6 for the 124 gr FMJ at the barrel length, times the handgun / SMG premium; the MP40 takes the MP5's, about 1.43, which puts the MP5 at 5.0): 371 m/s and 554 J from the 251 mm barrel against the MP5's 368 m/s and 543 J from 225 mm, so 5.0 x (554 / 543)^0.6 = 5.06 (3.54 x 1.43). The slowest automatic gun of the mod (500 rpm; MP5 800, UMP45 600, Thompson 650), so it does less damage per second than all three (42.2 at 10 m against 67, 58 and 65; 25.5 over a magazine and a reload); one steel plate in the recipe (full-auto guns at 38-43 DPS at 10 m), and pays for it with control: recoil 0.65 / 0.3 (MP5 0.8 / 0.35, UMP45 1.1 / 0.4, Thompson 1.3 / 0.5) at 4 kg, and the largest base magazine of the submachine guns, 32 rounds (MP5 30, UMP45 25, Thompson 20) in a 2.5 s change (MP5 2.3, Thompson 2.6). Iron sights with a hood: hip 3.2 / ADS 0.9 (MP5 3.0 / 0.8, Thompson 3.4 / 0.95). Falloff 25 / range 55 as the MP5 (same round, nearly the same velocity). Reliability 0.95 like the Thompson (open bolt; the single-feed magazine was its known weak point). No attachments (a 1940 gun: no rail, no threaded muzzle; folding the stock is not a mechanic). Steel tier; rusted loot weight 2.5 like the Thompson (a common war find).",
+      "description": "MP40 (German, 1940): the submachine gun of the German Army in the Second World War, all stamped steel and bakelite, with a folding steel stock (shown open). Fires from an open bolt, automatic only, at a slow and steady 500 rounds a minute: easy to keep on target, but it hits more slowly than the MP5 or the Thompson. 32 rounds of 9 mm in a long stick magazine; hold it by the magazine housing, not the magazine. Steel tier."
     }
   ],
   "ammo": {

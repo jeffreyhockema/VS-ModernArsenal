@@ -26,11 +26,12 @@ const IN = 0.8128; // u per inch
 // ---------------- materials (lib keys + the three v06g tiles + existing tiles lib does not map)
 const MATN = { gm: 'gunmetal', blued: 'blued-steel', steel: 'steel-worn', park: 'parkerized', poly: 'polymer-black', wood: 'wood-walnut', woodg: 'wood-walnut', woodl: 'wood-light',
   brass: 'brass', rubber: 'rubber-grip', glass: 'glass-lens', knurl: 'knurled', black: 'black-paint', chrome: 'chrome',
-  alu: 'aluminum', case: 'case-hardened', parkd: 'parkerized-dark', check: 'wood-checkered', copper: 'copper', lead: 'lead', shellred: 'shell-red' };
+  alu: 'aluminum', case: 'case-hardened', parkd: 'parkerized-dark', check: 'wood-checkered', copper: 'copper', lead: 'lead', shellred: 'shell-red',
+  bake: 'bakelite' };   // v053-mp40: the MP40's bakelite lower (tools/texgen/gen-v06g.js)
 const avgC = {};
 function avg(key) {
   if (avgC[key]) return avgC[key]; let a = [90, 90, 90];
-  const fn = { case: TEXV.caseCol, parkd: TEXV.parkDark, check: TEXV.checkered }[key];   // v06g tiles: same functions as the PNGs (no file-order dependency)
+  const fn = { case: TEXV.caseCol, parkd: TEXV.parkDark, check: TEXV.checkered, bake: TEXV.bakelite }[key];   // v053-mp40: bake   // v06g tiles: same functions as the PNGs (no file-order dependency)
   if (fn) { let r = 0, g = 0, b = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = fn(x, y); r += c[0]; g += c[1]; b += c[2]; } return avgC[key] = [r / 4096, g / 4096, b / 4096]; }
   try { const P = decodePng(fs.readFileSync(path.join(MATDIR, MATN[key] + '.png'))); let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < P.data.length; i += 4) if (P.data[i + 3] > 40) { r += P.data[i]; g += P.data[i + 1]; b += P.data[i + 2]; n++; } if (n) a = [r / n, g / n, b / n]; } catch (e) { }
   return avgC[key] = a;
@@ -42,7 +43,7 @@ const METAL = new Set(['gm', 'blued', 'steel', 'park', 'parkd', 'black', 'alu'])
 // v06p: the three hunting rifles of the polish pass (marlin39a, marlin336, model70) use finer, truer finishes (SKIN is set per gun in the G6
 // constructor; every other gun keeps the exact old swatches): walnut with cathedral figure and pores, deep blue-black blueing with polish
 // lines, and a finer (3 px) checkering.
-const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis', 'smle', 'ppsh']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
+const SKINNED = new Set(['marlin39a', 'marlin336', 'model70', 'win21', 'sw27', 'lewis', 'smle', 'ppsh', 'mp40']);   // v051-art-finish: sw27 too (its flat unskinned blued swatch merged into one mass)   // v06p-win21: the Winchester 21 too
 let SKIN = false;
 function skinPix(key, x, y) {
   const a = avg(key);
@@ -77,6 +78,7 @@ function matPix(key, x, y) {
   if (SKIN) { const p = skinPix(key, x, y); if (p) return p; }
   const a = avg(key); let d = 0;
   if (key === 'case') return TEXV.caseCol(x * 4, y * 4);   // ~1-2 u colour patches
+  if (key === 'bake') return TEXV.bakelite(x * 3, y * 3);   // v053-mp40: bakelite clouds about 2-3 u across
   if (key === 'check') return TEXV.checkered(x, y);
   if (POLY.has(key)) d = (hash(x, y, 1) - 0.5) * 9;
   else if (METAL.has(key)) { const st = (hash(0, y, 2) - 0.5) * (key === 'steel' ? 9 : 6); d = st + (hash(x, y, 3) - 0.5) * 3; }
@@ -1206,6 +1208,118 @@ if (want('ppsh')) (() => {
     { sight: [12.38, y(SL), 8], grip: 'stock_wrist', handguard: 'forend', notes: 'open bolt: part action = the cocking handle (cocked at rest, emptyLock forward); part mag = the 71-round drum; no attachments' });
 })();
 // PPSH-BLOCK-END
+////// MP40-BLOCK-START
+// =====================================================================================================================================
+// MP40 (v053-mp40): Maschinenpistole 40 (Erma, German Army 1940), 9x19 mm Parabellum. OAL 833 mm = 26.66 u with the stock unfolded (630 mm
+// folded), barrel 251 mm, 3.97 kg, 32-round single-feed stick magazine, blowback, fires from an open bolt, automatic only, about 500 rpm
+// (en.wikipedia.org/wiki/MP_40). Receiver: a smooth round tube (the MP 38 had grooves along it; the MP 40 dropped them) ending in a cap and the rear plate with the sling slot
+// and the stock hinge; the cocking handle runs in a long slot on the LEFT of the tube (forward = bolt closed, as on an unloaded gun; the
+// hook at the rear of the slot is the safety notch); ejection port on the right above the magazine housing; magazine housing with four
+// pressed ribs and the release button on its left; bakelite (phenolic) lower housing with the ribbed front panel; steel grip frame with
+// black ribbed grip panels; barrel nut, barrel with the resting bar under it (the hook keeps the barrel off a vehicle's edge); hooded front
+// post, flip rear sight (fixed 100 m notch between two ears, the 200 m leaf folded forward). The folding stock is shown unfolded (folding is
+// not a mechanic): two struts from the hinge and the butt loop (an oval steel loop across the gun, seen edge-on from the side).
+// Proportions: overlay on the Wikimedia Commons photo "Maschinenpistole MP40.jpg" (Stefan Kuehn, CC BY-SA 3.0; a true side view, the butt
+// loop edge-on), scaled to 833 mm butt to muzzle, aligned at the butt (refs-v06p.json 'mp40'); cross-checked with "MP 40 AYF 2.JPG"
+// (Quickload, CC BY-SA 3.0, refs 'mp40_b'); docs/reports/v053-mp40.md.
+// Measured (u, rel = height over the bore): tube top +0.68; barrel nut x 20.3-21.2; bands x 19.0-19.35, 16.6-17.0; magazine housing x 16.8-19.1
+// (lower part 17.6-19.1) down to -2.14; magazine x 17.86-18.99, bottom -7.64; lower housing bottom -1.93 from x 16.5 back; trigger guard
+// x 10.0-11.86, bottom -3.0; grip front edge (9.95, -2.3) to (8.43, -5.13), 28.5 deg rake; stock hinge (8.0, -1.25); strut centre -1.42 at
+// x 7.4 to -2.6 at x 1.0; butt loop top (0, -0.95), bottom (0.75, -4.75); rear sight x 13.0-13.9, ears +0.98; front hood x 25.45-26.15, top
+// +1.18; resting-bar hook x 24.2-25.2 down to -0.82; muzzle x 26.65.
+if (want('mp40')) (() => {
+  const Q = mk(7.75), { B, Y, y } = Q; const g = new G6('mp40');
+  const SL = 0.92;   // sight line over the bore: front post top = bottom of the rear notch
+  const RING = [0, 0, 0, 110], SHEEN = 12;
+  /** straight bar between two side-view points p0 -> p1 (shape x, rel y), thickness t across the line, z range z */
+  const seg = (name, tex, p0, p1, t, z) => {
+    const a = [p0[0], y(p0[1])], b = [p1[0], y(p1[1])], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = r3(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI);
+    g.x(name, tex, [a[0], a[0] + L], [a[1] - t / 2, a[1] + t / 2], z, ['z', ang, [a[0], a[1], 8]]);
+  };
+  // ---- butt loop (edge-on from the side) and the two stock struts
+  for (const [s, z] of [['l', [-0.66, -0.5]], ['r', [0.5, 0.66]]]) {
+    seg('butt_loop_up_' + s, 'blued', [0.02, -0.98], [0.52, -2.62], 0.22, z);
+    g.x('butt_loop_dn_' + s, 'blued', [0.5, 0.76], Y(-4.72, -2.55), z);   // the lower half of the loop is near-vertical (0.26 u lean over 2.1 u: inside the 0.3 u tolerance)
+  }
+  g.x('butt_loop_top', 'blued', [0.0, 0.26], Y(-1.08, -0.9), 0.66);
+  g.x('butt_loop_bottom', 'blued', [0.5, 0.82], Y(-4.8, -4.62), 0.66);
+  g.x('butt_pivot', 'gm', [0.55, 1.05], Y(-2.78, -2.42), 0.36);
+  for (const [s, z] of [['l', [-0.7, -0.54]], ['r', [0.54, 0.7]]]) seg('stock_strut_' + s, 'blued', [0.8, -2.6], [7.85, -1.36], 0.3, z);
+  // ---- rear plate (sling slot, stock hinge), receiver end cap
+  g.dx('end_plate', 'blued', [7.6, 8.55], Y(-1.6, 0.28), 0.6, [['r', 'sn', [7.85, 8.3], Y(-0.05, 0.12), C.hole], ['r', 'sn', [7.6, 7.7], Y(-1.6, 0.28), C.seam]], { nograime: true, k: 2 });
+  slab(g, 'end_plate_top', 'blued', [7.62, y(0.2)], [8.25, y(0.64)], 0.5, 0.58);
+  g.x('end_plate_back', 'blued', [7.42, 7.62], Y(-1.55, -0.35), 0.52);
+  seg('end_plate_low', 'blued', [7.84, -1.36], [8.54, -1.91], 0.6, 0.58);   // the lower rear corner rounds into the grip frame
+  g.x('end_plate_foot', 'blued', [8.3, 8.6], Y(-2.05, -1.55), 0.56);
+  discZ8(g, 'stock_hinge', 'gm', 8.0, y(-1.25), 0.4, [-0.76, 0.76]);
+  discZ(g, 'stock_hinge_pin', 'steel', 8.0, y(-1.25), 0.16, [-0.8, 0.8]);
+  octX(g, 'end_cap', 'blued', [8.5, 9.85], B, 0.71, { paint: tubePaint([[9.55, 9.62, RING]], SHEEN), k: 2 });
+  // ---- receiver tube (smooth, no MP 38 grooves): the cocking slot on the left (with the safety notch), the ejection port on the right
+  const TUBE = (kind, xx, yy, zz) => {
+    const ops = tubePaint([], SHEEN)(kind, xx, yy, zz);
+    if (kind === 'sn') {
+      ops.push(['r', 'north', [11.7, 16.45], Y(0.03, 0.2), PORT], ['r', 'north', [11.7, 11.95], Y(0.2, 0.27), PORT]);   // slot, notch
+      ops.push(['r', 'south', [17.2, 18.95], Y(-0.12, 0.27), PORT], ['r', 'south', [17.4, 18.7], Y(-0.06, 0.2), BOLT], ['r', 'south', [17.4, 18.7], Y(0.16, 0.2), BOLT_HI]);   // port, bolt
+    }
+    return ops;
+  };
+  octX(g, 'receiver', 'blued', [9.85, 19.0], B, 0.66, { paint: TUBE, k: 2 });
+  octX(g, 'receiver_front', 'blued', [19.35, 20.3], B, 0.64, { paint: tubePaint([[19.95, 20.02, RING]], SHEEN), k: 2 });
+  octX(g, 'band_front', 'blued', [19.0, 19.35], B, 0.7);
+  octX(g, 'band_rear', 'blued', [16.6, 17.0], B, 0.7);
+  // ---- barrel nut, barrel, resting bar, muzzle
+  octX(g, 'barrel_nut', 'gm', [20.3, 21.2], B, 0.6, { paint: tubePaint([[20.3, 20.36, RING]], 8), k: 2 });
+  octX(g, 'barrel_nut_cone', 'gm', [21.2, 21.45], B, 0.47);
+  octX(g, 'barrel', 'blued', [21.45, 24.0], B, 0.37, { paint: tubePaint([], SHEEN), k: 2 });
+  octX(g, 'barrel_front', 'blued', [24.0, 26.2], B, 0.33);
+  octX(g, 'muzzle', 'gm', [26.2, 26.66], B, 0.36, { paint: tubePaint([[26.6, 26.66, [0, 0, 0, 200]]], 6), k: 4 });
+  g.x('rest_bar', 'blued', [21.2, 24.35], Y(-0.56, -0.31), 0.14);
+  g.x('rest_hook', 'blued', [24.2, 24.46], Y(-0.84, -0.3), 0.13);
+  seg('rest_hook_front', 'blued', [25.25, -0.3], [24.3, -0.8], 0.24, 0.12);
+  // ---- front sight: clamp on the barrel, hood (open front and back), post; rear sight: base with two ears, fixed 100 m leaf, 200 m leaf folded
+  g.x('front_sight_base', 'blued', [25.45, 26.12], Y(0.22, 0.56), 0.3);
+  hoodSight(g, 'front_hood', 'blued', [25.5, 26.05], y(0.56), y(1.1), y(1.18), 0.3, 0.07);
+  g.x('front_sight', 'black', [25.72, 25.84], Y(0.5, SL), 0.06);
+  g.x('rear_sight_base', 'blued', [13.0, 13.9], Y(0.6, 0.78), 0.32);
+  g.x('rear_sight_wing_l', 'blued', [13.05, 13.85], Y(0.78, 0.98), [-0.32, -0.23]);
+  g.x('rear_sight_wing_r', 'blued', [13.05, 13.85], Y(0.78, 0.98), [0.23, 0.32]);
+  buckhornSight(g, 'rear_sight', 'black', [13.42, 13.5], y(0.78), y(SL), { hz: 0.2, nz: 0.07, depth: 0.07, horn: 0, diamond: false });
+  g.x('rear_sight_leaf', 'blued', [13.52, 13.86], Y(0.78, 0.84), 0.17);
+  // ---- magazine housing: upper block (release button on the left), the ribbed lower part, the lip
+  const RIB = []; for (const yy of [-0.69, -1.05, -1.43, -1.8]) RIB.push(['sh', 'sn', [17.95, 18.85], Y(yy, yy + 0.1), 22], ['r', 'sn', [17.95, 18.85], Y(yy - 0.06, yy), [0, 0, 0, 90]]);
+  g.dx('magwell_top', 'blued', [16.75, 19.1], Y(-1.25, -0.45), 0.52, RIB.filter((o) => o[3][1] > y(-1.25)), { nograime: true, k: 2 });
+  g.dx('magwell', 'blued', [17.6, 19.1], Y(-2.08, -1.25), 0.5, RIB.filter((o) => o[3][0] < y(-1.2)), { nograime: true, k: 2 });
+  g.x('magwell_lip', 'blued', [17.55, 19.17], Y(-2.2, -2.06), 0.55);
+  discZ(g, 'mag_release', 'steel', 17.15, y(-0.95), 0.22, [-0.62, -0.52]);
+  g.part('mag', [18.42, y(-4.0), 0], 'slides straight DOWN out of the magazine housing');
+  g.dx('mag', 'blued', [17.86, 18.99], Y(-7.55, -0.6), 0.37, [['r', 'sn', [18.2, 18.28], Y(-7.3, -2.4), [0, 0, 0, 80]], ['r', 'sn', [18.58, 18.66], Y(-7.3, -2.4), [0, 0, 0, 80]],
+    ['sh', 'sn', [18.28, 18.33], Y(-7.3, -2.4), 18], ['sh', 'sn', [18.66, 18.71], Y(-7.3, -2.4), 18]], { nograime: true, k: 2 });
+  g.x('mag_base', 'steel', [17.82, 19.03], Y(-7.66, -7.55), 0.4);
+  g.end();
+  // ---- bakelite lower housing (ribbed front panel), steel grip frame, trigger guard, trigger, grip with black ribbed panels
+  const BAKE = [['sh', 'sn', [8.5, 16.0], Y(-0.3, -0.15), 14], ['r', 'sn', [8.5, 16.0], Y(-1.0, -0.96), [0, 0, 0, 70]]];
+  for (let i = 0; i < 7; i++) { const yy = -1.12 - i * 0.09; BAKE.push(['r', 'sn', [13.0, 16.0], Y(yy - 0.035, yy), [0, 0, 0, 90]]); }
+  g.dx('lower', 'bake', [8.5, 16.0], Y(-1.93, -0.15), 0.68, BAKE, { k: 2 });
+  g.x('lower_front', 'bake', [16.0, 16.6], Y(-1.33, -0.15), 0.67);
+  seg('lower_corner', 'bake', [15.68, -1.81], [16.4, -1.09], 0.5, 0.66);   // the rounded front-lower corner (outer edge (16.0, -1.93) to (16.6, -1.33))
+  g.x('trigger_housing', 'blued', [9.1, 12.0], Y(-2.08, -1.9), 0.4);
+  g.x('guard_bottom', 'blued', [9.95, 11.6], Y(-3.0, -2.82), 0.16);
+  seg('guard_front', 'blued', [11.85, -2.0], [11.55, -2.96], 0.2, 0.16);
+  g.x('trigger', 'steel', [10.48, 10.68], Y(-2.55, -2.0), 0.1);
+  seg('trigger_tip', 'steel', [10.6, -2.5], [10.4, -2.78], 0.18, 0.1);
+  const GRIP = []; for (let i = 0; i < 12; i++) { const yy = -4.9 + i * 0.25; GRIP.push(['r', 'sn', [8.9, 10.0], Y(yy, yy + 0.08), [0, 0, 0, 120]]); }
+  GRIP.push(['r', 'sn', [8.72, 8.9], Y(-5.5, -2.0), SCREW], ['r', 'sn', [10.0, 10.15], Y(-5.5, -2.0), SCREW], ['r', 'sn', [9.35, 9.55], Y(-3.6, -3.4), SCREW]);
+  g.dx('pistol_grip', 'poly', [8.72, 10.15], Y(-5.55, -1.93), 0.5, GRIP, { rot: ['z', -28.5, [10.15, y(-1.93), 8]], nograime: true, k: 2 });
+  g.x('grip_frame', 'blued', [8.0, 9.6], Y(-2.25, -1.9), 0.42);
+  // ---- cocking handle, LEFT side, forward (bolt closed)
+  g.part('charging_handle', [16.17, y(0.13), -0.9], 'slides straight BACK 4.4 u along the slot on the LEFT of the tube (cocks the open bolt)');
+  g.x('charging_handle', 'steel', [16.04, 16.3], Y(0.04, 0.22), [-1.05, -0.55]);
+  discZ(g, 'charging_handle_knob', 'gm', 16.17, y(0.13), 0.27, [-1.32, -1.02]);
+  g.end();
+  g.save({ muzzle: [26.66, B, 8], eject: [18.1, y(0.15), 8.7], optic: [13.4, y(0.7), 8], muzzleAttach: [26.66, B, 8], underbarrel: [22.5, y(-0.5), 8], magazine: [18.42, y(-2.2), 8] },
+    { sight: [13.46, y(SL), 8], grip: 'pistol_grip', handguard: 'magwell', notes: 'support hand on the magazine housing (derive-anchors S.vgripL); cocking handle on the LEFT (part charging_handle); stock unfolded; no attachments' });
+})();
+// MP40-BLOCK-END
 
 // parts manifest for phase 2 (viewmodel.json guns.<id>.parts / pivots / sight, derive-anchors SPECS)
 const MF = path.join(__dirname, 'v06g-parts.json');

@@ -11,7 +11,7 @@ const AP = require('./v06g-ammo-proposal.json');
 
 const V052 = require('./v052-guns.json');   // 0.520: guns added after the pack (the Lewis gun), same row format
 const ALL = GP.guns.concat(V052.guns);
-const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle
+const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle, 0.530: mp40
 
 // per-gun overrides of the phase-1 proposal (the lead's decisions)
 const OVERRIDE = {
@@ -63,6 +63,9 @@ const GUNREC = {
   // 0.520.0-pre.4 PPSh-41: stamped receiver and barrel jacket (short barrel, small receiver), mechanism, and two stock parts: the birch stock is also
   // the grip; two steel plates in the free cell T: sustained DPS 48.9 at 10 m, the 43+ band of the full-auto plate rule (v052-guns.json balance)
   ppsh:      ['BrS,TMS', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', T: 'PLATE2' }],
+  // v053-mp40 MP40: the submachine-gun parts of the MP5 / UMP45 / Thompson in a layout of its own (the grip ahead of the mechanism), plus one
+  // steel plate in the free cell T (v053 balance rule: 5.1 damage x 500 rpm = 42.2 DPS at 10 m, inside the 38-43 band of full-auto guns)
+  mp40:      ['BrS,MGT', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null, T: 'PLATE1' }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.

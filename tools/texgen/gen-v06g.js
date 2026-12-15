@@ -40,8 +40,16 @@ function checkered(x, y) {
   if (d1 === 0 || d2 === 0) c = c.map(v => v * 0.55); else if (d1 === 1 && d2 === 1) c = c.map(v => v * 1.12);
   return c;
 }
-if (require.main === module) for (const [name, fn] of [['case-hardened', caseCol], ['parkerized-dark', parkDark], ['wood-checkered', checkered]]) {
+// v053-mp40: MP40 bakelite (phenolic resin) lower housing: dark maroon-brown with soft darker clouds and a few lighter flow streaks along
+// the moulding (the photographed Erma 1943 gun, Wikimedia "MP 40 AYF 2.JPG": about RGB 72-95, 40-55, 35-45 in the unlit parts)
+function bakelite(x, y) {
+  const a = vn(x, y, 4, 21) * 0.6 + vn(x, y, 8, 22) * 0.4, s = Math.sin((x + vn(x, y, 4, 23) * 18) * 2 * Math.PI / 32) * 0.5 + 0.5;
+  let c = mix([84, 42, 34], [54, 26, 21], Math.max(0, Math.min(1, (a - 0.35) * 2.2)));
+  c = mix(c, [104, 56, 44], Math.pow(s, 6) * 0.35);
+  const g = (h2(x, y, 24) - 0.5) * 5; return c.map(v => v + g);
+}
+if (require.main === module) for (const [name, fn] of [['case-hardened', caseCol], ['parkerized-dark', parkDark], ['wood-checkered', checkered], ['bakelite', bakelite]]) {   // v053-mp40: bakelite
   fs.writeFileSync(path.join(MAT, name + '.png'), encodePng(N, N, tile(fn)));
   console.log('wrote textures/item/gun/mat/' + name + '.png');
 }
-module.exports = { caseCol, parkDark, checkered };
+module.exports = { caseCol, parkDark, checkered, bakelite };

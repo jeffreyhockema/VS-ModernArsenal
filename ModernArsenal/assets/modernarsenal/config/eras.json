@@ -12,6 +12,7 @@
 		"garand":     { "year": 1936, "caliber": "3006",  "model": "M1 Garand, adopted 1936" },
 		"model70":    { "year": 1936, "caliber": "3006",  "model": "Winchester Model 70, 1936" },
 		"marlin39a":  { "year": 1938, "caliber": "22lr",  "model": "Marlin Model 39A, 1938 as in the handbook (39 line 1922, the 39A name 1939)" },
+		"mp40":       { "year": 1940, "caliber": "9mm",   "model": "MP 40, German Army 1940 (the MP 38 is 1938)" },
 		"ppsh":       { "year": 1941, "caliber": "762x25","model": "PPSh-41, adopted by the Red Army 21 December 1940, made from 1941" },
 		"marlin336":  { "year": 1948, "caliber": "3030",  "model": "Marlin Model 336, 1948" },
 		"ak47":       { "year": 1949, "caliber": "762x39","model": "AK-47, adopted by the Soviet Army 1949" },

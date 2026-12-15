@@ -1,0 +1,36 @@
+{
+	"ingredientPattern": "BrS,MGP",
+	"ingredients": {
+		"B": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelshort-steel"
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		},
+		"P": {
+			"type": "item",
+			"code": "game:metalplate-steel"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-mp40",
+		"quantity": 1
+	}
+}

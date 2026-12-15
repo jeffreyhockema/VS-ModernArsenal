@@ -648,6 +648,45 @@
 		"value": [
 			"firearm"
 		],
+		"file": "modernarsenal:itemtypes/gun/mp40.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "carbine"
+		},
+		"file": "modernarsenal:itemtypes/gun/mp40.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/mp40.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
 		"file": "modernarsenal:itemtypes/gun/mp5.json",
 		"dependsOn": [
 			{

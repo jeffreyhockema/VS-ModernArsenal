@@ -32,6 +32,9 @@ PLAN.smle = [['reloadOpen', [0.2, 0.5, 0.8, 1], { ammo: 0 }, 'R'], ['shellInsert
 // 0.530 (v053-ppsh): the PPSh-41 (drum change from below-left, the right hand cocks on the right)
 PLAN.ppsh = [['reloadEmpty', [0.06, 0.12, 0.2, 0.3, 0.42, 0.55, 0.62, 0.66, 0.74, 0.8, 0.87, 0.95], { ammo: 0 }, 'B'], ['reloadTactical', [0.12, 0.25, 0.4, 0.6, 0.75, 0.82, 0.9], {}, 'B'],
   ['unjam', [0.2, 0.34, 0.44, 0.6], {}, 'R'], ['shot', [0.3, 0.7], {}, 'R'], ['inspect', [0.3, 0.6, 0.8], {}, 'L'], ['firemode', [0.4], {}, 'L']];
+// 0.530 (v053-mp40): the MP40 (magazine change and cocking on the left, unjam, the handle running with the bolt on every shot)
+PLAN.mp40 = [['reloadEmpty', [0.08, 0.15, 0.25, 0.35, 0.45, 0.52, 0.62, 0.7, 0.76, 0.8, 0.86, 0.95], {}, 'L'], ['reloadTactical', [0.14, 0.3, 0.5, 0.62, 0.72, 0.9], {}, 'L'],
+  ['unjam', [0.2, 0.38, 0.5, 0.7], {}, 'L'], ['shot', [0.35, 0.7], {}, 'L'], ['inspect', [0.3, 0.6, 0.8], {}, 'L']];
 const CAM = {
   L: { eye: [-0.9, 0.08, -0.34], at: [0.06, -0.1, -0.34], fov: 40 },
   R: { eye: [0.95, 0.12, -0.3], at: [0.08, -0.1, -0.34], fov: 40 },

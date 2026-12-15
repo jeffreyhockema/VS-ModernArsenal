@@ -77,6 +77,9 @@ const GUNS = {
 // holds all four within half a centimetre again (they had drifted to 1.4 cm (39A) and 2.0-2.2 cm (336))
 Object.assign(GUNS.marlin39a, { left: [19.5, 5.96], mag: [13.25, 5.8] });
 Object.assign(GUNS.marlin336, { left: [18.5, 5.14], mag: [12.25, 4.99] });
+// 0.530 (v053-mp40): the MP40 (833 mm, Thompson-sized: rifle scale), own group so no other gun's pose moves; the left hand round the
+// magazine housing (x 18.4, hand point 5.75 = 2 u under the bore), the reload hand on the magazine below it
+GUNS.mp40 = { group: 'mp40', scale: RIF, left: [18.4, 7.75], mag: [18.4, 6.25] };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 
 // ------------------------------------------------------------------ pose tables (body frame: [right, up, forward] blocks)
@@ -116,6 +119,7 @@ const GROUPS = {
 GROUPS.hunt = LONG; GROUPS.tommy = LONG; GROUPS.revolver = GROUPS.pistol;   // v06g-gunpack
 GROUPS.m70 = LONG; GROUPS.bar = LONG; GROUPS.lewis = LONG;   // v06g-poses
 GROUPS.ppsh = LONG;   // 0.530
+GROUPS.mp40 = LONG;   // v053-mp40
 const STATES = ['aim', 'hold', 'sprint', 'reload'];
 const animCode = (state, group) => `ma-${state}-${group}`;
 
@@ -185,6 +189,7 @@ function solveGroup(group, guns) {
 // fallback). So the FP right arm is solved to put the gun exactly where the old lantern-based derivation put it in first
 // person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
 const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol', m70: 'rifle', bar: 'lmg', lewis: 'lmg', ppsh: 'smg' };   // v06g-poses: m70 bar   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
+FP_CAT.mp40 = 'smg';   // v053-mp40
 const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
 function solveFp(group, Rrel) {
   const C = require('../shapepreview/derive-transforms.js').CAT[FP_CAT[group]];

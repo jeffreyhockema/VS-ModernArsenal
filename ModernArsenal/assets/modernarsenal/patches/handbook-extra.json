@@ -348,6 +348,28 @@
 			"extraSections": [
 				{
 					"title": "modernarsenal:handbook-extra-ammo-title",
+					"text": "modernarsenal:handbook-extra-ammo-mp40"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-slots-title",
+					"text": "modernarsenal:handbook-extra-slots-mp40"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-rusted-title",
+					"text": "modernarsenal:handbook-extra-rusted-mp40"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/gun/mp40.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-ammo-title",
 					"text": "modernarsenal:handbook-extra-ammo-mp5"
 				},
 				{
@@ -795,6 +817,20 @@
 			]
 		},
 		"file": "modernarsenal:itemtypes/rustedgun/model70.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-rusted-mp40"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/rustedgun/mp40.json",
 		"side": "Universal"
 	},
 	{

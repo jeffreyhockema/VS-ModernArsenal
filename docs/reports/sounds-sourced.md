@@ -1,6 +1,6 @@
 # Sound sourcing report
 
-Real recordings replace the synthesized placeholders. 171 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
+Real recordings replace the synthesized placeholders. 174 files are sourced, 1 (`explosive/tinnitus`, a sine tone) remains synthesized.
 
 ## Sources used
 

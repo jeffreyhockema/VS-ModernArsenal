@@ -12,5 +12,7 @@
  "lewis": { "file": "lewis/deaf.jpg", "flip": false, "L": 1283, "x0": 3592, "x1": 202, "by": 1114, "bty": 1240, "tilt": 0.93, "up": 0.1, "down": 0.2, "align": "butt" },
  "smle": { "file": "smle/smle3.jpg", "flip": false, "L": 1132, "x0": 2043, "x1": 66, "by": 194, "bty": 154, "tilt": -1.17, "up": 0.1, "down": 0.18, "align": "butt" },
  "ppsh": { "file": "ppsh/ppsh41_drum_RIGHTside_whitebg_lposka.jpg", "flip": false, "L": 843, "x0": 1478, "x1": 23, "by": 245.6, "bty": 278.7, "tilt": 1.3, "up": 0.08, "down": 0.22, "align": "butt" },
- "ppsh_b": { "gun": "ppsh", "file": "ppsh/ppsh41_drum_RIGHTside_whitebg_shuklin_1920px.jpg", "flip": false, "L": 843, "x0": 1889, "x1": 31, "by": 172.3, "bty": 186.9, "tilt": 0.45, "up": 0.08, "down": 0.22, "align": "butt" }
+ "ppsh_b": { "gun": "ppsh", "file": "ppsh/ppsh41_drum_RIGHTside_whitebg_shuklin_1920px.jpg", "flip": false, "L": 843, "x0": 1889, "x1": 31, "by": 172.3, "bty": 186.9, "tilt": 0.45, "up": 0.08, "down": 0.22, "align": "butt" },
+ "mp40": { "file": "mp40/kuehn.jpg", "flip": true, "L": 833, "x0": 40, "x1": 1337, "by": 124, "up": 0.12, "down": 0.36, "align": "butt" },
+ "mp40_b": { "gun": "mp40", "file": "mp40/ayf2.jpg", "flip": true, "L": 833, "x0": 45, "x1": 1838, "by": 144, "up": 0.12, "down": 0.36, "align": "butt" }
 }
