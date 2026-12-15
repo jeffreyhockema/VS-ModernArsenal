@@ -100,10 +100,22 @@ const traders = files['patches/traders.json'];
 (function scan(o) { if (!o || typeof o !== 'object') return; if (typeof o.code === 'string' && o.code.startsWith('modernarsenal:')) addSource(stripDomain(o.code), 'trader (patches/traders.json)'); for (const v of Object.values(o)) scan(v); })(traders);
 // rusted guns can also be found as the loot of vessels via the gun list; the loot file may list them by wildcard-free code only.
 for (const [c, why] of Object.entries(NO_SOURCE_OK)) addSource(c, 'allow-list: ' + why);
+// v053-simpleammo: in a Simple Ammo world ruin loot and rusted-gun ammo of a mapped caliber turn into the class item (SimpleAmmoRules.ConvertCode),
+// the class trader rows live in patches/traders-simpleammo.json, and class cases wear like the per-caliber ones
+const SA = files['config/simpleammo.json'] || { classes: {}, caliberAlias: {} };
+const saClassOf = (cal) => { cal = (SA.caliberAlias || {})[cal] || cal; return Object.values(SA.classes).find((c) => (c.calibers || []).includes(cal)); };
+for (const c of lootCodes) {
+  const m = c.match(/^(ammo|ammocorroded|casing)-([a-z0-9]+)(.*)$/); const k = m && saClassOf(m[2]);
+  if (k && k.key !== m[2]) addSource(m[1] + '-' + k.key + m[3], 'ruin loot converted in Simple Ammo worlds (' + c + ')');
+}
+(function scan(o) { if (!o || typeof o !== 'object') return; if (typeof o.code === 'string' && o.code.startsWith('modernarsenal:')) addSource(stripDomain(o.code), 'trader (patches/traders-simpleammo.json)'); for (const v of Object.values(o)) scan(v); })(files['patches/traders-simpleammo.json']);
+for (const c of Object.values(SA.classes)) if ((c.calibers || []).length > 1) for (const t of ['worn', 'tired']) addSource('casing-' + c.key + '-' + t, 'case wear tier: recovered from fired reloaded class rounds (Simple Ammo)');
 
 // ---------------------------------------------------------------- guns, calibers, attachments
 const guns = gunEntries.map((e) => ({ code: e.code, id: e.code.replace(/^gun-/, ''), fa: (e.def.attributes || {}).firearm || {}, def: e.def }));
 const calibers = new Set(guns.map((g) => g.fa.caliber).filter(Boolean));
+// v053-simpleammo: a class round is fired by every gun of a mapped caliber in a Simple Ammo world
+for (const g of [...calibers]) { const k = saClassOf(g); if (k) calibers.add(k.key); }
 const categories = new Set(guns.map((g) => g.fa.category).filter(Boolean));
 const gunSlots = new Set(guns.flatMap((g) => g.fa.attachmentSlots || []));
 
