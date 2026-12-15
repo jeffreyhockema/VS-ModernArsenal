@@ -46,14 +46,56 @@ namespace ModernArsenal.Config
         public float ViewModelFov = 0f;
         /// <summary>Keep the vanilla first-person hands / off-hand items visible while a gun is held (they do not follow the gun).</summary>
         public bool KeepFpHands = false;
-        /// <summary>v052-nativearms: look of the first-person arms that hold the gun. "native" (default): Vintage Story's own blocky arms
-        /// wearing your character's skin and clothes; "gloved": the tactical gloved arms with fingers. KeepFpHands overrides both.</summary>
-        public string FpArmsStyle = "native";
+        /// <summary>v052-nativearms: look of the first-person arms that hold the gun. "native": Vintage Story's own blocky arms
+        /// wearing your character's skin and clothes; "gloved": the tactical gloved arms with fingers. v053-worldopts: "world" (default) follows the
+        /// world setting "First-person arms" (sent by the server, native unless the world says gloved). KeepFpHands overrides all of them.</summary>
+        public string FpArmsStyle = StyleWorld;
+        public const string StyleWorld = "world", StyleNative = "native", StyleGloved = "gloved";
         /// <summary>The allowed <see cref="FpArmsStyle"/> values (the settings dropdown, ConfigLib and <c>.maconfig set</c>).</summary>
-        public static readonly string[] FpArmsStyles = { "native", "gloved" };
-        /// <summary>True unless <see cref="FpArmsStyle"/> is "gloved".</summary>
+        public static readonly string[] FpArmsStyles = { StyleWorld, StyleNative, StyleGloved };
+        /// <summary>True unless the effective style (<see cref="ResolveArmsStyle"/>) is "gloved".</summary>
         [Newtonsoft.Json.JsonIgnore]
-        public bool NativeArms => !string.Equals(FpArmsStyle, "gloved", StringComparison.OrdinalIgnoreCase);
+        public bool NativeArms => ResolveArmsStyle(FpArmsStyle, WorldArmsStyle) != StyleGloved;
+
+        /// <summary>
+        /// v053-worldopts: version of this file's format. 0 = written before 0.530 (FpArmsStyle "native" there was the default, so it is moved to "world" once,
+        /// see <see cref="Migrate"/>); 1 = current. A property, not a field, so it is no setting (.maconfig, the settings window and ConfigLib skip it).
+        /// </summary>
+        [Newtonsoft.Json.JsonProperty]
+        public int ConfigVersion { get; set; }
+        public const int CurrentConfigVersion = 1;
+
+        // ---- v053-worldopts: the world's default arm style
+        /// <summary>The world setting code (worldconfig.json).</summary>
+        public const string WorldArmsKey = "maFpArms";
+        public const string DefaultWorldArmsStyle = StyleNative;
+        /// <summary>The world's arm style from the server's config packet ("native" / "gloved"); native until a packet arrives.</summary>
+        public static string WorldArmsStyle { get; set; } = DefaultWorldArmsStyle;
+
+        /// <summary>A world value as an arm style: "gloved" (any case) is gloved, everything else (null from an older server, a typo) is native.</summary>
+        public static string WorldStyleOf(string v) => string.Equals(v?.Trim(), StyleGloved, StringComparison.OrdinalIgnoreCase) ? StyleGloved : StyleNative;
+
+        /// <summary>The style drawn: the player's own choice (native / gloved) wins; "world" (or anything unknown) follows the world's style.</summary>
+        public static string ResolveArmsStyle(string setting, string world)
+        {
+            string s = setting?.Trim().ToLowerInvariant();
+            if (s == StyleNative || s == StyleGloved) return s;
+            return WorldStyleOf(world);
+        }
+
+        /// <summary>
+        /// v053-worldopts: brings a file of an older version up to date. Before 0.530 "native" was the default of FpArmsStyle and the file is re-saved on every
+        /// load, so a stored "native" cannot be told from a choice: it becomes "world" (which still draws native arms unless the world says gloved).
+        /// "gloved" was never the default and is kept. Returns true when something changed. Only run on the startup load (a file another tool rewrote
+        /// without the ConfigVersion key is not migrated again).
+        /// </summary>
+        public bool Migrate()
+        {
+            if (ConfigVersion >= CurrentConfigVersion) return false;
+            if (string.Equals(FpArmsStyle?.Trim(), StyleNative, StringComparison.OrdinalIgnoreCase)) FpArmsStyle = StyleWorld;
+            ConfigVersion = CurrentConfigVersion;
+            return true;
+        }
 
         // ---- effects / audio
         /// <summary>Muzzle flash strength (0..1): sprite size and brightness plus the dynamic light. 0 disables the flash and its light (photosensitivity).</summary>
@@ -199,7 +241,7 @@ namespace ModernArsenal.Config
             FpArmsStyle = StyleOf(FpArmsStyle);   // v052-nativearms
         }
 
-        /// <summary>v052-nativearms: an allowed <see cref="FpArmsStyles"/> value (case-insensitive); anything else becomes "native" (one warning).</summary>
+        /// <summary>v052-nativearms: an allowed <see cref="FpArmsStyles"/> value (case-insensitive); anything else becomes the default "world" (one warning).</summary>
         private static string StyleOf(string v)
         {
             foreach (string s in FpArmsStyles) if (string.Equals(s, v?.Trim(), StringComparison.OrdinalIgnoreCase)) return s;
@@ -222,6 +264,9 @@ namespace ModernArsenal.Config
             }
             if (c == null) c = new ArsenalClientConfig();
             ConfigSanity.Warn = m => capi.Logger.Warning("{0}", m);   // v06r-config
+            string before = c.FpArmsStyle;
+            if (c.Migrate() && !string.Equals(before, c.FpArmsStyle, StringComparison.Ordinal))   // v053-worldopts
+                capi.Logger.Notification("[ModernArsenal] {0}: FpArmsStyle \"{1}\" was the old default and now follows the world setting (\"world\"); set it to native or gloved to choose your own.", FileName, before);
             c.Clamp();
             Current = c;
             Version++;
@@ -251,6 +296,7 @@ namespace ModernArsenal.Config
             ArsenalClientConfig c;
             try { c = capi.LoadModConfig<ArsenalClientConfig>(FileName); } catch (Exception) { return; }   // half-written file: try again next tick
             if (c == null) return;
+            if (c.ConfigVersion < Current.ConfigVersion) c.ConfigVersion = Current.ConfigVersion;   // v053-worldopts: a rewrite that dropped the key is not migrated again
             c.Clamp();
             Current = c;
             Version++;

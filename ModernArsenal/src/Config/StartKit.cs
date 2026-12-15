@@ -64,26 +64,31 @@ namespace ModernArsenal.Config
 
         /// <summary>
         /// v052-era: the kit under an era limit. A gun past the cap is replaced by the first gun of <c>StarterFallback</c> that the cap allows and
-        /// <paramref name="gunUsable"/> accepts (same Loaded and Durability), and the loose standard rounds of the old gun's caliber become rounds of
-        /// the new gun's caliber (same quantity). Any other item of this mod past the cap (a special round, an attachment) is dropped; with no usable
+        /// <paramref name="gunUsable"/> accepts (same Loaded and Durability; Loaded is clamped to the new magazine when the stack is built), and the loose
+        /// standard rounds of the old gun's caliber become rounds of the new gun's caliber. v053-worldopts: with <paramref name="damagePerShot"/> the
+        /// quantity keeps the same damage pool (<see cref="StarterWeapons.ScaleRounds"/>: 100 .22 LR at 3.6 become 24 .303 at 15); without it, or when a
+        /// gun's damage is unknown, the quantity stays. Any other item of this mod past the cap (a special round, an attachment) is dropped; with no usable
         /// fallback the gun and its rounds are dropped. <paramref name="notes"/> gets one short line per change (for the log). The input list is not changed.
         /// </summary>
-        public static List<StartKitEntry> AdaptToEra(List<StartKitEntry> items, Shared.EraLimits era, System.Func<string, bool> gunUsable, List<string> notes = null)
+        public static List<StartKitEntry> AdaptToEra(List<StartKitEntry> items, Shared.EraLimits era, System.Func<string, bool> gunUsable, List<string> notes = null, System.Func<string, float> damagePerShot = null)
         {
             if (items == null || era == null || !era.HasCap) return items;
             var result = new List<StartKitEntry>();
             var caliberMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // old caliber -> new caliber
-            var droppedCalibers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var caliberScale = new Dictionary<string, (float from, float to)>(StringComparer.OrdinalIgnoreCase);   // old caliber -> damage per shot of the old and the new gun
             foreach (StartKitEntry e in items)
             {
                 string path = Shared.EraLimits.PathOf(e?.Code);
                 string gunId = Shared.EraLimits.GunIdOfPath(path);
                 if (gunId == null || !era.IsGunBlocked(gunId)) continue;
                 string oldCal = era.CaliberOfGun(gunId);
-                string fallback = null;
-                foreach (string f in era.Data.StarterFallback) if (!era.IsGunBlocked(f) && (gunUsable == null || gunUsable(f))) { fallback = f; break; }
+                string fallback = EraFallback(era, gunUsable);
                 if (fallback == null) continue;
-                if (oldCal != null) caliberMap[oldCal] = era.CaliberOfGun(fallback);
+                if (oldCal != null)
+                {
+                    caliberMap[oldCal] = era.CaliberOfGun(fallback);
+                    if (damagePerShot != null) caliberScale[oldCal] = (damagePerShot(gunId), damagePerShot(fallback));
+                }
             }
             foreach (StartKitEntry e in items)
             {
@@ -92,9 +97,7 @@ namespace ModernArsenal.Config
                 string gunId = Shared.EraLimits.GunIdOfPath(path);
                 if (gunId != null && era.IsGunBlocked(gunId))
                 {
-                    string oldCal = era.CaliberOfGun(gunId);
-                    string fallback = null;
-                    foreach (string f in era.Data.StarterFallback) if (!era.IsGunBlocked(f) && (gunUsable == null || gunUsable(f))) { fallback = f; break; }
+                    string fallback = EraFallback(era, gunUsable);
                     if (fallback == null) { notes?.Add("the " + gunId + " is past the era limit " + era.Cap + " and no fallback gun is allowed: skipped"); continue; }
                     notes?.Add("the " + gunId + " is past the era limit " + era.Cap + ": the kit gives the " + fallback + " instead");
                     result.Add(new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":" + Shared.ArsenalIds.GunCodePrefix + fallback, Quantity = e.Quantity, Loaded = e.Loaded, Durability = e.Durability });
@@ -103,13 +106,36 @@ namespace ModernArsenal.Config
                 string cal = path != null && path.StartsWith("ammo-", StringComparison.Ordinal) ? Shared.EraLimits.CaliberOfPath(path) : null;
                 if (cal != null && path.Length == "ammo-".Length + cal.Length && caliberMap.TryGetValue(cal, out string newCal) && newCal != null && !era.IsBlocked("ammo-" + newCal))
                 {
-                    result.Add(new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":ammo-" + newCal, Quantity = e.Quantity, Loaded = e.Loaded, Durability = e.Durability });
+                    int qty = caliberScale.TryGetValue(cal, out var sc) ? StarterWeapons.ScaleRounds(e.Quantity, sc.from, sc.to) : e.Quantity;
+                    result.Add(new StartKitEntry { Code = Shared.ArsenalIds.ModId + ":ammo-" + newCal, Quantity = qty, Loaded = e.Loaded, Durability = e.Durability });
                     continue;
                 }
                 if (path != null && era.IsBlocked(path)) { notes?.Add(path + " is past the era limit " + era.Cap + ": skipped"); continue; }
                 result.Add(e);
             }
             return result;
+        }
+
+        /// <summary>The first gun of the era data's <c>StarterFallback</c> list that the cap allows and <paramref name="gunUsable"/> accepts; null when none.</summary>
+        public static string EraFallback(Shared.EraLimits era, System.Func<string, bool> gunUsable)
+        {
+            if (era == null) return null;
+            foreach (string f in era.Data.StarterFallback) if (!era.IsGunBlocked(f) && (gunUsable == null || gunUsable(f))) return f;
+            return null;
+        }
+
+        /// <summary>v053-worldopts: true when the list is exactly the kit that was the default of <c>StartingKitItems</c> before 0.530 (<see cref="DefaultItems"/>).</summary>
+        public static bool IsOldDefault(List<StartKitEntry> items)
+        {
+            List<StartKitEntry> d = DefaultItems();
+            if (items == null || items.Count != d.Count) return false;
+            for (int i = 0; i < d.Count; i++)
+            {
+                StartKitEntry a = items[i], b = d[i];
+                if (a == null || !string.Equals(Shared.EraLimits.PathOf(a.Code), Shared.EraLimits.PathOf(b.Code), StringComparison.Ordinal) || a.Quantity != b.Quantity || a.Loaded != b.Loaded) return false;
+                if (a.Durability.HasValue != b.Durability.HasValue || (a.Durability.HasValue && Math.Abs(a.Durability.Value - b.Durability.Value) > 1e-4f)) return false;
+            }
+            return true;
         }
 
         /// <summary>"gun-m1911" or "modernarsenal:gun-m1911" or "game:apple" as an asset location (lower case); null when blank or malformed.</summary>

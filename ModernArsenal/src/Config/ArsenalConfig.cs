@@ -55,12 +55,17 @@ namespace ModernArsenal.Config
         // --- v051-startkit ---
         /// <summary>Every player gets a starting kit once, the first time they join the world as a survival player (tracked per player UID in the save game). Rejoining or dying never gives another.</summary>
         public bool StartingKit = true;
-        /// <summary>The kit: { Code, Quantity, Loaded (rounds pre-loaded, guns only), Durability (fraction 0..1) }. Default: a Marlin 39A (.22 LR) at 50 % durability with 19 rounds in its tube and 100 loose .22 LR. Unknown codes are skipped with one warning, guns in DisabledGuns are skipped.</summary>
+        /// <summary>
+        /// The kit: { Code, Quantity, Loaded (rounds pre-loaded, guns only), Durability (fraction 0..1) }. v053-worldopts: null (the default) = follow the world
+        /// setting "Starter weapon" (Create World screen; default the Marlin 39A (.22 LR) at 50 % durability with 19 rounds in its tube and 100 loose .22 LR).
+        /// A list = exactly this kit, whatever the world setting says ([] = nothing). Unknown codes are skipped with one warning, guns in DisabledGuns are
+        /// skipped. Files written before 0.530 that still hold the old default list are moved to null by <see cref="Sanitize"/> (ConfigVersion 3).
+        /// </summary>
         [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]   // the file's list must replace the default list, not extend it
-        public List<StartKitEntry> StartingKitItems = StartKit.DefaultItems();
+        public List<StartKitEntry> StartingKitItems = null;
         // --- end v051-startkit ---
 
-        /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 1 = current.</summary>
+        /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>); 2 = 0.500; 3 = 0.530 (StartingKitItems null = the world setting).</summary>
         public int ConfigVersion = 0;
         /// <summary>"off" = explosions never break blocks, "material" (default) = soft materials break, stone/ore/metal never (see BlastRules), "all" = vanilla rock blast of the explosive's radius.</summary>
         public string ExplosionBlockDamage = "material";
@@ -181,6 +186,7 @@ namespace ModernArsenal.Config
         private static ArsenalConfig serverCfg = new ArsenalConfig(), clientCfg = new ArsenalConfig();
         private static volatile int clientThreadId = -1;
         private static volatile bool serverInProcess;
+        private static ICoreServerAPI serverApi;   // v053-worldopts: the world settings sent with the config packet
 
         /// <summary>
         /// Never null. The client main thread reads the synced copy, server threads read the loaded one. Dedicated server: no client
@@ -190,7 +196,7 @@ namespace ModernArsenal.Config
             Environment.CurrentManagedThreadId == clientThreadId || !serverInProcess ? clientCfg : serverCfg;
 
         private static void SetServer(ArsenalConfig cfg) => serverCfg = cfg;
-        internal static void ServerStopped() { serverInProcess = false; serverCfg = new ArsenalConfig(); }
+        internal static void ServerStopped() { serverInProcess = false; serverCfg = new ArsenalConfig(); serverApi = null; }
         internal static void ClientStopped() { clientThreadId = -1; clientCfg = new ArsenalConfig(); }
 
         private static readonly HashSet<string> KnownOverrideKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -248,6 +254,13 @@ namespace ModernArsenal.Config
                 if (string.Equals(Debug.TestMenuGate.Normalize(TestMenuMode), "Creative", StringComparison.Ordinal)) TestMenuMode = "Always";
                 ConfigVersion = 2;
             }
+            if (ConfigVersion < 3)
+            {
+                // v053-worldopts: the old default kit list (the Marlin 39A, 19 loaded, 100 loose) becomes null = follow the world setting "Starter weapon",
+                // whose default is the same kit. A changed list is the admin's choice and stays (it wins over the world setting).
+                if (StartKit.IsOldDefault(StartingKitItems)) StartingKitItems = null;
+                ConfigVersion = 3;
+            }
             ExplosionsDestroyBlocks = null;
             ConfigSchema.Apply(this, "");   // v06r-config: NaN / Infinity / negative -> default, then clamp (one table, one warning per corrected key)
             ExplosionBlockDamage = Explosives.BlastRules.NormalizeMode(ExplosionBlockDamage);
@@ -255,7 +268,7 @@ namespace ModernArsenal.Config
             if (ExplosionMaxBlocks < 0) ExplosionMaxBlocks = 0;
             if (ExplosionMaxBlocks > 2000) ExplosionMaxBlocks = 2000;
             if (DisabledGuns == null) DisabledGuns = new List<string>();
-            StartingKitItems = StartKit.Sanitize(StartingKitItems, ConfigSanity.Warn);   // v051-startkit
+            if (StartingKitItems != null) StartingKitItems = StartKit.Sanitize(StartingKitItems, ConfigSanity.Warn);   // v051-startkit; v053-worldopts: null = the world setting
             // v06r-config (UI-1): an unknown value means Off (fail closed) with a warning; a missing/null value is the default
             if (TestMenuMode == null) TestMenuMode = new ArsenalConfig().TestMenuMode;
             else if (!Debug.TestMenuGate.IsKnown(TestMenuMode)) ConfigSanity.Warn("[ModernArsenal] Config: TestMenuMode \"" + TestMenuMode + "\" is not Off, Creative or Always; using Off.");
@@ -336,6 +349,7 @@ namespace ModernArsenal.Config
 
             if (cfg == null) cfg = new ArsenalConfig();
             serverInProcess = true;
+            serverApi = sapi;
             ConfigSanity.Warn = m => sapi.Logger.Warning("{0}", m);   // v06r-config
             SetServer(cfg.Sanitize());
 
@@ -406,6 +420,7 @@ namespace ModernArsenal.Config
         {
             clientThreadId = Environment.CurrentManagedThreadId;
             clientCfg = new ArsenalConfig();   // no stale config from the previous server
+            ArsenalClientConfig.WorldArmsStyle = ArsenalClientConfig.DefaultWorldArmsStyle;   // v053-worldopts: until this server's packet says otherwise
             capi.Network.GetChannel(ArsenalIds.ChannelConfig).SetMessageHandler<ConfigSyncPacket>(packet =>
             {
                 try
@@ -413,6 +428,7 @@ namespace ModernArsenal.Config
                     ArsenalConfig received = JsonConvert.DeserializeObject<ArsenalConfig>(packet.Json ?? "{}");
                     if (received != null) clientCfg = received.Sanitize();
                     EraSystem.SetClientCap(capi, packet.EraCap);   // v052-era
+                    ArsenalClientConfig.WorldArmsStyle = ArsenalClientConfig.WorldStyleOf(packet.FpArmsDefault);   // v053-worldopts
                 }
                 catch (Exception e)
                 {
@@ -423,7 +439,14 @@ namespace ModernArsenal.Config
 
         private static void SendTo(IServerNetworkChannel channel, IServerPlayer player)
         {
-            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0 }, player);
+            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, FpArmsDefault = WorldArmsDefault(player) }, player);
+        }
+
+        /// <summary>v053-worldopts: the world setting "First-person arms" (maFpArms: native / gloved), the default of every player whose FpArmsStyle is "world".</summary>
+        internal static string WorldArmsDefault(IServerPlayer player = null)
+        {
+            try { return ArsenalClientConfig.WorldStyleOf(serverApi?.World?.Config?.GetString(ArsenalClientConfig.WorldArmsKey, ArsenalClientConfig.DefaultWorldArmsStyle)); }
+            catch (Exception) { return ArsenalClientConfig.DefaultWorldArmsStyle; }
         }
 
         /// <summary>Re-sends the current config to all online players (used by /arsenal reloadconfig).</summary>
@@ -445,5 +468,8 @@ namespace ModernArsenal.Config
         /// <summary>v052-era: the effective gun era cap of the server (0 = no limit), for tooltips and the bench.</summary>
         [ProtoMember(2)]
         public int EraCap;
+        /// <summary>v053-worldopts: the world setting "First-person arms" ("native" / "gloved"), followed by clients whose FpArmsStyle is "world". Null from an older server = native.</summary>
+        [ProtoMember(3)]
+        public string FpArmsDefault;
     }
 }

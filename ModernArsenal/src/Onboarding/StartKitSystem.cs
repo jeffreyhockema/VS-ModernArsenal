@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 using ModernArsenal.Config;
 using ModernArsenal.Debug;
@@ -37,12 +39,103 @@ namespace ModernArsenal.Onboarding
             instance = this;
             api.Event.SaveGameLoaded += OnSaveGameLoaded;
             api.Event.PlayerNowPlaying += OnPlayerNowPlaying;
+            api.Event.ServerRunPhase(EnumServerRunPhase.GameReady, () => SafeRun.Guard(api.Logger, Ctx + ".ready", OnGameReady));   // v053-worldopts
         }
 
         public override void Dispose()
         {
             if (instance == this) instance = null;
+            StarterWeapons.Current = null;
             base.Dispose();
+        }
+
+        // ---------------------------------------------------------------- v053-worldopts: the world setting "Starter weapon"
+
+        /// <summary>Reads config/starterweapons.json; skips (and logs once) listed guns whose item does not exist; logs the kit this world gives.</summary>
+        private void OnGameReady()
+        {
+            StarterWeaponData data = null;
+            try { data = sapi.Assets.TryGet(new AssetLocation(StarterWeapons.DataAsset))?.ToObject<StarterWeaponData>(); }
+            catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Starting kit: config/starterweapons.json is unreadable ({0}); only the Marlin 39A is offered.", e.Message); }
+            data ??= StarterWeapons.Fallback();
+            data.Weapons ??= new List<string>();
+            var missing = new List<string>();
+            data.Weapons.RemoveAll(id =>
+            {
+                bool gone = string.IsNullOrWhiteSpace(id) || sapi.World.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + id.Trim().ToLowerInvariant())) == null;
+                if (gone) missing.Add(id ?? "");
+                return gone;
+            });
+            if (missing.Count > 0) sapi.Logger.Warning("[ModernArsenal] Starting kit: starter weapon(s) without a gun item skipped: {0}.", string.Join(", ", missing));
+            StarterWeapons.Current = data;
+            sapi.Logger.Notification("[ModernArsenal] Starting kit: {0}.", Describe(sapi.World, ArsenalConfig.Current, sapi.Logger, warnedCodes, plain: true));
+        }
+
+        /// <summary>The world setting's value (maStarterWeapon) as stored in this world ("" when never set: worlds made before 0.530).</summary>
+        private static string WorldValue(IWorldAccessor world)
+        {
+            try { return world?.Config?.GetString(StarterWeapons.WorldKey, "") ?? ""; } catch (Exception) { return ""; }
+        }
+
+        private static StarterGunStats StatsOf(IWorldAccessor world, string gunId)
+        {
+            Item item = world.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gunId));
+            if (item == null || item.Id == 0) return null;
+            FirearmProps p = FirearmProps.FromCollectible(item);
+            if (!p.Valid) return null;
+            return new StarterGunStats { Caliber = p.Caliber, DamagePerShot = p.Damage * Math.Max(1, p.Pellets), MagSize = p.MagSize };
+        }
+
+        private static bool GunUsable(IWorldAccessor world, ArsenalConfig cfg, string gunId) =>
+            !string.IsNullOrEmpty(gunId) && world.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gunId)) != null && !cfg.IsGunDisabled(gunId);
+
+        /// <summary>
+        /// The kit entries this server gives now, by the precedence of <see cref="StarterWeapons.Source"/>: StartingKit off = none; StartingKitItems set = that
+        /// list (era-adapted as in 0.520, the fallback's rounds scaled to the same damage pool); else the world setting "Starter weapon" (era fallback built
+        /// with the pool formula). Notes are logged once each.
+        /// </summary>
+        public static List<StartKitEntry> ResolveKit(IWorldAccessor world, ArsenalConfig cfg, ILogger log, HashSet<string> warned, out StartKitSource source, out string choice, out string finalGun)
+        {
+            source = StarterWeapons.Source(cfg.StartingKit, cfg.StartingKitItems);
+            choice = null; finalGun = null;
+            var notes = new List<string>();
+            List<StartKitEntry> kit;
+            EraLimits era = EraLimits.Current;
+            if (source == StartKitSource.Off) kit = new List<StartKitEntry>();
+            else if (source == StartKitSource.Server)
+            {
+                kit = cfg.StartingKitItems;
+                if (era != null && era.HasCap)   // v052-era: a gun past the cap is swapped for the earliest allowed starter gun
+                    kit = StartKit.AdaptToEra(kit, era, id => GunUsable(world, cfg, id), notes, id => StatsOf(world, id)?.DamagePerShot ?? 0f);
+            }
+            else
+            {
+                StarterWeaponData data = StarterWeapons.Current ?? StarterWeapons.Fallback();
+                choice = StarterWeapons.ResolveChoice(data, WorldValue(world), notes);
+                kit = StarterWeapons.WorldKit(data, choice, id => GunUsable(world, cfg, id), id => StatsOf(world, id), era, notes, out finalGun);
+            }
+            foreach (string n in notes) if (warned == null || warned.Add(n)) log.Notification("[ModernArsenal] Starting kit{0}: {1}.", era != null && era.HasCap ? " (era limit " + era.Cap + ")" : "", n);
+            return kit;
+        }
+
+        /// <summary>One line on the kit of this world (the boot log and /arsenal status): where it comes from and what it holds.</summary>
+        public static string Describe(IWorldAccessor world, ArsenalConfig cfg, ILogger log, HashSet<string> warned, bool plain = false)
+        {
+            List<StartKitEntry> kit = ResolveKit(world, cfg, log, warned, out StartKitSource source, out string choice, out string finalGun);
+            string items = string.Join(", ", kit.Select(e => e.ToString()));
+            if (plain)
+                return source == StartKitSource.Off ? "off (server option StartingKit false)"
+                    : source == StartKitSource.Server ? "the server's StartingKitItems list [" + items + "]"
+                    : "world setting " + StarterWeapons.WorldKey + " \"" + WorldValue(world) + "\" = " + (choice ?? "?") + (finalGun != null && finalGun != choice ? ", given as the " + finalGun : "") + " [" + items + "]";
+            string L(string key, params object[] args) => Lang.Get(ArsenalIds.ModId + ":" + key, args);
+            if (source == StartKitSource.Off) return L("admin-status-startkit-off");
+            if (source == StartKitSource.Server) return L("admin-status-startkit-server", kit.Count);
+            if (choice == StarterWeapons.NoneValue || finalGun == null) return L("admin-status-startkit-none");
+            StartKitEntry gun = kit.FirstOrDefault(e => e.Code.EndsWith(":" + ArsenalIds.GunCodePrefix + finalGun, StringComparison.Ordinal));
+            StartKitEntry ammo = kit.FirstOrDefault(e => e != gun);
+            string text = L("admin-status-startkit-world", L("item-" + ArsenalIds.GunCodePrefix + finalGun), StartKit.LoadedRounds(gun?.Loaded, StatsOf(world, finalGun)?.MagSize ?? 0), ammo?.Quantity ?? 0);
+            if (finalGun != choice && choice != null) text += L("admin-status-startkit-era", L("item-" + ArsenalIds.GunCodePrefix + choice));
+            return text;
         }
 
         private void OnSaveGameLoaded()
@@ -123,6 +216,9 @@ namespace ModernArsenal.Onboarding
             return had;
         }
 
+        /// <summary>v053-worldopts: the /arsenal status line text (translated): where the kit comes from and what it holds.</summary>
+        public static string StatusText(ICoreServerAPI api) => Describe(api.World, ArsenalConfig.Current, api.Logger, instance?.warnedCodes ?? new HashSet<string>(StringComparer.Ordinal));
+
         public static bool Received(string uid) => instance?.given != null && instance.given.Contains(uid);
 
         // ---------------------------------------------------------------- building the stacks
@@ -131,13 +227,7 @@ namespace ModernArsenal.Onboarding
         public static List<ItemStack> BuildStacks(IWorldAccessor world, ArsenalConfig cfg, ILogger log, HashSet<string> warned)
         {
             var stacks = new List<ItemStack>();
-            List<StartKitEntry> kit = cfg.StartingKitItems ?? new List<StartKitEntry>();
-            if (EraLimits.Current != null && EraLimits.Current.HasCap)   // v052-era: a gun past the cap is swapped for the earliest allowed starter gun
-            {
-                var notes = new List<string>();
-                kit = StartKit.AdaptToEra(kit, EraLimits.Current, id => world.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + id)) != null && !cfg.IsGunDisabled(id), notes);
-                foreach (string n in notes) if (warned == null || warned.Add(n)) log.Notification("[ModernArsenal] Starting kit (era limit {0}): {1}.", EraLimits.Current.Cap, n);
-            }
+            List<StartKitEntry> kit = ResolveKit(world, cfg, log, warned, out _, out _, out _) ?? new List<StartKitEntry>();   // v053-worldopts: server list or world setting, era-adapted
             foreach (StartKitEntry e in kit)
             {
                 try

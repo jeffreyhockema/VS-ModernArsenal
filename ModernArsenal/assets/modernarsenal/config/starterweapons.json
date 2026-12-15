@@ -1,0 +1,16 @@
+{
+	"_note": "The world setting 'Starter weapon' (worldconfig.json attribute maStarterWeapon; src/Config/StartKit.cs StarterWeapons, docs/reports/v053-worldopts.md). Each gun listed here is one choice: the kit is that gun at 'durability' with a full magazine of standard rounds, plus loose standard rounds of its caliber worth the same damage as the default kit's 100 loose .22 LR: loose = round(poolRounds x poolDamagePerShot / damagePerShot), damagePerShot = the gun's damage x pellets (one shell of a shotgun). The value 'none' (no gun) is built in. To add a gun: one line here plus its value, name and lang key in worldconfig.json / worldconfig-en.json (a test checks they agree). A gun whose item does not exist is skipped (logged once).",
+	"default": "marlin39a",
+	"durability": 0.5,
+	"poolRounds": 100,
+	"poolDamagePerShot": 3.6,
+	"weapons": [
+		"marlin39a",
+		"m1911",
+		"sw27",
+		"marlin336",
+		"smle",
+		"win21",
+		"r870"
+	]
+}
