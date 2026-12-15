@@ -845,12 +845,23 @@ namespace ModernArsenal.Debug.Client
             ovGun = null;
         }
 
+        /// <summary>True when <paramref name="name"/> is a clip role of this gun (its "clips" map, or the map of the fitted magazine attachment <paramref name="variant"/>), even when the role is mapped to null (= no clip, as in gameplay).</summary>
+        public static bool IsRoleOf(VmGunConfig g, string variant, string name)
+        {
+            if (g == null || string.IsNullOrEmpty(name)) return false;
+            if (g.Clips.ContainsKey(name)) return true;
+            return variant != null && g.AttachClips.TryGetValue(variant, out Dictionary<string, string> m) && m.ContainsKey(name);
+        }
+
         private static void StartClip(FirearmClient fc, string clip, float secs)
         {
             VmDebug.ClipRequest = clip; VmDebug.ClipRequestSeconds = secs;   // grenade view model clips (first-person arms)
             ViewModelAnimator a = fc.VmAnim;
             if (clip == "inspect") { a.Inspect(); return; }
             ViewModelConfig cfg = a.Cfg;
+            // a name that is a role of the held gun plays that gun's role clip (ViewModelAnimator.Play, as in gameplay): the generic clips
+            // in viewmodel.json have role-like names ("unjam") and must not shadow the gun's own (mp40-unjam)
+            if (cfg != null && IsRoleOf(cfg.For(fc.HeldProps), a.ClipVariant, clip) && clip != "shellInsert") { a.Play(clip, secs); return; }
             if (cfg?.Clip(clip) != null)
             {
                 VmGunConfig g = cfg.For(fc.HeldProps);
