@@ -335,7 +335,9 @@ SPECS.marlin39a.shell = { ...SPECS.marlin39a.shell, x: [0.75, -0.5, 0.433], y: [
 // told not to hold the magazine itself, which strains its lips and the feed) in the Thompson front-grip frame (VGRIP_L: the housing is
 // a short vertical grip just ahead of the trigger guard), the Thompson sprint frame; mag = the left hand on the stick magazine;
 // chargeL = the left hand on the cocking handle (LEFT side of the receiver tube), as on the BAR and the Lewis gun.
-SPECS.mp40 = { gripR: S.gripR('pistol_grip'), gripL: { ...S.vgripL(['magwell']), ...VGRIP_L, sprint: SPRINT_L.thompson }, magwell: ['magwell'], mag: S.magL(['mag']),
+// ADS variant (pose-search.js --pose ads --norax, rise 64 yaw 50 roll 120): the support wrist at ADS 34 -> 10 deg, half ADS 21 -> 11,
+// no hand pixel in the sight window (the hip frame bent it 34 deg at the cheek-weld eye, adsDist 0.26)
+SPECS.mp40 = { gripR: S.gripR('pistol_grip'), gripL: { ...S.vgripL(['magwell']), ...VGRIP_L, sprint: SPRINT_L.thompson, ads: { x: [0.282, 0.899, 0.336], y: [0.375, 0.219, -0.901] } }, magwell: ['magwell'], mag: S.magL(['mag']),
   charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger',
   extra: { chargeL: { hand: 'L', elems: ['charging_handle_knob'], frame: 'box', at: [0.5, 0.3, 0], y: [0, -0.5, -0.87], x: [0.25, 0.85, -0.45], palm: 2.4, r: 0.5, pose: 'hook', part: 'action' } } };
 

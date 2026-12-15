@@ -53,7 +53,7 @@ const POSES = {
   // 0.520 (v052-303) SMLE: the sight line 0.78 u over the bore (front blade top, rear U notch); x 14.5 like the Model 70 (eye over the comb)
   smle: { sight: [14.5, 6.53, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },   // adsFov 32: the front blade 32 u from the eye read as 4 px at 38
   // 0.530 (v053-mp40) MP40: the sight line 0.92 u over the bore (hooded post top, flip-sight notch); x 13.46 = the rear notch, 3.5 u ahead of the grip top
-  mp40: { sight: [13.46, 8.67, 8] },
+  mp40: { sight: [13.46, 8.67, 8], adsDist: 0.26 },
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };
