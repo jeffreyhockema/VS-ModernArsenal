@@ -17,7 +17,8 @@
 //   node tools/shapepreview/hand-clip-search.js <id> [--key gripL] [--pose ads|sprint] [--n 4000] [--refine 8] [--top 8] [--wood ^forend]
 //        [--rise a:b] [--yaw a:b] [--roll a:b] [--atx a:b] [--aty a:b] [--pad a:b] [--palm a:b] [--z a:b] [--curl m0:m1,p0:p1,d0:d1]
 //        [--tiptop 6.15] [--yz 0.3] [--yy 0.3] [--palmlo -0.12] [--palmhi 0.3] [--tiplo -0.25] [--tiphi 0.35] [--steel 0.03]
-//        [--start '<spec json>'] [--devmax deg] [--target deg] [--tipw 10] [--palmw 15] [--fix '{"rAxis":[1,0,0]}'] [--seed 1]
+//        [--start '<spec json>'] [--half] [--devmax deg] [--target deg] [--tipw 10] [--palmw 15] [--fix '{"rAxis":[1,0,0]}'] [--seed 1]
+// --half: the steel bound also applies half-way into the pose (the runtime blend of the hip and variant anchors).
 // --devmax: penalty 3 per degree of wrist deviation (ulnar or radial) above it in any measured pose. --start: refine from this spec too.
 // --target: the wrist bend becomes a bound (3 per degree above it, 0.05 per degree below), so contact / clearance pick the frame.
 // Prints the best candidates as spec overrides (JSON; with --curl also the finger pose) with their numbers; check them with
@@ -30,6 +31,7 @@ const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i
 const id = args[0];
 if (!id || id.startsWith('--')) { console.error('usage: hand-clip-search.js <id> [options] (see the header)'); process.exit(2); }
 const key = opt('key', 'gripL'), pose = opt('pose', null), N = +opt('n', 4000), top = +opt('top', 8), nRef = +opt('refine', 8), wood = new RegExp(opt('wood', '^forend'));
+const halfSteel = args.includes('--half');
 const steelMax = +opt('steel', 0.03), fix = JSON.parse(opt('fix', '{}')), tipTop = opt('tiptop', null) != null ? +opt('tiptop') : null;
 const yzMax = +opt('yz', 0.3), yyMax = +opt('yy', 0.3), target = opt('target', null) != null ? +opt('target') : null, tipW = +opt('tipw', 10), palmW = +opt('palmw', 15), devMax = opt('devmax', null) != null ? +opt('devmax') : null, sideW = +opt('sidew', 10);
 const palmLo = +opt('palmlo', -0.12), palmHi = +opt('palmhi', 0.3), tipLo = +opt('tiplo', -0.25), tipHi = +opt('tiphi', 0.35);
@@ -98,6 +100,10 @@ function evaluate(o, fp, withSight) {
       if (hb.name === 'hand_palmpad' && g.wood) palm = Math.max(palm, d);
       if (FING.test(hb.bone)) tips[hb.bone] = Math.max(tips[hb.bone] ?? -Infinity, d);
     }
+  }
+  if (halfSteel) {   // --half: the steel bound also half-way into the pose (the runtime blends the hip and variant anchors)
+    const sh = HC.scene(S, { ammo: 5, ...ST[ST.length - 1] }, { wood });
+    for (const hb of sh.hand) for (const g of sh.gun) { if (g.wood) continue; const d = HC.satSigned(hb, g) * sh.unit; if (d > steel) { steel = d; steelAt = hb.bone + '/' + g.name + ' (half)'; } }
   }
   const w = ST.map(st => WA.measure(S, { ammo: 5, ...st }).L);
   const bend = Math.max(...w.map(q => q.bend));
