@@ -29,8 +29,8 @@ No. ConfigLib is optional: if it is installed, the client settings also appear o
 
 ## Controls
 
-**Where did the R key go? / The reload key does something else.**
-Modern Arsenal uses R (reload), B (fire mode, and GL with an M203), N (ammo type), I (inspect), PageUp / PageDown (zero or leaf sight), V (bayonet thrust), Z (draw / stow) and F8 (test menu). The gun keys only act while a firearm is held; Z also acts with an empty hand while you wear a sling or holster, V only with a bayonet fitted, and both pass through otherwise. If another mod uses the same key while you hold a gun (Radial Menu uses hold-R, for example), rebind either in Settings > Controls: search for "Modern Arsenal". On first join the mod can tell you which of your keys clash with other bindings.
+**Where did the R key go? / R does nothing or something else.**
+Modern Arsenal uses R (reload), B (fire mode, and GL with an M203), N (ammo type), I (inspect), PageUp / PageDown (zero or leaf sight), V (bayonet thrust), Z (draw / stow) and F8 (test menu). The gun keys only act while a firearm is held; Z also acts with an empty hand while you wear a sling or holster, V only with a bayonet fitted, and both pass through otherwise. If another mod uses the same key while you hold a gun (Radial Menu uses hold-R and Catch Ledge uses R, for example; the symptom is that R neither reloads nor clears a jam), rebind either in Settings > Controls: search for "Modern Arsenal". On first join the mod can tell you which of your keys clash with other bindings.
 
 **Why is the holster key Z and not G?**
 G is the vanilla "sit down" key (the game reads it directly, so it would sit you down whatever we did) and X flips the hand slots. Z is unbound in vanilla. You can rebind it in Settings > Controls ("Modern Arsenal: draw / stow"). Z does nothing while you man the tripod; sneak or move to get off the gun first.
