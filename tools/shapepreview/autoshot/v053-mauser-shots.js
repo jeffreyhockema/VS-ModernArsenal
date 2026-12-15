@@ -34,8 +34,9 @@ add('k98', { name: 'k_03fireagain', gun: id, ammo: mag, fire: 1, settle: 0.8, af
 add('k98', { name: 'k_04last', gun: id, ammo: 1, settle: 1.0, fire: 1, afterMs: [100, 250] });
 add('k98', { name: 'k_05empty', gun: id, ammo: 1, reloadKey: 'tap', settle: 0.5, seq: { frames: 11, everyMs: 180 }, waitMs2: 1200, post: count });
 add('k98', { name: 'k_06fireafter', gun: id, ammo: 1, fire: 1, settle: 0.5, afterMs: [150] });
-for (const [clip, secs, ts] of [['k98-bolt-cycle', 1.0, [0.2, 0.3, 0.45, 0.62, 0.8]], ['k98-bolt-open', 0.3, [0.5, 1]],
-  ['k98-clip-insert', 1.2, [0.08, 0.24, 0.45, 0.68, 0.8, 0.95]], ['k98-bolt-close', 0.35, [0.3, 0.6]], ['inspect', 2.0, [0.3, 0.6, 0.8]], ['unjam', 1.2, [0.2, 0.38, 0.6]]])
+// round 2: the hands blend 0.15 s into a clip (ArmsRig), so the first clipT frame after the clip starts shows them on the way: t 0.01 takes that
+for (const [clip, secs, ts] of [['k98-bolt-cycle', 1.0, [0.01, 0.17, 0.2, 0.22, 0.3, 0.45, 0.62, 0.7, 0.8]], ['k98-bolt-open', 0.3, [0.01, 0.3, 0.5, 1]],
+  ['k98-clip-insert', 1.2, [0.01, 0.08, 0.24, 0.45, 0.68, 0.8, 0.95]], ['k98-bolt-close', 0.35, [0.01, 0.3, 0.55, 0.6]], ['inspect', 2.0, [0.3, 0.6, 0.8]], ['unjam', 1.2, [0.2, 0.38, 0.6]]])
   add('k98', { name: 'k_k_' + clip, gun: id, ammo: mag, clip, clipSeconds: secs, clipT: ts, settle: 0.6 });
 add('k98', { name: 'k_k_clip_gloved', gun: id, ammo: mag, cmds: style('gloved'), waitMs: 2500, clip: 'k98-clip-insert', clipSeconds: 1.2, clipT: [0.24, 0.45, 0.8], settle: 0.6, post: style('native') });
 // lighting
