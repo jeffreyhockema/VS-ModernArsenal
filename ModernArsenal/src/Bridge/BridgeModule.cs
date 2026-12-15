@@ -64,6 +64,10 @@ namespace ModernArsenal.Bridge
                 string[] cals = BridgeRules.CalibersFrom(sapi.World.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId).Select(i => i.Code.Path));
                 snap.Calibers = new StringArrayAttribute(cals);
                 snap.CorrodedAmmo = BridgeRules.AllCorroded(cals);
+                SimpleAmmoRules sa = SimpleAmmoRules.Current;   // v053-simpleammo: fixed for the server's life, like the item list
+                snap.SimpleAmmo = sa?.Enabled == true;
+                snap.AmmoCalibers = new StringArrayAttribute(BridgeRules.AmmoCalibers(cals, sa, sapi.World.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId).Select(i => i.Code.Path)));
+                if (snap.SimpleAmmo) snap.CorrodedAmmo = false;   // readers from before Simple Ammo would give per-caliber rounds the guns do not take
                 calibersKnown = true;
             }
             return true;
@@ -92,7 +96,7 @@ namespace ModernArsenal.Bridge
             string[] dis = (t["disabledGuns"] as StringArrayAttribute)?.value ?? Array.Empty<string>();
             string[] cal = (t["calibers"] as StringArrayAttribute)?.value ?? Array.Empty<string>();
             return $"bridge={t.GetInt("bridge", 0)} version={t.GetString("version", "?")} rustedLoot={t.GetBool("rustedLoot")} lootMult={t.GetFloat("lootMult")} "
-                + $"disabledGuns=[{string.Join(",", dis)}] guns={t.GetInt("guns", 0)} calibers=[{string.Join(",", cal)}] corrodedAmmo={t.GetBool("corrodedAmmo")} ammoLootMult={t.GetFloat("ammoLootMult")} ammoTypes={t.GetBool("ammoTypes")}";
+                + $"disabledGuns=[{string.Join(",", dis)}] guns={t.GetInt("guns", 0)} calibers=[{string.Join(",", cal)}] corrodedAmmo={t.GetBool("corrodedAmmo")} ammoLootMult={t.GetFloat("ammoLootMult")} ammoTypes={t.GetBool("ammoTypes")} simpleAmmo={t.GetBool("simpleAmmo")} ammoCalibers=[{string.Join(",", (t["ammoCalibers"] as StringArrayAttribute)?.value ?? Array.Empty<string>())}]";
         }
     }
 }

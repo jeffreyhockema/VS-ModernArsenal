@@ -101,6 +101,11 @@ namespace ModernArsenal.Config
         /// whatever the world setting says. Guns that already exist keep working. Read at server start (a change applies on restart).
         /// </summary>
         public int EraLimit = 0;
+        /// <summary>
+        /// v053-simpleammo: Simple Ammo (class rounds: pistol, rifle, .22, shotgun). 0 (default) = follow the world setting "Simple Ammo" as it was when the world was
+        /// created; 1 = on, -1 = off whatever the world says. Rounds already in a world are never converted. Read at server start (a change applies on restart).
+        /// </summary>
+        public int SimpleAmmo = 0;
         /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute (range, falloffStart and minDamageMult only matter in hitscan mode). A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
         public Dictionary<string, Dictionary<string, float>> GunOverrides = new Dictionary<string, Dictionary<string, float>>();
 
@@ -406,6 +411,7 @@ namespace ModernArsenal.Config
         {
             clientThreadId = Environment.CurrentManagedThreadId;
             clientCfg = new ArsenalConfig();   // no stale config from the previous server
+            SimpleAmmoRules.ClientView = null;   // v053-simpleammo: nor its ammo mode
             capi.Network.GetChannel(ArsenalIds.ChannelConfig).SetMessageHandler<ConfigSyncPacket>(packet =>
             {
                 try
@@ -413,6 +419,7 @@ namespace ModernArsenal.Config
                     ArsenalConfig received = JsonConvert.DeserializeObject<ArsenalConfig>(packet.Json ?? "{}");
                     if (received != null) clientCfg = received.Sanitize();
                     EraSystem.SetClientCap(capi, packet.EraCap);   // v052-era
+                    SimpleAmmoSystem.SetClientMode(capi, packet.SimpleAmmo);   // v053-simpleammo
                 }
                 catch (Exception e)
                 {
@@ -423,7 +430,7 @@ namespace ModernArsenal.Config
 
         private static void SendTo(IServerNetworkChannel channel, IServerPlayer player)
         {
-            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0 }, player);
+            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, SimpleAmmo = SimpleAmmoRules.Current?.Enabled == true }, player);
         }
 
         /// <summary>Re-sends the current config to all online players (used by /arsenal reloadconfig).</summary>
@@ -445,5 +452,8 @@ namespace ModernArsenal.Config
         /// <summary>v052-era: the effective gun era cap of the server (0 = no limit), for tooltips and the bench.</summary>
         [ProtoMember(2)]
         public int EraCap;
+        /// <summary>v053-simpleammo: the server plays a Simple Ammo world (class rounds), for the guns' accepted ammo, the HUD and the tooltips.</summary>
+        [ProtoMember(3)]
+        public bool SimpleAmmo;
     }
 }

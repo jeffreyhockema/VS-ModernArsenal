@@ -5,5 +5,7 @@
 	"worldconfig-maEraLimit-Up to 1918": "Up to 1918 (Lewis gun, SMLE, BAR)",
 	"worldconfig-maEraLimit-Up to 1945": "Up to 1945 (adds the pistols, SMGs, shotgun, Garand, Model 70 and the Marlin 39A)",
 	"worldconfig-maEraLimit-Up to 1970": "Up to 1970 (adds the AK-47, Marlin 336, Remington 870, M79, RPG-7 and MP5)",
-	"worldconfig-maEraLimit-Up to 1990": "Up to 1990 (adds the SPAS-12, Barrett, Desert Eagle, M249 and M9)"
+	"worldconfig-maEraLimit-Up to 1990": "Up to 1990 (adds the SPAS-12, Barrett, Desert Eagle, M249 and M9)",
+	"worldattribute-maSimpleAmmo": "Simple Ammo (Modern Arsenal)",
+	"worldattribute-maSimpleAmmo-desc": "Guns share their ammunition by class: every pistol takes pistol rounds, every rifle rifle rounds; the .22 and the shotgun keep theirs, the .50 BMG, grenades and rockets are unchanged. Each gun still fires a class round as its own caliber. One case, die and primer per class for handloading. Fixed when the world is created (rounds are never converted); the server option SimpleAmmo overrides it. (default: off)"
 }

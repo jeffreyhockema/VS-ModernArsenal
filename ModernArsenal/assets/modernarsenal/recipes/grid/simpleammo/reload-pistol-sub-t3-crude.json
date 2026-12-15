@@ -1,0 +1,55 @@
+{
+	"ingredientPattern": "CRX,PLM,__J",
+	"ingredients": {
+		"C": {
+			"type": "item",
+			"code": "modernarsenal:casing-pistol-tired",
+			"quantity": 14
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:primer-pistol",
+			"quantity": 10
+		},
+		"P": {
+			"type": "item",
+			"code": "game:blastingpowder"
+		},
+		"L": {
+			"type": "item",
+			"code": "game:metalbit-lead",
+			"quantity": 9
+		},
+		"X": {
+			"type": "item",
+			"code": "modernarsenal:crudepress",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:bulletmould",
+			"isTool": true,
+			"toolDurabilityCost": 1
+		},
+		"J": {
+			"type": "item",
+			"code": "game:metalbit-*",
+			"allowedVariants": [
+				"copper",
+				"brass"
+			],
+			"quantity": 2
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:ammo-pistol-sub",
+		"quantity": 10,
+		"attributes": {
+			"casetier": 3
+		}
+	}
+}

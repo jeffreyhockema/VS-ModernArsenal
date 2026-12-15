@@ -1,0 +1,142 @@
+{
+	"code": "casing-rifle-worn",
+	"class": "Item",
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Messy12",
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"maxstacksize": 64,
+	"shape": {
+		"base": "modernarsenal:item/casing/762x51"
+	},
+	"attributes": {
+		"casing": {
+			"caliber": "rifle",
+			"tier": 2,
+			"ammo": "modernarsenal:ammo-rifle"
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.023,
+				"y": -0.226,
+				"z": -0.025
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 2
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 2,
+					"height": 2,
+					"length": 3
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"handbook": {
+			"groupBy": [
+				"casing-*"
+			]
+		}
+	},
+	"materialDensity": 2000,
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"guiTransform": {
+		"translation": {
+			"x": 0.488,
+			"y": -4.987,
+			"z": 0
+		},
+		"rotation": {
+			"x": 158,
+			"y": -40,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.489,
+			"y": 0.426,
+			"z": 0.513
+		},
+		"scale": 9.211
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.461,
+			"y": -0.346,
+			"z": -0.324
+		},
+		"rotation": {
+			"x": 146.76,
+			"y": 174.87,
+			"z": 109.24
+		},
+		"origin": {
+			"x": 0.489,
+			"y": 0.426,
+			"z": 0.513
+		},
+		"scale": 1.343
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.489,
+			"y": 0.373,
+			"z": 0.513
+		},
+		"scale": 9.328
+	},
+	"textures": {
+		"case": {
+			"base": "modernarsenal:item/ammo/case-worn"
+		},
+		"black-paint": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"headstamp": {
+			"base": "modernarsenal:item/ammo/headstamp"
+		}
+	}
+}

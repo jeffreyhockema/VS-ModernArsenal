@@ -39,17 +39,23 @@ namespace ModernArsenal.Shared
         public int EnergyJ = 0;
         /// <summary>0.510: a black powder load (data: attributes.ammo.blackPowder): heavy muzzle smoke, a tooltip line.</summary>
         public bool BlackPowder = false;
+        /// <summary>v053-simpleammo: a class round (data: attributes.ammo.simpleClass): it fires as the gun's own load (<see cref="ForGun"/>).</summary>
+        public bool ClassRound = false;
+        /// <summary>v053-simpleammo: the armour tier step of a class load over the gun's standard round (data: attributes.ammo.tierDelta), used when the gun's caliber has no load of the type.</summary>
+        public int TierDelta = 0;
+        /// <summary>v053-simpleammo: the ammo type whose ballistic load is fired (loads.json "ammo-&lt;caliber&gt;-&lt;LoadType&gt;"). Equals <see cref="Type"/> except for a class round fired as another native load (rifle HP in a .30-30: "tip").</summary>
+        public string LoadType = AmmoTypes.Fmj;
 
         public static readonly AmmoProps Default = new AmmoProps();
 
         private static readonly ConcurrentDictionary<string, AmmoProps> cache = new ConcurrentDictionary<string, AmmoProps>();
 
-        /// <summary>Props of (caliber, type); an unknown pair yields the neutral defaults (never null).</summary>
+        /// <summary>Props of the round a gun of (caliber, type) takes in this world (the class round in a Simple Ammo world); an unknown pair yields the neutral defaults (never null).</summary>
         public static AmmoProps Get(IWorldAccessor world, string caliber, string type)
         {
             if (world == null || string.IsNullOrEmpty(caliber)) return Default;
             type = AmmoTypes.Normalize(type);
-            string key = caliber + "|" + type;
+            string key = AmmoUtil.AmmoKey(caliber) + "|" + type;
             if (cache.TryGetValue(key, out AmmoProps hit)) return hit;
             Item item = AmmoUtil.AmmoItem(world, caliber, type);
             if (item == null) return Default;   // items are not registered yet: do not cache
@@ -58,9 +64,52 @@ namespace ModernArsenal.Shared
             return p;
         }
 
+        /// <summary>
+        /// v053-simpleammo: the numbers a gun of <paramref name="caliber"/> fires a round of <paramref name="type"/> with. Classic world (or a caliber whose class keeps
+        /// its own items): the round's own props (<see cref="Get"/>). Simple Ammo world: the class round is fired as the gun's OWN load, so the gun's stats
+        /// dominate: the first native load of the type chain (<see cref="SimpleAmmoRules.TypeChain"/>: hp, then tip) with all its numbers (armour tier, damage,
+        /// range, the ballistic load); a type the caliber never had fires the gun's standard load with the class load's own multipliers and its armour tier step
+        /// over the gun's standard round. <see cref="Type"/> stays the loaded (class) type; <see cref="LoadType"/> names the ballistic load.
+        /// </summary>
+        public static AmmoProps ForGun(IWorldAccessor world, string caliber, string type)
+        {
+            SimpleAmmoRules sa = SimpleAmmoRules.Active;
+            if (world == null || string.IsNullOrEmpty(caliber) || sa == null || !sa.Enabled || !sa.HasClassItems(caliber)) return Get(world, caliber, type);
+            type = AmmoTypes.Normalize(type);
+            string key = "gun|" + caliber + "|" + type;
+            if (cache.TryGetValue(key, out AmmoProps hit)) return hit;
+            if (world.Items.Count == 0) return Get(world, caliber, type);   // items are not registered yet: do not cache
+            AmmoProps p = null;
+            foreach (string t in sa.TypeChain(type))
+            {
+                Item native = AmmoUtil.AmmoItemOf(world, caliber, t);
+                if (native == null) continue;
+                p = FromItem(native, caliber, t);
+                p.Type = type;
+                p.LoadType = t;
+                break;
+            }
+            if (p == null)
+            {
+                AmmoProps cls = Get(world, caliber, type);
+                Item std = AmmoUtil.AmmoItemOf(world, caliber, AmmoTypes.Fmj);
+                if (cls == Default || std == null) return cls;
+                AmmoProps baseRound = FromItem(std, caliber, AmmoTypes.Fmj);
+                p = (AmmoProps)cls.MemberwiseClone();
+                p.Caliber = caliber;
+                p.Type = type;
+                p.LoadType = AmmoTypes.Fmj;
+                p.Tier = baseRound.Tier + cls.TierDelta;
+                p.Reloads = baseRound.Reloads;
+                p.LoadName = baseRound.LoadName; p.V0 = baseRound.V0; p.EnergyJ = baseRound.EnergyJ;
+            }
+            cache[key] = p;
+            return p;
+        }
+
         public static AmmoProps FromItem(Item item, string caliber, string type)
         {
-            var p = new AmmoProps { Caliber = caliber, Type = type, Tag = type.ToUpperInvariant() };
+            var p = new AmmoProps { Caliber = caliber, Type = type, LoadType = type, Tag = type.ToUpperInvariant() };
             JsonObject j = item?.Attributes?["ammo"];
             if (j == null || !j.Exists) return p;
             p.Tag = j["tag"].AsString(p.Tag);
@@ -79,6 +128,8 @@ namespace ModernArsenal.Shared
             p.V0 = Math.Max(0, j["v0"].AsInt(0));
             p.EnergyJ = Math.Max(0, j["energyJ"].AsInt(0));
             p.BlackPowder = j["blackPowder"].AsBool(false);
+            p.ClassRound = j["simpleClass"].AsBool(false);   // v053-simpleammo
+            p.TierDelta = j["tierDelta"].AsInt(0);
             return p;
         }
 
@@ -120,6 +171,7 @@ namespace ModernArsenal.Shared
         public static string[] TypesFor(IWorldAccessor world, string caliber)
         {
             if (!Enabled || world == null || string.IsNullOrEmpty(caliber)) return new[] { Fmj };
+            caliber = AmmoUtil.AmmoKey(caliber);   // v053-simpleammo: the class's loads in a Simple Ammo world
             if (typesByCaliber.TryGetValue(caliber, out string[] hit)) return hit;
             var list = new List<string>();
             foreach (Item item in world.Items)

@@ -24,6 +24,7 @@ namespace ModernArsenal.Tests
             var res = new List<(string, JObject)>();
             foreach (string f in Directory.GetFiles(Path.Combine(Assets(), "recipes", "grid"), "*.json", SearchOption.AllDirectories))
             {
+                if (HandloadingRecipeTests.IsSimpleAmmoClassRecipe(f)) continue;   // v053-simpleammo: the class recipes of a Simple Ammo world (SimpleAmmoTests); the per-caliber chain is tested here
                 JToken t = JToken.Parse(File.ReadAllText(f));
                 if (t is JArray a) foreach (JObject o in a.OfType<JObject>()) res.Add((f, o));
                 else if (t is JObject o) res.Add((f, o));

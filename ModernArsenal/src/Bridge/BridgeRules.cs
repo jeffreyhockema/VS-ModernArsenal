@@ -56,6 +56,10 @@ namespace ModernArsenal.Bridge
             public float AmmoLootMult = 1f;
             /// <summary>0.510 (additive, still contract 1): EnableAmmoTypes. False = the corroded rounds (type OLD) are inert; give plain ammo-&lt;caliber&gt; instead.</summary>
             public bool AmmoTypesOn = true;
+            /// <summary>v053-simpleammo (additive, still contract 1): the world uses class rounds (Simple Ammo).</summary>
+            public bool SimpleAmmo;
+            /// <summary>v053-simpleammo (additive, still contract 1): the calibers / classes a loot giver should use for ammo-, ammocorroded- and casing- items in THIS world (= Calibers in a classic world).</summary>
+            public StringArrayAttribute AmmoCalibers = new StringArrayAttribute(Array.Empty<string>());
         }
 
         /// <summary>Fills the query tree in place (the sender's own tree). Allocates nothing beyond the tree's own entries.</summary>
@@ -73,6 +77,30 @@ namespace ModernArsenal.Bridge
             // 0.510 additions (backward compatible: no field renamed or removed, "bridge" stays 1)
             t.SetFloat("ammoLootMult", s.AmmoLootMult);
             t.SetBool("ammoTypes", s.AmmoTypesOn);
+            // v053-simpleammo additions (backward compatible). In a Simple Ammo world "corrodedAmmo" is false, so a reader from before this version gives no
+            // per-caliber corroded rounds the guns of that world do not take; "calibers" keeps listing the registered per-caliber items.
+            t.SetBool("simpleAmmo", s.SimpleAmmo);
+            t["ammoCalibers"] = s.AmmoCalibers;
+        }
+
+        /// <summary>
+        /// v053-simpleammo: the corroded-round keys a loot giver should use in this world: in a Simple Ammo world every caliber mapped to the key of its class
+        /// ("9mm" and "45acp" give "pistol"; .22 LR, 12 gauge and .50 BMG stay), in order of first appearance and only when <c>ammocorroded-&lt;key&gt;</c> is
+        /// registered (<paramref name="itemPaths"/>); in a classic world <paramref name="calibers"/> unchanged.
+        /// </summary>
+        public static string[] AmmoCalibers(string[] calibers, SimpleAmmoRules rules, IEnumerable<string> itemPaths)
+        {
+            if (calibers == null) return Array.Empty<string>();
+            if (rules == null || !rules.Enabled) return calibers;
+            var have = new HashSet<string>(StringComparer.Ordinal);
+            if (itemPaths != null) foreach (string p in itemPaths) if (p != null && p.StartsWith(CorrodedRounds.ItemPrefix, StringComparison.Ordinal)) have.Add(p.Substring(CorrodedRounds.ItemPrefix.Length));
+            var list = new List<string>();
+            foreach (string c in calibers)
+            {
+                string k = rules.AmmoKey(c);
+                if (k != null && have.Contains(k) && !list.Contains(k)) list.Add(k);
+            }
+            return list.ToArray();
         }
 
         /// <summary>The corroded-ammo calibers that exist, in contract order, from the item paths of the registered ammocorroded items.</summary>

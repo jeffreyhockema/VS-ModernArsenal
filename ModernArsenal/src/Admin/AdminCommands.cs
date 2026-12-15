@@ -146,6 +146,7 @@ namespace ModernArsenal.Admin
             sb.AppendLine(L("admin-status-head", ver));
             sb.AppendLine(L("admin-status-guns", total - disabled.Count, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : ""));
             sb.AppendLine(L("admin-status-era", EraLimits.Current != null && EraLimits.Current.HasCap ? L("admin-status-era-cap", EraLimits.Current.Cap) : L("admin-status-era-none")));   // v052-era
+            sb.AppendLine(L("admin-status-simpleammo", L(SimpleAmmoRules.Current?.Enabled == true ? "admin-status-simpleammo-on" : "admin-status-simpleammo-off")));   // v053-simpleammo
             sb.AppendLine(L("admin-status-combat", N(c.GlobalDamageMult), N(c.PlayerDamageMult), OnOff(c.EnableHeadshots), N(c.HeadshotMult), N(c.RecoilMult), N(c.SpreadMult), N(c.ReloadTimeMult)));
             sb.AppendLine(L("admin-status-hits", OnOff(c.PreciseHits), N(c.HitForgiveness)));
             sb.AppendLine(L("admin-status-gameplay", OnOff(c.EnableJamming), OnOff(c.EnableDurability), N(c.DurabilityMult), OnOff(c.NoiseAttractsMobs), N(c.NoiseRadiusMult), OnOff(c.EnableAmmoTypes)));

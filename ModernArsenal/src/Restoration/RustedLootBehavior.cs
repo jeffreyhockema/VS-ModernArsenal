@@ -109,6 +109,7 @@ namespace ModernArsenal.Restoration
                 RustedLootEntry e = Pick(g.Entries, world.Rand, cfg);
                 if (e == null) continue;
                 string code = CorrodedRounds.LootCode(e.Code, cfg.EnableAmmoTypes);   // v07-bridge: corroded rounds are inert without ammo types: drop the standard round then
+                code = SimpleAmmoRules.Current?.ConvertCode(code) ?? code;   // v053-simpleammo: the class rounds, cases and primers in a Simple Ammo world
                 Item item = world.GetItem(new AssetLocation(code));
                 if (item == null) { LootCodes.WarnOnce(world.Logger, code, "vessel loot"); continue; }   // e.g. an item another branch or configuration does not have
                 int n = e.Min >= e.Max ? e.Min : world.Rand.Next(e.Min, e.Max + 1);
@@ -131,6 +132,8 @@ namespace ModernArsenal.Restoration
                 RustedLootEntry c = Pick(g.Entries, world.Rand, cfg);
                 if (c == null) continue;
                 string rolled = CorrodedRounds.LootCode(c.Code, cfg.EnableAmmoTypes);   // v051-bridge: the bundled rounds are corroded too (plain rounds without ammo types)
+                rolled = SimpleAmmoRules.Current?.ConvertCode(rolled) ?? rolled;   // v053-simpleammo: the rusted gun's matching rounds are class rounds in a Simple Ammo world
+                if (EraLimits.ServerBlocks(rolled) || SimpleAmmoRules.Current?.IsInactive(rolled) == true) continue;
                 Item item = world.GetItem(new AssetLocation(rolled));
                 if (item == null) { LootCodes.WarnOnce(world.Logger, rolled, "vessel loot"); continue; }
                 int n = c.Min >= c.Max ? c.Min : world.Rand.Next(c.Min, c.Max + 1);
@@ -142,7 +145,8 @@ namespace ModernArsenal.Restoration
         internal static bool IsDisabledGunEntry(RustedLootEntry e, ArsenalConfig cfg)
         {
             if (e?.Code == null) return false;
-            if (EraLimits.ServerBlocks(e.Code)) return true;   // v052-era: past the world's gun era (rusted guns, rounds, cases and primers that only serve such guns)
+            string code = SimpleAmmoRules.Current?.ConvertCode(e.Code) ?? e.Code;   // v053-simpleammo: judged as the item the world actually gives
+            if (EraLimits.ServerBlocks(code) || SimpleAmmoRules.Current?.IsInactive(code) == true) return true;   // v052-era: past the world's gun era (rusted guns, rounds, cases and primers that only serve such guns)
             string path = new AssetLocation(e.Code).Path;
             return path.StartsWith(RustedGunPrefix, StringComparison.Ordinal) && cfg.IsGunDisabled(path.Substring(RustedGunPrefix.Length));
         }

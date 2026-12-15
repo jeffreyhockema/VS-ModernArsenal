@@ -128,7 +128,7 @@ namespace ModernArsenal.Shared
             // --- ammo type (applied last: it scales whatever the final numbers are)
             if (gun != null && world != null && !b.HasProjectile)
             {
-                AmmoProps a = AmmoProps.Get(world, b.Caliber, GunStackUtil.EffectiveType(gun));
+                AmmoProps a = AmmoProps.ForGun(world, b.Caliber, GunStackUtil.EffectiveType(gun));   // v053-simpleammo: a class round fires as the gun's own load
                 s.Ammo = a;
                 s.Damage *= a.DamageMult;
                 s.Range *= a.RangeMult;

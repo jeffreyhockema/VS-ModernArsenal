@@ -46,6 +46,9 @@ namespace ModernArsenal.Shared
         public Dictionary<string, string> CaliberAlias = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Starting kit: the guns tried in this order when the kit's gun is past the cap.</summary>
         public List<string> StarterFallback = new List<string>();
+        /// <summary>v053-simpleammo: the ammunition classes of a Simple Ammo world (class key -> its calibers; set from config/simpleammo.json by EraSystem, not read from eras.json). A class's rounds, cases and die appear with the earliest gun of any of its calibers.</summary>
+        [Newtonsoft.Json.JsonIgnore]
+        public Dictionary<string, List<string>> CaliberGroups = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -109,6 +112,14 @@ namespace ModernArsenal.Shared
                 string cal = Normalize(g.Value?.Caliber);
                 if (cal.Length == 0 || g.Value.Year <= 0) continue;
                 if (!caliberYear.TryGetValue(cal, out int y) || g.Value.Year < y) caliberYear[cal] = g.Value.Year;
+            }
+            // v053-simpleammo: a class ("pistol", "rifle") is there as soon as any gun of its calibers is
+            foreach (KeyValuePair<string, List<string>> grp in Data.CaliberGroups ?? new Dictionary<string, List<string>>())
+            {
+                int? year = null;
+                foreach (string member in grp.Value ?? new List<string>())
+                    if (caliberYear.TryGetValue(Normalize(member), out int my) && (year == null || my < year)) year = my;
+                if (year.HasValue && !caliberYear.ContainsKey(Normalize(grp.Key))) caliberYear[Normalize(grp.Key)] = year.Value;
             }
         }
 

@@ -7,6 +7,12 @@
       "values": ["0", "1918", "1945", "1970", "1990"],
       "names": ["No limit", "Up to 1918", "Up to 1945", "Up to 1970", "Up to 1990"],
       "default": "0"
+    },
+    {
+      "code": "maSimpleAmmo",
+      "dataType": "bool",
+      "category": "gamemode",
+      "default": "false"
     }
   ]
 }

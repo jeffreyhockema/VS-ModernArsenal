@@ -36,7 +36,10 @@ const ammoJson = JSON.parse(fs.readFileSync(path.join(MOD, 'itemtypes', 'ammo.js
 const calStates = (ammoJson.variantgroups || ammoJson.variantGroups).find((g) => g.code === 'caliber').states;
 const AMMO_EXCLUDE = new Set(['rocket']);
 const calibers = [...new Set(calStates.map((st) => st.split('-')[0]))].filter((c) => !AMMO_EXCLUDE.has(c));
-const AMMO_WILDCARDS = [...calibers.map((c) => `modernarsenal:ammo-${c}*`), 'modernarsenal:ammocorroded-*'];
+// v053-simpleammo: the class rounds of a Simple Ammo world (config/simpleammo.json classes with items of their own: ammo-pistol*, ammo-rifle*)
+const SIMPLE = JSON.parse(fs.readFileSync(path.join(MOD, 'config', 'simpleammo.json'), 'utf8'));
+const classKeys = Object.values(SIMPLE.classes).filter((c) => c.reference).map((c) => c.key).filter((k) => !calibers.includes(k));
+const AMMO_WILDCARDS = [...calibers.map((c) => `modernarsenal:ammo-${c}*`), ...classKeys.map((k) => `modernarsenal:ammo-${k}*`), 'modernarsenal:ammocorroded-*'];
 add('quiversandsheaths:itemtypes/beltbags/pouch-firearms.json', '/behaviors/0/properties/canHoldWildcards', AMMO_WILDCARDS);
 add('quiversandsheaths:itemtypes/front/bandolier.json', '/behaviors/0/properties/slots/0/canHoldWildcards', AMMO_WILDCARDS);
 

@@ -138,6 +138,12 @@ namespace ModernArsenal.Onboarding
                 kit = StartKit.AdaptToEra(kit, EraLimits.Current, id => world.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + id)) != null && !cfg.IsGunDisabled(id), notes);
                 foreach (string n in notes) if (warned == null || warned.Add(n)) log.Notification("[ModernArsenal] Starting kit (era limit {0}): {1}.", EraLimits.Current.Cap, n);
             }
+            if (SimpleAmmoRules.Current?.Enabled == true)   // v053-simpleammo: rounds of a pistol or rifle caliber are class rounds (the default .22 kit is unchanged)
+            {
+                var notes = new List<string>();
+                kit = StartKit.AdaptToSimpleAmmo(kit, SimpleAmmoRules.Current, notes);
+                foreach (string n in notes) if (warned == null || warned.Add(n)) log.Notification("[ModernArsenal] Starting kit (Simple Ammo): {0}.", n);
+            }
             foreach (StartKitEntry e in kit)
             {
                 try
