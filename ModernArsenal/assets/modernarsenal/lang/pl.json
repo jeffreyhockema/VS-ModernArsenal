@@ -1500,5 +1500,6 @@
 	"soundtest-t-bench": "Stół rusznikarski",
 	"soundtest-h-bench": "Postaw stół (kliknij prawym przyciskiem ziemię), połóż na nim broń i tłumik i zamontuj go; użyj zestawu naprawczego do broni, aby naprawić.",
 	"soundtest-t-gear": "Kabura, pas, stojak na broń i trójnóg",
-	"soundtest-h-gear": "Postaw stojak i trójnóg, powieś broń na stojaku, zamontuj M249 na trójnogu. Przenieś kaburę i pas do miejsc na torby, a potem użyj ich klawiszem Z."
+	"soundtest-h-gear": "Postaw stojak i trójnóg, powieś broń na stojaku, zamontuj M249 na trójnogu. Przenieś kaburę i pas do miejsc na torby, a potem użyj ich klawiszem Z.",
+	"block-leanedgun": "Oparta broń"
 }

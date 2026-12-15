@@ -41,6 +41,19 @@
 			},
 			"scale": 0.669
 		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.187,
+				"y": -0.145,
+				"z": 0.396
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.669
+		},
 		"heldItemPitchFollow": 1,
 		"rusted": {
 			"gun": "modernarsenal:gun-ak47",
@@ -58,6 +71,9 @@
 		}
 	},
 	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
 		{
 			"name": "GroundStorable",
 			"properties": {

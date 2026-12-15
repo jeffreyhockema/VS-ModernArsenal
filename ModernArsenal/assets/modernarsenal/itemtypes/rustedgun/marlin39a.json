@@ -41,6 +41,19 @@
 			},
 			"scale": 0.566
 		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.182,
+				"y": -0.197,
+				"z": 0.419
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.566
+		},
 		"heldItemPitchFollow": 1,
 		"rusted": {
 			"gun": "modernarsenal:gun-marlin39a",
@@ -60,6 +73,9 @@
 		}
 	},
 	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
 		{
 			"name": "GroundStorable",
 			"properties": {

@@ -41,6 +41,19 @@
 			},
 			"scale": 0.681
 		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.141,
+				"y": -0.139,
+				"z": 0.403
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.681
+		},
 		"heldItemPitchFollow": 1,
 		"rusted": {
 			"gun": "modernarsenal:gun-m4a1",
@@ -58,6 +71,9 @@
 		}
 	},
 	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
 		{
 			"name": "GroundStorable",
 			"properties": {

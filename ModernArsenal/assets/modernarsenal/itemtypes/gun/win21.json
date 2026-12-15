@@ -114,9 +114,25 @@
 			},
 			"scale": 0.484
 		},
+		"groundLeanTransform": {
+			"translation": {
+				"x": -0.147,
+				"y": -0.238,
+				"z": 0.421
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 90
+			},
+			"scale": 0.484
+		},
 		"heldItemPitchFollow": 1
 	},
 	"behaviors": [
+		{
+			"name": "MALeanable"
+		},
 		{
 			"name": "GroundStorable",
 			"properties": {

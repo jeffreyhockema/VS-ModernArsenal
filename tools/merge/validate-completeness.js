@@ -15,6 +15,7 @@ const JSON_OUT = process.argv.includes('--json'), STRICT = process.argv.includes
 
 // Items that legitimately have no recipe/loot/trader source (creative / test menu only, or produced by other items).
 const NO_SOURCE_OK = {
+  'leanedgun': 'placed by leaning a gun against a wall (MABehaviorLeanable); not an item, never in an inventory',
   'melontarget': 'test-menu / creative target (gore W4)',
   // 0.5 case wear: worn / tired cases only come from firing reloaded rounds (CaseWear.NextTier)
   ...Object.fromEntries(['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg'].flatMap((c) => ['worn', 'tired'].map((t) => ['casing-' + c + '-' + t, 'case wear tier: recovered from fired reloaded rounds']))),

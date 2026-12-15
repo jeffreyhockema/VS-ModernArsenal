@@ -52,9 +52,20 @@ function rackTransform(b, scale) {
   const ty = 0.19 - 0.5 - scale * (b.c[1] - 0.5);
   return { translation: { x: r3(tx), y: r3(ty), z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: r3(scale) };
 }
+// long gun leaning upright against a wall (v052-wallgun; ground storage block modernarsenal:leanedgun, layout WallHalves, two guns per
+// wall block at +-0.25 along the wall; local +z of the cell points at the wall). Shape space: x = butt (0) to muzzle, y up, z across.
+// rotation z 90 stands the muzzle up and turns the gun's side to face along the wall; the gun is scaled like the floor pose (so it
+// stays the same size), its butt rests on the floor (y 0.02), it is centred across the wall block and its back touches the wall.
+// Derived from the shape bounds, nothing is tuned per gun.
+function leanTransform(b, scale) {
+  const tx = scale * (b.c[1] - 0.5);                              // centre the profile height (becomes x) in the cell
+  const ty = 0.02 - 0.5 - scale * (b.mn[0] / 16 - 0.5);           // butt on the floor
+  const tz = 0.95 - 0.5 - scale * (b.mx[2] / 16 - 0.5);           // back plane against the wall (0.05 gap)
+  return { translation: { x: r3(tx), y: r3(ty), z: r3(tz) }, rotation: { x: 0, y: 0, z: 90 }, scale: r3(scale) };
+}
 const GS_BOX = { x1: 0, y1: 0, z1: 0, x2: 1, y2: 0.125, z2: 1 };
 // guns need ctrl+shift to lean on the ground (plain sneak + right click is how you use blocks, benches and racks with a gun in hand)
-const groundStorable = (layout, ctrl) => [{ name: 'GroundStorable', properties: { layout, ...(ctrl ? { ctrlKey: true } : {}), collisionBox: GS_BOX } }];
+const groundStorable = (layout, ctrl, lean) => [...(lean ? [{ name: 'MALeanable' }] : []), { name: 'GroundStorable', properties: { layout, ...(ctrl ? { ctrlKey: true } : {}), collisionBox: GS_BOX } }];
 const shelfInfo = (b) => ({
   shelvable: true, displaycaseable: true,
   displayable: { shelf: { size: { width: clamp(Math.ceil(b.wd - 0.01), 1, 16), height: clamp(Math.ceil(b.h - 0.01), 1, 16), length: clamp(Math.ceil(b.mx[0] - b.mn[0] - 0.01), 1, 16) } } },
@@ -75,9 +86,10 @@ function storage(shapeRel, layout, opts = {}) {
   } else {
     att.groundStorageTransform = uprightTransform(b, clamp(0.35 / maxDim, 0.6, 2));
   }
+  if (opts.lean) att.groundLeanTransform = leanTransform(b, Math.min(1.1, 1.15 / ((b.mx[0] - b.mn[0]) / 16)));
   if (opts.shelf) Object.assign(att, shelfInfo(b));
   if (opts.groupBy) att.handbook = { groupBy: opts.groupBy };
-  return { behaviors: groundStorable(layout, opts.ctrl), attributes: att };
+  return { behaviors: groundStorable(layout, opts.ctrl, opts.lean), attributes: att };
 }
 function mergeAttrs(obj, st) {
   obj.behaviors = st.behaviors;
@@ -170,7 +182,7 @@ for (const g of GUNS) {
   V06G.patchGun(id, obj.attributes.firearm, c);   // v06g-gunpack: soundRange, held speed, slots, per-gun sounds
   HEAVY.patchGun(id, obj.attributes.firearm, cat);   // v052-heavy: bipod geometry, barrel heat
   // storage: pistols lie in a ground quadrant and fit shelves/display cases; every gun hangs on a tool rack
-  mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, shelf: cat === 'pistol' }));
+  mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, lean: cat !== 'pistol', shelf: cat === 'pistol' }));
   if (id === 'rpg7') obj.attributes.firearm.launchSpeed = 32; // blocks per second (rocket drop comes from the entity's gravityFactor)
   w(`itemtypes/gun/${id}.json`, obj);
 }

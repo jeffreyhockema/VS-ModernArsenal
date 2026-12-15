@@ -1500,5 +1500,6 @@
 	"soundtest-t-bench": "Banco de armero",
 	"soundtest-h-bench": "Coloca el banco (clic derecho en el suelo), pon encima un arma y un silenciador y acóplalo; usa el kit de armas para reparar.",
 	"soundtest-t-gear": "Pistolera, correa, soporte de armas y trípode",
-	"soundtest-h-gear": "Coloca el soporte y el trípode, cuelga un arma en el soporte y monta la M249 en el trípode. Mueve la pistolera y la correa a tus ranuras de bolsa y luego úsalas con la tecla Z."
+	"soundtest-h-gear": "Coloca el soporte y el trípode, cuelga un arma en el soporte y monta la M249 en el trípode. Mueve la pistolera y la correa a tus ranuras de bolsa y luego úsalas con la tecla Z.",
+	"block-leanedgun": "Arma apoyada"
 }

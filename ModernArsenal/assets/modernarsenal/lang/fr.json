@@ -1500,5 +1500,6 @@
 	"soundtest-t-bench": "Établi d'armurier",
 	"soundtest-h-bench": "Placez l'établi (clic droit sur le sol), posez-y une arme et un silencieux et montez-le ; utilisez le kit d'armes pour réparer.",
 	"soundtest-t-gear": "Étui, bretelle, râtelier d'armes et trépied",
-	"soundtest-h-gear": "Placez le râtelier et le trépied, accrochez une arme au râtelier, montez le M249 sur le trépied. Mettez l'étui et la bretelle dans vos emplacements de sac, puis utilisez-les avec la touche Z."
+	"soundtest-h-gear": "Placez le râtelier et le trépied, accrochez une arme au râtelier, montez le M249 sur le trépied. Mettez l'étui et la bretelle dans vos emplacements de sac, puis utilisez-les avec la touche Z.",
+	"block-leanedgun": "Arme appuyée"
 }

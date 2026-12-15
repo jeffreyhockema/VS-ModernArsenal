@@ -4,6 +4,9 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 
 ## [0.520.0-pre.4] - in progress
 
+### Added
+- **Leaning guns against a wall** (asked on ModDB): sneak + Ctrl + right click on the side of a wall block leans a long gun (rifles, shotguns, submachine guns, machine guns, launchers, and their rusted versions) upright against it, muzzle up and butt on the floor; two guns fit in one wall block, a right click with an empty hand takes one back, and breaking the wall or the floor drops them. Sneak + Ctrl + right click on the top of a block still puts any gun flat on the floor as before. Pistols stay floor-only. Guns already lying on the floor in existing worlds are untouched.
+
 ### Fixed
 - **Support hand no longer goes through the barrels** of the Winchester Model 21 (thanks for the ModDB report), the Model 70 and the Lee-Enfield in first person. The left hand now cradles the forend from below with the fingers along its right side under the barrel: on the Model 21 the curled fingers came up between and into the barrels, on the Model 70 they wrapped over the top of the barrel, on the Lee-Enfield the index fingertip came out of the left side of the forend. Checked at the hip, aiming, sprinting, walking, firing and in every reload and inspect step. The wrist is also less bent (Model 21: 32 to 21 degrees at the hip, 42 to 8 aiming) and no glove shows in the sight picture any more.
 
