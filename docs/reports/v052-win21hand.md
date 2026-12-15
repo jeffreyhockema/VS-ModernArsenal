@@ -126,7 +126,31 @@ with the same shots before and after for:
   break-open, shell insert, close and inspect; Model 70 bolt cycle, round insert and inspect);
 - the other six: one clip each.
 
-IN-GAME-SECTION
+The before run was the branch base (0.520.0-pre.3 + translations). The after run was this branch. Each run took 122 captures,
+1280 x 720, in a scratch data path. Left: before, right: after (lower right of each frame):
+
+![in game before / after](img/v052-win21hand-game.jpg)
+
+*Win 21 hip, ADS, sprint, break-open (t 0.30) and shell insert (t 0.20); Model 70 hip and sprint; SMLE hip.*
+
+![Win 21 hip, close](img/v052-win21hand-zoom.jpg)
+
+*Win 21 at the hip (top) and in a walk-bob phase (bottom), before / after. Before, a grey finger block shows on the rib between
+the barrels and the knuckles sit on them. After, the barrels are clear, the hand is under the forend and the thumb lies along
+its upper left.*
+
+What the in-game shots show:
+
+- **Win 21**: no glove on or through the barrels at the hip, in either walk phase, at ADS, sprinting, firing, in the break-open,
+  both shell inserts, the close, or inspect. At ADS the thumb and the side of the hand show at the lower left of the forend,
+  under the barrels and out of the sight picture.
+- **Model 70**: the fingers no longer wrap over the barrel at the hip or at ADS, and the bolt-cycle frames are clean. In the
+  sprint pose the gun is canted towards the shooter, so the fingertips on the far (right) side of the forend show above the
+  barrel's silhouette, behind it. In the gun frame they are 0.8 under the barrel top and touch nothing (emulator 0 overlap). They
+  are not through the barrel as before, but they are visible.
+- **SMLE**: the hand sits under the forend by the receiver; the index tip no longer shows on the left side.
+- **Marlin 336, 39A, Garand, 870, SPAS-12** (anchors unchanged): the after frames match the before frames. Mean pixel difference
+  is 4.4-4.6 of 255 against 5.3-5.7 for the changed guns; the rest is clouds and grass.
 
 ## Imperfections / open
 
@@ -151,4 +175,14 @@ IN-GAME-SECTION
 
 ## Checks
 
-CHECKS-SECTION
+- `tools/release.ps1 -SkipGen`: **passed**. That covers validate-json, validate-refs, completeness, lang-coverage, guide links,
+  ballistics, the loudness ladder, `dotnet test` (886 / 886), the Release build and zip, and the boot test (errors=0).
+- Staleness checks, run by hand: `derive-anchors.js --write` twice gives no diff in `viewmodel.json`, and the only anchors it
+  changes against the base are the three gripL entries. `v06g-viewmodel-seed --check` and `v06g-mech-clips --check` are up to
+  date. `gen-partmaps --check` passes its structural check (it cannot find the Backrooms assets, as usual in a worktree).
+- `release.ps1 -Check` stops at its first step, `merge-lang --check`, in this worktree. The cause is line endings only:
+  `core.autocrlf` checks out en.json with CRLF and the generator writes LF, with 0 keys to add or change. That fails on the base
+  commit as well, and this branch does not touch any lang file. So I ran the remaining steps with `-SkipGen`.
+- No en.json key was added or changed, so no translations were needed.
+- In game: AutoShot before / after as above. Both runs ended with the known vanilla NullReferenceException at the soft exit,
+  after all captures.
