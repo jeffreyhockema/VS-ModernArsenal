@@ -138,10 +138,11 @@ namespace ModernArsenal.Restoration
             }
         }
 
-        /// <summary>True when the entry is a rusted gun that the server disabled (DisabledGuns).</summary>
+        /// <summary>True when the entry is left out of the roll: a rusted gun that the server disabled (DisabledGuns), or any item past the era limit.</summary>
         internal static bool IsDisabledGunEntry(RustedLootEntry e, ArsenalConfig cfg)
         {
             if (e?.Code == null) return false;
+            if (EraLimits.ServerBlocks(e.Code)) return true;   // v052-era: past the world's gun era (rusted guns, rounds, cases and primers that only serve such guns)
             string path = new AssetLocation(e.Code).Path;
             return path.StartsWith(RustedGunPrefix, StringComparison.Ordinal) && cfg.IsGunDisabled(path.Substring(RustedGunPrefix.Length));
         }

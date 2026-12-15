@@ -112,6 +112,7 @@ namespace ModernArsenal.Restoration
             RustedProps p = IsRustedGun(gun) ? RustedProps.FromStack(gun) : null;
             if (p == null) return "bench-err-restore-no-gun";
             if (IsDisabled(p)) return "bench-err-restore-disabled";
+            if (IsEraBlocked(p)) return "bench-err-restore-era";   // v052-era
             if (!(kit?.Collectible is Gunsmith.MAItemGunKit)) return "bench-err-no-kit";
             if (!KitCoversRestore(kit)) return "bench-err-restore-kit-uses";   // v06r-dataqol
             if (!MechanismOk(mech, p)) return "bench-err-restore-mech";
@@ -126,6 +127,14 @@ namespace ModernArsenal.Restoration
             if (p == null) return false;
             string code = new AssetLocation(p.GunCode).Path;
             return code.StartsWith(Shared.ArsenalIds.GunCodePrefix, StringComparison.Ordinal) && Config.ArsenalConfig.Current.IsGunDisabled(code.Substring(Shared.ArsenalIds.GunCodePrefix.Length));
+        }
+
+        /// <summary>v052-era: true when the gun this rusted gun turns into is past the world's gun era (a rusted gun found before the limit was set cannot be restored into it).</summary>
+        public static bool IsEraBlocked(RustedProps p)
+        {
+            if (p == null) return false;
+            Shared.EraLimits era = Shared.EraLimits.Active;
+            return era != null && era.HasCap && era.IsBlocked(new AssetLocation(p.GunCode).Path);
         }
 
         public static string TierText(string[] tiers) => Lang.Get("modernarsenal:" + (Array.IndexOf(tiers, "iron") >= 0 ? "rusted-tier-iron" : "rusted-tier-steel"));

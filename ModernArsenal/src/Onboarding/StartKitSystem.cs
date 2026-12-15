@@ -131,7 +131,14 @@ namespace ModernArsenal.Onboarding
         public static List<ItemStack> BuildStacks(IWorldAccessor world, ArsenalConfig cfg, ILogger log, HashSet<string> warned)
         {
             var stacks = new List<ItemStack>();
-            foreach (StartKitEntry e in cfg.StartingKitItems ?? new List<StartKitEntry>())
+            List<StartKitEntry> kit = cfg.StartingKitItems ?? new List<StartKitEntry>();
+            if (EraLimits.Current != null && EraLimits.Current.HasCap)   // v052-era: a gun past the cap is swapped for the earliest allowed starter gun
+            {
+                var notes = new List<string>();
+                kit = StartKit.AdaptToEra(kit, EraLimits.Current, id => world.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + id)) != null && !cfg.IsGunDisabled(id), notes);
+                foreach (string n in notes) if (warned == null || warned.Add(n)) log.Notification("[ModernArsenal] Starting kit (era limit {0}): {1}.", EraLimits.Current.Cap, n);
+            }
+            foreach (StartKitEntry e in kit)
             {
                 try
                 {

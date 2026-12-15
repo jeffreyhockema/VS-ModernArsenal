@@ -1,0 +1,52 @@
+{
+	"_note": "Introduction years for the world setting 'Gun era' (src/Shared/EraRules.cs, docs/reports/v052-era.md). A gun, rusted gun, attachment, grenade or ammunition whose year is later than the cap is not craftable, not found as loot and not sold by traders. Calibers, casings, hulls, case dies and primers inherit: an item is blocked when every recipe that uses it makes something blocked. Guns that already exist keep working. Hand-written (not generated); a unit test checks it against itemtypes/gun.",
+	"tiers": [1918, 1945, 1970, 1990],
+	"guns": {
+		"lewis":      { "year": 1915, "caliber": "303",   "model": "Lewis automatic machine gun Mk I, British service from 1915" },
+		"smle":       { "year": 1916, "caliber": "303",   "model": "Short Magazine Lee-Enfield Mk III*, 1916 (the Mk III is 1907)" },
+		"bar":        { "year": 1918, "caliber": "3006",  "model": "Browning Automatic Rifle M1918, first issued September 1918" },
+		"m1911":      { "year": 1924, "caliber": "45acp", "model": "M1911A1, adopted 1924 (the M1911 is 1911)" },
+		"thompson":   { "year": 1928, "caliber": "45acp", "model": "Thompson M1928A1 (the M1928 is 1928; the A1 is 1938)" },
+		"win21":      { "year": 1931, "caliber": "12ga",  "model": "Winchester Model 21, 1931" },
+		"sw27":       { "year": 1935, "caliber": "357",   "model": "Smith & Wesson .357 Magnum, 1935 (the Model 27 name is 1957)" },
+		"garand":     { "year": 1936, "caliber": "3006",  "model": "M1 Garand, adopted 1936" },
+		"model70":    { "year": 1936, "caliber": "3006",  "model": "Winchester Model 70, 1936" },
+		"marlin39a":  { "year": 1938, "caliber": "22lr",  "model": "Marlin Model 39A, 1938 as in the handbook (39 line 1922, the 39A name 1939)" },
+		"marlin336":  { "year": 1948, "caliber": "3030",  "model": "Marlin Model 336, 1948" },
+		"ak47":       { "year": 1949, "caliber": "762x39","model": "AK-47, adopted by the Soviet Army 1949" },
+		"r870":       { "year": 1950, "caliber": "12ga",  "model": "Remington Model 870, 1950" },
+		"m79":        { "year": 1961, "caliber": "40mm",  "model": "M79 grenade launcher, US Army 1961" },
+		"rpg7":       { "year": 1961, "caliber": "rocket","model": "RPG-7, Soviet Army 1961" },
+		"mp5":        { "year": 1966, "caliber": "9mm",   "model": "Heckler & Koch MP5, German police 1966" },
+		"spas12":     { "year": 1979, "caliber": "12ga",  "model": "Franchi SPAS-12, 1979" },
+		"barrett":    { "year": 1982, "caliber": "50bmg", "model": "Barrett M82, 1982" },
+		"deagle":     { "year": 1983, "caliber": "50ae",  "model": "IMI Desert Eagle, first production 1983 (.50 AE 1991)" },
+		"m249":       { "year": 1984, "caliber": "556",   "model": "M249 SAW, US Army 1984" },
+		"m9":         { "year": 1985, "caliber": "9mm",   "model": "Beretta M9, US service 1985" },
+		"m4a1":       { "year": 1994, "caliber": "556",   "model": "M4A1 carbine, 1994" },
+		"ump45":      { "year": 1999, "caliber": "45acp", "model": "Heckler & Koch UMP45, 1999" },
+		"m40a3":      { "year": 2001, "caliber": "762x51","model": "M40A3, US Marine Corps 2001" },
+		"scarh":      { "year": 2007, "caliber": "762x51","model": "FN SCAR-H (Mk 17), SOCOM fielding 2007" }
+	},
+	"attachments": {
+		"scope":          { "year": 1908, "model": "8x telescopic sight, Warner & Swasey Model 1908 (US Army)" },
+		"suppressor":     { "year": 1909, "model": "Maxim Silencer, sold from 1909" },
+		"extmag":         { "year": 1920, "model": "extended box and stick magazines (Thompson 20/30 round sticks, 1920s)" },
+		"drum50":         { "year": 1921, "model": "Thompson Type L 50-round drum, 1921", "fits": ["thompson"] },
+		"bayonet-6kh2":   { "year": 1953, "model": "6Kh2 bayonet of the early AK, issued from 1953", "fits": ["ak47"] },
+		"m203":           { "year": 1969, "model": "M203 under-barrel grenade launcher, 1969", "fits": ["m4a1"] },
+		"reddot":         { "year": 1975, "model": "Aimpoint Electronic red dot sight, 1975" },
+		"foregrip":       { "year": 1985, "model": "tactical vertical foregrip (rail systems, 1980s)" },
+		"laser":          { "year": 1985, "model": "aiming laser (Laser Devices and Insight, 1980s)" },
+		"bayonet-m9":     { "year": 1986, "model": "M9 bayonet, adopted 1986", "fits": ["m4a1"] },
+		"acog":           { "year": 1995, "model": "Trijicon ACOG TA01, 1995" }
+	},
+	"items": {
+		"grenade-frag":  { "year": 1968, "model": "M67 fragmentation grenade, 1968" },
+		"grenade-flash": { "year": 1990, "model": "M84 stun grenade, 1990" }
+	},
+	"caliberAlias": {
+		"38spl": "357"
+	},
+	"starterFallback": ["smle", "m1911", "bar", "lewis"]
+}

@@ -2,6 +2,11 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.520.0-pre.4] - in progress
+
+### Added
+- **Gun era limit** (world setting, asked for on ModDB). The Create World screen has a new "Gun era (Modern Arsenal)" option: no limit (the default), up to 1918, 1945, 1970 or 1990. Guns that came out later cannot be crafted and are not found as rusted guns, in ruin chests and loot vessels, or in trader stock, and neither are the ammunition, spent cases, primers, gun parts, case dies, attachments and grenades that only serve them; their recipes are gone from the crafting grid, the anvil and the handbook. Every gun, attachment and grenade has its real introduction year in config/eras.json (Lewis gun 1915, SMLE 1916, BAR 1918, M1911A1 1924, Thompson 1928 ... SCAR-H 2007); an attachment never comes before the guns it fits. Guns you already own keep working, nothing in a save is deleted, a rusted gun past the limit cannot be restored, and the creative inventory and test menu are not limited. The starting kit hands out a Lee-Enfield SMLE with .303 rounds instead of the Marlin 39A when the limit is 1918. The setting is read at server start (a change applies after a restart); the new server option EraLimit overrides it (a year, 0 = follow the world setting, -1 = no limit). Capped items say so in their tooltip. New handbook page "Gun era limit"; /arsenal status shows the limit.
+
 ## [0.520.0-pre.3] - 2026-12-06
 
 Game version 1.22.7. Saves stay compatible (a Lewis gun loaded with .30-06 gives its rounds back, see Changed). Server and clients must update together.

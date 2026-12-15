@@ -147,6 +147,7 @@ namespace ModernArsenal.Restoration
                 if (e == null || string.IsNullOrWhiteSpace(e.Code) || e.P <= 0f) continue;
                 float m = RuinLootMath.Mult(cfg, e.Kind);
                 if (m <= 0f) continue;
+                if (EraLimits.ServerBlocks(e.Code)) continue;   // v052-era: past the world's gun era (a gun, or ammunition and parts that only serve such guns)
                 string code = CorrodedRounds.LootCode(e.Code, cfg.EnableAmmoTypes);   // v051-bridge: chest rounds are corroded (ammocorroded-<cal>); plain rounds while ammo types are off
                 Item it = sapi.World.GetItem(new AssetLocation(code));
                 if (it == null) { LootCodes.WarnOnce(sapi.Logger, code, "chest loot"); continue; }

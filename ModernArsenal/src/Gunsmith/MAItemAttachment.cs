@@ -21,6 +21,8 @@ namespace ModernArsenal.Gunsmith
             if (!p.Valid) return;
 
             dsc.AppendLine();
+            string eraLine = Shared.EraSystem.TooltipLine(this);   // v052-era
+            if (eraLine != null) dsc.AppendLine("<font color=\"#e0b050\">" + eraLine + "</font>");
             dsc.AppendLine(Lang.Get("modernarsenal:attach-tt-slot", Lang.Get("modernarsenal:attach-slot-" + p.Slot)));
 
             if (p.CompatibleGuns != null && p.CompatibleGuns.Length > 0)   // v06-bayonet: fits particular guns only

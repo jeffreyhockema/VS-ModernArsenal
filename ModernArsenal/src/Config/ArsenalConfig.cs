@@ -95,6 +95,12 @@ namespace ModernArsenal.Config
         /// server too; players still see the item (tooltip says "Disabled by the server"). Applied at start and by /arsenal reloadconfig.
         /// </summary>
         public List<string> DisabledGuns = new List<string>();
+        /// <summary>
+        /// v052-era: the gun era limit as a year. 0 (default) = follow the world setting "Gun era" chosen at world creation; a year (for example 1945) = guns,
+        /// attachments and ammunition that came out later cannot be crafted and are not found or sold, whatever the world setting says; -1 = no limit
+        /// whatever the world setting says. Guns that already exist keep working. Read at server start (a change applies on restart).
+        /// </summary>
+        public int EraLimit = 0;
         /// <summary>"m4a1": { "damage": 7, "rpm": 750 }. Keys: see FirearmStats.Compute (range, falloffStart and minDamageMult only matter in hitscan mode). A "damage" override is the gun's base damage and is still scaled by GlobalDamageMult.</summary>
         public Dictionary<string, Dictionary<string, float>> GunOverrides = new Dictionary<string, Dictionary<string, float>>();
 
@@ -406,6 +412,7 @@ namespace ModernArsenal.Config
                 {
                     ArsenalConfig received = JsonConvert.DeserializeObject<ArsenalConfig>(packet.Json ?? "{}");
                     if (received != null) clientCfg = received.Sanitize();
+                    EraSystem.SetClientCap(capi, packet.EraCap);   // v052-era
                 }
                 catch (Exception e)
                 {
@@ -416,7 +423,7 @@ namespace ModernArsenal.Config
 
         private static void SendTo(IServerNetworkChannel channel, IServerPlayer player)
         {
-            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg) }, player);
+            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0 }, player);
         }
 
         /// <summary>Re-sends the current config to all online players (used by /arsenal reloadconfig).</summary>
@@ -435,5 +442,8 @@ namespace ModernArsenal.Config
     {
         [ProtoMember(1)]
         public string Json;
+        /// <summary>v052-era: the effective gun era cap of the server (0 = no limit), for tooltips and the bench.</summary>
+        [ProtoMember(2)]
+        public int EraCap;
     }
 }
