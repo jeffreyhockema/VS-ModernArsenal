@@ -25,24 +25,22 @@ add({ name: 'craft_check', scene: 'day', hud: false, hotbar: [], cmds: [
   'grid gunpart-barrelshort-steel gunpart-receiversmall-iron!met - gunpart-mechanism-iron!met gunpart-grip - - - -',
   'grid - - - - - - - - -'], settle: 0.5 });
 
-// 2. first person and third person, day then cave
+// 2. per scene (day, then the cave: the cave scene must be visited ONCE, a second "scene cave" lands on its roof, because the scene height is
+//    taken from the rain map): first and third person, both versions on a gun rack (plain left / top, meteoric right / below), dropped
+const pairs = (list) => list.flatMap((g) => [g, g + '@meteoric']);
 for (const scene of ['day', 'cave']) {
   for (const g of guns) for (const [v, camo] of V) {
     add({ name: `${g}_${scene}_fp_${v}`, scene, gun: g, ammo: MAG[g], camo, hud: false, yaw: 180, pitch: 0, settle: 1.0 });
     if (scene === 'day') add({ name: `${g}_${scene}_tpside_${v}`, scene, gun: g, ammo: MAG[g], camo, hud: false, cam: 'tpside', tpDist: 2.0, yaw: 180, pitch: 0, settle: 1.2 });
   }
+  const clearAir = scene === 'day' ? ['fill air -3 0 -5 4 3 -1'] : [];   // the cave room is empty already
+  add({ name: `drop_${scene}`, scene, hud: false, hotbar: ['game:stick'], cmds: clearAir.concat(['clear',
+    'dropat gun-win21 -0.55 0.05 -2.6', 'dropat gun-win21!met 0.55 0.05 -2.6', 'dropat gun-m1911 -0.4 0.05 -1.9', 'dropat gun-m1911!met 0.4 0.05 -1.9']),
+    waitMs: 1500, cam: 'fp', yaw: 180, pitch: 45, fov: 40, settle: 1.5 });   // round 1: at 0.9 m the creative player picked the pistols up
+  if (scene === 'day') add({ name: 'hotbar_day', scene: 'day', hud: true, cmds: ['clear', 'invset hotbar 0 ' + guns.flatMap((g) => ['gun-' + g, 'gun-' + g + '!met']).join(' ')], waitMs: 800, cam: 'fp', yaw: 180, pitch: -30, settle: 1.2 });
+  add({ name: `rack_${scene}_long`, scene, hud: false, hotbar: [], cmds: ['clear'].concat(clearAir, ['fill game:rock-granite -1 0 -3 1 2 -3', 'rack 0 0 -2 north ' + pairs(['win21', 'marlin39a']).join(' ')]), waitMs: 800, cam: 'fp', yaw: 180, pitch: 18, fov: 30, settle: 1.2 });
+  add({ name: `rack_${scene}_r870`, scene, hud: false, hotbar: [], cmds: ['rack 0 0 -2 north ' + pairs(['r870']).join(' ') + ' - -'], waitMs: 800, cam: 'fp', yaw: 180, pitch: 18, fov: 30, settle: 1.2 });
 }
-
-// 3. side by side: racks (plain left, meteoric right), dropped, hotbar
-const pairs = (list) => list.flatMap((g) => [g, g + '@meteoric']);
-for (const scene of ['day', 'cave']) {
-  add({ name: `rack_${scene}_long`, scene, hud: false, hotbar: [], cmds: ['clear', 'fill air -3 0 -5 4 3 -1', 'fill game:rock-granite -1 0 -3 1 2 -3', 'rack 0 0 -2 north ' + pairs(['win21', 'marlin39a']).join(' ')], waitMs: 800, cam: 'fp', yaw: 180, pitch: 18, settle: 1.2 });
-  add({ name: `rack_${scene}_r870`, scene, hud: false, hotbar: [], cmds: ['rack 0 0 -2 north ' + pairs(['r870']).join(' ') + ' - -'], waitMs: 800, cam: 'fp', yaw: 180, pitch: 18, settle: 1.2 });
-  add({ name: `drop_${scene}`, scene, hud: false, hotbar: [], cmds: ['fill air -3 0 -5 4 3 -1', 'clear',
-    'dropat gun-win21 -0.55 0.05 -1.6', 'dropat gun-win21!met 0.55 0.05 -1.6', 'dropat gun-m1911 -0.4 0.05 -0.9', 'dropat gun-m1911!met 0.4 0.05 -0.9'],
-    waitMs: 1500, cam: 'fp', yaw: 180, pitch: 62, settle: 1.5 });
-}
-add({ name: 'hotbar_day', scene: 'day', hud: true, cmds: ['clear', 'invset hotbar 0 ' + guns.flatMap((g) => ['gun-' + g, 'gun-' + g + '!met']).join(' ')], waitMs: 800, cam: 'fp', yaw: 180, pitch: -30, settle: 1.2 });
 
 const list = {
   out: shotsDir, width: 1280, height: 720, startDelay: 10, timeoutMinutes: 15,

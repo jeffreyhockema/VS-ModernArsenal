@@ -27,12 +27,16 @@ const METAL = { 'blued-steel': 1, gunmetal: 1, 'steel-worn': 1, parkerized: 1, '
 const STRENGTH = 0.6;
 const COOL = [0.86, 0.97, 1.16];   // per-channel multipliers of the pixel's luminance (blue-grey, not blue)
 const LIFT = [-2, 0, 6];
+// AutoShot round 1: on the blue-black blued steel of the Win 21 and Marlin 39A the shift above was invisible in first person. Dark metal
+// also gets a grey-blue sheen that grows as the pixel gets darker (0 from mid grey up), so it reads a shade lighter and cooler there.
+const DARK_LIFT = [3, 6, 11];
 function tint(r, g, b, w) {
   const L = 0.3 * r + 0.59 * g + 0.11 * b;
   const k = STRENGTH * w;
   const t = [L * COOL[0] * 0.97, L * COOL[1] * 0.97, L * COOL[2] * 0.97];
-  // + a small fixed cool lift, so the already blue-black blued steel (Win 21, Marlin 39A) still reads a shade greyer-blue
-  return [r + (t[0] - r) * k + LIFT[0] * w, g + (t[1] - g) * k + LIFT[1] * w, b + (t[2] - b) * k + LIFT[2] * w].map((v) => Math.max(0, Math.min(255, Math.round(v))));
+  const dk = Math.max(0, Math.min(1, 1 - L / 128)) * w;
+  // + a small fixed cool lift, and the dark sheen, so the already blue-black blued steel (Win 21, Marlin 39A) still reads greyer-blue
+  return [0, 1, 2].map((i) => [r, g, b][i] + (t[i] - [r, g, b][i]) * k + LIFT[i] * w + DARK_LIFT[i] * dk).map((v) => Math.max(0, Math.min(255, Math.round(v))));
 }
 
 function ironTierGuns() {
