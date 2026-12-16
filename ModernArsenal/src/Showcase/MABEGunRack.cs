@@ -25,7 +25,7 @@ namespace ModernArsenal.Showcase
         private readonly InventoryGeneric inventory;
         private ICoreClientAPI capi;
         private volatile MeshData[] slotMeshes = new MeshData[RackLayout.Slots + 1];
-        private static MeshData pegMesh;    // one peg / pistol hook (shapes/block/gunrack-peg.json), unposed, block atlas
+        private static readonly MeshData[] pegMesh = new MeshData[2];   // peg, pistol hook (shapes/block/gunrack-peg / -pistolhook.json), unposed, block atlas
         private volatile Cuboidf[] selBoxes;   // v060-fix2-rack: client, the arranged rack's selection boxes
         private int meshGeneration = -1;
 
@@ -172,7 +172,7 @@ namespace ModernArsenal.Showcase
                     {
                         built[i] = RackLayout.Pose(baseMeshes[i], fits[i], rest[i], rotY, RackLayout.IsBackRow(order++, Pos));
                         for (int p = 0; p < fits[i].PegDx.Length; p++)
-                            AddPeg(ref pegs, PegMesh(), fits[i].PegDx[p], rest[i] + fits[i].PegRel[p] - RackLayout.PadHeight, rotY);
+                            AddPeg(ref pegs, PegMesh(fits[i].Pistol), fits[i].PegDx[p], rest[i] + fits[i].PegRel[p] - RackLayout.PadHeight, rotY);
                     }
                     catch (System.Exception e)
                     {
@@ -183,8 +183,8 @@ namespace ModernArsenal.Showcase
                 {
                     if (fits[i] != null || !RackLayout.EmptyPegsClear(fits, rest, i)) continue;
                     shown[i] = true;
-                    AddPeg(ref pegs, PegMesh(), -RackLayout.PegCentreDx, RackLayout.PegTop[i], rotY);
-                    AddPeg(ref pegs, PegMesh(), RackLayout.PegCentreDx, RackLayout.PegTop[i], rotY);
+                    AddPeg(ref pegs, PegMesh(false), -RackLayout.PegCentreDx, RackLayout.PegTop[i], rotY);
+                    AddPeg(ref pegs, PegMesh(false), RackLayout.PegCentreDx, RackLayout.PegTop[i], rotY);
                 }
                 boxes = RackLayout.SelectionBoxes(rotY, RackLayout.Bands(fits, rest, shown));
                 var log = new System.Text.StringBuilder("[gunrack] " + Pos + ":");
@@ -218,17 +218,19 @@ namespace ModernArsenal.Showcase
             else into.AddMeshData(h);
         }
 
-        /// <summary>One peg / pistol hook (shapes/block/gunrack-peg.json: top at y 0, centred; main thread: atlas inserts). Null if the
-        /// shape is missing. v060-fix2-rack: every peg is drawn from it (a long gun's two under its underside, a pistol's one in the middle,
-        /// an empty row's nominal pair).</summary>
-        private MeshData PegMesh()
+        /// <summary>One peg (shapes/block/gunrack-peg.json) or the longer pistol hook (gunrack-pistolhook.json): top at y 0, centred
+        /// (main thread: atlas inserts). Null if the shape is missing. v060-fix2-rack: a long gun gets two pegs under its underside, a
+        /// pistol one hook in the middle that holds it in front of the long guns, an empty row its nominal pair.</summary>
+        private MeshData PegMesh(bool pistol)
         {
-            if (pegMesh != null) return pegMesh;
-            Shape sh = capi.Assets.TryGet(new AssetLocation("modernarsenal", "shapes/block/gunrack-peg.json"))?.ToObject<Shape>();
+            int k = pistol ? 1 : 0;
+            if (pegMesh[k] != null) return pegMesh[k];
+            string name = pistol ? "gunrack-pistolhook" : "gunrack-peg";
+            Shape sh = capi.Assets.TryGet(new AssetLocation("modernarsenal", "shapes/block/" + name + ".json"))?.ToObject<Shape>();
             if (sh == null) return null;
-            capi.Tesselator.TesselateShape("ma-gunrack-peg", sh, out MeshData m, new ShapeTextureSource(capi, sh, "gunrack-peg"));
+            capi.Tesselator.TesselateShape("ma-" + name, sh, out MeshData m, new ShapeTextureSource(capi, sh, name));
             m?.RenderPassesAndExtraBits?.Fill((short)0);
-            return pegMesh = m;
+            return pegMesh[k] = m;
         }
 
         public override bool OnTesselation(ITerrainMeshPool mesher, ITesselatorAPI tessThreadTesselator)
@@ -245,7 +247,7 @@ namespace ModernArsenal.Showcase
         /// <summary>Texture reload: atlas positions changed, rebuild every loaded rack and redraw its chunk.</summary>
         internal static void RebuildAll()
         {
-            pegMesh = null;
+            pegMesh[0] = pegMesh[1] = null;
             foreach (MABEGunRack be in new List<MABEGunRack>(live))
             {
                 be.RebuildMeshes();
@@ -256,7 +258,7 @@ namespace ModernArsenal.Showcase
         internal static void ForgetAll()
         {
             live.Clear();
-            pegMesh = null;
+            pegMesh[0] = pegMesh[1] = null;
         }
     }
 }

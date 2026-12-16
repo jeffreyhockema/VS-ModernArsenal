@@ -2,7 +2,7 @@
 'use strict';
 // Gun rack model + textures. Run: node tools/modelgen-rack.js
 // Writes shapes/block/gunrack.json (the full rack: inventory, handbook), gunrack-board.json (the placed block: board only),
-// gunrack-peg.json (one peg, drawn by the block entity under each gun) and textures/block/gunrack/{wood,iron,felt}.png.
+// gunrack-peg.json + gunrack-pistolhook.json (one peg / the longer pistol hook, drawn by the block entity under each gun) and textures/block/gunrack/{wood,iron,felt}.png.
 // Conventions (docs/DEVELOPMENT.md): 16 units per block, no coplanar overlapping faces (zfight 0, checked at the end with
 // tools/modelgen/zfight.js), every element connected (checked here, same rule as tools/modelgen/conn.js).
 // Orientation: the wall plate is on the +z (south) side, the guns hang in front of it (-z). The block's `rotateY` turns it for the other
@@ -59,13 +59,16 @@ fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack-board.json'), JSON.st
 // one peg (the same hook as the rows above), centred on the block, its top at y 0; the block entity moves it along the rack and up
 // (RackLayout.PegHalfW / PegBelow / PegAbove repeat its outline)
 const PEG1_X = [7.3, 8.7];
-{
+// the pistol hook is the same hook, longer: a pistol hangs in front of the long guns (RackLayout.ZPistolFront = its lip + 0.05), so
+// on a crowded rack it is never hidden behind a rifle
+const PISTOL_HOOK_Z = [10.4, PEG_Z[1]];
+for (const [file, z] of [['gunrack-peg', PEG_Z], ['gunrack-pistolhook', PISTOL_HOOK_Z]]) {
   const n = els.length, px0 = PEG1_X[0] + 0.4, px1 = PEG1_X[1] - 0.4;
-  box('peg', 'iron', [px0, -0.6, PEG_Z[0]], [px1, 0, PEG_Z[1]]);
-  box('lip', 'iron', [px0 + 0.05, -0.2, PEG_Z[0] + 0.05], [px1 - 0.05, 0.7, PEG_Z[0] + 0.6]);
-  box('pad', 'felt', [px0, 0, PEG_Z[0] + 0.6], [px1, PAD_H, PEG_Z[1]]);
+  box('peg', 'iron', [px0, -0.6, z[0]], [px1, 0, z[1]]);
+  box('lip', 'iron', [px0 + 0.05, -0.2, z[0] + 0.05], [px1 - 0.05, 0.7, z[0] + 0.6]);
+  box('pad', 'felt', [px0, 0, z[0] + 0.6], [px1, PAD_H, z[1]]);
   const peg = els.splice(n);
-  fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack-peg.json'), JSON.stringify({ ...shape, elements: peg }, null, 1));
+  fs.writeFileSync(path.join(AS, 'shapes', 'block', file + '.json'), JSON.stringify({ ...shape, elements: peg }, null, 1));
 }
 
 // connectivity (AABB touch / overlap)

@@ -38,6 +38,8 @@ namespace ModernArsenal.Showcase
         public const float WorldScale = 0.55f;
         public const float ZFront = 12.75f, ZBack = 13.75f;   // gun side plane: alternate rows (pegs span z 11.6..15.2; lip to 12.2, wall plate from 14.5)
         public const float ZMin = 12.25f, ZMax = 14.45f;      // a thick gun (Barrett, M249) is pulled in so it stays between the lip and the wall plate
+        /// <summary>v060-fix2-rack: front face of a pistol on its longer hook (gunrack-pistolhook.json lip 10.4..11.0), in front of every long gun.</summary>
+        public const float ZPistolFront = 11.05f;
         public const float MaxHeight = 8f;        // only a sanity cap: the tallest guns (Barrett with bipod and scope) are ~6 u at WorldScale
         public const float MaxLenLong = 26f, MaxLenPistol = 8.2f;   // u; a Barrett is 25.5 u at WorldScale, a Lewis 22.6, an M4 14.9
         public const float PadHeight = 0.1f;      // felt pad on top of each peg (tools/modelgen-rack.js PAD_H)
@@ -409,9 +411,14 @@ namespace ModernArsenal.Showcase
             MeshData m = src.Clone();
             if (m.VerticesCount == 0) return m;
             float s = f.S, half = f.HalfZ;
-            // a pistol always hangs in front (thin, and over a long gun's magazine on a crowded rack it must stay visible)
-            float zc = f.Pistol ? ZMin : backRow ? ZBack : ZFront;
-            zc = ZMax - ZMin <= 2f * half ? (ZMin + ZMax) / 2f : Math.Max(ZMin + half, Math.Min(ZMax - half, zc));
+            // a pistol hangs on its longer hook in front of the long guns (on a crowded rack it is never hidden behind a rifle)
+            float zc;
+            if (f.Pistol) zc = Math.Min(ZPistolFront + half, (ZPistolFront + ZMax) / 2f);
+            else
+            {
+                zc = backRow ? ZBack : ZFront;
+                zc = ZMax - ZMin <= 2f * half ? (ZMin + ZMax) / 2f : Math.Max(ZMin + half, Math.Min(ZMax - half, zc));
+            }
             m.Translate(-f.Cx, -f.RestY, -f.MidZ);
             m.Scale(new Vec3f(0f, 0f, 0f), s, s, s);
             m.Translate(0.5f, rest / 16f, zc / 16f);

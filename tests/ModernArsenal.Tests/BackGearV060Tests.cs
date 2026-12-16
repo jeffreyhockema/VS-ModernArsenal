@@ -105,10 +105,12 @@ namespace ModernArsenal.Tests
             Assert.Equal(RackLayout.MaxLenLong, (big[3] - big[0]) * 16f, 2);
             Assert.Equal(0.5f, (ps[0] + ps[3]) / 2f, 3);   // pistol centred on the middle hook
             Assert.Equal(0.5f, (m4[0] + m4[3]) / 2f, 3);
-            foreach (float[] b in new[] { m4, ps, big })
+            foreach (float[] b in new[] { m4, big })
             {
                 Assert.True(b[2] * 16f >= RackLayout.ZMin - 0.01f && b[5] * 16f <= RackLayout.ZMax + 0.01f, "gun off the pegs in depth");
             }
+            // v060-fix2-rack: a pistol hangs on its longer hook, in front of every long gun
+            Assert.True(ps[2] * 16f >= RackLayout.ZPistolFront - 0.01f && ps[5] * 16f <= RackLayout.ZMin + 0.01f, "pistol not in front of the long guns");
         }
 
         [Fact]
