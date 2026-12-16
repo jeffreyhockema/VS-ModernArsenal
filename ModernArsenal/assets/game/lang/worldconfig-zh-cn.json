@@ -8,7 +8,7 @@
 	"worldconfig-maEraLimit-Up to 1990": "至1990年",
 	"worldconfig-category-modernarsenal": "Modern Arsenal",
 	"worldattribute-maStarterWeapon": "初始武器",
-	"worldattribute-maStarterWeapon-desc": "每位玩家在首次以生存模式加入时获得一次的枪：磨损到一半耐久度，已装填，另有散装的标准子弹，总伤害与默认装备的100发.22子弹相同。Marlin 39A 19 + 100发.22 LR，M1911A1 7 + 60发.45 ACP，Model 27 6 + 46发.357 Magnum，Marlin 336 6 + 40发.30-30，Lee-Enfield 10 + 24发.303，Mosin-Nagant 5 + 22发7.62x54R，Kar98k 5 + 22发7.92x57，Model 21 2 + 13发以及Remington 870 6 + 13发12号霰弹。超出枪械年代限制的枪会换成当时的枪（至1918年：Lee-Enfield）。服务器选项 StartingKit 和 StartingKitItems 可覆盖它。（默认：Marlin 39A）",
+	"worldattribute-maStarterWeapon-desc": "每位玩家在首次以生存模式加入时获得一次的枪：半耐久，已装填，另有散装子弹，总伤害与默认装备的100发.22子弹相同。超出枪械年代限制的枪会换成当时的枪（至1918年：Lee-Enfield）。服务器选项 StartingKit 和 StartingKitItems 可覆盖它。\n装填 + 散装：Marlin 39A 19 + 100，M1911A1 7 + 60，Model 27 6 + 46，Marlin 336 6 + 40，Lee-Enfield 10 + 24，Mosin 5 + 22，Kar98k 5 + 22，Winchester 21 2 + 13，Remington 870 6 + 13\n（默认：Marlin 39A）",
 	"worldconfig-maStarterWeapon-Marlin 39A (.22)": "Marlin 39A（.22 LR）",
 	"worldconfig-maStarterWeapon-M1911A1": "M1911A1（.45 ACP）",
 	"worldconfig-maStarterWeapon-Smith & Wesson Model 27": "S&W Model 27（.357）",

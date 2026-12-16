@@ -8,7 +8,7 @@
 	"worldconfig-maEraLimit-Up to 1970": "Up to 1970",
 	"worldconfig-maEraLimit-Up to 1990": "Up to 1990",
 	"worldattribute-maStarterWeapon": "Starter weapon",
-	"worldattribute-maStarterWeapon-desc": "The gun every player gets once, on their first survival join: worn to half durability, loaded, and with loose standard rounds worth the same damage as the default kit's 100 .22 rounds. Marlin 39A 19 + 100 .22 LR, M1911A1 7 + 60 .45 ACP, Model 27 6 + 46 .357 Magnum, Marlin 336 6 + 40 .30-30, Lee-Enfield 10 + 24 .303, Mosin-Nagant 5 + 22 7.62x54R, Kar98k 5 + 22 7.92x57, Model 21 2 + 13 and Remington 870 6 + 13 12 gauge shells. A gun past the Gun era limit is swapped for a period one (up to 1918: the Lee-Enfield). The server options StartingKit and StartingKitItems override it. (default: Marlin 39A)",
+	"worldattribute-maStarterWeapon-desc": "The gun each player gets once, on their first survival join: half worn, loaded, with loose rounds worth the damage of the default kit's 100 .22 rounds. Past the Gun era it is swapped for a period gun (up to 1918: Lee-Enfield). The server options StartingKit and StartingKitItems override it.\nLoaded + loose: Marlin 39A 19 + 100, M1911A1 7 + 60, Model 27 6 + 46, Marlin 336 6 + 40, Lee-Enfield 10 + 24, Mosin 5 + 22, Kar98k 5 + 22, Winchester 21 2 + 13, Remington 870 6 + 13\n(default: Marlin 39A)",
 	"worldconfig-maStarterWeapon-Marlin 39A (.22)": "Marlin 39A (.22 LR)",
 	"worldconfig-maStarterWeapon-M1911A1": "M1911A1 (.45 ACP)",
 	"worldconfig-maStarterWeapon-Smith & Wesson Model 27": "S&W Model 27 (.357)",

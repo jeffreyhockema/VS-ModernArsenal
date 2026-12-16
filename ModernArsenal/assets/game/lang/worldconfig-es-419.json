@@ -8,7 +8,7 @@
 	"worldconfig-maEraLimit-Up to 1990": "Hasta 1990",
 	"worldconfig-category-modernarsenal": "Modern Arsenal",
 	"worldattribute-maStarterWeapon": "Arma inicial",
-	"worldattribute-maStarterWeapon-desc": "El arma que recibe cada jugador una sola vez, al entrar por primera vez en supervivencia: desgastada a la mitad de su durabilidad, cargada y con cartuchos sueltos estándar que valgan el mismo daño que los 100 cartuchos .22 del kit predeterminado. Marlin 39A 19 + 100 .22 LR, M1911A1 7 + 60 .45 ACP, Model 27 6 + 46 .357 Magnum, Marlin 336 6 + 40 .30-30, Lee-Enfield 10 + 24 .303, Mosin-Nagant 5 + 22 7.62x54R, Kar98k 5 + 22 7.92x57, Model 21 2 + 13 y Remington 870 6 + 13 cartuchos de calibre 12. Un arma posterior al límite de época de armas se cambia por una de la época (hasta 1918: la Lee-Enfield). Las opciones de servidor StartingKit y StartingKitItems la anulan. (por defecto: Marlin 39A)",
+	"worldattribute-maStarterWeapon-desc": "El arma que recibe cada jugador una sola vez, al entrar por primera vez en supervivencia: a media durabilidad, cargada y con cartuchos sueltos que valen el daño de los 100 cartuchos .22 del kit predeterminado. Si supera la época de las armas, se cambia por una de la época (hasta 1918: Lee-Enfield). Las opciones de servidor StartingKit y StartingKitItems la anulan.\nCargados + sueltos: Marlin 39A 19 + 100, M1911A1 7 + 60, Model 27 6 + 46, Marlin 336 6 + 40, Lee-Enfield 10 + 24, Mosin 5 + 22, Kar98k 5 + 22, Winchester 21 2 + 13, Remington 870 6 + 13\n(por defecto: Marlin 39A)",
 	"worldconfig-maStarterWeapon-Marlin 39A (.22)": "Marlin 39A (.22 LR)",
 	"worldconfig-maStarterWeapon-M1911A1": "M1911A1 (.45 ACP)",
 	"worldconfig-maStarterWeapon-Smith & Wesson Model 27": "S&W Model 27 (.357)",
