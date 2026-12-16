@@ -19,7 +19,7 @@
 	"worldconfig-maStarterWeapon-None": "Keine",
 	"worldattribute-maFpArms": "Ego-Arme",
 	"worldattribute-maFpArms-desc": "Wie die Arme, die eine Waffe halten, in der Ego-Ansicht aussehen, für jeden Spieler, der seine eigene Einstellung (FpArmsStyle) auf „Weltstandard“ lässt. Nativ: die klotzigen Arme von Vintage Story mit der eigenen Haut und Kleidung des Charakters. Behandschuht: geformte Arme mit Fingern in Feldhandschuhen. Ein Spieler, der in .maconfig Nativ oder Behandschuht wählt, behält seine Wahl. (Standard: Nativ)",
-	"worldconfig-maFpArms-Native": "Nativ (Haut und Kleidung)",
+	"worldconfig-maFpArms-Native": "Nativ",
 	"worldconfig-maFpArms-Gloved": "Behandschuht",
 	"worldattribute-maSimpleAmmo": "Einfache Munition",
 	"worldattribute-maSimpleAmmo-desc": "Waffen teilen Munition nach Klasse: jede Pistole nimmt Pistolenpatronen, jedes Gewehr Gewehrpatronen, verschossen als ihr eigenes Kaliber. .22, Schrotflinte, .50 BMG, Granaten und Raketen bleiben unverändert. Eine Hülse, eine Matrize und ein Zündhütchen pro Klasse zum Wiederladen. Wird beim Erstellen der Welt festgelegt (Patronen werden nie umgewandelt); die Serveroption SimpleAmmo überschreibt sie.\n(Standard: aus)",

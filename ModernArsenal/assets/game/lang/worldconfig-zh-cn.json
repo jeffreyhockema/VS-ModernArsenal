@@ -19,7 +19,7 @@
 	"worldconfig-maStarterWeapon-None": "无",
 	"worldattribute-maFpArms": "第一人称手臂",
 	"worldattribute-maFpArms-desc": "对所有将自己的设置（FpArmsStyle）保持为“世界默认”的玩家，握枪手臂在第一人称下的外观。原生：Vintage Story的方块手臂，使用角色自己的皮肤和衣服。手套：带手指的成形手臂，戴野战手套。在 .maconfig 中选择原生或手套的玩家保留自己的选择。（默认：原生）",
-	"worldconfig-maFpArms-Native": "原生（皮肤和衣服）",
+	"worldconfig-maFpArms-Native": "原生",
 	"worldconfig-maFpArms-Gloved": "手套",
 	"worldattribute-maSimpleAmmo": "简易弹药",
 	"worldattribute-maSimpleAmmo-desc": "枪械按类别共用弹药：每把手枪使用手枪子弹，每把步枪使用步枪子弹，仍按各自口径发射。.22、霰弹枪、.50 BMG、榴弹和火箭弹不变。手工复装时每个类别只有一种弹壳、模具和底火。在创建世界时固定（子弹绝不会被转换）；服务器选项 SimpleAmmo 可覆盖它。\n（默认：关闭）",

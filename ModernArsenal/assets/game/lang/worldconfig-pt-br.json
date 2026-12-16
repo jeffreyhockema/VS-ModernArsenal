@@ -19,7 +19,7 @@
 	"worldconfig-maStarterWeapon-None": "Nenhuma",
 	"worldattribute-maFpArms": "Braços em primeira pessoa",
 	"worldattribute-maFpArms-desc": "Como aparecem em primeira pessoa os braços que seguram uma arma, para todo jogador que deixa a própria configuração (FpArmsStyle) em \"Padrão do mundo\". Nativos: braços em blocos do Vintage Story com a pele e as roupas do personagem. Com luvas: braços modelados com dedos, em luvas de campanha. Um jogador que escolhe nativos ou com luvas em .maconfig mantém a escolha. (padrão: Nativos)",
-	"worldconfig-maFpArms-Native": "Nativos (pele e roupas)",
+	"worldconfig-maFpArms-Native": "Nativos",
 	"worldconfig-maFpArms-Gloved": "Com luvas",
 	"worldattribute-maSimpleAmmo": "Munição simples",
 	"worldattribute-maSimpleAmmo-desc": "As armas compartilham munição por classe: toda pistola usa cartuchos de pistola, todo fuzil cartuchos de fuzil, disparados como o seu próprio calibre. O .22, a escopeta, o .50 BMG, as granadas e os foguetes não mudam. Um estojo, uma matriz e uma espoleta por classe para recarga manual. Definida quando o mundo é criado (os cartuchos nunca são convertidos); a opção de servidor SimpleAmmo a substitui.\n(padrão: desligada)",

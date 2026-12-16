@@ -19,7 +19,7 @@
 	"worldconfig-maStarterWeapon-None": "Brak",
 	"worldattribute-maFpArms": "Ramiona w pierwszej osobie",
 	"worldattribute-maFpArms-desc": "Jak wyglądają w pierwszej osobie ramiona trzymające broń u każdego gracza, który zostawił własne ustawienie (FpArmsStyle) na „Domyślne dla świata”. Natywne: klockowate ramiona Vintage Story ze skórą i ubraniami postaci. W rękawicach: modelowane ramiona z palcami w rękawicach polowych. Gracz, który wybierze natywne lub w rękawicach w .maconfig, zachowuje swój wybór. (domyślnie: Natywne)",
-	"worldconfig-maFpArms-Native": "Natywne (skóra i ubrania)",
+	"worldconfig-maFpArms-Native": "Natywne",
 	"worldconfig-maFpArms-Gloved": "W rękawicach",
 	"worldattribute-maSimpleAmmo": "Uproszczona amunicja",
 	"worldattribute-maSimpleAmmo-desc": "Bronie dzielą amunicję według klasy: każdy pistolet przyjmuje naboje pistoletowe, każdy karabin karabinowe, wystrzeliwane jako własny kaliber. .22, strzelba, .50 BMG, granaty i rakiety bez zmian. Jedna łuska, matryca i spłonka na klasę przy ręcznym ładowaniu. Ustalana przy tworzeniu świata (naboje nigdy nie są konwertowane); opcja serwera SimpleAmmo ją nadpisuje.\n(domyślnie: wyłączona)",

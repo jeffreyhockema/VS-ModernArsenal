@@ -100,7 +100,7 @@ for (const row of S) {
   if (comment) { o.comment = code + 'Comment'; lang[code + 'Comment'] = comment; }
   if (values) {   // v052-nativearms: a choice list instead of a range
     o.values = values;
-    for (const v of values) lang['cfg-' + code + '-' + v] = { world: 'World default', native: 'Native (your skin and clothes)', gloved: 'Gloved' }[v] || v;
+    for (const v of values) lang['cfg-' + code + '-' + v] = { world: 'World default', native: 'Native', gloved: 'Gloved' }[v] || v;
   } else if (type !== 'boolean') o.range = { min, max, step };
   settings.push(o);
 }

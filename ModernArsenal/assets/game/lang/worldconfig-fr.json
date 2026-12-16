@@ -19,7 +19,7 @@
 	"worldconfig-maStarterWeapon-None": "Aucune",
 	"worldattribute-maFpArms": "Bras à la première personne",
 	"worldattribute-maFpArms-desc": "L'apparence des bras qui tiennent une arme à la première personne pour chaque joueur qui laisse son propre réglage (FpArmsStyle) sur « Défaut du monde ». Natifs : les bras cubiques de Vintage Story avec la peau et les vêtements du personnage. Gantés : bras modelés avec des doigts, en gants de campagne. Un joueur qui choisit natifs ou gantés dans .maconfig le garde. (par défaut : Natifs)",
-	"worldconfig-maFpArms-Native": "Natifs (peau et vêtements)",
+	"worldconfig-maFpArms-Native": "Natifs",
 	"worldconfig-maFpArms-Gloved": "Gantés",
 	"worldattribute-maSimpleAmmo": "Munitions simplifiées",
 	"worldattribute-maSimpleAmmo-desc": "Les armes partagent leurs munitions par classe : tous les pistolets prennent des munitions de pistolet, tous les fusils des munitions de fusil, tirées comme leur propre calibre. Le .22, le fusil à pompe, le .50 BMG, les grenades et les roquettes ne changent pas. Une douille, un moule et une amorce par classe pour le rechargement. Fixé à la création du monde (les munitions ne sont jamais converties) ; l'option serveur SimpleAmmo la remplace.\n(par défaut : désactivé)",
