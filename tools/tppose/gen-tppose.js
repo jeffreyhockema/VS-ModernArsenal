@@ -31,8 +31,10 @@ const BW = ARM_W / (ARM_W + 1);
 // group: animation set. scale: tpHandTransform scale (0.5 = true size; pistols 0.66 like before, readable in third person).
 // left: support-hand point on the gun [x, y] (shape units, bottom of the handguard / forend / tube); mag: magwell point.
 // Third-person size: shapes are modelled at 0.5 = true size, but the blocky seraph (big head, thick arms) makes true-size guns read as
-// toys, so every class is drawn about 1.3x (long guns less, they are already as long as the player is wide-shouldered).
-const PS = 0.88, SMG = 0.68, RIF = 0.64, SNP = 0.6, BAR = 0.54, LMG = 0.55, RPG = 0.58;
+// toys, so guns are drawn bigger than true size.
+// v060-fix-back: ONE factor for every long gun (0.62 = 1.24x true) so drawn lengths keep the real order (the old per-class factors drew
+// an M249 shorter than an R870 and a Kar98k shorter than a Garand); pistols 0.8 (1.6x, small guns need more to read in a fist).
+const TP_LONG = 0.62, PS = 0.8, SMG = TP_LONG, RIF = TP_LONG, SNP = TP_LONG, BAR = TP_LONG, LMG = TP_LONG, RPG = TP_LONG;
 const GUNS = {
   m1911: { group: 'pistol', scale: PS }, m9: { group: 'pistol', scale: PS }, deagle: { group: 'pistol', scale: PS },
   mp5: { group: 'smg', scale: SMG, left: [17.0, 6.2], mag: [13.4, 4.4] },

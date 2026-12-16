@@ -35,7 +35,11 @@ const TEX = {
   leather: 'game:item/bag/backpack/leather',
   strap: 'game:item/bag/backpack/straps',
   metal: 'game:block/metal/sheet/iron1',
+  // v060-fix-back: plain brown belt leather (the vanilla sturdy leather belt, 16 px): the sling strap (item and worn) and the holster's
+  // belt loop, the worn belt (SlungGunRenderer, config holster.belt) and the retention strap
+  belt: 'game:entity/humanoid/seraphclothes/waist/sturdy-leather-belt',
 };
+const BELT_PX = 16;   // the belt texture's size: its leather band is rows 2..5, the dark edge rows 0..1, bare iron at x 12..15, y 12..15
 const FACE_DIMS = { north: [0, 1], south: [0, 1], east: [2, 1], west: [2, 1], up: [0, 2], down: [0, 2] };
 function box(name, from, to, tex, skip = []) {
   const faces = {};
@@ -49,41 +53,73 @@ function box(name, from, to, tex, skip = []) {
   return { name, from: from.map(r3), to: to.map(r3), faces };
 }
 function shape(elements) {
-  return { textureWidth: 32, textureHeight: 32, textures: { ...TEX }, elements };
+  return { textureWidth: 32, textureHeight: 32, textureSizes: { belt: [BELT_PX, BELT_PX] }, textures: { ...TEX }, elements };
+}
+// v060-fix-back: a strap piece in belt leather (1.6 px per unit). Faces at least 0.8 units across show the leather band (rows 2..5), the
+// thin edges the dark edge rows (0..1); rotZ / origin turn it about z (multiples of 45 degrees).
+function strapBox(name, from, to, rotZ = 0, origin = null, skip = []) {
+  const out = { name, from: from.map(r3), to: to.map(r3), faces: {} };
+  for (const [f, [a, b]] of Object.entries(FACE_DIMS)) {
+    if (skip.includes(f)) continue;
+    const da = Math.abs(to[a] - from[a]), db = Math.abs(to[b] - from[b]);
+    const broad = Math.min(da, db) >= 0.8, along = da >= db;   // the long side runs along the texture rows
+    const L = r3(Math.min(BELT_PX, Math.max(0.5, Math.max(da, db) * 1.6))), S = broad ? r3(Math.min(3.5, Math.min(da, db) * 1.6)) : r3(Math.min(2, Math.max(0.5, Math.min(da, db) * 1.6)));
+    const v0 = broad ? 2 : 0;
+    out.faces[f] = { texture: '#belt', uv: [0, v0, L, r3(v0 + S)], ...(along ? {} : { rotation: 90 }) };   // the texture rows run along the long side
+  }
+  if (rotZ) { out.rotationOrigin = (origin || from).map(r3); out.rotationZ = rotZ; }
+  return out;
+}
+// an octagonal ring of strap standing on edge in the x/y plane (centre c, apothem r, strap width along z from z0)
+function strapRing(prefix, c, r, z0, width, thick) {
+  const side = 2 * r * Math.tan(Math.PI / 8) + thick * 0.85;   // a little overlap closes the corners
+  const out = [];
+  for (let k = 0; k < 8; k++) {
+    const a = k * 45, rad = a * Math.PI / 180;
+    const m = [c[0] + r * Math.cos(rad), c[1] + r * Math.sin(rad)];
+    // the piece lies along x before turning: (a + 90) turns its long axis tangent to the ring, its thickness radial
+    const inset = k % 2 ? 0.03 : 0;   // odd pieces a hair narrower: the overlapping corners never share a plane (no z-fighting)
+    out.push(strapBox(`${prefix}${k}`, [m[0] - side / 2, m[1] - thick / 2, z0 + inset], [m[0] + side / 2, m[1] + thick / 2, z0 + width - inset], (a + 90) % 180, [m[0], m[1], z0]));   // the piece is symmetric: half a turn is the same piece
+  }
+  return out;
 }
 
-// Sling (inventory / ground item): a flat coil of strap with its buckle and two belt pouches (the "ammo pouch" of the sling).
+// Sling (inventory / ground item). v060-fix-back: a coiled leather rifle sling standing on edge (two turns of strap), its iron buckle and
+// the two swivel hooks; was a flat slab with two pouches, which read as a wallet. Strap 1.1 units (3.4 cm, the US M1907 sling is 1.25 in).
+const SW = 1.1, ST = 0.4;
 const slingShape = shape([
-  box('StrapFront', [0, 0, 0], [12, 0.35, 1.3], 'strap'),
-  box('StrapBack', [0, 0, 7.7], [12, 0.35, 9], 'strap'),
-  box('StrapLeft', [0, 0, 1.3], [1.3, 0.35, 7.7], 'strap'),
-  box('StrapRight', [10.7, 0, 1.3], [12, 0.35, 7.7], 'strap'),
-  box('Coil2Front', [1.6, 0.35, 0.2], [10.4, 0.65, 1.4], 'strap', ['down']),
-  box('Coil2Left', [0.2, 0.35, 1.6], [1.4, 0.65, 7.4], 'strap', ['down']),
-  box('Buckle', [5, 0.36, -0.25], [6.6, 0.85, 1.55], 'metal', ['down']),
-  box('BuckleTongue', [5.5, 0.85, 0.3], [6.1, 0.95, 1.1], 'metal', ['down']),
-  box('SwivelA', [11.2, 0.36, 3.6], [12.5, 0.6, 5.4], 'metal', ['down']),
-  box('PouchA', [2.2, 0.36, 2.4], [5.6, 2.6, 6.6], 'leather', ['down']),
-  box('PouchAFlap', [2.1, 2.6, 2.3], [5.7, 2.9, 6.7], 'leather', ['down']),
-  box('PouchASnap', [3.5, 1.6, 2.15], [4.3, 2.4, 2.3], 'metal', ['south']),
-  box('PouchB', [6.2, 0.36, 2.4], [9.6, 2.6, 6.6], 'leather', ['down']),
-  box('PouchBFlap', [6.1, 2.6, 2.3], [9.7, 2.9, 6.7], 'leather', ['down']),
-  box('PouchBSnap', [7.5, 1.6, 2.15], [8.3, 2.4, 2.3], 'metal', ['south']),
+  ...strapRing('CoilA', [6, 5.2], 4.4, 0, SW, ST),
+  ...strapRing('CoilB', [6, 5.2], 3.7, SW - 0.05, SW, ST),
+  // buckle round the two turns at the top, its tongue, and the keeper loop
+  box('Buckle', [4.9, 9.35, -0.25], [7.1, 9.95, SW * 2 + 0.2], 'metal'),
+  box('BuckleBar', [5.8, 9.95, -0.25], [6.2, 10.15, SW * 2 + 0.2], 'metal', ['down']),
+  // the two swivel hooks on the free ends, hanging off the right side of the coil
+  box('SwivelA', [10.35, 3.2, 0.2], [11.15, 4.6, 0.9], 'metal'),
+  box('SwivelAHook', [10.55, 2.6, 0.2], [11.55, 3.2, 0.9], 'metal'),
+  box('SwivelB', [9.8, 2.4, SW + 0.15], [10.6, 3.6, SW * 2 - 0.15], 'metal'),
+  box('SwivelBHook', [10.0, 1.8, SW + 0.15], [11.0, 2.4, SW * 2 - 0.15], 'metal'),
 ]);
 
 // Holster, authored in the PISTOL frame (barrel +X, top +Y, centred z = 8; the guns' 32 units = 1 m) so the worn holster and the
 // holstered pistol share one transform. Reference point = the rear top of the slide (config/holster.json holster.holsterRef):
 // the pistol's own rear-top point is placed there, so the grip and the rear of the slide stick out and the trigger guard is covered.
 const HREF = [2, 6, 8];
+// v060-fix-back: the old belt loop was a 8-unit strap bar lying across the holster's back face, half inside the hip; its rear end poked
+// 2.9 units out of the small of the back (the "thin stick through the waist" seen from behind). Now a real belt loop: a short upright
+// panel against the body (pistol z 6.45..6.75 = 0.04..0.30 units off the hip) with the worn belt (config holster.belt, drawn by
+// SlungGunRenderer, 0.30..0.60 off the hip) running between it and the holster body, which is slimmer (1.8 units: the Desert Eagle's
+// frame is 2) and starts outside the belt. Pistol frame z maps to the body's -z (outward), so a smaller z is closer to the hip.
 const holsterShape = shape([
-  box('Body', [3.3, 3.2, 6.8], [11.2, 6.3, 9.2], 'leather'),
-  box('Guard', [3.3, 2.1, 6.8], [6.4, 3.2, 9.2], 'leather', ['up']),
-  box('Toe', [11.2, 3.6, 7.1], [11.7, 5.9, 8.9], 'leather', ['west']),
-  box('Welt', [3.8, 6.3, 8.6], [11.0, 6.55, 9.0], 'leather', ['down']),
-  box('BeltLoop', [3.2, 0.6, 6.3], [5.4, 8.6, 6.8], 'strap', ['south']),
-  box('Retention', [1.5, 6.25, 7.0], [2.9, 6.75, 9.0], 'strap', ['down']),
-  box('RetentionTab', [2.9, 5.2, 8.95], [3.6, 6.75, 9.35], 'strap', ['west', 'north']),
-  box('Snap', [3.0, 5.6, 9.35], [3.5, 6.1, 9.5], 'metal', ['north']),
+  box('Body', [3.3, 3.2, 7.1], [11.2, 6.3, 8.9], 'leather'),
+  box('Guard', [3.3, 2.1, 7.1], [6.4, 3.2, 8.9], 'leather', ['up']),
+  box('Toe', [11.2, 3.6, 7.3], [11.7, 5.9, 8.7], 'leather', ['west']),
+  box('Welt', [3.8, 6.3, 8.5], [11.0, 6.55, 8.9], 'leather', ['down']),
+  strapBox('BeltLoop', [1.0, 3.4, 6.45], [3.5, 5.6, 6.75]),
+  strapBox('BeltLoopTop', [1.0, 3.4, 6.75], [1.35, 5.6, 7.1], 0, null, ['north']),
+  strapBox('BeltLoopBottom', [3.15, 3.4, 6.75], [3.5, 5.6, 7.1], 0, null, ['north']),
+  strapBox('Retention', [1.5, 6.25, 7.1], [2.9, 6.75, 8.9], 0, null, ['down']),
+  strapBox('RetentionTab', [2.9, 5.2, 8.85], [3.6, 6.75, 9.25], 0, null, ['west', 'north']),
+  box('Snap', [3.0, 5.6, 9.25], [3.5, 6.1, 9.4], 'metal', ['north']),
 ]);
 
 w('shapes/item/gear/gunsling.json', slingShape);
@@ -92,8 +128,10 @@ w('shapes/item/gear/gunholster.json', holsterShape);
 // ---------------------------------------------------------------- items
 // Transforms: derived with the VS render math (tools/shapepreview/derive-transforms.js deriveMisc), like the other misc items.
 const { deriveMisc } = require('../shapepreview/derive-transforms.js');
-const tfSling = deriveMisc('item/gear/gunsling', { gui: 'iso', size: 0.3, groundBlocks: 0.45 });
-const tfHolster = deriveMisc('item/gear/gunholster', { gui: 'side', size: 0.3, groundBlocks: 0.4, guiTiltZ: -65 });
+// v060-fix-back: handOffset lifts both into view in first person (they sat in the bottom corner, mostly below the frame)
+const HAND_UP = [0.1, 0.36, 0.06];
+const tfSling = deriveMisc('item/gear/gunsling', { gui: 'iso', size: 0.3, groundBlocks: 0.45, handOffset: HAND_UP });
+const tfHolster = deriveMisc('item/gear/gunholster', { gui: 'side', size: 0.3, groundBlocks: 0.4, guiTiltZ: -65, handOffset: HAND_UP });
 
 const TAB = { general: ['*'], [D]: ['*'] };
 function gear(code, kind, slots, pouch, tf, bg) {
@@ -176,13 +214,39 @@ w('config/holster.json', {
     holsterRef: HREF,
     holsterScale: 0.88,
   },
+  // v060-fix-back: the leather drawn with the gear (SlungGunRenderer, StrapMesh). Element-local shape units of the seraph (origin at the
+  // element's "from" corner; UpperTorso 5 x 5 x 6.2, LowerTorso 5 x 5 x 6; front = -X, right = -Z), so it follows every animation.
+  // tex: the vanilla sturdy leather belt (16 px, 2 px per unit like vanilla clothing): band = the plain leather rows, edge = the dark
+  // edge rows, metal = the bare iron corner (buckles).
+  leather: {
+    texture: TEX.belt, texSize: BELT_PX, pxPerUnit: 2,
+    band: [0, 2, 16, 6], edge: [0, 0, 16, 2], metal: [12, 12, 16, 16],
+  },
+  // The sling strap (a two-point sling worn bandolier-style, like a real one carrying the rifle on the back): from the front swivel up
+  // over the right shoulder, diagonally across the chest to the left hip, round the left side and back to the rear swivel (UpperTorso).
+  // Without a gun the back run goes straight from the shoulder to the hip. Swivels: fractions along the gun (butt 0, muzzle 1) on the
+  // side facing the back, at mid height.
+  strap: {
+    element: 'UpperTorso', width: 0.9, thickness: 0.3,
+    shoulderBack: [5.35, 5.35, 1.2], shoulderFront: [-0.35, 5.35, 1.2], hipFront: [-0.35, 0.25, 6.55], hipBack: [5.35, 0.25, 6.55],
+    frontSwivel: 0.7, rearSwivel: 0.1,
+    buckle: { at: 0.42, size: [1.5, 1.3, 0.25] },   // on the chest run: fraction from the shoulder; length, width, thickness
+  },
+  // The belt the holster hangs on: a band round the LowerTorso (y from..to, 0.30..0.60 off the body, outside most clothing like a vanilla
+  // belt), passing between the holster's belt loop and its body; buckle at the front.
+  belt: {
+    element: 'LowerTorso', size: [5, 6], y: [0.95, 1.85], out: [0.3, 0.6],
+    buckle: { size: [0.3, 1.25, 1.4] },
+  },
 });
-// The hip attachment point: right side (z = -1.3, outside the 0..6 deep LowerTorso), middle front/back (x 2.5), near the bottom (y 1.2).
+// The hip attachment point: right side, outside the 0..6 deep LowerTorso, a little behind the middle (x 2.8), near the bottom (y 1.6).
+// v060-fix-back: z -1.05 -> -1.4 (the belt now runs between the holster and the hip) and x 3.2 -> 2.8 (the holster no longer sticks out
+// behind the small of the back).
 w('patches/holster-attachpoint.json', [
   {
     op: 'add',
     path: '/elements/0/children/0/attachmentpoints',
-    value: [{ code: 'MaHolster', posX: '3.2', posY: '1.6', posZ: '-1.05', rotationX: '0.0', rotationY: '0.0', rotationZ: '0.0' }],
+    value: [{ code: 'MaHolster', posX: '2.8', posY: '1.6', posZ: '-1.4', rotationX: '0.0', rotationY: '0.0', rotationZ: '0.0' }],
     file: 'game:shapes/entity/humanoid/seraph-faceless.json',
     side: 'Universal',
   },

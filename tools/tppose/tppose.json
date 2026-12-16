@@ -5,9 +5,9 @@
    "group": "pistol",
    "tpHandTransform": {
     "translation": {
-     "x": -0.107,
-     "y": -0.214,
-     "z": -0.568
+     "x": -0.118,
+     "y": -0.236,
+     "z": -0.625
     },
     "rotation": {
      "x": -163.13,
@@ -19,7 +19,7 @@
      "y": 0.189,
      "z": 0.5
     },
-    "scale": 0.88
+    "scale": 0.8
    },
    "holdAnimation": "ma-hold-pistol",
    "aimAnimation": "ma-aim-pistol",
@@ -31,9 +31,9 @@
    "group": "pistol",
    "tpHandTransform": {
     "translation": {
-     "x": -0.115,
-     "y": -0.223,
-     "z": -0.568
+     "x": -0.127,
+     "y": -0.246,
+     "z": -0.625
     },
     "rotation": {
      "x": -163.13,
@@ -45,7 +45,7 @@
      "y": 0.197,
      "z": 0.5
     },
-    "scale": 0.88
+    "scale": 0.8
    },
    "holdAnimation": "ma-hold-pistol",
    "aimAnimation": "ma-aim-pistol",
@@ -57,9 +57,9 @@
    "group": "pistol",
    "tpHandTransform": {
     "translation": {
-     "x": -0.119,
-     "y": -0.218,
-     "z": -0.568
+     "x": -0.131,
+     "y": -0.24,
+     "z": -0.625
     },
     "rotation": {
      "x": -163.13,
@@ -71,7 +71,7 @@
      "y": 0.192,
      "z": 0.5
     },
-    "scale": 0.88
+    "scale": 0.8
    },
    "holdAnimation": "ma-hold-pistol",
    "aimAnimation": "ma-aim-pistol",
@@ -83,21 +83,21 @@
    "group": "smg",
    "tpHandTransform": {
     "translation": {
-     "x": -0.814,
-     "y": -0.376,
-     "z": -0.735
+     "x": -0.893,
+     "y": -0.412,
+     "z": -0.806
     },
     "rotation": {
-     "x": -140.62,
-     "y": -166.36,
-     "z": 49.12
+     "x": -139.84,
+     "y": -168.28,
+     "z": 48.52
     },
     "origin": {
      "x": 0.554,
      "y": 0.256,
      "z": 0.5
     },
-    "scale": 0.68
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-smg",
    "aimAnimation": "ma-aim-smg",
@@ -109,21 +109,21 @@
    "group": "smg",
    "tpHandTransform": {
     "translation": {
-     "x": -0.809,
-     "y": -0.362,
-     "z": -0.735
+     "x": -0.887,
+     "y": -0.397,
+     "z": -0.806
     },
     "rotation": {
-     "x": -140.62,
-     "y": -166.36,
-     "z": 49.12
+     "x": -139.84,
+     "y": -168.28,
+     "z": 48.52
     },
     "origin": {
      "x": 0.55,
      "y": 0.246,
      "z": 0.5
     },
-    "scale": 0.68
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-smg",
    "aimAnimation": "ma-aim-smg",
@@ -135,21 +135,21 @@
    "group": "rifle",
    "tpHandTransform": {
     "translation": {
-     "x": -0.992,
-     "y": -0.383,
-     "z": -0.781
+     "x": -1.024,
+     "y": -0.395,
+     "z": -0.806
     },
     "rotation": {
-     "x": -140.63,
-     "y": -165.77,
-     "z": 47.52
+     "x": -140.3,
+     "y": -166.46,
+     "z": 47.21
     },
     "origin": {
      "x": 0.635,
      "y": 0.245,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-rifle",
    "aimAnimation": "ma-aim-rifle",
@@ -162,21 +162,21 @@
    "group": "rifle",
    "tpHandTransform": {
     "translation": {
-     "x": -0.852,
-     "y": -0.378,
-     "z": -0.781
+     "x": -0.88,
+     "y": -0.39,
+     "z": -0.806
     },
     "rotation": {
-     "x": -140.63,
-     "y": -165.77,
-     "z": 47.52
+     "x": -140.3,
+     "y": -166.46,
+     "z": 47.21
     },
     "origin": {
      "x": 0.545,
      "y": 0.242,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-rifle",
    "aimAnimation": "ma-aim-rifle",
@@ -189,21 +189,21 @@
    "group": "rifle",
    "tpHandTransform": {
     "translation": {
-     "x": -1.061,
-     "y": -0.34,
-     "z": -0.781
+     "x": -1.095,
+     "y": -0.351,
+     "z": -0.806
     },
     "rotation": {
-     "x": -140.63,
-     "y": -165.77,
-     "z": 47.52
+     "x": -140.3,
+     "y": -166.46,
+     "z": 47.21
     },
     "origin": {
      "x": 0.679,
      "y": 0.218,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-rifle",
    "aimAnimation": "ma-aim-rifle",
@@ -216,21 +216,21 @@
    "group": "shotgun",
    "tpHandTransform": {
     "translation": {
-     "x": -0.916,
-     "y": -0.583,
-     "z": -0.781
+     "x": -0.945,
+     "y": -0.602,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.68,
-     "y": -166.57,
-     "z": 34.41
+     "x": -138.44,
+     "y": -167.26,
+     "z": 34.32
     },
     "origin": {
      "x": 0.586,
      "y": 0.373,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-shotgun",
    "aimAnimation": "ma-aim-shotgun",
@@ -242,21 +242,21 @@
    "group": "shotgun",
    "tpHandTransform": {
     "translation": {
-     "x": -0.875,
-     "y": -0.564,
-     "z": -0.781
+     "x": -0.903,
+     "y": -0.582,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.68,
-     "y": -166.57,
-     "z": 34.41
+     "x": -138.44,
+     "y": -167.26,
+     "z": 34.32
     },
     "origin": {
      "x": 0.56,
      "y": 0.361,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-shotgun",
    "aimAnimation": "ma-aim-shotgun",
@@ -268,21 +268,21 @@
    "group": "sniper",
    "tpHandTransform": {
     "translation": {
-     "x": -1.001,
-     "y": -0.338,
-     "z": -0.833
+     "x": -0.968,
+     "y": -0.327,
+     "z": -0.806
     },
     "rotation": {
-     "x": -137.85,
-     "y": -170.74,
-     "z": 42.75
+     "x": -138.08,
+     "y": -170.07,
+     "z": 42.86
     },
     "origin": {
      "x": 0.6,
      "y": 0.203,
      "z": 0.5
     },
-    "scale": 0.6
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-sniper",
    "aimAnimation": "ma-aim-sniper",
@@ -294,21 +294,21 @@
    "group": "sniper",
    "tpHandTransform": {
     "translation": {
-     "x": -0.914,
-     "y": -0.321,
-     "z": -0.833
+     "x": -0.885,
+     "y": -0.311,
+     "z": -0.806
     },
     "rotation": {
-     "x": -137.85,
-     "y": -170.74,
-     "z": 42.75
+     "x": -138.08,
+     "y": -170.07,
+     "z": 42.86
     },
     "origin": {
      "x": 0.548,
      "y": 0.193,
      "z": 0.5
     },
-    "scale": 0.6
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-sniper",
    "aimAnimation": "ma-aim-sniper",
@@ -320,21 +320,21 @@
    "group": "barrett",
    "tpHandTransform": {
     "translation": {
-     "x": -1.066,
-     "y": -0.375,
-     "z": -0.926
+     "x": -0.928,
+     "y": -0.327,
+     "z": -0.806
     },
     "rotation": {
-     "x": -137.89,
-     "y": -171.96,
-     "z": 53.71
+     "x": -138.86,
+     "y": -169.2,
+     "z": 54.42
     },
     "origin": {
      "x": 0.576,
      "y": 0.203,
      "z": 0.5
     },
-    "scale": 0.54
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-barrett",
    "aimAnimation": "ma-aim-barrett",
@@ -346,21 +346,21 @@
    "group": "lmg",
    "tpHandTransform": {
     "translation": {
-     "x": -1.171,
-     "y": -0.33,
-     "z": -0.909
+     "x": -1.039,
+     "y": -0.293,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.65,
-     "y": -169.4,
-     "z": 44.46
+     "x": -139.7,
+     "y": -166.85,
+     "z": 45.3
     },
     "origin": {
      "x": 0.644,
      "y": 0.182,
      "z": 0.5
     },
-    "scale": 0.55
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-lmg",
    "aimAnimation": "ma-aim-lmg",
@@ -372,21 +372,21 @@
    "group": "rpg",
    "tpHandTransform": {
     "translation": {
-     "x": -2.725,
-     "y": -0.32,
-     "z": -0.862
+     "x": -2.549,
+     "y": -0.3,
+     "z": -0.806
     },
     "rotation": {
-     "x": -156.47,
-     "y": -163.76,
-     "z": 35.91
+     "x": -156.99,
+     "y": -163.16,
+     "z": 37.56
     },
     "origin": {
      "x": 1.581,
      "y": 0.186,
      "z": 0.5
     },
-    "scale": 0.58
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-rpg",
    "aimAnimation": "ma-aim-rpg",
@@ -398,21 +398,21 @@
    "group": "gl",
    "tpHandTransform": {
     "translation": {
-     "x": -0.818,
-     "y": -0.452,
-     "z": -0.781
+     "x": -0.844,
+     "y": -0.466,
+     "z": -0.806
     },
     "rotation": {
-     "x": -137.82,
-     "y": -168.24,
-     "z": 32.55
+     "x": -137.64,
+     "y": -168.91,
+     "z": 32.59
     },
     "origin": {
      "x": 0.523,
      "y": 0.289,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-gl",
    "aimAnimation": "ma-aim-gl",
@@ -424,21 +424,21 @@
    "group": "hunt",
    "tpHandTransform": {
     "translation": {
-     "x": -0.881,
-     "y": -0.435,
-     "z": -0.781
+     "x": -0.91,
+     "y": -0.449,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.67,
-     "y": -165.74,
-     "z": 32.97
+     "x": -138.41,
+     "y": -166.44,
+     "z": 32.83
     },
     "origin": {
      "x": 0.564,
      "y": 0.278,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
@@ -450,21 +450,21 @@
    "group": "hunt",
    "tpHandTransform": {
     "translation": {
-     "x": -0.852,
-     "y": -0.361,
-     "z": -0.781
+     "x": -0.88,
+     "y": -0.373,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.67,
-     "y": -165.74,
-     "z": 32.97
+     "x": -138.41,
+     "y": -166.44,
+     "z": 32.83
     },
     "origin": {
      "x": 0.545,
      "y": 0.231,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
@@ -476,21 +476,21 @@
    "group": "hunt",
    "tpHandTransform": {
     "translation": {
-     "x": -1.025,
-     "y": -0.435,
-     "z": -0.781
+     "x": -1.058,
+     "y": -0.449,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.67,
-     "y": -165.74,
-     "z": 32.97
+     "x": -138.41,
+     "y": -166.44,
+     "z": 32.83
     },
     "origin": {
      "x": 0.656,
      "y": 0.278,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
@@ -502,21 +502,21 @@
    "group": "hunt",
    "tpHandTransform": {
     "translation": {
-     "x": -0.928,
-     "y": -0.428,
-     "z": -0.781
+     "x": -0.958,
+     "y": -0.442,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.67,
-     "y": -165.74,
-     "z": 32.97
+     "x": -138.41,
+     "y": -166.44,
+     "z": 32.83
     },
     "origin": {
      "x": 0.594,
      "y": 0.274,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-hunt",
    "aimAnimation": "ma-aim-hunt",
@@ -528,21 +528,21 @@
    "group": "m70",
    "tpHandTransform": {
     "translation": {
-     "x": -0.903,
-     "y": -0.33,
-     "z": -0.833
+     "x": -0.874,
+     "y": -0.32,
+     "z": -0.806
     },
     "rotation": {
-     "x": -137.05,
-     "y": -170.9,
-     "z": 35.92
+     "x": -137.25,
+     "y": -170.22,
+     "z": 35.94
     },
     "origin": {
      "x": 0.542,
      "y": 0.198,
      "z": 0.5
     },
-    "scale": 0.6
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-m70",
    "aimAnimation": "ma-aim-m70",
@@ -555,21 +555,21 @@
    "group": "m70",
    "tpHandTransform": {
     "translation": {
-     "x": -0.942,
-     "y": -0.43,
-     "z": -0.833
+     "x": -0.911,
+     "y": -0.416,
+     "z": -0.806
     },
     "rotation": {
-     "x": -137.05,
-     "y": -170.9,
-     "z": 35.92
+     "x": -137.25,
+     "y": -170.22,
+     "z": 35.94
     },
     "origin": {
      "x": 0.565,
      "y": 0.258,
      "z": 0.5
     },
-    "scale": 0.6
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-m70",
    "aimAnimation": "ma-aim-m70",
@@ -582,21 +582,21 @@
    "group": "m70",
    "tpHandTransform": {
     "translation": {
-     "x": -0.969,
-     "y": -0.442,
-     "z": -0.833
+     "x": -0.938,
+     "y": -0.427,
+     "z": -0.806
     },
     "rotation": {
-     "x": -137.05,
-     "y": -170.9,
-     "z": 35.92
+     "x": -137.25,
+     "y": -170.22,
+     "z": 35.94
     },
     "origin": {
      "x": 0.581,
      "y": 0.265,
      "z": 0.5
     },
-    "scale": 0.6
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-m70",
    "aimAnimation": "ma-aim-m70",
@@ -609,21 +609,21 @@
    "group": "k98",
    "tpHandTransform": {
     "translation": {
-     "x": -0.852,
-     "y": -0.383,
-     "z": -0.833
+     "x": -0.824,
+     "y": -0.371,
+     "z": -0.806
     },
     "rotation": {
-     "x": -136.84,
-     "y": -172.32,
-     "z": 35.9
+     "x": -136.98,
+     "y": -171.68,
+     "z": 35.78
     },
     "origin": {
      "x": 0.511,
      "y": 0.23,
      "z": 0.5
     },
-    "scale": 0.6
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-k98",
    "aimAnimation": "ma-aim-k98",
@@ -636,21 +636,21 @@
    "group": "bar",
    "tpHandTransform": {
     "translation": {
-     "x": -1.108,
-     "y": -0.584,
-     "z": -0.909
+     "x": -0.983,
+     "y": -0.518,
+     "z": -0.806
     },
     "rotation": {
-     "x": -138.57,
-     "y": -167.59,
-     "z": 34.48
+     "x": -139.48,
+     "y": -165,
+     "z": 34.78
     },
     "origin": {
      "x": 0.609,
      "y": 0.321,
      "z": 0.5
     },
-    "scale": 0.55
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-bar",
    "aimAnimation": "ma-aim-bar",
@@ -662,21 +662,21 @@
    "group": "lewis",
    "tpHandTransform": {
     "translation": {
-     "x": -1.326,
-     "y": -0.382,
-     "z": -0.909
+     "x": -1.177,
+     "y": -0.339,
+     "z": -0.806
     },
     "rotation": {
-     "x": -140.6,
-     "y": -165.28,
-     "z": 44.49
+     "x": -142.18,
+     "y": -162.54,
+     "z": 46.23
     },
     "origin": {
      "x": 0.73,
      "y": 0.21,
      "z": 0.5
     },
-    "scale": 0.55
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-lewis",
    "aimAnimation": "ma-aim-lewis",
@@ -688,21 +688,21 @@
    "group": "tommy",
    "tpHandTransform": {
     "translation": {
-     "x": -1.098,
-     "y": -0.362,
-     "z": -0.781
+     "x": -1.133,
+     "y": -0.373,
+     "z": -0.806
     },
     "rotation": {
-     "x": -141.41,
-     "y": -162.23,
-     "z": 39.73
+     "x": -140.96,
+     "y": -162.98,
+     "z": 39.24
     },
     "origin": {
      "x": 0.703,
      "y": 0.231,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-tommy",
    "aimAnimation": "ma-aim-tommy",
@@ -714,21 +714,21 @@
    "group": "revolver",
    "tpHandTransform": {
     "translation": {
-     "x": -0.105,
-     "y": -0.195,
-     "z": -0.568
+     "x": -0.116,
+     "y": -0.214,
+     "z": -0.625
     },
     "rotation": {
-     "x": -168.27,
-     "y": 165.22,
-     "z": 73.83
+     "x": -167.65,
+     "y": 168.97,
+     "z": 71.93
     },
     "origin": {
      "x": 0.093,
      "y": 0.171,
      "z": 0.5
     },
-    "scale": 0.88
+    "scale": 0.8
    },
    "holdAnimation": "ma-hold-revolver",
    "aimAnimation": "ma-aim-revolver",
@@ -740,21 +740,21 @@
    "group": "ppsh",
    "tpHandTransform": {
     "translation": {
-     "x": -0.632,
-     "y": -0.415,
-     "z": -0.781
+     "x": -0.653,
+     "y": -0.428,
+     "z": -0.806
     },
     "rotation": {
-     "x": -136.89,
-     "y": -173.46,
-     "z": 34.89
+     "x": -136.82,
+     "y": -174.05,
+     "z": 35.22
     },
     "origin": {
      "x": 0.405,
      "y": 0.265,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-ppsh",
    "aimAnimation": "ma-aim-ppsh",
@@ -766,21 +766,21 @@
    "group": "mp40",
    "tpHandTransform": {
     "translation": {
-     "x": -0.846,
-     "y": -0.503,
-     "z": -0.781
+     "x": -0.873,
+     "y": -0.519,
+     "z": -0.806
     },
     "rotation": {
-     "x": -139.75,
-     "y": -167.02,
-     "z": 40.59
+     "x": -139.53,
+     "y": -167.68,
+     "z": 40.52
     },
     "origin": {
      "x": 0.541,
      "y": 0.322,
      "z": 0.5
     },
-    "scale": 0.64
+    "scale": 0.62
    },
    "holdAnimation": "ma-hold-mp40",
    "aimAnimation": "ma-aim-mp40",

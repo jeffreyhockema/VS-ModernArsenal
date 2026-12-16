@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Gun rack model + textures. Run: node tools/modelgen-rack.js
-// Writes shapes/block/gunrack.json and textures/block/gunrack/{wood,iron}.png.
+// Writes shapes/block/gunrack.json, shapes/block/gunrack-pistolhook.json and textures/block/gunrack/{wood,iron}.png.
 // Conventions (docs/DEVELOPMENT.md): 16 units per block, no coplanar overlapping faces (zfight 0, checked at the end with
 // tools/modelgen/zfight.js), every element connected (checked here, same rule as tools/modelgen/conn.js).
 // Orientation: the wall plate is on the +z (south) side, the guns hang in front of it (-z). The block's `rotateY` turns it for the other
@@ -47,6 +47,19 @@ PEG_TOP.forEach((top, i) => {
 const shape = { editor: { allAngles: false }, textureWidth: TEXUV, textureHeight: TEXUV, textures: { wood: 'modernarsenal:block/gunrack/wood', iron: 'modernarsenal:block/gunrack/iron', felt: 'modernarsenal:block/gunrack/felt', particle: 'modernarsenal:block/gunrack/wood' }, elements: els };
 fs.mkdirSync(path.join(AS, 'shapes', 'block'), { recursive: true });
 fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack.json'), JSON.stringify(shape, null, 1));
+
+// v060-fix-back: the pistol hook. A pistol is too short to span the two pegs, so a row that holds one gets a third hook in the middle,
+// drawn by the rack block entity only for that row (MABEGunRack / RackLayout.PistolPegTop): a centre peg in every row would stab the
+// magazine of a long gun. Same hook as the others, its top at y 0 (moved up to the row's PEG_TOP + nothing else when drawn).
+const PISTOL_PEG_X = [7.3, 8.7];
+{
+  const n = els.length, px0 = PISTOL_PEG_X[0] + 0.4, px1 = PISTOL_PEG_X[1] - 0.4;
+  box('peg_pistol', 'iron', [px0, -0.6, PEG_Z[0]], [px1, 0, PEG_Z[1]]);
+  box('lip_pistol', 'iron', [px0 + 0.05, -0.2, PEG_Z[0] + 0.05], [px1 - 0.05, 0.7, PEG_Z[0] + 0.6]);
+  box('pad_pistol', 'felt', [px0, 0, PEG_Z[0] + 0.6], [px1, PAD_H, PEG_Z[1]]);
+  const hook = els.splice(n);
+  fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack-pistolhook.json'), JSON.stringify({ ...shape, elements: hook }, null, 1));
+}
 
 // connectivity (AABB touch / overlap)
 {

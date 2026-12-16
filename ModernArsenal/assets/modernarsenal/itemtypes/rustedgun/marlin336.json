@@ -30,29 +30,29 @@
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": -0.281,
-				"y": -0.45,
-				"z": 0.182
+				"x": -0.263,
+				"y": -0.452,
+				"z": 0.171
 			},
 			"rotation": {
 				"x": 90,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.588
+			"scale": 0.55
 		},
 		"groundLeanTransform": {
 			"translation": {
-				"x": -0.182,
-				"y": -0.186,
-				"z": 0.42
+				"x": -0.17,
+				"y": -0.205,
+				"z": 0.422
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 90
 			},
-			"scale": 0.588
+			"scale": 0.55
 		},
 		"heldItemPitchFollow": 1,
 		"rusted": {
@@ -111,21 +111,21 @@
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.852,
-			"y": -0.361,
-			"z": -0.781
+			"x": -0.88,
+			"y": -0.373,
+			"z": -0.806
 		},
 		"rotation": {
-			"x": -138.67,
-			"y": -165.74,
-			"z": 32.97
+			"x": -138.41,
+			"y": -166.44,
+			"z": 32.83
 		},
 		"origin": {
 			"x": 0.545,
 			"y": 0.231,
 			"z": 0.5
 		},
-		"scale": 0.64
+		"scale": 0.62
 	},
 	"groundTransform": {
 		"translation": {

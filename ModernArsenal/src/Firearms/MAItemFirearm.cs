@@ -17,7 +17,7 @@ namespace ModernArsenal.Firearms
     /// Item class of every gun ("MAItemFirearm"). Gameplay lives in FirearmClient (input/prediction) and FirearmServer
     /// (authority); this class suppresses vanilla held-item behaviour, renders the view model and builds the tooltip.
     /// </summary>
-    public class MAItemFirearm : Item
+    public class MAItemFirearm : Item, Vintagestory.GameContent.IContainedMeshSource
     {
         private WorldInteraction[] interactions;
         private static bool rendererFailed;
@@ -25,6 +25,13 @@ namespace ModernArsenal.Firearms
         public static void ResetRendererFailed() => rendererFailed = false;
 
         public FirearmProps Props => FirearmProps.FromCollectible(this);
+
+        /// <summary>v060-fix-back: vanilla display blocks (leaned guns, ground storage, shelves, display cases, tool racks) draw the gun with its
+        /// finish and attachments (<see cref="Showcase.ContainedGunMesh"/>).</summary>
+        public MeshData GenMesh(ItemSlot slot, ITextureAtlasAPI targetAtlas, Vintagestory.API.MathTools.BlockPos atBlockPos)
+            => Showcase.ContainedGunMesh.GenMesh(api as ICoreClientAPI, slot?.Itemstack, atBlockPos);
+
+        public string GetMeshCacheKey(ItemSlot slot) => Showcase.ContainedGunMesh.CacheKey(slot?.Itemstack);
 
         public override void OnLoaded(ICoreAPI api)
         {

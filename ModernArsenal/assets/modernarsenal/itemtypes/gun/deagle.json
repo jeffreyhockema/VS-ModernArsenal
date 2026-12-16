@@ -79,9 +79,9 @@
 			"reloadAnimation": "ma-reload-pistol",
 			"drawAnimation": "ma-draw-pistol",
 			"viewModel": {
-				"adsX": -0.499,
-				"adsY": 0.056,
-				"adsZ": 0.922,
+				"adsX": -0.55,
+				"adsY": 0.036,
+				"adsZ": 1.004,
 				"adsRotX": 4.26,
 				"adsRotY": -2.5,
 				"adsRotZ": -1.85
@@ -90,8 +90,8 @@
 		"rackable": true,
 		"toolrackTransform": {
 			"translation": {
-				"x": 0.323,
-				"y": 0.478,
+				"x": 0.314,
+				"y": 0.568,
 				"z": 0
 			},
 			"rotation": {
@@ -99,20 +99,20 @@
 				"y": 0,
 				"z": 0
 			},
-			"scale": 2.464
+			"scale": 2.744
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.202,
-				"y": -0.428,
-				"z": 0.267
+				"x": 0.118,
+				"y": -0.446,
+				"z": 0.176
 			},
 			"rotation": {
 				"x": 90,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.834
+			"scale": 0.55
 		},
 		"shelvable": true,
 		"displaycaseable": true,
@@ -121,7 +121,7 @@
 				"size": {
 					"width": 2,
 					"height": 6,
-					"length": 9
+					"length": 8
 				}
 			}
 		},
@@ -164,17 +164,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.257,
+			"x": 0.259,
 			"y": 0.173,
 			"z": 0.5
 		},
-		"scale": 2.973
+		"scale": 2.976
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.119,
-			"y": -0.218,
-			"z": -0.568
+			"x": -0.131,
+			"y": -0.24,
+			"z": -0.625
 		},
 		"rotation": {
 			"x": -163.13,
@@ -186,7 +186,7 @@
 			"y": 0.192,
 			"z": 0.5
 		},
-		"scale": 0.88
+		"scale": 0.8
 	},
 	"groundTransform": {
 		"translation": {
@@ -200,11 +200,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.257,
+			"x": 0.259,
 			"y": 0.173,
 			"z": 0.563
 		},
-		"scale": 4.983
+		"scale": 5.008
 	},
 	"textures": {
 		"gunmetal": {

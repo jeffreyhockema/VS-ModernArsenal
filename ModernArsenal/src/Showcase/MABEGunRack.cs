@@ -7,6 +7,7 @@ using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.API.Util;
 using Vintagestory.GameContent;
 
 namespace ModernArsenal.Showcase
@@ -24,6 +25,7 @@ namespace ModernArsenal.Showcase
         private readonly InventoryGeneric inventory;
         private ICoreClientAPI capi;
         private volatile MeshData[] slotMeshes = new MeshData[RackLayout.Slots];
+        private static MeshData hookMesh;   // v060-fix-back: the pistol hook (shapes/block/gunrack-pistolhook.json), unposed, block atlas
         private int meshGeneration = -1;
 
         public MABEGunRack()
@@ -142,7 +144,17 @@ namespace ModernArsenal.Showcase
                 {
                     MeshData baseMesh = AttachmentRenderer.GetRackMesh(capi, st);
                     if (baseMesh == null) continue;
-                    built[i] = RackLayout.Pose(baseMesh, i, RackLayout.IsPistol(capi.World, st), rotY);
+                    bool pistol = RackLayout.IsPistol(capi.World, st);
+                    MeshData m = RackLayout.Pose(baseMesh, i, pistol, rotY, RackLayout.IsBackRow(i, Pos));
+                    MeshData hook = pistol ? HookMesh() : null;   // v060-fix-back: a pistol hangs on a middle hook drawn only in its row
+                    if (hook != null)
+                    {
+                        MeshData h = hook.Clone();
+                        h.Translate(0f, RackLayout.PegTop[i] / 16f, 0f);
+                        if (rotY != 0f) h.Rotate(new Vec3f(0.5f, 0f, 0.5f), 0f, rotY * GameMath.DEG2RAD, 0f);
+                        m.AddMeshData(h);
+                    }
+                    built[i] = m;
                 }
                 catch (System.Exception e)
                 {
@@ -151,6 +163,17 @@ namespace ModernArsenal.Showcase
             }
             slotMeshes = built;   // v06r-gorebal UI-3
             meshGeneration = AttachmentRenderer.Generation;
+        }
+
+        /// <summary>v060-fix-back: the pistol hook mesh (main thread: atlas inserts). Null if the shape is missing.</summary>
+        private MeshData HookMesh()
+        {
+            if (hookMesh != null) return hookMesh;
+            Shape sh = capi.Assets.TryGet(new AssetLocation("modernarsenal", "shapes/block/gunrack-pistolhook.json"))?.ToObject<Shape>();
+            if (sh == null) return null;
+            capi.Tesselator.TesselateShape("ma-gunrack-pistolhook", sh, out MeshData m, new ShapeTextureSource(capi, sh, "gunrack-pistolhook"));
+            m?.RenderPassesAndExtraBits?.Fill((short)0);
+            return hookMesh = m;
         }
 
         public override bool OnTesselation(ITerrainMeshPool mesher, ITesselatorAPI tessThreadTesselator)
@@ -167,6 +190,7 @@ namespace ModernArsenal.Showcase
         /// <summary>Texture reload: atlas positions changed, rebuild every loaded rack and redraw its chunk.</summary>
         internal static void RebuildAll()
         {
+            hookMesh = null;
             foreach (MABEGunRack be in new List<MABEGunRack>(live))
             {
                 be.RebuildMeshes();
@@ -174,6 +198,10 @@ namespace ModernArsenal.Showcase
             }
         }
 
-        internal static void ForgetAll() => live.Clear();
+        internal static void ForgetAll()
+        {
+            live.Clear();
+            hookMesh = null;
+        }
     }
 }

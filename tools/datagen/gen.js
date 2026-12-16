@@ -71,7 +71,13 @@ const shelfInfo = (b) => ({
   displayable: { shelf: { size: { width: clamp(Math.ceil(b.wd - 0.01), 1, 16), height: clamp(Math.ceil(b.h - 0.01), 1, 16), length: clamp(Math.ceil(b.mx[0] - b.mn[0] - 0.01), 1, 16) } } },
   onDisplayTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 0.75 },
 });
+// v060-fix-back: ONE world scale for guns lying on the floor, leaning on a wall and hanging on the MA gun rack (0.5 = true size,
+// 0.55 = 1.1x), so a carbine is shorter than a Barrett and a pistol is pistol sized wherever it is put down. Same number as
+// src/Showcase/RackLayout.cs WorldScale: keep them in sync. Only the very longest guns are capped (WORLD_MAX_LEN blocks).
+const WORLD_SCALE = 0.55, WORLD_MAX_LEN = 1.6;
+const worldScale = (L) => Math.min(WORLD_SCALE, WORLD_MAX_LEN / L);
 // storage block for an item with ONE shape (or a representative shape); `layout` is the ground layout, opts.shelf adds shelf/display support
+// (opts.gun: a firearm, drawn at the world scale above instead of fit to its cell)
 function storage(shapeRel, layout, opts = {}) {
   const b = bbox(shapeRel);
   const maxDim = Math.max(b.mx[0] - b.mn[0], b.h, b.wd) / 16;
@@ -82,11 +88,11 @@ function storage(shapeRel, layout, opts = {}) {
   }
   if (opts.lying) {
     const L = (b.mx[0] - b.mn[0]) / 16;
-    att.groundStorageTransform = lyingTransform(b, layout === 'Quadrants' ? Math.min(1, 0.46 / L) : Math.min(1.1, 1.15 / L));
+    att.groundStorageTransform = lyingTransform(b, opts.gun ? worldScale(L) : layout === 'Quadrants' ? Math.min(1, 0.46 / L) : Math.min(1.1, 1.15 / L));
   } else {
     att.groundStorageTransform = uprightTransform(b, clamp(0.35 / maxDim, 0.6, 2));
   }
-  if (opts.lean) att.groundLeanTransform = leanTransform(b, Math.min(1.1, 1.15 / ((b.mx[0] - b.mn[0]) / 16)));
+  if (opts.lean) att.groundLeanTransform = leanTransform(b, opts.gun ? worldScale((b.mx[0] - b.mn[0]) / 16) : Math.min(1.1, 1.15 / ((b.mx[0] - b.mn[0]) / 16)));
   if (opts.shelf) Object.assign(att, shelfInfo(b));
   if (opts.groupBy) att.handbook = { groupBy: opts.groupBy };
   return { behaviors: groundStorable(layout, opts.ctrl, opts.lean), attributes: att };
@@ -182,7 +188,7 @@ for (const g of GUNS) {
   V06G.patchGun(id, obj.attributes.firearm, c);   // v06g-gunpack: soundRange, held speed, slots, per-gun sounds
   HEAVY.patchGun(id, obj.attributes.firearm, cat);   // v052-heavy: bipod geometry, barrel heat
   // storage: pistols lie in a ground quadrant and fit shelves/display cases; every gun hangs on a tool rack
-  mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, lean: cat !== 'pistol', shelf: cat === 'pistol' }));
+  mergeAttrs(obj, storage(`item/gun/${id}`, cat === 'pistol' ? 'Quadrants' : 'SingleCenter', { lying: true, rack: true, ctrl: true, lean: cat !== 'pistol', shelf: cat === 'pistol', gun: true }));
   if (id === 'rpg7') obj.attributes.firearm.launchSpeed = 32; // blocks per second (rocket drop comes from the entity's gravityFactor)
   w(`itemtypes/gun/${id}.json`, obj);
 }

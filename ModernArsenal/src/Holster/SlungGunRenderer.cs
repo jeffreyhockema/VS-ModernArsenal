@@ -22,6 +22,10 @@ namespace ModernArsenal.Holster
     /// element poses, which can be shared between entities. Another mod's player shape without these points: the holster falls back
     /// to "Back" with an offset; without "Back" nothing is drawn (logged once).
     ///
+    /// v060-fix-back: the leather is drawn too: the sling's strap (over the right shoulder, across the chest to the left hip and back to
+    /// the gun's swivels; straight up the back without a gun) on the UpperTorso, and the belt the holster hangs on round the LowerTorso
+    /// (config holster.strap / holster.belt, geometry in <see cref="StrapMesh"/>), so they follow the body like the guns.
+    ///
     /// Cost: the bag contents are read every 250 ms (also other players' bags: the client knows them from the player data broadcast);
     /// meshes and local matrices are cached per gun stack / item; the frame loop allocates nothing.
     /// </summary>
@@ -44,7 +48,7 @@ namespace ModernArsenal.Holster
             public string Uid;
             public EntityPlayer Entity;
             public GunVis Long = new GunVis(), Pistol = new GunVis();
-            public bool HolsterWorn;
+            public bool HolsterWorn, SlingWorn;
             public bool Seen;
             public readonly Vec4f Light = new Vec4f(1, 1, 1, 1);
         }
@@ -60,7 +64,10 @@ namespace ModernArsenal.Holster
         private readonly Matrixf mat = new Matrixf();
         private readonly Vec4f white = new Vec4f(1, 1, 1, 1), noGlow = new Vec4f(1, 1, 1, 0);
         private float[] holsterLocal, holsterLocalFallback;
-        private Item holsterItem;
+        private Item holsterItem, slingItem;
+        private readonly Dictionary<string, MultiTextureMeshRef> strapByKey = new Dictionary<string, MultiTextureMeshRef>();   // v060-fix-back
+        private MultiTextureMeshRef beltMesh;
+        private bool beltTried;
         private long tickId;
 
         public double RenderOrder => 0.41;   // right after the entities (0.4): their ModelMat for this frame is ready
@@ -92,6 +99,12 @@ namespace ModernArsenal.Holster
         private void ClearCaches()
         {
             foreach (Carried c in list) { c.Long = new GunVis(); c.Pistol = new GunVis(); }
+            foreach (MultiTextureMeshRef m in strapByKey.Values) m?.Dispose();
+            strapByKey.Clear();
+            beltMesh?.Dispose();
+            beltMesh = null;
+            beltTried = false;
+            slingItem = null;
             boundsByItem.Clear();
             localByKey.Clear();
             holsterLocal = holsterLocalFallback = null;
@@ -118,8 +131,8 @@ namespace ModernArsenal.Holster
                 if (p?.Entity is not EntityPlayer e || p.PlayerUID == null) continue;
                 if (p.WorldData?.CurrentGameMode == EnumGameMode.Spectator) continue;
                 if (e.Pos.Dimension != self.Entity.Pos.Dimension || e.Pos.SquareDistanceTo(at) > MaxRange * MaxRange) continue;
-                ReadGear(p, out ItemStack longGun, out ItemStack pistol, out bool holster);
-                if (longGun == null && pistol == null && !holster) continue;
+                ReadGear(p, out ItemStack longGun, out ItemStack pistol, out bool holster, out bool sling);
+                if (longGun == null && pistol == null && !holster && !sling) continue;
                 if (!byUid.TryGetValue(p.PlayerUID, out Carried c))
                 {
                     c = new Carried { Uid = p.PlayerUID };
@@ -129,6 +142,7 @@ namespace ModernArsenal.Holster
                 c.Seen = true;
                 c.Entity = e;
                 c.HolsterWorn = holster;
+                c.SlingWorn = sling;
                 Refresh(c.Long, longGun, false);
                 Refresh(c.Pistol, pistol, true);
                 ReadLight(e, c.Light);
@@ -139,10 +153,10 @@ namespace ModernArsenal.Holster
         }
 
         /// <summary>The guns on the player's first sling / holster (from the bag stacks' attributes: works for every player on this client).</summary>
-        private void ReadGear(IPlayer p, out ItemStack longGun, out ItemStack pistol, out bool holster)
+        private void ReadGear(IPlayer p, out ItemStack longGun, out ItemStack pistol, out bool holster, out bool sling)
         {
             longGun = pistol = null;
-            holster = false;
+            holster = sling = false;
             IInventory inv = p.InventoryManager?.GetOwnInventory("backpack");
             if (inv == null) return;
             int n = Math.Min(4, inv.Count);
@@ -155,7 +169,7 @@ namespace ModernArsenal.Holster
                 if (b.Kind == GunBagKind.Sling)
                 {
                     if (slingSeen) continue;
-                    slingSeen = true;
+                    slingSeen = sling = true;
                     longGun = GunBagRules.GunIn(bag, capi.World);
                 }
                 else if (!holster)
@@ -277,7 +291,7 @@ namespace ModernArsenal.Holster
                     if (anim == null || (am.ActiveAnimationsByAnimCode != null && am.ActiveAnimationsByAnimCode.ContainsKey("lie"))) continue;
                     bool longOn = c.Long.Mesh != null && !c.Long.Mesh.Disposed && !BeingDrawn(e, am, c.Long.Stack);
                     bool pistolOn = c.Pistol.Mesh != null && !c.Pistol.Mesh.Disposed && !BeingDrawn(e, am, c.Pistol.Stack);
-                    if (!longOn && !pistolOn && !c.HolsterWorn) continue;
+                    if (!longOn && !pistolOn && !c.HolsterWorn && !c.SlingWorn) continue;
 
                     if (prog == null)
                     {
@@ -287,10 +301,14 @@ namespace ModernArsenal.Holster
                     }
                     prog.Uniform("rgbaLightIn", c.Light);
 
-                    if (longOn)
+                    if (longOn || c.SlingWorn)
                     {
                         AttachmentPointAndPose ap = anim.GetAttachmentPointPose(place.Sling.AttachPoint ?? "Back");
-                        if (ap != null) Draw(prog, er.ModelMat, ap, c.Long.Mesh, c.Long.Local);
+                        if (ap != null)
+                        {
+                            if (longOn) Draw(prog, er.ModelMat, ap, c.Long.Mesh, c.Long.Local);
+                            if (c.SlingWorn) DrawElement(prog, er.ModelMat, ap, place.Strap?.Element, StrapFor(ap, longOn ? c.Long : null));
+                        }
                         else WarnOnce("ap:" + e.Code, "Holster: player shape has no 'Back' attachment point (another mod's shape?), slung guns not drawn.");
                     }
                     if (pistolOn || c.HolsterWorn)
@@ -308,6 +326,7 @@ namespace ModernArsenal.Holster
                         {
                             MultiTextureMeshRef hm = HolsterMesh(fb, out float[] hl);
                             if (hm != null) Draw(prog, er.ModelMat, ap, hm, hl);
+                            if (!fb) DrawElement(prog, er.ModelMat, ap, place.Belt?.Element, BeltMesh());   // v060-fix-back: the belt it hangs on
                         }
                     }
                 }
@@ -373,12 +392,95 @@ namespace ModernArsenal.Holster
             capi.Render.RenderMultiTextureMesh(mesh, "tex");
         }
 
+        /// <summary>v060-fix-back: a mesh authored in the frame of the element that owns the attachment point (only when that element is
+        /// the expected one: another mod's player shape may hang the point elsewhere).</summary>
+        private void DrawElement(IShaderProgram prog, float[] modelMat, AttachmentPointAndPose ap, string element, MultiTextureMeshRef mesh)
+        {
+            if (mesh == null || mesh.Disposed || ap.AnimModelMatrix == null) return;
+            string owner = ap.AttachPoint?.ParentElement?.Name;
+            if (element != null && owner != null && !string.Equals(owner, element, StringComparison.OrdinalIgnoreCase)) return;
+            mat.Set(modelMat).Mul(ap.AnimModelMatrix);
+            prog.UniformMatrix("modelMatrix", mat.Values);
+            capi.Render.RenderMultiTextureMesh(mesh, "tex");
+        }
+
+        /// <summary>v060-fix-back: the sling strap, to the swivels of the slung gun (null: none, or being drawn). Built once per gun type.</summary>
+        private MultiTextureMeshRef StrapFor(AttachmentPointAndPose ap, GunVis gun)
+        {
+            HolsterPlacement.StrapSpec s = place.Strap;
+            if (s == null || place.Leather == null) return null;
+            Item item = gun?.Stack?.Item;
+            string key = item == null || gun.Local == null ? "-" : item.Code.ToString();
+            if (strapByKey.TryGetValue(key, out MultiTextureMeshRef have)) return have;
+            MultiTextureMeshRef made = null;
+            try
+            {
+                Vec3d front = null, rear = null;
+                if (key != "-")
+                {
+                    double[] b = BoundsOf(item);
+                    AttachmentPoint p = ap.AttachPoint;
+                    front = SwivelInElement(gun.Local, HolsterPlacement.SwivelPoint(b, s.FrontSwivel), p);
+                    rear = SwivelInElement(gun.Local, HolsterPlacement.SwivelPoint(b, s.RearSwivel), p);
+                }
+                made = Upload(StrapMesh.SlingRuns(s, front, rear), SlingItem());
+            }
+            catch (Exception e) { WarnOnce("strap:" + key, "Holster: sling strap mesh failed: " + e.Message); }
+            strapByKey[key] = made;
+            return made;
+        }
+
+        private MultiTextureMeshRef BeltMesh()
+        {
+            if (beltTried) return beltMesh;
+            beltTried = true;
+            try { if (place.Belt != null && place.Leather != null) beltMesh = Upload(StrapMesh.BeltRuns(place.Belt), HolsterItem()); }
+            catch (Exception e) { WarnOnce("belt", "Holster: belt mesh failed: " + e.Message); }
+            return beltMesh;
+        }
+
+        private MultiTextureMeshRef Upload(List<StrapMesh.Run> runs, Item texItem)
+        {
+            if (texItem == null || runs.Count == 0) return null;
+            ITexPositionSource itemSrc = capi.Tesselator.GetTextureSource(texItem);
+            var src = new LeatherSource(itemSrc, place.Leather.Texture);
+            MeshData md = StrapMesh.Build(capi, runs, src, place.Leather);
+            return md == null ? null : capi.Render.UploadMultiTextureMesh(md);
+        }
+
+        /// <summary>A point of the slung gun's mesh (blocks) in the element frame of the attachment point, shape units.</summary>
+        private static Vec3d SwivelInElement(float[] local, double[] q, AttachmentPoint p)
+        {
+            if (local == null || q == null) return null;
+            Vec3d v = HolsterPlacement.Transform(local, q[0], q[1], q[2]);   // attachment point frame, blocks
+            if (p != null && (p.RotationX != 0 || p.RotationY != 0 || p.RotationZ != 0))
+            {
+                float[] r = Mat4f.Create();
+                Mat4f.RotateByXYZ(r, (float)(p.RotationX * GameMath.DEG2RAD), (float)(p.RotationY * GameMath.DEG2RAD), (float)(p.RotationZ * GameMath.DEG2RAD));
+                v = HolsterPlacement.Transform(r, v.X, v.Y, v.Z);
+            }
+            double px = p?.PosX ?? 0, py = p?.PosY ?? 0, pz = p?.PosZ ?? 0;
+            return new Vec3d(v.X * 16 + px, v.Y * 16 + py, v.Z * 16 + pz);
+        }
+
+        private Item SlingItem() => slingItem ??= capi.World.GetItem(new AssetLocation("modernarsenal", "gunsling"));
+        private Item HolsterItem() => holsterItem ??= capi.World.GetItem(new AssetLocation("modernarsenal", "gunholster"));
+
+        /// <summary>Resolves "leather" to the gear item's belt texture (by its code in the item, or its path).</summary>
+        private sealed class LeatherSource : ITexPositionSource
+        {
+            private readonly ITexPositionSource inner;
+            private readonly string code;
+            public LeatherSource(ITexPositionSource inner, string code) { this.inner = inner; this.code = code; }
+            public TextureAtlasPosition this[string textureCode] => inner["belt"] ?? inner[textureCode];
+            public Size2i AtlasSize => inner.AtlasSize;
+        }
+
         /// <summary>The worn holster: the holster item's own mesh, in the pistol frame (config holster.holsterRef / holsterScale).</summary>
         private MultiTextureMeshRef HolsterMesh(bool fallback, out float[] local)
         {
             local = null;
-            if (holsterItem == null) holsterItem = capi.World.GetItem(new AssetLocation("modernarsenal", "gunholster"));
-            if (holsterItem == null) return null;
+            if (HolsterItem() == null) return null;
             HolsterPlacement.Spot s = place.Holster;
             if (holsterLocal == null)
             {

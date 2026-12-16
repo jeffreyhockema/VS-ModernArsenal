@@ -230,20 +230,35 @@ namespace ModernArsenal.Gunsmith
             return m;
         }
 
-        /// <summary>Cached, NOT-to-be-modified gun mesh (block atlas, camo + attachments) for gun racks. Clone before posing it.</summary>
+        /// <summary>Cache key of one gun look (gun, attachments, finish): the key <see cref="GetRackMesh"/> caches under.</summary>
+        internal static string RackKey(ItemStack gun)
+            => gun?.Collectible?.Code == null ? null : gun.Collectible.Code + "|" + AttachmentUtil.CacheKey(gun) + CamoUtil.CacheKeySuffix(gun);
+
+        /// <summary>Cached, NOT-to-be-modified gun mesh (block atlas, camo + attachments) for gun racks, leaned and stored guns. Clone
+        /// before posing it. Main thread only (a finish inserts its textures into the block atlas); other threads use <see cref="TryGetRackMesh"/>.</summary>
         internal static MeshData GetRackMesh(ICoreClientAPI capi, ItemStack gun)
         {
-            if (gun?.Collectible?.Code == null) return null;
-            string key = gun.Collectible.Code + "|" + AttachmentUtil.CacheKey(gun) + CamoUtil.CacheKeySuffix(gun);
-            if (rackCache.TryGetValue(key, out MeshData m)) return m;
+            string key = RackKey(gun);
+            if (key == null) return null;
+            lock (rackCache) { if (rackCache.TryGetValue(key, out MeshData c)) return c; }
+            MeshData m;
             try { m = BuildMeshData(capi, gun, true, true); }
             catch (System.Exception ex)
             {
                 WarnOnce(capi, "rack:" + key, "Gunsmith: rack mesh failed for " + gun.Collectible.Code + ": " + ex.Message);
                 m = null;
             }
-            rackCache[key] = m;
+            lock (rackCache) rackCache[key] = m;
             return m;
+        }
+
+        /// <summary>v060-fix-back: any thread. True when the mesh of this look (<see cref="RackKey"/>) has been built; the mesh is null
+        /// when the build failed. Do not modify it.</summary>
+        internal static bool TryGetRackMesh(string key, out MeshData mesh)
+        {
+            mesh = null;
+            if (key == null) return false;
+            lock (rackCache) return rackCache.TryGetValue(key, out mesh);
         }
 
         private static float[] MountFor(MountFile m, string slot)
@@ -291,7 +306,7 @@ namespace ModernArsenal.Gunsmith
         {
             foreach (MultiTextureMeshRef r in cache.Values) r?.Dispose();
             cache.Clear();
-            rackCache.Clear();
+            lock (rackCache) rackCache.Clear();
             CamoUtil.Dispose();
             mounts.Clear();
             warned.Clear();

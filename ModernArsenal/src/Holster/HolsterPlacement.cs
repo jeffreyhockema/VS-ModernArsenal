@@ -31,6 +31,60 @@ namespace ModernArsenal.Holster
         [JsonProperty("sling")] public Spot Sling = DefaultSling();
         [JsonProperty("holster")] public Spot Holster = DefaultHolster();
 
+        /// <summary>v060-fix-back: the texture of the drawn leather (strap, belt): a gear item texture code and its regions (pixels).</summary>
+        public sealed class LeatherSpec
+        {
+            [JsonProperty("texture")] public string Texture;
+            [JsonProperty("texSize")] public int TexSize = 16;
+            [JsonProperty("pxPerUnit")] public float PxPerUnit = 2f;
+            [JsonProperty("band")] public float[] Band;
+            [JsonProperty("edge")] public float[] Edge;
+            [JsonProperty("metal")] public float[] Metal;
+        }
+
+        public sealed class BuckleSpec
+        {
+            [JsonProperty("at")] public double At = 0.4;
+            [JsonProperty("size")] public double[] Size;
+        }
+
+        /// <summary>v060-fix-back: the sling strap, in the element frame of <see cref="Element"/> (shape units); swivels as fractions along the gun.</summary>
+        public sealed class StrapSpec
+        {
+            [JsonProperty("element")] public string Element = "UpperTorso";
+            [JsonProperty("width")] public double Width = 0.9;
+            [JsonProperty("thickness")] public double Thickness = 0.3;
+            [JsonProperty("shoulderBack")] public float[] ShoulderBack;
+            [JsonProperty("shoulderFront")] public float[] ShoulderFront;
+            [JsonProperty("hipFront")] public float[] HipFront;
+            [JsonProperty("hipBack")] public float[] HipBack;
+            [JsonProperty("frontSwivel")] public double FrontSwivel = 0.7;
+            [JsonProperty("rearSwivel")] public double RearSwivel = 0.1;
+            [JsonProperty("buckle")] public BuckleSpec Buckle;
+        }
+
+        /// <summary>v060-fix-back: the belt the holster hangs on, round <see cref="Element"/> (size x / z, height y from..to, out from..to off the body).</summary>
+        public sealed class BeltSpec
+        {
+            [JsonProperty("element")] public string Element = "LowerTorso";
+            [JsonProperty("size")] public double[] Size;
+            [JsonProperty("y")] public double[] Y;
+            [JsonProperty("out")] public double[] Out;
+            [JsonProperty("buckle")] public BuckleSpec Buckle;
+        }
+
+        [JsonProperty("leather")] public LeatherSpec Leather;
+        [JsonProperty("strap")] public StrapSpec Strap;
+        [JsonProperty("belt")] public BeltSpec Belt;
+
+        /// <summary>A gun's swivel point (mesh units, blocks): a fraction along it (butt 0, muzzle 1), mid height, on its -z side (the side
+        /// the sling's local matrix turns toward the back).</summary>
+        public static double[] SwivelPoint(double[] bounds, double along)
+        {
+            if (bounds == null) return null;
+            return new[] { bounds[0] + (bounds[3] - bounds[0]) * along, (bounds[1] + bounds[4]) / 2, bounds[2] };
+        }
+
         private static Spot DefaultSling() => new Spot
         {
             AttachPoint = "Back", Pos = new[] { 1.55f, -0.4f, 0f }, Barrel = new[] { 0f, 0.766f, -0.643f }, Up = new[] { 0f, 0.643f, 0.766f },

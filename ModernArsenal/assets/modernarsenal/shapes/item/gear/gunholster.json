@@ -1,10 +1,17 @@
 {
 	"textureWidth": 32,
 	"textureHeight": 32,
+	"textureSizes": {
+		"belt": [
+			16,
+			16
+		]
+	},
 	"textures": {
 		"leather": "game:item/bag/backpack/leather",
 		"strap": "game:item/bag/backpack/straps",
-		"metal": "game:block/metal/sheet/iron1"
+		"metal": "game:block/metal/sheet/iron1",
+		"belt": "game:entity/humanoid/seraphclothes/waist/sturdy-leather-belt"
 	},
 	"elements": [
 		{
@@ -12,12 +19,12 @@
 			"from": [
 				3.3,
 				3.2,
-				6.8
+				7.1
 			],
 			"to": [
 				11.2,
 				6.3,
-				9.2
+				8.9
 			],
 			"faces": {
 				"north": {
@@ -43,7 +50,7 @@
 					"uv": [
 						4,
 						4,
-						6.4,
+						5.8,
 						7.1
 					]
 				},
@@ -52,7 +59,7 @@
 					"uv": [
 						4,
 						4,
-						6.4,
+						5.8,
 						7.1
 					]
 				},
@@ -62,7 +69,7 @@
 						2,
 						2,
 						9.9,
-						4.4
+						3.8
 					]
 				},
 				"down": {
@@ -71,7 +78,7 @@
 						8,
 						8,
 						15.9,
-						10.4
+						9.8
 					]
 				}
 			}
@@ -81,12 +88,12 @@
 			"from": [
 				3.3,
 				2.1,
-				6.8
+				7.1
 			],
 			"to": [
 				6.4,
 				3.2,
-				9.2
+				8.9
 			],
 			"faces": {
 				"north": {
@@ -110,19 +117,19 @@
 				"east": {
 					"texture": "#leather",
 					"uv": [
-						8,
-						8,
-						10.4,
-						9.1
+						7,
+						7,
+						8.8,
+						8.1
 					]
 				},
 				"west": {
 					"texture": "#leather",
 					"uv": [
-						8,
-						8,
-						10.4,
-						9.1
+						7,
+						7,
+						8.8,
+						8.1
 					]
 				},
 				"down": {
@@ -131,7 +138,7 @@
 						9,
 						9,
 						12.1,
-						11.4
+						10.8
 					]
 				}
 			}
@@ -141,12 +148,12 @@
 			"from": [
 				11.2,
 				3.6,
-				7.1
+				7.3
 			],
 			"to": [
 				11.7,
 				5.9,
-				8.9
+				8.7
 			],
 			"faces": {
 				"north": {
@@ -172,7 +179,7 @@
 					"uv": [
 						27,
 						27,
-						28.8,
+						28.4,
 						29.3
 					]
 				},
@@ -182,7 +189,7 @@
 						21,
 						21,
 						21.5,
-						22.8
+						22.4
 					]
 				},
 				"down": {
@@ -191,7 +198,7 @@
 						27,
 						27,
 						27.5,
-						28.8
+						28.4
 					]
 				}
 			}
@@ -201,12 +208,12 @@
 			"from": [
 				3.8,
 				6.3,
-				8.6
+				8.5
 			],
 			"to": [
 				11,
 				6.55,
-				9
+				8.9
 			],
 			"faces": {
 				"north": {
@@ -259,59 +266,196 @@
 		{
 			"name": "BeltLoop",
 			"from": [
-				3.2,
-				0.6,
-				6.3
+				1,
+				3.4,
+				6.45
 			],
 			"to": [
-				5.4,
-				8.6,
-				6.8
+				3.5,
+				5.6,
+				6.75
 			],
 			"faces": {
 				"north": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						7,
-						7,
-						9.2,
-						15
+						0,
+						2,
+						4,
+						5.5
+					]
+				},
+				"south": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						2,
+						4,
+						5.5
 					]
 				},
 				"east": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						4,
-						4,
-						4.5,
-						12
-					]
+						0,
+						0,
+						3.52,
+						0.5
+					],
+					"rotation": 90
 				},
 				"west": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						4,
-						4,
-						4.5,
-						12
-					]
+						0,
+						0,
+						3.52,
+						0.5
+					],
+					"rotation": 90
 				},
 				"up": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						17,
-						17,
-						19.2,
-						17.5
+						0,
+						0,
+						4,
+						0.5
 					]
 				},
 				"down": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						23,
-						23,
-						25.2,
-						23.5
+						0,
+						0,
+						4,
+						0.5
+					]
+				}
+			}
+		},
+		{
+			"name": "BeltLoopTop",
+			"from": [
+				1,
+				3.4,
+				6.75
+			],
+			"to": [
+				1.35,
+				5.6,
+				7.1
+			],
+			"faces": {
+				"south": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						3.52,
+						0.56
+					],
+					"rotation": 90
+				},
+				"east": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						3.52,
+						0.56
+					],
+					"rotation": 90
+				},
+				"west": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						3.52,
+						0.56
+					],
+					"rotation": 90
+				},
+				"up": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						0.56,
+						0.56
+					]
+				},
+				"down": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						0.56,
+						0.56
+					]
+				}
+			}
+		},
+		{
+			"name": "BeltLoopBottom",
+			"from": [
+				3.15,
+				3.4,
+				6.75
+			],
+			"to": [
+				3.5,
+				5.6,
+				7.1
+			],
+			"faces": {
+				"south": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						3.52,
+						0.56
+					],
+					"rotation": 90
+				},
+				"east": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						3.52,
+						0.56
+					],
+					"rotation": 90
+				},
+				"west": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						3.52,
+						0.56
+					],
+					"rotation": 90
+				},
+				"up": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						0.56,
+						0.56
+					]
+				},
+				"down": {
+					"texture": "#belt",
+					"uv": [
+						0,
+						0,
+						0.56,
+						0.56
 					]
 				}
 			}
@@ -321,58 +465,59 @@
 			"from": [
 				1.5,
 				6.25,
-				7
+				7.1
 			],
 			"to": [
 				2.9,
 				6.75,
-				9
+				8.9
 			],
 			"faces": {
 				"north": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
 						0,
 						0,
-						1.4,
-						0.5
+						2.24,
+						0.8
 					]
 				},
 				"south": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
 						0,
 						0,
-						1.4,
-						0.5
+						2.24,
+						0.8
 					]
 				},
 				"east": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						27,
-						27,
-						29,
-						27.5
+						0,
+						0,
+						2.88,
+						0.8
 					]
 				},
 				"west": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						27,
-						27,
-						29,
-						27.5
+						0,
+						0,
+						2.88,
+						0.8
 					]
 				},
 				"up": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						21,
-						21,
-						22.4,
-						23
-					]
+						0,
+						2,
+						2.88,
+						4.24
+					],
+					"rotation": 90
 				}
 			}
 		},
@@ -381,48 +526,50 @@
 			"from": [
 				2.9,
 				5.2,
-				8.95
+				8.85
 			],
 			"to": [
 				3.6,
 				6.75,
-				9.35
+				9.25
 			],
 			"faces": {
 				"south": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						15,
-						15,
-						15.7,
-						16.55
-					]
+						0,
+						0,
+						2.48,
+						1.12
+					],
+					"rotation": 90
 				},
 				"east": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						12,
-						12,
-						12.5,
-						13.55
-					]
+						0,
+						0,
+						2.48,
+						0.64
+					],
+					"rotation": 90
 				},
 				"up": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						4,
-						4,
-						4.7,
-						4.5
+						0,
+						0,
+						1.12,
+						0.64
 					]
 				},
 				"down": {
-					"texture": "#strap",
+					"texture": "#belt",
 					"uv": [
-						10,
-						10,
-						10.7,
-						10.5
+						0,
+						0,
+						1.12,
+						0.64
 					]
 				}
 			}
@@ -432,12 +579,12 @@
 			"from": [
 				3,
 				5.6,
-				9.35
+				9.25
 			],
 			"to": [
 				3.5,
 				6.1,
-				9.5
+				9.4
 			],
 			"faces": {
 				"south": {
