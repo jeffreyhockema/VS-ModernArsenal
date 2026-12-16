@@ -33,6 +33,8 @@ namespace ModernArsenal.Firearms.Client
         public float DotAlpha;
         private LoadedTexture dotTex;
         private readonly System.Collections.Generic.Dictionary<string, LoadedTexture> overrides = new System.Collections.Generic.Dictionary<string, LoadedTexture>();
+        /// <summary>v0.600: the vanilla crosshair is hidden while a scope overlay is drawn (the reticle is the aim point).</summary>
+        private readonly CrosshairHider crosshair;
 
         public double RenderOrder => 0.9;
         public int RenderRange => 0;
@@ -40,6 +42,7 @@ namespace ModernArsenal.Firearms.Client
         public OverlayRenderer(ICoreClientAPI capi)
         {
             this.capi = capi;
+            crosshair = new CrosshairHider(capi);
             capi.Event.RegisterRenderer(this, EnumRenderStage.Ortho, "modernarsenal-overlay");
         }
 
@@ -70,6 +73,8 @@ namespace ModernArsenal.Firearms.Client
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
         {
+            // runs before the engine's crosshair (Ortho order 1.02); iron sights and red dots keep the crosshair as before
+            crosshair.Set(ScopeAlpha > 0.01f);
             if (ScopeAlpha <= 0.01f && hitLeft <= 0f && DotAlpha <= 0.01f) return;
             EnsureTextures();
             int w = capi.Render.FrameWidth, h = capi.Render.FrameHeight;
@@ -155,6 +160,7 @@ namespace ModernArsenal.Firearms.Client
         public void Dispose()
         {
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Ortho);
+            crosshair.Dispose();
             scope?.Dispose();
             foreach (LoadedTexture t in overrides.Values) t?.Dispose();
             hit?.Dispose();
