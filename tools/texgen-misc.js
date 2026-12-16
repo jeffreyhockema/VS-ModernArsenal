@@ -126,11 +126,18 @@ const PRIMER = { small: { lab: [58, 160, 72], cup: [196, 112, 62] }, largepistol
   pistol: { lab: [150, 152, 160], cup: [198, 114, 64] }, rifle: { lab: [96, 108, 62], cup: [200, 202, 208] } };   // v053-simpleammo: the class primers
 for (const [k, p] of Object.entries(PRIMER)) {
   const im = new Img(32).fill((x, y) => p.lab.map(v => v + n(x, y) * 5));
-  for (let x = 0; x < 32; x++) for (const y of [2, 3, 28, 29]) im.set(x, y, k === '50bmg' ? [24, 24, 26] : p.lab.map(v => v * 0.45));
-  if (k === '50bmg') for (let x = 0; x < 32; x++) for (let y = 12; y < 20; y++) im.set(x, y, [24, 24, 26]);
+  // v060-fix-items: the label is the round lid top now, so a frame (not two rules = stripes) and a centre dot for the .50 BMG
+  const rule = k === '50bmg' ? [24, 24, 26] : p.lab.map(v => v * 0.45);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (Math.min(x, y, 31 - x, 31 - y) >= 2 && Math.min(x, y, 31 - x, 31 - y) < 4) im.set(x, y, rule);
+  if (k === '50bmg') for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (Math.hypot(x - 15.5, y - 15.5) < 7) im.set(x, y, [24, 24, 26]);
   im.save('item/handloading/primerlabel-' + k);
   new Img(32).fill((x, y) => p.cup.map(v => v + n(x, y) * 4)).edges(34, 30).save('item/handloading/primercup-' + k);
 }
+// ---------- priming compound (v060-fix-items): a tin with a bright red label band (a white rule across it) and a pale yellow-grey paste ----------
+{ const im = new Img(32).fill((x, y) => [188 + n(x, y) * 8, 44 + n(x, y, 3) * 5, 36 + n(x, y, 5) * 5]).shade((x, y) => cyl(x) * 0.6);
+  for (let x = 0; x < 32; x++) { for (const y of [0, 1, 30, 31]) im.add(x, y, -55); for (const y of [13, 14, 15, 16, 17]) im.set(x, y, [232 + n(x, y) * 5, 226 + n(x, y) * 5, 208 + n(x, y) * 5]); }
+  im.save('item/handloading/compoundlabel');
+  new Img(32).fill((x, y) => { const b = n(x, y) * 14 + (n(x >> 1, y >> 1, 7) > 0.25 ? -16 : 0); return [214 + b, 204 + b, 162 + b]; }).save('item/handloading/paste'); }
 // ---------- case dies: a coloured caliber band (the tray's hue) with dark rules ----------
 for (const [k, t] of Object.entries(trayTint)) {
   const im = new Img(32).fill((x, y) => t.map(v => v + n(x, y) * 5)).shade((x, y) => cyl(x) * 0.5);
