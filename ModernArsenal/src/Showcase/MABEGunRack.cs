@@ -24,8 +24,9 @@ namespace ModernArsenal.Showcase
 
         private readonly InventoryGeneric inventory;
         private ICoreClientAPI capi;
-        private volatile MeshData[] slotMeshes = new MeshData[RackLayout.Slots];
-        private static MeshData hookMesh;   // v060-fix-back: the pistol hook (shapes/block/gunrack-pistolhook.json), unposed, block atlas
+        private volatile MeshData[] slotMeshes = new MeshData[RackLayout.Slots + 1];
+        private static readonly MeshData[] pegMesh = new MeshData[2];   // peg, pistol hook (shapes/block/gunrack-peg / -pistolhook.json), unposed, block atlas
+        private volatile Cuboidf[] selBoxes;   // v060-fix2-rack: client, the arranged rack's selection boxes
         private int meshGeneration = -1;
 
         public MABEGunRack()
@@ -44,6 +45,7 @@ namespace ModernArsenal.Showcase
             {
                 live.Add(this);
                 RebuildMeshes();
+                capi.World.BlockAccessor.MarkBlockDirty(Pos);   // v060-fix2-rack: the pegs are drawn by the block entity (an empty rack too)
             }
         }
 
@@ -130,12 +132,15 @@ namespace ModernArsenal.Showcase
 
         // ------------------------------------------------------------------ client meshes
 
-        /// <summary>Builds the posed gun meshes. Main thread only (texture atlas inserts, tesselator).</summary>
+        /// <summary>Builds the posed gun meshes and the pegs. Main thread only (texture atlas inserts, tesselator).
+        /// v060-fix2-rack: the guns are arranged together (RackLayout.Arrange: each as near its row as its outline allows), each gets its
+        /// own peg pair (long gun) or middle hook (pistol) drawn under it, and an empty row shows its nominal pegs unless a gun covers them.</summary>
         private void RebuildMeshes()
         {
             if (capi == null) return;
             float rotY = Block?.Shape?.rotateY ?? 0f;
-            var built = new MeshData[RackLayout.Slots];   // v06r-gorebal UI-3: build aside, swap once (the tesselator thread reads slotMeshes)
+            var baseMeshes = new MeshData[RackLayout.Slots];
+            var fits = new RackLayout.Fit[RackLayout.Slots];
             for (int i = 0; i < RackLayout.Slots; i++)
             {
                 ItemStack st = inventory[i].Itemstack;
@@ -143,37 +148,89 @@ namespace ModernArsenal.Showcase
                 try
                 {
                     MeshData baseMesh = AttachmentRenderer.GetRackMesh(capi, st);
-                    if (baseMesh == null) continue;
-                    bool pistol = RackLayout.IsPistol(capi.World, st);
-                    MeshData m = RackLayout.Pose(baseMesh, i, pistol, rotY, RackLayout.IsBackRow(i, Pos));
-                    MeshData hook = pistol ? HookMesh() : null;   // v060-fix-back: a pistol hangs on a middle hook drawn only in its row
-                    if (hook != null)
-                    {
-                        MeshData h = hook.Clone();
-                        h.Translate(0f, RackLayout.PegTop[i] / 16f, 0f);
-                        if (rotY != 0f) h.Rotate(new Vec3f(0.5f, 0f, 0.5f), 0f, rotY * GameMath.DEG2RAD, 0f);
-                        m.AddMeshData(h);
-                    }
-                    built[i] = m;
+                    if (baseMesh == null || baseMesh.VerticesCount == 0) continue;
+                    fits[i] = RackLayout.MeasureCached(baseMesh, RackLayout.IsPistol(capi.World, st));
+                    baseMeshes[i] = baseMesh;
                 }
                 catch (System.Exception e)
                 {
                     SafeRun.Warn(capi.Logger, "client.rack.mesh", "Gun rack mesh failed at " + Pos, e);
                 }
             }
+            var built = new MeshData[RackLayout.Slots + 1];   // v06r-gorebal UI-3: build aside, swap once (the tesselator thread reads slotMeshes); last = pegs
+            MeshData pegs = null;
+            Cuboidf[] boxes = null;
+            try
+            {
+                float[] rest = RackLayout.Arrange(fits);
+                var shown = new bool[RackLayout.Slots];
+                int order = 0;   // front / back alternates between the hung guns (not the slot numbers), so two neighbours always differ
+                for (int i = 0; i < RackLayout.Slots; i++)
+                {
+                    if (fits[i] == null) continue;
+                    try
+                    {
+                        built[i] = RackLayout.Pose(baseMeshes[i], fits[i], rest[i], rotY, RackLayout.IsBackRow(order++, Pos));
+                        for (int p = 0; p < fits[i].PegDx.Length; p++)
+                            AddPeg(ref pegs, PegMesh(fits[i].Pistol), fits[i].PegDx[p], rest[i] + fits[i].PegRel[p] - RackLayout.PadHeight, rotY);
+                    }
+                    catch (System.Exception e)
+                    {
+                        SafeRun.Warn(capi.Logger, "client.rack.mesh", "Gun rack mesh failed at " + Pos, e);
+                    }
+                }
+                for (int i = 0; i < RackLayout.Slots; i++)
+                {
+                    if (fits[i] != null || !RackLayout.EmptyPegsClear(fits, rest, i)) continue;
+                    shown[i] = true;
+                    AddPeg(ref pegs, PegMesh(false), -RackLayout.PegCentreDx, RackLayout.PegTop[i], rotY);
+                    AddPeg(ref pegs, PegMesh(false), RackLayout.PegCentreDx, RackLayout.PegTop[i], rotY);
+                }
+                boxes = RackLayout.SelectionBoxes(rotY, RackLayout.Bands(fits, rest, shown));
+                var log = new System.Text.StringBuilder("[gunrack] " + Pos + ":");
+                for (int i = 0; i < RackLayout.Slots; i++)
+                    log.Append(fits[i] == null ? (shown[i] ? " -" : " (hidden)")
+                        : string.Format(System.Globalization.CultureInfo.InvariantCulture, " {0}@{1:0.00}[{2:0.00}..{3:0.00}] pegs {4}", inventory[i].Itemstack?.Collectible?.Code?.Path,
+                            rest[i], rest[i] + fits[i].LoMin, rest[i] + fits[i].HiMax, string.Join("/", System.Array.ConvertAll(fits[i].PegDx, v => v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)))));
+                capi.Logger.VerboseDebug(log.ToString());
+            }
+            catch (System.Exception e)
+            {
+                SafeRun.Warn(capi.Logger, "client.rack.mesh", "Gun rack layout failed at " + Pos, e);
+            }
+            built[RackLayout.Slots] = pegs;
+            selBoxes = boxes;
             slotMeshes = built;   // v06r-gorebal UI-3
             meshGeneration = AttachmentRenderer.Generation;
         }
 
-        /// <summary>v060-fix-back: the pistol hook mesh (main thread: atlas inserts). Null if the shape is missing.</summary>
-        private MeshData HookMesh()
+        /// <summary>v060-fix2-rack: client only, the selection boxes of the arranged rack (null = the nominal rows).</summary>
+        internal Cuboidf[] SelectionBoxes => selBoxes;
+
+        /// <summary>Adds one peg (top at y 0, centred on the block) moved <paramref name="dx"/> along the rack and up to <paramref name="top"/> (u).</summary>
+        private static void AddPeg(ref MeshData into, MeshData peg, float dx, float top, float rotY)
         {
-            if (hookMesh != null) return hookMesh;
-            Shape sh = capi.Assets.TryGet(new AssetLocation("modernarsenal", "shapes/block/gunrack-pistolhook.json"))?.ToObject<Shape>();
+            if (peg == null) return;
+            MeshData h = peg.Clone();
+            h.Translate(dx / 16f, top / 16f, 0f);
+            if (rotY != 0f) h.Rotate(new Vec3f(0.5f, 0f, 0.5f), 0f, rotY * GameMath.DEG2RAD, 0f);
+            if (into == null) into = h;
+            else into.AddMeshData(h);
+        }
+
+        /// <summary>One peg (shapes/block/gunrack-peg.json) or the longer pistol hook (gunrack-pistolhook.json): top at y 0, centred
+        /// (main thread: atlas inserts). Null if the shape is missing. v060-fix2-rack: a long gun gets two pegs under its underside, a
+        /// pistol one hook in the middle that holds it in front of the long guns, an empty row its nominal pair.</summary>
+        private MeshData PegMesh(bool pistol)
+        {
+            int k = pistol ? 1 : 0;
+            if (pegMesh[k] != null) return pegMesh[k];
+            string name = pistol ? "gunrack-pistolhook" : "gunrack-peg";
+            Shape sh = capi.Assets.TryGet(new AssetLocation("modernarsenal", "shapes/block/" + name + ".json"))?.ToObject<Shape>();
             if (sh == null) return null;
-            capi.Tesselator.TesselateShape("ma-gunrack-pistolhook", sh, out MeshData m, new ShapeTextureSource(capi, sh, "gunrack-pistolhook"));
+            capi.Tesselator.TesselateShape("ma-" + name, sh, out MeshData m, new ShapeTextureSource(capi, sh, name));
             m?.RenderPassesAndExtraBits?.Fill((short)0);
-            return hookMesh = m;
+            return pegMesh[k] = m;
         }
 
         public override bool OnTesselation(ITerrainMeshPool mesher, ITesselatorAPI tessThreadTesselator)
@@ -190,7 +247,7 @@ namespace ModernArsenal.Showcase
         /// <summary>Texture reload: atlas positions changed, rebuild every loaded rack and redraw its chunk.</summary>
         internal static void RebuildAll()
         {
-            hookMesh = null;
+            pegMesh[0] = pegMesh[1] = null;
             foreach (MABEGunRack be in new List<MABEGunRack>(live))
             {
                 be.RebuildMeshes();
@@ -201,7 +258,7 @@ namespace ModernArsenal.Showcase
         internal static void ForgetAll()
         {
             live.Clear();
-            hookMesh = null;
+            pegMesh[0] = pegMesh[1] = null;
         }
     }
 }

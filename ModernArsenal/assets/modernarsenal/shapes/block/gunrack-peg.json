@@ -1,0 +1,222 @@
+{
+ "editor": {
+  "allAngles": false
+ },
+ "textureWidth": 16,
+ "textureHeight": 16,
+ "textures": {
+  "wood": "modernarsenal:block/gunrack/wood",
+  "iron": "modernarsenal:block/gunrack/iron",
+  "felt": "modernarsenal:block/gunrack/felt",
+  "particle": "modernarsenal:block/gunrack/wood"
+ },
+ "elements": [
+  {
+   "name": "peg",
+   "from": [
+    7.7,
+    -0.6,
+    11.6
+   ],
+   "to": [
+    8.3,
+    0,
+    15.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.6,
+      8.6
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      3.6,
+      8.6
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.6,
+      8.6
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      3.6,
+      8.6
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      0.6,
+      3.6
+     ]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.6,
+      11.6
+     ]
+    }
+   }
+  },
+  {
+   "name": "lip",
+   "from": [
+    7.75,
+    -0.2,
+    11.65
+   ],
+   "to": [
+    8.25,
+    0.7,
+    12.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.5,
+      8.9
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.55,
+      8.9
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.5,
+      8.9
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.55,
+      8.9
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      0,
+      0.5,
+      0.55
+     ]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      8,
+      0.5,
+      8.55
+     ]
+    }
+   }
+  },
+  {
+   "name": "pad",
+   "from": [
+    7.7,
+    0,
+    12.2
+   ],
+   "to": [
+    8.3,
+    0.1,
+    15.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#felt",
+     "uv": [
+      0,
+      0,
+      0.6,
+      0.1
+     ]
+    },
+    "east": {
+     "texture": "#felt",
+     "uv": [
+      0,
+      0,
+      3,
+      0.1
+     ]
+    },
+    "south": {
+     "texture": "#felt",
+     "uv": [
+      0,
+      0,
+      0.6,
+      0.1
+     ]
+    },
+    "west": {
+     "texture": "#felt",
+     "uv": [
+      0,
+      0,
+      3,
+      0.1
+     ]
+    },
+    "up": {
+     "texture": "#felt",
+     "uv": [
+      0,
+      0,
+      0.6,
+      3
+     ]
+    },
+    "down": {
+     "texture": "#felt",
+     "uv": [
+      0,
+      0,
+      0.6,
+      3
+     ]
+    }
+   }
+  }
+ ]
+}

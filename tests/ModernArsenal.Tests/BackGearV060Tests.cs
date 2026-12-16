@@ -105,10 +105,12 @@ namespace ModernArsenal.Tests
             Assert.Equal(RackLayout.MaxLenLong, (big[3] - big[0]) * 16f, 2);
             Assert.Equal(0.5f, (ps[0] + ps[3]) / 2f, 3);   // pistol centred on the middle hook
             Assert.Equal(0.5f, (m4[0] + m4[3]) / 2f, 3);
-            foreach (float[] b in new[] { m4, ps, big })
+            foreach (float[] b in new[] { m4, big })
             {
                 Assert.True(b[2] * 16f >= RackLayout.ZMin - 0.01f && b[5] * 16f <= RackLayout.ZMax + 0.01f, "gun off the pegs in depth");
             }
+            // v060-fix2-rack: a pistol hangs on its longer hook, in front of every long gun
+            Assert.True(ps[2] * 16f >= RackLayout.ZPistolFront - 0.01f && ps[5] * 16f <= RackLayout.ZMin + 0.01f, "pistol not in front of the long guns");
         }
 
         [Fact]
@@ -119,6 +121,95 @@ namespace ModernArsenal.Tests
             float[] front = Bounds(RackLayout.Pose(Box(27f, 9.6f, 2.2f), 0, false, 0f, false));
             float[] back = Bounds(RackLayout.Pose(Box(27f, 9.6f, 2.2f), 1, false, 0f, true));
             Assert.True((back[2] + back[5]) / 2f > (front[2] + front[5]) / 2f + 0.5f / 16f);
+        }
+
+        // ------------------------------------------------------------------ v060-fix2-rack: arranged rows
+
+        private static RackLayout.Fit[] Fits(params (float len, float h, bool pistol)[] g)
+        {
+            var f = new RackLayout.Fit[RackLayout.Slots];
+            for (int i = 0; i < g.Length; i++) if (g[i].len > 0f) f[i] = RackLayout.Measure(Box(g[i].len, g[i].h, 2f), g[i].pistol);
+            return f;
+        }
+
+        private static void AssertClear(RackLayout.Fit[] f, float[] rest, float overlap = 0f)
+        {
+            for (int i = 0; i < RackLayout.Slots; i++)
+            {
+                if (f[i] == null) continue;
+                Assert.True(rest[i] + f[i].LoMin >= RackLayout.Bottom - 0.01f && rest[i] + f[i].HiMax <= RackLayout.Top + 0.01f, "gun " + i + " out of the block");
+                for (int j = i + 1; j < RackLayout.Slots; j++)
+                    if (f[j] != null) Assert.True(rest[i] - rest[j] >= RackLayout.Separation(f[i], f[j]) - overlap - 0.01f, "guns " + i + " and " + j + " touch");
+            }
+        }
+
+        [Fact]
+        public void Rack_Arrange_LoneGunStaysOnItsRow_TallNeighboursMoveApart()
+        {
+            // one gun alone keeps its nominal row
+            RackLayout.Fit[] one = Fits((0f, 0f, false), (27f, 4f, false));
+            Assert.Equal(RackLayout.PegTop[1] + RackLayout.PadHeight, RackLayout.Arrange(one)[1], 3);
+            // three 7 u (3.9 rack u, 4.6 with pegs) guns cannot hang 3.6 u apart: they move apart, keep their order and stay inside the block
+            RackLayout.Fit[] tall = Fits((27f, 7f, false), (27f, 7f, false), (27f, 7f, false));
+            float[] r = RackLayout.Arrange(tall);
+            for (int i = 1; i < 3; i++) Assert.True(r[i - 1] > r[i]);
+            AssertClear(tall, r);
+            // two tall pistols on the middle rows: both give way, evenly (the rows above and below are free)
+            RackLayout.Fit[] two = Fits((0f, 0f, false), (8f, 9f, true), (8f, 9f, true));
+            float[] r2 = RackLayout.Arrange(two);
+            float up = r2[1] - (RackLayout.PegTop[1] + RackLayout.PadHeight), down = (RackLayout.PegTop[2] + RackLayout.PadHeight) - r2[2];
+            Assert.True(up > 0.1f && down > 0.1f);
+            Assert.Equal(up, down, 2);
+            AssertClear(two, r2);
+        }
+
+        [Fact]
+        public void Rack_Arrange_Overfull_OverlapsEvenly_InsideTheBlock()
+        {
+            // 4 x 8 rack u = 32 u of gun in a 16 u block: they must overlap, but stay inside and in order
+            RackLayout.Fit[] f = Fits((27f, 14.5f, false), (27f, 14.5f, false), (27f, 14.5f, false), (27f, 14.5f, false));
+            float[] r = RackLayout.Arrange(f);
+            for (int i = 0; i < 4; i++) Assert.True(r[i] + f[i].LoMin >= RackLayout.Bottom - 0.01f && r[i] + f[i].HiMax <= RackLayout.Top + 0.01f);
+            float d01 = r[0] - r[1], d12 = r[1] - r[2], d23 = r[2] - r[3];
+            Assert.Equal(d01, d12, 2);
+            Assert.Equal(d12, d23, 2);
+        }
+
+        [Fact]
+        public void Rack_EmptyRowPegs_HiddenUnderAGun_SelectionBandsFollowTheGuns()
+        {
+            RackLayout.Fit[] f = Fits((27f, 12f, false), (0f, 0f, false), (0f, 0f, false), (0f, 0f, false));
+            float[] r = RackLayout.Arrange(f);
+            Assert.False(RackLayout.EmptyPegsClear(f, r, 1));   // a 6.6 u gun on row 0 covers row 1's pegs
+            Assert.True(RackLayout.EmptyPegsClear(f, r, 3));
+            var shown = new bool[4];
+            for (int i = 1; i < 4; i++) shown[i] = RackLayout.EmptyPegsClear(f, r, i);
+            float[,] b = RackLayout.Bands(f, r, shown);
+            Assert.Equal(16f, b[0, 1], 3);
+            Assert.True(b[1, 1] - b[1, 0] < 0.05f);                // hidden row: no band
+            Assert.True(b[0, 0] <= r[0] + f[0].LoMin + 1f);         // gun 0's band reaches down to its bottom
+            Assert.Equal(0f, b[3, 0], 3);
+            Cuboidf[] boxes = RackLayout.SelectionBoxes(0f, b);
+            Assert.Equal(RackLayout.Slots, boxes.Length);
+        }
+
+        [Fact]
+        public void Rack_Pegs_UnderTheBody_NotUnderAMagazine()
+        {
+            // a 27 x 4 body with a 3 x 6 magazine hanging right where the nominal right peg would be
+            MeshData gun = Box(27f, 4f, 2f);
+            float magDx = RackLayout.PegCentreDx / RackLayout.WorldScale / 16f;   // block units in item-mesh space
+            MeshData mag = Box(3f, 6f, 2f);
+            mag.Translate(27f / 32f + magDx - 3f / 32f, -12f / 32f, 0f);   // GetCube spans translate .. translate + 2 x scale
+            gun.AddMeshData(mag);
+            RackLayout.Fit f = RackLayout.Measure(gun, false);
+            Assert.Equal(2, f.PegDx.Length);
+            Assert.True(f.PegDx[0] < -RackLayout.PegMinDx + 0.01f && f.PegDx[1] > RackLayout.PegMinDx - 0.01f);
+            float magHalf = 1.5f * RackLayout.WorldScale + RackLayout.PegHalfW;
+            Assert.True(Math.Abs(f.PegDx[1] - RackLayout.PegCentreDx) > magHalf - 0.01f, "right peg under the magazine: " + string.Join(",", f.PegDx));
+            Assert.Equal(0f, f.PegRel[0], 2);   // both pads touch the body's underside (the rest line)
+            Assert.Equal(0f, f.PegRel[1], 2);
+            Assert.True(f.LoMin < -RackLayout.PegBelow - 1f);   // the magazine still counts in the outline
         }
     }
 }

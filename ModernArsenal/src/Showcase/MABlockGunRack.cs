@@ -16,6 +16,9 @@ namespace ModernArsenal.Showcase
 
         public override Cuboidf[] GetSelectionBoxes(IBlockAccessor blockAccessor, BlockPos pos)
         {
+            // v060-fix2-rack: on the client the rows follow the arranged guns (the server keeps the nominal rows; it takes the box index
+            // from the client and falls back to the next free / filled slot)
+            if (blockAccessor?.GetBlockEntity(pos) is MABEGunRack be && be.SelectionBoxes != null) return be.SelectionBoxes;
             return slotBoxes ??= RackLayout.SelectionBoxes(Shape?.rotateY ?? 0f);
         }
 

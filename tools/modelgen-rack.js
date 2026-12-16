@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 // Gun rack model + textures. Run: node tools/modelgen-rack.js
-// Writes shapes/block/gunrack.json, shapes/block/gunrack-pistolhook.json and textures/block/gunrack/{wood,iron}.png.
+// Writes shapes/block/gunrack.json (the full rack: inventory, handbook), gunrack-board.json (the placed block: board only),
+// gunrack-peg.json + gunrack-pistolhook.json (one peg / the longer pistol hook, drawn by the block entity under each gun) and textures/block/gunrack/{wood,iron,felt}.png.
 // Conventions (docs/DEVELOPMENT.md): 16 units per block, no coplanar overlapping faces (zfight 0, checked at the end with
 // tools/modelgen/zfight.js), every element connected (checked here, same rule as tools/modelgen/conn.js).
 // Orientation: the wall plate is on the +z (south) side, the guns hang in front of it (-z). The block's `rotateY` turns it for the other
@@ -34,31 +35,40 @@ box('rail_top', 'wood', [0, 14.8, 14], [16, 16, 15]);
 box('rail_bottom', 'wood', [0, 0, 14], [16, 1.2, 15]);
 box('post_l', 'wood', [0, 1.2, 14], [1.2, 14.8, 15]);
 box('post_r', 'wood', [14.8, 1.2, 14], [16, 14.8, 15]);
-PEG_TOP.forEach((top, i) => {
+const BOARD_N = els.length;
+// slim hook: a 0.6 u wide bar with an upturned tip at the front and a felt pad on top (the gun rests on PEG_TOP + PAD_H).
+// RackLayout.cs repeats its outline (PegHalfW 0.3, PegBelow 0.7 = bar + pad, PegAbove 0.6 = lip over the pad).
+function pegPair(top, tag) {
   PEG_X.forEach((x, k) => {
     const side = k === 0 ? 'l' : 'r';
-    // slim hook: a 0.6 u wide bar with an upturned tip at the front and a felt pad on top (the gun rests on PEG_TOP + PAD_H)
     const px0 = x[0] + 0.4, px1 = x[1] - 0.4;
-    box(`peg_${i}_${side}`, 'iron', [px0, top - 0.6, PEG_Z[0]], [px1, top, PEG_Z[1]]);
-    box(`lip_${i}_${side}`, 'iron', [px0 + 0.05, top - 0.2, PEG_Z[0] + 0.05], [px1 - 0.05, top + 0.7, PEG_Z[0] + 0.6]);
-    box(`pad_${i}_${side}`, 'felt', [px0, top, PEG_Z[0] + 0.6], [px1, top + PAD_H, PEG_Z[1]]);
+    box(`peg_${tag}${side}`, 'iron', [px0, top - 0.6, PEG_Z[0]], [px1, top, PEG_Z[1]]);
+    box(`lip_${tag}${side}`, 'iron', [px0 + 0.05, top - 0.2, PEG_Z[0] + 0.05], [px1 - 0.05, top + 0.7, PEG_Z[0] + 0.6]);
+    box(`pad_${tag}${side}`, 'felt', [px0, top, PEG_Z[0] + 0.6], [px1, top + PAD_H, PEG_Z[1]]);
   });
-});
+}
+PEG_TOP.forEach((top, i) => pegPair(top, i + '_'));
 const shape = { editor: { allAngles: false }, textureWidth: TEXUV, textureHeight: TEXUV, textures: { wood: 'modernarsenal:block/gunrack/wood', iron: 'modernarsenal:block/gunrack/iron', felt: 'modernarsenal:block/gunrack/felt', particle: 'modernarsenal:block/gunrack/wood' }, elements: els };
 fs.mkdirSync(path.join(AS, 'shapes', 'block'), { recursive: true });
 fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack.json'), JSON.stringify(shape, null, 1));
-
-// v060-fix-back: the pistol hook. A pistol is too short to span the two pegs, so a row that holds one gets a third hook in the middle,
-// drawn by the rack block entity only for that row (MABEGunRack / RackLayout.PistolPegTop): a centre peg in every row would stab the
-// magazine of a long gun. Same hook as the others, its top at y 0 (moved up to the row's PEG_TOP + nothing else when drawn).
-const PISTOL_PEG_X = [7.3, 8.7];
-{
-  const n = els.length, px0 = PISTOL_PEG_X[0] + 0.4, px1 = PISTOL_PEG_X[1] - 0.4;
-  box('peg_pistol', 'iron', [px0, -0.6, PEG_Z[0]], [px1, 0, PEG_Z[1]]);
-  box('lip_pistol', 'iron', [px0 + 0.05, -0.2, PEG_Z[0] + 0.05], [px1 - 0.05, 0.7, PEG_Z[0] + 0.6]);
-  box('pad_pistol', 'felt', [px0, 0, PEG_Z[0] + 0.6], [px1, PAD_H, PEG_Z[1]]);
-  const hook = els.splice(n);
-  fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack-pistolhook.json'), JSON.stringify({ ...shape, elements: hook }, null, 1));
+// v060-fix2-rack: at true size a gun is taller than a fixed row, so the PLACED rack is the bare board and its block entity draws the
+// pegs: RackLayout.Arrange moves each gun off its nominal row as far as its outline needs, each long gun gets two pegs under its
+// underside (barrel / handguard and stock, not a magazine), a pistol one middle hook, and empty rows keep their nominal pair. The full
+// shape above stays the inventory / handbook look (blocktypes/gunrack.json shapeInventoryByType).
+fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack-board.json'), JSON.stringify({ ...shape, elements: els.slice(0, BOARD_N) }, null, 1));
+// one peg (the same hook as the rows above), centred on the block, its top at y 0; the block entity moves it along the rack and up
+// (RackLayout.PegHalfW / PegBelow / PegAbove repeat its outline)
+const PEG1_X = [7.3, 8.7];
+// the pistol hook is the same hook, longer: a pistol hangs in front of the long guns (RackLayout.ZPistolFront = its lip + 0.05), so
+// on a crowded rack it is never hidden behind a rifle
+const PISTOL_HOOK_Z = [10.4, PEG_Z[1]];
+for (const [file, z] of [['gunrack-peg', PEG_Z], ['gunrack-pistolhook', PISTOL_HOOK_Z]]) {
+  const n = els.length, px0 = PEG1_X[0] + 0.4, px1 = PEG1_X[1] - 0.4;
+  box('peg', 'iron', [px0, -0.6, z[0]], [px1, 0, z[1]]);
+  box('lip', 'iron', [px0 + 0.05, -0.2, z[0] + 0.05], [px1 - 0.05, 0.7, z[0] + 0.6]);
+  box('pad', 'felt', [px0, 0, z[0] + 0.6], [px1, PAD_H, z[1]]);
+  const peg = els.splice(n);
+  fs.writeFileSync(path.join(AS, 'shapes', 'block', file + '.json'), JSON.stringify({ ...shape, elements: peg }, null, 1));
 }
 
 // connectivity (AABB touch / overlap)
