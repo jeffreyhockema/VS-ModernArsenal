@@ -16,6 +16,8 @@ namespace ModernArsenal.Firearms.Client
         private static readonly AssetLocation HitTex = new AssetLocation("modernarsenal:textures/gui/hitmarker.png");
         private static readonly AssetLocation KillTex = new AssetLocation("modernarsenal:textures/gui/killmarker.png");
         private const float HitmarkerSeconds = 0.15f, KillSeconds = 0.35f;
+        /// <summary>v0.600: the hit / headshot marker 28 -> 36 px (with the outlined texture): the marker read as part of the crosshair and vanished on bright targets.</summary>
+        private const float HitmarkerPx = 36f;
 
         private readonly ICoreClientAPI capi;
         private LoadedTexture scope, hit, kill, white;
@@ -102,7 +104,7 @@ namespace ModernArsenal.Firearms.Client
                 {
                     float a = GameMath.Clamp(hitLeft / hitTotal, 0f, 1f);
                     float pop = hitKill ? 1f + 0.35f * (1f - a) * (1f - a) : 1f;   // the kill marker grows slightly as it fades
-                    float s = (float)(28 * RuntimeEnvScale()) * hitScale * (hitKill ? 1.5f : hitHead ? 1.25f : 1f) * pop;
+                    float s = (float)((hitKill ? 28f * 1.5f : HitmarkerPx * (hitHead ? 1.25f : 1f)) * RuntimeEnvScale()) * hitScale * pop;   // the kill marker keeps its size
                     Vec4f col = hitKill ? Tint(1f, 0.1f, 0.08f, a) : hitHead ? Tint(1f, 0.55f, 0.1f, a) : Tint(1f, 1f, 1f, a);
                     capi.Render.Render2DTexture(tex.TextureId, (w - s) / 2f, (h - s) / 2f, s, s, 60f, col);
                 }
