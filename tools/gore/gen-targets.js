@@ -81,10 +81,20 @@ writeJson(path.join(SHP, 'steeltarget-plate.json'), shape({ plate: T('steel-plat
   box('head', [5.5, 8, PLATE.z0], [10.5, PLATE.y1, PLATE.z1], 'plate', { fullNS: true }),
 ]));
 writeJson(path.join(SHP, 'geltarget.json'), shape({ gel: T('gel') }, [box('gel', [1, 0, 1], [15, 14, 15], 'gel')]));
+// v0.600 fix pass: the melon read as a cube with flat rind panels stuck on its sides (two 1 px slabs whose stripes restarted at
+// each face's corner). Now a stepped round profile of nested boxes, each step half a pixel, and the rind UVs follow the block
+// position (u = x or z, v = height), so the stripes run on across every step instead of restarting on each slab.
+const posBox = (name, from, to, tex) => {
+  const U = (a, b, c, d) => ({ texture: '#' + tex, uv: [a, b, c, d] });
+  const [x0, y0, z0] = from, [x1, y1, z1] = to, v0 = 16 - y1, v1 = 16 - y0;
+  return { name, from, to, faces: { north: U(16 - x1, v0, 16 - x0, v1), south: U(x0, v0, x1, v1), east: U(16 - z1, v0, 16 - z0, v1), west: U(z0, v0, z1, v1), up: U(x0, z0, x1, z1), down: U(x0, z0, x1, z1) } };
+};
 writeJson(path.join(SHP, 'melontarget.json'), shape({ rind: T('melon-rind'), stem: T('melon-stem') }, [
-  box('core', [3, 0, 3], [13, 10, 13], 'rind'),
-  box('bulgeX', [2, 1, 4], [14, 9, 12], 'rind'),
-  box('bulgeZ', [4, 1.2, 2], [12, 8.8, 14], 'rind'),
+  posBox('core', [4, 0, 4], [12, 10, 12], 'rind'),                 // the crown and the flattened base it sits on
+  posBox('belly', [3, 0.5, 3], [13, 9.5, 13], 'rind'),
+  posBox('bellyX', [2, 1.5, 3.5], [14, 8.5, 12.5], 'rind'),         // the widest band, two half-pixel steps round
+  posBox('bellyZ', [3.5, 1.6, 2], [12.5, 8.4, 14], 'rind'),
+  posBox('round', [2.5, 1, 2.5], [13.5, 9, 13.5], 'rind'),         // fills the corners between the two bands
   box('stem', [7.5, 10, 7.5], [8.5, 11.5, 8.5], 'stem'),
 ]));
 
