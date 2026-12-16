@@ -19,6 +19,7 @@ namespace ModernArsenal.Debug.Client
     /// <item><c>/mashot bench dx dy dz &lt;side&gt; &lt;spec&gt; [slot5 [slot6 [slot7 [slot8]]]]</c>: a Gunsmith Bench with a gun in it;
     /// spec = gun[@camo][+att,att] | rusted:gun; slotN = item code[*count] or - (5 kit, 6..8 restoration parts).</item>
     /// <item><c>/mashot grid spec x9</c>: the player's crafting grid, row by row; spec = item code[*count[*casetier]] or -.</item>
+    /// <item><c>/mashot floorgun dx dy dz spec</c>: the gun lying flat in vanilla ground storage in the cell at the offset.</item>
     /// <item><c>/mashot dropat &lt;code&gt; dx dy dz [count]</c>: an item entity at rest at the player's block centre + offset.</item>
     /// </list>
     /// </summary>
@@ -125,6 +126,21 @@ namespace ModernArsenal.Debug.Client
                         bool ok = Showcase.MABehaviorLeanable.Valid(sapi.World, slot, sel, out Block lb, out BlockPos cell) && Showcase.MABehaviorLeanable.Place(sapi.World, plr, slot, sel, lb, cell);
                         plr.Entity.Controls.CtrlKey = false; plr.Entity.Controls.ShiftKey = false;
                         return ok ? TextCommandResult.Success("leaned at " + cell) : TextCommandResult.Error("not leaned");
+                    }
+                case "floorgun":
+                    // floorgun dx dy dz spec: lays the gun flat on the floor in the cell at the offset (vanilla ground storage, ctrl + sneak held for the call)
+                    {
+                        if (w.Length < 5) return TextCommandResult.Error("usage: floorgun dx dy dz spec");
+                        BlockPos cellF = Rel(plr, w, 1);
+                        ItemSlot slotF = plr.InventoryManager.ActiveHotbarSlot;
+                        slotF.Itemstack = GunSpec(sapi, w[4]);
+                        if (slotF.Itemstack == null) return TextCommandResult.Error("bad spec");
+                        if (!(sapi.World.GetBlock(new AssetLocation("groundstorage")) is Vintagestory.GameContent.BlockGroundStorage gs)) return TextCommandResult.Error("no groundstorage block");
+                        var selF = new BlockSelection { Position = cellF.DownCopy(), Face = BlockFacing.UP, HitPosition = new Vec3d(0.5, 1, 0.5), Block = sapi.World.BlockAccessor.GetBlock(cellF.DownCopy()) };
+                        plr.Entity.Controls.CtrlKey = true; plr.Entity.Controls.ShiftKey = true;
+                        bool okF = gs.CreateStorage(sapi.World, selF, plr);
+                        plr.Entity.Controls.CtrlKey = false; plr.Entity.Controls.ShiftKey = false;
+                        return okF ? TextCommandResult.Success("floor gun at " + cellF) : TextCommandResult.Error("not stored");
                     }
                 case "rack":
                     {
