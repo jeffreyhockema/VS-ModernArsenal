@@ -433,6 +433,15 @@ namespace ModernArsenal.Gunsmith
             set { }
         }
 
+        /// <summary>v060: the grid did not draw the vanilla cross for this slot, so the background icon carries it (silhouette + red cross) and the tile is darkened.
+        /// Called by the dialog before each compose (it recomposes whenever the gun changes).</summary>
+        public void RefreshLook()
+        {
+            bool off = DrawUnavailable;
+            BackgroundIcon = GunsmithModule.IconPrefix + SlotName + (off ? GunsmithModule.OffSuffix : "");
+            HexBackgroundColor = off ? "#8a7a68" : null;
+        }
+
         /// <summary>Null when the stack may go into this slot, else the lang key of the reason.</summary>
         public string RejectReason(ItemStack att)
         {
