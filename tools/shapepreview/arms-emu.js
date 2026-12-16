@@ -73,14 +73,14 @@ function target(ctx, hand, key) {
   const an = anchorFor(ctx, hand, key.at);
   if (!an) return null;
   const base = an.part && ctx.partMats[an.part] ? ctx.partMats[an.part] : ctx.gun;
-  const v = variantBlend(an, ctx.ads || 0, ctx.sprint || 0);   // v051-hands3: per-pose variants (ADS / sprint)
+  const v = variantBlend(an, ctx.ads || 0, ctx.sprint || 0, ctx.native);   // v051-hands3: per-pose variants (ADS / sprint)
   const pos = key.off ? add(v.pos, key.off) : v.pos;
   return orth({ W: M.pt(base, pos.map(q => q / 16)).slice(0, 3), X: rotDir(base, v.x), Y: rotDir(base, v.y) }, key.rot, hand);
 }
 /** v051-hands3 (VmAnchor.Resolve): the anchor blended hip -> ads (smoothed ADS weight) -> sprint (smoothed sprint weight); a missing variant
  *  (or a missing x / y in it) = the anchor itself. Unnormalized axes (target() normalizes). */
-function variantBlend(an, ads, sprint) {
-  let pos = an.pos, x = an.x, y = an.y;
+function variantBlend(an, ads, sprint, native) {
+  let pos = native && an.native ? an.native.pos : an.pos, x = an.x, y = an.y;   // v060-fix-aim: VmAnchor.NativePos (Native arm style)
   const step = (v, w) => { if (!v || !(w > 0)) return; pos = lerpV(pos, v.pos, w); x = lerpV(x, v.x || an.x, w); y = lerpV(y, v.y || an.y, w); };
   step(an.ads, ads); step(an.sprint, sprint);
   return { pos, x, y };
@@ -191,7 +191,7 @@ function draw(cv, ctx, proj, vp, outfit) {
   const key = JSON.stringify(outfit);
   // v052-nativearms: outfit.native = the Native style (blocky VS arm, no fingers; native-arms.js), meshes per arm side
   const meshes = meshCache[key] || (meshCache[key] = outfit.native ? require('./native-arms.js').meshes(outfit) : boneMeshes(outfit));
-  const res = solve(ctx);
+  const res = solve(Object.assign({}, ctx, { native: !!outfit.native }));   // v060-fix-aim: native-only wrist positions
   for (const hand of ['R', 'L']) for (const [b, m] of Object.entries(res[hand].mats)) {
     const tris = outfit.native ? meshes[hand][b] : meshes[b]; if (!tris || !tris.length) continue;
     E.drawMesh(cv, tris, m, proj, { viewport: vp, backTint: false, flipNormal: hand === 'L' });

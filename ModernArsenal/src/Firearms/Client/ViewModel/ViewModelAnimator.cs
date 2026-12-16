@@ -600,6 +600,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 {
                     Gun = g, Cfg = Cfg.Arms, Set = set, GunMat = M, MotionMat = MotionMat, PartMats = PartMats, PartCount = n,
                     Clip = clip, ClipT = ct, Sprint = Smooth(sprintVis), Ads = adsE, Dt = lastDt, Foregrip = set.Foregrip, GripGl = set.GripGl,
+                    Native = Config.ArsenalClientConfig.Current.NativeArms,   // v060-fix-aim: native-only wrist positions (gripLfg)
                 };
                 Arms.Solve(ref fr);
             }

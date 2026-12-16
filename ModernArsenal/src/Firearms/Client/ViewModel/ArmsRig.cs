@@ -180,6 +180,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             /// <summary>v051-hands3: smoothed ADS weight (the gun pose's adsE), for the anchors' per-pose variants.</summary>
             public float Ads;
             public bool Foregrip;
+            /// <summary>v060-fix-aim: the Native arm style is drawn (anchors with a "native" position use it).</summary>
+            public bool Native;
             public bool GripGl;   // v06-launchers: M203 mounted (left hand on gripLgl)
         }
 
@@ -289,8 +291,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     if (pi >= 0 && pi < f.PartCount) m = f.PartMats[pi];
                 }
                 float ox = k?.Ox ?? 0f, oy = k?.Oy ?? 0f, oz = k?.Oz ?? 0f;
-                float[] ap = an.Pos, ax = an.X, ay = an.Y;
-                if (an.HasVariants) { an.Resolve(f.Ads, f.Sprint, vPos, vX, vY); ap = vPos; ax = vX; ay = vY; }   // v051-hands3: ADS / sprint variants
+                float[] ap = f.Native && an.NativePos != null ? an.NativePos : an.Pos, ax = an.X, ay = an.Y;   // v060-fix-aim: Native wrist
+                if (an.HasVariants) { an.Resolve(f.Ads, f.Sprint, vPos, vX, vY, ap); ap = vPos; ax = vX; ay = vY; }   // v051-hands3: ADS / sprint variants
                 W = Point(m, (ap[0] + ox) / 16f, (ap[1] + oy) / 16f, (ap[2] + oz) / 16f);
                 X = Vector3.Normalize(Dir(m, ax[0], ax[1], ax[2]));
                 Y = Ortho(Dir(m, ay[0], ay[1], ay[2]), X);
