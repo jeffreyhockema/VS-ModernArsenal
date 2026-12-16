@@ -22,6 +22,7 @@ const TD = {
 };
 const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r', '792x57'];   // 0.520: + .303 British, 0.600 pre.1: + 7.62x25 Tokarev (the name stays)
 TD.anodblue = { p: 'modernarsenal:item/attachment/anodblue', m: 't', k: 5 }; TD.iron = { p: 'modernarsenal:item/gunpart/iron', m: 't', k: 6 }; TD.ironb = { p: 'modernarsenal:item/gunpart/iron-bright', m: 't', k: 6 };
+TD.steel = { p: 'modernarsenal:item/gunpart/steel', m: 't', k: 6 }; TD.steelb = { p: 'modernarsenal:item/gunpart/steel-bright', m: 't', k: 6 };   // v060-fix2-rust2: the steel parts' bare machined steel
 for (const f of CALS12) { TD['traylabel-' + f] = { p: 'modernarsenal:item/ammo/traylabel-' + f, m: 's' }; TD['dieband-' + f] = { p: 'modernarsenal:item/handloading/dieband-' + f, m: 's' }; }
 for (const k of ['small', 'largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) { TD['plabel-' + k] = { p: 'modernarsenal:item/handloading/primerlabel-' + k, m: 's' }; TD['pcup-' + k] = { p: 'modernarsenal:item/handloading/primercup-' + k, m: 's' }; }
 TD.compoundlabel = { p: 'modernarsenal:item/handloading/compoundlabel', m: 's' }; TD.paste = { p: 'modernarsenal:item/handloading/paste', m: 't', k: 8 };   // v060-fix-items
@@ -115,20 +116,23 @@ function dezfight(els) {
     if (!changed) break;
   }
 }
-// iron-age gun parts: same model, the steel palette (gunmetal / blued) swapped for the dark pitted forged-iron tile and the worn steel
-// (v060-fix-rust) for the filed bright iron, so the iron parts keep the two tones of the steel ones instead of one dark blob
-function saveIron(rel, shape) {
-  const j = shape.json(); const SW = { gunmetal: 'iron', 'blued-steel': 'iron', 'steel-worn': 'ironb' };
-  let txt = JSON.stringify(j.elements); for (const [k, v] of Object.entries(SW)) txt = txt.split('"#' + k + '"').join('"#' + v + '"');
-  j.elements = JSON.parse(txt); for (const k of Object.keys(SW)) delete j.textures[k]; j.textures.iron = TD.iron.p;
-  if (txt.includes('"#ironb"')) j.textures.ironb = TD.ironb.p;
-  const p = path.join(OUT, rel + '-iron.json'); fs.writeFileSync(p, JSON.stringify(j, null, 1)); console.log(rel + '-iron', j.elements.length);
+// metal gun parts: the parts are modelled in the gun palette names (gunmetal / blued-steel for the body, steel-worn for the filed bearing
+// surfaces) and written twice with those swapped for the part metal: the iron part (-iron) gets the pitted forged-iron tile and the filed
+// bright iron (v060-fix-rust), the steel part (v060-fix2-rust2) bare machined steel and its polished bright tone, so iron and steel read
+// apart at slot size by their ingot colours (warm brown-grey vs light neutral grey) and each part keeps two tones
+const SW_IRON = { gunmetal: 'iron', 'blued-steel': 'iron', 'steel-worn': 'ironb' }, SW_STEEL = { gunmetal: 'steel', 'blued-steel': 'steel', 'steel-worn': 'steelb' };
+function metalJson(shape, SW) {
+  const j = shape.json(); let txt = JSON.stringify(j.elements); for (const [k, v] of Object.entries(SW)) txt = txt.split('"#' + k + '"').join('"#' + v + '"');
+  j.elements = JSON.parse(txt); for (const k of Object.keys(SW)) delete j.textures[k];
+  for (const v of new Set(Object.values(SW))) if (txt.includes('"#' + v + '"')) j.textures[v] = TD[v].p;
+  return j;
 }
 function save(rel, shape) {
-  if (/^item\/gunpart\/(barrelshort|barrellong|receiversmall|receiverlarge|mechanism)$/.test(rel)) { dezfight(shape.els); saveIron(rel, shape); }
   dezfight(shape.els);
   const p = path.join(OUT, rel + '.json'); fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, JSON.stringify(shape.json(), null, 1)); console.log(rel, shape.els.length);
+  const metal = /^item\/gunpart\/(barrelshort|barrellong|barrelheavy|receiversmall|receiverlarge|mechanism)$/.test(rel);
+  if (metal && rel !== 'item/gunpart/barrelheavy') { const j = metalJson(shape, SW_IRON); fs.writeFileSync(path.join(OUT, rel + '-iron.json'), JSON.stringify(j, null, 1)); console.log(rel + '-iron', j.elements.length); }
+  fs.writeFileSync(p, JSON.stringify(metal ? metalJson(shape, SW_STEEL) : shape.json(), null, 1)); console.log(rel, shape.els.length);
 }
 const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 'reddotlens'], [/^lens_(front|rear|loose)$/, 'lens'], [/^fibre$/, 'fibre'], [/^turret.*cap$|^zoom_ring$|^battery_cap$|^clamp_bolt$/, 'knurl'], [/^turret/, 'turret']]; return s; };
 
@@ -658,38 +662,49 @@ function pinRing(s, x, y, z, tex) {
 
 // ================= GUNPARTS =================
 const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
-{ // barrelshort
+{ // barrelshort: a pistol / SMG barrel (Browning tilting type): square chamber hood with the case mouth at the back, locking lug below,
+  // round tube, crowned muzzle with the bore (v060-fix2-rust2: the hood, lug and muzzle face make it read as a barrel at slot size)
   const s = P();
-  s.cyl('x', 'tube', [-3, 0, 0], 6, 0.45, 'gunmetal');
-  s.cyl('x', 'bore_front', [3, 0, 0], 0.02, 0.2, 'black-paint', true);
-  s.cyl('x', 'chamber', [-3.6, 0, 0], 1.2, 0.6, 'steel-worn');   // v060-fix-rust: the filed chamber, lug and crown in the lighter tone (GUI read)
-  s.box('lug', [-2.6, -0.85, -0.3], [-1.2, -0.25, 0.3], 'steel-worn');
-  s.box('feed_ramp', [-3.5, -0.5, -0.4], [-3.0, -0.2, 0.4], 'steel-worn');
-  s.cyl('x', 'crown', [2.6, 0, 0], 0.4, 0.55, 'steel-worn');
+  s.cyl('x', 'tube', [-2.0, 0, 0], 5.3, 0.5, 'gunmetal');
+  s.box('hood', [-3.7, -0.62, -0.68], [-1.4, 0.78, 0.68], 'steel-worn');
+  s.box('chamber_mouth', [-3.76, -0.28, -0.3], [-3.7, 0.32, 0.3], 'black-paint');
+  s.box('lug', [-3.1, -1.3, -0.38], [-1.9, -0.62, 0.38], 'gunmetal');
+  s.box('lug_pin', [-2.85, -1.15, -0.44], [-2.45, -0.8, 0.44], 'steel-worn');
+  s.box('feed_ramp', [-3.6, -0.86, -0.32], [-3.1, -0.62, 0.32], 'gunmetal');
+  s.cyl('x', 'crown', [3.3, 0, 0], 0.45, 0.6, 'steel-worn');
+  s.cyl('x', 'bore_front', [3.75, 0, 0], 0.02, 0.24, 'black-paint', true);
   save('item/gunpart/barrelshort', s);
 }
-{ // barrellong
+{ // barrellong: a rifle barrel (AR pattern): barrel extension with the locking lugs, the tube, the gas tube running back over it, the
+  // gas block with the triangular front sight tower, a slotted flash hider (v060-fix2-rust2: a little stouter, the sight tower and
+  // flash hider larger, the bore at the muzzle, so the slot icon is not a thin line)
   const s = P();
-  s.cyl('x', 'tube', [-7, 0, 0], 14, 0.42, 'gunmetal');
-  s.cyl('x', 'chamber', [-7.6, 0, 0], 2.0, 0.6, 'steel-worn');   // v060-fix-rust: lighter chamber
-  s.cyl('x', 'gas_block', [3.0, 0, 0], 1.2, 0.62, 'gunmetal');
-  s.cyl('x', 'flash_hider', [5.6, 0, 0], 1.4, 0.55, 'black-paint');
-  s.box('slot_a', [6.0, -0.2, -0.65], [6.9, 0.2, 0.65], 'steel-worn');
-  s.box('front_sight', [4.3, 0.2, -0.15], [4.7, 1.4, 0.15], 'gunmetal');
-  s.box('lug', [-5.5, -0.8, -0.3], [-4.2, -0.2, 0.3], 'steel-worn');
-  s.cyl('x', 'ring', [-3.0, 0, 0], 0.4, 0.55, 'steel-worn');
+  s.cyl('x', 'tube', [-5.2, 0, 0], 10.8, 0.5, 'gunmetal');
+  s.cyl('x', 'chamber', [-7.6, 0, 0], 2.4, 0.72, 'steel-worn');
+  s.cyl('x', 'lugs', [-7.9, 0, 0], 0.3, 0.55, 'gunmetal');
+  s.cyl('x', 'nut', [-5.3, 0, 0], 0.5, 0.62, 'gunmetal');
+  s.box('gas_tube', [-5.0, 0.55, -0.16], [2.6, 0.82, 0.16], 'steel-worn');
+  s.box('gas_block', [2.5, -0.7, -0.66], [3.9, 0.95, 0.66], 'gunmetal');
+  s.box('sight_tower', [2.8, 0.95, -0.3], [3.6, 2.3, 0.3], 'gunmetal');
+  s.box('sight_post', [3.05, 2.3, -0.1], [3.35, 2.75, 0.1], 'steel-worn');
+  s.box('bayonet_lug', [3.2, -1.15, -0.2], [3.8, -0.7, 0.2], 'gunmetal');
+  s.cyl('x', 'flash_hider', [5.6, 0, 0], 1.6, 0.66, 'black-paint');
+  for (const [i, y] of [[0, 0.45], [1, -0.45]]) s.box('slot_' + i, [6.0, y - 0.12, -0.7], [6.9, y + 0.12, 0.7], 'steel-worn');
+  s.cyl('x', 'bore', [7.2, 0, 0], 0.02, 0.28, 'steel-worn', true);
+  s.cyl('x', 'bore_hole', [7.22, 0, 0], 0.02, 0.18, 'black-paint', true);
   save('item/gunpart/barrellong', s);
 }
-{ // barrelheavy
+{ // barrelheavy: a fluted bull barrel (.50 BMG class) with a two-chamber muzzle brake (v060-fix2-rust2: the side ports show in the icon,
+  // the flutes are bright bands, the bore shows at the muzzle)
   const s = P();
-  s.cyl('x', 'tube', [-8, 0, 0], 16, 0.65, 'blued-steel');
-  s.cyl('x', 'chamber', [-8.7, 0, 0], 2.5, 0.85, 'gunmetal');
-  for (let i = 0; i < 5; i++) s.cyl('x', 'rib' + i, [-3 + i * 2.2, 0, 0], 0.6, 0.78, 'gunmetal');
-  s.cyl('x', 'brake', [8.0, 0, 0], 2.0, 0.9, 'black-paint');
-  s.box('brake_port_a', [8.4, 0.7, -0.35], [9.4, 1.0, 0.35], 'gunmetal');
-  s.box('brake_port_b', [8.4, -1.0, -0.35], [9.4, -0.7, 0.35], 'gunmetal');
-  s.cyl('x', 'bore', [10.0, 0, 0], 0.02, 0.35, 'black-paint', true);
-  s.box('handle_mount', [-5.5, 0.4, -0.4], [-3.5, 1.1, 0.4], 'gunmetal');
+  s.cyl('x', 'tube', [-6.2, 0, 0], 14.2, 0.78, 'blued-steel');
+  s.cyl('x', 'chamber', [-9.0, 0, 0], 2.8, 1.0, 'gunmetal');
+  s.cyl('x', 'chamber_ring', [-6.4, 0, 0], 0.4, 1.06, 'steel-worn');
+  for (let i = 0; i < 5; i++) s.cyl('x', 'rib' + i, [-3.6 + i * 2.2, 0, 0], 0.7, 0.9, 'steel-worn');
+  s.cyl('x', 'brake', [8.0, 0, 0], 2.6, 1.15, 'gunmetal');
+  for (const [i, x] of [[0, 8.35], [1, 9.4]]) { s.box('port_l' + i, [x, -0.6, -1.2], [x + 0.75, 0.6, -1.1], 'black-paint'); s.box('port_r' + i, [x, -0.6, 1.1], [x + 0.75, 0.6, 1.2], 'black-paint'); }
+  s.cyl('x', 'bore', [10.6, 0, 0], 0.02, 0.42, 'black-paint', true);
+  s.box('handle_mount', [-5.5, 0.6, -0.45], [-3.7, 1.25, 0.45], 'gunmetal');
   save('item/gunpart/barrelheavy', s);
 }
 { // receiversmall

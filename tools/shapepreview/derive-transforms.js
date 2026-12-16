@@ -188,8 +188,10 @@ const MISC = {
   'item/ammo/556': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x39': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x51': { gui: 'iso', size: 0.15, ground: 6 },
   'item/ammo/12ga': { gui: 'iso', size: 0.15, ground: 6 }, 'item/ammo/50bmg': { gui: 'iso', size: 0.17, ground: 6 }, 'item/ammo/rocket': { gui: 'side', size: 0.5, ground: 2.6 },
   'item/grenade/frag': { gui: 'iso', size: 0.12, ground: 5 }, 'item/grenade/flash': { gui: 'iso', size: 0.13, ground: 5 },
-  'item/gunpart/barrelshort': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/barrellong': { gui: 'side', size: 0.42, ground: 2.6, guiTiltZ: GZ }, 'item/gunpart/barrelheavy': { gui: 'side', size: 0.46, ground: 2.6, guiTiltZ: GZ },
-  'item/gunpart/receiversmall': { gui: 'side', size: 0.28, ground: 3 }, 'item/gunpart/receiverlarge': { gui: 'side', size: 0.36, ground: 2.8 }, 'item/gunpart/mechanism': { gui: 'iso', size: 0.2, ground: 3 },
+  // v060-fix2-rust2: the barrels on the slot diagonal in a three-quarter view (the muzzle and its bore toward the viewer) and the receivers
+  // turned to show the top rail as well as the ejection-port side, so each part reads at slot size (they were thin lines and flat dark blocks)
+  'item/gunpart/barrelshort': { gui: 'side', size: 0.3, ground: 3, guiTiltZ: GZ, guiTiltY: 35, guiTiltX: -20 }, 'item/gunpart/barrellong': { gui: 'side', size: 0.42, ground: 2.6, guiTiltZ: GZ, guiTiltY: 35, guiTiltX: -20 }, 'item/gunpart/barrelheavy': { gui: 'side', size: 0.46, ground: 2.6, guiTiltZ: GZ, guiTiltY: 35, guiTiltX: -20 },
+  'item/gunpart/receiversmall': { gui: 'side', size: 0.28, ground: 3, guiTiltY: 30, guiTiltX: -24 }, 'item/gunpart/receiverlarge': { gui: 'side', size: 0.36, ground: 2.8, guiTiltY: 30, guiTiltX: -24 }, 'item/gunpart/mechanism': { gui: 'iso', size: 0.2, ground: 3 },
   'item/gunpart/stock': { gui: 'side', size: 0.3, ground: 3 }, 'item/gunpart/grip': { gui: 'side', size: 0.15, ground: 3.4 }, 'item/gunpart/launchtube': { gui: 'side', size: 0.5, ground: 2.6, guiTiltZ: GZ },
   'item/gunpart/lens': { gui: 'iso', size: 0.12, ground: 3.6 }, 'item/gunkit': { gui: 'iso', size: 0.26, ground: 3 },
   // handloading (v0.4): spent-case piles, primer tin, compound box, press, mould
