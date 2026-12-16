@@ -246,6 +246,12 @@ namespace ModernArsenal.Debug.Client
                 case "GB":
                     foreach (object o in MpGapsActor()) yield return o;
                     break;
+                case "LA":   // v0.600: A watches B's laser beam (third-person emitter on the drawn gun, hold and aim poses)
+                    foreach (object o in MpLaserObserver()) yield return o;
+                    break;
+                case "LB":
+                    foreach (object o in MpLaserActor()) yield return o;
+                    break;
             }
             MpFinish();
         }
@@ -361,6 +367,49 @@ namespace ModernArsenal.Debug.Client
             MpCheck("gaps: B stowed the AK-47 on the sling", mpWaitOk);
             foreach (object o in MpWaitSignal("A:stow-seen", 30)) yield return o;
             foreach (object o in MpBarrier("gaps-done", 60)) yield return o;
+        }
+
+        // ================================================================== v0.600: another player's laser (run-mp.ps1 -Scenario laser)
+        // B holds an AK-47 with a laser and a red dot, faces west 3 blocks south of A, first lowered (hold pose), then aiming (ADS: the
+        // server starts the aim pose every client sees). A looks at B's right side and captures frames of each phase; the check is that
+        // A sees B in the pose (the beam itself is judged on the frames: it must start at the laser under B's handguard).
+
+        private IEnumerable<object> MpLaserObserver()
+        {
+            MpChat("/gamemode creative");
+            yield return 1.0;
+            foreach (object o in MpBarrier("laser-ready", 120)) yield return o;
+            yield return 1.5;
+            MpAimAtPeer(0.4);
+            yield return 0.5;
+            foreach (object o in MpGapsWatch("lhold", "ma-hold-", 1.2, 0.3)) yield return o;
+            foreach (object o in MpGapsWatch("laim", "ma-aim-", 1.2, 0.3)) yield return o;
+            foreach (object o in MpBarrier("laser-done", 60)) yield return o;
+        }
+
+        private IEnumerable<object> MpLaserActor()
+        {
+            MpChat("/gamemode creative");
+            yield return 0.8;
+            MpChat("/mashot give ak47 -1 laser,reddot 0");
+            yield return 1.0;
+            try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select: " + e.Message); }
+            foreach (object o in MpWaitUntil(() => MpHeld()?.Collectible is ModernArsenal.Firearms.MAItemFirearm, 5)) yield return o;
+            MpCheck("laser: B holds the AK-47 with the laser", mpWaitOk);
+            MpChat("/tp ~ ~ ~3");
+            yield return 2.0;
+            camYaw = -(float)(Math.PI / 2); camPitch = (float)(Math.PI + 0.12);   // face west, a little down: the beam lands on the ground in view of A
+            holdCam = true;
+            ApplyCamera();
+            foreach (object o in MpBarrier("laser-ready", 120)) yield return o;
+            foreach (object o in MpGapsGo("lhold")) yield return o;
+            foreach (object o in MpWaitSignal("A:lhold-seen", 30)) yield return o;
+            VmDebug.Rmb = true;   // aim: the server starts the aim pose
+            yield return 1.0;
+            foreach (object o in MpGapsGo("laim")) yield return o;
+            foreach (object o in MpWaitSignal("A:laim-seen", 30)) yield return o;
+            VmDebug.Rmb = null;
+            foreach (object o in MpBarrier("laser-done", 60)) yield return o;
         }
 
         private void MpPressBayonet()

@@ -8,6 +8,7 @@
   powershell -File tools/mp/run-mp.ps1             # builds the worktree first
   powershell -File tools/mp/run-mp.ps1 -SkipBuild  # reuse the last build (BuildTag mp)
   powershell -File tools/mp/run-mp.ps1 -Scenario gaps   # v052-gaps: A watches B draw from the sling, thrust, hit a block, stow (frames in out-a)
+  powershell -File tools/mp/run-mp.ps1 -Scenario laser  # v0.600: A watches B's laser beam in the hold and aim poses (frames in out-a)
 .NOTES
   Works because a server with "VerifyPlayerAuth": false takes the name and uid a client sends, so the login session in the scratch copy of
   clientsettings.json is not checked and the second client only needs a different playername / playeruid (rewritten in ITS scratch copy).
@@ -20,7 +21,7 @@ param(
     [string]$Game = "G:\Games\Vintagestory",
     [int]$Port = 0,
     [switch]$SkipBuild,
-    [ValidateSet("default", "gaps")][string]$Scenario = "default"
+    [ValidateSet("default", "gaps", "laser")][string]$Scenario = "default"
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -78,7 +79,7 @@ try {
     if (-not $ready) { throw "server did not start, see $log" }
     Write-Host "server ready on port $Port (pid $($server.Id))"
 
-    if ($Scenario -eq "gaps") {
+    if ($Scenario -eq "gaps" -or $Scenario -eq "laser") {   # v0.600 laser: A watches B's laser beam
         # ---- v052-gaps: A observes, B acts; both end on their own
         $pA = Start-Client "clientA" "MaA" "matesta0000000000000001" (Join-Path $Work "a.json")
         Start-Sleep 8
