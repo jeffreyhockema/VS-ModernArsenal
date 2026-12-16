@@ -116,6 +116,16 @@ console.log('wrote ' + out);
     line(x0, y0, x1, y1, 2.4);
   }
   line(C - 30 * u, C + 21 * u, C - 14 * u, C + 21 * u, 2.4);
+  // v0.600: the range numbers of the real reticle (hundreds of metres): 3 / 4 / 5 right of the lower chevrons, 2 .. 8 under the
+  // range-finder base line (the curve spans a 2.7 m tall target from 200 m at the left to 800 m at the right). Stroke font as the PSO-1.
+  const GLYPH = {
+    2: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 2], [0, 2, 1, 2]], 3: [[0, 0, 1, 0], [1, 0, 1, 2], [0, 1, 1, 1], [0, 2, 1, 2]],
+    4: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 0, 1, 2]], 5: [[1, 0, 0, 0], [0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 2], [1, 2, 0, 2]],
+    6: [[1, 0, 0, 0], [0, 0, 0, 2], [0, 2, 1, 2], [1, 2, 1, 1], [1, 1, 0, 1]], 8: [[0, 0, 1, 0], [1, 0, 1, 2], [1, 2, 0, 2], [0, 2, 0, 0], [0, 1, 1, 1]],
+  };
+  const digit = (ch, cx, top, h) => { const k = h / 2; for (const [a, b, c, d] of GLYPH[ch]) line(cx - k / 2 + a * k, top + b * k, cx - k / 2 + c * k, top + d * k, 2.2); };
+  for (let i = 1; i < 4; i++) digit(String(i + 2), C + 3.6 * u, C + i * 4.2 * u - 0.4 * u, 2.4 * u);
+  ['2', '4', '6', '8'].forEach((ch, i) => digit(ch, C - 30 * u + i * 16 * u / 3, C + 22.2 * u, 2.4 * u));
   const out2 = path.resolve(__dirname, '../../ModernArsenal/assets/modernarsenal/textures/gui/pgo7-overlay.png');
   fs.writeFileSync(out2, encodePng(N, N, px));
   console.log('wrote ' + out2);
