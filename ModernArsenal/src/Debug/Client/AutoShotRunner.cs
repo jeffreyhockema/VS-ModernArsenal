@@ -142,6 +142,7 @@ namespace ModernArsenal.Debug.Client
                     break;
                 }
             if (now < startAt) return;
+            if (list["menu"] is JObject menuCfg) { MenuHopOnce(menuCfg); return; }   // v0.600 fix2: the Create World screen (AutoShotRunner.Menu.cs)
             if (pendingCapture != null) return;
             if (pendingCmd != null)
             {
@@ -182,8 +183,23 @@ namespace ModernArsenal.Debug.Client
             while (pendingSaves > 0 && waitMs < 8000) { System.Threading.Thread.Sleep(50); waitMs += 50; }
             try { File.WriteAllText(Path.Combine(outDir, "DONE"), captured.ToString()); } catch (Exception) { }
             try { log?.Flush(); } catch (Exception) { }
-            try { Game.Platform.WindowExit("AutoShot finished", EnumExitMode.SoftExit); }
-            catch (Exception e) { capi.Logger.Warning("[ModernArsenal] AutoShot: exit failed: {0}", e.Message); }
+            ExitGameSoon("AutoShot finished");
+        }
+
+        /// <summary>
+        /// Closes the window like its close button (soft exit, the world is saved), from the ScreenManager's own task queue. Never call
+        /// WindowExit from a game callback or renderer: those run inside GuiScreenRunningGame.RenderToPrimary (in ClientMain.MainGameLoop),
+        /// the close handler (OnWindowClosed, ExitOrRedirect) sets its runningGame to null at once, and the rest of RenderToPrimary then
+        /// reads runningGame.doReconnect: the NullReferenceException at GuiScreenRunningGame.cs line 175 that every run used to end with.
+        /// ScreenManager.OnNewFrame runs its queue before it renders, so the close happens between two frames, as the real button does.
+        /// </summary>
+        private static void ExitGameSoon(string reason)
+        {
+            Vintagestory.Client.ScreenManager.EnqueueMainThreadTask(() =>
+            {
+                try { Vintagestory.Client.ScreenManager.Platform.WindowExit(reason, EnumExitMode.SoftExit); }
+                catch (Exception e) { Vintagestory.Client.ScreenManager.Platform?.Logger?.Warning("[ModernArsenal] AutoShot: exit failed: {0}", e.Message); }
+            });
         }
 
         // ================================================================== capture (Done stage = after the final composition)
