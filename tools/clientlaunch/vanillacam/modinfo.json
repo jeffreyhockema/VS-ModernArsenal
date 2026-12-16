@@ -1,0 +1,12 @@
+{
+  "type": "code",
+  "modid": "vanillacam",
+  "name": "VanillaCam (dev test helper, not Modern Arsenal)",
+  "version": "1.0.0",
+  "authors": [ "dev" ],
+  "description": "Dev only: third-person camera poses and screenshots for side-by-side checks with and without other mods. Inert unless VANILLACAM is set.",
+  "side": "Universal",
+  "requiredOnClient": false,
+  "requiredOnServer": false,
+  "dependencies": { "game": "1.22.7" }
+}

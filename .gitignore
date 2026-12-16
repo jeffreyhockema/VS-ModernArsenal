@@ -19,3 +19,7 @@ node_modules/
 # decompiled Vintage Story sources used as API reference: local only, never published (game code is not ours to share)
 docs/reference/
 tools/proportion/out/
+
+# dev helper build output (tools/clientlaunch/vanillacam/run.ps1)
+tools/clientlaunch/vanillacam/bin/
+tools/clientlaunch/vanillacam/obj/

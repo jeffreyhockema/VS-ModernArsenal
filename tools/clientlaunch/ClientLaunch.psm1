@@ -34,6 +34,14 @@ public static class MaWin {
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+    [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+    public static uint ThreadOf(IntPtr h) { uint p; return GetWindowThreadProcessId(h, out p); }
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     // the visible top-level window of a process with the longest title (the game window), or zero
     public static IntPtr MainWindow(uint pid) {
@@ -172,6 +180,26 @@ function Initialize-ClientSettings {
 # ---- windows
 function Get-ForegroundInfo { $h = [MaWin]::GetForegroundWindow(); return $h }
 
+function Restore-UserForeground {
+    <# Hands the focus from the client window back to $RestoreTo (or the shell window), only while the client is the foreground window (a
+       window the user has since activated is never touched). SetForegroundWindow from a background process is often refused (the
+       foreground lock), so the second try attaches this thread's input to the client's thread for the call, which Windows allows; no
+       input is sent and nothing is moved. True when the client no longer has the focus. #>
+    param([IntPtr]$Hwnd, [IntPtr]$RestoreTo = [IntPtr]::Zero)
+    if ($Hwnd -eq [IntPtr]::Zero -or [MaWin]::GetForegroundWindow() -ne $Hwnd) { return $true }
+    $targets = @(); if ($RestoreTo -ne [IntPtr]::Zero) { $targets += $RestoreTo }; $targets += [MaWin]::GetShellWindow()
+    foreach ($t in $targets) {
+        [void][MaWin]::SetForegroundWindow($t)
+        if ([MaWin]::GetForegroundWindow() -ne $Hwnd) { return $true }
+        $me = [MaWin]::GetCurrentThreadId(); $them = [MaWin]::ThreadOf($Hwnd)
+        if ($them -ne 0 -and [MaWin]::AttachThreadInput($me, $them, $true)) {
+            try { [void][MaWin]::SetForegroundWindow($t) } finally { [void][MaWin]::AttachThreadInput($me, $them, $false) }
+        }
+        if ([MaWin]::GetForegroundWindow() -ne $Hwnd) { return $true }
+    }
+    return $false
+}
+
 function Move-ClientOffscreen {
     <# Only after the world is in (a move during the loading screen crashed a client). SWP_NOACTIVATE, then the focus goes back to $RestoreTo
        (or the shell window). A minimized window is left alone (never restored: it would pop up). True when it is off-screen, not
@@ -186,9 +214,7 @@ function Move-ClientOffscreen {
             $vx = [MaWin]::GetSystemMetrics(76)   # SM_XVIRTUALSCREEN
             $x = [Math]::Min(-4000, $vx - 2000)
             [void][MaWin]::SetWindowPos($hwnd, [IntPtr]::Zero, $x, 200, 0, 0, [uint32]$SWP)
-            $target = if ($RestoreTo -ne [IntPtr]::Zero) { $RestoreTo } else { [MaWin]::GetShellWindow() }
-            [void][MaWin]::SetForegroundWindow($target)
-            if ([MaWin]::GetForegroundWindow() -eq $hwnd) { [void][MaWin]::SetForegroundWindow([MaWin]::GetShellWindow()) }
+            [void](Restore-UserForeground -Hwnd $hwnd -RestoreTo $RestoreTo)
             Start-Sleep -Milliseconds 500
             $r = New-Object MaWin+RECT; [void][MaWin]::GetWindowRect($hwnd, [ref]$r)
             $fg = [MaWin]::GetForegroundWindow()
@@ -198,6 +224,39 @@ function Move-ClientOffscreen {
         Start-Sleep -Milliseconds 500
     }
     return $false
+}
+
+function Save-ClientWindowImage {
+    <# PrintWindow capture of a client window, also off-screen (PW_RENDERFULLCONTENT = 2: the DWM copy of the window, OpenGL content
+       included). Never activates, moves or restores the window. Saves the client area as PNG; returns $true when the image is not all
+       black (an all-black grab means the driver gave DWM no copy). #>
+    param([Parameter(Mandatory)][IntPtr]$Hwnd, [Parameter(Mandatory)][string]$Path)
+    Add-Type -AssemblyName System.Drawing
+    [void][MaWin]::SetProcessDPIAware()   # physical pixels (a scaled desktop otherwise gives a shrunken, misaligned grab)
+    $r = New-Object MaWin+RECT
+    if (-not [MaWin]::GetWindowRect($Hwnd, [ref]$r)) { return $false }
+    $c = New-Object MaWin+RECT; [void][MaWin]::GetClientRect($Hwnd, [ref]$c)
+    $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+    if ($w -le 0 -or $h -le 0) { return $false }
+    $bmp = New-Object System.Drawing.Bitmap $w, $h
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    try {
+        $hdc = $g.GetHdc()
+        try { $ok = [MaWin]::PrintWindow($Hwnd, $hdc, 2) } finally { $g.ReleaseHdc($hdc) }
+        if (-not $ok) { return $false }
+        # the client area inside the window rectangle (title bar and borders around it)
+        $pt = New-Object MaWin+POINT; [void][MaWin]::ClientToScreen($Hwnd, [ref]$pt)
+        $bx = [Math]::Max(0, $pt.X - $r.Left); $by = [Math]::Max(0, $pt.Y - $r.Top)
+        $cw = [Math]::Min($c.Right, $w - $bx); $ch = [Math]::Min($c.Bottom, $h - $by)
+        $crop = $bmp.Clone((New-Object System.Drawing.Rectangle $bx, $by, $cw, $ch), $bmp.PixelFormat)
+        try {
+            New-Item -ItemType Directory -Force (Split-Path $Path -Parent) | Out-Null
+            $crop.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $lit = $false
+            for ($i = 1; $i -lt 16 -and -not $lit; $i++) { $px = $crop.GetPixel([int]($cw * $i / 16), [int]($ch * (($i * 7) % 16) / 16)); if (($px.R + $px.G + $px.B) -gt 30) { $lit = $true } }
+            return $lit
+        } finally { $crop.Dispose() }
+    } finally { $g.Dispose(); $bmp.Dispose() }
 }
 
 function Test-LogHas([string]$file, [string]$pattern) {
@@ -218,7 +277,8 @@ function Invoke-ClientRun {
         [string]$WorldInLog,
         [string]$WorldInPattern = 'in world;',
         [int]$TimeoutMinutes = 60,
-        [int]$SettleSeconds = 6
+        [int]$SettleSeconds = 6,
+        [scriptblock]$OnPoll   # called after the off-screen move on every poll (every 2 s) with the process and its window: e.g. PrintWindow captures
     )
     $fore = [MaWin]::GetForegroundWindow()
     Write-CL "foreground window before launch: $fore"
@@ -228,12 +288,25 @@ function Invoke-ClientRun {
     Add-Content -Path (Get-OwnRegistry) -Value $p.Id
     Write-Host ("Started Vintage Story pid " + $p.Id)
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
-    $moved = $false; $activations = 0; $lastRect = $null; $hwnd = [IntPtr]::Zero
+    $moved = $false; $early = $false; $winSeen = $null; $activations = 0; $lastRect = $null; $hwnd = [IntPtr]::Zero
     try {
         while (-not $p.HasExited -and (Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 2
             if ($p.HasExited) { break }
             if (-not $moved) {
+                # v0.600 fix2: hand the focus back as soon as the window exists (the launch activates it), not only after the world is in:
+                # a client that has the focus when the world loads grabs the mouse (the user's cursor is captured by the off-screen game),
+                # and when it loses the focus later the game frees it by warping the real cursor to the window centre, off-screen.
+                # Only the focus changes here; the window is moved after world-in as before.
+                if (-not $early) {
+                    # once, when the client takes the focus (within 20 s of its window appearing)
+                    $h0 = [MaWin]::MainWindow([uint32]$p.Id)
+                    if ($h0 -ne [IntPtr]::Zero) {
+                        if (-not $winSeen) { $winSeen = Get-Date }
+                        if ([MaWin]::GetForegroundWindow() -eq $h0) { $back = Restore-UserForeground -Hwnd $h0 -RestoreTo $fore; Write-CL ("focus handed back during loading: " + $back); $early = $true }
+                        elseif (((Get-Date) - $winSeen).TotalSeconds -gt 20) { $early = $true }
+                    }
+                }
                 if ($WorldInLog -and (Test-LogHas $WorldInLog $WorldInPattern)) {
                     Write-CL 'the client is in the world'
                     Start-Sleep -Seconds $SettleSeconds
@@ -246,6 +319,7 @@ function Invoke-ClientRun {
                 if ([MaWin]::GetForegroundWindow() -eq $hwnd) { $activations++ }
                 $r = New-Object MaWin+RECT
                 if ([MaWin]::GetWindowRect($hwnd, [ref]$r)) { $lastRect = "L$($r.Left) T$($r.Top) R$($r.Right) B$($r.Bottom)" }
+                if ($OnPoll) { try { & $OnPoll $p $hwnd } catch { Write-CL ("OnPoll failed: " + $_) } }
             }
         }
         if (-not $p.HasExited) {
@@ -260,4 +334,4 @@ function Invoke-ClientRun {
     return $p
 }
 
-Export-ModuleMember -Function Enter-ClientLocks, Exit-ClientLocks, Wait-NoForeignClient, Initialize-ClientSettings, Move-ClientOffscreen, Invoke-ClientRun
+Export-ModuleMember -Function Enter-ClientLocks, Exit-ClientLocks, Wait-NoForeignClient, Initialize-ClientSettings, Move-ClientOffscreen, Invoke-ClientRun, Save-ClientWindowImage
