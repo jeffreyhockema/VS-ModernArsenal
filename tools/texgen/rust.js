@@ -211,7 +211,7 @@ function rustify(img, name, seedName, ctx, opts = {}) {
           // Only pixels that are both light and tan take this (lt); the dark M4A1 / M9 / SPAS-12 finishes are unchanged.
           const lt = smooth(95, 130, L) * smooth(14, 30, base[0] - base[2]);
           if (lt > 0) {
-            let tc = mix3([L, L, L], base, 0.6).map((c) => c * 0.72);                                // duller and about 30 % darker
+            let tc = mix3([L, L, L], base, 0.75).map((c) => c * 0.74);                               // duller and about 25 % darker, still tan
             tc = mix3(tc, [84, 75, 60], smooth(0.5, 0.78, mid) * 0.35);                             // dust in the low spots
             tc = mix3(tc, [56, 50, 41], smooth(0.48, 0.76, big) * 0.55);                            // grime blotches
             if (!corner && fine > 0.8 && hh > 0.45) tc = mix3(tc, [112, 110, 104], 0.45);          // scuffed to grey metal
