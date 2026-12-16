@@ -35,7 +35,7 @@ const tBone = (() => { const R = rng(31), N = noiser(31); return px(16, 16, (x, 
   if (y < 8) {
     const g = N.fbm(x * 0.9, y * 0.18, 3);                                   // lengthwise grain
     c = mixc(ivory, shade, clamp((g - 0.3) * 1.5));
-    if (N.n2(x * 0.7 + 30, y * 0.7) > 0.74) c = mixc(c, blood, 0.7);        // blood smears
+    if (N.n2(x * 0.7 + 30, y * 0.7) > 0.84) c = mixc(c, [120, 56, 44], 0.45); // a few faint smears (bright red ones banded the slim shaft)
     if (R() < 0.05) c = mixc(c, [110, 90, 70], 0.6);                         // pores
   } else if (x < 8) {
     const k = N.fbm(x * 0.5 + 9, y * 0.5, 3);
