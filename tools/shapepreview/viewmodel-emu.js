@@ -27,7 +27,7 @@ function gunCfg(id, cat) {
     pivot: g.pivot || c.pivot || [0.1, 0, 0], hip: g.hip || c.hip, sprint: g.sprint || c.sprint, kick: Object.assign({}, c.kick, g.kick),
     shellPose: g.shellPose || c.shellPose, clips: Object.assign({}, c.clips, g.clips), sounds: Object.assign({}, c.sounds, g.sounds),
     hipAlign: g.hipAlign !== undefined ? g.hipAlign : c.hipAlign ?? null,   // v06p-pistols (null on a gun = off)
-    sight: g.sight || null, adsParts: g.adsParts || {}, adsShoulder: g.adsShoulder || null, adsClipDamp: g.adsClipDamp ?? 0, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
+    sight: g.sight || null, adsParts: g.adsParts || {}, adsShoulder: g.adsShoulder || null, adsClipDamp: g.adsClipDamp ?? 0, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], attachHip: g.attachHip || {}, slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
   };
 }
 
@@ -95,6 +95,9 @@ function gunSetup(id, atts = []) {
     if (G.pivots[p]) pivots[p] = G.pivots[p].map(v => v / 16);
     else if (meshes[p].length) { const b = E.bounds(meshes[p]); pivots[p] = [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2); } else pivots[p] = [0, 0, 0];
   }
+  // v0.600 fix2 (ViewModelMeshes / VmGunConfig.AddAttachHip): the fitted attachments' "attachHip" offsets are added to the hip pose
+  const ah = atts.map(a => G.attachHip['attachment-' + a]).filter(Boolean);
+  if (ah.length) G.hip = { pos: G.hip.pos.map((v, i) => ah.reduce((q, o) => q + ((o.pos || [])[i] || 0), v)), rot: G.hip.rot.map((v, i) => ah.reduce((q, o) => q + ((o.rot || [])[i] || 0), v)) };
   const foregrip = atts.includes('foregrip'), gl = atts.includes('m203');   // v06-launchers: gl = M203 fitted (left hand on gripLgl)
   return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip, gl, hipPoint: hipPoint(G, cat) };
 }

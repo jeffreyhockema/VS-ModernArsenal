@@ -434,8 +434,11 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             float adsE = Smooth(adsT), sw = Smooth(sprintW), rs = 1f - Smooth(raise);
 
             // ---- base pose: hip -> ADS (sight on the view axis, bore parallel) -> sprint, crouch, raise
-            float px = Lerp(g.Hip.Pos[0], 0f, adsE), py = Lerp(g.Hip.Pos[1], 0f, adsE), pz = Lerp(g.Hip.Pos[2], g.AdsDist, adsE);
-            float rx = Lerp(g.Hip.Rot[0], 0f, adsE), ry = Lerp(g.Hip.Rot[1], 0f, adsE), rz = Lerp(g.Hip.Rot[2], 0f, adsE);
+            float[] hp = g.Hip.Pos, hr = g.Hip.Rot, opos = set.HipOffset?.Pos, orot = set.HipOffset?.Rot;   // v0.600 fix2: + the attachments' hip offset
+            float hx = hp[0], hy = hp[1], hz = hp[2], hrx = hr[0], hry = hr[1], hrz = hr[2];
+            if (opos != null) { hx += opos[0]; hy += opos[1]; hz += opos[2]; hrx += orot[0]; hry += orot[1]; hrz += orot[2]; }
+            float px = Lerp(hx, 0f, adsE), py = Lerp(hy, 0f, adsE), pz = Lerp(hz, g.AdsDist, adsE);
+            float rx = Lerp(hrx, 0f, adsE), ry = Lerp(hry, 0f, adsE), rz = Lerp(hrz, 0f, adsE);
             px = Lerp(px, g.Sprint.Pos[0], sw); py = Lerp(py, g.Sprint.Pos[1], sw); pz = Lerp(pz, g.Sprint.Pos[2], sw);
             rx = Lerp(rx, g.Sprint.Rot[0], sw); ry = Lerp(ry, g.Sprint.Rot[1], sw); rz = Lerp(rz, g.Sprint.Rot[2], sw);
             py -= m.CrouchDrop * Smooth(crouchW) * (1f - adsE);

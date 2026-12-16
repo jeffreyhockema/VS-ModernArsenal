@@ -34,6 +34,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public bool Foregrip;
         /// <summary>v06-launchers: an under-barrel grenade launcher (M203) is mounted: the left hand rests on it (anchor gripLgl).</summary>
         public bool GripGl;
+        /// <summary>v0.600 fix2: sum of the fitted attachments' hip-pose offsets (<see cref="VmGunConfig.AttachHip"/>), or null.</summary>
+        public VmPose HipOffset;
         /// <summary>CPU copy of the body mesh (positions xyz and triangle indices, mesh units) for placing blood flecks (gore system); null when unavailable.</summary>
         public float[] BodyXyz;
         public int[] BodyIdx;
@@ -229,6 +231,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (p == null) continue;
                 if (slot == ArsenalAttr.SlotUnderbarrel && attItem.Code.Path.Contains("foregrip")) set.Foregrip = true;
                 if (slot == ArsenalAttr.SlotUnderbarrel && Launchers.GlAttachmentProps.From(attItem).GrenadeLauncher) set.GripGl = true;   // v06-launchers
+                set.HipOffset = gcfg.AddAttachHip(set.HipOffset, attItem.Code.Path);   // v0.600 fix2
                 capi.Tesselator.TesselateItem(attItem, out MeshData am);
                 if (am == null) continue;
                 am = am.Clone();
