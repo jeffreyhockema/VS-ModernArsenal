@@ -93,7 +93,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.477,
-				"y": -0.109,
+				"y": -0.167,
 				"z": 0
 			},
 			"rotation": {
@@ -107,7 +107,7 @@
 			"translation": {
 				"x": -0.171,
 				"y": -0.43,
-				"z": 0.17
+				"z": 0.121
 			},
 			"rotation": {
 				"x": 90,
@@ -118,7 +118,7 @@
 		},
 		"groundLeanTransform": {
 			"translation": {
-				"x": -0.17,
+				"x": -0.121,
 				"y": -0.076,
 				"z": 0.4
 			},
@@ -164,10 +164,10 @@
 		},
 		"origin": {
 			"x": 0.712,
-			"y": 0.289,
+			"y": 0.351,
 			"z": 0.5
 		},
-		"scale": 1.495
+		"scale": 1.402
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -200,7 +200,7 @@
 		},
 		"origin": {
 			"x": 0.712,
-			"y": 0.289,
+			"y": 0.351,
 			"z": 0.563
 		},
 		"scale": 2.985
@@ -212,8 +212,8 @@
 		"wood": {
 			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
-		"gm": {
-			"base": "modernarsenal:item/gun/mat/gunmetal"
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},
 		"steel": {
 			"base": "modernarsenal:item/gun/mat/steel-worn"

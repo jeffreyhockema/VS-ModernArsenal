@@ -23,51 +23,54 @@ module.exports = function genM79({ G, mk, C }) {
   const OLIVE_Y = [205, 170, 40, 255];   // yellow stencil marking of the HE round
 
   // ------------------------------------------------ stock: flat-sided walnut, thick rubber butt pad, straight wrist
-  g.d('butt_pad', 'rubber', [0, 0.75], [0.75, 5.25], 0.75, [['r', 'sn', [0.5, 0.75], [0.75, 5.25], C.dk], ['grid', 'sn', [0.1, 0.4], [1.2, 4.9], 1, 0.6, 0.3, 0.25, C.seam]]);
-  g.d('stock_butt', 'wood', [0.75, 2.5], [1.0, 5.0], 0.7, GR(3));
-  // comb: straight top line, dropping 0.45 u to the butt (rotationZ > 0 about the front end drops the rear)
-  g.d('stock_comb', 'wood', [0.75, 7.25], [4.25, 5.5], 0.7, GR(5), { rot: ['z', 4, [7.25, 5.5, 8]] });
-  // belly: rises from the toe of the butt to the wrist
-  g.d('stock_belly', 'wood', [0.75, 7.75], [3.0, 4.75], 0.65, GR(8), { rot: ['z', 17, [7.75, 3.0, 8]] });
-  g.b('stock_core', 'wood', [0.75, 6.0], [2.75, 4.5], 0.6);
+  // v0.600 fix: raised 2.5 u to the photo (the real M79's comb rises from the wrist to a butt whose top is above the bore line; the old
+  // stock drooped below it in a dog-leg). Butt 3.5..7.5, comb top from the wrist (5.5) up to the butt top, belly nearly level.
+  g.d('butt_pad', 'rubber', [0, 0.75], [3.25, 7.75], 0.75, [['r', 'sn', [0.5, 0.75], [3.25, 7.75], C.dk], ['grid', 'sn', [0.1, 0.4], [3.7, 7.4], 1, 0.6, 0.3, 0.25, C.seam]]);
+  g.d('stock_butt', 'wood', [0.75, 2.5], [3.5, 7.5], 0.7, GR(3));
+  // comb: straight top line rising 2 u from the wrist to the butt (rotationZ < 0 about the front end lifts the rear)
+  g.d('stock_comb', 'wood', [0.25, 7.25], [4.25, 5.5], 0.7, GR(5), { rot: ['z', -16.5, [7.25, 5.5, 8]] });
+  // belly: from the toe of the butt, nearly level, to the grip
+  g.d('stock_belly', 'wood', [0.75, 7.75], [4.0, 5.75], 0.65, GR(8), { rot: ['z', 5, [7.75, 4.0, 8]] });
+  g.b('stock_core', 'wood', [0.75, 5.0], [4.75, 6.0], 0.6);
   g.d('stock_wrist', 'wood', [7.25, 9.5], [3.0, 5.5], 0.6, [...GR(11), ['r', 'sn', [9.25, 9.5], [3.0, 5.5], [30, 16, 6, 120]]]);
-  g.b('stock_tang', 'gm', [8.5, 9.5], [5.5, 5.75], 0.25);
-  g.b('sling_swivel_rear', 'steel', [1.5, 2.0], [0.5, 1.0], 0.15);
-  g.b('butt_screw', 'steel', [0.5, 0.75], [4.5, 4.75], 0.15);
+  g.b('stock_tang', 'blued', [8.5, 9.5], [5.5, 5.75], 0.25);
+  g.b('sling_swivel_rear', 'steel', [1.5, 2.0], [3.0, 3.5], 0.15);
+  g.b('butt_screw', 'steel', [0.5, 0.75], [7.0, 7.25], 0.15);
 
+  // v0.600 fix: the metal is dark blued (it was flat mid-grey gunmetal, a plastic look next to the other steel guns)
   // ------------------------------------------------ receiver (steel): standing breech, hinge frame, top lever, safety, trigger group
-  g.d('receiver', 'gm', [9.5, 11.75], [3.75, 6.25], 0.75, [
+  g.d('receiver', 'blued', [9.5, 11.75], [3.75, 6.25], 0.75, [
     ['r', 'sn', [9.5, 11.75], [3.75, 3.85], C.seam], ['r', 'sn', [9.5, 9.6], [3.75, 6.25], C.seam],
     ['r', 'sn', [10.1, 10.4], [4.3, 4.6], C.lt], ['r', 'sn', [11.0, 11.3], [4.3, 4.6], C.lt],          // pins
     ['r', 'sn', [9.8, 11.5], [5.6, 5.7], C.seam], ['r', 'east', [-0.3, 0.3], [5.3, 5.7], C.dk],         // breech face: firing pin bushing
     ['r', 'east', [-0.12, 0.12], [5.42, 5.58], C.lt]]);
-  g.d('receiver_frame', 'gm', [11.75, 13.25], [3.75, 4.75], 0.75, [['r', 'sn', [12.5, 13.0], [4.0, 4.5], C.dk], ['r', 'sn', [11.75, 13.25], [3.75, 3.85], C.seam]]);
+  g.d('receiver_frame', 'blued', [11.75, 13.25], [3.75, 4.75], 0.75, [['r', 'sn', [12.5, 13.0], [4.0, 4.5], C.dk], ['r', 'sn', [11.75, 13.25], [3.75, 3.85], C.seam]]);
   g.b('hinge_pin', 'steel', [12.5, 13.0], [4.0, 4.5], 0.85);
   g.b('latch', 'steel', [10.0, 11.5], [6.25, 6.5], 0.5);
   g.b('latch_thumb', 'steel', [10.0, 10.5], [6.25, 6.75], [0.5, 1.0]);
   g.b('safety', 'steel', [9.5, 10.0], [6.25, 6.5], 0.25);
-  g.b('trigger_guard', 'gm', [9.75, 12.25], [2.5, 2.75], 0.3);
-  g.b('trigger_guard_front', 'gm', [12.0, 12.25], [2.5, 3.75], 0.3);
-  g.b('trigger_guard_rear', 'gm', [9.75, 10.0], [2.5, 3.75], 0.3);
+  g.b('trigger_guard', 'blued', [9.75, 12.25], [2.5, 2.75], 0.3);
+  g.b('trigger_guard_front', 'blued', [12.0, 12.25], [2.5, 3.75], 0.3);
+  g.b('trigger_guard_rear', 'blued', [9.75, 10.0], [2.5, 3.75], 0.3);
   g.b('trigger', 'steel', [10.75, 11.0], [3.0, 3.75], 0.15);
   g.b('trigger_curve', 'steel', [10.5, 10.75], [3.0, 3.25], 0.15);
 
   // ------------------------------------------------ barrel group (pivots about HINGE): 356 mm aluminium tube, 40 mm bore
   const bore = (pre) => [['r', 'east', [-0.45, 0.45], Y(-0.62, 0.62), C.hole], ['r', 'west', [-0.45, 0.45], Y(-0.62, 0.62), C.hole], ...(pre || [])];
-  g.d('barrel', 'gm', [11.75, 22.75], Y(-0.75, 0.75), 0.5, bore([['r', 'up', [21.4, 22.75], [-0.5, 0.5], [0, 0, 0, 40]]]));
-  g.d('barrel_b', 'gm', [11.75, 22.75], Y(-0.5, 0.5), 0.75, [['r', 'east', [-0.62, 0.62], Y(-0.45, 0.45), C.hole], ['r', 'west', [-0.62, 0.62], Y(-0.45, 0.45), C.hole],
+  g.d('barrel', 'blued', [11.75, 22.75], Y(-0.75, 0.75), 0.5, bore([['r', 'up', [21.4, 22.75], [-0.5, 0.5], [0, 0, 0, 40]]]));
+  g.d('barrel_b', 'blued', [11.75, 22.75], Y(-0.5, 0.5), 0.75, [['r', 'east', [-0.62, 0.62], Y(-0.45, 0.45), C.hole], ['r', 'west', [-0.62, 0.62], Y(-0.45, 0.45), C.hole],
     ['r', 'sn', [11.75, 12.1], Y(-0.5, 0.5), [255, 255, 255, 30]]]);
   // OD 51 mm (radius 0.8 u, off the 0.25 grid on purpose)
   set('barrel', [11.75, 4.7, 7.45], [22.75, 6.3, 8.55]); set('barrel_b', [11.75, 4.95, 7.2], [22.75, 6.05, 8.8]);
   // forend: attached to the barrel on the M79, so it swings down with it; stepped taper at the front
   g.d('barrel_forend', 'wood', [13.75, 18.5], [3.75, 5.75], 1.0, [...GR(17), ['r', 'sn', [14.1, 18.3], [4.35, 4.45], [25, 12, 4, 150]], ['r', 'sn', [16.2, 16.45], [4.9, 5.15], C.lt]]);
   g.d('barrel_forend_tip', 'wood', [18.5, 19.5], [4.0, 5.75], 0.9, GR(23));
-  g.b('barrel_forend_cap', 'gm', [13.5, 13.75], [4.0, 5.5], 0.85);
+  g.b('barrel_forend_cap', 'blued', [13.5, 13.75], [4.0, 5.5], 0.85);
   g.b('barrel_lug', 'steel', [11.75, 12.25], [6.25, 6.5], 0.25);            // top latch lug at the breech
-  g.b('barrel_hinge_lug', 'gm', [12.25, 13.25], [4.25, 4.75], 0.5);          // hinge lug, inside the frame when closed
+  g.b('barrel_hinge_lug', 'blued', [12.25, 13.25], [4.25, 4.75], 0.5);          // hinge lug, inside the frame when closed
   g.b('barrel_swivel', 'steel', [20.0, 20.5], [4.5, 4.75], 0.15);
   // folding leaf sight (raised): base, ladder rails, top bar, aperture slider (the window between the slider bars is the aperture)
-  g.b('barrel_leaf_base', 'gm', [13.75, 15.0], [6.25, 6.5], 0.5);
+  g.b('barrel_leaf_base', 'blued', [13.75, 15.0], [6.25, 6.5], 0.5);
   g.b('barrel_leaf_l', 'steel', [14.25, 14.5], [6.5, 8.75], [-0.5, -0.25]);
   g.b('barrel_leaf_r', 'steel', [14.25, 14.5], [6.5, 8.75], [0.25, 0.5]);
   g.b('barrel_leaf_top', 'steel', [14.25, 14.5], [8.5, 8.75], [-0.25, 0.25]);
@@ -75,7 +78,7 @@ module.exports = function genM79({ G, mk, C }) {
   g.d('barrel_leaf_slider_hi', 'black', [14.0, 14.75], [7.25, 7.5], 0.5, [['r', 'west', [-0.5, 0.5], [7.25, 7.3], C.tick]], { noedge: true });
   for (let i = 0; i < 4; i++) g.b('barrel_leaf_tick' + i, 'steel', [14.0, 14.25], [7.75 + i * 0.25, 7.875 + i * 0.25], [0.5, 0.75]);
   // front sight: blade on a ramp at the muzzle, top at the sight line
-  g.b('barrel_front_base', 'gm', [21.75, 22.5], [6.25, 6.5], 0.25);
+  g.b('barrel_front_base', 'blued', [21.75, 22.5], [6.25, 6.5], 0.25);
   g.b('barrel_front_blade', 'steel', [22.0, 22.25], [6.5, SIGHT[1]], 0.25);
   set('barrel_front_blade', [22.0, 6.5, 7.875], [22.25, SIGHT[1], 8.125]);
   for (let i = 0; i < 4; i++) { const e = set('barrel_leaf_tick' + i); e.from[1] = 7.75 + i * 0.25; e.to[1] = 7.875 + i * 0.25; }
