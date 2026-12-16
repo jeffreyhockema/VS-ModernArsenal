@@ -269,6 +269,7 @@ namespace ModernArsenal.Debug.Client
                         return TextCommandResult.Success("count " + pre + ": " + (parts.Count > 0 ? string.Join(", ", parts) : "none") + "; on the ground " + ground);
                     }
                 case "spawn": return Spawn(plr, w);
+                case "throw": return ThrowCmd(plr, w);
                 case "setblock": return SetBlockCmd(plr, w);
                 case "fill": return FillCmd(plr, w);
                 case "blast": return BlastCmd(plr, w);
@@ -325,6 +326,32 @@ namespace ModernArsenal.Debug.Client
             sapi.World.SpawnEntity(e);
             spawnedIds.Add(e.EntityId);
             return TextCommandResult.Success("spawned " + e.Code + " #" + e.EntityId + " at " + x.ToString("0.0") + "," + player.Pos.Y.ToString("0.0") + "," + z.ToString("0.0") + " mode " + CreatureModes.ModeName(m));
+        }
+
+        /// <summary>
+        /// v0.600 fix pass (dev only): /mashot throw &lt;grenadeEntity&gt; [speed=0.25] [upDeg=20] [fuse=6] [dist=1] [height=1.4] [lateral=0]: a thrown grenade
+        /// as MAItemGrenade.Throw launches it (motion in blocks per 1/60 s), from a point ahead of the player, with a fuse long enough to
+        /// capture it in flight, rolling and at rest. Throws along the player's yaw (lateral shifts the start sideways).
+        /// </summary>
+        private TextCommandResult ThrowCmd(IServerPlayer plr, string[] w)
+        {
+            if (w.Length < 2) return TextCommandResult.Error("usage: /mashot throw <entityCode> [speed] [upDeg] [fuse] [dist] [height] [lateral]");
+            EntityProperties type = sapi.World.GetEntityType(new AssetLocation(w[1]));
+            if (type == null) return TextCommandResult.Error("unknown entity " + w[1]);
+            double speed = w.Length > 2 ? F(w[2], 0.25f) : 0.25, up = (w.Length > 3 ? F(w[3], 20f) : 20f) * Math.PI / 180;
+            float fuse = w.Length > 4 ? F(w[4], 6f) : 6f;
+            double dist = w.Length > 5 ? F(w[5], 1f) : 1, height = w.Length > 6 ? F(w[6], 1.4f) : 1.4, lateral = w.Length > 7 ? F(w[7], 0f) : 0;
+            Entity player = plr.Entity;
+            double yaw = player.Pos.Yaw, fx = Math.Sin(yaw), fz = Math.Cos(yaw);
+            Entity e = sapi.World.ClassRegistry.CreateEntity(type);
+            if (e is ModernArsenal.Explosives.MAEntityGrenade g) g.Fuse = fuse;
+            e.Pos.SetPosWithDimension(new Vec3d(player.Pos.X + fx * dist - fz * lateral, player.Pos.InternalY + height, player.Pos.Z + fz * dist + fx * lateral));
+            e.Pos.Motion.Set(fx * speed * Math.Cos(up), speed * Math.Sin(up), fz * speed * Math.Cos(up));
+            e.Pos.Yaw = (float)yaw;
+            e.World = sapi.World;
+            sapi.World.SpawnPriorityEntity(e);
+            spawnedIds.Add(e.EntityId);
+            return TextCommandResult.Success("thrown " + e.Code + " #" + e.EntityId);
         }
 
         /// <summary>

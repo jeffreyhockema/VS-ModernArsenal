@@ -23,7 +23,9 @@
 		"size": 1,
 		"renderer": "Shape",
 		"shape": {
-			"base": "modernarsenal:item/grenade/frag"
+			"base": "modernarsenal:item/grenade/frag",
+			"offsetX": -0.005,
+			"offsetY": -0.418
 		},
 		"behaviors": [
 			{
