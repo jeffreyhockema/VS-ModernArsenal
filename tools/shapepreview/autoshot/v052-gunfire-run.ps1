@@ -21,15 +21,6 @@ node (Join-Path $PSScriptRoot "v052-gunfire-shots.js") $list $shots
 $mc = Join-Path $data "ModConfig"; New-Item -ItemType Directory -Force $mc | Out-Null
 $old = '{"ModVersion":"0.520.0-pre.1","GunshotSet":"B","ApplyTuned":true,"AutoSetup":false,"PreviewDistance":1,"Gains":{"weapon/m4a1-fire":3.0,"weapon/distant-rifle":2.0,"weapon/casing":0.9},"Tests":{"m4a1":{"Rating":4,"Notes":"300 % is right","PreferredSet":"A"}}}'
 [System.IO.File]::WriteAllText((Join-Path $mc "modernarsenal-soundtest.json"), $old)
-$lock = Join-Path $env:TEMP "ma-autoshot.lock"
-while ($true) {
-    try { New-Item -ItemType Directory $lock -ErrorAction Stop | Out-Null; break }
-    catch {
-        $age = (Get-Date) - (Get-Item $lock).CreationTime
-        if ($age.TotalMinutes -gt 25) { Write-Host "Removing a stale AutoShot lock"; Remove-Item $lock -Recurse -Force; continue }
-        Write-Host "AutoShot lock held; waiting 30 s"; Start-Sleep -Seconds 30
-    }
-}
 try {
     $env:MA_SOUNDPATH = "1"
     $a = @{ DataPath = $data; ShotList = $list; BuildTag = "gunfire"; TimeoutMinutes = 15 }
@@ -39,7 +30,6 @@ try {
 finally {
     Remove-Item Env:\MA_SOUNDPATH -ErrorAction SilentlyContinue
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
-    Remove-Item $lock -Recurse -Force -ErrorAction SilentlyContinue
 }
 $log = Join-Path $shots "autoshot.log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "WARNING|ERROR|soundtest" | ForEach-Object { $_.Line } }

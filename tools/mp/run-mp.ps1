@@ -31,15 +31,9 @@ New-Item -ItemType Directory -Force $Work | Out-Null
 $srvData = Join-Path $Work "server"; $srvMods = Join-Path $Work "servermods"
 New-Item -ItemType Directory -Force $srvData, $srvMods | Out-Null
 
-$lock = Join-Path $env:TEMP "ma-autoshot.lock"
-while ($true) {
-    try { New-Item -ItemType Directory $lock -ErrorAction Stop | Out-Null; break }
-    catch {
-        $age = (Get-Date) - (Get-Item $lock).CreationTime
-        if ($age.TotalMinutes -gt 30) { Write-Host "Removing a stale AutoShot lock"; Remove-Item $lock -Recurse -Force; continue }
-        Write-Host "AutoShot lock held; waiting 30 s"; Start-Sleep -Seconds 30
-    }
-}
+# the client locks (Real World lane 1, vs-client, ma-autoshot; tools/clientlaunch) are held over the server and both clients; run.ps1 sees them held
+Import-Module (Join-Path $root "tools\clientlaunch\ClientLaunch.psm1") -Force -DisableNameChecking
+$tookLocks = Enter-ClientLocks -Label "mp"
 $server = $null
 # Safety: two clients on one machine need distinct --openWorld starts (see AutoShotRunner.Mp.cs MpHopOnce). Any other running client is left alone,
 # but its presence makes the run slower and unreliable, so say so.
@@ -117,7 +111,7 @@ finally {
         if (-not $server.WaitForExit(15000)) { $server.Kill() }
     }
     foreach ($t in "clientA", "clientB1", "clientB2", "clientB3") { & $run -DataPath (Join-Path $Work $t) -Cleanup }   # delete the scratch login copies
-    Remove-Item $lock -Recurse -Force -ErrorAction SilentlyContinue
+    if ($tookLocks) { Exit-ClientLocks }
 }
 node (Join-Path $PSScriptRoot "summarize-mp.js") $Work
 exit $LASTEXITCODE

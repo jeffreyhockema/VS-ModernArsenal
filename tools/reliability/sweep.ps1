@@ -24,15 +24,6 @@ New-Item -ItemType Directory -Force $Work | Out-Null
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $data "Logs") -Recurse -Force -ErrorAction SilentlyContinue
 node (Join-Path $PSScriptRoot "make-sweep-shotlist.js") $list $out $What $Domain
-$lock = Join-Path $env:TEMP "ma-autoshot.lock"
-while ($true) {
-    try { New-Item -ItemType Directory $lock -ErrorAction Stop | Out-Null; break }
-    catch {
-        $age = (Get-Date) - (Get-Item $lock).CreationTime
-        if ($age.TotalMinutes -gt 25) { Write-Host "Removing a stale AutoShot lock"; Remove-Item $lock -Recurse -Force; continue }
-        Write-Host "AutoShot lock held; waiting 30 s"; Start-Sleep -Seconds 30
-    }
-}
 try {
     $a = @{ DataPath = $data; ShotList = $list; BuildTag = $BuildTag; TimeoutMinutes = 25 }
     if ($SkipBuild) { $a.SkipBuild = $true }
@@ -40,7 +31,6 @@ try {
 }
 finally {
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
-    Remove-Item $lock -Recurse -Force -ErrorAction SilentlyContinue
 }
 node (Join-Path $PSScriptRoot "summarize-sweep.js") $out $data
 exit $LASTEXITCODE

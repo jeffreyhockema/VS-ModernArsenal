@@ -24,31 +24,14 @@ New-Item -ItemType Directory -Force (Join-Path $data "ModConfig") | Out-Null
 Set-Content (Join-Path $data "ModConfig\modernarsenal.json") '{"SimpleAmmo": 1}' -Encoding ascii
 node (Join-Path $PSScriptRoot "v053-simpleammo-shots.js") $list $shots $Only
 
-$clientLock = Join-Path $env:LOCALAPPDATA "vs-client.lock"
-$shotLock = Join-Path $env:TEMP "ma-autoshot.lock"
-$haveClient = $false; $haveShot = $false
+# the client locks (Real World lane 1, vs-client, ma-autoshot) are taken by run.ps1 for the run (tools/clientlaunch)
 try {
-    while ($true) {
-        if (-not $haveClient) {
-            try { New-Item -ItemType Directory $clientLock -ErrorAction Stop | Out-Null; $haveClient = $true; Set-Content (Join-Path $clientLock "owner") "Modern Arsenal v053-simpleammo" -Encoding ascii }
-            catch { }
-        }
-        if ($haveClient -and -not $haveShot) {
-            try { New-Item -ItemType Directory $shotLock -ErrorAction Stop | Out-Null; $haveShot = $true } catch { }
-        }
-        if ($haveClient -and $haveShot) { break }
-        Write-Host ("Lock held (client " + $haveClient + ", autoshot " + $haveShot + "); waiting 90 s")
-        if ($haveClient) { Remove-Item $clientLock -Recurse -Force -ErrorAction SilentlyContinue; $haveClient = $false }   # never sit on one lock while waiting for the other
-        Start-Sleep -Seconds 90
-    }
     $a = @{ DataPath = $data; ShotList = $list; BuildTag = "v053-simpleammo"; TimeoutMinutes = 15 }
     if ($SkipBuild) { $a.SkipBuild = $true }
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") @a
 }
 finally {
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
-    if ($haveShot) { Remove-Item $shotLock -Recurse -Force -ErrorAction SilentlyContinue }
-    if ($haveClient) { Remove-Item $clientLock -Recurse -Force -ErrorAction SilentlyContinue }
 }
 $log = Join-Path $shots "autoshot.log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "WARNING|ERROR|unknown|usage|count |grid filled|reload key|status|Simple" | ForEach-Object { $_.Line } }

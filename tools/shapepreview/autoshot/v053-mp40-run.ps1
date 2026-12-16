@@ -24,39 +24,14 @@ Remove-Item (Join-Path $data "Logs") -Recurse -Force -ErrorAction SilentlyContin
 node (Join-Path $PSScriptRoot "v053-mp40-shots.js") $list $shots $Set
 if ($LASTEXITCODE -ne 0) { throw "shot list failed" }
 
-$clientLock = Join-Path $env:LOCALAPPDATA "vs-client.lock"
-$shotLock = Join-Path $env:TEMP "ma-autoshot.lock"
-$owner = "Modern Arsenal v053-mp40"
-$held = @()
-$deadline = (Get-Date).AddMinutes($MaxWaitMinutes)
+# the client locks (Real World lane 1, vs-client, ma-autoshot) are taken by run.ps1 for the run (tools/clientlaunch)
 try {
-    while ($true) {
-        foreach ($l in @($clientLock, $shotLock)) {
-            if ($held -contains $l) { continue }
-            try {
-                New-Item -ItemType Directory $l -ErrorAction Stop | Out-Null
-                Set-Content -Path (Join-Path $l "owner") -Value ("$owner " + (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + " pid $PID") -Encoding utf8
-                $held += $l
-            } catch { }
-        }
-        if ($held.Count -eq 2) { break }
-        # do not sit on one lock while waiting for the other: give back what we took and try again later
-        foreach ($l in $held) { Remove-Item $l -Recurse -Force -ErrorAction SilentlyContinue }
-        $held = @()
-        if ((Get-Date) -gt $deadline) { throw "client locks still held after $MaxWaitMinutes minutes" }
-        $who = @($clientLock, $shotLock) | Where-Object { Test-Path $_ } | ForEach-Object { $o = Join-Path $_ "owner"; if (Test-Path $o) { "$_ : " + (Get-Content $o -Raw).Trim() } else { $_ } }
-        Write-Host ("client lock held (" + ($who -join "; ") + "); waiting 90 s")
-        Start-Sleep -Seconds 90
-    }
-    Write-Host "took both client locks"
     $a = @{ DataPath = $data; ShotList = $list; BuildTag = "v053-mp40"; TimeoutMinutes = 25 }
     if ($SkipBuild) { $a.SkipBuild = $true }
     & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") @a
 }
 finally {
-    if ($held.Count -gt 0) { & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup }
-    foreach ($l in $held) { Remove-Item $l -Recurse -Force -ErrorAction SilentlyContinue }
-    if ($held.Count -gt 0) { Write-Host "released the client locks" }
+    & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
 }
 $log = Join-Path $shots "autoshot.log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "WARNING|ERROR" | ForEach-Object { $_.Line } }

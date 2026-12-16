@@ -28,19 +28,11 @@ New-Item -ItemType Directory -Force $srvData, $srvMods, $cliData | Out-Null
 $list = Join-Path $Work "list.json"
 node (Join-Path $PSScriptRoot "v053-worldopts-shots.js") $list $shots "127.0.0.1:$Port"
 
-# ---- both client locks (other projects share this machine)
-$vsLock = Join-Path $env:LOCALAPPDATA "vs-client.lock"; $maLock = Join-Path $env:TEMP "ma-autoshot.lock"
-$haveVs = $false; $haveMa = $false; $server = $null; $client = $null
+# ---- the client locks (Real World lane 1, vs-client, ma-autoshot; tools/clientlaunch) over the server and the client; run.ps1 sees them held and does not take them again
+Import-Module (Join-Path $root "tools\clientlaunch\ClientLaunch.psm1") -Force -DisableNameChecking
+$tookLocks = $false; $server = $null; $client = $null
 try {
-    while (-not $haveVs) {
-        try { New-Item -ItemType Directory $vsLock -ErrorAction Stop | Out-Null; Set-Content (Join-Path $vsLock "owner") "Modern Arsenal v053-worldopts"; $haveVs = $true }
-        catch { Write-Host ("vs-client.lock held by " + ((Get-Content (Join-Path $vsLock "owner") -ErrorAction SilentlyContinue) -join ' ') + "; waiting 90 s"); Start-Sleep -Seconds 90 }
-    }
-    while (-not $haveMa) {
-        try { New-Item -ItemType Directory $maLock -ErrorAction Stop | Out-Null; $haveMa = $true }
-        catch { Write-Host "ma-autoshot.lock held; waiting 60 s"; Start-Sleep -Seconds 60 }
-    }
-    Write-Host "both client locks taken"
+    $tookLocks = Enter-ClientLocks -Label "v053-worldopts"
 
     # ---- build + pack once; the server gets a copy of the dev zip
     $pack = @{ DataPath = $cliData; BuildTag = $BuildTag; PackOnly = $true }
@@ -74,9 +66,7 @@ finally {
         if (-not $server.WaitForExit(15000)) { $server.Kill() }
     }
     & $run -DataPath $cliData -Cleanup   # the scratch login copy
-    if ($haveMa) { Remove-Item $maLock -Recurse -Force -ErrorAction SilentlyContinue }
-    if ($haveVs) { Remove-Item $vsLock -Recurse -Force -ErrorAction SilentlyContinue }
-    Write-Host "locks released"
+    if ($tookLocks) { Exit-ClientLocks }
 }
 $alog = Join-Path $shots "autoshot.log"
 if (Test-Path $alog) { Select-String -Path $alog -Pattern "WARNING|ERROR|hop|confirmed|DONE" | ForEach-Object { $_.Line } }

@@ -19,15 +19,6 @@ param(
     [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"
-$lock = Join-Path $env:TEMP "ma-autoshot.lock"
-while ($true) {
-    try { New-Item -ItemType Directory $lock -ErrorAction Stop | Out-Null; break }
-    catch {
-        $age = (Get-Date) - (Get-Item $lock).CreationTime
-        if ($age.TotalMinutes -gt 25) { Write-Host "Removing a stale AutoShot lock ($([int]$age.TotalMinutes) min)"; Remove-Item $lock -Recurse -Force; continue }
-        Write-Host "AutoShot lock held; waiting 30 s"; Start-Sleep -Seconds 30
-    }
-}
 $magic = Join-Path $DataPath "servermagicnumbers.json"
 $oldRange = $null
 function Set-TrackingRange([int]$chunks) {
@@ -47,5 +38,4 @@ finally {
     if ($oldRange) { Set-TrackingRange ([int]$oldRange) | Out-Null }
     Remove-Item Env:\MA_GFX -ErrorAction SilentlyContinue; Remove-Item Env:\MA_VIEWDIST -ErrorAction SilentlyContinue
     & (Join-Path $PSScriptRoot "..\shapepreview\autoshot\run.ps1") -DataPath $DataPath -Cleanup
-    Remove-Item $lock -Recurse -Force -ErrorAction SilentlyContinue
 }

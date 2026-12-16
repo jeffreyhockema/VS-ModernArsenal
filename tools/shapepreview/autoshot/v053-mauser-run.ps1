@@ -23,31 +23,14 @@ Remove-Item $shots -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $data "Logs") -Recurse -Force -ErrorAction SilentlyContinue
 if ($Filter) { $env:SHOT_FILTER = $Filter } else { Remove-Item Env:SHOT_FILTER -ErrorAction SilentlyContinue }
 node (Join-Path $PSScriptRoot "v053-mauser-shots.js") $list $shots $Set
-$clientLock = Join-Path $env:LOCALAPPDATA "vs-client.lock"
-$shotLock = Join-Path $env:TEMP "ma-autoshot.lock"
-$haveClient = $false; $haveShot = $false
+# the client locks (Real World lane 1, vs-client, ma-autoshot) are taken by run.ps1 for the run (tools/clientlaunch)
 try {
-    while (-not $haveClient) {
-        try { New-Item -ItemType Directory $clientLock -ErrorAction Stop | Out-Null; $haveClient = $true
-              Set-Content -Path (Join-Path $clientLock "owner") -Value "Modern Arsenal v053-mauser" -Encoding utf8 }
-        catch { Write-Host "vs-client.lock held; waiting 90 s"; Start-Sleep -Seconds 90 }
-    }
-    while (-not $haveShot) {
-        try { New-Item -ItemType Directory $shotLock -ErrorAction Stop | Out-Null; $haveShot = $true }
-        catch { Write-Host "AutoShot lock held; waiting 60 s"; Start-Sleep -Seconds 60 }
-    }
-    try {
-        $a = @{ DataPath = $data; ShotList = $list; BuildTag = "v053-mauser"; TimeoutMinutes = 25 }
-        if ($SkipBuild) { $a.SkipBuild = $true }
-        & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") @a
-    }
-    finally {
-        & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
-    }
+    $a = @{ DataPath = $data; ShotList = $list; BuildTag = "v053-mauser"; TimeoutMinutes = 25 }
+    if ($SkipBuild) { $a.SkipBuild = $true }
+    & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") @a
 }
 finally {
-    if ($haveShot) { Remove-Item $shotLock -Recurse -Force -ErrorAction SilentlyContinue }
-    if ($haveClient) { Remove-Item $clientLock -Recurse -Force -ErrorAction SilentlyContinue }
+    & (Join-Path $root "tools\shapepreview\autoshot\run.ps1") -DataPath $data -Cleanup
 }
 $log = Join-Path $shots "autoshot.log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "WARNING|ERROR" | ForEach-Object { $_.Line } }
