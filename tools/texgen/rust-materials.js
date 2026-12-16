@@ -7,7 +7,7 @@
 //   <material name> rusted like that palette material (e.g. 'polymer-black': faded, chalky plastic)
 //
 // MAT[gun][material] = kind    every part of that palette material on that gun (palette faces and detail-atlas regions)
-// EL[gun] = [{ re, as }]        only the elements whose name matches re (palette faces: gen-rusted.js writes a derived shape
+// EL[gun] = [{ re, as, grime }] only the elements whose name matches re (palette faces: gen-rusted.js writes a derived shape
 //                               shapes/item/rustedgun/<gun>.json that points them at the rusted tile; detail-atlas regions painted for
 //                               that element: camo-regions.js `el`; the shared swatch tiles of the pack guns have no element)
 const MAT = {
@@ -17,11 +17,17 @@ const MAT = {
 const EL = {
   m4a1: [{ re: /^(rail_base|rail_rib\d|hg_rail_)/, as: 'anod' }],                                   // the aluminium flat-top and handguard rails
   ump45: [{ re: /^(receiver$|receiver_cover|handguard$|handguard_belly)/, as: 'polymer-black' }],   // the polymer receiver and handguard
-  scarh: [{ re: /^(upper_receiver|upper_rear|handguard)/, as: 'anod' }],                            // the aluminium upper (tan anodised)
+  scarh: [{ re: /^(upper_receiver|upper_rear|handguard)/, as: 'anod', grime: 1 }],                  // the aluminium upper (tan anodised); grime (v060-fix2-rust2): dirty, not chalky (it read near-white in daylight)
   spas12: [{ re: /^(receiver|receiver_top|receiver_step)$/, as: 'anod' }],                         // the light-alloy receiver
 };
 // palette tiles rust.js also writes as anodised aluminium (textures/item/gun/rust/anod/<material>.png); gen-rusted.js fails on any other
 const ANOD_TILES = ['parkerized', 'black-paint', 'gunmetal'];
+
+/** How grimy an anodised part ages (EL grime: 0 = the default bare-metal wear and white oxide, 1 = caked dirt, little wear, sparse grey oxide). */
+function grime(gun, el) {
+  for (const o of EL[gun] || []) if (el && o.re.test(el)) return o.grime || 0;
+  return 0;
+}
 
 /** The rust kind of one part: the EL override of its element, else the MAT override of its material, else null (rust as the material). */
 function override(gun, mat, el) {
@@ -29,4 +35,4 @@ function override(gun, mat, el) {
   return (MAT[gun] && MAT[gun][mat]) || null;
 }
 
-module.exports = { MAT, EL, ANOD_TILES, override };
+module.exports = { MAT, EL, ANOD_TILES, override, grime };

@@ -197,12 +197,30 @@ function rustify(img, name, seedName, ctx, opts = {}) {
           // white oxide powder blooms in patches (where steel would rust) and dirt collects; never orange
           const v = lerp(L, 84, 0.55);
           col = mix3(base, [v * 0.98, v * 0.98, v * 1.02], 0.75 - 0.35 * smooth(70, 140, L));   // a light (tan) finish keeps some colour
-          col = mix3(col, [132, 132, 128], smooth(0.62, 0.82, mid) * 0.45);                     // worn to bare aluminium
+          const gr = P.grime || 0;   // v060-fix2-rust2: a grimy part (rust-materials.js EL grime) wears and powders less and collects more dirt
+          col = mix3(col, [132, 132, 128], smooth(0.62, 0.82, mid) * 0.45 * (1 - 0.6 * gr));     // worn to bare aluminium
           col = mix3(col, [62, 58, 52], smooth(0.5, 0.8, big) * 0.4);                           // grime
+          if (gr) col = mix3(col, [50, 47, 42], smooth(0.4, 0.72, big) * 0.4 * gr);             // caked dirt
           const bloom = corner ? 0.1 + 0.25 * ((x + y) % 2) : smooth(th + 0.02, th + 0.16, t);
-          col = mix3(col, [190, 190, 182], bloom * (hh > 0.55 ? 0.65 : 0.25));                 // white corrosion powder, speckled
+          col = mix3(col, mix3([190, 190, 182], [140, 138, 130], gr), bloom * (hh > 0.55 ? 0.65 : 0.25) * (1 - 0.5 * gr));   // white corrosion powder, speckled
           if (!corner && bloom > 0.3 && hh > 0.95) col = mix3(col, [54, 52, 50], 0.7);          // pits
           col = mix3(col, STAIN, halo * 0.2);                                                    // runoff from the steel parts
+          // v060-fix2-rust2: a light coloured anodise (the SCAR-H's FDE tan upper) went to a dusty near-white in daylight (the grey fade,
+          // the bare-metal wear and the white powder all pushed it up). A tan finish now ages the way old FDE does: the colour stays but
+          // dulls and darkens to a tan-grey, dirt settles in blotches, scuffs show grey metal and the oxide is a sparse grey-beige speck.
+          // Only pixels that are both light and tan take this (lt); the dark M4A1 / M9 / SPAS-12 finishes are unchanged.
+          const lt = smooth(95, 130, L) * smooth(14, 30, base[0] - base[2]);
+          if (lt > 0) {
+            let tc = mix3([L, L, L], base, 0.6).map((c) => c * 0.72);                                // duller and about 30 % darker
+            tc = mix3(tc, [84, 75, 60], smooth(0.5, 0.78, mid) * 0.35);                             // dust in the low spots
+            tc = mix3(tc, [56, 50, 41], smooth(0.48, 0.76, big) * 0.55);                            // grime blotches
+            if (!corner && fine > 0.8 && hh > 0.45) tc = mix3(tc, [112, 110, 104], 0.45);          // scuffed to grey metal
+            const tb = corner ? 0 : smooth(th + 0.04, th + 0.18, t);
+            if (tb > 0.3 && hh > 0.8) tc = mix3(tc, [146, 140, 126], 0.45);                         // sparse oxide specks
+            if (!corner && tb > 0.3 && hh > 0.96) tc = mix3(tc, [48, 44, 40], 0.7);                 // pits
+            tc = mix3(tc, STAIN, halo * 0.25);
+            col = mix3(col, tc, lt);
+          }
           break;
         }
         case 'polymer': {
@@ -213,6 +231,10 @@ function rustify(img, name, seedName, ctx, opts = {}) {
           col = mix3(col, [80, 72, 60], smooth(0.45, 0.75, big) * (0.42 + 0.1 * smooth(110, 150, L)));   // dirt and grime
           col = mix3(col, [98, 70, 50], smooth(0.6, 0.85, t) * 0.14);                           // runoff stains
           if (fine > 0.84 && hh > 0.5) col = col.map((c) => Math.min(255, c * 1.08 + 6));      // light scuffs
+          // v060-fix2-rust2: light tan polymer (the SCAR-H lower and stock) dulls and darkens with ground-in dirt to sit with the aged
+          // tan upper (anod), instead of staying a clean light sand
+          const lt = smooth(95, 130, L) * smooth(14, 30, base[0] - base[2]);
+          if (lt > 0) col = mix3(col, mix3(col.map((c) => c * 0.8), [66, 59, 48], smooth(0.45, 0.75, big) * 0.35), lt);
           break;
         }
         case 'bakelite': {
@@ -296,7 +318,7 @@ function regionCtx(gun, img) {
   const scale = img.w / uvSize, map = new Int16Array(img.w * img.h).fill(-1), regs = [];
   regs0.forEach((r, i) => {
     const x0 = Math.floor(r.uv[0] * scale), y0 = Math.floor(r.uv[1] * scale), x1 = Math.ceil(r.uv[2] * scale), y1 = Math.ceil(r.uv[3] * scale);
-    const base = profileOf(RM.override(gun, r.mat, r.el) || r.mat), prof = base.kind === 'metal' ? { kind: 'detail', bias: 0.45 } : base;   // v060-fix-rust: per-gun material corrections
+    const base = profileOf(RM.override(gun, r.mat, r.el) || r.mat), prof = base.kind === 'metal' ? { kind: 'detail', bias: 0.45 } : Object.assign({}, base, { grime: RM.grime(gun, r.el) });   // v060-fix-rust: per-gun material corrections
     const pxPerU = r.uvPerU ? r.uvPerU * scale : null;
     regs.push({ prof, sc: pxPerU ? 2 / pxPerU : 1, ox: hash(i, 3, 93) * 64, oy: hash(i, 4, 94) * 64, x0, y0 });
     for (let y = y0; y < y1 && y < img.h; y++) for (let x = x0; x < x1 && x < img.w; x++) map[y * img.w + x] = regs.length - 1;
