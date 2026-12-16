@@ -304,6 +304,13 @@ SPECS.smle.gripR = { ...SPECS.smle.gripR, ads: { zShift: 1.25 } };
 SPECS.ppsh.gripR = { ...SPECS.ppsh.gripR, ads: { zShift: 1.25 } };   // 0.600 pre.1: the PPSh firing hand down the wrist at ADS (its glove filled the lower right)
 SPECS.mosin.gripR = { ...SPECS.mosin.gripR, ads: { zShift: 1.25 } };   // v053-54r: as the SMLE
 SPECS.kar98k.gripR = { ...SPECS.kar98k.gripR, ads: { zShift: 1.25 } };   // v053-mauser
+// v0.600 fix2: the M79 support hand at ADS. With the cheek-weld eye on the comb (adsDist 0.33) the forend (2 u wide, wider than the 1.5 u
+// receiver) stood beside the receiver, and the Native block hand under it showed as a flat sleeve-cuff block to the right of the receiver
+// (the gloved fingertips on both sides). At ADS the hand slides 1.4 u forward and down the forend with the metacarpals more along the
+// barrel (frame rise 30 / yaw 10 / roll 0): the receiver hides it. Searched over frame and hold point (visible support-hand px of the
+// Native stand-in and the gloved hand at ADS, bend at ADS and half ADS, stretch): Native px 1077 -> 0, gloved 899 -> 270, bend 23 -> 12
+// (half ADS 1 -> 13), stretch 1.08; near-clip.js 0 at FOV 50 / 70 / 90.
+SPECS.m79.gripL = { ...SPECS.m79.gripL, ads: { x: [0.853, 0.5, 0.15], y: [0.492, -0.866, 0.087], at: [0.7, 0, 0.5] } };
 SPECS.bar.gripR = { ...SPECS.bar.gripR, ads: { zShift: 1.9 } };   // v051-art-pack2: the BAR firing hand 1 u down the wrist at ADS (like the hunting rifles): it crossed the camera near plane (cut open, near-clip.js 688 px) and its back filled the lower right
 // SPRINT (the gun swings down-left and cants): one support anchor bent the wrist 40-72 deg there (mostly flexion and radial deviation)
 // and the wrapped fingertips stood over the thin forends of the Garand, BAR and Model 70. Each sprint frame lays the metacarpals more

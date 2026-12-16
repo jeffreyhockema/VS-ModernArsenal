@@ -34,6 +34,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public bool Foregrip;
         /// <summary>v06-launchers: an under-barrel grenade launcher (M203) is mounted: the left hand rests on it (anchor gripLgl).</summary>
         public bool GripGl;
+        /// <summary>v0.600 fix2: sum of the fitted attachments' hip-pose offsets (<see cref="VmGunConfig.AttachHip"/>), or null.</summary>
+        public VmPose HipOffset;
         /// <summary>CPU copy of the body mesh (positions xyz and triangle indices, mesh units) for placing blood flecks (gore system); null when unavailable.</summary>
         public float[] BodyXyz;
         public int[] BodyIdx;
@@ -229,7 +231,17 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (p == null) continue;
                 if (slot == ArsenalAttr.SlotUnderbarrel && attItem.Code.Path.Contains("foregrip")) set.Foregrip = true;
                 if (slot == ArsenalAttr.SlotUnderbarrel && Launchers.GlAttachmentProps.From(attItem).GrenadeLauncher) set.GripGl = true;   // v06-launchers
-                capi.Tesselator.TesselateItem(attItem, out MeshData am);
+                set.HipOffset = gcfg.AddAttachHip(set.HipOffset, attItem.Code.Path);   // v0.600 fix2
+                // v0.600 fix2: an attachment's "ignoreElements" are its mounted-only parts (the M203's leaf sight sits on the rifle's top
+                // rail): hidden on the loose item (inventory, ground, hand), drawn when it is on a gun
+                MeshData am;
+                if (attItem.Shape?.IgnoreElements is { Length: > 0 })
+                {
+                    CompositeShape acs = attItem.Shape.Clone();
+                    acs.IgnoreElements = null;
+                    capi.Tesselator.TesselateItem(attItem, acs, out am);
+                }
+                else capi.Tesselator.TesselateItem(attItem, out am);
                 if (am == null) continue;
                 am = am.Clone();
                 am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);

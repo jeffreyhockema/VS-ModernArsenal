@@ -24,10 +24,10 @@ const TAB = { general: ['*'], modernarsenal: ['*'] };
 // from the bounding box (centred, lying on the ground); they are a best effort and are listed in docs/reports/data-fixes.md for in-game tuning.
 const SHAPES = path.join(ROOT, 'shapes');
 const r3 = (n) => Math.round(n * 1000) / 1000;
-function bbox(shapeRel) {
+function bbox(shapeRel, ignore) {   // v0.600 fix2: ignore = element names the item shape leaves out (ignoreElements)
   const f = path.join(SHAPES, shapeRel.replace(/^modernarsenal:/, '') + '.json');
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-  const walkEl = (els) => { for (const e of els || []) { for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], e.from[i]); mx[i] = Math.max(mx[i], e.to[i]); } walkEl(e.children); } };
+  const walkEl = (els) => { for (const e of els || []) { if (!(ignore && ignore.includes(e.name))) for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], e.from[i]); mx[i] = Math.max(mx[i], e.to[i]); } walkEl(e.children); } };
   walkEl(JSON.parse(fs.readFileSync(f, 'utf8')).elements);
   return { mn, mx, len: mx[0] - mn[0], h: mx[1] - mn[1], wd: mx[2] - mn[2], c: [(mn[0] + mx[0]) / 32, (mn[1] + mx[1]) / 32, (mn[2] + mx[2]) / 32] };
 }
@@ -79,7 +79,7 @@ const worldScale = (L) => Math.min(WORLD_SCALE, WORLD_MAX_LEN / L);
 // storage block for an item with ONE shape (or a representative shape); `layout` is the ground layout, opts.shelf adds shelf/display support
 // (opts.gun: a firearm, drawn at the world scale above instead of fit to its cell)
 function storage(shapeRel, layout, opts = {}) {
-  const b = bbox(shapeRel);
+  const b = bbox(shapeRel, opts.ignore);
   const maxDim = Math.max(b.mx[0] - b.mn[0], b.h, b.wd) / 16;
   const att = {};
   if (opts.rack) {

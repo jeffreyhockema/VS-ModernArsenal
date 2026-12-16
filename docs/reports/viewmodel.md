@@ -128,7 +128,7 @@ Otherwise (third person, legacy) the derived `MountPoints` frames are used as be
 | `motion.recoilStiffness/Damping` | Recoil spring. |
 | `opticSightHeight` | Sight-line height above the optic mount per optic attachment (shape units). |
 | `categories.<cat>` | `scale` (0.5 = true size), `sightHeight`, `adsDist`, `pivot`, `hip`, `sprint`, `kick {back, pitch, roll}`, `shellPose`, `slideTravel`, `clips {role: clip}`, `sounds {eventKey: file}`. |
-| `guns.<id>` | Any category key as an override, plus `parts {part: [element names, "prefix*" allowed]}`, `parents {part: parentPart}`, `pivots {part: [x,y,z] shape units}`, `sight [x,y,z]` (shape units, absolute). |
+| `guns.<id>` | Any category key as an override, plus `parts {part: [element names, "prefix*" allowed]}`, `parents {part: parentPart}`, `pivots {part: [x,y,z] shape units}`, `sight [x,y,z]` (shape units, absolute), `attachHip {"attachment-<code>": {pos, rot}}` (v0.600: an offset added to the hip pose while that attachment is fitted; it fades with the hip pose towards ADS and sprint. The M4A1 turns and lifts its M203 into view). |
 
 Clip roles: `reloadEmpty`, `reloadTactical`, `unjam`, `firemode`, `cycle` (pump/bolt after a shot), `shellInsert`, `pumpRack`. Setting a role to `null` turns it off (the SPAS has no pump cycle).
 

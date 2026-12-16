@@ -233,6 +233,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public Dictionary<string, string> Clips = new Dictionary<string, string>();
         /// <summary>v052-heavy: clips per fitted magazine attachment ("attachClips": { "attachment-drum50": { role: clip } }), over <see cref="Clips"/>.</summary>
         public Dictionary<string, Dictionary<string, string>> AttachClips = new Dictionary<string, Dictionary<string, string>>();
+        /// <summary>v0.600 fix2: hip-pose offsets per fitted attachment ("attachHip": { "attachment-m203": { pos, rot } }), added to <see cref="Hip"/>
+        /// (pos eye space, blocks; rot degrees, same axes as the hip pose) while that attachment is fitted. They act with the hip pose's own weight,
+        /// so they fade out towards ADS and sprint. The M4A1 shows its under-barrel M203 at the hip (it sat behind the receiver, below the handguard).</summary>
+        public Dictionary<string, VmPose> AttachHip = new Dictionary<string, VmPose>();
         public Dictionary<string, string> Sounds = new Dictionary<string, string>();
         public Dictionary<string, string[]> Parts = new Dictionary<string, string[]>();
         public Dictionary<string, string> Parents = new Dictionary<string, string>();
@@ -260,6 +264,16 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public float[] HipPoint;
 
         public string ClipName(string role) => Clips.TryGetValue(role, out string n) ? n : null;
+
+        /// <summary>v0.600 fix2: adds the "attachHip" offset of the attachment <paramref name="attCode"/> (item code path) into <paramref name="sum"/>
+        /// (created on first use); returns the sum, or null while no fitted attachment has an offset.</summary>
+        public VmPose AddAttachHip(VmPose sum, string attCode)
+        {
+            if (attCode == null || AttachHip.Count == 0 || !AttachHip.TryGetValue(attCode, out VmPose o)) return sum;
+            sum ??= new VmPose();
+            for (int i = 0; i < 3; i++) { sum.Pos[i] += o.Pos[i]; sum.Rot[i] += o.Rot[i]; }
+            return sum;
+        }
 
         /// <summary>v052-heavy: the clip of a role with this magazine attachment fitted (<paramref name="variant"/> = its item code path, or null).</summary>
         public string ClipName(string role, string variant)
@@ -505,6 +519,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                         foreach (var r in roles.Properties()) { string cn = Json.S(r.Value); if (cn != null) m[r.Name] = cn; }
                         g.AttachClips[p.Name] = m;
                     }
+            if (o["attachHip"] is JObject ah)   // v0.600 fix2
+                foreach (var p in ah.Properties()) { VmPose hp = Pose(p.Value); if (hp != null) g.AttachHip[p.Name] = hp; }
             if (o["sounds"] is JObject s)
                 foreach (var p in s.Properties()) { string v = Json.S(p.Value); if (v != null) g.Sounds[p.Name] = v; }
             if (o["parts"] is JObject parts)
