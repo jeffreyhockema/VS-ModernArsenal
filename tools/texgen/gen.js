@@ -404,11 +404,19 @@ function genScope() {
   return cv;
 }
 
+// v0.600 fix pass: slightly thicker strokes (2.1 -> 2.4) with a dark outline (1.6 texels, ~1 screen px at the 36 px draw size), so the white
+// hit / orange headshot tint reads on bright and cream targets too (the tint multiplies: the outline stays dark).
 function genHitmarker() {
-  const c = 32, dist = [9, 24], s = Math.SQRT1_2;
-  const segs = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) =>
-    S.capsule(c + sx * dist[0] * s, c + sy * dist[0] * s, c + sx * dist[1] * s, c + sy * dist[1] * s, 2.1));
-  return raster(64, 64, 4, S.union(...segs), [255, 255, 255], 1);
+  const c = 32, dist = [10.5, 24], s = Math.SQRT1_2;
+  const segs = (r) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) =>
+    S.capsule(c + sx * dist[0] * s, c + sy * dist[0] * s, c + sx * dist[1] * s, c + sy * dist[1] * s, r));
+  const cv = raster(64, 64, 4, S.union(...segs(4.0)), [12, 12, 14], 0.75);
+  const core = raster(64, 64, 4, S.union(...segs(2.4)), [255, 255, 255], 1);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    const a = core.d[(y * 64 + x) * 4 + 3] / 255;
+    if (a > 0) cv.over(x, y, 255, 255, 255, a);
+  }
+  return cv;
 }
 
 function genSlot(kind) {

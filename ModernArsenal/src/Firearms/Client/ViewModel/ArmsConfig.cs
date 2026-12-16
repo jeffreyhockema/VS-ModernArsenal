@@ -39,14 +39,19 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// variants behaves exactly as before.</summary>
         public Variant Ads, Sprint;
         public bool HasVariants => Ads != null || Sprint != null;
+        /// <summary>v060-fix-aim: wrist position used instead of <see cref="Pos"/> with the Native arm style (anchor key "native": { pos }), for
+        /// grips the block hand must enclose (gripLfg: the fist round the vertical foregrip; at the gloved wrist the grip ran along the side
+        /// of the block). Null = the anchor's own position for both styles.</summary>
+        public float[] NativePos;
 
         /// <summary>v051-hands3: wrist position and (unnormalized) hand axes for the given smoothed ADS / sprint weights, in the anchor's
         /// frame (gun or part shape units). Allocation free: writes into the caller's 3-float arrays.</summary>
-        public void Resolve(float ads, float sprint, float[] pos, float[] x, float[] y)
+        public void Resolve(float ads, float sprint, float[] pos, float[] x, float[] y, float[] basePos = null)
         {
+            basePos ??= Pos;
             for (int i = 0; i < 3; i++)
             {
-                float p = Pos[i], vx = X[i], vy = Y[i];
+                float p = basePos[i], vx = X[i], vy = Y[i];
                 if (Ads != null && ads > 0f) { p += (Ads.Pos[i] - p) * ads; vx += (Ads.X[i] - vx) * ads; vy += (Ads.Y[i] - vy) * ads; }
                 if (Sprint != null && sprint > 0f) { p += (Sprint.Pos[i] - p) * sprint; vx += (Sprint.X[i] - vx) * sprint; vy += (Sprint.Y[i] - vy) * sprint; }
                 pos[i] = p; x[i] = vx; y[i] = vy;
@@ -70,6 +75,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             };
             a.Ads = ParseVariant(o["ads"], a);
             a.Sprint = ParseVariant(o["sprint"], a);
+            a.NativePos = Json.Vec((o["native"] as JObject)?["pos"]);   // v060-fix-aim
             return a;
         }
 

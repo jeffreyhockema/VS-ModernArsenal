@@ -23,7 +23,9 @@ const BUCK = [[46, 64, 20, 'black-paint'], [64, 70, 20.3, 'polymer-olive'], [70,
 module.exports = function genV06LaunchersMisc({ S, save, tray }) {
   // ------------------------------------------------ M203
   {
-    const s = S(); s.map = { 'black-paint': 'anodized' };
+    // v0.600: the receiver in the dark grey hard-anodized aluminium of the real M203 (was the near-black optic anodizing: it merged with
+    // the M4's black handguard at the hip and read as a black box in the slot), the tube a lighter parkerized grey
+    const s = S(); s.map = { 'black-paint': 'parkerized-dark' };
     const BY = -1.3;   // launcher bore height below the mount origin
     s.box('m203_mount', [-2.6, -0.4, -0.7], [2.25, 0, 0.7], 'black-paint');                         // clamp rail under the handguard
     for (let i = 0; i < 4; i++) s.box('m203_mount_bolt' + i, [-2.2 + i * 1.3, -0.35, 0.68], [-1.95 + i * 1.3, -0.1, 0.78], 'steel-worn');
@@ -34,8 +36,8 @@ module.exports = function genV06LaunchersMisc({ S, save, tray }) {
     // handguard over the top half of the launcher barrel (between the rifle and the tube), ribbed sides
     s.box('m203_handguard', [-0.45, -1.2, -0.95], [2.4, -0.4, 0.95], 'polymer-black');
     for (let i = 0; i < 5; i++) { const x = -0.2 + i * 0.55; s.box('m203_hg_rib_r' + i, [x, -1.1, 0.95], [x + 0.25, -0.5, 1.02], 'polymer-black'); s.box('m203_hg_rib_l' + i, [x, -1.1, -1.02], [x + 0.25, -0.5, -0.95], 'polymer-black'); }
-    s.cyl('x', 'm203_barrel', [-0.45, BY, 0], 3.45, 0.8, 'gunmetal');
-    s.cyl('x', 'm203_barrel_ring', [1.2, BY, 0], 0.25, 0.84, 'gunmetal');
+    s.cyl('x', 'm203_barrel', [-0.45, BY, 0], 3.45, 0.8, 'parkerized');
+    s.cyl('x', 'm203_barrel_ring', [1.2, BY, 0], 0.25, 0.84, 'parkerized');
     s.cyl('x', 'm203_muzzle', [3.0, BY, 0], 0.4, 0.86, 'gunmetal');
     s.cyl('x', 'm203_bore', [3.1, BY, 0], 0.33, 0.62, 'black-paint', true);
     // trigger group under the receiver (just in front of the M4's magazine), safety lever inside the guard

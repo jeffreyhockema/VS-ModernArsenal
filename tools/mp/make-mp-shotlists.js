@@ -13,10 +13,11 @@ const scen = process.argv[4] || 'default';
 const sync = path.join(work, 'sync');
 fs.mkdirSync(sync, { recursive: true });
 const roles = scen === 'gaps' ? [['a', 'A', 'B', 'GA'], ['b1', 'B', 'A', 'GB']]
+  : scen === 'laser' ? [['a', 'A', 'B', 'LA'], ['b1', 'B', 'A', 'LB']]   // v0.600: A watches B's laser (hold and aim poses)
   : [['a', 'A', 'B', 'A'], ['b1', 'B', 'A', 'B1'], ['b2', 'B', 'A', 'B2'], ['b3', 'B', 'A', 'B3']];
 for (const [file, name, peer, scenario] of roles) {
   const list = {
-    out: path.join(work, 'out-' + file), width: scen === 'gaps' ? 960 : 800, height: scen === 'gaps' ? 540 : 450, startDelay: 6, timeoutMinutes: 14,
+    out: path.join(work, 'out-' + file), width: scen !== 'default' ? 960 : 800, height: scen !== 'default' ? 540 : 450, startDelay: 6, timeoutMinutes: 14,
     defaults: {}, shots: [], mp: { name, peer, dir: sync, scenario, hop: '127.0.0.1:' + port },
   };
   fs.mkdirSync(list.out, { recursive: true });

@@ -185,29 +185,34 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   s.cyl('z', 'turret_side_cap', [-0.25, 1.25, 1.0], 0.15, 0.33, 'knurl');
   save('item/attachment/acog', s);
 }
-{ // long-range scope: 10.5 u (33 cm), 30 mm tube (r 0.5), objective r 0.8, ocular r 0.65; axis y=1.5
+{ // long-range scope (3-9x40 hunting class): 10.5 u (33 cm), 1 in tube (r 0.4), 40 mm objective in a 47 mm bell (r 0.74), 40 mm ocular
+  // (r 0.6); axis y=1.3 (38 mm over the rail: medium rings on a flat top). v0.600 fix pass: was a 31 mm tube in 50 mm bells on 7 cm
+  // tall square block rings (axis 1.5): it read 1.5x too big at the hip. Round ring clamps on short feet now; config/viewmodel.json
+  // opticSightHeight.attachment-scope follows the axis height.
   const s = S(); s.map = { 'black-paint': 'anodized' };
-  s.box('base_rail', [-3.25, 0, -0.7], [3.25, 0.5, 0.7], 'black-paint');
-  s.box('ring_a', [-3.0, 0, -0.75], [-2.25, 2.25, 0.75], 'black-paint');
-  s.box('ring_b', [2.25, 0, -0.75], [3.0, 2.25, 0.75], 'black-paint');
-  s.cyl('z', 'ring_a_screw', [-2.75, 0.9, 0.7], 0.35, 0.22, 'knurl');
-  s.cyl('z', 'ring_b_screw', [2.75, 0.9, 0.7], 0.35, 0.22, 'knurl');
-  s.cyl('x', 'tube', [-3.6, 1.5, 0], 7.0, 0.5, 'black-paint');
-  s.cyl('x', 'bell_a', [2.6, 1.5, 0], 0.7, 0.65, 'black-paint');
-  s.cyl('x', 'bell_b', [3.2, 1.5, 0], 1.8, 0.8, 'black-paint');
-  s.cyl('x', 'bell_lip', [4.8, 1.5, 0], 0.25, 0.86, 'gunmetal');
-  s.cyl('x', 'lens_front', [5.0, 1.5, 0], 0.08, 0.7, 'glass-lens', true);
-  s.cyl('x', 'ocular', [-4.9, 1.5, 0], 1.4, 0.65, 'black-paint');
-  s.cyl('x', 'ocular_rubber', [-5.25, 1.5, 0], 0.4, 0.72, 'rubber-grip');
-  s.cyl('x', 'lens_rear', [-5.3, 1.5, 0], 0.07, 0.5, 'glass-lens', true);
-  s.cyl('x', 'zoom_ring', [-3.5, 1.5, 0], 1.0, 0.62, 'knurl');
-  s.cyl('x', 'ocular_step', [-3.9, 1.5, 0], 0.4, 0.58, 'gunmetal');
-  s.cyl('y', 'turret_elev', [0.25, 1.9, 0], 0.5, 0.35, 'gunmetal');
-  s.cyl('y', 'turret_elev_cap', [0.25, 2.4, 0], 0.25, 0.3, 'knurl');
-  s.cyl('z', 'turret_wind', [0.25, 1.5, 0.4], 0.6, 0.35, 'gunmetal');
-  s.cyl('z', 'turret_wind_cap', [0.25, 1.5, 1.0], 0.25, 0.3, 'knurl');
-  s.cyl('z', 'parallax', [1.25, 1.5, -1.0], 0.6, 0.3, 'gunmetal');
-  s.cyl('z', 'parallax_cap', [1.25, 1.5, -1.25], 0.25, 0.33, 'knurl');
+  const AY = 1.3;
+  s.box('base_rail', [-3.25, 0, -0.6], [3.25, 0.35, 0.6], 'black-paint');
+  for (const [n, x] of [['a', -2.85], ['b', 2.35]]) {
+    s.box('ring_' + n + '_foot', [x, 0.35, -0.5], [x + 0.5, AY - 0.3, 0.5], 'black-paint');
+    s.cyl('x', 'ring_' + n, [x, AY, 0], 0.5, 0.52, 'black-paint');
+    s.cyl('z', 'ring_' + n + '_screw', [x + 0.25, AY - 0.05, 0.45], 0.22, 0.12, 'knurl', true);
+  }
+  s.cyl('x', 'tube', [-3.6, AY, 0], 7.0, 0.4, 'black-paint');
+  s.cyl('x', 'bell_a', [2.9, AY, 0], 0.5, 0.55, 'black-paint');
+  s.cyl('x', 'bell_b', [3.4, AY, 0], 1.45, 0.74, 'black-paint');
+  s.cyl('x', 'bell_lip', [4.8, AY, 0], 0.25, 0.78, 'gunmetal');
+  s.cyl('x', 'lens_front', [5.0, AY, 0], 0.08, 0.64, 'glass-lens', true);
+  s.cyl('x', 'ocular', [-4.9, AY, 0], 1.4, 0.6, 'black-paint');
+  s.cyl('x', 'ocular_rubber', [-5.25, AY, 0], 0.4, 0.66, 'rubber-grip');
+  s.cyl('x', 'lens_rear', [-5.3, AY, 0], 0.07, 0.46, 'glass-lens', true);
+  s.cyl('x', 'zoom_ring', [-3.5, AY, 0], 0.6, 0.52, 'knurl');
+  s.cyl('x', 'ocular_step', [-3.9, AY, 0], 0.4, 0.5, 'gunmetal');
+  s.cyl('y', 'turret_elev', [0.25, AY + 0.35, 0], 0.45, 0.32, 'gunmetal');
+  s.cyl('y', 'turret_elev_cap', [0.25, AY + 0.8, 0], 0.22, 0.28, 'knurl');
+  s.cyl('z', 'turret_wind', [0.25, AY, 0.35], 0.5, 0.32, 'gunmetal');
+  s.cyl('z', 'turret_wind_cap', [0.25, AY, 0.85], 0.22, 0.28, 'knurl');
+  s.cyl('z', 'parallax', [1.25, AY, -0.85], 0.5, 0.28, 'gunmetal');
+  s.cyl('z', 'parallax_cap', [1.25, AY, -1.05], 0.2, 0.3, 'knurl');
   save('item/attachment/scope', s);
 }
 { // suppressor: rear-centre, +X; 5 u long (16 cm), 1.2 u diameter
@@ -277,6 +282,11 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   disc('drum_body', R, -T, T, 'blued-steel');
   disc('drum_face_r', R * 0.86, T - 0.04, T + 0.08, 'gunmetal');
   disc('drum_face_l', R * 0.86, -T - 0.08, -T + 0.04, 'gunmetal');
+  // v0.600: the stamped concentric ridge of the real drum face: a raised blued ring plate on each face (the face read as one flat grey disc)
+  disc('drum_ridge_r', R * 0.62, T + 0.035, T + 0.125, 'blued-steel');
+  disc('drum_ridge_l', R * 0.62, -T - 0.125, -T - 0.035, 'blued-steel');
+  disc('drum_ridge_rc', R * 0.42, T + 0.07, T + 0.16, 'gunmetal');
+  disc('drum_ridge_lc', R * 0.42, -T - 0.16, -T - 0.07, 'gunmetal');
   s.cyl('z', 'drum_hub', [C[0], C[1], T + 0.06], 0.14, 0.5, 'steel-worn');
   s.box('drum_key', [C[0] - 0.15, C[1] - 0.12, T + 0.18], [C[0] + 1.5, C[1] + 0.12, T + 0.28], 'steel-worn');
   s.box('drum_key_tab', [C[0] + 1.2, C[1] - 0.3, T + 0.18], [C[0] + 1.55, C[1] + 0.3, T + 0.34], 'steel-worn');
