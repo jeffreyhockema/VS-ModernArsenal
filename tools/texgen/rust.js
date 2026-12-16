@@ -79,13 +79,13 @@ const seedOf = (s) => { let h = 7; for (const ch of s) h = Math.imul(h ^ ch.char
 
 // v060-fix-rust: muted rust ramp (about 20 % less saturated than the old 138,64,26 / 182,92,36 orange): dark brown -> mid brown ->
 // orange-brown, with sparse bright flecks. Three tones in every patch, so a rusted face is never one flat orange.
-const R_DARK = [78, 46, 30], R_MID = [118, 68, 40], R_ORG = [152, 88, 46], R_BRIGHT = [178, 110, 58];
+const R_DARK = [80, 44, 24], R_MID = [122, 66, 30], R_ORG = [156, 90, 38], R_BRIGHT = [184, 114, 50];
 function rustColor(t) {
   if (t < 0.4) return mix3(R_DARK, R_MID, t / 0.4);
   if (t < 0.85) return mix3(R_MID, R_ORG, (t - 0.4) / 0.45);
   return mix3(R_ORG, R_BRIGHT, (t - 0.85) / 0.15);
 }
-const STAIN = [70, 50, 38], PIT = [36, 26, 22];
+const STAIN = [74, 50, 30], PIT = [36, 26, 20];
 
 // material profiles: kind, rust bias (0..1, higher = more covered)
 function profileOf(name) {
@@ -169,7 +169,7 @@ function rustify(img, name, seedName, ctx, opts = {}) {
       const grey = (v) => [v, v * 0.97, v * 0.93];
       // oxidised steel: the bluing / parkerizing / polish is gone; bright steel drops to about half its value, dark blued steel lifts a
       // little to a dull brown-grey (the base the rust grows on, so the rust patches have something darker than themselves around them)
-      const steel = (k) => { const v = lerp(L, 58, 0.5); return mix3(mix3(base, [v * 1.05, v * 0.97, v * 0.88], 0.7), STAIN, halo * k); };
+      const steel = (k) => { const v = lerp(L, 58, 0.5); return mix3(mix3(base, [v * 1.05, v * 0.96, v * 0.84], 0.7), STAIN, halo * k); };
       let col = base;
 
       switch (P.kind) {
@@ -199,7 +199,7 @@ function rustify(img, name, seedName, ctx, opts = {}) {
           col = mix3(base, [v * 0.98, v * 0.98, v * 1.02], 0.75 - 0.35 * smooth(70, 140, L));   // a light (tan) finish keeps some colour
           col = mix3(col, [132, 132, 128], smooth(0.62, 0.82, mid) * 0.45);                     // worn to bare aluminium
           col = mix3(col, [62, 58, 52], smooth(0.5, 0.8, big) * 0.4);                           // grime
-          const bloom = corner ? 0.25 + 0.35 * ((x + y) % 2) : smooth(th + 0.02, th + 0.16, t);
+          const bloom = corner ? 0.1 + 0.25 * ((x + y) % 2) : smooth(th + 0.02, th + 0.16, t);
           col = mix3(col, [190, 190, 182], bloom * (hh > 0.55 ? 0.65 : 0.25));                 // white corrosion powder, speckled
           if (!corner && bloom > 0.3 && hh > 0.95) col = mix3(col, [54, 52, 50], 0.7);          // pits
           col = mix3(col, STAIN, halo * 0.2);                                                    // runoff from the steel parts
@@ -269,7 +269,7 @@ function rustify(img, name, seedName, ctx, opts = {}) {
         }
         case 'glass': {
           // fogged and grimy (v060-fix-rust: stronger, a bright tinted lens no longer shines through)
-          col = mix3(base, [70, 72, 64], 0.7);
+          col = mix3(base, [56, 58, 52], 0.85);
           col = mix3(col, [40, 36, 28], smooth(0.55, 0.8, big) * 0.5);        // grime
           break;
         }

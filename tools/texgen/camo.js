@@ -66,7 +66,7 @@ const P = {
   arctic: (x, y) => {
     const [wx, wy] = warp(x, y, 8, 3);
     const n = fbm(wx, wy, 4, 4, 11);
-    let c = n < 0.36 ? '#8e9aa7' : n < 0.58 ? '#b0bac5' : '#dde3e9';   // v060-fix-rust: a grey-blue mid tone carries most of the surface (was a flat white slab)
+    let c = n < 0.36 ? '#83909e' : n < 0.6 ? '#a6b1bd' : '#cbd3db';   // v060-fix-rust: a grey-blue mid tone carries most of the surface (was a flat white slab)
     // v051: a cooler blue-grey shadow layer in thin drifts and a little grime, so the white is not a flat sheet
     const drift = vnoise(x, y, 4, 12, 15);
     if (drift > 0.7 && n > 0.3) c = '#8795a6'; else if (hash(x, y, 16) > 0.99) c = '#7d8086';
@@ -149,7 +149,7 @@ function recolor(finish, matAvg, x, y, r, g, b, mat, px = x, py = y) {
     const brush = (hash(0, Math.floor(py), 77) - 0.5) * 16;
     return [clamp(base[0] * kk + brush), clamp(base[1] * kk + brush * 0.9), clamp(base[2] * kk + brush * 0.6)];
   }
-  const k = Math.max(0.55, Math.min(finish === 'moss' ? 1.2 : 1.5, ratio));
+  const k = Math.max(0.55, Math.min(/^(moss|arctic|desert)$/.test(finish) ? 1.2 : 1.5, ratio));   // v060-fix-rust: light finishes on bright steel no longer blow out to white
   const kk = Math.pow(k, 0.85);
   return [clamp(base[0] * kk), clamp(base[1] * kk), clamp(base[2] * kk)];
 }
