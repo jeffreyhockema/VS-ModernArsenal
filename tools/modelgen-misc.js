@@ -280,6 +280,11 @@ const S = () => { const s = new Shape(32, false); s.nameMap = [[/^lens_red/, 're
   disc('drum_body', R, -T, T, 'blued-steel');
   disc('drum_face_r', R * 0.86, T - 0.04, T + 0.08, 'gunmetal');
   disc('drum_face_l', R * 0.86, -T - 0.08, -T + 0.04, 'gunmetal');
+  // v0.600: the stamped concentric ridge of the real drum face: a raised blued ring plate on each face (the face read as one flat grey disc)
+  disc('drum_ridge_r', R * 0.62, T + 0.035, T + 0.125, 'blued-steel');
+  disc('drum_ridge_l', R * 0.62, -T - 0.125, -T - 0.035, 'blued-steel');
+  disc('drum_ridge_rc', R * 0.42, T + 0.07, T + 0.16, 'gunmetal');
+  disc('drum_ridge_lc', R * 0.42, -T - 0.16, -T - 0.07, 'gunmetal');
   s.cyl('z', 'drum_hub', [C[0], C[1], T + 0.06], 0.14, 0.5, 'steel-worn');
   s.box('drum_key', [C[0] - 0.15, C[1] - 0.12, T + 0.18], [C[0] + 1.5, C[1] + 0.12, T + 0.28], 'steel-worn');
   s.box('drum_key_tab', [C[0] + 1.2, C[1] - 0.3, T + 0.18], [C[0] + 1.55, C[1] + 0.3, T + 0.34], 'steel-worn');
