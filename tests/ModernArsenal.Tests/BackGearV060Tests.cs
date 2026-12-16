@@ -152,6 +152,13 @@ namespace ModernArsenal.Tests
             float[] r = RackLayout.Arrange(tall);
             for (int i = 1; i < 3; i++) Assert.True(r[i - 1] > r[i]);
             AssertClear(tall, r);
+            // two tall pistols on the middle rows: both give way, evenly (the rows above and below are free)
+            RackLayout.Fit[] two = Fits((0f, 0f, false), (8f, 9f, true), (8f, 9f, true));
+            float[] r2 = RackLayout.Arrange(two);
+            float up = r2[1] - (RackLayout.PegTop[1] + RackLayout.PadHeight), down = (RackLayout.PegTop[2] + RackLayout.PadHeight) - r2[2];
+            Assert.True(up > 0.1f && down > 0.1f);
+            Assert.Equal(up, down, 2);
+            AssertClear(two, r2);
         }
 
         [Fact]
@@ -182,6 +189,25 @@ namespace ModernArsenal.Tests
             Assert.Equal(0f, b[3, 0], 3);
             Cuboidf[] boxes = RackLayout.SelectionBoxes(0f, b);
             Assert.Equal(RackLayout.Slots, boxes.Length);
+        }
+
+        [Fact]
+        public void Rack_Pegs_UnderTheBody_NotUnderAMagazine()
+        {
+            // a 27 x 4 body with a 3 x 6 magazine hanging right where the nominal right peg would be
+            MeshData gun = Box(27f, 4f, 2f);
+            float magDx = RackLayout.PegCentreDx / RackLayout.WorldScale / 16f;   // block units in item-mesh space
+            MeshData mag = Box(3f, 6f, 2f);
+            mag.Translate(27f / 32f + magDx - 3f / 32f, -12f / 32f, 0f);   // GetCube spans translate .. translate + 2 x scale
+            gun.AddMeshData(mag);
+            RackLayout.Fit f = RackLayout.Measure(gun, false);
+            Assert.Equal(2, f.PegDx.Length);
+            Assert.True(f.PegDx[0] < -RackLayout.PegMinDx + 0.01f && f.PegDx[1] > RackLayout.PegMinDx - 0.01f);
+            float magHalf = 1.5f * RackLayout.WorldScale + RackLayout.PegHalfW;
+            Assert.True(Math.Abs(f.PegDx[1] - RackLayout.PegCentreDx) > magHalf - 0.01f, "right peg under the magazine: " + string.Join(",", f.PegDx));
+            Assert.Equal(0f, f.PegRel[0], 2);   // both pads touch the body's underside (the rest line)
+            Assert.Equal(0f, f.PegRel[1], 2);
+            Assert.True(f.LoMin < -RackLayout.PegBelow - 1f);   // the magazine still counts in the outline
         }
     }
 }

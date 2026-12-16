@@ -73,6 +73,9 @@ namespace ModernArsenal.Showcase
             /// the rest line (u); +inf / -inf where the column is empty.</summary>
             public float[] Lo, Hi;
             public float LoMin, HiMax;
+            /// <summary>v060-fix2-rack: the pegs (a pistol: the one hook): offset along the gun from the block centre and the felt pad top
+            /// relative to the rest line (u, 0 for the higher peg).</summary>
+            public float[] PegDx, PegRel;
         }
 
         private static readonly ConditionalWeakTable<MeshData, Fit>[] fitCache = { new ConditionalWeakTable<MeshData, Fit>(), new ConditionalWeakTable<MeshData, Fit>() };
@@ -96,7 +99,7 @@ namespace ModernArsenal.Showcase
             for (int c = 0; c < Cols; c++) { f.Lo[c] = float.PositiveInfinity; f.Hi[c] = float.NegativeInfinity; }
             int n = src.VerticesCount;
             float[] xyz = src.xyz;
-            if (n == 0) { f.S = WorldScale; f.LoMin = 0f; f.HiMax = 0f; return f; }
+            if (n == 0) { f.S = WorldScale; f.LoMin = 0f; f.HiMax = 0f; f.PegDx = new float[0]; f.PegRel = new float[0]; return f; }
             float minX = float.MaxValue, minY = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue, maxZ = float.MinValue;
             for (int i = 0; i < n; i++)
             {
@@ -110,9 +113,8 @@ namespace ModernArsenal.Showcase
             }
             float len = Math.Max(0.01f, (maxX - minX) * 16f), hgt = Math.Max(0.01f, (maxY - minY) * 16f);
             float s = Math.Min(WorldScale, Math.Min((pistol ? MaxLenPistol : MaxLenLong) / len, MaxHeight / hgt));
-            // Resting line: the lowest mesh point above each peg (not the bounding-box bottom, which is the magazine tip / grip
-            // bottom and left rifles hovering 1-3 u over their pegs). Rest on the higher of the two, but let a low part sink at most MaxSink.
-            // A pistol (~4 u long) cannot span the two pegs (8.2 u apart): it hangs centred on the middle pistol hook instead.
+            // A pistol (~4 u long) cannot span two pegs: it hangs centred on one middle hook, resting on the lowest part over the hook
+            // (frame, trigger guard), a low part sinking at most 2 x MaxSink.
             float cx = (minX + maxX) / 2f, restY = minY;
             if (pistol)
             {
@@ -120,27 +122,11 @@ namespace ModernArsenal.Showcase
                 for (int i = 0; i < n; i++)
                 {
                     float dx = (xyz[i * 3] - cx) * s * 16f, y = xyz[i * 3 + 1];
-                    if (Math.Abs(dx) <= PegHalfSpan * 1.6f && y < low) low = y;   // lowest part over the hook (frame, trigger guard)
+                    if (Math.Abs(dx) <= PegHalfSpan * 1.6f && y < low) low = y;
                 }
                 if (low != float.MaxValue) restY = Math.Min(low, minY + MaxSink * 2f / s / 16f);
             }
-            else
-            {
-                float lowL = float.MaxValue, lowR = float.MaxValue;
-                for (int i = 0; i < n; i++)
-                {
-                    float dx = (xyz[i * 3] - cx) * s * 16f, y = xyz[i * 3 + 1];
-                    if (Math.Abs(dx + PegCentreDx) <= PegHalfSpan && y < lowL) lowL = y;
-                    if (Math.Abs(dx - PegCentreDx) <= PegHalfSpan && y < lowR) lowR = y;
-                }
-                if (lowL != float.MaxValue && lowR != float.MaxValue)
-                {
-                    float hi = Math.Max(lowL, lowR), lo = Math.Min(lowL, lowR);
-                    restY = Math.Min(hi, lo + MaxSink / s / 16f);
-                }
-                else if (lowL != float.MaxValue || lowR != float.MaxValue) restY = Math.Min(lowL, lowR);
-            }
-            f.S = s; f.Cx = cx; f.RestY = restY; f.MidZ = (minZ + maxZ) / 2f; f.HalfZ = (maxZ - minZ) * 16f * s / 2f;
+            f.S = s; f.Cx = cx; f.MidZ = (minZ + maxZ) / 2f; f.HalfZ = (maxZ - minZ) * 16f * s / 2f;
 
             // outline: every triangle covers the columns of its x range with its y range (exact for the axis-aligned boxes of a
             // VS shape, conservative for rotated ones); a mesh without indices falls back to its vertices
@@ -165,13 +151,26 @@ namespace ModernArsenal.Showcase
                     Mark(f, x, x, y, y);
                 }
             }
-            // the gun's own pegs / hook belong to its outline (the gun below must clear them too)
-            if (pistol) Mark(f, -PegHalfW, PegHalfW, -PegBelow, PegAbove);
+            if (pistol)
+            {
+                f.PegDx = new[] { 0f };
+                f.PegRel = new[] { 0f };
+            }
             else
             {
-                Mark(f, -PegCentreDx - PegHalfW, -PegCentreDx + PegHalfW, -PegBelow, PegAbove);
-                Mark(f, PegCentreDx - PegHalfW, PegCentreDx + PegHalfW, -PegBelow, PegAbove);
+                // v060-fix2-rack: the two pegs go where the gun's underside is (each peg's felt pad touches the lowest part over it), near
+                // their nominal places but not under a magazine, grip or bipod that hangs below the body: the barrel / handguard and the
+                // stock rest on them, like a real wall rack. The higher peg is the rest line.
+                ChoosePegs(f, out float dxL, out float uL, out float dxR, out float uR);
+                float rel = Math.Max(uL, uR);
+                restY += rel / k;
+                for (int c = 0; c < Cols; c++) { f.Lo[c] -= rel; f.Hi[c] -= rel; }
+                f.PegDx = new[] { dxL, dxR };
+                f.PegRel = new[] { uL - rel, uR - rel };
             }
+            f.RestY = restY;
+            // the gun's own pegs / hook belong to its outline (the gun below must clear them too)
+            for (int p = 0; p < f.PegDx.Length; p++) Mark(f, f.PegDx[p] - PegHalfW, f.PegDx[p] + PegHalfW, f.PegRel[p] - PegBelow, f.PegRel[p] + PegAbove);
             f.LoMin = float.PositiveInfinity; f.HiMax = float.NegativeInfinity;
             for (int c = 0; c < Cols; c++)
             {
@@ -179,6 +178,50 @@ namespace ModernArsenal.Showcase
                 if (f.Hi[c] > f.HiMax) f.HiMax = f.Hi[c];
             }
             return f;
+        }
+
+        public const float PegMinDx = 1.6f, PegMaxDx = 6.2f;   // a peg stays between the posts (1.2 u) and off the middle hook
+
+        /// <summary>Picks the two peg places under a long gun: per side the place that keeps the underside high (barrel, handguard, stock;
+        /// not a magazine, grip or bipod hanging below) and near the nominal peg, both pegs at a similar height.</summary>
+        private static void ChoosePegs(Fit f, out float dxL, out float uL, out float dxR, out float uR)
+        {
+            var cand = new List<float[]>[] { new List<float[]>(), new List<float[]>() };
+            for (int side = 0; side < 2; side++)
+            {
+                float sg = side == 0 ? -1f : 1f;
+                for (float a = PegMinDx; a <= PegMaxDx + 1e-3f; a += ColW)
+                {
+                    float dx = sg * a, u = Underside(f, dx);
+                    if (!float.IsNaN(u)) cand[side].Add(new[] { dx, u, u - 0.35f * Math.Abs(a - PegCentreDx) });
+                }
+            }
+            dxL = -PegCentreDx; dxR = PegCentreDx; uL = float.PositiveInfinity;
+            for (int c = 0; c < Cols; c++) uL = Math.Min(uL, f.Lo[c]);
+            if (float.IsInfinity(uL)) uL = 0f;
+            uR = uL;
+            if (cand[0].Count == 0 || cand[1].Count == 0) return;   // nothing over a peg place (not a real gun): nominal pegs under the lowest point
+            float best = float.NegativeInfinity;
+            foreach (float[] l in cand[0])
+                foreach (float[] r in cand[1])
+                {
+                    float sc = l[2] + r[2] - 0.5f * Math.Abs(l[1] - r[1]);
+                    if (sc > best) { best = sc; dxL = l[0]; uL = l[1]; dxR = r[0]; uR = r[1]; }
+                }
+        }
+
+        /// <summary>Lowest gun point over a peg at <paramref name="dx"/> (NaN where the gun does not cover the whole peg width).</summary>
+        private static float Underside(Fit f, float dx)
+        {
+            int c0 = (int)Math.Floor((dx - PegHalfW + ColSpan) / ColW), c1 = (int)Math.Floor((dx + PegHalfW + ColSpan) / ColW);
+            if (c0 < 0 || c1 >= Cols) return float.NaN;
+            float u = float.PositiveInfinity;
+            for (int c = c0; c <= c1; c++)
+            {
+                if (float.IsInfinity(f.Lo[c])) return float.NaN;
+                u = Math.Min(u, f.Lo[c]);
+            }
+            return u;
         }
 
         private static void Mark(Fit f, float x0, float x1, float y0, float y1)
@@ -233,12 +276,32 @@ namespace ModernArsenal.Showcase
                 over = hi;
             }
             Feasible(n, L, U, d, over, out float[] loF, out float[] hiF);
+            // targets: the nominal rows, with neighbours that are too close for each other pushed apart evenly (least squares under the
+            // neighbour distances: pool adjacent violators on z = y + cumulative distance, which must not increase down the rack)
+            var target = new float[n];
+            var D = new float[n];
+            for (int a = 1; a < n; a++) D[a] = D[a - 1] + d[a - 1, a] - over;
+            var blockSum = new List<float>(); var blockLen = new List<int>();
+            for (int a = 0; a < n; a++)
+            {
+                blockSum.Add(PegTop[occ[a]] + PadHeight + D[a]); blockLen.Add(1);
+                while (blockSum.Count > 1)
+                {
+                    int k = blockSum.Count - 1;
+                    if (blockSum[k] / blockLen[k] <= blockSum[k - 1] / blockLen[k - 1]) break;
+                    blockSum[k - 1] += blockSum[k]; blockLen[k - 1] += blockLen[k];
+                    blockSum.RemoveAt(k); blockLen.RemoveAt(k);
+                }
+            }
+            for (int b = 0, a = 0; b < blockSum.Count; b++)
+                for (int i = 0; i < blockLen[b]; i++, a++) target[a] = blockSum[b] / blockLen[b] - D[a];
+            // then top-down inside the feasible band of each gun (always feasible: loF / hiF already hold the block and every pair)
             var y = new float[n];
             for (int a = 0; a < n; a++)
             {
                 float up = hiF[a];
                 for (int j = 0; j < a; j++) up = Math.Min(up, y[j] - d[j, a] + over);
-                y[a] = Math.Max(loF[a], Math.Min(up, PegTop[occ[a]] + PadHeight));
+                y[a] = Math.Max(loF[a], Math.Min(up, target[a]));
                 rest[occ[a]] = y[a];
             }
             return rest;
@@ -346,7 +409,8 @@ namespace ModernArsenal.Showcase
             MeshData m = src.Clone();
             if (m.VerticesCount == 0) return m;
             float s = f.S, half = f.HalfZ;
-            float zc = backRow ? ZBack : ZFront;
+            // a pistol always hangs in front (thin, and over a long gun's magazine on a crowded rack it must stay visible)
+            float zc = f.Pistol ? ZMin : backRow ? ZBack : ZFront;
             zc = ZMax - ZMin <= 2f * half ? (ZMin + ZMax) / 2f : Math.Max(ZMin + half, Math.Min(ZMax - half, zc));
             m.Translate(-f.Cx, -f.RestY, -f.MidZ);
             m.Scale(new Vec3f(0f, 0f, 0f), s, s, s);
