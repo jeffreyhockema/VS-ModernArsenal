@@ -4,7 +4,7 @@
 // Usage: node tools/texgen/rust.js
 // Reads   textures/item/gun/mat/*.png and textures/item/gun/<id>/detail.png
 // Writes  textures/item/gun/rust/mat/*.png, textures/item/gun/rust/<id>/detail.png, textures/item/gun/rust/anod/*.png (aluminium parts,
-//         rust-materials.js) and textures/item/gunpart/rust/iron.png (the rusted parts)
+//         rust-materials.js) and textures/item/gunpart/rust/iron(-bright).png (the rusted parts)
 // The rusted guns/parts (tools/datagen/gen-rusted.js) point their texture overrides at these files.
 // Every texture is blended with: a dull finish, orange-brown rust patches (value-noise coverage, colour modulated by the
 // original luminance so edges and markings survive), dark pitting, flaking paint, and per-material patina (verdigris on
@@ -311,7 +311,7 @@ function main() {
   // v060-fix-rust: the anodised-aluminium versions of the palette tiles some guns use for their aluminium parts (rust-materials.js)
   for (const m of RM.ANOD_TILES) jobs.push({ src: path.join(TEX, 'mat', m + '.png'), dst: path.join(TEX, 'rust', 'anod', m + '.png'), name: 'anod', seed: 'anod/' + m, palette: true });
   // v060-fix-rust: the iron gun parts' texture (rustedpart-mechanism / -barrel used the clean one, so a part from the ruins looked new)
-  jobs.push({ src: path.join(TEX, '..', 'gunpart', 'iron.png'), dst: path.join(TEX, '..', 'gunpart', 'rust', 'iron.png'), name: 'iron', palette: true });
+  for (const t of ['iron', 'iron-bright']) jobs.push({ src: path.join(TEX, '..', 'gunpart', t + '.png'), dst: path.join(TEX, '..', 'gunpart', 'rust', t + '.png'), name: t, palette: true });
   for (const d of fs.readdirSync(TEX, { withFileTypes: true })) {
     if (!d.isDirectory() || d.name === 'mat' || d.name === 'rust') continue;
     const det = path.join(TEX, d.name, 'detail.png');

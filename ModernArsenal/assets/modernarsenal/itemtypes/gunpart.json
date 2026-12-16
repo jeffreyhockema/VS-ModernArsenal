@@ -295,7 +295,7 @@
 			"groundStorageTransform": {
 				"translation": {
 					"x": 0,
-					"y": -0.352,
+					"y": -0.349,
 					"z": -0.009
 				},
 				"rotation": {
@@ -334,7 +334,7 @@
 			"groundStorageTransform": {
 				"translation": {
 					"x": 0,
-					"y": -0.352,
+					"y": -0.349,
 					"z": -0.009
 				},
 				"rotation": {
@@ -787,7 +787,7 @@
 			"origin": {
 				"x": 0.522,
 				"y": 0.472,
-				"z": 0.503
+				"z": 0.497
 			},
 			"scale": 3.192
 		},
@@ -805,7 +805,7 @@
 			"origin": {
 				"x": 0.522,
 				"y": 0.472,
-				"z": 0.503
+				"z": 0.497
 			},
 			"scale": 3.192
 		},
@@ -822,8 +822,8 @@
 			},
 			"origin": {
 				"x": 0.5,
-				"y": 0.466,
-				"z": 0.516
+				"y": 0.463,
+				"z": 0.484
 			},
 			"scale": 1.797
 		},
@@ -840,8 +840,8 @@
 			},
 			"origin": {
 				"x": 0.5,
-				"y": 0.466,
-				"z": 0.516
+				"y": 0.463,
+				"z": 0.484
 			},
 			"scale": 1.797
 		},
@@ -1049,7 +1049,7 @@
 			"translation": {
 				"x": -0.704,
 				"y": -0.551,
-				"z": -0.46
+				"z": -0.453
 			},
 			"rotation": {
 				"x": 146.76,
@@ -1059,7 +1059,7 @@
 			"origin": {
 				"x": 0.522,
 				"y": 0.472,
-				"z": 0.503
+				"z": 0.497
 			},
 			"scale": 0.927
 		},
@@ -1067,7 +1067,7 @@
 			"translation": {
 				"x": -0.704,
 				"y": -0.551,
-				"z": -0.46
+				"z": -0.453
 			},
 			"rotation": {
 				"x": 146.76,
@@ -1077,15 +1077,15 @@
 			"origin": {
 				"x": 0.522,
 				"y": 0.472,
-				"z": 0.503
+				"z": 0.497
 			},
 			"scale": 0.927
 		},
 		"gunpart-receiverlarge-iron": {
 			"translation": {
 				"x": -0.973,
-				"y": -0.778,
-				"z": -0.677
+				"y": -0.774,
+				"z": -0.629
 			},
 			"rotation": {
 				"x": 146.76,
@@ -1094,16 +1094,16 @@
 			},
 			"origin": {
 				"x": 0.5,
-				"y": 0.466,
-				"z": 0.516
+				"y": 0.463,
+				"z": 0.484
 			},
 			"scale": 0.648
 		},
 		"gunpart-receiverlarge-steel": {
 			"translation": {
 				"x": -0.973,
-				"y": -0.778,
-				"z": -0.677
+				"y": -0.774,
+				"z": -0.629
 			},
 			"rotation": {
 				"x": 146.76,
@@ -1112,8 +1112,8 @@
 			},
 			"origin": {
 				"x": 0.5,
-				"y": 0.466,
-				"z": 0.516
+				"y": 0.463,
+				"z": 0.484
 			},
 			"scale": 0.648
 		},
@@ -1331,7 +1331,7 @@
 			"origin": {
 				"x": 0.522,
 				"y": 0.472,
-				"z": 0.578
+				"z": 0.572
 			},
 			"scale": 3
 		},
@@ -1349,7 +1349,7 @@
 			"origin": {
 				"x": 0.522,
 				"y": 0.472,
-				"z": 0.578
+				"z": 0.572
 			},
 			"scale": 3
 		},
@@ -1366,8 +1366,8 @@
 			},
 			"origin": {
 				"x": 0.5,
-				"y": 0.466,
-				"z": 0.606
+				"y": 0.463,
+				"z": 0.575
 			},
 			"scale": 2.8
 		},
@@ -1384,8 +1384,8 @@
 			},
 			"origin": {
 				"x": 0.5,
-				"y": 0.466,
-				"z": 0.606
+				"y": 0.463,
+				"z": 0.575
 			},
 			"scale": 2.8
 		},
@@ -1505,6 +1505,9 @@
 			},
 			"iron": {
 				"base": "modernarsenal:item/gunpart/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/iron-bright"
 			}
 		},
 		"gunpart-barrelshort-steel": {
@@ -1524,17 +1527,20 @@
 			},
 			"iron": {
 				"base": "modernarsenal:item/gunpart/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/iron-bright"
 			}
 		},
 		"gunpart-barrellong-steel": {
 			"gunmetal": {
 				"base": "modernarsenal:item/gun/mat/gunmetal"
 			},
-			"black-paint": {
-				"base": "modernarsenal:item/gun/mat/black-paint"
-			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
+			},
+			"black-paint": {
+				"base": "modernarsenal:item/gun/mat/black-paint"
 			}
 		},
 		"gunpart-barrelheavy-steel": {
@@ -1555,8 +1561,14 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
 			"iron": {
 				"base": "modernarsenal:item/gunpart/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/iron-bright"
 			}
 		},
 		"gunpart-receiversmall-steel": {
@@ -1569,6 +1581,9 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			}
@@ -1580,8 +1595,14 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
+			},
 			"iron": {
 				"base": "modernarsenal:item/gunpart/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/iron-bright"
 			}
 		},
 		"gunpart-receiverlarge-steel": {
@@ -1593,6 +1614,9 @@
 			},
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
+			},
+			"chrome": {
+				"base": "modernarsenal:item/gun/mat/chrome"
 			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
@@ -1610,6 +1634,9 @@
 			},
 			"iron": {
 				"base": "modernarsenal:item/gunpart/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/iron-bright"
 			}
 		},
 		"gunpart-mechanism-steel": {

@@ -96,7 +96,7 @@ function recipeNeeds(id) {
 const remap = (base, id) => base
   .replace('modernarsenal:item/gun/mat/', 'modernarsenal:item/gun/rust/mat/')
   .replace(`modernarsenal:item/gun/${id}/detail`, `modernarsenal:item/gun/rust/${id}/detail`)
-  .replace(/^modernarsenal:item\/gunpart\/iron$/, 'modernarsenal:item/gunpart/rust/iron');   // v060-fix-rust: the iron parts' texture (was left clean)
+  .replace(/^modernarsenal:item\/gunpart\/(iron|iron-bright)$/, 'modernarsenal:item/gunpart/rust/$1');   // v060-fix-rust: the iron parts' textures (were left clean)
 
 // v060-fix-rust: per-gun material corrections (tools/texgen/rust-materials.js). A palette material the gun has as aluminium points at the
 // anodised tile (rust/anod/<mat>); elements overridden one by one get their own texture key in a derived shape shapes/item/rustedgun/<id>.json

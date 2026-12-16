@@ -249,6 +249,9 @@
 			},
 			"iron": {
 				"base": "modernarsenal:item/gunpart/rust/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/rust/iron-bright"
 			}
 		},
 		"rustedpart-barrel": {
@@ -257,6 +260,9 @@
 			},
 			"iron": {
 				"base": "modernarsenal:item/gunpart/rust/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/rust/iron-bright"
 			}
 		}
 	}

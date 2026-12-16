@@ -5,6 +5,7 @@
   "gunmetal": "modernarsenal:item/gun/mat/gunmetal",
   "rail": "modernarsenal:item/gun/mat/rail",
   "black-paint": "modernarsenal:item/gun/mat/black-paint",
+  "chrome": "modernarsenal:item/gun/mat/chrome",
   "steel-worn": "modernarsenal:item/gun/mat/steel-worn"
  },
  "elements": [
@@ -151,12 +152,12 @@
    "from": [
     6.5,
     8.2,
-    8.95
+    6.95
    ],
    "to": [
     10,
     8.9,
-    9.05
+    7.05
    ],
    "faces": {
     "north": {
@@ -211,6 +212,75 @@
       16.205,
       17.294,
       16.305
+     ]
+    }
+   }
+  },
+  {
+   "name": "bolt",
+   "from": [
+    6.8,
+    8.35,
+    6.92
+   ],
+   "to": [
+    9.7,
+    8.75,
+    7.03
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome",
+     "uv": [
+      0.262,
+      6.762,
+      3.162,
+      7.162
+     ]
+    },
+    "east": {
+     "texture": "#chrome",
+     "uv": [
+      30.391,
+      20.635,
+      30.501,
+      21.035
+     ]
+    },
+    "south": {
+     "texture": "#chrome",
+     "uv": [
+      14.463,
+      22.973,
+      17.363,
+      23.373
+     ]
+    },
+    "west": {
+     "texture": "#chrome",
+     "uv": [
+      1.116,
+      5.688,
+      1.226,
+      6.088
+     ]
+    },
+    "up": {
+     "texture": "#chrome",
+     "uv": [
+      13.008,
+      18.273,
+      15.908,
+      18.383
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      21.359,
+      20.314,
+      24.259,
+      20.424
      ]
     }
    }
@@ -565,12 +635,12 @@
    "from": [
     5.5,
     7.8,
-    8.8
+    6.75
    ],
    "to": [
     6.1,
     8.3,
-    9.25
+    7.2
    ],
    "faces": {
     "north": {
@@ -694,6 +764,75 @@
       11.375,
       21.13,
       13.675
+     ]
+    }
+   }
+  },
+  {
+   "name": "mag_release",
+   "from": [
+    9.9,
+    7,
+    6.85
+   ],
+   "to": [
+    10.4,
+    7.4,
+    7.05
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      5.576,
+      4.55,
+      6.076,
+      4.95
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      2.321,
+      22.246,
+      2.521,
+      22.646
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      20.948,
+      20.73,
+      21.448,
+      21.13
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      4.929,
+      7.3,
+      5.129,
+      7.7
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      23.909,
+      18.126,
+      24.409,
+      18.326
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      26.901,
+      21.878,
+      27.401,
+      22.078
      ]
     }
    }
