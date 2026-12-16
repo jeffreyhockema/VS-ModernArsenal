@@ -96,7 +96,7 @@ function pieces(shape, side, keep = () => true) {
   return {
     upper: { els: up.concat(upR), mat: pieceMat(RIG.upperLen / elbowLen, N.upperGirth, sp[1], ux, uz, left) },
     fore: { els: fore, mat: pieceMat(RIG.foreLen / foreLen, N.foreGirth, lp[1], lx, lz, left) },
-    hand: { els: hand, mat: pieceMat(H.len, H.girth, cut, lx, lz, left, H.offset) },
+    hand: { els: hand, mat: pieceMat(H.len, H.girth, cut, lx, lz, left, left && H.offsetL ? H.offsetL : H.offset) },   // v0.600: own offset for the support hand
     box: { hand: [L.to[0] - L.from[0], N.handLen, L.to[2] - L.from[2]] },
   };
 }

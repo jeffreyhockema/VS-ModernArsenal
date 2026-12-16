@@ -329,6 +329,15 @@ w('blocktypes/gunsmithbench.json', {
 
 // ---------------------------------------------------------------- entities
 const projSounds = {};
+// v0.600 fix pass: the thrown grenades draw the item shape, whose elements stand 6 px above the shape origin (the hand pose wants that),
+// so the entity hovered 0.375 block above its own position. VS draws an entity shape from its feet, rotated about half the hitbox
+// height (EntityShapeRenderer), and moves the mesh by the composite shape's offsetX/Y/Z (blocks) first. The offsets below put the
+// shape's vertical centre on that pivot (an even tumble in flight), and since MAEntityGrenade lays a grenade on its side when it is
+// on the ground (roll +90 degrees: shape +X up, -X down), offsetX lowers it until its round body (the shape's lowest X) touches the ground.
+function grenadeShape(shape, hb) {
+  const b = bbox(shape), pivot = hb.y / 2;
+  return { base: shape, offsetX: r3(0.5 - b.mn[0] / 16 - pivot), offsetY: r3(pivot - (b.mn[1] + b.mx[1]) / 32) };
+}
 function proj(code, cls, shape, hb, size, phys, despawn, extraAttrs = {}) {
   w(`entities/${code}.json`, {
     code, class: cls,
@@ -337,7 +346,7 @@ function proj(code, cls, shape, hb, size, phys, despawn, extraAttrs = {}) {
     hitboxSize: hb,
     behaviorConfigs: { passivephysics: phys },
     client: {
-      size, renderer: 'Shape', shape: { base: shape },
+      size, renderer: 'Shape', shape: cls === 'MAEntityGrenade' ? grenadeShape(shape, hb) : { base: shape },
       behaviors: [{ code: 'passivephysics' }, { code: 'interpolateposition' }],
     },
     server: {

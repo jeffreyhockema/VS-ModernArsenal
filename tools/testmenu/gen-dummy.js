@@ -41,22 +41,27 @@ function genWood() {
     return shade(base, d);
   }));
 }
-function genBurlap() {
-  // 16 px weave tile: 1 px threads, each warp column and weft row has its own tone (so no regular checker), plain over/under
-  // weave with the over thread lit and the under thread shaded, a few thick slubs, a fray of dark gaps, darker seams on the tile edge
-  const base = [186, 154, 106];
+// v0.600 fix pass: the weave read as a 2-tone checker from 4 to 25 blocks (and through a scope): the over / under contrast and the
+// per-thread tones were too strong (+-13 and +9/-7) and every face started at the tile's dark seam row. Now a soft 1 px weave
+// (thread tones sd ~3.5, over / under +-3), slub runs of a few px along random warp threads, a few open gaps, no seams.
+function burlapTones() {
   const warp = [], weft = [];
-  for (let i = 0; i < 16; i++) { warp.push((rnd() - 0.5) * 26); weft.push((rnd() - 0.5) * 26); }
-  const gap = new Set(); for (let i = 0; i < 9; i++) gap.add(((rnd() * 16) | 0) + ',' + ((rnd() * 16) | 0));
-  return png(16, 16, canvas(16, 16, (x, y) => {
+  for (let i = 0; i < 16; i++) { warp.push((rnd() - 0.5) * 12); weft.push((rnd() - 0.5) * 12); }
+  const slub = new Map();                                                 // "x,y" -> lift: 2-4 px runs along a warp thread
+  for (let i = 0; i < 7; i++) { const x = (rnd() * 16) | 0, y0 = (rnd() * 16) | 0, n = 2 + ((rnd() * 3) | 0), l = 6 + rnd() * 5; for (let k = 0; k < n; k++) slub.set(x + ',' + ((y0 + k) & 15), l); }
+  const gap = new Set(); for (let i = 0; i < 5; i++) gap.add(((rnd() * 16) | 0) + ',' + ((rnd() * 16) | 0));
+  return (x, y) => {
     const over = ((x + y) & 1) === 0;
-    let d = over ? warp[x] + 9 : weft[y] - 7;
-    d += (rnd() - 0.5) * 8;
-    if (x % 5 === 2 && over) d += 8;                                    // thick slub thread
-    if (gap.has(x + ',' + y)) d -= 38;                                  // open gap between threads
-    if (x === 0 || y === 0) d -= 14;                                    // seam
-    return shade([base[0], base[1] - 2, base[2] - 4], d);
-  }));
+    let d = over ? warp[x] + 3 : weft[y] - 3;
+    d += (rnd() - 0.5) * 6;
+    d += slub.get(x + ',' + y) || 0;
+    if (gap.has(x + ',' + y)) d -= 24;                                  // open gap between threads
+    return d;
+  };
+}
+function genBurlap() {
+  const base = [186, 152, 102], tone = burlapTones();
+  return png(16, 16, canvas(16, 16, (x, y) => shade(base, tone(x, y))));
 }
 function genTarget() {
   // bullseye: white / red concentric rings on a cardboard square, thin dark border
@@ -77,15 +82,14 @@ function genTarget() {
 function genFace() {
   // burlap head with a stitched-on cross eyes and mouth
   const base = [196, 168, 112];
-  const dark = [60, 40, 28];
+  const dark = [60, 40, 28], tone = burlapTones();
   const pix = (x, y) => {
     const eyeL = (x === 4 || x === 5 || x === 6) && (y === 6 || y === 7 || y === 8) && (x - 4 === y - 6 || x - 4 === 8 - y);
     const eyeR = (x === 9 || x === 10 || x === 11) && (y === 6 || y === 7 || y === 8) && (x - 9 === y - 6 || x - 9 === 8 - y);
     const mouth = y === 11 && x >= 4 && x <= 11 && (x % 2 === 0);
     const mouth2 = y === 10 && (x === 4 || x === 11);
     if (eyeL || eyeR || mouth || mouth2) return dark;
-    const weave = ((x + y) % 2 ? 10 : -10) + ((x >> 1) + (y >> 1)) % 2 * 8;
-    return shade(base, weave + (rnd() - 0.5) * 14);
+    return shade(base, tone(x, y));
   };
   return png(16, 16, canvas(16, 16, pix));
 }
@@ -114,8 +118,11 @@ function shape() {
     box('base', [2.5, 0, 2.5], [13.5, 2, 13.5], T.wood),
     box('post', [6.5, 2, 6.5], [9.5, 14, 9.5], T.wood),
     box('torso', [5.5, 14, 3], [10.5, 24, 13], T.wood, { faces: { west: T.target, east: T.target }, fullUv: ['west', 'east'] }),
-    box('arm_l', [6.5, 18, 13], [9.5, 23, 16], T.burlap),
-    box('arm_r', [6.5, 18, 0], [9.5, 23, 3], T.burlap),
+    // stuffed sack arms: a short upper arm out to the side, the forearm hanging down from it (v0.600: they were T-pose stubs)
+    box('arm_l', [6.5, 18.5, 13], [9.5, 23, 16.5], T.burlap),
+    box('forearm_l', [6.7, 13.5, 14.2], [9.3, 18.5, 16.6], T.burlap),
+    box('arm_r', [6.5, 18.5, -0.5], [9.5, 23, 3], T.burlap),
+    box('forearm_r', [6.7, 13.5, -0.6], [9.3, 18.5, 1.8], T.burlap),
     box('neck_rope', [4.9, 23.7, 4.9], [11.1, 24.3, 11.1], T.wood),
     box('head', [4.5, 24, 4.5], [11.5, 31, 11.5], T.burlap, { faces: { west: T.face, east: T.face }, fullUv: ['west', 'east'] }),
   ];

@@ -15,6 +15,7 @@ namespace ModernArsenal.Explosives
         private const string AttrFuse = "ma:fuse";
         private const string AttrFiredBy = "ma:firedBy";
         private const string AttrFiredByUid = "ma:firedByUid";
+        private const float RestRoll = GameMath.PIHALF;
 
         private bool beforeCollided, detonated;
         private readonly Vec3d motionBeforeCollide = new Vec3d();
@@ -68,8 +69,10 @@ namespace ModernArsenal.Explosives
             EntityPos pos = Pos;
             if (Collided)
             {
+                // on the ground a grenade lies on its side, spoon up (roll +90 degrees turns the shape's +X up); the entity JSON's shape
+                // offsets (tools/datagen/gen.js grenadeShape) put its round body on the ground in this pose
                 pos.Pitch = 0f;
-                pos.Roll = 0f;
+                pos.Roll = RestRoll;
             }
             else if (World.Side == EnumAppSide.Client)
             {

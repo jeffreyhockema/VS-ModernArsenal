@@ -23,7 +23,9 @@
 		"size": 1,
 		"renderer": "Shape",
 		"shape": {
-			"base": "modernarsenal:item/grenade/flash"
+			"base": "modernarsenal:item/grenade/flash",
+			"offsetX": -0.023,
+			"offsetY": -0.41
 		},
 		"behaviors": [
 			{
