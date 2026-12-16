@@ -4,7 +4,9 @@
 //   item/attachment/m203   M203 under-barrel launcher. Mount origin (0,0,0) = top centre where it meets the gun (the M4A1's
 //                          underbarrel point, the bottom of the handguard rail at x 19.6). It spans x -2.95..3.4 = gun x 16.65..23.0:
 //                          from just in front of the magazine release / delta ring to the front of the front sight base, below the
-//                          handguard (nothing above y 0). The launcher bore is 1.3 u below the origin (2.15 u = 67 mm under the rifle bore).
+//                          handguard. The launcher bore is 1.3 u below the origin (2.15 u = 67 mm under the rifle bore). v0.600 fix2: the
+//                          only parts above y 0 are the folding leaf sight (m203_leaf*), clamped on the rifle's top rail behind the front
+//                          sight base (gun x 20.4..22.0, rail rib tops at y 1.8), folded down flat.
 //                          Element names: m203_muzzle* = the muzzle ring (its max X / centre YZ is the flash point read by
 //                          tools/datagen/gen-v06-launchers.js), m203_barrel* = the tube that slides forward to load, m203_trigger.
 //   item/ammo/40mm         two M406 HE rounds standing in a small card tray (aluminium case, olive projectile, yellow band, gold fuze)
@@ -47,6 +49,18 @@ module.exports = function genV06LaunchersMisc({ S, save, tray }) {
     s.box('m203_guard_rear', [-2.75, -3.1, -0.22], [-2.55, -2.55, 0.22], 'black-paint');
     s.box('m203_trigger', [-1.85, -2.85, -0.12], [-1.6, -2.55, 0.12], 'steel-worn');
     s.box('m203_safety', [-2.35, -2.75, -0.1], [-2.1, -2.55, 0.1], 'steel-worn');
+    // v0.600 fix2: the folding leaf sight. On the real gun it is part of the M203 kit but clamps on top of the rifle's handguard, just
+    // behind the front sight base; folded down (forward) it lies flat on the rail, below the rifle's sight line (the M4A1's rail rib tops
+    // are 1.8 u above the mount origin, its front sight base starts 2.5 u in front of it). Clamp base on the ribs with a jaw down each
+    // side of the rail, hinge pin, leaf frame (two side bars, the top bar at the front, one range bar).
+    s.box('m203_leaf_base', [0.8, 1.7, -0.55], [1.55, 1.95, 0.55], 'black-paint');
+    s.box('m203_leaf_jaw_l', [0.85, 1.4, -0.62], [1.5, 1.9, -0.52], 'black-paint');
+    s.box('m203_leaf_jaw_r', [0.85, 1.4, 0.52], [1.5, 1.9, 0.62], 'black-paint');
+    s.box('m203_leaf_hinge', [0.95, 1.92, -0.5], [1.15, 2.05, 0.5], 'steel-worn');
+    s.box('m203_leaf_l', [1.0, 1.9, -0.45], [2.4, 2.0, -0.3], 'gunmetal');
+    s.box('m203_leaf_r', [1.0, 1.9, 0.3], [2.4, 2.0, 0.45], 'gunmetal');
+    s.box('m203_leaf_top', [2.25, 1.9, -0.3], [2.4, 2.0, 0.3], 'gunmetal');
+    s.box('m203_leaf_bar', [1.7, 1.9, -0.3], [1.8, 1.98, 0.3], 'gunmetal');
     save('item/attachment/m203', s);
   }
 

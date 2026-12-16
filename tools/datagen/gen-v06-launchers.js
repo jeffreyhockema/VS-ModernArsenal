@@ -107,9 +107,14 @@ function run(ctx) {
   if (hasShape('item/attachment/m203')) {
     try { const b = shapeBounds('item/attachment/m203', 'm203_muzzle'); if (b.mx[0] > -1e8) m203Muzzle = [r3(b.mx[0]), r3((b.mn[1] + b.mx[1]) / 2), r3((b.mn[2] + b.mx[2]) / 2)]; } catch (e) { /* default */ }
   }
+  // v0.600 fix2: the folding leaf sight (m203_leaf*) clamps on the rifle's top rail, not on the launcher: the loose item leaves it out
+  // (shape "ignoreElements"; ViewModelMeshes / AttachmentRenderer draw the whole shape when the M203 is on a gun), and the item
+  // transforms and shelf size are fitted to the launcher alone
+  const m203Mounted = [];
+  if (hasShape('item/attachment/m203')) { const walk = (els) => { for (const e of els || []) { if (e.name.startsWith('m203_leaf')) m203Mounted.push(e.name); walk(e.children); } }; walk(JSON.parse(fs.readFileSync(shapeFile('item/attachment/m203'), 'utf8')).elements); }
   const m203 = {
     code: 'attachment-m203', class: 'MAItemAttachment', maxstacksize: 1,
-    shape: { base: `${D}:item/attachment/m203` },
+    shape: { base: `${D}:item/attachment/m203`, ...(m203Mounted.length ? { ignoreElements: m203Mounted } : {}) },
     creativeinventory: TAB,
     attributes: {
       attachment: {
@@ -122,10 +127,10 @@ function run(ctx) {
       },
       launcher: { leaf: LEAF },
     },
-    ...xf('item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6, guiTiltY: 30, guiTiltX: -20 }),   // v0.600: turned to show the muzzle and bore (was side-on, a dark box)
+    ...xf('item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6, guiTiltY: 30, guiTiltX: -20, ignore: m203Mounted }),   // v0.600: turned to show the muzzle and bore (was side-on, a dark box)
   };
-  { const s = st('item/attachment/m203', 'Quadrants', { shelf: true }); m203.behaviors = s.behaviors; Object.assign(m203.attributes, s.attributes); }
-  fpHold(m203, 'item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6 });
+  { const s = st('item/attachment/m203', 'Quadrants', { shelf: true, ignore: m203Mounted }); m203.behaviors = s.behaviors; Object.assign(m203.attributes, s.attributes); }
+  fpHold(m203, 'item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6, ignore: m203Mounted });
   w('itemtypes/attachment/m203.json', m203);
 
   // ---------------------------------------------------------------- 40 mm rounds

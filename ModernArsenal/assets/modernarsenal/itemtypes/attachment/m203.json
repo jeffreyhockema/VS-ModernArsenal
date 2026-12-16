@@ -3,7 +3,17 @@
 	"class": "MAItemAttachment",
 	"maxstacksize": 1,
 	"shape": {
-		"base": "modernarsenal:item/attachment/m203"
+		"base": "modernarsenal:item/attachment/m203",
+		"ignoreElements": [
+			"m203_leaf_base",
+			"m203_leaf_jaw_l",
+			"m203_leaf_jaw_r",
+			"m203_leaf_hinge",
+			"m203_leaf_l",
+			"m203_leaf_r",
+			"m203_leaf_top",
+			"m203_leaf_bar"
+		]
 	},
 	"creativeinventory": {
 		"general": [

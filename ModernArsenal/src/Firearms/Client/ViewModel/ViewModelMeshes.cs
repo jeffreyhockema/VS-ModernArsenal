@@ -232,7 +232,16 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 if (slot == ArsenalAttr.SlotUnderbarrel && attItem.Code.Path.Contains("foregrip")) set.Foregrip = true;
                 if (slot == ArsenalAttr.SlotUnderbarrel && Launchers.GlAttachmentProps.From(attItem).GrenadeLauncher) set.GripGl = true;   // v06-launchers
                 set.HipOffset = gcfg.AddAttachHip(set.HipOffset, attItem.Code.Path);   // v0.600 fix2
-                capi.Tesselator.TesselateItem(attItem, out MeshData am);
+                // v0.600 fix2: an attachment's "ignoreElements" are its mounted-only parts (the M203's leaf sight sits on the rifle's top
+                // rail): hidden on the loose item (inventory, ground, hand), drawn when it is on a gun
+                MeshData am;
+                if (attItem.Shape?.IgnoreElements is { Length: > 0 })
+                {
+                    CompositeShape acs = attItem.Shape.Clone();
+                    acs.IgnoreElements = null;
+                    capi.Tesselator.TesselateItem(attItem, acs, out am);
+                }
+                else capi.Tesselator.TesselateItem(attItem, out am);
                 if (am == null) continue;
                 am = am.Clone();
                 am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);

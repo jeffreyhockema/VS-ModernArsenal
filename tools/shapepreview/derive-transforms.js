@@ -233,7 +233,8 @@ MISC['item/handloading/casedie'].guiFill = 0.58;
 // off: the item's centre from the hand (FP world, blocks: +x = toward the screen centre, +y up, +z forward); rot: world turn in hand.
 const MISC_HAND = { minSize: 0.18, off: [0.15, 0.36, 0.16], rot: { yaw: 35, pitch: 10, roll: 0 } };
 function deriveMisc(key, cfg) {
-  const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });
+  let tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });
+  if (cfg.ignore && cfg.ignore.length) tris = tris.filter(t => !cfg.ignore.includes(t.name));   // v0.600 fix2: the item shape's ignoreElements (not drawn on the loose item)
   const b = E.bounds(tris);
   const c = [0, 1, 2].map(i => (b.lo[i] + b.hi[i]) / 2);
   const dim = Math.max(...[0, 1, 2].map(i => b.hi[i] - b.lo[i]));

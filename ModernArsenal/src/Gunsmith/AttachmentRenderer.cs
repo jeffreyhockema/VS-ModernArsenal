@@ -197,7 +197,11 @@ namespace ModernArsenal.Gunsmith
                 }
 
                 MeshData attMesh;
-                if (blockAtlas) capi.Tesselator.TesselateItem(attItem, out attMesh, new BlockAtlasItemSource(capi, attItem));
+                // v0.600 fix2: an attachment's shape "ignoreElements" are its mounted-only parts (the M203's leaf sight sits on the rifle's
+                // top rail): hidden on the loose item, drawn here on the gun (the whole shape)
+                if (attItem.Shape?.IgnoreElements is { Length: > 0 })
+                    attMesh = TesselateShapePart(capi, attItem, blockAtlas ? new BlockAtlasItemSource(capi, attItem) : capi.Tesselator.GetTextureSource(attItem), null, null);
+                else if (blockAtlas) capi.Tesselator.TesselateItem(attItem, out attMesh, new BlockAtlasItemSource(capi, attItem));
                 else capi.Tesselator.TesselateItem(attItem, out attMesh);
                 if (attMesh == null)
                 {
