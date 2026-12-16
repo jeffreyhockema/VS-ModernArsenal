@@ -32,21 +32,21 @@
  "transforms": {
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 2.599,
+    "y": 0.199,
     "z": 0
    },
    "rotation": {
     "x": 172,
     "y": -18,
-    "z": 32
+    "z": 40
    },
    "origin": {
     "x": 1.232,
     "y": 0.232,
     "z": 0.539
    },
-   "scale": 0.91
+   "scale": 0.949
   },
   "tpHandTransform": {
    "translation": {

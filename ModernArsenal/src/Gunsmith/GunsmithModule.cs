@@ -11,6 +11,7 @@ namespace ModernArsenal.Gunsmith
     public class GunsmithModule : IArsenalModule
     {
         public const string IconPrefix = "ma-";
+        public const string OffSuffix = "-off";
         private static readonly string[] IconNames = { "optic", "muzzle", "magazine", "underbarrel", "bayonet", "gun", "kit" };
 
         private readonly Dictionary<string, ImageSurface> iconSurfaces = new Dictionary<string, ImageSurface>();
@@ -35,7 +36,9 @@ namespace ModernArsenal.Gunsmith
             foreach (string name in IconNames)
             {
                 string n = name;
-                capi.Gui.Icons.CustomIcons[IconPrefix + n] = (ctx, x, y, w, h, rgba) => DrawIcon(n, ctx, x, y, w, h);
+                capi.Gui.Icons.CustomIcons[IconPrefix + n] = (ctx, x, y, w, h, rgba) => DrawIcon(n, ctx, x, y, w, h, rgba, false);
+                // v060: the same silhouette with a red cross over it, for attachment slots the gun on the bench does not have
+                capi.Gui.Icons.CustomIcons[IconPrefix + n + OffSuffix] = (ctx, x, y, w, h, rgba) => DrawIcon(n, ctx, x, y, w, h, rgba, true);
             }
             // Atlas positions change on a texture reload and on leaving the world: drop cached composite meshes.
             capi.Event.LeaveWorld += AttachmentRenderer.Dispose;
@@ -43,7 +46,8 @@ namespace ModernArsenal.Gunsmith
             capi.Event.ReloadShapes += AttachmentRenderer.Dispose;
         }
 
-        private void DrawIcon(string name, Context ctx, int x, int y, float w, float h)
+        /// <summary>The slot PNG is only a mask: filled with the colour the slot grid passes (vanilla hints: black at 0.2), a bit stronger since ours are filled shapes.</summary>
+        private void DrawIcon(string name, Context ctx, int x, int y, float w, float h, double[] rgba, bool crossed)
         {
             if (clientApi == null) return;
             if (!iconSurfaces.TryGetValue(name, out ImageSurface surf))
@@ -63,8 +67,20 @@ namespace ModernArsenal.Gunsmith
             ctx.Save();
             ctx.Translate(x, y);
             ctx.Scale(w / surf.Width, h / surf.Height);
-            ctx.SetSourceSurface(surf, 0, 0);
-            ctx.PaintWithAlpha(0.55);
+            double r = 0, g = 0, b = 0, a = 0.2;
+            if (rgba != null && rgba.Length >= 4) { r = rgba[0]; g = rgba[1]; b = rgba[2]; a = rgba[3]; }
+            ctx.SetSourceRGBA(r, g, b, System.Math.Min(1.0, a * 1.8));   // 0.36 for the vanilla 0.2 hint alpha
+            ctx.MaskSurface(surf, 0, 0);
+            if (crossed)
+            {
+                ctx.SetSourceRGBA(0.62, 0.12, 0.10, 0.85);
+                ctx.LineWidth = surf.Width * 0.07;
+                ctx.LineCap = LineCap.Round;
+                double m = surf.Width * 0.14, e = surf.Width - m, eh = surf.Height - m;
+                ctx.MoveTo(m, m); ctx.LineTo(e, eh);
+                ctx.MoveTo(e, m); ctx.LineTo(m, eh);
+                ctx.Stroke();
+            }
             ctx.Restore();
         }
 

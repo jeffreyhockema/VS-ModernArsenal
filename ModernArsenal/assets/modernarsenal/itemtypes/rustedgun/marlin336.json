@@ -93,21 +93,21 @@
 	"heldTpIdleAnimation": "ma-hold-hunt",
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 3.469,
+			"y": 0.379,
 			"z": 0
 		},
 		"rotation": {
 			"x": 172,
 			"y": -18,
-			"z": 32
+			"z": 40
 		},
 		"origin": {
 			"x": 0.978,
 			"y": 0.19,
 			"z": 0.5
 		},
-		"scale": 1.138
+		"scale": 1.163
 	},
 	"tpHandTransform": {
 		"translation": {

@@ -135,7 +135,7 @@ const tfHolster = deriveMisc('item/gear/gunholster', { gui: 'side', size: 0.3, g
 
 const TAB = { general: ['*'], [D]: ['*'] };
 function gear(code, kind, slots, pouch, tf, bg) {
-  return {
+  const r = {
     code,
     maxstacksize: 1,
     storageFlags: 2,   // like vanilla bags: goes into the 4 bag slots
@@ -154,6 +154,8 @@ function gear(code, kind, slots, pouch, tf, bg) {
     tpHandTransform: tf.tpHandTransform,
     groundTransform: tf.groundTransform,
   };
+  if (tf.fpHandTransform) r.attributes.maFpHand = { '*': tf.fpHandTransform };   // v060-fix-items: first-person hold (src/Shared/FpHeldItems.cs)
+  return r;
 }
 w('itemtypes/gear/gunsling.json', gear('gunsling', 'sling', 5, ['ammo', 'grenade'], tfSling, '#5a4128'));
 w('itemtypes/gear/gunholster.json', gear('gunholster', 'holster', 3, ['ammo'], tfHolster, '#4a3422'));

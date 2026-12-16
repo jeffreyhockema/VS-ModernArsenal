@@ -22,6 +22,26 @@
 		"base": "modernarsenal:item/ammo/762x51"
 	},
 	"attributes": {
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.437,
+					"y": -0.26,
+					"z": -0.176
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.5,
+					"y": 0.433,
+					"z": 0.498
+				},
+				"scale": 2.027
+			}
+		},
 		"ammo": {
 			"caliber": "rifle",
 			"type": "bp",

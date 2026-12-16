@@ -34,6 +34,8 @@ namespace ModernArsenal.Firearms.Client
         public Feedback.ShotFeedback Shots { get; }
 
         public LineFxRenderer Lines { get; }
+        /// <summary>v060-fix-items: ejected cases as textured meshes of the gun's caliber.</summary>
+        public CasingFx Cases { get; }
         /// <summary>Short-lived dynamic point lights at the muzzle (config/viewmodel.json "muzzleLight").</summary>
         public MuzzleLights Lights { get; }
         public bool MuzzleLightEnabled { get => Lights.Enabled; set => Lights.Enabled = value; }
@@ -42,6 +44,7 @@ namespace ModernArsenal.Firearms.Client
         {
             this.capi = capi;
             Lines = new LineFxRenderer(capi);
+            Cases = new CasingFx(capi);   // v060-fix-items
             Lights = new MuzzleLights(capi);
             Soft = new Feedback.SoftSmoke(capi);          // v06-feedback
             Shots = new Feedback.ShotFeedback(capi);      // v06-feedback
@@ -229,6 +232,17 @@ namespace ModernArsenal.Firearms.Client
         {
             if (!props.EjectsCasings || NearOwnHidden(own)) return;
             Vec3d r = AimMath.Right(yaw);
+            // v060-fix-items: a textured case mesh of the gun's caliber (CasingFx); the old cube particle only when that cannot draw
+            float cvx = (float)(r.X * 2.2 + (rand.NextDouble() - 0.5) * 0.8);
+            float cvy = (float)(2.2 + rand.NextDouble() * 0.8);
+            float cvz = (float)(r.Z * 2.2 + (rand.NextDouble() - 0.5) * 0.8);
+            if (!Cases.Spawn(ejectPos, cvx, cvy, cvz, yaw, CasingFxRules.ShapeIndexFor(props.Caliber, props.Category))) CasingParticle(ejectPos, r, props);
+            BrassLanding(ejectPos, r, props);
+        }
+
+        /// <summary>The pre-0.600 case: one brass (shotgun: red) cube particle.</summary>
+        private void CasingParticle(Vec3d ejectPos, Vec3d r, FirearmProps props)
+        {
             casing.Color = props.Category == "shotgun" ? ColorUtil.ToRgba(255, 170, 30, 25) : ColorUtil.ToRgba(255, 205, 165, 60);
             float big = props.Category == "sniper" || props.Category == "shotgun" ? 0.28f : 0.18f;
             casing.MinSize = big;
@@ -238,7 +252,11 @@ namespace ModernArsenal.Firearms.Client
             casing.MinVelocity.Set((float)r.X * 2.2f, 2.2f, (float)r.Z * 2.2f);
             casing.AddVelocity.Set((float)(rand.NextDouble() - 0.5) * 0.8f, 0.8f, (float)(rand.NextDouble() - 0.5) * 0.8f);
             capi.World.SpawnParticles(casing);
+        }
 
+        /// <summary>The landing sound of an ejected case (unchanged by the case meshes).</summary>
+        private void BrassLanding(Vec3d ejectPos, Vec3d r, FirearmProps props)
+        {
             // Roughly where it lands: ~1 block to the right, at the feet.
             var land = new Vec3d(ejectPos.X + r.X * 1.0, ejectPos.Y - 1.4, ejectPos.Z + r.Z * 1.0);
             // v052-trim: only a case the listener can hear (within the landing sound's 14 m of the camera) reaches the voice gate and the surface
@@ -288,6 +306,7 @@ namespace ModernArsenal.Firearms.Client
         public void Dispose()
         {
             Lines.Dispose();
+            Cases.Dispose();   // v060-fix-items
             Lights.Dispose();
             Soft.Dispose();   // v06-feedback
         }

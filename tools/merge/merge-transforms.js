@@ -1,7 +1,8 @@
 // Merges transforms into item/block JSON (idempotent, repeatable).
 //  - guns:  config/mountpoints/<id>.json "transforms" -> itemtypes/gun/<id>.json (gui/tpHand/ground)
 //  - misc:  docs/transforms-misc.json -> attachment, ammo, grenade, gunpart, gunkit (ByType maps for variant items)
-// fpHandTransform is obsolete in 1.22 (first person uses tpHandTransform), so it is removed.
+// fpHandTransform is obsolete in 1.22 (first person uses tpHandTransform), so it is removed. v060-fix-items: the misc items' first-person hold
+// goes into attributes.maFpHand instead (applied by src/Shared/FpHeldItems.cs in first person only).
 // guns also lose heldTpUseAnimation (core suppresses it). Output keeps tab indentation like the other generated JSON.
 const fs = require('fs'), path = require('path');
 const A = path.resolve(__dirname, '..', '..', 'ModernArsenal', 'assets', 'modernarsenal');
@@ -44,15 +45,19 @@ function apply(file, mapping) {
   // the misc transforms are derived for the default "helditemready" hand pose
   delete o.heldTpIdleAnimation; delete o.heldRightReadyAnimation; delete o.heldRightTpIdleAnimation;
   const entries = Object.entries(mapping);
+  o.attributes = o.attributes || {};
   if (entries.length === 1 && entries[0][0] === '') {
     const m = misc[entries[0][1]];
     for (const k of KEYS) o[k] = norm(m[k]);
+    if (m.fpHandTransform) o.attributes.maFpHand = { '*': norm(m.fpHandTransform) };
   } else {
     for (const k of KEYS) {
       const bt = {};
       for (const [code, shape] of entries) bt[o.code + '-' + code] = norm(misc[shape][k]);
       o[k + 'ByType'] = bt;
     }
+    // v060-fix-items: the first-person hold (src/Shared/FpHeldItems.cs), keyed by the item code (no ByType for one attribute)
+    o.attributes.maFpHand = Object.fromEntries(entries.filter(([, shape]) => misc[shape].fpHandTransform).map(([code, shape]) => [o.code + '-' + code, norm(misc[shape].fpHandTransform)]));
   }
   wr(p, o);
 }

@@ -24,6 +24,7 @@ const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12g
 TD.anodblue = { p: 'modernarsenal:item/attachment/anodblue', m: 't', k: 5 }; TD.iron = { p: 'modernarsenal:item/gunpart/iron', m: 't', k: 6 }; TD.ironb = { p: 'modernarsenal:item/gunpart/iron-bright', m: 't', k: 6 };
 for (const f of CALS12) { TD['traylabel-' + f] = { p: 'modernarsenal:item/ammo/traylabel-' + f, m: 's' }; TD['dieband-' + f] = { p: 'modernarsenal:item/handloading/dieband-' + f, m: 's' }; }
 for (const k of ['small', 'largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) { TD['plabel-' + k] = { p: 'modernarsenal:item/handloading/primerlabel-' + k, m: 's' }; TD['pcup-' + k] = { p: 'modernarsenal:item/handloading/primercup-' + k, m: 's' }; }
+TD.compoundlabel = { p: 'modernarsenal:item/handloading/compoundlabel', m: 's' }; TD.paste = { p: 'modernarsenal:item/handloading/paste', m: 't', k: 8 };   // v060-fix-items
 for (const f of CALS12) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
 // every optic's glass: only the face pointing out of the optic carries the lens texture, the other 5 faces take the housing material
 const LENS_TEX = new Set(['lens', 'lensclear', 'reddotlens', 'glass-lens', 'glass-red']);
@@ -70,7 +71,7 @@ class Shape {
   }
   hash(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
   // axis-aligned stepped octagon cylinder along axis (3 overlapping cuboids); start = centre of start face; sq = plain square prism
-  cyl(axis, name, start, len, r, tex, sq) {
+  cyl(axis, name, start, len, r, tex, sq, oct) {   // oct: stepped octagon even below r 0.35 (v060: small round parts such as spent cases)
     const [x, y, z] = start;
     const ins = Math.min(0.03, Math.abs(len) / 8);
     const mk = (n, ha, hb, i0) => { // ha, hb = half extents on the two perpendicular axes; i0 = inset at both ends along the axis (avoids coplanar end caps / z-fighting)
@@ -80,7 +81,7 @@ class Shape {
       else { f = [x - ha, y - hb, z + L0]; t = [x + ha, y + hb, z + L1]; }
       this.box(n, f, t, tex);
     };
-    if (sq || r < 0.35) { mk(name, r * (sq ? 1 : 0.9), r * (sq ? 1 : 0.9), 0); return this; }
+    if (sq || (r < 0.35 && !oct)) { mk(name, r * (sq ? 1 : 0.9), r * (sq ? 1 : 0.9), 0); return this; }
     mk(name, r, r * 0.42, 0); mk(name + '_b', r * 0.42, r, ins); mk(name + '_c', r * 0.7, r * 0.7, ins * 2);
     return this;
   }
@@ -374,22 +375,28 @@ cluster('792x57', 3, 3, rifle(57.0, 11.95, 29.6, 8.2, 8.5, 'copper', 'copper'));
 // and one or two lying on their side in a loose pile (no tray: brass picked up off the ground). Same dimensions as cluster() above.
 function emptyCase(s, name, at, axis, p, dir = 1) {
   // axis 'y' = standing (at = centre of the base); 'x' / 'z' = lying, rim at `at`, mouth towards +axis (dir -1 = towards -axis)
-  const L = mm(p.len), D = mm(p.dia), BD = mm(p.bd), r = D / 2, rimH = mm(1.5), rr = mm(p.rim || p.dia * 1.08) / 2;
-  const nk = p.neckLen ? mm(p.neckLen) : 0, sh = p.neckLen ? mm(4) : 0;
+  // v060-fix-items: round (stepped octagon) at every size, an extraction groove above the rim of a rimless case (the rim then reads as a ring),
+  // the shoulder steps down to the neck, and the open mouth is a dark bore inside a brass lip (it was a flat black square end)
+  const L = mm(p.len), D = mm(p.dia), BD = mm(p.bd), r = D / 2, rimH = mm(1.4), rr = mm(p.rim || p.dia * 1.08) / 2;
+  const nk = p.neckLen ? mm(p.neckLen) : 0, sh = p.neckLen ? mm(4) : 0, grH = mm(1.3);
+  const rimmed = rr > r * 1.04;
   const [x, y, z] = at;
   const pt = (d) => axis === 'x' ? [x + d * dir, y, z] : axis === 'z' ? [x, y, z + d * dir] : [x, y + d, z];
   const len = (l) => l * (axis === 'y' ? 1 : dir);
-  s.cyl(axis, name + '_rim', pt(0), len(rimH), rr, 'case', true);
-  s.cyl(axis, name + '_case', pt(rimH), len(L - rimH - nk - sh), r, 'case', true);
-  let mouthR = r * 0.78;
+  const c = (n, d0, l, rad, tex) => s.cyl(axis, name + n, pt(d0), len(l), rad, tex, false, true);
+  c('_rim', 0, rimH, rr, 'case');
+  const b0 = rimmed ? rimH : rimH + grH;
+  if (!rimmed) c('_groove', rimH, grH, r * 0.78, 'case');
+  c('_case', b0, L - b0 - nk - sh, r, 'case');
+  let lipR = r;
   if (p.neckLen) {
-    s.cyl(axis, name + '_shoulder', pt(L - nk - sh), len(sh), (r + BD / 2) / 2 * 1.05, 'case', true);
-    s.cyl(axis, name + '_neck', pt(L - nk), len(nk), BD / 2 * 1.1, 'case', true);
-    mouthR = BD / 2 * 0.8;
+    c('_shoulder', L - nk - sh, sh, (r + BD / 2) / 2 * 1.08, 'case');
+    c('_neck', L - nk, nk, BD / 2 * 1.1, 'case');
+    lipR = BD / 2 * 1.1;
   }
-  // the open mouth: a dark disc 0.02 u proud of the case mouth (a bore, not a z-fight)
-  s.cyl(axis, name + '_mouth', pt(L - 0.03), len(0.05), mouthR, 'black-paint', true);
-  if (axis === 'y') s.box(name + '_stamp', [x - rr * 0.9, y - 0.03, z - rr * 0.9], [x + rr * 0.9, y, z + rr * 0.9], 'headstamp');
+  // the open mouth: a dark bore (0.62 of the lip) standing just proud of the mouth face, so the brass lip stays visible around it
+  c('_mouth', L - 0.02, 0.04, lipR * 0.62, 'black-paint');
+  if (axis === 'y') s.box(name + '_stamp', [x - rr * 0.8, y - 0.03, z - rr * 0.8], [x + rr * 0.8, y, z + rr * 0.8], 'headstamp');
 }
 // loose pile: [kind, x, z] with kind 'up' (standing) or 'x+', 'x-', 'z+', 'z-' (lying, rim at x,z, mouth towards that direction)
 function casingPile(file, p, layout) {
@@ -403,8 +410,8 @@ function casingPile(file, p, layout) {
   save('item/casing/' + file, s);
 }
 // pistol cases: short, so the pile is a tight cluster; rifle cases lie in a small fan. Units: shape units (31.25 mm).
-const PILE_PISTOL = (d) => [['up', 0, 0], ['up', d * 1.12, -0.04], ['up', 0.55 * d, d * 1.25], ['x+', -d * 0.4, -d * 1.5], ['z-', d * 2.4, d * 1.2]];
-const PILE_RIFLE = (d, L) => [['up', 0, 0], ['up', d * 1.15, 0.05], ['up', d * 0.55, d * 1.25], ['x+', -L * 0.9, -d * 1.5], ['z+', d * 2.4, -L * 0.3]];
+const PILE_PISTOL = (d) => [['up', 0, 0], ['up', d * 1.3, -0.04], ['up', 0.6 * d, d * 1.35], ['x+', -d * 0.4, -d * 1.5], ['z-', d * 2.4, d * 1.2]];
+const PILE_RIFLE = (d, L) => [['up', 0, 0], ['up', d * 1.3, 0.05], ['up', d * 0.6, d * 1.35], ['x+', -L * 0.9, -d * 1.5], ['z+', d * 2.4, -L * 0.3]];
 const CASEP = {
   '9mm': { len: 19, dia: 9.9, bd: 9.0, rim: 10 }, '45acp': { len: 23, dia: 12.0, bd: 11.5, rim: 12.3 }, '50ae': { len: 32.6, dia: 14.0, bd: 12.7, rim: 14.5 },
   '556': { len: 45, dia: 9.5, bd: 5.7, neckLen: 8, rim: 9.5 }, '762x39': { len: 38.7, dia: 11.3, bd: 7.8, neckLen: 8, rim: 11.3 },
@@ -446,36 +453,39 @@ function spentHull(s, n, at, axis, dir = 1) {
 { const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
   spentHull(s, 'h0', [0, 0, 0], 'y'); spentHull(s, 'h1', [0.95, 0, 0.25], 'y'); spentHull(s, 'h2', [-0.6, 0.42, -1.05], 'x', 1);
   save('item/casing/12ga', s); }
+// v060-fix-items: the ejected-case effect (src/Firearms/Client/CasingFx.cs) draws ONE clean case per caliber: lying along +X (mouth +X), centred
+// on the origin, the same emptyCase() as the piles; the fired 12 gauge hull likewise. Shape units (32 u = 1 m); the renderer sets the size.
+for (const [cal, p] of Object.entries(CASEP)) { const s = S(); emptyCase(s, 'c', [-mm(p.len) / 2, 0, 0], 'x', p); save('item/casing/fx/' + cal, s); }
+{ const s = S(); spentHull(s, 'h', [-1.12, 0, 0], 'x', 1); save('item/casing/fx/12ga', s); }
 
-// primers: two round tins of percussion caps (a closed one with a labelled lid and a coloured band, an open one askew on top showing its caps), plus
-// loose caps. 0.510 art: each size has its own label / band colour and cup metal (tools/texgen-misc.js PRIMER), the large sizes a wider tin and cups.
+// primers: one round tin of percussion caps with the size's colour on its lid label, and a few loose caps spilled in front (v060-fix-items: the second,
+// open tin and the two coloured bands made 6-7 horizontal stripes, a striped cake at icon size). 0.510 art: each size has its own label colour and cup
+// metal (tools/texgen-misc.js PRIMER), the large sizes a wider tin and bigger cups.
 const PRIMERS = { primer: ['small', 0.52, 0.09, 0.34], 'primer-largepistol': ['largepistol', 0.62, 0.12, 0.34], 'primer-smallrifle': ['smallrifle', 0.52, 0.09, 0.34],
   'primer-largerifle': ['largerifle', 0.62, 0.12, 0.34], 'primer-shotshell': ['shotshell', 0.66, 0.15, 0.5], 'primer-50bmg': ['50bmg', 0.72, 0.17, 0.34] };
-for (const [code, [k, R, cr, th]] of Object.entries(PRIMERS)) {
-  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6; const L = 'plabel-' + k, C = 'pcup-' + k;
-  s.cyl('y', 'tin_low', [0, 0, 0], th, R, 'aluminum');
-  s.cyl('y', 'band_low', [0, th * 0.25, 0], th * 0.5, R + 0.03, L);
-  s.cyl('y', 'lid_low', [0, th - 0.04, 0], 0.1, R + 0.04, 'aluminum');
-  s.cyl('y', 'label_low', [0, th + 0.06, 0], 0.03, R * 0.78, L, true);
-  s.cyl('y', 'tin_top', [0.28, th + 0.09, 0.18], th - 0.02, R - 0.02, 'aluminum');
-  s.cyl('y', 'band_top', [0.28, th + 0.09 + (th - 0.02) * 0.25, 0.18], (th - 0.02) * 0.5, R + 0.01, L);
-  s.cyl('y', 'caps', [0.28, th * 2 + 0.07, 0.18], 0.08, R - 0.1, C, true);
-  const pc = Math.max(0.09, cr * 0.8);
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i * i + j * j < 2) s.cyl('y', 'cap' + (i + 1) + (j + 1), [0.28 + i * (cr * 2 + 0.1), th * 2 + 0.15, 0.18 + j * (cr * 2 + 0.1)], 0.06, pc, C, true);
-  [[-0.95, 0.35], [-0.75, -0.55], [-0.2, 0.95]].forEach(([cx, cz], i) => s.cyl('y', 'loose' + i, [cx, 0, cz], 0.08, cr + 0.02, C, true));
+for (const [code, [k, R0, cr, th0]] of Object.entries(PRIMERS)) {
+  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6; const L = 'plabel-' + k, C = 'pcup-' + k, R = R0 * 1.25, th = th0 * 1.1;
+  s.cyl('y', 'tin', [0, 0, 0], th, R, 'aluminum');
+  s.cyl('y', 'lid', [0, th - 0.02, 0], 0.12, R + 0.05, 'aluminum');
+  s.cyl('y', 'label', [0, th + 0.1, 0], 0.06, R * 0.84, L, false, true);   // 0.06: the octagon's three boxes step 0.0075 apart (no coplanar tops)
+  const pc = Math.max(0.1, cr * 0.9);
+  [[R + 0.35, 0.15], [R + 0.2, -0.45], [R + 0.75, -0.2], [0.25, R + 0.3], [R + 0.55, 0.5]].forEach(([cx, cz], i) => s.cyl('y', 'loose' + i, [cx, 0, cz], 0.09, pc, C, true));
   save('item/handloading/' + code, s);
 }
 
-// priming compound: a turned-wood jar of grey fulminate paste, its lid off beside it, a brass scoop resting across the mouth
-{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
-  s.cyl('y', 'jar', [0, 0, 0], 1.0, 0.55, 'wood-light');
-  s.cyl('y', 'jar_rim', [0, 0.85, 0], 0.15, 0.6, 'wood-walnut');
-  s.cyl('y', 'paste', [0, 0.9, 0], 0.13, 0.46, 'lead', true);
-  s.cyl('y', 'paste_heap', [0.05, 1.03, 0.05], 0.12, 0.3, 'lead', true);
-  s.cyl('y', 'lid', [1.15, 0, 0.25], 0.2, 0.62, 'wood-walnut');
-  s.cyl('y', 'lid_knob', [1.15, 0.2, 0.25], 0.15, 0.2, 'wood-light', true);
-  s.box('scoop', [-0.75, 1.06, -0.08], [0.45, 1.12, 0.08], 'brass');
-  s.box('scoop_bowl', [0.3, 1.0, -0.14], [0.58, 1.12, 0.14], 'brass');
+// priming compound (v060-fix-items): a squat tin with a bright red label band, open, full of pale paste, its lid leaning against it (was a brown
+// turned-wood jar with a grey heap: a brown block at icon size)
+{ const s = S(); s.sx = 8; s.sz = 8; s.sy = 6; const R = 0.62, H = 0.7;
+  s.cyl('y', 'tin', [0, 0, 0], H, R, 'aluminum');
+  s.cyl('y', 'tin_label', [0, H * 0.2, 0], H * 0.5, R + 0.03, 'compoundlabel', false, true);
+  s.cyl('y', 'tin_rim', [0, H - 0.08, 0], 0.08, R + 0.04, 'aluminum');
+  s.cyl('y', 'paste', [0, H - 0.1, 0], 0.14, R - 0.08, 'paste', false, true);
+  s.cyl('y', 'paste_heap', [0.08, H + 0.04, -0.05], 0.1, R * 0.5, 'paste', false, true);
+  // the lid, standing on its edge and leaning back against the tin (rotated about Z at its foot)
+  const LR = R + 0.06;   // a hair wider than the rim, so its side faces are not in the label band's and the rim's planes
+  for (const [n, a, b] of [['lid', LR, LR * 0.42], ['lid_b', LR * 0.42, LR], ['lid_c', LR * 0.7, LR * 0.7]])
+    s.box(n, [R + 0.42, 0, -b], [R + 0.54, 2 * a, b], 'aluminum', { axis: 'z', a: 24, o: [R + 0.48, 0, 0] });
+  s.box('lid_label', [R + 0.535, R * 0.45, -R * 0.55], [R + 0.56, R * 1.65, R * 0.55], 'compoundlabel', { axis: 'z', a: 24, o: [R + 0.48, 0, 0] });
   save('item/handloading/primingcompound', s); }
 
 // reloading press: bench-mounted cast "C" frame on a hardwood board, die in the head, ram with shell holder, side lever with a grip
@@ -514,29 +524,34 @@ for (const [code, [k, R, cr, th]] of Object.entries(PRIMERS)) {
   save('item/handloading/bulletmould', s); }
 
 // ================= 0.510 AMMUNITION CHAIN (case die, crude press, black powder) =================
-// case die: a hardened die body with a coloured caliber band (the caliber's tray hue), a knurled lock ring and the bore on top, a drawing punch lying
-// beside it. 0.510 art: one shape per caliber; the body is wider for a fatter case and taller for a longer one, so the .22 die is a small stub and the
-// .50 BMG die a big barrel (the band colour matches the ammo tray of that caliber).
+// case die: a threaded die body (1-px thread rings) with a coloured caliber band (the caliber's tray hue), a knurled lock ring and the bore on top, and
+// a spent case of its caliber standing beside it. 0.510 art: one shape per caliber; the body is wider for a fatter case and taller for a longer one, so
+// the .22 die is a small stub and the .50 BMG die a big barrel. v060-fix-items: the chrome punch lying beside the die made the icon a mallet; it is gone.
 const DIEP = { '22lr': [15.6, 5.7], '9mm': [19, 9.9], '45acp': [23, 12], '50ae': [32.6, 14], '556': [45, 9.5], '762x39': [38.7, 11.3], '762x51': [51, 11.9], '50bmg': [99, 20.4],
   '12ga': [70, 20], '3030': [51, 11.9], '3006': [63.3, 11.9], '357': [32.8, 9.6], '303': [56.4, 11.7], '762x25': [25, 9.83], '762x54r': [53.7, 12.4], '792x57': [57.0, 11.95] };
+function caseDie(s, h, r, B) {
+  const tTop = h * 0.5, pitch = 0.11;
+  s.cyl('y', 'die_core', [0, 0, 0], h - 0.36, r - 0.02, 'gunmetal');
+  for (let i = 0, y = 0.04; y + pitch * 0.5 < tTop; i++, y += pitch) s.cyl('y', 'thread' + i, [0, y, 0], pitch * 0.5, r + 0.03, 'steel-worn');   // thread crests
+  if (B) s.cyl('y', 'die_band', [0, tTop + 0.04, 0], h * 0.26, r + 0.04, B);
+  s.cyl('y', 'die_ring', [0, h - 0.48, 0], 0.32, r + 0.16, 'knurl');
+  s.cyl('y', 'die_cap', [0, h - 0.16, 0], 0.16, r * 0.72, 'steel-worn');
+  s.cyl('y', 'die_bore', [0, h - 0.02, 0], 0.04, r * 0.36, 'black-paint', true);
+}
 for (const [cal, [len, dia]] of Object.entries(DIEP)) {
-  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6; const h = 1.2 + len * 0.012, r = 0.42 + dia * 0.022, B = 'dieband-' + cal;
-  s.cyl('y', 'die_body', [0, 0, 0], h, r, 'steel-worn');
-  s.cyl('y', 'die_band', [0, h * 0.12, 0], h * 0.46, r + 0.04, B);
-  s.cyl('y', 'die_ring', [0, h - 0.5, 0], 0.36, r + 0.16, 'knurl');
-  s.cyl('y', 'die_bore', [0, h - 0.02, 0], 0.05, r * 0.42, 'black-paint', true);
-  s.cyl('x', 'punch', [r + 0.35, 0.2, 0.35], 1.7, 0.2, 'chrome');
-  s.cyl('x', 'punch_head', [r + 1.95, 0.2, 0.35], 0.3, 0.3, 'steel-worn', true);
-  s.cyl('y', 'brass_cup', [-r - 0.4, 0, -0.55], 0.3, 0.26, 'brass', true);
+  const s = S(); s.sx = 8; s.sz = 8; s.sy = 6; const h = 1.2 + len * 0.012, r = 0.42 + dia * 0.022;
+  caseDie(s, h, r, 'dieband-' + cal);
+  if (cal === '12ga') spentHull(s, 'k', [-1.0, 0.42, -r - 0.62], 'x');   // lying in front, like the long rifle cases
+  else {   // a case that would tower over its die (.50 BMG) lies in front of it instead
+    const p = CASEP[cal], rr = mm(p.rim) / 2;
+    if (mm(p.len) > h * 1.1) emptyCase(s, 'k', [-mm(p.len) * 0.35, rr, -r - rr - 0.2], 'x', p);
+    else emptyCase(s, 'k', [r + 0.15 + rr, 0, -0.45], 'y', p);
+  }
   save('item/handloading/casedie-' + cal, s);
 }
 { const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;   // the generic die (kept for tools that still look it up)
-  s.cyl('y', 'die_body', [0, 0, 0], 1.6, 0.62, 'steel-worn');
-  s.cyl('y', 'die_ring', [0, 1.1, 0], 0.36, 0.78, 'knurl');
-  s.cyl('y', 'die_bore', [0, 1.58, 0], 0.05, 0.26, 'black-paint', true);
-  s.cyl('x', 'punch', [0.95, 0.2, 0.35], 1.7, 0.2, 'chrome');
-  s.cyl('x', 'punch_head', [2.55, 0.2, 0.35], 0.3, 0.3, 'steel-worn', true);
-  s.cyl('y', 'brass_cup', [-1.05, 0, -0.55], 0.3, 0.26, 'brass', true);
+  caseDie(s, 1.6, 0.62, null);
+  emptyCase(s, 'k', [0.62 + 0.45, 0, -0.45], 'y', CASEP['556']);
   save('item/handloading/casedie', s); }
 
 // crude press: a wooden board and posts with a copper crossbar, a copper screw with a T handle, a copper shell holder on the board
@@ -552,16 +567,20 @@ for (const [cal, [len, dia]] of Object.entries(DIEP)) {
   s.box('peg_a', [-1.55, 0.45, 0.9], [-1.25, 0.65, 1.2], 'wood-walnut');
   save('item/handloading/crudepress', s); }
 
-// black powder: a small wooden keg with copper hoops, its lid off, a heap of black grains on top and a horn scoop beside it
+// black powder: a small wooden keg with copper hoops, open, a heap of black grains on top and a wooden scoop stuck in it. v060-fix-items: a bulged
+// barrel (three staves sections), the loose lid and the scoop beside it are gone (they stuck out at both sides and made the keg small in the slot)
 { const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
-  s.cyl('y', 'keg', [0, 0, 0], 1.5, 0.75, 'wood-walnut');
-  s.cyl('y', 'hoop_low', [0, 0.25, 0], 0.18, 0.82, 'copper', true);
-  s.cyl('y', 'hoop_high', [0, 1.1, 0], 0.18, 0.82, 'copper', true);
-  s.cyl('y', 'powder', [0, 1.45, 0], 0.12, 0.62, 'black-paint', true);
-  s.cyl('y', 'powder_heap', [0.05, 1.57, 0.05], 0.14, 0.38, 'gunmetal', true);
-  s.cyl('y', 'lid', [1.3, 0, 0.35], 0.18, 0.72, 'wood-light');
-  s.box('scoop', [-1.6, 0, -0.95], [-0.55, 0.22, -0.65], 'wood-light');
-  s.box('scoop_heap', [-1.45, 0.22, -0.9], [-0.95, 0.32, -0.7], 'black-paint');
+  s.cyl('y', 'keg_low', [0, 0, 0], 0.45, 0.72, 'wood-walnut');
+  s.cyl('y', 'keg_mid', [0, 0.4, 0], 0.72, 0.8, 'wood-walnut');
+  s.cyl('y', 'keg_top', [0, 1.07, 0], 0.45, 0.72, 'wood-walnut');
+  s.cyl('y', 'hoop_low', [0, 0.18, 0], 0.16, 0.77, 'copper', false, true);
+  s.cyl('y', 'hoop_mid', [0, 0.69, 0], 0.14, 0.85, 'copper', false, true);
+  s.cyl('y', 'hoop_high', [0, 1.2, 0], 0.16, 0.77, 'copper', false, true);
+  s.cyl('y', 'powder', [0, 1.45, 0], 0.1, 0.6, 'black-paint', true);
+  s.cyl('y', 'powder_heap', [-0.05, 1.55, 0.05], 0.14, 0.36, 'gunmetal', true);
+  const sc = { axis: 'z', a: -30, o: [0.2, 1.5, 0] };
+  s.box('scoop_handle', [0.17, 1.45, -0.07], [0.31, 2.35, 0.07], 'wood-light', sc);
+  s.box('scoop_cup', [0.08, 1.4, -0.16], [0.4, 1.62, 0.16], 'wood-light', sc);
   save('item/handloading/blackpowder', s); }
 
 // ================= ROCKET (PG-7) =================

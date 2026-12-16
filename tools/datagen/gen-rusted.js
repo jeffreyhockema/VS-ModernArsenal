@@ -205,6 +205,9 @@ for (const [kind, src] of Object.entries(PARTS)) {
   const tx = {};
   for (const [k, v] of Object.entries(gp.texturesByType[src])) tx[k] = { base: remap(v.base, '') };
   part.texturesByType[t] = tx;
+  // v060-fix-items: the first-person hold, as the clean part's
+  const fp = gp.attributes && gp.attributes.maFpHand && gp.attributes.maFpHand[src];
+  if (fp) ((part.attributes || (part.attributes = { maFpHand: {} })).maFpHand)[t] = fp;
 }
 w('itemtypes/rustedpart.json', part);
 Object.assign(lang, {

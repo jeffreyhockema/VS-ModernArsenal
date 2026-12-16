@@ -20,16 +20,16 @@
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
-				"x": -0.065,
-				"y": -0.303,
-				"z": 0.001
+				"x": -0.028,
+				"y": -0.226,
+				"z": 0
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 1.346
+			"scale": 2
 		},
 		"shelvable": true,
 		"displaycaseable": true,
@@ -38,7 +38,7 @@
 				"size": {
 					"width": 2,
 					"height": 2,
-					"length": 5
+					"length": 2
 				}
 			}
 		},
@@ -54,6 +54,26 @@
 			"groupBy": [
 				"casedie-*"
 			]
+		},
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.347,
+					"y": -0.201,
+					"z": -0.139
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.514,
+					"y": 0.425,
+					"z": 0.5
+				},
+				"scale": 2.589
+			}
 		}
 	},
 	"creativeinventory": {
@@ -142,8 +162,8 @@
 	],
 	"guiTransform": {
 		"translation": {
-			"x": 1.589,
-			"y": -3.421,
+			"x": 1.625,
+			"y": -0.515,
 			"z": 0
 		},
 		"rotation": {
@@ -152,17 +172,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.548,
-			"y": 0.423,
-			"z": 0.499
+			"x": 0.514,
+			"y": 0.425,
+			"z": 0.5
 		},
-		"scale": 7.884
+		"scale": 8.329
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.981,
-			"y": -0.667,
-			"z": -0.61
+			"x": -0.448,
+			"y": -0.322,
+			"z": -0.294
 		},
 		"rotation": {
 			"x": 146.76,
@@ -170,11 +190,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.548,
-			"y": 0.423,
-			"z": 0.499
+			"x": 0.514,
+			"y": 0.425,
+			"z": 0.5
 		},
-		"scale": 0.692
+		"scale": 1.439
 	},
 	"groundTransform": {
 		"translation": {
@@ -188,14 +208,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.548,
-			"y": 0.369,
-			"z": 0.499
+			"x": 0.514,
+			"y": 0.373,
+			"z": 0.5
 		},
-		"scale": 5.769
+		"scale": 11.988
 	},
 	"texturesByType": {
 		"casedie-9mm": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -208,14 +231,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-45acp": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -228,14 +254,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-50ae": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -248,14 +277,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-556": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -268,14 +300,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-762x39": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -288,14 +323,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-762x51": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -308,14 +346,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-50bmg": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -328,14 +369,14 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
-			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			}
 		},
 		"casedie-12ga": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -348,14 +389,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"shellbase": {
+				"base": "modernarsenal:item/ammo/shellbase"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"shell": {
+				"base": "modernarsenal:item/ammo/shell"
 			}
 		},
 		"casedie-22lr": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -368,14 +412,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-3030": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -388,14 +435,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-3006": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -408,14 +458,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-357": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -428,14 +481,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-303": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -448,14 +504,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-762x25": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -468,14 +527,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-762x54r": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -488,14 +550,17 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		},
 		"casedie-792x57": {
+			"gunmetal": {
+				"base": "modernarsenal:item/gun/mat/gunmetal"
+			},
 			"steel-worn": {
 				"base": "modernarsenal:item/gun/mat/steel-worn"
 			},
@@ -508,11 +573,11 @@
 			"black-paint": {
 				"base": "modernarsenal:item/gun/mat/black-paint"
 			},
-			"chrome": {
-				"base": "modernarsenal:item/gun/mat/chrome"
+			"case": {
+				"base": "modernarsenal:item/ammo/case"
 			},
-			"brass": {
-				"base": "modernarsenal:item/gun/mat/brass"
+			"headstamp": {
+				"base": "modernarsenal:item/ammo/headstamp"
 			}
 		}
 	}

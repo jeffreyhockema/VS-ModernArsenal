@@ -32,14 +32,14 @@
  "transforms": {
   "guiTransform": {
    "translation": {
-    "x": 0,
-    "y": 0,
+    "x": 3.469,
+    "y": 0.715,
     "z": 0
    },
    "rotation": {
     "x": 172,
     "y": -18,
-    "z": 32
+    "z": 40
    },
    "origin": {
     "x": 1.188,

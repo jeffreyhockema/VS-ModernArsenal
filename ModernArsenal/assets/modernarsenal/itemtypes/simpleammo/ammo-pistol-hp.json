@@ -22,6 +22,26 @@
 		"base": "modernarsenal:item/ammo/9mm"
 	},
 	"attributes": {
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.307,
+					"y": -0.167,
+					"z": -0.124
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.5,
+					"y": 0.389,
+					"z": 0.498
+				},
+				"scale": 2.89
+			}
+		},
 		"ammo": {
 			"caliber": "pistol",
 			"type": "hp",

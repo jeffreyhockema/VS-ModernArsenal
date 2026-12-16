@@ -420,7 +420,8 @@ function genHitmarker() {
 }
 
 function genSlot(kind) {
-  const a = 110 / 255;
+  // v060: fully opaque shapes; the PNG alpha is only the mask, GunsmithModule.DrawIcon fills it with the colour the slot grid passes (soft dark silhouette)
+  const a = 1;
   const shapes = {
     // v051: the optic is a riflescope in profile (ocular bell, tube, objective bell with a lens ring cut out, elevation turret on top and two
     // rings on a rail base); the muzzle slot is a suppressor-and-barrel silhouette (stub, can with baffle slits, bore cut-out at the muzzle).
@@ -434,10 +435,16 @@ function genSlot(kind) {
     muzzle: S.union(
       S.rect(0, 14, 6, 18),                                                                         // barrel stub
       S.minus(S.rrect(6, 9, 30, 23, 3), S.union(S.rect(11, 9, 12.5, 23), S.rect(16, 9, 17.5, 23), S.rect(21, 9, 22.5, 23), S.circle(29.5, 16, 2.2)))),
+    // v060: a curved box magazine (body bends forward at the bottom, base plate, feed lips, one cut-out slit) and a vertical foregrip on a short rail stub
     magazine: S.union(
-      S.poly([[9, 2], [23, 2], [22, 20], [20, 29], [12, 29], [10, 20]])),
+      S.minus(S.poly([[9, 2], [21, 2], [22, 12], [25, 21], [27, 27], [19, 27], [16, 20], [13, 12]]), S.poly([[14, 7], [16.5, 7], [17.5, 11], [15, 11]])),
+      S.rect(8, 1, 22, 3.5),
+      S.rrect(17, 27, 30, 30.5, 1)),
     underbarrel: S.union(
-      S.rrect(11, 4, 21, 11, 1.5), S.poly([[12, 11], [20, 11], [19, 27], [13, 27]])),
+      S.rect(6, 5, 26, 10),                                                                          // rail stub
+      S.rect(8, 3, 10, 5), S.rect(13, 3, 15, 5), S.rect(18, 3, 20, 5), S.rect(23, 3, 25, 5),         // rail teeth
+      S.rrect(12, 10, 20, 13, 1),                                                                    // grip mount
+      S.poly([[12.5, 13], [19.5, 13], [20.5, 22], [19, 29], [13, 29], [11.5, 22]])),                // grip
     bayonet: S.union(
       S.rrect(2, 17, 12, 24, 1.5), S.rect(12, 14, 15, 26), S.poly([[15, 17], [28, 18], [31, 20], [15, 22]])),
     gun: S.union(

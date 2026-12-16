@@ -22,6 +22,26 @@
 		"base": "modernarsenal:item/casing/762x51"
 	},
 	"attributes": {
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.434,
+					"y": -0.258,
+					"z": -0.184
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.489,
+					"y": 0.426,
+					"z": 0.513
+				},
+				"scale": 2.015
+			}
+		},
 		"casing": {
 			"caliber": "rifle",
 			"tier": 2,
@@ -76,8 +96,8 @@
 	},
 	"guiTransform": {
 		"translation": {
-			"x": 0.488,
-			"y": -4.987,
+			"x": 0.352,
+			"y": -4.846,
 			"z": 0
 		},
 		"rotation": {
@@ -90,7 +110,7 @@
 			"y": 0.426,
 			"z": 0.513
 		},
-		"scale": 9.211
+		"scale": 9.367
 	},
 	"tpHandTransform": {
 		"translation": {

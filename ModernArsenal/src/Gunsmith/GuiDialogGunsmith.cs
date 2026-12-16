@@ -83,6 +83,7 @@ namespace ModernArsenal.Gunsmith
                     ElementBounds.Fixed(80 + i * SlotPitch - 10, 30, SlotPitch + 20, 16));
             }
 
+            for (int i = 0; i < Inventory.Count; i++) (Inventory[i] as ItemSlotAttachment)?.RefreshLook();
             SingleComposer
                     .AddItemSlotGrid(Inventory, SendInvPacket, 5, new[] { 1, 2, 3, 4, InventoryGunsmith.BayonetSlotId }, attSlots, "attslots")
                     .AddStaticText(SlotsLine(gun), slotLabel, slotInfo)
