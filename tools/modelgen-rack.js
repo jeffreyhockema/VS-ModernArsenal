@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 // Gun rack model + textures. Run: node tools/modelgen-rack.js
-// Writes shapes/block/gunrack.json, shapes/block/gunrack-pistolhook.json and textures/block/gunrack/{wood,iron}.png.
+// Writes shapes/block/gunrack.json (the full rack: inventory, handbook), gunrack-board.json (the placed block: board only),
+// gunrack-pegs.json + gunrack-pistolhook.json (drawn by the block entity under each gun) and textures/block/gunrack/{wood,iron,felt}.png.
 // Conventions (docs/DEVELOPMENT.md): 16 units per block, no coplanar overlapping faces (zfight 0, checked at the end with
 // tools/modelgen/zfight.js), every element connected (checked here, same rule as tools/modelgen/conn.js).
 // Orientation: the wall plate is on the +z (south) side, the guns hang in front of it (-z). The block's `rotateY` turns it for the other
@@ -34,22 +35,36 @@ box('rail_top', 'wood', [0, 14.8, 14], [16, 16, 15]);
 box('rail_bottom', 'wood', [0, 0, 14], [16, 1.2, 15]);
 box('post_l', 'wood', [0, 1.2, 14], [1.2, 14.8, 15]);
 box('post_r', 'wood', [14.8, 1.2, 14], [16, 14.8, 15]);
-PEG_TOP.forEach((top, i) => {
+const BOARD_N = els.length;
+// slim hook: a 0.6 u wide bar with an upturned tip at the front and a felt pad on top (the gun rests on PEG_TOP + PAD_H).
+// RackLayout.cs repeats its outline (PegHalfW 0.3, PegBelow 0.7 = bar + pad, PegAbove 0.6 = lip over the pad).
+function pegPair(top, tag) {
   PEG_X.forEach((x, k) => {
     const side = k === 0 ? 'l' : 'r';
-    // slim hook: a 0.6 u wide bar with an upturned tip at the front and a felt pad on top (the gun rests on PEG_TOP + PAD_H)
     const px0 = x[0] + 0.4, px1 = x[1] - 0.4;
-    box(`peg_${i}_${side}`, 'iron', [px0, top - 0.6, PEG_Z[0]], [px1, top, PEG_Z[1]]);
-    box(`lip_${i}_${side}`, 'iron', [px0 + 0.05, top - 0.2, PEG_Z[0] + 0.05], [px1 - 0.05, top + 0.7, PEG_Z[0] + 0.6]);
-    box(`pad_${i}_${side}`, 'felt', [px0, top, PEG_Z[0] + 0.6], [px1, top + PAD_H, PEG_Z[1]]);
+    box(`peg_${tag}${side}`, 'iron', [px0, top - 0.6, PEG_Z[0]], [px1, top, PEG_Z[1]]);
+    box(`lip_${tag}${side}`, 'iron', [px0 + 0.05, top - 0.2, PEG_Z[0] + 0.05], [px1 - 0.05, top + 0.7, PEG_Z[0] + 0.6]);
+    box(`pad_${tag}${side}`, 'felt', [px0, top, PEG_Z[0] + 0.6], [px1, top + PAD_H, PEG_Z[1]]);
   });
-});
+}
+PEG_TOP.forEach((top, i) => pegPair(top, i + '_'));
 const shape = { editor: { allAngles: false }, textureWidth: TEXUV, textureHeight: TEXUV, textures: { wood: 'modernarsenal:block/gunrack/wood', iron: 'modernarsenal:block/gunrack/iron', felt: 'modernarsenal:block/gunrack/felt', particle: 'modernarsenal:block/gunrack/wood' }, elements: els };
 fs.mkdirSync(path.join(AS, 'shapes', 'block'), { recursive: true });
 fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack.json'), JSON.stringify(shape, null, 1));
+// v060-fix2-rack: at true size a gun is taller than a fixed row, so the PLACED rack is the bare board and its block entity draws the
+// pegs: RackLayout.Arrange moves each gun (and its pegs) off its nominal row as far as its outline needs, and empty rows keep their
+// nominal pegs. The full shape above stays the inventory / handbook look (blocktypes/gunrack.json shapeInventory).
+fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack-board.json'), JSON.stringify({ ...shape, elements: els.slice(0, BOARD_N) }, null, 1));
+// one long-gun peg pair, top at y 0 (moved up to the gun's peg top when drawn)
+{
+  const n = els.length;
+  pegPair(0, '');
+  const pegs = els.splice(n);
+  fs.writeFileSync(path.join(AS, 'shapes', 'block', 'gunrack-pegs.json'), JSON.stringify({ ...shape, elements: pegs }, null, 1));
+}
 
 // v060-fix-back: the pistol hook. A pistol is too short to span the two pegs, so a row that holds one gets a third hook in the middle,
-// drawn by the rack block entity only for that row (MABEGunRack / RackLayout.PistolPegTop): a centre peg in every row would stab the
+// drawn by the rack block entity only under a pistol (MABEGunRack): a centre peg in every row would stab the
 // magazine of a long gun. Same hook as the others, its top at y 0 (moved up to the row's PEG_TOP + nothing else when drawn).
 const PISTOL_PEG_X = [7.3, 8.7];
 {

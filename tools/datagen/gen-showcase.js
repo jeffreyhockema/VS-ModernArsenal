@@ -29,7 +29,10 @@ w('blocktypes/gunrack.json', {
   behaviors: [{ name: 'HorizontalAttachable' }],
   attributes: { handbook: { groupBy: ['gunrack-*'] }, reinforcable: true },
   variantgroups: [{ code: 'side', states: ['north', 'east', 'south', 'west'] }],
-  shapeByType: Object.fromEntries(Object.entries(ROT).map(([s, r]) => [`*-${s}`, { base: `${D}:block/gunrack`, rotateY: r }])),
+  // v060-fix2-rack: placed, the bare board (the block entity draws the pegs under each gun, RackLayout.Arrange); in the inventory and
+  // handbook, the full rack with its 4 rows of pegs
+  shapeByType: Object.fromEntries(Object.entries(ROT).map(([s, r]) => [`*-${s}`, { base: `${D}:block/gunrack-board`, rotateY: r }])),
+  shapeInventoryByType: Object.fromEntries(Object.entries(ROT).map(([s, r]) => [`*-${s}`, { base: `${D}:block/gunrack`, rotateY: r }])),
   creativeinventory: { general: ['*-north'], [D]: ['*-north'], decorative: ['*-north'] },
   blockmaterial: 'Wood',
   lightAbsorption: 0,

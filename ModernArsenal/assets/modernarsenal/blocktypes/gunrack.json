@@ -28,6 +28,24 @@
 	],
 	"shapeByType": {
 		"*-north": {
+			"base": "modernarsenal:block/gunrack-board",
+			"rotateY": 180
+		},
+		"*-east": {
+			"base": "modernarsenal:block/gunrack-board",
+			"rotateY": 90
+		},
+		"*-south": {
+			"base": "modernarsenal:block/gunrack-board",
+			"rotateY": 0
+		},
+		"*-west": {
+			"base": "modernarsenal:block/gunrack-board",
+			"rotateY": 270
+		}
+	},
+	"shapeInventoryByType": {
+		"*-north": {
 			"base": "modernarsenal:block/gunrack",
 			"rotateY": 180
 		},
