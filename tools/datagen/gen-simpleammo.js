@@ -74,11 +74,22 @@ function resolveVariant(json, fullCode) {
       let hit;
       if (Object.prototype.hasOwnProperty.call(v, fullCode)) hit = v[fullCode];
       else { const key = Object.keys(v).find((p) => p.includes('*') && glob(p, fullCode)); if (key !== undefined) hit = v[key]; }
-      if (hit !== undefined) o[k.slice(0, -'ByType'.length)] = JSON.parse(JSON.stringify(hit));
-    } else o[k] = JSON.parse(JSON.stringify(v));
+      if (hit !== undefined) {
+        // as VS does: a ByType object merges into the plain key (attributes + attributesByType), in either file order
+        const key = k.slice(0, -'ByType'.length), val = JSON.parse(JSON.stringify(hit));
+        o[key] = isObj(o[key]) && isObj(val) ? Object.assign(o[key], val) : val;
+      }
+    } else {
+      const val = JSON.parse(JSON.stringify(v));
+      o[k] = isObj(o[k]) && isObj(val) ? Object.assign(val, o[k]) : val;
+    }
   }
+  // v060-fix-items: the first-person hold map (attributes.maFpHand, keyed by item code) narrows to this item's own entry
+  const fp = o.attributes && o.attributes.maFpHand;
+  if (fp) { if (fp[fullCode]) o.attributes.maFpHand = { '*': fp[fullCode] }; else if (!fp['*']) delete o.attributes.maFpHand; }
   return o;
 }
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 // an item file with code first (VS reads any order; this keeps the files readable)
 const itemFile = (code, body) => Object.assign({ code }, body);
 // texture block: the shape's own keys, with per-key overrides (the class colours)

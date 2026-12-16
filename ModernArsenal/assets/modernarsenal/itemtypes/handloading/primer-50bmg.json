@@ -23,9 +23,9 @@
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.008,
+				"x": -0.053,
 				"y": -0.23,
-				"z": -0.024
+				"z": -0.025
 			},
 			"rotation": {
 				"x": 0,
@@ -39,7 +39,7 @@
 		"displayable": {
 			"shelf": {
 				"size": {
-					"width": 2,
+					"width": 3,
 					"height": 1,
 					"length": 3
 				}
@@ -52,6 +52,26 @@
 				"z": 0.5
 			},
 			"scale": 0.75
+		},
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.434,
+					"y": -0.254,
+					"z": -0.163
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.525,
+					"y": 0.392,
+					"z": 0.511
+				},
+				"scale": 1.964
+			}
 		}
 	},
 	"creativeinventory": {
@@ -76,17 +96,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.492,
-			"y": 0.403,
-			"z": 0.513
+			"x": 0.525,
+			"y": 0.392,
+			"z": 0.511
 		},
-		"scale": 13.013
+		"scale": 11.32
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.505,
-			"y": -0.358,
-			"z": -0.354
+			"x": -0.626,
+			"y": -0.411,
+			"z": -0.415
 		},
 		"rotation": {
 			"x": 146.76,
@@ -94,11 +114,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.492,
-			"y": 0.403,
-			"z": 0.513
+			"x": 0.525,
+			"y": 0.392,
+			"z": 0.511
 		},
-		"scale": 1.232
+		"scale": 1.047
 	},
 	"groundTransform": {
 		"translation": {
@@ -112,11 +132,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.492,
+			"x": 0.525,
 			"y": 0.375,
-			"z": 0.513
+			"z": 0.511
 		},
-		"scale": 12.834
+		"scale": 10.909
 	},
 	"textures": {
 		"aluminum": {

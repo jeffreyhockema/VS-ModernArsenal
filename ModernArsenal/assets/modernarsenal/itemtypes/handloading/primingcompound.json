@@ -23,9 +23,9 @@
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
-				"x": -0.064,
+				"x": -0.032,
 				"y": -0.23,
-				"z": -0.017
+				"z": 0
 			},
 			"rotation": {
 				"x": 0,
@@ -41,7 +41,7 @@
 				"size": {
 					"width": 2,
 					"height": 2,
-					"length": 3
+					"length": 2
 				}
 			}
 		},
@@ -52,6 +52,26 @@
 				"z": 0.5
 			},
 			"scale": 0.75
+		},
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.352,
+					"y": -0.217,
+					"z": -0.129
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.515,
+					"y": 0.413,
+					"z": 0.5
+				},
+				"scale": 2.397
+			}
 		}
 	},
 	"creativeinventory": {
@@ -76,17 +96,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.532,
-			"y": 0.411,
-			"z": 0.508
+			"x": 0.515,
+			"y": 0.413,
+			"z": 0.5
 		},
-		"scale": 11.64
+		"scale": 11.792
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.725,
-			"y": -0.492,
-			"z": -0.472
+			"x": -0.505,
+			"y": -0.354,
+			"z": -0.331
 		},
 		"rotation": {
 			"x": 146.76,
@@ -94,11 +114,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.532,
-			"y": 0.411,
-			"z": 0.508
+			"x": 0.515,
+			"y": 0.413,
+			"z": 0.5
 		},
-		"scale": 0.914
+		"scale": 1.278
 	},
 	"groundTransform": {
 		"translation": {
@@ -112,24 +132,21 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.532,
-			"y": 0.375,
-			"z": 0.508
+			"x": 0.515,
+			"y": 0.374,
+			"z": 0.5
 		},
-		"scale": 9.524
+		"scale": 13.314
 	},
 	"textures": {
-		"wood-light": {
-			"base": "modernarsenal:item/gun/mat/wood-light"
+		"aluminum": {
+			"base": "modernarsenal:item/gun/mat/aluminum"
 		},
-		"wood-walnut": {
-			"base": "modernarsenal:item/gun/mat/wood-walnut"
+		"compoundlabel": {
+			"base": "modernarsenal:item/handloading/compoundlabel"
 		},
-		"lead": {
-			"base": "modernarsenal:item/gun/mat/lead"
-		},
-		"brass": {
-			"base": "modernarsenal:item/gun/mat/brass"
+		"paste": {
+			"base": "modernarsenal:item/handloading/paste"
 		}
 	}
 }

@@ -682,6 +682,280 @@
 			"*"
 		]
 	},
+	"attributes": {
+		"maFpHand": {
+			"gunpart-barrelshort-iron": {
+				"translation": {
+					"x": -0.62,
+					"y": -0.459,
+					"z": -0.236
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.482,
+					"y": 0.492,
+					"z": 0.5
+				},
+				"scale": 1.305
+			},
+			"gunpart-barrelshort-steel": {
+				"translation": {
+					"x": -0.62,
+					"y": -0.459,
+					"z": -0.236
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.482,
+					"y": 0.492,
+					"z": 0.5
+				},
+				"scale": 1.305
+			},
+			"gunpart-barrellong-iron": {
+				"translation": {
+					"x": -0.977,
+					"y": -0.755,
+					"z": -0.372
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.481,
+					"y": 0.519,
+					"z": 0.5
+				},
+				"scale": 0.828
+			},
+			"gunpart-barrellong-steel": {
+				"translation": {
+					"x": -0.977,
+					"y": -0.755,
+					"z": -0.372
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.481,
+					"y": 0.519,
+					"z": 0.5
+				},
+				"scale": 0.828
+			},
+			"gunpart-barrelheavy-steel": {
+				"translation": {
+					"x": -1.227,
+					"y": -0.861,
+					"z": -0.435
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.541,
+					"y": 0.503,
+					"z": 0.5
+				},
+				"scale": 0.708
+			},
+			"gunpart-receiversmall-iron": {
+				"translation": {
+					"x": -0.917,
+					"y": -0.624,
+					"z": -0.336
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.522,
+					"y": 0.472,
+					"z": 0.503
+				},
+				"scale": 0.927
+			},
+			"gunpart-receiversmall-steel": {
+				"translation": {
+					"x": -0.917,
+					"y": -0.624,
+					"z": -0.336
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.522,
+					"y": 0.472,
+					"z": 0.503
+				},
+				"scale": 0.927
+			},
+			"gunpart-receiverlarge-iron": {
+				"translation": {
+					"x": -1.277,
+					"y": -0.883,
+					"z": -0.5
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.5,
+					"y": 0.466,
+					"z": 0.516
+				},
+				"scale": 0.648
+			},
+			"gunpart-receiverlarge-steel": {
+				"translation": {
+					"x": -1.277,
+					"y": -0.883,
+					"z": -0.5
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.5,
+					"y": 0.466,
+					"z": 0.516
+				},
+				"scale": 0.648
+			},
+			"gunpart-mechanism-iron": {
+				"translation": {
+					"x": -1.111,
+					"y": -0.74,
+					"z": -0.433
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.503,
+					"y": 0.447,
+					"z": 0.516
+				},
+				"scale": 0.748
+			},
+			"gunpart-mechanism-steel": {
+				"translation": {
+					"x": -1.111,
+					"y": -0.74,
+					"z": -0.433
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.503,
+					"y": 0.447,
+					"z": 0.516
+				},
+				"scale": 0.748
+			},
+			"gunpart-launchtube-steel": {
+				"translation": {
+					"x": -1.008,
+					"y": -0.785,
+					"z": -0.401
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.448,
+					"y": 0.497,
+					"z": 0.5
+				},
+				"scale": 0.769
+			},
+			"gunpart-stock": {
+				"translation": {
+					"x": -0.962,
+					"y": -0.676,
+					"z": -0.378
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.456,
+					"y": 0.444,
+					"z": 0.5
+				},
+				"scale": 0.815
+			},
+			"gunpart-grip": {
+				"translation": {
+					"x": -1.099,
+					"y": -0.722,
+					"z": -0.429
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.465,
+					"y": 0.414,
+					"z": 0.502
+				},
+				"scale": 0.722
+			},
+			"gunpart-lens": {
+				"translation": {
+					"x": -0.755,
+					"y": -0.597,
+					"z": -0.303
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.439,
+					"y": 0.5,
+					"z": 0.5
+				},
+				"scale": 1.016
+			}
+		}
+	},
 	"guiTransformByType": {
 		"gunpart-barrelshort-iron": {
 			"translation": {

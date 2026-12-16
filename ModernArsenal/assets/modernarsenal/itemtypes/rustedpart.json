@@ -259,5 +259,45 @@
 				"base": "modernarsenal:item/gunpart/iron"
 			}
 		}
+	},
+	"attributes": {
+		"maFpHand": {
+			"rustedpart-mechanism": {
+				"translation": {
+					"x": -1.111,
+					"y": -0.74,
+					"z": -0.433
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.503,
+					"y": 0.447,
+					"z": 0.516
+				},
+				"scale": 0.748
+			},
+			"rustedpart-barrel": {
+				"translation": {
+					"x": -0.62,
+					"y": -0.459,
+					"z": -0.236
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.482,
+					"y": 0.492,
+					"z": 0.5
+				},
+				"scale": 1.305
+			}
+		}
 	}
 }

@@ -98,8 +98,8 @@
 	"heldTpIdleAnimation": "ma-hold-pistol",
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 2.912,
+			"y": 0.94,
 			"z": 0
 		},
 		"rotation": {

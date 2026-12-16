@@ -23,25 +23,25 @@
 	"attributes": {
 		"groundStorageTransform": {
 			"translation": {
-				"x": -0.02,
-				"y": -0.287,
-				"z": -0.006
+				"x": 0,
+				"y": -0.23,
+				"z": 0
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 1.547
+			"scale": 2
 		},
 		"shelvable": true,
 		"displaycaseable": true,
 		"displayable": {
 			"shelf": {
 				"size": {
-					"width": 3,
-					"height": 2,
-					"length": 4
+					"width": 2,
+					"height": 3,
+					"length": 2
 				}
 			}
 		},
@@ -52,6 +52,26 @@
 				"z": 0.5
 			},
 			"scale": 0.75
+		},
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.431,
+					"y": -0.288,
+					"z": -0.161
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.5,
+					"y": 0.445,
+					"z": 0.5
+				},
+				"scale": 1.919
+			}
 		}
 	},
 	"creativeinventory": {
@@ -66,8 +86,8 @@
 	"materialDensity": 1000,
 	"guiTransform": {
 		"translation": {
-			"x": 1.612,
-			"y": -3.316,
+			"x": 2.5,
+			"y": -0.082,
 			"z": 0
 		},
 		"rotation": {
@@ -76,17 +96,17 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.513,
-			"y": 0.428,
-			"z": 0.504
+			"x": 0.5,
+			"y": 0.445,
+			"z": 0.5
 		},
-		"scale": 8.758
+		"scale": 9.317
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.808,
-			"y": -0.587,
-			"z": -0.536
+			"x": -0.493,
+			"y": -0.379,
+			"z": -0.331
 		},
 		"rotation": {
 			"x": 146.76,
@@ -94,11 +114,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.513,
-			"y": 0.428,
-			"z": 0.504
+			"x": 0.5,
+			"y": 0.445,
+			"z": 0.5
 		},
-		"scale": 0.796
+		"scale": 1.279
 	},
 	"groundTransform": {
 		"translation": {
@@ -112,11 +132,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.513,
+			"x": 0.5,
 			"y": 0.375,
-			"z": 0.504
+			"z": 0.5
 		},
-		"scale": 6.63
+		"scale": 10.661
 	},
 	"textures": {
 		"wood-walnut": {

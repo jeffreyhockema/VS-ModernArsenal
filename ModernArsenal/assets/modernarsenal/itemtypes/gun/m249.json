@@ -183,21 +183,21 @@
 	],
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 3.449,
+			"y": 0.384,
 			"z": 0
 		},
 		"rotation": {
 			"x": 172,
 			"y": -18,
-			"z": 32
+			"z": 40
 		},
 		"origin": {
 			"x": 1.032,
 			"y": 0.283,
 			"z": 0.523
 		},
-		"scale": 1.071
+		"scale": 1.086
 	},
 	"tpHandTransform": {
 		"translation": {

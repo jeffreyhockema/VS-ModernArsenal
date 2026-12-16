@@ -54,14 +54,17 @@ const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 
 // guiFill: fraction of the 48 px slot the icon spans; ground: groundTransform scale (VS multiplies it by 0.2)
 // GUI: long guns are turned about Z onto the slot diagonal (muzzle up-right) so they fill the square slot like vanilla long tools
 const GZ = 32;
+// v060-fix-items (audit system-icons): long guns sit steeper on the slot diagonal (40, was 32) at 0.96 fill, so the thin wood-stock rifles are drawn
+// longer and a little thicker (at 32 the slot width bound them first), and every gun icon is centred as drawn (the pistols touched the slot edge).
+const GZ_GUN = 40, FILL_LONG_GUN = 0.96;
 const CAT = {
   pistol: { hold: 'holdinglanternrighthand', scale: 0.66, hip: { yaw: 5, pitch: 2 }, off: [0.02, 0.05, 0.0], adsDist: 0.36, sightH: 0.6, guiFill: 0.86, ground: 3.6 },
-  smg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, guiTiltZ: GZ, ground: 2.6 },
-  rifle: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: 0.95, guiTiltZ: GZ, ground: 2.5 },
-  shotgun: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.26, sightH: 0.6, guiFill: 0.95, guiTiltZ: GZ, ground: 2.5 },
-  sniper: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.3, sightH: 1.5, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
-  lmg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.0, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
-  launcher: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.2, guiFill: 0.95, guiTiltZ: GZ, ground: 2.4 },
+  smg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: FILL_LONG_GUN, guiTiltZ: GZ_GUN, ground: 2.6 },
+  rifle: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.2, sightH: 1.0, guiFill: FILL_LONG_GUN, guiTiltZ: GZ_GUN, ground: 2.5 },
+  shotgun: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.26, sightH: 0.6, guiFill: FILL_LONG_GUN, guiTiltZ: GZ_GUN, ground: 2.5 },
+  sniper: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.3, sightH: 1.5, guiFill: FILL_LONG_GUN, guiTiltZ: GZ_GUN, ground: 2.4 },
+  lmg: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.0, guiFill: FILL_LONG_GUN, guiTiltZ: GZ_GUN, ground: 2.4 },
+  launcher: { hold: 'holdinglanternrighthand', scale: 0.5, hip: { yaw: 4, pitch: 2 }, off: [0, 0, 0], adsDist: 0.24, sightH: 1.2, guiFill: FILL_LONG_GUN, guiTiltZ: GZ_GUN, ground: 2.4 },
 };
 CAT.hunting = { ...CAT.rifle, sightH: 0.6 };   // v06g-gunpack: hunting rifles (marlin39a, model70, marlin336) hold like the rifle class; 'battle' (garand) falls back to rifle
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
@@ -150,7 +153,7 @@ function deriveGun(id) {
   });
   // ---- GUI / ground
   const gui = S.solveGui(tris, { tiltX: -8, tiltY: -18, tiltZ: C.guiTiltZ || 0, fill: GUI_FILL_GUN[id] || C.guiFill });
-  if (GUI_FILL_GUN[id]) centreGui(tris, gui);
+  centreGui(tris, gui);   // v060-fix-items: every gun (was only the GUI_FILL_GUN ones)
   const ground = S.solveGround(tris, { size: C.ground });
   groundAtLeast(ground, tris, GROUND_MIN_GUN[cat] || 0);
   // ---- FX frames (MountPoints.cs): shape units -> eye space, first person hip / ADS, third person (body yaw, no pitch)
@@ -206,7 +209,7 @@ const MISC = {
   // 0.600 pre.1: 7.92x57mm Mauser (like the .303 British)
   'item/ammo/792x57': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/792x57': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
-  'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },
+  'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'side', size: 0.24, groundBlocks: 0.4, guiTiltZ: GZ },
   // 0.510: the .22 LR case pile, case die, crude press, black powder keg
   'item/casing/22lr': { gui: 'iso', size: 0.08, groundBlocks: 0.14 }, 'item/handloading/casedie': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
   'item/handloading/crudepress': { gui: 'iso', size: 0.24, groundBlocks: 0.4 }, 'item/handloading/blackpowder': { gui: 'iso', size: 0.1, groundBlocks: 0.18 },
@@ -219,6 +222,16 @@ for (const [k, cfg] of Object.entries(MISC)) {
 }
 Object.assign(MISC['item/ammo/rocket'], { guiTiltZ: GZ, guiFill: 0.95 });
 for (const k of ['item/handloading/blackpowder', 'item/handloading/casedie', 'item/handloading/reloadingpress', 'item/handloading/crudepress']) MISC[k].guiShift = [0, 0];
+// v060-fix-items: one GUI transform serves every case die and it is fitted to the generic (5.56-sized) die, so the .50 BMG / 12 ga dies (taller, with a case
+// beside them) were cut off at the slot top: fit the reference die a little smaller
+MISC['item/handloading/casedie'].guiFill = 0.58;
+// v060-fix-items: first-person hold of the non-gun items. VS draws first and third person with the same tpHandTransform, and in the vanilla
+// held-ready pose (the ~2.3 s raise after a slot change or a use) the hand itself is just below the bottom-right corner of the screen, so an
+// item pinned at its centre to the hand only showed a sliver (vanilla knives and hammers show because they are long). The first-person pose
+// is therefore its own transform, "fpHandTransform" (merged into attributes.maFpHand, applied in first person only by
+// src/Shared/FpHeldItems.cs); third person keeps the in-hand transform. minSize: in-hand size floor (blocks, before the 1.8x);
+// off: the item's centre from the hand (FP world, blocks: +x = toward the screen centre, +y up, +z forward); rot: world turn in hand.
+const MISC_HAND = { minSize: 0.15, off: [0.2, 0.3, 0.16], rot: { yaw: 35, pitch: 10, roll: 0 } };
 function deriveMisc(key, cfg) {
   const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });
   const b = E.bounds(tris);
@@ -232,12 +245,13 @@ function deriveMisc(key, cfg) {
   if (cfg.guiShift) centreGui(tris, gui, cfg.guiShift[0], cfg.guiShift[1]);   // centre the picture (plus a shift: up/right is -y/+x)
   // hand: default "helditemready"; the item is held up in the palm, turned toward the camera, raised into view
   const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: [0.08, 0.12, 0.06] });
+  const H = MISC_HAND, fp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot(H.rot), scale: r3(1.8 * Math.max(cfg.size, H.minSize) / dim), worldOffset: H.off });
   // groundBlocks: dropped size of the longest side in blocks (the VS ground renderer multiplies the scale by 0.2); else a raw scale
   const ground = S.solveGround(tris, { size: cfg.groundBlocks ? r3(cfg.groundBlocks * 16 / (dim * 16 * 0.2)) : cfg.ground });
   groundAtLeast(ground, tris, GROUND_MIN_ITEM);
   // long items lie on their side; boxes/rounds stand upright on the ground
   if (cfg.gui === 'iso') { ground.rotation = { x: 0, y: 0, z: 0 }; ground.origin = { x: r3(c[0]), y: r3(b.lo[1]), z: r3(c[2]) }; }
-  return { bbox: { min: b.lo.map(v => r3(v * 16)), max: b.hi.map(v => r3(v * 16)) }, guiTransform: gui, tpHandTransform: tp, groundTransform: ground };
+  return { bbox: { min: b.lo.map(v => r3(v * 16)), max: b.hi.map(v => r3(v * 16)) }, guiTransform: gui, tpHandTransform: tp, fpHandTransform: fp, groundTransform: ground };
 }
 
 function main() {
@@ -264,4 +278,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { deriveGun, deriveMisc, CAT, MISC, GUNS };
+module.exports = { deriveGun, deriveMisc, CAT, MISC, GUNS, MISC_HAND };

@@ -54,6 +54,8 @@ function run(ctx) {
     const m = deriveMisc(shapeRel, cfg);
     return { guiTransform: m.guiTransform, tpHandTransform: m.tpHandTransform, groundTransform: m.groundTransform };
   };
+  // v060-fix-items: the first-person hold goes into attributes.maFpHand (src/Shared/FpHeldItems.cs)
+  const fpHold = (item, shapeRel, cfg) => { if (!deriveMisc || !hasShape(shapeRel)) return; const m = deriveMisc(shapeRel, cfg); if (m.fpHandTransform) item.attributes.maFpHand = { '*': m.fpHandTransform }; };
   const st = (shapeRel, layout, opts) => (hasShape(shapeRel) ? storage(shapeRel, layout, opts) : { behaviors: [], attributes: {} });
 
   // ---------------------------------------------------------------- M79
@@ -123,6 +125,7 @@ function run(ctx) {
     ...xf('item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6 }),
   };
   { const s = st('item/attachment/m203', 'Quadrants', { shelf: true }); m203.behaviors = s.behaviors; Object.assign(m203.attributes, s.attributes); }
+  fpHold(m203, 'item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6 });
   w('itemtypes/attachment/m203.json', m203);
 
   // ---------------------------------------------------------------- 40 mm rounds
@@ -149,6 +152,7 @@ function run(ctx) {
     };
     const s = st(r.shape, 'Messy12', { shelf: true });
     o.behaviors = s.behaviors; Object.assign(o.attributes, s.attributes);
+    fpHold(o, r.shape, { gui: 'iso', size: 0.13, ground: 5 });
     w(`itemtypes/launcher/${r.code}.json`, o);
     L[`item-${r.code}`] = r.name;
     L[`itemdesc-${r.code}`] = r.desc;

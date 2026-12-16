@@ -93,21 +93,21 @@
 	"heldTpIdleAnimation": "ma-hold-barrett",
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 2.556,
+			"y": 0.694,
 			"z": 0
 		},
 		"rotation": {
 			"x": 172,
 			"y": -18,
-			"z": 32
+			"z": 40
 		},
 		"origin": {
 			"x": 1.446,
 			"y": 0.336,
 			"z": 0.53
 		},
-		"scale": 0.73
+		"scale": 0.807
 	},
 	"tpHandTransform": {
 		"translation": {

@@ -93,21 +93,21 @@
 	"heldTpIdleAnimation": "ma-hold-sniper",
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 1.979,
+			"y": -0.868,
 			"z": 0
 		},
 		"rotation": {
 			"x": 172,
 			"y": -18,
-			"z": 32
+			"z": 40
 		},
 		"origin": {
 			"x": 1.225,
 			"y": 0.289,
 			"z": 0.502
 		},
-		"scale": 0.893
+		"scale": 0.983
 	},
 	"tpHandTransform": {
 		"translation": {

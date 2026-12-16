@@ -22,6 +22,26 @@
 		"base": "modernarsenal:item/casing/9mm"
 	},
 	"attributes": {
+		"maFpHand": {
+			"*": {
+				"translation": {
+					"x": -0.243,
+					"y": -0.143,
+					"z": -0.088
+				},
+				"rotation": {
+					"x": 146.76,
+					"y": 174.87,
+					"z": 109.24
+				},
+				"origin": {
+					"x": 0.524,
+					"y": 0.394,
+					"z": 0.499
+				},
+				"scale": 3.506
+			}
+		},
 		"casing": {
 			"caliber": "pistol",
 			"tier": 3,
@@ -31,7 +51,7 @@
 			"translation": {
 				"x": -0.048,
 				"y": -0.226,
-				"z": 0.005
+				"z": 0.003
 			},
 			"rotation": {
 				"x": 0,
@@ -85,8 +105,8 @@
 	},
 	"guiTransform": {
 		"translation": {
-			"x": 7.664,
-			"y": -3.736,
+			"x": 7.107,
+			"y": -3.737,
 			"z": 0
 		},
 		"rotation": {
@@ -97,15 +117,15 @@
 		"origin": {
 			"x": 0.524,
 			"y": 0.394,
-			"z": 0.498
+			"z": 0.499
 		},
-		"scale": 11.99
+		"scale": 12.341
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.303,
-			"y": -0.2,
-			"z": -0.195
+			"x": -0.311,
+			"y": -0.206,
+			"z": -0.2
 		},
 		"rotation": {
 			"x": 146.76,
@@ -115,9 +135,9 @@
 		"origin": {
 			"x": 0.524,
 			"y": 0.394,
-			"z": 0.498
+			"z": 0.499
 		},
-		"scale": 2.16
+		"scale": 2.104
 	},
 	"groundTransform": {
 		"translation": {
@@ -133,9 +153,9 @@
 		"origin": {
 			"x": 0.524,
 			"y": 0.373,
-			"z": 0.498
+			"z": 0.499
 		},
-		"scale": 20
+		"scale": 19.481
 	},
 	"textures": {
 		"case": {

@@ -93,21 +93,21 @@
 	"heldTpIdleAnimation": "ma-hold-m70",
 	"guiTransform": {
 		"translation": {
-			"x": 0,
-			"y": 0,
+			"x": 2.983,
+			"y": 0.235,
 			"z": 0
 		},
 		"rotation": {
 			"x": 172,
 			"y": -18,
-			"z": 32
+			"z": 40
 		},
 		"origin": {
 			"x": 1.131,
 			"y": 0.198,
 			"z": 0.537
 		},
-		"scale": 0.968
+		"scale": 1.045
 	},
 	"tpHandTransform": {
 		"translation": {

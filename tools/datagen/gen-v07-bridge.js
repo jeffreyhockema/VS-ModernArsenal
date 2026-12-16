@@ -85,6 +85,9 @@ function run() {
     lang[`item-ammocorroded-${cal}`] = `Corroded ${CAL_NAME[cal]} Rounds`;
     lang[`itemdesc-ammocorroded-${cal}`] = `Old, pitted ${CAL_NAME[cal]} rounds from the ruins. Fits the same guns as the standard round and is selected with the ammo type key (tag OLD). About ${Math.round(MISFIRE * 100)} percent of them misfire (the gun jams, press R) and the rest hit about ${Math.round((1 - DAMAGE) * 100)} percent softer. Can be pulled down with a knife for its lead and case.`;
   }
+  // v060-fix-items: the first-person hold, as the standard round's (merge-transforms.js writes ammo.json attributes.maFpHand)
+  const fp = std.attributes && std.attributes.maFpHand;
+  if (fp) itemJson.attributes = { maFpHand: Object.fromEntries(CALIBERS.filter((c) => fp[`ammo-${c}`]).map((c) => [`ammocorroded-${c}`, fp[`ammo-${c}`]])) };
   w('itemtypes/ammocorroded.json', itemJson);
 
   // ---------------------------------------------------------------- pull-down recipes
