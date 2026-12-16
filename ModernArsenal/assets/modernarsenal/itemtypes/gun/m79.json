@@ -73,12 +73,12 @@
 			"reloadAnimation": "ma-reload-gl",
 			"drawAnimation": "ma-draw-gl",
 			"viewModel": {
-				"adsX": -1.354,
-				"adsY": -0.603,
-				"adsZ": 0.735,
-				"adsRotX": 2.01,
-				"adsRotY": -3.4,
-				"adsRotZ": -2.28
+				"adsX": -1.293,
+				"adsY": -0.395,
+				"adsZ": 0.951,
+				"adsRotX": 2.76,
+				"adsRotY": -2.82,
+				"adsRotZ": -2.38
 			}
 		},
 		"launcher": {
@@ -93,7 +93,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.477,
-				"y": -0.109,
+				"y": -0.167,
 				"z": 0
 			},
 			"rotation": {
@@ -107,7 +107,7 @@
 			"translation": {
 				"x": -0.117,
 				"y": -0.446,
-				"z": 0.116
+				"z": 0.082
 			},
 			"rotation": {
 				"x": 90,
@@ -118,7 +118,7 @@
 		},
 		"groundLeanTransform": {
 			"translation": {
-				"x": -0.116,
+				"x": -0.082,
 				"y": -0.205,
 				"z": 0.416
 			},
@@ -153,8 +153,8 @@
 	],
 	"guiTransform": {
 		"translation": {
-			"x": 2.88,
-			"y": -1.1,
+			"x": 3.298,
+			"y": -0.773,
 			"z": 0
 		},
 		"rotation": {
@@ -164,10 +164,10 @@
 		},
 		"origin": {
 			"x": 0.712,
-			"y": 0.289,
+			"y": 0.351,
 			"z": 0.5
 		},
-		"scale": 1.471
+		"scale": 1.525
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -176,9 +176,9 @@
 			"z": -0.806
 		},
 		"rotation": {
-			"x": -137.64,
-			"y": -168.91,
-			"z": 32.59
+			"x": -139.06,
+			"y": -169.82,
+			"z": 46.53
 		},
 		"origin": {
 			"x": 0.523,
@@ -200,7 +200,7 @@
 		},
 		"origin": {
 			"x": 0.712,
-			"y": 0.289,
+			"y": 0.351,
 			"z": 0.563
 		},
 		"scale": 2.985
@@ -212,8 +212,8 @@
 		"wood": {
 			"base": "modernarsenal:item/gun/mat/wood-walnut"
 		},
-		"gm": {
-			"base": "modernarsenal:item/gun/mat/gunmetal"
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},
 		"steel": {
 			"base": "modernarsenal:item/gun/mat/steel-worn"

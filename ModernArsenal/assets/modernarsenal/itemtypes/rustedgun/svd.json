@@ -116,9 +116,9 @@
 			"z": -0.806
 		},
 		"rotation": {
-			"x": -138.08,
-			"y": -170.07,
-			"z": 42.86
+			"x": -138,
+			"y": -170.26,
+			"z": 42.64
 		},
 		"origin": {
 			"x": 0.548,
@@ -166,9 +166,6 @@
 		},
 		"knurl": {
 			"base": "modernarsenal:item/gun/rust/mat/knurled"
-		},
-		"glass": {
-			"base": "modernarsenal:item/gun/rust/mat/glass-lens"
 		},
 		"chrome": {
 			"base": "modernarsenal:item/gun/rust/mat/chrome"

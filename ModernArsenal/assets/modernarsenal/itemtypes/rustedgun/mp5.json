@@ -18,7 +18,7 @@
 		"toolrackTransform": {
 			"translation": {
 				"x": -0.445,
-				"y": -0.073,
+				"y": -0.079,
 				"z": 0
 			},
 			"rotation": {
@@ -32,7 +32,7 @@
 			"translation": {
 				"x": -0.092,
 				"y": -0.432,
-				"z": 0.128
+				"z": 0.124
 			},
 			"rotation": {
 				"x": 90,
@@ -43,7 +43,7 @@
 		},
 		"groundLeanTransform": {
 			"translation": {
-				"x": -0.128,
+				"x": -0.124,
 				"y": -0.205,
 				"z": 0.405
 			},
@@ -93,8 +93,8 @@
 	"heldTpIdleAnimation": "ma-hold-smg",
 	"guiTransform": {
 		"translation": {
-			"x": 6.275,
-			"y": 2.927,
+			"x": 6.131,
+			"y": 2.749,
 			"z": 0
 		},
 		"rotation": {
@@ -104,7 +104,7 @@
 		},
 		"origin": {
 			"x": 0.667,
-			"y": 0.272,
+			"y": 0.278,
 			"z": 0.494
 		},
 		"scale": 1.53
@@ -140,7 +140,7 @@
 		},
 		"origin": {
 			"x": 0.667,
-			"y": 0.272,
+			"y": 0.278,
 			"z": 0.581
 		},
 		"scale": 3.188
