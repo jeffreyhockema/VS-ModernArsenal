@@ -67,11 +67,10 @@ module.exports = function genV06LaunchersMisc({ S, save, tray }) {
 
   // ------------------------------------------------ flying M406 projectile (entity, 16 u per block), nose +X
   {
-    // 0.510 art: drawn 2.5x true size (2.5 u long, 0.8 u radius) so the round reads in flight, with a brass case stub behind the olive, yellow-banded projectile
+    // 0.510 art: drawn 2.5x true size (0.8 u radius) so the round reads in flight. v0.600 fix pass: the brass case stub it had is gone:
+    // the case stays in the launcher, only the olive, yellow-banded projectile with its gold fuze flies
     const s = S(); s.sx = 8; s.sy = 0.8; s.sz = 8; const u = MM32 / 2 * 2.5;
-    const tail = 22, nose = 101, mid = (tail + nose) / 2, X = mm => (mm - mid) * u;
-    s.cyl('x', 'case', [X(tail), 0, 0], (46 - tail) * u, 21 * u, 'brass');                // brass case stub
-    s.cyl('x', 'rim', [X(tail), 0, 0], 2.5 * u, 21.6 * u, 'brass');
+    const tail = CASE.len, nose = 101, mid = (tail + nose) / 2, X = mm => (mm - mid) * u;
     for (const [i, [a, b, r, m]] of HE.entries()) s.cyl('x', 'p' + i, [X(a), 0, 0], (b - a) * u, r * u, m);
     save('entity/grenade40', s);
   }
