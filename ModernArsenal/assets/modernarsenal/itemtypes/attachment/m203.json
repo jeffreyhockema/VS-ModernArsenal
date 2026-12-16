@@ -90,8 +90,8 @@
 			"z": 0
 		},
 		"rotation": {
-			"x": 170,
-			"y": -22,
+			"x": 160,
+			"y": 30,
 			"z": 0
 		},
 		"origin": {
@@ -99,7 +99,7 @@
 			"y": -0.097,
 			"z": 0
 		},
-		"scale": 4.246
+		"scale": 4.361
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -154,8 +154,8 @@
 		}
 	],
 	"textures": {
-		"anodized": {
-			"base": "modernarsenal:item/attachment/anodized"
+		"parkerized-dark": {
+			"base": "modernarsenal:item/gun/mat/parkerized-dark"
 		},
 		"steel-worn": {
 			"base": "modernarsenal:item/gun/mat/steel-worn"
@@ -165,6 +165,9 @@
 		},
 		"polymer-black": {
 			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"parkerized": {
+			"base": "modernarsenal:item/gun/mat/parkerized"
 		}
 	}
 }

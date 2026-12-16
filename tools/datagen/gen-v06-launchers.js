@@ -120,7 +120,7 @@ function run(ctx) {
       },
       launcher: { leaf: LEAF },
     },
-    ...xf('item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6 }),
+    ...xf('item/attachment/m203', { gui: 'side', size: 0.38, ground: 2.6, guiTiltY: 30, guiTiltX: -20 }),   // v0.600: turned to show the muzzle and bore (was side-on, a dark box)
   };
   { const s = st('item/attachment/m203', 'Quadrants', { shelf: true }); m203.behaviors = s.behaviors; Object.assign(m203.attributes, s.attributes); }
   w('itemtypes/attachment/m203.json', m203);
