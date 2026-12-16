@@ -13,7 +13,10 @@
 //   stock_wrist    the right-hand grip (derive-transforms / viewmodel GRIP_ELEMS), trigger
 'use strict';
 const HINGE = [12.75, 4.25, 8];   // hinge pin centre (shape units): below and in front of the breech face
-const SIGHT = [14.375, 7.0, 8];   // leaf-sight aperture centre; the front blade top is on the same height (sight line parallel to the bore)
+// v0.600 fix2: the leaf sight sits where the real one is (overlay on the M79 photo, tools/proportion/overlay.js m79): its ladder at x 18.0..18.25,
+// over the front end of the forend (it was ~3.75 u further back, over the breech end of the forend). config/viewmodel.json guns.m79.sight follows it; the poses place
+// the gun by this point, so adsDist (0.33 -> 0.447), hip.pos and sprint.pos were moved by the same 3.75 u to keep the gun where it was on screen
+const SIGHT = [18.125, 7.0, 8];   // leaf-sight aperture centre; the front blade top is on the same height (sight line parallel to the bore)
 
 module.exports = function genM79({ G, mk, C }) {
   const { B, Y, y } = mk(5.5);
@@ -69,14 +72,20 @@ module.exports = function genM79({ G, mk, C }) {
   g.b('barrel_lug', 'steel', [11.75, 12.25], [6.25, 6.5], 0.25);            // top latch lug at the breech
   g.b('barrel_hinge_lug', 'blued', [12.25, 13.25], [4.25, 4.75], 0.5);          // hinge lug, inside the frame when closed
   g.b('barrel_swivel', 'steel', [20.0, 20.5], [4.5, 4.75], 0.15);
-  // folding leaf sight (raised): base, ladder rails, top bar, aperture slider (the window between the slider bars is the aperture)
-  g.b('barrel_leaf_base', 'blued', [13.75, 15.0], [6.25, 6.5], 0.5);
-  g.b('barrel_leaf_l', 'steel', [14.25, 14.5], [6.5, 8.75], [-0.5, -0.25]);
-  g.b('barrel_leaf_r', 'steel', [14.25, 14.5], [6.5, 8.75], [0.25, 0.5]);
-  g.b('barrel_leaf_top', 'steel', [14.25, 14.5], [8.5, 8.75], [-0.25, 0.25]);
-  g.d('barrel_leaf_slider_lo', 'black', [14.0, 14.75], [6.5, 6.75], 0.5, [['r', 'west', [-0.06, 0.06], [6.5, 6.75], C.white]], { noedge: true });
-  g.d('barrel_leaf_slider_hi', 'black', [14.0, 14.75], [7.25, 7.5], 0.5, [['r', 'west', [-0.5, 0.5], [7.25, 7.3], C.tick]], { noedge: true });
-  for (let i = 0; i < 4; i++) g.b('barrel_leaf_tick' + i, 'steel', [14.0, 14.25], [7.75 + i * 0.25, 7.875 + i * 0.25], [0.5, 0.75]);
+  // folding leaf sight (raised): clamp band round the barrel, hinge base, ladder rails, top bar, aperture slider (the window between the
+  // slider bars is the aperture), range ticks; the elevation lock knob on the left of the hinge. v0.600 fix2: at the real place (see SIGHT)
+  const LX = SIGHT[0] - 0.125;   // ladder rear face (18.0)
+  g.b('barrel_leaf_band', 'blued', [18.25, 18.5], [4.65, 6.35], 0.6);
+  g.b('barrel_leaf_band_b', 'blued', [18.25, 18.5], [4.9, 6.1], 0.85);
+  set('barrel_leaf_band', [18.25, 4.65, 7.4], [18.5, 6.35, 8.6]); set('barrel_leaf_band_b', [18.25, 4.9, 7.15], [18.5, 6.1, 8.85]);
+  g.b('barrel_leaf_base', 'blued', [17.75, 18.75], [6.25, 6.5], 0.5);
+  g.b('barrel_leaf_knob', 'steel', [18.25, 18.75], [6.25, 6.75], [-0.875, -0.5]);
+  g.b('barrel_leaf_l', 'steel', [LX, LX + 0.25], [6.5, 8.75], [-0.5, -0.25]);
+  g.b('barrel_leaf_r', 'steel', [LX, LX + 0.25], [6.5, 8.75], [0.25, 0.5]);
+  g.b('barrel_leaf_top', 'steel', [LX, LX + 0.25], [8.5, 8.75], [-0.25, 0.25]);
+  g.d('barrel_leaf_slider_lo', 'black', [LX - 0.25, LX + 0.5], [6.5, 6.75], 0.5, [['r', 'west', [-0.06, 0.06], [6.5, 6.75], C.white]], { noedge: true });
+  g.d('barrel_leaf_slider_hi', 'black', [LX - 0.25, LX + 0.5], [7.25, 7.5], 0.5, [['r', 'west', [-0.5, 0.5], [7.25, 7.3], C.tick]], { noedge: true });
+  for (let i = 0; i < 4; i++) g.b('barrel_leaf_tick' + i, 'steel', [LX - 0.25, LX], [7.75 + i * 0.25, 7.875 + i * 0.25], [0.5, 0.75]);
   // front sight: blade on a ramp at the muzzle, top at the sight line
   g.b('barrel_front_base', 'blued', [21.75, 22.5], [6.25, 6.5], 0.25);
   g.b('barrel_front_blade', 'steel', [22.0, 22.25], [6.5, SIGHT[1]], 0.25);
@@ -97,7 +106,7 @@ module.exports = function genM79({ G, mk, C }) {
   shrink('warhead_proj', 0.14, 0.14); shrink('warhead_proj_b', 0.14, 0.14, 13.26, 14.24);
   shrink('warhead_ogive', 0.1, 0.1); shrink('warhead_fuze', 0.05, 0.05);
 
-  g.save({ muzzle: [22.75, B, 8], eject: [11.75, B, 8], optic: [14.375, y(0.75), 8], muzzleAttach: [22.75, B, 8], underbarrel: [16.25, 3.75, 8], magazine: [11.75, B, 8] });
+  g.save({ muzzle: [22.75, B, 8], eject: [11.75, B, 8], optic: [SIGHT[0], y(0.75), 8], muzzleAttach: [22.75, B, 8], underbarrel: [16.25, 3.75, 8], magazine: [11.75, B, 8] });
   return { HINGE, SIGHT };
 };
 const r3 = v => Math.round(v * 1000) / 1000;

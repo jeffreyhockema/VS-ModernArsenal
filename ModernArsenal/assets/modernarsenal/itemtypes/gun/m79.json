@@ -73,9 +73,9 @@
 			"reloadAnimation": "ma-reload-gl",
 			"drawAnimation": "ma-draw-gl",
 			"viewModel": {
-				"adsX": -1.293,
-				"adsY": -0.395,
-				"adsZ": 0.951,
+				"adsX": -1.46,
+				"adsY": -0.262,
+				"adsZ": 1.049,
 				"adsRotX": 2.76,
 				"adsRotY": -2.82,
 				"adsRotZ": -2.38
