@@ -23,7 +23,7 @@ namespace ModernArsenal.Debug.Client
     /// { "out": "C:/.../shots", "width": 1600, "height": 900, "startDelay": 10, "timeoutMinutes": 40,
     ///   "defaults": { "scene": "day", "yaw": 180, "pitch": 0, "settle": 0.7, "hud": true },
     ///   "shots": [ { "name": "m4a1_hip", "gun": "m4a1", "att": ["reddot"], "ammo": 30, "scene": "day", "time": "lunch",
-    ///                "cam": "fp|tp|tpfront|tpside", "tpDist": 2.6, "yaw": 180, "pitch": 0,
+    ///                "cam": "fp|tp|tpfront|tpside", "tpDist": 2.6, "tpYaw": -140 (third-person camera angle around the player: 0 behind, -90 side, 180 front), "yaw": 180, "pitch": 0,
     ///                "ads": false, "sprint": false, "crouch": false, "bob": [phaseRad, amp], "kick": 1.0, "motion": false,
     ///                "clip": "reloadEmpty", "clipSeconds": 2.4, "clipT": [0.1, 0.3], "fire": 3, "seq": { "frames": 10, "everyMs": 40 },
     ///                "hotbar": ["m1911", ...], "drop": true, "settle": 0.7 } ] }
@@ -571,6 +571,7 @@ namespace ModernArsenal.Debug.Client
             holdCam = true;
             ApplyCamera();
             SetCameraMode(S(s, "cam", "fp"), J(s, "tpDist", 2.6f));
+            if (s["tpYaw"] != null) Game.MainCamera.CameraOffset.Rotation.Y = (float)(GameMath.DEG2RAD * J(s, "tpYaw", 0f));   // v060-moddb: any third-person camera angle around the player (0 = behind, -90 = tpside, 180 = tpfront)
             if (restartHeldReady)
             {
                 // v060-fix-items: the server fills the slot without a slot change, so the vanilla held-ready animation (the arm raised with the item,
