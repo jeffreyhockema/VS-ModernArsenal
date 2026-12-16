@@ -234,7 +234,7 @@ function rustify(img, name, seedName, ctx, opts = {}) {
           // v060-fix2-rust2: light tan polymer (the SCAR-H lower and stock) dulls and darkens with ground-in dirt to sit with the aged
           // tan upper (anod), instead of staying a clean light sand
           const lt = smooth(95, 130, L) * smooth(14, 30, base[0] - base[2]);
-          if (lt > 0) col = mix3(col, mix3(col.map((c) => c * 0.8), [66, 59, 48], smooth(0.45, 0.75, big) * 0.35), lt);
+          if (lt > 0) col = mix3(col, mix3(col.map((c) => c * 0.74), [64, 57, 46], smooth(0.4, 0.72, big) * 0.45), lt);
           break;
         }
         case 'bakelite': {
