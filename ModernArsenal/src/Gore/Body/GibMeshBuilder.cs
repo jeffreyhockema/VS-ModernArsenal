@@ -278,9 +278,13 @@ namespace ModernArsenal.Gore.Body
             if (pos == null) pos = ChunkTexPos(capi, "modernarsenal:gore/chunk/" + set) ?? ChunkTexPos(capi, "modernarsenal:gore/chunk/flesh");
             if (pos == null) return null;
             float sx = rng.Range(1.4f, 3.4f), sy = rng.Range(0.9f, 2.4f), sz = rng.Range(1.4f, 3.4f);
+            bool bone = set == "bone";
+            // v0.600 fix pass: a bone bit is a slim splinter (it was a pale cube as big as the flesh bits), textured from the shaft
+            // region of the bone texture (v 0..8, tools/gore/gen-chunks.js)
+            if (bone) { sx = rng.Range(0.6f, 1.1f); sy = rng.Range(0.5f, 0.9f); sz = rng.Range(1.6f, 2.8f); }
             var shape = new Shape { TextureWidth = 16, TextureHeight = 16, TextureSizes = new Dictionary<string, int[]>() };
             var el = new ShapeElement { Name = "bit", From = new double[] { 8 - sx / 2, 0, 8 - sz / 2 }, To = new double[] { 8 + sx / 2, sy, 8 + sz / 2 }, FacesResolved = new ShapeElementFace[6] };
-            float u0 = rng.Range(0f, 12f), v0 = rng.Range(0f, 12f);
+            float u0 = rng.Range(0f, 12f), v0 = bone ? rng.Range(0f, 5f) : rng.Range(0f, 12f);
             for (int i = 0; i < 6; i++)
             {
                 float w = i == 1 || i == 3 ? sz : sx, h = i >= 4 ? sz : sy;
