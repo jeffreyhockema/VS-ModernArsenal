@@ -262,7 +262,13 @@ const VGRIP_L = { x: [0.709, 0.5, 0.497], y: [0.636, -0.15, -0.757] };
 // outside of its palm face (tan grip showing jagged through the side of the fist). Its "native" wrist moves this far along the hand's Y
 // (shape units, negative = towards the palm) so the grip axis runs through the fist: only the neck shows between hand and handguard.
 // Checked with viewmodel-emu (outfit nfield) at hip, ADS and sprint; the gloved hand keeps the anchor itself (fingers round the grip).
-const NATIVE_VGRIP_DY = -1.0;
+// v060 integration: the support hand's box has its own offset (fparms.json native.hand.offsetL, v0.600 fix pass: the left hand sits
+// under rifle handguards); the box moves that much further toward the back of the hand than with hand.offset, so the wrist shift takes
+// it back out (-1.0 tuned against hand.offset, -1.7 with offsetL), keeping the fist round the grip and not double-offset.
+const NATIVE_HAND = (JSON.parse(fs.readFileSync(path.join(A, 'config/fparms.json'), 'utf8')).native || {}).hand || {};
+const NATIVE_VGRIP_DY = +(-1.0 - (NATIVE_HAND.offsetL && NATIVE_HAND.offset ? NATIVE_HAND.offsetL[1] - NATIVE_HAND.offset[1] : 0)).toFixed(3);
+// guns whose own support grip is a vertical grip held in the VGRIP_L frame get the same Native wrist (the Thompson's front grip)
+const NATIVE_VGRIP_GUNS = ['thompson'];
 const nativeShift = (a, dy) => { const l = Math.hypot(...a.y); return { pos: a.pos.map((v, i) => +(v + dy * a.y[i] / l).toFixed(3)) }; };
 const HANDS2 = { mp5: CARBINE_L, ump45: CARBINE_L, m4a1: CARBINE_L, ak47: CARBINE_L, scarh: CARBINE_L, r870: PUMP_L, spas12: PUMP_L,
   m40a3: RIFLE_L, garand: RIFLE_L, bar: RIFLE_L, lewis: RIFLE_L, m249: RIFLE_L, m79: RIFLE_L, barrett: BARRETT_L, model70: M70_L, win21: W21_L, thompson: VGRIP_L,
@@ -453,6 +459,7 @@ function derive(id, opt = {}) {
   if (trig) out.trigger = { p: trig.map(r3) };
   if (sp.selector && E[sp.selector]) out.selector = { p: centre(E, [sp.selector]).map(r3) };
   if (sp.gripL) out.gripL = solve(sp.gripL, E);
+  if (out.gripL && NATIVE_VGRIP_GUNS.includes(id)) out.gripL.native = nativeShift(out.gripL, NATIVE_VGRIP_DY);   // v060 integration: Thompson front grip, Native fist
   // v06p-hands-a: lever = the firing-hand grip carried by a moving part (the part frame equals the gun frame at rest, so the anchor is
   // gripR's numbers with "part"): a clip moving the hand onto it keeps the fingers in the lever loop while the lever swings
   if (sp.lever) out.lever = { ...out.gripR, part: sp.lever.part, pose: sp.lever.pose || out.gripR.pose };
