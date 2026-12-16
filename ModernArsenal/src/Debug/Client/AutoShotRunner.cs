@@ -470,6 +470,8 @@ namespace ModernArsenal.Debug.Client
             if (savedFov >= 0) { capi.Settings.Int["fieldOfView"] = savedFov; savedFov = -1; }
         }
 
+        private bool restartHeldReady;
+
         private IEnumerable<object> RunShot(JObject s, string name)
         {
             // v06-reliability: crash sweeps (handbook pages, tooltips), see AutoShotRunner.Sweep.cs
@@ -512,6 +514,10 @@ namespace ModernArsenal.Debug.Client
             {
                 foreach (object o in Cmd("/mashot item " + item + " 0")) yield return o;
                 curGunKey = null;
+                // v060-fix-items: wait for the item on the client; the held-ready animation is restarted after the camera mode is set (below)
+                double until = now + 3;
+                while (now < until && capi.World.Player.InventoryManager.ActiveHotbarSlot?.Itemstack?.Collectible?.Code?.ToString() != item) yield return null;
+                restartHeldReady = true;
                 yield return 1.0;
             }
             string gun = S(s, "gun", null);
@@ -549,6 +555,19 @@ namespace ModernArsenal.Debug.Client
             holdCam = true;
             ApplyCamera();
             SetCameraMode(S(s, "cam", "fp"), J(s, "tpDist", 2.6f));
+            if (restartHeldReady)
+            {
+                // v060-fix-items: the server fills the slot without a slot change, so the vanilla held-ready animation (the arm raised with the item,
+                // about 2.3 s, then it eases back to the idle pose) never started and every vanilla held item hung below the frame. Start it the way a
+                // slot change does, in the camera mode of the shot (the first-person variant only plays when the camera already is first person).
+                restartHeldReady = false;
+                try
+                {
+                    ItemSlot hs = capi.World.Player.InventoryManager.ActiveHotbarSlot;
+                    if (capi.World.Player.Entity.AnimManager is PlayerAnimationManager pam && hs != null) pam.OnActiveSlotChanged(hs);
+                }
+                catch (Exception e) { Log("held-ready restart failed: " + e.Message); }
+            }
             Game.ShouldRender2DOverlays = B(s, "hud", true);
             if (s["fov"] != null) { if (savedFov < 0) savedFov = capi.Settings.Int["fieldOfView"]; capi.Settings.Int["fieldOfView"] = (int)J(s, "fov", 70f); }   // "fov": world field of view for this shot (telephoto third person)
 
