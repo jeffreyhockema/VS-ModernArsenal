@@ -44,7 +44,7 @@ const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88, mp40: 0.88 };   // v0
 // ------------------------------------------------------------------ guns
 const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79',
   // v06g-gunpack: the 1915+ gun pack (rows 16-23)
-  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40', 'mosin', 'svd', 'kar98k'];   // v06-launchers: m79; 0.530: ppsh
+  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40', 'mosin', 'svd', 'kar98k'];   // v06-launchers: m79; 0.520 pre.4: ppsh
 // hold: player animation (driven by code, see MAItemFirearm/FirearmClient). It must persist (shape animation onAnimationEnd
 //   Repeat/Hold): e.g. "axeready" has onAnimationEnd EaseOut, so it fades out after one 2 s cycle and the gun would pulse.
 //   holdinglanternrighthand (single static keyframe, Repeat) is the only vanilla pose with the FP right hand in the lower right.
@@ -198,12 +198,12 @@ const MISC = {
   'item/casing/3030': { gui: 'iso', size: 0.11, groundBlocks: 0.2 }, 'item/casing/3006': { gui: 'iso', size: 0.12, groundBlocks: 0.22 }, 'item/casing/357': { gui: 'iso', size: 0.09, groundBlocks: 0.16 }, 'item/casing/38spl': { gui: 'iso', size: 0.09, groundBlocks: 0.16 },
   // 0.520: .303 British (between the .30-30 and the .30-06)
   'item/ammo/303': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/303': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
-  // 0.530: 7.62x25 Tokarev (a pistol round: the 9mm / .357 sizes)
+  // 0.520 pre.4: 7.62x25 Tokarev (a pistol round: the 9mm / .357 sizes)
   'item/ammo/762x25': { gui: 'iso', size: 0.13, ground: 6 }, 'item/casing/762x25': { gui: 'iso', size: 0.09, groundBlocks: 0.16 },
-  // 0.530: 7.62x54mmR (as the .303)
+  // 0.520 pre.4: 7.62x54mmR (as the .303)
   'item/ammo/762x54r': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/762x54r': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   'item/attachment/bayonet-mosin': { gui: 'side', size: 0.5, ground: 2.6, guiTiltZ: GZ },   // v053-54r: the M91/30 spike bayonet (long and thin: on the slot diagonal like a long gun)
-  // 0.530: 7.92x57mm Mauser (like the .303 British)
+  // 0.520 pre.4: 7.92x57mm Mauser (like the .303 British)
   'item/ammo/792x57': { gui: 'iso', size: 0.15, ground: 6 }, 'item/casing/792x57': { gui: 'iso', size: 0.12, groundBlocks: 0.22 },
   'item/handloading/primer': { gui: 'iso', size: 0.08, groundBlocks: 0.15 }, 'item/handloading/primingcompound': { gui: 'iso', size: 0.08, groundBlocks: 0.15 },
   'item/handloading/reloadingpress': { gui: 'iso', size: 0.28, groundBlocks: 0.45 }, 'item/handloading/bulletmould': { gui: 'iso', size: 0.24, groundBlocks: 0.4 },

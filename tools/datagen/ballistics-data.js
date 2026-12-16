@@ -48,13 +48,13 @@ Object.assign(CALIBERS, V06G.CALIBERS); Object.assign(VEL_PER_MM, V06G.VEL_PER_M
 // 0.520 (v052-303): the .303 British (SMLE, Lewis gun) lives in ballistics-data-v052.js
 const V052 = require('./ballistics-data-v052.js');
 Object.assign(CALIBERS, V052.CALIBERS); Object.assign(VEL_PER_MM, V052.VEL_PER_MM); Object.assign(REF_BARREL, V052.REF_BARREL); Object.assign(DIAM, V052.DIAM);
-// 0.530 (v053-ppsh): the 7.62x25mm Tokarev (PPSh-41) lives in ballistics-data-v053-762x25.js
+// 0.520 pre.4 (v053-ppsh): the 7.62x25mm Tokarev (PPSh-41) lives in ballistics-data-v053-762x25.js
 const V053_TOK = require('./ballistics-data-v053-762x25.js');
 Object.assign(CALIBERS, V053_TOK.CALIBERS); Object.assign(VEL_PER_MM, V053_TOK.VEL_PER_MM); Object.assign(REF_BARREL, V053_TOK.REF_BARREL); Object.assign(DIAM, V053_TOK.DIAM);
-// 0.530 (v053-54r): the 7.62x54mmR (Mosin-Nagant M91/30, SVD) lives in ballistics-data-v053-54r.js
+// 0.520 pre.4 (v053-54r): the 7.62x54mmR (Mosin-Nagant M91/30, SVD) lives in ballistics-data-v053-54r.js
 const V053R = require('./ballistics-data-v053-54r.js');
 Object.assign(CALIBERS, V053R.CALIBERS); Object.assign(VEL_PER_MM, V053R.VEL_PER_MM); Object.assign(REF_BARREL, V053R.REF_BARREL); Object.assign(DIAM, V053R.DIAM);
-// 0.530 (v053-mauser): the 7.92x57mm Mauser (Kar98k) lives in ballistics-data-v053-mauser.js
+// 0.520 pre.4 (v053-mauser): the 7.92x57mm Mauser (Kar98k) lives in ballistics-data-v053-mauser.js
 const V053M = require('./ballistics-data-v053-mauser.js');
 Object.assign(CALIBERS, V053M.CALIBERS); Object.assign(VEL_PER_MM, V053M.VEL_PER_MM); Object.assign(REF_BARREL, V053M.REF_BARREL); Object.assign(DIAM, V053M.DIAM);
 const CASES = V06G.CASES;   // case families of a load (caseKey), e.g. '38spl'
@@ -206,9 +206,9 @@ const LOADS = [
 ];
 LOADS.push(...V06G.LOADS);
 LOADS.push(...V052.LOADS);   // 0.520: .303 British
-LOADS.push(...V053_TOK.LOADS);   // 0.530: 7.62x25mm Tokarev
-LOADS.push(...V053R.LOADS);   // 0.530: 7.62x54mmR
-LOADS.push(...V053M.LOADS);   // 0.530: 7.92x57mm Mauser
+LOADS.push(...V053_TOK.LOADS);   // 0.520 pre.4: 7.62x25mm Tokarev
+LOADS.push(...V053R.LOADS);   // 0.520 pre.4: 7.62x54mmR
+LOADS.push(...V053M.LOADS);   // 0.520 pre.4: 7.92x57mm Mauser
 // ---------------------------------------------------------------- 0.510 black powder handloads (type 'bp', one per reloadable caliber)
 // A handload with black powder (saltpeter, sulfur and charcoal; tools/datagen/gen-handloading.js) in place of blasting powder, in the
 // caliber's reloadable standard load (the brass-cased 7.62x39 for that caliber). GAMEPLAY ABSTRACTION, not load data: the same number of
@@ -220,11 +220,11 @@ LOADS.push(...V053M.LOADS);   // 0.530: 7.92x57mm Mauser
 // Revised after review: rifle calibers lose 30 % (BP_VEL_RIFLE 0.70, about 0.65 x the damage), pistol calibers (and the .22 LR) 15 %, the 12 gauge 10 %.
 // PISTOL_CALS is the category: every other caliber with a black powder load is a rifle caliber (also used for the crude press batch, gen-handloading.js).
 const BP_VEL = 0.85, BP_VEL_RIFLE = 0.7, BP_VEL_SHOT = 0.9;
-const PISTOL_CALS = ['22lr', '9mm', '45acp', '50ae', '357', '762x25'];   // 0.530: + 7.62x25 Tokarev
+const PISTOL_CALS = ['22lr', '9mm', '45acp', '50ae', '357', '762x25'];   // 0.520 pre.4: + 7.62x25 Tokarev
 const isPistolCal = (cal) => PISTOL_CALS.includes(cal);
 const BP_BASE = { '9mm': 'fmj', '45acp': 'fmj', '50ae': 'fmj', '556': 'fmj', '762x39': 'brass', '762x51': 'fmj', '12ga': 'fmj', '50bmg': 'fmj',
   '22lr': 'fmj', '3030': 'fmj', '3006': 'fmj', '357': 'fmj', '303': 'fmj',   // 0.520: .303 British
-  '762x25': 'fmj', '762x54r': 'fmj', '792x57': 'fmj' };   // 0.530: 7.62x25 Tokarev
+  '762x25': 'fmj', '762x54r': 'fmj', '792x57': 'fmj' };   // 0.520 pre.4: 7.62x25 Tokarev
 for (const [cal, bt] of Object.entries(BP_BASE)) {
   const b = LOADS.find((l) => l.cal === cal && l.type === bt);
   const f = b.pellets > 1 ? BP_VEL_SHOT : isPistolCal(cal) ? BP_VEL : BP_VEL_RIFLE;

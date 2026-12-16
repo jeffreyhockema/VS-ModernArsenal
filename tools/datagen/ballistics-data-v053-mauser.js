@@ -1,4 +1,4 @@
-// Modern Arsenal 0.530 (v053-mauser): the 7.92x57mm Mauser caliber, in the shape tools/datagen/ballistics-data.js uses internally
+// Modern Arsenal 0.520 pre.4 (v053-mauser): the 7.92x57mm Mauser caliber, in the shape tools/datagen/ballistics-data.js uses internally
 // (merged there right after ballistics-data-v052.js: CALIBERS, VEL_PER_MM, REF_BARREL, DIAM, BATCH and LOADS).
 // Gun: the Mauser Karabiner 98k (600 mm barrel, the reference barrel).
 //

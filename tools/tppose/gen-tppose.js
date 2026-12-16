@@ -72,7 +72,7 @@ const GUNS = {
   // (the left arm ran out of reach at aim: 5.0 cm short)
   thompson: { group: 'tommy', scale: RIF, left: [19.8, 6.5], mag: [13.35, 4.5] },
   sw27: { group: 'revolver', scale: PS },
-  // 0.530 (v053-ppsh) PPSh-41: own group (wrist stock, the support hand under the short fore-end, the reload hand on the drum below)
+  // 0.520 pre.4 (v053-ppsh) PPSh-41: own group (wrist stock, the support hand under the short fore-end, the reload hand on the drum below)
   ppsh: { group: 'ppsh', scale: RIF, left: [13.2, 5.4], mag: [16.1, 3.6] },
 };
 // v06p-hands-a: the Marlins' hand points re-chosen after the v06p model passes (new wrists / forends, the 336 reworked by v06p-photo2):
@@ -80,7 +80,7 @@ const GUNS = {
 // holds all four within half a centimetre again (they had drifted to 1.4 cm (39A) and 2.0-2.2 cm (336))
 Object.assign(GUNS.marlin39a, { left: [19.5, 5.96], mag: [13.25, 5.8] });
 Object.assign(GUNS.marlin336, { left: [18.5, 5.14], mag: [12.25, 4.99] });
-// 0.530 (v053-mp40): the MP40 (833 mm, Thompson-sized: rifle scale), own group so no other gun's pose moves; the left hand round the
+// 0.520 pre.4 (v053-mp40): the MP40 (833 mm, Thompson-sized: rifle scale), own group so no other gun's pose moves; the left hand round the
 // magazine housing (x 18.4, hand point 5.75 = 2 u under the bore), the reload hand on the magazine below it
 GUNS.mp40 = { group: 'mp40', scale: RIF, left: [18.4, 7.75], mag: [18.4, 6.25] };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
@@ -121,7 +121,7 @@ const GROUPS = {
 };
 GROUPS.hunt = LONG; GROUPS.tommy = LONG; GROUPS.revolver = GROUPS.pistol;   // v06g-gunpack
 GROUPS.m70 = LONG; GROUPS.bar = LONG; GROUPS.lewis = LONG;   // v06g-poses
-GROUPS.ppsh = LONG;   // 0.530
+GROUPS.ppsh = LONG;   // 0.520 pre.4
 GROUPS.mp40 = LONG;   // v053-mp40
 GROUPS.k98 = LONG;   // v053-mauser: the Kar98k (own group so the m70 values of the Model 70 / SMLE stay)
 const STATES = ['aim', 'hold', 'sprint', 'reload'];

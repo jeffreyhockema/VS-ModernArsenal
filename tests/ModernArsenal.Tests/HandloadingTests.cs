@@ -294,7 +294,7 @@ namespace ModernArsenal.Tests
             {
                 string baseCase = CasedAmmo()[g.Key].casing;
                 var cs = Suffix.Select(sfx => (int?)CasingIngredient(g.Single(x => CasingIngredient(x.r)["code"].ToString() == baseCase + sfx).r)["quantity"] ?? 1).ToList();
-                int want = System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)") ? 10 : 5;   // 0.530: + 7.62x25 Tokarev
+                int want = System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)") ? 10 : 5;   // 0.520 pre.4: + 7.62x25 Tokarev
                 Assert.True(g.All(x => (int)x.r["output"]["quantity"] == want), g.Key + ": the crude press loads " + want);
                 Assert.True(cs[0] <= cs[1] && cs[1] <= cs[2] && cs[0] < cs[2], g.Key + " crude cases " + string.Join("/", cs));
             }

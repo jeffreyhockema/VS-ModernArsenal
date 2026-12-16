@@ -165,7 +165,7 @@ namespace ModernArsenal.Tests
         }
 
         /// <summary>Pistol calibers (9mm, .45 ACP, .50 AE, .357 / .38 Spl) load 10 rounds per crude craft, rifle and shotgun 5.</summary>
-        private static bool IsPistolRound(string code) => System.Text.RegularExpressions.Regex.IsMatch(code, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)");   // 0.530: the 7.62x25 Tokarev is a pistol case
+        private static bool IsPistolRound(string code) => System.Text.RegularExpressions.Regex.IsMatch(code, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)");   // 0.520 pre.4: the 7.62x25 Tokarev is a pistol case
 
         private static double PowderGrPerRound(JObject r)
         {

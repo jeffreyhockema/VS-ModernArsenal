@@ -89,7 +89,7 @@ const bits = (outRounds, gr) => (gr > 0 ? Math.max(1, Math.ceil(outRounds * gr /
 // ---------------------------------------------------------------- 0.510 brass: case dies, melting
 // Real mass of one new brass case in grains (typical published weights of new commercial / military brass, rounded; the 12 gauge figure is the
 // brass head of a paper hull only). The game ingot is INGOT_GR = 3000 gr, 100 crucible units, so 1 unit = 30 gr of brass.
-const CASE_GR = { '9mm': 60, '45acp': 90, '50ae': 165, '556': 95, '762x39': 110, '762x51': 170, '50bmg': 850, '3030': 120, '3006': 195, '357': 80, '38spl': 70, '22lr': 10, '12ga': 30, '303': 185, '762x25': 72, '762x54r': 190, '792x57': 190 };   // 0.520: .303 British about 180 to 190 gr; 0.530: 7.62x25 estimate (no published weight found: a bottleneck case between the 9mm, 60, and the longer .357, 80); 7.92x57mm Mauser about 190 gr (like the .30-06)
+const CASE_GR = { '9mm': 60, '45acp': 90, '50ae': 165, '556': 95, '762x39': 110, '762x51': 170, '50bmg': 850, '3030': 120, '3006': 195, '357': 80, '38spl': 70, '22lr': 10, '12ga': 30, '303': 185, '762x25': 72, '762x54r': 190, '792x57': 190 };   // 0.520: .303 British about 180 to 190 gr; 0.520 pre.4: 7.62x25 estimate (no published weight found: a bottleneck case between the 9mm, 60, and the longer .357, 80); 7.92x57mm Mauser about 190 gr (like the .30-06)
 const DRAW_EFF = 0.8;    // share of the brass that ends up in the drawn cases (the rest is blanking and trimming scrap)
 const MELT_EFF = 0.9;    // share of a case's brass that comes back when it is melted (dross, burnt primer residue)
 const MIN_DRAW = 10;     // a die batch draws at least this many cases: the .50 BMG die takes 4 ingots
@@ -397,9 +397,9 @@ function run(ctx) {
       txt = `Draws new ${n} cases from brass: ${d.n > 1 ? d.n + ' brass ingots make ' : 'one brass ingot makes '}${d.out}.`;
       if (cal === '357') { const s = drawOf('38spl'); txt += ` It also draws the shorter .38 Special case (one ingot makes ${s.out}).`; }
       if (cal === '303') txt += ' The .303 is a rimmed case: it headspaces on its rim, like the .30-30.';   // 0.520
-      if (cal === '762x25') txt += ' The 7.62x25mm is a small bottleneck case: its neck splits sooner than straight pistol brass.';   // 0.530
-      if (cal === '762x54r') txt += ' The 7.62x54mmR is a rimmed case: it headspaces on its rim, like the .303.';   // 0.530
-      if (cal === '792x57') txt += ' The 7.92x57mm is a rimless case: it headspaces on its shoulder, like the .30-06.';   // 0.530
+      if (cal === '762x25') txt += ' The 7.62x25mm is a small bottleneck case: its neck splits sooner than straight pistol brass.';   // 0.520 pre.4
+      if (cal === '762x54r') txt += ' The 7.62x54mmR is a rimmed case: it headspaces on its rim, like the .303.';   // 0.520 pre.4
+      if (cal === '792x57') txt += ' The 7.92x57mm is a rimless case: it headspaces on its shoulder, like the .30-06.';   // 0.520 pre.4
       if (cal === '762x39') txt += ` With an iron or steel ingot it draws the steel cases of the military rounds and loads them in the same craft (${STEEL[0].out} rounds).`;
     }
     langNew[`itemdesc-casedie-${cal}`] = `${txt} Smith it on an anvil from an iron or steel ingot; it wears by one point per batch.`;

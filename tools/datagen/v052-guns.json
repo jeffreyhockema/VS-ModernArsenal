@@ -1,5 +1,5 @@
 {
-  "_about": "0.520: guns added after the v0.6 \"1915+\" pack, in the same row format as v06g-guns-proposal.json (the GUNS fields of tools/datagen/gen.js plus barrelMm, noiseRadius, attachmentSlots, heldMoveSpeedMult, a handbook description and the real specs with sources). tools/datagen/gen-v06g.js appends these rows to the pack rows, so every pack hook (gen.js, gen-rusted.js, the guide) sees them. \"ammo\": names and descriptions of the 0.520 .303 British loads (data: ballistics-data-v052.js; the black powder round is named by gen-handloading.js). 0.530 (v053-ppsh): the PPSh-41 and the 7.62x25mm Tokarev loads (data: ballistics-data-v053-762x25.js).",
+  "_about": "0.520: guns added after the v0.6 \"1915+\" pack, in the same row format as v06g-guns-proposal.json (the GUNS fields of tools/datagen/gen.js plus barrelMm, noiseRadius, attachmentSlots, heldMoveSpeedMult, a handbook description and the real specs with sources). tools/datagen/gen-v06g.js appends these rows to the pack rows, so every pack hook (gen.js, gen-rusted.js, the guide) sees them. \"ammo\": names and descriptions of the 0.520 .303 British loads (data: ballistics-data-v052.js; the black powder round is named by gen-handloading.js). 0.520 pre.4 (v053-ppsh): the PPSh-41 and the 7.62x25mm Tokarev loads (data: ballistics-data-v053-762x25.js).",
   "guns": [
     {
       "id": "lewis",

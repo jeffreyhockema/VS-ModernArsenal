@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Dev only (0.530, v053-mauser): runs the in-game check of the Mauser Kar98k, the S84/98 and the Pattern 1907 bayonets in the real
+  Dev only (0.520 pre.4, v053-mauser): runs the in-game check of the Mauser Kar98k, the S84/98 and the Pattern 1907 bayonets in the real
   client through AutoShot (v053-mauser-shots.js), on a scratch data path. Takes BOTH client locks first: %LOCALAPPDATA%\vs-client.lock
   (shared with other projects on this machine; an "owner" file names the holder) and %TEMP%\ma-autoshot.lock. Waits while either is
   held (never removes a lock it did not take) and releases both when the client exits, also on failure. Prints warnings and errors

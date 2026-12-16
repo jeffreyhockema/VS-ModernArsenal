@@ -302,7 +302,7 @@ def('weapon/smle-charger', [{ s: metal('lock_open_01'), t: 0, d: 0.16, hp: 250, 
   def('weapon/kar98k-fire3', [gun('1917', 'B_24P', 6.730, { hp: 45, r: 0.90, eq: 'treble=g=-2:f=3500' })], S3);
 }
 
-// ---------------- 0.530 (v053-ppsh) PPSh-41 (7.62x25 Tokarev, open bolt, about 1000 rpm, 71-round drum) ----------------
+// ---------------- 0.520 pre.4 (v053-ppsh) PPSh-41 (7.62x25 Tokarev, open bolt, about 1000 rpm, 71-round drum) ----------------
 // Fire: the library's own PPSh recordings (near, front of the shooter). fire1 = the second round of the first short burst of P_32P
 // (its start carries the first round's decay, the burst's body); fire2 / fire3 = single shots of P_30P the other guns do not use as their main
 // layer (the UMP-45 builds on 0.968 / 4.385 / 8.241, the Thompson adds 11.419 / 15.086 / 8.241 as a quiet rattle at 0.4). Short tail

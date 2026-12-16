@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Dev only (0.530, v053-54r): runs the in-game check of the Mosin-Nagant and the SVD (v053-54r-shots.js) in the real client through
+  Dev only (0.520 pre.4, v053-54r): runs the in-game check of the Mosin-Nagant and the SVD (v053-54r-shots.js) in the real client through
   AutoShot, on a scratch data path with its own build tag. Takes BOTH client locks first: %LOCALAPPDATA%\vs-client.lock (shared with other
   projects that use the client; an "owner" file names the holder) and %TEMP%\ma-autoshot.lock (Modern Arsenal runs). If either is held it
   does NOT wait or touch it: it prints the holder and exits 3, so the caller can do other work and try again later. Both locks are

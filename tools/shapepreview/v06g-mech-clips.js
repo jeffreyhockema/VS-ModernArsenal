@@ -346,7 +346,7 @@ const smleClose = {
   hands: { R: [k(0, { at: 'shellR', off: CH_FROM, pose: 'pinch' }), k(0.15, { at: 'bolt', off: SMLE_KNOB, pose: 'pinch' }), k(0.45, { at: 'bolt', off: SMLE_KNOB }), k(0.62, { at: 'bolt', ease: 'in' }), k(0.85, { at: 'rest', pose: HT })] },
 };
 
-// ------------------------------------------------------------------ 0.530 (v053-mauser) Mauser Kar98k: stripper-clip loading
+// ------------------------------------------------------------------ 0.520 pre.4 (v053-mauser) Mauser Kar98k: stripper-clip loading
 // Mauser 98 bolt: the turned-down handle (48 deg under the horizontal at rest) lifts 90 deg (K98_LIFT -90, to 42 deg over it) and the bolt
 // runs back 3.3 u, so the bolt face (x 16.3 -> 13.0) clears the port behind the clip guide (x 13.0-13.3). Knob offset with the handle
 // lifted: the knob centre sits 1.555 u out from the bore axis, turned from -48 to +42 deg -> [0, 2.2, 0.12]. Cocks on opening: the lift
@@ -666,7 +666,7 @@ const lewisUnjam = {
 // back to 0) is unseen and the turns add up. The real pan turns 1/47 per round; the step is larger so the turn reads at 550 rpm.
 const lewisShot = { grip: true, gun: [k(0, { pos: Z, rot: Z })], parts: { drum: [k(0, { rot: Z }), k(0.75, { rot: [0, -22.5, 0], ease: 'inout' }), k(1, { rot: [0, -22.5, 0] })] } };
 
-// ------------------------------------------------------------------ 0.530 (v053-ppsh): PPSh-41, 71-round drum, open bolt
+// ------------------------------------------------------------------ 0.520 pre.4 (v053-ppsh): PPSh-41, 71-round drum, open bolt
 // Rest pose = cocked (the cocking handle at the rear of its slot on the RIGHT of the receiver: a loaded open-bolt gun waits with the bolt
 // back). Empty = the bolt ran home on an empty chamber (no hold-open): emptyLock puts the handle forward. Drum change (Soviet manual drill,
 // simplified): the left hand takes the drum, the thumb presses the catch behind it, the drum is pulled down out of the magazine housing and
@@ -719,7 +719,7 @@ const ppshUnjam = {
 };
 // every shot: the bolt (and its handle) runs home and back (about 60 ms a round at 1000 rpm: the clip lasts one round)
 const ppshShot = { grip: true, gun: [k(0, { pos: Z, rot: Z })], parts: { action: [k(0, { pos: Z }), k(0.3, { pos: PPSH_FWD, ease: 'in' }), k(0.42, { pos: PPSH_FWD }), k(1, { pos: Z, ease: 'out' })] } };
-// ------------------------------------------------------------------ 0.530 (v053-mp40): MP40, 32-round stick magazine, cocking handle on the LEFT
+// ------------------------------------------------------------------ 0.520 pre.4 (v053-mp40): MP40, 32-round stick magazine, cocking handle on the LEFT
 // Open bolt without a hold-open, like the Thompson: after the last round the bolt is forward on an empty chamber. Empty reload: the left
 // thumb presses the release button on the left of the magazine housing, the magazine is pulled straight down, the full one pushed up
 // until the catch clicks (the Thompson magazine keys: tommyMagKeys), then the left hand goes up to the cocking handle on the left of the
@@ -798,16 +798,16 @@ const CLIPS = {
   'smle-bolt-open': Object.assign(smleOpen, HOLD),
   'smle-charger-insert': Object.assign(smleInsert, HOLDCHAIN),
   'smle-bolt-close': Object.assign(smleClose, CHAIN),
-  // 0.530 (v053-ppsh)
+  // 0.520 pre.4 (v053-ppsh)
   'ppsh-drum-empty': ppshDrumEmpty,
   'ppsh-drum-tactical': ppshDrumTactical,
   'ppsh-unjam': ppshUnjam,
   'ppsh-shot': ppshShot,
-  // 0.530 (v053-mp40)
+  // 0.520 pre.4 (v053-mp40)
   'mp40-mag-empty': mp40MagEmpty,
   'mp40-unjam': mp40Unjam,
   'mp40-shot': mp40Shot,
-  // 0.530 (v053-mauser)
+  // 0.520 pre.4 (v053-mauser)
   'k98-bolt-cycle': k98Cycle,
   'k98-bolt-open': Object.assign(k98Open, HOLD),
   'k98-clip-insert': Object.assign(k98Insert, HOLDCHAIN),
@@ -892,7 +892,7 @@ const GUNS = {
     clips: Object.assign({ cycle: 'smle-bolt-cycle', reloadOpen: 'smle-bolt-open', shellInsert: 'smle-charger-insert', reloadClose: 'smle-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
     sounds: { open: 'bolt-open', close: 'bolt-close' },
   },
-  // 0.530 (v053-ppsh): the PPSh-41 (mag = the drum, action = the cocking handle; rest = cocked, emptyLock = the bolt home)
+  // 0.520 pre.4 (v053-ppsh): the PPSh-41 (mag = the drum, action = the cocking handle; rest = cocked, emptyLock = the bolt home)
   ppsh: {
     parts: { mag: ['drum*'], action: ['charging_handle*'] },
     pivots: { mag: [16.12, 3.27, 8] },
@@ -900,13 +900,13 @@ const GUNS = {
     sounds: { magout: 'ppsh-drumout', magin: 'ppsh-drumin' },
     emptyLock: { action: PPSH_FWD },
   },
-  // 0.530 (v053-mp40): the MP40 (mag = magazine, action = the cocking handle on the left; tactical reload = the Thompson clip)
+  // 0.520 pre.4 (v053-mp40): the MP40 (mag = magazine, action = the cocking handle on the left; tactical reload = the Thompson clip)
   mp40: {
     parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] },
     clips: { reloadEmpty: 'mp40-mag-empty', reloadTactical: 'tommy-mag-tactical', unjam: 'mp40-unjam', shot: 'mp40-shot' },   // sounds: the smg defaults (magout-smg, magin-smg, charge-smg)
   },
 };
-// 0.530 (v053-54r) Mosin-Nagant M91/30: the SMLE charger clips (ReloadStages.BoltCharger, one 5-round stripper clip) with the Mosin bolt:
+// 0.520 pre.4 (v053-54r) Mosin-Nagant M91/30: the SMLE charger clips (ReloadStages.BoltCharger, one 5-round stripper clip) with the Mosin bolt:
 // the straight handle stands out level (6 deg droop) and lifts 90 deg (cock on opening), the knob 1.78 u from the bore axis turns from
 // -6 to +84 deg -> offset [0, 1.96, -1.58]; the bolt runs back 3.0 u so its face (x 12.5) clears the clip guides (x 13.55-14.05).
 const MOSIN_LIFT = -90, MOSIN_KNOB = [0, 1.96, -1.58];
@@ -936,7 +936,7 @@ GUNS.mosin = {
   clips: Object.assign({ cycle: 'mosin-bolt-cycle', reloadOpen: 'mosin-bolt-open', shellInsert: 'mosin-charger-insert', reloadClose: 'mosin-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
   sounds: { open: 'bolt-open', close: 'bolt-close' },
 };
-// 0.530 (v053-mauser): the Mauser Kar98k (the sleeve, cocking piece and safety ride back with the bolt but do not turn; the handle turns)
+// 0.520 pre.4 (v053-mauser): the Mauser Kar98k (the sleeve, cocking piece and safety ride back with the bolt but do not turn; the handle turns)
 GUNS.kar98k = {
   parts: { action: ['bolt_body*', 'bolt_sleeve*', 'bolt_cock*', 'bolt_safety*'], boltHandle: ['bolt_stem*', 'bolt_knob*'], shell: ['round_load*'], charger: ['charger_clip*'] },
   parents: { boltHandle: 'action' },

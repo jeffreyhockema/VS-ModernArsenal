@@ -138,8 +138,8 @@ namespace ModernArsenal.Debug
             Gun("mp5", "smg", S("weapon/mp5-fire", "weapon/reload-smg", "weapon/magout-smg", "weapon/magin-smg", "weapon/charge-smg", "weapon/casing"));
             Gun("ump45", "smg", S("weapon/ump45-fire", "weapon/reload-smg", "weapon/casing"));
             Gun("thompson", "smg", S("weapon/thompson-fire", "weapon/thompson-magout", "weapon/thompson-magin", "weapon/casing"));
-            Gun("ppsh", "smg", S("weapon/ppsh-fire", "weapon/ppsh-drumout", "weapon/ppsh-drumin", "weapon/charge-smg", "weapon/casing"));   // 0.530 (v053-ppsh)
-            Gun("mp40", "smg", S("weapon/mp40-fire", "weapon/reload-smg", "weapon/magout-smg", "weapon/magin-smg", "weapon/charge-smg", "weapon/casing"));   // 0.530 (v053-mp40)
+            Gun("ppsh", "smg", S("weapon/ppsh-fire", "weapon/ppsh-drumout", "weapon/ppsh-drumin", "weapon/charge-smg", "weapon/casing"));   // 0.520 pre.4 (v053-ppsh)
+            Gun("mp40", "smg", S("weapon/mp40-fire", "weapon/reload-smg", "weapon/magout-smg", "weapon/magin-smg", "weapon/charge-smg", "weapon/casing"));   // 0.520 pre.4 (v053-mp40)
             // rifles
             Gun("m4a1", "rifle", S("weapon/m4a1-fire", "weapon/reload-rifle", "weapon/magout-rifle", "weapon/magin-rifle", "weapon/charge-rifle", "weapon/casing"));
             Gun("ak47", "rifle", S("weapon/ak47-fire", "weapon/casing"));
@@ -149,8 +149,8 @@ namespace ModernArsenal.Debug
             Add("marlin336", "rifle", new[] { G("marlin336"), Ammo() }, S("weapon/marlin336-fire", "weapon/casing"));
             Add("model70", "rifle", new[] { G("model70"), Ammo() }, S("weapon/model70-fire", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));
             Add("smle", "rifle", new[] { G("smle"), Ammo() }, S("weapon/smle-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.520 (v052-303)
-            Add("mosin", "rifle", new[] { G("mosin"), Ammo() }, S("weapon/mosin-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.530 (v053-54r)
-            Add("svd", "sniper", new[] { G("svd"), Ammo() }, S("weapon/svd-fire", "weapon/magout-sniper", "weapon/magin-sniper", "weapon/charge-rifle", "weapon/casing"));   // 0.530 (v053-54r)
+            Add("mosin", "rifle", new[] { G("mosin"), Ammo() }, S("weapon/mosin-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.520 pre.4 (v053-54r)
+            Add("svd", "sniper", new[] { G("svd"), Ammo() }, S("weapon/svd-fire", "weapon/magout-sniper", "weapon/magin-sniper", "weapon/charge-rifle", "weapon/casing"));   // 0.520 pre.4 (v053-54r)
             Add("kar98k", "rifle", new[] { G("kar98k"), Ammo() }, S("weapon/kar98k-fire", "weapon/smle-charger", "weapon/bolt-open", "weapon/bolt-close", "weapon/casing"));   // 0.520.0-pre.4 (v053-mauser)
             // machine guns
             Gun("m249", "lmg", S("weapon/m249-fire", "weapon/reload-lmg", "weapon/magout-lmg", "weapon/magin-lmg", "weapon/lmg-lid-open", "weapon/lmg-lid-close", "weapon/lmg-belt", "weapon/casing"));

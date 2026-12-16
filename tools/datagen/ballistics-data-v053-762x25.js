@@ -1,4 +1,4 @@
-// Modern Arsenal 0.530 (v053-ppsh): the 7.62x25mm Tokarev caliber, in the shape tools/datagen/ballistics-data.js uses internally
+// Modern Arsenal 0.520 pre.4 (v053-ppsh): the 7.62x25mm Tokarev caliber, in the shape tools/datagen/ballistics-data.js uses internally
 // (merged there after ballistics-data-v052.js: CALIBERS, VEL_PER_MM, REF_BARREL, DIAM, BATCH and LOADS).
 // Gun: the PPSh-41 (269 mm barrel, the reference barrel: the Soviet service figures for the submachine gun are the reference).
 //

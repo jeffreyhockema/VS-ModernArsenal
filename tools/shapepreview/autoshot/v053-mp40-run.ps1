@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Dev only (0.530, v053-mp40): runs the in-game check of the MP40 in the real client through AutoShot (v053-mp40-shots.js) on a scratch
+  Dev only (0.520 pre.4, v053-mp40): runs the in-game check of the MP40 in the real client through AutoShot (v053-mp40-shots.js) on a scratch
   data path, inside BOTH client locks: %LOCALAPPDATA%\vs-client.lock (shared with other projects that start the client; an `owner`
   file names who holds it) and %TEMP%\ma-autoshot.lock (the Modern Arsenal AutoShot lock). Waits while either is held by someone else
   (never removes a lock it did not take) and releases both when the client exits, also on failure. Prints warnings and errors from

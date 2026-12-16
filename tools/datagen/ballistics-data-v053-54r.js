@@ -1,4 +1,4 @@
-// Modern Arsenal 0.530 (v053-54r): the 7.62x54mmR caliber, in the shape tools/datagen/ballistics-data.js uses internally
+// Modern Arsenal 0.520 pre.4 (v053-54r): the 7.62x54mmR caliber, in the shape tools/datagen/ballistics-data.js uses internally
 // (merged there right after ballistics-data-v052.js: CALIBERS, VEL_PER_MM, REF_BARREL, DIAM, BATCH and LOADS).
 // Guns: the Mosin-Nagant M91/30 (730 mm barrel, the reference barrel) and the SVD Dragunov (620 mm).
 //
