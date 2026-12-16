@@ -278,12 +278,17 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('shroud_lower', -0.9, -0.95, 0.0, -0.55, 7.8, 8.2, 'ch');
   g.r('muzzle_ring', -0.25, -0.35, 0.0, 0.35, 7.75, 8.25, 'sw');
   g.r('rail_base', -4.9, 0.25, -0.1, 0.35, 7.7, 8.3, 'rail', 0, 0, { up: 'rail_top' });
-  for (let i = 0; i < 9; i++) { const x = -4.7 + i * 0.5; g.r('rail_rib' + (i + 1), x, 0.35, x + 0.25, 0.6, 7.7, 8.3, 'rail', 0, 0, { up: 'rib' }); }
+  // v0.600 fix: low, wider rail ribs (0.15 u, were 0.25 u battlements at the hip)
+  for (let i = 0; i < 9; i++) { const x = -4.75 + i * 0.5; g.r('rail_rib' + (i + 1), x, 0.35, x + 0.3, 0.5, 7.7, 8.3, 'rail', 0, 0, { up: 'rib' }); }
   for (let i = 0; i < 5; i++) { const x = -6.0 + i * 0.3; g.r('slide_serr_R' + (i + 1), x, -0.35, x + 0.2, 0.4, 8.8, 8.95, 'gm', 0, 0, { up: 'ridge' }); g.r('slide_serr_L' + (i + 1), x, -0.35, x + 0.2, 0.4, 7.05, 7.2, 'gm', 0, 0, { up: 'ridge' }); }
-  g.r('sight_rear_L', -7.3, 0.45, -6.9, 0.75, 7.66, 7.85, 'bp'); // art pass: Deagle rear sight 0.4 u deep (was a 0.5 cube), 0.3 u notch
-  g.r('sight_rear_R', -7.3, 0.45, -6.9, 0.75, 8.15, 8.34, 'bp');
-  g.r('sight_front', -0.8, 0.55, -0.35, 0.8, 7.875, 8.125, 'bp');
-  g.r('hammer', -7.9, 0.0, -7.4, 0.5, 7.85, 8.15, 'gm');
+  // v0.600 fix: the rear sight is one dovetailed blade (0.8 u wide, 0.25 u deep) with a 0.3 u notch, not two black dice; same top and notch
+  g.r('sight_rear_L', -7.35, 0.45, -7.1, 0.75, 7.6, 7.85, 'bp');
+  g.r('sight_rear_R', -7.35, 0.45, -7.1, 0.75, 8.15, 8.4, 'bp');
+  g.r('sight_rear_B', -7.35, 0.45, -7.1, 0.56, 7.85, 8.15, 'bp');
+  g.r('sight_front', -0.8, 0.35, -0.35, 0.8, 7.875, 8.125, 'bp');   // down to the rail base (the ribs are lower now)
+  // v0.600 fix: the frame tang / beavertail runs 1.2 u behind the slide like the real gun (the rear was ~0.8 u short in the photo overlay)
+  g.r('frame_tang', -8.8, -1.05, -6.95, -0.45, 7.55, 8.45, 'gm', 0, 0, { side: 'frame_side' });
+  g.r('hammer', -7.95, -0.45, -7.55, 0.3, 7.85, 8.15, 'gm');
   g.r('safety', -6.9, -0.1, -6.0, 0.35, 8.8, 9.0, 'ch');
   g.r('safety_L', -6.9, -0.1, -6.0, 0.35, 7.0, 7.2, 'ch');
   g.r('slide_stop', -5.0, -0.7, -4.2, -0.4, 8.6, 8.85, 'ch');

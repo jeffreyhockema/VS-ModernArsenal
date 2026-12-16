@@ -219,7 +219,7 @@
    }
   },
   "deagle": {
-   "parts": { "mag": ["mag_baseplate"], "action": ["slide", "slide_front", "slide_serr*", "sight_rear_L", "sight_rear_R"] },
+   "parts": { "mag": ["mag_baseplate"], "action": ["slide", "slide_front", "slide_serr*", "sight_rear*"] },
    "slideTravel": 1.4,
    "sight": [5.5, 5.53, 8],
    "adsDist": 0.5,
