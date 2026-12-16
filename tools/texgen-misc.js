@@ -144,10 +144,16 @@ for (const [k, t] of Object.entries(trayTint)) {
   for (let x = 0; x < 32; x++) for (const y of [0, 1, 30, 31]) im.add(x, y, -60);
   im.save('item/handloading/dieband-' + k);
 }
-// ---------- gun parts: rough forged iron (dark, brown-grey, pitted) vs the cleaner steel of the palette ----------
-new Img(32).fill((x, y) => { const b = 56 + n(x, y) * 14 + (n(x >> 1, y >> 1, 9) > 0.3 ? -14 : 0); return [b + 8, b + 3, b - 4]; }).edges(14, 22).save('item/gunpart/iron');
+// ---------- gun parts: rough forged iron (warm brown-grey, pitted) vs bright machined steel ----------
+// v060-fix2-rust2: the two metals are told apart the vanilla way, by the colour of their ingots (iron ingot ~ 88,77,71 warm brown-grey,
+// steel ~ 107,105,103 neutral and lighter): the iron parts were a near-black brown and the steel parts the dark gun palette, so at slot
+// size every part was a dark blob in one of two near-identical darks
+new Img(32).fill((x, y) => { const b = 90 + n(x, y) * 14 + (n(x >> 1, y >> 1, 9) > 0.3 ? -16 : 0) + (n(x >> 2, y >> 2, 4) > 0.38 ? 8 : 0); return [b + 12, b + 2, b - 6]; }).edges(16, 24).save('item/gunpart/iron');
 // v060-fix-rust: the filed / polished bearing surfaces of an iron part (chamber, lugs, crown, pins, selector), so an iron part is not one dark blob
-new Img(32).fill((x, y) => { const b = 92 + n(x, y) * 12 + (n(x >> 1, y >> 1, 11) > 0.45 ? -10 : 0); return [b + 6, b + 3, b - 3]; }).edges(16, 20).save('item/gunpart/iron-bright');
+new Img(32).fill((x, y) => { const b = 132 + n(x, y) * 12 + (n(x >> 1, y >> 1, 11) > 0.45 ? -10 : 0); return [b + 10, b + 3, b - 5]; }).edges(16, 20).save('item/gunpart/iron-bright');
+// v060-fix2-rust2: the steel parts' machined steel (fine lengthwise tool marks) and its polished bearing surfaces
+new Img(32).fill((x, y) => { const b = 118 + n(x, y) * 6 + n(0, y, 5) * 12; return [b - 3, b, b + 5]; }).edges(18, 24).save('item/gunpart/steel');
+new Img(32).fill((x, y) => { const b = 166 + n(x, y) * 6 + n(0, y, 6) * 10; return [b - 2, b + 1, b + 6]; }).edges(16, 22).save('item/gunpart/steel-bright');
 
 // ---------- grenades ----------
 { // frag: olive, segmented grid with highlighted cells
