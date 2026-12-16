@@ -221,9 +221,6 @@
 		"knurl": {
 			"base": "modernarsenal:item/gun/mat/knurled"
 		},
-		"glass": {
-			"base": "modernarsenal:item/gun/mat/glass-lens"
-		},
 		"chrome": {
 			"base": "modernarsenal:item/gun/mat/chrome"
 		},

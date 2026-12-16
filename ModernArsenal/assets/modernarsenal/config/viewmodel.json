@@ -219,7 +219,7 @@
    }
   },
   "deagle": {
-   "parts": { "mag": ["mag_baseplate"], "action": ["slide", "slide_front", "slide_serr*", "sight_rear_L", "sight_rear_R"] },
+   "parts": { "mag": ["mag_baseplate"], "action": ["slide", "slide_front", "slide_serr*", "sight_rear*"] },
    "slideTravel": 1.4,
    "sight": [5.5, 5.53, 8],
    "adsDist": 0.5,
@@ -408,7 +408,7 @@
    "clips": { "reloadEmpty": "bolt-reload", "reloadTactical": "bolt-reload", "cycle": "bolt-cycle", "unjam": "bolt-unjam" },
    "sight": [11.5, 6.5, 8],
    "anchors": {
-    "gripR": { "hand": "R", "pos": [7.995, 3.395, 9.23], "x": [0.978, -0.208, 0], "y": [0, 0, 1], "p": [9.707, 3.032, 8], "pose": "trigger" },
+    "gripR": { "hand": "R", "pos": [7.33, 4.273, 9.23], "x": [0.951, -0.309, 0], "y": [0, 0, 1], "p": [9.591, 3.14, 8], "pose": "trigger" },
     "trigger": { "p": [14.125, 3.064, 8] },
     "selector": { "p": [10.985, 5.125, 8] },
     "gripL": {
@@ -518,7 +518,8 @@
    "pivots": { "barrel": [12.75, 4.25, 8], "latch": [11.5, 6.375, 8] },
    "sight": [14.375, 7, 8],
    "pivot": [0.16, 0.02, 0],
-   "adsDist": 0.55,
+   "adsDist": 0.33,
+   "adsShoulder": [0, 0, -0.22],
    "hip": { "pos": [0.155, -0.035, 0.4], "rot": [-7, 9, 3] },
    "sprint": { "pos": [0.12, -0.085, 0.38], "rot": [-55, 30, 0] },
    "kick": { "back": 0.07, "pitch": 6, "roll": 2 },

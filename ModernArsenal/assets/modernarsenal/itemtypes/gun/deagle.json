@@ -90,8 +90,8 @@
 		"rackable": true,
 		"toolrackTransform": {
 			"translation": {
-				"x": 0.314,
-				"y": 0.568,
+				"x": 0.323,
+				"y": 0.478,
 				"z": 0
 			},
 			"rotation": {
@@ -99,20 +99,20 @@
 				"y": 0,
 				"z": 0
 			},
-			"scale": 2.744
+			"scale": 2.464
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.199,
-				"y": -0.422,
-				"z": 0.297
+				"x": 0.202,
+				"y": -0.428,
+				"z": 0.267
 			},
 			"rotation": {
 				"x": 90,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 0.928
+			"scale": 0.834
 		},
 		"shelvable": true,
 		"displaycaseable": true,
@@ -121,7 +121,7 @@
 				"size": {
 					"width": 2,
 					"height": 6,
-					"length": 8
+					"length": 9
 				}
 			}
 		},
@@ -164,11 +164,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.259,
+			"x": 0.257,
 			"y": 0.173,
 			"z": 0.5
 		},
-		"scale": 2.976
+		"scale": 2.973
 	},
 	"tpHandTransform": {
 		"translation": {
@@ -200,11 +200,11 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.259,
+			"x": 0.257,
 			"y": 0.173,
 			"z": 0.563
 		},
-		"scale": 5.008
+		"scale": 4.983
 	},
 	"textures": {
 		"gunmetal": {

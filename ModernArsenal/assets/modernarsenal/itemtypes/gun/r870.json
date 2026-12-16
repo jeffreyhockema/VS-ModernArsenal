@@ -213,9 +213,6 @@
 		"steel": {
 			"base": "modernarsenal:item/gun/mat/steel-worn"
 		},
-		"gm": {
-			"base": "modernarsenal:item/gun/mat/gunmetal"
-		},
 		"blued": {
 			"base": "modernarsenal:item/gun/mat/blued-steel"
 		},

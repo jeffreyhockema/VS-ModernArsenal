@@ -177,12 +177,17 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
  g.d('stock_comb','wood',[0.8,8.6],Y(-2.0,-0.7),0.6,GR(5),{rot:['z',6,[8.6,y(-0.7),8]]});
  g.d('stock_belly','wood',[0.8,8.4],Y(-2.8,-1.8),0.55,GR(8),{rot:['z',17,[8.4,y(-1.8),8]]});
  g.d('stock_wrist','wood',[8.4,10.2],Y(-2.0,-0.45),0.55,GR(11));
+ // v0.600 fix: the real stock is solid; comb (6 deg) and belly (17 deg) diverge toward the butt and left a see-through triangle (x 2..7.3,
+ // ~1.1 u tall at the butt). The web sits between them at the mean angle, pivoted on the apex where the two meet, a hair inside both sides.
+ // Unsnapped (z 0.47, just inside the 0.5 comb) so it is not coplanar with comb/belly and fixZ does not push the wrist (the grip anchor) out.
+ g._ns=true;try{g.d('stock_web','wood',[1.0,7.5],Y(-2.75,-1.5),0.47,GR(14),{rot:['z',11.5,[7.3,y(-2.15),8]]});}finally{g._ns=false;}
  g.b('sling_stud','steel',[1.6,2.0],Y(-5.1,-4.7),0.15);
- g.d('receiver','gm',[10.2,16.2],Y(-1.3,0.4),0.55,[['r','west',[-0.2,0.2],Y(-0.8,0.1),C.dk],['r','west',[-0.45,-0.3],Y(-0.9,-0.75),C.lt],['r','west',[0.3,0.45],Y(-0.9,-0.75),C.lt],['r','up',[10.8,15.6],[-0.08,0.08],C.seam],['r','up',[12.4,12.6],[-0.5,0.5],C.seam],['r','up',[14.4,14.6],[-0.5,0.5],C.seam],
-  ['r','sn',[11.4,14.6],Y(-0.2,0.2),[0,0,0,170]],['r','sn',[10.2,16.2],Y(-1.3,-1.2),C.seam],['r','sn',[15.6,15.8],Y(-1.3,0.4),C.seam],
-  ['r','south',[11.6,14.4],Y(-0.55,0.0),PORT],['r','south',[12.4,13.6],Y(-0.4,-0.2),BOLT],['r','sn',[11.5,11.75],Y(-1.15,-1.0),C.lt],['r','sn',[13.0,13.25],Y(-1.15,-1.0),C.lt],
-  // art pass: trigger-plate pins, a milled step line under the top and a roll-mark block on the left side (the port is on the right)
-  ['r','north',[10.6,15.6],Y(0.0,0.06),C.seam],['r','north',[10.5,10.8],Y(-0.75,-0.5),C.lt],['r','north',[15.2,15.5],Y(-0.75,-0.5),C.lt],['r','north',[12.0,12.9],Y(-0.35,-0.28),[0,0,0,150]],['r','north',[13.1,13.6],Y(-0.35,-0.28),[0,0,0,150]],['r','north',[12.0,13.2],Y(-0.55,-0.5),[0,0,0,110]],['r','south',[10.5,10.8],Y(-0.75,-0.5),C.lt],['r','south',[15.2,15.5],Y(-0.75,-0.5),C.lt],['r','south',[11.6,14.4],Y(0.0,0.06),C.seam]]);
+ // v0.600 fix: the receiver is one blued slab (it was gunmetal with pins, roll marks, a mid band and milled step lines that the
+ // 2 px/u detail atlas turned into a dark/grey checker at the hip). Kept: the rear face, a light top edge, the bottom seam, the front
+ // joint, the ejection port with its bolt (right side) and the two trigger-plate pins.
+ g.d('receiver','blued',[10.2,16.2],Y(-1.3,0.4),0.55,[['r','west',[-0.2,0.2],Y(-0.8,0.1),C.dk],
+  ['r','sn',[10.2,16.2],Y(0.3,0.4),[255,255,255,28]],['r','sn',[10.2,16.2],Y(-1.3,-1.2),C.seam],['r','sn',[15.6,15.8],Y(-1.3,0.4),C.seam],
+  ['r','south',[11.6,14.4],Y(-0.55,0.0),PORT],['r','south',[12.4,13.6],Y(-0.4,-0.2),BOLT],['r','sn',[11.5,11.75],Y(-1.15,-1.0),[150,152,156,255]],['r','sn',[13.0,13.25],Y(-1.15,-1.0),[150,152,156,255]]]);
  g.b('receiver_top','blued',[10.6,15.8],Y(0.4,0.5),0.25);
  // art pass: a real rear reference, a 0.27 u wide notch between two thin ears (bead sits in it at ADS), receiver-top groove look
  g.bf('rear_sight','blued',[14.7,15.9],Y(0.5,0.65),0.3);
@@ -277,8 +282,9 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
  g.d('stock_rear_belly','olive',[1.0,6.5],Y(-2.4,-1.4),0.85,fleck,{rot:['z',8,[6.5,y(-1.4),8]]}); // McMillan A4 drop: lower toe
  g.d('stock_cheek','olive',[1.5,6.5],Y(0.6,1.5),0.5,[['sh','sn',[1.5,6.5],Y(0.85,1.5),3],['r','sn',[1.5,6.5],Y(0.6,0.85),C.seam],topw(17)]); // lighter adjustable cheek piece + dark seam under it
  g.d('stock_mid','olive',[5,13.5],Y(-1.9,0.3),0.85,[...fleck,topw(19)]);
- g.b('pistol_grip','olive',[8.6,11.6],Y(-4.0,-0.2),0.75,['z',-12,[10.1,y(-0.2),8]]);
- g.b('grip_palm_swell','olive',[9.0,10.8],Y(-3.0,-1.0),0.85,['z',-12,[10.1,y(-0.2),8]]);
+ // v0.600 fix: a McMillan A4 grip (about 50 mm front to back, steeper), not a 3 u wide paddle
+ g.b('pistol_grip','olive',[9.25,10.75],Y(-3.75,-0.2),0.75,['z',-18,[10.0,y(-0.2),8]]);
+ g.b('grip_palm_swell','olive',[9.5,10.5],Y(-3.0,-1.0),0.85,['z',-18,[10.0,y(-0.2),8]]);
  g.d('forend','olive',[13.5,27.5],Y(-1.7,-0.1),0.85,[...fleck,topw(23),['r','sn',[17,21],Y(-1.2,-1.0),C.seam]]);
  g.b('forend_taper','olive',[27.5,31],Y(-1.3,-0.2),0.65);
  g.ribs('forend_rail','rail',[16,26],Y(-2.2,-1.7),0.5,1.0,0.5,0.25);

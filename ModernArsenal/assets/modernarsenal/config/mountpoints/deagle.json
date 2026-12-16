@@ -42,11 +42,11 @@
     "z": 0
    },
    "origin": {
-    "x": 0.259,
+    "x": 0.257,
     "y": 0.173,
     "z": 0.5
    },
-   "scale": 2.976
+   "scale": 2.973
   },
   "tpHandTransform": {
    "translation": {
@@ -78,11 +78,11 @@
     "z": 0
    },
    "origin": {
-    "x": 0.259,
+    "x": 0.257,
     "y": 0.173,
     "z": 0.563
    },
-   "scale": 5.008
+   "scale": 4.983
   }
  },
  "holdAnimation": "ma-hold-pistol",

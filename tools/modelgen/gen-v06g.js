@@ -1515,7 +1515,12 @@ if (want('svd')) (() => {
   g.x('flash_slot_r', 'black', [37.4, 38.95], Y(-0.05, 0.05), [0.32, 0.33]);
   g.x('flash_slot_t', 'black', [37.4, 38.95], Y(0.32, 0.33), 0.05);
   // ---- PSO-1 4x24 on its side mount (left rail): eyecup, eyepiece, body with the elevation drum (top) and windage knob (left), objective
-  g.ro('scope_eyecup', 'rubber', [5.3, 6.0], SC, 0.8);
+  // v0.600 fix: the eyecup is a rubber ring (four strips) around a dark eyepiece lens recessed 0.67 u inside it; the old flush glass-lens
+  // octagon was a bright cyan "+" next to the ammo counter in every non-ADS first-person frame
+  g.x('scope_eyecup_t', 'rubber', [5.3, 6.0], [SC + 0.42, SC + 0.8], 0.62);
+  g.x('scope_eyecup_b', 'rubber', [5.3, 6.0], [SC - 0.8, SC - 0.42], 0.62);
+  g.x('scope_eyecup_l', 'rubber', [5.3, 6.0], [SC - 0.42, SC + 0.42], [-0.8, -0.42]);
+  g.x('scope_eyecup_r', 'rubber', [5.3, 6.0], [SC - 0.42, SC + 0.42], [0.42, 0.8]);
   g.ro('scope_eyecup_neck', 'rubber', [6.0, 6.45], SC, 0.74);
   g.ro('scope_eyepiece', 'black', [6.45, 8.6], SC, 0.68);
   g.ro('scope_eyepiece_ring', 'black', [7.0, 7.12], SC, 0.71);
@@ -1529,8 +1534,9 @@ if (want('svd')) (() => {
   g.ro('scope_objective_cone', 'black', [14.9, 15.6], SC, 0.68);
   g.ro('scope_objective', 'black', [15.6, 18.0], SC, 0.78);
   g.ro('scope_sunshade', 'black', [18.0, 18.9], SC, 0.88);
-  g.ro('scope_lens', 'glass', [18.9, 18.92], SC, 0.6);
-  g.ro('scope_lens_rear', 'glass', [5.28, 5.3], SC, 0.5);
+  // v0.600 fix: dark coated glass with one small glint (front and rear), not the saturated glass-lens tile
+  g.dx('scope_lens', 'black', [18.9, 18.92], [SC - 0.5, SC + 0.5], 0.5, [['full', 'east', [34, 52, 66, 255]], ['r', 'east', [-0.35, -0.1], [SC + 0.1, SC + 0.35], [110, 135, 150, 255]]], { nograime: true, noedge: true });
+  g.dx('scope_lens_rear', 'black', [5.97, 6.0], [SC - 0.42, SC + 0.42], 0.42, [['full', 'west', [22, 32, 40, 255]], ['r', 'west', [-0.3, -0.12], [SC + 0.12, SC + 0.3], [80, 98, 108, 255]]], { nograime: true, noedge: true });
   g.x('scope_mount_bar', 'blued', [11.05, 14.6], [y(1.2), SC - 0.6], [-0.75, 0.0]);
   g.x('scope_mount_rear', 'blued', [11.05, 12.0], Y(-0.95, 1.25), [-0.75, -0.6]);
   g.x('scope_mount_front', 'blued', [13.6, 14.6], Y(-0.6, 1.25), [-0.75, -0.6]);
