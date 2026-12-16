@@ -231,7 +231,7 @@ MISC['item/handloading/casedie'].guiFill = 0.58;
 // is therefore its own transform, "fpHandTransform" (merged into attributes.maFpHand, applied in first person only by
 // src/Shared/FpHeldItems.cs); third person keeps the in-hand transform. minSize: in-hand size floor (blocks, before the 1.8x);
 // off: the item's centre from the hand (FP world, blocks: +x = toward the screen centre, +y up, +z forward); rot: world turn in hand.
-const MISC_HAND = { minSize: 0.15, off: [0.2, 0.3, 0.16], rot: { yaw: 35, pitch: 10, roll: 0 } };
+const MISC_HAND = { minSize: 0.18, off: [0.15, 0.36, 0.16], rot: { yaw: 35, pitch: 10, roll: 0 } };
 function deriveMisc(key, cfg) {
   const tris = E.tesselate(E.loadShape('modernarsenal:' + key), { domain: 'modernarsenal' });
   const b = E.bounds(tris);

@@ -264,9 +264,9 @@
 		"maFpHand": {
 			"rustedpart-mechanism": {
 				"translation": {
-					"x": -1.111,
-					"y": -0.74,
-					"z": -0.433
+					"x": -1.188,
+					"y": -0.724,
+					"z": -0.501
 				},
 				"rotation": {
 					"x": 146.76,
@@ -282,9 +282,9 @@
 			},
 			"rustedpart-barrel": {
 				"translation": {
-					"x": -0.62,
-					"y": -0.459,
-					"z": -0.236
+					"x": -0.665,
+					"y": -0.45,
+					"z": -0.275
 				},
 				"rotation": {
 					"x": 146.76,
