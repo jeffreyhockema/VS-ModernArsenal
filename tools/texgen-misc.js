@@ -139,6 +139,8 @@ for (const [k, t] of Object.entries(trayTint)) {
 }
 // ---------- gun parts: rough forged iron (dark, brown-grey, pitted) vs the cleaner steel of the palette ----------
 new Img(32).fill((x, y) => { const b = 56 + n(x, y) * 14 + (n(x >> 1, y >> 1, 9) > 0.3 ? -14 : 0); return [b + 8, b + 3, b - 4]; }).edges(14, 22).save('item/gunpart/iron');
+// v060-fix-rust: the filed / polished bearing surfaces of an iron part (chamber, lugs, crown, pins, selector), so an iron part is not one dark blob
+new Img(32).fill((x, y) => { const b = 92 + n(x, y) * 12 + (n(x >> 1, y >> 1, 11) > 0.45 ? -10 : 0); return [b + 6, b + 3, b - 3]; }).edges(16, 20).save('item/gunpart/iron-bright');
 
 // ---------- grenades ----------
 { // frag: olive, segmented grid with highlighted cells

@@ -55,18 +55,18 @@ const P = {
   desert: (x, y) => {
     const [wx, wy] = warp(x, y, 6, 2);
     const n = fbm(wx, wy, 3, 4, 5), m = vnoise(x, y, 16, 16, 7);
-    let c = n < 0.38 ? '#a98a58' : n < 0.62 ? '#c9ae7c' : '#dcc99e';
+    let c = n < 0.38 ? '#9a7c4e' : n < 0.62 ? '#b79b6a' : '#cbb487';   // v060-fix-rust: a darker sand (the old top tone washed out to near white in daylight)
     if (n > 0.28 && n < 0.34 && m > 0.5) c = '#7e6240';
     // v051: breakup: long brown sprayed bands (the "three-colour desert" scheme) and a few windblown dust specks, so it is not one flat tan
     const band = vnoise(x, y, 3, 14, 12);
-    if (band > 0.64 && n < 0.7) c = band > 0.74 ? '#7a5c3a' : '#94764a';
+    if (band > 0.58 && n < 0.72) c = band > 0.7 ? '#6e5234' : '#8a6c44';   // v060-fix-rust: wider, darker brown bands
     else if (hash(x, y, 14) > 0.985) c = '#e9dcb8';
     return hx(c);
   },
   arctic: (x, y) => {
     const [wx, wy] = warp(x, y, 8, 3);
     const n = fbm(wx, wy, 4, 4, 11);
-    let c = n < 0.36 ? '#98a3ae' : n < 0.55 ? '#c4ccd4' : '#e9eef2';
+    let c = n < 0.36 ? '#83909e' : n < 0.6 ? '#a6b1bd' : '#cbd3db';   // v060-fix-rust: a grey-blue mid tone carries most of the surface (was a flat white slab)
     // v051: a cooler blue-grey shadow layer in thin drifts and a little grime, so the white is not a flat sheet
     const drift = vnoise(x, y, 4, 12, 15);
     if (drift > 0.7 && n > 0.3) c = '#8795a6'; else if (hash(x, y, 16) > 0.99) c = '#7d8086';
@@ -104,14 +104,17 @@ const P = {
     }
     return hx(c);
   },
-  cerakote: (x, y) => {
+  cerakote: (x, y, mat) => {
     const n = vnoise(x, y, 32, 32, 41), g = hash(x, y, 43);
-    let v = 26 + n * 7 + (g - 0.5) * 3;
+    // v060-fix-rust: graphite (value ~0.2), not near-pure black: the receiver, rails, polymer and wood had merged into one silhouette. The
+    // furniture (polymer / wood) is a shade darker and warmer than the metal, so the parts stay apart.
+    const soft = /^(polymer|wood|rubber)/.test(mat || '');
+    let v = (soft ? 40 : 50) + n * 8 + (g - 0.5) * 3;
     // v051: ceramic coatings wear: the grey base shows through in soft patches and a few fine scuffs, otherwise it is one flat black
     const wear = fbm(x, y, 6, 6, 45);
-    if (wear > 0.7) v += (wear - 0.7) * 120;
-    else if (hash(x, y, 47) > 0.992) v += 30;
-    return [v, v + 0.5, v + 2];
+    if (wear > 0.68) v += (wear - 0.68) * 140;
+    else if (hash(x, y, 47) > 0.99) v += 32;
+    return soft ? [v + 2, v + 1, v] : [v, v + 1, v + 4];
   },
   // brushed gold: long horizontal streaks in three golds with a slow sheen
   gilded: (x, y, mat) => {
@@ -146,7 +149,7 @@ function recolor(finish, matAvg, x, y, r, g, b, mat, px = x, py = y) {
     const brush = (hash(0, Math.floor(py), 77) - 0.5) * 16;
     return [clamp(base[0] * kk + brush), clamp(base[1] * kk + brush * 0.9), clamp(base[2] * kk + brush * 0.6)];
   }
-  const k = Math.max(0.55, Math.min(finish === 'moss' ? 1.2 : 1.5, ratio));
+  const k = Math.max(0.55, Math.min(/^(moss|arctic|desert)$/.test(finish) ? 1.2 : 1.5, ratio));   // v060-fix-rust: light finishes on bright steel no longer blow out to white
   const kk = Math.pow(k, 0.85);
   return [clamp(base[0] * kk), clamp(base[1] * kk), clamp(base[2] * kk)];
 }

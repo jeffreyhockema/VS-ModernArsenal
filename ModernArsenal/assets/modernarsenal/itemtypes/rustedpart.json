@@ -248,7 +248,10 @@
 				"base": "modernarsenal:item/gun/rust/mat/brass"
 			},
 			"iron": {
-				"base": "modernarsenal:item/gunpart/iron"
+				"base": "modernarsenal:item/gunpart/rust/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/rust/iron-bright"
 			}
 		},
 		"rustedpart-barrel": {
@@ -256,7 +259,10 @@
 				"base": "modernarsenal:item/gun/rust/mat/black-paint"
 			},
 			"iron": {
-				"base": "modernarsenal:item/gunpart/iron"
+				"base": "modernarsenal:item/gunpart/rust/iron"
+			},
+			"ironb": {
+				"base": "modernarsenal:item/gunpart/rust/iron-bright"
 			}
 		}
 	}

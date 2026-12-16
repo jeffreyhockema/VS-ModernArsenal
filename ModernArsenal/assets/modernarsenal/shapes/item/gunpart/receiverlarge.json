@@ -5,6 +5,7 @@
   "gunmetal": "modernarsenal:item/gun/mat/gunmetal",
   "rail": "modernarsenal:item/gun/mat/rail",
   "black-paint": "modernarsenal:item/gun/mat/black-paint",
+  "chrome": "modernarsenal:item/gun/mat/chrome",
   "steel-worn": "modernarsenal:item/gun/mat/steel-worn"
  },
  "elements": [
@@ -220,12 +221,12 @@
    "from": [
     7,
     8.7,
-    9
+    6.94
    ],
    "to": [
     11.5,
     9.7,
-    9.06
+    7
    ],
    "faces": {
     "north": {
@@ -285,56 +286,125 @@
    }
   },
   {
-   "name": "dust_cover",
+   "name": "bolt",
    "from": [
-    7.2,
-    8.8,
-    9.06
+    7.3,
+    8.9,
+    6.9
    ],
    "to": [
-    11.3,
-    9.6,
-    9.12
+    9.3,
+    9.5,
+    6.97
    ],
    "faces": {
     "north": {
-     "texture": "#gunmetal",
+     "texture": "#chrome",
      "uv": [
-      8.593,
-      23.65,
-      12.693,
-      24.45
+      0.27,
+      6.72,
+      2.27,
+      7.32
      ]
     },
     "east": {
-     "texture": "#gunmetal",
+     "texture": "#chrome",
      "uv": [
-      2.999,
-      20.03,
-      3.099,
-      20.83
+      30.401,
+      20.504,
+      30.501,
+      21.104
      ]
     },
     "south": {
-     "texture": "#gunmetal",
+     "texture": "#chrome",
      "uv": [
-      22.208,
-      8.424,
-      26.308,
-      9.224
+      14.91,
+      22.828,
+      16.91,
+      23.428
      ]
     },
     "west": {
-     "texture": "#gunmetal",
+     "texture": "#chrome",
      "uv": [
-      5.614,
-      5.304,
-      5.714,
-      6.104
+      1.117,
+      5.652,
+      1.217,
+      6.252
      ]
     },
     "up": {
-     "texture": "#gunmetal",
+     "texture": "#chrome",
+     "uv": [
+      13.41,
+      18.279,
+      15.41,
+      18.379
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      22.02,
+      20.32,
+      24.02,
+      20.42
+     ]
+    }
+   }
+  },
+  {
+   "name": "dust_cover",
+   "from": [
+    7.2,
+    8.35,
+    6.88
+   ],
+   "to": [
+    11.3,
+    8.65,
+    6.94
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      8.593,
+      24.029,
+      12.693,
+      24.329
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      2.999,
+      20.351,
+      3.099,
+      20.651
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      22.208,
+      8.559,
+      26.308,
+      8.859
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      5.614,
+      5.389,
+      5.714,
+      5.689
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
      "uv": [
       24.217,
       19.236,
@@ -343,7 +413,7 @@
      ]
     },
     "down": {
-     "texture": "#gunmetal",
+     "texture": "#steel-worn",
      "uv": [
       24.412,
       19.969,
@@ -418,6 +488,75 @@
       22.378,
       7.031,
       24.178
+     ]
+    }
+   }
+  },
+  {
+   "name": "mag_well_lip",
+   "from": [
+    7.4,
+    4.5,
+    7.05
+   ],
+   "to": [
+    10.6,
+    4.8,
+    8.95
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel-worn",
+     "uv": [
+      20.275,
+      5.009,
+      23.475,
+      5.309
+     ]
+    },
+    "east": {
+     "texture": "#steel-worn",
+     "uv": [
+      28.715,
+      25.011,
+      30.615,
+      25.311
+     ]
+    },
+    "south": {
+     "texture": "#steel-worn",
+     "uv": [
+      5.53,
+      21.271,
+      8.73,
+      21.571
+     ]
+    },
+    "west": {
+     "texture": "#steel-worn",
+     "uv": [
+      1.084,
+      10.017,
+      2.984,
+      10.317
+     ]
+    },
+    "up": {
+     "texture": "#steel-worn",
+     "uv": [
+      2.304,
+      15.14,
+      5.504,
+      17.04
+     ]
+    },
+    "down": {
+     "texture": "#steel-worn",
+     "uv": [
+      21.168,
+      23.267,
+      24.368,
+      25.167
      ]
     }
    }
@@ -565,12 +704,12 @@
    "from": [
     2.5,
     9,
-    8.75
+    6.3
    ],
    "to": [
     3.4,
     9.5,
-    9.7
+    7.25
    ],
    "faces": {
     "north": {
@@ -772,12 +911,12 @@
    "from": [
     4,
     7.1,
-    8.9
+    6.65
    ],
    "to": [
     4.6,
     7.6,
-    9.35
+    7.1
    ],
    "faces": {
     "north": {

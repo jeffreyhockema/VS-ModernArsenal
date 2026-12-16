@@ -95,7 +95,52 @@ function recipeNeeds(id) {
 
 const remap = (base, id) => base
   .replace('modernarsenal:item/gun/mat/', 'modernarsenal:item/gun/rust/mat/')
-  .replace(`modernarsenal:item/gun/${id}/detail`, `modernarsenal:item/gun/rust/${id}/detail`);
+  .replace(`modernarsenal:item/gun/${id}/detail`, `modernarsenal:item/gun/rust/${id}/detail`)
+  .replace(/^modernarsenal:item\/gunpart\/(iron|iron-bright)$/, 'modernarsenal:item/gunpart/rust/$1');   // v060-fix-rust: the iron parts' textures (were left clean)
+
+// v060-fix-rust: per-gun material corrections (tools/texgen/rust-materials.js). A palette material the gun has as aluminium points at the
+// anodised tile (rust/anod/<mat>); elements overridden one by one get their own texture key in a derived shape shapes/item/rustedgun/<id>.json
+// (a copy of the gun's shape with only those faces' texture keys changed; the element names stay, so the view model's parts still match).
+const RM = require('../texgen/rust-materials.js');
+const matOf = (p) => (/^modernarsenal:item\/gun\/mat\/(.+)$/.exec(p) || [])[1];
+const rustTile = (kind, mat) => {
+  if (kind !== 'anod') return `modernarsenal:item/gun/rust/mat/${kind}`;
+  if (!RM.ANOD_TILES.includes(mat)) throw new Error(`gen-rusted: no anodised rust tile for ${mat} (add it to ANOD_TILES in tools/texgen/rust-materials.js)`);
+  return `modernarsenal:item/gun/rust/anod/${mat}`;
+};
+const RUSTED_SHAPES = path.join(ROOT, 'shapes', 'item', 'rustedgun');
+function rustedLook(id, g) {
+  const textures = {};
+  for (const [k, v] of Object.entries(g.textures)) {
+    const mat = matOf(v.base), kind = mat && RM.MAT[id] && RM.MAT[id][mat];
+    textures[k] = { base: kind ? rustTile(kind, mat) : remap(v.base, id) };
+  }
+  const rules = RM.EL[id];
+  if (!rules) { if (fs.existsSync(path.join(RUSTED_SHAPES, id + '.json'))) fs.unlinkSync(path.join(RUSTED_SHAPES, id + '.json')); return { shape: g.shape, textures }; }
+  const shapeRel = g.shape.base.replace(/^modernarsenal:/, '');
+  const shape = rd(`shapes/${shapeRel}.json`);
+  let changed = 0, matched = 0;
+  const walk = (els) => { for (const e of els || []) {
+    const kind = RM.override(id, null, e.name);
+    if (kind) matched++;
+    if (kind) for (const f of Object.values(e.faces || {})) {
+      if (!f || !f.texture || f.texture === '#detail') continue;
+      const key = f.texture.slice(1), mat = matOf(g.textures[key] ? g.textures[key].base : shape.textures[key]);
+      if (!mat) continue;
+      const nk = `rust-${kind === 'anod' ? 'anod-' + mat : kind}`;
+      textures[nk] = { base: rustTile(kind, mat) };
+      shape.textures[nk] = textures[nk].base;
+      f.texture = '#' + nk; changed++;
+    }
+    walk(e.children);
+  } };
+  walk(shape.elements);
+  if (!matched) throw new Error(`gen-rusted: the element overrides of ${id} (rust-materials.js EL) match no element of its shape`);
+  if (!changed) { if (fs.existsSync(path.join(RUSTED_SHAPES, id + '.json'))) fs.unlinkSync(path.join(RUSTED_SHAPES, id + '.json')); return { shape: g.shape, textures }; }   // detail regions only (rust.js)
+  fs.mkdirSync(RUSTED_SHAPES, { recursive: true });
+  fs.writeFileSync(path.join(RUSTED_SHAPES, id + '.json'), JSON.stringify(shape, null, 1));
+  return { shape: Object.assign({}, g.shape, { base: `modernarsenal:item/rustedgun/${id}` }), textures };
+}
 
 for (const id of ids) {
   const g = rd(`itemtypes/gun/${id}.json`);
@@ -115,13 +160,12 @@ for (const id of ids) {
     durMin: DUR_MIN,
     durMax: DUR_MAX,
   };
-  const textures = {};
-  for (const [k, v] of Object.entries(g.textures)) textures[k] = { base: remap(v.base, id) };
+  const look = rustedLook(id, g), textures = look.textures;
   const out = {
     code: `rustedgun-${id}`,
     class: 'MAItemRustedGun',
     maxstacksize: 1,
-    shape: g.shape,
+    shape: look.shape,
     creativeinventory: g.creativeinventory,
     attributes: attrs,
     behaviors: g.behaviors,

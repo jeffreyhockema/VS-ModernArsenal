@@ -21,7 +21,7 @@ const TD = {
   leathermat: { p: 'modernarsenal:item/misc/leathermat', m: 's' }, traylabel: { p: 'modernarsenal:item/ammo/traylabel', m: 's' }
 };
 const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r', '792x57'];   // 0.520: + .303 British, 0.600 pre.1: + 7.62x25 Tokarev (the name stays)
-TD.anodblue = { p: 'modernarsenal:item/attachment/anodblue', m: 't', k: 5 }; TD.iron = { p: 'modernarsenal:item/gunpart/iron', m: 't', k: 6 };
+TD.anodblue = { p: 'modernarsenal:item/attachment/anodblue', m: 't', k: 5 }; TD.iron = { p: 'modernarsenal:item/gunpart/iron', m: 't', k: 6 }; TD.ironb = { p: 'modernarsenal:item/gunpart/iron-bright', m: 't', k: 6 };
 for (const f of CALS12) { TD['traylabel-' + f] = { p: 'modernarsenal:item/ammo/traylabel-' + f, m: 's' }; TD['dieband-' + f] = { p: 'modernarsenal:item/handloading/dieband-' + f, m: 's' }; }
 for (const k of ['small', 'largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) { TD['plabel-' + k] = { p: 'modernarsenal:item/handloading/primerlabel-' + k, m: 's' }; TD['pcup-' + k] = { p: 'modernarsenal:item/handloading/primercup-' + k, m: 's' }; }
 for (const f of CALS12) TD['tray-' + f] = { p: 'modernarsenal:item/ammo/tray-' + f, m: 't', k: 6 };   // per-caliber card colour (tools/texgen-misc.js)
@@ -114,11 +114,13 @@ function dezfight(els) {
     if (!changed) break;
   }
 }
-// iron-age gun parts: same model, the steel palette (gunmetal / steel-worn / blued) swapped for the dark pitted forged-iron tile
+// iron-age gun parts: same model, the steel palette (gunmetal / blued) swapped for the dark pitted forged-iron tile and the worn steel
+// (v060-fix-rust) for the filed bright iron, so the iron parts keep the two tones of the steel ones instead of one dark blob
 function saveIron(rel, shape) {
-  const j = shape.json(); const SW = new Set(['gunmetal', 'steel-worn', 'blued-steel']);
-  let txt = JSON.stringify(j.elements); for (const k of SW) txt = txt.split('"#' + k + '"').join('"#iron"');
-  j.elements = JSON.parse(txt); for (const k of SW) delete j.textures[k]; j.textures.iron = TD.iron.p;
+  const j = shape.json(); const SW = { gunmetal: 'iron', 'blued-steel': 'iron', 'steel-worn': 'ironb' };
+  let txt = JSON.stringify(j.elements); for (const [k, v] of Object.entries(SW)) txt = txt.split('"#' + k + '"').join('"#' + v + '"');
+  j.elements = JSON.parse(txt); for (const k of Object.keys(SW)) delete j.textures[k]; j.textures.iron = TD.iron.p;
+  if (txt.includes('"#ironb"')) j.textures.ironb = TD.ironb.p;
   const p = path.join(OUT, rel + '-iron.json'); fs.writeFileSync(p, JSON.stringify(j, null, 1)); console.log(rel + '-iron', j.elements.length);
 }
 function save(rel, shape) {
@@ -631,22 +633,22 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   const s = P();
   s.cyl('x', 'tube', [-3, 0, 0], 6, 0.45, 'gunmetal');
   s.cyl('x', 'bore_front', [3, 0, 0], 0.02, 0.2, 'black-paint', true);
-  s.cyl('x', 'chamber', [-3.6, 0, 0], 1.2, 0.6, 'gunmetal');
-  s.box('lug', [-2.6, -0.85, -0.3], [-1.2, -0.25, 0.3], 'gunmetal');
+  s.cyl('x', 'chamber', [-3.6, 0, 0], 1.2, 0.6, 'steel-worn');   // v060-fix-rust: the filed chamber, lug and crown in the lighter tone (GUI read)
+  s.box('lug', [-2.6, -0.85, -0.3], [-1.2, -0.25, 0.3], 'steel-worn');
   s.box('feed_ramp', [-3.5, -0.5, -0.4], [-3.0, -0.2, 0.4], 'steel-worn');
-  s.cyl('x', 'crown', [2.6, 0, 0], 0.4, 0.55, 'gunmetal');
+  s.cyl('x', 'crown', [2.6, 0, 0], 0.4, 0.55, 'steel-worn');
   save('item/gunpart/barrelshort', s);
 }
 { // barrellong
   const s = P();
   s.cyl('x', 'tube', [-7, 0, 0], 14, 0.42, 'gunmetal');
-  s.cyl('x', 'chamber', [-7.6, 0, 0], 2.0, 0.6, 'gunmetal');
+  s.cyl('x', 'chamber', [-7.6, 0, 0], 2.0, 0.6, 'steel-worn');   // v060-fix-rust: lighter chamber
   s.cyl('x', 'gas_block', [3.0, 0, 0], 1.2, 0.62, 'gunmetal');
   s.cyl('x', 'flash_hider', [5.6, 0, 0], 1.4, 0.55, 'black-paint');
   s.box('slot_a', [6.0, -0.2, -0.65], [6.9, 0.2, 0.65], 'steel-worn');
   s.box('front_sight', [4.3, 0.2, -0.15], [4.7, 1.4, 0.15], 'gunmetal');
-  s.box('lug', [-5.5, -0.8, -0.3], [-4.2, -0.2, 0.3], 'gunmetal');
-  s.cyl('x', 'ring', [-3.0, 0, 0], 0.4, 0.55, 'gunmetal');
+  s.box('lug', [-5.5, -0.8, -0.3], [-4.2, -0.2, 0.3], 'steel-worn');
+  s.cyl('x', 'ring', [-3.0, 0, 0], 0.4, 0.55, 'steel-worn');
   save('item/gunpart/barrellong', s);
 }
 { // barrelheavy
@@ -665,14 +667,16 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   const s = P();
   s.box('body', [-4, -1.2, -1.0], [4, 1.0, 1.0], 'gunmetal');
   s.box('top_rail', [-3.8, 1.0, -0.6], [3.8, 1.3, 0.6], 'rail');
-  s.box('ejection_port', [-1.5, 0.2, 0.95], [2.0, 0.9, 1.05], 'black-paint');
+  s.box('ejection_port', [-1.5, 0.2, -1.05], [2.0, 0.9, -0.95], 'black-paint');   // v060-fix-rust: port, bolt, selector and mag release on the side the icon shows (-z)
+  s.box('bolt', [-1.2, 0.35, -1.08], [1.7, 0.75, -0.97], 'chrome');   // v060-fix-rust: the bright bolt in the port (the icon was one dark block)
   s.box('mag_well', [-1.0, -2.2, -0.8], [1.6, -1.2, 0.8], 'gunmetal');
   s.box('trigger_guard_a', [-0.5, -1.7, -0.3], [-0.2, -1.2, 0.3], 'gunmetal');
   s.box('trigger_guard_b', [-3.0, -1.7, -0.3], [-0.2, -1.5, 0.3], 'gunmetal');
   s.box('trigger_guard_c', [-3.2, -1.7, -0.3], [-3.0, -1.2, 0.3], 'gunmetal');
   s.box('barrel_socket', [4, -0.5, -0.55], [4.7, 0.5, 0.55], 'steel-worn');
-  s.box('selector', [-2.5, -0.2, 0.8], [-1.9, 0.3, 1.25], 'steel-worn');
+  s.box('selector', [-2.5, -0.2, -1.25], [-1.9, 0.3, -0.8], 'steel-worn');
   s.box('pin', [-3.4, -0.8, -1.15], [-3.0, -0.4, 1.15], 'steel-worn');
+  s.box('mag_release', [1.9, -1.0, -1.15], [2.4, -0.6, -0.95], 'steel-worn');
   save('item/gunpart/receiversmall', s);
 }
 { // receiverlarge
@@ -680,15 +684,17 @@ const P = () => { const s = S(); s.sx = 8; s.sy = 8; s.sz = 8; return s; };
   s.box('lower', [-7, -1.6, -1.1], [6.5, 0.2, 1.1], 'gunmetal');
   s.box('upper', [-6, 0.2, -1.0], [7, 2.0, 1.0], 'gunmetal');
   s.box('top_rail', [-6, 2.0, -0.6], [6, 2.3, 0.6], 'rail');
-  s.box('ejection_port', [-1.0, 0.7, 1.0], [3.5, 1.7, 1.06], 'black-paint');
-  s.box('dust_cover', [-0.8, 0.8, 1.06], [3.3, 1.6, 1.12], 'gunmetal');
+  s.box('ejection_port', [-1.0, 0.7, -1.06], [3.5, 1.7, -1.0], 'black-paint');   // v060-fix-rust: on the side the icon shows (-z)
+  s.box('bolt', [-0.7, 0.9, -1.1], [1.3, 1.5, -1.0], 'chrome');   // v060-fix-rust: the bolt in the open port; the dust cover hinged open below it
+  s.box('dust_cover', [-0.8, 0.35, -1.12], [3.3, 0.65, -1.06], 'steel-worn');
   s.box('mag_well', [-0.5, -3.4, -0.9], [2.5, -1.6, 0.9], 'gunmetal');
+  s.box('mag_well_lip', [-0.6, -3.5, -0.95], [2.6, -3.2, 0.95], 'steel-worn');
   s.box('grip_stub', [-3.8, -3.2, -0.6], [-2.4, -1.6, 0.6], 'gunmetal');
   s.box('trigger_guard', [-2.4, -2.0, -0.3], [-0.5, -1.4, 0.3], 'gunmetal');
-  s.box('charging_handle', [-5.5, 1.0, 0.75], [-4.6, 1.5, 1.7], 'steel-worn');
+  s.box('charging_handle', [-5.5, 1.0, -1.7], [-4.6, 1.5, -0.75], 'steel-worn');
   s.box('barrel_nut', [7, 0.3, -0.75], [8, 1.9, 0.75], 'steel-worn');
   s.box('buffer_tube_mount', [-8, -0.6, -0.65], [-7, 0.6, 0.65], 'steel-worn');
-  s.box('selector', [-4.0, -0.9, 0.9], [-3.4, -0.4, 1.35], 'steel-worn');
+  s.box('selector', [-4.0, -0.9, -1.35], [-3.4, -0.4, -0.9], 'steel-worn');
   s.box('pin_a', [-6.4, -1.1, -1.2], [-6.0, -0.7, 1.2], 'steel-worn');
   s.box('pin_b', [-2.4, -1.1, -1.2], [-2.0, -0.7, 1.2], 'steel-worn');
   save('item/gunpart/receiverlarge', s);

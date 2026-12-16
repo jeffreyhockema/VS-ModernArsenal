@@ -3,7 +3,7 @@
 	"class": "MAItemRustedGun",
 	"maxstacksize": 1,
 	"shape": {
-		"base": "modernarsenal:item/gun/m4a1"
+		"base": "modernarsenal:item/rustedgun/m4a1"
 	},
 	"creativeinventory": {
 		"general": [
@@ -159,7 +159,7 @@
 			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
 		},
 		"parkerized": {
-			"base": "modernarsenal:item/gun/rust/mat/parkerized"
+			"base": "modernarsenal:item/gun/rust/anod/parkerized"
 		},
 		"blackpaint": {
 			"base": "modernarsenal:item/gun/rust/mat/black-paint"
@@ -169,6 +169,9 @@
 		},
 		"detail": {
 			"base": "modernarsenal:item/gun/rust/m4a1/detail"
+		},
+		"rust-anod-gunmetal": {
+			"base": "modernarsenal:item/gun/rust/anod/gunmetal"
 		}
 	}
 }
