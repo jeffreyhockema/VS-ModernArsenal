@@ -22,7 +22,7 @@
 	"worldconfig-maFpArms-Native": "原生（皮肤和衣服）",
 	"worldconfig-maFpArms-Gloved": "手套",
 	"worldattribute-maSimpleAmmo": "简易弹药",
-	"worldattribute-maSimpleAmmo-desc": "枪械按类别共用弹药：每把手枪使用手枪子弹，每把步枪使用步枪子弹；.22和霰弹枪保持不变，.50 BMG、榴弹和火箭弹也不变。每把枪仍把类别子弹当作自己的口径发射。手工复装时每个类别只有一种弹壳、模具和底火。在创建世界时固定（子弹绝不会被转换）；服务器选项 SimpleAmmo 可覆盖它。（默认：关闭）",
+	"worldattribute-maSimpleAmmo-desc": "枪械按类别共用弹药：每把手枪使用手枪子弹，每把步枪使用步枪子弹，仍按各自口径发射。.22、霰弹枪、.50 BMG、榴弹和火箭弹不变。手工复装时每个类别只有一种弹壳、模具和底火。在创建世界时固定（子弹绝不会被转换）；服务器选项 SimpleAmmo 可覆盖它。\n（默认：关闭）",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30（7.62x54R）",
 	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k（7.92x57）"
 }

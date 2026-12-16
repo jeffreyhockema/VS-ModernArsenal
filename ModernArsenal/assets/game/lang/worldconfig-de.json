@@ -22,7 +22,7 @@
 	"worldconfig-maFpArms-Native": "Nativ (Haut und Kleidung)",
 	"worldconfig-maFpArms-Gloved": "Behandschuht",
 	"worldattribute-maSimpleAmmo": "Einfache Munition",
-	"worldattribute-maSimpleAmmo-desc": "Die Waffen teilen sich ihre Munition nach Klasse: jede Pistole nimmt Pistolenpatronen, jedes Gewehr Gewehrpatronen; die .22 und die Schrotflinte behalten ihre, die .50 BMG, Granaten und Raketen bleiben unverändert. Jede Waffe verschießt eine Klassenpatrone weiterhin als ihr eigenes Kaliber. Eine Hülse, eine Matrize und ein Zündhütchen pro Klasse zum Wiederladen. Wird beim Erstellen der Welt festgelegt (Patronen werden nie umgewandelt); die Serveroption SimpleAmmo überschreibt sie. (Standard: aus)",
+	"worldattribute-maSimpleAmmo-desc": "Waffen teilen Munition nach Klasse: jede Pistole nimmt Pistolenpatronen, jedes Gewehr Gewehrpatronen, verschossen als ihr eigenes Kaliber. .22, Schrotflinte, .50 BMG, Granaten und Raketen bleiben unverändert. Eine Hülse, eine Matrize und ein Zündhütchen pro Klasse zum Wiederladen. Wird beim Erstellen der Welt festgelegt (Patronen werden nie umgewandelt); die Serveroption SimpleAmmo überschreibt sie.\n(Standard: aus)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
 	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
 }

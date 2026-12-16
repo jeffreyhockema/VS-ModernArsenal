@@ -22,7 +22,7 @@
 	"worldconfig-maFpArms-Native": "Nativos (pele e roupas)",
 	"worldconfig-maFpArms-Gloved": "Com luvas",
 	"worldattribute-maSimpleAmmo": "Munição simples",
-	"worldattribute-maSimpleAmmo-desc": "As armas compartilham a munição por classe: toda pistola usa cartuchos de pistola, todo fuzil cartuchos de fuzil; o .22 e a escopeta mantêm os seus, e o .50 BMG, as granadas e os foguetes não mudam. Cada arma ainda dispara um cartucho de classe como o seu próprio calibre. Um estojo, uma matriz e uma espoleta por classe para recarga manual. Definida quando o mundo é criado (os cartuchos nunca são convertidos); a opção de servidor SimpleAmmo a substitui. (padrão: desligada)",
+	"worldattribute-maSimpleAmmo-desc": "As armas compartilham munição por classe: toda pistola usa cartuchos de pistola, todo fuzil cartuchos de fuzil, disparados como o seu próprio calibre. O .22, a escopeta, o .50 BMG, as granadas e os foguetes não mudam. Um estojo, uma matriz e uma espoleta por classe para recarga manual. Definida quando o mundo é criado (os cartuchos nunca são convertidos); a opção de servidor SimpleAmmo a substitui.\n(padrão: desligada)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
 	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
 }

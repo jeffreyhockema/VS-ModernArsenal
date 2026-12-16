@@ -22,7 +22,7 @@
 	"worldconfig-maFpArms-Native": "Natifs (peau et vêtements)",
 	"worldconfig-maFpArms-Gloved": "Gantés",
 	"worldattribute-maSimpleAmmo": "Munitions simplifiées",
-	"worldattribute-maSimpleAmmo-desc": "Les armes se partagent leurs munitions par classe : tous les pistolets prennent des munitions de pistolet, tous les fusils des munitions de fusil ; le .22 et le fusil à pompe gardent les leurs, le .50 BMG, les grenades et les roquettes ne changent pas. Chaque arme tire toujours une munition de classe comme son propre calibre. Une douille, un moule et une amorce par classe pour le rechargement. Fixé à la création du monde (les munitions ne sont jamais converties) ; l'option serveur SimpleAmmo la remplace. (par défaut : désactivé)",
+	"worldattribute-maSimpleAmmo-desc": "Les armes partagent leurs munitions par classe : tous les pistolets prennent des munitions de pistolet, tous les fusils des munitions de fusil, tirées comme leur propre calibre. Le .22, le fusil à pompe, le .50 BMG, les grenades et les roquettes ne changent pas. Une douille, un moule et une amorce par classe pour le rechargement. Fixé à la création du monde (les munitions ne sont jamais converties) ; l'option serveur SimpleAmmo la remplace.\n(par défaut : désactivé)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
 	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
 }

@@ -22,7 +22,7 @@
 	"worldconfig-maFpArms-Native": "Natywne (skóra i ubrania)",
 	"worldconfig-maFpArms-Gloved": "W rękawicach",
 	"worldattribute-maSimpleAmmo": "Uproszczona amunicja",
-	"worldattribute-maSimpleAmmo-desc": "Bronie dzielą amunicję według klasy: każdy pistolet przyjmuje naboje pistoletowe, każdy karabin naboje karabinowe; .22 i strzelba zachowują swoje, a .50 BMG, granaty i rakiety bez zmian. Każda broń nadal strzela nabojem klasowym jako własnym kalibrem. Jedna łuska, matryca i spłonka na klasę przy ręcznym ładowaniu. Ustalana przy tworzeniu świata (naboje nigdy nie są konwertowane); opcja serwera SimpleAmmo ją nadpisuje. (domyślnie: wyłączona)",
+	"worldattribute-maSimpleAmmo-desc": "Bronie dzielą amunicję według klasy: każdy pistolet przyjmuje naboje pistoletowe, każdy karabin karabinowe, wystrzeliwane jako własny kaliber. .22, strzelba, .50 BMG, granaty i rakiety bez zmian. Jedna łuska, matryca i spłonka na klasę przy ręcznym ładowaniu. Ustalana przy tworzeniu świata (naboje nigdy nie są konwertowane); opcja serwera SimpleAmmo ją nadpisuje.\n(domyślnie: wyłączona)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
 	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
 }
