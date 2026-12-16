@@ -1403,6 +1403,118 @@ SETS.v60H = () => {
   return s;
 };
 
+// ---------------------------------------------------------------- 0.600.0-pre.1 re-take 3 (set v60J; run folder v60c), after the focus
+// guard: a fuller dusk hero (bursts at several times, the sunset colour changes from minute to minute), the M79 at a plank wall 50 m out
+// (HE arms after 14-27 m, so the 9 m hut of v60F only puffed), penetration framed close (birch wall, Barrett holes, the dummy behind,
+// M249 tracers through the wall at dusk), leaned guns with finishes (re-take 2 leaned only two: the cells in front of the wall stood
+// over a water pit, and a leaned gun needs a floor; this time a plank floor), #4 buckshot on a light wall at 10 m, the Barrett crouched
+// behind a low wall and through its scope from site A, the MP40 in hand with the Kar98k slung, and the Mosin with its bayonet in frame.
+SETS.v60J = () => {
+  const s = [{ name: 'j_setup', cmds: [...BASE, ...HUNTER, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -12 0 -12 12 8 20', 'gore clear', 'peace'], waitMs: 9000, yaw: 300, time: '18:40', gun: 'mosin', att: ['bayonet-mosin'] }];
+  s.push({ name: 'j_sky', cmds: [...SKY, 'peace'], waitMs: 2000, yaw: 300, time: '18:40' });
+  // ---- the Mosin with its bayonet, the whole rifle in frame (side and front three-quarter, further out)
+  for (const [ty, dist, fov] of [[-100, 3.4, 50], [-115, 3.6, 50], [-125, 3.4, 55], [-95, 3.8, 45]])
+    s.push({ name: `mo4_y${-ty}_d${dist}`, cam: 'tp', tpYaw: ty, tpDist: dist, fov, tpPose: 'aim', time: '18:40', yaw: 300, pitch: -2, gun: 'mosin', att: ['bayonet-mosin'], hud: false, settle: 1.5 });
+  // ---- WWII: the MP40 in hand, the Kar98k slung on the back
+  s.push({ name: 'ww_set', cmds: ['clear', '/maholster equip', '/maholster sling kar98k'], waitMs: 1500, yaw: 300, time: '18:40', gun: 'mp40' });
+  for (const [ty, dist, fov, pose] of [[-140, 2.8, 50, 'aim'], [-160, 3.0, 50, 'aim'], [-120, 2.8, 50, 'aim'], [150, 3.0, 50, 'hold'], [-150, 3.2, 50, 'hold']])
+    s.push({ name: `ww_y${-ty}_${pose}`, cam: 'tp', tpYaw: ty, tpDist: dist, fov, tpPose: pose, time: '18:40', yaw: 300, pitch: -2, gun: 'mp40', hud: false, settle: 1.6 });
+  s.push({ name: 'ww_clear', cmds: ['/maholster clear'], waitMs: 500, yaw: 300, time: '18:40', gun: 'kar98k' });
+  for (const [ty, dist] of [[-115, 3.4], [-135, 3.2]])
+    s.push({ name: `k98_y${-ty}`, cam: 'tp', tpYaw: ty, tpDist: dist, fov: 50, tpPose: 'aim', time: '18:40', yaw: 300, pitch: -2, gun: 'kar98k', hud: false, settle: 1.5 });
+  // ---- the Barrett crouched behind a one-block stone wall to the west, seen from in front
+  s.push({ name: 'bw_set', cmds: ['fill game:cobblestone-granite -1 0 -1 -1 0 1'], waitMs: 800, yaw: 270, time: '18:40', gun: 'barrett', camo: 'desert' });
+  for (const [ty, dist, fov] of [[-140, 3.0, 50], [-160, 3.2, 50], [-120, 3.0, 50]])
+    s.push({ name: `bw_y${-ty}`, cam: 'tp', tpYaw: ty, tpDist: dist, fov, crouch: true, ads: true, time: '18:40', yaw: 270, pitch: 0, gun: 'barrett', camo: 'desert', hud: false, settle: 1.8 });
+  s.push({ name: 'bw_clear', cmds: ['fill air -3 0 -3 3 3 3'], waitMs: 800, yaw: 300, time: '18:40' });
+  // ---- hero: bursts into the dusk (the colour changes from minute to minute; several times each)
+  for (const t of ['19:14', '19:18', '19:22', '19:26', '19:30'])
+    for (const [gun, att, every] of [['lewis', [], 70], ['ppsh', [], 45]])
+      s.push({ name: `hf_${gun}_${t.replace(':', '')}`, time: t, yaw: 300, pitch: -1, gun, att, hud: false, autoMs: 700, autoEveryMs: every * 2, settle: 1.0 });
+  // ---- M79: a plank wall 50 m south on the terrain (groundfill walls run along X, so they face the camera looking south), trees in the line cleared, the leaf at 50, HE; first person aimed, then over the shoulder and from the side
+  const wall = 'groundfill game:planks-oak-ud 0 50 2 4';
+  s.push({ name: 'm79_set', time: '18:00', yaw: 0, gun: 'm79', ammo: 1, hud: false, cmds: ['gore clear', 'peace 60', 'fill air -4 0 3 4 10 56', wall, 'zero 50'], waitMs: 2500, aimMark: -1.6, settle: 1.0 });
+  s.push({ name: 'm79_fp', time: '18:00', gun: 'm79', ammo: 1, ads: true, hud: false, aimMark: -1.6, fire: 1, afterMs: [400, 650, 800, 950, 1100, 1300, 1600, 2000] });
+  s.push({ name: 'm79_rebuild', time: '18:00', gun: 'm79', ammo: 1, hud: false, cmds: [wall, 'zero 50'], waitMs: 2000, aimMark: -1.6, settle: 0.5 });
+  s.push({ name: 'm79_tp', cam: 'tp', tpYaw: 25, tpDist: 2.6, fov: 50, tpPose: 'aim', time: '18:00', gun: 'm79', ammo: 1, ads: true, hud: false, aimMark: -1.6, fire: 1, afterMs: [150, 400, 650, 800, 950, 1100, 1300, 1600] });
+  s.push({ name: 'm79_rebuild2', time: '18:00', gun: 'm79', ammo: 1, hud: false, cmds: [wall, 'zero 50'], waitMs: 2000, aimMark: -1.6, settle: 0.5 });
+  s.push({ name: 'm79_side', cam: 'tpside', tpDist: 3.0, fov: 60, tpPose: 'aim', time: '18:00', gun: 'm79', ammo: 1, ads: true, hud: false, aimMark: -1.6, fire: 1, afterMs: [150, 400, 650, 800, 950, 1100, 1300] });
+  // ---- penetration, close: a birch wall 5 south, the dummy at 7; five Barrett rounds, then views of the holes and the dummy
+  const clean = ['gore clear', 'peace 40', 'fill air -6 0 1 6 4 14'];
+  s.push({ name: 'xp_set', time: '17:45', yaw: 0, gun: 'barrett', camo: 'desert', hud: false, cmds: [...clean, 'fill game:planks-birch-ud -1 0 5 1 1 5', 'spawn modernarsenal:targetdummy 7 inert'], waitMs: 1500 });
+  const aims = [[0, 1.25], [3.0, 1.35], [357.0, 1.15], [1.5, 1.0], [358.5, 1.45]];
+  aims.forEach(([yaw, h], i) => s.push({ name: `xp_${i + 1}`, time: '17:45', yaw, gun: 'barrett', camo: 'desert', ads: true, hud: false, waitMs: i ? 500 : 0, aim: [7, h], fire: 1, afterMs: [i === aims.length - 1 ? 800 : 250] }));
+  for (const [n, dx, dz, yaw, pitch, fov] of [['near', 0.3, 3.2, 0, 14, 55], ['near2', -0.6, 3.6, 10, 12, 50], ['side', 2.6, 6.0, 280, 12, 55], ['behind', 2.0, 9.6, 205, 12, 55], ['behind2', 1.2, 9.0, 195, 18, 60]])
+    s.push({ name: `xp_v_${n}`, time: '17:45', cmds: [`/tp ~${dx} ~0 ~${dz}`], waitMs: 800, yaw, pitch, fov, settle: 0.6, hud: false, hotbar: [], post: [`/tp ~${-dx} ~0 ~${-dz}`] });
+  s.push({ name: 'xp_tp', cam: 'tp', tpYaw: -60, tpDist: 3.0, fov: 55, tpPose: 'aim', time: '17:45', yaw: 0, pitch: 6, gun: 'barrett', camo: 'desert', hud: false, settle: 1.0 });
+  // tracers through the same wall at dusk (the dummy behind it)
+  for (const t of ['19:50', '20:10']) {
+    s.push({ name: `xt_${t.replace(':', '')}_tp`, cam: 'tp', tpYaw: -60, tpDist: 3.2, fov: 60, tpPose: 'aim', time: t, yaw: 0, gun: 'm249', ammoType: 'inc', hud: false, aim: [7, 1.3], autoMs: 1200, autoEveryMs: 60, settle: 1.0 });
+    s.push({ name: `xt_${t.replace(':', '')}_side`, cam: 'tpside', tpDist: 3.4, fov: 65, tpPose: 'aim', time: t, yaw: 0, gun: 'm249', ammoType: 'inc', hud: false, aim: [7, 1.3], autoMs: 1200, autoEveryMs: 60, settle: 1.0 });
+  }
+  // ---- #4 buckshot (27 pellets) from the Remington 870 on a birch wall 10 south, then close
+  s.push({ name: 'bk_set', time: '17:45', yaw: 0, gun: 'r870', ammoType: 'buck4', hud: false, cmds: [...clean, 'fill game:planks-birch-ud -2 0 10 2 3 10'], waitMs: 1200 });
+  s.push({ name: 'bk_fire', time: '17:45', yaw: 0, gun: 'r870', ammoType: 'buck4', hud: false, aim: [10, 1.6], fire: 1, afterMs: [80, 900] });
+  for (const [n, dz, pitch, fov] of [['c1', 8.2, 4, 55], ['c2', 8.8, 2, 50], ['c3', 7.4, 6, 60]])
+    s.push({ name: `bk_${n}`, time: '17:45', cmds: [`/tp ~0 ~0 ~${dz}`], waitMs: 700, yaw: 0, pitch, fov, settle: 0.5, hud: false, hotbar: [], post: [`/tp ~0 ~0 ~${-dz}`] });
+  s.push({ name: 'bk_fp', time: '17:45', cmds: ['/tp ~0 ~0 ~6'], waitMs: 700, yaw: 0, pitch: 4, gun: 'r870', ammoType: 'buck4', settle: 0.6, hud: false, post: ['/tp ~0 ~0 ~-6'] });
+  // ---- leaned guns with finishes: an oak wall 10 east of patch E on a plank floor, facing west into the low sun, the camera 6 west of it
+  const lean = [[-1, 'm4a1@woodland+reddot,suppressor'], [-1, 'rusted:ak47'], [0, 'scarh@arctic+acog'], [0, 'r870@meteoric'], [1, 'barrett@desert']];
+  s.push({
+    name: 'lw_build', time: '18:15', yaw: 90, pitch: 12, fov: 50, hud: false, hotbar: [],
+    cmds: ['fly off', `goto ${E.x + 12} ${E.z} 0`, 'gore clear', 'fill air -1 0 -4 7 5 4', 'fill game:planks-oak-ud -1 -1 -4 6 -1 4', 'fill game:planks-birch-ud 7 0 -3 7 2 3', 'fill game:planks-birch-ud 7 3 -3 7 3 3', ...lean.map(([dz, g]) => `lean 7 0 ${dz} west ${g}`), 'clear'],
+    waitMs: 3000, settle: 1.2,
+  });
+  for (const t of ['18:15', '18:35'])
+    for (const [dx, dz, fov, yaw, pitch] of [[0, 0, 50, 90, 14], [1, 0, 50, 90, 16], [0.5, -1.2, 50, 80, 14], [2, 0, 55, 90, 22], [1.5, 1.0, 50, 100, 16]])
+      s.push({ name: `lw_${t.replace(':', '')}_${dx}_${dz}_f${fov}_y${yaw}`, time: t, yaw, pitch, fov, hud: false, hotbar: [], cmds: [`/tp ~${dx} ~0 ~${dz}`], waitMs: 700, settle: 1.2, post: [`/tp ~${-dx} ~0 ~${-dz}`] });
+  // ---- the Barrett's scope from 25 above site A onto a steel plate and chalk backstop 200 m out, and a deer at 90 m (as final5)
+  for (const [yaw, d] of [[335, 200], [345, 220]]) {
+    const r = k => [Math.round(Math.sin(yaw * Math.PI / 180) * k), Math.round(Math.cos(yaw * Math.PI / 180) * k)];
+    const [wx, wz] = r(d), [px, pz] = r(d - 2);
+    s.push({ name: `bs_${yaw}_${d}_place`, time: '17:30', yaw, gun: 'barrett', camo: 'desert', hud: false, cmds: ['fly off', `goto ${A.x} ${A.z} 0`, `placeground modernarsenal:steeltarget-north ${px} ${pz} 0`, `groundfill game:rock-chalk ${wx} ${wz} 2 3`], waitMs: 2500 });
+    s.push({ name: `bs_${yaw}_${d}`, time: '17:30', gun: 'barrett', camo: 'desert', ads: true, hud: true, cmds: [...go(A.x, A.z, 25), 'zero 200'], waitMs: 3500, aimMark: -0.8, settle: 2 });
+  }
+  for (const [yaw, d] of [[335, 90], [350, 110]]) {
+    const r = k => [Math.round(Math.sin(yaw * Math.PI / 180) * k), Math.round(Math.cos(yaw * Math.PI / 180) * k)];
+    const [dx, dz] = r(d);
+    s.push({ name: `bd_${d}_place`, time: '17:30', yaw, gun: 'barrett', camo: 'desert', hud: false, cmds: ['fly off', `goto ${A.x} ${A.z} 0`, `groundspawn game:deer-elk-adult-male ${dx} ${dz} inert ${(yaw + 100) % 360}`], waitMs: 2500 });
+    s.push({ name: `bd_${d}`, time: '17:30', gun: 'barrett', camo: 'desert', ads: true, hud: true, cmds: [...go(A.x, A.z, 8), 'zero 100'], waitMs: 3000, aimMark: 0, aimRange: 150, settle: 2 });
+  }
+  return s;
+};
+
+// ---------------------------------------------------------------- re-take 3b (set v60K; run folder v60d): the M79 at a plank wall 30 m
+// south, aimed at 1 m with the leaf at 50 (the arc climbs about 0.5 m over the line of sight there), seen over either shoulder and from the
+// hip (v60J's 50 m wall hid under the raised leaf in first person); penetration on a dry plank floor at the lean site (v60J's views behind
+// the wall stood in a water pit): a birch wall 5 north, the dummy at 9, the camera between them to the side so the exit holes and the hits
+// on the dummy are both in frame.
+SETS.v60K = () => {
+  const s = [{ name: 'k_setup', cmds: [...BASE, ...HUNTER, 'fly off', `goto ${E.x} ${E.z} 0`, 'fill air -5 0 3 5 10 34', 'gore clear', 'peace 60'], waitMs: 9000, yaw: 0, time: '18:00', gun: 'm79', ammo: 1 }];
+  s.push({ name: 'k_sky', cmds: [...SKY, 'peace 60'], waitMs: 2000, yaw: 0, time: '18:00', gun: 'm79', ammo: 1 });
+  const wall = 'groundfill game:planks-oak-ud 0 30 3 4';
+  const after = [150, 300, 420, 500, 580, 680, 800, 1000, 1300];
+  const views = [['tpr', { cam: 'tp', tpYaw: -30, tpDist: 2.4, fov: 50, tpPose: 'aim' }], ['tpl', { cam: 'tp', tpYaw: 30, tpDist: 2.4, fov: 50, tpPose: 'aim' }],
+    ['hip', { fov: 45 }], ['tpr2', { cam: 'tp', tpYaw: -45, tpDist: 2.8, fov: 55, tpPose: 'aim' }]];
+  for (const [n, v] of views) {
+    s.push({ name: `m7_${n}_build`, time: '18:00', yaw: 0, gun: 'm79', ammo: 1, hud: false, cmds: ['fill air -5 0 28 5 8 33', wall, 'zero 50'], waitMs: 2000, settle: 0.5 });
+    s.push({ name: `m7_${n}`, ...v, time: '18:00', yaw: 0, gun: 'm79', ammo: 1, hud: false, aim: [30, 1.0], fire: 1, afterMs: after });
+  }
+  // ---- penetration on the plank floor of the lean site (E + 12), facing north
+  s.push({
+    name: 'pn_set', time: '17:45', yaw: 180, gun: 'barrett', camo: 'desert', hud: false,
+    cmds: ['fly off', `goto ${E.x + 12} ${E.z} 0`, 'gore clear', 'peace 40', 'fill air -4 0 -13 4 5 -1', 'fill game:planks-oak-ud -4 -1 -13 4 -1 -1', 'fill game:planks-birch-ud -1 0 -5 1 1 -5', 'spawn modernarsenal:targetdummy 9 inert'],
+    waitMs: 2500,
+  });
+  const aims = [[180, 1.25], [183.0, 1.35], [177.0, 1.15], [181.5, 1.0], [178.5, 1.45]];
+  aims.forEach(([yaw, h], i) => s.push({ name: `pn_${i + 1}`, time: '17:45', yaw, gun: 'barrett', camo: 'desert', ads: true, hud: false, waitMs: i ? 500 : 0, aim: [9, h], fire: 1, afterMs: [i === aims.length - 1 ? 800 : 250] }));
+  for (const [n, dx, dz, yaw, pitch, fov] of [['gap', 3.0, -6.6, 270, 10, 70], ['gap2', 2.4, -7.0, 262, 12, 70], ['gap3', 3.4, -6.2, 280, 8, 65], ['dummy', 1.4, -6.0, 205, 14, 60], ['near', 0.4, -3.4, 180, 12, 55]])
+    s.push({ name: `pn_v_${n}`, time: '17:45', cmds: [`/tp ~${dx} ~0 ~${dz}`], waitMs: 800, yaw, pitch, fov, settle: 0.6, hud: false, hotbar: [], post: [`/tp ~${-dx} ~0 ~${-dz}`] });
+  s.push({ name: 'pn_tp', cam: 'tp', tpYaw: -60, tpDist: 3.0, fov: 55, tpPose: 'aim', time: '17:45', yaw: 180, pitch: 6, gun: 'barrett', camo: 'desert', hud: false, settle: 1.0 });
+  s.push({ name: 'pn_tp2', cam: 'tp', tpYaw: -40, tpDist: 3.6, fov: 60, tpPose: 'aim', time: '17:45', yaw: 180, pitch: 4, gun: 'barrett', camo: 'desert', hud: false, settle: 1.0 });
+  return s;
+};
+
 if (require.main === module) {
   if (!outFile || !shotsDir || !setName || setName.split(',').some(n => !SETS[n])) { console.error('usage: shots.js <out.json> <shotsDir> <' + Object.keys(SETS).join('|') + '>'); process.exit(2); }
   const shots = [].concat(...setName.split(',').map(n => SETS[n]()));
