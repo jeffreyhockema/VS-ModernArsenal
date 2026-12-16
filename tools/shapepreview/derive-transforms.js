@@ -231,7 +231,7 @@ function deriveMisc(key, cfg) {
     : S.solveGui(tris, { tiltX: -10, tiltY: -22, tiltZ: cfg.guiTiltZ || 0, fill });   // guiTiltZ: long parts lie on the slot diagonal like long guns
   if (cfg.guiShift) centreGui(tris, gui, cfg.guiShift[0], cfg.guiShift[1]);   // centre the picture (plus a shift: up/right is -y/+x)
   // hand: default "helditemready"; the item is held up in the palm, turned toward the camera, raised into view
-  const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: [0.08, 0.12, 0.06] });
+  const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: cfg.handOffset || [0.08, 0.12, 0.06] });   // v060-fix-back: handOffset lifts an item into view (sling, holster)
   // groundBlocks: dropped size of the longest side in blocks (the VS ground renderer multiplies the scale by 0.2); else a raw scale
   const ground = S.solveGround(tris, { size: cfg.groundBlocks ? r3(cfg.groundBlocks * 16 / (dim * 16 * 0.2)) : cfg.ground });
   groundAtLeast(ground, tris, GROUND_MIN_ITEM);

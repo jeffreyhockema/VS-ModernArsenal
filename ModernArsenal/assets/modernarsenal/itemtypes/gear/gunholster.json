@@ -32,6 +32,9 @@
 		},
 		"metal": {
 			"base": "game:block/metal/sheet/iron1"
+		},
+		"belt": {
+			"base": "game:entity/humanoid/seraphclothes/waist/sturdy-leather-belt"
 		}
 	},
 	"creativeinventory": {
@@ -59,17 +62,17 @@
 			"z": -65
 		},
 		"origin": {
-			"x": 0.413,
-			"y": 0.288,
-			"z": 0.494
+			"x": 0.397,
+			"y": 0.277,
+			"z": 0.495
 		},
-		"scale": 2.597
+		"scale": 2.609
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.641,
-			"y": -0.385,
-			"z": -0.492
+			"x": -0.946,
+			"y": -0.337,
+			"z": -0.498
 		},
 		"rotation": {
 			"x": 146.76,
@@ -77,11 +80,11 @@
 			"z": 109.24
 		},
 		"origin": {
-			"x": 0.413,
-			"y": 0.288,
-			"z": 0.494
+			"x": 0.397,
+			"y": 0.277,
+			"z": 0.495
 		},
-		"scale": 0.847
+		"scale": 0.807
 	},
 	"groundTransform": {
 		"translation": {
@@ -95,10 +98,10 @@
 			"z": 0
 		},
 		"origin": {
-			"x": 0.413,
-			"y": 0.288,
-			"z": 0.594
+			"x": 0.397,
+			"y": 0.277,
+			"z": 0.588
 		},
-		"scale": 3.137
+		"scale": 2.991
 	}
 }
