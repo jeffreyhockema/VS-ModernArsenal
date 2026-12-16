@@ -328,10 +328,16 @@ const panelDecal = (base, n) => (c, { w, h, S }) => { c.plate(base, 4, 8, 10); c
   g.r('receiver_top', -14.5, 0.8, -6.2, 1.15, 7.5, 8.5, 'gm', 0, 0, { up: 'topP' });
   g.r('trigger_housing', -15.1, -2.0, -7.2, -0.5, 7.3, 8.7, 'pb', 0, 0, { R: 'hous_R', L: 'hous_L' });
   g.r('rear_sight_base', -13.3, 1.15, -11.9, 1.4, 7.5, 8.5, 'gm');
-  g.r('rear_sight_drum', -13.0, 1.4, -12.2, 1.85, 7.7, 8.3, 'gm'); // art pass: narrower drum
-  g.r('rear_sight_drum_b', -12.9, 1.45, -12.3, 1.8, 7.6, 8.4, 'gm');
-  g.r('rear_sight_hole_L', -12.9, 1.5, -12.3, 1.8, 7.5, 7.6, 'sw');
-  g.r('rear_sight_hole_R', -12.9, 1.5, -12.3, 1.8, 8.4, 8.5, 'sw');
+  // v0.600 fix: the diopter drum is a ring around a 0.34 u aperture on the sight line (y B(1.91)), so at ADS the front hood sits inside the
+  // rear aperture like the real MP5 (it was a solid block the eye looked over)
+  g.r('rear_sight_drum', -13.0, 1.4, -12.2, 1.74, 7.7, 8.3, 'gm');
+  g.r('rear_sight_drum_t', -13.0, 2.08, -12.2, 2.3, 7.7, 8.3, 'gm');
+  g.r('rear_sight_drum_L', -13.0, 1.74, -12.2, 2.08, 7.7, 7.83, 'gm');
+  g.r('rear_sight_drum_R', -13.0, 1.74, -12.2, 2.08, 8.17, 8.3, 'gm');
+  g.r('rear_sight_drum_capL', -12.9, 1.5, -12.3, 2.2, 7.6, 7.7, 'gm');
+  g.r('rear_sight_drum_capR', -12.9, 1.5, -12.3, 2.2, 8.3, 8.4, 'gm');
+  g.r('rear_sight_hole_L', -12.8, 1.7, -12.4, 2.0, 7.5, 7.6, 'sw');
+  g.r('rear_sight_hole_R', -12.8, 1.7, -12.4, 2.0, 8.4, 8.5, 'sw');
   g.r('cocking_tube', -10.0, 0.25, -6.5, 0.6, 6.9, 7.25, 'gm');
   g.r('cocking_handle', -10.1, 0.55, -9.4, 1.15, 6.5, 7.2, 'bl');
   g.r('handguard', -6.2, -0.45, -1.6, 0.6, 7.0, 9.0, 'pb', 0, 0, { side: 'hguard' });

@@ -645,7 +645,7 @@
    ],
    "to": [
     9.1,
-    8.46,
+    8.35,
     8.3
    ],
    "faces": {
@@ -655,7 +655,7 @@
       0,
       0,
       1.6,
-      0.9
+      0.68
      ]
     },
     "east": {
@@ -664,7 +664,7 @@
       0,
       0,
       1.2,
-      0.9
+      0.68
      ]
     },
     "south": {
@@ -673,7 +673,7 @@
       0,
       0,
       1.6,
-      0.9
+      0.68
      ]
     },
     "west": {
@@ -682,7 +682,7 @@
       0,
       0,
       1.2,
-      0.9
+      0.68
      ]
     },
     "up": {
@@ -706,15 +706,291 @@
    }
   },
   {
-   "name": "rear_sight_drum_b",
+   "name": "rear_sight_drum_t",
+   "from": [
+    8.3,
+    8.69,
+    7.7
+   ],
+   "to": [
+    9.1,
+    8.91,
+    8.3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.44
+     ]
+    },
+    "east": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.2,
+      0.44
+     ]
+    },
+    "south": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.44
+     ]
+    },
+    "west": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.2,
+      0.44
+     ]
+    },
+    "up": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.2
+     ]
+    },
+    "down": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "name": "rear_sight_drum_L",
+   "from": [
+    8.3,
+    8.35,
+    7.7
+   ],
+   "to": [
+    9.1,
+    8.69,
+    7.83
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.68
+     ]
+    },
+    "east": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      0.26,
+      0.68
+     ]
+    },
+    "south": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.68
+     ]
+    },
+    "west": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      0.26,
+      0.68
+     ]
+    },
+    "up": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.26
+     ]
+    },
+    "down": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.26
+     ]
+    }
+   }
+  },
+  {
+   "name": "rear_sight_drum_R",
+   "from": [
+    8.3,
+    8.35,
+    8.17
+   ],
+   "to": [
+    9.1,
+    8.69,
+    8.3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.68
+     ]
+    },
+    "east": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      0.26,
+      0.68
+     ]
+    },
+    "south": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.68
+     ]
+    },
+    "west": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      0.26,
+      0.68
+     ]
+    },
+    "up": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.26
+     ]
+    },
+    "down": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.26
+     ]
+    }
+   }
+  },
+  {
+   "name": "rear_sight_drum_capL",
    "from": [
     8.4,
-    8.06,
+    8.11,
     7.6
    ],
    "to": [
     9,
-    8.41,
+    8.81,
+    7.7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.2,
+      1.4
+     ]
+    },
+    "east": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      0.25,
+      1.4
+     ]
+    },
+    "south": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.2,
+      1.4
+     ]
+    },
+    "west": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      0.25,
+      1.4
+     ]
+    },
+    "up": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.2,
+      0.25
+     ]
+    },
+    "down": {
+     "texture": "#gunmetal",
+     "uv": [
+      0,
+      0,
+      1.2,
+      0.25
+     ]
+    }
+   }
+  },
+  {
+   "name": "rear_sight_drum_capR",
+   "from": [
+    8.4,
+    8.11,
+    8.3
+   ],
+   "to": [
+    9,
+    8.81,
     8.4
    ],
    "faces": {
@@ -724,7 +1000,7 @@
       0,
       0,
       1.2,
-      0.7
+      1.4
      ]
     },
     "east": {
@@ -732,8 +1008,8 @@
      "uv": [
       0,
       0,
-      1.6,
-      0.7
+      0.25,
+      1.4
      ]
     },
     "south": {
@@ -742,7 +1018,7 @@
       0,
       0,
       1.2,
-      0.7
+      1.4
      ]
     },
     "west": {
@@ -750,81 +1026,12 @@
      "uv": [
       0,
       0,
-      1.6,
-      0.7
+      0.25,
+      1.4
      ]
     },
     "up": {
      "texture": "#gunmetal",
-     "uv": [
-      0,
-      0,
-      1.2,
-      1.6
-     ]
-    },
-    "down": {
-     "texture": "#gunmetal",
-     "uv": [
-      0,
-      0,
-      1.2,
-      1.6
-     ]
-    }
-   }
-  },
-  {
-   "name": "rear_sight_hole_L",
-   "from": [
-    8.4,
-    8.11,
-    7.5
-   ],
-   "to": [
-    9,
-    8.41,
-    7.6
-   ],
-   "faces": {
-    "north": {
-     "texture": "#steelworn",
-     "uv": [
-      0,
-      0,
-      1.2,
-      0.6
-     ]
-    },
-    "east": {
-     "texture": "#steelworn",
-     "uv": [
-      0,
-      0,
-      0.25,
-      0.6
-     ]
-    },
-    "south": {
-     "texture": "#steelworn",
-     "uv": [
-      0,
-      0,
-      1.2,
-      0.6
-     ]
-    },
-    "west": {
-     "texture": "#steelworn",
-     "uv": [
-      0,
-      0,
-      0.25,
-      0.6
-     ]
-    },
-    "up": {
-     "texture": "#steelworn",
      "uv": [
       0,
       0,
@@ -833,11 +1040,80 @@
      ]
     },
     "down": {
-     "texture": "#steelworn",
+     "texture": "#gunmetal",
      "uv": [
       0,
       0,
       1.2,
+      0.25
+     ]
+    }
+   }
+  },
+  {
+   "name": "rear_sight_hole_L",
+   "from": [
+    8.5,
+    8.31,
+    7.5
+   ],
+   "to": [
+    8.9,
+    8.61,
+    7.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steelworn",
+     "uv": [
+      0,
+      0,
+      0.8,
+      0.6
+     ]
+    },
+    "east": {
+     "texture": "#steelworn",
+     "uv": [
+      0,
+      0,
+      0.25,
+      0.6
+     ]
+    },
+    "south": {
+     "texture": "#steelworn",
+     "uv": [
+      0,
+      0,
+      0.8,
+      0.6
+     ]
+    },
+    "west": {
+     "texture": "#steelworn",
+     "uv": [
+      0,
+      0,
+      0.25,
+      0.6
+     ]
+    },
+    "up": {
+     "texture": "#steelworn",
+     "uv": [
+      0,
+      0,
+      0.8,
+      0.25
+     ]
+    },
+    "down": {
+     "texture": "#steelworn",
+     "uv": [
+      0,
+      0,
+      0.8,
       0.25
      ]
     }
@@ -846,13 +1122,13 @@
   {
    "name": "rear_sight_hole_R",
    "from": [
-    8.4,
-    8.11,
+    8.5,
+    8.31,
     8.4
    ],
    "to": [
-    9,
-    8.41,
+    8.9,
+    8.61,
     8.5
    ],
    "faces": {
@@ -861,7 +1137,7 @@
      "uv": [
       0,
       0,
-      1.2,
+      0.8,
       0.6
      ]
     },
@@ -879,7 +1155,7 @@
      "uv": [
       0,
       0,
-      1.2,
+      0.8,
       0.6
      ]
     },
@@ -897,7 +1173,7 @@
      "uv": [
       0,
       0,
-      1.2,
+      0.8,
       0.25
      ]
     },
@@ -906,7 +1182,7 @@
      "uv": [
       0,
       0,
-      1.2,
+      0.8,
       0.25
      ]
     }
