@@ -43,7 +43,7 @@
  "opticSightHeight": {
   "attachment-reddot": 0.92,
   "attachment-acog": 1.25,
-  "attachment-scope": 1.5
+  "attachment-scope": 1.3
  },
  "opticOverlay": {
   "attachment-acog": "modernarsenal:textures/gui/acog-overlay.png"

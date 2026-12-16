@@ -173,7 +173,7 @@ const MISC = {
   // attachments: ground scales hand-tuned in-game in 0.3.0 QA (679f211), raw scale instead of groundBlocks
   'item/attachment/reddot': { gui: 'iso', size: 0.16, ground: 3.2 },
   'item/attachment/acog': { gui: 'iso', size: 0.2, ground: 3 },
-  'item/attachment/scope': { gui: 'side', size: 0.34, ground: 2.6 },
+  'item/attachment/scope': { gui: 'side', size: 0.34, ground: 2.6, guiTiltZ: GZ, guiTiltY: 30, guiTiltX: -20 },   // v0.600: on the slot diagonal like a long part, the objective lens, turrets and rings toward the viewer (was a thin black side-on line)
   'item/attachment/suppressor': { gui: 'side', size: 0.24, ground: 2.6 },
   'item/attachment/extmag': { gui: 'side', size: 0.22, ground: 2.8 },
   'item/attachment/foregrip': { gui: 'side', size: 0.14, ground: 3.2 },
@@ -228,7 +228,7 @@ function deriveMisc(key, cfg) {
   const fill = cfg.guiFill || (cfg.gui === 'iso' ? 0.78 : 0.92);
   const gui = cfg.gui === 'iso'
     ? S.solveGui(tris, { tiltX: -22, tiltY: -40, fill })
-    : S.solveGui(tris, { tiltX: -10, tiltY: -22, tiltZ: cfg.guiTiltZ || 0, fill });   // guiTiltZ: long parts lie on the slot diagonal like long guns
+    : S.solveGui(tris, { tiltX: cfg.guiTiltX ?? -10, tiltY: cfg.guiTiltY ?? -22, tiltZ: cfg.guiTiltZ || 0, fill });   // v0.600: guiTiltX / guiTiltY per item   // guiTiltZ: long parts lie on the slot diagonal like long guns
   if (cfg.guiShift) centreGui(tris, gui, cfg.guiShift[0], cfg.guiShift[1]);   // centre the picture (plus a shift: up/right is -y/+x)
   // hand: default "helditemready"; the item is held up in the palm, turned toward the camera, raised into view
   const tp = S.solveHand({ ready: undefined, grip: c, worldRot: S.gunWorldRot({ yaw: 35, pitch: 10, roll: 0 }), scale, worldOffset: [0.08, 0.12, 0.06] });
