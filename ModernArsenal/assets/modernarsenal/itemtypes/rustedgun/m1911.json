@@ -30,16 +30,16 @@
 		},
 		"groundStorageTransform": {
 			"translation": {
-				"x": 0.287,
-				"y": -0.444,
-				"z": 0.344
+				"x": 0.158,
+				"y": -0.46,
+				"z": 0.189
 			},
 			"rotation": {
 				"x": 90,
 				"y": 0,
 				"z": 0
 			},
-			"scale": 1
+			"scale": 0.55
 		},
 		"shelvable": true,
 		"displaycaseable": true,
@@ -116,9 +116,9 @@
 	},
 	"tpHandTransform": {
 		"translation": {
-			"x": -0.107,
-			"y": -0.214,
-			"z": -0.568
+			"x": -0.118,
+			"y": -0.236,
+			"z": -0.625
 		},
 		"rotation": {
 			"x": -163.13,
@@ -130,7 +130,7 @@
 			"y": 0.189,
 			"z": 0.5
 		},
-		"scale": 0.88
+		"scale": 0.8
 	},
 	"groundTransform": {
 		"translation": {
