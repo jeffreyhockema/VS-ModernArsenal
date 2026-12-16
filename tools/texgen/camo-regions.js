@@ -5,7 +5,7 @@
 // sandbox: every fs write is swallowed, the generator source is patched in memory (gen-a: element material + decal uv; gen-b: swatch
 // tiles) and lib.js's detailed-cuboid builder is wrapped. The generators are NOT modified and nothing under assets/ is written.
 // Usage: node tools/texgen/camo-regions.js            -> prints a summary and writes tools/texgen/camo-regions.json
-//        require('./camo-regions').extract()          -> { <gunId>: [{ uv:[u0,v0,u1,v1], mat:'polymer-black' }, ...] }
+//        require('./camo-regions').extract()          -> { <gunId>: [{ uv:[u0,v0,u1,v1], mat:'polymer-black', el:'receiver' }, ...] } (el: painted parts only)
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
@@ -13,7 +13,10 @@ const Module = require('module');
 const MG = path.resolve(__dirname, '..', 'modelgen');
 const LIB_MAT = { gm: 'gunmetal', blued: 'blued-steel', steel: 'steel-worn', park: 'parkerized', poly: 'polymer-black', tan: 'polymer-tan', olive: 'polymer-olive',
   wood: 'wood-walnut', woodl: 'wood-light', brass: 'brass', rubber: 'rubber-grip', glass: 'glass-lens', rail: 'rail', knurl: 'knurled', alu: 'aluminum',
-  leather: 'leather', black: 'black-paint', rpg: 'rpg-olive', warhead: 'warhead-olive', orange: 'orange-tip', card: 'cardboard', chrome: 'chrome' };
+  leather: 'leather', black: 'black-paint', rpg: 'rpg-olive', warhead: 'warhead-olive', orange: 'orange-tip', card: 'cardboard', chrome: 'chrome',
+  // v060-fix-rust: the keys only tools/modelgen/gen-v06g.js uses (its MATN). Without them every painted part of those materials had no region, so
+  // rust.js rusted the Lewis / PPSh / SVD walnut (woodg) and the MP40 bakelite (bake) like steel
+  woodg: 'wood-walnut', parkd: 'parkerized-dark', case: 'case-hardened', check: 'wood-checkered', bake: 'bakelite', copper: 'copper', lead: 'lead', shellred: 'shell-red' };
 
 function extract() {
   const REG = [];
@@ -29,7 +32,7 @@ function extract() {
       const before = this.el.length;
       const r = origD.call(this, name, tex, ...rest);
       const e = this.el[this.el.length - 1];
-      if (this.el.length > before && e) for (const f of Object.values(e.faces)) if (f && f.texture === '#detail') REG.push({ gun: this.id, uv: f.uv.slice(), mat: LIB_MAT[tex] });
+      if (this.el.length > before && e) for (const f of Object.values(e.faces)) if (f && f.texture === '#detail') REG.push({ gun: this.id, uv: f.uv.slice(), mat: LIB_MAT[tex], el: e.name });
       return r;
     };
     const run = (file, patches) => {
@@ -41,7 +44,7 @@ function extract() {
     };
     run('gen-a.js', [
       ['const D = deco || {};', 'const D = deco || {}; e.__t = t;'],
-      ['f.uv = pos[f._d]; delete f._d;', 'f.uv = pos[f._d]; globalThis.__REG.push({ gun: this.id, uv: pos[f._d].slice(), mat: MAT[e.__t] }); delete f._d;'],
+      ['f.uv = pos[f._d]; delete f._d;', 'f.uv = pos[f._d]; globalThis.__REG.push({ gun: this.id, uv: pos[f._d].slice(), mat: MAT[e.__t], el: e.name }); delete f._d;'],
     ]);
     run('gen-b.js', [
       ['tiles[key]=pos;', "tiles[key]=pos;globalThis.__REG.push({gun:g.id,uv:[pos.x,pos.y,pos.x+T,pos.y+T],mat:MATN[key]});"],
@@ -61,7 +64,7 @@ function extract() {
     const k = r.gun + '|' + r.uv.join(',');
     if (seen.has(k)) continue;
     seen.add(k);
-    (out[r.gun] = out[r.gun] || []).push({ uv: r.uv, mat: r.mat });
+    (out[r.gun] = out[r.gun] || []).push(r.el ? { uv: r.uv, mat: r.mat, el: r.el } : { uv: r.uv, mat: r.mat });   // el: the first element that samples it (v060-fix-rust: per-element rust overrides)
   }
   annotateSizes(out);
   return out;

@@ -3,7 +3,7 @@
 	"class": "MAItemRustedGun",
 	"maxstacksize": 1,
 	"shape": {
-		"base": "modernarsenal:item/gun/ump45"
+		"base": "modernarsenal:item/rustedgun/ump45"
 	},
 	"creativeinventory": {
 		"general": [
@@ -166,6 +166,9 @@
 		},
 		"detail": {
 			"base": "modernarsenal:item/gun/rust/ump45/detail"
+		},
+		"rust-polymer-black": {
+			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
 		}
 	}
 }

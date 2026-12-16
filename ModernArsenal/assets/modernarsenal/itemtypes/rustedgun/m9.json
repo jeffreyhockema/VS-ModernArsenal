@@ -150,7 +150,7 @@
 	},
 	"textures": {
 		"blackpaint": {
-			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+			"base": "modernarsenal:item/gun/rust/anod/black-paint"
 		},
 		"gunmetal": {
 			"base": "modernarsenal:item/gun/rust/mat/gunmetal"
