@@ -15,7 +15,7 @@
                  -> gen.js (items, recipes, lang, guide, merge-transforms; also runs gen-v06-launchers) -> gen-rusted -> gen-v07-bridge (corroded rounds) -> gen-showcase
                  -> gen-v06-audio -> gen-v06-holster -> gen-v06-tripod -> gen-simpleammo
                  -> gen-guide (second pass: now sees the rusted items) -> gen-v06-smallwins -> gen-v06-feedback -> merge-lang
-    validators:  validate-json, validate-refs (+ z-fight), validate-completeness, lang-coverage, check-guide-links, loudness --check
+    validators:  validate-json, validate-refs (+ z-fight), arms-zfight (posed FP arms), validate-completeness, lang-coverage, check-guide-links, loudness --check
     then:        dotnet test tests/ModernArsenal.Tests, build.ps1 (Release, zip), boot-test.ps1 (fails on errors>0), changelog excerpt, zip path/size.
 
   The generators REWRITE item JSON and config files: do not run them while art batches or other workstreams are mid-edit.
@@ -157,6 +157,7 @@ if (-not $SkipGen) {
 # ------------------------------------------------------------------ validators
 Node-Step "validate: JSON (merge/validate-json)" "validate" "tools/merge/validate-json.js"
 Node-Step "validate: references + z-fight (merge/validate-refs)" "validate" "tools/merge/validate-refs.js"
+Node-Step "validate: posed first-person arms z-fight, every gun (shapepreview/arms-zfight)" "validate" "tools/shapepreview/arms-zfight.js"   # v060-handflicker
 Node-Step "validate: completeness (merge/validate-completeness)" "validate" "tools/merge/validate-completeness.js"
 if (Test-Path (Join-Path $root "tools/lang/lang-coverage.js")) { Node-Step "validate: translations (lang/lang-coverage)" "validate" "tools/lang/lang-coverage.js" }
 if (Test-Path (Join-Path $root "tools/lang/check-guide-links.js")) { Node-Step "validate: handbook links (lang/check-guide-links)" "validate" "tools/lang/check-guide-links.js" }

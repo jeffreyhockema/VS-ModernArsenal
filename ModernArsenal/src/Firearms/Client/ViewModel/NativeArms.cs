@@ -19,6 +19,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
     {
         public string[] Upper = { "UpperArmR", "UpperArmL" }, Lower = { "LowerArmR", "LowerArmL" };
         public float HandLen = 2f, Overlap = 0.5f, UpperGirth = 1.25f, ForeGirth = 1.2f, HandLenScale = 1.6f, HandGirth = 1.1f;
+        /// <summary>v060-handflicker: how far apart (seraph units, along the arm) the caps of the layers cut at the wrist sit (<see cref="NativeArmsMeshes"/> CapRanks).</summary>
+        public float CapStep = 0.02f;
         public float[] HandOffset = { 0.15f, -0.6f, 0f };
         public AssetLocation FallbackShape = new AssetLocation(ArsenalIds.ModId, "shapes/entity/fparms-native.json");
         /// <summary>Fallback shape: element name -> (tint channel sleeve / cuff / skin, variant long / short / all).</summary>
@@ -35,6 +37,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             c.Overlap = Json.F(o["overlap"], c.Overlap);
             c.UpperGirth = Json.F(o["upperGirth"], c.UpperGirth);
             c.ForeGirth = Json.F(o["foreGirth"], c.ForeGirth);
+            c.CapStep = Json.F(o["capStep"], c.CapStep);
             if (o["hand"] is JObject h)
             {
                 c.HandLenScale = Json.F(h["len"], c.HandLenScale);
@@ -286,16 +289,20 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 double distal = Math.Min(L.From[1], L.To[1]), cut = distal + nc.HandLen, foreLen = ly - cut, ov = cut + nc.Overlap;
                 if (elbowLen < 0.5 || foreLen < 0.5) return null;
                 var fore = new List<ShapeElement>(); var hand = new List<ShapeElement>();
+                // v060-handflicker: the layers cut at one plane (skin, sleeve, cuff, glove) get their caps staggered (CapRanks)
+                Dictionary<ShapeElement, int> rc = CapRanks(lo, cut), ro = CapRanks(lo, ov);
                 foreach (ShapeElement f in lo)
                 {
-                    if (f.RotationX != 0 || f.RotationY != 0 || f.RotationZ != 0 || f.ScaleX != 1 || f.ScaleY != 1 || f.ScaleZ != 1 || f.From[1] > f.To[1])
+                    if (IsRigid(f))
                     {
                         ((f.From[1] + f.To[1]) / 2 < cut ? hand : fore).Add(f);   // rigid (rotated) garment part: whole, by its centre
                         continue;
                     }
                     double y0 = f.From[1], y1 = f.To[1];
-                    if (y1 > cut + 1e-4) fore.Add(y0 >= cut ? f : Slice(f, cut, y1));
-                    if (y0 < ov - 1e-4) hand.Add(y1 <= ov ? f : Slice(f, y0, Math.Min(y1, ov)));
+                    double c0 = Math.Max(y0, cut - (rc.TryGetValue(f, out int kc) ? kc : 0) * nc.CapStep);
+                    double c1 = Math.Min(y1, ov + (ro.TryGetValue(f, out int ko) ? ko : 0) * nc.CapStep);
+                    if (y1 > cut + 1e-4) fore.Add(y0 >= c0 ? f : Slice(f, c0, y1));
+                    if (y0 < ov - 1e-4) hand.Add(y1 <= c1 ? f : Slice(f, y0, c1));
                 }
                 float[] off = nc.HandOffset;
                 if (Diag && side == 0)
@@ -387,6 +394,31 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (e.FacesResolved != null && e.HasFaces()) return true;
             if (e.Children != null) foreach (ShapeElement c in e.Children) if (AnyFaces(c)) return true;
             return false;
+        }
+
+        private static bool IsRigid(ShapeElement f) => f.RotationX != 0 || f.RotationY != 0 || f.RotationZ != 0 || f.ScaleX != 1 || f.ScaleY != 1 || f.ScaleZ != 1 || f.From[1] > f.To[1];
+
+        /// <summary>
+        /// v060-handflicker: the flat elements a cut at height <paramref name="plane"/> slices (they reach past it on both sides) -> their rank
+        /// by cross section (smallest first, then list order). A slice keeps the element's own up / down face as its cap, so before this every
+        /// layer (skin, sleeve, cuff, glove) put a cap in the SAME plane and they z-fought (flickered) where the cap shows: under the wrist
+        /// (the hand piece's proximal caps below the forearm) and on the back / thumb side (the forearm's distal caps beside the hand). Each
+        /// rank moves the cap <see cref="NativeArmsConfig.CapStep"/> further out of its piece, so a bigger shell's cap covers the smaller
+        /// ones like closed nested boxes. Twin: capRanks in tools/shapepreview/native-arms.js; check: tools/shapepreview/arms-zfight.js.
+        /// </summary>
+        private static Dictionary<ShapeElement, int> CapRanks(List<ShapeElement> els, double plane)
+        {
+            var idx = new List<int>();
+            for (int i = 0; i < els.Count; i++)
+            {
+                ShapeElement f = els[i];
+                if (!IsRigid(f) && f.From[1] < plane - 1e-4 && f.To[1] > plane + 1e-4) idx.Add(i);
+            }
+            double Area(ShapeElement f) => Math.Abs((f.To[0] - f.From[0]) * (f.To[2] - f.From[2]));
+            idx.Sort((a, b) => { int c = Area(els[a]).CompareTo(Area(els[b])); return c != 0 ? c : a.CompareTo(b); });
+            var r = new Dictionary<ShapeElement, int>();
+            for (int k = 0; k < idx.Count; k++) r[els[idx[k]]] = k;
+            return r;
         }
 
         // side faces (N, E, S, W): the uv entries that run along the element's Y axis (bottom, top) for uv rotation 0 / 90 / 180 / 270

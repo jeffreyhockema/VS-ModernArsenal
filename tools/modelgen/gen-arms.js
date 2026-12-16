@@ -168,6 +168,7 @@ const SERAPH = {   // snapshot of game:shapes/entity/humanoid/seraph-faceless.js
 })();
 const NATIVE = {
   handLen: 2.0, overlap: 0.5,
+  capStep: 0.02,   // v060-handflicker: layers cut at the wrist (skin, sleeve, glove) get their caps this far apart per rank (no z-fighting)
   upperGirth: 1.25, foreGirth: 1.2,
   hand: { len: 1.6, girth: 1.1, offset: [0.15, -0.6, 0.45] },
 };
@@ -230,11 +231,12 @@ const rig = {
   native: {
     _doc: 'v052-nativearms: the Native arm style (NativeArms.cs). arms = element names of the upper / lower arm in the player shape (seraph-faceless); ' +
       'handLen = hand piece at the distal end of the lower arm (seraph units), overlap = how far the hand piece reaches back into the forearm; ' +
+      'capStep = v060-handflicker: the layers cut at the wrist get their cut caps this far apart (seraph units, ranked by cross section) so no two caps share a plane; ' +
       'upperGirth / foreGirth = cross-section scale (rig units per seraph unit; lengths come from upperLen / foreLen); hand.len / hand.girth = the block hand ' +
       '(rig units per seraph unit), hand.offset = where its box starts from the wrist (rig units, hand frame: X to the knuckles, Y back of the hand). ' +
       'fallbackShape / fallbackElements: the tinted stand-in used when the player shape cannot be read (tint channel, variant long / short / all).',
     arms: { R: { upper: 'UpperArmR', lower: 'LowerArmR' }, L: { upper: 'UpperArmL', lower: 'LowerArmL' } },
-    handLen: NATIVE.handLen, overlap: NATIVE.overlap, upperGirth: NATIVE.upperGirth, foreGirth: NATIVE.foreGirth,
+    handLen: NATIVE.handLen, overlap: NATIVE.overlap, capStep: NATIVE.capStep, upperGirth: NATIVE.upperGirth, foreGirth: NATIVE.foreGirth,
     hand: NATIVE.hand,
     fallbackShape: 'modernarsenal:shapes/entity/fparms-native.json',
     fallbackElements: natElems,

@@ -50,6 +50,19 @@ function slice(f, lo, hi) {
   }
   return { name: f.name, from: [f.from[0], lo, f.from[2]], to: [f.to[0], hi, f.to[2]], faces };
 }
+/**
+ * v060-handflicker: the flat elements that a cut at height `plane` slices (they reach past it on both sides) -> their rank by cross
+ * section (smallest first, then element order). A slice keeps the element's own up / down face as its cap, so without this every layer
+ * (skin, sleeve, cuff, glove) put a cap in the SAME plane and they z-fought where the cap shows: under the wrist (the hand piece's
+ * proximal caps below the forearm) and on the back / thumb side (the forearm's distal caps beside the hand). Each rank moves the cap
+ * capStep further out of its piece, so a bigger shell's cap covers the smaller ones like closed nested boxes.
+ */
+function capRanks(els, plane) {
+  const area = f => Math.abs((f.to[0] - f.from[0]) * (f.to[2] - f.from[2]));
+  const cut = els.map((f, i) => [f, i]).filter(([f]) => f.from[1] < plane - 1e-4 && f.to[1] > plane + 1e-4);
+  cut.sort((a, b) => area(a[0]) - area(b[0]) || a[1] - b[1]);
+  return new Map(cut.map(([f], k) => [f, k]));
+}
 /** column-major matrix: seraph coords (blocks = units / 16) -> bone-local mesh units */
 function pieceMat(ls, g, py, cx, cz, left, off) {
   const s = left ? 1 : -1, o = off || [0, 0, 0];
@@ -70,10 +83,13 @@ function pieces(shape, side, keep = () => true) {
   const lp = L.rotationOrigin, lx = (L.from[0] + L.to[0]) / 2, lz = (L.from[2] + L.to[2]) / 2;
   const distal = Math.min(L.from[1], L.to[1]), cut = distal + N.handLen, foreLen = lp[1] - cut, ov = cut + N.overlap;
   const fore = [], hand = [];
+  // v060-handflicker: the layers cut at one plane (skin, sleeve, cuff, glove) get their caps staggered (capRanks)
+  const step = N.capStep ?? 0.02, rc = capRanks(lo, cut), ro = capRanks(lo, ov);
   for (const f of lo) {
     const y0 = f.from[1], y1 = f.to[1];
-    if (y1 > cut + 1e-4) fore.push(y0 >= cut ? f : slice(f, cut, y1));
-    if (y0 < ov - 1e-4) hand.push(y1 <= ov ? f : slice(f, y0, Math.min(y1, ov)));
+    const c0 = Math.max(y0, cut - (rc.get(f) || 0) * step), c1 = Math.min(y1, ov + (ro.get(f) || 0) * step);
+    if (y1 > cut + 1e-4) fore.push(y0 >= c0 ? f : slice(f, c0, y1));
+    if (y0 < ov - 1e-4) hand.push(y1 <= c1 ? f : slice(f, y0, c1));
   }
   for (const r of loR) ((r.from[1] + r.to[1]) / 2 < cut ? hand : fore).push(r);
   const H = N.hand;
@@ -138,9 +154,11 @@ function meshes(outfit) {
     out[side] = {};
     if (!P) continue;
     for (const k of ['upper', 'fore', 'hand']) {
-      const sh = { elements: P[k].els, textures: shape.textures, textureSizes: shape.textureSizes, textureWidth: shape.textureWidth, textureHeight: shape.textureHeight };
-      const tris = E.tesselate(sh, { domain, textures: texOverride });
-      out[side][k] = tris.map(t => ({ ...t, p: t.p.map(p => M.pt(P[k].mat, p).slice(0, 3)), tex: tinted(t.tex, tintOf(t.name)) }));
+      // one element at a time: every triangle carries el = '<piece>:<element index>' (arms-zfight.js tells the boxes apart by it)
+      out[side][k] = P[k].els.flatMap((el, i) => {
+        const sh = { elements: [el], textures: shape.textures, textureSizes: shape.textureSizes, textureWidth: shape.textureWidth, textureHeight: shape.textureHeight };
+        return E.tesselate(sh, { domain, textures: texOverride }).map(t => ({ ...t, el: k + ':' + i, p: t.p.map(p => M.pt(P[k].mat, p).slice(0, 3)), tex: tinted(t.tex, tintOf(t.name)) }));
+      });
     }
   }
   return out;

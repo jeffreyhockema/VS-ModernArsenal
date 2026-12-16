@@ -161,8 +161,8 @@ function tesselate(shape, opts = {}) {
         if (f.uv) { const [u1, v1, u2, v2] = f.uv; uvs = [[u1, v2], [u2, v2], [u2, v1], [u1, v1]].map(([u, v]) => [u / ts[0], v / ts[1]]); const r = (((f.rotation || 0) / 90) % 4 + 4) % 4; for (let k = 0; k < r; k++) uvs.push(uvs.shift()); }
         const pts = corners.map(c => M.pt(m, [c[0] * size[0], c[1] * size[1], c[2] * size[2]]).slice(0, 3));
         const col = tex ? null : [200, 120, 200];
-        tris.push({ p: [pts[0], pts[1], pts[2]], uv: uvs && [uvs[0], uvs[1], uvs[2]], tex, col, name: e.name });
-        tris.push({ p: [pts[0], pts[2], pts[3]], uv: uvs && [uvs[0], uvs[2], uvs[3]], tex, col, name: e.name });
+        tris.push({ p: [pts[0], pts[1], pts[2]], uv: uvs && [uvs[0], uvs[1], uvs[2]], tex, col, name: e.name, face: fname });
+        tris.push({ p: [pts[0], pts[2], pts[3]], uv: uvs && [uvs[0], uvs[2], uvs[3]], tex, col, name: e.name, face: fname });
       }
       if (e.children) walk(e.children, m);
     }
@@ -473,4 +473,4 @@ function text(cv, str, x, y, c = [255, 255, 255], s = 2) {
   let cx = x; for (const ch of str) { const g = F[ch.toUpperCase()] || F[' ']; for (let i = 0; i < 15; i++) if (g[i] === '1') for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) cv.px(cx + (i % 3) * s + dx, y + Math.floor(i / 3) * s + dy, c); cx += 4 * s; }
 }
 
-module.exports = { M, D2R, readJsonLoose, findAsset, loadShape, loadTexture, tesselate, bounds, normTf, Canvas, drawMesh, renderGui, renderFp, renderTp, renderGround, seraphPose, playerModelMat, heldItemMatrix, fpAnims, tpAnims, guiMatrix, text, seraph, ROOT, VS };
+module.exports = { M, D2R, decodePng, encodePng, readJsonLoose, findAsset, loadShape, loadTexture, tesselate, bounds, normTf, Canvas, drawMesh, renderGui, renderFp, renderTp, renderGround, seraphPose, playerModelMat, heldItemMatrix, fpAnims, tpAnims, guiMatrix, text, seraph, ROOT, VS };
