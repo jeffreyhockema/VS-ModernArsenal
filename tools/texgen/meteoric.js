@@ -78,7 +78,7 @@ function etch(x, y) {
   }
   return v;
 }
-const ETCH_DARK = 24, ETCH_LIGHT = 15, FIELD = 0.22;   // lamella brightness on black / on white steel; field darkening (share of it)
+const ETCH_DARK = 34, ETCH_LIGHT = 15, FIELD = 0.22;   // lamella brightness on black / on white steel; field darkening (share of it)
 function meteoric(r, g, b, w, x, y) {
   const c = tint(r, g, b, w);
   const L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
