@@ -11,16 +11,16 @@ const CAL = {
   // v0.6 gun pack
   '22lr': ['.22 LR Rounds', 100], '3030': ['.30-30 Winchester Rounds', 64], '3006': ['.30-06 Springfield Rounds', 64], '357': ['.357 Magnum Rounds', 64],
   '303': ['.303 British Rounds', 64],   // 0.520 (v052-303)
-  '762x25': ['7.62x25mm Tokarev Rounds', 64],   // 0.520 pre.4 (v053-ppsh)
-  '762x54r': ['7.62x54mmR Rounds', 64],   // 0.520 pre.4 (v053-54r)
-  '792x57': ['7.92x57mm Mauser Rounds', 64],   // 0.520 pre.4 (v053-mauser)
+  '762x25': ['7.62x25mm Tokarev Rounds', 64],   // 0.600 pre.1 (v053-ppsh)
+  '762x54r': ['7.62x54mmR Rounds', 64],   // 0.600 pre.1 (v053-54r)
+  '792x57': ['7.92x57mm Mauser Rounds', 64],   // 0.600 pre.1 (v053-mauser)
 };
 
 // DamageSource.DamageTier of the standard round (VS armour loses protection per tier above its own protectionTier; vanilla armour is 0..4)
 const BASE_TIER = { '9mm': 2, '45acp': 2, '50ae': 3, '556': 3, '762x39': 3, '762x51': 4, '12ga': 1, '50bmg': 5, 'rocket': 0,
   '22lr': 1, '3030': 3, '3006': 4, '357': 3,   // v0.6
   '303': 4,   // 0.520: like the .30-06 and 7.62x51 (Mk VII 2,300 ft-lbf)
-  '762x25': 3, '762x54r': 4, '792x57': 4 };   // 0.520 pre.4: like the .357 Magnum (490 ft-lbf, a small fast bullet in a steel jacket, known for its penetration); 7.92x57 like the .30-06 (s.S. 2,727 ft-lbf)
+  '762x25': 3, '762x54r': 4, '792x57': 4 };   // 0.600 pre.1: like the .357 Magnum (490 ft-lbf, a small fast bullet in a steel jacket, known for its penetration); 7.92x57 like the .30-06 (s.S. 2,727 ft-lbf)
 
 // type -> stats. tierDelta is added to the caliber's base tier (tier: absolute overrides it). damageMult scales flesh damage,
 // armouredMult is the extra factor against armoured targets, penetrates:false = never goes through a second target.
@@ -54,7 +54,7 @@ const CAL_TYPES = {
   '12ga': ['slug', 'inc', 'buck4', 'bird'], '50bmg': ['ap', 'inc'], 'rocket': [],
   '22lr': ['hp', 'sub'], '3030': ['tip'], '3006': ['ap', 'hp'], '357': ['hp', '38spl'],   // v0.6
   '303': ['ap', 'hp'],   // 0.520: Mk VII ball, W Mk I AP, 180 gr soft point (the .30-06 set)
-  '762x25': ['ap'], '762x54r': ['ap', 'hp', 'inc', 'match'], '792x57': ['ap', 'hp'],   // 0.520 pre.4: Type P ball, Pst steel core; 7.92x57: s.S. ball, S.m.K. AP, 170 gr soft point
+  '762x25': ['ap'], '762x54r': ['ap', 'hp', 'inc', 'match'], '792x57': ['ap', 'hp'],   // 0.600 pre.1: Type P ball, Pst steel core; 7.92x57: s.S. ball, S.m.K. AP, 170 gr soft point
 };
 // 0.510: every caliber with a black powder load (ballistics-data.js BP_BASE) gets the 'bp' type, last in its list
 for (const cal of Object.keys(BD.BP_BASE)) CAL_TYPES[cal].push('bp');
@@ -64,7 +64,7 @@ const CASING = { '9mm': 'casing-9mm', '45acp': 'casing-45acp', '50ae': 'casing-5
   '762x51': 'casing-762x51', '50bmg': 'casing-50bmg', '12ga': 'hull-12ga',
   '3030': 'casing-3030', '3006': 'casing-3006', '357': 'casing-357',   // v0.6; the .22 LR (rimfire) has none
   '303': 'casing-303',   // 0.520
-  '762x25': 'casing-762x25', '762x54r': 'casing-762x54r', '792x57': 'casing-792x57' };   // 0.520 pre.4
+  '762x25': 'casing-762x25', '762x54r': 'casing-762x54r', '792x57': 'casing-792x57' };   // 0.600 pre.1
 const CASING_BY_KEY = { '38spl': 'casing-38spl' };   // v0.6: loads with a caseKey (the .38 Special fired in the .357)
 // 0.510: the spent .22 LR rimfire case is recovered too (one wear tier only, never reloadable; it melts down to brass). Kept OUT of CASING,
 // which lists the reloadable case families (gen-handloading.js reload recipes, gen-rusted.js spent-brass loot).
@@ -77,7 +77,7 @@ const FMJ_TAG = { '12ga': 'BUCK', '22lr': 'LRN', '3030': 'SP', '357': 'JSP' };
 const TIP_KEY = { '9mm': 'jacket', '762x51': 'jacket', '50ae': 'jacket', '556': 'orange-tip', '762x39': 'steel-worn', '50bmg': 'orange-tip', '45acp': 'leadj',
   '22lr': 'leadj', '3030': 'leadj', '3006': 'jacket', '357': 'jacket',   // v0.6
   '303': 'jacket',   // 0.520
-  '762x25': 'jacket', '762x54r': 'jacket', '792x57': 'jacket' };   // 0.520 pre.4
+  '762x25': 'jacket', '762x54r': 'jacket', '792x57': 'jacket' };   // 0.600 pre.1
 const TEX = {   // type -> { key kind -> generated texture (tools/texgen/ammo-types.js) }
   sub: { tip: 'tip-sub' }, m193: { tip: 'tip-m193' }, match: { tip: 'tip-match' }, plusp: { tip: 'tip-plusp' }, brass: { tip: 'tip-brass' }, buck4: { hull: 'shell-buck4' },
   ap: { tip: 'tip-ap' }, hp: { tip: 'tip-hp' }, inc: { tip: 'tip-inc', hull: 'shell-inc' }, slug: { hull: 'shell-slug' },

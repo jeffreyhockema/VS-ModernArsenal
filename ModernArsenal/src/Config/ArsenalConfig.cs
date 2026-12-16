@@ -59,13 +59,13 @@ namespace ModernArsenal.Config
         /// The kit: { Code, Quantity, Loaded (rounds pre-loaded, guns only), Durability (fraction 0..1) }. v053-worldopts: null (the default) = follow the world
         /// setting "Starter weapon" (Create World screen; default the Marlin 39A (.22 LR) at 50 % durability with 19 rounds in its tube and 100 loose .22 LR).
         /// A list = exactly this kit, whatever the world setting says ([] = nothing). Unknown codes are skipped with one warning, guns in DisabledGuns are
-        /// skipped. Files written before 0.520.0-pre.4 that still hold the old default list are moved to null by <see cref="Sanitize"/> (ConfigVersion 3).
+        /// skipped. Files written before 0.600.0-pre.1 that still hold the old default list are moved to null by <see cref="Sanitize"/> (ConfigVersion 3).
         /// </summary>
         [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]   // the file's list must replace the default list, not extend it
         public List<StartKitEntry> StartingKitItems = null;
         // --- end v051-startkit ---
 
-        /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 2 = 0.500 (test menu default), 3 = 0.520.0-pre.4 (BossDamageMult default 0.17; StartingKitItems null = the world setting) (current).</summary>
+        /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 2 = 0.500 (test menu default), 3 = 0.600.0-pre.1 (BossDamageMult default 0.17; StartingKitItems null = the world setting) (current).</summary>
         public int ConfigVersion = 0;
         /// <summary>"off" = explosions never break blocks, "material" (default) = soft materials break, stone/ore/metal never (see BlastRules), "all" = vanilla rock blast of the explosive's radius.</summary>
         public string ExplosionBlockDamage = "material";
@@ -261,7 +261,7 @@ namespace ModernArsenal.Config
             }
             if (ConfigVersion < 3)
             {
-                // 0.520.0-pre.4: BossDamageMult default 0.5 -> 0.17 (hardcore preset 0.35 -> 0.12). A file still holding exactly an old value follows it;
+                // 0.600.0-pre.1: BossDamageMult default 0.5 -> 0.17 (hardcore preset 0.35 -> 0.12). A file still holding exactly an old value follows it;
                 // any other (custom) value is kept. Files at version 3 or later are never touched, so 0.5 can be chosen again on purpose.
                 if (BossDamageMult == 0.5f || BossDamageMult == 0.35f)
                 {

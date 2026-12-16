@@ -11,7 +11,7 @@ const AP = require('./v06g-ammo-proposal.json');
 
 const V052 = require('./v052-guns.json');   // 0.520: guns added after the pack (the Lewis gun), same row format
 const ALL = GP.guns.concat(V052.guns);
-const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle, 0.520 pre.4: ppsh mp40 mosin svd
+const IDS = ALL.map((g) => g.id);   // marlin39a win21 sw27 model70 marlin336 thompson garand bar (GUNS rows 16-23), 0.520: lewis smle, 0.600 pre.1: ppsh mp40 mosin svd
 
 // per-gun overrides of the phase-1 proposal (the lead's decisions)
 const OVERRIDE = {
@@ -60,17 +60,17 @@ const GUNREC = {
   lewis:     ['HHS,RMG,_RT', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   // 0.520 SMLE: like the Model 70 plus a second stock part for the full-length fore-end and handguards to the nose cap
   smle:      ['LRS,GMS', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
-  // 0.520.0-pre.4 PPSh-41: stamped receiver and barrel jacket (short barrel, small receiver), mechanism, and two stock parts: the birch stock is also
+  // 0.600.0-pre.1 PPSh-41: stamped receiver and barrel jacket (short barrel, small receiver), mechanism, and two stock parts: the birch stock is also
   // the grip; two steel plates in the free cell T: sustained DPS 48.9 at 10 m, the 43+ band of the full-auto plate rule (v052-guns.json balance)
   ppsh:      ['BrS,TMS', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', T: 'PLATE2' }],
   // v053-mp40 MP40: the submachine-gun parts of the MP5 / UMP45 / Thompson in a layout of its own (the grip ahead of the mechanism), plus one
   // steel plate in the free cell T (v053 balance rule: 5.1 damage x 500 rpm = 42.2 DPS at 10 m, inside the 38-43 band of full-auto guns)
   mp40:      ['BrS,MGT', 'steel', { B: 'barrelshort', r: 'receiversmall', S: null, M: 'mechanism', G: null, T: 'PLATE1' }],
-  // 0.520 pre.4 (v053-54r) Mosin M91/30: two stock parts and a plank (the full-length stock and the upper handguard); no pistol grip
+  // 0.600 pre.1 (v053-54r) Mosin M91/30: two stock parts and a plank (the full-length stock and the upper handguard); no pistol grip
   mosin:     ['LRS,SMP', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, M: 'mechanism', P: 'PLANK' }],
-  // 0.520 pre.4 (v053-54r) SVD: the PSO-1 needs a lens (like the M40A3), the skeleton stock and its pistol-grip line
+  // 0.600 pre.1 (v053-54r) SVD: the PSO-1 needs a lens (like the M40A3), the skeleton stock and its pistol-grip line
   svd:       ['LRS,NMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, N: 'LENS', M: 'mechanism', G: null }],
-  // 0.520 pre.4 (v053-mauser) Kar98k: the same parts as the SMLE (full-length wood: two stock parts), its own layout (gen.js refuses duplicate layouts)
+  // 0.600 pre.1 (v053-mauser) Kar98k: the same parts as the SMLE (full-length wood: two stock parts), its own layout (gen.js refuses duplicate layouts)
   kar98k:    ['LRS,SMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
 };
 
@@ -84,11 +84,11 @@ const SOUNDS = {
   thompson: { reload: 'thompson-magin' },
   garand: { reload: 'enbloc-insert' },
   lewis: { reload: 'reload-lewis' },                      // 0.520: pan off, pan on, cocking handle
-  mosin: { reload: 'smle-charger' },                     // 0.520 pre.4: a 5-round stripper clip thumbed into the magazine (the SMLE charger sound; cycle = bolt-cycle)
-  svd: { reload: 'reload-rifle' },                        // 0.520 pre.4: magazine out, magazine in, charging handle (not the sniper default with a bolt)
+  mosin: { reload: 'smle-charger' },                     // 0.600 pre.1: a 5-round stripper clip thumbed into the magazine (the SMLE charger sound; cycle = bolt-cycle)
+  svd: { reload: 'reload-rifle' },                        // 0.600 pre.1: magazine out, magazine in, charging handle (not the sniper default with a bolt)
   smle: { reload: 'smle-charger' },                       // 0.520: a 5-round charger stripped into the magazine (cycle = bolt-cycle, gen.js: action bolt)
-  ppsh: { reload: 'ppsh-drumin' },                        // 0.520 pre.4: the drum pushed home (cycle: none, open bolt)
-  kar98k: { reload: 'smle-charger' },                     // 0.520 pre.4 (v053-mauser): a 5-round stripper clip thumbed into the magazine: the same clip-and-rounds sound as the SMLE charger
+  ppsh: { reload: 'ppsh-drumin' },                        // 0.600 pre.1: the drum pushed home (cycle: none, open bolt)
+  kar98k: { reload: 'smle-charger' },                     // 0.600 pre.1 (v053-mauser): a 5-round stripper clip thumbed into the magazine: the same clip-and-rounds sound as the SMLE charger
   bar: { reload: 'reload-bar' },                          // v051 sound: a magazine rifle, not the LMG belt chain (was reload-lmg, the category default)
 };
 
@@ -97,7 +97,7 @@ function patchGun(id, fa, cat) {
   if (!by[id]) return;
   if (SOUND_RANGE[id]) fa.soundRange = SOUND_RANGE[id];
   if (HELD[id]) fa.heldMoveSpeedMult = HELD[id];
-  fa.attachmentSlots = require('./gen-v06-bayonet.js').slotsFor(id, SLOTS[id].slice());   // 0.520 pre.4 (v053-mauser): + the bayonet slot of the SMLE and the Kar98k (BAYONET_OF)
+  fa.attachmentSlots = require('./gen-v06-bayonet.js').slotsFor(id, SLOTS[id].slice());   // 0.600 pre.1 (v053-mauser): + the bayonet slot of the SMLE and the Kar98k (BAYONET_OF)
   const s = SOUNDS[id] || {};
   if (s.reload) fa.sounds.reload = `modernarsenal:sounds/weapon/${s.reload}`;
   if (s.cycle) fa.sounds.cycle = `modernarsenal:sounds/weapon/${s.cycle}`;
@@ -118,14 +118,14 @@ const entry = (side, trader, code, stacksize, stock, price) => ({
 const TRADER_ROWS = [];
 for (const [code, e] of Object.entries(AP.loads)) if (e.trader && e.trader.sell) TRADER_ROWS.push(entry('selling', 'survivalgoods', code, e.trader.sell.stacksize, e.trader.sell.stock, e.trader.sell.price));
 TRADER_ROWS.push(
-  entry('selling', 'survivalgoods', 'gun-marlin39a', 1, { avg: 1, var: 0.5 }, { avg: 25, var: 6 }),   // next to gun-m1911 (35); 0.520.0-pre.4: prices up about 15 %
+  entry('selling', 'survivalgoods', 'gun-marlin39a', 1, { avg: 1, var: 0.5 }, { avg: 25, var: 6 }),   // next to gun-m1911 (35); 0.600.0-pre.1: prices up about 15 %
   entry('selling', 'survivalgoods', 'gun-win21', 1, { avg: 1, var: 0.5 }, { avg: 44, var: 9 }),
   entry('buying', 'commodities', 'casing-3006', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-357', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),
   entry('buying', 'commodities', 'casing-303', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520: .303 brass, like the .30-06 (the rounds are not sold: war-surplus finds and handloads only)
-  entry('buying', 'commodities', 'casing-762x25', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520 pre.4: 7.62x25 brass, like the .357 (the rounds are not sold: war-surplus finds and handloads only)
-  entry('buying', 'commodities', 'casing-762x54r', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520 pre.4: 7.62x54mmR brass, like the .303
-  entry('buying', 'commodities', 'casing-792x57', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.520 pre.4: 7.92x57mm Mauser brass, like the .303 (the rounds are not sold)
+  entry('buying', 'commodities', 'casing-762x25', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.600 pre.1: 7.62x25 brass, like the .357 (the rounds are not sold: war-surplus finds and handloads only)
+  entry('buying', 'commodities', 'casing-762x54r', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.600 pre.1: 7.62x54mmR brass, like the .303
+  entry('buying', 'commodities', 'casing-792x57', 32, { avg: 32, var: 8 }, { avg: 1, var: 0.25 }),   // 0.600 pre.1: 7.92x57mm Mauser brass, like the .303 (the rounds are not sold)
 );
 const TRADE_CODES = new Set(TRADER_ROWS.map((r) => r.value.code));
 const GUN_CODES = new Set(IDS.map((i) => `modernarsenal:gun-${i}`));

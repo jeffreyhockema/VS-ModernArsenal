@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Dev only (0.520 pre.4, v053-ppsh): runs the in-game check of the PPSh-41 in the real client through AutoShot (v053-ppsh-shots.js), on a
+  Dev only (0.600 pre.1, v053-ppsh): runs the in-game check of the PPSh-41 in the real client through AutoShot (v053-ppsh-shots.js), on a
   scratch data path. Takes BOTH client locks first (%LOCALAPPDATA%\vs-client.lock with an owner file, then %TEMP%\ma-autoshot.lock),
   waits while another run or project holds either (never removes a lock it did not take), and releases both when the client exits,
   also on failure. Prints warnings and errors from the logs.

@@ -20,7 +20,7 @@ const TD = {
   shellcrimp: { p: 'modernarsenal:item/ammo/shellcrimp', m: 's' }, flashhole: { p: 'modernarsenal:item/grenade/hole', m: 's' },
   leathermat: { p: 'modernarsenal:item/misc/leathermat', m: 's' }, traylabel: { p: 'modernarsenal:item/ammo/traylabel', m: 's' }
 };
-const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r', '792x57'];   // 0.520: + .303 British, 0.520 pre.4: + 7.62x25 Tokarev (the name stays)
+const CALS12 = ['9mm', '45acp', '50ae', '556', '762x39', '762x51', '50bmg', '12ga', '22lr', '3030', '3006', '357', '303', '762x25', '762x54r', '792x57'];   // 0.520: + .303 British, 0.600 pre.1: + 7.62x25 Tokarev (the name stays)
 TD.anodblue = { p: 'modernarsenal:item/attachment/anodblue', m: 't', k: 5 }; TD.iron = { p: 'modernarsenal:item/gunpart/iron', m: 't', k: 6 };
 for (const f of CALS12) { TD['traylabel-' + f] = { p: 'modernarsenal:item/ammo/traylabel-' + f, m: 's' }; TD['dieband-' + f] = { p: 'modernarsenal:item/handloading/dieband-' + f, m: 's' }; }
 for (const k of ['small', 'largepistol', 'smallrifle', 'largerifle', 'shotshell', '50bmg']) { TD['plabel-' + k] = { p: 'modernarsenal:item/handloading/primerlabel-' + k, m: 's' }; TD['pcup-' + k] = { p: 'modernarsenal:item/handloading/primercup-' + k, m: 's' }; }
@@ -337,11 +337,11 @@ cluster('3006', 3, 3, rifle(63.3, 11.9, 27.5, 7.8, 10, 'copper', 'copper'));
 cluster('357', 4, 3, { len: 32.8, dia: 9.6, bl: 14.2, bd: 9.1, seat: 7, rim: 9.8, btex: 'copper', ntex: 'copper' });
 // 0.520 .303 British (C.I.P.): case 56.4 mm, base 11.7 mm (0.460 in), RIM 13.7 mm (0.540 in), neck 8.4 mm long, bullet 7.92 mm, cartridge 78.1 mm (21.7 mm of the Mk VII spitzer shows)
 cluster('303', 3, 3, { len: 56.4, dia: 11.7, bl: 27.7, bd: 7.9, neckLen: 8.4, seat: 6, rim: 13.7, btex: 'copper', ntex: 'copper' });
-// 0.520 pre.4 7.62x25mm Tokarev (C.I.P.): bottleneck case 25.0 mm, base 9.83 mm, rim 9.95 mm, neck 8.5 mm across (about 5.5 mm long), bullet 7.85 mm and about 14 mm long, cartridge 35.2 mm
+// 0.600 pre.1 7.62x25mm Tokarev (C.I.P.): bottleneck case 25.0 mm, base 9.83 mm, rim 9.95 mm, neck 8.5 mm across (about 5.5 mm long), bullet 7.85 mm and about 14 mm long, cartridge 35.2 mm
 cluster('762x25', 4, 3, { len: 25, dia: 9.83, bl: 14, bd: 7.85, neckLen: 5.5, seat: 3.8, rim: 9.95, btex: 'copper', ntex: 'copper' });
-// 0.520 pre.4 7.62x54mmR (C.I.P.): case 53.72 mm, base 12.37 mm, RIM 14.48 mm, neck about 8.5 mm long, bullet 7.92 mm, cartridge 77.16 mm (23.4 mm of the L spitzer shows)
+// 0.600 pre.1 7.62x54mmR (C.I.P.): case 53.72 mm, base 12.37 mm, RIM 14.48 mm, neck about 8.5 mm long, bullet 7.92 mm, cartridge 77.16 mm (23.4 mm of the L spitzer shows)
 cluster('762x54r', 3, 3, { len: 53.7, dia: 12.4, bl: 28.5, bd: 7.9, neckLen: 8.5, seat: 5, rim: 14.5, btex: 'copper', ntex: 'copper' });
-// 0.520 pre.4 7.92x57mm Mauser (C.I.P.): RIMLESS case 57.0 mm, rim / base 11.95 mm, neck about 8.5 mm, bullet 8.2 mm, military cartridge 80.6 mm (23.6 mm of the s.S. shows)
+// 0.600 pre.1 7.92x57mm Mauser (C.I.P.): RIMLESS case 57.0 mm, rim / base 11.95 mm, neck about 8.5 mm, bullet 8.2 mm, military cartridge 80.6 mm (23.6 mm of the s.S. shows)
 cluster('792x57', 3, 3, rifle(57.0, 11.95, 29.6, 8.2, 8.5, 'copper', 'copper'));
 { // 12ga shells
   const s = S(); s.sx = 8; s.sz = 8; s.sy = 6;
@@ -402,9 +402,9 @@ const CASEP = {
   '3030': { len: 51, dia: 11.9, bd: 7.8, neckLen: 9.5, rim: 12.7 }, '3006': { len: 63.3, dia: 11.9, bd: 7.8, neckLen: 10, rim: 12 },
   '357': { len: 32.8, dia: 9.6, bd: 9.1, rim: 9.8 }, '38spl': { len: 29.3, dia: 9.6, bd: 9.1, rim: 9.8 },
   '303': { len: 56.4, dia: 11.7, bd: 7.9, neckLen: 8.4, rim: 13.7 },   // 0.520: rimmed
-  '762x25': { len: 25, dia: 9.83, bd: 7.85, neckLen: 5.5, rim: 9.95 },   // 0.520 pre.4: rimless bottleneck
-  '762x54r': { len: 53.7, dia: 12.4, bd: 7.9, neckLen: 8.5, rim: 14.5 },   // 0.520 pre.4: rimmed
-  '792x57': { len: 57.0, dia: 11.95, bd: 8.2, neckLen: 8.5, rim: 11.95 },   // 0.520 pre.4: rimless
+  '762x25': { len: 25, dia: 9.83, bd: 7.85, neckLen: 5.5, rim: 9.95 },   // 0.600 pre.1: rimless bottleneck
+  '762x54r': { len: 53.7, dia: 12.4, bd: 7.9, neckLen: 8.5, rim: 14.5 },   // 0.600 pre.1: rimmed
+  '792x57': { len: 57.0, dia: 11.95, bd: 8.2, neckLen: 8.5, rim: 11.95 },   // 0.600 pre.1: rimless
 };
 for (const [cal, p] of Object.entries(CASEP)) {
   const d = mm(p.rim), L = mm(p.len);

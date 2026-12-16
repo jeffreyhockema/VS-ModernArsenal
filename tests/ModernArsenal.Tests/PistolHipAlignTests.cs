@@ -191,7 +191,7 @@ namespace ModernArsenal.Tests
             Assert.True(c.Grip);
             Assert.Null(c.HandsR);
             foreach (var p in ((JObject)Vm["clips"]).Properties())
-                if (p.Name != "revolver-shot" && p.Name != "lewis-shot" && p.Name != "ppsh-shot" && p.Name != "mp40-shot") Assert.False(cfg.Clip(p.Name).Grip, p.Name);   // 0.520: the Lewis pan step is the second parts-only shot clip; 0.520.0-pre.4: the PPSh bolt (cocking handle) and the MP40 cocking handle
+                if (p.Name != "revolver-shot" && p.Name != "lewis-shot" && p.Name != "ppsh-shot" && p.Name != "mp40-shot") Assert.False(cfg.Clip(p.Name).Grip, p.Name);   // 0.520: the Lewis pan step is the second parts-only shot clip; 0.600.0-pre.1: the PPSh bolt (cocking handle) and the MP40 cocking handle
         }
     }
 }

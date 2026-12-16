@@ -362,7 +362,7 @@ namespace ModernArsenal.Tests
             Assert.DoesNotContain("EnableDurability", off);
         }
 
-        // ---------------------------------------------------------------- 0.520.0-pre.4: BossDamageMult default 0.5 -> 0.17 (ConfigVersion 3)
+        // ---------------------------------------------------------------- 0.600.0-pre.1: BossDamageMult default 0.5 -> 0.17 (ConfigVersion 3)
 
         private static ArsenalConfig LoadS(string json) => JsonConvert.DeserializeObject<ArsenalConfig>(json).Sanitize();
 

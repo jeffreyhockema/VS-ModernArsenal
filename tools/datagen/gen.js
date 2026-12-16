@@ -398,7 +398,7 @@ const GUNREC = {
   m249:   ['LHS,RMG,_RT',  STEEL, { L: 'barrellong', H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE1' }],
   rpg7:   ['T_S,RMG',      STEEL, { T: 'launchtube', S: null, R: 'receiverlarge', M: 'mechanism', G: null }],
 };
-// v06g-gunpack: tier rule (iron = m1911, r870, win21, marlin39a, and from 0.520.0-pre.4 sw27; the rest steel, so m9, mp5, ump45 and ak47 moved to steel) and the 8 pack recipes
+// v06g-gunpack: tier rule (iron = m1911, r870, win21, marlin39a, and from 0.600.0-pre.1 sw27; the rest steel, so m9, mp5, ump45 and ak47 moved to steel) and the 8 pack recipes
 for (const [id, row] of Object.entries(V06G.GUNREC)) GUNREC[id] = row;
 const gunCost = {};
 for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
@@ -409,7 +409,7 @@ for (const [id, [pat, metal, map]] of Object.entries(GUNREC)) {
       ingredients[k] = k === 'S' ? ST() : GR();
       cost[k === 'S' ? 'stock' : 'grip'] = pat.split('').filter((c) => c === k).length;
     } else if (v === 'PLANK') ingredients[k] = PL;
-    else if (/^PLATE[0-9]$/.test(v)) { const n = +v.slice(5); ingredients[k] = { type: 'item', code: 'game:metalplate-steel', quantity: n }; cost.plate = n; }   // 0.520.0-pre.4: steel plates (2 steel ingots each) on the strongest guns
+    else if (/^PLATE[0-9]$/.test(v)) { const n = +v.slice(5); ingredients[k] = { type: 'item', code: 'game:metalplate-steel', quantity: n }; cost.plate = n; }   // 0.600.0-pre.1: steel plates (2 steel ingots each) on the strongest guns
     else if (v === 'LENS') { ingredients[k] = LN(); cost.lens = 1; }
     else { ingredients[k] = (metal === IRON && v !== 'launchtube') ? partAny(v) : part(v, v === 'launchtube' ? STEEL : metal); cost[v] = (cost[v] || 0) + pat.split('').filter((c) => c === k).length; }
   }

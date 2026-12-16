@@ -22,7 +22,7 @@ const D = 'modernarsenal';
 
 // gun id -> bayonet item (the item code is attachment-<key>)
 const BAYONET_OF = { ak47: 'bayonet-6kh2', m4a1: 'bayonet-m9',
-  mosin: 'bayonet-mosin',   // 0.520 pre.4 (v053-54r): the M91/30 spike bayonet (the pack guns take their slots from v052-guns.json, the row lists 'bayonet')
+  mosin: 'bayonet-mosin',   // 0.600 pre.1 (v053-54r): the M91/30 spike bayonet (the pack guns take their slots from v052-guns.json, the row lists 'bayonet')
   kar98k: 'bayonet-s8498', smle: 'bayonet-p1907' };   // v053-mauser: the S84/98 and the Pattern 1907
 
 // Numbers. Vanilla 1.22 reference (survival/itemtypes/tool/spear.json): steel spear attackpower 4.4, iron 4.2, tin bronze 3.75, attackRange 3.5.
@@ -42,7 +42,7 @@ const ATT = {
     bayonet: { damage: 4.0, reach: 2.8, cooldown: 0.9, damageTier: 4, wearPerHit: 1 },
     durability: 500,
   },
-  // 0.520 pre.4 (v053-54r): the M91/30 spike bayonet. A 430 mm four-edged spike on a socket that slides over the muzzle and locks on the front sight
+  // 0.600 pre.1 (v053-54r): the M91/30 spike bayonet. A 430 mm four-edged spike on a socket that slides over the muzzle and locks on the front sight
   // base with a spring catch (worldbayonets.com Russia 2: 502 mm overall, blade 429 to 432 mm). The rifle reaches 1.66 m with it: more reach
   // than the knife bayonets (3.2 against 2.8 / 2.9; the steel spear 3.5) and a slightly slower recovery (1.0 s). Soviet rifles were sighted
   // in with the bayonet fixed and usually carried with it, so it costs no steadiness (adsSpreadMult 1.0), only the weight out front.
@@ -85,7 +85,7 @@ function slotsFor(gunId, slots) { return BAYONET_OF[gunId] && !slots.includes('b
 function recipes({ G, ing, INGOT, PL, part, out }) {
   G('attachment-bayonet-6kh2', 'S,S,P', { S: INGOT('steel'), P: PL }, out('attachment-bayonet-6kh2'));
   G('attachment-bayonet-m9', 'S,S,G', { S: INGOT('steel'), G: part('grip') }, out('attachment-bayonet-m9'));
-  G('attachment-bayonet-mosin', 'S,S,I', { S: INGOT('steel'), I: INGOT('iron') }, out('attachment-bayonet-mosin'));   // 0.520 pre.4: an all-steel spike on an iron socket
+  G('attachment-bayonet-mosin', 'S,S,I', { S: INGOT('steel'), I: INGOT('iron') }, out('attachment-bayonet-mosin'));   // 0.600 pre.1: an all-steel spike on an iron socket
   G('attachment-bayonet-s8498', 'S_,S_,PI', { S: INGOT('steel'), P: PL, I: INGOT('iron') }, out('attachment-bayonet-s8498'));   // v053-mauser
   G('attachment-bayonet-p1907', 'S_,S_,SP', { S: INGOT('steel'), P: PL }, out('attachment-bayonet-p1907'));                        // v053-mauser
 }

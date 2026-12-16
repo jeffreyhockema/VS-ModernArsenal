@@ -6,7 +6,7 @@ using Xunit;
 namespace ModernArsenal.Tests
 {
     /// <summary>
-    /// 0.520 pre.4 (v053-ppsh): the 7.62x25mm Tokarev caliber (a small bottleneck pistol case: small pistol primer, its own case die, corroded rounds)
+    /// 0.600 pre.1 (v053-ppsh): the 7.62x25mm Tokarev caliber (a small bottleneck pistol case: small pistol primer, its own case die, corroded rounds)
     /// and the PPSh-41 that fires it (1941, 71-round drum, about 1000 rounds a minute, automatic and single shots).
     /// </summary>
     public class V053PpshTests

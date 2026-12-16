@@ -215,7 +215,7 @@ namespace ModernArsenal.Tests
         [InlineData(1970, "grenade-flash", true)]
         [InlineData(1970, "grenade-frag", false)]
         [InlineData(1945, "grenade-frag", true)]
-        [InlineData(1945, "gun-mp40", false)]           // 0.520 pre.4: the MP40 (1940)
+        [InlineData(1945, "gun-mp40", false)]           // 0.600 pre.1: the MP40 (1940)
         [InlineData(1925, "gun-mp40", true)]
         [InlineData(1925, "rustedgun-mp40", true)]       // not in loot past the cap (as rustedgun-m1911 at 1918)
         public void GunsAndGrenadesFollowTheirYear(int cap, string code, bool blocked) => Assert.Equal(blocked, At(cap).IsBlocked(code));
@@ -242,7 +242,7 @@ namespace ModernArsenal.Tests
         [InlineData(1918, "gunpart-lens", false)]
         [InlineData(1900, "gunpart-grip", true)]          // every gun uses a grip: none is allowed before 1915
         [InlineData(1918, "gunpart-grip", false)]
-        [InlineData(1945, "ammo-9mm", false)]            // 0.520 pre.4: the MP40 (1940) is the first 9 mm gun (was the MP5, 1966)
+        [InlineData(1945, "ammo-9mm", false)]            // 0.600 pre.1: the MP40 (1940) is the first 9 mm gun (was the MP5, 1966)
         [InlineData(1925, "ammo-9mm", true)]
         public void AmmunitionPartsAndToolsThatOnlyServeCappedGunsAreBlocked(int cap, string code, bool blocked) => Assert.Equal(blocked, At(cap).IsBlocked(code));
 

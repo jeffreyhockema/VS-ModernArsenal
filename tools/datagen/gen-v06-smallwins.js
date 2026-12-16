@@ -34,7 +34,7 @@ const RANGES = [10, 50, 100];
 const PLAYER_BOX_X = 0.6;               // m, hitbox width of the player
 // Target discs a shotgun pattern must land in (bullets are assumed to hit): torso radius = 0.4 x hitbox width (min 0.25 m), head = 0.12 m x hitbox/0.6 (1..3)
 const bodyR = (w) => Math.max(0.25, 0.4 * w), headR = (w) => 0.12 * Math.max(1, Math.min(3, w / 0.6));
-const BOSS_DAMAGE_MULT = 0.17;          // ArsenalConfig.BossDamageMult default (0.5 before 0.520.0-pre.4, 0.17 since)
+const BOSS_DAMAGE_MULT = 0.17;          // ArsenalConfig.BossDamageMult default (0.5 before 0.600.0-pre.1, 0.17 since)
 const PLAYER_HP = 15;                   // survival default (the vanilla player's maxhealth)
 
 // Extra rare-storm bosses (mobextraspawns.json rareSpawns, groupCode "boss") that carry no boss tag in their entity JSON.
@@ -169,7 +169,7 @@ function table() {
 // ---------------------------------------------------------------- outputs
 const num = (n) => (n == null ? '-' : n > 999 ? '999+' : String(n));
 const calName = { '556': '5.56x45', '9mm': '9mm', '45acp': '.45 ACP', '50ae': '.50 AE', '762x39': '7.62x39', '762x51': '7.62x51', '12ga': '12 gauge', '50bmg': '.50 BMG',
-  '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '303': '.303 British', '762x25': '7.62x25 Tokarev', '762x54r': '7.62x54mmR', '792x57': '7.92x57mm Mauser' };   // v06g-gunpack; 0.520; 0.520 pre.4
+  '22lr': '.22 LR', '3030': '.30-30', '3006': '.30-06', '357': '.357 Magnum', '303': '.303 British', '762x25': '7.62x25 Tokarev', '762x54r': '7.62x54mmR', '792x57': '7.92x57mm Mauser' };   // v06g-gunpack; 0.520; 0.600 pre.1
 const fmt = (x) => (Math.round(x * 10) / 10).toString();
 
 function page(t) {

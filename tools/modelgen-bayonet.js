@@ -85,7 +85,7 @@ function save(rel, s) {
   save('item/attachment/bayonet-m9', s);
 }
 
-// ---- 0.520 pre.4 (v053-54r) M91/30 spike bayonet (Mosin-Nagant M91/30): a socket that slides over the muzzle (locked by a spring catch on the
+// ---- 0.600 pre.1 (v053-54r) M91/30 spike bayonet (Mosin-Nagant M91/30): a socket that slides over the muzzle (locked by a spring catch on the
 // front sight base), an elbow, and a four-edged (cruciform) spike that runs forward beside the barrel. Real sizes (worldbayonets.com Russia 2:
 // 502 mm overall, blade 429 to 432 mm, muzzle ring 14.7 mm); proportions from the Commons photo "Shtik3lineika.jpg" (public domain): socket
 // 66 mm long, the spike axis 19.5 mm off the bore, spike 14 mm across at the root tapering to a flat screwdriver point, 412 mm ahead of the

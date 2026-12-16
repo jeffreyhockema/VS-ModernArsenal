@@ -106,9 +106,9 @@ cyl2([116, 118, 128], (x, y) => 20 - y * 1.2).edges(30, 40).save('item/ammo/lead
 const trayTint = { '9mm': [96, 128, 176], '45acp': [60, 112, 58], '50ae': [46, 46, 52], '556': [150, 158, 48], '762x39': [168, 72, 44], '762x51': [190, 162, 96], '50bmg': [36, 94, 86], '12ga': [168, 62, 52],
   '22lr': [222, 208, 160], '3030': [102, 54, 40], '3006': [112, 114, 126], '357': [126, 80, 150],   // v06g-gunpack
   '303': [44, 58, 104],   // 0.520: .303 British, navy
-  '762x25': [118, 104, 64],   // 0.520.0-pre.4 PPSh: 7.62x25 Tokarev, Soviet khaki
-  '762x54r': [86, 96, 52],   // 0.520 pre.4: 7.62x54mmR, olive drab (the Soviet spam-can green)
-  '792x57': [86, 98, 78],   // 0.520 pre.4: 7.92x57mm Mauser, field grey-green
+  '762x25': [118, 104, 64],   // 0.600.0-pre.1 PPSh: 7.62x25 Tokarev, Soviet khaki
+  '762x54r': [86, 96, 52],   // 0.600 pre.1: 7.62x54mmR, olive drab (the Soviet spam-can green)
+  '792x57': [86, 98, 78],   // 0.600 pre.1: 7.92x57mm Mauser, field grey-green
   pistol: [140, 142, 150], rifle: [92, 102, 60] };   // v053-simpleammo: the class rounds of a Simple Ammo world (light grey pistol, olive drab rifle)
 const trayTicks = { '9mm': 2, '45acp': 3, '50ae': 4, '556': 3, '762x39': 4, '762x51': 5, '50bmg': 6, '12ga': 5, '22lr': 1, '3030': 4, '3006': 5, '357': 3, '303': 5, '762x25': 2, pistol: 2, rifle: 5, '762x54r': 5, '792x57': 5 };   // size class: more ticks = bigger round
 for (const [k, t] of Object.entries(trayTint)) {

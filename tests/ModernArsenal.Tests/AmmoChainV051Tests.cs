@@ -89,7 +89,7 @@ namespace ModernArsenal.Tests
         public void CaseDiesDrawNewCasesFromBrassByRealCaseMass()
         {
             var d = Draws();
-            Assert.Equal(16, d.Count);   // 15 brass case families (v052-303: + .303; 0.520.0-pre.4: + 7.62x25, + 7.62x54R, + 7.92x57) + 12 gauge hulls
+            Assert.Equal(16, d.Count);   // 15 brass case families (v052-303: + .303; 0.600.0-pre.1: + 7.62x25, + 7.62x54R, + 7.92x57) + 12 gauge hulls
             Assert.All(d.Values, v => Assert.InRange(v.outQ, 8, 64));
             double nine = d["modernarsenal:casing-9mm"].unitsPerCase, bmg = d["modernarsenal:casing-50bmg"].unitsPerCase;
             Assert.True(bmg > 10 * nine, $".50 BMG {bmg:0.0} vs 9mm {nine:0.0} units of brass per case");
@@ -165,7 +165,7 @@ namespace ModernArsenal.Tests
         }
 
         /// <summary>Pistol calibers (9mm, .45 ACP, .50 AE, .357 / .38 Spl) load 10 rounds per crude craft, rifle and shotgun 5.</summary>
-        private static bool IsPistolRound(string code) => System.Text.RegularExpressions.Regex.IsMatch(code, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)");   // 0.520 pre.4: the 7.62x25 Tokarev is a pistol case
+        private static bool IsPistolRound(string code) => System.Text.RegularExpressions.Regex.IsMatch(code, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)");   // 0.600 pre.1: the 7.62x25 Tokarev is a pistol case
 
         private static double PowderGrPerRound(JObject r)
         {

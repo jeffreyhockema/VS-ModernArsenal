@@ -200,7 +200,7 @@ namespace ModernArsenal.Tests
                 bool iron = ((JObject)r["ingredients"]).Properties().Any(p => ((string)p.Value["code"] ?? "").Contains(":gunpart-") && (p.Value["allowedVariants"] as JArray)?.Any(v => (string)v == "iron") == true);
                 if (iron) ironGuns.Add(Path.GetFileNameWithoutExtension(f).Substring(4));
             }
-            Assert.Equal(new[] { "m1911", "marlin39a", "r870", "sw27", "win21" }, ironGuns.OrderBy(s => s).ToArray());   // sw27: iron tier since 0.520.0-pre.4 (v053-balance)
+            Assert.Equal(new[] { "m1911", "marlin39a", "r870", "sw27", "win21" }, ironGuns.OrderBy(s => s).ToArray());   // sw27: iron tier since 0.600.0-pre.1 (v053-balance)
             foreach (string g in ironGuns) Assert.True(File.Exists(Path.Combine(tex, g + ".png")), g + ": no meteoric detail atlas");
             foreach (string f in Directory.GetFiles(tex, "mat-*.png"))
             {

@@ -38,15 +38,15 @@ const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, 
   // v06g-gunpack: farm and hunting guns are common finds, the war guns rare (the Thompson and Garand like the SCAR, the BAR like the M249)
   marlin39a: 12, win21: 6, sw27: 5, marlin336: 5, model70: 3, thompson: 2.5, garand: 2.5, bar: 0.8, lewis: 0.6,   // 0.520: the Lewis, rarer than the BAR
   smle: 3,   // 0.520 (v052-303): the SMLE, a common service rifle (like the Model 70)
-  ppsh: 3,   // 0.520 pre.4 (v053-ppsh): the PPSh-41, about six million made (more common than the Thompson)
+  ppsh: 3,   // 0.600 pre.1 (v053-ppsh): the PPSh-41, about six million made (more common than the Thompson)
   mp40: 2.5,   // v053-mp40: the MP40, a common war find like the Thompson
-  mosin: 4, svd: 1,   // 0.520 pre.4 (v053-54r): the Mosin, the most common surplus rifle of all (37 million made); the SVD a rare sniper rifle (Barrett 0.5, M40A3 2.5)
-  kar98k: 3 };   // 0.520 pre.4 (v053-mauser): the Kar98k, a common service rifle (14.6 million made), like the SMLE
+  mosin: 4, svd: 1,   // 0.600 pre.1 (v053-54r): the Mosin, the most common surplus rifle of all (37 million made); the SVD a rare sniper rifle (Barrett 0.5, M40A3 2.5)
+  kar98k: 3 };   // 0.600 pre.1 (v053-mauser): the Kar98k, a common service rifle (14.6 million made), like the SMLE
 // loot-vessel rolls: chance = probability per broken vessel of that type (multiplied by RustedGunLootMult)
 const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2],
   '22lr': [60, 5, 15], '3030': [6, 2, 5], '3006': [6, 2, 5], '357': [8, 3, 8],
   '303': [5, 2, 5],   // 0.520: .303 British (SMLE, Lewis gun)
-  '762x25': [5, 3, 8], '762x54r': [7, 2, 5], '792x57': [5, 2, 5] };   // 0.520.0-pre.4: 7.62x25 Tokarev (PPSh-41), 7.62x54R (Mosin, SVD), 7.92x57mm Mauser (Kar98k)   // v06g-gunpack (.22 LR is rimfire: no spent brass, see BRASS_LOOT)
+  '762x25': [5, 3, 8], '762x54r': [7, 2, 5], '792x57': [5, 2, 5] };   // 0.600.0-pre.1: 7.62x25 Tokarev (PPSh-41), 7.62x54R (Mosin, SVD), 7.92x57mm Mauser (Kar98k)   // v06g-gunpack (.22 LR is rimfire: no spent brass, see BRASS_LOOT)
 // handloading (v0.4): a handful of spent cases to reload (same weights as the rounds; the hull is the 12 gauge's)
 const casingCode = (c) => require('./ammo-types.js').CASING[c];
 const BRASS_LOOT = Object.fromEntries(Object.entries(AMMO_LOOT).filter(([c]) => casingCode(c)).map(([c, [wt]]) => [c, [wt, 4, 12]]));   // v06g-gunpack: only calibers that leave a case

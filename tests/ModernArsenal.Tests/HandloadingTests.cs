@@ -246,7 +246,7 @@ namespace ModernArsenal.Tests
         public void EveryCasedLoadHasAReloadRecipePerWearTierThatCarriesTheTier()
         {
             var cased = CasedAmmo();
-            Assert.Equal(15, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357, + 0.520: .303, + 0.520.0-pre.4: 7.62x25, 7.62x54R, 7.92x57 (no rocket, no rimfire .22 LR)
+            Assert.Equal(15, cased.Values.Select(v => v.cal).Distinct().Count());   // 9mm, .45, .50 AE, 5.56, 7.62x39, 7.62x51, .50 BMG, 12 ga, + v0.6: .30-30, .30-06, .357, + 0.520: .303, + 0.600.0-pre.1: 7.62x25, 7.62x54R, 7.92x57 (no rocket, no rimfire .22 LR)
             Assert.DoesNotContain("rocket", cased.Values.Select(v => v.cal));
             foreach (string press in Presses)   // 0.510: every reloadable load works in the iron press and in the crude press
             {
@@ -294,7 +294,7 @@ namespace ModernArsenal.Tests
             {
                 string baseCase = CasedAmmo()[g.Key].casing;
                 var cs = Suffix.Select(sfx => (int?)CasingIngredient(g.Single(x => CasingIngredient(x.r)["code"].ToString() == baseCase + sfx).r)["quantity"] ?? 1).ToList();
-                int want = System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)") ? 10 : 5;   // 0.520 pre.4: + 7.62x25 Tokarev
+                int want = System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"^modernarsenal:ammo-(9mm|45acp|50ae|357|762x25)(-|$)") ? 10 : 5;   // 0.600 pre.1: + 7.62x25 Tokarev
                 Assert.True(g.All(x => (int)x.r["output"]["quantity"] == want), g.Key + ": the crude press loads " + want);
                 Assert.True(cs[0] <= cs[1] && cs[1] <= cs[2] && cs[0] < cs[2], g.Key + " crude cases " + string.Join("/", cs));
             }
@@ -316,7 +316,7 @@ namespace ModernArsenal.Tests
                 double grPerRound = units * unit / (int)r["output"]["quantity"];
                 bool crude = Path.GetFileName(file).Contains("-crude");
                 Assert.True(grPerRound / charge >= 0.7, file);
-                Assert.True(grPerRound / charge <= (crude ? 2.2 : 1.5) || (crude && units == 1), file + ": " + grPerRound + " gr per round vs " + charge);   // 5 or 10 pistol rounds round up to one unit   // 0.520.0-pre.4: a crude batch of 5 takes the iron press floor in whole units, up to 2.2 x for the rifle and shotshell batches
+                Assert.True(grPerRound / charge <= (crude ? 2.2 : 1.5) || (crude && units == 1), file + ": " + grPerRound + " gr per round vs " + charge);   // 5 or 10 pistol rounds round up to one unit   // 0.600.0-pre.1: a crude batch of 5 takes the iron press floor in whole units, up to 2.2 x for the rifle and shotshell batches
             }
             // a .50 BMG round takes far more powder than a 9mm round
             double bmg = (double)data["loads"]["ammo-50bmg"]["powderGr"], nine = (double)data["loads"]["ammo-9mm"]["powderGr"];

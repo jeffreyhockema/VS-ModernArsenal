@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 0.520 pre.4 (v053-ppsh): in-game check of the PPSh-41 and its 71-round drum (AutoShot). Hip, ADS at the horizon and at the wall scene's
+// 0.600 pre.1 (v053-ppsh): in-game check of the PPSh-41 and its 71-round drum (AutoShot). Hip, ADS at the horizon and at the wall scene's
 // target, sprint, a burst with the cocking handle captured, a tactical drum change and one from empty (real reload key, captured live),
 // unjam, inspect, the fire-mode switch, frozen keyframes of the drum clips, the lighting scenes, third person (side / front / back, hip
 // and ADS), the hotbar icon, the dropped gun, the gun leaning on a wall and the rusted gun. Survival mode with real 7.62x25 stacks, so

@@ -1,4 +1,4 @@
-// Damage audit (0.520.0-pre.4): every bullet gun's damage against the energy law, with its role factor.
+// Damage audit (0.600.0-pre.1): every bullet gun's damage against the energy law, with its role factor.
 //   base = 10.5 x (E_muzzle / E_garand)^0.6   (the M1 Garand's .30-06 M2 ball from 610 mm is the anchor; 0.6 = Ballistics.cs exponent)
 //   role factor = damage / base: about 1.0 rifles and machine guns, 1.3 to 1.6 for handguns and SMGs (the sublinear law underpays small cases), about 1.5 to 1.6 for bolt guns.
 // Usage: node tools/datagen/damage-audit.js [--md]   (reads the generated itemtypes/gun and config/ballistics/loads.json)
