@@ -6,42 +6,36 @@
 
 The ModDB page itself is [docs/moddb-description.html](docs/moddb-description.html). This file is a short summary for GitHub readers; the full player guide is the [README](README.md).
 
-You start with a worn .22 lever rifle and 119 rounds. Everything after that you make yourself: black powder, cast bullets, spent brass reloaded in a copper press and, in time, barrels and receivers forged on your own anvil. Twenty-five firearms from 1915 onward for Vintage Story 1.22.7, up to a .50 BMG rifle, a rocket launcher and a grenade launcher, plus grenades. Every bullet is simulated in flight with its real weight, velocity, drop and drag at 1 block = 1 m.
+Thirty real firearms for Vintage Story 1.22.7, from the Lewis gun of 1915 to the SCAR-H, each loading and firing like the real one. Every bullet flies with its true weight, velocity and drag at 1 block = 1 m, and there is no factory: you cast, prime and load every round yourself.
 
 **Required on the server and on every client** (the same version for everyone). No other mods required.
 
-![First person](docs/moddb/img/01-first-person.jpg)
+![Modern Arsenal](docs/moddb/img/hero.jpg)
 
-## From a worn .22 to a .50 BMG
+## Signature guns
 
-1. **Day one**: every new survival player gets a Marlin 39A (.22 LR) at half durability with 19 rounds loaded and 100 loose. The .22 cannot be reloaded. Ruins hold corroded rounds, cases, primers and, rarely, a rusted gun; a survival goods trader may sell an M1911A1, a Marlin 39A or a Winchester Model 21.
-2. **Copper age**: a Crude Reloading Press, a bullet mould, primers and black powder (saltpeter, sulfur, charcoal) reload the cases you recover, five at a time (ten for pistol calibers).
-3. **Iron age**: forge the M1911A1, Marlin 39A, Remington 870 and Winchester Model 21; build a Gunsmith Bench; draw new cases from brass with a case die and load full batches in the iron Reloading Press.
-4. **Steel age**: the other twenty-one guns, optics, suppressors and the rest.
+- **Lewis gun**: the 47-round pan gun of 1915, with a bipod that unfolds when you aim from a chest-high ledge and a cooling jacket that smokes after long bursts.
+- **PPSh-41**: a 71-round drum at 1,000 rounds a minute.
+- **Mosin-Nagant M91/30** with its spike bayonet, the **Kar98k** and the **Lee-Enfield SMLE** loaded with stripper clips and chargers, and the **MP40**.
+- **SVD Dragunov** with its fixed PSO-1 scope and reticle.
+- **M79** and **M203** grenade launchers, the **RPG-7** loaded from the muzzle, the **Barrett M82**, the **Thompson** with its 50-round drum, and modern rifles with optics, suppressors and eight finishes.
 
 ## What is in it
 
-- **30 guns, 18 calibers**: M1911A1, M9, Desert Eagle, S&W .357 Magnum; MP5, UMP45, Thompson M1928A1, MP40, PPSh-41; Marlin 39A, Marlin 336, Winchester Model 70, M1 Garand, Lee-Enfield SMLE, Mosin-Nagant M91/30, Mauser Kar98k, M4A1, AK-47, SCAR-H; Winchester Model 21, Remington 870, SPAS-12; M40A3, SVD Dragunov, Barrett M82; BAR, Lewis gun, M249; M79; RPG-7. Each works like the real one: lever actions, a break-open side-by-side, a swing-out revolver and the Garand's en-bloc clip that pings out with the last shot, the Lewis gun's pan that turns as it fires. Plus frag grenades, flashbangs and fourteen attachments (including five bayonets, the Thompson's 50-round drum and the M203).
-- **Gun era limit**: a world setting (Create World screen) caps the guns by the year they came out: up to 1918, 1945, 1970 or 1990. Later guns and the ammunition, parts and attachments that only serve them cannot be crafted and are not found or sold; guns you already own keep working.
-- **Simulated ballistics**: every bullet and buckshot pellet flies with its real velocity, gravity and drag, arrives after its flight time, and does damage from the energy it still carries. Rifle sights zeroed at 100 m, pistols and shotguns at 25 m, red dots at 50 m, ACOG and scopes dialled with PageUp / PageDown, gentle wind. Servers can switch back to instant hitscan shots.
-- **Penetration and ricochets**: rounds pass through planks, glass, leaves and bodies by their energy and glance off stone and metal.
-- **Precise hits**: bullets must strike the creature's posed model, not its oversized hitbox; headshots are hits on the head. Works for creatures from other mods when their models allow it.
-- **65 loads in 14 calibers**: 51 smokeless loads modelled on real cartridges (M855, M193, 77 gr OTM, M80, M118LR, M33, M2 AP, .30-06 M2 ball, .303 Mk VII, 7.92x57 s.S. ball, .30-30, .357 Magnum and .38 Special, .22 LR, 00 and #4 buck, birdshot, Foster slug, subsonic 9mm, .45 ACP +P, brass-cased 7.62x39 and more) and a black-powder load for each caliber. Sources and estimated figures are noted per load in the data. Incendiary rounds double as tracers (red, green in 7.62x39).
-- **Handloading**: there is no recipe for a finished cartridge. Recover spent cases and reload them with a crude copper press or the iron press, a mould, six primer sizes, real powder charges (1 blasting powder = 100 grains; black powder is weaker and smoky) and lead by bullet weight; draw new cases from brass with a case die. Cases wear (once-fired, worn, tired, scrap) and melt back down to brass. The rimfire .22 LR and the steel-cased 7.62x39 cannot be reloaded and are made whole in their die.
-- **Corroded rounds**: every round found in a ruin is old. It hits a little softer and about 15 % misfire and jam the gun; a knife pulls one down for its lead and its case.
-- **Wear, jams and noise**: guns wear and jam, shots are loud, draw hostile creatures and send prey running, suppressors and subsonic rounds keep you quiet.
-- **Slings and holsters**: a rifle on your back and a pistol on your hip (bag-slot gear with ammunition pouches), one key (`Z`) to draw and stow, visible to other players.
-- **Grenade launchers**: the M79 and an M203 for the M4A1, with a leaf sight (50 to 350 m), HE grenades that arm after 14 to 27 m and a buckshot round.
-- **Bayonets** for the AK-47, the M4A1, the Mosin-Nagant, the Lee-Enfield and the Kar98k (`V` to thrust) and an **M192 tripod** for the M249 with the real mount's traverse and elevation limits; the BAR, the Lewis gun and the M249 unfold their **bipods** on a ledge or behind a wall.
-- **Reading your shots and hearing**: soft impact puffs and round smoke, ear ringing in caves that you adapt to, distant gunshots that arrive after the speed of sound. Crouching steadies the aim, and a handbook page lists the hits each gun needs to kill.
-- **Gunsmith Bench and Gun Rack**: attachments, repairs, rusted ruin finds, eight camo finishes for fifteen of the guns.
-- **First-person arms in your own skin and clothes** (or gloved, a setting) and shouldered third-person poses; grenade pin pulled with the left hand.
-- **Minimal on-screen text**: jams, empty guns and fire modes show on the ammo counter and through sound; `HudTextFull` brings the messages back.
-- **Explosions break soft blocks** (soil, sand, wood, leaves, glass) by default, never stone, ore or metal; containers and claims are safe.
-- **Optional gore**: wounds, blood, bullet holes, heads that burst under heavy calibers, rarer limbs, harvestable gibs. Players show wounds and blood but are never dismembered. Per-player and per-server levels.
-- **Test menu (F8)** for testers, on by default in this pre-release.
+- **30 guns, 18 calibers (40 mm and rocket included), 74 loads**, grouped by era: up to 1918 (Lewis gun, Lee-Enfield SMLE, BAR), up to 1945 (M1911A1, Thompson, Mosin-Nagant, Winchester Model 21, S&W .357 Magnum, Kar98k, M1 Garand, Winchester Model 70, Marlin 39A, MP40, PPSh-41), up to 1970 (Marlin 336, AK-47, Remington 870, M79, RPG-7, SVD, MP5), up to 1990 (SPAS-12, Barrett M82, Desert Eagle, M249, M9) and modern (M4A1, UMP45, M40A3, SCAR-H). Plus frag grenades, flashbangs and fourteen attachments (including five bayonets, the Thompson drum and the M203).
+- **Simulated ballistics**: real velocity, gravity and drag, within about 1% of published tables out to 1,000 yards; hits arrive after their flight time and must strike the creature's model, not its hitbox. Tracers, penetration through planks, glass and bodies, ricochets off stone, real buckshot patterns. Servers can switch to hitscan.
+- **Handloading**: no recipe makes a finished cartridge. Recover your brass and reload it with a crude copper press and black powder, later the iron press, case dies, six primer sizes and real powder charges; cases wear out.
+- **Rusted guns and corroded rounds** in ruins, restored at the **Gunsmith Bench**, which also fits attachments, repairs guns and applies eight finishes to fifteen of the guns. Iron-tier gun parts can also be smithed from meteoric iron.
+- **Gun racks**, guns **leaned against walls**, a **sling and holster** worn in third person, the **M192 tripod** for the M249 and **bipods** on the BAR, Lewis gun and M249.
+- **Explosions** that break soil, wood, leaves and glass (never stone, ore or metal, and never inside land claims), and **optional gore** with per-player and per-server levels.
+- **World options** (Create World, Modern Arsenal tab): **Gun era** (up to 1918, 1945, 1970 or 1990), **Starter weapon** (nine guns or none), **First-person arms** (Native: your skin and clothes; or Gloved) and **Simple Ammo** (pistol and rifle rounds instead of per-caliber ones).
+- Wear, jams, noise that draws creatures, terrain echoes, ejected casings, barrel smoke, a handbook guide with drop tables for every load, minimal on-screen text and a test menu (F8) for testers.
 
-![Gunsmith Bench](docs/moddb/img/08-gunsmith-bench.jpg)
+## Getting started
+
+1. The first time you join a survival world you get a worn **Marlin 39A** (.22 LR) with 19 rounds loaded and 100 loose, or the gun the world's Starter weapon option picked.
+2. More guns: a survival goods trader may sell an M1911A1, a Marlin 39A or a Winchester Model 21; ruins hold rusted guns; or forge the parts (iron for the first five guns, steel for the rest).
+3. Keep your brass and build a press. Press H for the Modern Arsenal guide pages.
 
 ## Pre-release notes
 
