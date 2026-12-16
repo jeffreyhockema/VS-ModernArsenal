@@ -116,7 +116,7 @@ namespace ModernArsenal.Firearms.Client
             Instance = this;
             MAItemFirearm.ResetRendererFailed();
             this.capi = capi;
-            foreach (string ctx in new[] { CtxFrame, CtxNet, CtxInput, CtxHud, CtxLasers, CtxHeat }) SafeRun.Reset(ctx);   // v052-heavy: CtxHeat
+            foreach (string ctx in new[] { CtxFrame, CtxNet, CtxInput, CtxHud, CtxLasers, CtxLaserDraw, CtxHeat }) SafeRun.Reset(ctx);   // v052-heavy: CtxHeat
             frameInner = () => RenderFrameInner(frameDt);
             channel = capi.Network.GetChannel(ArsenalIds.ChannelFire);
             // Packet handlers run as main-thread tasks: an exception there is as fatal as one in a renderer.
@@ -159,6 +159,7 @@ namespace ModernArsenal.Firearms.Client
             capi.Input.InWorldAction += OnInWorldAction;
 
             capi.Event.RegisterRenderer(this, EnumRenderStage.Before, "modernarsenal-firearms");
+            StartLaserStage();   // v0.600
             capi.Event.LevelFinalize += () =>
             {
                 try
@@ -191,6 +192,7 @@ namespace ModernArsenal.Firearms.Client
             Ads.FlushFile();   // the crash-recovery file is written/deleted in the background during play
             capi.Input.InWorldAction -= OnInWorldAction;
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Before);
+            StopLaserStage();
             vmRenderer.Dispose();
             vmFlash.Dispose();
             capi.Event.LeaveWorld -= ViewModelMeshes.Dispose;
@@ -273,8 +275,7 @@ namespace ModernArsenal.Firearms.Client
                 if (Ads.T > 0f || Ads.Target) Ads.Update(dt, false, 1f, 0.2f, 1f);
                 overlay.ScopeAlpha = 0f;
                 overlay.DotAlpha = 0f; overlay.DotSpec = null;   // v06r-client CLI-1
-                DrawLasers(plr);   // other players' lasers are visible even without a gun in hand
-                return;
+                return;   // (other players' lasers are drawn by the Opaque-stage LaserStage, even without a gun in hand)
             }
 
             if (now - statsMs > 250) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
@@ -352,7 +353,7 @@ namespace ModernArsenal.Firearms.Client
 
             bloom = Math.Max(0f, bloom - 4f * dt);
             HandleTrigger(now, lmb, sprinting);
-            DrawLasers(plr);
+            // v0.600: the laser beams are drawn later in the frame (LaserStage, Opaque stage after the entities: FirearmClient.Lasers.cs)
         }
 
         // ------------------------------------------------------------------ hold animation (third-person pose)
