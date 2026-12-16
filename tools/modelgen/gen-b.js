@@ -282,8 +282,9 @@ g.d('handguard','gm',[19.5,27.7],Y(-0.95,1.2),1.1,[['grid','sn',[20.5,27.0],Y(-0
  g.d('stock_rear_belly','olive',[1.0,6.5],Y(-2.4,-1.4),0.85,fleck,{rot:['z',8,[6.5,y(-1.4),8]]}); // McMillan A4 drop: lower toe
  g.d('stock_cheek','olive',[1.5,6.5],Y(0.6,1.5),0.5,[['sh','sn',[1.5,6.5],Y(0.85,1.5),3],['r','sn',[1.5,6.5],Y(0.6,0.85),C.seam],topw(17)]); // lighter adjustable cheek piece + dark seam under it
  g.d('stock_mid','olive',[5,13.5],Y(-1.9,0.3),0.85,[...fleck,topw(19)]);
- g.b('pistol_grip','olive',[8.6,11.6],Y(-4.0,-0.2),0.75,['z',-12,[10.1,y(-0.2),8]]);
- g.b('grip_palm_swell','olive',[9.0,10.8],Y(-3.0,-1.0),0.85,['z',-12,[10.1,y(-0.2),8]]);
+ // v0.600 fix: a McMillan A4 grip (about 50 mm front to back, steeper), not a 3 u wide paddle
+ g.b('pistol_grip','olive',[9.25,10.75],Y(-3.75,-0.2),0.75,['z',-18,[10.0,y(-0.2),8]]);
+ g.b('grip_palm_swell','olive',[9.5,10.5],Y(-3.0,-1.0),0.85,['z',-18,[10.0,y(-0.2),8]]);
  g.d('forend','olive',[13.5,27.5],Y(-1.7,-0.1),0.85,[...fleck,topw(23),['r','sn',[17,21],Y(-1.2,-1.0),C.seam]]);
  g.b('forend_taper','olive',[27.5,31],Y(-1.3,-0.2),0.65);
  g.ribs('forend_rail','rail',[16,26],Y(-2.2,-1.7),0.5,1.0,0.5,0.25);
