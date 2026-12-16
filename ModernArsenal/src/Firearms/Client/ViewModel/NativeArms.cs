@@ -22,6 +22,8 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         /// <summary>v060-handflicker: how far apart (seraph units, along the arm) the caps of the layers cut at the wrist sit (<see cref="NativeArmsMeshes"/> CapRanks).</summary>
         public float CapStep = 0.02f;
         public float[] HandOffset = { 0.15f, -0.6f, 0f };
+        /// <summary>v0.600 fix pass: the support (left) hand's offset (null = <see cref="HandOffset"/>): it holds the handguard from below.</summary>
+        public float[] HandOffsetL;
         public AssetLocation FallbackShape = new AssetLocation(ArsenalIds.ModId, "shapes/entity/fparms-native.json");
         /// <summary>Fallback shape: element name -> (tint channel sleeve / cuff / skin, variant long / short / all).</summary>
         public readonly Dictionary<string, (string tint, string variant)> FallbackElements = new Dictionary<string, (string, string)>();
@@ -43,6 +45,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 c.HandLenScale = Json.F(h["len"], c.HandLenScale);
                 c.HandGirth = Json.F(h["girth"], c.HandGirth);
                 c.HandOffset = Json.Vec(h["offset"]) ?? c.HandOffset;
+                c.HandOffsetL = Json.Vec(h["offsetL"]);
             }
             string fs = Json.S(o["fallbackShape"]);
             if (fs != null) c.FallbackShape = new AssetLocation(fs);
@@ -304,7 +307,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     if (y1 > cut + 1e-4) fore.Add(y0 >= c0 ? f : Slice(f, c0, y1));
                     if (y0 < ov - 1e-4) hand.Add(y1 <= c1 ? f : Slice(f, y0, c1));
                 }
-                float[] off = nc.HandOffset;
+                float[] off = left && nc.HandOffsetL != null ? nc.HandOffsetL : nc.HandOffset;
                 if (Diag && side == 0)
                 {
                     var sb = new System.Text.StringBuilder();
