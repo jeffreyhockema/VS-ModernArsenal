@@ -392,6 +392,34 @@ namespace ModernArsenal.Showcase
             return bands;
         }
 
+        /// <summary>v060-fix2: the slot a gun is put into (server). <paramref name="box"/> is the selection box index the client sent
+        /// (= slot index on every side: the arranged boxes keep slot order); an empty aimed row takes it, an occupied one gives the nearest
+        /// empty row (the upper one on a tie), an index outside the rack the first empty row. -1 = the rack is full.</summary>
+        public static int PutSlot(bool[] occupied, int box)
+        {
+            if (box < 0 || box >= Slots)
+            {
+                for (int i = 0; i < Slots; i++) if (!occupied[i]) return i;
+                return -1;
+            }
+            if (!occupied[box]) return box;
+            for (int d = 1; d < Slots; d++)
+            {
+                if (box - d >= 0 && !occupied[box - d]) return box - d;
+                if (box + d < Slots && !occupied[box + d]) return box + d;
+            }
+            return -1;
+        }
+
+        /// <summary>v060-fix2: the slot a gun is taken from (server). An aimed row gives its own gun or nothing (an empty row is never
+        /// a reason to take another gun); only an index outside the rack falls back to the topmost gun. -1 = nothing to take.</summary>
+        public static int TakeSlot(bool[] occupied, int box)
+        {
+            if (box >= 0 && box < Slots) return occupied[box] ? box : -1;
+            for (int i = 0; i < Slots; i++) if (occupied[i]) return i;
+            return -1;
+        }
+
         /// <summary>Front or back on the pegs for a slot: alternates by row and by the rack's block position (so the same row of two
         /// neighbouring racks differs too and overhanging long guns pass each other).</summary>
         public static bool IsBackRow(int slot, BlockPos pos) => ((slot + (pos == null ? 0 : pos.X + pos.Z)) & 1) == 1;

@@ -98,8 +98,7 @@ namespace ModernArsenal.Showcase
                 if (!inventory[i].Empty && !RackLayout.IsPistol(Api.World, inventory[i].Itemstack)) longGuns++;
             if (!pistol && longGuns >= RackLayout.MaxLong) { Notify(player, "rack-full-long"); return; }
 
-            int target = box >= 0 && box < RackLayout.Slots && inventory[box].Empty ? box : -1;
-            if (target < 0) for (int i = 0; i < RackLayout.Slots; i++) if (inventory[i].Empty) { target = i; break; }
+            int target = RackLayout.PutSlot(Occupied(), box);   // v060-fix2: the aimed row, else the nearest empty one
             if (target < 0) { Notify(player, "rack-full"); return; }
 
             ItemStack one = hand.TakeOut(1);
@@ -113,8 +112,7 @@ namespace ModernArsenal.Showcase
 
         private void Take(IPlayer player, int box)
         {
-            int slot = box >= 0 && box < RackLayout.Slots && !inventory[box].Empty ? box : -1;
-            if (slot < 0) for (int i = 0; i < RackLayout.Slots; i++) if (!inventory[i].Empty) { slot = i; break; }
+            int slot = RackLayout.TakeSlot(Occupied(), box);   // v060-fix2: only the aimed row's gun (an empty row gives nothing)
             if (slot < 0) return;
 
             ItemStack st = inventory[slot].TakeOutWhole();
@@ -123,6 +121,13 @@ namespace ModernArsenal.Showcase
                 Api.World.SpawnItemEntity(st, Pos.ToVec3d().Add(0.5, 0.5, 0.5));
             ModernArsenal.Shared.SoundUtil.PlayTunedAt(Api.World, new AssetLocation("game:sounds/player/build"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 16f, 0.5f);
             MarkDirty(true);
+        }
+
+        private bool[] Occupied()
+        {
+            var occ = new bool[RackLayout.Slots];
+            for (int i = 0; i < RackLayout.Slots; i++) occ[i] = !inventory[i].Empty;
+            return occ;
         }
 
         private static void Notify(IServerPlayer player, string key)
@@ -187,12 +192,6 @@ namespace ModernArsenal.Showcase
                     AddPeg(ref pegs, PegMesh(false), RackLayout.PegCentreDx, RackLayout.PegTop[i], rotY);
                 }
                 boxes = RackLayout.SelectionBoxes(rotY, RackLayout.Bands(fits, rest, shown));
-                var log = new System.Text.StringBuilder("[gunrack] " + Pos + ":");
-                for (int i = 0; i < RackLayout.Slots; i++)
-                    log.Append(fits[i] == null ? (shown[i] ? " -" : " (hidden)")
-                        : string.Format(System.Globalization.CultureInfo.InvariantCulture, " {0}@{1:0.00}[{2:0.00}..{3:0.00}] pegs {4}", inventory[i].Itemstack?.Collectible?.Code?.Path,
-                            rest[i], rest[i] + fits[i].LoMin, rest[i] + fits[i].HiMax, string.Join("/", System.Array.ConvertAll(fits[i].PegDx, v => v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)))));
-                capi.Logger.VerboseDebug(log.ToString());
             }
             catch (System.Exception e)
             {

@@ -194,6 +194,64 @@ namespace ModernArsenal.Tests
         }
 
         [Fact]
+        public void Rack_TakeAndPut_FollowTheAimedRow_ServerIndexChecked()
+        {
+            bool[] occ = { false, true, false, true };
+            // take: the aimed row's gun, nothing from an aimed empty row, the top gun only for an index outside the rack
+            Assert.Equal(1, RackLayout.TakeSlot(occ, 1));
+            Assert.Equal(3, RackLayout.TakeSlot(occ, 3));
+            Assert.Equal(-1, RackLayout.TakeSlot(occ, 0));
+            Assert.Equal(-1, RackLayout.TakeSlot(occ, 2));
+            foreach (int bad in new[] { -1, 4, 99, int.MinValue, int.MaxValue }) Assert.Equal(1, RackLayout.TakeSlot(occ, bad));
+            Assert.Equal(-1, RackLayout.TakeSlot(new bool[4], 5));
+            // put: the aimed empty row, else the nearest empty row (upper on a tie), never an occupied or out-of-rack slot
+            Assert.Equal(0, RackLayout.PutSlot(occ, 0));
+            Assert.Equal(2, RackLayout.PutSlot(occ, 2));
+            Assert.Equal(0, RackLayout.PutSlot(occ, 1));   // tie between 0 and 2: the upper
+            Assert.Equal(2, RackLayout.PutSlot(occ, 3));
+            foreach (int bad in new[] { -1, 4, int.MinValue, int.MaxValue }) Assert.Equal(0, RackLayout.PutSlot(occ, bad));
+            Assert.Equal(3, RackLayout.PutSlot(new[] { true, true, true, false }, 0));
+            Assert.Equal(-1, RackLayout.PutSlot(new[] { true, true, true, true }, 2));
+            Assert.Equal(-1, RackLayout.PutSlot(new[] { true, true, true, true }, 7));
+        }
+
+        [Fact]
+        public void Rack_SelectionBoxes_KeepSlotOrder_ForShiftedOverfullAndPistolRacks()
+        {
+            // the client sends the box index and the server reads it as the slot: every arranged rack must give one box per slot, in slot
+            // order top to bottom, each hung gun's box containing its own centre
+            var racks = new[]
+            {
+                Fits((60f, 14f, false), (50f, 13f, false), (8f, 9f, true), (40f, 12f, false)),    // worst mix: tall guns + a pistol, overfull
+                Fits((0f, 0f, false), (27f, 12f, false), (0f, 0f, false), (27f, 5f, false)),      // empty rows above and between
+                Fits((8f, 9f, true), (8f, 9f, true), (8f, 9f, true), (8f, 9f, true)),             // pistols only
+                Fits((27f, 14.5f, false), (27f, 14.5f, false), (27f, 14.5f, false), (8f, 9f, true)),
+            };
+            foreach (RackLayout.Fit[] f in racks)
+            {
+                float[] r = RackLayout.Arrange(f);
+                var shown = new bool[4];
+                for (int i = 0; i < 4; i++) shown[i] = f[i] == null && RackLayout.EmptyPegsClear(f, r, i);
+                float[,] b = RackLayout.Bands(f, r, shown);
+                Cuboidf[] boxes = RackLayout.SelectionBoxes(0f, b);
+                Assert.Equal(RackLayout.Slots, boxes.Length);
+                float prevBot = 16.01f;
+                for (int i = 0; i < 4; i++)
+                {
+                    if (f[i] == null && !shown[i]) continue;
+                    Assert.True(b[i, 1] - b[i, 0] > 0.15f, "slot " + i + " has no usable box");
+                    Assert.True(b[i, 1] <= prevBot + 0.01f, "slot " + i + " box out of order");
+                    prevBot = b[i, 0];
+                    if (f[i] != null)
+                    {
+                        float c = r[i] + (f[i].LoMin + f[i].HiMax) / 2f;
+                        Assert.True(c >= b[i, 0] - 0.25f && c <= b[i, 1] + 0.25f, "gun " + i + " centre outside its box");
+                    }
+                }
+            }
+        }
+
+        [Fact]
         public void Rack_Pegs_UnderTheBody_NotUnderAMagazine()
         {
             // a 27 x 4 body with a 3 x 6 magazine hanging right where the nominal right peg would be
