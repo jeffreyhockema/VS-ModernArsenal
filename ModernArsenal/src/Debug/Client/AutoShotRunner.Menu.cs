@@ -20,7 +20,7 @@ namespace ModernArsenal.Debug.Client
     // (DestroyGameSession) and drives the ScreenManager from its own task queue: Create World (GuiScreenSingleplayerNewWorld), Customize
     // (GuiScreenWorldCustomize), the tab of the category "tab"; then for every option of that tab one capture with the mouse on its name
     // (the description tooltip) and, for dropdowns, one with the list opened. Captures: <prefix>_newworld, <prefix>_customize,
-    // <prefix>_tab, <prefix>_hover_<code>, <prefix>_open_<code>. The mouse is only moved inside the game (ScreenManager.OnMouseMove), never
+    // <prefix>_tab, <prefix>_hover_<code>, <prefix>_open_<code>. Only the in-game mouse position is set (ScreenManager.OnMouseMove), never
     // the real cursor. The game language comes from the settings (run.ps1 with MA_LANG=de). Then DONE and a soft exit, as after a shot list.
     public partial class AutoShotRunner
     {
