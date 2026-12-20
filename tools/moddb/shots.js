@@ -1567,6 +1567,31 @@ SETS.v61T = () => {
   return s;
 };
 
+// the page's hero and the logo with the native hands in view (set v62H; run folder v62b): no gloves (OUTFIT's leather ones hide the
+// hand), the coat's sleeves (bare forearms are flat tan sticks). October sets before 17:20 (run v62a was dusk): each evening jumps back
+// to 15:00 (the calendar moves a day), shoots first person at 16:20 (held, inspected, reloaded, firing, other well-known guns) and
+// third person from the front quarter at 16:45, both hands on the gun.
+SETS.v62H = () => {
+  const s = [{ name: 'h_setup', cmds: [...BASE, '/time setmonth oct', ...HUNTER, 'wear Hand none', 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 258, time: '15:00', gun: 'm4a1' }];
+  s.push({ name: 'h_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY, 'peace'], waitMs: 2500, yaw: 258, time: '15:00', gun: 'm4a1' });
+  for (const c of ['tailor-jacket', 'commoner-coat', 'hunter-coat'])
+    s.push({ name: `h_coat_${c}`, cmds: [`wear UpperBodyOver game:clothes-upperbodyover-${c}`], waitMs: 900, time: '16:20', yaw: 258, pitch: -3, gun: 'm4a1', att: ['acog'], hud: false, settle: 1.0 });
+  for (let d = 1; d <= 6; d++) {
+    const v = { time: '16:20', yaw: 258, pitch: -3, hud: false, settle: 0.9 };
+    s.push({ ...v, name: `h${d}_day`, time: '15:00', gun: 'm4a1', settle: 0.5 });
+    s.push({ ...v, name: `h${d}_m4`, gun: 'm4a1' });
+    s.push({ ...v, name: `h${d}_m4acog`, gun: 'm4a1', att: ['acog', 'suppressor'] });
+    s.push({ ...v, name: `h${d}_m4wood`, gun: 'm4a1', att: ['acog'], camo: 'woodland' });
+    s.push({ ...v, name: `h${d}_m4insp`, gun: 'm4a1', att: ['acog'], clip: 'inspect', clipSeconds: 3, clipT: [0.35, 0.5, 0.65] });
+    s.push({ ...v, name: `h${d}_m4rl`, gun: 'm4a1', ammo: 0, clip: 'reloadEmpty', clipSeconds: 2.6, clipT: [0.32, 0.44, 0.56] });
+    s.push({ ...v, name: `h${d}_m4f`, gun: 'm4a1', att: ['acog'], autoMs: 300, autoEveryMs: 60 });
+    for (const [gun, att, camo] of [['ak47', [], '-'], ['ppsh', [], '-'], ['thompson', ['drum50'], '-'], ['scarh', ['acog'], 'desert'], ['deagle', [], 'gilded']]) s.push({ ...v, name: `h${d}_${gun}`, gun, att, camo });
+    for (const [gun, att, tpYaw] of [['m4a1', ['acog'], -125], ['m4a1', ['acog'], 150], ['ak47', [], -125], ['thompson', ['drum50'], -125]])
+      s.push({ name: `h${d}_tp_${gun}_${tpYaw}`, cam: 'tp', tpYaw, tpDist: 2.3, fov: 42, tpPose: 'aim', time: '16:45', yaw: 258, pitch: -2, gun, att, hud: false, settle: 1.1 });
+  }
+  return s;
+};
+
 if (require.main === module) {
   if (!outFile || !shotsDir || !setName || setName.split(',').some(n => !SETS[n])) { console.error('usage: shots.js <out.json> <shotsDir> <' + Object.keys(SETS).join('|') + '>'); process.exit(2); }
   const shots = [].concat(...setName.split(',').map(n => SETS[n]()));
