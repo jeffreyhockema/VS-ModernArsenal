@@ -3,10 +3,10 @@
  * The ModDB logo and banner, without any release label: real in-game screenshots (AutoShot captures), cropped and lightly graded, with the
  * title over the sky. Nothing is composited into the picture. Laid out as HTML and captured with headless Edge (or Chrome).
  *
- *   node tools/moddb/logo.js --cover-src <1920x1080 screenshot> --banner-src <1920x1080 screenshot> [--cover-x 760] [--out docs/cover]
+ *   node tools/moddb/logo.js --cover-src <1920x1080 screenshot> --banner-src <1920x1080 screenshot> [--cover-x 280] [--bright 1.45] [--out docs/cover]
  *
- * --cover-x is the left edge of the 1080x1080 square taken from the cover screenshot.
- * Writes cover-1440.png, cover-480.png (the 480x480 logo ModDB asks for) and banner-1920x1080.png.
+ * --cover-x is the left edge of the 1620x1080 (3:2) area taken from the cover screenshot, --bright its brightness.
+ * Writes cover-1440.png (1440x960), cover-480.png (the 480x320 ModDB logo) and banner-1920x1080.png.
  */
 'use strict';
 const fs = require('fs');
@@ -15,9 +15,9 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const REPO = path.resolve(__dirname, '..', '..');
-const args = { 'cover-x': '760', out: path.join(REPO, 'docs', 'cover') };
+const args = { 'cover-x': '280', bright: '1.45', out: path.join(REPO, 'docs', 'cover') };
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
-if (!args['cover-src'] || !args['banner-src']) { console.error('usage: logo.js --cover-src <image> --banner-src <image> [--cover-x px] [--out dir]'); process.exit(2); }
+if (!args['cover-src'] || !args['banner-src']) { console.error('usage: logo.js --cover-src <image> --banner-src <image> [--cover-x px] [--bright f] [--out dir]'); process.exit(2); }
 const BROWSER = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p => fs.existsSync(p));
 if (!BROWSER) { console.error('needs Edge or Chrome'); process.exit(2); }
 
@@ -38,13 +38,13 @@ body{width:${w}px;height:${h}px;overflow:hidden;background:#0a0905;position:rela
   return png;
 }
 try {
-  const k = 1440 / 1080;   // the square crop of a 1080 px high screenshot, scaled to the cover
-  const big = shoot('cover-1440', 1440, 1440, `<div class="bg"></div><div class="sh"></div>
-<div class="t m" style="left:0;right:0;top:56px;font-size:150px;letter-spacing:64px;text-indent:64px">MODERN</div>
-<div class="t" style="left:0;right:0;top:172px;font-size:300px;letter-spacing:22px;text-indent:22px">ARSENAL</div>`,
-    `.bg{position:absolute;inset:0;background:url("${url(args['cover-src'])}") ${-args['cover-x'] * k}px 0/${1920 * k}px 1440px no-repeat;filter:contrast(1.08) saturate(1.08) brightness(1.12)}
-.sh{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,7,4,.5),rgba(8,7,4,.36) 26%,rgba(8,7,4,0) 44%)}`);
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', big, '-vf', 'scale=480:480:flags=lanczos,unsharp=5:5:0.4:5:5:0', '-frames:v', '1', path.join(OUT, 'cover-480.png')]);
+  const k = 960 / 1080;   // a 3:2 crop of a 1080 px high screenshot, scaled to the cover
+  const big = shoot('cover-1440', 1440, 960, `<div class="bg"></div><div class="sh"></div>
+<div class="t m" style="left:0;right:0;top:40px;font-size:120px;letter-spacing:64px;text-indent:64px">MODERN</div>
+<div class="t" style="left:0;right:0;top:132px;font-size:240px;letter-spacing:18px;text-indent:18px">ARSENAL</div>`,
+    `.bg{position:absolute;inset:0;background:url("${url(args['cover-src'])}") ${-args['cover-x'] * k}px 0/${1920 * k}px 960px no-repeat;filter:contrast(1.06) saturate(1.1) brightness(${args.bright})}
+.sh{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,7,4,.45),rgba(8,7,4,.3) 28%,rgba(8,7,4,0) 48%)}`);
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', big, '-vf', 'scale=480:320:flags=lanczos,unsharp=5:5:0.4:5:5:0', '-frames:v', '1', path.join(OUT, 'cover-480.png')]);
   shoot('banner-1920x1080', 1920, 1080, `<div class="bg"></div><div class="sh"></div>
 <div class="t" style="left:80px;top:64px;font-size:170px;letter-spacing:12px"><span style="color:#e8b95a">MODERN</span> ARSENAL</div>`,
     `.bg{position:absolute;inset:0;background:url("${url(args['banner-src'])}") 50% 50%/cover}
