@@ -1515,6 +1515,58 @@ SETS.v60K = () => {
   return s;
 };
 
+// ---------------------------------------------------------------- 0.600.0-pre.1 page revision (set v61S; run folder v61a): the whole
+// roster at the golden valley of site B (17:20, yaw 250 / 265), so the hero, the logo and the signature guns are picked from every gun and
+// not only from the newest ones. Coats are compared first (the Native arms take the worn coat's sleeves), then the standing frames, bursts
+// and shots with muzzle flash, framings with more sky for the logo, and third person in the same light.
+SETS.v61S = () => {
+  const s = [{ name: 's_setup', cmds: [...BASE, ...HUNTER, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 255, time: '17:00' }];
+  s.push({ name: 's_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY, 'peace'], waitMs: 2500, yaw: 255, time: '17:00' });
+  for (const c of ['tailor-jacket', 'fur-coat', 'commoner-coat', 'huntsmans-tunic', 'travelers-earthrobe', 'warm-robe', 'hunter-coat'])
+    s.push({ name: `coat_${c}`, cmds: [`wear UpperBodyOver game:clothes-upperbodyover-${c}`], waitMs: 900, time: '17:20', yaw: 265, pitch: -3, gun: 'barrett', camo: 'desert', hud: false, settle: 1.2 });
+  const G = {
+    barrett: [[], 'desert'], m4a1: [['reddot', 'foregrip', 'suppressor'], 'woodland'], scarh: [['acog'], 'desert'], ak47: [[], '-'], garand: [[], '-'],
+    thompson: [['drum50'], '-'], lewis: [[], '-'], svd: [[], '-'], ppsh: [[], '-'], mp40: [[], '-'], kar98k: [[], '-'], smle: [[], '-'], m249: [[], '-'],
+    bar: [[], '-'], mp5: [[], '-'], spas12: [[], '-'], r870: [[], '-'], win21: [[], '-'], m40a3: [[], '-'], rpg7: [[], '-'], m79: [[], '-'],
+    m1911: [[], '-'], deagle: [[], 'gilded'], sw27: [[], '-'], marlin336: [[], '-'], ump45: [[], '-'],
+  };
+  for (const [gun, [att, camo]] of Object.entries(G)) {
+    for (const y of [250, 265]) s.push({ name: `s_${gun}_1720_h${y}`, time: '17:20', yaw: y, pitch: -3, gun, att, camo, hud: false, settle: 1.2 });
+    s.push({ name: `s_${gun}_1630_h265`, time: '16:30', yaw: 265, pitch: -3, gun, att, camo, hud: false, settle: 1.2 });
+  }
+  // more sky over the gun: the square logo and its title
+  for (const gun of ['barrett', 'm4a1', 'scarh', 'ak47', 'garand', 'lewis', 'thompson'])
+    s.push({ name: `logo_${gun}`, time: '17:20', yaw: 258, pitch: -10, gun, att: G[gun][0], camo: G[gun][1], hud: false, settle: 1.2 });
+  // bursts and single shots
+  for (const [gun, every] of [['m4a1', 60], ['ak47', 60], ['thompson', 55], ['lewis', 70], ['m249', 50], ['ppsh', 45]])
+    s.push({ name: `sf_${gun}`, time: '17:20', yaw: 258, pitch: -3, gun, att: gun === 'm4a1' ? ['reddot', 'foregrip'] : G[gun][0], camo: G[gun][1], hud: false, autoMs: 800, autoEveryMs: every, settle: 1.2 });
+  for (const gun of ['barrett', 'deagle', 'spas12', 'garand', 'win21', 'sw27'])
+    s.push({ name: `sf_${gun}`, time: '17:20', yaw: 258, pitch: -3, gun, att: G[gun][0], camo: G[gun][1], hud: false, fire: 3, fireGap: 1, settle: 1.2 });
+  // third person with the low sun on the shooter
+  for (const gun of ['barrett', 'm4a1', 'ak47', 'garand', 'lewis', 'm249', 'kar98k', 'deagle'])
+    for (const [ty, dist, fov] of [[-125, 2.4, 45], [-25, 2.0, 55]])
+      s.push({ name: `st_${gun}_y${-ty}`, cam: 'tp', tpYaw: ty, tpDist: dist, fov, tpPose: 'aim', time: '16:50', yaw: 258, pitch: -2, gun, att: G[gun][0], camo: G[gun][1], hud: false, settle: 1.5 });
+  return s;
+};
+
+// the signature guns on nine evenings of September in the v61S world: every jump back in time moves the calendar a day, and the colour of
+// the sunset changes with it, so each evening shoots every gun at one time and the best sky is picked per gun (set v61T; run folder v61c).
+// Not on a fresh world: there a wolf at the spawn killed the player before the list's creative mode, and every frame was the death view.
+SETS.v61T = () => {
+  const s = [{ name: 't_setup', cmds: [...BASE, '/time setmonth sep', ...HUNTER, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 250, time: '15:00', gun: 'm4a1' }];
+  s.push({ name: 't_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY, 'peace'], waitMs: 2500, yaw: 250, time: '15:00', gun: 'm4a1' });
+  const G = [
+    ['thompson', ['drum50'], '-'], ['deagle', [], 'gilded'], ['svd', [], '-'], ['rpg7', [], '-'], ['ak47', [], '-'], ['garand', [], '-'], ['lewis', [], '-'], ['spas12', [], '-'],
+    ['m4a1', ['reddot', 'foregrip', 'suppressor'], 'woodland'],
+  ];
+  const TP = [['thompson', ['drum50'], '-'], ['mosin', ['bayonet-mosin'], '-']];
+  for (let d = 1; d <= 9; d++) {
+    for (const [gun, att, camo] of TP) s.push({ name: `t${d}_tp_${gun}`, cam: 'tp', tpYaw: -125, tpDist: 2.5, fov: 45, tpPose: 'aim', time: '16:20', yaw: 258, pitch: -2, gun, att, camo, hud: false, settle: 1.2 });
+    for (const [gun, att, camo] of G) s.push({ name: `t${d}_${gun}`, time: '17:20', yaw: 250, pitch: -3, gun, att, camo, hud: false, settle: 0.9 });
+  }
+  return s;
+};
+
 if (require.main === module) {
   if (!outFile || !shotsDir || !setName || setName.split(',').some(n => !SETS[n])) { console.error('usage: shots.js <out.json> <shotsDir> <' + Object.keys(SETS).join('|') + '>'); process.exit(2); }
   const shots = [].concat(...setName.split(',').map(n => SETS[n]()));
