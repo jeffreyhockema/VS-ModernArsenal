@@ -2,6 +2,8 @@
 //   itemtypes/rustedgun/<id>.json        one rusted variant per gun (class MAItemRustedGun, rust texture overrides)
 //   itemtypes/rustedpart.json            rusted mechanism / barrel (loot, accepted by the bench as iron-tier parts)
 //   config/rustedloot.json               loot rolls per loot-vessel type (read by MABlockBehaviorRustedLoot)
+//   config/ruinloot.json                 extra chest and crate loot (read by RuinChestLoot)
+//   config/realworld-ruinloot.json       loot for the ruins of the Real World mod, which reads it (keys: Restoration/RealWorldLoot.cs)
 //   patches/lootvessel.json              adds the MARustedLoot behaviour to the vanilla ruin loot vessel
 //   config/handbook/01-modernarsenal-rusted.json   handbook page
 //   docs/lang-keys-rusted.json           all lang keys (merged into lang/en.json by gen.js)
@@ -264,6 +266,79 @@ for (const [type, rolls] of Object.entries(VESSELS)) {
 }
 w('config/rustedloot.json', { vessels, companions });
 w('config/ruinloot.json', { randomizers: CHESTS });
+
+// ---------------------------------------------------------------- Real World's ruins (docs/API_NOTES.md, "Ruin loot for Real World")
+// config/realworld-ruinloot.json: the entries the Real World mod (mod id realworld) reads and places in its ruined buildings; its format is that mod's contract,
+// version 1. Every entry rolls once per building of its kinds. Real World gives the codes as written, so each entry also names world config keys that
+// Restoration/RealWorldLoot.cs sets from the server options: ruinGunMult / ruinAmmoMult, and loot-<item> = 0 for an item this world does not give (disabled
+// gun, past the gun era, the other ammo mode, corroded or plain rounds). So the rounds are listed as corroded AND plain, per caliber AND per Simple Ammo class.
+// Gun weights: what people on the US West Coast had (hunting rifles, shotguns, handguns far ahead of military arms). A gun left out is never found there.
+const RW_HOME = { r870: 20, marlin39a: 16, m1911: 14, m9: 10, marlin336: 10, model70: 10, sw27: 8, win21: 4, mosin: 3, garand: 2, smle: 1.5, kar98k: 1.2, deagle: 1, ak47: 1, m4a1: 1, spas12: 0.5,
+  m40a3: 0.3, scarh: 0.2, barrett: 0.15, thompson: 0.15, ump45: 0.1, mp5: 0.1, svd: 0.1, mp40: 0.08, ppsh: 0.08, bar: 0.05, lewis: 0.03 };
+const RW_POLICE = { r870: 26, m9: 26, m4a1: 10, m1911: 8, sw27: 8, mp5: 7, ump45: 4, m40a3: 3, spas12: 0.5, thompson: 0.3 };
+// gun = chance of a rusted gun per building; rusted parts are as likely. Ammunition finds are about five times that: 3x rounds, 1.2x spent cases, 0.8x primers
+// (only where people reload), each capped at 0.25. gunshop, outdoor, police and military match nothing until Real World knows those uses.
+const RW_CAP = 0.25, RW_ROUNDS = 3, RW_CASES = 1.2, RW_PRIMERS = 0.8;
+const RW_PLACES = [
+  { kinds: ['home', 'industrial'], gun: 0.002, primers: true, guns: RW_HOME },
+  { kinds: ['farm'], gun: 0.004, primers: true, guns: { marlin39a: 22, r870: 22, marlin336: 20, model70: 12, win21: 8, sw27: 6, m1911: 4, m9: 2, mosin: 2, garand: 1.5, smle: 1.5, kar98k: 1, ak47: 0.5 } },
+  { kinds: ['commercial', 'big'], gun: 0.003, guns: { r870: 20, m9: 20, m1911: 18, sw27: 14, win21: 3, marlin39a: 3, marlin336: 2, model70: 2, deagle: 1, spas12: 0.5, m4a1: 0.3 } },
+  { kinds: ['civic'], gun: 0.005, guns: RW_POLICE },   // the police stations are in civic for now
+  { kinds: ['outdoor'], gun: 0.05, primers: true, guns: { marlin39a: 20, model70: 20, r870: 18, marlin336: 16, win21: 10, sw27: 4, m1911: 3, m9: 3, mosin: 3, garand: 1, smle: 1, kar98k: 1 } },
+  { kinds: ['gunshop'], gun: 0.15, primers: true, guns: Object.assign({}, RW_HOME, { deagle: 3, ak47: 3, m4a1: 3, garand: 3, spas12: 1, m40a3: 1, scarh: 1, barrett: 0.6, svd: 0.4, thompson: 0.4, mp40: 0.3, ppsh: 0.3 }) },
+  { kinds: ['police'], gun: 0.1, guns: RW_POLICE },
+  { kinds: ['military'], gun: 0.1, guns: { m4a1: 26, m9: 24, m249: 8, r870: 6, m40a3: 4, scarh: 4, m1911: 4, m79: 3, barrett: 2, mp5: 2, garand: 1, ak47: 0.5, rpg7: 0.4, bar: 0.3 } },
+];
+const RW_22 = 2;   // .22 LR is found twice as often as its share of the guns
+{
+  const SA = rd('config/simpleammo.json');
+  const classes = Object.values(SA.classes).filter((c) => c.reference);
+  const calOf = Object.fromEntries(ids.map((id) => [id, rd(`itemtypes/gun/${id}.json`).attributes.firearm.caliber]));
+  const entries = [], num = (x) => +x.toPrecision(4);
+  // Of one group Real World places the first entry, in file order, that wins its roll. The chance is therefore raised by what the entries before it took, so that
+  // each entry ends up with its share of the rate. before = the share already taken (the entries that both ammo modes have come first).
+  const roll = (kinds, group, mult, rate, list, total, before = 0) => {
+    for (const e of list.slice().sort((a, b) => b.wt - a.wt || (a.path < b.path ? -1 : 1))) {
+      const p = rate * e.wt / total;
+      entries.push({ code: `${D}:${e.path}`, kinds, chance: num(p / (1 - before)), min: e.min, max: e.max, group, scaleBy: [`${D}:${mult}`].concat(mult === 'ruinGunMult' && group === 'part' ? [] : [`${D}:loot-${e.path}`]) });
+      before += p;
+    }
+    return before;
+  };
+  const sum = (l) => l.reduce((a, e) => a + e.wt, 0);
+  // items: { wt, min, max, path, cls }; cls = the item that replaces it in a Simple Ammo world (null = the same item in both)
+  const both = (kinds, group, rate, items) => {
+    const total = sum(items);
+    const taken = roll(kinds, group, 'ruinAmmoMult', rate, items.filter((e) => !e.cls), total);
+    roll(kinds, group, 'ruinAmmoMult', rate, items.filter((e) => e.cls), total, taken);
+    const merged = [...new Set(items.map((e) => e.cls).filter(Boolean))].map((path) => {
+      const m = items.filter((e) => e.cls === path), wt = sum(m), mean = (k) => Math.round(m.reduce((a, e) => a + e.wt * e[k], 0) / wt);
+      return { path, wt, min: mean('min'), max: mean('max') };
+    });
+    roll(kinds, group, 'ruinAmmoMult', rate, merged, total, taken);
+  };
+  for (const pl of RW_PLACES) {
+    for (const id of Object.keys(pl.guns)) if (!ids.includes(id)) throw new Error('gen-rusted: Real World loot names an unknown gun ' + id);
+    const guns = Object.entries(pl.guns).map(([id, wt]) => ({ path: 'rustedgun-' + id, wt, min: 1, max: 1 }));
+    roll(pl.kinds, 'gun', 'ruinGunMult', pl.gun, guns, sum(guns));
+    roll(pl.kinds, 'part', 'ruinGunMult', pl.gun, Object.keys(PARTS).map((t) => ({ path: 'rustedpart-' + t, wt: 1, min: 1, max: 1 })), 2);
+    // the ammunition found in a place fits the guns found there
+    const cals = {};
+    for (const [id, wt] of Object.entries(pl.guns)) if (AMMO_LOOT[calOf[id]]) cals[calOf[id]] = (cals[calOf[id]] || 0) + wt * (calOf[id] === '22lr' ? RW_22 : 1);
+    const perCal = (path, stack) => Object.entries(cals).map(([cal, wt]) => {
+      const c = classes.find((x) => x.calibers.includes(cal)), [min, max] = stack(cal);
+      return { path: path(cal), wt, min, max, cls: c ? path(c.key) : null };
+    });
+    const rounds = Math.min(RW_CAP, pl.gun * RW_ROUNDS);
+    for (const prefix of ['ammocorroded-', 'ammo-']) both(pl.kinds, 'rounds', rounds, perCal((k) => prefix + k, (cal) => AMMO_LOOT[cal].slice(1)));
+    both(pl.kinds, 'cases', Math.min(RW_CAP, pl.gun * RW_CASES), perCal((k) => (classes.some((c) => c.key === k) ? 'casing-' + k : caseOf(k)), () => [4, 12]));
+    if (pl.primers) both(pl.kinds, 'primers', Math.min(RW_CAP, pl.gun * RW_PRIMERS), Object.entries(PRIMER_LOOT).map(([path, [wt, min, max]]) => ({ path, wt, min, max, cls: (classes.find((c) => c.primersReplaced.includes(path)) || {}).primer || null })));
+  }
+  const missing = ids.filter((id) => !RW_PLACES.some((pl) => pl.guns[id]));
+  if (missing.length) throw new Error('gen-rusted: no place in Real World has ' + missing.join(', ') + ' (add it to RW_PLACES)');
+  // one entry per line
+  fs.writeFileSync(path.join(ROOT, 'config', 'realworld-ruinloot.json'), '{\n\t"version": 1,\n\t"entries": [\n' + entries.map((e) => '\t\t' + JSON.stringify(e)).join(',\n') + '\n\t]\n}\n');
+}
 
 // the vanilla vessel only gets a block behaviour (MARustedLoot adds the rolls above when a vessel is broken; an 'add' patch coexists with other mods)
 w('patches/lootvessel.json', [{

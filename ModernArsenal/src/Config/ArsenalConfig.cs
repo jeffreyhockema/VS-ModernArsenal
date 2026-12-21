@@ -403,6 +403,7 @@ namespace ModernArsenal.Config
             SaveCurrent(sapi);
             serverCfg.ValidateOverrides(sapi);
             ApplyDisabledRecipes(sapi);
+            Restoration.RealWorldLoot.Apply(sapi);   // the world config keys of the loot for Real World's ruins
             foreach (IPlayer p in sapi.World.AllOnlinePlayers) if (p is IServerPlayer) playersNotified++;
             BroadcastToAll(sapi);
             return null;
