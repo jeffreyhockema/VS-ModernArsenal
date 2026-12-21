@@ -275,18 +275,17 @@ w('config/ruinloot.json', { randomizers: CHESTS });
 // Gun weights: what people on the US West Coast had (hunting rifles, shotguns, handguns far ahead of military arms). A gun left out is never found there.
 const RW_HOME = { r870: 20, marlin39a: 16, m1911: 14, m9: 10, marlin336: 10, model70: 10, sw27: 8, win21: 4, mosin: 3, garand: 2, smle: 1.5, kar98k: 1.2, deagle: 1, ak47: 1, m4a1: 1, spas12: 0.5,
   m40a3: 0.3, scarh: 0.2, barrett: 0.15, thompson: 0.15, ump45: 0.1, mp5: 0.1, svd: 0.1, mp40: 0.08, ppsh: 0.08, bar: 0.05, lewis: 0.03 };
-const RW_POLICE = { r870: 26, m9: 26, m4a1: 10, m1911: 8, sw27: 8, mp5: 7, ump45: 4, m40a3: 3, spas12: 0.5, thompson: 0.3 };
 // gun = chance of a rusted gun per building; rusted parts are as likely. Ammunition finds are about five times that: 3x rounds, 1.2x spent cases, 0.8x primers
-// (only where people reload), each capped at 0.25. gunshop, outdoor, police and military match nothing until Real World knows those uses.
+// (only where people reload), each capped at 0.25. gunshop, outdoor, police and military come beside the broader kinds (a police station is also civic).
 const RW_CAP = 0.25, RW_ROUNDS = 3, RW_CASES = 1.2, RW_PRIMERS = 0.8;
 const RW_PLACES = [
   { kinds: ['home', 'industrial'], gun: 0.002, primers: true, guns: RW_HOME },
   { kinds: ['farm'], gun: 0.004, primers: true, guns: { marlin39a: 22, r870: 22, marlin336: 20, model70: 12, win21: 8, sw27: 6, m1911: 4, m9: 2, mosin: 2, garand: 1.5, smle: 1.5, kar98k: 1, ak47: 0.5 } },
   { kinds: ['commercial', 'big'], gun: 0.003, guns: { r870: 20, m9: 20, m1911: 18, sw27: 14, win21: 3, marlin39a: 3, marlin336: 2, model70: 2, deagle: 1, spas12: 0.5, m4a1: 0.3 } },
-  { kinds: ['civic'], gun: 0.005, guns: RW_POLICE },   // the police stations are in civic for now
+  { kinds: ['civic'], gun: 0.001, guns: { r870: 20, marlin39a: 16, m1911: 14, m9: 10, marlin336: 10, model70: 10, sw27: 8, win21: 4 } },   // schools, churches, hospitals: rare, civilian guns only (a police station is also 'police')
   { kinds: ['outdoor'], gun: 0.05, primers: true, guns: { marlin39a: 20, model70: 20, r870: 18, marlin336: 16, win21: 10, sw27: 4, m1911: 3, m9: 3, mosin: 3, garand: 1, smle: 1, kar98k: 1 } },
   { kinds: ['gunshop'], gun: 0.15, primers: true, guns: Object.assign({}, RW_HOME, { deagle: 3, ak47: 3, m4a1: 3, garand: 3, spas12: 1, m40a3: 1, scarh: 1, barrett: 0.6, svd: 0.4, thompson: 0.4, mp40: 0.3, ppsh: 0.3 }) },
-  { kinds: ['police'], gun: 0.1, guns: RW_POLICE },
+  { kinds: ['police'], gun: 0.1, guns: { r870: 26, m9: 26, m4a1: 10, m1911: 8, sw27: 8, mp5: 7, ump45: 4, m40a3: 3, spas12: 0.5, thompson: 0.3 } },
   { kinds: ['military'], gun: 0.1, guns: { m4a1: 26, m9: 24, m249: 8, r870: 6, m40a3: 4, scarh: 4, m1911: 4, m79: 3, barrett: 2, mp5: 2, garand: 1, ak47: 0.5, rpg7: 0.4, bar: 0.3 } },
 ];
 const RW_22 = 2;   // .22 LR is found twice as often as its share of the guns

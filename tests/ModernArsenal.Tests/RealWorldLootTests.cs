@@ -36,7 +36,7 @@ namespace ModernArsenal.Tests
             return EraLimits.Direct(d, cap);
         }
 
-        // the kinds of the contract that this mod uses: the first line exists now, the second is planned
+        // the kinds of the contract that this mod uses: the broad ones, then the uses that come beside them
         private static readonly string[] Kinds = { "home", "farm", "commercial", "civic", "industrial", "big",
             "gunshop", "outdoor", "police", "military" };
 
@@ -71,6 +71,13 @@ namespace ModernArsenal.Tests
                 Assert.Contains("modernarsenal:rustedgun-" + Path.GetFileNameWithoutExtension(f), found);
         }
 
+        [Fact]
+        public void PublicBuildingsHoldNoPoliceOrMilitaryGuns()
+        {
+            string[] guns = Table().Entries.Where(e => e.Group == "gun" && e.Kinds.Contains("civic")).Select(e => e.Code.Substring("modernarsenal:rustedgun-".Length)).OrderBy(g => g, StringComparer.Ordinal).ToArray();
+            Assert.Equal(new[] { "m1911", "m9", "marlin336", "marlin39a", "model70", "r870", "sw27", "win21" }, guns);
+        }
+
         /// <summary>The chance that a building of a kind gives something of a group, in a world with these settings (the first winner of a group is placed).</summary>
         private static double Rate(RealWorldLootTable t, string kind, string group, ArsenalConfig cfg, EraLimits era, SimpleAmmoRules ammo)
         {
@@ -83,7 +90,7 @@ namespace ModernArsenal.Tests
         [InlineData("home", 0.002)]
         [InlineData("farm", 0.004)]
         [InlineData("commercial", 0.003)]
-        [InlineData("civic", 0.005)]
+        [InlineData("civic", 0.001)]
         [InlineData("outdoor", 0.05)]
         [InlineData("gunshop", 0.15)]
         [InlineData("police", 0.1)]
