@@ -2,7 +2,14 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
-## [0.600.0-pre.1] - in progress
+## [0.600.0-pre.2] - 2026-12-20
+
+Game version 1.22.7. Saves stay compatible. Server and clients must update together: **yes**. The network protocol is the same as in 0.600.0-pre.1, but Vintage Story does not let a client join when its version of a mod differs from the server's.
+
+### Added
+- **Loot for the Real World mod's ruins**: a list of rusted guns, rusted parts, corroded rounds, spent cases and primers, with chances by kind of building (homes, farms, shops, police, military and so on), that the Real World mod reads and places in its ruined buildings. A gun found there has rounds of its own caliber with it. It needs a Real World newer than 0.920.0-pre.1 and appears in land generated from then on; without Real World nothing changes. `RustedGunLoot`, `RustedGunLootMult`, `RuinAmmoLootMult`, `DisabledGuns`, `EnableAmmoTypes`, the gun era and Simple Ammo apply to it.
+
+## [0.600.0-pre.1] - 2026-12-16
 
 ### Added
 - **Leaning guns against a wall** (asked on ModDB): sneak + Ctrl + right click on the side of a wall block leans a long gun (rifles, shotguns, submachine guns, machine guns, launchers, and their rusted versions) upright against it, muzzle up and butt on the floor; two guns fit in one wall block, a right click with an empty hand takes one back, and breaking the wall or the floor drops them. Sneak + Ctrl + right click on the top of a block still puts any gun flat on the floor as before. Pistols stay floor-only. Guns already lying on the floor in existing worlds are untouched.
@@ -21,7 +28,6 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 - **7.92x57mm Mauser** caliber: the rimless cartridge of the Kar98k. Three sourced loads (198 gr s.S. ball, S.m.K. armor-piercing, 170 gr soft point) and the black powder handload; once-fired, worn and tired cases, a 7.92x57 case die, reload recipes for the iron and the crude press, corroded rounds, ruin loot, the commodities trader buys the cases, handbook and guide pages.
 - **Mauser Kar98k** (7.92x57, 1935): the German service rifle of the Second World War. Controlled-feed bolt action with a turned-down bolt, a 5-round magazine filled from the top through the open bolt with one 5-round stripper clip (1.2 s), 16.5 damage (the SMLE does 15, the Model 70 17), a hooded front post and a tangent rear sight. Steel tier, gunsmith grid recipe, rusted version in the ruins, its own shot sounds, handbook entries and a sentence on the hunting page.
 - **Two more bayonets**: the **S84/98** for the Kar98k (1934) and the long **Pattern 1907 sword bayonet** for the Lee-Enfield SMLE, which now takes a bayonet in a bench slot (the 1907 blade reaches 3.2 blocks and recovers in 1 s). Thrust with V as with the AK-47 and M4A1 bayonets; other players see the stab. Both respect the gun era limit (the Pattern 1907 comes with the SMLE in 1916).
-- **Loot for the Real World mod's ruins**: a list of rusted guns, rusted parts, corroded rounds, spent cases and primers, with chances by kind of building (homes, farms, shops, police, military and so on), that the Real World mod can read and place in its ruined buildings. A gun found there has rounds of its own caliber with it. It has no effect until a version of Real World that reads it is out. `RustedGunLoot`, `RustedGunLootMult`, `RuinAmmoLootMult`, `DisabledGuns`, `EnableAmmoTypes`, the gun era and Simple Ammo apply to it.
 
 ### Changed
 - **Bosses take a third of what they took from guns.** `BossDamageMult` now defaults to **0.17** (was 0.5), and the hardcore preset to 0.12 (was 0.35); casual stays 1 (guns at full strength). Reason: a machine gun killed the Erel in 5 to 10 seconds, against about 37 seconds for a vanilla steel bow. Now the fastest guns need about 15 to 25 seconds for the Erel, and the Eidolon takes about a minute of sustained fire from the best automatic rifles. **Existing config files update themselves once** (`ConfigVersion` 3): a saved `BossDamageMult` of exactly 0.5 becomes 0.17 and exactly 0.35 becomes 0.12, with one log line; a value you changed to anything else is kept, and a 0.5 set after the update stays 0.5. The "Shots to kill" handbook page, the FAQ and the server-settings page follow.
