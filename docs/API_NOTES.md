@@ -717,7 +717,7 @@ The Real World mod (mod id `realworld`) places other mods' loot in its ruined bu
 | `police`, `military` | 0.1 | 0.25 | 0.12 | - |
 | `gunshop` | 0.15 | 0.25 | 0.18 | 0.12 |
 
-The guns are weighted by what was common on the US West Coast, and the ammunition of a place fits its guns. `civic` (schools, churches, hospitals) has civilian guns only. `outdoor`, `police`, `military` and `gunshop` come beside the broader kinds: a police station is also `civic`, and rolls both, still with at most one of each group.
+The guns are weighted by what was common on the US West Coast, and the ammunition of a place fits its guns. `civic` (schools, churches, hospitals) has civilian guns only. Every gun but the launchers names its own rounds (always) and spent cases (25 %) in `with`, in the amounts of the vessels' `companions`; they replace a loose find of the same group in that building. `outdoor`, `police`, `military` and `gunshop` come beside the broader kinds: a police station is also `civic`, and rolls both, still with at most one of each group.
 
 **The server options** travel as world config floats named in `scaleBy` (they multiply the chance; a missing key counts as 1). `Restoration/RealWorldLoot.cs` writes them in `StartServerSide` and after every config reload, only when Real World is installed:
 
@@ -725,6 +725,7 @@ The guns are weighted by what was common on the US West Coast, and the ammunitio
 |---|---|
 | `modernarsenal:ruinGunMult` | `RustedGunLoot ? RustedGunLootMult : 0` (guns and parts) |
 | `modernarsenal:ruinAmmoMult` | the same times `RuinAmmoLootMult` (rounds, cases, primers) |
+| `modernarsenal:ruinGunAmmoMult` | `RuinAmmoLootMult` alone, for the rounds and cases beside a gun (the gun's own roll has already counted the rest) |
 | `modernarsenal:loot-<item path>` | 0 when this world does not give the item: the gun is in `DisabledGuns`, the item is past the gun era, it belongs to the other ammo mode (Simple Ammo), or it is a corroded round while `EnableAmmoTypes` is off (a plain round while it is on). Removed otherwise, because the world config is saved with the world |
 
 The file therefore lists every round four ways (corroded and plain, per caliber and per class), and each world uses one of them at the same rates. Unlike the loot vessels, a blocked gun's share is not passed on to the other guns: with a gun era of 1918 rusted guns are much rarer. Real World reads the keys once, in `InitWorldGenerator` (after every mod's `StartServerSide`), so a config reload counts there from the next server start.

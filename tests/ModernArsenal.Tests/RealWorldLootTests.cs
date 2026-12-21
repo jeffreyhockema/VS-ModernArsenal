@@ -58,6 +58,16 @@ namespace ModernArsenal.Tests
                 Assert.NotEqual("", e.Group);
                 bool gun = e.Group == "gun" || e.Group == "part";
                 Assert.Equal(gun ? RealWorldLoot.GunMultKey : RealWorldLoot.AmmoMultKey, e.ScaleBy[0]);
+                Assert.All(e.With, w =>
+                {
+                    Assert.Equal("gun", e.Group);
+                    Assert.Contains(w.Code.Substring("modernarsenal:".Length), items);
+                    Assert.Empty(w.Kinds);
+                    Assert.Empty(w.With);
+                    Assert.InRange(w.Chance, float.Epsilon, 1f);
+                    Assert.True(w.Min >= 1 && w.Max >= w.Min);
+                    Assert.Equal(new[] { RealWorldLoot.GunAmmoMultKey, RealWorldLoot.ItemKeyPrefix + w.Code.Substring("modernarsenal:".Length) }, w.ScaleBy);
+                });
                 if (e.Group != "part") Assert.Equal(RealWorldLoot.ItemKeyPrefix + e.Code.Substring("modernarsenal:".Length), e.ScaleBy[1]);
             });
             Assert.Equal(Kinds.OrderBy(k => k), t.Entries.SelectMany(e => e.Kinds).Distinct().OrderBy(k => k));
@@ -69,6 +79,32 @@ namespace ModernArsenal.Tests
             var found = Table().Entries.Select(e => e.Code).ToHashSet();
             foreach (string f in Directory.GetFiles(Path.Combine(Assets(), "itemtypes", "gun"), "*.json"))
                 Assert.Contains("modernarsenal:rustedgun-" + Path.GetFileNameWithoutExtension(f), found);
+        }
+
+        /// <summary>In every ammo mode a found gun has exactly one kind of rounds beside it, for its own caliber and always, and one kind of cases; the launchers have none.</summary>
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        [InlineData(false, true)]
+        public void EveryGunHasItsOwnRoundsBesideIt(bool types, bool simple)
+        {
+            var cfg = new ArsenalConfig { EnableAmmoTypes = types };
+            SimpleAmmoRules ammo = Ammo(simple);
+            RustedLootTable vessels = Read<RustedLootTable>("rustedloot.json");
+            foreach (RealWorldLootEntry gun in Table().Entries.Where(e => e.Group == "gun"))
+            {
+                string id = gun.Code.Substring("modernarsenal:rustedgun-".Length);
+                if (id == "rpg7" || id == "m79") { Assert.Empty(gun.With); continue; }
+                string caliber = (string)JObject.Parse(File.ReadAllText(Path.Combine(Assets(), "itemtypes", "gun", id + ".json")))["attributes"]["firearm"]["caliber"];
+                List<RealWorldLootEntry> given = gun.With.Where(w => RealWorldLoot.Gives(w.Code, cfg, null, ammo)).ToList();
+                RealWorldLootEntry rounds = Assert.Single(given, w => w.Group == "rounds");
+                Assert.Equal("modernarsenal:" + (types ? "ammocorroded-" : "ammo-") + ammo.AmmoKey(caliber), rounds.Code);
+                Assert.Equal(1f, rounds.Chance);
+                RustedLootEntry vessel = vessels.Companions[gun.Code][0].Entries[0];
+                Assert.Equal((vessel.Min, vessel.Max), (rounds.Min, rounds.Max));
+                Assert.Equal(caliber == "12ga" ? "modernarsenal:hull-12ga" : "modernarsenal:casing-" + ammo.AmmoKey(caliber), Assert.Single(given, w => w.Group == "cases").Code);
+            }
         }
 
         [Fact]
@@ -134,12 +170,13 @@ namespace ModernArsenal.Tests
         [Fact]
         public void TheKeysFollowTheServerOptions()
         {
-            List<string> codes = Table().Entries.Select(e => e.Code).Distinct().ToList();
+            List<string> codes = Table().Codes();
             var world = new TreeAttribute();
             var cfg = new ArsenalConfig { RustedGunLootMult = 2f, RuinAmmoLootMult = 0.5f, DisabledGuns = new List<string> { "ak47" } };
             RealWorldLoot.WriteKeys(world, codes, cfg, Era(1945), Ammo(false));
             Assert.Equal(2f, world.GetFloat(RealWorldLoot.GunMultKey));
             Assert.Equal(1f, world.GetFloat(RealWorldLoot.AmmoMultKey));
+            Assert.Equal(0.5f, world.GetFloat(RealWorldLoot.GunAmmoMultKey));   // beside a gun only the ammo multiplier counts
             float Item(string path) => world.GetFloat(RealWorldLoot.ItemKeyPrefix + path, 1f);
             Assert.Equal(0f, Item("rustedgun-ak47"));
             Assert.Equal(0f, Item("rustedgun-m4a1"));          // past 1945

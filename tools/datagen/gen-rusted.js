@@ -270,7 +270,7 @@ w('config/ruinloot.json', { randomizers: CHESTS });
 // ---------------------------------------------------------------- Real World's ruins (docs/API_NOTES.md, "Ruin loot for Real World")
 // config/realworld-ruinloot.json: the entries the Real World mod (mod id realworld) reads and places in its ruined buildings; its format is that mod's contract,
 // version 1. Every entry rolls once per building of its kinds. Real World gives the codes as written, so each entry also names world config keys that
-// Restoration/RealWorldLoot.cs sets from the server options: ruinGunMult / ruinAmmoMult, and loot-<item> = 0 for an item this world does not give (disabled
+// Restoration/RealWorldLoot.cs sets from the server options: ruinGunMult / ruinAmmoMult / ruinGunAmmoMult (the rounds beside a gun), and loot-<item> = 0 for an item this world does not give (disabled
 // gun, past the gun era, the other ammo mode, corroded or plain rounds). So the rounds are listed as corroded AND plain, per caliber AND per Simple Ammo class.
 // Gun weights: what people on the US West Coast had (hunting rifles, shotguns, handguns far ahead of military arms). A gun left out is never found there.
 const RW_HOME = { r870: 20, marlin39a: 16, m1911: 14, m9: 10, marlin336: 10, model70: 10, sw27: 8, win21: 4, mosin: 3, garand: 2, smle: 1.5, kar98k: 1.2, deagle: 1, ak47: 1, m4a1: 1, spas12: 0.5,
@@ -294,12 +294,24 @@ const RW_22 = 2;   // .22 LR is found twice as often as its share of the guns
   const classes = Object.values(SA.classes).filter((c) => c.reference);
   const calOf = Object.fromEntries(ids.map((id) => [id, rd(`itemtypes/gun/${id}.json`).attributes.firearm.caliber]));
   const entries = [], num = (x) => +x.toPrecision(4);
+  // A gun brings its own rounds (always, the user's wish: the vessels do at 80 %) and sometimes spent cases, as many as in a vessel. In a building they replace the
+  // loose ones of the same group. Every form of the item is listed (corroded, plain, per caliber, per Simple Ammo class); the loot-<item> keys leave one.
+  const beside = (gunPath) => {
+    const list = [], [rounds, cases] = (companions[`${D}:${gunPath}`] || []).map((g) => g.entries[0]);
+    const add = (code, chance, group, e) => list.push({ code, chance, min: e.min, max: e.max, group, scaleBy: [`${D}:ruinGunAmmoMult`, code.replace(':', ':loot-')] });
+    const forms = (code, prefix) => { const cal = code.slice(`${D}:${prefix}`.length), c = classes.find((x) => x.calibers.includes(cal)); return c && code.startsWith(`${D}:${prefix}`) ? [cal, c.key] : [cal]; };
+    if (rounds) for (const prefix of ['ammocorroded-', 'ammo-']) for (const k of forms(rounds.code, 'ammocorroded-')) add(`${D}:${prefix}${k}`, 1, 'rounds', rounds);
+    if (cases) { add(cases.code, GUN_CASE_CHANCE, 'cases', cases); for (const k of forms(cases.code, 'casing-').slice(1)) add(`${D}:casing-${k}`, GUN_CASE_CHANCE, 'cases', cases); }
+    return list;
+  };
   // Of one group Real World places the first entry, in file order, that wins its roll. The chance is therefore raised by what the entries before it took, so that
   // each entry ends up with its share of the rate. before = the share already taken (the entries that both ammo modes have come first).
   const roll = (kinds, group, mult, rate, list, total, before = 0) => {
     for (const e of list.slice().sort((a, b) => b.wt - a.wt || (a.path < b.path ? -1 : 1))) {
       const p = rate * e.wt / total;
       entries.push({ code: `${D}:${e.path}`, kinds, chance: num(p / (1 - before)), min: e.min, max: e.max, group, scaleBy: [`${D}:${mult}`].concat(mult === 'ruinGunMult' && group === 'part' ? [] : [`${D}:loot-${e.path}`]) });
+      const w = group === 'gun' ? beside(e.path) : [];
+      if (w.length) entries[entries.length - 1].with = w;
       before += p;
     }
     return before;
