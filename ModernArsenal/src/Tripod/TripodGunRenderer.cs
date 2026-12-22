@@ -83,7 +83,7 @@ namespace ModernArsenal.Tripod
             if (cam == null) return;
             BlockPos pos = be.Pos;
             // review-2026-12: the engine ignores RenderRange, so cull here (distance, then frustum) before any GL work
-            double cx = pos.X + 0.5, cy = pos.Y + 0.5, cz = pos.Z + 0.5;
+            double cx = pos.X + 0.5, cy = pos.InternalY + 0.5, cz = pos.Z + 0.5;   // InternalY: CameraPos and the culler are in internal (dimension-encoded) world coordinates
             if (cam.SquareDistanceTo(cx, cy, cz) > 64.0 * 64.0) return;
             if (!rpi.DefaultFrustumCuller.SphereInFrustum(cx, cy, cz, 1.5)) return;
             rpi.GlDisableCullFace();
