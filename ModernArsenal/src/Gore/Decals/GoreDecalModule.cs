@@ -25,6 +25,7 @@ namespace ModernArsenal.Gore.Decals
         private Action texturesLoadedHandler;   // v06r-gorebal
         private BlockChangedDelegate blockChanged;
         private Action leaveWorld;
+        private GuardedRenderer guarded;   // review-2026-12: kept so Dispose can unregister it
         private long settingsTick;
         private GoreLevel lastLevel = GoreLevel.Full;
         private bool lastHoles = true;
@@ -64,7 +65,8 @@ namespace ModernArsenal.Gore.Decals
             texturesLoadedHandler = () => SafeRun.Guard(capi.Logger, GoreIds.CtxClientDecals + ".atlas", () => { if (!atlas.Loaded) atlas.Load(); });   // v06r-gorebal: kept so Dispose can unsubscribe
             capi.Event.BlockTexturesLoaded += texturesLoadedHandler;
 
-            capi.Event.RegisterRenderer(new GuardedRenderer(capi, renderer, this), EnumRenderStage.AfterOIT, "modernarsenal-decals");
+            guarded = new GuardedRenderer(capi, renderer, this);
+            capi.Event.RegisterRenderer(guarded, EnumRenderStage.AfterOIT, "modernarsenal-decals");
 
             blockChanged = (pos, oldBlock) =>
             {
@@ -78,7 +80,7 @@ namespace ModernArsenal.Gore.Decals
                 catch (Exception e) { SafeRun.Warn(capi.Logger, GoreIds.CtxClientDecals, "Decal block-change cleanup failed", e); }
             };
             capi.Event.BlockChanged += blockChanged;
-            leaveWorld = () => service?.ClearAll();
+            leaveWorld = () => service?.ClearStores();
             capi.Event.LeaveWorld += leaveWorld;
 
             devCommands = new DecalCommands(capi, service, renderer, blocks, attached, atlas);
@@ -124,7 +126,7 @@ namespace ModernArsenal.Gore.Decals
             bool holes = GoreSettings.BulletHoles;
             if (lvl == GoreLevel.Off && lastLevel != GoreLevel.Off) blocks.RemoveWhere(0);
             if (!holes && lastHoles) blocks.RemoveWhere(1);
-            if (!GoreSettings.ShowWounds && attached.Count > 0 && lvl == GoreLevel.Off) { /* anchors decide per frame (W3) */ }
+            // (wound anchors check ShowWounds per frame themselves, W3)
             lastLevel = lvl;
             lastHoles = holes;
         }
@@ -135,6 +137,9 @@ namespace ModernArsenal.Gore.Decals
             if (GoreClientServices.Decals == service) GoreClientServices.Decals = null;
             if (devBridge == devCommands) { devBridge = null; devClient = null; }
             if (capi == null) return;
+            // review-2026-12: unregister the renderer first (a frame after Dispose would re-create the deleted meshes)
+            try { if (guarded != null) capi.Event.UnregisterRenderer(guarded, EnumRenderStage.AfterOIT); guarded = null; }
+            catch (Exception e) { SafeRun.Warn(capi.Logger, GoreIds.CtxClientDecals, "Decal renderer unregister failed", e); }
             try
             {
                 if (reloadHandler != null) capi.Event.ReloadShader -= reloadHandler;

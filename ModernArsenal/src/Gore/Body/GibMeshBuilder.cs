@@ -53,7 +53,9 @@ namespace ModernArsenal.Gore.Body
                 GibMesh m = BuildChunk(capi, gib, "modernarsenal:shapes/entity/gore/chunk-" + set + "-" + n + ".json");
                 return m ?? BuildChunk(capi, gib, "modernarsenal:shapes/entity/gore/chunk-flesh-0.json");
             }
-            return BuildPart(capi, gib, part);
+            // review-2026-12: a part whose mesh cannot be built (source shape gone, element path not found) is drawn as a
+            // generic chunk instead of nothing (GORE_ARCHITECTURE risk #5)
+            return BuildPart(capi, gib, part) ?? BuildChunk(capi, gib, "modernarsenal:shapes/entity/gore/chunk-flesh-0.json");
         }
 
         // ================================================================== part

@@ -94,6 +94,29 @@ namespace ModernArsenal.Gore.Body
             ClientTick(deltaTime);
         }
 
+        /// <summary>
+        /// review-2026-12: a fully gibbed corpse is removed a second after the gib (BodyServer.FullGib callback). If the world
+        /// stopped or the chunk unloaded within that second it was saved as an invisible, still selectable body: remove it on
+        /// load. Deferred to a main-thread task: this runs inside the chunk's entity load loop.
+        /// </summary>
+        public override void OnEntityLoaded()
+        {
+            base.OnEntityLoaded();
+            if (entity.World.Side != EnumAppSide.Server || entity.Alive || !GoreAttr.IsGibbed(entity)) return;
+            if (!(entity.Api is Vintagestory.API.Server.ICoreServerAPI sapi)) return;
+            long id = entity.EntityId;
+            sapi.Event.EnqueueMainThreadTask(() =>
+            {
+                try
+                {
+                    Entity c = sapi.World.GetEntityById(id);
+                    if (c != null && c.State != EnumEntityState.Despawned && !c.Alive && GoreAttr.IsGibbed(c))
+                        sapi.World.DespawnEntity(c, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
+                }
+                catch (Exception ex) { SafeRun.Warn(sapi.Logger, "server.gore-gibdespawn", "Gore: removing a gibbed corpse failed", ex); }
+            }, "ma-gibbedcorpse");
+        }
+
         public override void OnEntityRevive()
         {
             if (entity.World.Side == EnumAppSide.Server) GoreAttr.ClearWounds(entity);

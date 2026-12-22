@@ -78,7 +78,7 @@ namespace ModernArsenal.Gore.Targets
             {
                 X = Pos.X, Y = Pos.Y, Z = Pos.Z,
                 Kind = burst ? (gel ? TargetKind.GelBurst : TargetKind.MelonBurst) : (gel ? TargetKind.GelHit : TargetKind.MelonHit),
-                HitX = (float)(hit.HitWorld.X - Pos.X), HitY = (float)(hit.HitWorld.Y - Pos.Y), HitZ = (float)(hit.HitWorld.Z - Pos.Z),
+                HitX = (float)(hit.HitWorld.X - Pos.X), HitY = (float)(hit.HitWorld.Y - Pos.InternalY), HitZ = (float)(hit.HitWorld.Z - Pos.Z),
                 DirX = (float)dir.X, DirY = (float)dir.Y, DirZ = (float)dir.Z,
                 Impulse = burst ? GameMath.Clamp(impulse / 20f, 0.6f, 3f) : 0.3f,
                 Seed = sapi.World.Rand.Next(), Caliber = (byte)cls,
@@ -97,7 +97,7 @@ namespace ModernArsenal.Gore.Targets
             };
             if (blast?.Center != null)
             {
-                double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.Y + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
+                double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.InternalY + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
                 p.DirX = (float)(dx / l); p.DirY = (float)(dy / l); p.DirZ = (float)(dz / l);
             }
             Finish(sapi, p, true, (blast?.Shooter as EntityPlayer)?.Player);
@@ -131,7 +131,7 @@ namespace ModernArsenal.Gore.Targets
                     capi.Event.RegisterRenderer(jiggle, EnumRenderStage.Opaque, "matarget-fruit");
                 }
                 jiggle.Start(gel ? 0.05f : 0.08f);
-                double wx = Pos.X + p.HitX, wy = Pos.Y + p.HitY, wz = Pos.Z + p.HitZ;
+                double wx = Pos.X + p.HitX, wy = Pos.InternalY + p.HitY, wz = Pos.Z + p.HitZ;   // review-2026-12: world positions use InternalY
                 var rng = new GoreRng(p.Seed);
                 TargetFx.Droplets(capi, wx, wy, wz, -p.DirX, -p.DirY, -p.DirZ, gel, 4, ref rng);
                 TargetUtil.PlayAt(capi, GoreIds.SndFleshHit, wx, wy, wz, 0.5f, 24f);
@@ -174,10 +174,10 @@ namespace ModernArsenal.Gore.Targets
             Vec3d cam = capi.World.Player?.Entity?.CameraPos; if (cam == null) return;   // v06r-gorebal GORE-7
             rpi.GlDisableCullFace();
             rpi.GlToggleBlend(true, EnumBlendMode.Standard);
-            IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.Y, pos.Z, null);
+            IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.InternalY, pos.Z, null);   // review-2026-12: InternalY (light lookup, camera space)
             prog.Tex2D = texId;
             prog.ModelMatrix = mat.Identity()
-                .Translate((float)(pos.X - cam.X), (float)(pos.Y - cam.Y), (float)(pos.Z - cam.Z))
+                .Translate((float)(pos.X - cam.X), (float)(pos.InternalY - cam.Y), (float)(pos.Z - cam.Z))
                 .Translate(0.5f, 0f, 0.5f).Scale(s, 1f + (s - 1f) * 0.6f, s).Translate(-0.5f, 0f, -0.5f).Values;
             prog.ViewMatrix = rpi.CameraMatrixOriginf;
             prog.ProjectionMatrix = rpi.CurrentProjectionMatrix;

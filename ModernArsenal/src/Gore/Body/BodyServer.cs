@@ -514,16 +514,39 @@ namespace ModernArsenal.Gore.Body
 
         // ================================================================== sever / gib
 
+        /// <summary>
+        /// review-2026-12: the harvest share a cut takes from the carcass (and gives to the piece). Once the carcass was opened
+        /// (vanilla "dropsgenerated": its items already sit in the harvest inventory), a piece would be a fresh roll on top of
+        /// what the player already has, so it takes nothing: the piece is cosmetic (share 0) and the carcass keeps its items.
+        /// </summary>
+        internal static float CutShare(float partShare, float carcassMult, bool dropsGenerated)
+            => dropsGenerated ? 0f : Math.Min(Math.Max(0f, partShare), Math.Max(0f, carcassMult));
+
+        private static bool DropsGenerated(Entity e) => e.WatchedAttributes.GetBool("dropsgenerated");
+
+        /// <summary>A fully gibbed opened carcass: the items left in its harvest inventory drop where it lay (vanilla DropAll).</summary>
+        private void DropOpenedHarvest(Entity e)
+        {
+            try
+            {
+                var inv = e.GetBehavior<Vintagestory.GameContent.EntityBehaviorHarvestable>()?.Inventory;
+                if (inv != null && !inv.Empty) inv.DropAll(e.Pos.XYZ.Add(0, 0.3, 0));
+            }
+            catch (Exception ex) { SafeRun.Warn(sapi.Logger, "server.gore-gibdrop", "Gore: dropping an opened carcass's harvest failed", ex); }
+        }
+
         private void Sever(Entity e, BodyShapeInfo info, BodyPart part, Vec3d dir, CaliberClass cls, List<string> severed)
         {
             if (IsSevered(e, part)) return;
             GoreAttr.AddSevered(e, part.Code);
             e.Attributes.SetInt(GoreIds.AttrSeverCount, e.Attributes.GetInt(GoreIds.AttrSeverCount) + 1);
-            float share = Math.Max(0f, part.Def.HarvestShare);
             float before = GoreAttr.GetHarvestMult(e);
-            float take = Math.Min(share, before);
-            GoreAttr.SetHarvestMult(e, before - take);
-            HarvestAdjuster.Apply(e);
+            float take = CutShare(part.Def.HarvestShare, before, DropsGenerated(e));
+            if (take > 0)
+            {
+                GoreAttr.SetHarvestMult(e, before - take);
+                HarvestAdjuster.Apply(e);
+            }
             severed.Add(part.Code);
             sapi.Logger.VerboseDebug("[ModernArsenal] Gore: severed {0} ({1}) of {2} #{3}, share {4:0.000}, carcass keeps {5:0.000}", part.Code, part.Def.Root, e.Code, e.EntityId, take, before - take);
 
@@ -557,11 +580,13 @@ namespace ModernArsenal.Gore.Body
             if (IsSevered(e, part)) return;
             GoreAttr.AddSevered(e, part.Code);
             e.Attributes.SetInt(GoreIds.AttrSeverCount, e.Attributes.GetInt(GoreIds.AttrSeverCount) + 1);
-            float share = Math.Max(0f, part.Def.HarvestShare);
             float before = GoreAttr.GetHarvestMult(e);
-            float take = Math.Min(share, before);
-            GoreAttr.SetHarvestMult(e, before - take);
-            HarvestAdjuster.Apply(e);
+            float take = CutShare(part.Def.HarvestShare, before, DropsGenerated(e));
+            if (take > 0)
+            {
+                GoreAttr.SetHarvestMult(e, before - take);
+                HarvestAdjuster.Apply(e);
+            }
             severed.Add(part.Code);
             for (int i = wounds.Count - 1; i >= 0; i--)
                 if (info.IndexByName.TryGetValue(wounds[i].Element ?? "", out int wi) && info.PartOf[wi] == part.Index) wounds.RemoveAt(i);
@@ -637,7 +662,7 @@ namespace ModernArsenal.Gore.Body
                 double ol = Math.Sqrt(ox * ox + oy * oy + oz * oz);
                 Vec3d d2 = ol > 1e-3 ? new Vec3d(dir.X * 0.8 + ox / ol, dir.Y * 0.8 + oy / ol + 0.3, dir.Z * 0.8 + oz / ol) : dir.Clone();
                 Fling(spec, d2.Normalize(), speed * (0.6f + 0.8f * (float)r.NextDouble()));
-                MAEntityGib.Spawn(sapi, spec, Gibs);
+                MAEntityGib.Spawn(sapi, spec);
             }
         }
 
@@ -701,10 +726,13 @@ namespace ModernArsenal.Gore.Body
         private void FullGib(Entity e, BodyShapeInfo info, Vec3d dir, float strength, List<string> severed, GoreMaterial material)
         {
             if (GoreAttr.IsGibbed(e)) return;
-            float mult = GoreAttr.GetHarvestMult(e);
+            // review-2026-12: an opened carcass (drops generated) gibs into cosmetic pieces (share 0, see CutShare); what its
+            // harvest inventory still holds falls where it lay, since the carcass despawns a second later
+            bool opened = DropsGenerated(e);
+            float mult = opened ? 0f : GoreAttr.GetHarvestMult(e);
             float sumParts = 0;
             foreach (BodyPart p in info.Parts) if (!IsSevered(e, p) && !p.IsHead) sumParts += Math.Max(0, p.Def.HarvestShare);
-            float partScale = sumParts > mult && sumParts > 0 ? mult / sumParts : 1f;
+            float partScale = opened ? 0f : sumParts > mult && sumParts > 0 ? mult / sumParts : 1f;
             float speedBase = 3f + 5f * strength;
             foreach (BodyPart p in info.Parts)
             {
@@ -724,8 +752,12 @@ namespace ModernArsenal.Gore.Body
             float left = Math.Max(0, mult - sumParts * partScale);
             string set = material?.ChunkSet ?? "flesh";
             for (int i = 0; i < n; i++) SpawnChunkGib(e, info, i, left / n, dir, speedBase, set);
-            GoreAttr.SetHarvestMult(e, 0f);
-            HarvestAdjuster.Apply(e);
+            if (opened) DropOpenedHarvest(e);
+            else
+            {
+                GoreAttr.SetHarvestMult(e, 0f);
+                HarvestAdjuster.Apply(e);
+            }
             GoreAttr.SetGibbed(e);
             sapi.Logger.VerboseDebug("[ModernArsenal] Gore: gibbed {0} #{1}: {2} part(s) + {3} chunk(s) sharing {4:0.000}", e.Code, e.EntityId, severed.Count, n, mult);
             wounds.Clear();
@@ -778,7 +810,7 @@ namespace ModernArsenal.Gore.Body
                 Extent = new[] { ex, ey, ez },
             };
             Fling(spec, dir, speed);
-            MAEntityGib.Spawn(sapi, spec, Gibs);
+            MAEntityGib.Spawn(sapi, spec);
         }
 
         private void SpawnChunkGib(Entity e, BodyShapeInfo info, int i, float share, Vec3d dir, float speedBase, string set)
@@ -813,7 +845,7 @@ namespace ModernArsenal.Gore.Body
             double ol = Math.Sqrt(ox * ox + oy * oy + oz * oz);
             Vec3d d2 = ol > 1e-3 ? new Vec3d(dir.X + ox / ol, dir.Y + oy / ol, dir.Z + oz / ol) : dir;
             Fling(spec, d2.Normalize(), speedBase * (0.5f + (float)rand.NextDouble()));
-            MAEntityGib.Spawn(sapi, spec, Gibs);
+            MAEntityGib.Spawn(sapi, spec);
         }
 
         private void Fling(GibSpawn spec, Vec3d dir, float speed)

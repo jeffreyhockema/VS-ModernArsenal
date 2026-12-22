@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ProtoBuf;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -62,11 +63,13 @@ namespace ModernArsenal.Gore.Decals
                 var pkt = new DecalScorchPacket { X = ctx.Center.X, Y = ctx.Center.Y, Z = ctx.Center.Z, Radius = ctx.InjureRadius, Seed = sapi.World.Rand.Next() };
                 var ch = sapi.Network.GetChannel(Channel);
                 double range = GoreSettings.Server.FxBroadcastRange, r2 = range * range;
+                List<IServerPlayer> to = null;
                 foreach (IPlayer p in sapi.World.AllOnlinePlayers)
                 {
                     if (p is IServerPlayer sp && sp.Entity != null && sp.ConnectionState == EnumClientState.Playing && sp.Entity.Pos.SquareDistanceTo(ctx.Center) <= r2)
-                        ch.SendPacket(pkt, sp);
+                        (to ??= new List<IServerPlayer>()).Add(sp);
                 }
+                if (to != null) ch.SendPacket(pkt, to.ToArray());   // review-2026-12: serialized once for all receivers (was once per player)
             }
             catch (Exception e) { SafeRun.Warn(sapi?.Logger, "server.gore-scorch", "Scorch packet failed", e); }
         }

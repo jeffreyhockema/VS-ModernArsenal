@@ -237,24 +237,28 @@ namespace ModernArsenal.Gore.Body
             var corpse = new Dictionary<string, int>();
             var gibs = new Dictionary<string, int>();
             var bodies = new Dictionary<string, int>();
-            int nGibs = 0;
+            int nGibs = 0, nCosmetic = 0, nOpened = 0;
             foreach (Entity x in sapi.World.GetEntitiesAround(pe.Pos.XYZ, r, r, x => x is MAEntityGib || (!x.Alive && x.GetBehavior<EntityBehaviorGore>() != null)))
             {
                 if (x is MAEntityGib g)
                 {
-                    string src = g.WatchedAttributes.GetString(GoreIds.AttrGibSourceCode);
+                    // review-2026-12: pieces cut off an opened carcass carry share 0 (BodyServer.CutShare) and must give nothing
+                    if (!g.IsBurstBit && g.Attributes.GetFloat(GoreIds.AttrGibShare) <= 0) nCosmetic++;
                     foreach (ItemStack st in g.HarvestForTest(pe)) Add(gibs, st);
                     nGibs++;
                     continue;
                 }
                 var hv = x.GetBehavior<Vintagestory.GameContent.EntityBehaviorHarvestable>();
-                if (hv == null || hv.IsHarvested) continue;
+                if (hv == null) continue;
+                if (hv.IsHarvested) { nOpened++; continue; }
                 bodies[x.Code.ToString()] = (bodies.TryGetValue(x.Code.ToString(), out int c) ? c : 0) + 1;
                 hv.SetHarvested(plr);
                 for (int i = 0; i < hv.Inventory.Count; i++) if (hv.Inventory[i]?.Itemstack != null) Add(corpse, hv.Inventory[i].Itemstack);
             }
             var sb = new StringBuilder();
             sb.AppendFormat("harvested {0} carcass(es) and {1} gib(s)", Sum(bodies), nGibs).AppendLine();
+            if (nCosmetic > 0 || nOpened > 0)
+                sb.AppendFormat("  ({0} cosmetic gib(s) from opened carcasses, share 0; {1} carcass(es) already opened, skipped)", nCosmetic, nOpened).AppendLine();
             var keys = new HashSet<string>(corpse.Keys);
             keys.UnionWith(gibs.Keys);
             foreach (string k in keys)

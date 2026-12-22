@@ -79,9 +79,9 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
   - Lighting: `color = applyLight(rgbaAmbientIn, rgbaLightIn, renderFlags, cameraPos)`, then `applyFog(...)`.
   - Anti-z-fight trick: `gl_Position.w += zOffset * 0.00025 / max(0.1, gl_Position.z * 0.05)`.
   - `decals.fsh` writes `outColor` plus `outGlow = vec4(0,0,0,a)` (two render targets) and discards alpha < 0.01.
-- **Per-vertex light** comes from `capi.World.BlockAccessor.GetLightRGBs(x, y, z)`. It returns a `Vec4f` in exactly that format; `EntityShapeRenderer.BeforeRender` uses it the same way.
+- **Per-vertex light** comes from `capi.World.BlockAccessor.GetLightRGBsAsInt(x, y, z)` (packed block light rgb + sun level, the vanilla `rgbaLightIn` format), sampled smoothly at the four corners of each piece.
 - **Mesh API.** All of these exist in `IRenderAPI`:
-  - `capi.Render.AllocateEmptyMesh(xyzSize, normalSize, uvSize, rgbaSize, flagsSize, indicesSize, customFloats, ..., staticDraw)`
+  - `capi.Render.AllocateEmptyMesh(...)` exists, but **do not use it here**: with SSBO support it builds a chunk-style SSBO mesh that the `madecal` vertex format cannot use. `DecalMesh` uploads a zeroed `MeshData` of the full capacity once (`UploadMesh`) and refills a prefix with `UpdateMesh`.
   - `capi.Render.UpdateMesh(MeshRef, MeshData)`
   - `RenderMesh`
   - `GlToggleBlend(true, EnumBlendMode.Standard)`
@@ -116,8 +116,9 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
   - The server also has an animator: `ServerAnimator : ClientAnimator`, with `RootPoses` built by `LoadPosesAndAttachmentPoints`.
   - But `AnimationManager.OnServerTick` sets `Animator.CalculateMatrices = !entity.Alive || entity.requirePosesOnServer` every tick, so **living creatures have no up-to-date poses on the server**. They may be identity if never computed.
   - Dead entities do have poses, as do players (`EntityPlayer` sets `requirePosesOnServer = true`) and entities with `EntityBehaviorSelectionBoxes`.
-  - **W3 forces a pose at hit time:** `anim.CalculateMatrices = true; anim.OnFrame(entity.AnimManager.ActiveAnimationsByAnimCode, 0f);` (`IAnimator.OnFrame` is public; dt = 0 does not advance). The flag is reset on the next tick by vanilla. **(Verify in game:** no animation glitch on the hit creature, and the elements land where the client draws them.)
-  - Fallback: rest pose. Compute `GetLocalTransformMatrix(0, out, null)` along the parent chain.
+  - **W3 never touches the live animator** (forcing it with `OnFrame(dt 0)` can stop an animation a tick early and fire its stop listener). `Body/ServerPose.cs` keeps a private **shadow `ServerAnimator`** per hit living creature (LRU of 24, forgotten on despawn), syncs it to the live running-animation state (frame, easing, weights) and evaluates that. The live animator is only read.
+  - Players and fresh corpses already have live poses on the server and use them, unless the pose tree is a shared `AnimationCache` tree (see the pitfall above); then the shadow animator is used too. The bullet trace rig's pose is reused when there is one (`TryCopyPose`).
+  - Fallback: rest pose, `GetLocalTransformMatrix(0, out, null)` along the parent chain. `/arsenal gore pose shadow|rest` switches between the two for debugging.
 - **Option (a), shape elements, was evaluated and rejected for wounds.**
   - It is technically possible: wearables use `Shape.StepParentShape` + `ShapeElement.StepParentName` → `SetJointIdRecursive(parent.JointId)`.
   - Rejected because every new wound would mean:
@@ -152,18 +153,17 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
   - The only hard dependency on element names is `EntityHeadController`, which throws if "Head"/"Neck" are missing. Only `EntityPlayer` creates one (`PlayerHeadController`), and players are never severed.
 - **Injecting our behaviour without JSON patches or Harmony.**
   - `EntitySidedProperties.BehaviorsAsJsonObj` is a public `JsonObject[]`. `loadBehaviors` instantiates classes from it per entity through `ClassRegistry.CreateEntityBehavior`.
-  - On the server, in `sapi.Event.AssetsFinalizers` (registered in `Start`), append `{ "code": "magore" }` to both `Client.BehaviorsAsJsonObj` and `Server.BehaviorsAsJsonObj` of every relevant `sapi.World.EntityTypes` entry. Relevant means: has a `health` server behaviour, and the material table does not mark it `ignore`.
+  - On the server, in `ModSystem.AssetsFinalize` (`Body/GoreInjectSystem.cs`: server only, `ExecuteOrder` 1.0 so it runs after other mods' systems rebuilt their lists, armed by `GoreBodyModule.Start`), append `{ "code": "magore" }` to both `Client.BehaviorsAsJsonObj` and `Server.BehaviorsAsJsonObj` of every relevant `sapi.World.EntityTypes` entry. Relevant means: has a `health` server behaviour, and the material table does not mark it `ignore`.
   - Clients receive entity types from the server. `ClientSystemStartup.LoadEntityTypes` uses `EntityTypeNet.FromPacket`, and `EntityTypeNet` serialises `Client.BehaviorsAsJsonObj`.
-  - The server assets packet is built in `StartBuildServerAssetsPacket()` at `RunPhase.WorldReady`, *after* `TriggerFinalizeAssets`. So the injected client behaviour reaches every client, including singleplayer.
+  - The server assets packet is built in `StartBuildServerAssetsPacket()` at `RunPhase.WorldReady`, *after* the `AssetsFinalize` run phase. (review-2026-12: the injection used to run on the obsolete `Event.AssetsFinalizers`, which fires before every mod system's `AssetsFinalize`, so a mod rebuilding a server behaviour list there silently dropped `magore`.) So the injected client behaviour reaches every client, including singleplayer.
   - Register the class on both sides in `Start`: `api.RegisterEntityBehaviorClass("magore", typeof(EntityBehaviorGore))`.
-- **Rendering only the subtree, in the current pose (gib mesh).** Done once per gib on the client:
-  1. Build a mini `Shape` whose single root is a clone (`ShapeElement.Clone()`) of the part root, with the source shape's `Textures` and `TextureSizes`.
-  2. Give every element in it a unique `JointId = i`, then call `CacheInverseTransformMatrixRecursive()`.
-  3. Tesselate with `TesselationMetaData { WithJointIds = true, TexSource = capi.Tesselator.GetTextureSource(sourceEntity, null, texIndex) }`. Per-vertex joint ids land in `MeshData.CustomInts` (`ShapeTesselator`: `CustomInts.Add(element.JointId ×4)`).
-  4. For each vertex v of element i: `v' = inverse(Pose(root).AnimModelMatrix) × Pose(e_i).AnimModelMatrix × e_i.inverseModelTransform(mini) × v`. The live poses come from the source entity's client animator (`GetPosebyName`).
-  5. The result is a static mesh in the root's posed frame.
+- **Rendering only the subtree, in the current pose (gib mesh).** Done once per gib on the client (`Body/GibMeshBuilder.BuildPart`):
+  1. Find the part root in the source shape by its element path (`ma:gibRootPath`, robust against duplicate names). The shape is the live source entity's `LoadedShapeForEntity`, or the type's base / alternate shape when the source is gone.
+  2. Tesselate **each element of the subtree as its own one-element mini shape** (no joint ids) with the source's textures and texture index.
+  3. Move each element's mesh into the root's frame with `MatrixTransform(rel(e) × inverse(Local(e)))`, where `rel(e) = inverse(Pose(root)) × Pose(e)`. The pose comes, in this order, from the snapshot taken just before the part was removed (`EntityBehaviorGore.PoseSnapshots`), from this entity's joint pose (`PoseMatrices`), or from the rest pose.
+  4. The merged result is a static mesh in the root's posed frame, centred on the piece (`ma:gibC`).
 
-  The gib's initial world orientation is `ModelMat_source × Pose(root).AnimModelMatrix`. Without a loaded source entity (late join), use identity poses, i.e. the rest pose. This depends neither on the live (possibly cloned) shape nor on its joint numbering.
+  The gib's initial world orientation is the root's world rotation at sever time (`ma:gibQ`, a quaternion). If the mesh cannot be built (shape, path or tesselation fails), the generic flesh chunk is drawn instead (review-2026-12). This depends neither on the live (possibly cloned) shape nor on its joint numbering.
 - **Element map per creature.** §5.3 has the table, taken from the vanilla shapes in `assets/survival/shapes/entity/**`.
 
 ### Q4: Harvestable gibs
@@ -177,13 +177,17 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
     - `DropModbyStat` and `Tool` are honoured;
     - the stacks go into `inv` (`InventoryGeneric`), then `WatchedAttributes["harvestableInv"] = tree` and `MarkPathDirty("harvestableInv")`.
   - The inventory is the public override `Inventory`. Weight: `WatchedAttributes["animalWeight"]` (float, default 1).
-- **`SyncedTreeAttribute.MarkPathDirty(path)` invokes every `RegisterModifiedListener(path, Action)` listener synchronously, on the server as well.** This is our hook. The server side of `magore` listens on `"harvestableInv"`. When `dropsgenerated` is set and `ma:harvestApplied` is not:
-  1. set `ma:harvestApplied` first (re-entrancy guard);
-  2. scale each slot's stack by `ma:harvestMult`, with stochastic rounding (`world.Rand`);
+- **`SyncedTreeAttribute.MarkPathDirty(path)` invokes every `RegisterModifiedListener(path, Action)` listener synchronously, on the server as well.** This is our hook (`Body/HarvestAdjuster.cs`). The server side of `magore` listens on `"harvestableInv"`. When `dropsgenerated` is set and the multiplier already applied (`ma:harvestAppliedMult`; 1 before the first apply) differs from `ma:harvestMult`:
+  1. set `ma:harvestApplied` and `ma:harvestAppliedMult` first (re-entrancy guard; idempotent on later slot changes);
+  2. scale each slot's stack by `ma:harvestMult / applied`, with stochastic rounding (`world.Rand`);
   3. write the inventory back (`inv.ToTreeAttributes` → `WatchedAttributes["harvestableInv"]` + `MarkPathDirty`);
   4. call `chunk.MarkModified()`.
 
   **No Harmony.** **(Verify in game:** the harvest dialog shows the reduced contents.)
+- **Opened carcasses: the dupe rule (review-2026-12).** A gib's yield is a fresh vanilla roll × its share. That is fair only while the carcass still holds its *whole* harvest. Once `dropsgenerated` is set (the carcass was opened with a knife), its items sit in the harvest inventory and may already be taken, so a cut must not create a new roll:
+  - `Sever` and `BurstHead` take no share (`BodyServer.CutShare` returns 0): `ma:harvestMult` stays, the carcass keeps its items, and the piece is cosmetic (`ma:gibShare` 0; harvesting it gives nothing).
+  - `FullGib` spawns every part and chunk with share 0 and drops what the harvest inventory still holds on the ground where the carcass lay (the carcass despawns a second later).
+  - `/arsenal gore harvesttest` counts such cosmetic gibs and the already-opened carcasses it skipped.
 - **Gib pickup.**
   - `MAEntityGib.OnInteract(byEntity, slot, hitPos, EnumInteractMode.Interact)`, server side, rolls the drops the same way. It reads the source type's harvestable `drops` from `Server.BehaviorsAsJsonObj`. The multiplier is `share × GibHarvestMult × player animalLootDropRate × (animalWeight for food) × dropQuantityMultiplier` (deathByMultiplier rule).
   - Drops that carry a `Tool` restriction are given only if the player holds that tool.
@@ -196,7 +200,7 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
 - **Health is synced.** Clients have `WatchedAttributes["health"]` with `currenthealth` and `maxhealth` (`EntityBehaviorHealth`).
 - **Recommendation: a client tick (W1, 100 ms)** over the wounded entities near the camera (`IGoreBodyClient.CollectWounded`, LOD 48 blocks). For alive entities with HP fraction < 0.6:
   - one small drip particle every 0.15–0.4 s from a random wound world point (`GetWoundPoints`);
-  - every ~0.8 blocks travelled, one drip decal straight below. Raycast down 3 blocks, `DecalKind.Drip`, set `splat-<mat>`, size 0.08–0.15.
+  - every ~0.8 blocks travelled, one drip decal straight below. Raycast down 3 blocks, `DecalKind.Drip`, set `drip-<mat>`, size 0.08–0.15.
 
   Fresh corpses get one `DecalKind.Pool` that grows (`GrowSeconds` 6). All of this is cosmetic and local, so clients may differ.
 
@@ -208,7 +212,7 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
 - **The swing.** Vanilla draws moving parts with a BE renderer (`IRenderer` + `capi.Render.UploadMesh` / `RenderMesh` with the standard shader and the block atlas; precedent: the quern top). The steel plate:
   - is a static block shape (stand, chunk-tesselated) plus a BE renderer for the plate;
   - swings with a client-side damped pendulum, kicked by `TargetFxPacket` (cosmetic);
-  - topples on heavy hits: the server state `Down` / `DownUntilMs` is persisted in the BE tree attributes and synced with `MarkDirty`;
+  - topples on heavy hits: the server state is the tree ints `down` (0 up, ±1 fallen side) and `paint` (bumped on reset, clears the marks), synced with `MarkDirty`; the automatic reset is a server callback;
   - resets automatically after N seconds or on right-click.
 
   An entity would bring physics, AI-ticks and selection boxes we don't need, and would not stop bullets the way a block does.
@@ -227,7 +231,7 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
   - `fc.ViewModelActive` and `fc.HideHeldGun` (scope overlay showing) are public.
   - `MuzzleFlashFx` already draws extra geometry on the gun this way: AfterOIT, `r.Set3DProjection(zfar, vmFov)`, `ModSystemFpHands.fpModeItemShader` with `depthOffset`, `model = inverse(CameraMatrixOriginf) × eyeMat`.
 - **Recommendation: `GunFleckRenderer`** (W1, AfterOIT, order 0.52).
-  1. On a point-blank kill, pick 4–10 random points on the **body mesh** surface, preferring triangles whose normal faces up or towards the camera side. Store them in gun-local space.
+  1. On a point-blank kill, pick 6–16 random points (`MaxFlecks` 16) on the **body mesh** surface, preferring triangles whose normal faces up or towards the camera side. Store them in gun-local space.
   2. Draw small alpha-blended fleck quads offset 0.002 along the normal, with `GunMat` and the same projection and shader setup as the flash.
   3. The flecks dry (darken) over 3 s and are wiped on reload start, inspect, holster, or after `FleckSeconds` (8 s).
   4. Surface points: `ViewModelMeshes` keeps a CPU copy of the body triangles. This is an additive W1 edit that only stores what it already builds.
@@ -289,8 +293,9 @@ The asset list and generators are in §5.4 and W4. The existing tooling:
 `Spray(in SprayRequest)` scales the count by:
 - level: Full 1, Reduced 0.35 and darker colour, Off 0 (grey dust puff only);
 - distance LOD: < 16 blocks: 1, 16–48: 0.5, > 48: 0.25, > LodDistance: skip;
-- calibre `SprayScale`;
-- material `SprayMult`.
+- calibre `SprayScale`.
+
+(A per-material `SprayMult` was planned but never read; it was removed in review-2026-12. Bigger bodies get more spray through the hit count and the calibre, not the material.)
 
 Event mapping:
 
@@ -307,16 +312,17 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
 
 ### 3.2 Decal renderer (W2)
 
-**Atlas:** one texture `textures/gore/decalatlas.png` (1024², premultiplied-safe straight alpha, 4 px gutters) and its index `config/gore/decalatlas.json`, both from W4. Loaded with `capi.Render.GetOrLoadTexture` (mipmapped).
+**Atlas:** one texture `textures/gore/decalatlas.png` (1024², premultiplied-safe straight alpha, 4 px gutters) and its index `config/gore/decalatlas.json`, both from W4. Loaded by `DecalAtlas.Load` with `BitmapCreateFromPng` + `LoadTexture(..., mipmaps)`: `GetOrLoadTexture` gives no mipmaps and no linear magnification.
 
 **Vertex format** (one `MeshData` per batch):
-- `xyz` camera-origin-relative to a **decal origin** (like vanilla `decalOrigin`, re-based when the camera moves more than 1000 blocks);
+- `xyz` relative to a **decal origin** (like vanilla `decalOrigin`, re-based when the camera moves more than 256 blocks, `RebaseDistance`);
 - `uv`;
-- `rgba` = tint;
-- `flags` (zOffset bits);
-- custom floats per vertex:
-  - `lightRGBS` (vec4: block rgb + sun), refreshed round-robin, 16 decals per frame;
-  - `birth`, `life`, `grow` (vec3: seconds on the client clock).
+- `rgba` bytes = light: block light rgb + sun level (smooth, sampled at the piece corners), refreshed round-robin, 8 decals per frame (`LightRefreshPerFrame`);
+- `flags` (packed normal);
+- custom floats per vertex (`DecalMesh`, 12 floats):
+  - tint (vec4);
+  - `birth`, `life`, `grow`, `dry` (vec4: seconds on the client clock);
+  - centre xyz + start scale (vec4).
 
 **Shader `madecal.vsh/.fsh`:** copied structure of vanilla `decals.vsh/.fsh` minus the block-texture lookup.
 - Alpha = tint.a × age fade (smoothstep from 75 % to 100 % of life) × distance fade (LOD).
@@ -331,9 +337,9 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
   1. Find the block's collision box (`GetCollisionBoxes`) whose face contains the point (handles slabs and stairs).
   2. Build a quad in the face plane (size, rotation, stretch).
   3. Clip it to the box face rectangle with Sutherland–Hodgman (≤ 8 vertices, fan-triangulated) and remap the UVs.
-  4. If the decal overhangs, repeat for the up-to-8 neighbouring blocks whose same face is exposed (neighbour solid, the block in front not solid) and coplanar.
+  4. If the decal overhangs, repeat for the neighbouring blocks up to ±3 blocks away whose same face is exposed (neighbour solid, the block in front not solid) and coplanar, at most `DecalClipper.MaxPieces` (25) pieces per decal. Holes and chips continue only onto the same block material.
 - **Refused on:** liquids, `Leaves`/`Plant` (holes only as chips), blocks without collision boxes, glass (holes become cracks: set `hole-glass`).
-- **Offsets:** 0.003 blocks along the normal plus zOffset 1–3 (stacked decals rotate through zOffset).
+- **Offsets:** `DecalClipper.SurfaceOffset` (0.0025 blocks) along the normal, plus a distance-scaled pull towards the camera in the shader (`pullBase` / `pullScale`).
 - **Caps:** `GoreSettings.MaxDecals` (pieces count against it); the oldest is removed first. Life is `GoreSettings.DecalLifetime` (holes ×2, scorch ×3). `BlockChanged` removes every decal on that position. `LeaveWorld` clears.
 - **Rebuild:** dirty flag → one rebuild per frame at most. `UpdateMesh` on a mesh preallocated for the cap; no realloc unless the cap grows.
 
@@ -344,6 +350,9 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
 
 **Bullet impacts** (`OnBulletImpact`):
 - Hole decal by `GoreBlockSurface.Hole` (scale by calibre).
+- Block attributes (review-2026-12; set by `tools/gore/gen-targets.js` in `blocktypes/target/*.json`):
+  - `goreNoDecals: true`: no hole and no impact particles at all; the block draws its own marks (steel plate: it swings and topples, so a static hole would float);
+  - `goreHole: "<set>"`: the hole set for this block, overriding the material's (gel `hole-gel`, melon `hole-melon`).
 - Particles by `Particles`:
   - `chips`: `SpawnCubeParticles` with the block's colours, as today, plus fast small grey chips;
   - `dust`: slow puff;
@@ -381,9 +390,9 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
   - It returns false when:
     - the renderer is not an `EntityShapeRenderer`;
     - the entity is the local player in first person;
-    - the element's part is severed;
     - the level is Off;
     - players are excluded by `ShowWoundsOn`.
+- **Severed parts:** `WoundAnchor` does not check for them. The server drops the wound records of a part's elements when it severs or bursts it (`Sever` / `BurstHead`), so no record points into a removed subtree.
 - **Stumps:** when a part is severed, the server adds a `WoundKind.Stump` record on `StumpOn` (default: the root's parent), at the root's attachment point mapped into the parent's local space. Size ≈ the root's cross-section.
 
 ### 3.4 Dismemberment and gibbing (W3)
@@ -411,19 +420,19 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
   the Full level the bits are not drawn at all.
 - **Sever:**
   1. `GoreAttr.AddSevered`.
-  2. Corpse `harvestMult -= share`.
-  3. Spawn a gib entity at the root's world pivot. Velocity = shot direction × (2–5 blocks/s by class) + up 1.5 + random, in motion units (blocks per 1/60 s).
+  2. Corpse `harvestMult -= share` (an opened carcass: share 0, see Q4 "the dupe rule").
+  3. Spawn a gib entity at the centre of the subtree's bounding box. Velocity = shot direction × (2–6 blocks/s by class) ± 0.8 sideways jitter; vertical `max(0, dir.Y) × speed + 2.6–4.4` blocks/s; in motion units (blocks per 1/60 s).
   4. Add a stump wound.
 - **Full gib:**
   1. `GoreAttr.SetGibbed`.
   2. Every unsevered severable part becomes a gib (share each). `GibChunks × volume scale` generic chunks split `1 - Σshares`.
-  3. The corpse despawns after 1.0 s (`DespawnEntity`, reason `Removed`), so clients can still sample its pose for the gib meshes.
-  4. `harvestMult = 0`.
+  3. The corpse despawns after 1.0 s (`DespawnEntity`, reason `Removed`), so clients can still sample its pose for the gib meshes. If that callback is lost (the world stopped or the chunk unloaded within the second), the gibbed corpse is removed when it is loaded again (`EntityBehaviorGore.OnEntityLoaded`, deferred to a main-thread task).
+  4. `harvestMult = 0`. An opened carcass instead gibs into share-0 pieces and drops what its harvest inventory still holds (Q4).
 - **Gib entity `modernarsenal:gib`** (`MAEntityGib : Entity`):
   - `passivephysics` (gravity 1, ground drag high, small bounce), `interpolateposition`;
   - hitbox 0.35;
-  - `despawn` after `GibLifetimeSeconds`;
-  - server registry capped at `MaxGibs` (oldest despawned);
+  - rots away after `GibLifetimeSeconds` of **world calendar time** since its spawn (`ma:gibBorn`, review-2026-12), so a gib whose chunk was unloaded expires on its first tick after the reload. Gibs saved before that have only the loaded-tick age `ma:gibAge`; their spawn time is derived from it once;
+  - server registry capped at `MaxGibs` (oldest despawned; burst bits first). The eviction is queued as a main-thread task (`GibRegistry.EvictOverCap`): a gib registers in `Entity.Initialize`, which during a chunk load runs inside the chunk's entity loop, where despawning or spawning would shift that array;
   - `OnInteract` harvests (Q4);
   - landing: one "gib-land" sound plus one splat (sent as a small `GoreFxPacket`, `Cause = Other`, or simply a client-side check of `OnGround` transitions in the renderer: W3 chooses).
 - **Client renderer `MAGibRenderer`:**
@@ -435,23 +444,24 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
 - **Gore level Off or Reduced:**
   - corpses are not visually severed (the behaviour adds nothing to `willDeleteElements`);
   - gibs render as a neutral "wrapped carcass bundle" shape (W4 asset), so harvesting still works and nothing gory is shown.
-- **`ma:gibbed` on the client:** the corpse mesh is hidden. The behaviour removes all root elements in `OnTesselation`, or sets the renderer's `DoRenderHeldItem` false and skips drawing. Simplest: remove every element; W3 verifies the animator copes.
+- **`ma:gibbed` on the client:** the corpse mesh is hidden. The shape stays whole (animator and attachment points keep working); `EntityBehaviorGore.SetHidden` sets the renderer's `OverrideSelectiveElements = { "ma-gibbed-hidden" }`, a name no element has, so nothing is drawn.
 
 ### 3.5 Targets (W4)
 
 - **Steel plate `modernarsenal:steeltarget-{n,e,s,w}`:**
-  - **Shape:** a static stand plus a plate (separate shape `steeltarget-plate`) hinged at the top.
+  - **Shape:** a static stand plus a plate (separate shape `steeltarget-plate`) hinged at its base (pivot y 3.5/16, the plate bottom).
   - **Server** `MABESteelTarget : BlockEntity, IShotReactive, IExplosionReactive`:
     - impulse = damage × class factor;
     - ding, or topple if the impulse > `toppleImpulse` (block attribute, ≈ 30: Barrett, slug, rocket);
-    - `Down` + `DownUntilMs` (auto reset after 6 s), persisted;
+    - tree ints `down` (0 up, ±1 fallen side) and `paint` (bumped on every reset; clients clear the marks), persisted; the auto reset after 6 s is a server callback (unregistered on unload / removal);
     - right-click resets;
     - sends `TargetFxPacket` (kind 0 or 1).
-  - **Client:** a BE renderer (Opaque, `RenderOrderTargets`) draws the plate mesh rotated by a damped pendulum (ω ≈ 9 rad/s, ζ ≈ 0.12); toppled = an animated fall to 85°.
+  - **Client:** a BE renderer (Opaque, `RenderOrderTargets`) draws the plate mesh rotated by a damped pendulum (ω ≈ 9 rad/s, ζ ≈ 0.12); toppled = an animated fall to about 78° (`FallAngle` 1.36 rad) with a bounce. It is culled beyond 128 blocks and outside the view frustum (review-2026-12).
   - Sparks (bright quads, sparks colour), lead splash marks as **attached** decals with a plate anchor (W2 API), so they move with the swing. They are cleared on reset (repainted).
-  - Sound `SndSteelDing` (pitch by plate size), `SndSteelTopple`.
+  - Sound `SndSteelDing`, `SndSteelTopple` (no pitch by plate size: there is one plate size).
+  - The block sets `goreNoDecals` (§3.2), so the generic bullet impact adds no static hole and no second set of sparks.
 - **Ballistic gel `modernarsenal:geltarget`** (translucent block, `RenderPass` Transparent) and **melon `modernarsenal:melontarget`** (rind and flesh textures):
-  - bullet hole decals (W2 block decals, set `hole-gel` / `hole-melon`) plus a jiggle (BE renderer scale wobble 0.15 s);
+  - bullet hole decals (W2 block decals, set `hole-gel` / `hole-melon` through the block attribute `goreHole`, §3.2) plus a jiggle (BE renderer scale wobble 0.15 s);
   - burst rule as in Q6;
   - burst FX: chunk cube particles (gel: translucent pale; melon: red flesh plus green rind), a juice spray through `GoreClientServices.Fx.Spray` (material `juice` / `gel`, splats on), `SndGelBurst` / `SndMelonBurst`.
 - **Dummy:**
@@ -561,7 +571,7 @@ Every domain's `config/gore/materials.json` is merged (`GoreMaterialTable.Load`)
     "Cloth":  { "hole": "hole-cloth", "particles": "dust" },
     "Leaves": { "hole": null, "particles": "leaves", "acceptsSplats": false },
     "Plant":  { "hole": null, "particles": "leaves", "acceptsSplats": false },
-    "Liquid": { "hole": null, "particles": "splash", "acceptsSplats": false },
+    "Water":  { "hole": null, "particles": "splash", "acceptsSplats": false },  "Lava": { "hole": null, "particles": "splash", "acceptsSplats": false },
     "Other":  { "hole": "hole-stone", "particles": "dust" }
   }
 }
@@ -678,9 +688,12 @@ Sounds: `GoreIds.Snd*` (`sounds/gore/*.ogg`, 2–4 variants each).
 | `ma:goremat` | WatchedAttributes | string material override | anyone (other mods) | `GoreMaterialTable.Resolve` |
 | `ma:harvestMult` | Attributes (server) | float 0..1, default 1 | W3 | W3 harvest listener |
 | `ma:harvestApplied` | Attributes (server) | bool | W3 | W3 |
+| `ma:harvestAppliedMult` | Attributes (server) | float, the `harvestMult` already applied to the generated inventory | W3 (`HarvestAdjuster`) | W3 |
 | `ma:severCount` | Attributes (server) | int | W3 | W3 |
 | gib: `ma:gibSrcId`, `ma:gibSrcCode`, `ma:gibTexIdx`, `ma:gibPart`, `ma:gibRoot`, `ma:gibMat`, `ma:gibSeed` | WatchedAttributes of the gib | long / string / int | W3 server | W3 gib renderer |
+| gib: `ma:gibQ` (float[4] quaternion), `ma:gibC` (float[3] centre), `ma:gibScale` (float), `ma:gibBox` (float[2] collision length / height), `ma:gibFade` (bool, rotting) | WatchedAttributes of the gib | see left | W3 server | W3 gib renderer / entity |
 | gib: `ma:gibShare`, `ma:gibWeight` | Attributes (server) | float | W3 server | W3 harvest |
+| gib: `ma:gibBorn` (double, calendar TotalHours at spawn), `ma:gibAge` (float, legacy loaded-tick age, read once), `ma:gibLife` (float, lifetime override: burst bits), `ma:gibDropMult` (float, the carcass's dropQuantityMultiplier), `ma:gibHarvested` (bool) | Attributes (server) | see left | W3 server | W3 gib entity |
 
 ### 5.6 Packets (`GorePackets.cs`, channel `modernarsenal-gore`)
 
@@ -691,9 +704,9 @@ Sounds: `GoreIds.Snd*` (`sounds/gore/*.ogg`, 2–4 variants each).
 | `ShooterId` | shooter entity id |
 | `Cause` | `GoreCause` |
 | `Seed` | seed for all cosmetic choices |
-| `Origin` (XYZ, double) | shot origin, or blast centre |
+| `Origin` (XYZ, double) | shot origin, or blast centre (used only by the server's range test; no client reads it) |
 | `Caliber` | `CaliberClass` |
-| `Radius` | explosions |
+| `Radius` | explosions (no client reads it; kept for wire compatibility) |
 | `Hits[]` | one `GoreHitFx` per entity (below) |
 
 **`GoreHitFx`:**
@@ -705,8 +718,8 @@ Sounds: `GoreIds.Snd*` (`sounds/gore/*.ogg`, 2–4 variants each).
 | `Pellets` | 6 floats per pellet: hit point relative to the entity, then direction |
 | `PelletFlags` | per pellet: Head, Exit, Predicted, PointBlank |
 | `Exits` | 3 floats per exit pellet |
-| `Damage` | damage dealt |
-| `Flags` | Killed, Headshot, Gibbed, Corpse, Player |
+| `Damage` | damage dealt (no client reads it: the spray does **not** scale by it; kept for wire compatibility) |
+| `Flags` | Killed, Headshot, Gibbed, Corpse, Player, HeadBurst (the `Headshot` and `Player` bits are not read by clients) |
 | `Severed` | string[] |
 | `Impulse` (XYZ) | explosion push |
 | `Pos` (XYZ) | the entity's position at the time of the event |
@@ -722,6 +735,7 @@ Sounds: `GoreIds.Snd*` (`sounds/gore/*.ogg`, 2–4 variants each).
 | `Impulse` | swing amplitude or burst size |
 | `Seed` | cosmetic seed |
 | `Caliber` | `CaliberClass` |
+| `Dim` (ProtoMember 14) | the block's dimension (block XYZ use the dimension-local Y; world positions add `Dim × 32768`) |
 
 The shooter's client predicted the entry spray (Predicted flag), so it skips that and draws only exits, bursts and severs.
 
@@ -734,7 +748,8 @@ The shooter's client predicted the entry spray (Predicted flag), so it skips tha
 ```
 FirearmServer.HandleFire -> ShotResolver.Resolve
    (block traces, entity traces, damage per entity; W1 edit records pellets / blocks / results into GoreShotContext)
-   -> corpse pass (W1): dead entities with magore on the pellet rays (no damage, no blocking)
+   -> corpse pass (W1): dead entities with magore on the pellet rays (no damage, no blocking); skipped when GoreEnabled is
+      false, and the rays are cut at FxBroadcastRange for the entity query (review-2026-12)
    -> GoreServerHooks.Shot(ctx)                                    [guarded]
         W1 GoreServer.OnShot:
           profile = CaliberProfileTable.Current.For(stats.Base.Caliber, stats.Ammo.Type)
@@ -769,6 +784,8 @@ Block hits (own + observed): GoreClientHooks.BlockImpact -> W2 hole + particles
 - per hit with a material: `Body.OnExplosionHit` (W3: gib or sever by falloff);
 - `GoreFxPacket(Cause = Explosion, Radius)`.
 
+`GoreServerHooks.ExplosionHandler` is a multicast: W1's `OnExplosion` and W2's scorch listener (`DecalNet`) are both added with `+=`, and `GoreServerHooks.Explosion` calls each in its own try (review-2026-12), so scorch marks never depend on W1. `TargetsServer.OnExplosion` walks the block entities of the chunks the blast sphere overlaps (not a block-by-block cube).
+
 Clients: W2 scorch (`OnExplosion`), W1 gib bursts and splats.
 
 ### 6.4 Wound placement (server, W3)
@@ -799,9 +816,11 @@ Clients: W2 scorch (`OnExplosion`), W1 gib bursts and splats.
 ### 6.5 Harvest
 
 ```
-sever/gib (server W3): harvestMult -= share; gib entity gets share
-GenerateDrops (vanilla, on knife harvest) -> MarkPathDirty("harvestableInv") -> magore listener (W3):
-   if dropsgenerated && !harvestApplied: harvestApplied = true; scale slots by harvestMult; write back + MarkPathDirty
+sever/gib (server W3): if !dropsgenerated: harvestMult -= share; gib entity gets share
+                      if dropsgenerated (opened carcass): share 0, harvestMult unchanged (full gib: inventory dropped)
+GenerateDrops (vanilla, on knife harvest) -> MarkPathDirty("harvestableInv") -> magore listener (W3, HarvestAdjuster):
+   if dropsgenerated && harvestAppliedMult != harvestMult: store the new applied mult first;
+      scale slots by harvestMult / applied; write back + MarkPathDirty
 gib right-click (W3 MAEntityGib.OnInteract, server): roll source drops x share x GibHarvestMult x stats -> give -> despawn
 ```
 
@@ -864,7 +883,7 @@ See Q5, §3.5 and §3.6.
 
 | Item | Budget | How |
 |---|---|---|
-| Server gore per shot | ≤ 0.2 ms typical, ≤ 1 ms for a Barrett through 3 bodies | `GoreServerHooks.Active` short-circuit; element raycast ≤ 150 OBBs per entity; forced pose only for hit entities; one packet |
+| Server gore per shot | ≤ 0.2 ms typical, ≤ 1 ms for a Barrett through 3 bodies | `GoreServerHooks.Active` short-circuit; element raycast ≤ 150 OBBs per entity; shadow pose only for hit living entities; one packet; no corpse pass when gore is off |
 | Server gibs | ≤ `MaxGibs` (30) entities; passivephysics only; no AI | registry + despawn |
 | Packet | ≤ 400 B per shot, ≤ 1.5 KB per explosion | relative floats, no strings except material and part codes |
 | Client spray | Full ≤ 60 particles (rifle body), ≤ 150 (headshot, .50, gib); Reduced ≤ 20; landing prediction ≤ 8 rays × 30 steps | count scaling, LOD |
@@ -873,12 +892,12 @@ See Q5, §3.5 and §3.6.
 | Attached decals | 1 draw call; ≤ 512 quads; ≤ 0.1 ms CPU per frame | preallocated dynamic mesh |
 | Wound anchors | O(1) per frame each, no allocation | cached pose refs |
 | Re-tesselation | only on sever / gib events (≤ 1 per entity per event) | vanilla async path |
-| Gib mesh build | once per gib, ≤ 2 ms main thread (subtree only) | cached per (source code, part) for the rest pose |
+| Gib mesh build | once per gib, ≤ 2 ms main thread (subtree only) | chunk shapes and atlas positions are cached; the meshes themselves are not (each gib tesselates its own) |
 | Trails tick | 100 ms; ≤ 32 entities in 48 blocks | `CollectWounded` |
-| Gun flecks | ≤ 12 quads, 1 draw call, only while active | |
+| Gun flecks | ≤ 16 quads (`MaxFlecks`), 1 draw call, only while active | |
 | Memory | decal meshes ≤ 2 MB; atlas 1024² RGBA (4 MB + mips) | |
 
-Everything heavy is gated by `GoreSettings.EffectiveLevel` and LOD. At level Off the client does no gore work except bullet holes.
+Everything heavy is gated by `GoreSettings.EffectiveLevel` and LOD. At level Off the client does no gore work except bullet holes, plus (by design, see `GoreLevel.Off`) a dust puff per entity hit and the flesh-hit sound.
 
 ---
 
@@ -994,7 +1013,7 @@ Every workstream also:
   - `docs/lang-keys-gore-body.json`.
 - **Implements:**
   - `EntityBehaviorGore` (`magore`, both sides: client `OnTesselation` dismember / gibbed hide + wound anchors; server harvest listener);
-  - `GoreBehaviorInjector` (`sapi.Event.AssetsFinalizers`, both behaviour arrays);
+  - `GoreBehaviorInjector` (run by `GoreInjectSystem.AssetsFinalize` on the server, both behaviour arrays);
   - `IGoreBodyServer` (`ServerPose`, `ElementRaycast`, wound placement, exit computation, sever / gib decisions, gib spawning, `GibRegistry` cap, harvest shares);
   - `IGoreBodyClient` (`GetWoundPoints`, `TryGetStump`, `CollectWounded`);
   - `WoundAnchor : IDecalAnchor`;
@@ -1054,11 +1073,11 @@ Every workstream also:
 
 ## 10. Risks (ranked) and mitigations
 
-1. **Server pose forcing (Q2)** via `Animator.OnFrame(..., 0)` with `CalculateMatrices = true` on living creatures. Possible side effects: animations stopped one tick early, a stopped-listener firing. **Mitigation:** the rest-pose fallback behind a config-free code switch in `ServerPose`. W3 tests both on a running wolf and keeps whichever matches the client better.
+1. **Server poses of living creatures (Q2).** Forcing the live animator (`OnFrame(..., 0)`) could stop animations a tick early and fire stop listeners, so it is not done. **As built:** a per-entity shadow `ServerAnimator` synced to the live running animations (LRU 24), the live animator only read; the rest pose behind `/arsenal gore pose shadow|rest` as the fallback.
 2. **Custom decal shader (W2):** compile differences across drivers, the OIT / glow outputs, SSAO interaction in AfterOIT. **Mitigation:** follow vanilla `decals.*` closely; on compile failure log one Warning and disable decals (sprays still work); test on the integrated GPU too if available.
 3. **Behaviour injection (Q3)** reaching clients is verified in code, not in game. Edge: other mods that rebuild `BehaviorsAsJsonObj` later. **Mitigation:** W3 logs the injected count, and the client checks `entity.GetBehavior<EntityBehaviorGore>()` on spawn and adds it at runtime if missing (`entity.AddBehavior` + `Initialize`).
 4. **Dismemberment animator rebuild:** missing key-frame elements, removed attachment points, other mods' behaviours (wearables on modded creatures) in `OnTesselation`. **Mitigation:** sever on death and corpses only; full-subtree name lists; a try/catch inside our `OnTesselation` (vanilla also catches and logs "may be invisible").
-5. **Gib mesh build from a subtree** (joint ids in `CustomInts`, texture source of an unloaded source entity). **Mitigation:** cache a rest-pose mesh per (code, part); if the build fails, draw the generic chunk.
+5. **Gib mesh build from a subtree** (per-element tesselation, texture source of an unloaded source entity). **Mitigation:** if the build fails, draw the generic flesh chunk (`GibMeshBuilder.Build`, review-2026-12). No mesh cache yet (see §8).
 6. **Harvest listener ordering** with vanilla's own client listener (`onDropsModified`) and multiple harvesters. **Mitigation:** server-only listener, idempotent flag, stochastic rounding with `world.Rand`; verify totals over 10 runs.
 7. **Decal visual quality:** procedural splats can look "clip-art". **Mitigation:** W4 contact-sheet review loop, plus in-game captures at three distances.
 8. **Players and PvP:** never sever (three guards); blood only when damage was `Accepted` (PvP off → no blood, as review2 U7 asked).

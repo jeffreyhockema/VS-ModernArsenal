@@ -132,7 +132,7 @@ namespace ModernArsenal.Gore.Targets
         public void OnShotHit(GoreShotContext shot, GoreBlockHit hit, CaliberProfile profile)
         {
             if (!(Api is ICoreServerAPI sapi) || hit?.HitWorld == null) return;
-            double rx = hit.HitWorld.X - Pos.X, ry = hit.HitWorld.Y - Pos.Y, rz = hit.HitWorld.Z - Pos.Z;
+            double rx = hit.HitWorld.X - Pos.X, ry = hit.HitWorld.Y - Pos.InternalY, rz = hit.HitWorld.Z - Pos.Z;
             Vec3d dir = hit.Dir ?? new Vec3d(0, 0, 1);
             TargetUtil.DirToShapeSpace(RotY, dir.X, dir.Z, out _, out double dirLocalZ);
             bool onPlate = DownDir == 0 && OnPlate(rx, ry, rz, out _, out _, out _);
@@ -167,7 +167,7 @@ namespace ModernArsenal.Gore.Targets
             };
             if (blast?.Center != null)
             {
-                double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.Y + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
+                double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.InternalY + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
                 p.DirX = (float)(dx / l); p.DirY = (float)(dy / l); p.DirZ = (float)(dz / l);
             }
             TargetUtil.SendFx(sapi, p, Pos.dimension);
@@ -199,7 +199,7 @@ namespace ModernArsenal.Gore.Targets
             DownDir = 0;
             paint++;
             MarkDirty();
-            ModernArsenal.Shared.SoundUtil.PlayTunedAt(Api.World, new AssetLocation("game:sounds/block/heavymetal-hit"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 24f, 0.5f);
+            ModernArsenal.Shared.SoundUtil.PlayTunedAt(Api.World, new AssetLocation("game:sounds/block/heavymetal-hit"), Pos.X + 0.5, Pos.InternalY + 0.5, Pos.Z + 0.5, null, true, 24f, 0.5f);
         }
 
         // ------------------------------------------------------------------ client
@@ -207,7 +207,7 @@ namespace ModernArsenal.Gore.Targets
         public void OnTargetFx(TargetFxPacket p)
         {
             if (capi == null || Renderer == null || p == null) return;
-            double wx = Pos.X + p.HitX, wy = Pos.Y + p.HitY, wz = Pos.Z + p.HitZ;
+            double wx = Pos.X + p.HitX, wy = Pos.InternalY + p.HitY, wz = Pos.Z + p.HitZ;   // review-2026-12: world positions use InternalY
             TargetUtil.DirToShapeSpace(RotY, p.DirX, p.DirZ, out _, out double dirLocalZ);
             bool onPlate = OnPlate(p.HitX, p.HitY, p.HitZ, out double lx, out double ly, out _);
             float sign = dirLocalZ >= 0 ? 1f : -1f;
@@ -217,7 +217,7 @@ namespace ModernArsenal.Gore.Targets
             {
                 Renderer.SetDown(sign > 0 ? 1 : -1, false);
                 TargetUtil.PlayAt(capi, GoreIds.SndSteelDing, wx, wy, wz, 1f, 64f);
-                TargetUtil.PlayAt(capi, GoreIds.SndSteelTopple, Pos.X + 0.5, Pos.Y + 0.4, Pos.Z + 0.5, 1f, 48f);
+                TargetUtil.PlayAt(capi, GoreIds.SndSteelTopple, Pos.X + 0.5, Pos.InternalY + 0.4, Pos.Z + 0.5, 1f, 48f);
             }
             else
             {
