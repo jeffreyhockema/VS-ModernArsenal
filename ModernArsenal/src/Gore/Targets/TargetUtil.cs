@@ -78,13 +78,15 @@ namespace ModernArsenal.Gore.Targets
             p.Dim = dim;
             double range = GoreSettings.Server.FxBroadcastRange;
             double cx = p.X + 0.5, cy = p.Y + dim * 32768.0 + 0.5, cz = p.Z + 0.5;
+            System.Collections.Generic.List<IServerPlayer> to = null;
             foreach (IPlayer pl in sapi.World.AllOnlinePlayers)
             {
                 if (!(pl is IServerPlayer sp) || sp.ConnectionState != EnumClientState.Playing || sp.Entity == null) continue;
                 double dx = sp.Entity.Pos.X - cx, dy = sp.Entity.Pos.InternalY - cy, dz = sp.Entity.Pos.Z - cz;
                 if (dx * dx + dy * dy + dz * dz > range * range) continue;
-                ch.SendPacket(p, sp);
+                (to ??= new System.Collections.Generic.List<IServerPlayer>()).Add(sp);
             }
+            if (to != null) ch.SendPacket(p, to.ToArray());   // review-2026-12: serialized once for all receivers (was once per player)
         }
 
         /// <summary>World-space offset from the block centre (x, z in blocks) to shape space in 1/16 units (origin at the block corner), undoing the block's rotateY.</summary>

@@ -11,6 +11,9 @@ namespace ModernArsenal.Gore.Body
     /// <summary>
     /// W3 (server). Server-wide cap of loaded gib entities (GoreServerConfig.MaxGibs, oldest removed first). Gibs register
     /// themselves when they are initialized (fresh spawn or loaded from the save) and unregister on despawn / unload.
+    /// review-2026-12: the eviction never runs inside <see cref="Add"/>: Add is called from Entity.Initialize, which during a
+    /// chunk load runs inside the chunk's entity loop (despawning or spawning there shifts that array). It is queued as a
+    /// main-thread task instead; the cap is exceeded for at most one tick.
     /// </summary>
     internal sealed class GibRegistry
     {
@@ -19,6 +22,8 @@ namespace ModernArsenal.Gore.Body
         private readonly Dictionary<long, LinkedListNode<long>> nodes = new Dictionary<long, LinkedListNode<long>>();
         /// <summary>Short-lived cosmetic pieces (head-burst bits): removed before any harvestable gib when the cap is reached.</summary>
         private readonly HashSet<long> transient = new HashSet<long>();
+        private bool evictQueued;
+        private bool disposed;
 
         public static GibRegistry Current { get; private set; }
 
@@ -28,6 +33,7 @@ namespace ModernArsenal.Gore.Body
             Current = this;
         }
 
+        /// <summary>Loaded gibs (/arsenal status).</summary>
         public int Count => nodes.Count;
 
         public void Add(Entity gib, bool isTransient = false)
@@ -35,6 +41,17 @@ namespace ModernArsenal.Gore.Body
             if (gib == null || nodes.ContainsKey(gib.EntityId)) return;
             nodes[gib.EntityId] = order.AddLast(gib.EntityId);
             if (isTransient) transient.Add(gib.EntityId);
+            if (nodes.Count > Math.Max(0, GoreSettings.Server.MaxGibs) && !evictQueued)
+            {
+                evictQueued = true;
+                sapi.Event.EnqueueMainThreadTask(EvictOverCap, "ma-gibcap");
+            }
+        }
+
+        private void EvictOverCap()
+        {
+            evictQueued = false;
+            if (disposed) return;
             int cap = Math.Max(0, GoreSettings.Server.MaxGibs);
             int guard = 0;
             while (nodes.Count > cap && order.First != null && guard++ < 64)
@@ -68,10 +85,9 @@ namespace ModernArsenal.Gore.Body
             }
         }
 
-        public IEnumerable<long> Ids => nodes.Keys;
-
         public void Dispose()
         {
+            disposed = true;
             order.Clear();
             nodes.Clear();
             transient.Clear();

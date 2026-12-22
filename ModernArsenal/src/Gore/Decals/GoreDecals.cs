@@ -44,7 +44,6 @@ namespace ModernArsenal.Gore.Decals
 
         public int BlockDecalCount => blocks.Count;
         public int AttachedCount => attached.Count;
-        public bool Enabled => renderer.ShaderOk;
 
         public static bool IsFluid(DecalKind k) => k == DecalKind.Splat || k == DecalKind.Drip || k == DecalKind.Smear || k == DecalKind.Pool;
 
@@ -226,7 +225,17 @@ namespace ModernArsenal.Gore.Decals
             try { if (pos != null) blocks.RemoveAt(pos.X, pos.InternalY, pos.Z); } catch (Exception) { }
         }
 
+        /// <summary>Dev clear (.madecals clear, .magore clear): drops every decal, then W3 re-adds the wound marks of the live bodies.</summary>
         public void ClearAll()
+        {
+            ClearStores();
+            // review-2026-12: wound anchors used to stay gone until the entity's wound blob changed
+            try { Body.BodyClient.Instance?.RefreshAll(); }
+            catch (Exception e) { SafeRun.Warn(capi.Logger, GoreIds.CtxClientDecals, "Re-adding wound decals failed", e); }
+        }
+
+        /// <summary>Drops every block and attached decal (world leave: nothing is re-added).</summary>
+        internal void ClearStores()
         {
             try { blocks.Clear(); attached.Clear(); } catch (Exception) { }
         }

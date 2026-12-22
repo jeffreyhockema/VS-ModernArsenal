@@ -28,17 +28,25 @@ namespace ModernArsenal.Gore.Fx
             channel = sapi.Network.GetChannel(GoreIds.Channel);
         }
 
+        private Action<GoreShotContext> shotHandler;
+        private Action<GoreExplosionContext> explosionHandler;
+
         public void Start()
         {
-            GoreServerHooks.ShotHandler = OnShot;
-            GoreServerHooks.ExplosionHandler = OnExplosion;
+            shotHandler = OnShot;
+            explosionHandler = OnExplosion;
+            GoreServerHooks.ShotHandler = shotHandler;
+            // review-2026-12: += / -= (was =): the explosion hook is a multicast that W2's scorch listener (DecalNet) shares
+            GoreServerHooks.ExplosionHandler += explosionHandler;
         }
 
         public void Stop()
         {
             // Only clear what is ours (a later server start in the same process re-sets them).
-            GoreServerHooks.ShotHandler = null;
-            GoreServerHooks.ExplosionHandler = null;
+            if (GoreServerHooks.ShotHandler == shotHandler) GoreServerHooks.ShotHandler = null;
+            if (explosionHandler != null) GoreServerHooks.ExplosionHandler -= explosionHandler;
+            shotHandler = null;
+            explosionHandler = null;
         }
 
         // ------------------------------------------------------------------ bullets
@@ -261,8 +269,9 @@ namespace ModernArsenal.Gore.Fx
                 if (!near && pkt.Hits != null)
                     foreach (GoreHitFx h in pkt.Hits)
                     {
-                        double dx = sp.Entity.Pos.X - h.PosX, dz = sp.Entity.Pos.Z - h.PosZ;
-                        if (dx * dx + dz * dz <= r2) { near = true; break; }
+                        // review-2026-12: dy too (a player far below / in another dimension band is not near)
+                        double dx = sp.Entity.Pos.X - h.PosX, dy = sp.Entity.Pos.InternalY - h.PosY, dz = sp.Entity.Pos.Z - h.PosZ;
+                        if (dx * dx + dy * dy + dz * dz <= r2) { near = true; break; }
                     }
                 if (near) targets.Add(sp);
             }

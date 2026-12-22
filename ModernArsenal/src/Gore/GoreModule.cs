@@ -28,6 +28,7 @@ namespace ModernArsenal.Gore
 
         public void Start(ICoreAPI api)
         {
+            this.api = api;
             api.Network.RegisterChannel(GoreIds.Channel)
                 .RegisterMessageType<GoreFxPacket>()
                 .RegisterMessageType<TargetFxPacket>();
@@ -46,12 +47,14 @@ namespace ModernArsenal.Gore
             foreach (IArsenalModule m in parts) Run(capi, m, "StartClientSide", () => m.StartClientSide(capi));
         }
 
+        private ICoreAPI api;
+
         public void Dispose()
         {
             foreach (IArsenalModule m in parts)
             {
                 try { m.Dispose(); }
-                catch (Exception) { /* the sub-module logs its own problems; disposal must continue */ }
+                catch (Exception e) { api?.Logger?.Warning("[ModernArsenal] Gore {0}.Dispose failed (disposal continues): {1}", m.GetType().Name, e); }   // review-2026-12: was swallowed
             }
         }
 

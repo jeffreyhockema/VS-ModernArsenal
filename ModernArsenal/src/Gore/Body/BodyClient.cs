@@ -41,13 +41,6 @@ namespace ModernArsenal.Gore.Body
 
         public void Register(EntityBehaviorGore b) { if (b != null) live.Add(b); }
         public void Unregister(EntityBehaviorGore b) { if (b != null) live.Remove(b); }
-        public int LiveCount => live.Count;
-
-        public int AnchorCount
-        {
-            get { int n = 0; foreach (EntityBehaviorGore b in live) n += b.Anchors.Count; return n; }
-        }
-
         /// <summary>Re-registers every wound decal (W2 store was cleared, or the level changed).</summary>
         public void RefreshAll()
         {

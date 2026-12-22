@@ -180,12 +180,19 @@ namespace ModernArsenal.Gore.Shared
             catch (Exception e) { SafeRun.Warn(ctx.Sapi?.Logger, GoreIds.CtxServerShot, "Gore shot handling failed (shot unaffected)", e); }
         }
 
+        /// <summary>
+        /// review-2026-12: every listener of the multicast (W1 gore, W2 scorch marks) runs in its own try, so a throw in one never
+        /// silences the others (scorch marks are not gore and must not depend on W1).
+        /// </summary>
         public static void Explosion(GoreExplosionContext ctx)
         {
             Action<GoreExplosionContext> h = ExplosionHandler;
             if (h == null || ctx == null) return;
-            try { h(ctx); }
-            catch (Exception e) { SafeRun.Warn(ctx.Sapi?.Logger, GoreIds.CtxServerExplosion, "Gore explosion handling failed (blast unaffected)", e); }
+            foreach (Delegate d in h.GetInvocationList())
+            {
+                try { ((Action<GoreExplosionContext>)d)(ctx); }
+                catch (Exception e) { SafeRun.Warn(ctx.Sapi?.Logger, GoreIds.CtxServerExplosion, "Gore explosion handling failed (blast unaffected)", e); }
+            }
         }
     }
 }

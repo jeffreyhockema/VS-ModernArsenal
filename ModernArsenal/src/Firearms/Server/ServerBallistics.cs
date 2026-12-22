@@ -186,7 +186,7 @@ namespace ModernArsenal.Firearms.Server
         private void Finish(Run r)
         {
             // gore corpse pass along the straight origin -> end rays (dead bodies never stop a round; visuals only)
-            if (Gore.Shared.GoreServerHooks.Active)
+            if (Gore.Shared.GoreServerHooks.Active && Gore.Shared.GoreSettings.Server.GoreEnabled)   // review-2026-12: corpses are gore only
             {
                 try
                 {
