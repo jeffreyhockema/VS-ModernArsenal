@@ -82,7 +82,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private float sprintVis;
 
         // ---- scratch
-        private readonly float[] tmp = Mat4f.Create();
         private readonly bool[] partDone = new bool[MaxParts];
         private readonly float[] vin = new float[4], vout = new float[4];
 
@@ -269,7 +268,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             return true;
         }
 
-        public bool InspectActive => clipRole == "inspect";
         public string ClipRole => clipRole;
 
         public void FireMode()

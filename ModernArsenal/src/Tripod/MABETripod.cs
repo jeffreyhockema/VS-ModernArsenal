@@ -117,6 +117,13 @@ namespace ModernArsenal.Tripod
             base.OnBlockUnloaded();
         }
 
+        /// <summary>Client: releases the renderer (its GPU meshes) without removing the block entity.</summary>
+        internal void DisposeRenderer()
+        {
+            renderer?.Dispose();
+            renderer = null;
+        }
+
         private void Forget()
         {
             ServerLive.Remove(this);

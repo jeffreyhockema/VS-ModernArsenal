@@ -27,7 +27,7 @@ namespace ModernArsenal.Holster
     /// (config holster.strap / holster.belt, geometry in <see cref="StrapMesh"/>), so they follow the body like the guns.
     ///
     /// Cost: the bag contents are read every 250 ms (also other players' bags: the client knows them from the player data broadcast);
-    /// meshes and local matrices are cached per gun stack / item; the frame loop allocates nothing.
+    /// meshes and local matrices are cached per gun stack / item; the frame loop allocates nothing (the strap cache key is built in Refresh, not per frame).
     /// </summary>
     public sealed class SlungGunRenderer : IRenderer
     {
@@ -40,6 +40,7 @@ namespace ModernArsenal.Holster
             public int Generation = -1;      // AttachmentRenderer.Generation the mesh belongs to
             public MultiTextureMeshRef Mesh;
             public float[] Local, LocalFallback;
+            public string StrapKey = "-";    // review-2026-12: strap cache key, computed once in Refresh ("-": no gun), so the frame loop builds no string
             public readonly ItemRenderInfo Info = new ItemRenderInfo();
         }
 
@@ -182,13 +183,14 @@ namespace ModernArsenal.Holster
 
         private void Refresh(GunVis v, ItemStack stack, bool pistol)
         {
-            if (stack?.Item == null) { v.Stack = null; v.Mesh = null; return; }
+            if (stack?.Item == null) { v.Stack = null; v.Mesh = null; v.StrapKey = "-"; return; }
             if (ReferenceEquals(v.Stack, stack) && v.Generation == AttachmentRenderer.Generation && v.Mesh != null && !v.Mesh.Disposed) return;
             v.Stack = stack;
             v.Generation = AttachmentRenderer.Generation;
             v.Mesh = MeshFor(stack, v.Info);
             v.Local = LocalFor(stack.Item, pistol, false);
             v.LocalFallback = pistol ? LocalFor(stack.Item, true, true) : null;
+            v.StrapKey = v.Local == null ? "-" : stack.Item.Code.ToString();
         }
 
         /// <summary>The gun's real mesh: the vanilla item mesh, replaced by the gunsmith's composite (attachments + finish) when it has one.</summary>
@@ -410,7 +412,7 @@ namespace ModernArsenal.Holster
             HolsterPlacement.StrapSpec s = place.Strap;
             if (s == null || place.Leather == null) return null;
             Item item = gun?.Stack?.Item;
-            string key = item == null || gun.Local == null ? "-" : item.Code.ToString();
+            string key = item == null || gun.Local == null ? "-" : gun.StrapKey;
             if (strapByKey.TryGetValue(key, out MultiTextureMeshRef have)) return have;
             MultiTextureMeshRef made = null;
             try

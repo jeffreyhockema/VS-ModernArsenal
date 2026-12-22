@@ -44,7 +44,7 @@ namespace ModernArsenal.Tripod
         {
             capi = api;
             client = new TripodClient(api);
-            api.Event.LeaveWorld += MABETripod.ClientLive.Clear;
+            api.Event.LeaveWorld += OnLeaveWorld;
         }
 
         public override void Dispose()
@@ -53,10 +53,18 @@ namespace ModernArsenal.Tripod
             watchId = 0;
             client?.Dispose();
             client = null;
-            if (capi != null) capi.Event.LeaveWorld -= MABETripod.ClientLive.Clear;
-            MABETripod.ServerLive.Clear();
-            MABETripod.ClientLive.Clear();
+            if (capi != null) capi.Event.LeaveWorld -= OnLeaveWorld;
+            // review-2026-12: each side clears only its own set (singleplayer runs both in one process, on two threads)
+            if (sapi != null) MABETripod.ServerLive.Clear();
+            if (capi != null) MABETripod.ClientLive.Clear();
             base.Dispose();
+        }
+
+        private static void OnLeaveWorld()
+        {
+            // review-2026-12: leaving the world does not unload the block entities, so free each renderer's GPU meshes here
+            foreach (MABETripod t in MABETripod.ClientLive) t.DisposeRenderer();
+            MABETripod.ClientLive.Clear();
         }
 
         private void Release(IServerPlayer p, string why)
