@@ -87,8 +87,6 @@ namespace ModernArsenal.Firearms.Server
             lastFlee[id] = now;
         }
 
-        internal static void Reset() => lastFlee.Clear();
-
         // ------------------------------------------------------------------ near miss
 
         /// <summary>Squared distance from point (px,py,pz) to the segment a-b.</summary>
@@ -118,7 +116,7 @@ namespace ModernArsenal.Firearms.Server
                 if (skip != null && skip.Contains(e.EntityId)) continue;
                 if (done.Contains(e.EntityId)) continue;
                 Cuboidf sb = e.SelectionBox;
-                double cy = e.Pos.Y + (sb != null ? (sb.Y1 + sb.Y2) * 0.5 : 0.5);
+                double cy = e.Pos.InternalY + (sb != null ? (sb.Y1 + sb.Y2) * 0.5 : 0.5);
                 if (SegmentDistSq(ax, ay, az, bx, by, bz, e.Pos.X, cy, e.Pos.Z) > r2) continue;
                 done.Add(e.EntityId);
                 // Foreign AI tasks run here: one bad creature must not abort the flight.

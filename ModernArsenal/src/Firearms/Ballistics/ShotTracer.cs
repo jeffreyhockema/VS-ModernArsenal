@@ -202,11 +202,5 @@ namespace ModernArsenal.Firearms.Ballistics
             float t = (float)GameMath.Clamp((dist - falloffStart) / (range - falloffStart), 0, 1);
             return 1f + (minMult - 1f) * t;
         }
-
-        public static ShotHitType TypeOf(BlockTraceResult b, EntitySelection e)
-        {
-            if (e != null) return ShotHitType.Entity;
-            return b?.BlockSel != null ? ShotHitType.Block : ShotHitType.None;
-        }
     }
 }

@@ -6,9 +6,9 @@ using Vintagestory.API.MathTools;
 namespace ModernArsenal.Firearms.Client
 {
     /// <summary>
-    /// Screen-space overlays (Ortho stage): the sniper/scope overlay (square texture centred, black bars on the sides) and the
-    /// hitmarker flash at the crosshair (white = hit, red = headshot, 0.15 s). Textures are loaded lazily; a missing texture just
-    /// skips that overlay.
+    /// Screen-space overlays (Ortho stage): the sniper/scope overlay (square texture centred, black bars on the sides), the red-dot
+    /// reticle, and the hitmarker at the crosshair (white = hit, orange = headshot, 0.15 s; red kill marker, 0.35 s). Textures are
+    /// loaded lazily; a missing texture just skips that overlay.
     /// </summary>
     public class OverlayRenderer : IRenderer
     {
@@ -41,10 +41,18 @@ namespace ModernArsenal.Firearms.Client
         public double RenderOrder => 0.9;
         public int RenderRange => 0;
 
+        // review-2026-12: guarded like the other renderers (an exception escaping the Ortho stage is fatal on the client)
+        private const string Ctx = "client.overlay";
+        private readonly Action frame, onTrip;
+        private float frameDt;
+
         public OverlayRenderer(ICoreClientAPI capi)
         {
             this.capi = capi;
             crosshair = new CrosshairHider(capi);
+            frame = () => Frame(frameDt);
+            onTrip = () => { ScopeAlpha = 0f; DotAlpha = 0f; hitLeft = 0f; crosshair.Set(false); };
+            ModernArsenal.Shared.SafeRun.Reset(Ctx);
             capi.Event.RegisterRenderer(this, EnumRenderStage.Ortho, "modernarsenal-overlay");
         }
 
@@ -74,6 +82,12 @@ namespace ModernArsenal.Firearms.Client
         }
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
+        {
+            frameDt = dt;
+            ModernArsenal.Shared.SafeRun.Guard(capi.Logger, Ctx, frame, onTrip);
+        }
+
+        private void Frame(float dt)
         {
             // runs before the engine's crosshair (Ortho order 1.02); iron sights and red dots keep the crosshair as before
             crosshair.Set(ScopeAlpha > 0.01f);

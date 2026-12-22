@@ -172,7 +172,7 @@ namespace ModernArsenal.Firearms.Server
                 if (now - st.LastDisabledMsgMs >= 3000)
                 {
                     st.LastDisabledMsgMs = now;
-                    sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.Get("modernarsenal:gun-disabled"), EnumChatType.Notification);
+                    sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode ?? Lang.CurrentLocale, "modernarsenal:gun-disabled"), EnumChatType.Notification);
                 }
                 return;
             }
@@ -496,11 +496,14 @@ namespace ModernArsenal.Firearms.Server
             ShooterState st = StateOf(player);
             if (!st.AllowAction(sapi.World.ElapsedMilliseconds)) return;   // v06-reliability: flood guard (see ShooterState.AllowAction)
             bool sameSlot = p.HotbarSlot == GunSlotNumber(player);   // v06-tripod: MountSlot while manning
+            // review-2026-12: like HandleFire, a dead player or a spectator does not reload, unjam, switch modes or aim (ADS off and a reload cancel are still taken)
+            bool canAct = player.Entity.Alive && player.WorldData?.CurrentGameMode != EnumGameMode.Spectator;
+            if (p.Action == (int)GunAction.CancelReload && player.Entity.Alive) canAct = true;
 
             if (p.Action == (int)GunAction.Ads)
             {
                 FirearmProps aprops = null;
-                bool ads = p.Value == 1 && sameSlot && TryGetHeldGun(player, out _, out aprops);
+                bool ads = p.Value == 1 && sameSlot && canAct && TryGetHeldGun(player, out _, out aprops);
                 if (st.Ads && !ads) st.AdsOffMs = sapi.World.ElapsedMilliseconds;   // v06r-security (SRV-2): aimed-pattern grace
                 st.Ads = ads;
                 ApplyMoveStats(player, st);
@@ -509,14 +512,13 @@ namespace ModernArsenal.Firearms.Server
                 return;
             }
 
-            if (!sameSlot || !TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props))
+            if (!canAct || !sameSlot || !TryGetHeldGun(player, out ItemSlot slot, out FirearmProps props))
             {
                 // Answer refusals so the client does not sit in "RELOADING" / "CLEARING JAM" until its safety timeout.
                 if (p.Action == (int)GunAction.Reload) SendEvent(player, GunEvent.ReloadCancel, hotbarSlot: p.HotbarSlot);
                 else if (p.Action == (int)GunAction.Unjam) SendEvent(player, GunEvent.UnjamCancel, hotbarSlot: p.HotbarSlot);
                 return;
             }
-            if (!player.Entity.Alive) return;
             MigrateCaliber(player, slot);   // 0.520: stale rounds of the old caliber come out before a reload, unjam or type swap
             MigrateAttachments(player, slot);   // 0.520
             ItemStack stack = slot.Itemstack;

@@ -297,7 +297,7 @@ namespace ModernArsenal.Firearms.Client
                 WithTerrainCollision = false,
             };
             EntityPlayer me = capi.World.Player?.Entity;
-            double d = me == null ? 5 : at.DistanceTo(me.Pos.X + me.LocalEyePos.X, me.Pos.Y + me.LocalEyePos.Y, me.Pos.Z + me.LocalEyePos.Z);
+            double d = me == null ? 5 : at.DistanceTo(me.Pos.X + me.LocalEyePos.X, me.Pos.InternalY + me.LocalEyePos.Y, me.Pos.Z + me.LocalEyePos.Z);   // review-2026-12: InternalY, like at
             float size = (float)GameMath.Clamp(0.3 + 0.025 * d, 0.3, 1.5);
             laserDot.MinSize = size;
             laserDot.MaxSize = size;

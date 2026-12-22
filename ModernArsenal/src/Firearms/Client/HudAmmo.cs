@@ -22,7 +22,7 @@ namespace ModernArsenal.Firearms.Client
         private int barPct = -2;
         // Minimal-text cues: counter tint, warning glyph, fire-mode pips (no words).
         private int glyph, pips;      // glyph: 0 none, 1 warning triangle (red), 2 warning triangle (yellow, clearing); pips: 0 none, 1 semi, 3 burst, 5 auto
-        private string lastTintKey;
+        private double[] lastTint;   // review-2026-12: the callers pass static readonly tint arrays, so a reference compare is enough (was a "r,g,b" string per call)
         private int cueStep;          // v06r-config: sound-only-event cue, 0 hidden .. 4 fully visible (fades in steps, so it redraws at most 4 times)
 
         public override string ToggleKeyCombinationCode => null;
@@ -39,7 +39,8 @@ namespace ModernArsenal.Firearms.Client
             if (cfgVersion == ArsenalClientConfig.Version && SingleComposer != null) return;
             cfgVersion = ArsenalClientConfig.Version;
             Compose(cfg);
-            lastAmmo = lastMode = lastStatus = lastType = lastTintKey = lastZero = null;   // texts are rebuilt by the next Set
+            lastAmmo = lastMode = lastStatus = lastType = lastZero = null;   // texts are rebuilt by the next Set
+            lastTint = null;
             barPct = -2;
         }
 
@@ -178,10 +179,9 @@ namespace ModernArsenal.Firearms.Client
             if (SingleComposer == null) return;
             if (newGlyph != glyph) { glyph = newGlyph; SingleComposer.GetCustomDraw("glyph")?.Redraw(); }
             if (newPips != pips) { pips = newPips; SingleComposer.GetCustomDraw("pips")?.Redraw(); }
-            string key = newTint[0] + "," + newTint[1] + "," + newTint[2];
-            if (key != lastTintKey)
+            if (!ReferenceEquals(newTint, lastTint))
             {
-                lastTintKey = key;
+                lastTint = newTint;
                 var t = SingleComposer.GetDynamicText("ammo");
                 if (t != null) { t.Font.Color = newTint; t.SetNewText(lastAmmo ?? "", false, true); }
             }

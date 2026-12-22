@@ -17,8 +17,6 @@ namespace ModernArsenal.Firearms.Ballistics
         private readonly System.Func<BlockPos, bool> glassRule;
         private readonly long shooterId;
         private readonly BlockPos tmpPos = new BlockPos(0, 0, 0);
-        /// <summary>Entity candidates of the current batch must include corpses etc.? No: shootable (living) entities only.</summary>
-        public bool TraceEntities = true;
         /// <summary>World height (blocks); positions above or below are "out of the world".</summary>
         private readonly int maxY;
 
@@ -32,7 +30,6 @@ namespace ModernArsenal.Firearms.Ballistics
 
         public void Prepare(FlightPellet p, Vec3d from, Vec3d to)
         {
-            if (!TraceEntities) return;
             double len = from.DistanceTo(to);
             if (len < 0.05) { p.Candidates = Array.Empty<Entity>(); return; }
             Vec3d dir = new Vec3d((to.X - from.X) / len, (to.Y - from.Y) / len, (to.Z - from.Z) / len);
@@ -45,7 +42,7 @@ namespace ModernArsenal.Firearms.Ballistics
             double blockDist = ShotTracer.EntityReach(bt, len);
             EntitySelection es = null;
             Entity[] candidates = p.Candidates as Entity[];
-            if (TraceEntities && candidates != null && candidates.Length > 0)
+            if (candidates != null && candidates.Length > 0)
                 es = ShotTracer.TraceEntity(world, a, dir, blockDist, shooterId, p.HitEntities, candidates);
 
             double stop = len;
@@ -90,10 +87,31 @@ namespace ModernArsenal.Firearms.Ballistics
 
         public bool IsLoaded(double x, double y, double z)
         {
-            if (y < 0 || y > maxY + 64) return false;
-            tmpPos.Set((int)Math.Floor(x), (int)Math.Floor(y), (int)Math.Floor(z));
-            if (y >= maxY) return true;   // above the build limit: open sky, nothing to hit (it will fall back or run out of range)
+            // review-2026-12: y is InternalY (dimension d sits at d * 32768 + local y); compare the LOCAL height with the world height and keep
+            // the dimension for the chunk lookup. Before, every chord in the Timeswitch alt world (dimension 2) counted as "out of the world".
+            switch (ClassifyY(y, maxY, out int dim, out int localY))
+            {
+                case YBand.Outside: return false;
+                case YBand.Sky: return true;   // above the build limit: open sky, nothing to hit (it will fall back or run out of range)
+            }
+            tmpPos.Set((int)Math.Floor(x), localY, (int)Math.Floor(z));
+            tmpPos.dimension = dim;
             return world.BlockAccessor.GetChunkAtBlockPos(tmpPos) != null;
+        }
+
+        internal enum YBand { Outside, Sky, Chunk }
+
+        /// <summary>
+        /// Where an InternalY height lies in its dimension: below the floor or far above the build limit (<see cref="YBand.Outside"/>), just above
+        /// the build limit (<see cref="YBand.Sky"/>), or in the block world, where the chunk decides (<see cref="YBand.Chunk"/>).
+        /// </summary>
+        internal static YBand ClassifyY(double y, int maxY, out int dim, out int localY)
+        {
+            dim = (int)Math.Floor(y / BlockPos.DimensionBoundary);
+            double ly = y - dim * (double)BlockPos.DimensionBoundary;
+            localY = (int)Math.Floor(ly);
+            if (dim < 0 || ly > maxY + 64) return YBand.Outside;
+            return ly >= maxY ? YBand.Sky : YBand.Chunk;
         }
 
         /// <summary>
