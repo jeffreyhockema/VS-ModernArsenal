@@ -1,0 +1,7 @@
+# Binary files: never diff or convert line endings (no eol rules on purpose; the index is already LF)
+*.png binary
+*.jpg binary
+*.ogg binary
+*.zip binary
+*.dll binary
+*.pdb binary
