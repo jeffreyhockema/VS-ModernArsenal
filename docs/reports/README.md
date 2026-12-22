@@ -28,6 +28,7 @@ Many screenshots the reports mention were removed from the repository in the 0.5
 | [review.md](review.md) | First code review of `src/` (findings by severity). |
 | [review2-firearms.md](review2-firearms.md), [review2-data.md](review2-data.md), [review2-other.md](review2-other.md) | Second review: firearms code; data, balance, text and release readiness; explosives, gunsmith, debug and entry point. |
 | [data-fixes.md](data-fixes.md) | Implementation of review2-data (0.2.0): balance and data changes, storage transform checklist. |
+| [review3-2026-12.md](review3-2026-12.md) | Third review (2026-12-21, on 0.600.0-pre.2): whole repository in ten areas; land-claim bypass and harvest dupe fixed, what was fixed and what stays open. |
 | [transforms-fix.md](transforms-fix.md) | Item transforms derived from the VS render math (`vsemu.js`, `derive-transforms.js`) after the first in-game test. |
 | [viewmodel.md](viewmodel.md) | The custom first-person view model (CoD-style): renderer, config, clips, `.mavm`. |
 | [testmenu.md](testmenu.md) | Test menu (F8), target dummy, creature spawner and modes. |
