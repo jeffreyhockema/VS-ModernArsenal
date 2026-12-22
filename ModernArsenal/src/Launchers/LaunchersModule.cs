@@ -28,7 +28,7 @@ namespace ModernArsenal.Launchers
 
         public void StartClientSide(ICoreClientAPI capi) => MergeLoads(capi);
 
-        public void Dispose() { }
+        public void Dispose() { lock (MAEntityGrenade40.dudHinted) MAEntityGrenade40.dudHinted.Clear(); }   // review-2026-12: the hint shows once per world session
 
         /// <summary>Adds the extra loads to the table (both sides; idempotent, singleplayer shares the table). Never throws.</summary>
         public static void MergeLoads(ICoreAPI api)

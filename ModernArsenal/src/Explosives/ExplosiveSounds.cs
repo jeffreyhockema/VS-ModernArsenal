@@ -62,15 +62,5 @@ namespace ModernArsenal.Explosives
             catch (System.Exception e) { sapi.Logger.Warning("[ModernArsenal] Explosive sound broadcast failed: {0}", e.Message); return false; }
         }
 
-        public static void PlayAt(IWorldAccessor world, string path, Vec3dLike p, float range, float volume = 1f, bool randomPitch = true)
-            => PlayAt(world, path, p.X, p.Y, p.Z, range, volume, randomPitch);
-
-        /// <summary>Tiny adapter so callers can pass a Vec3d or an entity position without allocating.</summary>
-        public readonly struct Vec3dLike
-        {
-            public readonly double X, Y, Z;
-            public Vec3dLike(double x, double y, double z) { X = x; Y = y; Z = z; }
-            public static implicit operator Vec3dLike(Vintagestory.API.MathTools.Vec3d v) => new Vec3dLike(v.X, v.Y, v.Z);
-        }
     }
 }

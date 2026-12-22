@@ -8,7 +8,7 @@ namespace ModernArsenal.Explosives
     /// <summary>
     /// Thrown frag / flash grenade. Passivephysics supplies gravity and collision; the SERVER reflects the velocity on impact
     /// (damped), plays the bounce sound and counts down the fuse that was already burning in the player's hand.
-    /// The remaining fuse lives in WatchedAttributes so it survives a chunk unload.
+    /// The remaining fuse is kept in a field while it flies and written to WatchedAttributes only when the entity is saved (ToBytes), so it survives a chunk unload.
     /// </summary>
     public class MAEntityGrenade : Entity
     {

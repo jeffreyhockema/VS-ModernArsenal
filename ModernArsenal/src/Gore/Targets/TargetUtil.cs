@@ -3,6 +3,7 @@ using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using ModernArsenal.Explosives;
 using ModernArsenal.Gore.Shared;
 using ModernArsenal.Shared;
 
@@ -32,10 +33,9 @@ namespace ModernArsenal.Gore.Targets
         {
             try
             {
-                var one = new Cuboidi(pos.X, pos.Y, pos.Z, pos.X, pos.Y, pos.Z);
                 foreach (LandClaim claim in sapi.World.Claims.All.ToArray())
                 {
-                    if (!claim.Intersects(one)) continue;
+                    if (!BlockDestruction.ClaimCovers(claim, pos)) continue;
                     if (cause == null) return false;
                     if (claim.TestPlayerAccess(cause, EnumBlockAccessFlags.BuildOrBreak) == EnumPlayerAccessResult.Denied) return false;
                 }

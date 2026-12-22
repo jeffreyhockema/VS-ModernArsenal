@@ -199,6 +199,9 @@ namespace ModernArsenal.Explosives
             catch { return false; }
         }
 
+        /// <summary>True when the block at <paramref name="pos"/> lies inside one of the claim's areas ([Min, Max) per axis, so the min faces count). review-2026-12: replaces a zero-size Cuboidi.Intersects test that missed them.</summary>
+        internal static bool ClaimCovers(LandClaim claim, BlockPos pos) => claim != null && claim.PositionInside(pos);
+
         private static long Key(int x, int y, int z) => ((long)(x + 512) << 40) | ((long)(y + 512) << 20) | (long)(z + 512);
 
         private static bool CanDestroy(IServerWorldAccessor world, IBlockAccessor ba, ModSystemBlockReinforcement reinforcement, BlockPos pos, Block block,
@@ -208,10 +211,10 @@ namespace ModernArsenal.Explosives
             {
                 if (claims.Count > 0)
                 {
-                    var one = new Cuboidi(pos.X, pos.Y, pos.Z, pos.X, pos.Y, pos.Z);
+                    // review-2026-12: Cuboidi.Intersects is strict, so a point cuboid missed the blocks on a claim's min faces; test real membership
                     foreach (LandClaim claim in claims)
                     {
-                        if (!claim.Intersects(one)) continue;
+                        if (!ClaimCovers(claim, pos)) continue;
                         if (!playerCaused || player == null) return false;
                         if (claim.TestPlayerAccess(player, EnumBlockAccessFlags.BuildOrBreak) == EnumPlayerAccessResult.Denied) return false;
                     }

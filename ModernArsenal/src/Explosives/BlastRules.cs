@@ -31,7 +31,7 @@ namespace ModernArsenal.Explosives
         {
             switch (material)
             {
-                case "Air": case "Liquid": case "Water": case "Lava": case "Fire": case "Mantle": return Tier.Never;
+                case "Air": case "Liquid": case "Water": case "Lava": case "Fire": case "Mantle": case "Meta": return Tier.Never;   // review-2026-12: Meta (colliders, spawners ...) must not break like soil
                 case "Stone": case "Ore": case "Metal": return Tier.Immune;
                 case "Brick": case "Ceramic": return Tier.Hard;
                 case "Wood": case "Ice": return Tier.Medium;
