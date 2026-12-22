@@ -32,8 +32,8 @@ namespace ModernArsenal.Firearms.Client
             // PageUp / PageDown are unbound in vanilla 1.22; rebindable in Settings > Controls
             capi.Input.RegisterHotKey(HotkeyZeroUp, Lang.Get("modernarsenal:hotkey-zeroup"), GlKeys.PageUp, HotkeyType.CharacterControls);
             capi.Input.RegisterHotKey(HotkeyZeroDown, Lang.Get("modernarsenal:hotkey-zerodown"), GlKeys.PageDown, HotkeyType.CharacterControls);
-            capi.Input.SetHotKeyHandler(HotkeyZeroUp, k => GuardKey(c => OnZeroKey(+1), k));
-            capi.Input.SetHotKeyHandler(HotkeyZeroDown, k => GuardKey(c => OnZeroKey(-1), k));
+            capi.Input.SetHotKeyHandler(HotkeyZeroUp, k => GuardKey(c => OnZeroKey(+1, c), k));
+            capi.Input.SetHotKeyHandler(HotkeyZeroDown, k => GuardKey(c => OnZeroKey(-1, c), k));
         }
 
         /// <summary>Zero in use for the held gun (the keys' pending choice wins until the server's stack sync arrives).</summary>
@@ -46,14 +46,17 @@ namespace ModernArsenal.Firearms.Client
             return stored;
         }
 
-        private bool OnZeroKey(int delta)
+        private bool OnZeroKey(int delta, KeyCombination comb)
         {
-            if (props == null || stack == null || !capi.Input.MouseGrabbed) return false;
-            if (GlModeActive(capi.ElapsedMilliseconds)) return OnGlZeroKey(delta);   // v06-launchers: the M203 leaf range
+            if (props == null || stack == null || !CanUseGunKeys()) return false;
+            // review-2026-12: holding the key scrolls through the zeros (like clicking a turret), but at most every ZeroRepeatMs (not at the
+            // ~30 Hz keyboard repeat, one packet each)
+            if (GlModeActive(capi.ElapsedMilliseconds)) return !KeyActs(comb, ZeroRepeatMs) || OnGlZeroKey(delta);   // v06-launchers: the M203 leaf range
             bool lobbing = Launchers.LauncherIds.IsLauncherCaliber(props.Caliber);   // v06-launchers: grenades always fly ballistically
             if (!ArsenalConfig.Current.RealisticBallistics && !lobbing) return false;   // hitscan mode has no drop: nothing to zero (v0.500)
             SightInfo sight = Zeroing.SightOf(stack, capi.World);
             if (!sight.Adjustable) return false;   // let the key through: nothing to adjust
+            if (!KeyActs(comb, ZeroRepeatMs)) return true;
             int z = sight.Step(CurrentZero(sight), delta);
             zeroOverride = z;
             zeroOverrideUntil = capi.ElapsedMilliseconds + 3000;

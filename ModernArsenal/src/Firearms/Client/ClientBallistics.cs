@@ -95,7 +95,6 @@ namespace ModernArsenal.Firearms.Client
 
         public double RenderOrder => 0.06;
         public int RenderRange => 999;
-        public int Active => shots.Count;
 
         public ClientBallistics(ICoreClientAPI capi, FirearmEffects fx)
         {
@@ -256,9 +255,9 @@ namespace ModernArsenal.Firearms.Client
                 if (s.Tracer && t < p.EndT)
                 {
                     glow.Color = TracerParticleColor(s.TracerColor);
-                    // a far tracer must still be a visible dot: grow the quad with the distance to the viewer (about 12 mrad)
+                    // a far tracer must still be a visible dot: grow the quad with the distance to the viewer (about 12 mrad; review-2026-12: InternalY, like b)
                     EntityPos vp = capi.World.Player.Entity.Pos;
-                    double gx = vp.X - b.X, gy = vp.Y - b.Y, gz = vp.Z - b.Z, gd = Math.Sqrt(gx * gx + gy * gy + gz * gz);
+                    double gx = vp.X - b.X, gy = vp.InternalY - b.Y, gz = vp.Z - b.Z, gd = Math.Sqrt(gx * gx + gy * gy + gz * gz);
                     glow.MinSize = glow.MaxSize = (float)Math.Min(2.0, Math.Max(0.15, gd * 0.012));
                     glow.MinPos.Set(b.X, b.Y, b.Z);
                     glow.AddPos.Set(0, 0, 0);

@@ -17,6 +17,7 @@ namespace ModernArsenal.Firearms.Net
         [ProtoMember(4)] public double OriginZ;
         /// <summary>Normalized directions after spread, xyz triplets (pellets * 3 floats).</summary>
         [ProtoMember(5)] public float[] Dirs;
+        /// <summary>Unused by the server (ADS comes from GunActionPacket), kept for wire compatibility.</summary>
         [ProtoMember(6)] public bool Ads;
         /// <summary>Active hotbar slot number when the shot was fired (guards against slot races).</summary>
         [ProtoMember(7)] public int HotbarSlot;

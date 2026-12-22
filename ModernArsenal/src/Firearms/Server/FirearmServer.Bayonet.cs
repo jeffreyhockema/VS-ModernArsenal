@@ -162,7 +162,7 @@ namespace ModernArsenal.Firearms.Server
                 AttachmentUtil.SetAttachment(gun, ArsenalAttr.SlotBayonet, null);
                 Vec3d p = player.Entity.Pos.XYZ;
                 PlayRemote(SoundBreak, p.X, player.Entity.Pos.InternalY + 1, p.Z, null, 16f, 0.8f);   // v06r-integration: InternalY (CLI-4)
-                sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.Get("modernarsenal:bayonet-broke", bay.GetName()), EnumChatType.Notification);
+                sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode ?? Lang.CurrentLocale, "modernarsenal:bayonet-broke", bay.GetName()), EnumChatType.Notification);
             }
             else
             {

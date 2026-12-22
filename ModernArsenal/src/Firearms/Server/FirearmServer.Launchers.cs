@@ -79,7 +79,7 @@ namespace ModernArsenal.Firearms.Server
             if (!LauncherUtil.Allowed(LauncherIds.M203Id))
             {
                 reject(GunEvent.ShotRejected);
-                if (now - st.LastDisabledMsgMs >= 3000) { st.LastDisabledMsgMs = now; sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.Get("modernarsenal:gl-disabled"), EnumChatType.Notification); }
+                if (now - st.LastDisabledMsgMs >= 3000) { st.LastDisabledMsgMs = now; sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode ?? Lang.CurrentLocale, "modernarsenal:gl-disabled"), EnumChatType.Notification); }
                 return;
             }
             if (g.Active || st.Reloading || st.Unjamming || GlRounds.Loaded(a) <= 0 || now - g.LastShotMs < GlMinShotIntervalMs) { reject(GunEvent.ShotRejected); return; }

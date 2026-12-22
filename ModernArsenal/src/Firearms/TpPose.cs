@@ -89,6 +89,9 @@ namespace ModernArsenal.Firearms
 
         private static readonly ConcurrentDictionary<string, bool> known = new ConcurrentDictionary<string, bool>();
 
+        /// <summary>review-2026-12: forget the per-code verdicts (the next world may run another player model); called when a session starts or ends.</summary>
+        internal static void ClearCache() => known.Clear();
+
         /// <summary>
         /// <paramref name="code"/> when the entity's animation metadata and its loaded shape both have it, else the vanilla lantern
         /// pose (a started animation without keyframes in the shape would do nothing, or warn). Cached per code once the shape is

@@ -79,6 +79,7 @@ namespace ModernArsenal.Firearms
             AmmoProps.ClearCache();
             AmmoTypes.ClearCache();
             Launchers.LauncherUtil.ClearCache();
+            TpPose.ClearCache();   // review-2026-12: "animation missing" must not outlive the world that had the replaced player model
         }
     }
 }
