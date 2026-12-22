@@ -23,7 +23,6 @@ namespace ModernArsenal.Holster
             [JsonProperty("barrel")] public float[] Barrel = { 1, 0, 0 };
             [JsonProperty("up")] public float[] Up = { 0, 1, 0 };
             [JsonProperty("categoryPos")] public Dictionary<string, float[]> CategoryPos;
-            [JsonProperty("holsterShape")] public string HolsterShape;
             [JsonProperty("holsterRef")] public float[] HolsterRef;
             [JsonProperty("holsterScale")] public float HolsterScale = 0.88f;
         }

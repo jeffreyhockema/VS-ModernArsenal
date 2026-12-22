@@ -26,6 +26,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
     /// </summary>
     public sealed class VmAnchor
     {
+        // review-2026-12: Right ("hand") and P ("p") are tools-only data (derive-anchors / the emulator); the game never reads them.
         public bool Right;
         public float[] Pos = new float[3], X = { 1, 0, 0 }, Y = { 0, 1, 0 }, P;
         public string Part, Pose;

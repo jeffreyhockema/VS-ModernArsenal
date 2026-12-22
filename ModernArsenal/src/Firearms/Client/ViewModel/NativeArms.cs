@@ -81,13 +81,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private static int lastGarments;
         private static readonly bool Diag = Environment.GetEnvironmentVariable("MA_NATIVEARMS_DIAG") == "1";
 
-        /// <summary>Back of the block hand for decals (the gore hook, <see cref="ArmsSolver.GloveBackX"/>): bone-local mesh units.</summary>
-        public static readonly float[] BackX = { 0.3f / 16f, 3.2f / 16f }, BackZ = { -1.3f / 16f, 1.3f / 16f };
-        public static float BackY = 0.5f / 16f;
-
-        /// <summary>True when the meshes in use come from the player's own shape (false: the tinted stand-in).</summary>
-        public static bool UsesPlayerShape => composedOk;
-
         public static MultiTextureMeshRef[][] Get(ICoreClientAPI capi, ArmsRig rig, VmArmsConfig cfg, OutfitSampler outfit, double now)
         {
             if (rig?.Native == null) return null;
@@ -326,14 +319,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     Tess(capi, shape, fore, tex, PieceMat(rig.ForeLen / foreLen, nc.ForeGirth, ly, lx, lz, left, null)),
                     Tess(capi, shape, hand, tex, PieceMat(nc.HandLenScale, nc.HandGirth, cut, lx, lz, left, off)),
                 };
-                if (side == 0)
-                {
-                    // the gore hook's back-of-hand patch on the block hand (right arm; the left is its mirror)
-                    double w = Math.Abs(L.To[0] - L.From[0]), t = Math.Abs(L.To[2] - L.From[2]);
-                    BackX[0] = (off[0] + 0.15f) / 16f; BackX[1] = (float)(off[0] + nc.HandLenScale * nc.HandLen - 0.15) / 16f;
-                    BackZ[0] = (float)(off[2] - nc.HandGirth * w / 2 + 0.1) / 16f; BackZ[1] = (float)(off[2] + nc.HandGirth * w / 2 - 0.1) / 16f;
-                    BackY = (float)(off[1] + nc.HandGirth * t / 2 + 0.02) / 16f;
-                }
             }
             var refs = new MultiTextureMeshRef[2][];
             for (int side = 0; side < 2; side++)

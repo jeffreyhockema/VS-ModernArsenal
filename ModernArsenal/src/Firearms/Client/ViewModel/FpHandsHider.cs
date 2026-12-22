@@ -12,7 +12,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
     /// (gun put away, third person, immersive mode, death, leave world, dispose), and a crash-recovery file restores it at the
     /// next start if the game died while a gun was held. If the player already had "hide FP hands" on, it is never touched.
     /// Why hide them: the vanilla hand is posed by the lantern hold animation and would float next to the gun once the gun moves
-    /// (CoD placement, sway, bob, reload tilts); the user chose no custom arms, so the gun is drawn without hands.
+    /// (CoD placement, sway, bob, reload tilts); the mod draws its own arms instead (gloved or Native, ArmsMeshes / NativeArmsMeshes), so the vanilla hands are hidden.
     /// </summary>
     public class FpHandsHider
     {
