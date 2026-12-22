@@ -11,7 +11,6 @@
 	"caliber-40mm": "40x46mm grenade",
 	"gun-category-launcher-gl": "Grenade Launcher",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "Leaf {0} m",
 	"tooltip-gl-fitted": "M203: {0}",
 	"tooltip-gl-empty": "empty",

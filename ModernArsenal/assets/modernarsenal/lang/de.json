@@ -722,7 +722,6 @@
 	"tips-off": "Tipps sind aus. Gib .arsenal tips on ein, um sie zurückzuholen.",
 	"tips-status": "Tipps sind {0}; {1} bereits angezeigt. .arsenal tips reset|on|off ändert das.",
 	"bench-settings": "Mod-Einstellungen",
-	"tip-firearm-short": "{0} nachladen, {1} Feuermodus, {2} Munitionsart. Drücke H und öffne die Modern-Arsenal-Seiten für mehr.",
 	"item-rustedgun-ak47": "Verrostete AK-47",
 	"itemdesc-rustedgun-ak47": "Eine AK-47 aus der Zeit vor dem Sturm, vom Rost festgefressen. So nicht mehr schussfähig, aber ein Büchsenmacher könnte sie noch zurückholen.",
 	"item-rustedgun-bar": "Verrostete Browning Automatic Rifle",
@@ -936,7 +935,6 @@
 	"caliber-40mm": "40x46mm-Granate",
 	"gun-category-launcher-gl": "Granatwerfer",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "Klappvisier {0} m",
 	"tooltip-gl-fitted": "M203: {0}",
 	"tooltip-gl-empty": "leer",
@@ -1736,5 +1734,7 @@
 	"handbook-extra-ammo-kar98k": "Verschießt <a href=\"handbook://item-modernarsenal:ammo-792x57\">7.92x57mm Mauser Patronen</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-ap\">7.92x57mm Mauser AP</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-hp\">7.92x57mm Mauser HP</a> und <a href=\"handbook://item-modernarsenal:ammo-792x57-bp\">7.92x57mm Mauser Schwarzpulver</a>. Drücke die Munitionsartentaste, um zwischen den Patronen zu wählen, die du dabeihast.",
 	"handbook-extra-slots-kar98k": "<strong>Bajonett: </strong><a href=\"handbook://item-modernarsenal:attachment-bayonet-s8498\">S84/98-Bajonett</a><br>Installiere sie an einer <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Büchsenmacher-Werkbank</a>.",
 	"handbook-extra-rusted-kar98k": "Eine <a href=\"handbook://item-modernarsenal:rustedgun-kar98k\">verrostete Mauser Karabiner 98k</a> kann in Beutegefäßen in Ruinen auftauchen. Stelle sie an einer <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Büchsenmacher-Werkbank</a> wieder her.",
-	"handbook-extra-source-rusted-kar98k": "Zu finden in tönernen Beutegefäßen in Ruinen und Verliesen. Stelle sie an einer <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Büchsenmacher-Werkbank</a> mit einem Abzugsmechanismus, einem Lauf, Fett und einem <a href=\"handbook://item-modernarsenal:gunkit\">Waffenreparatursatz</a> wieder her, um eine funktionstüchtige Waffe zu erhalten: <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>. Siehe <a href=\"handbook://modernarsenal-rusted\">Verrostete Waffen</a>."
+	"handbook-extra-source-rusted-kar98k": "Zu finden in tönernen Beutegefäßen in Ruinen und Verliesen. Stelle sie an einer <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Büchsenmacher-Werkbank</a> mit einem Abzugsmechanismus, einem Lauf, Fett und einem <a href=\"handbook://item-modernarsenal:gunkit\">Waffenreparatursatz</a> wieder her, um eine funktionstüchtige Waffe zu erhalten: <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>. Siehe <a href=\"handbook://modernarsenal-rusted\">Verrostete Waffen</a>.",
+	"admin-config-restart": "Diese Option wird beim Serverstart gelesen: Der neue Wert ist gespeichert, wirkt aber erst nach einem Neustart des Servers.",
+	"keyconflict-soundtest": "Modern Arsenal: [{0}] ist auch mit „{1}“ belegt. Unsere Taste „{2}“ wirkt nur während einer laufenden Soundtest-Sitzung (ein Werkzeug des Testmenüs) und belegt die Taste dann; belege eine von beiden unter Einstellungen &gt; Steuerung neu, falls sie sich stören."
 }

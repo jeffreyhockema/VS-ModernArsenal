@@ -23,8 +23,9 @@ namespace ModernArsenal.Debug.Client
     public class AutoShotSystem : ModSystem
     {
         public const string EnvVar = "MA_AUTOSHOT";
-        public static string ShotListPath => Environment.GetEnvironmentVariable(EnvVar);
-        public static bool Active => !string.IsNullOrEmpty(ShotListPath);
+        // review-2026-12: read once per process (the variable cannot change while the game runs; Active is checked per shot on both sides)
+        public static readonly string ShotListPath = Environment.GetEnvironmentVariable(EnvVar);
+        public static readonly bool Active = !string.IsNullOrEmpty(ShotListPath);
 
         private AutoShotRunner runner;
 

@@ -9,7 +9,7 @@ namespace ModernArsenal.Shared
     /// Cheap enough to call per shot; do not cache across attachment changes.
     /// Per-gun override keys (ArsenalConfig.GunOverrides["m4a1"]["damage"] = 7):
     /// damage, rpm, hipSpread, adsSpread, recoilPitch, recoilYaw, range, falloffStart, adsZoom, adsTime, noiseRadius,
-    /// magSize, reloadTime, headshotMult, minDamageMult.
+    /// magSize, reloadTime, headshotMult, minDamageMult, cycleTime.
     /// </summary>
     public class FirearmStats
     {

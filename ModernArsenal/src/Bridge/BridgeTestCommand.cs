@@ -52,16 +52,16 @@ namespace ModernArsenal.Bridge
             return TextCommandResult.Success(text);
         }
 
-        /// <summary>Pushes the event for <paramref name="what"/> (gun id, "gun" = m4a1, frag, flash, rocket, 40mm); returns an error text or null.</summary>
-        public static string Fire(IWorldAccessor world, Vec3d at, string what, bool suppressed, long entityId)
+        /// <summary>Pushes the event for <paramref name="what"/> (gun id, "gun" = m4a1, frag, flash, rocket, 40mm); returns an error text or null. <paramref name="selfTest"/>: the boot self-test (payload field selftest = true).</summary>
+        public static string Fire(IWorldAccessor world, Vec3d at, string what, bool suppressed, long entityId, bool selfTest = false)
         {
             BridgeNoise.Last = null;
             switch (what)
             {
-                case "frag": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Frag, entityId, ArsenalIds.ModId + ":grenade-frag"); break;
-                case "flash": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Flash, entityId, ArsenalIds.ModId + ":grenade-flash"); break;
-                case "rocket": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Rocket, entityId, "modernarsenal:rocket"); break;
-                case "40mm": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Grenade40, entityId, "modernarsenal:ammo-40mm"); break;
+                case "frag": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Frag, entityId, ArsenalIds.ModId + ":grenade-frag", selfTest); break;
+                case "flash": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Flash, entityId, ArsenalIds.ModId + ":grenade-flash", selfTest); break;
+                case "rocket": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Rocket, entityId, "modernarsenal:rocket", selfTest); break;
+                case "40mm": BridgeNoise.PushExplosion(world, at, BridgeNoise.Blast.Grenade40, entityId, "modernarsenal:ammo-40mm", selfTest); break;
                 default:
                     string gid = what == "gun" ? "m4a1" : BridgeRules.NormalizeGunId(what);
                     Item gun = gid == null ? null : world.GetItem(new AssetLocation(ArsenalIds.ModId, ArsenalIds.GunCodePrefix + gid));
@@ -75,7 +75,7 @@ namespace ModernArsenal.Bridge
                     FirearmStats stats = FirearmStats.Compute(stack, world);
                     ShotBallistics ballistic = ShotBallistics.For(FirearmProps.FromCollectible(gun), stats);
                     bool launcher = Launchers.LauncherIds.IsLauncherCaliber(FirearmProps.FromCollectible(gun).Caliber);
-                    BridgeNoise.PushShot(world, at, stats, ballistic, launcher ? BridgeNoise.KindLaunch : BridgeNoise.KindShot, entityId, gun.Code.ToString());
+                    BridgeNoise.PushShot(world, at, stats, ballistic, launcher ? BridgeNoise.KindLaunch : BridgeNoise.KindShot, entityId, gun.Code.ToString(), selfTest);
                     break;
             }
             return null;

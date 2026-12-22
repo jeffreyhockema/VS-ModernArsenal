@@ -9,7 +9,7 @@ namespace ModernArsenal.Shared
     /// <c>if (!ArsenalTestHooks.InfiniteAmmo(player)) SetAmmo(...)</c>.
     ///
     /// SERVER ONLY: the client never reads or writes these (the client dialog keeps its own mirrored copy, sent by the server).
-    /// The flags are per player UID and live only in memory (a server restart clears them). In singleplayer the static is
+    /// The flags are per player UID and live only in memory (a server restart clears them, and so does TestMenuServer.Dispose when a singleplayer world closes). In singleplayer the static is
     /// shared with the client thread, but only the server code touches it, and the dictionary is thread-safe.
     /// </summary>
     public static class ArsenalTestHooks

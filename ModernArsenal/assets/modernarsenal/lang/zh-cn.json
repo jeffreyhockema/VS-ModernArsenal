@@ -722,7 +722,6 @@
 	"tips-off": "提示已关闭。输入 .arsenal tips on 可重新开启。",
 	"tips-status": "提示{0}；已显示{1}条。.arsenal tips reset|on|off 可更改。",
 	"bench-settings": "模组设置",
-	"tip-firearm-short": "{0}装填，{1}射击模式，{2}弹药类型。按H并打开Modern Arsenal页面了解更多。",
 	"item-rustedgun-ak47": "锈蚀的AK-47",
 	"itemdesc-rustedgun-ak47": "一把风暴前的AK-47，已被锈蚀锁死。无法直接开火，但枪匠仍能将它修复。",
 	"item-rustedgun-bar": "锈蚀的Browning Automatic Rifle",
@@ -936,7 +935,6 @@
 	"caliber-40mm": "40x46mm榴弹",
 	"gun-category-launcher-gl": "榴弹发射器",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "表尺 {0} m",
 	"tooltip-gl-fitted": "M203：{0}",
 	"tooltip-gl-empty": "空",
@@ -1736,5 +1734,7 @@
 	"handbook-extra-ammo-kar98k": "可发射<a href=\"handbook://item-modernarsenal:ammo-792x57\">7.92x57mm Mauser子弹</a>、<a href=\"handbook://item-modernarsenal:ammo-792x57-ap\">7.92x57mm Mauser AP</a>、<a href=\"handbook://item-modernarsenal:ammo-792x57-hp\">7.92x57mm Mauser HP</a>和<a href=\"handbook://item-modernarsenal:ammo-792x57-bp\">7.92x57mm Mauser黑火药弹</a>。按弹药类型键可在你携带的子弹之间切换。",
 	"handbook-extra-slots-kar98k": "<strong>刺刀：</strong><a href=\"handbook://item-modernarsenal:attachment-bayonet-s8498\">S84/98刺刀</a><br>在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>安装它们。",
 	"handbook-extra-rusted-kar98k": "废墟的战利品陶罐中可能出现<a href=\"handbook://item-modernarsenal:rustedgun-kar98k\">锈蚀的Mauser Karabiner 98k</a>。请在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>将其修复。",
-	"handbook-extra-source-rusted-kar98k": "可在废墟和地牢的黏土战利品陶罐中找到。在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>用击发机构、枪管、脂肪块和<a href=\"handbook://item-modernarsenal:gunkit\">枪械维修包</a>修复，即可得到可用的<a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>。参见<a href=\"handbook://modernarsenal-rusted\">锈蚀枪械</a>。"
+	"handbook-extra-source-rusted-kar98k": "可在废墟和地牢的黏土战利品陶罐中找到。在<a href=\"handbook://block-modernarsenal:gunsmithbench-north\">枪匠工作台</a>用击发机构、枪管、脂肪块和<a href=\"handbook://item-modernarsenal:gunkit\">枪械维修包</a>修复，即可得到可用的<a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>。参见<a href=\"handbook://modernarsenal-rusted\">锈蚀枪械</a>。",
+	"admin-config-restart": "此选项在服务器启动时读取：新值已保存，但需重启服务器后才会生效。",
+	"keyconflict-soundtest": "Modern Arsenal：[{0}]也绑定到了“{1}”。我们的“{2}”键仅在声音测试会话进行时生效（测试菜单工具），届时会占用该键；如有冲突，请在设置 &gt; 控制中重新绑定其中任意一个。"
 }

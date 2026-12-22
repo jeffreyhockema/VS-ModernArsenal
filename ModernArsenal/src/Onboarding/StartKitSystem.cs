@@ -225,8 +225,6 @@ namespace ModernArsenal.Onboarding
         /// <summary>v053-worldopts: the /arsenal status line text (translated): where the kit comes from and what it holds.</summary>
         public static string StatusText(ICoreServerAPI api) => Describe(api.World, ArsenalConfig.Current, api.Logger, instance?.warnedCodes ?? new HashSet<string>(StringComparer.Ordinal));
 
-        public static bool Received(string uid) => instance?.given != null && instance.given.Contains(uid);
-
         // ---------------------------------------------------------------- building the stacks
 
         /// <summary>The stacks of the configured kit. Unknown codes are logged once per code (<paramref name="warned"/>) and skipped; disabled guns are skipped.</summary>

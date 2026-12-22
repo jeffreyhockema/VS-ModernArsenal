@@ -92,8 +92,6 @@ namespace ModernArsenal.Shared
 
         public static AttachmentProps FromStack(ItemStack stack) => FromCollectible(stack?.Collectible);
 
-        public static void ClearCache() => cache.Clear();
-
         private static AttachmentProps Parse(CollectibleObject c)
         {
             var p = new AttachmentProps();

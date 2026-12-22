@@ -20,9 +20,6 @@ namespace ModernArsenal.WorldFx
         private static MuzzleBlast blast;
         private static TerrainEchoes echoes;
 
-        public static TerrainEchoes Echoes => echoes;
-        public static MuzzleBlast Blast => blast;
-
         private static void Ensure(ICoreClientAPI capi)
         {
             if (ReferenceEquals(api, capi)) return;

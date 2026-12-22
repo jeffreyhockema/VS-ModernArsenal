@@ -722,7 +722,6 @@
 	"tips-off": "Подсказки отключены. Введите .arsenal tips on, чтобы вернуть их.",
 	"tips-status": "Подсказки: {0}; уже показано: {1}. .arsenal tips reset|on|off меняет это.",
 	"bench-settings": "Настройки мода",
-	"tip-firearm-short": "{0} перезарядка, {1} режим огня, {2} тип патронов. Нажмите H и откройте страницы Modern Arsenal, чтобы узнать больше.",
 	"item-rustedgun-ak47": "Ржавый AK-47",
 	"itemdesc-rustedgun-ak47": "Довоенный AK-47, намертво схваченный ржавчиной. Стрелять из него нельзя, но оружейник ещё может вернуть его к жизни.",
 	"item-rustedgun-bar": "Ржавый Browning Automatic Rifle",
@@ -936,7 +935,6 @@
 	"caliber-40mm": "граната 40x46mm",
 	"gun-category-launcher-gl": "Гранатомёт",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "Целик {0} м",
 	"tooltip-gl-fitted": "M203: {0}",
 	"tooltip-gl-empty": "пуст",
@@ -1736,5 +1734,7 @@
 	"handbook-extra-ammo-kar98k": "Использует <a href=\"handbook://item-modernarsenal:ammo-792x57\">патроны 7.92x57mm Mauser</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-ap\">7.92x57mm Mauser AP</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-hp\">7.92x57mm Mauser HP</a> и <a href=\"handbook://item-modernarsenal:ammo-792x57-bp\">7.92x57mm Mauser на чёрном порохе</a>. Нажмите клавишу типа патронов, чтобы выбрать из имеющихся у вас.",
 	"handbook-extra-slots-kar98k": "<strong>Штык: </strong><a href=\"handbook://item-modernarsenal:attachment-bayonet-s8498\">Штык S84/98</a><br>Устанавливаются на <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">оружейном верстаке</a>.",
 	"handbook-extra-rusted-kar98k": "В глиняных сосудах с добычей в руинах может встретиться <a href=\"handbook://item-modernarsenal:rustedgun-kar98k\">ржавый Mauser Karabiner 98k</a>. Восстановите его на <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">оружейном верстаке</a>.",
-	"handbook-extra-source-rusted-kar98k": "Встречается в глиняных сосудах с добычей в руинах и подземельях. Восстановите его на <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">оружейном верстаке</a> с ударно-спусковым механизмом, стволом, жиром и <a href=\"handbook://item-modernarsenal:gunkit\">ремкомплектом для оружия</a>, чтобы получить рабочее оружие: <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>. См. <a href=\"handbook://modernarsenal-rusted\">Ржавое оружие</a>."
+	"handbook-extra-source-rusted-kar98k": "Встречается в глиняных сосудах с добычей в руинах и подземельях. Восстановите его на <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">оружейном верстаке</a> с ударно-спусковым механизмом, стволом, жиром и <a href=\"handbook://item-modernarsenal:gunkit\">ремкомплектом для оружия</a>, чтобы получить рабочее оружие: <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>. См. <a href=\"handbook://modernarsenal-rusted\">Ржавое оружие</a>.",
+	"admin-config-restart": "Этот параметр читается при запуске сервера: новое значение сохранено, но вступит в силу только после перезапуска сервера.",
+	"keyconflict-soundtest": "Modern Arsenal: [{0}] также назначена на «{1}». Наша клавиша «{2}» действует только во время сеанса проверки звука (инструмент тестового меню) и тогда занимает клавишу; если они мешают друг другу, переназначьте любую из них в «Настройки &gt; Управление»."
 }

@@ -97,6 +97,8 @@ namespace ModernArsenal.Debug.Client
         private SoundTestFile data = new SoundTestFile();
         private long saveCallback;
         private bool disposed;
+        /// <summary>review-2026-12: something to write (a change or a session); a player who never used the sound test gets no file.</summary>
+        private bool dirty;
         private readonly ConcurrentDictionary<string, long> lastLog = new ConcurrentDictionary<string, long>();
 
         /// <summary>True while the sound test panel is open (the ammo HUD hides itself).</summary>
@@ -150,7 +152,7 @@ namespace ModernArsenal.Debug.Client
             Current = Math.Max(0, SoundTestCatalog.IndexOf(data.CurrentTest));
             data.PreviewDistance = Math.Max(0, Math.Min(DistanceM.Length - 1, data.PreviewDistance));
             int moved = SoundTestFile.MigrateBaseline(data);   // v052-gunfire: gunfire gains from before the bake would apply twice
-            if (moved > 0) capi.Logger.Notification("[ModernArsenal] Sound test: {0} gunfire gain(s) saved before the v052-gunfire bake are superseded (kept in SupersededGains, not applied)", moved);
+            if (moved > 0) { dirty = true; capi.Logger.Notification("[ModernArsenal] Sound test: {0} gunfire gain(s) saved before the v052-gunfire bake are superseded (kept in SupersededGains, not applied)", moved); }
             SoundTuning.Replace(data.Gains);
         }
 
@@ -166,13 +168,17 @@ namespace ModernArsenal.Debug.Client
         /// <summary>Autosave: writes the file shortly after the last change (sliders fire many changes in a row).</summary>
         public void SaveSoon()
         {
+            dirty = true;
             if (disposed || saveCallback != 0) return;
             saveCallback = capi.Event.RegisterCallback(_ => { saveCallback = 0; Flush(); }, 350);
         }
 
+        /// <summary>Writes the file now if anything changed since the last write.</summary>
         public void Flush()
         {
             if (saveCallback != 0) { capi.Event.UnregisterCallback(saveCallback); saveCallback = 0; }
+            if (!dirty) return;
+            dirty = false;
             try
             {
                 data.ModVersion = capi.ModLoader.GetMod(ArsenalIds.ModId)?.Info?.Version ?? "";
@@ -203,6 +209,7 @@ namespace ModernArsenal.Debug.Client
         {
             if (Active || !Allowed()) return;
             Active = true;
+            dirty = true;
             SoundTuning.Replace(data.Gains);
             SoundTuning.Active = data.ApplyTuned;
             SoundTuning.Played = OnPlayed;
@@ -510,10 +517,17 @@ namespace ModernArsenal.Debug.Client
         {
             this.st = st;
             st.Changed += Update;
-            capi.Event.RegisterGameTickListener(_ => Tick(), 250);
         }
 
         private bool shown;
+        private long tickId;
+
+        /// <summary>review-2026-12: the 250 ms poll (it catches the panel opening or closing) runs only while a session is active.</summary>
+        private void Poll(bool on)
+        {
+            if (on && tickId == 0) tickId = capi.Event.RegisterGameTickListener(_ => Tick(), 250);
+            else if (!on && tickId != 0) { capi.Event.UnregisterGameTickListener(tickId); tickId = 0; }
+        }
 
         private void Tick()
         {
@@ -523,6 +537,7 @@ namespace ModernArsenal.Debug.Client
 
         public void Update()
         {
+            Poll(st.Active);
             bool want = st.Active && !st.PanelOpen;
             if (!want)
             {
@@ -570,6 +585,7 @@ namespace ModernArsenal.Debug.Client
         public override void Dispose()
         {
             st.Changed -= Update;
+            Poll(false);
             base.Dispose();
         }
     }

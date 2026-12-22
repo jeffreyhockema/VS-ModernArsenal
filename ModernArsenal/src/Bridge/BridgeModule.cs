@@ -81,10 +81,11 @@ namespace ModernArsenal.Bridge
                 var tree = new TreeAttribute();
                 sapi.Event.PushEvent(BridgeRules.EventBridge, tree);
                 sapi.Logger.Notification("[ModernArsenal] {0}: {1}", tree.GetInt("bridge", 0) == BridgeRules.ContractVersion ? SelfTestOk : "bridge self-test FAILED", Describe(tree));
-                // the noise event through the same functions the real shot / explosion code calls (what /arsenal noisetest does): a gun and a grenade
+                // the noise event through the same functions the real shot / explosion code calls (what /arsenal noisetest does): a gun and a grenade.
+                // review-2026-12: both payloads carry selftest = true, so other mods' listeners can tell them from real noise (docs/API_NOTES.md section 2)
                 int seen = 0;
-                sapi.Event.RegisterEventBusListener((string n, ref EnumHandling h, IAttribute d) => { h = EnumHandling.PassThrough; if (d is ITreeAttribute) seen++; }, 0.99, BridgeRules.EventNoise);
-                string e1 = BridgeTestCommand.Fire(sapi.World, new Vintagestory.API.MathTools.Vec3d(0, 100, 0), "gun", true, 0), e2 = BridgeTestCommand.Fire(sapi.World, new Vintagestory.API.MathTools.Vec3d(0, 100, 0), "frag", false, 0);
+                sapi.Event.RegisterEventBusListener((string n, ref EnumHandling h, IAttribute d) => { h = EnumHandling.PassThrough; if (d is ITreeAttribute t && t.GetBool("selftest")) seen++; }, 0.99, BridgeRules.EventNoise);
+                string e1 = BridgeTestCommand.Fire(sapi.World, new Vintagestory.API.MathTools.Vec3d(0, 100, 0), "gun", true, 0, selfTest: true), e2 = BridgeTestCommand.Fire(sapi.World, new Vintagestory.API.MathTools.Vec3d(0, 100, 0), "frag", false, 0, selfTest: true);
                 sapi.Logger.Notification("[ModernArsenal] {0}: {1} noise events (gun {2}, frag {3})", seen == 2 && e1 == null && e2 == null ? NoiseSelfTestOk : "noise self-test FAILED", seen, e1 ?? "ok", e2 ?? "ok");
             }
             catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] bridge self-test failed: {0}", e.Message); }

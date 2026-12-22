@@ -31,14 +31,27 @@ namespace ModernArsenal.Debug
 
         public static string CreatureLangKey(string code) => ArsenalIds.ModId + ":testmenu-creature-" + code;
 
-        private static readonly string[] GunOrderTable =
+        /// <summary>Guns in display order: pistols, SMGs, rifles, battle rifles, hunting guns, shotguns, sniper rifles, machine guns, launchers. review-2026-12: all 30 (a unit test checks every gun item is listed).</summary>
+        internal static readonly string[] GunOrderTable =
         {
-            "gun-m1911", "gun-m9", "gun-deagle", "gun-mp5", "gun-ump45", "gun-m4a1", "gun-ak47",
-            "gun-scarh", "gun-r870", "gun-spas12", "gun-m40a3", "gun-barrett", "gun-m249", "gun-rpg7",
+            "gun-m1911", "gun-m9", "gun-sw27", "gun-deagle",
+            "gun-mp40", "gun-mp5", "gun-ppsh", "gun-thompson", "gun-ump45",
+            "gun-m4a1", "gun-ak47",
+            "gun-scarh", "gun-garand", "gun-kar98k", "gun-mosin", "gun-smle",
+            "gun-marlin39a", "gun-marlin336", "gun-model70",
+            "gun-r870", "gun-spas12", "gun-win21",
+            "gun-m40a3", "gun-svd", "gun-barrett",
+            "gun-bar", "gun-lewis", "gun-m249",
+            "gun-m79", "gun-rpg7",
         };
 
-        /// <summary>Calibers in a sensible display order (pistol to heavy to rocket).</summary>
-        private static readonly string[] AmmoOrder = { "9mm", "45acp", "50ae", "556", "762x39", "762x51", "12ga", "50bmg", "rocket" };
+        /// <summary>Calibers in a sensible display order (pistol to rifle to heavy to rocket; the Simple Ammo classes after their group). review-2026-12: every caliber (a unit test checks).</summary>
+        internal static readonly string[] AmmoOrder =
+        {
+            "22lr", "9mm", "762x25", "45acp", "357", "50ae", "pistol",
+            "556", "762x39", "3030", "762x51", "3006", "303", "762x54r", "792x57", "rifle",
+            "12ga", "50bmg", "40mm", "rocket",
+        };
 
         public static IEnumerable<Item> Guns(IWorldAccessor world) =>
             world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && i.Code.Path.StartsWith(ArsenalIds.GunCodePrefix))
@@ -48,7 +61,7 @@ namespace ModernArsenal.Debug
         public static IEnumerable<Item> Ammo(IWorldAccessor world) =>
             world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && (i.Code.Path.StartsWith("ammo-") || i.Code.Path.StartsWith(CorrodedRounds.ItemPrefix)))   // v07-bridge: + the corroded rounds, after the standard ones
                 .OrderBy(i => i.Code.Path.StartsWith(CorrodedRounds.ItemPrefix) ? 1 : 0)
-                .ThenBy(i => { string rest = i.Code.Path.Substring(i.Code.Path.IndexOf('-') + 1); int dash = rest.IndexOf('-'); int k = Array.IndexOf(AmmoOrder, dash < 0 ? rest : rest.Substring(0, dash)); return (k < 0 ? 99 : k) * 10 + (dash < 0 ? 0 : AmmoTypes.OrderIndex(rest.Substring(dash + 1))); });
+                .ThenBy(i => { string rest = i.Code.Path.Substring(i.Code.Path.IndexOf('-') + 1); int dash = rest.IndexOf('-'); int k = Array.IndexOf(AmmoOrder, dash < 0 ? rest : rest.Substring(0, dash)); return (k < 0 ? 99 : k) * 100 + (dash < 0 ? 0 : AmmoTypes.OrderIndex(rest.Substring(dash + 1))); });   // review-2026-12: x100 (AmmoTypes.Order has 16 entries; x10 let a caliber's late types sort into the next caliber)
 
         public static IEnumerable<Item> Attachments(IWorldAccessor world) =>
             world.Items.Where(i => i?.Code != null && i.Code.Domain == ArsenalIds.ModId && i.Code.Path.StartsWith(ArsenalIds.AttachmentCodePrefix))
