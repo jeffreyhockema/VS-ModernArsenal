@@ -32,8 +32,11 @@ namespace ModernArsenal.Bridge
         public static float ExplosionRadius(Blast b, float noiseRadiusMult)
             => BaseRadius(b) * (float.IsNaN(noiseRadiusMult) || noiseRadiusMult < 0f ? 0f : noiseRadiusMult);
 
-        /// <summary>The event payload (contract: x, y, z, radius, suppressed, kind, entityId, item).</summary>
-        public static TreeAttribute BuildTree(double x, double y, double z, float radius, bool suppressed, string kind, long entityId, string item)
+        /// <summary>
+        /// The event payload (contract: x, y, z, radius, suppressed, kind, entityId, item). review-2026-12: plus <c>selftest</c> = true on the two
+        /// boot self-test pushes only (additive, contract version unchanged; absent on every real event).
+        /// </summary>
+        public static TreeAttribute BuildTree(double x, double y, double z, float radius, bool suppressed, string kind, long entityId, string item, bool selfTest = false)
         {
             var t = new TreeAttribute();
             t.SetDouble("x", x);
@@ -44,6 +47,7 @@ namespace ModernArsenal.Bridge
             t.SetString("kind", kind ?? KindShot);
             t.SetLong("entityId", entityId);
             t.SetString("item", item ?? "");
+            if (selfTest) t.SetBool("selftest", true);
             return t;
         }
 
@@ -55,10 +59,10 @@ namespace ModernArsenal.Bridge
             => t == null ? "(nothing pushed)" : $"kind={t.GetString("kind")} item={t.GetString("item")} radius={t.GetFloat("radius"):0.##} suppressed={t.GetBool("suppressed")} entityId={t.GetLong("entityId")} x={t.GetDouble("x"):0.##} y={t.GetDouble("y"):0.##} z={t.GetDouble("z"):0.##}";
 
         /// <summary>SERVER: pushes one noise event. Never throws (a foreign listener may).</summary>
-        public static void Push(IWorldAccessor world, Vec3d at, float radius, bool suppressed, string kind, long entityId, string item)
+        public static void Push(IWorldAccessor world, Vec3d at, float radius, bool suppressed, string kind, long entityId, string item, bool selfTest = false)
         {
             if (!(world?.Api is ICoreServerAPI sapi) || at == null) return;
-            try { Last = BuildTree(at.X, at.Y, at.Z, radius, suppressed, kind, entityId, item); sapi.Event.PushEvent(BridgeRules.EventNoise, Last); }
+            try { Last = BuildTree(at.X, at.Y, at.Z, radius, suppressed, kind, entityId, item, selfTest); sapi.Event.PushEvent(BridgeRules.EventNoise, Last); }
             catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.bridge.noise", "A listener of modernarsenal:noise failed", e); }
         }
 
@@ -66,10 +70,10 @@ namespace ModernArsenal.Bridge
         /// THE shot-noise path: the radius is the one NoiseAggro uses (attachments, subsonic cap, NoiseRadiusMult, GunOverrides; before EnclosedNoiseMult)
         /// and the event is pushed with it. The real shot / launch code and <c>/arsenal noisetest</c> both call this. Returns the radius pushed.
         /// </summary>
-        public static float PushShot(IWorldAccessor world, Vec3d at, ModernArsenal.Shared.FirearmStats stats, ModernArsenal.Firearms.Ballistics.ShotBallistics ballistic, string kind, long entityId, string itemCode)
+        public static float PushShot(IWorldAccessor world, Vec3d at, ModernArsenal.Shared.FirearmStats stats, ModernArsenal.Firearms.Ballistics.ShotBallistics ballistic, string kind, long entityId, string itemCode, bool selfTest = false)
         {
             float radius = ModernArsenal.Firearms.Server.NoiseAggro.RadiusOf(stats, ballistic);
-            Push(world, at, radius, stats.Suppressed, kind, entityId, itemCode);
+            Push(world, at, radius, stats.Suppressed, kind, entityId, itemCode, selfTest);
             return radius;
         }
 
@@ -78,7 +82,7 @@ namespace ModernArsenal.Bridge
             => shooter?.EntityId ?? (uid != null ? world?.PlayerByUid(uid)?.Entity?.EntityId ?? 0 : 0);
 
         /// <summary>SERVER: an explosion went off at <paramref name="at"/>.</summary>
-        public static void PushExplosion(IWorldAccessor world, Vec3d at, Blast blast, long entityId, string item)
-            => Push(world, at, ExplosionRadius(blast, ArsenalConfig.Current.NoiseRadiusMult), false, KindOf(blast), entityId, item);
+        public static void PushExplosion(IWorldAccessor world, Vec3d at, Blast blast, long entityId, string item, bool selfTest = false)
+            => Push(world, at, ExplosionRadius(blast, ArsenalConfig.Current.NoiseRadiusMult), false, KindOf(blast), entityId, item, selfTest);
     }
 }

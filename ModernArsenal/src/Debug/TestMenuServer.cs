@@ -53,8 +53,6 @@ namespace ModernArsenal.Debug
             sapi.Event.PlayerSwitchGameMode += OnGameModeSwitch;
         }
 
-        private static string L(string key, params object[] args) => Lang.Get(ArsenalIds.ModId + ":" + key, args);
-
         private static string LFor(IServerPlayer p, string key, params object[] args) =>
             Lang.GetL(p.LanguageCode ?? Lang.CurrentLocale, ArsenalIds.ModId + ":" + key, args);
 
@@ -194,7 +192,10 @@ namespace ModernArsenal.Debug
 
         // ---------------------------------------------------------------- sound test (v052-soundtest)
 
-        /// <summary>Overwrites hotbar slots 1..N with the loadout of a sound test (the rest of the inventory is left alone) and selects slot 1.</summary>
+        /// <summary>
+        /// Puts the loadout of a sound test into hotbar slots 1..N and selects slot 1. review-2026-12: nothing of the player's is destroyed: a
+        /// stack in one of those slots that an earlier sound-test equip did not write moves to the backpack (or the feet, see TestKit.Give).
+        /// </summary>
         private string SoundTestEquip(IServerPlayer pl, string id)
         {
             SoundTest test = SoundTestCatalog.Find(id);
@@ -202,11 +203,12 @@ namespace ModernArsenal.Debug
             IInventory hot = pl.InventoryManager.GetOwnInventory(GlobalConstants.hotBarInvClassName);
             if (hot == null) return LFor(pl, "testmenu-failed");
 
+            // build the whole loadout first, so the player's own stacks are moved out only when there is something to put there
+            var loadout = new List<ItemStack>();
             ItemStack lastGun = null;
-            int slot = 0;
             foreach (LoadoutEntry e in test.Loadout)
             {
-                if (slot >= Math.Min(hot.Count, 10)) break;
+                if (loadout.Count >= Math.Min(hot.Count, 10)) break;
                 ItemStack stack = null;
                 switch (e.Kind)
                 {
@@ -226,23 +228,38 @@ namespace ModernArsenal.Debug
                         break;
                 }
                 if (stack == null) { sapi.Logger.Warning("[ModernArsenal] Sound test {0}: could not build {1}", id, e.Code ?? e.Kind.ToString()); continue; }
-                hot[slot].Itemstack = stack;
-                hot[slot].MarkDirty();
-                slot++;
+                loadout.Add(stack);
             }
-            // clear slots an earlier sound-test equip wrote that this loadout does not use (only if they still hold what we put there)
-            if (soundTestSlots.TryGetValue(pl.PlayerUID, out List<(int slot, string code)> prev))
+
+            soundTestSlots.TryGetValue(pl.PlayerUID, out List<(int slot, ItemStack stack)> prev);
+            var displaced = new List<ItemStack>();
+            int slot = 0;
+            for (; slot < loadout.Count; slot++)
             {
-                foreach ((int ps, string pc) in prev)
+                ItemSlot s = hot[slot];
+                if (!s.Empty && !SoundTestWrote(prev, slot, s.Itemstack)) displaced.Add(s.TakeOutWhole());   // the player's own stack: keep it
+                s.Itemstack = loadout[slot];
+                s.MarkDirty();
+            }
+            // clear slots an earlier sound-test equip wrote that this loadout does not use, only while they hold the very stack written there
+            // (a real item of the same code the player put back is theirs)
+            if (prev != null)
+            {
+                foreach ((int ps, ItemStack was) in prev)
                 {
-                    if (ps < slot || ps >= hot.Count) continue;
-                    ItemStack held = hot[ps].Itemstack;
-                    if (held?.Collectible?.Code != null && held.Collectible.Code.ToString() == pc) { hot[ps].Itemstack = null; hot[ps].MarkDirty(); }
+                    if (ps < slot || ps >= hot.Count || !ReferenceEquals(hot[ps].Itemstack, was)) continue;
+                    hot[ps].Itemstack = null;
+                    hot[ps].MarkDirty();
                 }
             }
-            var written = new List<(int, string)>();
-            for (int i = 0; i < slot; i++) written.Add((i, hot[i].Itemstack?.Collectible?.Code?.ToString()));
+            var written = new List<(int, ItemStack)>();
+            for (int i = 0; i < slot; i++) written.Add((i, hot[i].Itemstack));
             soundTestSlots[pl.PlayerUID] = written;
+            if (displaced.Count > 0)
+            {
+                int dropped = TestKit.Give(sapi.World, pl.Entity, displaced);   // hotbar slots after the loadout, the backpack, else the feet
+                sapi.Logger.Notification("[ModernArsenal] Sound test {0}: moved {1} of {2}'s own stack(s) out of the hotbar ({3} dropped at the feet)", id, displaced.Count, pl.PlayerName, dropped);
+            }
             pl.InventoryManager.ActiveHotbarSlotNumber = 0;
             sapi.Logger.Notification("[ModernArsenal] Sound test {0}: equipped {1} hotbar slot(s) for {2}", id, slot, pl.PlayerName);
             return LFor(pl, "soundtest-msg-equipped", slot);
@@ -280,8 +297,16 @@ namespace ModernArsenal.Debug
             return block != null ? new ItemStack(block, Math.Max(1, Math.Min(e.Qty, 16))) : null;
         }
 
-        /// <summary>Per player: the hotbar slots (and the item code put there) the last sound-test equip wrote.</summary>
-        private readonly Dictionary<string, List<(int slot, string code)>> soundTestSlots = new Dictionary<string, List<(int slot, string code)>>();
+        /// <summary>Per player: the hotbar slots (and the very stack put there) the last sound-test equip wrote. review-2026-12: stack references, not codes.</summary>
+        private readonly Dictionary<string, List<(int slot, ItemStack stack)>> soundTestSlots = new Dictionary<string, List<(int slot, ItemStack stack)>>();
+
+        /// <summary>True when <paramref name="held"/> is the very stack an earlier sound-test equip wrote into <paramref name="slot"/> (server stacks keep their identity).</summary>
+        internal static bool SoundTestWrote(List<(int slot, ItemStack stack)> prev, int slot, ItemStack held)
+        {
+            if (prev == null || held == null) return false;
+            foreach ((int ps, ItemStack was) in prev) if (ps == slot && ReferenceEquals(was, held)) return true;
+            return false;
+        }
 
         private static readonly HashSet<string> SoundTestBlocks = new HashSet<string> { "steeltarget-north", "geltarget", "melontarget" };
 
@@ -300,8 +325,8 @@ namespace ModernArsenal.Debug
                         if (SpawnDummy(pl, s.Distance, s.Lateral) == LFor(pl, "testmenu-spawned-dummy")) built++;
                         break;
                     case SetupKind.Creature:
-                        SpawnCreatures(pl, s.Code, s.Count, s.Distance, CreatureMode.Inert);
-                        built += s.Count;
+                        SpawnCreatures(pl, s.Code, s.Count, s.Distance, CreatureMode.Inert, out int spawned);
+                        built += spawned;   // review-2026-12: only what really spawned (no free spot or the entity cap: fewer)
                         break;
                     case SetupKind.Block:
                         if (PlaceTestBlock(pl, s)) built++;
@@ -313,7 +338,7 @@ namespace ModernArsenal.Debug
         }
 
         /// <summary>Removes the sound test's own target blocks from one column (a few blocks around <paramref name="aroundY"/>); returns how many.</summary>
-        private int ClearTestBlocksInColumn(int bx, int bz, int aroundY, int dim)
+        private int ClearTestBlocksInColumn(IServerPlayer pl, int bx, int bz, int aroundY, int dim)
         {
             IBlockAccessor ba = sapi.World.BlockAccessor;
             var pos = new BlockPos(bx, 0, bz, dim);
@@ -325,6 +350,7 @@ namespace ModernArsenal.Debug
                 if (b?.Code == null || b.Code.Domain != ArsenalIds.ModId) continue;
                 string p = b.Code.Path;
                 if (!p.StartsWith("steeltarget-") && p != "geltarget" && p != "melontarget") continue;
+                if (!MayBuild(pl, pos)) continue;   // review-2026-12: never inside a claim the player may not build in
                 ba.SetBlock(0, pos);
                 n++;
             }
@@ -340,13 +366,18 @@ namespace ModernArsenal.Debug
             Vec3d at = GroundAhead(pl.Entity, dist, s.Lateral);
             if (at == null) return false;
             // targets of an earlier setup in this column would raise the ground: remove them first, then find the real ground
-            if (ClearTestBlocksInColumn((int)Math.Floor(at.X), (int)Math.Floor(at.Z), (int)Math.Floor(at.Y), pl.Entity.Pos.Dimension) > 0) at = GroundAhead(pl.Entity, dist, s.Lateral);
+            if (ClearTestBlocksInColumn(pl, (int)Math.Floor(at.X), (int)Math.Floor(at.Z), (int)Math.Floor(at.Y), pl.Entity.Pos.Dimension) > 0) at = GroundAhead(pl.Entity, dist, s.Lateral);
             if (at == null) return false;
             var pos = new BlockPos((int)Math.Floor(at.X), (int)Math.Floor(at.Y), (int)Math.Floor(at.Z), pl.Entity.Pos.Dimension);
             if (sapi.World.BlockAccessor.GetBlock(pos).Id != 0) return false;
+            if (!MayBuild(pl, pos)) return false;   // review-2026-12
             sapi.World.BlockAccessor.SetBlock(block.Id, pos);
             return true;
         }
+
+        /// <summary>review-2026-12: the land-claim (and build privilege) check of a vanilla block place / break, without the per-block error message.</summary>
+        private bool MayBuild(IServerPlayer pl, BlockPos pos)
+            => sapi.World.Claims.TestAccess(pl, pos, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted;
 
         // ---------------------------------------------------------------- spawning
 
@@ -367,8 +398,11 @@ namespace ModernArsenal.Debug
             return LFor(pl, "testmenu-spawned-dummy");
         }
 
-        private string SpawnCreatures(IServerPlayer pl, string code, int count, int distance, int mode)
+        private string SpawnCreatures(IServerPlayer pl, string code, int count, int distance, int mode) => SpawnCreatures(pl, code, count, distance, mode, out _);
+
+        private string SpawnCreatures(IServerPlayer pl, string code, int count, int distance, int mode, out int spawned)
         {
+            spawned = 0;
             if (code == null || !CreatureWhitelist().Contains(code)) return LFor(pl, "testmenu-badcode");
             EntityProperties type = sapi.World.GetEntityType(new AssetLocation(code));
             if (type == null) return LFor(pl, "testmenu-badcode");
@@ -378,7 +412,7 @@ namespace ModernArsenal.Debug
             mode = GameMath.Clamp(mode, 0, CreatureMode.Count - 1);
             if (CountSpawned() + count > MaxSpawnedTotal) return LFor(pl, "testmenu-toomany");
 
-            int spawned = 0, engaged = 0, skipped = 0;
+            int engaged = 0, skipped = 0;
             for (int i = 0; i < count; i++)
             {
                 // A small grid, 4 wide, centred on the line of sight; rows get farther from the player.
@@ -586,6 +620,7 @@ namespace ModernArsenal.Debug
                 if (h.Health != null) h.Health.onDamaged -= h.Delegate;
                 godHooks.Remove(pl.PlayerUID);
             }
+            soundTestSlots.Remove(pl.PlayerUID);   // review-2026-12: the stacks of a player who left are not kept
         }
 
         /// <summary>Runs a vanilla server command with the player's OWN privileges (the caller checks the specific privilege first).</summary>
@@ -633,6 +668,7 @@ namespace ModernArsenal.Debug
                 if (h.Health != null) h.Health.onDamaged -= h.Delegate;
             }
             godHooks.Clear();
+            soundTestSlots.Clear();
             ArsenalTestHooks.Clear();
             modes.Dispose();
         }

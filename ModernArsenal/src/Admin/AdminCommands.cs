@@ -212,10 +212,17 @@ namespace ModernArsenal.Admin
             string typed = Show(prop.Value);
             string applied = AppliedText(key, prop.Value, typed);
             sapi.Logger.Notification("[ModernArsenal] Config changed by command: {0} = {1}", prop.Name, applied);
-            return TextCommandResult.Success(ConfigPresets.SameValue(applied, typed)
+            string reply = ConfigPresets.SameValue(applied, typed)
                 ? L("admin-config-set", prop.Name, applied, players)
-                : L("admin-config-set-clamped", prop.Name, applied, typed, players));
+                : L("admin-config-set-clamped", prop.Name, applied, typed, players);
+            if (TakesEffectOnRestart(prop.Name)) reply += "\n" + L("admin-config-restart");   // review-2026-12
+            return TextCommandResult.Success(reply);
         }
+
+        /// <summary>review-2026-12: options read once at server start (EraSystem / SimpleAmmoSystem.AssetsLoaded): saved now, in force after a restart.</summary>
+        internal static bool TakesEffectOnRestart(string key)
+            => string.Equals(key, nameof(ArsenalConfig.EraLimit), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, nameof(ArsenalConfig.SimpleAmmo), StringComparison.OrdinalIgnoreCase);
 
         private static string Lk(string key, params object[] args) => L(key, args);
 

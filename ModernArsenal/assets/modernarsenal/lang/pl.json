@@ -722,7 +722,6 @@
 	"tips-off": "Wskazówki są wyłączone. Wpisz .arsenal tips on, aby je przywrócić.",
 	"tips-status": "Wskazówki: {0}; pokazano już: {1}. Zmienisz to poleceniem .arsenal tips reset|on|off.",
 	"bench-settings": "Ustawienia moda",
-	"tip-firearm-short": "{0} przeładowanie, {1} tryb ognia, {2} rodzaj amunicji. Naciśnij H i otwórz strony Modern Arsenal, aby dowiedzieć się więcej.",
 	"item-rustedgun-ak47": "Zardzewiały AK-47",
 	"itemdesc-rustedgun-ak47": "Zardzewiały na amen AK-47 z czasów sprzed burzy. W obecnym stanie nie da się z niego strzelać, ale rusznikarz wciąż może go przywrócić do życia.",
 	"item-rustedgun-bar": "Zardzewiały Browning Automatic Rifle",
@@ -936,7 +935,6 @@
 	"caliber-40mm": "Granat 40x46mm",
 	"gun-category-launcher-gl": "Granatnik",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "Szczerb. {0} m",
 	"tooltip-gl-fitted": "M203: {0}",
 	"tooltip-gl-empty": "pusty",
@@ -1736,5 +1734,7 @@
 	"handbook-extra-ammo-kar98k": "Amunicja: <a href=\"handbook://item-modernarsenal:ammo-792x57\">naboje 7.92x57mm Mauser</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-ap\">7.92x57mm Mauser AP</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-hp\">7.92x57mm Mauser HP</a> i <a href=\"handbook://item-modernarsenal:ammo-792x57-bp\">7.92x57mm Mauser na prochu dymnym</a>. Naciśnij klawisz rodzaju amunicji, aby wybierać spośród noszonych nabojów.",
 	"handbook-extra-slots-kar98k": "<strong>Bagnet: </strong><a href=\"handbook://item-modernarsenal:attachment-bayonet-s8498\">Bagnet S84/98</a><br>Zamontuj je na <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">stole rusznikarskim</a>.",
 	"handbook-extra-rusted-kar98k": "<a href=\"handbook://item-modernarsenal:rustedgun-kar98k\">Zardzewiały Mauser Karabiner 98k</a> można znaleźć w glinianych naczyniach z łupem w ruinach. Odnów go na <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">stole rusznikarskim</a>.",
-	"handbook-extra-source-rusted-kar98k": "Znajdowana w glinianych naczyniach z łupem w ruinach i lochach. Odnów ją na <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">stole rusznikarskim</a>, mając mechanizm spustowy, lufę, tłuszcz i <a href=\"handbook://item-modernarsenal:gunkit\">zestaw naprawczy do broni</a>, aby otrzymać działającą broń: <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>. Zobacz <a href=\"handbook://modernarsenal-rusted\">Zardzewiałe bronie</a>."
+	"handbook-extra-source-rusted-kar98k": "Znajdowana w glinianych naczyniach z łupem w ruinach i lochach. Odnów ją na <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">stole rusznikarskim</a>, mając mechanizm spustowy, lufę, tłuszcz i <a href=\"handbook://item-modernarsenal:gunkit\">zestaw naprawczy do broni</a>, aby otrzymać działającą broń: <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a>. Zobacz <a href=\"handbook://modernarsenal-rusted\">Zardzewiałe bronie</a>.",
+	"admin-config-restart": "Ta opcja jest odczytywana przy starcie serwera: nowa wartość została zapisana, ale zacznie działać dopiero po ponownym uruchomieniu serwera.",
+	"keyconflict-soundtest": "Modern Arsenal: [{0}] jest też przypisany do „{1}”. Nasz klawisz „{2}” działa tylko podczas trwającej sesji testu dźwięku (narzędzie menu testowego) i wtedy przejmuje klawisz; jeśli się zakłócają, zmień przypisanie któregokolwiek w Ustawienia &gt; Sterowanie."
 }

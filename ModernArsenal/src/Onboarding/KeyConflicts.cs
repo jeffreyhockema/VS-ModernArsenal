@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using Vintagestory.API.Client;
+using Vintagestory.API.Server;
 using Vintagestory.API.Config;
 using ModernArsenal.Debug;
 using ModernArsenal.Firearms.Client;
@@ -31,6 +32,14 @@ namespace ModernArsenal.Onboarding
 
         /// <summary>v06r-integration: our keys that act at any time, not only while a firearm is held (they get their own conflict text).</summary>
         internal static bool ActsAlways(string code) => code == TestMenuIds.Hotkey || code == Config.GuiDialogClientConfig.Hotkey || code == Debug.Client.SoundTestClient.HkPanel;
+
+        /// <summary>
+        /// review-2026-12: the five keys that act only while a sound-test session runs (not while holding a firearm). They get their own conflict
+        /// text, and players without the gamemode privilege (who can never start a session) are not told about them at all.
+        /// </summary>
+        internal static bool IsSoundTestSessionKey(string code) =>
+            code == Debug.Client.SoundTestClient.HkVolUp || code == Debug.Client.SoundTestClient.HkVolDown || code == Debug.Client.SoundTestClient.HkNextSound
+            || code == Debug.Client.SoundTestClient.HkPrevTest || code == Debug.Client.SoundTestClient.HkNextTest;
 
         public struct Clash
         {
@@ -69,8 +78,10 @@ namespace ModernArsenal.Onboarding
             var ours = new HashSet<string>(OurCodes);
             var mine = new List<Binding>();
             var keyText = new Dictionary<string, string>();
+            bool soundTester = capi.World?.Player?.HasPrivilege(Privilege.gamemode) == true;   // review-2026-12
             foreach (string code in OurCodes)
             {
+                if (!soundTester && IsSoundTestSessionKey(code)) continue;
                 KeyCombination m = capi.Input.GetHotKeyByCode(code)?.CurrentMapping;
                 if (m == null || m.KeyCode <= 0) continue;   // v06r-integration: unbound
                 mine.Add(new Binding { Code = code, KeyCode = m.KeyCode, Ctrl = m.Ctrl, Alt = m.Alt, Shift = m.Shift });
@@ -121,6 +132,7 @@ namespace ModernArsenal.Onboarding
                 // v06r-client CLI-14: our own clashes and the holster key (which also acts without a gun) get their own texts
                 if (c.OtherIsOurs) print(Lang.Get("modernarsenal:keyconflict-own", c.Key, ourName, c.OtherName));
                 else if (c.OurCode == Holster.HolsterClient.Hotkey) print(Lang.Get("modernarsenal:keyconflict-holster", c.Key, c.OtherName, ourName));
+                else if (IsSoundTestSessionKey(c.OurCode)) print(Lang.Get("modernarsenal:keyconflict-soundtest", c.Key, c.OtherName, ourName));   // review-2026-12
                 else if (ActsAlways(c.OurCode)) print(Lang.Get("modernarsenal:keyconflict-always", c.Key, c.OtherName, ourName));   // v06r-integration: F8 and the settings key
                 else print(Lang.Get("modernarsenal:keyconflict", c.Key, c.OtherName, ourName));
             }

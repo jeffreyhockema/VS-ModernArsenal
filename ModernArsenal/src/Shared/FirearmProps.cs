@@ -157,7 +157,6 @@ namespace ModernArsenal.Shared
         public bool IsPistol => Category == "pistol";
         public bool EjectsCasings => !HasProjectile && !Launchers.LauncherIds.IsLauncherCaliber(Caliber);   // v06-launchers: break-action 40 mm, no ejected case
         public bool HasProjectile => !string.IsNullOrEmpty(Projectile);
-        public bool IsAuto => Action == "auto";
         public bool IsPump => Action == "pump";
         public bool IsBolt => Action == "bolt";
         public bool ReloadsSingly => ReloadType == "single" || GunActions.LoadsSinglyType(ReloadType);   // v06g-mech: break-open and revolver load round by round
@@ -184,9 +183,6 @@ namespace ModernArsenal.Shared
         }
 
         public static FirearmProps FromStack(ItemStack stack) => FromCollectible(stack?.Collectible);
-
-        /// <summary>Call on asset reload if needed (a reload creates new collectible objects anyway).</summary>
-        public static void ClearCache() => cache.Clear();
 
         private static FirearmProps Parse(CollectibleObject c)
         {

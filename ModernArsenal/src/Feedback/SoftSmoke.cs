@@ -152,12 +152,6 @@ namespace ModernArsenal.Feedback
             catch (Exception) { }
         }
 
-        /// <summary>Wind in blocks/s at the camera (refreshed twice a second), the same VS wind that bends grass.</summary>
-        public void WindNow(out double wx, out double wz)
-        {
-            wx = windX; wz = windZ;
-        }
-
         // ------------------------------------------------------------------ frame
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
