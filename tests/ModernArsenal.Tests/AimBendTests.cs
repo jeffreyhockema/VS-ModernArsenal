@@ -20,7 +20,7 @@ namespace ModernArsenal.Tests
         private readonly ITestOutputHelper log;
         public AimBendTests(ITestOutputHelper log) { this.log = log; }
 
-        private static readonly string VsAssets = Environment.GetEnvironmentVariable("VS_ASSETS") ?? @"G:\Games\Vintagestory\assets";
+        private static readonly string VsAssets = GamePaths.VsAssets;
 
         private static BodyShapeInfo Seraph()
         {

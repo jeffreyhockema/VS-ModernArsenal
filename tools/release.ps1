@@ -22,11 +22,11 @@
   Use -Check (read-only verification of the current tree) or -DryRun (just print the plan) instead.
 
 .PARAMETER Check
-  Read-only: skips every generator that writes (only the staleness checks merge-lang --check and gen-partmaps --check run), then validators, tests, build and boot test.
+  Read-only: skips every generator that writes (only the five staleness checks run: merge-lang, gen-partmaps, v06g-viewmodel-seed, v06g-mech-clips, README tables), then validators, tests, build and boot test.
 .PARAMETER DryRun
   Prints the steps that would run (with the switches given) and exits 0. Runs nothing.
 .PARAMETER SkipGen
-  Skip all generators (same as -Check but also skips the two staleness checks).
+  Skip all generators (same as -Check but also skips the five staleness checks).
 .PARAMETER Models / Textures / Sounds
   Also run the slow or download-dependent asset generators (off by default).
 .PARAMETER SkipTests / SkipBoot
@@ -71,6 +71,8 @@ if (-not $SkipGen) {
         # v06p-integration: the v0.6 gun pack's first-person data must be current before derive-transforms reads guns.<id>.sight
         Node-Step "check: gun pack view-model seed is current (v06g-viewmodel-seed --check)" "check" "tools/shapepreview/v06g-viewmodel-seed.js" @("--check")
         Node-Step "check: gun pack action clips are current (v06g-mech-clips --check)" "check" "tools/shapepreview/v06g-mech-clips.js" @("--check")
+        # review-2026-12: the README tables go stale when loads or handloading data change
+        Node-Step "check: README tables are current (gen-readme-tables --check)" "check" "tools/docs/gen-readme-tables.js" @("--check")
     } else {
         if ($Textures) {
             # v06p-integration: the palette tiles come FIRST: every model generator (gen-a, gen-b, misc, gen-v06g) reads textures/item/gun/mat/*.png

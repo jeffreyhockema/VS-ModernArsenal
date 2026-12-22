@@ -48,7 +48,7 @@ module.exports = { applyLangKeys, EN };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');
-  const before = fs.readFileSync(EN, 'utf8');
+  const before = fs.readFileSync(EN, 'utf8').replace(/\r\n/g, '\n'); // review-2026-12: EOL-agnostic compare (CRLF checkouts)
   const lang = JSON.parse(before);
   const res = applyLangKeys(lang);
   const after = JSON.stringify(lang, null, '\t') + '\n';

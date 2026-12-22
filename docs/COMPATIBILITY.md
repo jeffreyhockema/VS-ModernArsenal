@@ -1,14 +1,14 @@
 # Modern Arsenal - Compatibility Matrix
 
-Target: Vintage Story 1.22.7, Modern Arsenal (MA) 0.500.0-pre.1. MA is standalone (no dependencies). Status: research and a
-test plan; no combination below has been boot- or client-tested yet ("not run").
+Target: Vintage Story 1.22.7, Modern Arsenal (MA) 0.600.0-pre.2 (research written at 0.500.0-pre.1). MA is standalone (no dependencies). Status: research and a
+test plan; the "not run" cells below were not updated since 0.500: Backrooms (event bridge) and Quivers and Sheaths Fork are listed as working together in MODDB.md, but those runs are not recorded in this table (see the reports in docs/reports/). Every other combination is still "not run".
 
 Research date: 2026-11-21. Sources: mods.vintagestory.at listings and search snippets
 (some pages were cached/stale), the VS wiki. Anything not confirmed is marked
 "unverified". Version numbers below must be re-checked on the mod page before testing.
 
 MA inputs that can collide: R reload, B fire mode, N ammo type, I inspect, PageUp / PageDown
-sight zero, F8 test menu, client chat commands .maconfig and .arsenal, server command /arsenal.
+sight zero, V bayonet thrust, Z draw / stow (holster, sling), F8 test menu, client chat commands .maconfig and .arsenal, server command /arsenal.
 MA handlers pass keys through when no gun is held.
 
 MA touches: first-person view-model renderer, third-person seraph animations (JSON patch of

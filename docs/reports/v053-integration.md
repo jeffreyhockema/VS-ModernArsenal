@@ -73,7 +73,7 @@ Final run on HEAD d93defce (with a71332f9 hunting-page fix and the d93defce tran
 
 ## Open items
 
-- **Translations**: drafted by machine in d93defce (1737/1737 keys per language). `docs/reports/v053-integration-lang-todo.json` still lists the keys that were new or changed at integration time, for review:
+- **Translations**: drafted by machine in d93defce (1737/1737 keys per language). a list of the keys that were new or changed at integration time was kept for review (since removed: `lang-coverage` reports 0 missing):
   - mod lang: 223 new en keys missing in all languages, and 19 en texts changed since 0f5e75c
   - world-settings lang: 19 new keys, 3 changed
 - **Sounds** of the new guns were not listened to in game.

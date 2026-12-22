@@ -6,6 +6,13 @@ using Vintagestory.API.Datastructures;
 
 namespace ModernArsenal.Tests
 {
+    /// <summary>review-2026-12: where the vanilla game assets are: VS_ASSETS, else the VintageStoryPath the project was built with.</summary>
+    internal static class GamePaths
+    {
+        public static readonly string VsAssets = Environment.GetEnvironmentVariable("VS_ASSETS") ?? System.IO.Path.Combine(
+            System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<AssemblyMetadataAttribute>(typeof(GamePaths).Assembly.GetCustomAttributes()), a => a.Key == "VintageStoryPath")?.Value ?? @"G:\Games\Vintagestory", "assets");
+    }
+
     /// <summary>Builds Item/ItemStack objects from JSON attributes without a running game.</summary>
     internal static class Make
     {
