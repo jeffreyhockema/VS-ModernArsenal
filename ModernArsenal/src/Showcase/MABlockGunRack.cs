@@ -36,7 +36,7 @@ namespace ModernArsenal.Showcase
             var own = new[]
             {
                 new WorldInteraction { ActionLangCode = "modernarsenal:rack-help-put", MouseButton = EnumMouseButton.Right },
-                new WorldInteraction { ActionLangCode = "modernarsenal:rack-help-take", MouseButton = EnumMouseButton.Right, HotKeyCode = "sneak" },
+                new WorldInteraction { ActionLangCode = "modernarsenal:rack-help-take", MouseButton = EnumMouseButton.Right },
             };
             return own.Append(base.GetPlacedBlockInteractionHelp(world, selection, forPlayer) ?? System.Array.Empty<WorldInteraction>());
         }

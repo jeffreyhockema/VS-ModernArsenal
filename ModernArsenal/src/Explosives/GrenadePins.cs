@@ -27,7 +27,6 @@ namespace ModernArsenal.Explosives
 
         private static readonly Dictionary<long, (Entity entity, ItemStack stack)> pulled = new Dictionary<long, (Entity, ItemStack)>();
 
-        public static int Count => pulled.Count;
 
         public static void Track(Entity byEntity, ItemStack stack)
         {

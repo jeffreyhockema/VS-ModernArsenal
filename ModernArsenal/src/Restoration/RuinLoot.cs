@@ -96,6 +96,9 @@ namespace ModernArsenal.Restoration
     {
         private static readonly HashSet<ItemStackRandomizer> done = new HashSet<ItemStackRandomizer>();
 
+        /// <summary>review-2026-12: forgets the item instances of the previous world (each holds its server through <c>api</c>).</summary>
+        internal static void Reset() { done.Clear(); }
+
         public static void Register(ICoreServerAPI sapi)
         {
             bool ran = false;
@@ -116,6 +119,7 @@ namespace ModernArsenal.Restoration
                     sapi.Logger.Warning("[ModernArsenal] Ruin chest loot: ItemStackRandomizer.Stacks was not found (game changed?); chests stay vanilla.");
                     return;
                 }
+                done.Clear();   // review-2026-12: the set only guards re-entry within one run
                 int lists = 0, entries = 0;
                 foreach (Item item in sapi.World.Items)
                 {

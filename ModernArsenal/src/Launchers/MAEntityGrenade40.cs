@@ -38,7 +38,7 @@ namespace ModernArsenal.Launchers
         private double lastPuffMs;
 
         // v052-dud: players already shown the dud hint in this server session
-        private static readonly System.Collections.Generic.HashSet<string> dudHinted = new System.Collections.Generic.HashSet<string>();
+        internal static readonly System.Collections.Generic.HashSet<string> dudHinted = new System.Collections.Generic.HashSet<string>();
 
         public override bool IsInteractable => false;
         public override bool CanSwivel => false;
@@ -149,7 +149,7 @@ namespace ModernArsenal.Launchers
                     return;
                 }
             }
-            Pos.SetPos(st.X, st.Y, st.Z);
+            Pos.SetPosWithDimension(new Vec3d(st.X, st.Y, st.Z));   // review-2026-12: st.Y is the internal (dimension-encoded) Y; SetPos counted the dimension twice
             Pos.Motion.Set(st.Vx / 60.0, st.Vy / 60.0, st.Vz / 60.0);
             Orient();
         }

@@ -8,7 +8,7 @@ using Vintagestory.API.MathTools;
 
 namespace ModernArsenal.Gunsmith
 {
-    /// <summary>Gunsmith bench dialog: gun slot, 4 attachment slots, kit slot, stats panel and Repair button.</summary>
+    /// <summary>Gunsmith bench dialog: gun slot, 5 attachment slots, kit slot, stats panel and Repair button.</summary>
     public partial class GuiDialogGunsmith : GuiDialogBlockEntity
     {
         private const double SlotPitch = 51;

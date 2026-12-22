@@ -94,3 +94,28 @@ namespace ModernArsenal.Tests
         public void Fresh_config_defaults_to_material() => Assert.Equal("material", new ArsenalConfig().Sanitize().ExplosionBlockDamage);
     }
 }
+
+namespace ModernArsenal.Tests
+{
+    public class ClaimCoverTests
+    {
+        [Fact]
+        public void Claim_covers_blocks_on_its_min_faces_and_one_block_wide_claims()
+        {
+            var big = new Vintagestory.API.Common.LandClaim();
+            big.Areas.Add(new Vintagestory.API.MathTools.Cuboidi(10, 20, 30, 15, 25, 35));
+            Assert.True(BlockDestruction.ClaimCovers(big, new Vintagestory.API.MathTools.BlockPos(10, 20, 30)));   // min corner
+            Assert.True(BlockDestruction.ClaimCovers(big, new Vintagestory.API.MathTools.BlockPos(12, 22, 32)));
+            Assert.False(BlockDestruction.ClaimCovers(big, new Vintagestory.API.MathTools.BlockPos(15, 22, 32)));  // max is exclusive
+            Assert.False(BlockDestruction.ClaimCovers(big, new Vintagestory.API.MathTools.BlockPos(9, 22, 32)));
+            Assert.False(BlockDestruction.ClaimCovers(null, new Vintagestory.API.MathTools.BlockPos(10, 20, 30)));
+        }
+
+        [Fact]
+        public void Meta_material_is_never_destroyed()
+        {
+            Assert.Equal(BlastRules.Tier.Never, BlastRules.TierOf("Meta"));
+            Assert.Equal(0f, BlastRules.DestroyChance("Meta", 1f, 0.5f, 3f, "all"));
+        }
+    }
+}
