@@ -119,7 +119,7 @@ namespace ModernArsenal.Config
             new ConfigOption("Gore.GibHarvestMult", "gore", 0f, 1f),
             new ConfigOption("Gore.MaxGibs", "gore", 0f, 200f),
             new ConfigOption("Gore.GibLifetimeSeconds", "gore", 5f, 3600f),
-            new ConfigOption("Gore.MaxDecals", "gore", 0f, 2000f),
+            new ConfigOption("Gore.MaxDecals", "gore", 0f, 600f),   // review-2026-12: was 2000 (the block-decal mesh is rebuilt whole on every change)
             new ConfigOption("Gore.DecalLifetime", "gore", 1f, 3600f),
             new ConfigOption("Gore.BloodTrails", "gore"),
             new ConfigOption("Gore.CorpseDismemberment", "gore"),

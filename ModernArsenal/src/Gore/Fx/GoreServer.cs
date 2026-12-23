@@ -61,13 +61,11 @@ namespace ModernArsenal.Gore.Fx
                 sapi.Logger.Notification("[ModernArsenal] gore ctx: entities {0} (accepted {1}), blocks {2}, caliber {3}", ctx.Entities.Count, ctx.Entities.FindAll(x => x.Accepted).Count, ctx.Blocks.Count, ctx.Stats.Base?.Caliber);
 
             IGoreTargetsServer tg = GoreServerServices.Targets;
-            if (tg != null)
+            if (tg != null && ctx.Blocks.Count > 0)
             {
-                foreach (GoreBlockHit b in ctx.Blocks)
-                {
-                    try { tg.OnBlockHit(ctx, b, profile); }
-                    catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-target", "Target hit handling failed", e); }
-                }
+                // review-2026-12: once per shot (the targets group the pellets per block: one packet / ding per target per shot)
+                try { tg.OnShot(ctx, profile); }
+                catch (Exception e) { SafeRun.Warn(sapi.Logger, "server.gore-target", "Target hit handling failed", e); }
             }
 
             if (!cfg.GoreEnabled) return;   // everything below is blood, wounds and dismemberment

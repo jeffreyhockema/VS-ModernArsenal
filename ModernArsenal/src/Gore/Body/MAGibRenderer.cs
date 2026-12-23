@@ -85,7 +85,8 @@ namespace ModernArsenal.Gore.Body
             if (decals == null || mesh?.CapLocal == null) return;
             GoreMaterial mat = GoreMaterialTable.Current.Get(entity.WatchedAttributes.GetString(GoreIds.AttrGibMaterial)) ?? GoreMaterialTable.Current.Get("blood");
             string ws = mat?.WoundSet ?? "flesh";
-            var idx = DecalAtlasIndex.Load(capi);
+            // review-2026-12: the body client's cached atlas index (this re-parsed decalatlas.json for every part gib)
+            DecalAtlasIndex idx = BodyClient.Instance?.AtlasIndex ?? DecalAtlasIndex.Load(capi);
             string set = idx.VariantCount("stump-" + ws) > 0 ? "stump-" + ws : idx.VariantCount("wound-" + ws) > 0 ? "wound-" + ws : "stump-flesh";
             cap = new GibCapAnchor(this);
             try { capHandle = decals.AddAttached(cap, new AttachedDecalSpec { Set = set, Variant = entity.WatchedAttributes.GetInt(GoreIds.AttrGibSeed) & 7, Color = ColorUtil.WhiteArgb }); }
