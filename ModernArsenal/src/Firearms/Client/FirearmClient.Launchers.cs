@@ -82,6 +82,7 @@ namespace ModernArsenal.Firearms.Client
             bufferedPressUntil = 0;
             if (!pressEdge) return;
             if (sprinting) { sprintCueUntil = now + 900; return; }
+            if (GunStackUtil.IsBroken(stack)) { DryClick(now); return; }   // review-2026-12: a broken host gun cannot fire its M203 (the server refuses it too)
             if (glReloading || reloading || unjamming || now < nextShotMs) return;
             if (GlLoaded(now) <= 0)
             {
@@ -221,6 +222,12 @@ namespace ModernArsenal.Firearms.Client
         private void TryStartGlReload(long now)
         {
             if (glReloading || reloading || unjamming || glProps == null) return;
+            if (GunStackUtil.IsBroken(stack))   // review-2026-12: nor load it, same message as the rifle's own reload
+            {
+                if (FullText) capi.TriggerIngameError(this, "modernarsenal-broken", Lang.Get("modernarsenal:err-broken"));
+                else DryClick(now);
+                return;
+            }
             int loaded = GlLoaded(now);
             string sel = GlSelectedType;
             bool swap = loaded > 0 && GlRounds.LoadedType(stack.Attributes) != sel && (IsCreativeMode || AmmoUtil.CountAmmo(capi.World.Player.Entity, LauncherIds.Caliber, sel) > 0);

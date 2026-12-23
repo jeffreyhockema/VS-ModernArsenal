@@ -82,6 +82,7 @@ namespace ModernArsenal.Firearms.Server
                 if (now - st.LastDisabledMsgMs >= 3000) { st.LastDisabledMsgMs = now; sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode ?? Lang.CurrentLocale, "modernarsenal:gl-disabled"), EnumChatType.Notification); }
                 return;
             }
+            if (GunStackUtil.IsBroken(stack)) { reject(GunEvent.Broken); return; }   // review-2026-12: a broken host gun (0 durability) cannot fire its M203 either
             if (g.Active || st.Reloading || st.Unjamming || GlRounds.Loaded(a) <= 0 || now - g.LastShotMs < GlMinShotIntervalMs) { reject(GunEvent.ShotRejected); return; }
             if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now, stack)) { reject(GunEvent.ShotRejected); return; }   // v06-integration: the v06-holster draw lockout also holds the M203 (HandleFire routes GL before its own check)
             EntityPlayer ent = player.Entity;
@@ -239,7 +240,7 @@ namespace ModernArsenal.Firearms.Server
             GlReload g = GlOf(player);
             if (g.Active) return;   // already loading: the client mirrors it
             GlAttachmentProps gl = LauncherUtil.FittedGl(stack, sapi.World);
-            if (gl == null || st.Busy || !LauncherUtil.Allowed(LauncherIds.M203Id)) { SendGlEvent(player, GunEvent.ReloadCancel); return; }
+            if (gl == null || st.Busy || !LauncherUtil.Allowed(LauncherIds.M203Id) || GunStackUtil.IsBroken(stack)) { SendGlEvent(player, GunEvent.ReloadCancel); return; }   // review-2026-12: nor load it
 
             bool creative = IsCreative(player);
             string target = AmmoTypes.Enabled ? GlRounds.SelectedType(a) : AmmoTypes.Fmj;

@@ -19,6 +19,7 @@ Fixes from a full code review. Game version 1.22.7. Saves stay compatible.
 - Holding B, N or I no longer cycles the fire mode / ammo type / inspect many times a second; holding the zero keys steps at a steady rate.
 - Switching guns no longer carries the last gun's ammo prediction, zero or bolt cycle over to the new one for a moment.
 - Spectators and dead players can no longer reload, unjam or switch modes.
+- A broken M4A1 (0 durability) can no longer fire or load its M203 grenade launcher; repair the rifle first.
 - The RPG backblast honours the muzzle flash settings.
 - A tripod gunner in vanilla immersive first person sees the gun again.
 - A grenade thrown while hugging a wall no longer spawns inside it; a grenade that cooks off in your hand no longer plays the throw animation.
