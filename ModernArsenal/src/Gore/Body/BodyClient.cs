@@ -51,6 +51,8 @@ namespace ModernArsenal.Gore.Body
         }
 
         private DecalAtlasIndex Atlas => atlas ??= DecalAtlasIndex.Load(capi);
+        /// <summary>review-2026-12: the decal atlas index, loaded once (MAGibRenderer's stump caps use it too).</summary>
+        internal DecalAtlasIndex AtlasIndex => Atlas;
 
         /// <summary>The decal for a wound record: atlas set, variant, tint, age (W4 sets: wound-*, graze-*, stump-*, hole-*, scorch).</summary>
         public AttachedDecalSpec SpecFor(WoundRecord r, GoreMaterial mat, WoundAnchor a)

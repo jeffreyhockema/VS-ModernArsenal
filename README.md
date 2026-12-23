@@ -543,7 +543,7 @@ The `Gore` block (all optional; a client can only show less than these allow):
 | `SeverChanceMult` | 1.0 | Scale of the sever and head-burst chances (0 = never) |
 | `GibbingEnabled` | true | Rockets and grenades can gib a creature |
 | `GibHarvestMult` / `MaxGibs` / `GibLifetimeSeconds` | 1.0 / 30 / 120 | Harvest yield of severed pieces; server-wide cap of gib entities; seconds a gib lies around |
-| `MaxDecals` / `DecalLifetime` | 200 / 60 | Server cap of client decals and of their lifetime in seconds |
+| `MaxDecals` / `DecalLifetime` | 200 / 60 | Server cap of client decals (0 to 600) and of their lifetime in seconds |
 | `BloodTrails` | true | Wounded creatures drip and leave a blood trail |
 | `PointBlankDistance` | 2.5 | Kills closer than this (blocks) splatter the shooter's gun |
 | `FxBroadcastRange` | 96 | Gore effects are sent to players within this distance (blocks) |

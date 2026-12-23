@@ -13,16 +13,27 @@ namespace ModernArsenal.Gore.Targets
     /// </summary>
     public sealed class TargetsServer : IGoreTargetsServer
     {
-        public bool OnBlockHit(GoreShotContext shot, GoreBlockHit hit, CaliberProfile profile)
+        /// <summary>
+        /// review-2026-12: the pellets of this shot are grouped per block (<see cref="TargetUtil.GroupByBlock"/>) and each reactive block
+        /// entity gets its group in one call: a 9-pellet buckshot load on a plate is one swing, one spark burst, one ding (it was nine
+        /// packets). The grouping lives only for this call, so separate shots are never merged.
+        /// </summary>
+        public void OnShot(GoreShotContext shot, CaliberProfile profile)
         {
-            try
+            if (shot?.Sapi == null || shot.Blocks.Count == 0) return;
+            List<List<GoreBlockHit>> groups;
+            try { groups = TargetUtil.GroupByBlock(shot.Blocks); }
+            catch (Exception e) { ModernArsenal.Shared.SafeRun.Warn(shot.Sapi.Logger, "gore.targets.hit", "Target hit failed", e); return; }
+            foreach (List<GoreBlockHit> group in groups)
             {
-                if (shot?.Sapi == null || hit?.Pos == null) return false;
-                if (!(shot.Sapi.World.BlockAccessor.GetBlockEntity(hit.Pos) is IShotReactive be)) return false;
-                be.OnShotHit(shot, hit, profile ?? CaliberProfileTable.Neutral);
-                return true;
+                try
+                {
+                    // (a target that burst on an earlier group of this shot is gone: GetBlockEntity returns null)
+                    if (!(shot.Sapi.World.BlockAccessor.GetBlockEntity(group[0].Pos) is IShotReactive be)) continue;
+                    be.OnShotHits(shot, group, profile ?? CaliberProfileTable.Neutral);
+                }
+                catch (Exception e) { ModernArsenal.Shared.SafeRun.Warn(shot.Sapi.Logger, "gore.targets.hit", "Target hit failed", e); }
             }
-            catch (Exception e) { ModernArsenal.Shared.SafeRun.Warn(shot?.Sapi?.Logger, "gore.targets.hit", "Target hit failed", e); return false; }
         }
 
         /// <summary>

@@ -63,7 +63,7 @@ namespace ModernArsenal.Gore.Shared
     }
 
     /// <summary>
-    /// Server -> nearby clients: a reactive target was hit (steel plate ding, gel / melon burst). Built and consumed by W4.
+    /// Server -> nearby clients: a reactive target was hit (steel plate ding, gel / melon burst); one per target per shot. Built and consumed by W4.
     /// Persistent target state (plate down, block gone) is block-entity / block state; this only carries the transient FX.
     /// </summary>
     [ProtoContract]
@@ -87,6 +87,13 @@ namespace ModernArsenal.Gore.Shared
         [ProtoMember(13)] public byte Caliber;
         /// <summary>v06r-client GORE-8: dimension of the block (appended member; an old peer reads 0 = the normal world).</summary>
         [ProtoMember(14)] public int Dim;
+        /// <summary>
+        /// review-2026-12: pellets of this ONE shot on the target (the packet sums them: Impulse is the total). Appended member; an
+        /// older peer reads 0, which means 1.
+        /// </summary>
+        [ProtoMember(15)] public int Hits;
+        /// <summary>review-2026-12: steel: hit points (xyz triples, relative to the block origin) of the further pellets on the plate, for their lead marks; null = none.</summary>
+        [ProtoMember(16)] public float[] Marks;
 
         public TargetFxPacket() { }
     }

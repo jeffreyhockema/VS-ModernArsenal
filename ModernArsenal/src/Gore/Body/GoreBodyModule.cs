@@ -58,7 +58,10 @@ namespace ModernArsenal.Gore.Body
             GoreClientServices.Body = client;
             capi.Event.OnEntitySpawn += EnsureBehavior;
             capi.Event.OnEntityLoaded += EnsureBehavior;
-            capi.Event.LeaveWorld += OnLeaveWorld;
+            capi.Event.LeaveWorld += ClearGibCaches;
+            // review-2026-12: the gib mesh caches bake atlas positions into their UVs
+            capi.Event.ReloadTextures += ClearGibCaches;
+            capi.Event.ReloadShapes += ClearGibCaches;
             devClient = capi;
             if (Config.ArsenalClientConfig.DevCommandsEnabled)   // .mawounds is a developer tool (DevTools or MA_DEV=1)
             try
@@ -115,7 +118,7 @@ namespace ModernArsenal.Gore.Body
             catch (Exception ex) { SafeRun.Warn(capi?.Logger, GoreIds.CtxClientBody, "Gore: adding the magore behaviour at runtime failed", ex); }
         }
 
-        private void OnLeaveWorld()
+        private void ClearGibCaches()
         {
             try
             {
@@ -133,7 +136,9 @@ namespace ModernArsenal.Gore.Body
                 {
                     capi.Event.OnEntitySpawn -= EnsureBehavior;
                     capi.Event.OnEntityLoaded -= EnsureBehavior;
-                    capi.Event.LeaveWorld -= OnLeaveWorld;
+                    capi.Event.LeaveWorld -= ClearGibCaches;
+                    capi.Event.ReloadTextures -= ClearGibCaches;
+                    capi.Event.ReloadShapes -= ClearGibCaches;
                 });
                 Step(capi, () =>
                 {

@@ -208,7 +208,7 @@ Target: Vintage Story 1.22.7, net10.0, mod v0.2.0. Every API fact below was chec
 
 - **Block hits reach the gore system.** `ShotResolver` already traces blocks (`ShotTracer.TraceBlocks` → `BlockSelection` with `Position`, `Face`, `HitPosition`) and only accepts blocks with **collision boxes**.
   - Targets are **blocks with block entities**. Their collision boxes come from the block class, which can ask the BE: plate down → lower box.
-  - Hits are routed by W1's `GoreServer` → `GoreServerServices.Targets.OnBlockHit` (W4) → `GetBlockEntity(pos) as IShotReactive`.
+  - Hits are routed by W1's `GoreServer` → `GoreServerServices.Targets.OnShot` (W4, once per shot) → the shot's block hits grouped per block (`TargetUtil.GroupByBlock`) → `GetBlockEntity(pos) as IShotReactive` → `OnShotHits(shot, pellets, profile)` with every pellet of that shot on that block (review-2026-12: one packet, one ding per target per shot; it was one per pellet).
 - **The swing.** Vanilla draws moving parts with a BE renderer (`IRenderer` + `capi.Render.UploadMesh` / `RenderMesh` with the standard shader and the block atlas; precedent: the quern top). The steel plate:
   - is a static block shape (stand, chunk-tesselated) plus a BE renderer for the plate;
   - swings with a client-side damped pendulum, kicked by `TargetFxPacket` (cosmetic);
@@ -451,18 +451,19 @@ Sounds: `SndFleshHit` (variants, pitch by calibre), `SndFleshHeavy` for class �
 - **Steel plate `modernarsenal:steeltarget-{n,e,s,w}`:**
   - **Shape:** a static stand plus a plate (separate shape `steeltarget-plate`) hinged at its base (pivot y 3.5/16, the plate bottom).
   - **Server** `MABESteelTarget : BlockEntity, IShotReactive, IExplosionReactive`:
-    - impulse = damage × class factor;
-    - ding, or topple if the impulse > `toppleImpulse` (block attribute, ≈ 30: Barrett, slug, rocket);
+    - impulse = damage × class factor, per pellet; the pellets of one shot are summed into one packet (a pellet on the stand counts 15 %), the main hit point is the nearest pellet on the plate, and the other plate pellets travel as `Marks` (up to 11) so each still leaves a lead splash;
+    - ding, or topple if a single pellet on the plate reaches `toppleImpulse` (block attribute, ≈ 30: Barrett, slug, rocket). A buckshot load does not topple by its sum;
     - tree ints `down` (0 up, ±1 fallen side) and `paint` (bumped on every reset; clients clear the marks), persisted; the auto reset after 6 s is a server callback (unregistered on unload / removal);
     - right-click resets;
-    - sends `TargetFxPacket` (kind 0 or 1).
+    - sends one `TargetFxPacket` (kind 0 or 1) per shot.
+  - **Client, per packet:** one ding (volume from the summed impulse), one spark burst (`TargetUtil.SteelSparks`: grows with the pellet count, capped at 26), and one swing kick equal to the kicks the plate pellets gave one by one before (`PelletImpulse` recovers the per-pellet impulse from the sum, `ShotKick` caps the total at 10).
   - **Client:** a BE renderer (Opaque, `RenderOrderTargets`) draws the plate mesh rotated by a damped pendulum (ω ≈ 9 rad/s, ζ ≈ 0.12); toppled = an animated fall to about 78° (`FallAngle` 1.36 rad) with a bounce. It is culled beyond 128 blocks and outside the view frustum (review-2026-12).
   - Sparks (bright quads, sparks colour), lead splash marks as **attached** decals with a plate anchor (W2 API), so they move with the swing. They are cleared on reset (repainted).
   - Sound `SndSteelDing`, `SndSteelTopple` (no pitch by plate size: there is one plate size).
   - The block sets `goreNoDecals` (§3.2), so the generic bullet impact adds no static hole and no second set of sparks.
 - **Ballistic gel `modernarsenal:geltarget`** (translucent block, `RenderPass` Transparent) and **melon `modernarsenal:melontarget`** (rind and flesh textures):
   - bullet hole decals (W2 block decals, set `hole-gel` / `hole-melon` through the block attribute `goreHole`, §3.2) plus a jiggle (BE renderer scale wobble 0.15 s);
-  - burst rule as in Q6;
+  - burst rule as in Q6; every pellet of a shot counts against the hit budget (`hits`, block attribute, default 3), but one shot sends one packet: a hit (jiggle, droplets that grow with the pellet count, one sound) or a burst whose size grows with the summed impulse;
   - burst FX: chunk cube particles (gel: translucent pale; melon: red flesh plus green rind), a juice spray through `GoreClientServices.Fx.Spray` (material `juice` / `gel`, splats on), `SndGelBurst` / `SndMelonBurst`.
 - **Dummy:**
   - material `wood` (materials.json): splinter particles (W1 material debris `splinters`) and hole wounds (W3, `WoundKind.Hole`, set `hole-wood`), which persist because the dummy never dies;
@@ -736,6 +737,8 @@ Sounds: `GoreIds.Snd*` (`sounds/gore/*.ogg`, 2–4 variants each).
 | `Seed` | cosmetic seed |
 | `Caliber` | `CaliberClass` |
 | `Dim` (ProtoMember 14) | the block's dimension (block XYZ use the dimension-local Y; world positions add `Dim × 32768`) |
+| `Hits` (ProtoMember 15) | review-2026-12: pellets of this one shot on the target (`Impulse` is their sum); 0 from an older peer = 1 |
+| `Marks` (ProtoMember 16) | review-2026-12: steel only, xyz triples (block-relative) of the further pellets on the plate, for their lead marks; null = none |
 
 The shooter's client predicted the entry spray (Predicted flag), so it skips that and draws only exits, bursts and severs.
 
@@ -753,7 +756,7 @@ FirearmServer.HandleFire -> ShotResolver.Resolve
    -> GoreServerHooks.Shot(ctx)                                    [guarded]
         W1 GoreServer.OnShot:
           profile = CaliberProfileTable.Current.For(stats.Base.Caliber, stats.Ammo.Type)
-          for each block hit:  GoreServerServices.Targets?.OnBlockHit(ctx, hit, profile)      (W4)
+          GoreServerServices.Targets?.OnShot(ctx, profile)      (W4: block hits grouped per target block, one reaction each)
           for each entity hit with Accepted || Corpse:
               mat = GoreMaterialTable.Current.Resolve(e); if null -> skip
               outcome = GoreServerServices.Body?.OnBulletHit(ctx, hit, profile, mat) ?? None  (W3: wounds, exits, sever, gib)
@@ -846,7 +849,7 @@ See Q5, §3.5 and §3.6.
 | `GibHarvestMult` | 1.0 | fraction of its share a gib yields (the corpse always loses the full share) |
 | `MaxGibs` | 30 | server-wide cap, oldest despawned |
 | `GibLifetimeSeconds` | 120 | gibs rot away after this (they must last long enough to harvest; decals use DecalLifetime) |
-| `MaxDecals` | 200 | client decal cap ceiling |
+| `MaxDecals` | 200 | client decal cap ceiling (0..600; review-2026-12: was 0..2000, the block-decal mesh is rebuilt whole on every change) |
 | `DecalLifetime` | 60 | client decal lifetime ceiling (s) |
 | `BloodTrails` | true | drips, trails, pools |
 | `CorpseDismemberment` | true | shooting corpses can sever parts |
@@ -888,11 +891,12 @@ See Q5, §3.5 and §3.6.
 | Packet | ≤ 400 B per shot, ≤ 1.5 KB per explosion | relative floats, no strings except material and part codes |
 | Client spray | Full ≤ 60 particles (rifle body), ≤ 150 (headshot, .50, gib); Reduced ≤ 20; landing prediction ≤ 8 rays × 30 steps | count scaling, LOD |
 | Particle props | 0 allocations per spray | reused `SimpleParticleProperties` |
-| Block decals | 1 draw call; rebuild ≤ 1 per frame on change only (≤ 0.3 ms at 200 decals); 0 per-frame CPU when unchanged | static mesh, shader fade |
+| Block decals | 1 draw call; rebuild ≤ 1 per frame on change only (≤ 0.3 ms at 200 decals); 0 per-frame CPU when unchanged | static mesh, shader fade. The rebuild re-places and re-uploads every piece, so the server ceiling of `MaxDecals` is 600 (review-2026-12; was 2000) |
 | Attached decals | 1 draw call; ≤ 512 quads; ≤ 0.1 ms CPU per frame | preallocated dynamic mesh |
 | Wound anchors | O(1) per frame each, no allocation | cached pose refs |
 | Re-tesselation | only on sever / gib events (≤ 1 per entity per event) | vanilla async path |
-| Gib mesh build | once per gib, ≤ 2 ms main thread (subtree only) | chunk shapes and atlas positions are cached; the meshes themselves are not (each gib tesselates its own) |
+| Gib mesh build | once per gib, ≤ 2 ms main thread (subtree only) on a cache miss; a hit is one `MeshData.Clone()` | review-2026-12: bounded LRU caches of tesselated meshes in `GibMeshBuilder`: chunk and bundle shapes per asset path (32), head-burst bits per (set, seed % 16, plus creature and texture alternate for `skin`) (96), rest-pose part meshes per (source code, shape alternate, root path, resolved texture ids) before the per-gib centre translation (64). Snapshot / live-posed parts are never cached. Each renderer gets a clone. Client main thread; cleared on LeaveWorld, ReloadTextures, ReloadShapes and Dispose. The stump cap uses the body client's cached decal atlas index (it re-read `decalatlas.json` per part gib) |
+| Target FX | 1 `TargetFxPacket` per target per shot, serialized once for all receivers | review-2026-12: `TargetsServer.OnShot` groups the shot's pellets per block (was 1 packet, ding and spark burst per pellet) |
 | Trails tick | 100 ms; ≤ 32 entities in 48 blocks | `CollectWounded` |
 | Gun flecks | ≤ 16 quads (`MaxFlecks`), 1 draw call, only while active | |
 | Memory | decal meshes ≤ 2 MB; atlas 1024² RGBA (4 MB + mips) | |

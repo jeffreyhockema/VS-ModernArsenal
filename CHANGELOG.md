@@ -32,6 +32,9 @@ Fixes from a full code review. Game version 1.22.7. Saves stay compatible.
 - Leaving a world in singleplayer now frees the previous world's memory (ruin loot, tripod meshes) and re-enables any effect that switched itself off after errors.
 - Error logs now include the full stack trace the first time a guarded part of the mod fails.
 - For other mods: the two noise events pushed at server start as a self-test carry `selftest: true`.
+- A shotgun blast on a steel plate is one ding, one shower of sparks and one swing (it was a ding and sparks per pellet); every pellet still leaves its lead mark. On a gel or melon target a blast is one hit or one burst, and every pellet still counts towards bursting it.
+- Gibs build faster: flesh chunks, head-burst bits and limbs that come off in their resting pose reuse their meshes instead of building each one from scratch, which removes most of the hitch when a big creature is blown apart.
+- The server option `Gore.MaxDecals` now goes up to 600 (was 2000); a higher value is lowered to 600 with a warning in the log.
 
 ## [0.600.0-pre.2] - 2026-12-20
 

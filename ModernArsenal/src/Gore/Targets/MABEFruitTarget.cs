@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
@@ -65,23 +66,37 @@ namespace ModernArsenal.Gore.Targets
 
         // ------------------------------------------------------------------ server
 
-        public void OnShotHit(GoreShotContext shot, GoreBlockHit hit, CaliberProfile profile)
+        /// <summary>
+        /// review-2026-12: all pellets of one shot on this target are one hit packet or one burst (it was a packet per pellet). Each
+        /// pellet still counts against the hit budget; buckshot within 4 blocks bursts it as before. The main hit point is the nearest
+        /// pellet, the burst size grows with the summed impulse.
+        /// </summary>
+        public void OnShotHits(GoreShotContext shot, IReadOnlyList<GoreBlockHit> pellets, CaliberProfile profile)
         {
-            if (!(Api is ICoreServerAPI sapi) || hit?.HitWorld == null) return;
+            if (!(Api is ICoreServerAPI sapi) || pellets == null) return;
             CaliberClass cls = profile?.Class ?? CaliberClass.Intermediate;
-            hits++;
-            bool heavy = TargetUtil.IsHeavy(cls) || (cls == CaliberClass.Buckshot && hit.Distance <= 4.0);
-            bool burst = heavy || hits >= maxHits;
-            Vec3d dir = hit.Dir ?? new Vec3d(0, 0, 1);
-            float impulse = TargetUtil.ImpulseFor(shot, profile);
+            GoreBlockHit main = null;
+            int n = 0;
+            bool heavy = TargetUtil.IsHeavy(cls);
+            foreach (GoreBlockHit h in pellets)
+            {
+                if (h?.HitWorld == null) continue;
+                n++;
+                if (main == null || h.Distance < main.Distance) main = h;
+                if (cls == CaliberClass.Buckshot && h.Distance <= 4.0) heavy = true;
+            }
+            if (main == null) return;
+            bool burst = TargetUtil.FruitBursts(ref hits, maxHits, n, heavy);
+            Vec3d dir = main.Dir ?? new Vec3d(0, 0, 1);
+            float impulse = TargetUtil.ImpulseFor(shot, profile) * n;
             var p = new TargetFxPacket
             {
                 X = Pos.X, Y = Pos.Y, Z = Pos.Z,
                 Kind = burst ? (gel ? TargetKind.GelBurst : TargetKind.MelonBurst) : (gel ? TargetKind.GelHit : TargetKind.MelonHit),
-                HitX = (float)(hit.HitWorld.X - Pos.X), HitY = (float)(hit.HitWorld.Y - Pos.InternalY), HitZ = (float)(hit.HitWorld.Z - Pos.Z),
+                HitX = (float)(main.HitWorld.X - Pos.X), HitY = (float)(main.HitWorld.Y - Pos.InternalY), HitZ = (float)(main.HitWorld.Z - Pos.Z),
                 DirX = (float)dir.X, DirY = (float)dir.Y, DirZ = (float)dir.Z,
                 Impulse = burst ? GameMath.Clamp(impulse / 20f, 0.6f, 3f) : 0.3f,
-                Seed = sapi.World.Rand.Next(), Caliber = (byte)cls,
+                Seed = sapi.World.Rand.Next(), Caliber = (byte)cls, Hits = n,
             };
             Finish(sapi, p, burst, shot?.Shooter);
         }
@@ -133,7 +148,7 @@ namespace ModernArsenal.Gore.Targets
                 jiggle.Start(gel ? 0.05f : 0.08f);
                 double wx = Pos.X + p.HitX, wy = Pos.InternalY + p.HitY, wz = Pos.Z + p.HitZ;   // review-2026-12: world positions use InternalY
                 var rng = new GoreRng(p.Seed);
-                TargetFx.Droplets(capi, wx, wy, wz, -p.DirX, -p.DirY, -p.DirZ, gel, 4, ref rng);
+                TargetFx.Droplets(capi, wx, wy, wz, -p.DirX, -p.DirY, -p.DirZ, gel, 4 + Math.Min(8, 2 * Math.Max(0, p.Hits - 1)), ref rng);   // review-2026-12: one packet per shot, more droplets for more pellets
                 TargetUtil.PlayAt(capi, GoreIds.SndFleshHit, wx, wy, wz, 0.5f, 24f);
             }
             catch (Exception e) { SafeRun.Warn(capi.Logger, "client.target.fruit.jiggle", "Fruit target jiggle failed", e); }
