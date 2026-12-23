@@ -1,6 +1,6 @@
 # Modern Arsenal
 
-> **Early pre-release 0.600.0-pre.2, for testers.** This is still an early test version and few people have played it so far.
+> **Early pre-release 0.600.0-pre.3, for testers.** This is still an early test version and few people have played it so far.
 >
 > - **Back up your worlds** (and the `ModConfig` folder) before adding it.
 > - Expect bugs, rough edges and **balance changes** between pre-releases.
@@ -548,7 +548,7 @@ The `Gore` block (all optional; a client can only show less than these allow):
 | `PointBlankDistance` | 2.5 | Kills closer than this (blocks) splatter the shooter's gun |
 | `FxBroadcastRange` | 96 | Gore effects are sent to players within this distance (blocks) |
 
-Server and clients must run exactly the same version of the mod: Vintage Story refuses the connection when they differ, also between pre-releases such as 0.600.0-pre.1 and 0.600.0-pre.2.
+Server and clients must run exactly the same version of the mod: Vintage Story refuses the connection when they differ, also between pre-releases such as 0.600.0-pre.2 and 0.600.0-pre.3.
 
 PvP servers: players have 15 HP (20 with the `playerHealthPoints` world setting), so the snipers, shotguns at close range, the RPG and frag grenades kill in one hit by default. Try `PlayerDamageMult` 0.5 and `PlayerHeadshotMult` below 1 (`/arsenal preset pvp` sets both), or disable the guns you do not want in `DisabledGuns`.
 
@@ -597,7 +597,7 @@ Removing the zip deletes every Modern Arsenal item from inventories, and the Gun
 - Bodies hit by a bullet that the server then rejects (the client's pose differs from the server's by more than `HitForgiveness`) can show a thud and spray without a hitmarker.
 - Third-person poses are per weapon category and approximate the left hand per gun; another mod replacing the player shape removes them.
 - While aiming, the zoom changes the saved field-of-view setting; the original value is restored on every exit and after a crash on the next start. Set `AdsZoomStrength` to 0 to avoid any FOV change.
-- Multiplayer has had little testing (a scripted two-player session, a packet fuzz and a handbook sweep pass, but not every 0.600.0-pre.2 feature has been played with two people). Remote players see your shots (flight, tracers) late by their latency.
+- Multiplayer has had little testing (a scripted two-player session, a packet fuzz and a handbook sweep pass, but not every 0.600.0-pre.3 feature has been played with two people). Remote players see your shots (flight, tracers) late by their latency.
 - Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise.
 - Bullet holes appear up to your view distance (the loaded terrain, at most 640 m); a hit beyond it shows nothing because that block is not loaded on your client. A hole hundreds of metres away is about one pixel wide: walk up to it.
 - The soft smoke uses a custom shader; if it fails to compile or `SoftSmoke` is off, the old square smoke puffs are used instead.

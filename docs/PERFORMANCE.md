@@ -1,6 +1,6 @@
 # Modern Arsenal: performance baseline
 
-Status: snapshot from 0.500.0-pre.1, mod version now 0.600.0-pre.2 (packet sizes and the 0.5 benchmarks re-checked; the frame-time numbers are from 0.3.0). Numbers marked **measured** come from a run (command given); **derived** come from code constants; **pending** needs a human with the game window (the AutoShot harness starts a real client with a login copy, so it was not run unattended by this workstream, see "How to measure").
+Status: snapshot from 0.500.0-pre.1, mod version now 0.600.0-pre.3 (packet sizes and the 0.5 benchmarks re-checked; the frame-time numbers are from 0.3.0). Numbers marked **measured** come from a run (command given); **derived** come from code constants; **pending** needs a human with the game window (the AutoShot harness starts a real client with a login copy, so it was not run unattended by this workstream, see "How to measure").
 
 ## Budgets
 

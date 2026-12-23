@@ -681,7 +681,7 @@ Modern Arsenal pushes it **always**, regardless of `NoiseAttractsMobs` / `NoiseS
 | `kind` | string | `shot` (also the tripod M249), `launch` (M79 / M203), `explosion` (frag, 40 mm HE, rocket), `flash` |
 | `entityId` | long | the shooter's or thrower's entity id, 0 if unknown (offline thrower, console test) |
 | `item` | string | full item code: `modernarsenal:gun-m4a1`, `modernarsenal:grenade-frag`, `modernarsenal:grenade-flash`, `modernarsenal:ammo-40mm`, the rocket entity code |
-| `selftest` | bool | **added after 0.600.0-pre.2 (additive, `bridge` stays 1).** true only on the two boot self-test pushes (below); absent on every real event. Absent from older versions: read it with a default of false |
+| `selftest` | bool | **added in 0.600.0-pre.3 (additive, `bridge` stays 1).** true only on the two boot self-test pushes (below); absent on every real event. Absent from older versions: read it with a default of false |
 
 **Two self-test events at every server start.** At `GameReady` Modern Arsenal pushes one `shot` (`modernarsenal:gun-m4a1`, suppressed) and one `explosion` (`modernarsenal:grenade-frag`) at 0, 100, 0 with `entityId` 0, through the real push functions, to prove the path works (the log lines `bridge self-test OK` / `noise self-test OK`). Both carry `selftest` = true: a listener that reacts to noise should ignore them (an older Modern Arsenal sends them without the field, at exactly 0, 100, 0 with `entityId` 0).
 

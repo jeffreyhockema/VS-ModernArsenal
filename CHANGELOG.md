@@ -2,9 +2,9 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
-## [Unreleased]
+## [0.600.0-pre.3] - 2026-12-22
 
-Fixes from a full code review. Game version 1.22.7. Saves stay compatible. **Server and clients must update together**: the fire packet changed (raise `networkVersion` at release).
+Fixes from a full code review, a server check on bullet spread and performance work. Game version 1.22.7. Saves stay compatible. Server and clients must update together: **yes** (the fire packet changed; `networkVersion` is now 0.600.0-pre.3).
 
 ### Fixed
 - **Land claims and explosions**: grenades, rockets and 40 mm rounds could destroy the blocks on the west, north and bottom edges of a land claim they had no access to (in the default `material` mode). Claimed blocks are now protected on every side. The same edge case let a shot break a gel or melon target on a claim's edge.
