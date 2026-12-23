@@ -233,44 +233,24 @@ namespace ModernArsenal.Firearms.Server
                 origin = eye;
             }
 
-            // --- directions: pellets clamped to the gun's maximum cone around their mean; mean must be roughly where the player looks.
+            // --- directions (review-2026-12: server-decided spread, Firearms/Ballistics/ShotSpread.cs). The client sends its un-spread aim
+            // line and the cone it used; the aim must be roughly where the player looks, the cone is clamped to what the shooter can honestly
+            // have (the server's own ADS / stance / bipod / tripod / bloom view), and every direction is placed from the server-owned shot seed.
             Vec3d look = AimMath.Forward(ent.Pos.Pitch, ent.Pos.Yaw);
             ShotBallistics ballistic = ShotBallistics.For(props, stats);   // null: hitscan (config, launcher, or no load data)
-            // pellets: realistic mode takes them from the load (00 buck 9, #4 buck 27, slug 1), hitscan from the gun / ammo type
-            int pelletCount = ballistic?.Pellets ?? stats.Pellets;   // v06r-security
+            // pellets: realistic mode takes them from the load (00 buck 9, #4 buck 27, slug 1), hitscan from the gun / ammo type; a rocket or a lobbed grenade is one
+            int pelletCount = props.HasProjectile || lobType != null ? 1 : (ballistic?.Pellets ?? stats.Pellets);   // v06r-security
             double seededBase = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, pelletCount);
-            bool seeded = PatternSeeded(pelletCount, seededBase);   // v06r-security (SRV-2): a patterned shell: the client sends only its centre line
-            Vec3d[] dirs = ParseDirs(p.Dirs, seeded ? 1 : pelletCount);   // slugs: one projectile, decided by the loaded ammo type
-            if (dirs == null) dirs = new[] { look };
-            Vec3d mean = seeded ? dirs[0] : Mean(dirs);
-            if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) { mean = look; }
-            if (Tripod.TripodHooks.OutsideArc(ent, mean)) { Reject(GunEvent.ShotRejected); return; }   // v06-tripod: beyond the tripod's traverse / elevation
+            bool seeded = PatternSeeded(pelletCount, seededBase);   // v06r-security (SRV-2): a patterned shell: the pellets come from the seed too
+            Vec3d aim = ClaimedAim(p, out float claim) ?? look;
+            if (AimMath.AngleDeg(aim, look) > MaxAimLagDeg) { aim = look; }
+            if (Tripod.TripodHooks.OutsideArc(ent, aim)) { Reject(GunEvent.ShotRejected); return; }   // v06-tripod: beyond the tripod's traverse / elevation
             int shotSeed = ShotSeq.PeekSeed(stack, ent.EntityId);   // v06r-security (BAL-7): server-owned salt + shot index, not the client's Seq
-            if (seeded) dirs = ShotPattern.SeededPellets(mean, ShotPattern.ClampClaim(p.Pattern, seededBase, AimedForPattern(st, now)), shotSeed, pelletCount);
-            else if (pelletCount >= 2 && dirs.Length < pelletCount) dirs = ResampleCone(mean, stats.AdsSpread, pelletCount);   // v06r-security (SRV-2): the full pellet count
-            // The real maximum cone the client can legitimately produce: spread while moving (or ADS if larger) plus the bloom cap
-            // (2 x hip spread), with a little slack for the pellet mean not being exactly the aim axis.
-            double baseCone = Math.Max(stats.HipSpread * Math.Max(1f, props.MoveSpreadMult), stats.AdsSpread);
-            double maxCone = (baseCone + 2.0 * stats.HipSpread) * 1.25 + 0.5;
-            if (!seeded) for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.ClampToCone(dirs[i], mean, maxCone);
-
-            // Shotguns: the pellets must actually spread (defeats "all pellets on one point"). A uniform disc of radius s has an RMS
-            // angle of s / sqrt(2); anything far below the ADS cone is resampled with the server's RNG.
-            if (!seeded && dirs.Length >= 4)   // v06r-security: only unpatterned multi-pellet loads still use this check
-            {
-                double ss = 0;
-                foreach (Vec3d d in dirs) { double a = AimMath.AngleDeg(d, mean); ss += a * a; }
-                // the pattern (not the pointing cone) is what spreads the pellets of one shell
-                double patternDeg = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, dirs.Length);
-                // v06-smallwins: a crouched shooter's own ADS cone is smaller (CrouchAim), so the plausibility floor shrinks with it
-                double crouch = CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, ArsenalConfig.Current.CrouchSpreadMult);
-                double fullDeg = patternDeg > 0 ? patternDeg : stats.AdsSpread * crouch;
-                double rms = Math.Sqrt(ss / dirs.Length), minRms = 0.35 * fullDeg / Math.Sqrt(2);
-                if (rms < minRms)
-                {
-                    for (int i = 0; i < dirs.Length; i++) dirs[i] = patternDeg > 0 ? ShotPattern.Sample(mean, patternDeg, sapi.World.Rand) : AimMath.SampleCone(mean, stats.AdsSpread * crouch, sapi.World.Rand);
-                }
-            }
+            SpreadLimits(StanceView.Of(ent), st, stats, props, now, false, seeded ? seededBase : 0, out double coneFloor, out double coneCap, out float adsTMax);
+            double cone = ShotSpread.ClampCone(claim, coneFloor, coneCap);
+            double pattern = seeded ? ShotPattern.ClampClaim(p.Pattern, seededBase, AimedForPattern(st, now)) : 0;
+            Vec3d[] dirs = ShotSpread.ShotDirs(aim, cone, pattern, shotSeed, pelletCount);
+            Vec3d mean = dirs[0];   // the rocket / the lobbed grenade
 
             // --- consume the round (authoritative)
             bool infinite = ArsenalTestHooks.InfiniteAmmo(player);
@@ -286,6 +266,8 @@ namespace ModernArsenal.Firearms.Server
             GunStackUtil.SetSeq(stack, p.Seq);
             ShotSeq.CommitShot(stack, sapi.World.Rand);   // v06r-security (BAL-7): the server counts the shot index
             st.LastShotMs = now;
+            st.Bloom.Shot(now, adsTMax > 0.5f, stats.HipSpread);   // review-2026-12: the client's bloom step (the smaller one whenever it may have been aimed)
+            st.AdsTimeSec = stats.AdsTime;
             ApplyWear(player, slot, props, out bool jammedNow, out bool brokeNow);
             slot.MarkDirty();
 
@@ -503,9 +485,10 @@ namespace ModernArsenal.Firearms.Server
             if (p.Action == (int)GunAction.Ads)
             {
                 FirearmProps aprops = null;
-                bool ads = p.Value == 1 && sameSlot && canAct && TryGetHeldGun(player, out _, out aprops);
-                if (st.Ads && !ads) st.AdsOffMs = sapi.World.ElapsedMilliseconds;   // v06r-security (SRV-2): aimed-pattern grace
-                st.Ads = ads;
+                ItemSlot aslot = null;
+                bool ads = p.Value == 1 && sameSlot && canAct && TryGetHeldGun(player, out aslot, out aprops);
+                st.SetAds(ads, sapi.World.ElapsedMilliseconds);   // v06r-security (SRV-2): aimed-pattern grace; review-2026-12: ADS blend bound
+                if (ads && aslot?.Itemstack != null) st.AdsTimeSec = FirearmStats.Compute(aslot.Itemstack, sapi.World).AdsTime;   // review-2026-12: the rate of the blend that starts now
                 ApplyMoveStats(player, st);
                 // raise the gun at once (the tick keeps the pose up to date afterwards)
                 if (ads && player.Entity.Alive) SetHoldAnimation(player, st, PoseFor(player, st, aprops, sapi.World.ElapsedMilliseconds));
@@ -706,7 +689,7 @@ namespace ModernArsenal.Firearms.Server
                     }
                 }
 
-                if (!holding) st.Ads = false;
+                if (!holding && st.Ads) st.SetAds(false, now);
                 ApplyMoveStats(player, st, holding ? props : null);
                 TickBipod(player, st, holding, props, now);   // v052-heavy (FirearmServer.Heavy.cs)
                 SetHoldAnimation(player, st, holding && player.Entity.Alive ? PoseFor(player, st, props, now) : null);
@@ -919,7 +902,7 @@ namespace ModernArsenal.Firearms.Server
             if (Tripod.TripodHooks.MannedGunSlot(player.Entity) != null) return;   // v06-tripod: the tripod gun does not change with the hotbar
             st.CancelReload();
             st.CancelUnjam();
-            st.Ads = false;
+            st.SetAds(false, sapi.World.ElapsedMilliseconds);
             FoldBipod(player, st);   // v052-heavy
             st.StabUntilMs = -100000;   // v052-fixes: the next gun does not replay the lunge
             if (st.HoldAnim != null && (st.HoldAnim.StartsWith("ma-draw-", StringComparison.Ordinal) || st.HoldAnim.StartsWith("ma-stab-", StringComparison.Ordinal)))
@@ -932,7 +915,7 @@ namespace ModernArsenal.Firearms.Server
             if (player == null || !states.TryGetValue(player.PlayerUID, out ShooterState st)) return;
             st.CancelReload();
             st.CancelUnjam();
-            st.Ads = false;
+            st.SetAds(false, sapi.World.ElapsedMilliseconds);
             st.BurstShots = 0;
             st.RejectSeq = -1;
             FoldBipod(player, st);   // v052-heavy

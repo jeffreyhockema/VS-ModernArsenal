@@ -94,20 +94,16 @@ namespace ModernArsenal.Firearms.Client
             nextShotMs = now + 450;
         }
 
-        /// <summary>The lob direction: the look tilted up by the leaf elevation for <paramref name="rangeM"/>, then the pointing error.</summary>
-        private Vec3d LobAim(Vec3d look, int rangeM, double v0, double spreadDeg)
-        {
-            Vec3d aim = Zeroing.Tilt(look, Grenade40Flight.LeafAngle(rangeM, v0));
-            return spreadDeg > 0 ? AimMath.SampleCone(aim, spreadDeg, rand) : aim;
-        }
+        /// <summary>The lob line: the look tilted up by the leaf elevation for <paramref name="rangeM"/> (review-2026-12: the pointing error is
+        /// placed from the shot seed, by the server: ShotSpread).</summary>
+        private static Vec3d LobAim(Vec3d look, int rangeM, double v0) => Zeroing.Tilt(look, Grenade40Flight.LeafAngle(rangeM, v0));
 
+        /// <summary>The M203's own cone (no crouch, bipod or tripod factor; the server's floor knows this: FirearmServer.SpreadLimits launcher).</summary>
         private float LobSpread(FirearmStats s, FirearmProps p)
         {
             EntityPlayer ent = capi.World.Player.Entity;
             bool moving = ent.Controls.TriesToMove || !ent.OnGround;
-            float hip = s.HipSpread * (moving ? p.MoveSpreadMult : 1f);
-            float e = Ads.T * Ads.T * (3f - 2f * Ads.T);
-            return GameMath.Lerp(hip, s.AdsSpread, e) + bloom;
+            return ShotSpread.Cone(s.HipSpread, s.AdsSpread, p.MoveSpreadMult, moving, Ads.T, 1f, 1f, bloom, 1f);   // review-2026-12: the shared formula
         }
 
         private void FireGl(long now)
@@ -124,20 +120,23 @@ namespace ModernArsenal.Firearms.Client
             float spread = LobSpread(gs, gp);
             int zero = CurrentGlZero();
 
+            // review-2026-12: server-decided spread like FireOne: the un-spread line and the cones travel, both sides place the shot from the seed
             ShotBallistics sb = proj == null ? ShotBallistics.For(gp, gs) : null;
-            float[] raw;
-            Vec3d glCentre = null; double glPattern = 0;   // v06r-security (SRV-2)
-            if (proj != null) raw = Wire(new[] { LobAim(fwd, zero, gs.Ammo.V0 > 0 ? gs.Ammo.V0 : Grenade40Flight.DefaultV0, spread) });
+            Vec3d aim;
+            int n = 1;
+            float claimCone = spread, claimPattern = 0f;
+            if (proj != null) aim = LobAim(fwd, zero, gs.Ammo.V0 > 0 ? gs.Ammo.V0 : Grenade40Flight.DefaultV0);
             else
             {
-                Vec3d aim = sb != null ? Zeroing.Tilt(fwd, Zeroing.Angle(sb.Params, sb.V0, sb.Load != null && sb.Load.IsShot ? Zeroing.PelletLauncherZeroM : zero, 0)) : fwd;   // v06r-gorebal BAL-1: pellet loads ignore the leaf
-                raw = Wire(Pellets(aim, sb?.Pellets ?? Math.Max(1, gs.Pellets), spread, gp, gs, out glCentre, out glPattern));   // v06r-integration: security seeded-pattern outs + gorebal zero
+                aim = sb != null ? Zeroing.Tilt(fwd, Zeroing.Angle(sb.Params, sb.V0, sb.Load != null && sb.Load.IsShot ? Zeroing.PelletLauncherZeroM : zero, 0)) : fwd;   // v06r-gorebal BAL-1: pellet loads ignore the leaf
+                n = sb?.Pellets ?? Math.Max(1, gs.Pellets);
+                PelletCones(n, spread, gp, gs, out claimCone, out claimPattern);
             }
 
             int shotSeed = PredictShotSeed(ent);   // v06r-security (BAL-7)
-            float[] sendDirs = SeedPattern(glCentre, glPattern, shotSeed, null, raw, out float sendPattern);   // v06r-security (SRV-2)
+            Vec3d[] dirs = PredictDirs(aim, claimCone, claimPattern, shotSeed, n, out float[] aimWire);
             int seq = NextSeq();   // no pending entry: the rifle's ammo prediction is not affected (v06r-security: windowed Seq)
-            channel.SendPacket(new FirePacket { Seq = seq, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z, Dirs = sendDirs, Ads = Ads.T > 0.5f, HotbarSlot = slotNum, Pattern = sendPattern });
+            channel.SendPacket(new FirePacket { Seq = seq, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z, Aim = aimWire, Cone = claimCone, Ads = Ads.T > 0.5f, HotbarSlot = slotNum, Pattern = claimPattern });
             glLoadedOverride = 0;
             glOverrideUntil = now + 1500;
 
@@ -149,7 +148,7 @@ namespace ModernArsenal.Firearms.Client
             Fx.MuzzleFlash(muzzle, fwd, false, false, true);
             if (sb != null)
             {
-                var dirs = new Vec3d[raw.Length / 3];
+                float[] raw = ShotSpread.Wire(dirs);   // the floats the server simulates
                 for (int i = 0; i < dirs.Length; i++) dirs[i] = ShotBallistics.WireDir(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
                 BallisticWind.Sample(capi.World, eye, out double wx, out double wz);
                 CaliberClass goreCls = CaliberProfileTable.Current.For(gp.Caliber, gs.Ammo?.Type).Class;
@@ -173,11 +172,12 @@ namespace ModernArsenal.Firearms.Client
             Vec3d fwd = AimMath.Forward(pitch, yaw);
             if (stats.Ammo.Type != GunStackUtil.EffectiveType(stack)) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
             double v0 = stats.Ammo.V0 > 0 ? stats.Ammo.V0 : Grenade40Flight.DefaultV0;
-            float[] raw = Wire(new[] { LobAim(fwd, CurrentZero(Zeroing.SightOf(stack, capi.World)), v0, CurrentSpread()) });
+            // review-2026-12: the leaf line and the cone travel; the server places the grenade from the shot seed (no local flight to predict)
+            float[] aimWire = ShotSpread.AimWire(LobAim(fwd, CurrentZero(Zeroing.SightOf(stack, capi.World)), v0));
 
             int seq = NextSeq();   // v06r-security (SRV-1)
             pending.Add((seq, now));
-            channel.SendPacket(new FirePacket { Seq = seq, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z, Dirs = raw, Ads = Ads.T > 0.5f, HotbarSlot = slotNum });
+            channel.SendPacket(new FirePacket { Seq = seq, OriginX = eye.X, OriginY = eye.Y, OriginZ = eye.Z, Aim = aimWire, Cone = CurrentSpread(), Ads = Ads.T > 0.5f, HotbarSlot = slotNum });
 
             bool fp = plr.CameraMode == EnumCameraMode.FirstPerson;
             GunMounts m = Mounts.Get(props);
@@ -186,29 +186,19 @@ namespace ModernArsenal.Firearms.Client
             float adsRecoil = Ads.T > 0.5f ? 0.8f : 1f;
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
             VmAnim.Kick(1.4f);
-            bloom = Math.Min(bloom + 0.25f, stats.HipSpread * 2f);
+            bloom = Math.Min(bloom + ShotSpread.BloomHipStep, stats.HipSpread * ShotSpread.BloomCapHipMult);
             RefreshHud();
         }
 
-        /// <summary>Pellet directions: the pointing error places the centre once, the pellets scatter by the launcher's pattern (like FireOne).</summary>
-        private Vec3d[] Pellets(Vec3d aim, int n, float spread, FirearmProps gp, FirearmStats gs, out Vec3d centreOut, out double patternOut)
+        /// <summary>The cones of a pellet load (like FireOne): the pointing error places the centre once, the pellets scatter by the
+        /// launcher's pattern; a load without a pattern spreads every pellet over the whole cone.</summary>
+        private void PelletCones(int n, float spread, FirearmProps gp, FirearmStats gs, out float cone, out float pattern)
         {
-            var dirs = new Vec3d[n];
             double patternDeg = ShotPattern.HalfAngleDeg(gp.PatternInPerYd, gs.Ammo?.PatternMult ?? 1f, n);
             double pointing = spread;
-            float adsW = Ads.T * Ads.T * (3f - 2f * Ads.T);
-            if (patternDeg > 0) ShotPattern.Mix(adsW, spread, patternDeg, out pointing, out patternDeg);
-            Vec3d centre = patternDeg > 0 ? AimMath.SampleCone(aim, pointing, rand) : null;
-            for (int i = 0; i < n; i++) dirs[i] = centre != null ? ShotPattern.Sample(centre, patternDeg, rand) : AimMath.SampleCone(aim, spread, rand);
-            centreOut = centre; patternOut = patternDeg;   // v06r-security (SRV-2): FireGl re-places the pellets from the shot seed
-            return dirs;
-        }
-
-        private static float[] Wire(Vec3d[] dirs)
-        {
-            var raw = new float[dirs.Length * 3];
-            for (int i = 0; i < dirs.Length; i++) { raw[i * 3] = (float)dirs[i].X; raw[i * 3 + 1] = (float)dirs[i].Y; raw[i * 3 + 2] = (float)dirs[i].Z; }
-            return raw;
+            if (patternDeg > 0) ShotPattern.Mix(ShotSpread.AdsWeight(Ads.T), spread, patternDeg, out pointing, out patternDeg);
+            cone = (float)pointing;
+            pattern = (float)patternDeg;
         }
 
         // ================================================================== keys

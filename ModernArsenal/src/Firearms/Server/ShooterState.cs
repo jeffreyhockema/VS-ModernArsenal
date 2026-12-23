@@ -77,6 +77,24 @@ namespace ModernArsenal.Firearms.Server
 
         public bool Busy => Reloading || Unjamming;
 
+        // --- review-2026-12: server-decided spread (Firearms/Ballistics/ShotSpread.cs, FirearmServer.Seeded.cs)
+        /// <summary>Upper bound of the client's ADS blend, from the ADS edges.</summary>
+        public readonly Ballistics.ShotSpread.AdsBound AdsBlend = new Ballistics.ShotSpread.AdsBound();
+        /// <summary>The bloom counted from the shots the server accepted.</summary>
+        public readonly Ballistics.ShotSpread.BloomTracker Bloom = new Ballistics.ShotSpread.BloomTracker();
+        /// <summary>ADS time (s) of the gun last fired or aimed: the blend's rate between two ADS edges.</summary>
+        public float AdsTimeSec = 0.3f;
+        /// <summary>When the bipod last folded (server ms): the client's spread weight follows the fold a moment later.</summary>
+        public long BipodFoldMs = -100000;
+
+        /// <summary>Every change of <see cref="Ads"/> goes through here (the aimed-pattern grace and the ADS blend bound follow it).</summary>
+        public void SetAds(bool ads, long nowMs)
+        {
+            if (Ads && !ads) AdsOffMs = nowMs;   // v06r-security (SRV-2): aimed-pattern grace
+            Ads = ads;
+            AdsBlend.Edge(ads, nowMs, AdsTimeSec);
+        }
+
         // v052-heavy: the bipod as the server decided it (mirrored in the player's watched attribute ma:bipod) and when it last checked
         public BipodRest Bipod;
         public long BipodCheckMs = -100000;

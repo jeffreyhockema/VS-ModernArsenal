@@ -578,6 +578,10 @@ namespace ModernArsenal.Debug.Client
                 new ModernArsenal.Firearms.Net.FirePacket { Seq = -5, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 1f } },
                 new ModernArsenal.Firearms.Net.FirePacket { Seq = int.MaxValue, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 1f } },
                 new ModernArsenal.Firearms.Net.FirePacket { Seq = 1, HotbarSlot = slot, Dirs = new[] { 0f, 0f, 1f } },   // replayed old seq
+                // review-2026-12: the aim line and cone claims of server-decided spread
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Aim = new[] { nan, inf, 0f }, Cone = nan },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Aim = new[] { 0f, 0f, 1f }, Cone = -inf, Pattern = inf },
+                new ModernArsenal.Firearms.Net.FirePacket { Seq = ++seq, HotbarSlot = slot, Aim = new float[3 * 20000], Cone = 1e30f },
             };
             foreach (var p in fires) fire.SendPacket(p);
             yield return 0.5;

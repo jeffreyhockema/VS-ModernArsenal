@@ -201,20 +201,21 @@ namespace ModernArsenal.Tests
                 double baseDeg = HalfAngleR870(pellets);
                 double adsW = rand.NextDouble();
                 ShotPattern.Mix(adsW, 1.2, baseDeg, out double pointing, out double patternDeg);
-                Vec3d centre = AimMath.SampleCone(AimMath.Forward((float)(rand.NextDouble() - 0.5), (float)(rand.NextDouble() * 6)), pointing, rand);
+                Vec3d aim = AimMath.Forward((float)(rand.NextDouble() - 0.5), (float)(rand.NextDouble() * 6));
                 int seed = BallisticRng.ShotSeed(42, rand.Next(), trial);
 
-                // client (FirearmClient.SeedPattern): what it simulates and what it sends
-                var raw = new float[pellets * 3];
-                float[] sent = FirearmClient.SeedPattern(centre, patternDeg, seed, null, raw, out float claim);
-                Assert.Equal(3, sent.Length);   // only the centre line travels
+                // client (FirearmClient.PredictDirs, review-2026-12): what it simulates and what it sends
+                float cone = (float)pointing, claim = (float)patternDeg;
+                float[] raw = ShotSpread.Wire(FirearmClient.PredictDirs(aim, cone, claim, seed, pellets, out float[] sent));
+                Assert.Equal(3, sent.Length);   // only the un-spread aim line travels
 
-                // server: ParseDirs (normalised float triplet), ClampClaim, the same seeded pellets, WireFloats
-                Vec3d c = AimMath.Normalized(new Vec3d(sent[0], sent[1], sent[2]));
+                // server: ParseAim (normalised float triplet), ClampCone, ClampClaim, the same seeded shot
+                Vec3d c = ShotSpread.ParseAim(sent);
+                double usedCone = ShotSpread.ClampCone(cone, 0.1, 50);   // an honest cone above the floor is kept
                 double used = ShotPattern.ClampClaim(claim, baseDeg, true);   // the server saw ADS (or it just ended): any honest blend is kept
                 Assert.Equal((double)claim, used);
-                Vec3d[] dirs = ShotPattern.SeededPellets(c, used, seed, pellets);
-                float[] wire = FirearmServer.WireFloats(sent, dirs, pellets);
+                Assert.Equal((double)cone, usedCone);
+                float[] wire = ShotSpread.Wire(ShotSpread.ShotDirs(c, usedCone, used, seed, pellets));
                 Assert.Equal(raw, wire);
             }
         }

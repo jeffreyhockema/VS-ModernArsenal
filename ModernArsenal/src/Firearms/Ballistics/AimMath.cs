@@ -4,7 +4,7 @@ using Vintagestory.API.MathTools;
 namespace ModernArsenal.Firearms.Ballistics
 {
     /// <summary>
-    /// Direction math shared by client (spread sampling) and server (spread clamping).
+    /// Direction math shared by client and server (aim lines, the spread cones of ShotSpread / ShotPattern).
     /// VS pitch convention: level = PI, smaller = looking up. View vector = (-cos p * sin y, sin p, -cos p * cos y).
     /// </summary>
     public static class AimMath
@@ -72,22 +72,6 @@ namespace ModernArsenal.Firearms.Ballistics
         {
             double d = GameMath.Clamp(Dot(Normalized(a), Normalized(b)), -1, 1);
             return Math.Acos(d) * GameMath.RAD2DEG;
-        }
-
-        /// <summary>Pulls <paramref name="dir"/> back onto the cone of <paramref name="maxDeg"/> around <paramref name="axis"/> if outside.</summary>
-        public static Vec3d ClampToCone(Vec3d dir, Vec3d axis, double maxDeg)
-        {
-            dir = Normalized(dir);
-            axis = Normalized(axis);
-            double ang = AngleDeg(dir, axis);
-            if (ang <= maxDeg || ang < 1e-6) return dir;
-            // Slerp from axis towards dir by maxDeg/ang
-            double t = maxDeg / ang;
-            double omega = ang * GameMath.DEG2RAD;
-            double so = Math.Sin(omega);
-            if (so < 1e-6) return axis;
-            double wa = Math.Sin((1 - t) * omega) / so, wb = Math.Sin(t * omega) / so;
-            return Normalized(new Vec3d(axis.X * wa + dir.X * wb, axis.Y * wa + dir.Y * wb, axis.Z * wa + dir.Z * wb));
         }
 
         public static bool IsFinite(double v) => !double.IsNaN(v) && !double.IsInfinity(v);

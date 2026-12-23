@@ -48,7 +48,6 @@ namespace ModernArsenal.Firearms.Client
 
         private readonly ICoreClientAPI capi;
         private readonly IClientNetworkChannel channel;
-        private readonly Random rand = new Random();
 
         public AdsController Ads { get; }
         public RecoilController Recoil { get; }
@@ -400,7 +399,7 @@ namespace ModernArsenal.Firearms.Client
             overlay.DotSpec = dotSpec;
             overlay.DotAlpha = dotSpec != null ? GameMath.Clamp((Ads.T - 0.8f) / 0.2f, 0f, 1f) : 0f;
 
-            bloom = Math.Max(0f, bloom - 4f * dt);
+            bloom = ShotSpread.BloomDecay(bloom, dt);   // review-2026-12: the constants the server counts its own bloom with
             HandleTrigger(now, lmb, sprinting);
             // v0.600: the laser beams are drawn later in the frame (LaserStage, Opaque stage after the entities: FirearmClient.Lasers.cs)
         }
@@ -756,14 +755,14 @@ namespace ModernArsenal.Firearms.Client
             EntityPlayer ent = capi.World.Player.Entity;
             bool manned = Tripod.TripodHooks.MannedTripod(ent) != null;   // v06-integration: a seated / emplaced gunner is neither moving nor airborne
             bool moving = !manned && (ent.Controls.TriesToMove || !ent.OnGround);
-            float hip = stats.HipSpread * (moving ? props.MoveSpreadMult : 1f);
-            float e = Ads.T * Ads.T * (3f - 2f * Ads.T);
             // v06-smallwins: crouching steadies hip and ADS spread (not the bloom): the same CrouchAim factor the server's checks use
             // v06-tripod: the mount steadies the gun (spread and bloom x Tripod.SpreadMult)
             // v06-integration: on the tripod the mount replaces the stance: no crouch factor (sneaking dismounts anyway), so the two never stack
             float bipod = BipodSpread();
             float steady = manned ? 1f : CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, ArsenalConfig.Current.CrouchSpreadMult);
-            return (GameMath.Lerp(hip, stats.AdsSpread, e) * BipodRules.Steady(steady, bipod) + bloom * bipod) * Tripod.TripodHooks.SpreadMult(ent);   // v052-heavy: bipod; v052-fixes: replaces the crouch factor (bloom keeps the bipod factor)
+            // v052-heavy: bipod; v052-fixes: replaces the crouch factor (bloom keeps the bipod factor)
+            // review-2026-12: the formula lives in ShotSpread.Cone, which the server's spread floor uses too
+            return ShotSpread.Cone(stats.HipSpread, stats.AdsSpread, props.MoveSpreadMult, moving, Ads.T, steady, bipod, bloom, Tripod.TripodHooks.SpreadMult(ent));
         }
 
         private void FireOne(long now)
@@ -779,39 +778,34 @@ namespace ModernArsenal.Firearms.Client
             // the ammo type decides pellets / spread / range: refresh at once when the loaded type changed since the last 250 ms refresh
             if (!props.HasProjectile && stats.Ammo.Type != GunStackUtil.EffectiveType(stack)) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
             float spread = CurrentSpread();
-            float adsW = Ads.T * Ads.T * (3f - 2f * Ads.T);   // the same ADS blend as CurrentSpread
+            float adsW = ShotSpread.AdsWeight(Ads.T);   // the same ADS blend as CurrentSpread
             // realistic ballistics (FirearmClient.Ballistics.cs): the bore starts below the sight line and is tilted up by the zero
             ShotBallistics ballistic = props.HasProjectile ? null : ShotBallistics.For(props, stats);
             Vec3d aim = fwd, shotOrigin = eye;
             if (ballistic != null) BallisticAim(ballistic, eye, fwd, out shotOrigin, out aim);
             int pellets = props.HasProjectile ? 1 : (ballistic?.Pellets ?? Math.Max(1, stats.Pellets));
-            var dirs = new Vec3d[pellets];
-            var raw = new float[pellets * 3];
             // pointing error (hip / ADS cone) places the shell's centre line ONCE; the pellets then scatter around it by the gun's pattern
             double patternDeg = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, pellets);
             double pointing = spread;
             if (patternDeg > 0) ShotPattern.Mix(adsW, spread, patternDeg, out pointing, out patternDeg);   // hip fire: wider pattern, less pointing error
-            Vec3d centre = patternDeg > 0 ? AimMath.SampleCone(aim, pointing, rand) : null;
-            for (int i = 0; i < pellets; i++)
-            {
-                dirs[i] = centre != null ? ShotPattern.Sample(centre, patternDeg, rand) : AimMath.SampleCone(aim, spread, rand);
-                raw[i * 3] = (float)dirs[i].X;
-                raw[i * 3 + 1] = (float)dirs[i].Y;
-                raw[i * 3 + 2] = (float)dirs[i].Z;
-            }
 
+            // review-2026-12: server-decided spread. Only the un-spread aim line and the cones travel; both sides place every direction from
+            // the server-owned shot seed (ShotSpread.ShotDirs), so the prediction below is where the server's shot goes (unless it raised the cone)
             int shotSeed = PredictShotSeed(ent);   // v06r-security (BAL-7): the server's salt + shot index
-            float[] sendDirs = SeedPattern(centre, patternDeg, shotSeed, dirs, raw, out float sendPattern);   // v06r-security (SRV-2)
+            float claimCone = (float)pointing, claimPattern = (float)patternDeg;
+            Vec3d[] dirs = PredictDirs(aim, claimCone, claimPattern, shotSeed, pellets, out float[] aimWire);
+            float[] raw = ShotSpread.Wire(dirs);
             int seq = NextSeq();   // v06r-security (SRV-1)
             pending.Add((seq, now));
             channel.SendPacket(new FirePacket
             {
                 Seq = seq,
                 OriginX = shotOrigin.X, OriginY = shotOrigin.Y, OriginZ = shotOrigin.Z,
-                Dirs = sendDirs,
+                Aim = aimWire,
+                Cone = claimCone,
                 Ads = Ads.T > 0.5f,
                 HotbarSlot = slotNum,
-                Pattern = sendPattern,
+                Pattern = claimPattern,
             });
             if (PredictMisfire(shotSeed, now)) return;   // v07-bridge: a corroded round that will misfire: no shot, only the jam cue
 
@@ -895,7 +889,7 @@ namespace ModernArsenal.Firearms.Client
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
             VmAnim.Kick((props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f) * Math.Max(0.35f, Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil()));
             HeatOnOwnShot();   // v052-heavy: barrel heat for the smoke (client only, no gameplay effect)
-            bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
+            bloom = ShotSpread.BloomAfterShot(bloom, Ads.T > 0.5f, stats.HipSpread);
             RefreshHud();
         }
 

@@ -4,7 +4,7 @@ All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
-Fixes from a full code review. Game version 1.22.7. Saves stay compatible.
+Fixes from a full code review. Game version 1.22.7. Saves stay compatible. **Server and clients must update together**: the fire packet changed (raise `networkVersion` at release).
 
 ### Fixed
 - **Land claims and explosions**: grenades, rockets and 40 mm rounds could destroy the blocks on the west, north and bottom edges of a land claim they had no access to (in the default `material` mode). Claimed blocks are now protected on every side. The same edge case let a shot break a gel or melon target on a claim's edge.
@@ -34,6 +34,8 @@ Fixes from a full code review. Game version 1.22.7. Saves stay compatible.
 - For other mods: the two noise events pushed at server start as a self-test carry `selftest: true`.
 - A shotgun blast on a steel plate is one ding, one shower of sparks and one swing (it was a ding and sparks per pellet); every pellet still leaves its lead mark. On a gel or melon target a blast is one hit or one burst, and every pellet still counts towards bursting it.
 - Gibs build faster: flesh chunks, head-burst bits and limbs that come off in their resting pose reuse their meshes instead of building each one from scratch, which removes most of the hitch when a big creature is blown apart.
+- **Spread is checked by the server**: a modified client could fire every bullet dead straight. The server now places each shot from its own seed and never allows less spread than it can verify (hip or aimed, moving, crouched, bipod, tripod, rapid-fire bloom). Honest shots land exactly where your tracers show; only after a lag spike may the server correct an impact.
+- Realistic ballistics: a birdshot or buckshot blast looks for nearby creatures once per server tick instead of once per pellet (about 10x fewer lookups); hits are unchanged.
 - The server option `Gore.MaxDecals` now goes up to 600 (was 2000); a higher value is lowered to 600 with a warning in the log.
 
 ## [0.600.0-pre.2] - 2026-12-20

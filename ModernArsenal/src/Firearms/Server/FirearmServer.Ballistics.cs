@@ -27,11 +27,12 @@ namespace ModernArsenal.Firearms.Server
 
         /// <summary>
         /// Starts the simulated flight of a validated shot and tells the observers (who simulate it themselves). The directions are
-        /// the client's own floats when the server kept them (bit-identical prediction), otherwise the server's corrected ones.
+        /// the server's, placed from the shot seed (review-2026-12: ShotSpread.ShotDirs); the shooter's client derives the same ones from the
+        /// same floats, so its prediction matches bit for bit unless the server raised the claimed cone (then this flight wins).
         /// </summary>
         private void FireBallistic(IServerPlayer player, ItemStack stack, FirearmStats stats, ShotBallistics sb, Vec3d origin, Vec3d[] dirs, FirePacket p, float radius, int seed, bool gl = false)
         {
-            float[] raw = WireFloats(p.Dirs, dirs, sb.Pellets);
+            float[] raw = ShotSpread.Wire(dirs);
             var wire = new Vec3d[dirs.Length];
             for (int i = 0; i < wire.Length; i++) wire[i] = ShotBallistics.WireDir(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
             long shooterId = player.Entity.EntityId;
@@ -62,38 +63,6 @@ namespace ModernArsenal.Firearms.Server
                 }, audience);
             }
             Ballistic.Fire(player, stats, sb, origin, wire, p.Seq, seed, wx, wz, audience);
-        }
-
-        /// <summary>
-        /// The float triplets to simulate: the client's own values for every direction the server did not change (clamping, resampling),
-        /// so the shooter's prediction matches bit for bit; the server's direction (as float) otherwise. Only the first
-        /// <paramref name="pellets"/> triplets are read, as ParseDirs does (v0.500: the loop was unbounded on the client's array).
-        /// </summary>
-        internal static float[] WireFloats(float[] clientRaw, Vec3d[] dirs, int pellets)
-        {
-            var outF = new float[dirs.Length * 3];
-            var accepted = new List<int>(dirs.Length);
-            if (clientRaw != null)
-                for (int i = 0, n = 3 * Math.Max(1, pellets); i + 2 < clientRaw.Length && i < n; i += 3)
-                {
-                    double x = clientRaw[i], y = clientRaw[i + 1], z = clientRaw[i + 2];
-                    if (!AimMath.IsFinite(x) || !AimMath.IsFinite(y) || !AimMath.IsFinite(z) || x * x + y * y + z * z < 1e-6) continue;
-                    accepted.Add(i);   // same filter as ParseDirs
-                }
-            for (int k = 0; k < dirs.Length; k++)
-            {
-                Vec3d d = dirs[k];
-                bool same = false;
-                if (k < accepted.Count)
-                {
-                    int i = accepted[k];
-                    Vec3d c = ShotBallistics.WireDir(clientRaw[i], clientRaw[i + 1], clientRaw[i + 2]);
-                    same = AimMath.Dot(c, d) > 1 - 1e-10;
-                    if (same) { outF[k * 3] = clientRaw[i]; outF[k * 3 + 1] = clientRaw[i + 1]; outF[k * 3 + 2] = clientRaw[i + 2]; }
-                }
-                if (!same) { outF[k * 3] = (float)d.X; outF[k * 3 + 1] = (float)d.Y; outF[k * 3 + 2] = (float)d.Z; }
-            }
-            return outF;
         }
 
         private IServerPlayer[] Nearby(IServerPlayer shooter, Vec3d origin, float radius)
