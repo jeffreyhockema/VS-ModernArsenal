@@ -722,7 +722,6 @@
 	"tips-off": "As dicas estão desativadas. Digite .arsenal tips on para reativá-las.",
 	"tips-status": "As dicas estão {0}; {1} já mostradas. .arsenal tips reset|on|off altera isso.",
 	"bench-settings": "Configurações do mod",
-	"tip-firearm-short": "{0} recarrega, {1} modo de disparo, {2} tipo de munição. Pressione H e abra as páginas do Modern Arsenal para saber mais.",
 	"item-rustedgun-ak47": "AK-47 enferrujado",
 	"itemdesc-rustedgun-ak47": "Um AK-47 de antes da tempestade, emperrado de ferrugem. Não dá para disparar assim, mas um armeiro ainda pode restaurá-lo.",
 	"item-rustedgun-bar": "Browning Automatic Rifle enferrujado",
@@ -936,7 +935,6 @@
 	"caliber-40mm": "granada de 40x46mm",
 	"gun-category-launcher-gl": "Lança-granadas",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "Alça {0} m",
 	"tooltip-gl-fitted": "M203: {0}",
 	"tooltip-gl-empty": "vazio",
@@ -1736,5 +1734,7 @@
 	"handbook-extra-ammo-kar98k": "Dispara <a href=\"handbook://item-modernarsenal:ammo-792x57\">cartuchos 7.92x57mm Mauser</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-ap\">7.92x57mm Mauser AP</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-hp\">7.92x57mm Mauser HP</a> e <a href=\"handbook://item-modernarsenal:ammo-792x57-bp\">7.92x57mm Mauser de pólvora negra</a>. Pressione a tecla de tipo de munição para escolher entre os cartuchos que você carrega.",
 	"handbook-extra-slots-kar98k": "<strong>Baioneta: </strong><a href=\"handbook://item-modernarsenal:attachment-bayonet-s8498\">Baioneta S84/98</a><br>Instale-os em uma <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Bancada de armeiro</a>.",
 	"handbook-extra-rusted-kar98k": "Um <a href=\"handbook://item-modernarsenal:rustedgun-kar98k\">Mauser Karabiner 98k enferrujado</a> pode aparecer em vasos de saque das ruínas. Restaure-o em uma <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Bancada de armeiro</a>.",
-	"handbook-extra-source-rusted-kar98k": "Encontrado em vasos de saque de argila em ruínas e masmorras. Restaure-o em uma <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Bancada de armeiro</a> com um mecanismo de disparo, um cano, gordura e um <a href=\"handbook://item-modernarsenal:gunkit\">Kit de reparo de armas</a> para obter um <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a> funcionando. Veja <a href=\"handbook://modernarsenal-rusted\">Armas enferrujadas</a>."
+	"handbook-extra-source-rusted-kar98k": "Encontrado em vasos de saque de argila em ruínas e masmorras. Restaure-o em uma <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">Bancada de armeiro</a> com um mecanismo de disparo, um cano, gordura e um <a href=\"handbook://item-modernarsenal:gunkit\">Kit de reparo de armas</a> para obter um <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a> funcionando. Veja <a href=\"handbook://modernarsenal-rusted\">Armas enferrujadas</a>.",
+	"admin-config-restart": "Esta opção é lida quando o servidor inicia: o novo valor foi salvo, mas só tem efeito depois de reiniciar o servidor.",
+	"keyconflict-soundtest": "Modern Arsenal: [{0}] também está associada a \"{1}\". Nossa tecla \"{2}\" só age durante uma sessão de teste de som (uma ferramenta do menu de testes), e então ocupa a tecla; reconfigure qualquer uma delas em Configurações &gt; Controles se atrapalharem."
 }

@@ -2,7 +2,7 @@
 
 These are the working reports of the workstreams that built Modern Arsenal, kept as the record of why things are the way they are. They describe the code **at the time they were written**: where a report and the code disagree, the code wins, and later reports override earlier ones. Current documentation: [DEVELOPMENT.md](../DEVELOPMENT.md) (build, pipeline, tools), [DESIGN.md](../DESIGN.md) (spec and current design notes), [GORE_ARCHITECTURE.md](../GORE_ARCHITECTURE.md), [API_NOTES.md](../API_NOTES.md).
 
-The screenshots many reports mention were removed from the repository in the 0.500 cleanup; they remain in the git history. Mentions of `docs/reference/` point at a local, git-ignored folder of decompiled game sources that is never published.
+Many screenshots the reports mention were removed from the repository in the 0.500 cleanup (they remain in the git history); the small JPG evidence sheets of later reports are kept in `img/`. Mentions of `docs/reference/` point at a local, git-ignored folder of decompiled game sources that is never published.
 
 **Superseded** marks a report whose subject was later replaced; it is kept for history.
 
@@ -28,6 +28,7 @@ The screenshots many reports mention were removed from the repository in the 0.5
 | [review.md](review.md) | First code review of `src/` (findings by severity). |
 | [review2-firearms.md](review2-firearms.md), [review2-data.md](review2-data.md), [review2-other.md](review2-other.md) | Second review: firearms code; data, balance, text and release readiness; explosives, gunsmith, debug and entry point. |
 | [data-fixes.md](data-fixes.md) | Implementation of review2-data (0.2.0): balance and data changes, storage transform checklist. |
+| [review3-2026-12.md](review3-2026-12.md) | Third review (2026-12-21, on 0.600.0-pre.2): whole repository in ten areas; land-claim bypass and harvest dupe fixed, what was fixed and what stays open. |
 | [transforms-fix.md](transforms-fix.md) | Item transforms derived from the VS render math (`vsemu.js`, `derive-transforms.js`) after the first in-game test. |
 | [viewmodel.md](viewmodel.md) | The custom first-person view model (CoD-style): renderer, config, clips, `.mavm`. |
 | [testmenu.md](testmenu.md) | Test menu (F8), target dummy, creature spawner and modes. |
@@ -146,3 +147,34 @@ The research that chose the features, then one report per stream and the integra
 | [v052-win21hand.md](v052-win21hand.md) | 0.520.0-pre.4 support hand through the barrels (ModDB report on the Winchester Model 21): new forend holds for the Win 21, Model 70 and SMLE (fingers wrap the forend under the barrel, less wrist bend); hand-clip.js glove-vs-steel check of eight long guns at every pose and clip phase; emulator and in-game before / after. |
 | [v052-era.md](v052-era.md) | 0.520.0-pre.4 Gun era limit: world setting (Create World screen) and server option EraLimit cap guns by introduction year; recipes, loot, rusted finds, traders, bench restore and the starting kit follow it; years with sources, tests, boot checks at each tier. |
 | [v052-nativearms.md](v052-nativearms.md) | 0.520.0-pre.4 Native first-person arms (`FpArmsStyle`, new default): the vanilla blocky arm in the character's own skin and worn clothes, cut from the dressed player shape and posed by the existing IK rig; gloved arms kept as the other choice; the skin-texture bug found in game, the support-hand tuning, before / after AutoShot sheets of every gun category and three outfits. |
+
+## Further reports (0.5 to 0.6, not in the tables above)
+
+| Report | Covers |
+|---|---|
+| [v0500-fix-firearms.md](v0500-fix-firearms.md) | 0.500 fixes from the firearms review: ballistics, ammo and firearm findings (12), each checked against the code first. |
+| [v051-research-mod.md](v051-research-mod.md) | Research: M1911A1 / .45 ACP early-game facts from the mod's own data (0.500.0-pre.2). |
+| [v051-research-vanilla.md](v051-research-vanilla.md) | Research: vanilla VS 1.22.7 creature HP, damage and hits-to-kill, for gun balance. |
+| [v051-early-balance.md](v051-early-balance.md) | 0.510 early-game balance research and the starting-kit decision (Marlin 39A, .22 LR). |
+| [v051-startkit.md](v051-startkit.md) | 0.510 starting kit implementation (Marlin 39A with .22 LR, version bump). |
+| [v051-loot.md](v051-loot.md) | 0.510 ruin loot, "rare but meaningful": rates for .22 finds and rusted guns. |
+| [v053-54r.md](v053-54r.md) | 7.62x54mmR caliber, Mosin-Nagant M91/30 with spike bayonet, SVD Dragunov. |
+| [v053-mauser.md](v053-mauser.md) | 7.92x57mm Mauser caliber, Kar98k, S84/98 and Pattern 1907 bayonets. |
+| [v053-ppsh.md](v053-ppsh.md) | 7.62x25mm Tokarev caliber and the PPSh-41 with its 71-round drum. |
+| [v053-mp40.md](v053-mp40.md) | The MP40 in the existing 9mm. |
+| [v053-balance.md](v053-balance.md) | 0.520.0-pre.4 balance changes from the balance audit. |
+| [v053-meteoric.md](v053-meteoric.md) | Meteoric iron gun parts and their look. |
+| [v053-simpleammo.md](v053-simpleammo.md) | Simple Ammo world option: calibers grouped into ammunition classes. |
+| [v053-worldopts.md](v053-worldopts.md) | Starter weapon, first-person arms options and the Modern Arsenal world-creation tab. |
+| [v053-crash-singleplayer.md](v053-crash-singleplayer.md) | Singleplayer crash with Real World (0.520.0-pre.4): cause and fix. |
+| [v053-integration.md](v053-integration.md) | Merge of the nine v053 branches into 0.520.0-pre.4 (merge order, follow-ups, checks). |
+| [v06-visual.md](v06-visual.md) | v0.6 in-game visual verification pass (AutoShot sheets). |
+| [v06g-loads.md](v06g-loads.md) | 1915+ gun pack, loads area (phase 1): load data, tests and the splice for phase 2. |
+| [v06g-models.md](v06g-models.md) | 1915+ gun pack, models (phase 1): eight new cuboid gun shapes. |
+| [v06g-sounds.md](v06g-sounds.md) | 1915+ gun pack, sounds: 45 new weapon sounds through the sound pipeline. |
+| [v06g-gunpack.md](v06g-gunpack.md) | 1915+ gun pack phase 2a, data: the 8 guns, 12 loads, 4 calibers and the tier rule wired into the generators. |
+| [v06g-mech.md](v06g-mech.md) | 1915+ gun pack phase 2b, mechanics: lever, break-open, revolver and en-bloc clip actions. |
+| [v06g-poses.md](v06g-poses.md) | 1915+ gun pack phase 2b, poses: held, rest, first and third person for the 8 pack guns. |
+| [v06g-polish.md](v06g-polish.md) | 1915+ gun pack first-person polish of the new mechanic clips. |
+| [v06g-pistolfp.md](v06g-pistolfp.md) | v0.6 first-person pass for the three pistols (hip pose, two-handed grip). |
+| [v06p-ads.md](v06p-ads.md) | ADS clutter audit of the 15 older guns (hand coverage of the sight picture). |

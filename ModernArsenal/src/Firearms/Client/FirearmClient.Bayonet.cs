@@ -40,7 +40,7 @@ namespace ModernArsenal.Firearms.Client
 
         private bool OnBayonetKey(KeyCombination comb)
         {
-            if (props == null || stack == null || (!capi.Input.MouseGrabbed && !debugThrust)) return false;   // no gun: the key passes through
+            if (props == null || stack == null || (!debugThrust && !CanUseGunKeys())) return false;   // no gun: the key passes through (review-2026-12: nor for a spectator)
             ArsenalConfig cfg = ArsenalConfig.Current;
             ItemStack bay = AttachmentUtil.GetAttachment(stack, ArsenalAttr.SlotBayonet, capi.World);
             BayonetProps bp = AttachmentProps.FromStack(bay).Bayonet;

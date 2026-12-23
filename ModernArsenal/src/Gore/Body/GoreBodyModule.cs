@@ -27,17 +27,9 @@ namespace ModernArsenal.Gore.Body
         {
             api.RegisterEntityBehaviorClass(GoreIds.BehaviorCode, typeof(EntityBehaviorGore));
             api.RegisterEntity(GoreIds.GibEntityClass, typeof(MAEntityGib));
-            if (api is ICoreServerAPI s)
-            {
-                // must be registered in Start: the finalizers run before StartServerSide (doc: GORE_ARCHITECTURE Q3)
-#pragma warning disable CS0618
-                s.Event.AssetsFinalizers += () =>
-                {
-                    try { GoreBehaviorInjector.Inject(s); }
-                    catch (Exception e) { s.Logger.Warning("[ModernArsenal] Gore: behaviour injection failed (no wounds / dismemberment this session): {0}", e); }
-                };
-#pragma warning restore CS0618
-            }
+            // review-2026-12: the injection runs in GoreInjectSystem.AssetsFinalize (server, after Start, before StartServerSide;
+            // doc: GORE_ARCHITECTURE Q3), no longer on the obsolete Event.AssetsFinalizers
+            if (api.Side == EnumAppSide.Server) GoreInjectSystem.Armed = true;
         }
 
         public void StartServerSide(ICoreServerAPI sapi)
@@ -66,7 +58,10 @@ namespace ModernArsenal.Gore.Body
             GoreClientServices.Body = client;
             capi.Event.OnEntitySpawn += EnsureBehavior;
             capi.Event.OnEntityLoaded += EnsureBehavior;
-            capi.Event.LeaveWorld += OnLeaveWorld;
+            capi.Event.LeaveWorld += ClearGibCaches;
+            // review-2026-12: the gib mesh caches bake atlas positions into their UVs
+            capi.Event.ReloadTextures += ClearGibCaches;
+            capi.Event.ReloadShapes += ClearGibCaches;
             devClient = capi;
             if (Config.ArsenalClientConfig.DevCommandsEnabled)   // .mawounds is a developer tool (DevTools or MA_DEV=1)
             try
@@ -123,7 +118,7 @@ namespace ModernArsenal.Gore.Body
             catch (Exception ex) { SafeRun.Warn(capi?.Logger, GoreIds.CtxClientBody, "Gore: adding the magore behaviour at runtime failed", ex); }
         }
 
-        private void OnLeaveWorld()
+        private void ClearGibCaches()
         {
             try
             {
@@ -134,30 +129,45 @@ namespace ModernArsenal.Gore.Body
 
         public void Dispose()
         {
-            try
+            // review-2026-12: every step in its own try, and a failure is logged (it used to be swallowed and skip the rest)
+            if (capi != null)
             {
-                if (capi != null)
+                Step(capi, () =>
                 {
                     capi.Event.OnEntitySpawn -= EnsureBehavior;
                     capi.Event.OnEntityLoaded -= EnsureBehavior;
-                    capi.Event.LeaveWorld -= OnLeaveWorld;
+                    capi.Event.LeaveWorld -= ClearGibCaches;
+                    capi.Event.ReloadTextures -= ClearGibCaches;
+                    capi.Event.ReloadShapes -= ClearGibCaches;
+                });
+                Step(capi, () =>
+                {
                     if (GoreClientServices.Body == client) GoreClientServices.Body = null;
                     client?.Dispose();
-                    client = null;
-                    GibMeshBuilder.ClearCaches();
-                }
-                if (sapi != null)
+                });
+                client = null;
+                if (devClient == capi) devClient = null;
+                Step(capi, GibMeshBuilder.ClearCaches);
+            }
+            if (sapi != null)
+            {
+                Step(sapi, () =>
                 {
                     if (GoreServerServices.Body == server) GoreServerServices.Body = null;
                     BodyServerHolder.ForgetHandler = null;
-                    server?.Gibs.Dispose();
-                    server?.Dispose();
-                    server = null;
-                    ShapeFaceMasks.Dispose();
-                    MAEntityGib.ClearCaches();
-                }
+                });
+                Step(sapi, () => server?.Gibs.Dispose());
+                Step(sapi, () => server?.Dispose());
+                server = null;
+                Step(sapi, ShapeFaceMasks.Dispose);
+                Step(sapi, MAEntityGib.ClearCaches);
             }
-            catch (Exception) { /* disposal must continue */ }
+        }
+
+        private static void Step(ICoreAPI api, Action step)
+        {
+            try { step(); }
+            catch (Exception e) { api?.Logger?.Warning("[ModernArsenal] Gore body: a disposal step failed: {0}", e); }
         }
     }
 }

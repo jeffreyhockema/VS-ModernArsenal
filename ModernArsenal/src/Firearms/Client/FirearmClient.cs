@@ -39,13 +39,15 @@ namespace ModernArsenal.Firearms.Client
 
         // SafeRun contexts (one per entry point; see Shared/SafeRun.cs). Any exception escaping a client renderer / tick / callback is fatal.
         private const string CtxFrame = "client.frame", CtxNet = "client.net", CtxInput = "client.input", CtxHud = "client.hud", CtxLasers = "client.lasers";
+        // review-2026-12: one circuit breaker per packet handler (a failing remote-shot handler must not switch off the own gun's events)
+        private const string CtxNetGunEvent = CtxNet + ".gunevent", CtxNetHitConfirm = CtxNet + ".hitconfirm", CtxNetShotFx = CtxNet + ".shotfx",
+            CtxNetGunSound = CtxNet + ".gunsound", CtxNetShotResult = CtxNet + ".shotresult", CtxNetBayonetImpact = CtxNet + ".bayonetimpact";
         private float frameDt;
         private Action hudInner;   // guarded immediate HUD refresh (after every shot / server event)
         private readonly Action frameInner;
 
         private readonly ICoreClientAPI capi;
         private readonly IClientNetworkChannel channel;
-        private readonly Random rand = new Random();
 
         public AdsController Ads { get; }
         public RecoilController Recoil { get; }
@@ -81,6 +83,7 @@ namespace ModernArsenal.Firearms.Client
         private double nextShotMs;
         private long cycleUntilMs, burstLockUntilMs, bufferedPressUntil, lastDryMs;
         private long scopeCycleEndMs;   // v052-gapfix: end of the bolt cycle that is being worked off the scope (0 = none)
+        private long rackUntilMs;   // review-2026-12: mirror of the server's per-player pump-rack lockout (ShooterState.NoFireUntilMs)
         private int burstLeft;
         private bool triggerPrev;
         private long sprintCueUntil, lastSprintErrMs, dryFlashUntil;
@@ -116,15 +119,16 @@ namespace ModernArsenal.Firearms.Client
             Instance = this;
             MAItemFirearm.ResetRendererFailed();
             this.capi = capi;
-            foreach (string ctx in new[] { CtxFrame, CtxNet, CtxInput, CtxHud, CtxLasers, CtxLaserDraw, CtxHeat }) SafeRun.Reset(ctx);   // v052-heavy: CtxHeat
+            foreach (string ctx in new[] { CtxFrame, CtxInput, CtxHud, CtxLasers, CtxLaserDraw, CtxHeat,   // v052-heavy: CtxHeat
+                CtxNetGunEvent, CtxNetHitConfirm, CtxNetShotFx, CtxNetGunSound, CtxNetShotResult, CtxNetBayonetImpact }) SafeRun.Reset(ctx);
             frameInner = () => RenderFrameInner(frameDt);
             channel = capi.Network.GetChannel(ArsenalIds.ChannelFire);
             // Packet handlers run as main-thread tasks: an exception there is as fatal as one in a renderer.
-            channel.SetMessageHandler<GunEventPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnGunEvent(pkt)));
-            channel.SetMessageHandler<HitConfirmPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnHitConfirm(pkt)));
-            channel.SetMessageHandler<ShotFxPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnShotFx(pkt)));
+            channel.SetMessageHandler<GunEventPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNetGunEvent, () => OnGunEvent(pkt)));
+            channel.SetMessageHandler<HitConfirmPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNetHitConfirm, () => OnHitConfirm(pkt)));
+            channel.SetMessageHandler<ShotFxPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNetShotFx, () => OnShotFx(pkt)));
 
-            channel.SetMessageHandler<GunSoundPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () =>
+            channel.SetMessageHandler<GunSoundPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNetGunSound, () =>
             {
                 if (pkt != null) ModernArsenal.Audio.HearingClient.OnGunSound(capi, pkt);   // v06-audio: close/distant variant, speed-of-sound delay, ear ringing (was a plain PlayAt)
             }));
@@ -141,8 +145,8 @@ namespace ModernArsenal.Firearms.Client
             Fx.OwnGunHidden = () => HideHeldGun && capi.World?.Player?.CameraMode == EnumCameraMode.FirstPerson;
             Mounts = new MountPoints(capi);
             Ballistic = new ClientBallistics(capi, Fx);   // simulated bullets (realistic mode)
-            channel.SetMessageHandler<ShotResultPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => Ballistic.OnResult(pkt)));
-            channel.SetMessageHandler<BayonetImpactPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNet, () => OnBayonetImpact(pkt)));   // v052-gaps
+            channel.SetMessageHandler<ShotResultPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNetShotResult, () => Ballistic.OnResult(pkt)));
+            channel.SetMessageHandler<BayonetImpactPacket>(pkt => SafeRun.Guard(capi.Logger, CtxNetBayonetImpact, () => OnBayonetImpact(pkt)));   // v052-gaps
             RegisterZeroKeys();
             overlay = new OverlayRenderer(capi);
 
@@ -157,6 +161,7 @@ namespace ModernArsenal.Firearms.Client
             capi.Input.SetHotKeyHandler(HotkeyInspect, k => GuardKey(OnInspectKey, k));
             RegisterBayonetKey();   // v06-bayonet
             capi.Input.InWorldAction += OnInWorldAction;
+            capi.Event.KeyUp += OnKeyUp;   // review-2026-12: releases the auto-repeat latch of the toggle keys
 
             capi.Event.RegisterRenderer(this, EnumRenderStage.Before, "modernarsenal-firearms");
             StartLaserStage();   // v0.600
@@ -191,6 +196,7 @@ namespace ModernArsenal.Firearms.Client
             fpHands.Flush();   // v06r-client CLI-5
             Ads.FlushFile();   // the crash-recovery file is written/deleted in the background during play
             capi.Input.InWorldAction -= OnInWorldAction;
+            capi.Event.KeyUp -= OnKeyUp;
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Before);
             StopLaserStage();
             vmRenderer.Dispose();
@@ -244,6 +250,45 @@ namespace ModernArsenal.Firearms.Client
             return result;
         }
 
+        /// <summary>review-2026-12: the gun keys act only in play, like the trigger: mouse grabbed, alive, not a spectator.</summary>
+        private bool CanUseGunKeys()
+        {
+            IClientPlayer plr = capi.World?.Player;
+            return capi.Input.MouseGrabbed && plr?.Entity != null && plr.Entity.Alive && plr.WorldData?.CurrentGameMode != EnumGameMode.Spectator;
+        }
+
+        // review-2026-12: keyboard auto-repeat sends KeyDown about 30 times a second while a key is held, and every KeyDown reaches the hotkey
+        // handler. The toggle keys (fire mode, ammo type, inspect) act once per press: the key code is latched when it acts and released by
+        // KeyUp, or by the frame loop once the key is no longer down (should another KeyUp listener swallow the event). The zero keys may
+        // scroll while held, at most every ZeroRepeatMs. (R is not latched: the en-bloc hold-to-eject relies on its repeats.)
+        private const long ZeroRepeatMs = 160;
+        private readonly Dictionary<int, long> heldKeys = new Dictionary<int, long>();
+        private readonly List<int> heldKeysScratch = new List<int>(4);
+
+        /// <summary>True when this KeyDown should act: a new press, or (<paramref name="repeatMs"/> &gt; 0) a held key's repeat once that much time has passed.</summary>
+        private bool KeyActs(KeyCombination comb, long repeatMs = 0)
+        {
+            if (comb == null) return true;
+            long now = capi.ElapsedMilliseconds;
+            if (heldKeys.TryGetValue(comb.KeyCode, out long last) && (repeatMs <= 0 || now - last < repeatMs)) return false;
+            heldKeys[comb.KeyCode] = now;
+            return true;
+        }
+
+        private void OnKeyUp(KeyEvent e)
+        {
+            if (e != null && heldKeys.Count > 0) heldKeys.Remove(e.KeyCode);
+        }
+
+        private void SweepHeldKeys()
+        {
+            if (heldKeys.Count == 0) return;
+            bool[] raw = capi.Input.KeyboardKeyStateRaw;
+            heldKeysScratch.Clear();
+            foreach (int k in heldKeys.Keys) if (raw == null || k < 0 || k >= raw.Length || !raw[k]) heldKeysScratch.Add(k);
+            for (int i = 0; i < heldKeysScratch.Count; i++) heldKeys.Remove(heldKeysScratch[i]);
+        }
+
         // ================================================================== frame loop
 
         public void OnRenderFrame(float dt, EnumRenderStage stage)
@@ -251,6 +296,8 @@ namespace ModernArsenal.Firearms.Client
             // A renderer exception is fatal on the client. Guard + circuit breaker; on trip the settings we changed are restored.
             frameDt = dt;
             SafeRun.Guard(capi.Logger, CtxFrame, frameInner, Teardown);
+            // review-2026-12: the shot / event refreshes of this frame, coalesced into one HUD update
+            if (hudDirty) { hudDirty = false; if (hud != null && hudInner != null) SafeRun.Guard(capi.Logger, CtxHud, hudInner); }
         }
 
         private void RenderFrameInner(float dt)
@@ -259,6 +306,7 @@ namespace ModernArsenal.Firearms.Client
             if (plr?.Entity == null) return;
             dt = Math.Min(dt, 0.1f);
             long now = capi.ElapsedMilliseconds;
+            SweepHeldKeys();   // review-2026-12
 
             TrackHeld(plr);
             UpdateHoldAnimation(plr);
@@ -351,7 +399,7 @@ namespace ModernArsenal.Firearms.Client
             overlay.DotSpec = dotSpec;
             overlay.DotAlpha = dotSpec != null ? GameMath.Clamp((Ads.T - 0.8f) / 0.2f, 0f, 1f) : 0f;
 
-            bloom = Math.Max(0f, bloom - 4f * dt);
+            bloom = ShotSpread.BloomDecay(bloom, dt);   // review-2026-12: the constants the server counts its own bloom with
             HandleTrigger(now, lmb, sprinting);
             // v0.600: the laser beams are drawn later in the frame (LaserStage, Opaque stage after the entities: FirearmClient.Lasers.cs)
         }
@@ -500,6 +548,14 @@ namespace ModernArsenal.Firearms.Client
             statsMs = capi.ElapsedMilliseconds;
             SeqOnEquip();   // v06r-security (SRV-1): was Math.Max(seqCounter, ma:seq), which a poisoned gun pushed to int.MaxValue
             pending.Clear();
+            // review-2026-12: the previous gun's ammo hint, zero choice, bolt cycle and scope cycle do not carry over (the server neither
+            // knows nor enforces them for the new gun; the draw delay below still applies). The burst lockout stays: the server keeps its
+            // own per player (ShooterState.BurstShots), and it is over within one interval + 250 ms anyway.
+            ammoHint = -1;
+            zeroOverride = -1;
+            cycleUntilMs = rackUntilMs;   // the server's pump-rack lockout is per player too, so that part stays
+            scopeCycleEndMs = 0;
+            InvalidateHudReserve();
             burstLeft = 0;
             modeOverride = -1;
             reloading = unjamming = false;
@@ -527,6 +583,7 @@ namespace ModernArsenal.Firearms.Client
             if (Ads.Target) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.Ads, Value = 0, HotbarSlot = slotNum });
             Ads.Reset();
             scopeCycleEndMs = 0;
+            ammoHint = -1;   // review-2026-12
             VmAnim.Reset();
             ResetBipod();   // v052-heavy
             ResetOwnHeat();
@@ -698,14 +755,14 @@ namespace ModernArsenal.Firearms.Client
             EntityPlayer ent = capi.World.Player.Entity;
             bool manned = Tripod.TripodHooks.MannedTripod(ent) != null;   // v06-integration: a seated / emplaced gunner is neither moving nor airborne
             bool moving = !manned && (ent.Controls.TriesToMove || !ent.OnGround);
-            float hip = stats.HipSpread * (moving ? props.MoveSpreadMult : 1f);
-            float e = Ads.T * Ads.T * (3f - 2f * Ads.T);
             // v06-smallwins: crouching steadies hip and ADS spread (not the bloom): the same CrouchAim factor the server's checks use
             // v06-tripod: the mount steadies the gun (spread and bloom x Tripod.SpreadMult)
             // v06-integration: on the tripod the mount replaces the stance: no crouch factor (sneaking dismounts anyway), so the two never stack
             float bipod = BipodSpread();
             float steady = manned ? 1f : CrouchAim.Factor(ent.Controls.Sneak, ent.Controls.TriesToMove, ent.OnGround, ArsenalConfig.Current.CrouchSpreadMult);
-            return (GameMath.Lerp(hip, stats.AdsSpread, e) * BipodRules.Steady(steady, bipod) + bloom * bipod) * Tripod.TripodHooks.SpreadMult(ent);   // v052-heavy: bipod; v052-fixes: replaces the crouch factor (bloom keeps the bipod factor)
+            // v052-heavy: bipod; v052-fixes: replaces the crouch factor (bloom keeps the bipod factor)
+            // review-2026-12: the formula lives in ShotSpread.Cone, which the server's spread floor uses too
+            return ShotSpread.Cone(stats.HipSpread, stats.AdsSpread, props.MoveSpreadMult, moving, Ads.T, steady, bipod, bloom, Tripod.TripodHooks.SpreadMult(ent));
         }
 
         private void FireOne(long now)
@@ -721,39 +778,34 @@ namespace ModernArsenal.Firearms.Client
             // the ammo type decides pellets / spread / range: refresh at once when the loaded type changed since the last 250 ms refresh
             if (!props.HasProjectile && stats.Ammo.Type != GunStackUtil.EffectiveType(stack)) { stats = FirearmStats.Compute(stack, capi.World); statsMs = now; }
             float spread = CurrentSpread();
-            float adsW = Ads.T * Ads.T * (3f - 2f * Ads.T);   // the same ADS blend as CurrentSpread
+            float adsW = ShotSpread.AdsWeight(Ads.T);   // the same ADS blend as CurrentSpread
             // realistic ballistics (FirearmClient.Ballistics.cs): the bore starts below the sight line and is tilted up by the zero
             ShotBallistics ballistic = props.HasProjectile ? null : ShotBallistics.For(props, stats);
             Vec3d aim = fwd, shotOrigin = eye;
             if (ballistic != null) BallisticAim(ballistic, eye, fwd, out shotOrigin, out aim);
             int pellets = props.HasProjectile ? 1 : (ballistic?.Pellets ?? Math.Max(1, stats.Pellets));
-            var dirs = new Vec3d[pellets];
-            var raw = new float[pellets * 3];
             // pointing error (hip / ADS cone) places the shell's centre line ONCE; the pellets then scatter around it by the gun's pattern
             double patternDeg = ShotPattern.HalfAngleDeg(props.PatternInPerYd, stats.Ammo?.PatternMult ?? 1f, pellets);
             double pointing = spread;
             if (patternDeg > 0) ShotPattern.Mix(adsW, spread, patternDeg, out pointing, out patternDeg);   // hip fire: wider pattern, less pointing error
-            Vec3d centre = patternDeg > 0 ? AimMath.SampleCone(aim, pointing, rand) : null;
-            for (int i = 0; i < pellets; i++)
-            {
-                dirs[i] = centre != null ? ShotPattern.Sample(centre, patternDeg, rand) : AimMath.SampleCone(aim, spread, rand);
-                raw[i * 3] = (float)dirs[i].X;
-                raw[i * 3 + 1] = (float)dirs[i].Y;
-                raw[i * 3 + 2] = (float)dirs[i].Z;
-            }
 
+            // review-2026-12: server-decided spread. Only the un-spread aim line and the cones travel; both sides place every direction from
+            // the server-owned shot seed (ShotSpread.ShotDirs), so the prediction below is where the server's shot goes (unless it raised the cone)
             int shotSeed = PredictShotSeed(ent);   // v06r-security (BAL-7): the server's salt + shot index
-            float[] sendDirs = SeedPattern(centre, patternDeg, shotSeed, dirs, raw, out float sendPattern);   // v06r-security (SRV-2)
+            float claimCone = (float)pointing, claimPattern = (float)patternDeg;
+            Vec3d[] dirs = PredictDirs(aim, claimCone, claimPattern, shotSeed, pellets, out float[] aimWire);
+            float[] raw = ShotSpread.Wire(dirs);
             int seq = NextSeq();   // v06r-security (SRV-1)
             pending.Add((seq, now));
             channel.SendPacket(new FirePacket
             {
                 Seq = seq,
                 OriginX = shotOrigin.X, OriginY = shotOrigin.Y, OriginZ = shotOrigin.Z,
-                Dirs = sendDirs,
+                Aim = aimWire,
+                Cone = claimCone,
                 Ads = Ads.T > 0.5f,
                 HotbarSlot = slotNum,
-                Pattern = sendPattern,
+                Pattern = claimPattern,
             });
             if (PredictMisfire(shotSeed, now)) return;   // v07-bridge: a corroded round that will misfire: no shot, only the jam cue
 
@@ -837,7 +889,7 @@ namespace ModernArsenal.Firearms.Client
             Recoil.Kick(stats.RecoilPitch * adsRecoil, stats.RecoilYaw * adsRecoil);
             VmAnim.Kick((props.HasProjectile || props.Category == "sniper" ? 1.4f : 1f) * Math.Max(0.35f, Tripod.TripodHooks.RecoilMult(ent) * BipodRecoil()));
             HeatOnOwnShot();   // v052-heavy: barrel heat for the smoke (client only, no gameplay effect)
-            bloom = Math.Min(bloom + (Ads.T > 0.5f ? 0.05f : 0.25f), stats.HipSpread * 2f);
+            bloom = ShotSpread.BloomAfterShot(bloom, Ads.T > 0.5f, stats.HipSpread);
             RefreshHud();
         }
 
@@ -869,9 +921,10 @@ namespace ModernArsenal.Firearms.Client
 
         private bool OnAmmoTypeKey(KeyCombination comb)
         {
-            if (props == null || !capi.Input.MouseGrabbed) return false;
-            if (GlModeActive(capi.ElapsedMilliseconds)) { if (AmmoTypes.Enabled && !glReloading) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum }); return true; }   // v06-launchers: the M203's next round
+            if (props == null || !CanUseGunKeys()) return false;
+            if (GlModeActive(capi.ElapsedMilliseconds)) { if (KeyActs(comb) && AmmoTypes.Enabled && !glReloading) channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum }); return true; }   // v06-launchers: the M203's next round
             if (!AmmoTypes.Enabled || props.HasProjectile) return false;   // v06r-client CLI-15: nothing to do, so the key passes through (like the fire-mode key)
+            if (!KeyActs(comb)) return true;   // review-2026-12: once per press
             if (reloading || unjamming) return true;
             channel.SendPacket(new GunActionPacket { Action = (int)GunAction.CycleAmmo, HotbarSlot = slotNum });
             return true;
@@ -879,7 +932,7 @@ namespace ModernArsenal.Firearms.Client
 
         private bool OnReloadKey(KeyCombination comb)
         {
-            if (props == null || !capi.Input.MouseGrabbed) return false;
+            if (props == null || !CanUseGunKeys()) return false;
             long now = capi.ElapsedMilliseconds;
             if (reloading || unjamming || glReloading) return true;
             if (GlModeActive(now)) return OnGlReloadKey();   // v06-launchers: R loads the M203 in GL mode
@@ -971,7 +1024,8 @@ namespace ModernArsenal.Firearms.Client
         /// <summary>CoD-style weapon inspect (view model only, no gameplay effect). Ignored while aiming, reloading or busy.</summary>
         private bool OnInspectKey(KeyCombination comb)
         {
-            if (props == null || !capi.Input.MouseGrabbed) return false;
+            if (props == null || !CanUseGunKeys()) return false;
+            if (!KeyActs(comb)) return true;   // review-2026-12: holding I does not restart the clip
             if (reloading || unjamming || Ads.T > 0.05f) return true;
             GoreClientHooks.WipeGun();   // inspecting wipes the blood flecks off the gun
             VmAnim.Inspect();
@@ -980,8 +1034,9 @@ namespace ModernArsenal.Firearms.Client
 
         private bool OnFireModeKey(KeyCombination comb)
         {
-            if (props == null || !capi.Input.MouseGrabbed) return false;
+            if (props == null || !CanUseGunKeys()) return false;
             if (props.FireModes.Length <= 1 && !glFitted) return false;   // single mode: let other mods use the key
+            if (!KeyActs(comb)) return true;   // review-2026-12: one mode step per press (auto-repeat flipped it ~30 times a second)
             long now = capi.ElapsedMilliseconds;
             int idx = Launchers.GlModes.Next(CurrentModeIndex(now), props.FireModes.Length, glFitted);   // v06-launchers: semi / burst / auto ... and GL with an M203
             if (glReloading && !Launchers.GlModes.IsGl(idx, props.FireModes.Length, glFitted)) { glReloading = false; VmAnim.StopClip(); }
@@ -1027,6 +1082,7 @@ namespace ModernArsenal.Firearms.Client
         {
             if (props == null || p.HotbarSlot != slotNum) return;
             long now = capi.ElapsedMilliseconds;
+            InvalidateHudReserve();   // review-2026-12: reloads, unloads and type swaps change the inventory
             try { OnGunEventInner(p, now); } finally { RefreshHud(); }
         }
 
@@ -1065,7 +1121,7 @@ namespace ModernArsenal.Firearms.Client
                 case GunEvent.ReloadDone:
                     SetAmmoHint(p.Ammo, now);
                     // An empty pump gun racks after the last shell (same duration the server blocks firing for).
-                    if (reloadSingle && reloadFromEmpty && GunActions.RacksAfterEmptyLoad(props) && p.Ammo != 0) cycleUntilMs = Math.Max(cycleUntilMs, now + GunTiming.PumpRackMs); // v06g-mech: also the lever
+                    if (reloadSingle && reloadFromEmpty && GunActions.RacksAfterEmptyLoad(props) && p.Ammo != 0) { rackUntilMs = now + GunTiming.PumpRackMs; cycleUntilMs = Math.Max(cycleUntilMs, rackUntilMs); } // v06g-mech: also the lever
                     if (reloadSingle) VmAnim.EndShells(true, props.Sounds.Cycle); else VmAnim.ReloadFinished();
                     reloading = false;
                     MechReloadEnded(true);   // v06g-mech
@@ -1205,11 +1261,40 @@ namespace ModernArsenal.Firearms.Client
 
         // ================================================================== HUD
 
-        /// <summary>Immediate guarded HUD refresh (after a shot / server event) so the counter never lags automatic fire.</summary>
-        private void RefreshHud()
+        /// <summary>
+        /// HUD refresh after a shot / server event, so the counter never lags automatic fire. review-2026-12: only marks the HUD;
+        /// the frame loop (<see cref="OnRenderFrame"/>) updates it at most once per frame (was up to 3 full updates per frame at low fps).
+        /// </summary>
+        private void RefreshHud() => hudDirty = true;
+
+        private bool hudDirty;
+
+        // review-2026-12: the reserve count of the HUD walks the inventory; recounted at most every ReserveRecountMs (and at once after
+        // a server event or a gun change), not on every refresh
+        private const long ReserveRecountMs = 250;
+        private sealed class ReserveCache
         {
-            if (hud == null || hudInner == null) return;
-            SafeRun.Guard(capi.Logger, CtxHud, hudInner);
+            private string cal, type;
+            private int count;
+            private long ms = long.MinValue / 2;
+            public int Get(EntityAgent e, string caliber, string ammoType, long now)
+            {
+                if (now >= ms && now - ms < ReserveRecountMs && cal == caliber && type == ammoType) return count;
+                count = AmmoUtil.CountAmmo(e, caliber, ammoType);
+                cal = caliber; type = ammoType; ms = now;
+                return count;
+            }
+            public void Invalidate() => ms = long.MinValue / 2;
+        }
+        private readonly ReserveCache hudReserve = new ReserveCache(), hudReserveAny = new ReserveCache();
+        private void InvalidateHudReserve() { hudReserve.Invalidate(); hudReserveAny.Invalidate(); }
+
+        // review-2026-12: the fire-mode label only changes with the mode
+        private string hudModeKey, hudModeText;
+        private string HudModeText(string mode)
+        {
+            if (mode != hudModeKey) { hudModeKey = mode; hudModeText = Lang.Get("modernarsenal:firemode-" + mode); }
+            return hudModeText;
         }
 
         private void OnHudTick(float dt)
@@ -1232,11 +1317,11 @@ namespace ModernArsenal.Firearms.Client
             int loaded = PredictedAmmo(now);
             string selType = SelectedType;
             string loadedType = GunStackUtil.GetLoadedType(stack);
-            int reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber, selType);
-            if (reserve == 0 && loaded == 0) reserve = AmmoUtil.CountAmmo(plr.Entity, props.Caliber);   // the reload falls back to another type
+            int reserve = hudReserve.Get(plr.Entity, props.Caliber, selType, now);
+            if (reserve == 0 && loaded == 0) reserve = hudReserveAny.Get(plr.Entity, props.Caliber, null, now);   // the reload falls back to another type
             string reserveText = creative ? "∞" : reserve.ToString();
             bool full = FullText;
-            string mode = full ? Lang.Get("modernarsenal:firemode-" + CurrentMode) : "";
+            string mode = full ? HudModeText(CurrentMode) : "";
             bool multiType = AmmoTypes.Enabled && !props.HasProjectile && AmmoTypes.TypesFor(capi.World, props.Caliber).Length > 1;
 
             // Status line: words, not just colour; each names the thing the player has to do.
@@ -1289,10 +1374,19 @@ namespace ModernArsenal.Firearms.Client
 
         private static readonly double[] TintWhite = { 1, 1, 1, 1 }, TintRed = { 1, 0.3, 0.25, 1 }, TintOrange = { 1, 0.65, 0.2, 1 }, TintFlash = { 1, 0.85, 0.8, 1 };
 
+        // review-2026-12: key names for the HUD texts, re-read every 2 s (a rebinding in Settings > Controls shows up within that)
+        private readonly Dictionary<string, string> hotkeyNames = new Dictionary<string, string>();
+        private long hotkeyNamesMs;
+
         private string HotkeyName(string code)
         {
-            try { return capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.ToString() ?? "?"; }
-            catch { return "?"; }
+            long now = capi.ElapsedMilliseconds;
+            if (now < hotkeyNamesMs || now - hotkeyNamesMs > 2000) { hotkeyNames.Clear(); hotkeyNamesMs = now; }
+            if (hotkeyNames.TryGetValue(code, out string name)) return name;
+            try { name = capi.Input.GetHotKeyByCode(code)?.CurrentMapping?.ToString() ?? "?"; }
+            catch { name = "?"; }
+            hotkeyNames[code] = name;
+            return name;
         }
 
         /// <summary>v053-simpleammo: the name of the rounds the gun takes in this world: the class ("Rifle") in a Simple Ammo world, else the caliber name.</summary>

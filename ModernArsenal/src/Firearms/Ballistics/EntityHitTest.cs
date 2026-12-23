@@ -82,7 +82,7 @@ namespace ModernArsenal.Firearms.Ballistics
         private const double DrawnSlack = 0.35;
         /// <summary>Snap distance for the wound of an exact hit through a side that is not drawn (a few centimetres).</summary>
         public const float ExactSnap = 0.12f;
-        /// <summary>Pose cache lifetime: shorter than one server tick (33 ms).</summary>
+        /// <summary>Pose cache lifetime. Longer than the 20 ms ballistics tick, so a rig can serve two ticks; the position / rotation equality check keeps that exact.</summary>
         private const long FreshMs = 30;
         private const int MaxRigs = 16;
 
@@ -297,15 +297,6 @@ namespace ModernArsenal.Firearms.Ballistics
             if (rig == null) return false;
             info = rig.Info; ray = rig.Ray; skip = rig.Skip; pose = rig.Pose.ToString();
             return true;
-        }
-
-        public static void Forget(long entityId) { state?.Rigs.Remove(entityId); state?.Pose?.Forget(entityId); }
-
-        public static void Clear()
-        {
-            if (state == null) return;
-            state.Rigs.Clear();
-            state.Pose?.Clear();
         }
 
         public static string Stats()

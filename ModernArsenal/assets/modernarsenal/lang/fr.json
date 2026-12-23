@@ -722,7 +722,6 @@
 	"tips-off": "Les conseils sont désactivés. Tapez .arsenal tips on pour les réactiver.",
 	"tips-status": "Les conseils sont {0} ; {1} déjà affichés. .arsenal tips reset|on|off modifie cela.",
 	"bench-settings": "Réglages du mod",
-	"tip-firearm-short": "{0} recharge, {1} mode de tir, {2} type de munition. Appuyez sur H et ouvrez les pages Modern Arsenal pour en savoir plus.",
 	"item-rustedgun-ak47": "AK-47 rouillé",
 	"itemdesc-rustedgun-ak47": "Un AK-47 d'avant la tempête, grippé par la rouille. Impossible de tirer en l'état, mais un armurier pourrait encore le remettre en état.",
 	"item-rustedgun-bar": "Browning Automatic Rifle rouillé",
@@ -936,7 +935,6 @@
 	"caliber-40mm": "Grenade 40x46mm",
 	"gun-category-launcher-gl": "Lance-grenades",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "Hausse {0} m",
 	"tooltip-gl-fitted": "M203 : {0}",
 	"tooltip-gl-empty": "vide",
@@ -1736,5 +1734,7 @@
 	"handbook-extra-ammo-kar98k": "Tire <a href=\"handbook://item-modernarsenal:ammo-792x57\">munitions 7.92x57mm Mauser</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-ap\">7.92x57mm Mauser AP</a>, <a href=\"handbook://item-modernarsenal:ammo-792x57-hp\">7.92x57mm Mauser HP</a> et <a href=\"handbook://item-modernarsenal:ammo-792x57-bp\">7.92x57mm Mauser à poudre noire</a>. Appuyez sur la touche de type de munition pour choisir entre les munitions que vous portez.",
 	"handbook-extra-slots-kar98k": "<strong>Baïonnette :</strong> <a href=\"handbook://item-modernarsenal:attachment-bayonet-s8498\">Baïonnette S84/98</a><br>Installez-les à un <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">établi d'armurier</a>.",
 	"handbook-extra-rusted-kar98k": "Un <a href=\"handbook://item-modernarsenal:rustedgun-kar98k\">Mauser Karabiner 98k rouillé</a> peut se trouver dans les récipients de butin des ruines. Restaurez-le à un <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">établi d'armurier</a>.",
-	"handbook-extra-source-rusted-kar98k": "Se trouve dans les récipients de butin en argile des ruines et des donjons. Restaurez-le à un <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">établi d'armurier</a> avec un mécanisme de tir, un canon, de la graisse et un <a href=\"handbook://item-modernarsenal:gunkit\">kit de réparation d'arme</a> pour obtenir un <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a> en état de marche. Voir <a href=\"handbook://modernarsenal-rusted\">Armes rouillées</a>."
+	"handbook-extra-source-rusted-kar98k": "Se trouve dans les récipients de butin en argile des ruines et des donjons. Restaurez-le à un <a href=\"handbook://block-modernarsenal:gunsmithbench-north\">établi d'armurier</a> avec un mécanisme de tir, un canon, de la graisse et un <a href=\"handbook://item-modernarsenal:gunkit\">kit de réparation d'arme</a> pour obtenir un <a href=\"handbook://item-modernarsenal:gun-kar98k\">Mauser Karabiner 98k</a> en état de marche. Voir <a href=\"handbook://modernarsenal-rusted\">Armes rouillées</a>.",
+	"admin-config-restart": "Cette option est lue au démarrage du serveur : la nouvelle valeur est enregistrée, mais ne prend effet qu'après un redémarrage du serveur.",
+	"keyconflict-soundtest": "Modern Arsenal : [{0}] est aussi assignée à « {1} ». Notre touche « {2} » n'agit que pendant une session de test sonore (un outil du menu de test), et prend alors la touche ; réassignez l'une des deux dans Paramètres &gt; Commandes si elles gênent."
 }

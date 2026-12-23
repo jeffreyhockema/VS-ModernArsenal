@@ -19,6 +19,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
 
+  <!-- review-2026-12: tests that read vanilla assets find the game through this (same folder the DLL references use). -->
+  <ItemGroup>
+    <AssemblyMetadata Include="VintageStoryPath" Value="$(VintageStoryPath)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\ModernArsenal\ModernArsenal.csproj" />
   </ItemGroup>

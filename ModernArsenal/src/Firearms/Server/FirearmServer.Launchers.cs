@@ -79,9 +79,10 @@ namespace ModernArsenal.Firearms.Server
             if (!LauncherUtil.Allowed(LauncherIds.M203Id))
             {
                 reject(GunEvent.ShotRejected);
-                if (now - st.LastDisabledMsgMs >= 3000) { st.LastDisabledMsgMs = now; sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.Get("modernarsenal:gl-disabled"), EnumChatType.Notification); }
+                if (now - st.LastDisabledMsgMs >= 3000) { st.LastDisabledMsgMs = now; sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode ?? Lang.CurrentLocale, "modernarsenal:gl-disabled"), EnumChatType.Notification); }
                 return;
             }
+            if (GunStackUtil.IsBroken(stack)) { reject(GunEvent.Broken); return; }   // review-2026-12: a broken host gun (0 durability) cannot fire its M203 either
             if (g.Active || st.Reloading || st.Unjamming || GlRounds.Loaded(a) <= 0 || now - g.LastShotMs < GlMinShotIntervalMs) { reject(GunEvent.ShotRejected); return; }
             if (Holster.HolsterHooks.ServerDrawing(player.PlayerUID, now, stack)) { reject(GunEvent.ShotRejected); return; }   // v06-integration: the v06-holster draw lockout also holds the M203 (HandleFire routes GL before its own check)
             EntityPlayer ent = player.Entity;
@@ -99,18 +100,15 @@ namespace ModernArsenal.Firearms.Server
             int pelletCount = proj != null ? 1 : (sb?.Pellets ?? gs.Pellets);   // v06r-security (SRV-2)
             double seededBase = ShotPattern.HalfAngleDeg(gp.PatternInPerYd, gs.Ammo?.PatternMult ?? 1f, pelletCount);
             bool seeded = proj == null && PatternSeeded(pelletCount, seededBase);
-            Vec3d[] dirs = ParseDirs(p.Dirs, seeded ? 1 : pelletCount) ?? new[] { look };
-            Vec3d mean = seeded ? dirs[0] : Mean(dirs);
-            if (AimMath.AngleDeg(mean, look) > MaxAimLagDeg) mean = look;
-            double maxCone = (Math.Max(gs.HipSpread * Math.Max(1f, gp.MoveSpreadMult), gs.AdsSpread) + 2.0 * gs.HipSpread) * 1.25 + 0.5;
+            // review-2026-12: server-decided spread like HandleFire (the M203's own cone: FirearmClient.LobSpread)
+            Vec3d aim = ClaimedAim(p, out float claim) ?? look;
+            if (AimMath.AngleDeg(aim, look) > MaxAimLagDeg) aim = look;
             int shotSeed = ShotSeq.PeekSeed(stack, ent.EntityId);   // v06r-security (BAL-7)
-            if (seeded) dirs = ShotPattern.SeededPellets(mean, ShotPattern.ClampClaim(p.Pattern, seededBase, AimedForPattern(st, now)), shotSeed, pelletCount);
-            else if (proj == null)
-            {
-                if (pelletCount >= 2 && dirs.Length < pelletCount) dirs = ResampleCone(mean, gs.AdsSpread, pelletCount);   // v06r-security: the full pellet count
-                for (int i = 0; i < dirs.Length; i++) dirs[i] = AimMath.ClampToCone(dirs[i], mean, maxCone);
-                ResamplePattern(dirs, mean, gp, gs);
-            }
+            SpreadLimits(StanceView.Of(ent), st, gs, gp, now, true, seeded ? seededBase : 0, out double coneFloor, out double coneCap, out _);
+            double cone = ShotSpread.ClampCone(claim, coneFloor, coneCap);
+            double pattern = seeded ? ShotPattern.ClampClaim(p.Pattern, seededBase, AimedForPattern(st, now)) : 0;
+            Vec3d[] dirs = ShotSpread.ShotDirs(aim, cone, pattern, shotSeed, pelletCount);
+            Vec3d mean = proj != null ? dirs[0] : aim;   // the lobbed grenade; for buckshot the line observers orient the muzzle effects by
 
             // --- consume the launcher's round (authoritative); the rifle's rounds are not touched
             if (!ArsenalTestHooks.InfiniteAmmo(player)) GlRounds.Take(a);
@@ -171,17 +169,6 @@ namespace ModernArsenal.Firearms.Server
             return origin;
         }
 
-        /// <summary>Pellets that do not spread are resampled with the server's RNG (the shotgun rule of HandleFire).</summary>
-        private void ResamplePattern(Vec3d[] dirs, Vec3d mean, FirearmProps gp, FirearmStats gs)
-        {
-            if (dirs.Length < 4) return;
-            double ss = 0;
-            foreach (Vec3d d in dirs) { double ang = AimMath.AngleDeg(d, mean); ss += ang * ang; }
-            double patternDeg = ShotPattern.HalfAngleDeg(gp.PatternInPerYd, gs.Ammo?.PatternMult ?? 1f, dirs.Length);
-            double fullDeg = patternDeg > 0 ? patternDeg : gs.AdsSpread;
-            if (Math.Sqrt(ss / dirs.Length) >= 0.35 * fullDeg / Math.Sqrt(2)) return;
-            for (int i = 0; i < dirs.Length; i++) dirs[i] = patternDeg > 0 ? ShotPattern.Sample(mean, patternDeg, sapi.World.Rand) : AimMath.SampleCone(mean, gs.AdsSpread, sapi.World.Rand);
-        }
 
         // ================================================================== actions
 
@@ -239,7 +226,7 @@ namespace ModernArsenal.Firearms.Server
             GlReload g = GlOf(player);
             if (g.Active) return;   // already loading: the client mirrors it
             GlAttachmentProps gl = LauncherUtil.FittedGl(stack, sapi.World);
-            if (gl == null || st.Busy || !LauncherUtil.Allowed(LauncherIds.M203Id)) { SendGlEvent(player, GunEvent.ReloadCancel); return; }
+            if (gl == null || st.Busy || !LauncherUtil.Allowed(LauncherIds.M203Id) || GunStackUtil.IsBroken(stack)) { SendGlEvent(player, GunEvent.ReloadCancel); return; }   // review-2026-12: nor load it
 
             bool creative = IsCreative(player);
             string target = AmmoTypes.Enabled ? GlRounds.SelectedType(a) : AmmoTypes.Fmj;

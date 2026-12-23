@@ -66,6 +66,7 @@ namespace ModernArsenal
         public override void StartClientSide(ICoreClientAPI api)
         {
             ClientApi = api;
+            Shared.SafeRun.ResetAll();   // review-2026-12: circuit breakers tripped in an earlier world of this game process start fresh (singleplayer: the integrated server's too)
             ArsenalConfig.StartClientSide(api);
             ClientConfigUi.Start(api);   // per-player client config + .maconfig (must load before the modules read it)
             foreach (IArsenalModule m in modules) Guard(api, m, "StartClientSide", () => m.StartClientSide(api));

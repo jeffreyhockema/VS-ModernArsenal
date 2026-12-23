@@ -2,6 +2,7 @@ using System;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using ModernArsenal.Gore.Shared;
 
@@ -121,6 +122,10 @@ namespace ModernArsenal.Gore.Decals
             if (hit == null || dir == null || pos == null || face == null) return;
             Block block = capi.World.BlockAccessor.GetBlock(pos);
             if (block == null || block.Id == 0) return;
+            // review-2026-12: target blocks steer their own marks (blocktypes/target/*.json): goreNoDecals = the block draws
+            // its own hits (steel plate: swings and topples, a static hole would float), goreHole = the hole set to use
+            JsonObject attrs = block.Attributes;
+            if (attrs != null && attrs["goreNoDecals"].AsBool(false)) return;
             Vec3d cam = capi.World.Player?.Entity?.CameraPos;
             double dist = cam == null ? 0 : cam.DistanceTo(hit);
             if (dist > GoreSettings.HoleDistance(GoreDecals.ViewDistance(capi))) return;   // v052-world: was a fixed 160 for hole AND debris; now only the debris keeps that cap (below)
@@ -129,6 +134,8 @@ namespace ModernArsenal.Gore.Decals
             GoreBlockSurface surf = GoreMaterialTable.Current.Surface(mat);
             string parts = DefaultParticles(mat, out string hole, out float holeScale);
             if (surf != null) { parts = surf.Particles ?? parts; hole = surf.Hole; holeScale = surf.HoleScale > 0 ? surf.HoleScale : 1f; }
+            string attrHole = attrs?["goreHole"].AsString(null);
+            if (!string.IsNullOrEmpty(attrHole)) { hole = attrHole; holeScale = 1f; }
 
             // hole decal (stretched into a skid at grazing angles)
             if (hole != null && GoreSettings.BulletHoles)

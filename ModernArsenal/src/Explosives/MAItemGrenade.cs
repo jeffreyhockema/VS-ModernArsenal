@@ -55,6 +55,7 @@ namespace ModernArsenal.Explosives
         {
             if (byEntity.World.Side == EnumAppSide.Client)
             {
+                if (secondsUsed >= Props.Fuse + 0.1f) { GrenadeCookHud.Instance?.Hide(); return false; }   // review-2026-12: the server has exploded it in hand
                 GrenadeCookHud.Instance?.Update(secondsUsed, Props.Fuse);
                 return true;
             }
@@ -97,7 +98,7 @@ namespace ModernArsenal.Explosives
             if (byEntity.World.Side == EnumAppSide.Client)
             {
                 GrenadeCookHud.Instance?.Hide();
-                PlayThrowAnimation(byEntity);
+                if (secondsUsed < Props.Fuse) PlayThrowAnimation(byEntity);   // review-2026-12: no throw for a grenade that already went off
                 return;
             }
             if (!byEntity.Attributes.GetBool(AttrPulled)) return;
@@ -197,6 +198,7 @@ namespace ModernArsenal.Explosives
             Vec3d spawn = charge <= 0f
                 ? byEntity.Pos.XYZ.AddCopy(0, 0.6, 0)
                 : eye.AddCopy(look.X * 0.4, look.Y * 0.4 - 0.2, look.Z * 0.4);
+            if (charge > 0f && !Explosion.HasLineOfSight(world, eye, spawn)) spawn = eye.Clone();   // review-2026-12: hugging a wall, do not spawn inside it (same as the rocket launch point)
             e.Pos.SetPosWithDimension(spawn);
             e.Pos.Motion.Set(dir.X * speed, dir.Y * speed, dir.Z * speed);
             e.Pos.Yaw = byEntity.Pos.Yaw;

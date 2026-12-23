@@ -72,13 +72,20 @@ namespace ModernArsenal.Tripod
                 curElev += (elev - curElev) * k;
             }
 
-            bool hideGun = op != null && op == self && capi.World.Player.CameraMode == EnumCameraMode.FirstPerson;
+            // review-2026-12: the world gun is hidden for its own gunner only while the view model really draws it
+            // (not in vanilla immersive first person, nor after the view model has disabled itself)
+            bool hideGun = op != null && op == self && capi.World.Player.CameraMode == EnumCameraMode.FirstPerson
+                && (Firearms.Client.FirearmClient.Instance?.ViewModelActive ?? false);
             if (gunRef == null && cradleRef == null) return;
 
             IRenderAPI rpi = capi.Render;
             Vec3d cam = self?.CameraPos;
             if (cam == null) return;
             BlockPos pos = be.Pos;
+            // review-2026-12: the engine ignores RenderRange, so cull here (distance, then frustum) before any GL work
+            double cx = pos.X + 0.5, cy = pos.InternalY + 0.5, cz = pos.Z + 0.5;   // InternalY: CameraPos and the culler are in internal (dimension-encoded) world coordinates
+            if (cam.SquareDistanceTo(cx, cy, cz) > 64.0 * 64.0) return;
+            if (!rpi.DefaultFrustumCuller.SphereInFrustum(cx, cy, cz, 1.5)) return;
             rpi.GlDisableCullFace();
             rpi.GlToggleBlend(true);
             IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.Y, pos.Z);

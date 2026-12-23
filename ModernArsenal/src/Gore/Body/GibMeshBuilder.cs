@@ -30,11 +30,54 @@ namespace ModernArsenal.Gore.Body
         private static readonly Dictionary<string, Shape> chunkShapes = new Dictionary<string, Shape>();
         private static readonly Dictionary<string, TextureAtlasPosition> chunkTex = new Dictionary<string, TextureAtlasPosition>();
 
+        // review-2026-12: tesselated mesh caches (GORE_ARCHITECTURE §8). A full gib used to tesselate every piece from scratch on
+        // the main thread in the frame it came into view. Every Build hands out a Clone() (the renderer uploads it, the part path
+        // translates it). Snapshot / live-posed part meshes are never cached (each corpse has its own pose). Client only, main
+        // thread (MAGibRenderer.BeforeRender); the locks only guard against a stray caller. Cleared with ClearCaches (LeaveWorld,
+        // ReloadTextures, ReloadShapes, Dispose: the atlas positions baked into the UVs may change).
+        internal const int ChunkCacheSize = 32, BurstCacheSize = 96, PartCacheSize = 64;
+        /// <summary>Head-burst bit shapes per set (the seed picks one of these; spin and flight still use the full seed).</summary>
+        internal const int BurstVariants = 16;
+        private static readonly GoreLru<string, GibMesh> chunkMeshes = new GoreLru<string, GibMesh>(ChunkCacheSize, StringComparer.Ordinal);
+        private static readonly GoreLru<string, GibMesh> burstMeshes = new GoreLru<string, GibMesh>(BurstCacheSize, StringComparer.Ordinal);
+        /// <summary>Rest-pose part meshes BEFORE the centre translation (the centre is per gib).</summary>
+        private static readonly GoreLru<string, MeshData> partMeshes = new GoreLru<string, MeshData>(PartCacheSize, StringComparer.Ordinal);
+
         public static void ClearCaches()
         {
-            chunkShapes.Clear();
-            chunkTex.Clear();
+            lock (chunkShapes) chunkShapes.Clear();
+            lock (chunkTex) chunkTex.Clear();
+            lock (chunkMeshes) { chunkMeshes.Clear(); burstMeshes.Clear(); partMeshes.Clear(); }
         }
+
+        /// <summary>Cache sizes (tests, diagnostics).</summary>
+        internal static (int chunks, int bursts, int parts) CacheCounts()
+        {
+            lock (chunkMeshes) return (chunkMeshes.Count, burstMeshes.Count, partMeshes.Count);
+        }
+
+        // ------------------------------------------------------------------ cache keys (pure)
+
+        internal static string ChunkKey(string assetPath) => "chunk|" + (assetPath ?? "");
+
+        /// <summary>The burst-bit shape variant of a gib seed (0..BurstVariants-1, also for negative seeds).</summary>
+        internal static int BurstVariant(int seed) => (int)((uint)seed % BurstVariants);
+
+        /// <summary>"skin" bits use the creature's own texture, so its code and texture alternate are part of the key.</summary>
+        internal static string BurstKey(string set, int seed, string sourceCode, int texIndex)
+            => set == "skin" ? "burst|skin|" + sourceCode + "|" + texIndex + "|" + BurstVariant(seed) : "burst|" + set + "|" + BurstVariant(seed);
+
+        /// <summary>Rest-pose part mesh: source type, shape alternate (0 = main shape), part root path and the resolved textures.</summary>
+        internal static string PartKey(string sourceCode, int shapeAlternate, string rootPath, string texSignature)
+            => "part|" + sourceCode + "|" + shapeAlternate + "|" + rootPath + "|" + texSignature;
+
+        private static GibMesh CopyOf(GibMesh t) => t == null ? null : new GibMesh
+        {
+            Mesh = t.Mesh.Clone(),
+            MinX = t.MinX, MinY = t.MinY, MinZ = t.MinZ, MaxX = t.MaxX, MaxY = t.MaxY, MaxZ = t.MaxZ,
+            CapLocal = t.CapLocal == null ? null : (float[])t.CapLocal.Clone(),
+            IsPart = t.IsPart,
+        };
 
         public static GibMesh Build(ICoreClientAPI capi, Entity gib, bool bundle)
         {
@@ -53,7 +96,9 @@ namespace ModernArsenal.Gore.Body
                 GibMesh m = BuildChunk(capi, gib, "modernarsenal:shapes/entity/gore/chunk-" + set + "-" + n + ".json");
                 return m ?? BuildChunk(capi, gib, "modernarsenal:shapes/entity/gore/chunk-flesh-0.json");
             }
-            return BuildPart(capi, gib, part);
+            // review-2026-12: a part whose mesh cannot be built (source shape gone, element path not found) is drawn as a
+            // generic chunk instead of nothing (GORE_ARCHITECTURE risk #5)
+            return BuildPart(capi, gib, part) ?? BuildChunk(capi, gib, "modernarsenal:shapes/entity/gore/chunk-flesh-0.json");
         }
 
         // ================================================================== part
@@ -93,9 +138,43 @@ namespace ModernArsenal.Gore.Body
                 }
             }
             int animVersion = shape.Animations != null && shape.Animations.Length > 0 ? shape.Animations[0].Version : 0;
-            if (rel.Count != els.Count) RestRelative(root, rel, animVersion);
+            bool restPose = rel.Count != els.Count;
+            if (restPose) RestRelative(root, rel, animVersion);
 
-            ITexPositionSource tex = new GibTexSource(capi, src?.Properties?.Client?.Textures ?? type.Client.Textures, gib.WatchedAttributes.GetInt(GoreIds.AttrGibTexIndex));
+            var tex = new GibTexSource(capi, src?.Properties?.Client?.Textures ?? type.Client.Textures, gib.WatchedAttributes.GetInt(GoreIds.AttrGibTexIndex));
+            // review-2026-12: the rest-pose mesh only depends on the type's shared shape, the subtree and the textures: cached. A
+            // shape that is neither the type's main shape nor one of its alternates (another mod's per-entity copy) is not.
+            int alt = restPose ? AlternateIndex(type.Client, shape) : -1;
+            string key = alt >= 0 ? PartKey(code, alt, path, tex.Signature) : null;
+            MeshData all = null;
+            if (key != null) lock (chunkMeshes) { if (partMeshes.TryGet(key, out MeshData cached)) all = cached.Clone(); }
+            if (all == null) all = TesselatePart(capi, shape, els, rel, tex);
+            else key = null;   // came from the cache: nothing to store
+            if (all == null || all.VerticesCount == 0) return null;
+            if (key != null) lock (chunkMeshes) partMeshes.Put(key, all.Clone());
+
+            float[] c = (gib.WatchedAttributes[MAEntityGib.AttrCenter] as Vintagestory.API.Datastructures.FloatArrayAttribute)?.value;
+            float cx = c != null && c.Length >= 3 ? c[0] : 0, cy = c != null && c.Length >= 3 ? c[1] : 0, cz = c != null && c.Length >= 3 ? c[2] : 0;
+            all.Translate(-cx, -cy, -cz);
+            var res = new GibMesh { Mesh = all, IsPart = true };
+            Bounds(res);
+            res.CapLocal = CapMatrix(root, cx, cy, cz);
+            return res;
+        }
+
+        /// <summary>0 = the type's main shape, 1.. = its alternate n-1, -1 = some other shape object.</summary>
+        private static int AlternateIndex(EntityClientProperties cp, Shape shape)
+        {
+            if (shape == null) return -1;
+            if (ReferenceEquals(shape, cp.LoadedShape)) return 0;
+            Shape[] alts = cp.LoadedAlternateShapes;
+            if (alts != null) for (int i = 0; i < alts.Length; i++) if (ReferenceEquals(alts[i], shape)) return i + 1;
+            return -1;
+        }
+
+        /// <summary>Each element as its own one-element shape, moved into the part root's frame (rel(e) x inverse(Local(e))).</summary>
+        private static MeshData TesselatePart(ICoreClientAPI capi, Shape shape, List<ShapeElement> els, Dictionary<ShapeElement, float[]> rel, ITexPositionSource tex)
+        {
             MeshData all = null;
             var local = new float[16];
             var m = new float[16];
@@ -122,15 +201,7 @@ namespace ModernArsenal.Gore.Body
                 md.MatrixTransform(m);
                 if (all == null) all = md; else all.AddMeshData(md);
             }
-            if (all == null || all.VerticesCount == 0) return null;
-
-            float[] c = (gib.WatchedAttributes[MAEntityGib.AttrCenter] as Vintagestory.API.Datastructures.FloatArrayAttribute)?.value;
-            float cx = c != null && c.Length >= 3 ? c[0] : 0, cy = c != null && c.Length >= 3 ? c[1] : 0, cz = c != null && c.Length >= 3 ? c[2] : 0;
-            all.Translate(-cx, -cy, -cz);
-            var res = new GibMesh { Mesh = all, IsPart = true };
-            Bounds(res);
-            res.CapLocal = CapMatrix(root, cx, cy, cz);
-            return res;
+            return all;
         }
 
         private static float[] Lookup(Dictionary<string, float[]> snap, IAnimator anim, string name)
@@ -224,6 +295,9 @@ namespace ModernArsenal.Gore.Body
 
         private static GibMesh BuildChunk(ICoreClientAPI capi, Entity gib, string assetPath)
         {
+            // review-2026-12: one tesselation per chunk shape (the placeholder, which depends on the source creature, is not cached)
+            string key = ChunkKey(assetPath);
+            lock (chunkMeshes) { if (chunkMeshes.TryGet(key, out GibMesh hit)) return CopyOf(hit); }
             Shape shape = LoadChunkShape(capi, assetPath);
             MeshData md = null;
             if (shape != null)
@@ -232,13 +306,15 @@ namespace ModernArsenal.Gore.Body
                 try { capi.Tesselator.TesselateShape("gore chunk", shape, out md, src); }
                 catch (Exception) { md = null; }
             }
-            if (md == null || md.VerticesCount == 0) md = Placeholder(capi, gib);
+            bool cacheable = md != null && md.VerticesCount > 0;
+            if (!cacheable) md = Placeholder(capi, gib);
             if (md == null) return null;
             var res = new GibMesh { Mesh = md };
             Bounds(res);
             float cx = (res.MinX + res.MaxX) / 2, cy = (res.MinY + res.MaxY) / 2, cz = (res.MinZ + res.MaxZ) / 2;
             md.Translate(-cx, -cy, -cz);
             Bounds(res);
+            if (cacheable) lock (chunkMeshes) chunkMeshes.Put(key, CopyOf(res));
             return res;
         }
 
@@ -266,13 +342,19 @@ namespace ModernArsenal.Gore.Body
         {
             string set = gib.WatchedAttributes.GetString(GoreIds.AttrGibRootPath);
             if (string.IsNullOrEmpty(set)) set = "flesh";
-            var rng = new GoreRng(gib.WatchedAttributes.GetInt(GoreIds.AttrGibSeed));
+            int seed = gib.WatchedAttributes.GetInt(GoreIds.AttrGibSeed);
+            string srcCode = gib.WatchedAttributes.GetString(GoreIds.AttrGibSourceCode);
+            int texIndex = gib.WatchedAttributes.GetInt(GoreIds.AttrGibTexIndex);
+            // review-2026-12: the bit's size and UV window come from one of BurstVariants shapes per set (was the full seed, so
+            // every bit was tesselated anew); the renderer still spins and throws each bit by its own seed
+            string key = BurstKey(set, seed, srcCode, texIndex);
+            lock (chunkMeshes) { if (burstMeshes.TryGet(key, out GibMesh hit)) return CopyOf(hit); }
+            var rng = new GoreRng(BurstVariant(seed) + 1);
             TextureAtlasPosition pos = null;
             if (set == "skin")
             {
-                string code = gib.WatchedAttributes.GetString(GoreIds.AttrGibSourceCode);
-                EntityProperties type = code != null ? capi.World.GetEntityType(new AssetLocation(code)) : null;
-                pos = new GibTexSource(capi, type?.Client?.Textures, gib.WatchedAttributes.GetInt(GoreIds.AttrGibTexIndex)).First;
+                EntityProperties type = srcCode != null ? capi.World.GetEntityType(new AssetLocation(srcCode)) : null;
+                pos = new GibTexSource(capi, type?.Client?.Textures, texIndex).First;
                 if (pos == null) set = "flesh";
             }
             if (pos == null) pos = ChunkTexPos(capi, "modernarsenal:gore/chunk/" + set) ?? ChunkTexPos(capi, "modernarsenal:gore/chunk/flesh");
@@ -300,6 +382,7 @@ namespace ModernArsenal.Gore.Body
             float cx = (res.MinX + res.MaxX) / 2, cy = (res.MinY + res.MaxY) / 2, cz = (res.MinZ + res.MaxZ) / 2;
             md.Translate(-cx, -cy, -cz);
             Bounds(res);
+            lock (chunkMeshes) burstMeshes.Put(key, CopyOf(res));
             return res;
         }
 
@@ -355,6 +438,8 @@ namespace ModernArsenal.Gore.Body
         {
             private readonly Dictionary<string, TextureAtlasPosition> map = new Dictionary<string, TextureAtlasPosition>(StringComparer.OrdinalIgnoreCase);
             public TextureAtlasPosition First;
+            /// <summary>review-2026-12: the resolved texture codes and atlas sub ids ("code=id;..."), part of the part mesh cache key.</summary>
+            public readonly string Signature = "";
             private readonly ICoreClientAPI capi;
 
             public GibTexSource(ICoreClientAPI capi, IDictionary<string, CompositeTexture> textures, int alt)
@@ -362,6 +447,7 @@ namespace ModernArsenal.Gore.Body
                 this.capi = capi;
                 if (textures == null) return;
                 TextureAtlasPosition[] positions = capi.EntityTextureAtlas.Positions;
+                var sig = new System.Text.StringBuilder();
                 foreach (KeyValuePair<string, CompositeTexture> kv in textures)
                 {
                     BakedCompositeTexture b = kv.Value?.Baked;
@@ -370,7 +456,9 @@ namespace ModernArsenal.Gore.Body
                     if (id < 0 || positions == null || id >= positions.Length || positions[id] == null) continue;
                     map[kv.Key] = positions[id];
                     First ??= positions[id];
+                    sig.Append(kv.Key).Append('=').Append(id).Append(';');
                 }
+                Signature = sig.ToString();
             }
 
             public TextureAtlasPosition this[string textureCode]

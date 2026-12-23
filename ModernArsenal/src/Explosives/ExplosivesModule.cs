@@ -6,7 +6,7 @@ using ModernArsenal.Shared;
 
 namespace ModernArsenal.Explosives
 {
-    /// <summary>Registers MAItemGrenade, MAEntityRocket, MAEntityGrenade and the modernarsenal-explosives channel (flashbang effect).</summary>
+    /// <summary>Registers MAItemGrenade, MAEntityRocket, MAEntityGrenade and the modernarsenal-explosives channel (flashbang effect, BlastFxPacket blast debris).</summary>
     public class ExplosivesModule : IArsenalModule
     {
         private FlashEffect flash;

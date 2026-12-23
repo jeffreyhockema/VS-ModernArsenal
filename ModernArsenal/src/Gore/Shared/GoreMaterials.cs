@@ -45,8 +45,6 @@ namespace ModernArsenal.Gore.Shared
         public string HitSound;
         public string HeavySound;
         public string GibSound;
-        /// <summary>Spray size multiplier (bigger bodies, thicker fluid).</summary>
-        public float SprayMult = 1f;
     }
 
     /// <summary>One entity rule: first match wins (domain-qualified wildcard, e.g. "game:drifter-*").</summary>

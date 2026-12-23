@@ -4,7 +4,7 @@ namespace ModernArsenal.Shared
 {
     /// <summary>
     /// v06-smallwins: crouching steadies the aim. One pure factor used by the client (spread prediction, view-model sway) and the
-    /// server (the shotgun spread plausibility check), so both agree. Server option <c>CrouchSpreadMult</c> (default 0.7).
+    /// server (its spread floor, FirearmServer.SpreadLimits), so both agree. Server option <c>CrouchSpreadMult</c> (default 0.7).
     /// Standing still crouched gets the full bonus; crouch-WALKING gets half of it (a steady stance, but you are moving); in the air
     /// (jumping, falling) there is none. Sprinting cannot fire anyway. Not applied to bloom (the recoil climb) or to the shotgun
     /// pattern (the choke is the gun's, not the shooter's).

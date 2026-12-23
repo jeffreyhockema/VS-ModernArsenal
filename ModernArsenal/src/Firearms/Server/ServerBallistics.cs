@@ -55,12 +55,8 @@ namespace ModernArsenal.Firearms.Server
         private long tickId;
         private Run cur;
 
-        /// <summary>Shots in flight (for /arsenal status).</summary>
-        public int ActiveCount => active.Count;
         /// <summary>Shots in flight on this server (/arsenal status).</summary>
         public static int InFlight { get; private set; }
-        /// <summary>Simulated shots since the server started (for /arsenal status).</summary>
-        public long Shots { get; private set; }
 
         public ServerBallistics(ICoreServerAPI sapi, IServerNetworkChannel channel)
         {
@@ -110,7 +106,6 @@ namespace ModernArsenal.Firearms.Server
                 Ends = new Vec3d[dirs.Length],
                 Types = new ShotHitType[dirs.Length],
             };
-            Shots++;
             Step(run, HeadStart);
             if (run.F.Done) Finish(run);
             else
@@ -186,7 +181,7 @@ namespace ModernArsenal.Firearms.Server
         private void Finish(Run r)
         {
             // gore corpse pass along the straight origin -> end rays (dead bodies never stop a round; visuals only)
-            if (Gore.Shared.GoreServerHooks.Active)
+            if (Gore.Shared.GoreServerHooks.Active && Gore.Shared.GoreSettings.Server.GoreEnabled)   // review-2026-12: corpses are gore only
             {
                 try
                 {

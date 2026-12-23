@@ -1,0 +1,4 @@
+{
+  "admin-config-restart": "This option is read when the server starts: the new value is saved, but it takes effect only after a server restart.",
+  "keyconflict-soundtest": "Modern Arsenal: [{0}] is also bound to \"{1}\". Our \"{2}\" key only acts while a sound-test session runs (a test menu tool), and takes the key then; rebind either one in Settings &gt; Controls if they interfere."
+}

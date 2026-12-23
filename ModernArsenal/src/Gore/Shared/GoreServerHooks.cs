@@ -11,7 +11,7 @@ namespace ModernArsenal.Gore.Shared
     // FROZEN CONTRACT: the server-side data the gun / explosion code hands to the gore system, and the service slots the
     // workstreams fill. Flow (docs/GORE_ARCHITECTURE.md §6.1):
     //   ShotResolver.Resolve (W1 edit) --builds--> GoreShotContext --GoreServerHooks.Shot--> W1 GoreServer
-    //       -> per block hit: GoreServerServices.Targets.OnBlockHit (W4)            (steel plate, gel, melon)
+    //       -> once per shot: GoreServerServices.Targets.OnShot (W4), the pellets grouped per target block (steel plate, gel, melon)
     //       -> per entity hit: GoreServerServices.Body.OnBulletHit (W3) -> GoreBodyOutcome (wounds, severed, gibbed)
     //       -> W1 builds one GoreFxPacket and sends it to players in range.
     //   Explosion.Do (W1 edit) --> GoreExplosionContext --GoreServerHooks.Explosion--> same pattern (OnExplosionHit / OnExplosion).
@@ -134,8 +134,12 @@ namespace ModernArsenal.Gore.Shared
     /// <summary>W4 implements (server). Reactive targets (steel plate, gel, melon, dummy reset).</summary>
     public interface IGoreTargetsServer
     {
-        /// <summary>A pellet stopped on a block. Return true when the block is a reactive target (W1 then skips nothing; info only).</summary>
-        bool OnBlockHit(GoreShotContext shot, GoreBlockHit hit, CaliberProfile profile);
+        /// <summary>
+        /// review-2026-12: ONE shot's block hits (<see cref="GoreShotContext.Blocks"/>), called once per shot. The pellets that struck the
+        /// same reactive block are handed to it together (one packet, one ding per target per shot; was one per pellet). Hits of
+        /// separate shots are never merged.
+        /// </summary>
+        void OnShot(GoreShotContext shot, CaliberProfile profile);
         /// <summary>An explosion happened (targets in range topple / burst).</summary>
         void OnExplosion(GoreExplosionContext blast);
     }
@@ -143,7 +147,8 @@ namespace ModernArsenal.Gore.Shared
     /// <summary>Implemented by block entities (or blocks) that react to bullets; W4's targets implement it, W4's IGoreTargetsServer routes to it.</summary>
     public interface IShotReactive
     {
-        void OnShotHit(GoreShotContext shot, GoreBlockHit hit, CaliberProfile profile);
+        /// <summary>Every pellet of one shot that struck this block, in pellet order (at least one).</summary>
+        void OnShotHits(GoreShotContext shot, IReadOnlyList<GoreBlockHit> hits, CaliberProfile profile);
     }
 
     /// <summary>Implemented by block entities that react to explosions in range.</summary>
@@ -180,12 +185,19 @@ namespace ModernArsenal.Gore.Shared
             catch (Exception e) { SafeRun.Warn(ctx.Sapi?.Logger, GoreIds.CtxServerShot, "Gore shot handling failed (shot unaffected)", e); }
         }
 
+        /// <summary>
+        /// review-2026-12: every listener of the multicast (W1 gore, W2 scorch marks) runs in its own try, so a throw in one never
+        /// silences the others (scorch marks are not gore and must not depend on W1).
+        /// </summary>
         public static void Explosion(GoreExplosionContext ctx)
         {
             Action<GoreExplosionContext> h = ExplosionHandler;
             if (h == null || ctx == null) return;
-            try { h(ctx); }
-            catch (Exception e) { SafeRun.Warn(ctx.Sapi?.Logger, GoreIds.CtxServerExplosion, "Gore explosion handling failed (blast unaffected)", e); }
+            foreach (Delegate d in h.GetInvocationList())
+            {
+                try { ((Action<GoreExplosionContext>)d)(ctx); }
+                catch (Exception e) { SafeRun.Warn(ctx.Sapi?.Logger, GoreIds.CtxServerExplosion, "Gore explosion handling failed (blast unaffected)", e); }
+            }
         }
     }
 }

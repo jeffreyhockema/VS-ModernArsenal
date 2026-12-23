@@ -22,6 +22,11 @@ namespace ModernArsenal.Restoration
 
         public void StartClientSide(ICoreClientAPI capi) { }
 
-        public void Dispose() { traders?.Dispose(); traders = null; }
+        public void Dispose()
+        {
+            // review-2026-12: statics that would keep the previous (singleplayer) world's server alive or stay failed across worlds
+            if (traders != null) { RuinChestLoot.Reset(); LootCodes.Reset(); MABlockBehaviorRustedLoot.Reset(); }
+            traders?.Dispose(); traders = null;
+        }
     }
 }

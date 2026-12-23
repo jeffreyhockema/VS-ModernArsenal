@@ -2,6 +2,42 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [Unreleased]
+
+Fixes from a full code review. Game version 1.22.7. Saves stay compatible. **Server and clients must update together**: the fire packet changed (raise `networkVersion` at release).
+
+### Fixed
+- **Land claims and explosions**: grenades, rockets and 40 mm rounds could destroy the blocks on the west, north and bottom edges of a land claim they had no access to (in the default `material` mode). Claimed blocks are now protected on every side. The same edge case let a shot break a gel or melon target on a claim's edge.
+- **Leaning a gun** against a wall checks the claim of the cell the gun stands in, not only the wall's.
+- **Harvest duplication**: shooting a carcass that had already been butchered (a severed limb or a full gib with a heavy round) paid out a fresh share of its harvest. Such cuts now only scatter cosmetic pieces, and a full gib drops what was still in the carcass instead of losing it.
+- **Bullets in the alt world**: in realistic ballistics mode, bullets fired outside the main world (the Timeswitch dimension) stopped after about 14 m. Near-miss startles, laser dots and tracer glows were also off there, as were steel and fruit targets and tripods placed there.
+- **Disabled guns** (`DisabledGuns`, `EnableAmmoTypes: false`) no longer show a ghost result in the crafting grid and are hidden from the handbook's "Created by"; a `/arsenal reloadconfig` reaches players at once. Recipes disabled by another mod stay disabled.
+- **Sound test**: "Equip" moved your hotbar items out of the way instead of deleting them; the test only removes what it gave you, never places or removes target blocks inside someone else's claim, and no longer writes its settings file for players who never used it.
+- Gib pieces in chunks you left now expire on schedule instead of piling up in the save, and a crowded battlefield no longer skips loading an entity when the gib limit is reached as the chunk loads.
+- Steel plates no longer get a floating bullet-hole decal; gel and melon targets get their own hole marks.
+- Chutes and hoppers can no longer push items into a gun rack.
+- Holding B, N or I no longer cycles the fire mode / ammo type / inspect many times a second; holding the zero keys steps at a steady rate.
+- Switching guns no longer carries the last gun's ammo prediction, zero or bolt cycle over to the new one for a moment.
+- Spectators and dead players can no longer reload, unjam or switch modes.
+- A broken M4A1 (0 durability) can no longer fire or load its M203 grenade launcher; repair the rifle first.
+- The RPG backblast honours the muzzle flash settings.
+- A tripod gunner in vanilla immersive first person sees the gun again.
+- A grenade thrown while hugging a wall no longer spawns inside it; a grenade that cooks off in your hand no longer plays the throw animation.
+- Blast craters no longer remove `meta` blocks (colliders, spawners and the like).
+- Server chat notices (gun disabled, bayonet broke, `/arsenal kit`) are in each player's language; `/arsenal config EraLimit|SimpleAmmo` says that the change applies after a restart.
+- Config files without a `ConfigVersion` are no longer run through the 0.3/0.4 migrations unless they really are that old, and every migration step is logged.
+
+### Changed
+- Less work per shot and per frame: the corpse search is skipped when gore is off and limited to the gore broadcast range, explosions find nearby targets without probing thousands of positions, the ammo HUD updates at most once a frame, effects are sent once to all nearby players, and far or off-screen tripods and steel plates are not drawn.
+- Leaving a world in singleplayer now frees the previous world's memory (ruin loot, tripod meshes) and re-enables any effect that switched itself off after errors.
+- Error logs now include the full stack trace the first time a guarded part of the mod fails.
+- For other mods: the two noise events pushed at server start as a self-test carry `selftest: true`.
+- A shotgun blast on a steel plate is one ding, one shower of sparks and one swing (it was a ding and sparks per pellet); every pellet still leaves its lead mark. On a gel or melon target a blast is one hit or one burst, and every pellet still counts towards bursting it.
+- Gibs build faster: flesh chunks, head-burst bits and limbs that come off in their resting pose reuse their meshes instead of building each one from scratch, which removes most of the hitch when a big creature is blown apart.
+- **Spread is checked by the server**: a modified client could fire every bullet dead straight. The server now places each shot from its own seed and never allows less spread than it can verify (hip or aimed, moving, crouched, bipod, tripod, rapid-fire bloom). Honest shots land exactly where your tracers show; only after a lag spike may the server correct an impact.
+- Realistic ballistics: a birdshot or buckshot blast looks for nearby creatures once per server tick instead of once per pellet (about 10x fewer lookups); hits are unchanged.
+- The server option `Gore.MaxDecals` now goes up to 600 (was 2000); a higher value is lowered to 600 with a warning in the log.
+
 ## [0.600.0-pre.2] - 2026-12-20
 
 Game version 1.22.7. Saves stay compatible. Server and clients must update together: **yes**. The network protocol is the same as in 0.600.0-pre.1, but Vintage Story does not let a client join when its version of a mod differs from the server's.

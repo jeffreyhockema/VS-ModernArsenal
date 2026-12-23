@@ -12,7 +12,9 @@ namespace ModernArsenal.Shared
     /// Rules: recoverable problems are logged as WARNING only (never Error: Errors count towards DieAboveErrorCount); the log is
     /// throttled (first failure, then at most one line per <see cref="LogIntervalMs"/> per context); a context that fails
     /// <see cref="TripAfter"/> times in a row is switched off (the optional <c>onTrip</c> callback runs once, e.g. to restore
-    /// settings) until <see cref="Reset"/> / <see cref="ResetAll"/> (called on world join and on dispose).
+    /// settings) until <see cref="Reset"/> / <see cref="ResetAll"/>. The state is process-wide: a dedicated server lives as long as its world;
+    /// a game client calls <see cref="ResetAll"/> whenever it starts a world (ModernArsenalSystem.StartClientSide, which in singleplayer also
+    /// covers the integrated server's contexts), and some components reset their own contexts in their constructors.
     /// Context keys must be unique per side (e.g. "client.frame", "server.tick") because singleplayer runs both in one process.
     /// </summary>
     public static class SafeRun
@@ -78,7 +80,8 @@ namespace ModernArsenal.Shared
             e.Total++;
             if (e.Total != 1 && now - e.LastLog < LogIntervalMs) return;
             e.LastLog = now;
-            log?.Warning("[ModernArsenal] {0}{1}", message, ex == null ? "" : ": " + ex.Message);
+            // review-2026-12: the first occurrence of a key logs the whole exception (stack trace); throttled repeats only its message
+            log?.Warning("[ModernArsenal] {0}{1}", message, ex == null ? "" : ": " + (e.Total == 1 ? ex.ToString() : ex.Message));
         }
 
         private static void Failed(ILogger log, string context, Entry e, Exception ex, Action onTrip, bool trip = true)
@@ -94,7 +97,7 @@ namespace ModernArsenal.Shared
             if (trip && e.Consecutive >= TripAfter && !e.Tripped)
             {
                 e.Tripped = true;
-                log?.Warning("[ModernArsenal] {0} disabled until the next world join after {1} consecutive errors.", context, e.Consecutive);
+                log?.Warning("[ModernArsenal] {0} disabled until the next world start after {1} consecutive errors.", context, e.Consecutive);
                 if (onTrip != null)
                 {
                     try { onTrip(); } catch (Exception) { /* nothing more to do */ }

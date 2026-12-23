@@ -75,7 +75,7 @@
     "Cloth":  { "hole": "hole-cloth", "particles": "dust" },
     "Leaves": { "hole": null, "particles": "leaves", "acceptsSplats": false },
     "Plant":  { "hole": null, "particles": "leaves", "acceptsSplats": false },
-    "Liquid": { "hole": null, "particles": "splash", "acceptsSplats": false },
+    "Water":  { "hole": null, "particles": "splash", "acceptsSplats": false },  "Lava": { "hole": null, "particles": "splash", "acceptsSplats": false },
     "Other":  { "hole": "hole-stone", "particles": "dust" }
   }
 }

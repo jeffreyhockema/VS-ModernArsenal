@@ -42,7 +42,7 @@ namespace ModernArsenal.Firearms.Server
 
             // a thrust drops the sights: ADS ends, and every player sees the third-person stab (v052-gaps: ma-stab-<group>, TpPose.StabMs;
             // a gun without a stab animation raises the gun like a shot, as before). A new thrust while the last stab still runs restarts it.
-            if (st.Ads) { st.Ads = false; ApplyMoveStats(player, st, props); }
+            if (st.Ads) { st.SetAds(false, now); ApplyMoveStats(player, st, props); }
             st.StabUntilMs = now + TpPose.StabMs;
             if (props.StabAnimation != null && st.HoldAnim == TpPose.Resolve(shooter, props.StabAnimation, sapi.Logger))
             {
@@ -162,7 +162,7 @@ namespace ModernArsenal.Firearms.Server
                 AttachmentUtil.SetAttachment(gun, ArsenalAttr.SlotBayonet, null);
                 Vec3d p = player.Entity.Pos.XYZ;
                 PlayRemote(SoundBreak, p.X, player.Entity.Pos.InternalY + 1, p.Z, null, 16f, 0.8f);   // v06r-integration: InternalY (CLI-4)
-                sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.Get("modernarsenal:bayonet-broke", bay.GetName()), EnumChatType.Notification);
+                sapi.SendMessage(player, GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode ?? Lang.CurrentLocale, "modernarsenal:bayonet-broke", bay.GetName()), EnumChatType.Notification);
             }
             else
             {

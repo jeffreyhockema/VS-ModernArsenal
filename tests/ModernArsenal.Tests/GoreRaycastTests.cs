@@ -20,7 +20,7 @@ namespace ModernArsenal.Tests
         private readonly ITestOutputHelper output;
         public GoreRaycastTests(ITestOutputHelper output) { this.output = output; }
 
-        private static readonly string VsAssets = Environment.GetEnvironmentVariable("VS_ASSETS") ?? @"G:\Games\Vintagestory\assets";
+        private static readonly string VsAssets = GamePaths.VsAssets;
         private static readonly string ModAssets = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "ModernArsenal", "assets", "modernarsenal"));
 
         public static IEnumerable<object[]> Bodies()

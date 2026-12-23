@@ -49,12 +49,15 @@ namespace ModernArsenal.Shared
             return type == null || TypeOf(stack) == AmmoTypes.Normalize(type);
         }
 
+        /// <summary>The player's own inventories ammo is counted, taken from and walked in.</summary>
+        private static readonly string[] OwnInventories = { "hotbar", "backpack" };
+
         /// <summary>Walks only the player's own hotbar and backpack (not open chests, the crafting grid or the mouse slot).</summary>
         private static void WalkOwn(EntityAgent agent, System.Func<ItemSlot, bool> visit)
         {
             IPlayer p = (agent as EntityPlayer)?.Player;
             if (p?.InventoryManager == null) { agent.WalkInventory(s => s is ItemSlotCreative || visit(s)); return; }
-            foreach (string cls in new[] { "hotbar", "backpack" })
+            foreach (string cls in OwnInventories)
             {
                 IInventory inv = p.InventoryManager.GetOwnInventory(cls);
                 if (inv == null) continue;
@@ -71,6 +74,24 @@ namespace ModernArsenal.Shared
         {
             if (agent == null || string.IsNullOrEmpty(caliber)) return 0;
             int total = 0;
+            // review-2026-12: the HUD counts several times a second: a plain index loop over the own inventories (no array, closure or enumerator per call)
+            IPlayer p = (agent as EntityPlayer)?.Player;
+            if (p?.InventoryManager != null)
+            {
+                for (int k = 0; k < OwnInventories.Length; k++)
+                {
+                    IInventory inv = p.InventoryManager.GetOwnInventory(OwnInventories[k]);
+                    if (inv == null) continue;
+                    int n = inv.Count;
+                    for (int i = 0; i < n; i++)
+                    {
+                        ItemSlot s = inv[i];
+                        if (s == null || s is ItemSlotCreative) continue;
+                        if (IsAmmoFor(s.Itemstack, caliber, type)) total += s.Itemstack.StackSize;
+                    }
+                }
+                return total;
+            }
             WalkOwn(agent, slot =>
             {
                 if (IsAmmoFor(slot?.Itemstack, caliber, type)) total += slot.Itemstack.StackSize;

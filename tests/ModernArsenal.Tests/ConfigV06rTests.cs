@@ -162,7 +162,9 @@ namespace ModernArsenal.Tests
             Assert.Equal("Always", a.TestMenuMode);
             Assert.Equal("Always", b.TestMenuMode);
             Assert.Equal("Always", n.TestMenuMode);
-            Assert.DoesNotContain(log, m => m.Contains("TestMenuMode"));
+            Assert.DoesNotContain(log, m => m.Contains("is not Off, Creative or Always"));
+            // review-2026-12: the migration of b is logged, once
+            Assert.Single(log, m => m.Contains("TestMenuMode \"Creative\" is now \"Always\""));
         }
 
         [Fact]
@@ -374,7 +376,7 @@ namespace ModernArsenal.Tests
             Assert.Equal(0.17f, c.BossDamageMult);
             Assert.Equal(3, c.ConfigVersion);
             Assert.Single(log, m => m.Contains("BossDamageMult"));
-            Assert.Equal(0.17f, LoadS("{\"BossDamageMult\":0.5}").BossDamageMult);   // no version at all (a file from before 0.4)
+            Assert.Equal(0.17f, LoadS("{\"BossDamageMult\":0.5,\"ExplosionsDestroyBlocks\":false}").BossDamageMult);   // no version, legacy key: a file from before 0.4
         }
 
         [Fact]

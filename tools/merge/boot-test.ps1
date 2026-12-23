@@ -11,7 +11,13 @@ param(
   # (and never clash with the user's own dev servers).
   [string]$Scratch = (Join-Path $env:TEMP ("ma-vsserver-" + $PID)),
   [int]$Port = 0,
-  [string]$Zip = ((Get-ChildItem (Join-Path $PSScriptRoot "..\..\dist") -Filter "modernarsenal_*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName),
+  # review-2026-12: the zip of the current modinfo version; the newest zip in dist/ only when that one is missing
+  [string]$Zip = $(
+    $dist = Join-Path $PSScriptRoot "..\..\dist"
+    $ver = (Get-Content (Join-Path $PSScriptRoot "..\..\ModernArsenal\modinfo.json") -Raw | ConvertFrom-Json).version
+    $cur = Join-Path $dist ("modernarsenal_" + $ver + ".zip")
+    if (Test-Path $cur) { (Resolve-Path $cur).Path } else { (Get-ChildItem $dist -Filter "modernarsenal_*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName }
+  ),
   [string]$Game = "G:\Games\Vintagestory",
   [string[]]$ExtraMods = @(),
   [switch]$FailOnError,

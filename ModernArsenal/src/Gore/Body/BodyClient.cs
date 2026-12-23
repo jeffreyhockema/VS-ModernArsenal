@@ -41,13 +41,6 @@ namespace ModernArsenal.Gore.Body
 
         public void Register(EntityBehaviorGore b) { if (b != null) live.Add(b); }
         public void Unregister(EntityBehaviorGore b) { if (b != null) live.Remove(b); }
-        public int LiveCount => live.Count;
-
-        public int AnchorCount
-        {
-            get { int n = 0; foreach (EntityBehaviorGore b in live) n += b.Anchors.Count; return n; }
-        }
-
         /// <summary>Re-registers every wound decal (W2 store was cleared, or the level changed).</summary>
         public void RefreshAll()
         {
@@ -58,6 +51,8 @@ namespace ModernArsenal.Gore.Body
         }
 
         private DecalAtlasIndex Atlas => atlas ??= DecalAtlasIndex.Load(capi);
+        /// <summary>review-2026-12: the decal atlas index, loaded once (MAGibRenderer's stump caps use it too).</summary>
+        internal DecalAtlasIndex AtlasIndex => Atlas;
 
         /// <summary>The decal for a wound record: atlas set, variant, tint, age (W4 sets: wound-*, graze-*, stump-*, hole-*, scorch).</summary>
         public AttachedDecalSpec SpecFor(WoundRecord r, GoreMaterial mat, WoundAnchor a)

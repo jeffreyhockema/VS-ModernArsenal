@@ -20,7 +20,7 @@ namespace ModernArsenal.Gore.Targets
         public PlateAnchor(ICoreClientAPI capi, MABESteelTarget be, float px, float py, float pz, bool backFace, float rotZRad, float size)
         {
             this.capi = capi; this.be = be; this.px = px; this.py = py; this.pz = pz; this.backFace = backFace; rotZ = rotZRad; this.size = size;
-            position = new Vec3d(be.Pos.X + 0.5, be.Pos.Y + 0.5, be.Pos.Z + 0.5);
+            position = new Vec3d(be.Pos.X + 0.5, be.Pos.InternalY + 0.5, be.Pos.Z + 0.5);   // review-2026-12: world position = InternalY
         }
 
         public Vec3d Position => position;

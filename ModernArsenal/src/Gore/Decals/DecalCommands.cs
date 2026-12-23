@@ -74,7 +74,6 @@ namespace ModernArsenal.Gore.Decals
             }
         }
 
-        /// <summary>The looked-at block face: an 8-block ray from the camera along the view (the vanilla selection can be stale right after a teleport or with the HUD hidden).</summary>
         /// <summary>The rendered eye: CameraPos is the feet, the eye offset lives in the camera matrix (eye = CameraPos - R^T t).</summary>
         private Vec3d Eye()
         {

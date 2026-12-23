@@ -27,11 +27,11 @@ namespace ModernArsenal.Showcase
         private volatile MeshData[] slotMeshes = new MeshData[RackLayout.Slots + 1];
         private static readonly MeshData[] pegMesh = new MeshData[2];   // peg, pistol hook (shapes/block/gunrack-peg / -pistolhook.json), unposed, block atlas
         private volatile Cuboidf[] selBoxes;   // v060-fix2-rack: client, the arranged rack's selection boxes
-        private int meshGeneration = -1;
 
         public MABEGunRack()
         {
             inventory = new InventoryGeneric(RackLayout.Slots, null, null);
+            inventory.OnGetAutoPushIntoSlot = (face, from) => null;   // review-2026-12: chutes and hoppers must not fill the rack
         }
 
         public override InventoryBase Inventory => inventory;
@@ -51,13 +51,13 @@ namespace ModernArsenal.Showcase
 
         public override void OnBlockRemoved()
         {
-            live.Remove(this);
+            if (capi != null) live.Remove(this);   // review-2026-12: the set is client-only (the server thread must not touch it)
             base.OnBlockRemoved();
         }
 
         public override void OnBlockUnloaded()
         {
-            live.Remove(this);
+            if (capi != null) live.Remove(this);   // review-2026-12: the set is client-only (the server thread must not touch it)
             base.OnBlockUnloaded();
         }
 
@@ -200,7 +200,6 @@ namespace ModernArsenal.Showcase
             built[RackLayout.Slots] = pegs;
             selBoxes = boxes;
             slotMeshes = built;   // v06r-gorebal UI-3
-            meshGeneration = AttachmentRenderer.Generation;
         }
 
         /// <summary>v060-fix2-rack: client only, the selection boxes of the arranged rack (null = the nominal rows).</summary>

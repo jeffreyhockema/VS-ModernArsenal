@@ -48,7 +48,7 @@ namespace ModernArsenal.Config
         public bool NearMissStartles = true;
         /// <summary>Crouching steadies the aim: multiplier on hip spread, ADS spread and view-model sway while sneaking on the ground (0.2..1, 1 = off). Crouch-walking keeps half the bonus.</summary>
         public float CrouchSpreadMult = Shared.CrouchAim.DefaultMult;
-        /// <summary>Multiplier on all Modern Arsenal damage (guns, explosives, launchers and the bayonet) to boss creatures (Eidolon, Erel, the rare-storm bosses). Default 0.5 (decided at v0.6 integration): no storm boss (54 / 60 HP) dies to a single sniper headshot, the Eidolon takes about 24 Barrett hits. 1 = as normal; lower = tougher bosses (hardcore: 0.35).</summary>
+        /// <summary>Multiplier on all Modern Arsenal damage (guns, explosives, launchers and the bayonet) to boss creatures (Eidolon, Erel, the rare-storm bosses). Default 0.17 since 0.600.0-pre.1 (was 0.5 from the v0.6 integration; see the ConfigVersion 3 migration in <see cref="Sanitize"/>). 1 = as normal; lower = tougher bosses (hardcore: 0.12).</summary>
         public float BossDamageMult = 0.17f;
         // --- end v06-smallwins ---
 
@@ -67,6 +67,8 @@ namespace ModernArsenal.Config
 
         /// <summary>Config schema version. 0 = file written before 0.4 (migrated in <see cref="Sanitize"/>), 2 = 0.500 (test menu default), 3 = 0.600.0-pre.1 (BossDamageMult default 0.17; StartingKitItems null = the world setting) (current).</summary>
         public int ConfigVersion = 0;
+        /// <summary>The newest <see cref="ConfigVersion"/>: <see cref="Sanitize"/> leaves every loaded config at this version.</summary>
+        public const int CurrentConfigVersion = 3;
         /// <summary>"off" = explosions never break blocks, "material" (default) = soft materials break, stone/ore/metal never (see BlastRules), "all" = vanilla rock blast of the explosive's radius.</summary>
         public string ExplosionBlockDamage = "material";
         /// <summary>Material mode: chests and other containers are never destroyed (default true).</summary>
@@ -97,7 +99,8 @@ namespace ModernArsenal.Config
         public float CasingRecoveryChance = Shared.CasingRules.DefaultChance;
         /// <summary>
         /// Gun ids ("barrett", "rpg7"; "gun-barrett" also works) that cannot be fired on this server. Their crafting recipes are disabled on the
-        /// server too; players still see the item (tooltip says "Disabled by the server"). Applied at start and by /arsenal reloadconfig.
+        /// server and, from the synced config, on every client (no output in the grid, not in the handbook's "Created by"); players still see the
+        /// item (tooltip says "Disabled by the server"). Applied at start and by /arsenal reloadconfig.
         /// </summary>
         public List<string> DisabledGuns = new List<string>();
         /// <summary>
@@ -201,8 +204,9 @@ namespace ModernArsenal.Config
             Environment.CurrentManagedThreadId == clientThreadId || !serverInProcess ? clientCfg : serverCfg;
 
         private static void SetServer(ArsenalConfig cfg) => serverCfg = cfg;
-        internal static void ServerStopped() { serverInProcess = false; serverCfg = new ArsenalConfig(); serverApi = null; }
-        internal static void ClientStopped() { clientThreadId = -1; clientCfg = new ArsenalConfig(); }
+        // review-2026-12: also drop the logger the warnings went to (a stopped server's logger must not be kept) and the recipe tables
+        internal static void ServerStopped() { serverInProcess = false; serverCfg = new ArsenalConfig(); serverApi = null; serverDisabledRecipes.Clear(); ConfigSanity.Warn = _ => { }; }
+        internal static void ClientStopped() { clientThreadId = -1; clientCfg = new ArsenalConfig(); clientDisabledRecipes.Clear(); EraLimits.ClientView = null; ConfigSanity.Warn = _ => { }; }
 
         private static readonly HashSet<string> KnownOverrideKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -246,17 +250,33 @@ namespace ModernArsenal.Config
         /// <summary>Replaces null/invalid parts after deserialisation so consumers never need null checks.</summary>
         public ArsenalConfig Sanitize()
         {
+            // review-2026-12: no ConfigVersion and neither legacy key = a hand-written (or trimmed) file in today's format, not a 0.3 file
+            // (every file before 0.4 held ExplosionsDestroyBlocks, which was a plain bool and always written). Its values are the admin's:
+            // no migration step may change them.
+            if (ConfigVersion < 1 && !ExplosionsDestroyBlocks.HasValue && !EnableTestMenu.HasValue) ConfigVersion = CurrentConfigVersion;
             if (ConfigVersion < 1)
             {
+                string was = ExplosionBlockDamage;
                 if (ExplosionsDestroyBlocks == true) ExplosionBlockDamage = "all";   // an admin who turned it on keeps the old behaviour
                 else ExplosionBlockDamage = "material";                              // false was the 0.3 default: the new default applies
+                Migrated("ExplosionsDestroyBlocks " + (ExplosionsDestroyBlocks == true ? "true" : "false") + " (before 0.4)", "ExplosionBlockDamage", was, ExplosionBlockDamage);
                 ConfigVersion = 1;
             }
-            if (EnableTestMenu.HasValue) { TestMenuMode = EnableTestMenu.Value ? "Creative" : "Off"; EnableTestMenu = null; }   // old files
+            if (EnableTestMenu.HasValue)   // old files
+            {
+                string was = TestMenuMode;
+                TestMenuMode = EnableTestMenu.Value ? "Creative" : "Off";
+                Migrated("EnableTestMenu " + (EnableTestMenu.Value ? "true" : "false") + " (before 0.3)", "TestMenuMode", was, TestMenuMode);
+                EnableTestMenu = null;
+            }
             if (ConfigVersion < 2)
             {
                 // 0.500 pre-release: the test menu is on by default; a file still holding the old default "Creative" follows it
-                if (string.Equals(Debug.TestMenuGate.Normalize(TestMenuMode), "Creative", StringComparison.Ordinal)) TestMenuMode = "Always";
+                if (string.Equals(Debug.TestMenuGate.Normalize(TestMenuMode), "Creative", StringComparison.Ordinal))
+                {
+                    TestMenuMode = "Always";
+                    Migrated("TestMenuMode \"Creative\" was the default before 0.500", "TestMenuMode", "Creative", TestMenuMode);
+                }
                 ConfigVersion = 2;
             }
             if (ConfigVersion < 3)
@@ -271,15 +291,20 @@ namespace ModernArsenal.Config
                 }
                 // v053-worldopts: the old default kit list (the Marlin 39A, 19 loaded, 100 loose) becomes null = follow the world setting "Starter weapon",
                 // whose default is the same kit. A changed list is the admin's choice and stays (it wins over the world setting).
-                if (StartKit.IsOldDefault(StartingKitItems)) StartingKitItems = null;
+                if (StartKit.IsOldDefault(StartingKitItems))
+                {
+                    StartingKitItems = null;
+                    ConfigSanity.Warn("[ModernArsenal] Config: StartingKitItems held the old default kit; now null (follows the world setting \"Starter weapon\", whose default is the same kit).");   // review-2026-12
+                }
                 ConfigVersion = 3;
             }
             ExplosionsDestroyBlocks = null;
-            ConfigSchema.Apply(this, "");   // v06r-config: NaN / Infinity / negative -> default, then clamp (one table, one warning per corrected key)
+            // v06r-config: NaN / Infinity / negative -> default, then clamp (one table, one warning per corrected key). review-2026-12: the second
+            // clamps that followed for ExplosionMaxBlocks, RustedGunLootMult, HitForgiveness, Enclosed/DistantRangeMult, CasingRecoveryChance,
+            // CrouchSpreadMult and BossDamageMult were removed: their schema rows have the same ranges (ConfigV06rTests checks the rows).
+            ConfigSchema.Apply(this, "");
             ExplosionBlockDamage = Explosives.BlastRules.NormalizeMode(ExplosionBlockDamage);
             ExplosionBlockDropChance = Explosives.BlastRules.DropChance(ExplosionBlockDropChance);
-            if (ExplosionMaxBlocks < 0) ExplosionMaxBlocks = 0;
-            if (ExplosionMaxBlocks > 2000) ExplosionMaxBlocks = 2000;
             if (DisabledGuns == null) DisabledGuns = new List<string>();
             if (StartingKitItems != null) StartingKitItems = StartKit.Sanitize(StartingKitItems, ConfigSanity.Warn);   // v051-startkit; v053-worldopts: null = the world setting
             // v06r-config (UI-1): an unknown value means Off (fail closed) with a warning; a missing/null value is the default
@@ -288,17 +313,8 @@ namespace ModernArsenal.Config
             TestMenuMode = Debug.TestMenuGate.Normalize(TestMenuMode);
             Gore =(Gore ?? new ModernArsenal.Gore.Shared.GoreServerConfig()).Sanitize();
             Launchers = (Launchers ?? new ModernArsenal.Launchers.LauncherConfig()).Sanitize();   // v06-launchers
-            if (float.IsNaN(RustedGunLootMult) || RustedGunLootMult < 0f) RustedGunLootMult = 0f;
-            HitForgiveness = float.IsNaN(HitForgiveness) || float.IsInfinity(HitForgiveness) ? DefaultHitForgiveness : Math.Max(0f, Math.Min(MaxHitForgiveness, HitForgiveness));
-            if (RustedGunLootMult > 20f) RustedGunLootMult = 20f;
-            // v06-audio
-            EnclosedNoiseMult = float.IsNaN(EnclosedNoiseMult) ? 1.4f : Math.Max(1f, Math.Min(4f, EnclosedNoiseMult));
-            DistantRangeMult = float.IsNaN(DistantRangeMult) ? 2.5f : Math.Max(1f, Math.Min(4f, DistantRangeMult));
             CasingRecovery = CasingRules.NormalizeMode(CasingRecovery);
-            CasingRecoveryChance = CasingRules.NormalizeChance(CasingRecoveryChance);
             BallisticsMode = BallisticsModes.Normalize(BallisticsMode);
-            CrouchSpreadMult = CrouchAim.Normalize(CrouchSpreadMult);   // v06-smallwins
-            BossDamageMult = float.IsNaN(BossDamageMult) || BossDamageMult < 0f ? 0.17f : Math.Min(BossDamageMult, 10f);
             var fixedOv = new Dictionary<string, Dictionary<string, float>>(StringComparer.OrdinalIgnoreCase);
             if (GunOverrides != null)
             {
@@ -323,6 +339,13 @@ namespace ModernArsenal.Config
             }
             GunOverrides = fixedOv;
             return this;
+        }
+
+        /// <summary>review-2026-12: every value a migration step changes is logged (once: the migrated file is saved at the new version).</summary>
+        private static void Migrated(string why, string key, string was, string now)
+        {
+            if (string.Equals(was, now, StringComparison.Ordinal)) return;
+            ConfigSanity.Warn("[ModernArsenal] Config: " + why + ": " + key + " \"" + was + "\" is now \"" + now + "\". Set it back in ModConfig/" + FileName + " if you want the old value.");
         }
 
         private static float Floored(string name, float was, float now) { ConfigSanity.Report(name, ConfigSanity.Show(was), ">= " + ConfigSanity.Show(now), ConfigSanity.Show(now)); return now; }
@@ -409,22 +432,54 @@ namespace ModernArsenal.Config
             return null;
         }
 
+        // review-2026-12: the grid recipes this code disabled, per side, with their ShowInCreatedBy before (reference keys). Only these are ever
+        // re-enabled, so an "enabled": false from another mod or a patch on one of our recipes stays. Each table is touched on its side's main thread.
+        private static readonly Dictionary<GridRecipe, bool> serverDisabledRecipes = new Dictionary<GridRecipe, bool>(ReferenceEqualityComparer.Instance);
+        private static readonly Dictionary<GridRecipe, bool> clientDisabledRecipes = new Dictionary<GridRecipe, bool>(ReferenceEqualityComparer.Instance);
+
         /// <summary>Disables (or re-enables) the grid recipe of every gun listed in DisabledGuns, and of every special ammo type when ammo types are off. Server side; only our own recipes are touched.</summary>
         internal static void ApplyDisabledRecipes(ICoreServerAPI sapi)
         {
-            try
+            try { ApplyDisabledRecipes(sapi.World.GridRecipes, serverCfg, serverDisabledRecipes, hideInHandbook: false); }
+            catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not update disabled gun recipes: {0}", e.Message); }
+        }
+
+        /// <summary>
+        /// review-2026-12: <see cref="GridRecipe.Enabled"/> is not part of the recipe packet (RecipeBase.ToBytes), and the crafting grid matches
+        /// recipes on the client too (InventoryCraftingGrid.FindMatchingRecipe skips only disabled ones). So the client applies the same pass
+        /// with the synced config, or a disabled gun shows in the output slot and in the handbook's "Created by". Only the client hides the recipe
+        /// in the handbook (ShowInCreatedBy is in the packet: hidden on the server, a later re-enable could not tell the client the original).
+        /// </summary>
+        internal static void ApplyDisabledRecipes(IEnumerable<GridRecipe> recipes, ArsenalConfig cfg, Dictionary<GridRecipe, bool> disabledByUs, bool hideInHandbook)
+        {
+            if (recipes == null || cfg == null) return;
+            foreach (GridRecipe r in recipes)
             {
-                foreach (GridRecipe r in sapi.World.GridRecipes)
+                if (r == null) continue;
+                bool want = DisablesRecipeFor(cfg, r.Output?.Code);
+                bool ours = disabledByUs.TryGetValue(r, out bool showWas);
+                if (want && !ours)
                 {
-                    AssetLocation code = r?.Output?.Code;
-                    if (code == null || code.Domain != ArsenalIds.ModId) continue;
-                    if (code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal))
-                        r.Enabled = !serverCfg.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
-                    else if (code.Path.StartsWith("ammo-", StringComparison.Ordinal) && IsSpecialAmmoCode(code.Path))
-                        r.Enabled = serverCfg.EnableAmmoTypes;
+                    if (!r.Enabled) continue;   // already off by someone else's choice: never ours to turn back on
+                    disabledByUs[r] = r.ShowInCreatedBy;
+                    r.Enabled = false;
+                    if (hideInHandbook) r.ShowInCreatedBy = false;
+                }
+                else if (!want && ours)
+                {
+                    r.Enabled = true;
+                    r.ShowInCreatedBy = showWas;
+                    disabledByUs.Remove(r);
                 }
             }
-            catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Could not update disabled gun recipes: {0}", e.Message); }
+        }
+
+        /// <summary>True when <paramref name="cfg"/> disables the recipe making <paramref name="output"/>: one of our guns in DisabledGuns, or a special round while ammo types are off.</summary>
+        internal static bool DisablesRecipeFor(ArsenalConfig cfg, AssetLocation output)
+        {
+            if (output == null || output.Domain != ArsenalIds.ModId || output.Path == null) return false;
+            if (output.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) return cfg.IsGunDisabled(output.Path.Substring(ArsenalIds.GunCodePrefix.Length));
+            return !cfg.EnableAmmoTypes && output.Path.StartsWith("ammo-", StringComparison.Ordinal) && IsSpecialAmmoCode(output.Path);
         }
 
         /// <summary>"ammo-556-ap" is special ammo, "ammo-556" is the standard round (the caliber part never contains a dash).</summary>
@@ -436,12 +491,18 @@ namespace ModernArsenal.Config
             clientCfg = new ArsenalConfig();   // no stale config from the previous server
             ArsenalClientConfig.WorldArmsStyle = ArsenalClientConfig.DefaultWorldArmsStyle;   // v053-worldopts: until this server's packet says otherwise
             SimpleAmmoRules.ClientView = null;   // v053-simpleammo: nor its ammo mode
+            EraLimits.ClientView = null;   // review-2026-12: nor its gun era (EraSystem, which clears it on dispose, is server-only)
+            clientDisabledRecipes.Clear();   // review-2026-12: this world's recipes are new objects
             capi.Network.GetChannel(ArsenalIds.ChannelConfig).SetMessageHandler<ConfigSyncPacket>(packet =>
             {
                 try
                 {
                     ArsenalConfig received = JsonConvert.DeserializeObject<ArsenalConfig>(packet.Json ?? "{}");
-                    if (received != null) clientCfg = received.Sanitize();
+                    if (received != null)
+                    {
+                        clientCfg = received.Sanitize();
+                        ApplyDisabledRecipes(capi.World.GridRecipes, clientCfg, clientDisabledRecipes, hideInHandbook: true);   // review-2026-12
+                    }
                     EraSystem.SetClientCap(capi, packet.EraCap);   // v052-era
                     ArsenalClientConfig.WorldArmsStyle = ArsenalClientConfig.WorldStyleOf(packet.FpArmsDefault);   // v053-worldopts
                     SimpleAmmoSystem.SetClientMode(capi, packet.SimpleAmmo);   // v053-simpleammo
@@ -455,11 +516,11 @@ namespace ModernArsenal.Config
 
         private static void SendTo(IServerNetworkChannel channel, IServerPlayer player)
         {
-            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, FpArmsDefault = WorldArmsDefault(player), SimpleAmmo = SimpleAmmoRules.Current?.Enabled == true }, player);
+            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, FpArmsDefault = WorldArmsDefault(), SimpleAmmo = SimpleAmmoRules.Current?.Enabled == true }, player);
         }
 
         /// <summary>v053-worldopts: the world setting "First-person arms" (maFpArms: native / gloved), the default of every player whose FpArmsStyle is "world".</summary>
-        internal static string WorldArmsDefault(IServerPlayer player = null)
+        internal static string WorldArmsDefault()
         {
             try { return ArsenalClientConfig.WorldStyleOf(serverApi?.World?.Config?.GetString(ArsenalClientConfig.WorldArmsKey, ArsenalClientConfig.DefaultWorldArmsStyle)); }
             catch (Exception) { return ArsenalClientConfig.DefaultWorldArmsStyle; }

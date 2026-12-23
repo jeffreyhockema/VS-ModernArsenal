@@ -5,7 +5,11 @@ namespace ModernArsenal.Firearms.Net
     // All packets travel on channel "modernarsenal-fire" (ArsenalIds.ChannelFire). Vec3d is not a proto type, so positions are
     // flattened into doubles / float arrays. Every packet has an explicit public parameterless constructor (protobuf-net).
 
-    /// <summary>Client -> server: one trigger pull (one round; shotguns carry one direction per pellet).</summary>
+    /// <summary>
+    /// Client -> server: one trigger pull (one round). review-2026-12: the shot carries its un-spread aim line (<see cref="Aim"/>) and the
+    /// cones the client used; the server clamps those to what it can verify and places every direction from the server-owned shot seed
+    /// (Firearms/Ballistics/ShotSpread.cs), exactly as the shooter's client predicts them.
+    /// </summary>
     [ProtoContract]
     public class FirePacket
     {
@@ -15,14 +19,22 @@ namespace ModernArsenal.Firearms.Net
         [ProtoMember(2)] public double OriginX;
         [ProtoMember(3)] public double OriginY;
         [ProtoMember(4)] public double OriginZ;
-        /// <summary>Normalized directions after spread, xyz triplets (pellets * 3 floats).</summary>
+        /// <summary>LEGACY (clients before review-2026-12): directions after spread, xyz triplets. Current clients leave it empty and send
+        /// <see cref="Aim"/>; the server reads it only when Aim is missing, and then only as an aim line with no cone claimed.</summary>
         [ProtoMember(5)] public float[] Dirs;
+        /// <summary>Unused by the server (ADS comes from GunActionPacket), kept for wire compatibility.</summary>
         [ProtoMember(6)] public bool Ads;
         /// <summary>Active hotbar slot number when the shot was fired (guards against slot races).</summary>
         [ProtoMember(7)] public int HotbarSlot;
-        /// <summary>v06r-security (SRV-2): a patterned shotgun shell: the pattern half angle (degrees) the client used. Dirs then holds only
-        /// the shell's centre line; both sides place the pellets from the server-owned shot seed (ShotPattern.Seeded). 0 = Dirs per pellet.</summary>
+        /// <summary>v06r-security (SRV-2): a patterned shotgun shell: the pattern half angle (degrees) the client used; both sides place the
+        /// pellets from the server-owned shot seed (ShotPattern.Seeded). 0 = no pattern.</summary>
         [ProtoMember(8)] public float Pattern;
+        /// <summary>review-2026-12: the aim line BEFORE spread (xyz floats; for realistic ballistics the bore line, for a lobbed grenade the
+        /// leaf-tilted line).</summary>
+        [ProtoMember(9)] public float[] Aim;
+        /// <summary>review-2026-12: the cone half angle (degrees) the client spread the shot over: a bullet's spread, or a patterned shell's
+        /// pointing error. The server raises it to what the shooter can honestly have (ShotSpread.Floor) and caps it.</summary>
+        [ProtoMember(10)] public float Cone;
 
         public FirePacket() { }
     }

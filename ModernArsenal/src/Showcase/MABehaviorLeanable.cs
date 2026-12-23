@@ -65,6 +65,9 @@ namespace ModernArsenal.Showcase
         {
             BlockFacing face = blockSel.Face;
             if (!world.Claims.TryAccess(player, blockSel.Position, EnumBlockAccessFlags.BuildOrBreak)) { slot.MarkDirty(); return false; }
+            // review-2026-12: the block goes into the cell in front of the wall, which can lie in another claim than the wall; and never over a solid block
+            if (!world.Claims.TryAccess(player, cell, EnumBlockAccessFlags.BuildOrBreak)) { slot.MarkDirty(); return false; }
+            if (world.BlockAccessor.GetBlock(cell).Replaceable < 6000) return false;
             IBlockAccessor acc = world.BlockAccessor;
             BlockFacing toWall = face.Opposite;
             acc.SetBlock(lean.BlockId, cell);

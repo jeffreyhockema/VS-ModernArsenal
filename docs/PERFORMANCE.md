@@ -1,6 +1,6 @@
 # Modern Arsenal: performance baseline
 
-Status: 0.500.0-pre.1 (packet sizes and the 0.5 benchmarks re-checked; the frame-time numbers are from 0.3.0). Numbers marked **measured** come from a run (command given); **derived** come from code constants; **pending** needs a human with the game window (the AutoShot harness starts a real client with a login copy, so it was not run unattended by this workstream, see "How to measure").
+Status: snapshot from 0.500.0-pre.1, mod version now 0.600.0-pre.2 (packet sizes and the 0.5 benchmarks re-checked; the frame-time numbers are from 0.3.0). Numbers marked **measured** come from a run (command given); **derived** come from code constants; **pending** needs a human with the game window (the AutoShot harness starts a real client with a login copy, so it was not run unattended by this workstream, see "How to measure").
 
 ## Budgets
 
@@ -22,12 +22,12 @@ Run `"C:\Program Files\dotnet\dotnet.exe" test tests/ModernArsenal.Tests --logge
 
 | Packet | Direction | Bytes |
 |---|---|---|
-| `FirePacket` (1 ray, ADS) | client to server | 49 |
+| `FirePacket` (aim line + cone, ADS) | client to server | 54 |
 | `ShotFxPacket` (1 ray) | server to every client within range + 32 | 54 |
 | `HitConfirmPacket` | server to shooter | 4 |
-| **Rifle shot total (gun core, hitscan mode)** | | **107** (budget 300: PASS) |
+| **Rifle shot total (gun core, hitscan mode)** | | **112** (budget 300: PASS) |
 | Realistic mode: `ShotFxPacket` launch (directions, v0, load, seed, wind) + `ShotResultPacket` (end points) | server to clients in range | rifle 144, 00 buck (9 pellets) 393 (budgets 200 / 400: PASS) |
-| Shotgun volley, 8 pellets (fire + fx) | | 318 (budget 450: PASS) |
+| Shotgun volley, 8 pellets (fire + fx; the pellets come from the shot seed, review-2026-12) | | 223 (budget 450: PASS) |
 | `GoreFxPacket`, one hit | server to nearby clients | 135 (sever: 148) (budget 400: PASS) |
 
 Cost scales with the audience: the FX packet goes to every player in range, so a 20-player server with all players inside one range is 54 B x 19 per shot. A held M249 at 750 rpm = 12.5 shots/s, i.e. about 107 B x 12.5 = 1.3 KB/s upstream plus 0.7 KB/s per listener. Protobuf-net framing/channel overhead is not included (a few bytes per message).

@@ -13,7 +13,7 @@ namespace ModernArsenal.Gore.Targets
     /// <summary>
     /// Steel plate target block entity. SERVER: reacts to bullets (<see cref="IShotReactive"/>) and explosions, keeps the persisted
     /// state (plate knocked down towards +1 / -1, a repaint counter), resets itself after <c>resetSeconds</c> and on right-click,
-    /// sends a <see cref="TargetFxPacket"/> per hit. CLIENT: owns the plate renderer (pendulum) and the lead marks, reacts to the
+    /// sends one <see cref="TargetFxPacket"/> per shot (all its pellets on this plate summed). CLIENT: owns the plate renderer (pendulum) and the lead marks, reacts to the
     /// packet with sparks, sound, a kick and a mark attached to the plate.
     /// </summary>
     public class MABESteelTarget : BlockEntity, IShotReactive, IExplosionReactive, ITargetFxReceiver
@@ -129,25 +129,63 @@ namespace ModernArsenal.Gore.Targets
             return lx >= plate[0] - tol && lx <= plate[1] + tol && ly >= plate[2] - tol && ly <= plate[3] + tol && lz >= plate[4] - 1.2 && lz <= plate[5] + 1.2;
         }
 
-        public void OnShotHit(GoreShotContext shot, GoreBlockHit hit, CaliberProfile profile)
+        /// <summary>
+        /// review-2026-12: all pellets of one shot on this plate become ONE packet (it was one per pellet: nine dings and spark bursts
+        /// for a buckshot load). The impulse is the sum (a stand hit counts 15 %), the main hit point the nearest pellet on the plate,
+        /// the other plate pellets ride along as lead marks. Topple keeps the per-pellet rule (TargetUtil.SummarizeSteel).
+        /// </summary>
+        public void OnShotHits(GoreShotContext shot, IReadOnlyList<GoreBlockHit> hits, CaliberProfile profile)
         {
-            if (!(Api is ICoreServerAPI sapi) || hit?.HitWorld == null) return;
-            double rx = hit.HitWorld.X - Pos.X, ry = hit.HitWorld.Y - Pos.Y, rz = hit.HitWorld.Z - Pos.Z;
-            Vec3d dir = hit.Dir ?? new Vec3d(0, 0, 1);
-            TargetUtil.DirToShapeSpace(RotY, dir.X, dir.Z, out _, out double dirLocalZ);
-            bool onPlate = DownDir == 0 && OnPlate(rx, ry, rz, out _, out _, out _);
+            if (!(Api is ICoreServerAPI sapi) || hits == null) return;
+            int n = 0;
+            foreach (GoreBlockHit h in hits) if (h?.HitWorld != null) n++;
+            if (n == 0) return;
+            var used = new GoreBlockHit[n];
+            var rel = new double[n * 3];
+            var onPlate = new bool[n];
+            var dist = new double[n];
+            int k = 0;
+            bool up = DownDir == 0;   // the state at the start of the shot (a topple by this shot does not turn later pellets into stand pings)
+            foreach (GoreBlockHit h in hits)
+            {
+                if (h?.HitWorld == null) continue;
+                double rx = h.HitWorld.X - Pos.X, ry = h.HitWorld.Y - Pos.InternalY, rz = h.HitWorld.Z - Pos.Z;
+                used[k] = h;
+                rel[k * 3] = rx; rel[k * 3 + 1] = ry; rel[k * 3 + 2] = rz;
+                onPlate[k] = up && OnPlate(rx, ry, rz, out _, out _, out _);
+                dist[k] = h.Distance;
+                k++;
+            }
             float impulse = TargetUtil.ImpulseFor(shot, profile);
+            TargetUtil.SteelShot s = TargetUtil.SummarizeSteel(onPlate, dist, impulse, toppleImpulse);
+            int m = s.Main;
+            Vec3d dir = used[m].Dir ?? new Vec3d(0, 0, 1);
+            TargetUtil.DirToShapeSpace(RotY, dir.X, dir.Z, out _, out double dirLocalZ);
 
             var p = new TargetFxPacket
             {
                 X = Pos.X, Y = Pos.Y, Z = Pos.Z, Kind = TargetKind.SteelHit,
-                HitX = (float)rx, HitY = (float)ry, HitZ = (float)rz,
+                HitX = (float)rel[m * 3], HitY = (float)rel[m * 3 + 1], HitZ = (float)rel[m * 3 + 2],
                 DirX = (float)dir.X, DirY = (float)dir.Y, DirZ = (float)dir.Z,
-                Impulse = onPlate ? impulse : impulse * 0.15f,   // a hit on the stand only pings
+                Impulse = s.Impulse,   // a hit on the stand only pings (15 %)
                 Seed = sapi.World.Rand.Next(),
                 Caliber = (byte)(profile?.Class ?? CaliberClass.None),
+                Hits = n,
             };
-            if (onPlate && impulse >= toppleImpulse)
+            if (s.PlateHits > 1)
+            {
+                int extra = Math.Min(s.PlateHits - 1, TargetUtil.MaxExtraMarks);
+                var marks = new float[extra * 3];
+                int j = 0;
+                for (int i = 0; i < n && j < extra; i++)
+                {
+                    if (i == m || !onPlate[i]) continue;
+                    marks[j * 3] = (float)rel[i * 3]; marks[j * 3 + 1] = (float)rel[i * 3 + 1]; marks[j * 3 + 2] = (float)rel[i * 3 + 2];
+                    j++;
+                }
+                p.Marks = marks;
+            }
+            if (s.Topple)
             {
                 Topple(dirLocalZ >= 0 ? 1 : -1);
                 p.Kind = TargetKind.SteelTopple;
@@ -167,7 +205,7 @@ namespace ModernArsenal.Gore.Targets
             };
             if (blast?.Center != null)
             {
-                double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.Y + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
+                double dx = Pos.X + 0.5 - blast.Center.X, dy = Pos.InternalY + 0.5 - blast.Center.Y, dz = Pos.Z + 0.5 - blast.Center.Z, l = Math.Max(0.001, Math.Sqrt(dx * dx + dy * dy + dz * dz));
                 p.DirX = (float)(dx / l); p.DirY = (float)(dy / l); p.DirZ = (float)(dz / l);
             }
             TargetUtil.SendFx(sapi, p, Pos.dimension);
@@ -199,7 +237,7 @@ namespace ModernArsenal.Gore.Targets
             DownDir = 0;
             paint++;
             MarkDirty();
-            ModernArsenal.Shared.SoundUtil.PlayTunedAt(Api.World, new AssetLocation("game:sounds/block/heavymetal-hit"), Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5, null, true, 24f, 0.5f);
+            ModernArsenal.Shared.SoundUtil.PlayTunedAt(Api.World, new AssetLocation("game:sounds/block/heavymetal-hit"), Pos.X + 0.5, Pos.InternalY + 0.5, Pos.Z + 0.5, null, true, 24f, 0.5f);
         }
 
         // ------------------------------------------------------------------ client
@@ -207,37 +245,52 @@ namespace ModernArsenal.Gore.Targets
         public void OnTargetFx(TargetFxPacket p)
         {
             if (capi == null || Renderer == null || p == null) return;
-            double wx = Pos.X + p.HitX, wy = Pos.Y + p.HitY, wz = Pos.Z + p.HitZ;
+            double wx = Pos.X + p.HitX, wy = Pos.InternalY + p.HitY, wz = Pos.Z + p.HitZ;   // review-2026-12: world positions use InternalY
             TargetUtil.DirToShapeSpace(RotY, p.DirX, p.DirZ, out _, out double dirLocalZ);
             bool onPlate = OnPlate(p.HitX, p.HitY, p.HitZ, out double lx, out double ly, out _);
             float sign = dirLocalZ >= 0 ? 1f : -1f;
             var rng = new GoreRng(p.Seed);
 
+            // review-2026-12: one packet per shot; Hits pellets (0 from an older server = 1), the further plate pellets in Marks
+            int hits = Math.Max(1, p.Hits);
+            int extraMarks = p.Marks != null ? p.Marks.Length / 3 : 0;
+            int plateHits = onPlate ? 1 + extraMarks : 0;
+            float pellet = TargetUtil.PelletImpulse(p.Impulse, hits, plateHits);
             if (p.Kind == TargetKind.SteelTopple)
             {
                 Renderer.SetDown(sign > 0 ? 1 : -1, false);
                 TargetUtil.PlayAt(capi, GoreIds.SndSteelDing, wx, wy, wz, 1f, 64f);
-                TargetUtil.PlayAt(capi, GoreIds.SndSteelTopple, Pos.X + 0.5, Pos.Y + 0.4, Pos.Z + 0.5, 1f, 48f);
+                TargetUtil.PlayAt(capi, GoreIds.SndSteelTopple, Pos.X + 0.5, Pos.InternalY + 0.4, Pos.Z + 0.5, 1f, 48f);
             }
             else
             {
-                if (onPlate) Renderer.Kick(sign * GameMath.Clamp(p.Impulse * 0.12f, 1.0f, 5.0f));
+                if (onPlate) Renderer.Kick(sign * TargetUtil.ShotKick(pellet, plateHits));
                 float size = onPlate ? 1f : 0.35f;
                 TargetUtil.PlayAt(capi, GoreIds.SndSteelDing, wx, wy, wz, GameMath.Clamp(0.5f + p.Impulse * 0.02f, 0.5f, 1f) * size + 0.2f, 56f);
             }
-            TargetFx.Sparks(capi, wx, wy, wz, -p.DirX, -p.DirY, -p.DirZ, p.Kind == TargetKind.SteelTopple ? 18 : 6 + (int)Math.Min(12, p.Impulse * 0.4f), ref rng);
+            TargetFx.Sparks(capi, wx, wy, wz, -p.DirX, -p.DirY, -p.DirZ, TargetUtil.SteelSparks(p.Kind == TargetKind.SteelTopple, p.Impulse, hits), ref rng);
 
             if (onPlate && GoreClientServices.Decals != null && GoreSettings.BulletHoles)
             {
                 float zOff = sign > 0 ? plate[4] - 0.12f : plate[5] + 0.12f;     // bullet moving +Z strikes the -Z face
-                float markSize = GameMath.Clamp(0.16f + p.Impulse * 0.006f, 0.16f, 0.4f);
-                var anchor = new PlateAnchor(capi, this, (float)lx, (float)ly, zOff, sign < 0, rng.Range(0f, 6.283f), markSize);
-                int h = GoreClientServices.Decals.AddAttached(anchor, new AttachedDecalSpec { Set = "lead-splash", Variant = rng.Next(3), Color = ColorUtil.WhiteArgb, Lifetime = 0f, Age = 0f });
-                if (h > 0)
+                float markSize = GameMath.Clamp(0.16f + pellet * 0.006f, 0.16f, 0.4f);   // per pellet (the packet impulse is the shot's sum)
+                AddMark(lx, ly, zOff, sign, markSize, ref rng);
+                for (int i = 0; i < extraMarks; i++)
                 {
-                    marks.Add(h);
-                    while (marks.Count > MaxMarks) { GoreClientServices.Decals.RemoveAttached(marks[0]); marks.RemoveAt(0); }
+                    if (!OnPlate(p.Marks[i * 3], p.Marks[i * 3 + 1], p.Marks[i * 3 + 2], out double mx, out double my, out _)) continue;
+                    AddMark(mx, my, zOff, sign, markSize, ref rng);
                 }
+            }
+        }
+
+        private void AddMark(double lx, double ly, float zOff, float sign, float markSize, ref GoreRng rng)
+        {
+            var anchor = new PlateAnchor(capi, this, (float)lx, (float)ly, zOff, sign < 0, rng.Range(0f, 6.283f), markSize);
+            int h = GoreClientServices.Decals.AddAttached(anchor, new AttachedDecalSpec { Set = "lead-splash", Variant = rng.Next(3), Color = ColorUtil.WhiteArgb, Lifetime = 0f, Age = 0f });
+            if (h > 0)
+            {
+                marks.Add(h);
+                while (marks.Count > MaxMarks) { GoreClientServices.Decals.RemoveAttached(marks[0]); marks.RemoveAt(0); }
             }
         }
 

@@ -88,13 +88,8 @@ namespace ModernArsenal.Gore.Shared
         public const double RenderOrderDecals = 0.45;
         /// <summary>W1 blood on the first-person gun: AfterOIT, after the view-model flash (0.5).</summary>
         public const double RenderOrderGunFlecks = 0.52;
-        /// <summary>W3 gib meshes: Opaque.</summary>
-        public const double RenderOrderGibs = 0.4;
         /// <summary>W4 steel plate / target BE renderers: Opaque.</summary>
         public const double RenderOrderTargets = 0.41;
-
-        // ------------------------------------------------------------ block entity packet ids (>= 2000, see API_NOTES §3)
-        public const int BePacketTargetReset = 2101;
 
         // ------------------------------------------------------------ SafeRun contexts (unique per side)
         public const string CtxServerShot = "server.gore-shot";
@@ -102,7 +97,6 @@ namespace ModernArsenal.Gore.Shared
         public const string CtxClientFx = "client.gore-fx";
         public const string CtxClientDecals = "client.gore-decals";
         public const string CtxClientBody = "client.gore-body";
-        public const string CtxClientGunFlecks = "client.gore-gunflecks";
         public const string CtxClientTargets = "client.gore-targets";
     }
 }

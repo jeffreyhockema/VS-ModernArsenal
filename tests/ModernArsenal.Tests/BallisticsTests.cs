@@ -442,8 +442,8 @@ namespace ModernArsenal.Tests
         [Fact]
         public void SeedsAreSharedAndSpread()
         {
-            Assert.Equal(BallisticRng.ShotSeed(42, 7), BallisticRng.ShotSeed(42, 7));
-            Assert.NotEqual(BallisticRng.ShotSeed(42, 7), BallisticRng.ShotSeed(42, 8));
+            Assert.Equal(BallisticRng.ShotSeed(42, 7, 1), BallisticRng.ShotSeed(42, 7, 1));
+            Assert.NotEqual(BallisticRng.ShotSeed(42, 7, 1), BallisticRng.ShotSeed(42, 7, 2));
             double sum = 0;
             for (int i = 0; i < 10000; i++) sum += BallisticRng.Next(99, i % 8, i / 8, 3);
             Assert.InRange(sum / 10000, 0.48, 0.52);

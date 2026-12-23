@@ -20,8 +20,6 @@ namespace ModernArsenal.Explosives
         /// <summary>Client flash options (the flash keys of the consolidated client config); never null.</summary>
         private ArsenalClientConfig cfg => ArsenalClientConfig.Current;
 
-        private ArsenalClientConfig Cfg => ArsenalClientConfig.Current;
-
         public double RenderOrder => 0.99;   // on top of most HUD
         public int RenderRange => 1;
 
@@ -50,7 +48,7 @@ namespace ModernArsenal.Explosives
 
         public void Trigger(float intensity, float seconds)
         {
-            ArsenalClientConfig c = Cfg;
+            ArsenalClientConfig c = cfg;
             intensity = GameMath.Clamp(intensity, 0f, 1f);
             seconds = GameMath.Clamp(seconds, 0.2f, 6f);
             PlayRinging(intensity);

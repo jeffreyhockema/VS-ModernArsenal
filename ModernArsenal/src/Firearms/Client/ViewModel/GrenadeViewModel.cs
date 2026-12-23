@@ -23,7 +23,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private readonly ViewModelConfig cfg;
         private VmGunConfig gun;
         private FirearmProps rustedProps;   // rusted guns (L5): the donor gun's props, so the carry pose / anchors / arms are the real gun's
-        private ItemStack lastStack;
         private int lastItemId;
         private bool cooking, throwing;
         private string debugClip;
@@ -57,7 +56,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         {
             Active = false;
             Set = null;
-            lastStack = null;
             cooking = throwing = false;
         }
 
@@ -94,7 +92,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 Anim.SetGun(gun);
                 cooking = throwing = false;
             }
-            lastStack = stack;
             Set = ViewModelMeshes.Get(capi, stack, rustedProps, gun, cfg, null);
             if (Set == null) { Active = false; return; }
 

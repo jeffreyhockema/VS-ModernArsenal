@@ -27,7 +27,10 @@ namespace ModernArsenal.Gore.Body
         internal const string AttrScale = "ma:gibScale";
         internal const string AttrBox = "ma:gibBox";
         internal const string AttrFade = "ma:gibFade";
+        /// <summary>Legacy (gibs saved before review-2026-12): age in loaded-tick seconds; read once to derive <see cref="AttrBorn"/>.</summary>
         internal const string AttrAge = "ma:gibAge";
+        /// <summary>Spawn time, world calendar TotalHours (server Attributes).</summary>
+        internal const string AttrBorn = "ma:gibBorn";
         internal const string AttrDropMult = "ma:gibDropMult";
         internal const string AttrHarvested = "ma:gibHarvested";
         /// <summary>Lifetime override in seconds (server Attributes; burst bits).</summary>
@@ -81,8 +84,7 @@ namespace ModernArsenal.Gore.Body
         {
             base.OnGameTick(dt);
             if (World.Side != EnumAppSide.Server || State == EnumEntityState.Despawned) return;
-            float age = Attributes.GetFloat(AttrAge) + dt;
-            Attributes.SetFloat(AttrAge, age);
+            float age = Age(dt);
             float own = Attributes.GetFloat(AttrLife);
             float life = own > 0 ? Math.Min(own, GoreSettings.Server.GibLifetimeSeconds) : GoreSettings.Server.GibLifetimeSeconds;
             if (age >= life - FadeSeconds && !WatchedAttributes.GetBool(AttrFade))
@@ -92,6 +94,39 @@ namespace ModernArsenal.Gore.Body
             }
             if (age >= life || Pos.InternalY < -10) (World as IServerWorldAccessor)?.DespawnEntity(this, new EntityDespawnData { Reason = EnumDespawnReason.Expire });
         }
+
+        /// <summary>
+        /// review-2026-12: the age in real seconds, measured on the world calendar from the spawn time (<see cref="AttrBorn"/>), so
+        /// a gib that spent its life in an unloaded chunk expires on its first tick after the reload instead of starting over.
+        /// A gib saved before this has only the loaded-tick age (<see cref="AttrAge"/>): its spawn time is derived from that once.
+        /// </summary>
+        private float Age(float dt)
+        {
+            IGameCalendar cal = World.Calendar;
+            if (cal == null)
+            {
+                float a = Attributes.GetFloat(AttrAge) + dt;
+                Attributes.SetFloat(AttrAge, a);
+                return a;
+            }
+            double now = cal.TotalHours;
+            float speed = cal.SpeedOfTime, mul = cal.CalendarSpeedMul;
+            if (!Attributes.HasAttribute(AttrBorn)) Attributes.SetDouble(AttrBorn, BornHours(now, Attributes.GetFloat(AttrAge), speed, mul));
+            float age = AgeSeconds(now, Attributes.GetDouble(AttrBorn), speed, mul);
+            if (age < 0) { Attributes.SetDouble(AttrBorn, now); age = 0; }   // the calendar was set back
+            return age;
+        }
+
+        /// <summary>In-game seconds per real second (vanilla default 60 x 0.5 = 30), never below a tiny positive value.</summary>
+        internal static double GameSecondsPerRealSecond(float speedOfTime, float calendarSpeedMul) => Math.Max(1e-3, (double)speedOfTime * calendarSpeedMul);
+
+        /// <summary>Real seconds since <paramref name="bornHours"/> (calendar TotalHours) at <paramref name="nowHours"/>.</summary>
+        internal static float AgeSeconds(double nowHours, double bornHours, float speedOfTime, float calendarSpeedMul)
+            => (float)((nowHours - bornHours) * 3600.0 / GameSecondsPerRealSecond(speedOfTime, calendarSpeedMul));
+
+        /// <summary>The calendar spawn time of a piece that is <paramref name="ageSeconds"/> real seconds old now.</summary>
+        internal static double BornHours(double nowHours, float ageSeconds, float speedOfTime, float calendarSpeedMul)
+            => nowHours - Math.Max(0f, ageSeconds) * GameSecondsPerRealSecond(speedOfTime, calendarSpeedMul) / 3600.0;
 
         public override void OnEntityDespawn(EntityDespawnData despawn)
         {
@@ -141,8 +176,8 @@ namespace ModernArsenal.Gore.Body
         }
 
         /// <summary>
-        /// Translated text with an English fallback: the keys live in docs/lang-keys-gore-body.json until the integrator merges
-        /// them into lang/en.json (tools/datagen/gen.js), and the piece must never show a raw key.
+        /// Translated text with an English fallback (the gore-gib-* keys are in lang/en.json; the fallback only guards against a
+        /// missing or broken lang file, the piece must never show a raw key).
         /// </summary>
         internal static string T(string key, string fallback, params object[] args)
         {
@@ -313,7 +348,7 @@ namespace ModernArsenal.Gore.Body
 
         // ================================================================== spawning (server)
 
-        internal static MAEntityGib Spawn(ICoreServerAPI sapi, GibSpawn s, GibRegistry reg)
+        internal static MAEntityGib Spawn(ICoreServerAPI sapi, GibSpawn s)
         {
             EntityProperties type = sapi.World.GetEntityType(new AssetLocation(GoreIds.GibEntityCode));
             if (type == null || s?.Source == null) return null;
@@ -338,6 +373,7 @@ namespace ModernArsenal.Gore.Body
 
             gib.Attributes.SetFloat(GoreIds.AttrGibShare, s.Share);
             if (s.Life > 0) gib.Attributes.SetFloat(AttrLife, s.Life);
+            if (sapi.World.Calendar != null) gib.Attributes.SetDouble(AttrBorn, sapi.World.Calendar.TotalHours);
             gib.Attributes.SetFloat(GoreIds.AttrGibAnimalWeight, src.WatchedAttributes.GetFloat("animalWeight", 1f));
             gib.Attributes.SetFloat(AttrDropMult, DeathDropMult(src));
 

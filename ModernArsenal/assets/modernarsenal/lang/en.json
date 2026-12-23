@@ -835,7 +835,6 @@
 	"tips-off": "Tips are off. Type .arsenal tips on to get them back.",
 	"tips-status": "Tips are {0}; {1} already shown. .arsenal tips reset|on|off changes that.",
 	"bench-settings": "Mod settings",
-	"tip-firearm-short": "{0} reload, {1} fire mode, {2} ammo type. Press H and open the Modern Arsenal pages for more.",
 	"item-rustedgun-ak47": "Rusted AK-47",
 	"itemdesc-rustedgun-ak47": "A pre-storm AK-47, seized solid with rust. Beyond firing as it is, but a gunsmith could still bring it back.",
 	"item-rustedgun-bar": "Rusted Browning Automatic Rifle",
@@ -1397,7 +1396,6 @@
 	"caliber-40mm": "40x46mm grenade",
 	"gun-category-launcher-gl": "Grenade Launcher",
 	"firemode-gl": "GL",
-	"hud-gl": "GL",
 	"hud-leaf": "Leaf {0} m",
 	"tooltip-gl-fitted": "M203: {0}",
 	"tooltip-gl-empty": "empty",
@@ -1735,5 +1733,7 @@
 	"cfg-tab-feedback": "Feedback",
 	"cfg-tab-hud": "HUD",
 	"cfg-tab-gore": "Gore",
-	"cfg-tab-access": "Accessibility"
+	"cfg-tab-access": "Accessibility",
+	"admin-config-restart": "This option is read when the server starts: the new value is saved, but it takes effect only after a server restart.",
+	"keyconflict-soundtest": "Modern Arsenal: [{0}] is also bound to \"{1}\". Our \"{2}\" key only acts while a sound-test session runs (a test menu tool), and takes the key then; rebind either one in Settings &gt; Controls if they interfere."
 }

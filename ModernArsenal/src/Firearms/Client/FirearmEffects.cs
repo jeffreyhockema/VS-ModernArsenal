@@ -49,11 +49,11 @@ namespace ModernArsenal.Firearms.Client
             Soft = new Feedback.SoftSmoke(capi);          // v06-feedback
             Shots = new Feedback.ShotFeedback(capi);      // v06-feedback
 
-            flash = new SimpleParticleProperties(5, 8, ColorUtil.ToRgba(255, 255, 220, 120), new Vec3d(), new Vec3d(),
+            flash = new SimpleParticleProperties(FlashQuantity, FlashMaxQuantity, ColorUtil.ToRgba(255, 255, 220, 120), new Vec3d(), new Vec3d(),
                 new Vec3f(-0.4f, -0.4f, -0.4f), new Vec3f(0.4f, 0.4f, 0.4f), 0.06f, 0f, 0.25f, 0.55f, EnumParticleModel.Quad)
             {
                 VertexFlags = 255,
-                LightEmission = ColorUtil.ToRgba(255, 255, 200, 100),
+                LightEmission = FlashLight,
                 SizeEvolve = new EvolvingNatFloat(EnumTransformFunction.LINEAR, -0.6f),
                 WithTerrainCollision = false,
             };
@@ -149,7 +149,6 @@ namespace ModernArsenal.Firearms.Client
             }
         }
 
-        /// <summary>RPG backblast: a burst of smoke behind the shooter.</summary>
         /// <summary>v06-feedback: round soft muzzle smoke that drifts with the wind and lingers about two seconds, so sustained fire builds a thin haze.</summary>
         private void SoftMuzzleSmoke(Vec3d pos, Vec3d dir, bool suppressed, bool own)
         {
@@ -166,6 +165,7 @@ namespace ModernArsenal.Firearms.Client
             }
         }
 
+        /// <summary>RPG backblast: a burst of smoke behind the shooter, and a flash.</summary>
         public void Backblast(Vec3d pos, Vec3d dir)
         {
             if (Soft.Ready)   // v06-feedback
@@ -191,13 +191,25 @@ namespace ModernArsenal.Firearms.Client
                 smoke.MinSize = 0.12f; smoke.MaxSize = 0.26f;
                 smoke.Color = ColorUtil.ToRgba(55, 185, 185, 185);
             }
+            // review-2026-12: the flash honours the accessibility options like MuzzleFlash (intensity 0 = no flash) and, like the bayonet's
+            // sparks, ReducedFlash (fewer quads, no light of their own)
+            float inten = Config.ArsenalClientConfig.Current.MuzzleFlashIntensity;
+            if (inten <= 0.001f) return;
+            bool dim = Config.ArsenalClientConfig.Current.ReducedFlash;
+            float sk = 0.35f + 0.65f * inten;
             flash.MinPos = pos.AddCopy(-0.1, -0.1, -0.1);
             flash.AddPos.Set(0.2, 0.2, 0.2);
             flash.MinVelocity.Set((float)-dir.X * 2f - 0.5f, (float)-dir.Y * 2f - 0.5f, (float)-dir.Z * 2f - 0.5f);
             flash.AddVelocity.Set(1f, 1f, 1f);
-            flash.MinSize = 0.5f; flash.MaxSize = 0.9f;
+            flash.MinSize = 0.5f * sk; flash.MaxSize = 0.9f * sk;
+            flash.Color = ColorUtil.ToRgba((int)(255 * (0.25f + 0.75f * inten)), 255, 220, 120);
+            if (dim) { flash.MinQuantity = 2; flash.AddQuantity = 1; flash.LightEmission = 0; }
             capi.World.SpawnParticles(flash);
+            if (dim) { flash.MinQuantity = FlashQuantity; flash.AddQuantity = FlashMaxQuantity - FlashQuantity; flash.LightEmission = FlashLight; }
         }
+
+        private const float FlashQuantity = 5, FlashMaxQuantity = 8;
+        private static readonly int FlashLight = ColorUtil.ToRgba(255, 255, 200, 100);
 
         public void Tracer(Vec3d from, Vec3d to) => Lines.AddTracer(from, to, TracerColor);
 
@@ -287,6 +299,7 @@ namespace ModernArsenal.Firearms.Client
             }
             BrassSurface surf = BrassSurface.Soft;
             double y = land.Y;
+            bool trace = Debug.Client.AutoShotSystem.Active;   // review-2026-12: the probe text is built only for the dev harness log
             string probe = "none";
             var ba = capi.World.BlockAccessor;
             var bp = new BlockPos((int)Math.Floor(land.X), 0, (int)Math.Floor(land.Z));
@@ -294,12 +307,12 @@ namespace ModernArsenal.Firearms.Client
             {
                 bp.Y = (int)Math.Floor(fromY) - dy;
                 Block fluid = ba.GetBlock(bp, BlockLayersAccess.Fluid);
-                if (fluid != null && fluid.Id != 0 && fluid.IsLiquid()) { surf = BrassSurface.Water; y = bp.Y + 0.9; probe = "fluid " + fluid.Code + " at dy -" + dy; break; }
+                if (fluid != null && fluid.Id != 0 && fluid.IsLiquid()) { surf = BrassSurface.Water; y = bp.Y + 0.9; if (trace) probe = "fluid " + fluid.Code + " at dy -" + dy; break; }
                 Block b = ba.GetBlock(bp);
-                if (b != null && b.Id != 0 && b.CollisionBoxes != null && b.CollisionBoxes.Length > 0) { surf = BrassRules.Classify(b.BlockMaterial); y = bp.Y + 1.0; probe = b.Code + " (" + b.BlockMaterial + ") at dy -" + dy; break; }
+                if (b != null && b.Id != 0 && b.CollisionBoxes != null && b.CollisionBoxes.Length > 0) { surf = BrassRules.Classify(b.BlockMaterial); y = bp.Y + 1.0; if (trace) probe = b.Code + " (" + b.BlockMaterial + ") at dy -" + dy; break; }
             }
             string path = BrassRules.SoundFor(surf, hull);
-            if (Debug.Client.AutoShotSystem.Active) capi.Logger.Notification("[ModernArsenal] brass landing: {0} -> {1} ({2}) on {5} near ({6:0.0}, {7:0.0}, {8:0.0}); {3} voices for {4} cases so far", surf, path, hull ? "hull" : "case", brassPlayed, brassOffered, probe, land.X, fromY, land.Z);
+            if (trace) capi.Logger.Notification("[ModernArsenal] brass landing: {0} -> {1} ({2}) on {5} near ({6:0.0}, {7:0.0}, {8:0.0}); {3} voices for {4} cases so far", surf, path, hull ? "hull" : "case", brassPlayed, brassOffered, probe, land.X, fromY, land.Z);
             SoundUtil.PlayAt(capi.World, path, land.X, y, land.Z, null, 14f, BrassRules.VolumeFor(surf));
         }
 

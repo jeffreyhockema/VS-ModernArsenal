@@ -120,7 +120,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         private float blend;
         private bool handClip;   // v06p-pistols: a clip that drives the hands plays this frame (not a "grip" clip)
         private readonly float[] poseA = new float[VmHandPose.Count], poseB = new float[VmHandPose.Count], pose = new float[VmHandPose.Count];
-        private readonly float[] tmp = Mat4f.Create();
         private readonly float[] vPos = new float[3], vX = new float[3], vY = new float[3];   // v051-hands3: blended anchor (per-pose variants)
 
         public ArmsSolver(ArmsRig rig)
@@ -132,20 +131,6 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 for (int b = 0; b < rig.BoneCount; b++) Mats[h][b] = Mat4f.Create();
             }
         }
-
-        /// <summary>
-        /// Hook for decals on the gloves (gore flecks): the eye-space matrix of a hand bone, or null when the arms are not drawn this
-        /// frame. Bone-local MESH units (shape / 16, multiply by the matrix like GunMat): the wrist is the origin, +X runs to the
-        /// knuckles (<see cref="GloveBackX"/>), +Y is the back of the hand (surface at <see cref="GloveBackY"/>), the glove spans
-        /// <see cref="GloveBackZ"/> across. The left matrix is mirrored (negative determinant). Same projection / FOV as GunMat.
-        /// </summary>
-        /// <remarks>v052-nativearms: with the Native style the same matrix carries the block hand; the patch then is the back of the block
-        /// (<see cref="NativeArmsMeshes.BackX"/> ...), so the hook works unchanged for both styles.</remarks>
-        public float[] HandMatrix(bool right) => Active && ViewModelRenderer.ArmsVisible ? Mats[right ? 0 : 1][Rig.Hand] : null;
-        private static readonly float[] GlovedBackX = { 0.5f / 16f, 3.2f / 16f }, GlovedBackZ = { -1.1f / 16f, 1.05f / 16f };
-        public static float[] GloveBackX => ViewModelRenderer.NativeArmsDrawn ? NativeArmsMeshes.BackX : GlovedBackX;
-        public static float[] GloveBackZ => ViewModelRenderer.NativeArmsDrawn ? NativeArmsMeshes.BackZ : GlovedBackZ;
-        public static float GloveBackY => ViewModelRenderer.NativeArmsDrawn ? NativeArmsMeshes.BackY : 0.53f / 16f;
 
         /// <summary>A clip started / stopped: fade the hands from where they are now (0.15 s, like the gun's clip cross-fade).</summary>
         public void ClipChanged()

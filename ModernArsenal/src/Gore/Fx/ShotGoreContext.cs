@@ -94,9 +94,14 @@ namespace ModernArsenal.Gore.Fx
         public static void CorpsePass(IWorldAccessor world, GoreShotContext ctx, Vec3d origin, Vec3d[] dirs, ShotOutcome outcome, long shooterId)
         {
             if (outcome?.Ends == null || dirs == null) return;
+            // review-2026-12: corpses only matter for gore (W1 drops the result when it is off), and nobody sees a corpse spray
+            // beyond FxBroadcastRange: no chunk scan at all when gore is off, and the scan never reaches past that range
+            GoreServerConfig cfg = GoreSettings.Server;
+            if (!cfg.GoreEnabled) return;
+            double range = Math.Max(1.0, cfg.FxBroadcastRange);
             double widest = 0;
             for (int i = 0; i < dirs.Length; i++)
-                if (outcome.Ends[i] != null) widest = Math.Max(widest, origin.DistanceTo(outcome.Ends[i]));
+                if (outcome.Ends[i] != null) widest = Math.Max(widest, Math.Min(range, origin.DistanceTo(outcome.Ends[i])));
             if (widest <= 0.1) return;
             var mean = new Vec3d();
             foreach (Vec3d d in dirs) mean.Add(d);
@@ -114,7 +119,7 @@ namespace ModernArsenal.Gore.Fx
             for (int i = 0; i < dirs.Length; i++)
             {
                 if (outcome.Ends[i] == null) continue;
-                double maxDist = origin.DistanceTo(outcome.Ends[i]);
+                double maxDist = Math.Min(range, origin.DistanceTo(outcome.Ends[i]));
                 EntitySelection esel = ShotTracer.TraceEntity(world, origin, dirs[i], maxDist, shooterId, null, bodies);
                 if (esel?.Entity == null) continue;
                 Entity body = esel.Entity;

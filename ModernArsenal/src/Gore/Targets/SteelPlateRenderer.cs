@@ -14,6 +14,8 @@ namespace ModernArsenal.Gore.Targets
     public sealed class SteelPlateRenderer : IRenderer, IDisposable
     {
         private const float W0 = 9f, Zeta = 0.12f, FallAngle = 1.36f, MaxSwing = 0.6f;
+        /// <summary>review-2026-12: no draw beyond this distance (blocks) from the camera (RenderRange is not read by the engine).</summary>
+        private const double CullDistance = 128.0;
 
         private readonly ICoreClientAPI capi;
         private readonly BlockPos pos;
@@ -65,9 +67,13 @@ namespace ModernArsenal.Gore.Targets
 
             IRenderAPI rpi = capi.Render;
             Vec3d cam = capi.World.Player?.Entity?.CameraPos; if (cam == null) return;   // v06r-gorebal GORE-7
+            // review-2026-12: distance + frustum early-out (the swing above keeps stepping). Camera and frustum use InternalY.
+            double cx = pos.X + 0.5 - cam.X, cy = pos.InternalY + 0.5 - cam.Y, cz = pos.Z + 0.5 - cam.Z;
+            if (cx * cx + cy * cy + cz * cz > CullDistance * CullDistance) return;
+            if (!rpi.DefaultFrustumCuller.SphereInFrustum(pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, 1.0)) return;
             rpi.GlDisableCullFace();
             rpi.GlToggleBlend(false);
-            IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.Y, pos.Z, null);
+            IStandardShaderProgram prog = rpi.PreparedStandardShader(pos.X, pos.InternalY, pos.Z, null);
             prog.Tex2D = texId;
             FillPlateMatrix(mat, cam);
             prog.ModelMatrix = mat.Values;
@@ -105,7 +111,7 @@ namespace ModernArsenal.Gore.Targets
         public void FillPlateMatrix(Matrixf m, Vec3d cam)
         {
             m.Identity();
-            m.Translate((float)(pos.X - cam.X), (float)(pos.Y - cam.Y), (float)(pos.Z - cam.Z));
+            m.Translate((float)(pos.X - cam.X), (float)(pos.InternalY - cam.Y), (float)(pos.Z - cam.Z));   // review-2026-12: InternalY (camera space)
             m.Translate(0.5f, 0f, 0.5f);
             m.RotateY(rotYRad);
             m.Translate(-0.5f, 0f, -0.5f);

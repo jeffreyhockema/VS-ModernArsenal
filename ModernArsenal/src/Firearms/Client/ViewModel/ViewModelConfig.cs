@@ -380,7 +380,11 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     if (p.Value is JObject dj)
                     {
                         float[] d = { 1f, 0.12f, 0.08f, 5f, 28f };
-                        if (dj["color"] is JArray ca && ca.Count >= 3) for (int i = 0; i < 3; i++) d[i] = (float)ca[i];
+                        if (dj["color"] is JArray ca && ca.Count >= 3) for (int i = 0; i < 3; i++)
+                        {
+                            if (Json.IsNum(ca[i])) d[i] = (float)ca[i];
+                            else Bad("opticDot." + p.Name, "color must be numbers");   // review-2026-12: was a throw that dropped the whole file
+                        }
                         d[3] = Num(dj, "sizePx", d[3]); d[4] = Num(dj, "glowPx", d[4]);
                         OpticDot[p.Name] = d;
                     }
