@@ -83,6 +83,15 @@ namespace ModernArsenal.Firearms.Ballistics
         /// <see cref="FlightPellet.Candidates"/>). Called again whenever the pellet flies past the prepared stretch or touches something.
         /// </summary>
         void Prepare(FlightPellet p, Vec3d from, Vec3d to);
+        /// <summary>
+        /// review-2026-12 (perf): called by <see cref="Flight.Advance"/> before it steps the pellets, when two or more of them will
+        /// <see cref="Prepare"/> on their first chord: <paramref name="segs"/>[0 .. count) are exactly the stretches they will pass. A world may make
+        /// one lookup for all of them and answer this advance's Prepare calls from it (each pellet must still get exactly its own candidates).
+        /// <see cref="EndBatch"/> follows when the advance is over. Default: nothing (every Prepare looks up on its own).
+        /// </summary>
+        void PrepareBatch(FlightSegment[] segs, int count) { }
+        /// <summary>The advance that <see cref="PrepareBatch"/> was for is over: drop the shared lookup (the world moves on).</summary>
+        void EndBatch() { }
         /// <summary>Nearest block or entity on [a, a + dir * len] (entities in p.HitEntities are skipped). False when clear.</summary>
         bool Trace(FlightPellet p, Vec3d a, Vec3d dir, double len, FlightHit hit);
         bool IsLoaded(double x, double y, double z);
@@ -118,8 +127,10 @@ namespace ModernArsenal.Firearms.Ballistics
         public bool NeedPrepare = true;
         /// <summary>Flight time up to which the last <see cref="IFlightWorld.Prepare"/> covers this pellet's path; a chord that ends later prepares again.</summary>
         public double PreparedUntil;
-        /// <summary>The world's entity candidates for this pellet (VsFlightWorld: an Entity[]). Per pellet: pellets of one shot never share them.</summary>
+        /// <summary>The world's entity candidates for this pellet (VsFlightWorld: an Entity[]). Per pellet: each pellet gets exactly its own set (review-2026-12: pellets that see the same bodies may be handed the same read-only array; never write into it).</summary>
         public object Candidates;
+        /// <summary>review-2026-12: the world's reusable array for this pellet's <see cref="Candidates"/> (VsFlightWorld: narrowed from a shot's shared lookup).</summary>
+        public object CandidateScratch;
         /// <summary>Free use by the server / client (gore index, visual path ...).</summary>
         public object Tag;
         public Vec3d Pos => new Vec3d(S.X, S.Y, S.Z);
@@ -198,26 +209,61 @@ namespace ModernArsenal.Firearms.Ballistics
         /// <summary>Advances every live pellet chord by chord while its flight time is below <paramref name="untilT"/>.</summary>
         public void Advance(double untilT, IFlightWorld world, IFlightListener listener)
         {
-            foreach (FlightPellet p in Pellets)
+            // review-2026-12 (perf): the stretches the pellets prepare on their first chord go to the world at once, so a shotgun shot makes one
+            // entity lookup per advance (server tick / client frame) instead of one per pellet (birdshot: 24)
+            int batched = CollectBatch(untilT);
+            if (batched >= 2) world.PrepareBatch(batch, batched);
+            try
             {
-                while (p.Alive && p.S.T < untilT) Chord(p, untilT, world, listener);
+                foreach (FlightPellet p in Pellets)
+                {
+                    while (p.Alive && p.S.T < untilT) Chord(p, untilT, world, listener);
+                }
+            }
+            finally
+            {
+                if (batched >= 2) world.EndBatch();
             }
         }
+
+        private FlightSegment[] batch;
+        private readonly Vec3d prepFrom = new Vec3d(), prepTo = new Vec3d();
+
+        /// <summary>The prepare segments of the live pellets whose first chord before <paramref name="untilT"/> prepares (exactly what <see cref="Chord"/> will pass).</summary>
+        private int CollectBatch(double untilT)
+        {
+            if (Pellets.Length < 2) return 0;
+            int n = 0;
+            foreach (FlightPellet p in Pellets)
+            {
+                if (!p.Alive || !(p.S.T < untilT) || !NeedsPrepare(p, p.S)) continue;
+                batch ??= new FlightSegment[Pellets.Length];
+                BulletState a = p.S;
+                double span = PrepareSpan(a, untilT);
+                batch[n++] = new FlightSegment { X0 = a.X, Y0 = a.Y, Z0 = a.Z, X1 = a.X + a.Vx * span, Y1 = a.Y + a.Vy * span, Z1 = a.Z + a.Vz * span };
+            }
+            return n;
+        }
+
+        private static bool NeedsPrepare(FlightPellet p, in BulletState a) => p.NeedPrepare || a.T + BallisticSim.ChordTime > p.PreparedUntil;
+
+        /// <summary>Flight time one prepare covers from state <paramref name="a"/>: up to untilT plus one chord, at most <see cref="MaxPrepareSpan"/> plus one chord.</summary>
+        private static double PrepareSpan(in BulletState a, double untilT) => Math.Min(Math.Max(untilT - a.T, 0), MaxPrepareSpan) + BallisticSim.ChordTime;
 
         private void Chord(FlightPellet p, double untilT, IFlightWorld world, IFlightListener l)
         {
             BulletState a = p.S, b = a;
             for (int k = 0; k < BallisticSim.ChordSteps; k++) BallisticSim.StepOnce(ref b, Params);
 
-            if (p.NeedPrepare || a.T + BallisticSim.ChordTime > p.PreparedUntil)
+            if (NeedsPrepare(p, a))
             {
                 // one candidate lookup for what this pellet can reach before untilT plus one chord (at most MaxPrepareSpan): straight-line
                 // estimate. v0.500 fix: this used to run only on the first chord and after a contact, so in open air the candidates of the
                 // first 46 ms (20-45 m) were all a bullet ever had, and every body further away was flown through.
-                double span = Math.Min(Math.Max(untilT - a.T, 0), MaxPrepareSpan) + BallisticSim.ChordTime;
-                var from = new Vec3d(a.X, a.Y, a.Z);
-                var to = new Vec3d(a.X + a.Vx * span, a.Y + a.Vy * span, a.Z + a.Vz * span);
-                world.Prepare(p, from, to);
+                double span = PrepareSpan(a, untilT);
+                prepFrom.Set(a.X, a.Y, a.Z);   // review-2026-12: reused (the worlds read them during the call only)
+                prepTo.Set(a.X + a.Vx * span, a.Y + a.Vy * span, a.Z + a.Vz * span);
+                world.Prepare(p, prepFrom, prepTo);
                 p.NeedPrepare = false;
                 p.PreparedUntil = a.T + span;
             }

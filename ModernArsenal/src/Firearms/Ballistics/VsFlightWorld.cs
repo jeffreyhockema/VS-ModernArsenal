@@ -9,7 +9,8 @@ namespace ModernArsenal.Firearms.Ballistics
     /// <summary>
     /// <see cref="IFlightWorld"/> on a real VS world (server: authoritative; client: prediction and remote visuals). Blocks through
     /// <see cref="ShotTracer.TraceBlocks"/> (collision-box filter, optional glass breaking) and entities through
-    /// <see cref="ShotTracer.TraceEntity"/> per chord, with ONE candidate lookup per pellet and batch (<see cref="Prepare"/>).
+    /// <see cref="ShotTracer.TraceEntity"/> per chord, with ONE candidate lookup per pellet and batch (<see cref="Prepare"/>), shared by the
+    /// pellets of a shot within one advance when they fly close together (<see cref="PrepareBatch"/>, <see cref="CandidateBatcher{T}"/>).
     /// </summary>
     public sealed class VsFlightWorld : IFlightWorld
     {
@@ -19,6 +20,8 @@ namespace ModernArsenal.Firearms.Ballistics
         private readonly BlockPos tmpPos = new BlockPos(0, 0, 0);
         /// <summary>World height (blocks); positions above or below are "out of the world".</summary>
         private readonly int maxY;
+        /// <summary>review-2026-12 (perf): the candidate lookups (one per advance for the pellets of a shot, see <see cref="CandidateBatch"/>).</summary>
+        internal readonly CandidateBatcher<Entity> Batcher;
 
         public VsFlightWorld(IWorldAccessor world, System.Func<BlockPos, bool> glassRule, long shooterId)
         {
@@ -26,15 +29,24 @@ namespace ModernArsenal.Firearms.Ballistics
             this.glassRule = glassRule;
             this.shooterId = shooterId;
             maxY = Math.Max(256, world.BlockAccessor.MapSizeY);
+            // the same lookup as ShotTracer.Candidates (filter, centre, ranges), with the filter made once per shot instead of once per lookup
+            ActionConsumable<Entity> shootable = e => ShotTracer.IsShootable(e, shooterId);
+            Batcher = new CandidateBatcher<Entity>(
+                c => world.GetEntitiesAround(new Vec3d(c.X, c.Y, c.Z), (float)c.H, (float)c.V, shootable),
+                // what GetEntitiesAround tests on each entity of the chunks it walks (re-run on the shared set at narrowing time)
+                (e, mid, horRangeSq, vertRange) => e != null && e.State != EnumEntityState.Despawned && shootable(e) && e.InRangeOf(mid, horRangeSq, vertRange));
         }
 
         public void Prepare(FlightPellet p, Vec3d from, Vec3d to)
         {
-            double len = from.DistanceTo(to);
-            if (len < 0.05) { p.Candidates = Array.Empty<Entity>(); return; }
-            Vec3d dir = new Vec3d((to.X - from.X) / len, (to.Y - from.Y) / len, (to.Z - from.Z) / len);
-            p.Candidates = ShotTracer.Candidates(world, from, dir, len + 2.0, shooterId);   // per pellet (v0.500: was one field for the whole shot)
+            // per pellet (v0.500: was one field for the whole shot); review-2026-12: answered from the shot's shared lookup when that covers
+            // this pellet's own lookup volume, narrowed to exactly what its own lookup would return
+            p.Candidates = Batcher.Candidates(ref p.CandidateScratch, from.X, from.Y, from.Z, to.X, to.Y, to.Z);
         }
+
+        public void PrepareBatch(FlightSegment[] segs, int count) => Batcher.Begin(segs, count);
+
+        public void EndBatch() => Batcher.End();
 
         public bool Trace(FlightPellet p, Vec3d a, Vec3d dir, double len, FlightHit hit)
         {
