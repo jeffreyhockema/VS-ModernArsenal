@@ -24,7 +24,7 @@ namespace ModernArsenal.Tests
         [Fact]
         public void GunCoreRifleShotStaysUnder300Bytes()
         {
-            var fire = new FirePacket { Seq = 1234, OriginX = 512345.25, OriginY = 120.5, OriginZ = 498765.75, Dirs = new float[] { 0.1f, -0.02f, 0.99f }, Ads = true, HotbarSlot = 3 };
+            var fire = new FirePacket { Seq = 1234, OriginX = 512345.25, OriginY = 120.5, OriginZ = 498765.75, Aim = new float[] { 0.1f, -0.02f, 0.99f }, Cone = 0.6f, Ads = true, HotbarSlot = 3 };   // review-2026-12: aim line + cone
             var fx = new ShotFxPacket { ShooterId = 987654321L, ItemId = 4711, OriginX = 512345.25, OriginY = 121.9, OriginZ = 498765.75, Ends = new float[] { 512400f, 122f, 498800f }, HitTypes = new byte[] { 1 }, Suppressed = false };
             var hit = new HitConfirmPacket { Headshot = true, Kill = true };
             int a = Size(fire), b = Size(fx), c = Size(hit);
@@ -36,7 +36,7 @@ namespace ModernArsenal.Tests
         [Fact]
         public void ShotgunVolleyBudget()
         {
-            var fire = new FirePacket { Seq = 1234, OriginX = 512345.25, OriginY = 120.5, OriginZ = 498765.75, Dirs = new float[24], Ads = false, HotbarSlot = 1 };
+            var fire = new FirePacket { Seq = 1234, OriginX = 512345.25, OriginY = 120.5, OriginZ = 498765.75, Aim = new float[] { 0.1f, -0.02f, 0.99f }, Cone = 1.8f, Pattern = 2.1f, Ads = false, HotbarSlot = 1 };   // the pellets come from the seed
             var fx = new ShotFxPacket { ShooterId = 987654321L, ItemId = 4711, OriginX = 512345.25, OriginY = 121.9, OriginZ = 498765.75, Ends = new float[24], HitTypes = new byte[8] };
             int total = Size(fire) + Size(fx);
             log.WriteLine($"shotgun volley (8 pellets): {total} B");

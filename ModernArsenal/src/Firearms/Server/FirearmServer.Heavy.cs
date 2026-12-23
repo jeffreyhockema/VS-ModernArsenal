@@ -54,6 +54,7 @@ namespace ModernArsenal.Firearms.Server
             if (st.Bipod == want && e.WatchedAttributes.GetInt(BipodRules.AttrKey, 0) == (int)want) return;
             BipodRest was = st.Bipod;
             st.Bipod = want;
+            if (was != BipodRest.None && want == BipodRest.None) st.BipodFoldMs = sapi.World.ElapsedMilliseconds;   // review-2026-12: the spread floor keeps the bipod a moment longer
             try { e.WatchedAttributes.SetInt(BipodRules.AttrKey, (int)want); }
             catch (Exception ex) { SafeRun.Warn(sapi.Logger, "server.bipod", "Bipod state sync failed", ex); }
             // a ledge <-> ground switch (stance change in place) is silent; deploy and fold click
@@ -66,6 +67,7 @@ namespace ModernArsenal.Firearms.Server
         {
             if (st == null || st.Bipod == BipodRest.None) return;
             st.Bipod = BipodRest.None;
+            st.BipodFoldMs = sapi.World.ElapsedMilliseconds;   // review-2026-12
             try { player?.Entity?.WatchedAttributes.SetInt(BipodRules.AttrKey, 0); } catch (Exception) { /* entity torn down */ }
         }
     }

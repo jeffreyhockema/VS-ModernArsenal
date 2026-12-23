@@ -8,7 +8,8 @@ namespace ModernArsenal.Firearms.Client
 {
     /// <summary>
     /// v06r-security (SRV-1, BAL-7, SRV-2): the client side of <see cref="ShotSeq"/>. Seq numbers stay inside the server's window, the
-    /// shot seed is predicted from the gun's server salt and shot index, and patterned shells send only their centre line.
+    /// shot seed is predicted from the gun's server salt and shot index, and (review-2026-12) every shot sends only its un-spread aim line
+    /// and cones: spread and pellets come from the seed on both sides.
     /// </summary>
     public partial class FirearmClient
     {
@@ -45,26 +46,15 @@ namespace ModernArsenal.Firearms.Client
         }
 
         /// <summary>
-        /// A patterned shell (<paramref name="centre"/> non-null): replaces the pellets in <paramref name="dirs"/> (optional) and
-        /// <paramref name="raw"/> with the seeded ones the server will derive, and returns what the FirePacket carries: the centre line
-        /// only, plus the pattern half angle. Anything else returns <paramref name="raw"/> unchanged and pattern 0.
+        /// review-2026-12 (server-decided spread): the directions the server will derive for this shot, and the aim triplet the FirePacket
+        /// carries. Exactly what the server reads back: <see cref="ShotSpread.ParseAim"/> of the float triplet, the float cone and pattern
+        /// claims (ShotSpread.ClampCone / ShotPattern.ClampClaim keep an honest float claim unchanged), the same seed.
         /// </summary>
-        internal static float[] SeedPattern(Vec3d centre, double patternDeg, int seed, Vec3d[] dirs, float[] raw, out float pattern)
+        internal static Vec3d[] PredictDirs(Vec3d aim, float cone, float pattern, int seed, int pellets, out float[] aimWire)
         {
-            pattern = 0f;
-            int n = raw.Length / 3;
-            if (centre == null || patternDeg <= 0 || n < 2) return raw;
-            var send = new[] { (float)centre.X, (float)centre.Y, (float)centre.Z };
-            pattern = (float)patternDeg;
-            // exactly what the server reads back: ParseDirs normalises the float triplet, ClampClaim keeps an honest float claim
-            Vec3d cw = AimMath.Normalized(new Vec3d(send[0], send[1], send[2]));
-            for (int i = 0; i < n; i++)
-            {
-                Vec3d d = ShotPattern.Seeded(cw, pattern, seed, i);
-                if (dirs != null && i < dirs.Length) dirs[i] = d;
-                raw[i * 3] = (float)d.X; raw[i * 3 + 1] = (float)d.Y; raw[i * 3 + 2] = (float)d.Z;
-            }
-            return send;
+            aimWire = ShotSpread.AimWire(aim);
+            Vec3d a = ShotSpread.ParseAim(aimWire) ?? aim;
+            return ShotSpread.ShotDirs(a, cone, pattern, seed, pellets);
         }
     }
 }
