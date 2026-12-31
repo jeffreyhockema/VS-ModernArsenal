@@ -1592,6 +1592,38 @@ SETS.v62H = () => {
   return s;
 };
 
+// 0.700.0-pre.1: the frames that no longer matched the game (Thompson drum, Simple Ammo handloading, the bench's magazine size, the rack) and
+// the three new guns (set v70P; run folder v70p). The new guns on four September evenings, as in v61T.
+SETS.v70P = () => {
+  const s = [{ name: 'p_setup', cmds: [...BASE, '/time setmonth sep', ...HUNTER, 'fly off', `goto ${B.x} ${B.z} 0`], waitMs: 9000, yaw: 250, time: '15:00', gun: 'mg42' }];
+  s.push({ name: 'p_mow', cmds: ['fill air -9 0 -9 9 6 9', ...SKY, 'peace'], waitMs: 2500, yaw: 250, time: '15:00', gun: 'mg42' });
+  const NEW = ['mg42', 'tt33', 'sawnoff'];
+  for (let d = 1; d <= 4; d++) {
+    s.push({ name: `p${d}_day`, time: '15:00', yaw: 250, gun: 'mg42', hud: false, settle: 0.5 });
+    for (const gun of NEW) s.push({ name: `p${d}_${gun}`, time: '17:20', yaw: 250, pitch: -3, gun, att: [], hud: false, settle: 1.0 });
+  }
+  s.push({ name: 'p_mg42_fire', time: '17:20', yaw: 250, pitch: -3, gun: 'mg42', att: [], hud: false, autoMs: 700, autoEveryMs: 50, settle: 1.0 });
+  s.push({ name: 'p_sawnoff_fire', time: '17:20', yaw: 250, pitch: -3, gun: 'sawnoff', att: [], hud: false, fire: 3, fireGap: 1, settle: 1.0 });
+  s.push({ name: 'gui_bench', time: '17:40', yaw: 255, pitch: 25, hud: true, hotbar: ['m4a1', 'ak47', 'modernarsenal:attachment-acog', 'modernarsenal:attachment-suppressor', 'modernarsenal:gunkit'],
+    cmds: ['bench 1 0 0 east m4a1@woodland+reddot,suppressor,foregrip,extmag gunkit'], waitMs: 1500, ui: 'bench', settle: 1.5, post: ['placeblock air 1 0 0'] });
+  // ---- third person at site E, as in v60F (in May: the September sun is down by 18:40)
+  s.push({ name: 'e_setup', cmds: ['/time setmonth may', `goto ${E.x} ${E.z} 0`, 'fill air -16 0 -16 16 8 24', 'peace', ...SKY], waitMs: 9000, yaw: 300, time: '18:40', gun: 'thompson', att: ['drum50'] });
+  for (const [gun, att] of [['thompson', ['drum50']], ['mg42', []], ['tt33', []], ['sawnoff', []]])
+    for (const [ty, dist, fov] of [[-140, 2.4, 45], [-160, 2.6, 45], [-115, 2.4, 45]])
+      s.push({ name: `t7_${gun}_y${-ty}`, cam: 'tp', tpYaw: ty, tpDist: dist, fov, tpPose: 'aim', time: '18:40', yaw: 300, pitch: -2, gun, att, hud: false, settle: 1.5 });
+  // ---- handloading rifle rounds in a Simple Ammo world (reload-rifle-t1)
+  const bag = ['modernarsenal:casing-rifle-worn*30', 'modernarsenal:casing-rifle*18', 'modernarsenal:casing-pistol*42', 'modernarsenal:hull-12ga*14', 'modernarsenal:primer-rifle*40', 'modernarsenal:primer-pistol*32', 'modernarsenal:blackpowder*20', 'game:blastingpowder*24', 'game:metalbit-lead*30', 'game:metalbit-copper*12', 'modernarsenal:casedie-rifle', 'modernarsenal:crudepress'];
+  s.push({
+    name: 'gui7_handloading', time: '17:40', yaw: 90, pitch: 10, hud: true,
+    cmds: ['/tp ~0 ~0 ~-8.5', 'peace', '/gamemode survival',
+      'grid modernarsenal:casing-rifle*20 modernarsenal:primer-rifle*19 modernarsenal:reloadingpress game:blastingpowder*8 game:metalbit-lead*14 modernarsenal:bulletmould game:metalbit-copper*6 - -',
+      'invset backpack 0 game:backpack-sturdy game:backpack-sturdy - -', `invset backpack 4 ${bag.join(' ')}`],
+    waitMs: 2500, ui: 'inventory', settle: 1.5,
+    post: ['grid - - - - - - - - -', 'invset backpack 0 - - - -', '/gamemode creative', 'hotbar'],
+  });
+  return s.concat(SETS.v60R().filter(x => /^(r_|rk_build|rk_18\d\d_d(1|0.5)_)/.test(x.name)));
+};
+
 if (require.main === module) {
   if (!outFile || !shotsDir || !setName || setName.split(',').some(n => !SETS[n])) { console.error('usage: shots.js <out.json> <shotsDir> <' + Object.keys(SETS).join('|') + '>'); process.exit(2); }
   const shots = [].concat(...setName.split(',').map(n => SETS[n]()));

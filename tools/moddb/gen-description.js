@@ -8,9 +8,9 @@
 //
 // Three sections are the same on all of the author's mod pages. They live in docs/moddb/ and go between the markers
 // <!-- name --> and <!-- /name --> on the page. Don't edit their text here or on the page; refresh the files, then run --write:
-//   ai-top, ai-transparency   python -X utf8 "../VS AI Transparency/ai_transparency.py" "."
+//   ai-top, ai-transparency   python -X utf8 "../VS AI Transparency/ai_transparency.py" "." --also "../VS Arsenal"
 //                             (no colour or margin options: this page uses the tool's defaults)
-//   more-mods                 python "../VS OPE/tools/moddb/more_mods.py" --page arsenal, saved as docs/moddb/more-mods.html
+//   more-mods                 python "../VS Modern Power Tools/tools/moddb/more_mods.py" --page arsenal, saved as docs/moddb/more-mods.html
 //                             (its logos load from the Modern Power Tools repository; the margin is set to this page's here)
 //
 // The preview (tools/moddb/out/preview.html, gitignored) shows the page with the local docs/moddb/img files, so it can be
