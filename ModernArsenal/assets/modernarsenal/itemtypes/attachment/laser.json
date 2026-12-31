@@ -47,7 +47,10 @@
 				"thompson",
 				"win21",
 				"sw27"
-			]
+			],
+			"scaleByCategory": {
+				"pistol": 0.68
+			}
 		},
 		"groundStorageTransform": {
 			"translation": {

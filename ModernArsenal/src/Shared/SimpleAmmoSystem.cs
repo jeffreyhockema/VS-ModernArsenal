@@ -33,6 +33,14 @@ namespace ModernArsenal.Shared
         /// <summary>After the game's RecipeLoader (1.0), before the era filter (1.5) and before the recipe registrations are closed.</summary>
         public override double ExecuteOrder() => 1.4;
 
+        /// <summary>v0.700: the world was played with this mod before. Read in StartPre: the game adds this start's items to the save's list while the assets load.</summary>
+        private bool hadModBefore = true;
+
+        public override void StartPre(ICoreAPI api)
+        {
+            if (api is ICoreServerAPI sapi) hadModBefore = HadModBefore(sapi);
+        }
+
         public override void AssetsLoaded(ICoreAPI api)
         {
             ICoreServerAPI sapi = api as ICoreServerAPI;
@@ -43,12 +51,14 @@ namespace ModernArsenal.Shared
                 int configured = 0;
                 try { configured = sapi.LoadModConfig<ArsenalConfig>(ArsenalConfig.FileName)?.SimpleAmmo ?? 0; }
                 catch (Exception e) { sapi.Logger.Warning("[ModernArsenal] Simple Ammo: could not read ModConfig/{0} ({1}); using the world setting.", ArsenalConfig.FileName, e.Message); }
-                bool worldCfg = sapi.World.Config.GetBool(SimpleAmmoRules.WorldKey, false);
+                bool? set = sapi.World.Config.HasAttribute(SimpleAmmoRules.WorldKey) ? sapi.World.Config.GetBool(SimpleAmmoRules.WorldKey, true) : (bool?)null;
                 bool? stored = ReadStored(sapi);
-                bool world = SimpleAmmoRules.FixedWorldSetting(stored, worldCfg);
-                if (stored == null) Store(sapi, worldCfg);
+                bool worldCfg = set ?? stored ?? true;
+                bool world = stored ?? SimpleAmmoRules.FirstWorldSetting(set, sapi.WorldManager.SaveGame.IsNew, hadModBefore);   // v0.700: on by default, but never switched on in a world played with per-caliber rounds
+                if (stored == null) Store(sapi, world);
                 else if (stored.Value != worldCfg) sapi.Logger.Warning("[ModernArsenal] Simple Ammo: the world setting was changed to {0} after the world was created; the world keeps {1} (use the server option SimpleAmmo to switch, nothing is converted).", worldCfg, stored.Value);
                 bool on = SimpleAmmoRules.ResolveMode(configured, world);
+                sapi.World.Config.SetBool(SimpleAmmoRules.ActiveKey, on);   // v0.700: for the clients' handbook (SimpleAmmoHandbook)
 
                 var smithing = sapi.ModLoader.GetModSystem<RecipeRegistrySystem>()?.SmithingRecipes;
                 var recipes = new List<EraRecipe>();
@@ -73,13 +83,13 @@ namespace ModernArsenal.Shared
 
         public override void StartServerSide(ICoreServerAPI sapi)
         {
-            // evidence for the boot test: the rounds the server's final recipe registry can make (after the era filter too)
-            sapi.Event.ServerRunPhase(EnumServerRunPhase.GameReady, () =>
+            // evidence for the boot test: the rounds the server's final recipe registry can make (after the era filter and the recipes ArsenalConfig switches off at GameReady too)
+            sapi.Event.ServerRunPhase(EnumServerRunPhase.RunGame, () =>
             {
                 SimpleAmmoRules rules = SimpleAmmoRules.Current;
                 if (rules == null) return;
-                var rounds = sapi.World.GridRecipes.Select(r => r?.Output?.Code).Where(c => c != null && c.Domain == ArsenalIds.ModId && c.Path.StartsWith("ammo-", StringComparison.Ordinal)).Select(c => c.Path.Substring(5)).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
-                var cases = sapi.World.GridRecipes.Select(r => r?.Output?.Code).Where(c => c != null && c.Domain == ArsenalIds.ModId && (c.Path.StartsWith("casing-", StringComparison.Ordinal) || c.Path.StartsWith("hull-", StringComparison.Ordinal) || c.Path.StartsWith("primer", StringComparison.Ordinal))).Select(c => c.Path).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
+                var rounds = sapi.World.GridRecipes.Where(r => r?.Enabled == true).Select(r => r.Output?.Code).Where(c => c != null && c.Domain == ArsenalIds.ModId && c.Path.StartsWith("ammo-", StringComparison.Ordinal)).Select(c => c.Path.Substring(5)).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
+                var cases = sapi.World.GridRecipes.Where(r => r?.Enabled == true).Select(r => r.Output?.Code).Where(c => c != null && c.Domain == ArsenalIds.ModId && (c.Path.StartsWith("casing-", StringComparison.Ordinal) || c.Path.StartsWith("hull-", StringComparison.Ordinal) || c.Path.StartsWith("primer", StringComparison.Ordinal))).Select(c => c.Path).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
                 bool leak = rounds.Any(p => rules.IsInactive("ammo-" + p)) || cases.Any(p => rules.IsInactive(p));
                 sapi.Logger.Notification("[ModernArsenal] Simple Ammo check ({0}): craftable rounds [{1}]; cases and primers [{2}]{3}.", rules.Enabled ? "on" : "off", string.Join(",", rounds), string.Join(",", cases), leak ? " ERROR-LEAK: an item of the other mode is still craftable" : ", none of the other mode");
             });
@@ -107,6 +117,17 @@ namespace ModernArsenal.Shared
                 return b[0] != 0;
             }
             catch (Exception) { return null; }
+        }
+
+        /// <summary>v0.700: true when the save's item list names items of this mod.</summary>
+        private static bool HadModBefore(ICoreServerAPI sapi)
+        {
+            try
+            {
+                byte[] ids = sapi.WorldManager?.SaveGame?.GetData("ItemIDs");
+                return ids != null && System.Text.Encoding.UTF8.GetString(ids).Contains(ArsenalIds.ModId + ":", StringComparison.Ordinal);
+            }
+            catch (Exception) { return true; }   // unknown: leave the world as it is
         }
 
         private static void Store(ICoreServerAPI sapi, bool value)

@@ -189,7 +189,7 @@ if (require.main === module) {
   const all = {};
   const ids = args.filter(a => !a.startsWith('--'));
   const f2 = v => (v == null || !isFinite(v) ? '  -  ' : v.toFixed(2));
-  for (const id of ids.length ? ids : ['win21', 'model70', 'marlin336', 'marlin39a', 'smle', 'ppsh', 'kar98k', 'garand', 'r870', 'spas12']) {
+  for (const id of ids.length ? ids : ['win21', 'sawnoff', 'model70', 'marlin336', 'marlin39a', 'smle', 'ppsh', 'kar98k', 'garand', 'r870', 'spas12']) {
     const r = audit(id, { ...opt, anchors: args.includes('--derive') ? require('./derive-anchors.js').derive(id) : null });
     all[id] = r;
     const worst = r.reduce((a, b) => (b.max > a.max ? b : a), r[0]);

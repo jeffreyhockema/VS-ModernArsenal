@@ -15,6 +15,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-ak47"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-ak47"
 				}
 			]
 		},
@@ -37,6 +41,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-bar"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-bar"
 				}
 			]
 		},
@@ -81,6 +89,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-deagle"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-deagle"
 				}
 			]
 		},
@@ -103,6 +115,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-garand"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-garand"
 				}
 			]
 		},
@@ -125,6 +141,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-kar98k"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-kar98k"
 				}
 			]
 		},
@@ -147,6 +167,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-lewis"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-lewis"
 				}
 			]
 		},
@@ -173,6 +197,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-soldby-title",
 					"text": "modernarsenal:handbook-extra-soldby-m1911"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-m1911"
 				}
 			]
 		},
@@ -195,6 +223,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-m249"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-m249"
 				}
 			]
 		},
@@ -217,6 +249,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-m40a3"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-m40a3"
 				}
 			]
 		},
@@ -239,6 +275,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-m4a1"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-m4a1"
 				}
 			]
 		},
@@ -287,6 +327,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-soldby-title",
 					"text": "modernarsenal:handbook-extra-soldby-m9"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-m9"
 				}
 			]
 		},
@@ -309,6 +353,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-marlin336"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-marlin336"
 				}
 			]
 		},
@@ -335,10 +383,40 @@
 				{
 					"title": "modernarsenal:handbook-extra-soldby-title",
 					"text": "modernarsenal:handbook-extra-soldby-marlin39a"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-marlin39a"
 				}
 			]
 		},
 		"file": "modernarsenal:itemtypes/gun/marlin39a.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-ammo-title",
+					"text": "modernarsenal:handbook-extra-ammo-mg42"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-slots-title",
+					"text": "modernarsenal:handbook-extra-slots-mg42"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-rusted-title",
+					"text": "modernarsenal:handbook-extra-rusted-mg42"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-mg42"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/gun/mg42.json",
 		"side": "Universal"
 	},
 	{
@@ -357,6 +435,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-model70"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-model70"
 				}
 			]
 		},
@@ -379,6 +461,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-mosin"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-mosin"
 				}
 			]
 		},
@@ -401,6 +487,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-mp40"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-mp40"
 				}
 			]
 		},
@@ -423,6 +513,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-mp5"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-mp5"
 				}
 			]
 		},
@@ -445,6 +539,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-ppsh"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-ppsh"
 				}
 			]
 		},
@@ -467,6 +565,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-r870"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-r870"
 				}
 			]
 		},
@@ -502,6 +604,32 @@
 			"extraSections": [
 				{
 					"title": "modernarsenal:handbook-extra-ammo-title",
+					"text": "modernarsenal:handbook-extra-ammo-sawnoff"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-slots-title",
+					"text": "modernarsenal:handbook-extra-slots-sawnoff"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-sawnoff"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-sawnoff"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/gun/sawnoff.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-ammo-title",
 					"text": "modernarsenal:handbook-extra-ammo-scarh"
 				},
 				{
@@ -511,6 +639,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-scarh"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-scarh"
 				}
 			]
 		},
@@ -533,6 +665,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-smle"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-smle"
 				}
 			]
 		},
@@ -555,6 +691,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-spas12"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-spas12"
 				}
 			]
 		},
@@ -577,6 +717,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-svd"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-svd"
 				}
 			]
 		},
@@ -599,6 +743,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-sw27"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-sw27"
 				}
 			]
 		},
@@ -621,10 +769,40 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-thompson"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-thompson"
 				}
 			]
 		},
 		"file": "modernarsenal:itemtypes/gun/thompson.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-ammo-title",
+					"text": "modernarsenal:handbook-extra-ammo-tt33"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-slots-title",
+					"text": "modernarsenal:handbook-extra-slots-tt33"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-rusted-title",
+					"text": "modernarsenal:handbook-extra-rusted-tt33"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-tt33"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/gun/tt33.json",
 		"side": "Universal"
 	},
 	{
@@ -643,6 +821,10 @@
 				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-ump45"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-ump45"
 				}
 			]
 		},
@@ -663,12 +845,20 @@
 					"text": "modernarsenal:handbook-extra-slots-win21"
 				},
 				{
+					"title": "modernarsenal:handbook-extra-use-title",
+					"text": "modernarsenal:handbook-extra-use-win21"
+				},
+				{
 					"title": "modernarsenal:handbook-extra-rusted-title",
 					"text": "modernarsenal:handbook-extra-rusted-win21"
 				},
 				{
 					"title": "modernarsenal:handbook-extra-soldby-title",
 					"text": "modernarsenal:handbook-extra-soldby-win21"
+				},
+				{
+					"title": "modernarsenal:handbook-extra-simpleammo-title",
+					"text": "modernarsenal:handbook-extra-simpleammo-win21"
 				}
 			]
 		},
@@ -892,6 +1082,20 @@
 			"extraSections": [
 				{
 					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-rusted-mg42"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/rustedgun/mg42.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
 					"text": "modernarsenal:handbook-extra-source-rusted-model70"
 				}
 			]
@@ -1065,6 +1269,20 @@
 			]
 		},
 		"file": "modernarsenal:itemtypes/rustedgun/thompson.json",
+		"side": "Universal"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/handbook",
+		"value": {
+			"extraSections": [
+				{
+					"title": "modernarsenal:handbook-extra-source-title",
+					"text": "modernarsenal:handbook-extra-source-rusted-tt33"
+				}
+			]
+		},
+		"file": "modernarsenal:itemtypes/rustedgun/tt33.json",
 		"side": "Universal"
 	},
 	{

@@ -1,0 +1,160 @@
+{
+	"textureWidth": 64,
+	"textureHeight": 64,
+	"textures": {
+		"gunmetal": "modernarsenal:item/gun/mat/gunmetal",
+		"steelworn": "modernarsenal:item/gun/mat/steel-worn"
+	},
+	"elements": [
+		{
+			"name": "mag_ext",
+			"from": [
+				0.94,
+				-0.669,
+				7.51
+			],
+			"to": [
+				3.06,
+				0.531,
+				8.49
+			],
+			"rotationOrigin": [
+				2,
+				3.231,
+				8
+			],
+			"rotationZ": -22.5,
+			"faces": {
+				"north": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						4.24,
+						2.4
+					]
+				},
+				"south": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						4.24,
+						2.4
+					]
+				},
+				"east": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						1.96,
+						2.4
+					]
+				},
+				"west": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						1.96,
+						2.4
+					]
+				},
+				"up": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						4.24,
+						1.96
+					]
+				},
+				"down": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						4.24,
+						1.96
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_baseplate",
+			"from": [
+				0.8,
+				-0.969,
+				7.45
+			],
+			"to": [
+				3.2,
+				-0.669,
+				8.55
+			],
+			"rotationOrigin": [
+				2,
+				3.231,
+				8
+			],
+			"rotationZ": -22.5,
+			"faces": {
+				"north": {
+					"texture": "#gunmetal",
+					"uv": [
+						0,
+						0,
+						4.8,
+						0.6
+					]
+				},
+				"east": {
+					"texture": "#gunmetal",
+					"uv": [
+						0,
+						0,
+						2.2,
+						0.6
+					]
+				},
+				"south": {
+					"texture": "#gunmetal",
+					"uv": [
+						0,
+						0,
+						4.8,
+						0.6
+					]
+				},
+				"west": {
+					"texture": "#gunmetal",
+					"uv": [
+						0,
+						0,
+						2.2,
+						0.6
+					]
+				},
+				"up": {
+					"texture": "#gunmetal",
+					"uv": [
+						0,
+						0,
+						4.8,
+						2.2
+					]
+				},
+				"down": {
+					"texture": "#gunmetal",
+					"uv": [
+						0,
+						0,
+						4.8,
+						2.2
+					]
+				}
+			}
+		}
+	]
+}

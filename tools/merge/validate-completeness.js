@@ -100,6 +100,8 @@ const traders = files['patches/traders.json'];
 (function scan(o) { if (!o || typeof o !== 'object') return; if (typeof o.code === 'string' && o.code.startsWith('modernarsenal:')) addSource(stripDomain(o.code), 'trader (patches/traders.json)'); for (const v of Object.values(o)) scan(v); })(traders);
 // rusted guns can also be found as the loot of vessels via the gun list; the loot file may list them by wildcard-free code only.
 for (const [c, why] of Object.entries(NO_SOURCE_OK)) addSource(c, 'allow-list: ' + why);
+// v0.700: a gun named by another gun's attributes.firearm.sawOff is made from it at the Gunsmith Bench (SawOff.cs)
+for (const [f, o] of Object.entries(files)) if (/^itemtypes\/gun\//.test(f)) { const t = o && o.attributes && o.attributes.firearm && o.attributes.firearm.sawOff; if (t) addSource(stripDomain(t), 'cut down at the bench from ' + f); }
 // v053-simpleammo: in a Simple Ammo world ruin loot and rusted-gun ammo of a mapped caliber turn into the class item (SimpleAmmoRules.ConvertCode),
 // the class trader rows live in patches/traders-simpleammo.json, and class cases wear like the per-caliber ones
 const SA = files['config/simpleammo.json'] || { classes: {}, caliberAlias: {} };

@@ -22,7 +22,9 @@
 	"worldconfig-maFpArms-Native": "Natywne",
 	"worldconfig-maFpArms-Gloved": "W rękawicach",
 	"worldattribute-maSimpleAmmo": "Uproszczona amunicja",
-	"worldattribute-maSimpleAmmo-desc": "Bronie dzielą amunicję według klasy: każdy pistolet przyjmuje naboje pistoletowe, każdy karabin karabinowe, wystrzeliwane jako własny kaliber. .22, strzelba, .50 BMG, granaty i rakiety bez zmian. Jedna łuska, matryca i spłonka na klasę przy ręcznym ładowaniu. Ustalana przy tworzeniu świata (naboje nigdy nie są konwertowane); opcja serwera SimpleAmmo ją nadpisuje.\n(domyślnie: wyłączona)",
+	"worldattribute-maSimpleAmmo-desc": "Bronie dzielą amunicję według klasy: każdy pistolet przyjmuje naboje pistoletowe, każdy karabin karabinowe, wystrzeliwane jako własny kaliber. .22, strzelba, .50 BMG, granaty i rakiety bez zmian. Jedna łuska, matryca i spłonka na klasę przy ręcznym ładowaniu. Ustalana przy tworzeniu świata (naboje nigdy nie są konwertowane); opcja serwera SimpleAmmo ją nadpisuje.\n(domyślnie: włączona)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
-	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
+	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)",
+	"worldattribute-maSpecialAmmo": "Amunicja specjalna",
+	"worldattribute-maSpecialAmmo-desc": "Ładunki specjalne: przeciwpancerne, z wgłębieniem, zapalające, breneki, poddźwiękowe, wyborowe, na prochu dymnym i pozostałe. Wyłączone: każda broń używa tylko standardowego naboju. Nabojów specjalnych nie da się wytworzyć, znaleźć ani kupić, a tych, które już są w świecie, nie da się załadować, dopóki opcja nie zostanie znów włączona. Działa po wczytaniu świata; opcja serwera EnableAmmoTypes wyłącza je w każdym świecie.\n(domyślnie: włączona)"
 }

@@ -89,6 +89,7 @@ if (-not $SkipGen) {
             Node-Step "gen models: bayonets (modelgen-bayonet)" "gen" "tools/modelgen-bayonet.js"   # v06-bayonet
             # v06g-gunpack: the 1915+ gun pack shapes (8 guns + detail atlases + mount points); needs its palette tiles from texgen/gen-v06g (above) only for the PNGs
             Node-Step "gen models: v0.6 gun pack (modelgen/gen-v06g)" "gen" "tools/modelgen/gen-v06g.js"
+            Node-Step "gen models: fitted extended magazines (modelgen/gen-extmags; reads the gun shapes)" "gen" "tools/modelgen/gen-extmags.js"   # v0.700
             Node-Step "gen models: first-person arms (modelgen/gen-arms)" "gen" "tools/modelgen/gen-arms.js"
             Node-Step "gen models: target dummy (testmenu/gen-dummy)" "gen" "tools/testmenu/gen-dummy.js"
             Node-Step "gen models: gore chunks (gore/gen-chunks)" "gen" "tools/gore/gen-chunks.js"

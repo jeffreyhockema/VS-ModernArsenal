@@ -10,8 +10,8 @@ const GROUPS = {
   ammo: ['22lr', '9mm', '357', '45acp', '50ae', '556', '762x39', '762x51', '3030', '3006', '12ga', '50bmg', 'rocket'].map(c => f('ammo.json', 'ammo-' + c, { caliber: c })),
   hand: [f('handloading/blackpowder.json', 'blackpowder'), f('handloading/casedie.json', 'casedie-9mm', { caliber: '9mm' }), f('handloading/reloadingpress.json', 'reloadingpress'), f('handloading/crudepress.json', 'crudepress'),
     f('handloading/primer.json', 'primer'), f('grenade.json', 'grenade-frag', { type: 'frag' }), f('grenade.json', 'grenade-flash', { type: 'flash' })],
-  guns: ['m1911', 'm9', 'deagle', 'sw27', 'mp5', 'ump45', 'm4a1', 'thompson'].map(g => f('gun/' + g + '.json', 'gun-' + g)),
-  hunt: ['marlin39a', 'marlin336', 'model70', 'win21'].map(g => f('gun/' + g + '.json', 'gun-' + g)),
+  guns: ['m1911', 'tt33', 'm9', 'deagle', 'sw27', 'mp5', 'ump45', 'm4a1', 'thompson'].map(g => f('gun/' + g + '.json', 'gun-' + g)),
+  hunt: ['marlin39a', 'marlin336', 'model70', 'win21', 'sawnoff', 'mg42'].map(g => f('gun/' + g + '.json', 'gun-' + g)),
 };
 const out = process.argv[2], want = process.argv.slice(3);
 const names = want.length ? want : Object.keys(GROUPS);

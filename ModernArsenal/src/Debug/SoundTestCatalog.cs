@@ -95,7 +95,7 @@ namespace ModernArsenal.Debug
             if (n.EndsWith("-fire", StringComparison.Ordinal))
             {
                 if (n.StartsWith("barrett") || n.StartsWith("rpg7") || n.StartsWith("m79")) return 128f;
-                if (n.StartsWith("m1911") || n.StartsWith("m9-") || n.StartsWith("mp5") || n.StartsWith("ump45") || n.StartsWith("marlin39a") || n.StartsWith("thompson")) return 64f;
+                if (n.StartsWith("m1911") || n.StartsWith("m9-") || n.StartsWith("tt33") || n.StartsWith("mp5") || n.StartsWith("ump45") || n.StartsWith("marlin39a") || n.StartsWith("thompson")) return 64f;
                 return 96f;
             }
             if (n.StartsWith("explosion", StringComparison.Ordinal)) return 96f;
@@ -132,6 +132,7 @@ namespace ModernArsenal.Debug
             // pistols and revolver
             Gun("m1911", "pistol", S("weapon/m1911-fire", "weapon/reload-pistol", "weapon/magout-pistol", "weapon/magin-pistol", "weapon/slide-release", "weapon/casing"));
             Gun("m9", "pistol", S("weapon/m9-fire", "weapon/reload-pistol", "weapon/casing"));
+            Gun("tt33", "pistol", S("weapon/tt33-fire", "weapon/reload-pistol", "weapon/casing"));   // v0.700
             Gun("deagle", "pistol", S("weapon/deagle-fire", "weapon/reload-pistol", "weapon/casing"));
             Add("sw27", "pistol", new[] { G("sw27"), Ammo() }, S("weapon/sw27-fire", "weapon/revolver-open", "weapon/revolver-eject", "weapon/revolver-close", "weapon/revolver-cock", "weapon/round-insert"));
             // submachine guns
@@ -156,10 +157,12 @@ namespace ModernArsenal.Debug
             Gun("m249", "lmg", S("weapon/m249-fire", "weapon/reload-lmg", "weapon/magout-lmg", "weapon/magin-lmg", "weapon/lmg-lid-open", "weapon/lmg-lid-close", "weapon/lmg-belt", "weapon/casing"));
             Gun("bar", "lmg", S("weapon/bar-fire", "weapon/reload-bar", "weapon/casing"));
             Gun("lewis", "lmg", S("weapon/lewis-fire", "weapon/reload-lewis", "weapon/lewis-panoff", "weapon/lewis-panon", "weapon/casing"));
+            Gun("mg42", "lmg", S("weapon/mg42-fire", "weapon/reload-lmg", "weapon/casing"));   // v0.700
             // shotguns
             Gun("r870", "shotgun", S("weapon/r870-fire", "weapon/pump", "weapon/pump-back", "weapon/pump-forward", "weapon/shell-insert", "weapon/hull-eject"));
             Gun("spas12", "shotgun", S("weapon/spas12-fire", "weapon/hull-eject"));
             Gun("win21", "shotgun", S("weapon/win21-fire", "weapon/break-open", "weapon/break-close", "weapon/hull-eject"));
+            Gun("sawnoff", "shotgun", S("weapon/sawnoff-fire", "weapon/break-open", "weapon/break-close", "weapon/hull-eject"));   // v0.700
             // snipers
             Gun("m40a3", "sniper", S("weapon/m40a3-fire", "weapon/reload-sniper", "weapon/magout-sniper", "weapon/magin-sniper", "weapon/bolt-cycle", "weapon/casing"));
             Gun("barrett", "sniper", S("weapon/barrett-fire", "weapon/reload-barrett", "weapon/ear-ring", "weapon/casing"));
@@ -219,7 +222,7 @@ namespace ModernArsenal.Debug
             Add("underfire", "impact", new[] { G("m4a1"), Ammo(), G("r870"), Ammo() },
                 S("weapon/brass-ring", "weapon/brass-tick", "weapon/brass-thud", "weapon/brass-plop", "weapon/hull-clack", "weapon/hull-tock", "weapon/hull-dull", "weapon/impact-snap"), previewOnly: true);
             // v052-heavy: bipods (crouch behind a one-block wall, or stand at a chest-high ledge, and aim)
-            Add("bipods", "lmg", new[] { G("m249"), Ammo(), G("bar"), Ammo(), G("lewis"), Ammo() }, S("weapon/bipod-deploy", "weapon/bipod-fold"));
+            Add("bipods", "lmg", new[] { G("m249"), Ammo(), G("bar"), Ammo(), G("lewis"), Ammo(), G("mg42"), Ammo() }, S("weapon/bipod-deploy", "weapon/bipod-fold"));
             // v052-gaps: the bayonet striking blocks (the steel target is metal; the ground, a wall or a tree give the rest)
             Add("bayonet-blocks", "melee", new[] { G("ak47", "attachment-bayonet-6kh2"), Ammo() },
                 S("weapon/bayonet-wood", "weapon/bayonet-soil", "weapon/bayonet-stone", "weapon/bayonet-metal"),

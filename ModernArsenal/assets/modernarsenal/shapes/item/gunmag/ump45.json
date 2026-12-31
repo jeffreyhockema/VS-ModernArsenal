@@ -1,0 +1,209 @@
+{
+	"textureWidth": 64,
+	"textureHeight": 64,
+	"textures": {
+		"polymer": "modernarsenal:item/gun/mat/polymer-black",
+		"blackpaint": "modernarsenal:item/gun/mat/black-paint",
+		"detail": "modernarsenal:item/gun/ump45/detail"
+	},
+	"elements": [
+		{
+			"name": "mag",
+			"from": [
+				13.2,
+				-0.03,
+				7.35
+			],
+			"to": [
+				14.4,
+				4.8,
+				8.65
+			],
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						4.5,
+						0.5,
+						8,
+						15
+					]
+				},
+				"east": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						9.6
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						0.5,
+						0.5,
+						4,
+						15
+					]
+				},
+				"west": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						9.6
+					]
+				},
+				"up": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.4,
+						2.6
+					]
+				},
+				"down": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.4,
+						2.6
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_ext",
+			"from": [
+				13.2,
+				-0.98,
+				7.35
+			],
+			"to": [
+				14.4,
+				-0.03,
+				8.65
+			],
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						4.5,
+						12.148,
+						8,
+						15
+					]
+				},
+				"east": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						7.7118,
+						2.6,
+						9.6
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						0.5,
+						12.148,
+						4,
+						15
+					]
+				},
+				"west": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						7.7118,
+						2.6,
+						9.6
+					]
+				},
+				"down": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.4,
+						2.6
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_floor",
+			"from": [
+				13.05,
+				-0.95,
+				7.3
+			],
+			"to": [
+				14.55,
+				-0.65,
+				8.7
+			],
+			"faces": {
+				"north": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3,
+						0.6
+					]
+				},
+				"east": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						2.8,
+						0.6
+					]
+				},
+				"south": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3,
+						0.6
+					]
+				},
+				"west": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						2.8,
+						0.6
+					]
+				},
+				"up": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3,
+						2.8
+					]
+				},
+				"down": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3,
+						2.8
+					]
+				}
+			}
+		}
+	]
+}

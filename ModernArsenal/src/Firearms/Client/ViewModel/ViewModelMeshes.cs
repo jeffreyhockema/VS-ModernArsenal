@@ -175,7 +175,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             foreach (string slot in ArsenalAttr.Slots)
             {
                 ItemStack att = AttachmentUtil.GetAttachment(stack, slot, capi.World);
-                string[] he = att == null ? null : AttachmentProps.FromStack(att).HideGunElements;
+                string[] he = att == null ? null : AttachmentProps.FromStack(att).HideFor(props.GunId);   // v0.700: per gun
                 if (he == null || he.Length == 0) continue;
                 attHide ??= new HashSet<string>();
                 foreach (string n in he) { attHide.Add(n); hidden.Add(n); }
@@ -235,7 +235,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 // v0.600 fix2: an attachment's "ignoreElements" are its mounted-only parts (the M203's leaf sight sits on the rifle's top
                 // rail): hidden on the loose item (inventory, ground, hand), drawn when it is on a gun
                 MeshData am;
-                if (attItem.Shape?.IgnoreElements is { Length: > 0 })
+                AttachmentProps attProps = AttachmentProps.FromStack(att);
+                AttachmentGunModel own = attProps.ModelFor(props.GunId);   // v0.700: the extended magazine is the gun's own, longer
+                if (own != null && (am = CamoUtil.TesselateGunModel(capi, stack, own)) != null) p = null;
+                else if (attItem.Shape?.IgnoreElements is { Length: > 0 })
                 {
                     CompositeShape acs = attItem.Shape.Clone();
                     acs.IgnoreElements = null;
@@ -244,7 +247,9 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                 else capi.Tesselator.TesselateItem(attItem, out am);
                 if (am == null) continue;
                 am = am.Clone();
-                am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);
+                float attScale = attProps.ScaleFor(props.Category);
+                if (p != null && attScale != 1f) am.Scale(new Vec3f(), attScale, attScale, attScale);   // v0.700: about the mount point
+                if (p != null) am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);
                 if (slot == ArsenalAttr.SlotMagazine && magIdx >= 0 && partMeshes[magIdx] == null && attHide != null) partMeshes[magIdx] = am;   // v052-heavy: the drum IS the magazine part
                 else if (slot == ArsenalAttr.SlotMagazine && magIdx >= 0 && partMeshes[magIdx] != null) partMeshes[magIdx].AddMeshData(am);
                 else body.AddMeshData(am);

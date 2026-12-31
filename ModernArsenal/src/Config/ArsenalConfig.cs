@@ -90,6 +90,10 @@ namespace ModernArsenal.Config
         [JsonIgnore] public bool RealisticBallistics => BallisticsMode == BallisticsModes.Realistic;
         /// <summary>Ammo types (AP, hollow point, incendiary, slugs). When false only the standard ammo exists: the special recipes are disabled, special rounds are inert and the cycle key does nothing.</summary>
         public bool EnableAmmoTypes = true;
+        /// <summary>v0.700: the world setting "Special ammunition" (Create World screen), read by the server and sent with the config packet; not in the file.</summary>
+        [JsonIgnore] public bool WorldSpecialAmmo = true;
+        /// <summary>v0.700: special ammunition is on in this world: the server option and the world setting both allow it. Use this, not <see cref="EnableAmmoTypes"/>.</summary>
+        [JsonIgnore] public bool AmmoTypesOn => EnableAmmoTypes && WorldSpecialAmmo;
         /// <summary>Incendiary rounds set the target on fire (the vanilla burning state). The damage bonus of the round stays either way.</summary>
         public bool IncendiaryIgnites = true;
         public bool FlashbangAffectsMobs = true;
@@ -203,7 +207,16 @@ namespace ModernArsenal.Config
         public static ArsenalConfig Current =>
             Environment.CurrentManagedThreadId == clientThreadId || !serverInProcess ? clientCfg : serverCfg;
 
-        private static void SetServer(ArsenalConfig cfg) => serverCfg = cfg;
+        /// <summary>v0.700: the world setting "Special ammunition" (worldconfig.json, on by default) and the mode in effect, server option included, which the clients' handbook reads.</summary>
+        public const string SpecialAmmoWorldKey = "maSpecialAmmo", SpecialAmmoActiveKey = "maSpecialAmmoActive";
+
+        private static void SetServer(ArsenalConfig cfg)
+        {
+            Vintagestory.API.Datastructures.ITreeAttribute world = serverApi?.World?.Config;
+            cfg.WorldSpecialAmmo = world?.GetBool(SpecialAmmoWorldKey, true) ?? true;
+            world?.SetBool(SpecialAmmoActiveKey, cfg.AmmoTypesOn);
+            serverCfg = cfg;
+        }
         // review-2026-12: also drop the logger the warnings went to (a stopped server's logger must not be kept) and the recipe tables
         internal static void ServerStopped() { serverInProcess = false; serverCfg = new ArsenalConfig(); serverApi = null; serverDisabledRecipes.Clear(); ConfigSanity.Warn = _ => { }; }
         internal static void ClientStopped() { clientThreadId = -1; clientCfg = new ArsenalConfig(); clientDisabledRecipes.Clear(); EraLimits.ClientView = null; ConfigSanity.Warn = _ => { }; }
@@ -479,11 +492,11 @@ namespace ModernArsenal.Config
         {
             if (output == null || output.Domain != ArsenalIds.ModId || output.Path == null) return false;
             if (output.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) return cfg.IsGunDisabled(output.Path.Substring(ArsenalIds.GunCodePrefix.Length));
-            return !cfg.EnableAmmoTypes && output.Path.StartsWith("ammo-", StringComparison.Ordinal) && IsSpecialAmmoCode(output.Path);
+            return !cfg.AmmoTypesOn && IsSpecialAmmoCode(output.Path);
         }
 
         /// <summary>"ammo-556-ap" is special ammo, "ammo-556" is the standard round (the caliber part never contains a dash).</summary>
-        private static bool IsSpecialAmmoCode(string path) => path.IndexOf('-', "ammo-".Length) > 0;
+        internal static bool IsSpecialAmmoCode(string path) => path.StartsWith("ammo-", StringComparison.Ordinal) && path.IndexOf('-', "ammo-".Length) > 0;
 
         internal static void StartClientSide(ICoreClientAPI capi)
         {
@@ -500,6 +513,7 @@ namespace ModernArsenal.Config
                     ArsenalConfig received = JsonConvert.DeserializeObject<ArsenalConfig>(packet.Json ?? "{}");
                     if (received != null)
                     {
+                        received.WorldSpecialAmmo = !packet.NoSpecialAmmo;   // v0.700
                         clientCfg = received.Sanitize();
                         ApplyDisabledRecipes(capi.World.GridRecipes, clientCfg, clientDisabledRecipes, hideInHandbook: true);   // review-2026-12
                     }
@@ -516,7 +530,7 @@ namespace ModernArsenal.Config
 
         private static void SendTo(IServerNetworkChannel channel, IServerPlayer player)
         {
-            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, FpArmsDefault = WorldArmsDefault(), SimpleAmmo = SimpleAmmoRules.Current?.Enabled == true }, player);
+            channel.SendPacket(new ConfigSyncPacket { Json = JsonConvert.SerializeObject(serverCfg), EraCap = EraLimits.Current?.Cap ?? 0, FpArmsDefault = WorldArmsDefault(), SimpleAmmo = SimpleAmmoRules.Current?.Enabled == true, NoSpecialAmmo = !serverCfg.WorldSpecialAmmo }, player);
         }
 
         /// <summary>v053-worldopts: the world setting "First-person arms" (maFpArms: native / gloved), the default of every player whose FpArmsStyle is "world".</summary>
@@ -551,5 +565,8 @@ namespace ModernArsenal.Config
         /// <summary>v053-simpleammo: the server plays a Simple Ammo world (class rounds), for the guns' accepted ammo, the HUD and the tooltips.</summary>
         [ProtoMember(4)]
         public bool SimpleAmmo;
+        /// <summary>v0.700: the world setting "Special ammunition" is off.</summary>
+        [ProtoMember(5)]
+        public bool NoSpecialAmmo;
     }
 }

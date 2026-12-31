@@ -3,7 +3,7 @@
 // pose, clip and arm-IK math as the game's ViewModelAnimator / ArmsRig). Per gun: hip (first person, left and right side cameras), ADS
 // (full frame and the sight picture at a 12 deg FOV), sprint, hand close-ups, then every clip of the gun at its keyframes, each with a
 // side camera on the side the hands work on. The yellow "K" text is the arm stretch (1.00 = no stretch).
-//   node tools/shapepreview/v06p-hands-sheet.js [gun ...] [--only <tile regex>] [--out <dir>] [--cols n]
+//   node tools/shapepreview/v06p-hands-sheet.js [gun ...] [--only <tile regex>] [--out <dir>] [--cols n] [--att drum50]
 //   -> tools/shapepreview/out/v06p-hands/<gun>.png
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -42,6 +42,11 @@ PLAN.svd = [['reloadEmpty', [0.08, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95], {}, 'Z'], [
 // 0.600 pre.1 (v053-mauser): the Kar98k (bolt open, one stripper clip, bolt close)
 PLAN.kar98k = [['reloadOpen', [0.2, 0.5, 0.8, 1], { ammo: 0 }, 'R'], ['shellInsert', [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1], {}, 'Z'], ['reloadClose', [0.2, 0.45, 0.7, 1], {}, 'R'],
   ['cycle', [0.15, 0.3, 0.45, 0.6, 0.8], {}, 'R'], ['unjam', [0.2, 0.38, 0.5, 0.7], {}, 'R'], ['inspect', [0.3, 0.6, 0.8], {}, 'L']];
+// v0.700: the sawn-off Winchester 21 (the Win 21's break-open clips), the TT-33 (the pistol clips) and the MG 42 (the belt clips of the M249)
+PLAN.sawnoff = [['reloadOpen', [0.2, 0.5, 0.75, 1], { ammo: 0 }, 'Y'], ['shellInsert', [0.2, 0.5, 0.8, 1], {}, 'Y'], ['shellInsert2', [0.5, 0.8], {}, 'Y'], ['reloadClose', [0.3, 0.7], {}, 'Y'],
+  ['unjam', [0.2, 0.5], {}, 'L'], ['inspect', [0.3, 0.6], {}, 'L']];
+PLAN.tt33 = [['', [0], { ammo: 0, label: 'EMPTY' }, 'R'], ['reloadEmpty', [0.2, 0.3, 0.42, 0.55, 0.63, 0.74, 0.8, 0.9], { ammo: 0 }, 'L'], ['reloadTactical', [0.3, 0.55, 0.8], {}, 'L'], ['unjam', [0.2, 0.5], {}, 'L'], ['inspect', [0.3, 0.6], {}, 'L']];
+PLAN.mg42 = [['reloadEmpty', [0.06, 0.14, 0.22, 0.3, 0.36, 0.48, 0.57, 0.64, 0.72, 0.8, 0.88, 0.95], { ammo: 0 }, 'D'], ['reloadTactical', [0.15, 0.35, 0.6, 0.8], {}, 'L'], ['unjam', [0.2, 0.38, 0.5], {}, 'R'], ['inspect', [0.3, 0.6], {}, 'L']];
 const CAM = {
   L: { eye: [-0.9, 0.08, -0.34], at: [0.06, -0.1, -0.34], fov: 40 },
   R: { eye: [0.95, 0.12, -0.3], at: [0.08, -0.1, -0.34], fov: 40 },
@@ -55,8 +60,8 @@ const CAM = {
   Y: { g: { eye: null, at: [3.5, 4, 8] }, fov: 30 },   // the revolver's cylinder
 };
 
-function tilesFor(id) {
-  const S = VM.gunSetup(id), C = S.G.clips;
+function tilesFor(id, atts) {
+  const S = VM.gunSetup(id, atts), C = S.G.clips;
   const tiles = [['HIP', {}], ['HIP LEFT', { cam: CAM.L }], ['HIP RIGHT', { cam: CAM.R }], ['ADS', { ads: 1 }], ['ADS 12 DEG', { ads: 1, fovOverride: 12 }], ['SPRINT', { sprint: 1 }]];
   { // close-ups of both rest hands (0.3 blocks from the held point)
     const ev = VM.evaluate(S, { ammo: 5 });
@@ -85,7 +90,7 @@ function run(ids, opt = {}) {
   fs.mkdirSync(out, { recursive: true });
   const files = [];
   for (const id of ids) {
-    const { S, tiles } = tilesFor(id);
+    const { S, tiles } = tilesFor(id, opt.att ? opt.att.split(',') : []);   // --att drum50
     if (opt.only) { const re = new RegExp(opt.only, 'i'); for (let i = tiles.length - 1; i >= 0; i--) if (!re.test(tiles[i][0])) tiles.splice(i, 1); }
     const cols = opt.cols || 4, tw = opt.tw || 480, th = Math.round(tw * 9 / 16), rows = Math.ceil(tiles.length / cols);
     const cv = new E.Canvas(cols * tw + (cols + 1) * 6, rows * th + (rows + 1) * 6 + 20, [24, 26, 30]);
@@ -108,7 +113,7 @@ function run(ids, opt = {}) {
 
 if (require.main === module) {
   const a = process.argv.slice(2), opt = {};
-  for (const k of ['only', 'out', 'cols', 'tag', 'suffix', 'tw']) { const i = a.indexOf('--' + k); if (i >= 0) { opt[k] = a[i + 1]; a.splice(i, 2); } }
+  for (const k of ['only', 'out', 'cols', 'tag', 'suffix', 'tw', 'att']) { const i = a.indexOf('--' + k); if (i >= 0) { opt[k] = a[i + 1]; a.splice(i, 2); } }
   if (opt.cols) opt.cols = +opt.cols; if (opt.tw) opt.tw = +opt.tw;
   run(a, opt);
 }

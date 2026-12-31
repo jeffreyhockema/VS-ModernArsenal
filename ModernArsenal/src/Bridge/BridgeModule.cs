@@ -57,7 +57,7 @@ namespace ModernArsenal.Bridge
             snap.RustedLoot = c.RustedGunLoot;
             snap.LootMult = c.RustedGunLootMult;
             snap.AmmoLootMult = c.RuinAmmoLootMult;   // 0.510 additions
-            snap.AmmoTypesOn = c.EnableAmmoTypes;
+            snap.AmmoTypesOn = c.AmmoTypesOn;
             snap.DisabledGuns = disabled.Get(c.DisabledGuns);
             if (!calibersKnown && sapi.World.Items.Count > 0)
             {

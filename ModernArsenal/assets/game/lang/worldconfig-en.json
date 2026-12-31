@@ -24,5 +24,7 @@
 	"worldconfig-maFpArms-Native": "Native",
 	"worldconfig-maFpArms-Gloved": "Gloved",
 	"worldattribute-maSimpleAmmo": "Simple Ammo",
-	"worldattribute-maSimpleAmmo-desc": "Guns share ammo by class: every pistol takes pistol rounds, every rifle rifle rounds, each still fired as its own caliber. The .22, shotgun, .50 BMG, grenades and rockets are unchanged. One case, die and primer per class for handloading. Fixed when the world is created (rounds are never converted); the server option SimpleAmmo overrides it.\n(default: off)"
+	"worldattribute-maSimpleAmmo-desc": "Guns share ammo by class: every pistol takes pistol rounds, every rifle rifle rounds, each still fired as its own caliber. The .22, shotgun, .50 BMG, grenades and rockets are unchanged. One case, die and primer per class for handloading. Fixed when the world is created (rounds are never converted); the server option SimpleAmmo overrides it.\n(default: on)",
+	"worldattribute-maSpecialAmmo": "Special ammunition",
+	"worldattribute-maSpecialAmmo-desc": "The special loads: armor-piercing, hollow point, incendiary, slugs, subsonic, match, black powder and the rest. Off: every gun uses its standard round only. Special rounds can't be made, found or bought, and any already in the world don't load until this is on again. Applies when the world loads; the server option EnableAmmoTypes turns them off for every world.\n(default: on)"
 }

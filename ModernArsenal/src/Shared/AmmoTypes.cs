@@ -151,7 +151,7 @@ namespace ModernArsenal.Shared
         public static bool IsBlackPowder(string typeOrCode)
             => !string.IsNullOrEmpty(typeOrCode) && (string.Equals(typeOrCode, BlackPowder, StringComparison.OrdinalIgnoreCase) || typeOrCode.EndsWith("-" + BlackPowder, StringComparison.OrdinalIgnoreCase));
 
-        public static bool Enabled => ArsenalConfig.Current.EnableAmmoTypes;
+        public static bool Enabled => ArsenalConfig.Current.AmmoTypesOn;
 
         public static string Normalize(string type)
         {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // v06-feedback: handbook page 25 "Reading your shots" (precise hits and the hit / miss cues) and its lang keys.
-//   config/handbook/25-modernarsenal-feedback.json   the page (pageCode modernarsenal-feedback)
+//   (the guide pages are joined from the texts by handbook-layout.js)
 //   docs/lang-keys-v06-feedback.json                 title + text (merged into lang/en.json by merge-lang.js)
 // Usage: node tools/datagen/gen-v06-feedback.js   (run after gen-guide.js; then merge-lang.js)
 const fs = require('fs');
@@ -30,9 +30,6 @@ const text =
   H('Settings') +
 P('Client settings (open them with .maconfig, or ConfigLib): Hitmarker, Far impact puffs, Soft round smoke, Body hit thud volume, Close impact fragments and Brass sounds by surface. Server admins: PreciseHits switches precise hits on or off, and HitForgiveness sets how near a miss can pass a limb and still count (see ', page('modernarsenal-server', 'Server settings'), '). Gore settings are on the ', page('modernarsenal-gore', 'gore page'), '. A bullet that strikes a block within 3 m of you throws a few fragments toward you (clods, splinters, chips and sparks, snow, splash) with a sharp snap on top of the impact sound, and ejected cases and hulls ring on stone and metal, tick on wood, thud on soil, sand and snow and plop in water.');
 
-fs.mkdirSync(path.join(MOD, 'config', 'handbook'), { recursive: true });
-fs.writeFileSync(path.join(MOD, 'config', 'handbook', '25-modernarsenal-feedback.json'),
-  JSON.stringify({ pageCode: 'modernarsenal-feedback', title: `${D}:handbook-feedback-title`, text: `${D}:handbook-feedback-text` }, null, '\t') + '\n');
 
 const lang = {
   'handbook-feedback-title': 'Modern Arsenal 25: Reading your shots',

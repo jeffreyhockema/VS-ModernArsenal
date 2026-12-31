@@ -78,7 +78,8 @@ namespace ModernArsenal.Tests
         {
             var found = Table().Entries.Select(e => e.Code).ToHashSet();
             foreach (string f in Directory.GetFiles(Path.Combine(Assets(), "itemtypes", "gun"), "*.json"))
-                Assert.Contains("modernarsenal:rustedgun-" + Path.GetFileNameWithoutExtension(f), found);
+                if (Path.GetFileNameWithoutExtension(f) != "sawnoff")   // v0.700: made at the bench only, no rusted version
+                    Assert.Contains("modernarsenal:rustedgun-" + Path.GetFileNameWithoutExtension(f), found);
         }
 
         /// <summary>In every ammo mode a found gun has exactly one kind of rounds beside it, for its own caliber and always, and one kind of cases; the launchers have none.</summary>

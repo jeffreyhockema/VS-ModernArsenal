@@ -44,7 +44,7 @@ const GUI_FILL_GUN = { mp5: 0.88, ump45: 0.88, m4a1: 0.88, mp40: 0.88 };   // v0
 // ------------------------------------------------------------------ guns
 const GUNS = ['m1911', 'm9', 'deagle', 'mp5', 'ump45', 'm4a1', 'ak47', 'scarh', 'r870', 'spas12', 'm40a3', 'barrett', 'm249', 'rpg7', 'm79',
   // v06g-gunpack: the 1915+ gun pack (rows 16-23)
-  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40', 'mosin', 'svd', 'kar98k'];   // v06-launchers: m79; 0.600 pre.1: ppsh
+  'marlin39a', 'win21', 'sw27', 'model70', 'marlin336', 'thompson', 'garand', 'bar', 'lewis', 'smle', 'ppsh', 'mp40', 'mosin', 'svd', 'kar98k', 'sawnoff', 'tt33', 'mg42'];   // v06-launchers: m79; 0.600 pre.1: ppsh
 // hold: player animation (driven by code, see MAItemFirearm/FirearmClient). It must persist (shape animation onAnimationEnd
 //   Repeat/Hold): e.g. "axeready" has onAnimationEnd EaseOut, so it fades out after one 2 s cycle and the gun would pulse.
 //   holdinglanternrighthand (single static keyframe, Repeat) is the only vanilla pose with the FP right hand in the lower right.
@@ -182,7 +182,7 @@ const MISC = {
   'item/attachment/foregrip': { gui: 'side', size: 0.14, ground: 3.2 },
   'item/attachment/laser': { gui: 'iso', size: 0.14, ground: 3.2 },
   'item/attachment/bayonet-6kh2': { gui: 'side', size: 0.3, ground: 2.6 }, 'item/attachment/bayonet-m9': { gui: 'side', size: 0.3, ground: 2.6 },   // v06-bayonet
-  'item/attachment/drum50': { gui: 'side', size: 0.2, ground: 2.8, guiTiltY: 130, guiTiltX: -20 },   // v052-heavy: the Thompson drum; v0.600: three-quarter view of the key side (rim, winding key and neck show; was a flat face-on disc)
+  'item/attachment/drum50': { gui: 'side', size: 0.2, ground: 2.8, guiTiltY: 55, guiTiltX: -20 },   // v052-heavy: the Thompson drum; v0.600: three-quarter view of the key side (rim, winding key and neck show; was a flat face-on disc); v0.700: the key faces forward now
   'item/attachment/bayonet-s8498': { gui: 'side', size: 0.36, ground: 2.6 }, 'item/attachment/bayonet-p1907': { gui: 'side', size: 0.48, ground: 2.6 },   // v053-mauser
   'item/ammo/9mm': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/45acp': { gui: 'iso', size: 0.13, ground: 6 }, 'item/ammo/50ae': { gui: 'iso', size: 0.13, ground: 6 },
   'item/ammo/556': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x39': { gui: 'iso', size: 0.14, ground: 6 }, 'item/ammo/762x51': { gui: 'iso', size: 0.15, ground: 6 },

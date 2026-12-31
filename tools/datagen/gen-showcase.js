@@ -4,7 +4,7 @@
 //   blocktypes/gunrack.json                       wall-mounted gun rack (class MABlockGunRack, block entity MABEGunRack)
 //   recipes/grid/gunrack.json                     3 planks + 2 iron nails + 1 iron ingot
 //   config/camo.json                              finishes: id, replaced palette materials, material cost (read by Shared/CamoUtil.cs)
-//   config/handbook/02-modernarsenal-showcase.json  handbook page (finishes + racks)
+//   (the guide pages are joined from the texts by handbook-layout.js)
 //   docs/lang-keys-showcase.json                  every lang key of the feature (gen.js merges docs/lang-keys-*.json)
 // Usage: node tools/datagen/gen-showcase.js [--merge-lang]    (--merge-lang: merge the keys into lang/en.json (keys of this feature only))
 const fs = require('fs');
@@ -75,7 +75,6 @@ const HB =
   finishList + '<br><br>' +
   '<strong>Gun rack</strong><br>A wall-mounted rack that shows up to three long guns or four pistols, with their attachments and finish. Place it against a wall (planks, iron nails and an iron ingot). Right-click with a gun in your hand to hang it on the targeted row (or the next free one); right-click or sneak and right-click with an empty hand to take down the targeted gun. Breaking the rack drops everything on it. The vanilla tool rack holds long guns, and shelves and display cases hold pistols (without attachments or finish).<br>';
 
-w('config/handbook/02-modernarsenal-showcase.json', { pageCode: 'modernarsenal-showcase', title: `${D}:handbook-showcase-title`, text: `${D}:handbook-showcase-text` });
 
 const lang = {
   'handbook-showcase-title': 'Modern Arsenal: Finishes and Gun Racks',

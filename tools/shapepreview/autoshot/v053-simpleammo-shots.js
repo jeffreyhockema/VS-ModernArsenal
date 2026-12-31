@@ -16,7 +16,7 @@ const add = (s) => shots.push(s);
 // ---------------------------------------------------------------- reload from class rounds
 const reload = (gun, ammo, extra = {}) => add({
   name: 'reload_' + gun, gun, ammo: 0, cam: 'fp',
-  cmds: ['/gamemode survival', 'clear', `stack modernarsenal:${ammo} 60 1`, `stack modernarsenal:ammo-9mm 60 2`],
+  cmds: ['/gamemode survival', 'clear', `stack modernarsenal:${ammo} 60 1`, `stack =modernarsenal:ammo-9mm 60 2`],
   reloadKey: 'tap', seq: { frames: 3, everyMs: 1800 },
   post: ['count modernarsenal:ammo-'], ...extra,
 });
@@ -33,7 +33,7 @@ add({ name: 'fire_m4a1_class', gun: 'm4a1', ammo: 0, cam: 'fp', cmds: ['/gamemod
 add({ name: 'fire_m4a1_class_shot', cam: 'fp', fire: 2, fireGap: 6, afterMs: [400], post: ['count modernarsenal:ammo-'] });
 
 // ---------------------------------------------------------------- the per-caliber round is refused
-add({ name: 'refuse_m9_9mm', gun: 'm9', ammo: 0, cam: 'fp', cmds: ['/gamemode survival', 'clear', 'stack modernarsenal:ammo-9mm 60 1', 'stack modernarsenal:ammo-556 60 2'],
+add({ name: 'refuse_m9_9mm', gun: 'm9', ammo: 0, cam: 'fp', cmds: ['/gamemode survival', 'clear', 'stack =modernarsenal:ammo-9mm 60 1', 'stack modernarsenal:ammo-556 60 2'],
   reloadKey: 'tap', seq: { frames: 2, everyMs: 1500 }, post: ['count modernarsenal:ammo-'] });
 
 // ---------------------------------------------------------------- handloading in the crafting grid

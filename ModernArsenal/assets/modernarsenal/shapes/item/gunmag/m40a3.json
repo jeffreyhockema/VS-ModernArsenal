@@ -1,0 +1,292 @@
+{
+	"textureWidth": 32,
+	"textureHeight": 32,
+	"textureSizes": {
+		"detail": [
+			128,
+			128
+		]
+	},
+	"textures": {
+		"steel": "modernarsenal:item/gun/mat/steel-worn",
+		"black": "modernarsenal:item/gun/mat/black-paint"
+	},
+	"elements": [
+		{
+			"name": "mag_ext",
+			"from": [
+				15.7,
+				0.75,
+				7.56
+			],
+			"to": [
+				18.8,
+				2.8,
+				8.44
+			],
+			"faces": {
+				"north": {
+					"texture": "#black",
+					"uv": [
+						0,
+						0,
+						3.1,
+						2.05
+					]
+				},
+				"south": {
+					"texture": "#black",
+					"uv": [
+						0,
+						0,
+						3.1,
+						2.05
+					]
+				},
+				"east": {
+					"texture": "#black",
+					"uv": [
+						0,
+						0,
+						0.88,
+						2.05
+					]
+				},
+				"west": {
+					"texture": "#black",
+					"uv": [
+						0,
+						0,
+						0.88,
+						2.05
+					]
+				},
+				"up": {
+					"texture": "#black",
+					"uv": [
+						0,
+						0,
+						3.1,
+						0.88
+					]
+				},
+				"down": {
+					"texture": "#black",
+					"uv": [
+						0,
+						0,
+						3.1,
+						0.88
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_ext_rib",
+			"from": [
+				16.2,
+				0.95,
+				7.5
+			],
+			"to": [
+				16.5,
+				2.6,
+				8.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1.65
+					]
+				},
+				"south": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1.65
+					]
+				},
+				"east": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						1,
+						1.65
+					]
+				},
+				"west": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						1,
+						1.65
+					]
+				},
+				"up": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1
+					]
+				},
+				"down": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_ext_rib2",
+			"from": [
+				18,
+				0.95,
+				7.5
+			],
+			"to": [
+				18.3,
+				2.6,
+				8.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1.65
+					]
+				},
+				"south": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1.65
+					]
+				},
+				"east": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						1,
+						1.65
+					]
+				},
+				"west": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						1,
+						1.65
+					]
+				},
+				"up": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1
+					]
+				},
+				"down": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						0.3,
+						1
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_ext_base",
+			"from": [
+				15.55,
+				0.5,
+				7.42
+			],
+			"to": [
+				18.95,
+				0.75,
+				8.58
+			],
+			"faces": {
+				"north": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						3.4,
+						0.25
+					]
+				},
+				"south": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						3.4,
+						0.25
+					]
+				},
+				"east": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						1.16,
+						0.25
+					]
+				},
+				"west": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						1.16,
+						0.25
+					]
+				},
+				"up": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						3.4,
+						1.16
+					]
+				},
+				"down": {
+					"texture": "#steel",
+					"uv": [
+						0,
+						0,
+						3.4,
+						1.16
+					]
+				}
+			}
+		}
+	]
+}

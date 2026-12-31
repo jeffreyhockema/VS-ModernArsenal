@@ -207,7 +207,12 @@ namespace ModernArsenal.Debug.Client
                 case "stack":
                     // stack <code> <count> [slot] [casetier]: a stack with a count and the reloaded-round case tier (0.5 handloading screenshots)
                     {
-                        var loc = new AssetLocation(w.Length > 1 ? w[1] : "modernarsenal:ammo-556");
+                        // v0.700: Simple Ammo is the default, so a per-caliber round, case or primer becomes the one this world uses; "=code" gives exactly that item
+                        string code = w.Length > 1 ? w[1] : "modernarsenal:ammo-556";
+                        bool exact = code.StartsWith("=", StringComparison.Ordinal);
+                        if (exact) code = code.Substring(1);
+                        else if (Shared.SimpleAmmoRules.Current?.Enabled == true) code = Shared.SimpleAmmoRules.Current.ConvertCode(code);
+                        var loc = new AssetLocation(code);
                         CollectibleObject co = (CollectibleObject)sapi.World.GetItem(loc) ?? sapi.World.GetBlock(loc);
                         if (co == null || co.Id == 0) return TextCommandResult.Error("unknown item " + loc);
                         int n = w.Length > 2 && int.TryParse(w[2], out int cnt) ? cnt : 1;

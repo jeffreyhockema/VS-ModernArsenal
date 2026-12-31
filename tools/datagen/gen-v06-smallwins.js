@@ -4,7 +4,7 @@
 //   config/bosses.json                              boss creature code patterns, read by src/Shared/BossRules.cs (server option BossDamageMult)
 //   tools/datagen/creature-hp.json                  snapshot of the reference creatures' HP read from the vanilla entity JSON
 //                                                   (refreshed whenever the game install is present, used when it is not)
-//   config/handbook/27-modernarsenal-shotstokill.json   handbook page 27 "Shots to kill" (generated, never typed)
+//   (the guide pages are joined from the texts by handbook-layout.js)
 //   docs/lang-keys-v06-smallwins.json               the page's title and text (merge-lang.js merges it)
 // The table: for every gun with the standard load of its caliber, the number of body hits and head hits that kill each reference
 // creature at 10 / 50 / 100 m in realistic ballistics mode, with vanilla armour ignored, every projectile hitting, server defaults.
@@ -221,8 +221,6 @@ function run() {
     'handbook-shotstokill-title': 'Modern Arsenal 27: Shots to kill',
     'handbook-shotstokill-text': page(t),
   };
-  writeJ(path.join(MOD, 'config', 'handbook', '27-modernarsenal-shotstokill.json'),
-    { pageCode: 'modernarsenal-shotstokill', title: `${D}:handbook-shotstokill-title`, text: `${D}:handbook-shotstokill-text` });
   // the lang file is shared with other v0.6 additions of this stream: keep keys that are not ours
   const langFile = path.join(ROOT, 'docs', 'lang-keys-v06-smallwins.json');
   let prev = {}; try { prev = readJ(langFile); } catch { /* new */ }

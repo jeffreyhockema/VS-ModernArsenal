@@ -5,7 +5,7 @@
 //   config/ruinloot.json                 extra chest and crate loot (read by RuinChestLoot)
 //   config/realworld-ruinloot.json       loot for the ruins of the Real World mod, which reads it (keys: Restoration/RealWorldLoot.cs)
 //   patches/lootvessel.json              adds the MARustedLoot behaviour to the vanilla ruin loot vessel
-//   config/handbook/01-modernarsenal-rusted.json   handbook page
+//   (the guide pages are joined from the texts by handbook-layout.js)
 //   docs/lang-keys-rusted.json           all lang keys (merged into lang/en.json by gen.js)
 // Run: node tools/datagen/gen-rusted.js
 const fs = require('fs');
@@ -43,7 +43,8 @@ const GUN_WEIGHT = { m9: 18, m1911: 18, deagle: 7, r870: 11, spas12: 4, mp5: 7, 
   ppsh: 3,   // 0.600 pre.1 (v053-ppsh): the PPSh-41, about six million made (more common than the Thompson)
   mp40: 2.5,   // v053-mp40: the MP40, a common war find like the Thompson
   mosin: 4, svd: 1,   // 0.600 pre.1 (v053-54r): the Mosin, the most common surplus rifle of all (37 million made); the SVD a rare sniper rifle (Barrett 0.5, M40A3 2.5)
-  kar98k: 3 };   // 0.600 pre.1 (v053-mauser): the Kar98k, a common service rifle (14.6 million made), like the SMLE
+  kar98k: 3,   // 0.600 pre.1 (v053-mauser): the Kar98k, a common service rifle (14.6 million made), like the SMLE
+  tt33: 6, mg42: 0.6 };   // v0.700: the TT-33, a common war pistol (the M1911A1 18, the Deagle 7); the MG 42 as rare as the Lewis
 // loot-vessel rolls: chance = probability per broken vessel of that type (multiplied by RustedGunLootMult)
 const AMMO_LOOT = { '9mm': [28, 3, 8], '45acp': [20, 3, 7], '12ga': [16, 2, 5], '762x39': [12, 3, 8], '556': [10, 3, 8], '50ae': [4, 2, 4], '762x51': [6, 2, 5], '50bmg': [1, 1, 2],
   '22lr': [60, 5, 15], '3030': [6, 2, 5], '3006': [6, 2, 5], '357': [8, 3, 8],
@@ -77,7 +78,9 @@ const CHESTS = {
 
 // ---------------------------------------------------------------- guns
 const gunDir = path.join(ROOT, 'itemtypes', 'gun');
-const ids = fs.readdirSync(gunDir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
+// v0.700: a gun without a grid recipe (the sawn-off Winchester 21, cut at the bench) has no rusted version: restore the full gun and saw that
+const ids = fs.readdirSync(gunDir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort()
+  .filter((id) => fs.existsSync(path.join(ROOT, 'recipes', 'grid', `gun-${id}.json`)));
 const en = rd('lang/en.json');
 const lang = {};
 
@@ -274,7 +277,8 @@ w('config/ruinloot.json', { randomizers: CHESTS });
 // gun, past the gun era, the other ammo mode, corroded or plain rounds). So the rounds are listed as corroded AND plain, per caliber AND per Simple Ammo class.
 // Gun weights: what people on the US West Coast had (hunting rifles, shotguns, handguns far ahead of military arms). A gun left out is never found there.
 const RW_HOME = { r870: 20, marlin39a: 16, m1911: 14, m9: 10, marlin336: 10, model70: 10, sw27: 8, win21: 4, mosin: 3, garand: 2, smle: 1.5, kar98k: 1.2, deagle: 1, ak47: 1, m4a1: 1, spas12: 0.5,
-  m40a3: 0.3, scarh: 0.2, barrett: 0.15, thompson: 0.15, ump45: 0.1, mp5: 0.1, svd: 0.1, mp40: 0.08, ppsh: 0.08, bar: 0.05, lewis: 0.03 };
+  m40a3: 0.3, scarh: 0.2, barrett: 0.15, thompson: 0.15, ump45: 0.1, mp5: 0.1, svd: 0.1, mp40: 0.08, ppsh: 0.08, bar: 0.05, lewis: 0.03,
+  tt33: 1, mg42: 0.02 };   // v0.700
 // gun = chance of a rusted gun per building; rusted parts are as likely. Ammunition finds are about five times that: 3x rounds, 1.2x spent cases, 0.8x primers
 // (only where people reload), each capped at 0.25. gunshop, outdoor, police and military come beside the broader kinds (a police station is also civic).
 const RW_CAP = 0.25, RW_ROUNDS = 3, RW_CASES = 1.2, RW_PRIMERS = 0.8;
@@ -362,7 +366,6 @@ w('patches/lootvessel.json', [{
 }]);
 
 // ---------------------------------------------------------------- handbook + lang
-w('config/handbook/01-modernarsenal-rusted.json', { pageCode: 'modernarsenal-rusted', title: `${D}:handbook-rusted-title`, text: `${D}:handbook-rusted-text` });
 const HB = [
   '<strong>Rusted guns</strong><br><i>Relics of the old world.</i><br><br>',
   'Before the Rust storms, people stocked the ruins with firearms. Some of them are still there: smash the clay loot vessels in ruins and dungeons and, now and then, a <strong>rusted gun</strong> falls out. Pistols and shotguns are the most common, rifles are rarer, and the Barrett, the M249 and the RPG-7 are almost never found. Vessels also hold a few rounds of old ammunition and <strong>rusted parts</strong> (firing mechanisms and barrels).<br><br>',

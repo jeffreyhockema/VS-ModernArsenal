@@ -335,7 +335,7 @@ function main() {
   // v060-fix-rust: the iron gun parts' texture (rustedpart-mechanism / -barrel used the clean one, so a part from the ruins looked new)
   for (const t of ['iron', 'iron-bright']) jobs.push({ src: path.join(TEX, '..', 'gunpart', t + '.png'), dst: path.join(TEX, '..', 'gunpart', 'rust', t + '.png'), name: t, palette: true });
   for (const d of fs.readdirSync(TEX, { withFileTypes: true })) {
-    if (!d.isDirectory() || d.name === 'mat' || d.name === 'rust') continue;
+    if (!d.isDirectory() || d.name === 'mat' || d.name === 'rust' || d.name === 'sawnoff' /* v0.700: has no rusted version */) continue;
     const det = path.join(TEX, d.name, 'detail.png');
     if (fs.existsSync(det)) jobs.push({ src: det, dst: path.join(TEX, 'rust', d.name, 'detail.png'), name: 'detail', seed: d.name + '/detail', gun: d.name });
   }

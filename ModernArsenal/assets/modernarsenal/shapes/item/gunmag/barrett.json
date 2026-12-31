@@ -1,0 +1,213 @@
+{
+	"textureWidth": 32,
+	"textureHeight": 32,
+	"textureSizes": {
+		"detail": [
+			128,
+			128
+		]
+	},
+	"textures": {
+		"detail": "modernarsenal:item/gun/barrett/detail"
+	},
+	"elements": [
+		{
+			"name": "mag",
+			"from": [
+				13.25,
+				0.5,
+				7
+			],
+			"to": [
+				18,
+				4,
+				9
+			],
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						65,
+						1,
+						70,
+						5
+					]
+				},
+				"east": {
+					"texture": "#detail",
+					"uv": [
+						26,
+						31,
+						28,
+						34.5
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						59,
+						1,
+						64,
+						5
+					]
+				},
+				"west": {
+					"texture": "#detail",
+					"uv": [
+						26,
+						31,
+						28,
+						34.5
+					]
+				},
+				"up": {
+					"texture": "#detail",
+					"uv": [
+						71,
+						1,
+						76,
+						3
+					]
+				},
+				"down": {
+					"texture": "#detail",
+					"uv": [
+						26,
+						31,
+						30.75,
+						33
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_ext",
+			"from": [
+				13.25,
+				-1.3,
+				7
+			],
+			"to": [
+				18,
+				0.5,
+				9
+			],
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						65,
+						2.9429,
+						70,
+						5
+					]
+				},
+				"east": {
+					"texture": "#detail",
+					"uv": [
+						26,
+						32.7,
+						28,
+						34.5
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						59,
+						2.9429,
+						64,
+						5
+					]
+				},
+				"west": {
+					"texture": "#detail",
+					"uv": [
+						26,
+						32.7,
+						28,
+						34.5
+					]
+				},
+				"down": {
+					"texture": "#detail",
+					"uv": [
+						26,
+						31,
+						30.75,
+						33
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_base",
+			"from": [
+				13,
+				-1.55,
+				6.75
+			],
+			"to": [
+				18.25,
+				-1.3,
+				9.25
+			],
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						80,
+						6,
+						85.25,
+						6.5
+					]
+				},
+				"east": {
+					"texture": "#detail",
+					"uv": [
+						80,
+						6,
+						82.5,
+						6.5
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						80,
+						6,
+						85.25,
+						6.5
+					]
+				},
+				"west": {
+					"texture": "#detail",
+					"uv": [
+						80,
+						6,
+						82.5,
+						6.5
+					]
+				},
+				"up": {
+					"texture": "#detail",
+					"uv": [
+						80,
+						6,
+						85.25,
+						8.5
+					]
+				},
+				"down": {
+					"texture": "#detail",
+					"uv": [
+						80,
+						6,
+						85.25,
+						8.5
+					]
+				}
+			}
+		}
+	]
+}

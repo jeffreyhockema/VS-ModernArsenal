@@ -245,6 +245,10 @@ namespace ModernArsenal.Firearms.Client.ViewModel
         public Dictionary<string, float[]> EmptyLock = new Dictionary<string, float[]>();
         /// <summary>v06g-mech: parts hidden while the gun is empty and no clip moves them ("emptyHide": the en-bloc clip after it pinged out).</summary>
         public string[] EmptyHide = Array.Empty<string>();
+        /// <summary>v0.700: magazine attachments that do not hold the bolt open ("noHoldOpen": the Thompson's drum): no empty-gun state with them fitted.</summary>
+        public string[] NoHoldOpen = Array.Empty<string>();
+        /// <summary>True when the empty-gun state (<see cref="EmptyLock"/>, <see cref="EmptyHide"/>) applies with this magazine attachment (item code path, or null).</summary>
+        public bool HoldsOpen(string variant) => (EmptyLock.Count > 0 || EmptyHide.Length > 0) && (variant == null || Array.IndexOf(NoHoldOpen, variant) < 0);
         /// <summary>v051-hands3: part offsets taken towards full ADS ("adsParts": { part: { pos [shape u], rot [deg], from } }): weight
         /// smoothstep((adsE - from) / (1 - from)), added to the part's clip / empty-state offset. The hunting rifles tilt the butt stock down about
         /// the comb nose as the cheek comes onto it, so the comb under the eye stays out of the near clip plane at the forward ADS eye.</summary>
@@ -534,6 +538,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
             if (o["emptyLock"] is JObject el)   // v06g-mech
                 foreach (var p in el.Properties()) { float[] v = Vec(p.Value); if (v != null) g.EmptyLock[p.Name] = v; }
             if (o["emptyHide"] is JArray eh) g.EmptyHide = Json.Strings(eh);
+            if (o["noHoldOpen"] is JArray nh) g.NoHoldOpen = Json.Strings(nh);   // v0.700
             if (o["adsParts"] is JObject ap)   // v051-hands3
                 foreach (var p in ap.Properties())
                     if (p.Value is JObject po) g.AdsParts[p.Name] = new VmAdsPart { Pos = Vec(po["pos"]) ?? new float[3], Rot = Vec(po["rot"]) ?? new float[3], From = Math.Max(0f, Math.Min(0.95f, Json.F(po["from"], 0f))) };

@@ -573,7 +573,7 @@ namespace ModernArsenal.Firearms.Client
             if (drawSec > 0f) VmAnim.SetRaiseSeconds(drawSec);   // v06-holster: the raise from below lasts the draw
             // v052-gaps: the third-person draw pose runs for the same time (own third-person view; others see the server's)
             localDrawUntilMs = drawSec > 0f ? capi.ElapsedMilliseconds + (long)(drawSec * 1000f) : 0;
-            localDrawSpeed = drawSec > 0f ? TpPose.DrawSpeed(Holster.HolsterRules.BaseDrawSeconds(props.Category), drawSec) : 1f;
+            localDrawSpeed = drawSec > 0f ? TpPose.DrawSpeed(Holster.HolsterRules.BaseDrawSeconds(props.Category, props.FitsHolster), drawSec) : 1f;
             if (hud != null && !hud.IsOpened() && !Debug.Client.SoundTestClient.PanelShown) hud.TryOpen();
         }
 

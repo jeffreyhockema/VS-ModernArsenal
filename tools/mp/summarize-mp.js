@@ -7,7 +7,8 @@ const work = path.resolve(process.argv[2] || '.');
 let fail = 0;
 const lines = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split(/\r?\n/) : []);
 // the vanilla / harness exit noise that is not ours (see tools/reliability/summarize-sweep.js)
-const noise = /RenderToPrimary|AutoShot|Server overloaded|advertise/;
+// "closed pipe": the game's own UriHandler when a client that owns the vintagestory:// pipe closes
+const noise = /RenderToPrimary|AutoShot|Server overloaded|advertise|UriHandler threw|Cannot access a closed pipe/;
 // v052-gaps: the "gaps" scenario has only a.json and b1.json, and nobody is killed
 const gaps = !fs.existsSync(path.join(work, 'b2.json'));
 for (const f of gaps ? ['a', 'b1'] : ['a', 'b1', 'b2', 'b3']) {

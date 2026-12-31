@@ -85,6 +85,12 @@ Object.assign(GUNS.marlin336, { left: [18.5, 5.14], mag: [12.25, 4.99] });
 // 0.600 pre.1 (v053-mp40): the MP40 (833 mm, Thompson-sized: rifle scale), own group so no other gun's pose moves; the left hand round the
 // magazine housing (x 18.4, hand point 5.75 = 2 u under the bore), the reload hand on the magazine below it
 GUNS.mp40 = { group: 'mp40', scale: RIF, left: [18.4, 7.75], mag: [18.4, 6.25] };
+// v0.700: follow = the gun uses its group's animations without moving them (it is left out of the group's average). The TT-33 is held like the
+// other pistols; the sawn-off Winchester 21 like the full gun (ref = where its butt would be, so the same hands hold it). The MG 42 has its own
+// group: the reload hand on the belt drum, 5 u nearer the grip than the M249's box.
+GUNS.tt33 = { group: 'pistol', scale: PS, follow: true };
+GUNS.sawnoff = { group: 'hunt', scale: RIF, left: [13.4, 6.1], mag: [7.15, 5.95], ref: [-7.6, 4.7], follow: true, drawLike: 'pistol' };
+GUNS.mg42 = { group: 'mg42', scale: LMG, left: [21.0, 5.9], mag: [16.8, 3.4] };
 const GRIP_ELEMS = ['pistol_grip', 'grip_frame', 'stock_wrist', 'grip_rear'];
 
 // ------------------------------------------------------------------ pose tables (body frame: [right, up, forward] blocks)
@@ -126,6 +132,7 @@ GROUPS.m70 = LONG; GROUPS.bar = LONG; GROUPS.lewis = LONG;   // v06g-poses
 GROUPS.ppsh = LONG;   // 0.600 pre.1
 GROUPS.mp40 = LONG;   // v053-mp40
 GROUPS.k98 = LONG;   // v053-mauser: the Kar98k (own group so the m70 values of the Model 70 / SMLE stay)
+GROUPS.mg42 = LONG;   // v0.700
 const STATES = ['aim', 'hold', 'sprint', 'reload'];
 const animCode = (state, group) => `ma-${state}-${group}`;
 
@@ -162,7 +169,8 @@ const avg = (vs) => [0, 1, 2].map(i => vs.reduce((a, v) => a + v[i], 0) / vs.len
 function solveGroup(group, guns) {
   const T = GROUPS[group];
   const geo = guns.map(gunGeo);
-  const G = { grip: avg(geo.map(g => g.grip)), left: avg(geo.map(g => g.left)), mag: avg(geo.map(g => g.mag)) };
+  const lead = geo.filter(g => !GUNS[g.id].follow);   // v0.700
+  const G = { grip: avg(lead.map(g => g.grip)), left: avg(lead.map(g => g.left)), mag: avg(lead.map(g => g.mag)) };
   const res = {}; let Rrel = null;
   for (const st of STATES) {
     const P = T[st];
@@ -196,6 +204,7 @@ function solveGroup(group, guns) {
 // person (derive-transforms.js CAT hip / off), with the SAME hand-to-gun relation as third person.
 const FP_CAT = { pistol: 'pistol', smg: 'smg', rifle: 'rifle', shotgun: 'shotgun', sniper: 'sniper', barrett: 'sniper', lmg: 'lmg', rpg: 'launcher', gl: 'launcher', hunt: 'rifle', tommy: 'smg', revolver: 'pistol', m70: 'rifle', bar: 'lmg', lewis: 'lmg', ppsh: 'smg', k98: 'rifle' };   // v06g-poses: m70 bar   // v06g-gunpack: hunt tommy revolver   // v06-launchers: gl
 FP_CAT.mp40 = 'smg';   // v053-mp40
+FP_CAT.mg42 = 'lmg';   // v0.700
 const LANTERN_FP = [9, -28, -62, -30, -7, -24, 0, 0, 0, 1.3, -2.7, -4];
 function solveFp(group, Rrel) {
   const C = require('../shapepreview/derive-transforms.js').CAT[FP_CAT[group]];
@@ -283,10 +292,10 @@ function main() {
   const act = ACTIONS.build(sols, GROUPS, bayonetGroups);
   for (const line of act.report) console.log(line);
   shapeOps.push(...act.shapeOps); metaOps.push(...act.metaOps);
-  for (const g of Object.values(out.guns)) {
-    const c = act.codes[g.group] || {};
+  for (const [id, g] of Object.entries(out.guns)) {
+    const c = act.codes[g.group] || {}, d = act.codes[GUNS[id].drawLike] || c;   // v0.700: drawLike = drawn from the holster, not from the back
     if (c.stab) g.stabAnimation = c.stab;
-    if (c.draw) g.drawAnimation = c.draw;
+    if (d.draw) g.drawAnimation = d.draw;
   }
   fs.mkdirSync(OUT, { recursive: true });
   const patch = shapeOps.concat(metaOps);

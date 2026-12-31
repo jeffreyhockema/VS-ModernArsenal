@@ -91,7 +91,7 @@ namespace ModernArsenal.Restoration
             string path = EraLimits.PathOf(code);
             if (path == null) return false;
             if (path.StartsWith("rustedgun-", StringComparison.Ordinal) && cfg.IsGunDisabled(path.Substring("rustedgun-".Length))) return false;
-            if (path.StartsWith(cfg.EnableAmmoTypes ? "ammo-" : CorrodedRounds.ItemPrefix, StringComparison.Ordinal)) return false;
+            if (path.StartsWith(cfg.AmmoTypesOn ? "ammo-" : CorrodedRounds.ItemPrefix, StringComparison.Ordinal)) return false;
             if (ammo != null && (ammo.IsInactive(path) || ammo.ConvertCode(path) != path)) return false;   // the vessels swap such an item for the class item, which has its own entry
             return era?.IsBlocked(path) != true;
         }

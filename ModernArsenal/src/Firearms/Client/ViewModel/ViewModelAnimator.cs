@@ -552,7 +552,7 @@ namespace ModernArsenal.Firearms.Client.ViewModel
                     {
                         hidden = true;
                     }
-                    else if (ammo <= 0 && now - reloadEndedAt > 0.5 && (g.EmptyLock.Count > 0 || g.EmptyHide.Length > 0))   // v06g-mech: empty-gun state (Garand op rod back, clip gone)
+                    else if (ammo <= 0 && now - reloadEndedAt > 0.5 && g.HoldsOpen(ClipVariant))   // v06g-mech: empty-gun state (Garand op rod back, clip gone)
                     {
                         if (g.EmptyLock.TryGetValue(name, out float[] lk)) { qx = lk[0]; qy = lk[1]; qz = lk[2]; }
                         if (Array.IndexOf(g.EmptyHide, name) >= 0) hidden = true;

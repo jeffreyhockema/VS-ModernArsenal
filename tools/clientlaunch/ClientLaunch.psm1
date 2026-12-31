@@ -197,13 +197,17 @@ function Test-PidAlive([int]$p) { return [bool](Get-Process -Id $p -ErrorAction 
 
 # One lock: wait for it, clear it only when its owner pid is dead.
 function Enter-OneLock([string]$path, [string]$name, [string]$owner, [int]$MaxWaitMinutes) {
-    $end = (Get-Date).AddMinutes($MaxWaitMinutes); $announced = $false
+    $end = (Get-Date).AddMinutes($MaxWaitMinutes); $announced = $false; $mine = "$path.new.$PID"
     while ($true) {
         try {
-            New-Item -ItemType Directory $path -ErrorAction Stop | Out-Null
-            [IO.File]::WriteAllText((Join-Path $path 'owner'), $owner + "`n", (New-Object Text.UTF8Encoding($false)))
+            # v0.700: made complete beside the lock and moved into place: the move fails when the lock exists. New-Item only checks first, so two
+            # waiters that polled at the same moment could both "make" the lock (2026-12-25: two runs held half of the locks each).
+            New-Item -ItemType Directory -Force $mine -ErrorAction Stop | Out-Null
+            [IO.File]::WriteAllText((Join-Path $mine 'owner'), $owner + "`n", (New-Object Text.UTF8Encoding($false)))
+            [IO.Directory]::Move($mine, $path)
             return
         } catch {
+            Remove-Item $mine -Recurse -Force -ErrorAction SilentlyContinue
             if (-not (Test-Path $path)) { Start-Sleep -Milliseconds 200; continue }   # (a race with a release: try again)
         }
         $held = Read-Owner $path
@@ -219,7 +223,7 @@ function Enter-OneLock([string]$path, [string]$name, [string]$owner, [int]$MaxWa
             try { Move-Item $path $tomb -ErrorAction Stop } catch { continue }
             $now = Read-Owner $tomb
             if ($now -eq $held) { Remove-Item $tomb -Recurse -Force -ErrorAction SilentlyContinue; Write-CL "cleared a stale $name lock (owner '$held' is gone)" }
-            else { try { Move-Item $tomb $path -ErrorAction Stop } catch { Remove-Item $tomb -Recurse -Force -ErrorAction SilentlyContinue } }
+            else { try { [IO.Directory]::Move($tomb, $path) } catch { Remove-Item $tomb -Recurse -Force -ErrorAction SilentlyContinue } }
             continue
         }
         if (-not $announced) { Write-CL ("waiting for the $name lock ($path), held by '" + $held + "'"); $announced = $true }

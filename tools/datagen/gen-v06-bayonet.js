@@ -1,6 +1,6 @@
 // v06-bayonet data: the bayonet attachments, which guns get the bayonet slot, their recipes, the handbook page and all lang keys.
 //   require('./gen-v06-bayonet.js')  from gen.js:  ATT (attachment table rows), slotsFor(gunId, slots), recipes(ctx)
-//   node tools/datagen/gen-v06-bayonet.js         writes config/handbook/24-modernarsenal-bayonet.json and docs/lang-keys-v06-bayonet.json
+//   node tools/datagen/gen-v06-bayonet.js         writes docs/lang-keys-v06-bayonet.json
 //                                                  (run BEFORE gen.js: gen.js merges the lang file; tools/release.ps1 does)
 //
 // Which guns take a bayonet (researched; see docs/reports/v06-bayonet.md for the sources). Only guns of ours that really took one as
@@ -135,7 +135,6 @@ if (require.main === module) {
     'item-attachment-bayonet-p1907': 'Pattern 1907 Bayonet',
     'itemdesc-attachment-bayonet-p1907': 'The British Pattern 1907 sword bayonet of the Lee-Enfield SMLE (1907, issued from 1908): a 43 cm blade, the muzzle ring over the boss under the muzzle, the pommel on the bayonet bar. Fits the SMLE only. Press the bayonet key to thrust: the longest reach of all bayonets, with the Mosin\'s spike. It sits on the muzzle, so no suppressor. Install at a Gunsmith Bench.',
   };
-  w(path.join(MOD, 'config', 'handbook', '24-modernarsenal-bayonet.json'), { pageCode: 'modernarsenal-bayonet', title: `${D}:handbook-bayonet-title`, text: `${D}:handbook-bayonet-text` });
   w(path.join(DOCS, 'lang-keys-v06-bayonet.json'), lang);
   console.log('v06-bayonet: handbook page 24 and', Object.keys(lang).length, 'lang keys written');
 }

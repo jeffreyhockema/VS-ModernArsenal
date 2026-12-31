@@ -72,6 +72,11 @@ const GUNREC = {
   svd:       ['LRS,NMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, N: 'LENS', M: 'mechanism', G: null }],
   // 0.600 pre.1 (v053-mauser) Kar98k: the same parts as the SMLE (full-length wood: two stock parts), its own layout (gen.js refuses duplicate layouts)
   kar98k:    ['LRS,SMG', 'steel', { L: 'barrellong', R: 'receiverlarge', S: null, G: null, M: 'mechanism' }],
+  // v0.700 TT-33: the parts of the M1911A1 (short barrel, small receiver, mechanism, grip) in a layout of its own; iron or steel
+  tt33:      ['BMr,__G', 'iron', { B: 'barrelshort', r: 'receiversmall', M: 'mechanism', G: null }],
+  // v0.700 MG 42: two heavy barrels (the barrel and its jacket), two large receivers (receiver and feed) and, for 49 sustained DPS at 10 m
+  // (the 43+ band of the full-auto plate rule), two steel plates
+  mg42:      ['HHS,RMG,TR_', 'steel', { H: 'barrelheavy', S: null, R: 'receiverlarge', M: 'mechanism', G: null, T: 'PLATE2' }],
 };
 
 // per-gun sound names (the files exist: sounds/weapon/*). `reload` = the sound the server plays to other players at a reload / per loaded round.
@@ -90,6 +95,7 @@ const SOUNDS = {
   ppsh: { reload: 'ppsh-drumin' },                        // 0.600 pre.1: the drum pushed home (cycle: none, open bolt)
   kar98k: { reload: 'smle-charger' },                     // 0.600 pre.1 (v053-mauser): a 5-round stripper clip thumbed into the magazine: the same clip-and-rounds sound as the SMLE charger
   bar: { reload: 'reload-bar' },                          // v051 sound: a magazine rifle, not the LMG belt chain (was reload-lmg, the category default)
+  sawnoff: { reload: 'break-open' },                      // v0.700: as the Winchester 21 (the TT-33 and the MG 42 use their category's sounds)
 };
 
 /** gen.js hook: per-gun attributes that the shared gun loop does not know about (called with the finished firearm attribute block). */
@@ -97,6 +103,8 @@ function patchGun(id, fa, cat) {
   if (!by[id]) return;
   if (SOUND_RANGE[id]) fa.soundRange = SOUND_RANGE[id];
   if (HELD[id]) fa.heldMoveSpeedMult = HELD[id];
+  if (id === 'win21') fa.sawOff = 'modernarsenal:gun-sawnoff';   // v0.700: the gun a saw makes of it at the Gunsmith Bench (Gunsmith/SawOff.cs)
+  if (id === 'sawnoff') { fa.fitsHolster = true; fa.adsTime = 0.15; fa.adsMoveSpeedMult = 0.8; }   // v0.700: carried and raised like a pistol
   fa.attachmentSlots = require('./gen-v06-bayonet.js').slotsFor(id, SLOTS[id].slice());   // 0.600 pre.1 (v053-mauser): + the bayonet slot of the SMLE and the Kar98k (BAYONET_OF)
   const s = SOUNDS[id] || {};
   if (s.reload) fa.sounds.reload = `modernarsenal:sounds/weapon/${s.reload}`;

@@ -22,7 +22,9 @@
 	"worldconfig-maFpArms-Native": "Natifs",
 	"worldconfig-maFpArms-Gloved": "Gantés",
 	"worldattribute-maSimpleAmmo": "Munitions simplifiées",
-	"worldattribute-maSimpleAmmo-desc": "Les armes partagent leurs munitions par classe : tous les pistolets prennent des munitions de pistolet, tous les fusils des munitions de fusil, tirées comme leur propre calibre. Le .22, le fusil à pompe, le .50 BMG, les grenades et les roquettes ne changent pas. Une douille, un moule et une amorce par classe pour le rechargement. Fixé à la création du monde (les munitions ne sont jamais converties) ; l'option serveur SimpleAmmo la remplace.\n(par défaut : désactivé)",
+	"worldattribute-maSimpleAmmo-desc": "Les armes partagent leurs munitions par classe : tous les pistolets prennent des munitions de pistolet, tous les fusils des munitions de fusil, tirées comme leur propre calibre. Le .22, le fusil à pompe, le .50 BMG, les grenades et les roquettes ne changent pas. Une douille, un moule et une amorce par classe pour le rechargement. Fixé à la création du monde (les munitions ne sont jamais converties) ; l'option serveur SimpleAmmo la remplace.\n(par défaut : activé)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
-	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
+	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)",
+	"worldattribute-maSpecialAmmo": "Munitions spéciales",
+	"worldattribute-maSpecialAmmo-desc": "Les charges spéciales : perforante, à pointe creuse, incendiaire, balles de fusil à pompe, subsonique, match, poudre noire et les autres. Désactivé : chaque arme n'utilise que sa munition standard. Les munitions spéciales ne peuvent être ni fabriquées, ni trouvées, ni achetées, et celles déjà présentes dans le monde ne se chargent plus tant que l'option n'est pas réactivée. S'applique au chargement du monde ; l'option serveur EnableAmmoTypes les désactive dans tous les mondes.\n(par défaut : activé)"
 }

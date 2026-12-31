@@ -2,6 +2,33 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
+## [0.700.0-pre.1] - not released yet
+
+Three guns, simpler ammunition by default and a Thompson fix, much of it from player feedback. Game version 1.22.7. Saves stay compatible. Server and clients must update together: **yes** (new items).
+
+### Added
+- **Sawn-off Winchester 21**: put a Winchester 21 on the Gunsmith Bench, carry a saw and press "Saw off barrels" (twice: it cannot be undone). Two shells, a pattern twice as wide, deadly across a room and nearly useless past a dozen blocks, louder and with more kick. It fits the **holster** and draws as fast as a pistol. The gun keeps its condition and its loaded shells; the saw loses 10 durability.
+- **TT-33**: an iron-tier pistol for the 7.62x25 Tokarev, which only the PPSh-41 used so far. Eight rounds, a little weaker than the M1911A1 but flatter. Takes the suppressor.
+- **MG 42**: a belt-fed machine gun in 7.92x57 Mauser, 1200 rounds a minute, 50 rounds to a belt, with a bipod. Steel tier with two steel plates. It does not fit the M192 tripod.
+- The TT-33 and the MG 42 also turn up as rusted guns in ruins.
+- **World option "Special ammunition"** (Create World screen, Modern Arsenal tab, on by default). Turned off, every gun uses its standard round only: no armor-piercing, hollow point, black powder or other special loads to make, buy or find. It was only a server option before (`EnableAmmoTypes`). An admin can change it later with `/worldconfig maSpecialAmmo` and a restart.
+
+### Changed
+- **Simple Ammo is on by default**: a new world uses one kind of pistol round and one kind of rifle round instead of a round for every caliber (28 kinds of round instead of 77). For the per-caliber rounds, turn Simple Ammo off on the Create World screen (Modern Arsenal tab). **A world you already play with this mod keeps the rounds it has.** A world that gets the mod for the first time uses Simple Ammo. The server option `SimpleAmmo` (-1 or 1) still overrides it.
+- **The handbook only shows the rounds your world uses**: the rounds, cases, primers and dies of the other ammo setting are left out, links go to the round you can make, and the ammunition page says which setting the world has.
+- **A shorter handbook**: 14 guide pages instead of 26. The long tables (hits to kill, drop and energy of every load, reloading data) moved to `docs/HANDBOOK_TABLES.md`.
+- **The suppressor and the laser are smaller on pistols.**
+- **The extended magazine has its own size for every gun** instead of 50 % more for all: M1911A1 10, M9 20, Desert Eagle 10, MP5 40, UMP45 30, Thompson 30, M4A1 40, AK-47 40, SCAR-H 30, M40A3 10 and Barrett 10. With it a reload takes 25 % longer. The tooltip lists the sizes. Magazines already on a gun change too.
+- The tooltips of the extended magazine and the Thompson drum say how much longer a reload takes.
+
+### Fixed
+- **Patch errors at startup on some systems, mostly Linux** (`handbook-simpleammo.json`, one for every gun): the Simple Ammo sections of the gun handbook pages needed another patch file to be read first, and the game does not promise an order. They are in one file now. Only those handbook sections were missing; the guns worked. Reported by Archadria.
+- **Extended magazine**: it was drawn over the gun's normal magazine, and both showed. Each gun now has a longer version of its own magazine in its place.
+- **Gunsmith Bench with several players**: a bench that another player had used could show you what lay on it earlier, such as a gun already taken off. Every change now reaches the players nearby.
+- **Traders without special ammo**: with `EnableAmmoTypes: false`, traders still sold special rounds that no gun would take. They no longer do.
+- **Thompson drum**: the 50-round drum was mounted a quarter turn wrong, with its round faces to the sides. It now stands across the gun with its faces to the muzzle and the butt.
+- **Thompson reload**: an empty stick magazine holds the bolt open, so that reload no longer cocks the gun at the end; the drum does not hold it, so an empty drum reload cocks first. The cocking knob stays back on an empty stick magazine.
+
 ## [0.600.0-pre.3] - 2026-12-22
 
 Fixes from a full code review, a server check on bullet spread and performance work. Game version 1.22.7. Saves stay compatible. Server and clients must update together: **yes** (the fire packet changed; `networkVersion` is now 0.600.0-pre.3).

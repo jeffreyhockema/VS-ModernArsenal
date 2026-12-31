@@ -333,6 +333,149 @@
       ],
       "balance": "16.5 per shot by the damage rule (lead, 2026-12-15): base = Garand 10.5 x (E / E_Garand)^0.6 with the FMJ load at the gun's barrel: the s.S. ball (198 gr, 759.9 m/s from 600 mm) carries 3704 J against the Garand's M2 ball 3390 J (835 m/s from 610 mm), 10.5 x 1.093^0.6 = 11.07; times the bolt-action factor 1.5 of the SMLE (a service rifle with iron sights; the scoped Model 70 has 1.62): 16.6, rounded to 16.5. That sits between the SMLE (15, .303 Mk VII 3118 J) and the Model 70 (17). The bolt cycles in 1.0 s (cocks on opening, a stiffer throw than the SMLE's 0.8 s, quicker than the Model 70's 1.1 s), 50 rpm aimed. Five rounds from one stripper clip: 0.3 + 1.2 + 0.35 = 1.85 s from empty (the SMLE 3.05 s for 10). Sustained DPS at 10 m about 13.8 between reloads, 10.5 with them (5 x 16.5 / (5 x 1.2 + 1.85)): far under the 38 DPS plate line, so no steel plates in the recipe. ADS spread 0.25 (SMLE 0.3, Model 70 0.2: the Mauser was the more accurate service rifle), hip 4.5, recoil 4.4 / 0.8 (about 19 % more energy than the .303 from a rifle of the same weight; the Model 70 4.2). Falloff / range 85 / 185: the heavy s.S. boat-tail (BC 0.52) holds up better than the .303 Mk VII (0.45). Noise 54. No optic or muzzle slot; the S84/98 bayonet on the lug. Rusted loot weight 3, as the SMLE (14.6 million made). Steel tier.",
       "description": "Mauser Karabiner 98k (German, 1935): the service rifle of the Wehrmacht in the Second World War and the last of the great Mauser bolt actions. Five rounds of 7.92x57mm Mauser in the internal magazine, loaded from a stripper clip through the open bolt; a turned-down bolt handle, a tangent rear sight and a hooded front post. It hits a little harder than the Lee-Enfield and is more accurate, but holds half as many rounds. Takes the S84/98 bayonet. Steel tier."
+    },
+    {
+      "id": "sawnoff",
+      "name": "Sawn-Off Winchester 21",
+      "year": 1931,
+      "cat": "shotgun",
+      "caliber": "12ga",
+      "dmg": 3.5,
+      "pellets": 8,
+      "rpm": 180,
+      "modes": [
+        "semi"
+      ],
+      "action": "semi",
+      "cycle": 0,
+      "mag": 2,
+      "reload": 0.6,
+      "rtype": "break",
+      "hip": 3.6,
+      "ads": 1.6,
+      "recP": 5,
+      "recY": 1.3,
+      "fall": 4,
+      "range": 14,
+      "zoom": 1.1,
+      "dur": 1400,
+      "hs": 1.3,
+      "reliab": 1,
+      "tier": "iron",
+      "barrelMm": 305,
+      "noiseRadius": 56,
+      "patternInPerYd": 1.3,
+      "attachmentSlots": [],
+      "real": {
+        "barrel": "12 in (305 mm), cut from the 30 in barrels of the Winchester 21; the chokes at the muzzles go with the cut, so both barrels are cylinder bore",
+        "capacity": "2",
+        "weight": "about 5 lb (2.3 kg), estimated",
+        "action": "break-open boxlock, double barrel",
+        "year": "the Model 21 was sold from 1931; sawn-off doubles are as old as the double gun"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sawed-off_shotgun",
+        "https://en.wikipedia.org/wiki/Winchester_Model_21",
+        "https://fishgame.com/?p=36072"
+      ],
+      "balance": "The Winchester 21 with 12 in barrels and no butt: the same shell, so the same 3.5 per pellet, but the pattern opens twice as fast (1.3 against 0.65 in of spread per yard; a game value: a published test of cylinder-bore guns averaged about 0.6, and no test of a 12 in barrel was found), the damage falls off from 4 blocks instead of 8 and ends at 14 instead of 25, and the short barrel is slower (muzzle velocity follows barrelMm). It kicks harder (5.0 against 3.6) and is louder. In return it comes up as fast as a pistol and goes in the holster. No attachments. It has no grid recipe: it is a Winchester 21 cut down at the Gunsmith Bench with a saw.",
+      "description": "A Winchester 21 cut down at the Gunsmith Bench: 12 inch barrels, no choke and a stub of a stock. Brutal within a few blocks and nearly useless past a dozen, loud, and it kicks. Short enough for the holster. It takes no attachments and there is no way back to the full gun. Iron tier."
+    },
+    {
+      "id": "tt33",
+      "name": "TT-33",
+      "year": 1933,
+      "cat": "pistol",
+      "caliber": "762x25",
+      "dmg": 5,
+      "pellets": 1,
+      "rpm": 400,
+      "modes": [
+        "semi"
+      ],
+      "action": "semi",
+      "cycle": 0,
+      "mag": 8,
+      "reload": 1.6,
+      "rtype": "mag",
+      "hip": 2.5,
+      "ads": 0.6,
+      "recP": 1.5,
+      "recY": 0.5,
+      "fall": 26,
+      "range": 58,
+      "zoom": 1.25,
+      "dur": 800,
+      "hs": 1.6,
+      "reliab": 1,
+      "tier": "iron",
+      "barrelMm": 116,
+      "noiseRadius": 36,
+      "attachmentSlots": [
+        "muzzle"
+      ],
+      "real": {
+        "barrel": "116 mm (4.6 in)",
+        "capacity": "8-round box magazine",
+        "weight": "854 g (sources differ: 854 to 910 g)",
+        "action": "short recoil, locked breech after Browning, single action",
+        "year": "designed by Fedor Tokarev as the TT-30; the simplified TT-33 followed in 1933; about 420 m/s with the 85 grain ball"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/TT_pistol",
+        "https://www.smallarmssurvey.org/sites/default/files/SAS-weapons-pistols-Tokarev-TT-33.pdf",
+        "https://modernfirearms.net/handguns/hg/rus/tokarev-tt-e.html"
+      ],
+      "balance": "5.0 per shot by the mod rule: Garand 10.5 x (485 J / 3390 J)^0.6 = 3.27 for the 85 gr ball at 420 m/s, times the handgun premium of the M9 (1.52). A magazine of 8 x 5.0 = 40 against the M1911A1 with 7 x 6.0 = 42, and the flat, fast bullet keeps its damage further out (from 26 blocks, range 58, against 20 and 50). Iron tier like the M1911A1: a second starting pistol that shares its rounds with the PPSh-41. A muzzle slot for the suppressor and nothing else.",
+      "description": "Tokarev TT-33 (Soviet, 1933): the flat, plain service pistol of the Red Army. Eight rounds of the fast 7.62x25mm Tokarev, the same rounds as the PPSh-41: a little less punch than a .45, but it shoots flatter and reaches further. Iron tier."
+    },
+    {
+      "id": "mg42",
+      "name": "MG 42",
+      "year": 1942,
+      "cat": "lmg",
+      "caliber": "792x57",
+      "dmg": 9.5,
+      "pellets": 1,
+      "rpm": 1200,
+      "modes": [
+        "auto"
+      ],
+      "action": "auto",
+      "cycle": 0,
+      "mag": 50,
+      "reload": 7,
+      "rtype": "mag",
+      "hip": 7.5,
+      "ads": 1,
+      "recP": 2.1,
+      "recY": 1,
+      "fall": 55,
+      "range": 130,
+      "zoom": 1.4,
+      "dur": 3000,
+      "hs": 1.4,
+      "reliab": 0.9,
+      "tier": "steel",
+      "barrelMm": 533,
+      "noiseRadius": 68,
+      "attachmentSlots": [],
+      "heldMoveSpeedMult": 0.78,
+      "real": {
+        "barrel": "533 mm (21 in; sources give 513 to 533), changed through the slot on the right of the barrel jacket",
+        "capacity": "belt; 50-round belt in the Gurttrommel drum hung on the left side",
+        "weight": "11.6 kg (25.6 lb) with the bipod",
+        "action": "short recoil, roller locked, fires from an open bolt, automatic only",
+        "year": "adopted in 1942; about 1200 rounds a minute (wartime reports 1100 to 1350)"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/MG_42",
+        "https://www.imfdb.org/wiki/MG_42",
+        "https://lonesentry.com/articles/ttt/mg42.html",
+        "https://warfarehistorynetwork.com/article/the-mg-42-light-machine-gun/"
+      ],
+      "balance": "9.5 per shot, as the Lewis gun: a full rifle round, a little under the BAR because of the rate. 1200 rpm is the fastest gun of the mod, 190 damage a second at the muzzle, and the drum is empty in 2.5 s. Then comes the slowest reload (7.0 s; M249 6.0, Lewis 5.5), so over a drum and a change it makes about 49 damage a second, the 43+ band of full-auto guns: two steel plates in the recipe, plus two heavy barrels. Paid for with weight (held speed 0.78), hip spread 7.5, recoil 2.1 / 1.0 twenty times a second (use the bipod), ammunition and noise. No attachments, and it does not fit the M192 tripod.",
+      "description": "MG 42 (German, 1942): the machine gun of stamped steel that fires so fast the shots run together, 1200 rounds a minute. A 50 round belt of 7.92x57mm Mauser in a drum on its left side lasts two and a half seconds, then the feed cover has to come up for the next one. Heavy, hungry and hard to hold: set it on its bipod. Steel tier."
     }
   ],
   "ammo": {

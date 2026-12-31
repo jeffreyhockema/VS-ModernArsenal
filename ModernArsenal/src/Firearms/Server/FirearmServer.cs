@@ -847,7 +847,7 @@ namespace ModernArsenal.Firearms.Server
             bool stabbing = now < st.StabUntilMs;
             bool drawing = Holster.HolsterHooks.ServerDrawPose(player.PlayerUID, now, player.InventoryManager?.ActiveHotbarSlot?.Itemstack, out float drawSec);
             string code = TpPose.Select(props, aim, fired, sprinting, st.Busy, stabbing, drawing);
-            st.PoseSpeed = drawing && code != null && code == props?.DrawAnimation ? TpPose.DrawSpeed(Holster.HolsterRules.BaseDrawSeconds(props.Category), drawSec) : 1f;
+            st.PoseSpeed = drawing && code != null && code == props?.DrawAnimation ? TpPose.DrawSpeed(Holster.HolsterRules.BaseDrawSeconds(props.Category, props.FitsHolster), drawSec) : 1f;
             return TpPose.Resolve(e, code, sapi.Logger);
         }
 

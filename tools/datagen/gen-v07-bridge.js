@@ -4,7 +4,7 @@
 //   itemtypes/ammocorroded.json            12 items (class MAItemAmmo, ammo type "old", tag OLD, damageMult 0.9; transforms and storage copied from the
 //                                          caliber's standard round; shapes from tools/modelgen/gen-v07-bridge.js, textures from tools/texgen/gen-v07-bridge.js)
 //   recipes/grid/pulldown/<cal>.json       pull-down: one corroded round + a knife (isTool) -> lead bits, with the worn case as the ingredient's returnedStack
-//   config/handbook/29-modernarsenal-corroded.json + docs/lang-keys-v07-bridge.json   the page and every new text key (merged by merge-lang.js)
+//   + docs/lang-keys-v07-bridge.json   the page and every new text key (merged by merge-lang.js)
 // Run AFTER tools/datagen/gen.js (it reads itemtypes/ammo.json) and before gen-guide's second pass / merge-lang. The loot switch (the "corroded ammo"
 // roll giving these items) is in gen-rusted.js. Exports the data for the unit tests' expectations and the translation draft script.
 //
@@ -134,7 +134,6 @@ function run() {
   lang['cmd-noisetest-desc'] = 'Developer harness (also from the server console): pushes modernarsenal:noise at x y z through the real shot / explosion code. Kind: a gun id (default m4a1), frag, flash, rocket or 40mm; add "suppressed" for a suppressed shot.';
   lang['tooltip-ammo-corroded'] = 'Corroded: misfires about {0}% of the time (the gun jams, R clears it), {1}% damage';
 
-  w('config/handbook/29-modernarsenal-corroded.json', { pageCode: 'modernarsenal-corroded', title: `${D}:handbook-corroded-title`, text: `${D}:handbook-corroded-text` });
   fs.writeFileSync(path.join(ROOT, 'docs', 'lang-keys-v07-bridge.json'), JSON.stringify(lang, null, '\t') + '\n');
   // merge-lang never changes an existing key and this runs after gen.js: refresh the keys in en.json directly so one full run settles (like gen-v06-smallwins.js)
   {

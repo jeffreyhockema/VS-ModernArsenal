@@ -1,6 +1,6 @@
 # Modern Arsenal: FAQ and known issues
 
-> **Early pre-release 0.600.0-pre.3, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
+> **Early pre-release 0.700.0-pre.1, for testers.** Back up your world, expect bugs and balance changes, and note that multiplayer has had little testing.
 
 For the full feature list and settings see the [README](../README.md); release notes are in the [changelog](../CHANGELOG.md).
 
@@ -11,6 +11,9 @@ Three ways: try the traders (the survival goods trader may sell an M1911A1, a Ma
 
 **How do I craft ammunition?**
 There is no recipe for a finished cartridge (since 0.510): every round is put together by hand from a case, a primer, powder and a bullet in a reloading press, so keep the spent cases your gun throws out. In the copper age a Crude Reloading Press (5 rounds per craft, 10 for pistol calibers, about 1 case in 10 crushed, about 25 crafts), a bullet mould, primers, lead bits and black powder (3 saltpeter, sulfur powder and charcoal) reload them; black powder rounds are slower: pistol calibers about 15 % (about 0.82x the damage), rifle calibers 30 % (about 0.65x), 12 gauge 10 %. In the iron age a smithed case die draws new cases from brass ingots by the real weight of the case (40 9mm cases per ingot, 11 .50 BMG cases from 4 ingots), the iron Reloading Press loads a full batch, and blasting powder gives full power. The .22 LR is rimfire: it is never reloaded, new rounds come from the .22 LR rimfire die (60 per batch), and the spent cases melt down to brass in a crucible (so do tired cases). The steel-cased military 7.62x39 is made whole in the 7.62x39 die from an iron or steel ingot. Rockets still take iron, steel and four blasting powder. Every recipe is in the handbook entry of its round and on the handbook page "Handloading".
+
+**Do I need a different round for every gun?**
+Not in a new world. Simple Ammo is on by default: every pistol and submachine gun takes pistol rounds, nearly every rifle and machine gun takes rifle rounds, and .22, 12 gauge and .50 BMG stay separate. If you want a round for every caliber, turn Simple Ammo off on the Create World screen (Modern Arsenal tab). It is fixed once the world is made. A world played with an older version keeps its rounds; the server option `SimpleAmmo` can switch it, but nothing is converted, so rounds you already have would not load. For even fewer, turn off **Special ammunition** on the same screen: every gun then uses its standard round only, and an admin can turn it on again later (`/worldconfig maSpecialAmmo true`, then restart).
 
 **I cannot smelt iron yet. Can I still get a gun?**
 Yes: the survival goods trader may sell an M1911A1, a Marlin 39A (.22 LR) or a Winchester Model 21 (12 gauge) with their ammunition (traders stock a random pick of their list), and ruins hide rusted guns. Those four are also the iron-tier guns you can craft from iron parts; the M9, MP5, UMP45 and AK-47 need steel since 0.6.
@@ -77,7 +80,7 @@ Gunfire scares prey animals within its noise radius, and a bullet that passes cl
 Yes: sneaking on the ground cuts hip and aimed spread to 70 % and calms the gun's sway; crouch-walking keeps half of that bonus. Servers change it with `CrouchSpreadMult` (1 turns it off). Recoil bloom and the shotgun pattern are not affected.
 
 **The bosses die too fast / too slowly. What is `BossDamageMult`?**
-It scales all Modern Arsenal damage (guns, grenades, rockets, 40 mm) against the Eidolon, Erel and the two rare-storm bosses. The default is 0.17 (it was 0.5 before 0.600.0-pre.1: guns killed the Erel in 5 to 10 seconds), so a fast gun needs about 15 to 20 seconds for the Erel and no storm boss dies to a single sniper headshot. Raise it to 1 for full-strength guns (about a sixth of the hits), or lower it to 0.12 for a hardcore server. A server that already has a `modernarsenal.json` is updated automatically: a saved 0.5 (the old default) becomes 0.17 and a saved 0.35 (the old hardcore value) becomes 0.12, once, with a log line. Any other value you set yourself is kept, and a 0.5 you set again afterwards stays. The handbook page "Shots to kill" lists the hits per gun at 10, 50 and 100 m.
+It scales all Modern Arsenal damage (guns, grenades, rockets, 40 mm) against the Eidolon, Erel and the two rare-storm bosses. The default is 0.17 (it was 0.5 before 0.600.0-pre.1: guns killed the Erel in 5 to 10 seconds), so a fast gun needs about 15 to 20 seconds for the Erel and no storm boss dies to a single sniper headshot. Raise it to 1 for full-strength guns (about a sixth of the hits), or lower it to 0.12 for a hardcore server. A server that already has a `modernarsenal.json` is updated automatically: a saved 0.5 (the old default) becomes 0.17 and a saved 0.35 (the old hardcore value) becomes 0.12, once, with a log line. Any other value you set yourself is kept, and a 0.5 you set again afterwards stays. The [shots to kill table](HANDBOOK_TABLES.md#shots-to-kill) lists the hits per gun at 10, 50 and 100 m.
 
 **Why do my shots land low at long range?**
 Bullets are simulated with real muzzle velocity, drag and gravity (1 block = 1 m). Iron sights are zeroed at 100 m (pistols and shotguns 25 m), red dots at 50 m: beyond that the bullet drops. ACOGs and scopes can be zeroed from 100 to 600 m (the Barrett to 1000 m) with PageUp / PageDown while you hold the gun; the zero shows next to the ammo counter while you aim. Far shots also take time to arrive (about 0.4 s to 300 m with the M40A3), so lead moving targets. Servers that prefer instant shots set `BallisticsMode` to `"hitscan"`.
@@ -139,7 +142,7 @@ Yes. Each player: `GoreLevel` 0 in `.maconfig`. Servers: `Gore.GoreEnabled` fals
 ## Servers and updates
 
 **Does every player need the mod?**
-Yes: it is required on the server and on every client, and everyone needs the same version. The game refuses a client whose version differs from the server's, so a 0.600.0-pre.2 client cannot join a 0.600.0-pre.3 server or the other way round. Saves and settings carry over.
+Yes: it is required on the server and on every client, and everyone needs the same version. The game refuses a client whose version differs from the server's, so a 0.600.0-pre.3 client cannot join a 0.700.0-pre.1 server or the other way round. Saves and settings carry over.
 
 **How do I update safely?**
 Back up the world and `ModConfig` first, replace the zip on the server and on all clients. New config options are added to your existing config automatically. The changelog states, per release, whether saves stay compatible and whether the server and clients must update together.
@@ -157,14 +160,14 @@ Modern Arsenal has no required dependencies and uses additive patches. Mods that
 
 ## Known issues
 
-Early pre-release 0.600.0-pre.3:
+Early pre-release 0.700.0-pre.1:
 
 - Bullets end at unloaded chunks: about 380 m in singleplayer, a server's view distance otherwise. Longer shots need loaded terrain.
 - Other players see your shots (flight, tracers) late by their own latency.
 - Bullet holes appear up to your view distance (the terrain your client has loaded, at most 640 m): a hit beyond it cannot leave a hole because the block is not there on your client. Before 0.520.0-pre.3 holes stopped at the gore draw distance (64 m by default) and the debris at 160 m. A hole 300 m away is a speck of about 1 pixel, so you find it when you walk up to it.
 - The soft smoke uses a custom shader: if it cannot be compiled, or `SoftSmoke` is off, the old square puffs are used.
 - The tripod has no prone pose (Vintage Story has none): stand behind it on a wall one block high or sit on the ground.
-- No 100 round Thompson drum (the 50 round Type L drum exists), no prone bipod (there is no prone pose) and no glow on hot barrels, one pattern for both barrels of the Winchester 21 and no camo finishes for the guns of walnut and blued steel (they get rusted versions).
+- No 100 round Thompson drum (the 50 round Type L drum exists), no tripod for the MG 42 (the M192 takes the M249 only), no prone bipod (there is no prone pose) and no glow on hot barrels, one pattern for both barrels of the Winchester 21 and no camo finishes for the guns of walnut and blued steel (they get rusted versions).
 - With a mod that replaces the player model, the third-person stab, draw and stow animations and the slung guns may not fit it (they are made for the vanilla seraph).
 - While sprinting, the swinging right arm can brush the stock of a slung long gun for a moment (the head and shoulders stay clear).
 - The distant gunshot sounds are derived from our own recordings and have not been tuned by ear. The muffle after a flashbang or a strong ear ring is on or off, its strength cannot be set.

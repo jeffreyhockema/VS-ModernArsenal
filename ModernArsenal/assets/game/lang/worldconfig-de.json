@@ -22,7 +22,9 @@
 	"worldconfig-maFpArms-Native": "Nativ",
 	"worldconfig-maFpArms-Gloved": "Behandschuht",
 	"worldattribute-maSimpleAmmo": "Einfache Munition",
-	"worldattribute-maSimpleAmmo-desc": "Waffen teilen Munition nach Klasse: jede Pistole nimmt Pistolenpatronen, jedes Gewehr Gewehrpatronen, verschossen als ihr eigenes Kaliber. .22, Schrotflinte, .50 BMG, Granaten und Raketen bleiben unverändert. Eine Hülse, eine Matrize und ein Zündhütchen pro Klasse zum Wiederladen. Wird beim Erstellen der Welt festgelegt (Patronen werden nie umgewandelt); die Serveroption SimpleAmmo überschreibt sie.\n(Standard: aus)",
+	"worldattribute-maSimpleAmmo-desc": "Waffen teilen Munition nach Klasse: jede Pistole nimmt Pistolenpatronen, jedes Gewehr Gewehrpatronen, verschossen als ihr eigenes Kaliber. .22, Schrotflinte, .50 BMG, Granaten und Raketen bleiben unverändert. Eine Hülse, eine Matrize und ein Zündhütchen pro Klasse zum Wiederladen. Wird beim Erstellen der Welt festgelegt (Patronen werden nie umgewandelt); die Serveroption SimpleAmmo überschreibt sie.\n(Standard: an)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
-	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
+	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)",
+	"worldattribute-maSpecialAmmo": "Spezialmunition",
+	"worldattribute-maSpecialAmmo-desc": "Die Spezialladungen: panzerbrechend, Hohlspitz, Brand, Flintenlaufgeschosse, Unterschall, Match, Schwarzpulver und die übrigen. Aus: Jede Waffe nutzt nur ihre Standardpatrone. Spezialpatronen lassen sich weder herstellen noch finden oder kaufen, und vorhandene lassen sich erst wieder laden, wenn dies an ist. Gilt beim Laden der Welt; die Serveroption EnableAmmoTypes schaltet sie für jede Welt ab.\n(Standard: an)"
 }

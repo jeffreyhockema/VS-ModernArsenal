@@ -27,7 +27,7 @@ function gunCfg(id, cat) {
     pivot: g.pivot || c.pivot || [0.1, 0, 0], hip: g.hip || c.hip, sprint: g.sprint || c.sprint, kick: Object.assign({}, c.kick, g.kick),
     shellPose: g.shellPose || c.shellPose, clips: Object.assign({}, c.clips, g.clips), sounds: Object.assign({}, c.sounds, g.sounds),
     hipAlign: g.hipAlign !== undefined ? g.hipAlign : c.hipAlign ?? null,   // v06p-pistols (null on a gun = off)
-    sight: g.sight || null, adsParts: g.adsParts || {}, adsShoulder: g.adsShoulder || null, adsClipDamp: g.adsClipDamp ?? 0, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], attachHip: g.attachHip || {}, slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
+    sight: g.sight || null, adsParts: g.adsParts || {}, adsShoulder: g.adsShoulder || null, adsClipDamp: g.adsClipDamp ?? 0, anchors: g.anchors || {}, leftRest: g.leftRest || null, parts: g.parts || {}, parents: g.parents || {}, pivots: g.pivots || {}, emptyLock: g.emptyLock || {}, emptyHide: g.emptyHide || [], noHoldOpen: g.noHoldOpen || [], attachClips: g.attachClips || {}, attachHip: g.attachHip || {}, slideTravel: g.slideTravel ?? c.slideTravel ?? 1.5,
   };
 }
 
@@ -75,13 +75,19 @@ function gunSetup(id, atts = []) {
   const meshes = { body: [] }; for (const p of Object.keys(G.parts)) meshes[p] = [];
   for (const t of all) { const p = partOf(t.name); (p ? meshes[p] : meshes.body).push(t); }
   // attachments: optic / muzzle / underbarrel on the body, extmag on the mag part (moves with it)
-  let sightH = G.sightHeight, opticOn = false;
-  const slotOf = { reddot: 'optic', acog: 'optic', scope: 'optic', suppressor: 'muzzleAttach', extmag: 'magazine', foregrip: 'underbarrel', laser: 'underbarrel', m203: 'underbarrel' };   // v06-launchers: m203
+  let sightH = G.sightHeight, opticOn = false, noHoldOpen = false;
+  const slotOf = { reddot: 'optic', acog: 'optic', scope: 'optic', suppressor: 'muzzleAttach', extmag: 'magazine', drum50: 'magazine', foregrip: 'underbarrel', laser: 'underbarrel', m203: 'underbarrel' };   // v06-launchers: m203
   for (const a of atts) {
-    const at = E.tesselate(E.loadShape('modernarsenal:item/attachment/' + a), { domain: 'modernarsenal' });
-    const mount = mp[slotOf[a]]; if (!mount) continue;
-    for (const t of at) t.p = t.p.map(p => [p[0] + mount[0] / 16, p[1] + mount[1] / 16, p[2] + mount[2] / 16]);
-    (a === 'extmag' && meshes.mag ? meshes.mag : meshes.body).push(...at);
+    const ap = readJson(path.join(A, 'itemtypes/attachment', a + '.json')).attributes.attachment, own = (ap.gunModels || {})[id];   // v0.700: the extended magazine has a model per gun
+    const at = own ? E.tesselate(E.loadShape(own.shape), { textures: tex, domain: 'modernarsenal' }) : E.tesselate(E.loadShape('modernarsenal:item/attachment/' + a), { domain: 'modernarsenal' });
+    const mount = mp[slotOf[a]]; if (!mount && !own) continue;
+    const k = (ap.scaleByCategory || {})[cat] || 1;   // v0.700: smaller on a pistol
+    if (!own) for (const t of at) t.p = t.p.map(p => p.map((v, i) => v * k + mount[i] / 16));
+    // v0.700: a magazine attachment rides the mag part; the elements it replaces (hideGunElements, or per gun) come off the model
+    const hide = (own ? own.hide : ap.hideGunElements) || [];
+    if (hide.length) for (const p of Object.keys(meshes)) meshes[p] = meshes[p].filter(t => !hide.includes(t.name));
+    (slotOf[a] === 'magazine' && meshes.mag ? meshes.mag : meshes.body).push(...at);
+    if (slotOf[a] === 'magazine') { Object.assign(G.clips, G.attachClips['attachment-' + a] || {}); noHoldOpen = G.noHoldOpen.includes('attachment-' + a); }
     const sh = (CFG.opticSightHeight || {})['attachment-' + a]; if (sh !== undefined && !item.attributes.firearm.integralScope) { sightH = sh; opticOn = true; }
   }
   // grip: GRIP_ELEMS bounds centre at 65 % height (same as derive-transforms.js / ViewModelMeshes.GripPoint)
@@ -99,7 +105,7 @@ function gunSetup(id, atts = []) {
   const ah = atts.map(a => G.attachHip['attachment-' + a]).filter(Boolean);
   if (ah.length) G.hip = { pos: G.hip.pos.map((v, i) => ah.reduce((q, o) => q + ((o.pos || [])[i] || 0), v)), rot: G.hip.rot.map((v, i) => ah.reduce((q, o) => q + ((o.rot || [])[i] || 0), v)) };
   const foregrip = atts.includes('foregrip'), gl = atts.includes('m203');   // v06-launchers: gl = M203 fitted (left hand on gripLgl)
-  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip, gl, hipPoint: hipPoint(G, cat) };
+  return { id, cat, G, item, mp, meshes, grip, sight, pivots, muzzle: mp.muzzle, eject: mp.eject, foregrip, gl, noHoldOpen, hipPoint: hipPoint(G, cat) };
 }
 /** v06p-pistols: hand-normalized hip pose (ViewModelConfig.ResolveHipPoint / HipGripAlign.cs): the hip and sprint poses place the gun by
  *  hipPoint = hand - (refHand - refSight) (shape units; hand = gripR palm centre = wrist + x * 1.65 * handScale), so every gun's firing
@@ -143,7 +149,7 @@ function evaluate(S, st) {
   if (S.cat === 'pistol' && !(C && C.parts.action)) { const lock = st.ammo === 0 ? 1 : (st.blowback || 0); if (lock) parts.action = { pos: [-G.slideTravel * lock, 0, 0], rot: [0, 0, 0], hidden: false }; }
   if (S.G.parts.warhead && st.ammo === 0 && !(C && C.parts.warhead)) parts.warhead = { pos: [0, 0, 0], rot: [0, 0, 0], hidden: true };
   // v06g-mech: empty-gun state (ViewModelAnimator: emptyLock offsets, emptyHide parts) for parts the clip does not move
-  if (st.ammo === 0) for (const p of Object.keys(S.G.parts)) if (!(C && C.parts[p]) && (G.emptyLock[p] || G.emptyHide.includes(p))) parts[p] = { pos: G.emptyLock[p] || [0, 0, 0], rot: [0, 0, 0], hidden: G.emptyHide.includes(p) };
+  if (st.ammo === 0 && !S.noHoldOpen) for (const p of Object.keys(S.G.parts)) if (!(C && C.parts[p]) && (G.emptyLock[p] || G.emptyHide.includes(p))) parts[p] = { pos: G.emptyLock[p] || [0, 0, 0], rot: [0, 0, 0], hidden: G.emptyHide.includes(p) };
   // v051-hands3: ADS part offsets (ViewModelAnimator / VmAdsPart: weight smoothstep((adsE - from) / (1 - from)), added to the part offset)
   for (const [p, a] of Object.entries(G.adsParts)) {
     const from = Math.max(0, Math.min(0.95, a.from || 0)); if (!(ae > from) || !S.G.parts[p]) continue;

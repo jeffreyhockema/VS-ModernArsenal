@@ -41,7 +41,98 @@
 			"rangeMult": 1,
 			"adsTimeMult": 1,
 			"suppressed": false,
-			"laser": false
+			"laser": false,
+			"reloadMult": 1.25,
+			"magSizes": {
+				"m1911": 10,
+				"m9": 20,
+				"deagle": 10,
+				"mp5": 40,
+				"ump45": 30,
+				"thompson": 30,
+				"m4a1": 40,
+				"ak47": 40,
+				"scarh": 30,
+				"m40a3": 10,
+				"barrett": 10
+			},
+			"gunModels": {
+				"m1911": {
+					"shape": "modernarsenal:item/gunmag/m1911",
+					"hide": [
+						"mag_baseplate"
+					]
+				},
+				"m9": {
+					"shape": "modernarsenal:item/gunmag/m9",
+					"hide": [
+						"mag_baseplate"
+					]
+				},
+				"deagle": {
+					"shape": "modernarsenal:item/gunmag/deagle",
+					"hide": [
+						"mag_baseplate"
+					]
+				},
+				"mp5": {
+					"shape": "modernarsenal:item/gunmag/mp5",
+					"hide": [
+						"mag1",
+						"mag2",
+						"mag3"
+					]
+				},
+				"ump45": {
+					"shape": "modernarsenal:item/gunmag/ump45",
+					"hide": [
+						"mag",
+						"mag_floor"
+					]
+				},
+				"thompson": {
+					"shape": "modernarsenal:item/gunmag/thompson",
+					"hide": [
+						"mag",
+						"mag_base",
+						"mag_rib"
+					]
+				},
+				"m4a1": {
+					"shape": "modernarsenal:item/gunmag/m4a1",
+					"hide": [
+						"mag1",
+						"mag2"
+					]
+				},
+				"ak47": {
+					"shape": "modernarsenal:item/gunmag/ak47",
+					"hide": [
+						"mag1",
+						"mag2",
+						"mag3",
+						"mag4"
+					]
+				},
+				"scarh": {
+					"shape": "modernarsenal:item/gunmag/scarh",
+					"hide": [
+						"mag",
+						"mag_base"
+					]
+				},
+				"m40a3": {
+					"shape": "modernarsenal:item/gunmag/m40a3",
+					"hide": []
+				},
+				"barrett": {
+					"shape": "modernarsenal:item/gunmag/barrett",
+					"hide": [
+						"mag",
+						"mag_base"
+					]
+				}
+			}
 		},
 		"groundStorageTransform": {
 			"translation": {

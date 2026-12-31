@@ -396,6 +396,13 @@ SPECS.mp40 = { gripR: S.gripR('pistol_grip'), gripL: { ...S.vgripL(['magwell']),
   charge: S.hookL(['charging_handle_knob'], -1), trigger: 'trigger',
   extra: { chargeL: { hand: 'L', elems: ['charging_handle_knob'], frame: 'box', at: [0.5, 0.3, 0], y: [0, -0.5, -0.87], x: [0.25, 0.85, -0.45], palm: 2.4, r: 0.5, pose: 'hook', part: 'action' } } };
 
+// v0.700: the sawn-off Winchester 21 takes the Win 21's hands (same elements 7.6 u further back; no butt, so the hunting wrist hold stays);
+// the TT-33 the two-handed pistol hold; the MG 42 the M249's hold and belt hands: gripL on the slotted barrel jacket behind the bipod, box = the
+// left hand round the belt drum on the left side, chargeR = the right hand on the cocking handle.
+SPECS.sawnoff = { ...SPECS.win21 };
+SPECS.tt33 = { support: 'grip_frame', mag: S.magPistolL(['mag_baseplate']), slide: 'slide', trigger: 'trigger' };
+SPECS.mg42 = { gripR: S.gripR('pistol_grip'), gripL: { ...S.guardL(['handguard'], 0.17), ...RIFLE_L, sprint: SPRINT_L.rifle }, lid: 'feed_cover', box: 'belt_drum', charge: S.hookL(['charging_knob'], 1), chargeR: 'charging_knob', trigger: 'trigger' };
+
 // ------------------------------------------------------------------ solve one anchor
 function solveAt(spec, E, extra = {}, hs = 1) {
   const els = spec.elems.map(n => { if (!E[n]) throw new Error('missing element ' + n); return E[n]; });

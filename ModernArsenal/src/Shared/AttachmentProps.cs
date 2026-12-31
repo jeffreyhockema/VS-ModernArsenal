@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
@@ -10,6 +11,13 @@ namespace ModernArsenal.Shared
     {
         public float Damage = BayonetRules.DefaultDamage, Reach = BayonetRules.DefaultReach, CooldownSec = BayonetRules.DefaultCooldownSec, WearPerHit = BayonetRules.DefaultWearPerHit;
         public int DamageTier = BayonetRules.DefaultDamageTier;
+    }
+
+    /// <summary>v0.700: how an attachment looks on one gun: a shape in the gun's own coordinates and textures, in place of the gun elements <see cref="Hide"/>.</summary>
+    public class AttachmentGunModel
+    {
+        public string Shape;
+        public string[] Hide = Array.Empty<string>();
     }
 
     /// <summary>Static (JSON) properties of an attachment: every field of <c>attributes.attachment</c>.</summary>
@@ -31,6 +39,8 @@ namespace ModernArsenal.Shared
         public float AdsSpreadMult = 1f;
         public float RecoilMult = 1f;
         public float MagMult = 1f;
+        /// <summary>v0.700: magazine size per gun id (the extended magazine: 10 in the M1911A1, 40 in the M4A1); null = <see cref="MagMult"/> for every gun.</summary>
+        public Dictionary<string, int> MagSizes;
         public float NoiseMult = 1f;
         public float DamageMult = 1f;
         public float RangeMult = 1f;
@@ -48,10 +58,27 @@ namespace ModernArsenal.Shared
         public BayonetProps Bayonet;
         /// <summary>v052-heavy: gun shape elements this attachment replaces (the Thompson's stick magazine under the 50-round drum).</summary>
         public string[] HideGunElements = Array.Empty<string>();
+        /// <summary>v0.700: the attachment's own model per gun id (the extended magazine: each gun's magazine, longer); null = its item shape at the mount point.</summary>
+        public Dictionary<string, AttachmentGunModel> GunModels;
+        /// <summary>v0.700: size of the fitted item shape per gun category (the laser and the suppressor are smaller on a pistol); null = as modelled.</summary>
+        public Dictionary<string, float> ScaleByCategory;
+
+        /// <summary>v0.700: the attachment's own model for a gun, or null.</summary>
+        public AttachmentGunModel ModelFor(string gunId) => gunId != null && GunModels != null && GunModels.TryGetValue(gunId, out AttachmentGunModel m) && !string.IsNullOrEmpty(m?.Shape) ? m : null;
+
+        /// <summary>v0.700: the gun elements this attachment takes the place of on a gun.</summary>
+        public string[] HideFor(string gunId) => ModelFor(gunId)?.Hide ?? HideGunElements;
+
+        /// <summary>v0.700: size of the fitted item shape on a gun of a category (1 = as modelled).</summary>
+        public float ScaleFor(string category) => category != null && ScaleByCategory != null && ScaleByCategory.TryGetValue(category, out float s) && s > 0f ? s : 1f;
+
         /// <summary>v052-heavy: reload time multiplier (the drum: x1.5 of the stick magazine).</summary>
         public float ReloadMult = 1f;
 
         public bool HasAdsZoom => AdsZoom > 0f;
+
+        /// <summary>v0.700: the magazine size with this attachment on a gun: its own number for that gun, else (a gun of another mod) <see cref="MagMult"/> times <paramref name="mag"/>.</summary>
+        public float MagFor(string gunId, float mag) => gunId != null && MagSizes != null && MagSizes.TryGetValue(gunId, out int n) && n > 0 ? n : mag * MagMult;
 
         /// <summary>v06-integration: the one gun-restriction rule. <c>attachment.compatibleGuns</c> (gun ids, case-insensitive) limits an attachment to those guns
         /// (the bayonets, the M203); empty or missing = every gun of a <see cref="Compatible"/> category.</summary>
@@ -109,6 +136,8 @@ namespace ModernArsenal.Shared
             p.AdsSpreadMult = j["adsSpreadMult"].AsFloat(1f);
             p.RecoilMult = j["recoilMult"].AsFloat(1f);
             p.MagMult = j["magMult"].AsFloat(1f);
+            Dictionary<string, int> sizes = j["magSizes"].Exists ? j["magSizes"].AsObject<Dictionary<string, int>>(null) : null;   // v0.700
+            if (sizes != null && sizes.Count > 0) p.MagSizes = new Dictionary<string, int>(sizes, StringComparer.OrdinalIgnoreCase);
             p.NoiseMult = j["noiseMult"].AsFloat(1f);
             p.DamageMult = j["damageMult"].AsFloat(1f);
             p.RangeMult = j["rangeMult"].AsFloat(1f);
@@ -121,6 +150,10 @@ namespace ModernArsenal.Shared
             p.BlocksSlots = j["blocksSlots"].AsArray<string>(null) ?? Array.Empty<string>();
             p.HideGunElements = j["hideGunElements"].AsArray<string>(null) ?? Array.Empty<string>();   // v052-heavy
             p.ReloadMult = j["reloadMult"].AsFloat(1f);   // v052-heavy
+            if (j["gunModels"].Exists && j["gunModels"].AsObject<Dictionary<string, AttachmentGunModel>>(null) is { Count: > 0 } models)   // v0.700
+                p.GunModels = new Dictionary<string, AttachmentGunModel>(models, StringComparer.OrdinalIgnoreCase);
+            if (j["scaleByCategory"].Exists && j["scaleByCategory"].AsObject<Dictionary<string, float>>(null) is { Count: > 0 } scales)
+                p.ScaleByCategory = new Dictionary<string, float>(scales, StringComparer.OrdinalIgnoreCase);
             JsonObject bj = j["bayonet"];
             if (bj != null && bj.Exists)
                 p.Bayonet = new BayonetProps

@@ -98,6 +98,10 @@ const CLASSES = [
   ['^weapon/svd-fire', 'designated marksman rifle', -18.7, undefined, { pre: -21, bake: 'x3' }],
   ['^weapon/kar98k-fire', 'service rifle 7.92x57', -19.5, undefined, { pre: -28.5, bake: 'x3' }],      // v053-mauser: the 7.92 is a touch above the .303, but these Arisaka/Springfield masters are denser, so pre is lowered (as the m79) to land the baked file on the ladder
   ['^weapon/win21-fire', 'double shotgun', -18.1, undefined, { pre: -21, bake: 'x3' }],            // was -22.5
+  // v0.700: the sawn-off a touch over the Model 21 (short barrels), the TT-33 in the pistol class, the MG 42 between the BAR and the M249
+  ['^weapon/sawnoff-fire', 'sawn-off shotgun', -18.0, undefined, { pre: -23, bake: 'x3' }],
+  ['^weapon/tt33-fire', 'pistol 7.62x25', -20.8, undefined, { pre: -23, bake: 'x3' }],
+  ['^weapon/mg42-fire', 'machine gun 7.92x57', -18.2, undefined, { pre: -21.5, bake: 'x3' }],
   // v051 sound (audit rows #16/#26): gore, bayonet, grenade handling and the tinnitus never went through the ladder; the effective level at the
   // call site is file LUFS + 20*log10(volume): impacts and gore sit clearly UNDER the gunshot that caused them (pistol -28, rifle -25),
   // handling sounds at the handling level (-30), tinnitus under the explosion that caused it and just above the ear ring (-22).

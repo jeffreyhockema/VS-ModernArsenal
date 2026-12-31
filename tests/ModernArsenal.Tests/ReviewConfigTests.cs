@@ -214,7 +214,7 @@ namespace ModernArsenal.Tests
         public void TheTestMenuOrdersEveryGun()
         {
             string[] guns = Directory.GetFiles(Path.Combine(Assets(), "itemtypes", "gun"), "*.json").Select(f => "gun-" + Path.GetFileNameWithoutExtension(f)).ToArray();
-            Assert.Equal(30, guns.Length);
+            Assert.Equal(33, guns.Length);
             foreach (string g in guns) Assert.Contains(g, TestCatalog.GunOrderTable);
             Assert.Equal(TestCatalog.GunOrderTable.Length, TestCatalog.GunOrderTable.Distinct().Count());
         }

@@ -79,7 +79,7 @@ namespace ModernArsenal.Shared
                     s.AdsSpread *= a.AdsSpreadMult;
                     s.RecoilPitch *= a.RecoilMult;
                     s.RecoilYaw *= a.RecoilMult;
-                    magF *= a.MagMult;
+                    magF = a.MagFor(b.GunId, magF);   // v0.700: a real size per gun, else the multiplier
                     s.NoiseRadius *= a.NoiseMult;
                     s.Damage *= a.DamageMult;
                     s.Range *= a.RangeMult;

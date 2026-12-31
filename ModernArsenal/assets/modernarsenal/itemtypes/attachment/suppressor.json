@@ -42,7 +42,10 @@
 			"rangeMult": 0.85,
 			"adsTimeMult": 1,
 			"suppressed": true,
-			"laser": false
+			"laser": false,
+			"scaleByCategory": {
+				"pistol": 0.88
+			}
 		},
 		"groundStorageTransform": {
 			"translation": {

@@ -259,7 +259,7 @@ SETS.siteB2 = () => {
     waitMs: 1500, ui: 'inventory', settle: 1.5,
     post: ['grid - - - - - - - - -', '/gamemode creative', 'hotbar'],
   });
-  s.push({ name: 'gui_handbook', time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-ballistics', settle: 1.5 });
+  s.push({ name: 'gui_handbook', time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-handloading', settle: 1.5 });
   // ---- night pistol (00:30: the twilight glow is gone)
   for (const gun of ['m1911', 'deagle'])
     s.push({ name: `night2_${gun}`, time: '00:30', yaw: 255, pitch: -3, gun, hud: false, fire: 3, fireGap: 1, settle: 1.5 });
@@ -373,7 +373,7 @@ SETS.gui2 = () => {
     post: ['grid - - - - - - - - -', 'invset backpack 0 - - - -', '/gamemode creative', 'hotbar'],
   });
   for (const y of [150, 300, 450, 600])
-    s.push({ name: `gui_handbook_s${y}`, time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-ballistics', hbScroll: y, settle: 1.0 });
+    s.push({ name: `gui_handbook_s${y}`, time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-handloading', hbScroll: y, settle: 1.0 });
   return s;
 };
 
@@ -756,7 +756,7 @@ SETS.studio = () => {
   for (const t of ['16:00', '17:30', '18:15', '19:00', '20:00', '22:00'])
     s.push({ name: `time_${t.replace(':', '')}`, time: t, gun: 'm4a1', att: ['acog'], yaw: 0, pitch: -4, settle: 2.5 });
   // GUI shots
-  s.push({ name: 'gui_handbook_ballistics', time: 'lunch', handbook: 'modernarsenal-ballistics', hud: true, settle: 1.5 });
+  s.push({ name: 'gui_handbook_ballistics', time: 'lunch', handbook: 'modernarsenal-handloading', hud: true, settle: 1.5 });
   s.push({
     name: 'gui_handloading', hud: true, yaw: 0, pitch: 10,
     cmds: ['/gamemode survival',
@@ -1123,7 +1123,7 @@ SETS.v60B = () => {
     cmds: ['bench 1 0 0 east rusted:kar98k gunkit gunpart-mechanism-steel gunpart-barrellong-steel game:fat*4'], waitMs: 1500, ui: 'bench', settle: 1.5, post: ['placeblock air 1 0 0'] });
   s.push({ name: 'gui_bench', time: '17:40', yaw: 255, pitch: 25, hud: true, hotbar: ['m4a1', 'ak47', 'modernarsenal:attachment-acog', 'modernarsenal:attachment-suppressor', 'modernarsenal:gunkit'],
     cmds: ['bench 1 0 0 east m4a1@woodland+reddot,suppressor,foregrip,extmag gunkit'], waitMs: 1500, ui: 'bench', settle: 1.5, post: ['placeblock air 1 0 0'] });
-  s.push({ name: 'gui_handbook', time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-ballistics', hbScroll: 300, settle: 1.0 });
+  s.push({ name: 'gui_handbook', time: '17:40', yaw: 255, pitch: 10, hud: true, hotbar: [], handbook: 'modernarsenal-handloading', hbScroll: 300, settle: 1.0 });
   return s;
 };
 

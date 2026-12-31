@@ -74,7 +74,7 @@ namespace ModernArsenal.Shared
         /// The 1915+ pack guns take no finishes by design (MODDB / README: finishes are for the modern guns; they get rusted versions
         /// instead). tools/texgen/camo.js SKIP_CAMO writes no camo atlas for them, so a finish would be paid for and never show.
         /// </summary>
-        public static readonly HashSet<string> NoFinishGuns = new HashSet<string> { "marlin39a", "marlin336", "model70", "win21", "sw27", "thompson", "garand", "bar", "lewis", "smle", "ppsh", "mp40", "mosin", "svd", "kar98k" };
+        public static readonly HashSet<string> NoFinishGuns = new HashSet<string> { "marlin39a", "marlin336", "model70", "win21", "sw27", "thompson", "garand", "bar", "lewis", "smle", "ppsh", "mp40", "mosin", "svd", "kar98k", "sawnoff", "tt33", "mg42" };
 
         /// <summary>False for guns that have no camo atlas (the pack). Takes the gun id without the "gun-" prefix.</summary>
         public static bool CanFinishGun(string gunId) => !string.IsNullOrEmpty(gunId) && !NoFinishGuns.Contains(gunId);
@@ -217,6 +217,19 @@ namespace ModernArsenal.Shared
                 shape.RemoveElements(cs.IgnoreElements);
             }
             capi.Tesselator.TesselateShape("ma-camo " + item.Code, shape, out mesh, src, null, 0, 0, 0, null, cs.SelectiveElements);
+        }
+
+        /// <summary>
+        /// v0.700: an attachment's own model for this gun (<see cref="AttachmentProps.ModelFor"/>), drawn with the gun's textures and finish, in the gun's
+        /// coordinates (no mount point). Null when the shape is missing.
+        /// </summary>
+        public static MeshData TesselateGunModel(ICoreClientAPI capi, ItemStack gun, AttachmentGunModel model, ITexPositionSource src = null)
+        {
+            Shape shape = Shape.TryGet(capi, new AssetLocation(model.Shape).WithPathPrefixOnce("shapes/").WithPathAppendixOnce(".json"));
+            if (shape == null) return null;
+            src ??= WrapTextureSource(capi, gun, capi.Tesselator.GetTextureSource(gun.Item), false);
+            capi.Tesselator.TesselateShape("ma-gunmodel " + model.Shape, shape, out MeshData mesh, src);
+            return mesh;
         }
     }
 }

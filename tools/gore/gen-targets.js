@@ -4,7 +4,6 @@
 //   shapes/block/target/{steeltarget-stand,steeltarget-plate,geltarget,melontarget}.json   (z-fight checked by the caller / validate-refs)
 //   blocktypes/target/{steeltarget,geltarget,melontarget}.json
 //   recipes/grid/{steeltarget,geltarget}.json
-//   config/handbook/03-modernarsenal-targets.json
 //   docs/lang-keys-gore-targets.json
 // Usage: node tools/gore/gen-targets.js
 'use strict';
@@ -200,7 +199,7 @@ writeJson(path.join(ASSETS, 'recipes', 'grid', 'geltarget.json'), {
 });
 
 // ---------------------------------------------------------------- handbook + lang
-writeJson(path.join(ASSETS, 'config', 'handbook', '03-modernarsenal-targets.json'), { pageCode: 'modernarsenal-targets', title: `${D}:handbook-targets-title`, text: `${D}:handbook-targets-text` });
+// the page itself: tools/datagen/handbook-layout.js
 const lang = {
   'handbook-targets-title': 'Modern Arsenal: Targets',
   'handbook-targets-text':

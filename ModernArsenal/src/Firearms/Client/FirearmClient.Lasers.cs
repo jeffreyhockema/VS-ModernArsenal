@@ -198,7 +198,8 @@ namespace ModernArsenal.Firearms.Client
                     : slot == ArsenalAttr.SlotMuzzle ? m.MuzzleAttach : null;
                 Vec3f em = EmitterOf(att.Item);
                 if (mp == null || mp.Length < 3 || em == null) break;
-                return new Vec3f(mp[0] + em.X, mp[1] + em.Y, mp[2] + em.Z);
+                float k = AttachmentProps.FromStack(att).ScaleFor(FirearmProps.FromStack(gun).Category);   // v0.700
+                return new Vec3f(mp[0] + em.X * k, mp[1] + em.Y * k, mp[2] + em.Z * k);
             }
             return m.Muzzle;
         }

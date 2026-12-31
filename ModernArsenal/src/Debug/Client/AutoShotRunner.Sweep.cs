@@ -98,7 +98,7 @@ namespace ModernArsenal.Debug.Client
         private IEnumerable<object> SweepHandbook(string domain, int frames, int limit, List<SweepEntry> results)
         {
             // Opening any page loads the dialog and its page list (async on a worker thread).
-            OpenHandbook("modernarsenal-ballistics");
+            OpenHandbook("modernarsenal-handloading");
             yield return 2.0;
             GuiDialog dlg = null;
             foreach (GuiDialog d in capi.Gui.OpenedGuis) if (d.ToggleKeyCombinationCode == "handbook") dlg = d;

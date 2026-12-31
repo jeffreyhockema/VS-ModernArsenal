@@ -1,0 +1,37 @@
+{
+	"ingredientPattern": "HHS,RMG,TR_",
+	"ingredients": {
+		"H": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelheavy-steel"
+		},
+		"S": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-stock"
+		},
+		"R": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiverlarge-steel"
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-steel"
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		},
+		"T": {
+			"type": "item",
+			"code": "game:metalplate-steel",
+			"quantity": 2
+		}
+	},
+	"width": 3,
+	"height": 3,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-mg42",
+		"quantity": 1
+	}
+}

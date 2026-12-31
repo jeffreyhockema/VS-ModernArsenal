@@ -28,6 +28,7 @@ const BIPOD = {
   m249: { pivot: [26.0, 5.6], fold: 95, splay: 14, eyeX: 8.0, r: ['bipod_leg_r', 'bipod_foot_r'], l: ['bipod_leg_l', 'bipod_foot_l'] },
   lewis: { pivot: [32.6, 4.47], fold: 95, splay: 18, eyeX: 7.0, r: ['bipod_leg_r', 'bipod_foot_r'], l: ['bipod_leg_l', 'bipod_foot_l'] },
   bar: { pivot: [26.0, 4.68], fold: -85, splay: 15, eyeX: 8.0, r: ['bipod_leg_r', 'bipod_foot_r'], l: ['bipod_leg_l', 'bipod_foot_l'] },
+  mg42: { pivot: [32.45, 3.6], fold: 95, splay: 16, eyeX: 8.0, r: ['bipod_leg_r', 'bipod_foot_r'], l: ['bipod_leg_l', 'bipod_foot_l'] },   // v0.700
 };
 
 const HEAT_K = 4444;            // perShot = powderGr / (HEAT_K * kg): 5.56 FMJ (24 gr) in the M249's 1.3 kg barrel = 0.0042 per round
@@ -122,17 +123,17 @@ const gunLink = (code, label) => `<a href="handbook://item-${D}:gun-${code}">${l
 function handbook() {
   const sec = [];
   sec.push(H('Bipods') +
-    `The ${gunLink('m249', 'M249')}, the ${gunLink('lewis', 'Lewis gun')} and the ${gunLink('bar', 'BAR')} carry a bipod under the barrel. It folds out by itself when the gun has something to stand on: aim down the sights, stand still, and rest the legs on a block edge in front of you. Two ways work:<br>` +
+    `The ${gunLink('m249', 'M249')}, the ${gunLink('mg42', 'MG 42')}, the ${gunLink('lewis', 'Lewis gun')} and the ${gunLink('bar', 'BAR')} carry a bipod under the barrel. It folds out by itself when the gun has something to stand on: aim down the sights, stand still, and rest the legs on a block edge in front of you. Two ways work:<br>` +
     `<strong>On the ground, crouched</strong>: crouch behind a wall, a rock or a step one block high and aim over it. This is the usual firing position (real gunners lie prone; the game's crouch stands in for it).<br>` +
     `<strong>On a ledge, standing</strong>: stand at a chest-high support (a block with a slab on it, a wall top with your floor one step lower) and aim over it.<br>` +
-    `You hear a click as the legs lock. While the bipod stands the gun kicks less than half as much, sways a third as much and spreads less (recoil x0.4, sway x0.3, spread x0.7 by default). Moving, jumping, sprinting or leaving the sights folds it again; a reload keeps it up. A gun on the ${'<a href="handbook://modernarsenal-tripod">M192 tripod</a>'} uses the tripod instead.<br><br>`);
+    `You hear a click as the legs lock. While the bipod stands the gun kicks less than half as much, sways a third as much and spreads less (recoil x0.4, sway x0.3, spread x0.7 by default). Moving, jumping, sprinting or leaving the sights folds it again; a reload keeps it up. A gun on the ${'<a href="handbook://modernarsenal-tripod">M192 tripod</a>'} uses the tripod instead (it takes the M249 only: the MG 42 does not fit it).<br><br>`);
   sec.push(H('Barrel smoke') +
     `Every shot warms the barrel a little, more for big powder charges and thin barrels, and the barrel cools by itself between shots (fast at first, then slower; a light barrel cools quicker, and the Lewis gun's aluminium radiator quicker still). After a long burst you see thin smoke curling from the muzzle for a few seconds, longer the hotter the barrel, on your own gun and on other players' guns. It is only something to see: a hot barrel fires just as fast and jams no more often than a cold one. Client setting: Barrel smoke.<br><br>`);
   sec.push(H('The Thompson drum') +
     `The ${'<a href="handbook://item-modernarsenal:attachment-drum50">Thompson 50-Round Drum</a>'} is the Type L drum magazine of the ${gunLink('thompson', 'Thompson')}: 50 rounds instead of the 20 of the stick magazine. Craft it from four steel ingots and a steel firing mechanism and fit it in the magazine slot at the Gunsmith Bench (it fits no other gun). It is heavy and slow: a reload takes half as long again, because the drum slides out of the receiver sideways and the next one has to be slid in with the bolt held back, and the gun comes up to the shoulder a little slower.<br><br>`);
   return sec.join('');
 }
-const HEAVY_PAGE = '30-modernarsenal-heavy.json';
+
 function lang() {
   return {
     'handbook-heavy-title': 'Modern Arsenal 23: Machine guns',
@@ -141,7 +142,7 @@ function lang() {
     'itemdesc-attachment-drum50': 'Type L drum magazine for the Thompson: 50 rounds instead of 20, but slower to reload and a little slower to aim. Install at a Gunsmith Bench.',
     'admin-sec-heavy': 'Machine guns: bipods',
     'soundtest-t-bipods': 'Bipods',
-    'soundtest-h-bipods': 'Crouch behind a one-block wall (or stand at a chest-high ledge) with the M249, the BAR or the Lewis gun and aim over it: the legs fold out with a click-thunk. Move or stop aiming to fold them.',
+    'soundtest-h-bipods': 'Crouch behind a one-block wall (or stand at a chest-high ledge) with the M249, the MG 42, the BAR or the Lewis gun and aim over it: the legs fold out with a click-thunk. Move or stop aiming to fold them.',
   };
 }
 
@@ -160,10 +161,8 @@ module.exports = { BIPOD, ATT, patchGun, vmBipod, bipodOf, heatOf, lang, recipes
 
 if (require.main === module) {
   const NL = String.fromCharCode(10);
-  fs.writeFileSync(path.join(A, 'config/handbook', HEAVY_PAGE),
-    JSON.stringify({ pageCode: 'modernarsenal-heavy', title: `${D}:handbook-heavy-title`, text: `${D}:handbook-heavy-text` }, null, 2) + NL);
   const L = lang();
   fs.writeFileSync(path.join(ROOT, 'docs', 'lang-keys-v052-heavy.json'), JSON.stringify(L, null, 2) + NL);
-  console.log('v052-heavy: handbook page ' + HEAVY_PAGE + ', ' + Object.keys(L).length + ' lang keys');
+  console.log('v052-heavy: handbook text, ' + Object.keys(L).length + ' lang keys');
   for (const id of Object.keys(BIPOD)) console.log('  bipod ' + id, JSON.stringify(bipodOf(id).spec));
 }

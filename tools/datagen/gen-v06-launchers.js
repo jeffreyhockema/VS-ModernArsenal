@@ -8,7 +8,7 @@
 //   entities/grenade40.json                      the flying 40 mm round (MAEntityGrenade40: own flight model, arming distance)
 //   recipes/grid/{gun-m79,attachment-m203,ammo-40mm,ammo-40mm-buck4}.json
 //   config/ballistics/loads-40mm.json            the M576 pellet load, merged into the load table at start (Launchers/LaunchersModule.cs)
-//   config/handbook/21-modernarsenal-launchers.json + docs/lang-keys-v06-launchers.json
+//   + docs/lang-keys-v06-launchers.json
 // Real-world numbers and their sources: docs/reports/v06-launchers.md (summary in the comments below).
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -249,7 +249,6 @@ function run(ctx) {
     H('Crafting') +
     P('The ', item('gun-m79', 'M79'), ' takes a steel launch tube, a steel small receiver, a steel firing mechanism, a stock and a plank. The ', item('attachment-m203', 'M203'), ' takes a launch tube, a mechanism and a steel ingot. Rounds come in small batches: brass, blasting powder and iron (2 HE) or lead (3 buckshot). The real cases are aluminum and fired once: 40mm cases cannot be handloaded.') +
     P('Server: GrenadeLaunchers (the Launchers block of the config) switches both launchers off; DisabledGuns accepts m79 and m203.');
-  w('config/handbook/21-modernarsenal-launchers.json', { pageCode: 'modernarsenal-launchers', title: `${D}:handbook-launchers-title`, text: `${D}:handbook-launchers-text` });
 
   // code-side strings (hand-maintained here so they travel with the feature)
   fs.writeFileSync(path.join(ROOT, 'docs', 'lang-keys-v06-launchers.json'), JSON.stringify(L, null, '\t') + '\n');

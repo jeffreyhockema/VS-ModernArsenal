@@ -252,6 +252,12 @@ namespace ModernArsenal.Debug.Client
                 case "LB":
                     foreach (object o in MpLaserActor()) yield return o;
                     break;
+                case "NA":   // v0.700: A watches B use the new guns, the holster and the bench's saw button
+                    foreach (object o in MpGunsObserver()) yield return o;
+                    break;
+                case "NB":
+                    foreach (object o in MpGunsActor()) yield return o;
+                    break;
             }
             MpFinish();
         }
@@ -367,6 +373,139 @@ namespace ModernArsenal.Debug.Client
             MpCheck("gaps: B stowed the AK-47 on the sling", mpWaitOk);
             foreach (object o in MpWaitSignal("A:stow-seen", 30)) yield return o;
             foreach (object o in MpBarrier("gaps-done", 60)) yield return o;
+        }
+
+        // ================================================================== v0.700: the new guns between two players (run-mp.ps1 -Scenario guns)
+        // B (survival, real rounds) fires and reloads the TT-33, the MG 42 and an M4A1 with the extended magazine, draws and stows the sawn-off
+        // from the holster and cuts a Winchester 21 down at the bench. A checks what reaches another client: the held gun, the hold pose, the
+        // draw and the cut gun on the bench; both check that they run the same Simple Ammo mode.
+
+        private bool MpPeerHolds(string gun) => MpPeer()?.Entity?.RightHandItemSlot?.Itemstack?.Collectible?.Code?.Path == "gun-" + gun;
+
+        private int MpRounds()
+        {
+            int n = 0;
+            foreach (ItemSlot s in capi.World.Player.InventoryManager.GetHotbarInventory())
+                if (s?.Itemstack?.Collectible?.Code?.Path.StartsWith("ammo-", StringComparison.Ordinal) == true) n += s.Itemstack.StackSize;
+            return n;
+        }
+
+        private string MpBenchGun()
+        {
+            var p0 = MpPeer()?.Entity?.Pos.AsBlockPos;
+            if (p0 == null) return null;
+            for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (int dy = -1; dy <= 1; dy++)
+                if (capi.World.BlockAccessor.GetBlockEntity(p0.AddCopy(dx, dy, dz)) is Vintagestory.GameContent.BlockEntityOpenableContainer be && be.Block?.Code?.Path.StartsWith("gunsmithbench", StringComparison.Ordinal) == true)
+                    return be.Inventory[0].Itemstack?.Collectible?.Code?.Path ?? "empty";
+            return "no bench";
+        }
+
+        private IEnumerable<object> MpGunsObserver()
+        {
+            MpChat("/gamemode creative");
+            yield return 1.0;
+            foreach (object o in MpBarrier("guns-ready", 120)) yield return o;
+            yield return 1.5;
+            MpCheck("guns: A runs Simple Ammo (the default of a new world)", SimpleAmmoRules.Active?.Enabled == true);
+            foreach (string gun in new[] { "tt33", "mg42", "m4a1" })
+            {
+                foreach (object o in MpGapsWatch(gun, "ma-hold-", 2.0, 0.25)) yield return o;
+                MpCheck("guns: A sees B holding the " + gun, MpPeerHolds(gun));
+                MpSignal("A:" + gun + "-checked");
+            }
+            foreach (object o in MpGapsWatch("sawdraw", "ma-draw-", 1.6, 0.08)) yield return o;
+            foreach (object o in MpWaitUntil(() => MpPeerHolds("sawnoff"), 4)) yield return o;
+            MpCheck("guns: A sees B holding the sawn-off from the holster", mpWaitOk);
+            MpSignal("A:sawdraw-checked");
+            foreach (object o in MpWaitSignal("B:stowed", 60)) yield return o;
+            foreach (object o in MpWaitUntil(() => !MpPeerHolds("sawnoff"), 4)) yield return o;
+            MpCheck("guns: A sees the sawn-off leave B's hands", mpWaitOk);
+            foreach (object o in MpWaitSignal("B:bench-placed", 60)) yield return o;
+            foreach (object o in MpWaitUntil(() => MpBenchGun() == "gun-win21", 8)) yield return o;
+            MpCheck("guns: A sees the Winchester 21 on the bench", mpWaitOk, MpBenchGun());
+            MpSignal("A:bench-seen");
+            foreach (object o in MpWaitSignal("B:cut", 60)) yield return o;
+            foreach (object o in MpWaitUntil(() => MpBenchGun() == "gun-sawnoff", 8)) yield return o;   // A has not opened the bench: the change must arrive anyway
+            MpCheck("guns: A knows the cut gun on the bench without opening it", mpWaitOk, MpBenchGun());
+            OpenUi("bench");
+            yield return 1.0;
+            MpCheck("guns: A opens the bench and sees the cut gun", MpBenchGun() == "gun-sawnoff", MpBenchGun());
+            foreach (object o in MpBarrier("guns-done", 60)) yield return o;
+        }
+
+        /// <summary>Gives a gun with rounds, fires it in front of A and reloads it to <paramref name="full"/> from the stack.</summary>
+        private IEnumerable<object> MpGunsUse(string gun, string att, int full, string ammo, bool auto)
+        {
+            MpChat("/mashot give " + gun + " " + full + " " + att + " 0");
+            yield return 0.4;
+            MpChat("/mashot stack modernarsenal:ammo-" + ammo + " 60 1");
+            foreach (object o in MpWaitUntil(() => MpHeld()?.Collectible?.Code?.Path == "gun-" + gun && MpAmmo() == full && MpRounds() == 60, 8)) yield return o;
+            MpCheck("guns: B holds the " + gun + " with " + full + " rounds", mpWaitOk, "ammo " + MpAmmo() + ", stack " + MpRounds());
+            yield return 1.2;   // the equip time
+            foreach (object o in MpGapsGo(gun)) yield return o;
+            if (auto) foreach (object o in MpPulseFire(0.8)) yield return o;
+            else for (int i = 0; i < 3; i++) foreach (object o in MpPulseOneRound()) yield return o;
+            yield return 0.8;
+            int left = MpAmmo();
+            MpCheck("guns: the server took B's shots from the " + gun, auto ? left < full - 5 && left > 0 : left == full - 3, left + " of " + full + " left");
+            foreach (object o in MpWaitSignal("A:" + gun + "-checked", 30)) yield return o;
+            MpPressReload();
+            foreach (object o in MpWaitUntil(() => MpAmmo() == full, 15)) yield return o;
+            yield return 0.5;
+            MpCheck("guns: B reloaded the " + gun + " from the stack", mpWaitOk && MpRounds() == 60 - (full - left), "ammo " + MpAmmo() + ", stack " + MpRounds());
+        }
+
+        private IEnumerable<object> MpGunsActor()
+        {
+            MpChat("/gamemode survival");
+            yield return 0.8;
+            MpChat("/mashot hotbar");
+            yield return 0.5;
+            try { capi.World.Player.InventoryManager.ActiveHotbarSlotNumber = 0; } catch (Exception e) { Log("slot select: " + e.Message); }
+            MpChat("/maholster equip");
+            yield return 0.8;
+            MpChat("/maholster holster sawnoff");
+            yield return 0.5;
+            MpChat("/tp ~ ~ ~3");
+            yield return 2.0;
+            camYaw = -(float)(Math.PI / 2); camPitch = (float)(Math.PI - 0.3);   // west and a little up: past A
+            holdCam = true;
+            ApplyCamera();
+            foreach (object o in MpBarrier("guns-ready", 120)) yield return o;
+            MpCheck("guns: B runs Simple Ammo (the default of a new world)", SimpleAmmoRules.Active?.Enabled == true);
+            foreach (object o in MpGunsUse("tt33", "-", 8, "762x25", false)) yield return o;
+            foreach (object o in MpGunsUse("mg42", "-", 50, "792x57", true)) yield return o;
+            foreach (object o in MpGunsUse("m4a1", "extmag", 40, "556", false)) yield return o;
+
+            MpChat("/mashot hotbar");   // empty hands: the draw lands in slot 0
+            foreach (object o in MpWaitUntil(() => MpHeld() == null, 5)) yield return o;
+            yield return 0.5;
+            foreach (object o in MpGapsGo("sawdraw")) yield return o;
+            MpChat("/maholster press");
+            foreach (object o in MpWaitUntil(() => MpHeld()?.Collectible?.Code?.Path == "gun-sawnoff", 5)) yield return o;
+            MpCheck("guns: B drew the sawn-off from the holster", mpWaitOk);
+            foreach (object o in MpWaitSignal("A:sawdraw-checked", 30)) yield return o;
+            yield return 0.6;
+            foreach (object o in MpPulseOneRound()) yield return o;
+            yield return 0.6;
+            MpCheck("guns: the sawn-off fired one shell", MpAmmo() == 1, "ammo " + MpAmmo());
+            MpChat("/maholster press");
+            foreach (object o in MpWaitUntil(() => MpHeld() == null, 5)) yield return o;
+            MpCheck("guns: B stowed the sawn-off", mpWaitOk);
+            MpSignal("B:stowed");
+
+            MpChat("/mashot bench 0 0 2 north win21");
+            yield return 0.5;
+            MpChat("/mashot stack game:saw-copper 1 2");
+            yield return 1.5;
+            MpSignal("B:bench-placed");
+            foreach (object o in MpWaitSignal("A:bench-seen", 30)) yield return o;
+            OpenUi("bench-saw:2");
+            yield return 3.0;
+            MpSignal("B:cut");
+            ItemStack saw = capi.World.Player.InventoryManager.GetHotbarInventory()[2].Itemstack;
+            MpCheck("guns: the cut wore B's saw", saw != null && saw.Collectible.GetRemainingDurability(saw) == saw.Collectible.GetMaxDurability(saw) - 10, saw == null ? "no saw" : saw.Collectible.GetRemainingDurability(saw) + " of " + saw.Collectible.GetMaxDurability(saw));
+            foreach (object o in MpBarrier("guns-done", 60)) yield return o;
         }
 
         // ================================================================== v0.600: another player's laser (run-mp.ps1 -Scenario laser)

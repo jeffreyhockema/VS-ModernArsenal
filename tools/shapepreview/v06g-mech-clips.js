@@ -538,13 +538,13 @@ const barUnjam = {
 };
 
 // ------------------------------------------------------------------ v06p-hands-b: Thompson M1928A1 stick-magazine reloads and the actuator
-// The M1928A1 fires from an open bolt and has no bolt hold-open: after the last round the bolt is forward on an empty chamber, so the
-// empty reload cocks first (the left hand pulls the actuator knob on top of the receiver all the way back; it stays back, cocked), then
-// changes the magazine (the trigger finger presses the magazine catch beside the guard, the left hand pulls the stick magazine straight
-// down, brings the full one up into the guide and slaps it home), as the drill of the field manual (FM 23-40) orders loading: cock, then
-// insert the magazine. Before, the Thompson played the generic SMG clips: the gun rolled 38 deg (the butt filled the right of the screen)
-// and the left hand charged from the RIGHT side over the receiver (the forearm crossed the whole view).
-// The model's rest pose has the knob forward (bolt closed), so after the reload the knob eases forward in the last 10 % (a model limit).
+// The M1928A1 fires from an open bolt. An empty BOX magazine holds that bolt open (its follower lifts the trip, which keeps the sear up), so
+// with a stick magazine the empty reload is the magazine change only: the trigger finger presses the magazine catch beside the guard, the left
+// hand pulls the stick magazine straight down, brings the full one up into the guide and slaps it home (v0.700; before, the clip cocked the
+// gun first). A DRUM does not work the trip: the bolt runs home on an empty chamber, and a drum only goes in with the bolt back, so the drum
+// reload cocks first (tommyDrumEmpty; guns.thompson.noHoldOpen).
+// The model's rest pose has the knob forward (bolt closed; an optic mount sits over the rear of its slot), so an empty stick gun shows it held
+// back (emptyLock) and after the reload it eases forward in the last 10 % (a model limit).
 const TOMMY_CHG = { pos: [0.12, 0, -0.07], rot: [-16, 10, 8] };   // pushed forward and in, the top of the receiver turned towards the eye: the knob and the hand on it sit mid-view, not at the camera
 const TOMMY_MAG = { pos: [0.12, 0.05, -0.07], rot: [20, 12, 9] };    // pushed forward and in, rolled left, muzzle up: the magazine well faces the eye
 const TOMMY_BACK = [-3.2, 0, 0];                                     // actuator stroke (shape u)
@@ -560,28 +560,19 @@ function tommyMagKeys(t0, span) {
     events: [k(q(0.13), { sound: 'magout' }), k(q(0.77), { sound: 'magin' })],
   };
 }
-const tommyMagEmpty = (() => {
-  const m = tommyMagKeys(0.3, 0.6);
-  return {
-    gun: [k(0, { pos: Z, rot: Z }), k(0.1, Object.assign({ ease: 'out' }, TOMMY_CHG)), k(0.24, TOMMY_CHG), k(0.33, Object.assign({ ease: 'inout' }, TOMMY_MAG)), k(0.76, TOMMY_MAG),
-      k(0.78, nudge(TOMMY_MAG, [0, 0.006, 0], [0, 0, 1.5], { ease: 'out' })), k(0.82, TOMMY_MAG), k(1, { pos: Z, rot: Z })],
-    parts: { action: [k(0, { pos: Z }), k(0.12, { pos: Z }), k(0.19, { pos: TOMMY_BACK, ease: 'out' }), k(0.9, { pos: TOMMY_BACK }), k(1, { pos: Z, ease: 'inout' })], mag: m.mag },
-    events: [k(0.17, { sound: 'charge' })].concat(m.events),
-    hands: { L: [k(0, { at: 'rest' }), k(0.1, { at: 'knobL', pose: 'pinch' }), k(0.12, { at: 'knobL' }), k(0.19, { at: 'knobL', ease: 'out' }), k(0.22, { at: 'knobL', off: [0.5, -0.8, -1.6], pose: 'open' })]
-      .concat(m.L, [k(0.88, { at: 'rest', pose: 'grip' })]), R: m.R },
-  };
-})();
-const tommyMagTactical = (() => {
+const tommyMagTactical = (() => {   // also the empty reload with a box magazine (tommyMagEmpty)
   const m = tommyMagKeys(0.1, 0.78);
   return {
     gun: [k(0, { pos: Z, rot: Z }), k(0.12, Object.assign({ ease: 'out' }, TOMMY_MAG)), k(0.69, TOMMY_MAG), k(0.71, nudge(TOMMY_MAG, [0, 0.006, 0], [0, 0, 1.5], { ease: 'out' })), k(0.75, TOMMY_MAG), k(1, { pos: Z, rot: Z })],
     parts: { mag: m.mag }, events: m.events, hands: { L: [k(0, { at: 'rest' })].concat(m.L, [k(0.94, { at: 'rest', pose: 'grip' })]), R: m.R },
   };
 })();
+// box magazine, empty: the bolt is already held back, so the hands do the tactical change; the knob stays back until the gun is up again
+const tommyMagEmpty = Object.assign({}, tommyMagTactical, { parts: { mag: tommyMagTactical.parts.mag, action: [k(0, { pos: TOMMY_BACK }), k(0.9, { pos: TOMMY_BACK }), k(1, { pos: Z, ease: 'inout' })] } });
 // v052-heavy: the 50-round drum (Type L). It does not drop out of the bottom: with the bolt back the drum slides out of the receiver's
 // guides sideways (to the left, towards the support hand), the full one slides in from the left until the catch clicks. The hand holds
-// the drum's left face. Same timing as the stick-magazine clips (the reload itself is 1.5x as long: attachment reloadMult).
-const DRUM_L = [2.0, -0.3, -0.3], DRUM_AWAY = [-0.5, -9, -12], DRUM_SLIDE = [0, 0, -2.4];
+// the drum's left rim. Same timing as the stick-magazine clips (the reload itself is 1.5x as long: attachment reloadMult).
+const DRUM_L = [1.12, 0.4, -2.3], DRUM_AWAY = [-0.5, -9, -12], DRUM_SLIDE = [0, 0, -4.2];
 function tommyDrumKeys(t0, span) {
   const q = (x) => +(t0 + x * span).toFixed(3);
   const H = (o) => ({ at: 'mag', off: [DRUM_L[0] + o[0], DRUM_L[1] + o[1], DRUM_L[2] + o[2]] });
@@ -594,11 +585,15 @@ function tommyDrumKeys(t0, span) {
     events: [k(q(0.15), { sound: 'magout' }), k(q(0.77), { sound: 'magin' })],
   };
 }
-const tommyDrumEmpty = (() => {
+const tommyDrumEmpty = (() => {   // the bolt is forward: the left hand pulls the knob all the way back (the sear catches it), then the drum change
   const m = tommyDrumKeys(0.3, 0.6);
   return {
-    gun: tommyMagEmpty.gun, parts: { action: tommyMagEmpty.parts.action, mag: m.mag }, events: [k(0.17, { sound: 'charge' })].concat(m.events),
-    hands: { L: tommyMagEmpty.hands.L.slice(0, 5).concat(m.L, [k(0.88, { at: 'rest', pose: 'grip' })]), R: m.R },
+    gun: [k(0, { pos: Z, rot: Z }), k(0.1, Object.assign({ ease: 'out' }, TOMMY_CHG)), k(0.24, TOMMY_CHG), k(0.33, Object.assign({ ease: 'inout' }, TOMMY_MAG)), k(0.76, TOMMY_MAG),
+      k(0.78, nudge(TOMMY_MAG, [0, 0.006, 0], [0, 0, 1.5], { ease: 'out' })), k(0.82, TOMMY_MAG), k(1, { pos: Z, rot: Z })],
+    parts: { action: [k(0, { pos: Z }), k(0.12, { pos: Z }), k(0.19, { pos: TOMMY_BACK, ease: 'out' }), k(0.9, { pos: TOMMY_BACK }), k(1, { pos: Z, ease: 'inout' })], mag: m.mag },
+    events: [k(0.17, { sound: 'charge' })].concat(m.events),
+    hands: { L: [k(0, { at: 'rest' }), k(0.1, { at: 'knobL', pose: 'pinch' }), k(0.12, { at: 'knobL' }), k(0.19, { at: 'knobL', ease: 'out' }), k(0.22, { at: 'knobL', off: [0.5, -0.8, -1.6], pose: 'open' })]
+      .concat(m.L, [k(0.88, { at: 'rest', pose: 'grip' })]), R: m.R },
   };
 })();
 const tommyDrumTactical = (() => {
@@ -874,6 +869,8 @@ const GUNS = {
     parts: { mag: ['mag', 'mag_base', 'mag_rib'], action: ['charging_handle*'] },
     clips: { reloadEmpty: 'tommy-mag-empty', reloadTactical: 'tommy-mag-tactical', unjam: 'tommy-unjam' },
     attachClips: { 'attachment-drum50': { reloadEmpty: 'tommy-drum-empty', reloadTactical: 'tommy-drum-tactical' } },   // v052-heavy
+    emptyLock: { action: TOMMY_BACK },            // v0.700: an empty box magazine holds the bolt open ...
+    noHoldOpen: ['attachment-drum50'],            // ... a drum does not
     sounds: { magout: 'thompson-magout', magin: 'thompson-magin' },
   },
   // 0.520: the Lewis gun (pan magazine: the centre block and the turning drum; pivot = the magazine post)
@@ -944,6 +941,16 @@ GUNS.kar98k = {
   clips: Object.assign({ cycle: 'k98-bolt-cycle', reloadOpen: 'k98-bolt-open', shellInsert: 'k98-clip-insert', reloadClose: 'k98-bolt-close', unjam: 'bolt-unjam' }, NOMAG),
   sounds: { open: 'bolt-open', close: 'bolt-close' },
 };
+// v0.700: the sawn-off Winchester 21 is the same gun 7.6 u further back (tools/modelgen/gen-v06g.js SAW_DX): the same parts, clips and pivots
+GUNS.sawnoff = Object.assign({}, GUNS.win21, { pivots: { barrels: [9.45, 5.03, 8], topLever: [5.5, 6, 8] } });
+// v0.700: the TT-33 (the pistol clips; the slide holds open on the empty magazine; the hammer rides back a little with nothing to show)
+GUNS.tt33 = { parts: { mag: ['mag_baseplate', 'mag_body'], action: ['slide', 'slide_front', 'slide_top', 'slide_heel', 'slide_bushing', 'slide_plug', 'sight_front', 'sight_rear*'] } };
+// v0.700: the MG 42 (the belt clips of the M249: cover up, drum off, drum on, belt in, cover down, cocking handle on the right)
+GUNS.mg42 = {
+  parts: { box: ['belt_*'], lid: ['feed_cover*'], action: ['charging_handle', 'charging_knob'] },
+  pivots: { lid: [18.6, 5.8, 8] },
+  clips: { unjam: 'unjam-rr' },
+};
 // v06p-hands-b: finger poses the pack clips add to arms.poses (new names only: no existing pose is changed). Thumb [yaw, pitch, roll, curl2],
 // fingers [curl1, curl2, curl3, spread] (config/viewmodel.json arms._doc).
 const POSES = {
@@ -963,7 +970,7 @@ for (const id of Object.keys(HEAVY.BIPOD)) {
   if (GUNS[id]) { const g = GUNS[id]; g.parts = Object.assign({}, g.parts, b.parts); g.pivots = Object.assign({}, g.pivots, b.pivots); g.bipodParts = b.bipodParts; }
   else HEAVY_MERGED.push([id, b]);
 }
-const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide', 'adsParts', 'bipodParts', 'attachClips'];   // v051-hands3: adsParts; v052-heavy: bipodParts
+const OWNED = ['parts', 'parents', 'pivots', 'clips', 'sounds', 'shellPose', 'emptyLock', 'emptyHide', 'noHoldOpen', 'adsParts', 'bipodParts', 'attachClips'];   // v051-hands3: adsParts; v052-heavy: bipodParts
 
 // ------------------------------------------------------------------ write (the shared layout of tools/shapepreview/autoshot/vmjson.js, the same
 // one derive-anchors.js writes, so the two scripts never reformat each other)

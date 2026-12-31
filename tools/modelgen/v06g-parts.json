@@ -1289,5 +1289,334 @@
   "grip": "pistol_grip",
   "handguard": "forend",
   "notes": "stripper-clip loaded Mauser 98 bolt action: parts bolt (action + handle), charger and round_load (hidden at rest); attachment: the S84/98 bayonet only"
+ },
+ "sawnoff": {
+  "length": 15.79,
+  "mountpoints": {
+   "muzzle": [
+    15.79,
+    6,
+    8
+   ],
+   "eject": [
+    6,
+    6,
+    8
+   ],
+   "optic": [
+    7.4,
+    6.42,
+    8
+   ],
+   "muzzleAttach": [
+    15.79,
+    6,
+    8
+   ],
+   "underbarrel": [
+    12.4,
+    4.8,
+    8
+   ],
+   "magazine": [
+    6,
+    6,
+    8
+   ]
+  },
+  "parts": {
+   "top_lever": {
+    "pivot": [
+     5.5,
+     6,
+     8
+    ],
+    "motion": "rotates about a VERTICAL axis (Y) at its front end: the spur swings ~70 deg to the right to unlock the barrels",
+    "elements": [
+     "top_lever",
+     "top_lever_spur"
+    ]
+   },
+   "barrels": {
+    "pivot": [
+     9.45,
+     5.03,
+     8
+    ],
+    "motion": "rotates about the hinge pin (Z axis): muzzles DOWN ~35 deg, the breech rises out of the frame",
+    "elements": [
+     "barrel_r",
+     "barrel_r_b",
+     "barrel_r_mid",
+     "barrel_r_mid_b",
+     "barrel_r_chamber",
+     "barrel_l",
+     "barrel_l_b",
+     "barrel_l_mid",
+     "barrel_l_mid_b",
+     "barrel_l_chamber",
+     "barrel_r_cut",
+     "barrel_r_cut_b",
+     "barrel_r_bore",
+     "barrel_l_cut",
+     "barrel_l_cut_b",
+     "barrel_l_bore",
+     "barrel_rib",
+     "barrel_rib_low",
+     "barrel_lump",
+     "forend",
+     "forend_belly",
+     "forend_tip",
+     "forend_catch"
+    ]
+   },
+   "shell_load": {
+    "pivot": [
+     7.2,
+     6,
+     8.4
+    ],
+    "motion": "hidden in the right chamber; the loading clip slides it into the open breech",
+    "elements": [
+     "shell_load",
+     "shell_load_head"
+    ]
+   },
+   "shell_load2": {
+    "pivot": [
+     7.2,
+     6,
+     7.6
+    ],
+    "motion": "hidden in the left chamber; the loading clip slides it into the open breech",
+    "elements": [
+     "shell_load2",
+     "shell_load2_head"
+    ]
+   }
+  },
+  "sight": [
+   5.4,
+   6.6,
+   8
+  ],
+  "grip": "stock_wrist",
+  "handguard": "forend",
+  "notes": "the Winchester 21 with 12 in barrels and no butt: the same parts and clips, every x is 7.6 u less"
+ },
+ "tt33": {
+  "length": 6.25,
+  "mountpoints": {
+   "muzzle": [
+    6.24,
+    3.72,
+    8
+   ],
+   "eject": [
+    3,
+    4.02,
+    8.4
+   ],
+   "optic": [
+    2.4,
+    4.18,
+    8
+   ],
+   "muzzleAttach": [
+    6.24,
+    3.72,
+    8
+   ],
+   "underbarrel": [
+    4,
+    2.92,
+    8
+   ],
+   "magazine": [
+    0.75,
+    -0.02,
+    8
+   ]
+  },
+  "parts": {
+   "slide": {
+    "pivot": [
+     3.2,
+     3.72,
+     8
+    ],
+    "motion": "recoils straight back 1.7 u and locks open on the empty magazine",
+    "elements": [
+     "slide",
+     "slide_front",
+     "slide_top",
+     "slide_heel",
+     "sight_front",
+     "sight_rear",
+     "sight_rear_ear_l",
+     "sight_rear_ear_r",
+     "slide_bushing",
+     "slide_plug"
+    ]
+   },
+   "hammer": {
+    "pivot": [
+     0.55,
+     3.42,
+     8
+    ],
+    "motion": "rotates about its pin (Z axis)",
+    "elements": [
+     "hammer",
+     "hammer_burr"
+    ]
+   },
+   "mag": {
+    "pivot": [
+     1.4,
+     1.52,
+     8
+    ],
+    "motion": "slides DOWN along the raked grip",
+    "elements": [
+     "mag_baseplate",
+     "mag_body"
+    ]
+   }
+  },
+  "sight": [
+   2.4,
+   4.34,
+   8
+  ],
+  "grip": "grip_frame",
+  "notes": "pistol: parts slide (action), mag, hammer; no manual safety; no optic, laser or magazine slot"
+ },
+ "mg42": {
+  "length": 39.05,
+  "mountpoints": {
+   "muzzle": [
+    39.04,
+    4.75,
+    8
+   ],
+   "eject": [
+    16,
+    3.8,
+    8
+   ],
+   "optic": [
+    17,
+    6.37,
+    8
+   ],
+   "muzzleAttach": [
+    39.04,
+    4.75,
+    8
+   ],
+   "underbarrel": [
+    26,
+    3.91,
+    8
+   ],
+   "magazine": [
+    16.8,
+    1.6,
+    5.05
+   ]
+  },
+  "parts": {
+   "lid": {
+    "pivot": [
+     18.6,
+     5.8,
+     8
+    ],
+    "motion": "rotates about the hinge at its front end (Z axis): the rear swings up",
+    "elements": [
+     "feed_cover",
+     "feed_cover_hump",
+     "feed_cover_top",
+     "feed_cover_rivet0",
+     "feed_cover_rivet1",
+     "feed_cover_rivet2",
+     "feed_cover_tab"
+    ]
+   },
+   "charging_handle": {
+    "pivot": [
+     16.9,
+     4.73,
+     9.2
+    ],
+    "motion": "slides straight BACK 4.6 u along the slot on the right and is pushed forward again",
+    "elements": [
+     "charging_handle",
+     "charging_knob"
+    ]
+   },
+   "box": {
+    "pivot": [
+     16.8,
+     3.6,
+     5.05
+    ],
+    "motion": "the 50-round belt drum: unhooks from the feed block and swings down and left",
+    "elements": [
+     "belt_drum",
+     "belt_drum_b",
+     "belt_drum_c",
+     "belt_drum_d",
+     "belt_drum_rim_r",
+     "belt_drum_rim_r_b",
+     "belt_drum_rim_r_c",
+     "belt_drum_rim_r_d",
+     "belt_drum_rim_f",
+     "belt_drum_rim_f_b",
+     "belt_drum_rim_f_c",
+     "belt_drum_rim_f_d",
+     "belt_drum_hub_f",
+     "belt_drum_hub_f_b",
+     "belt_drum_hub_f_c",
+     "belt_drum_hub_f_d",
+     "belt_drum_hub_r",
+     "belt_drum_hub_r_b",
+     "belt_drum_hub_r_c",
+     "belt_drum_hub_r_d",
+     "belt_drum_neck",
+     "belt_drum_hook",
+     "belt_drum_handle",
+     "belt_drum_handle_a",
+     "belt_drum_handle_b",
+     "belt_0",
+     "belt_0_tip",
+     "belt_link0",
+     "belt_1",
+     "belt_1_tip",
+     "belt_link1",
+     "belt_2",
+     "belt_2_tip",
+     "belt_link2",
+     "belt_3",
+     "belt_3_tip",
+     "belt_link3",
+     "belt_4",
+     "belt_4_tip",
+     "belt_link4",
+     "belt_5",
+     "belt_5_tip",
+     "belt_link5"
+    ]
+   }
+  },
+  "sight": [
+   15,
+   6.95,
+   8
+  ],
+  "grip": "pistol_grip",
+  "handguard": "handguard",
+  "notes": "empties fall out of the BOTTOM of the receiver; parts lid (front hinge), box (belt drum on the left), action (right), bipodL / bipodR (fold back)"
  }
 }

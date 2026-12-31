@@ -114,6 +114,10 @@ namespace ModernArsenal.Shared
 
         /// <summary>v052-heavy: bipod geometry (JSON <c>bipod</c>; null = the gun has no bipod). See BipodRules.</summary>
         public BipodSpec Bipod;
+        /// <summary>v0.700: item code of the gun a saw makes of this one at the Gunsmith Bench (null = it cannot be cut down).</summary>
+        public string SawOff;
+        /// <summary>v0.700: a gun that is no pistol but goes in the holster (the sawn-off shotgun). Pistols always do.</summary>
+        public bool FitsHolster;
         /// <summary>v052-heavy: barrel heat for the barrel smoke (JSON <c>heat</c>; null = no heat model, e.g. launchers). See BarrelHeat. Client visuals only.</summary>
         public HeatSpec Heat;
 
@@ -267,6 +271,8 @@ namespace ModernArsenal.Shared
             p.ReloadAnimation = NullIfBlank(j["reloadAnimation"].AsString(null));
             p.StabAnimation = NullIfBlank(j["stabAnimation"].AsString(null));   // v052-gaps
             p.DrawAnimation = NullIfBlank(j["drawAnimation"].AsString(null));
+            p.SawOff = NullIfBlank(j["sawOff"].AsString(null));   // v0.700
+            p.FitsHolster = j["fitsHolster"].AsBool(false);
 
             JsonObject bp = j["bipod"];   // v052-heavy
             if (bp != null && bp.Exists)

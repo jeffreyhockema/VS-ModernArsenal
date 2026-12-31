@@ -130,6 +130,67 @@ namespace ModernArsenal.Tests
             Assert.True(SimpleAmmoRules.FixedWorldSetting(true, false));
         }
 
+        [Theory]
+        [InlineData(null, true, false, true)]     // new world, nothing set (a server that does not fill in the defaults): on
+        [InlineData(true, true, false, true)]
+        [InlineData(false, true, false, false)]   // new world, switched off on the Create World screen
+        [InlineData(null, false, false, true)]    // the mod added to an existing world: nothing to convert, on
+        [InlineData(false, false, false, false)]
+        [InlineData(null, false, true, false)]    // a world played with the mod before the option existed keeps its calibers
+        [InlineData(true, false, true, false)]    // the same after the world was edited in the menu, which fills in the new default
+        public void FirstStartUsesTheDefaultButNeverSwitchesAWorldThatHadTheMod(bool? worldConfig, bool isNew, bool hadMod, bool expected)
+            => Assert.Equal(expected, SimpleAmmoRules.FirstWorldSetting(worldConfig, isNew, hadMod));
+
+        [Theory]
+        [InlineData("ammo-9mm", true, false)]
+        [InlineData("ammo-3006-bp", true, false)]
+        [InlineData("casing-38spl", true, false)]
+        [InlineData("casing-556-worn", true, false)]
+        [InlineData("casedie-303", true, false)]
+        [InlineData("primer-largerifle", true, false)]
+        [InlineData("ammo-pistol", false, true)]
+        [InlineData("casedie-rifle", false, true)]
+        [InlineData("primer-rifle", false, true)]
+        [InlineData("ammo-22lr", false, false)]
+        [InlineData("ammo-12ga-slug", false, false)]
+        [InlineData("primer-50bmg", false, false)]
+        [InlineData("gun-m9", false, false)]
+        public void HandbookLeavesOutTheOtherModesItems(string path, bool hiddenWhenOn, bool hiddenWhenOff)
+        {
+            Assert.Equal(hiddenWhenOn, On().IsHiddenInHandbook(path));
+            Assert.Equal(hiddenWhenOff, Off().IsHiddenInHandbook(path));
+        }
+
+        [Theory]
+        [InlineData("item-modernarsenal:ammo-9mm", "item-modernarsenal:ammo-pistol")]
+        [InlineData("item-modernarsenal:ammo-556-inc", "item-modernarsenal:ammo-rifle-inc")]
+        [InlineData("item-modernarsenal:primer", "item-modernarsenal:primer-pistol")]
+        [InlineData("item-modernarsenal:ammo-12ga", "item-modernarsenal:ammo-12ga")]
+        [InlineData("modernarsenal-ammo", "modernarsenal-ammo")]
+        [InlineData("item-game:ingot-iron", "item-game:ingot-iron")]
+        public void HandbookLinksGoToTheItemThisWorldUses(string page, string target)
+        {
+            Assert.Equal(target, On().HandbookTarget(page));
+            Assert.Equal(page, Off().HandbookTarget(page));
+            Assert.Equal("modernarsenal-simpleammo", Off().HandbookTarget("item-modernarsenal:ammo-pistol"));
+        }
+
+        /// <summary>v0.700: every handbook link to a left-out item must land on an item that has a page.</summary>
+        [Fact]
+        public void NoHandbookLinkEndsOnALeftOutItem()
+        {
+            string en = File.ReadAllText(Path.Combine(Root(), "ModernArsenal", "assets", "modernarsenal", "lang", "en.json"));
+            var links = System.Text.RegularExpressions.Regex.Matches(en, @"handbook://(item-modernarsenal:[a-z0-9-]+)").Select(m => m.Groups[1].Value).Distinct().ToList();
+            Assert.True(links.Count > 100);
+            string prefix = "item-modernarsenal:";
+            foreach (SimpleAmmoRules r in new[] { On(), Off() })
+                foreach (string t in links.Select(r.HandbookTarget).Where(t => t.StartsWith(prefix)))
+                {
+                    Assert.False(r.IsHiddenInHandbook(t.Substring(prefix.Length)), t);
+                    Assert.Contains("\"" + t.Replace(prefix, "item-") + "\"", en);
+                }
+        }
+
         [Fact]
         public void ServerOptionDefaultsToFollowingTheWorldIsInTheSchemaAndRoundTrips()
         {
@@ -143,12 +204,12 @@ namespace ModernArsenal.Tests
         }
 
         [Fact]
-        public void WorldConfigOffersTheOptionOffByDefault()
+        public void WorldConfigOffersTheOptionOnByDefault()
         {
             JObject wc = JObject.Parse(File.ReadAllText(Path.Combine(Root(), "ModernArsenal", "worldconfig.json")));
             JToken a = wc["worldConfigAttributes"].Single(x => (string)x["code"] == SimpleAmmoRules.WorldKey);
             Assert.Equal("bool", (string)a["dataType"]);
-            Assert.Equal("false", (string)a["default"]);
+            Assert.Equal("true", (string)a["default"]);   // v0.700
             JObject en = JObject.Parse(File.ReadAllText(Path.Combine(Root(), "ModernArsenal", "assets", "game", "lang", "worldconfig-en.json")));
             Assert.NotNull(en["worldattribute-maSimpleAmmo"]);
             Assert.NotNull(en["worldattribute-maSimpleAmmo-desc"]);

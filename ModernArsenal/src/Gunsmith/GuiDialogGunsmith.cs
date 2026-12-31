@@ -93,6 +93,7 @@ namespace ModernArsenal.Gunsmith
                     .AddStaticText(Lang.Get("modernarsenal:bench-repair-hint"), label, hint)
                     .AddRichtext(GunStatsText.Build(gun, kit, capi.World), text, stats, "stats");
             AddFinishControls(gun);   // Finish row (GuiDialogGunsmith.Finish.cs)
+            AddSawOffControls(gun);   // v0.700 (GuiDialogGunsmith.SawOff.cs)
             SingleComposer.AddSmallButton(Lang.Get("modernarsenal:bench-settings"), OnSettingsClicked, ElementBounds.Fixed(460, 316, 130, 24), EnumButtonStyle.Normal, "settingsbtn");   // opens .maconfig
             SingleComposer.EndChildElements().Compose();
 

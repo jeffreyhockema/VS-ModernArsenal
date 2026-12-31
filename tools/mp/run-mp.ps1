@@ -9,6 +9,7 @@
   powershell -File tools/mp/run-mp.ps1 -SkipBuild  # reuse the last build (BuildTag mp)
   powershell -File tools/mp/run-mp.ps1 -Scenario gaps   # v052-gaps: A watches B draw from the sling, thrust, hit a block, stow (frames in out-a)
   powershell -File tools/mp/run-mp.ps1 -Scenario laser  # v0.600: A watches B's laser beam in the hold and aim poses (frames in out-a)
+  powershell -File tools/mp/run-mp.ps1 -Scenario guns   # v0.700: TT-33, MG 42, sawn-off in the holster, extended magazine, saw button, Simple Ammo
 .NOTES
   Works because a server with "VerifyPlayerAuth": false takes the name and uid a client sends, so the login session in the scratch copy of
   clientsettings.json is not checked and the second client only needs a different playername / playeruid (rewritten in ITS scratch copy).
@@ -21,7 +22,7 @@ param(
     [string]$Game = "G:\Games\Vintagestory",
     [int]$Port = 0,
     [switch]$SkipBuild,
-    [ValidateSet("default", "gaps", "laser")][string]$Scenario = "default"
+    [ValidateSet("default", "gaps", "laser", "guns")][string]$Scenario = "default"
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -50,12 +51,19 @@ function Start-Client([string]$tag, [string]$name, [string]$uid, [string]$list) 
         "-PlayerName", $name, "-PlayerUid", $uid, "-Window", "800x450", "-SkipBuild")
     Start-Process powershell -ArgumentList $a -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $Work "$tag-run.txt")
 }
+function Wait-Started([string]$tag) {
+    # a client launcher waits (up to 30 min) while a foreign client runs: the marker timeouts below count from the real start
+    $f = Join-Path $Work "$tag-run.txt"; $end = (Get-Date).AddMinutes(31)
+    while ((Get-Date) -lt $end -and -not ((Test-Path $f) -and (Select-String -Path $f -Pattern 'Started Vintage Story pid' -Quiet))) { Start-Sleep 1 }
+}
 function Wait-Marker([string]$file, [int]$seconds) {
     $end = (Get-Date).AddSeconds($seconds)
     while ((Get-Date) -lt $end -and -not (Test-Path (Join-Path $Work "sync\$file"))) { Start-Sleep 1 }
     return (Test-Path (Join-Path $Work "sync\$file"))
 }
 try {
+    # v0.700: wait for it before the server starts; held back one by one, the clients all joined at once and the session failed.
+    Wait-NoForeignClient -MaxWaitMinutes 60
     # ---- build once, pack the dev zip, give the server a copy of it
     $pack = @{ DataPath = (Join-Path $Work "clientA"); BuildTag = $BuildTag; PackOnly = $true }
     if ($SkipBuild) { $pack.SkipBuild = $true }
@@ -79,7 +87,7 @@ try {
     if (-not $ready) { throw "server did not start, see $log" }
     Write-Host "server ready on port $Port (pid $($server.Id))"
 
-    if ($Scenario -eq "gaps" -or $Scenario -eq "laser") {   # v0.600 laser: A watches B's laser beam
+    if ($Scenario -in "gaps", "laser", "guns") {   # v0.600 laser: A watches B's laser beam
         # ---- v052-gaps: A observes, B acts; both end on their own
         $pA = Start-Client "clientA" "MaA" "matesta0000000000000001" (Join-Path $Work "a.json")
         Start-Sleep 8
@@ -92,14 +100,17 @@ try {
     $pA = Start-Client "clientA" "MaA" "matesta0000000000000001" (Join-Path $Work "a.json")
     Start-Sleep 8
     $pB1 = Start-Client "clientB1" "MaB" "matestb0000000000000002" (Join-Path $Work "b1.json")
+    Wait-Started "clientA"; Wait-Started "clientB1"
     if (-not (Wait-Marker "B1_cooking" 360)) { Write-Host "B1 never reached the cook phase" }
     Start-Sleep 1; Stop-ClientByData (Join-Path $Work "clientB1")   # a disconnect with the pin pulled
     Start-Sleep 6
     $pB2 = Start-Client "clientB2" "MaB" "matestb0000000000000002" (Join-Path $Work "b2.json")
+    Wait-Started "clientB2"
     if (-not (Wait-Marker "B2_reloading" 200)) { Write-Host "B2 never reached the reload phase" }
     Start-Sleep 1; Stop-ClientByData (Join-Path $Work "clientB2")   # a disconnect during a reload
     Start-Sleep 6
     $pB3 = Start-Client "clientB3" "MaB" "matestb0000000000000002" (Join-Path $Work "b3.json")
+    Wait-Started "clientB3"
     $end = (Get-Date).AddMinutes(8)
     while ((Get-Date) -lt $end -and -not ($pA.HasExited -and $pB3.HasExited)) { Start-Sleep 2 }
     Start-Sleep 3

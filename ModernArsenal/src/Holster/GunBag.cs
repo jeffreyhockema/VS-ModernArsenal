@@ -142,14 +142,14 @@ namespace ModernArsenal.Holster
 
         /// <summary>
         /// Classifies by the item's attributes, not its class, so future launchers / ammo of other streams are covered: <c>firearm</c>
-        /// (category "pistol" = pistol, anything else = long gun), <c>ammo</c>, <c>grenade</c>.
+        /// (category "pistol" or <c>fitsHolster</c> = pistol, anything else = long gun), <c>ammo</c>, <c>grenade</c>.
         /// </summary>
         public static GearItemClass Classify(ItemStack stack)
         {
             JsonObject a = stack?.Collectible?.Attributes;
             if (a == null) return GearItemClass.Other;
             JsonObject fa = a["firearm"];
-            if (fa.Exists) return HolsterRules.KindOfCategory(fa["category"].AsString("rifle")) == HeldKind.Pistol ? GearItemClass.Pistol : GearItemClass.LongGun;
+            if (fa.Exists) return HolsterRules.KindOf(fa["category"].AsString("rifle"), fa["fitsHolster"].AsBool(false)) == HeldKind.Pistol ? GearItemClass.Pistol : GearItemClass.LongGun;
             if (a["ammo"].Exists) return GearItemClass.Ammo;
             if (a["grenade"].Exists) return GearItemClass.Grenade;
             return GearItemClass.Other;

@@ -370,6 +370,7 @@ namespace ModernArsenal.Debug.Client
                 }
                 if (what.StartsWith("config")) { int.TryParse(what.Length > 7 ? what.Substring(7) : "4", out int tab); Config.ClientConfigUi.OpenOnTab(tab); return; }   // the .maconfig dialog: "config:4" = tab index (3 hud, 4 gore)
                 if (what.StartsWith("soundtest")) { OpenSoundTest(what); return; }   // v052-soundtest: "soundtest:N" panel on test N, "soundtest-hud:N" session + HUD strip, "soundtest-act:<cmd>"
+                if (what.StartsWith("bench-saw")) { OpenUi("bench"); ClickSaw(what.EndsWith(":2") ? 2 : 1); return; }   // v0.700: "bench-saw:1" (one click: asks again) | "bench-saw:2" (cuts the gun)
                 if (what == "bench")
                 {
                     BlockPos p0 = capi.World.Player.Entity.Pos.AsBlockPos;
@@ -388,6 +389,23 @@ namespace ModernArsenal.Debug.Client
                 Log("  unknown ui " + what);
             }
             catch (Exception e) { Log("  ui " + what + ": " + e.Message); }
+        }
+
+        /// <summary>v0.700: presses the bench dialog's "Saw off barrels" button (the dialog opens a moment after the interaction).</summary>
+        private void ClickSaw(int clicks)
+        {
+            capi.Event.RegisterCallback(_ =>
+            {
+                foreach (GuiDialog d in new List<GuiDialog>(capi.Gui.OpenedGuis))
+                {
+                    if (!(d is Gunsmith.GuiDialogGunsmith)) continue;
+                    var m = d.GetType().GetMethod("OnSawOffClicked", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    Log("  saw click -> " + (m?.Invoke(d, null) ?? "no method"));
+                    if (clicks > 1) ClickSaw(clicks - 1);
+                    return;
+                }
+                Log("  saw click: no bench dialog");
+            }, 600);
         }
 
         /// <summary>v052-soundtest harness: "soundtest:7" (panel on test 7), "soundtest-hud:7" (equip test 7, panel closed, HUD strip), "soundtest-act:preview|nudge+|nudge-|sound|next|prev|vanilla|end|equip".</summary>

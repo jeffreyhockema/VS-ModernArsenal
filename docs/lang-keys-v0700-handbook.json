@@ -1,0 +1,20 @@
+{
+	"handbook-specialammo-note-off": "<strong>This world uses standard rounds only.</strong> The special loads described below (armor-piercing, hollow point, black powder, corroded and the others) cannot be made, found or loaded here.",
+	"handbook-part-title-guide": "Modern Arsenal 01: Getting started",
+	"handbook-part-title-controls": "Modern Arsenal 02: Controls and HUD",
+	"handbook-part-title-ammo": "Modern Arsenal 03: Ammunition and armor",
+	"handbook-part-title-simpleammo": "Modern Arsenal 04: Simple Ammo",
+	"handbook-part-title-handloading": "Modern Arsenal 05: Handloading",
+	"handbook-part-title-bench": "Modern Arsenal 06: Gunsmith Bench, attachments and repair",
+	"handbook-part-title-rusted": "Modern Arsenal 07: Rusted guns and corroded rounds",
+	"handbook-part-title-explosives": "Modern Arsenal 08: Grenades and launchers",
+	"handbook-part-title-heavy": "Modern Arsenal 09: Machine guns, bipods and tripod",
+	"handbook-part-title-holster": "Modern Arsenal 10: Slings, holsters and bayonets",
+	"handbook-part-title-feedback": "Modern Arsenal 11: Reading your shots, sound and gore",
+	"handbook-part-title-hunting": "Modern Arsenal 12: Hunting",
+	"handbook-part-title-showcase": "Modern Arsenal 13: Finishes, gun racks and targets",
+	"handbook-part-title-world": "Modern Arsenal 14: World and server settings",
+	"handbook-part-recipes-text": "The recipe of every load is on the page of its round.",
+	"handbook-part-world-text": "<strong>Simple Ammo</strong> (on by default) gives the guns one pistol round and one rifle round instead of one for every caliber: see <a href=\"handbook://modernarsenal-simpleammo\">Simple Ammo</a>. <strong>Special ammunition</strong> (on by default) allows the special loads such as armor-piercing and hollow point; turned off, every gun uses its standard round only.<br>An admin can change all of these except Simple Ammo later with <strong>/worldconfig</strong> (maEraLimit, maStarterWeapon, maFpArms, maSpecialAmmo), followed by a restart.",
+	"handbook-part-server-text": "All options are explained in the README of the mod."
+}

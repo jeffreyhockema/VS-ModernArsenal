@@ -1,5 +1,5 @@
 // Generates the player-facing guide (handbook), WS-A of the premium plan:
-//   config/handbook/00-modernarsenal.json + 10..16-*.json   guide pages (Getting started, Controls, Ammo, Bench, Wear, Explosives, Gore, Server)
+//   (the guide pages are joined from the texts by handbook-layout.js)
 //   patches/handbook-extra.json                              handbook "extraSections" for guns, ammo, parts, kit, bench (as JSON patches,
 //                                                             so no item JSON is rewritten and gen.js / art passes cannot clobber it)
 //   docs/lang-keys-guide.json                                all guide + extraSections text (an OVERRIDE file of merge-lang.js; it also holds
@@ -79,9 +79,9 @@ function run() {
       '<strong>2. Dig one up.</strong> Clay loot vessels in ruins now and then hold a rusted gun (usually with a few rounds of its caliber), old rounds and rusted parts; chests in underground ruins hold the odd handful of rounds, cases and primers. Restore them at a ', block('gunsmithbench-north', 'Gunsmith Bench'), ': see ', page('modernarsenal-rusted', 'Rusted guns'), '.' + BR +
       '<strong>3. Build one.</strong> Forge the metal parts on an anvil, craft stocks, grips and lenses, then lay the parts out like the gun in the crafting grid. The recipe is shown in the entry of every gun.') +
     H('Materials checklist') +
-    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). The strongest automatic guns also take steel plates (two steel ingots each, smithed on the anvil): one for the M4A1, SCAR-H, BAR, Lewis gun, M249 and MP40, two for the AK-47, the Barrett and the PPSh-41. Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. Ammunition is never crafted ready-made: every round is a case, a primer, powder and a bullet put together in a press, so keep the spent brass your gun throws out. In the copper age a ', item('crudepress', 'Crude Reloading Press'), ', a ', item('bulletmould', 'Bullet Mould'), ', primers, lead bits and ', item('blackpowder', 'black powder'), ' (saltpeter, sulfur and charcoal) reload it five rounds at a time (ten for pistol calibers). In the iron age a smithed ', item('casedie-9mm', 'case die'), ' draws new cases from ', vanilla('ingot-brass', 'brass ingots'), ', the iron ', item('reloadingpress', 'Reloading Press'), ' reloads a full batch, and ', vanilla('blastingpowder', 'blasting powder'), ' gives full power. The rimfire .22 LR cannot be reloaded: new rounds come from the ', item('casedie-22lr', '.22 LR rimfire die'), '. See ', page('modernarsenal-handloading', 'Handloading'), '.') +
+    P('Iron or steel ingots for barrels, receivers and firing mechanisms (steel for the heavy guns). The strongest automatic guns also take steel plates (two steel ingots each, smithed on the anvil): one for the M4A1, SCAR-H, BAR, Lewis gun, M249 and MP40, two for the AK-47, the Barrett, the PPSh-41 and the MG 42. Planks, leather and flax twine for stocks and grips. Clear quartz and glass for lenses. A saw and a hammer. Ammunition is never crafted ready-made: every round is a case, a primer, powder and a bullet put together in a press, so keep the spent brass your gun throws out. In the copper age a ', item('crudepress', 'Crude Reloading Press'), ', a ', item('bulletmould', 'Bullet Mould'), ', primers, lead bits and ', item('blackpowder', 'black powder'), ' (saltpeter, sulfur and charcoal) reload it five rounds at a time (ten for pistol calibers). In the iron age a smithed ', item('casedie-9mm', 'case die'), ' draws new cases from ', vanilla('ingot-brass', 'brass ingots'), ', the iron ', item('reloadingpress', 'Reloading Press'), ' reloads a full batch, and ', vanilla('blastingpowder', 'blasting powder'), ' gives full power. The rimfire .22 LR cannot be reloaded: new rounds come from the ', item('casedie-22lr', '.22 LR rimfire die'), '. See ', page('modernarsenal-handloading', 'Handloading'), '.') +
     H('Which tier?') +
-    P('Iron tier: ', join(['m1911', 'r870', 'win21', 'marlin39a'].map((g) => item('gun-' + g, name('gun-' + g)))), ' (and, as a revolver, the S&W .357 Magnum). Every rifle and everything else, including the M9, MP5, UMP45 and AK-47, is steel tier, and iron-tier recipes also accept steel parts. Iron parts can also be smithed from a meteoric iron ingot: they count as iron parts, and a gun built only from meteoric metal parts shows a faint blue-grey sheen on its metal (looks only, no other difference).') +
+    P('Iron tier: ', join(['m1911', 'tt33', 'r870', 'win21', 'marlin39a'].map((g) => item('gun-' + g, name('gun-' + g)))), ' (and, as a revolver, the S&W .357 Magnum). Every rifle and everything else, including the M9, MP5, UMP45 and AK-47, is steel tier, and iron-tier recipes also accept steel parts. Iron parts can also be smithed from a meteoric iron ingot: they count as iron parts, and a gun built only from meteoric metal parts shows a faint blue-grey sheen on its metal (looks only, no other difference).') +
     H('Where to read next') +
     P(page('modernarsenal-controls', 'Controls and HUD'), ', ', page('modernarsenal-ammo', 'Ammunition and armor'), ', ', page('modernarsenal-bench', 'Gunsmith Bench and attachments'), ', ', page('modernarsenal-wear', 'Wear, jams and repair'), '.'));
 
@@ -102,7 +102,7 @@ function run() {
       'Grenade: hold ', hk('rightmouse'), ' to pull the pin and cook the fuse, release to throw.' + BR +
       'M192 tripod: ', hk('rightmouse'), ' it with an M249 to mount the gun, ', hk('rightmouse'), ' it again to man it (then fire, aim and reload as usual); ', hk('sneak'), ' or a move key lets go; ', hk('sneak'), ' + ', hk('rightmouse'), ' with an empty hand takes the gun back, then folds the tripod. See ', page('modernarsenal-tripod', 'Tripod-mounted machine gun'), '.' + BR +   // v06-tripod
       'Crouch (', hk('sneak'), ') to steady your aim: less spread and sway while standing still, half the bonus while crouch-walking.' + BR +   // v06-smallwins
-      'Bipods (M249, BAR, Lewis gun): aim while standing still with the legs resting on a block edge in front of you, crouched behind a one-block wall or standing at a chest-high ledge; they fold out by themselves. See ', page('modernarsenal-heavy', 'Machine guns'), '.') +   // v052-heavy
+      'Bipods (M249, MG 42, BAR, Lewis gun): aim while standing still with the legs resting on a block edge in front of you, crouched behind a one-block wall or standing at a chest-high ledge; they fold out by themselves. See ', page('modernarsenal-heavy', 'Machine guns'), '.') +   // v052-heavy
     P('Every key can be rebound under Settings &gt; Controls: search for "Modern Arsenal". The keys only act while you hold a firearm (the draw / stow key while you wear a sling or holster), so they pass through to other mods the rest of the time. While a gun is held, ', hk('leftmouse'), ' never breaks blocks.') +
     H('The ammo display') +
     P('Shows the rounds in the gun and what you carry, the fire mode and the loaded ammo type, with almost no text: a red counter and a warning sign mean jammed or broken, a flashing red counter means empty, an orange counter means worn, and dots show the fire mode (1 semi, 3 burst, 5 auto). A bar shows reload and jam-clearing progress. The client setting HudTextFull brings back written messages.') +
@@ -148,9 +148,9 @@ function run() {
   });
   addPage('12-modernarsenal-bench.json', 'modernarsenal-bench', 'bench', T(4, 'Gunsmith Bench and attachments'),
     H('The Gunsmith Bench') +
-    P('Craft a ', block('gunsmithbench-north', 'Gunsmith Bench'), ' from five planks, two iron ingots and a hammer. Place it and use it with a gun in your hand, or open it and put the gun in the firearm slot. The bench shows the gun\'s stats before and after, and is where you install and remove attachments, repair with a ', item('gunkit', 'Gun Repair Kit'), ', restore ', page('modernarsenal-rusted', 'rusted guns'), ' and apply ', page('modernarsenal-showcase', 'finishes'), '. A Settings button opens the client settings.') +
+    P('Craft a ', block('gunsmithbench-north', 'Gunsmith Bench'), ' from five planks, two iron ingots and a hammer. Place it and use it with a gun in your hand, or open it and put the gun in the firearm slot. The bench shows the gun\'s stats before and after, and is where you install and remove attachments, repair with a ', item('gunkit', 'Gun Repair Kit'), ', restore ', page('modernarsenal-rusted', 'rusted guns'), ' and apply ', page('modernarsenal-showcase', 'finishes'), '. With a saw in your bags you can also cut a ', item('gun-win21', 'Winchester Model 21'), ' down to a ', item('gun-sawnoff', 'sawn-off shotgun'), ' here, for good. A Settings button opens the client settings.') +
     H('Attachments') +
-    P('Put the attachment next to the gun and click the slot. Each gun only accepts the slots and categories that make sense for it. The sniper rifles have integral scopes, and the RPG-7 takes no attachments.') +
+    P('Put the attachment next to the gun and click the slot. Each gun only accepts the slots and categories that make sense for it. The size of the ', item('attachment-extmag', 'Extended Magazine'), ' depends on the gun: its tooltip lists them all. The sniper rifles have integral scopes, and the RPG-7 takes no attachments.') +
     P(attLines.join(BR)) +
     H('Slots per category') +
     P('Pistols: muzzle, magazine, underbarrel. SMGs, rifles and battle rifles: optic, muzzle, magazine, underbarrel. Shotguns: optic and underbarrel. Machine gun: optic and underbarrel. Snipers: muzzle and magazine.'));
@@ -346,7 +346,6 @@ function run() {
   L['hotkey-testmenu'] = 'Modern Arsenal: test menu (testers)';
 
   // ---------------- write pages
-  for (const [file, code, short] of pages) writeJ(path.join(MOD, 'config', 'handbook', file), { pageCode: code, title: `${D}:handbook-${short}-title`, text: `${D}:handbook-${short}-text` });
 
   // ---------------- extraSections (as JSON patches)
   const patches = [];
@@ -368,6 +367,11 @@ function run() {
   L['handbook-extra-use-title'] = 'Use';
 
   const sellers = (c) => soldBy[c] && soldBy[c].length ? 'Sold by ' + join([...new Set(soldBy[c])]) + '.' : null;
+  // v0.700: the Simple Ammo section (its texts: gen-simpleammo.js) belongs in this file. It was a patch file of its own that added to the sections made here,
+  // but the game applies patch files in the order the disk lists them: by name on Windows, any order on Linux, and there every one of those patches failed.
+  const simpleCals = new Set(Object.values(readJ(path.join(MOD, 'config', 'simpleammo.json')).classes).flatMap((c) => c.calibers));
+  const addGunSections = (g, sections) => addSections(`itemtypes/gun/${g.id}.json`, '/attributes',
+    simpleCals.has(g.cal) ? sections.concat([['handbook-extra-simpleammo-title', `handbook-extra-simpleammo-${g.id}`]]) : sections);
   for (const g of guns) {
     const calStates = ammoStates.filter((s) => baseCal(s) === g.cal);
     if (g.cal === '40mm') calStates.push('40mm', '40mm-buck4');   // v06-launchers: the 40 mm rounds are their own items (itemtypes/launcher/)
@@ -387,14 +391,25 @@ function run() {
     const fits = lines.some((l) => l.startsWith('<strong>'));
     L[`handbook-extra-slots-${g.id}`] = lines.join('<br>') + (fits ? '<br>Install them at a ' + block('gunsmithbench-north', 'Gunsmith Bench') + '.' : '');
     sections.push(['handbook-extra-slots-title', `handbook-extra-slots-${g.id}`]);
+    if (g.id === 'sawnoff') {   // v0.700: cut down at the bench, never found
+      L['handbook-extra-source-sawnoff'] = `Put a ${item('gun-win21', 'Winchester Model 21')} on a ${block('gunsmithbench-north', 'Gunsmith Bench')} without attachments, carry a saw (hotbar or bags) and press Saw off barrels twice. The cut costs the saw some wear and cannot be undone. The gun keeps its condition and the shells in it.`;
+      sections.push(['handbook-extra-source-title', 'handbook-extra-source-sawnoff']);
+      addGunSections(g, sections);
+      continue;
+    }
+    if (g.id === 'win21') {
+      L['handbook-extra-use-win21'] = `With a saw in your hotbar or bags you can cut it down to a ${item('gun-sawnoff', 'Sawn-Off Winchester 21')} at a ${block('gunsmithbench-north', 'Gunsmith Bench')}. There is no way back.`;
+      sections.push(['handbook-extra-use-title', 'handbook-extra-use-win21']);
+    }
     L[`handbook-extra-rusted-${g.id}`] = `A ${item('rustedgun-' + g.id, 'rusted ' + name(g.code))} can turn up in ruin loot vessels. Restore it at a ${block('gunsmithbench-north', 'Gunsmith Bench')}.`;
     sections.push(['handbook-extra-rusted-title', `handbook-extra-rusted-${g.id}`]);
     const sb = sellers(g.code);
     if (sb) { L[`handbook-extra-soldby-${g.id}`] = sb; sections.push(['handbook-extra-soldby-title', `handbook-extra-soldby-${g.id}`]); }
-    addSections(`itemtypes/gun/${g.id}.json`, '/attributes', sections);
+    addGunSections(g, sections);
   }
   // rusted guns
   for (const g of guns) {
+    if (g.id === 'sawnoff') continue;   // v0.700: no rusted version
     L[`handbook-extra-source-rusted-${g.id}`] = `Found in clay loot vessels in ruins and dungeons. Restore it at a ${block('gunsmithbench-north', 'Gunsmith Bench')} with a firing mechanism, a barrel, fat and a ${item('gunkit', 'Gun Repair Kit')} to get a working ${item('gun-' + g.id, name('gun-' + g.id))}. See ${page('modernarsenal-rusted', 'Rusted guns')}.`;
     addSections(`itemtypes/rustedgun/${g.id}.json`, '/attributes', [['handbook-extra-source-title', `handbook-extra-source-rusted-${g.id}`]]);
   }

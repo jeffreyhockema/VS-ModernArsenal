@@ -1,0 +1,227 @@
+{
+	"code": "gun-tt33",
+	"class": "MAItemFirearm",
+	"tags": [
+		"weapon",
+		"weapon-ranged"
+	],
+	"maxstacksize": 1,
+	"durability": 800,
+	"shape": {
+		"base": "modernarsenal:item/gun/tt33"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"firearm": {
+			"category": "pistol",
+			"caliber": "762x25",
+			"damage": 5,
+			"pellets": 1,
+			"headshotMult": 1.6,
+			"penetration": 0,
+			"rpm": 400,
+			"fireModes": [
+				"semi"
+			],
+			"burstCount": 3,
+			"action": "semi",
+			"cycleTime": 0,
+			"magSize": 8,
+			"reloadTime": 1.6,
+			"reloadType": "mag",
+			"hipSpread": 2.5,
+			"adsSpread": 0.6,
+			"moveSpreadMult": 1.8,
+			"recoilPitch": 1.5,
+			"recoilYaw": 0.5,
+			"falloffStart": 26,
+			"range": 58,
+			"minDamageMult": 0.5,
+			"adsZoom": 1.25,
+			"adsTime": 0.15,
+			"adsMoveSpeedMult": 0.8,
+			"heldMoveSpeedMult": 1,
+			"integralScope": false,
+			"scopeOverlay": false,
+			"noiseRadius": 36,
+			"reliability": 1,
+			"barrelMm": 116,
+			"attachmentSlots": [
+				"muzzle"
+			],
+			"projectile": null,
+			"sounds": {
+				"fire": "modernarsenal:sounds/weapon/tt33-fire",
+				"fireSuppressed": "modernarsenal:sounds/weapon/suppressed-pistol",
+				"reload": "modernarsenal:sounds/weapon/reload-pistol",
+				"cycle": null,
+				"dry": "modernarsenal:sounds/weapon/dryfire",
+				"firemode": "modernarsenal:sounds/weapon/firemode",
+				"jam": "modernarsenal:sounds/weapon/jam",
+				"unjam": "modernarsenal:sounds/weapon/unjam"
+			},
+			"heat": {
+				"perShot": 0.0144,
+				"coolSec": 29
+			},
+			"holdAnimation": "ma-hold-pistol",
+			"aimAnimation": "ma-aim-pistol",
+			"sprintAnimation": "ma-sprint-pistol",
+			"reloadAnimation": "ma-reload-pistol",
+			"drawAnimation": "ma-draw-pistol",
+			"viewModel": {
+				"adsX": -0.489,
+				"adsY": -0.099,
+				"adsZ": 0.949,
+				"adsRotX": 4.26,
+				"adsRotY": -2.5,
+				"adsRotZ": -1.85
+			}
+		},
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": 0.639,
+				"y": 0.785,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 3
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.168,
+				"y": -0.463,
+				"z": 0.201
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.55
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 1,
+					"height": 5,
+					"length": 7
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"heldItemPitchFollow": 1
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"guiTransform": {
+		"translation": {
+			"x": 3.071,
+			"y": 0.989,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.192,
+			"y": 0.132,
+			"z": 0.498
+		},
+		"scale": 4.185
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.085,
+			"y": -0.173,
+			"z": -0.625
+		},
+		"rotation": {
+			"x": -163.13,
+			"y": 179.4,
+			"z": 61.54
+		},
+		"origin": {
+			"x": 0.068,
+			"y": 0.138,
+			"z": 0.5
+		},
+		"scale": 0.8
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.192,
+			"y": 0.132,
+			"z": 0.529
+		},
+		"scale": 6.937
+	},
+	"textures": {
+		"blued": {
+			"base": "modernarsenal:item/gun/mat/blued-steel"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/mat/black-paint"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/mat/knurled"
+		},
+		"poly": {
+			"base": "modernarsenal:item/gun/mat/polymer-black"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/tt33/detail"
+		}
+	}
+}

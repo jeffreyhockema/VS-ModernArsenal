@@ -253,14 +253,18 @@ const ATT = {
   reddot:     { slot: 'optic', compatible: ['smg', 'rifle', 'battle', 'lmg', 'shotgun'], adsZoom: 1.6, adsSpreadMult: 0.85 },
   acog:       { slot: 'optic', compatible: ['smg', 'rifle', 'battle', 'lmg'], adsZoom: 4.0, adsTimeMult: 1.25, adsSpreadMult: 0.7 },
   scope:      { slot: 'optic', compatible: ['rifle', 'battle'], adsZoom: 8.0, scopeOverlay: true, adsTimeMult: 1.5, adsSpreadMult: 0.5 },
-  suppressor: { slot: 'muzzle', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], suppressed: true, noiseMult: 0.3, damageMult: 0.92, rangeMult: 0.85 },
+  suppressor: { slot: 'muzzle', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], suppressed: true, noiseMult: 0.3, damageMult: 0.92, rangeMult: 0.85, scaleByCategory: { pistol: 0.88 } },   // v0.700: 33 mm across on a pistol
   // no 'lmg': a 150-round box on a 100-round belt gun is not a thing (review2 B5)
-  extmag:     { slot: 'magazine', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], magMult: 1.5 },
+  // v0.700: the size that magazine really comes in for each gun, not 1.5 times the standard one, and a quarter slower to reload. Factory or common
+  // aftermarket sizes (docs/reports/v0601-guns.md); the UMP45's 30 is ours: no longer magazine was made for it. magMult = guns of other mods.
+  extmag:     { slot: 'magazine', compatible: ['pistol', 'smg', 'rifle', 'battle', 'sniper'], magMult: 1.5, reloadMult: 1.25,
+    magSizes: { m1911: 10, m9: 20, deagle: 10, mp5: 40, ump45: 30, thompson: 30, m4a1: 40, ak47: 40, scarh: 30, m40a3: 10, barrett: 10 },
+    gunModels: require('../modelgen/gen-extmags.js').gunModels() },   // the gun's own magazine, longer, in place of its normal one
   foregrip:   { slot: 'underbarrel', compatible: ['smg', 'rifle', 'battle', 'lmg', 'shotgun'], recoilMult: 0.75, hipSpreadMult: 0.9 },
   // 0.520 (user decision 2026-12-04): the laser fits the M249 (real ones carry AN/PEQ-2 / PEQ-15 aiming lasers on their rails; the
   // other 'lmg' guns, the BAR and the Lewis, have no underbarrel slot) and no longer fits the 1920s-30s guns: lasers came in the 1960s.
   // A laser already fitted on one of excludeGuns is taken off and given back (Shared/AttachmentMigration.cs).
-  laser:      { slot: 'underbarrel', compatible: ['pistol', 'smg', 'rifle', 'battle', 'lmg', 'shotgun'], excludeGuns: ['thompson', 'win21', 'sw27'], hipSpreadMult: 0.6, laser: true },
+  laser:      { slot: 'underbarrel', compatible: ['pistol', 'smg', 'rifle', 'battle', 'lmg', 'shotgun'], excludeGuns: ['thompson', 'win21', 'sw27'], hipSpreadMult: 0.6, laser: true, scaleByCategory: { pistol: 0.68 } },   // v0.700: a pistol-size laser
 };
 for (const n of V06G.ATT_HUNTING) ATT[n].compatible = ATT[n].compatible.concat('hunting');   // v06g-gunpack: the hunting category takes scopes, red dots and suppressors
 Object.assign(ATT, BAYONET.ATT);   // v06-bayonet: bayonet-6kh2, bayonet-m9
@@ -574,7 +578,7 @@ lang['item-grenade-frag'] = 'M67 Fragmentation Grenade';
 lang['itemdesc-grenade-frag'] = 'Hold right mouse to pull the pin, release to throw. 3.5 second fuse; it starts when you pull the pin.';
 lang['item-grenade-flash'] = 'M84 Flashbang';
 lang['itemdesc-grenade-flash'] = 'Blinds and stuns nearby targets. 1.8 second fuse; it starts when you pull the pin.';
-const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic with a clear aiming point: tighter aimed spread.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault, battle and hunting rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'Increases magazine capacity by 50%.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'], laser: ['Laser Sight', 'Greatly tightens hip-fire spread.'] };
+const ATTN = { reddot: ['Red Dot Sight', 'Low-magnification optic with a clear aiming point: tighter aimed spread.'], acog: ['ACOG Sight', '4x optic. Slower to aim, much tighter spread.'], scope: ['Long-Range Scope', '8x scope with overlay. Assault, battle and hunting rifles only.'], suppressor: ['Suppressor', 'Greatly reduces noise and muzzle flash at some cost to damage and range.'], extmag: ['Extended Magazine', 'A longer magazine: more rounds, slower to reload. How many depends on the gun and follows the magazines really made for it.'], foregrip: ['Foregrip', 'Reduces recoil and hip-fire spread.'], laser: ['Laser Sight', 'Greatly tightens hip-fire spread.'] };
 for (const [k, [n, d]] of Object.entries(ATTN)) { lang[`item-attachment-${k}`] = n; lang[`itemdesc-attachment-${k}`] = d + ' Install at a Gunsmith Bench.'; }
 const PARTN = { barrelshort: 'Short Barrel', barrellong: 'Long Barrel', barrelheavy: 'Heavy Barrel', receiversmall: 'Small Receiver', receiverlarge: 'Large Receiver', mechanism: 'Firing Mechanism', launchtube: 'Launch Tube', stock: 'Gun Stock', grip: 'Gun Grip', lens: 'Optical Lens' };
 for (const s of PARTS) {

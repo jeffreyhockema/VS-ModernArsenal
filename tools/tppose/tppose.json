@@ -79,6 +79,32 @@
    "reloadAnimation": "ma-reload-pistol",
    "drawAnimation": "ma-draw-pistol"
   },
+  "tt33": {
+   "group": "pistol",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.085,
+     "y": -0.173,
+     "z": -0.625
+    },
+    "rotation": {
+     "x": -163.13,
+     "y": 179.4,
+     "z": 61.54
+    },
+    "origin": {
+     "x": 0.068,
+     "y": 0.138,
+     "z": 0.5
+    },
+    "scale": 0.8
+   },
+   "holdAnimation": "ma-hold-pistol",
+   "aimAnimation": "ma-aim-pistol",
+   "sprintAnimation": "ma-sprint-pistol",
+   "reloadAnimation": "ma-reload-pistol",
+   "drawAnimation": "ma-draw-pistol"
+  },
   "mp5": {
    "group": "smg",
    "tpHandTransform": {
@@ -524,6 +550,32 @@
    "reloadAnimation": "ma-reload-hunt",
    "drawAnimation": "ma-draw-hunt"
   },
+  "sawnoff": {
+   "group": "hunt",
+   "tpHandTransform": {
+    "translation": {
+     "x": -0.292,
+     "y": -0.449,
+     "z": -0.806
+    },
+    "rotation": {
+     "x": -138.41,
+     "y": -166.44,
+     "z": 32.83
+    },
+    "origin": {
+     "x": 0.181,
+     "y": 0.278,
+     "z": 0.5
+    },
+    "scale": 0.62
+   },
+   "holdAnimation": "ma-hold-hunt",
+   "aimAnimation": "ma-aim-hunt",
+   "sprintAnimation": "ma-sprint-hunt",
+   "reloadAnimation": "ma-reload-hunt",
+   "drawAnimation": "ma-draw-pistol"
+  },
   "model70": {
    "group": "m70",
    "tpHandTransform": {
@@ -787,6 +839,32 @@
    "sprintAnimation": "ma-sprint-mp40",
    "reloadAnimation": "ma-reload-mp40",
    "drawAnimation": "ma-draw-mp40"
+  },
+  "mg42": {
+   "group": "mg42",
+   "tpHandTransform": {
+    "translation": {
+     "x": -1.139,
+     "y": -0.256,
+     "z": -0.806
+    },
+    "rotation": {
+     "x": -146.82,
+     "y": -158.22,
+     "z": 54.81
+    },
+    "origin": {
+     "x": 0.706,
+     "y": 0.159,
+     "z": 0.5
+    },
+    "scale": 0.62
+   },
+   "holdAnimation": "ma-hold-mg42",
+   "aimAnimation": "ma-aim-mg42",
+   "sprintAnimation": "ma-sprint-mg42",
+   "reloadAnimation": "ma-reload-mg42",
+   "drawAnimation": "ma-draw-mg42"
   }
  }
 }

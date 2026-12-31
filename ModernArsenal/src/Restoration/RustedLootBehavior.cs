@@ -108,7 +108,7 @@ namespace ModernArsenal.Restoration
                 if (world.Rand.NextDouble() >= Math.Min(1f, g.Chance * RuinLootMath.Mult(cfg, g.Kind))) continue;
                 RustedLootEntry e = Pick(g.Entries, world.Rand, cfg);
                 if (e == null) continue;
-                string code = CorrodedRounds.LootCode(e.Code, cfg.EnableAmmoTypes);   // v07-bridge: corroded rounds are inert without ammo types: drop the standard round then
+                string code = CorrodedRounds.LootCode(e.Code, cfg.AmmoTypesOn);   // v07-bridge: corroded rounds are inert without ammo types: drop the standard round then
                 code = SimpleAmmoRules.Current?.ConvertCode(code) ?? code;   // v053-simpleammo: the class rounds, cases and primers in a Simple Ammo world
                 Item item = world.GetItem(new AssetLocation(code));
                 if (item == null) { LootCodes.WarnOnce(world.Logger, code, "vessel loot"); continue; }   // e.g. an item another branch or configuration does not have
@@ -131,7 +131,7 @@ namespace ModernArsenal.Restoration
                 if (g.Entries == null || g.Entries.Count == 0 || world.Rand.NextDouble() >= Math.Min(1f, g.Chance * m)) continue;
                 RustedLootEntry c = Pick(g.Entries, world.Rand, cfg);
                 if (c == null) continue;
-                string rolled = CorrodedRounds.LootCode(c.Code, cfg.EnableAmmoTypes);   // v051-bridge: the bundled rounds are corroded too (plain rounds without ammo types)
+                string rolled = CorrodedRounds.LootCode(c.Code, cfg.AmmoTypesOn);   // v051-bridge: the bundled rounds are corroded too (plain rounds without ammo types)
                 rolled = SimpleAmmoRules.Current?.ConvertCode(rolled) ?? rolled;   // v053-simpleammo: the rusted gun's matching rounds are class rounds in a Simple Ammo world
                 if (EraLimits.ServerBlocks(rolled) || SimpleAmmoRules.Current?.IsInactive(rolled) == true) continue;
                 Item item = world.GetItem(new AssetLocation(rolled));

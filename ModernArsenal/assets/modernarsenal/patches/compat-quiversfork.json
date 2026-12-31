@@ -652,6 +652,45 @@
 		"value": [
 			"firearm"
 		],
+		"file": "modernarsenal:itemtypes/gun/mg42.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "musket"
+		},
+		"file": "modernarsenal:itemtypes/gun/mg42.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/mg42.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
 		"file": "modernarsenal:itemtypes/gun/model70.json",
 		"dependsOn": [
 			{
@@ -913,6 +952,45 @@
 			"*": "steel"
 		},
 		"file": "modernarsenal:itemtypes/gun/rpg7.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"firearm"
+		],
+		"file": "modernarsenal:itemtypes/gun/sawnoff.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "arquebus"
+		},
+		"file": "modernarsenal:itemtypes/gun/sawnoff.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/sawnoff.json",
 		"dependsOn": [
 			{
 				"modid": "quiversfork"
@@ -1147,6 +1225,45 @@
 			"*": "steel"
 		},
 		"file": "modernarsenal:itemtypes/gun/thompson.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [
+			"pistol"
+		],
+		"file": "modernarsenal:itemtypes/gun/tt33.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/InSheathVariantCodeByType",
+		"value": {
+			"*": "pistol_steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/tt33.json",
+		"dependsOn": [
+			{
+				"modid": "quiversfork"
+			}
+		]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes/MetalVariantCodeByType",
+		"value": {
+			"*": "steel"
+		},
+		"file": "modernarsenal:itemtypes/gun/tt33.json",
 		"dependsOn": [
 			{
 				"modid": "quiversfork"

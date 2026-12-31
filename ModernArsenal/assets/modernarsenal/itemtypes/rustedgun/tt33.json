@@ -1,0 +1,173 @@
+{
+	"code": "rustedgun-tt33",
+	"class": "MAItemRustedGun",
+	"maxstacksize": 1,
+	"shape": {
+		"base": "modernarsenal:item/gun/tt33"
+	},
+	"creativeinventory": {
+		"general": [
+			"*"
+		],
+		"modernarsenal": [
+			"*"
+		]
+	},
+	"attributes": {
+		"rackable": true,
+		"toolrackTransform": {
+			"translation": {
+				"x": 0.639,
+				"y": 0.785,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 3
+		},
+		"groundStorageTransform": {
+			"translation": {
+				"x": 0.168,
+				"y": -0.463,
+				"z": 0.201
+			},
+			"rotation": {
+				"x": 90,
+				"y": 0,
+				"z": 0
+			},
+			"scale": 0.55
+		},
+		"shelvable": true,
+		"displaycaseable": true,
+		"displayable": {
+			"shelf": {
+				"size": {
+					"width": 1,
+					"height": 5,
+					"length": 7
+				}
+			}
+		},
+		"onDisplayTransform": {
+			"origin": {
+				"x": 0.5,
+				"y": 0,
+				"z": 0.5
+			},
+			"scale": 0.75
+		},
+		"heldItemPitchFollow": 1,
+		"rusted": {
+			"gun": "modernarsenal:gun-tt33",
+			"mechTiers": [
+				"iron",
+				"steel"
+			],
+			"barrel": "barrelshort",
+			"barrelTiers": [
+				"iron",
+				"steel"
+			],
+			"fat": 1,
+			"seconds": 6,
+			"durMin": 0.4,
+			"durMax": 0.6
+		}
+	},
+	"behaviors": [
+		{
+			"name": "GroundStorable",
+			"properties": {
+				"layout": "Quadrants",
+				"ctrlKey": true,
+				"collisionBox": {
+					"x1": 0,
+					"y1": 0,
+					"z1": 0,
+					"x2": 1,
+					"y2": 0.125,
+					"z2": 1
+				}
+			}
+		}
+	],
+	"heldTpIdleAnimation": "ma-hold-pistol",
+	"guiTransform": {
+		"translation": {
+			"x": 3.071,
+			"y": 0.989,
+			"z": 0
+		},
+		"rotation": {
+			"x": 172,
+			"y": -18,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.192,
+			"y": 0.132,
+			"z": 0.498
+		},
+		"scale": 4.185
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.085,
+			"y": -0.173,
+			"z": -0.625
+		},
+		"rotation": {
+			"x": -163.13,
+			"y": 179.4,
+			"z": 61.54
+		},
+		"origin": {
+			"x": 0.068,
+			"y": 0.138,
+			"z": 0.5
+		},
+		"scale": 0.8
+	},
+	"groundTransform": {
+		"translation": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"rotation": {
+			"x": 90,
+			"y": 0,
+			"z": 0
+		},
+		"origin": {
+			"x": 0.192,
+			"y": 0.132,
+			"z": 0.529
+		},
+		"scale": 6.937
+	},
+	"textures": {
+		"blued": {
+			"base": "modernarsenal:item/gun/rust/mat/blued-steel"
+		},
+		"steel": {
+			"base": "modernarsenal:item/gun/rust/mat/steel-worn"
+		},
+		"black": {
+			"base": "modernarsenal:item/gun/rust/mat/black-paint"
+		},
+		"knurl": {
+			"base": "modernarsenal:item/gun/rust/mat/knurled"
+		},
+		"poly": {
+			"base": "modernarsenal:item/gun/rust/mat/polymer-black"
+		},
+		"detail": {
+			"base": "modernarsenal:item/gun/rust/tt33/detail"
+		}
+	}
+}

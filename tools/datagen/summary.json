@@ -325,6 +325,28 @@
     "mechanism": 1
    },
    "pattern": "LRS,SMG"
+  },
+  "tt33": {
+   "metal": "iron",
+   "cost": {
+    "barrelshort": 1,
+    "receiversmall": 1,
+    "mechanism": 1,
+    "grip": 1
+   },
+   "pattern": "BMr,__G"
+  },
+  "mg42": {
+   "metal": "steel",
+   "cost": {
+    "barrelheavy": 2,
+    "stock": 1,
+    "receiverlarge": 2,
+    "mechanism": 1,
+    "grip": 1,
+    "plate": 2
+   },
+   "pattern": "HHS,RMG,TR_"
   }
  },
  "SMITHVOX": {

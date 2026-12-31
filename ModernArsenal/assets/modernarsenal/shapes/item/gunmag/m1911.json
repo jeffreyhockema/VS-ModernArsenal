@@ -1,0 +1,160 @@
+{
+	"textureWidth": 64,
+	"textureHeight": 64,
+	"textures": {
+		"steelworn": "modernarsenal:item/gun/mat/steel-worn",
+		"blackpaint": "modernarsenal:item/gun/mat/black-paint"
+	},
+	"elements": [
+		{
+			"name": "mag_ext",
+			"from": [
+				1.24,
+				-0.584,
+				7.71
+			],
+			"to": [
+				2.66,
+				0.366,
+				8.29
+			],
+			"rotationOrigin": [
+				1.95,
+				3.466,
+				8
+			],
+			"rotationZ": -22.5,
+			"faces": {
+				"north": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						2.84,
+						1.9
+					]
+				},
+				"south": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						2.84,
+						1.9
+					]
+				},
+				"east": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						1.16,
+						1.9
+					]
+				},
+				"west": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						1.16,
+						1.9
+					]
+				},
+				"up": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						2.84,
+						1.16
+					]
+				},
+				"down": {
+					"texture": "#steelworn",
+					"uv": [
+						0,
+						0,
+						2.84,
+						1.16
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_baseplate",
+			"from": [
+				1.1,
+				-0.884,
+				7.65
+			],
+			"to": [
+				2.8,
+				-0.584,
+				8.35
+			],
+			"rotationOrigin": [
+				1.95,
+				3.466,
+				8
+			],
+			"rotationZ": -22.5,
+			"faces": {
+				"north": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3.4,
+						0.6
+					]
+				},
+				"east": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						1.4,
+						0.6
+					]
+				},
+				"south": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3.4,
+						0.6
+					]
+				},
+				"west": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						1.4,
+						0.6
+					]
+				},
+				"up": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3.4,
+						1.4
+					]
+				},
+				"down": {
+					"texture": "#blackpaint",
+					"uv": [
+						0,
+						0,
+						3.4,
+						1.4
+					]
+				}
+			}
+		}
+	]
+}

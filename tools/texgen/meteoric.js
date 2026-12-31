@@ -98,6 +98,7 @@ function ironTierGuns() {
     const iron = Object.values(r.ingredients || {}).some((i) => /:gunpart-/.test(i.code || '') && (i.allowedVariants || []).includes('iron'));
     if (iron) out.push(m[1]);
   }
+  if (out.includes('win21')) out.push('sawnoff');   // v0.700: no recipe of its own; a Model 21 cut down at the bench keeps its meteoric mark
   return out.sort();
 }
 

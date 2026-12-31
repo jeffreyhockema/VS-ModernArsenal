@@ -63,7 +63,7 @@ namespace ModernArsenal.Holster
         /// <summary>Base time until a long gun brought around from the back can fire (seconds).</summary>
         public const float LongDrawSeconds = 0.8f;
         /// <summary>v052-gaps: the unscaled draw time of a gun of <paramref name="category"/> (what the third-person draw animation is authored for).</summary>
-        public static float BaseDrawSeconds(string category) => KindOfCategory(category) == HeldKind.Pistol ? PistolDrawSeconds : LongDrawSeconds;
+        public static float BaseDrawSeconds(string category, bool fitsHolster = false) => KindOf(category, fitsHolster) == HeldKind.Pistol ? PistolDrawSeconds : LongDrawSeconds;
 
         /// <summary>Server: minimum time between two accepted key presses (ms).</summary>
         public const long MinIntervalMs = 250;
@@ -74,6 +74,9 @@ namespace ModernArsenal.Holster
             if (category == null) return HeldKind.Other;
             return string.Equals(category.Trim(), "pistol", StringComparison.OrdinalIgnoreCase) ? HeldKind.Pistol : HeldKind.LongGun;
         }
+
+        /// <summary>v0.700: as <see cref="KindOfCategory"/>, and a gun marked <c>fitsHolster</c> (the sawn-off shotgun) is carried like a pistol.</summary>
+        public static HeldKind KindOf(string category, bool fitsHolster) => fitsHolster ? HeldKind.Pistol : KindOfCategory(category);
 
         public static HolsterPlan Plan(HolsterState s)
         {

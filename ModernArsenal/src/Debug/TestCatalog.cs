@@ -31,17 +31,17 @@ namespace ModernArsenal.Debug
 
         public static string CreatureLangKey(string code) => ArsenalIds.ModId + ":testmenu-creature-" + code;
 
-        /// <summary>Guns in display order: pistols, SMGs, rifles, battle rifles, hunting guns, shotguns, sniper rifles, machine guns, launchers. review-2026-12: all 30 (a unit test checks every gun item is listed).</summary>
+        /// <summary>Guns in display order: pistols, SMGs, rifles, battle rifles, hunting guns, shotguns, sniper rifles, machine guns, launchers. review-2026-12: all of them (a unit test checks every gun item is listed).</summary>
         internal static readonly string[] GunOrderTable =
         {
-            "gun-m1911", "gun-m9", "gun-sw27", "gun-deagle",
+            "gun-m1911", "gun-tt33", "gun-m9", "gun-sw27", "gun-deagle",
             "gun-mp40", "gun-mp5", "gun-ppsh", "gun-thompson", "gun-ump45",
             "gun-m4a1", "gun-ak47",
             "gun-scarh", "gun-garand", "gun-kar98k", "gun-mosin", "gun-smle",
             "gun-marlin39a", "gun-marlin336", "gun-model70",
-            "gun-r870", "gun-spas12", "gun-win21",
+            "gun-r870", "gun-spas12", "gun-win21", "gun-sawnoff",
             "gun-m40a3", "gun-svd", "gun-barrett",
-            "gun-bar", "gun-lewis", "gun-m249",
+            "gun-bar", "gun-lewis", "gun-mg42", "gun-m249",
             "gun-m79", "gun-rpg7",
         };
 

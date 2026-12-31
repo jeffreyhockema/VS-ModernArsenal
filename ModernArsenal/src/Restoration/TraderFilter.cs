@@ -45,7 +45,7 @@ namespace ModernArsenal.Restoration
 
         private void Sweep()
         {
-            string key = string.Join(",", ArsenalConfig.Current.DisabledGuns.Select(g => g?.Trim().ToLowerInvariant()).OrderBy(g => g, StringComparer.Ordinal));
+            string key = string.Join(",", ArsenalConfig.Current.DisabledGuns.Select(g => g?.Trim().ToLowerInvariant()).OrderBy(g => g, StringComparer.Ordinal)) + (ArsenalConfig.Current.AmmoTypesOn ? "" : "|plain");
             if (key == lastKey) return;
             lastKey = key;
             foreach (Entity e in sapi.World.LoadedEntities.Values) if (e is EntityTradingHumanoid t) Filter(t);
@@ -56,13 +56,14 @@ namespace ModernArsenal.Restoration
             if (code == null || code.Domain != ArsenalIds.ModId) return false;
             if (EraLimits.ServerBlocks(code.Path)) return true;   // v052-era: any item of ours past the world's gun era (guns, rounds, primers, attachments, grenades)
             if (SimpleAmmoRules.Current?.IsInactive(code.Path) == true) return true;   // v053-simpleammo: the rows of the other ammo mode (patches/traders.json and traders-simpleammo.json both add theirs)
+            if (!ArsenalConfig.Current.AmmoTypesOn && ArsenalConfig.IsSpecialAmmoCode(code.Path)) return true;   // v0.700: no gun takes them in this world
             if (!code.Path.StartsWith(ArsenalIds.GunCodePrefix, StringComparison.Ordinal)) return false;
             return ArsenalConfig.Current.IsGunDisabled(code.Path.Substring(ArsenalIds.GunCodePrefix.Length));
         }
 
         private void Filter(EntityTradingHumanoid trader)
         {
-            if (trader == null || (ArsenalConfig.Current.DisabledGuns.Count == 0 && EraLimits.Current?.HasCap != true && SimpleAmmoRules.Current == null)) return;
+            if (trader == null || (ArsenalConfig.Current.DisabledGuns.Count == 0 && EraLimits.Current?.HasCap != true && SimpleAmmoRules.Current == null && ArsenalConfig.Current.AmmoTypesOn)) return;
             TradeItem[] list = trader.TradeProps?.Selling?.List;
             if (list != null && list.Any(i => IsDisabledGun(i?.Code))) trader.TradeProps.Selling.List = list.Where(i => !IsDisabledGun(i?.Code)).ToArray();
             TradeItem[] buying = trader.TradeProps?.Buying?.List;   // v053-simpleammo: nor does it buy the other mode's rounds and cases

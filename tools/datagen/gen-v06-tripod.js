@@ -6,7 +6,7 @@
 //   shapes/block/tripod-m192-cradle.json   the part that turns with the gun (pintle fork, T&E arm / adapter), drawn by TripodGunRenderer
 //   blocktypes/tripod-m192.json            block (class MABlockTripod, entity MABETripod, variants side = where the gun points)
 //   recipes/grid/tripod-m192.json          steel tier: 3 steel ingots (legs), a steel plate (head), a steel mechanism (T&E)
-//   config/handbook/23-modernarsenal-tripod.json  handbook page 23
+//   (the guide pages are joined from the texts by handbook-layout.js)
 //   docs/lang-keys-v06-tripod.json         every string of the feature (merged into lang/en.json by merge-lang.js)
 // Real numbers (sources in docs/reports/v06-tripod.md): M192 weight 5.2 kg (11.5 lb), height on level 25.9 cm, extended length
 // 80.6 cm, traverse 900 mils, elevation + depression 510 mils (Valor Tactical data sheet "M192 with MWO kit"); M249 on the tripod
@@ -168,7 +168,6 @@ const HB =
   `<strong>On the ground</strong>: on your own floor you sit behind the tripod. Real gunners lie prone behind the M192; the game has no prone pose, so the seated position stands in for it.<br>` +
   `The tripod needs one free block behind it for the gunner. It is a heavy, fixed weapon: you cannot move while you man it, and anybody who reaches the gun can take it off when nobody mans it, so guard it.<br>`;
 
-w('config/handbook/23-modernarsenal-tripod.json', { pageCode: 'modernarsenal-tripod', title: `${D}:handbook-tripod-title`, text: `${D}:handbook-tripod-text` }, true);
 
 const lang = {
   'handbook-tripod-title': 'Modern Arsenal 23: Tripod-mounted machine gun',

@@ -1,0 +1,17 @@
+{
+	"attach-tt-magsizes": "Magazine size: {0}",
+	"attach-tt-reload": "Reload time: {0}",
+	"bench-saw": "Saw off barrels",
+	"bench-saw-confirm": "Really cut it?",
+	"bench-saw-warning": "This cannot be undone. Click again to cut.",
+	"bench-saw-cost": "Makes a sawn-off shotgun for good. Costs your saw {0} durability.",
+	"bench-err-saw-nogun": "This gun cannot be sawn off.",
+	"bench-err-saw-attachments": "Take the attachments off first.",
+	"bench-err-saw-nosaw": "You need a saw in your hotbar or bags.",
+	"soundtest-t-sawnoff": "Sawn-off Winchester 21 (12 ga)",
+	"soundtest-h-sawnoff": "Fire both barrels: a sharper blast than the full-length Winchester 21. Then break it open, load, close.",
+	"soundtest-t-tt33": "TT-33 (7.62x25)",
+	"soundtest-h-tt33": "Single shots and a reload. Compare the crack with the M1911.",
+	"soundtest-t-mg42": "MG 42 (7.92x57mm)",
+	"soundtest-h-mg42": "Bursts at 1200 rounds a minute: the shots should run together into one ripping sound. Then a belt change."
+}

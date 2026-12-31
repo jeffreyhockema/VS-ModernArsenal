@@ -135,10 +135,11 @@ namespace ModernArsenal.Gunsmith
 
             // v052-heavy: gun elements an attachment replaces (the Thompson drum hides the stick magazine) and bipod legs posed apart
             List<string> hide = null;
+            FirearmProps gunProps = FirearmProps.FromStack(gun);
             foreach (string slot in ArsenalAttr.Slots)
             {
                 ItemStack att = AttachmentUtil.GetAttachment(gun, slot, capi.World);
-                string[] he = att == null ? null : AttachmentProps.FromStack(att).HideGunElements;
+                string[] he = att == null ? null : AttachmentProps.FromStack(att).HideFor(gunProps.GunId);   // v0.700: per gun
                 if (he == null || he.Length == 0) continue;
                 hide ??= new List<string>();
                 hide.AddRange(he);
@@ -187,6 +188,13 @@ namespace ModernArsenal.Gunsmith
                 ItemStack att = AttachmentUtil.GetAttachment(gun, slot, capi.World);
                 Item attItem = att?.Item;
                 if (attItem == null) continue;
+                AttachmentProps attProps = AttachmentProps.FromStack(att);
+                if (attProps.ModelFor(gunProps.GunId) is AttachmentGunModel own && CamoUtil.TesselateGunModel(capi, gun, own, src) is MeshData ownMesh)   // v0.700: the extended magazine
+                {
+                    mesh.AddMeshData(ownMesh);
+                    added++;
+                    continue;
+                }
 
                 if (mount == null) mount = LoadMounts(capi, gunItem);
                 float[] p = MountFor(mount, slot);
@@ -209,6 +217,8 @@ namespace ModernArsenal.Gunsmith
                     continue;
                 }
                 MeshData am = attMesh.Clone();
+                float attScale = attProps.ScaleFor(gunProps.Category);
+                if (attScale != 1f) am.Scale(new Vec3f(), attScale, attScale, attScale);   // v0.700: about the mount point
                 am.Translate(p[0] / 16f, p[1] / 16f, p[2] / 16f);
                 mesh.AddMeshData(am);
                 added++;

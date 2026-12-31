@@ -1,5 +1,7 @@
 # v053-simpleammo: Simple Ammo world option
 
+**0.700.0-pre.1: on by default for new worlds, and the handbook hides the other setting's rounds; see docs/reports/v0601-guns.md section 6.**
+
 User decision (v053 brief): a world-creation option that groups the calibers into ammunition classes, so a world has four kinds of rounds to make and carry instead of fourteen. Off by default, fixed once the world is created, server ModConfig override. Modelled on the gun era limit (`docs/reports/v052-era.md`).
 
 ## What it does

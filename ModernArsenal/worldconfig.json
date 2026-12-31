@@ -29,7 +29,13 @@
       "code": "maSimpleAmmo",
       "dataType": "bool",
       "category": "modernarsenal",
-      "default": "false"
+      "default": "true"
+    },
+    {
+      "code": "maSpecialAmmo",
+      "dataType": "bool",
+      "category": "modernarsenal",
+      "default": "true"
     }
   ]
 }

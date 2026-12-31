@@ -350,4 +350,27 @@ def('weapon/ppsh-drumin', [{ s: metal('metal_hit_03'), t: 0, d: 0.2, r: 0.85, lp
   def('weapon/svd-fire3', svd('M_26P', 10.741, 1.10, 'U_19P', 12.786, 'treble=g=2.5:f=3000'), SV);
 }
 
+// ---------------- v0.700 sawn-off Winchester 21, TT-33, MG 42 ----------------
+// Sawn-off (12 ga, 12 in barrels): the Model 12 and Nova shells, pitched up and brighter with less bass than the Model 21: a short barrel
+// gives a sharper, harder blast. Shorter tail.
+// TT-33 (7.62x25 Tokarev): the library's PPSh recordings are the same cartridge; its single shots, pitched up a little for the light
+// pistol, with a pistol length tail (the UMP-45 uses the same takes pitched down under a 1911).
+// MG 42 (7.92x57, 1200 rpm): Mosin Nagant (full-power rifle) under SKS takes for the crack, one rifle take at three pitches so a burst stays level, thinned out low down (hp 90) and
+// cut short (0.42 s), so 20 rounds a second run together as the ripping sound and not as mush.
+{
+  const SO = { ...SHOT, max: 1.25, fade: 0.55, eq: 'treble=g=3:f=2500' };
+  def('weapon/sawnoff-fire1', [gun('Model 12', 'K_17P', 7.054, { hp: 55, r: 1.05 }), gun('Nova', 'O_21P', 3.462, { hp: 70, g: 0.6, r: 1.1 })], SO);
+  def('weapon/sawnoff-fire2', [gun('Nova', 'O_21P', 0.429, { hp: 55, r: 1.08 }), gun('Model 12', 'K_17P', 0.903, { hp: 70, g: 0.6, r: 1.1 })], SO);
+  def('weapon/sawnoff-fire3', [gun('Model 12', 'K_17P', 7.054, { hp: 55, r: 0.99 }), gun('Mossberg', 'N_30P', 4.959, { hp: 70, g: 0.6, r: 1.12 })], SO);
+  const TT = { ...SHOT, max: 0.75, fade: 0.3, eq: 'treble=g=2:f=3000' };
+  def('weapon/tt33-fire1', [gun('PPSh', 'P_30P', 0.968, { hp: 65, r: 1.07, d: 1.2 })], TT);
+  def('weapon/tt33-fire2', [gun('PPSh', 'P_30P', 4.385, { hp: 65, r: 1.04, d: 1.2 })], TT);
+  def('weapon/tt33-fire3', [gun('PPSh', 'P_30P', 8.241, { hp: 65, r: 1.10, d: 1.2 })], TT);
+  const M42 = { ...SHOT, max: 0.42, fade: 0.17, eq: 'treble=g=2:f=2800' };
+  const mg = (m, mo, mr, u, uo) => [gun('Mosin Nagant', m, mo, { hp: 90, r: mr, d: 0.8 }), gun('SKS', u, uo, { hp: 110, g: 0.55, r: 1.05, d: 0.8 })];
+  def('weapon/mg42-fire1', mg('M_26P', 1.137, 1.06, 'U_19P', 2.614), M42);
+  def('weapon/mg42-fire2', mg('M_26P', 1.137, 1.02, 'U_19P', 8.012), M42);
+  def('weapon/mg42-fire3', mg('M_26P', 1.137, 1.10, 'U_19P', 12.786), M42);
+}
+
 module.exports = { R };

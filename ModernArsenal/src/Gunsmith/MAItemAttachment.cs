@@ -55,7 +55,14 @@ namespace ModernArsenal.Gunsmith
             Mod(dsc, "attach-tt-hipspread", p.HipSpreadMult, false);
             Mod(dsc, "attach-tt-adsspread", p.AdsSpreadMult, false);
             Mod(dsc, "attach-tt-recoil", p.RecoilMult, false);
-            Mod(dsc, "attach-tt-mag", p.MagMult, true);
+            if (p.MagSizes != null)   // v0.700: the real size for every gun it fits
+            {
+                var sizes = new List<string>();
+                foreach (KeyValuePair<string, int> s in p.MagSizes) sizes.Add(Lang.Get("modernarsenal:item-gun-" + s.Key) + " " + s.Value.ToString(CultureInfo.InvariantCulture));
+                dsc.AppendLine("<font color=\"" + Good + "\">" + Lang.Get("modernarsenal:attach-tt-magsizes", string.Join(", ", sizes)) + "</font>");
+            }
+            else Mod(dsc, "attach-tt-mag", p.MagMult, true);
+            Mod(dsc, "attach-tt-reload", p.ReloadMult, false);   // v0.700: the drum never said it reloads slower
             Mod(dsc, "attach-tt-noise", p.NoiseMult, false);
             Mod(dsc, "attach-tt-damage", p.DamageMult, true);
             Mod(dsc, "attach-tt-range", p.RangeMult, true);

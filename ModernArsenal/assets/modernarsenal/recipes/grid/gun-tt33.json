@@ -1,0 +1,40 @@
+{
+	"ingredientPattern": "BMr,__G",
+	"ingredients": {
+		"B": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-barrelshort-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
+		},
+		"r": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-receiversmall-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
+		},
+		"M": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-mechanism-*",
+			"allowedVariants": [
+				"iron",
+				"steel"
+			]
+		},
+		"G": {
+			"type": "item",
+			"code": "modernarsenal:gunpart-grip"
+		}
+	},
+	"width": 3,
+	"height": 2,
+	"output": {
+		"type": "item",
+		"code": "modernarsenal:gun-tt33",
+		"quantity": 1
+	}
+}

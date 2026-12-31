@@ -1,0 +1,229 @@
+{
+	"textureWidth": 64,
+	"textureHeight": 64,
+	"textures": {
+		"polymer": "modernarsenal:item/gun/mat/polymer-black",
+		"detail": "modernarsenal:item/gun/m4a1/detail"
+	},
+	"elements": [
+		{
+			"name": "mag1",
+			"from": [
+				13.6,
+				1.201,
+				7.35
+			],
+			"to": [
+				15.8,
+				4.801,
+				8.65
+			],
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						34.5,
+						0.5,
+						41,
+						11.5
+					]
+				},
+				"east": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						7.2
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						27.5,
+						0.5,
+						34,
+						11.5
+					]
+				},
+				"west": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						7.2
+					]
+				},
+				"up": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						4.4,
+						2.6
+					]
+				},
+				"down": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						4.4,
+						2.6
+					]
+				}
+			}
+		},
+		{
+			"name": "mag2",
+			"from": [
+				13.6,
+				-0.099,
+				7.32
+			],
+			"to": [
+				15.8,
+				1.201,
+				8.68
+			],
+			"rotationOrigin": [
+				13.6,
+				1.201,
+				8
+			],
+			"rotationZ": 22.5,
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						34.5,
+						0.5,
+						41,
+						11.5
+					]
+				},
+				"east": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						2.6
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						27.5,
+						0.5,
+						34,
+						11.5
+					]
+				},
+				"west": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						2.6
+					]
+				},
+				"up": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						4.4,
+						2.6
+					]
+				},
+				"down": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						4.4,
+						2.6
+					]
+				}
+			}
+		},
+		{
+			"name": "mag_ext1",
+			"from": [
+				14.0975,
+				-1.5,
+				7.33
+			],
+			"to": [
+				16.2975,
+				0,
+				8.67
+			],
+			"rotationOrigin": [
+				14.0975,
+				0,
+				8
+			],
+			"rotationZ": 32,
+			"faces": {
+				"north": {
+					"texture": "#detail",
+					"uv": [
+						34.5,
+						0.5,
+						41,
+						11.5
+					]
+				},
+				"east": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						2.6
+					]
+				},
+				"south": {
+					"texture": "#detail",
+					"uv": [
+						27.5,
+						0.5,
+						34,
+						11.5
+					]
+				},
+				"west": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						2.6,
+						2.6
+					]
+				},
+				"up": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						4.4,
+						2.6
+					]
+				},
+				"down": {
+					"texture": "#polymer",
+					"uv": [
+						0,
+						0,
+						4.4,
+						2.6
+					]
+				}
+			}
+		}
+	]
+}

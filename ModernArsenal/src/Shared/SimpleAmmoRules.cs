@@ -44,6 +44,8 @@ namespace ModernArsenal.Shared
     public sealed class SimpleAmmoRules
     {
         public const string WorldKey = "maSimpleAmmo";
+        /// <summary>v0.700: the mode in use, written into the world config by the server at every start, so clients know it before the handbook is built.</summary>
+        public const string ActiveKey = "maSimpleAmmoActive";
         private static readonly string[] CaliberPrefixes = { "ammo-", "ammocorroded-", "casing-", "casedie-" };
 
         /// <summary>The server's rules (set by SimpleAmmoSystem; null before it ran or on a client of a dedicated server).</summary>
@@ -102,6 +104,13 @@ namespace ModernArsenal.Shared
         /// world config (<paramref name="worldConfig"/>), so a /worldconfig change later does not switch an existing world.
         /// </summary>
         public static bool FixedWorldSetting(bool? stored, bool worldConfig) => stored ?? worldConfig;
+
+        /// <summary>
+        /// v0.700 (Simple Ammo is the default): the setting a world gets at its first start with this option. A new world, or one that never had this mod,
+        /// takes its world setting (<paramref name="worldConfig"/>, null = not set) and else the default, on. A world that already had the mod before
+        /// the option existed keeps its per-caliber rounds: its value could only be the new default, never the player's choice.
+        /// </summary>
+        public static bool FirstWorldSetting(bool? worldConfig, bool isNewWorld, bool hadModBefore) => (isNewWorld || !hadModBefore) && (worldConfig ?? true);
 
         private static bool HasItems(SimpleAmmoClass c) => c != null && !string.IsNullOrEmpty(c.Reference) && !string.IsNullOrEmpty(c.Key);
 
@@ -233,6 +242,27 @@ namespace ModernArsenal.Shared
             string path = EraLimits.PathOf(codeOrPath);
             if (path == null) return false;
             return IsDirectlyInactive(path) || derived.Contains(path);
+        }
+
+        /// <summary>v0.700: items the handbook leaves out in this world: those of the other ammo mode, and in a Simple Ammo world the primers its class primers replace.</summary>
+        public bool IsHiddenInHandbook(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            if (IsDirectlyInactive(path)) return true;
+            return Enabled && Data.Classes.Values.Any(c => HasItems(c) && c.PrimersReplaced != null && c.PrimersReplaced.Contains(path));
+        }
+
+        /// <summary>
+        /// v0.700: where a handbook link to a left-out item goes instead: the class item in a Simple Ammo world ("item-modernarsenal:ammo-9mm" gives
+        /// "item-modernarsenal:ammo-pistol"), the Simple Ammo page for a class item in a classic world. Every other page code is returned unchanged.
+        /// </summary>
+        public string HandbookTarget(string page)
+        {
+            const string prefix = "item-" + ArsenalIds.ModId + ":";
+            if (page == null || !page.StartsWith(prefix, StringComparison.Ordinal)) return page;
+            string path = page.Substring(prefix.Length);
+            if (!IsHiddenInHandbook(path)) return page;
+            return Enabled ? "item-" + ConvertCode(ArsenalIds.ModId + ":" + path) : "modernarsenal-simpleammo";
         }
 
         /// <summary>The items made inactive by the recipe graph (not by their own code), sorted. For logs and tests.</summary>

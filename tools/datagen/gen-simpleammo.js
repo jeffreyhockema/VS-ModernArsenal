@@ -12,8 +12,8 @@
 //   recipes/smithing/casedie-<class>.json      corroded class round: the reference caliber's recipes (tools/datagen/gen-handloading.js data) with the class items.
 //   patches/traders-simpleammo.json            the class rows of the trade lists (from patches/traders.json: every ammo / case row of a mapped caliber becomes the
 //                                              class row, first row of a class item per list wins).
-//   patches/handbook-simpleammo.json           a "Simple Ammo" handbook section on every gun of a class (appended to the sections of patches/handbook-extra.json).
-//   config/handbook/33-modernarsenal-simpleammo.json + docs/lang-keys-v053-simpleammo.json
+//   (the "Simple Ammo" handbook section of every gun of a class is patched in by gen-guide.js; only its text comes from here)
+//   + docs/lang-keys-v053-simpleammo.json
 // Both item sets are ALWAYS registered; the server removes the recipes of the other mode before the clients get them and filters loot, traders and the
 // starting kit (Shared/SimpleAmmoSystem.cs). Run after gen.js, gen-rusted.js and gen-v07-bridge.js (reads the generated ammo, corroded, casing, case die and
 // primer items) and before gen-guide.js / merge-lang.js.
@@ -271,8 +271,7 @@ function run() {
   }
   w('patches/traders-simpleammo.json', ops);
 
-  // ---------------------------------------------------------------- handbook: a Simple Ammo section on every gun of a class; the page
-  const hb = [];
+  // ---------------------------------------------------------------- handbook: the text of the Simple Ammo section of every gun of a class (gen-guide.js puts it into patches/handbook-extra.json); the page
   const EN = rd('lang/en.json');
   for (const [id, c] of Object.entries(SA.classes)) {
     for (const g of gunsOfClass(Object.assign({ id }, c))) {
@@ -280,10 +279,8 @@ function run() {
       lang[`handbook-extra-simpleammo-${g.id}`] = c.reference
         ? `In a world with ${page('modernarsenal-simpleammo', 'Simple Ammo')} turned on, the ${EN['item-gun-' + g.id] || g.id} takes ${ammoLink} (every ${NAME[id].toLowerCase()} gun shares them) and fires them as its own ${HL.CAL_NAME[g.cal] || g.cal} loads.`
         : `In a world with ${page('modernarsenal-simpleammo', 'Simple Ammo')} turned on, nothing changes for the ${EN['item-gun-' + g.id] || g.id}: it keeps its ${ammoLink}.`;
-      hb.push({ op: 'add', path: '/attributes/handbook/extraSections/-', value: { title: `${D}:handbook-extra-simpleammo-title`, text: `${D}:handbook-extra-simpleammo-${g.id}` }, file: `${D}:itemtypes/gun/${g.id}.json`, side: 'Universal' });
     }
   }
-  w('patches/handbook-simpleammo.json', hb);
   lang['handbook-extra-simpleammo-title'] = 'Simple Ammo';
 
   const P = (...t) => t.join('') + '<br><br>';
@@ -294,9 +291,12 @@ function run() {
     return c.reference ? `<strong>${NAME[id]}</strong> (${link('ammo-' + c.key, NAME[id] + ' Rounds')}): ${names.join(', ')}` : `<strong>${id === '22' ? '.22' : 'Shotgun'}</strong>: ${names.join(', ')} (unchanged)`;
   };
   lang['handbook-simpleammo-title'] = 'Simple Ammo';
+  // v0.700: put in front of the ammunition pages by src/Shared/SimpleAmmoHandbook.cs
+  lang['handbook-simpleammo-note-on'] = "<strong>This world uses <a href=\"handbook://modernarsenal-simpleammo\">Simple Ammo</a>.</strong> Every pistol and submachine gun takes <a href=\"handbook://item-modernarsenal:ammo-pistol\">pistol rounds</a> and every rifle <a href=\"handbook://item-modernarsenal:ammo-rifle\">rifle rounds</a>. Where these pages name one of their calibers, use the shared rounds, cases, dies and primers.";
+  lang['handbook-simpleammo-note-off'] = "<strong>This world has a round for every caliber.</strong> If that is too much, a new world can use <a href=\"handbook://modernarsenal-simpleammo\">Simple Ammo</a>: one pistol round and one rifle round for all of them.";
   lang['handbook-simpleammo-text'] =
     P('<i>Four boxes instead of fourteen.</i>') +
-    P('Simple Ammo is a world setting (Create World, Customize, Modern Arsenal tab, "Simple Ammo"; off by default). It is fixed when the world is created. In a Simple Ammo world the guns share their rounds by class:') +
+    P('Simple Ammo is a world setting (Create World, Customize, Modern Arsenal tab, "Simple Ammo"; on by default). It is fixed when the world is created. In a Simple Ammo world the guns share their rounds by class:') +
     ['22', 'pistol', 'rifle', 'shotgun'].map(classLine).join('<br>') + '<br>' +
     P('The .50 BMG, the 40 mm grenades and the RPG-7 rocket keep their own ammunition.') +
     H('Every gun keeps its own punch') +
@@ -307,7 +307,6 @@ function run() {
     P('Ruins, rusted guns and traders give the class rounds and cases where they would give a caliber\'s; the starting kit is unchanged (the Marlin 39A and its .22). With a ', page('modernarsenal-era', 'gun era limit'), ', a class is there as soon as any allowed gun uses it.') +
     H('Server settings') +
     P('SimpleAmmo in ModConfig/modernarsenal.json: 0 follows the world setting (default), 1 turns Simple Ammo on and -1 off whatever the world says. Rounds already in a world are never converted: after switching, the other mode\'s rounds stay in the inventories but the guns no longer take them.');
-  w('config/handbook/33-modernarsenal-simpleammo.json', { pageCode: 'modernarsenal-simpleammo', title: `${D}:handbook-simpleammo-title`, text: `${D}:handbook-simpleammo-text` });
 
   // ---------------------------------------------------------------- code-side strings
   Object.assign(lang, {

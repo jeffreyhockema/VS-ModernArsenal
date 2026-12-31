@@ -22,7 +22,9 @@
 	"worldconfig-maFpArms-Native": "Nativos",
 	"worldconfig-maFpArms-Gloved": "Con guantes",
 	"worldattribute-maSimpleAmmo": "Munición simple",
-	"worldattribute-maSimpleAmmo-desc": "Las armas comparten munición por clase: todas las pistolas usan cartuchos de pistola y todos los fusiles cartuchos de fusil, disparados como su propio calibre. El .22, la escopeta, el .50 BMG, las granadas y los cohetes no cambian. Un casquillo, una matriz y un pistón por clase para la recarga manual. Se fija al crear el mundo (los cartuchos nunca se convierten); la opción de servidor SimpleAmmo la anula.\n(por defecto: desactivada)",
+	"worldattribute-maSimpleAmmo-desc": "Las armas comparten munición por clase: todas las pistolas usan cartuchos de pistola y todos los fusiles cartuchos de fusil, disparados como su propio calibre. El .22, la escopeta, el .50 BMG, las granadas y los cohetes no cambian. Un casquillo, una matriz y un pistón por clase para la recarga manual. Se fija al crear el mundo (los cartuchos nunca se convierten); la opción de servidor SimpleAmmo la anula.\n(por defecto: activada)",
 	"worldconfig-maStarterWeapon-Mosin-Nagant M91/30": "Mosin M91/30 (7.62x54R)",
-	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)"
+	"worldconfig-maStarterWeapon-Mauser Kar98k": "Kar98k (7.92x57)",
+	"worldattribute-maSpecialAmmo": "Munición especial",
+	"worldattribute-maSpecialAmmo-desc": "Las cargas especiales: perforante, punta hueca, incendiaria, balas de escopeta, subsónica, match, pólvora negra y las demás. Desactivada: cada arma usa solo su cartucho estándar. Los cartuchos especiales no se pueden fabricar, encontrar ni comprar, y los que ya haya en el mundo no se cargan hasta volver a activarla. Se aplica al cargar el mundo; la opción de servidor EnableAmmoTypes los desactiva en todos los mundos.\n(por defecto: activada)"
 }

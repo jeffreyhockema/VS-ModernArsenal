@@ -30,7 +30,9 @@ param(
   [string]$ModConfigFile = "",
   # v053-simpleammo: -SimpleAmmo writes ModConfig/modernarsenal.json {SimpleAmmo} (-1 off, 0 world setting, 1 on); -WorldSimpleAmmo seeds the world setting maSimpleAmmo (true/false)
   [string]$SimpleAmmo = "",
-  [string]$WorldSimpleAmmo = ""
+  [string]$WorldSimpleAmmo = "",
+  # v0.700: seeds the world setting maSpecialAmmo (true/false)
+  [string]$WorldSpecialAmmo = ""
 )
 if ($Port -le 0) {
   # ask the OS for a free TCP port
@@ -56,6 +58,7 @@ $psi.FileName = Join-Path $Game "VintagestoryServer.exe"
 $psi.Arguments = "--dataPath `"$data`" --addModPath `"$mods`" --port $Port"
 $wc = @(); if ($WorldEra -ne "") { $wc += "maEraLimit: '$WorldEra'" }; if ($WorldConfig -ne "") { $wc += $WorldConfig }
 if ($WorldSimpleAmmo -ne "") { $wc += "maSimpleAmmo: $WorldSimpleAmmo" }   # v053-simpleammo
+if ($WorldSpecialAmmo -ne "") { $wc += "maSpecialAmmo: $WorldSpecialAmmo" }   # v0.700
 if ($wc.Count -gt 0) { $psi.Arguments += " --withconfig `"{ WorldConfig: { WorldConfiguration: { " + ($wc -join ", ") + " } } }`"" }   # v052-era / v053-worldopts / v053-simpleammo: the world settings, as the Create World screen would set them
 $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
 $p = [Diagnostics.Process]::Start($psi)

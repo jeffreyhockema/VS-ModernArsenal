@@ -266,7 +266,7 @@ namespace ModernArsenal.Tests
         {
             EraData d = Data();
             List<EraRecipe> recipes = RealRecipes(out _);
-            Assert.Equal(d.Guns.Count, recipes.Count(r => r.Output != null && r.Output.StartsWith("gun-")));
+            Assert.Equal(d.Guns.Count - 1, recipes.Count(r => r.Output != null && r.Output.StartsWith("gun-")));   // v0.700: the sawn-off has no recipe, it is a Model 21 cut down at the bench
             foreach (int cap in new[] { 1900, 1918, 1930, 1945, 1970, 1990, 2030 })
             {
                 EraLimits era = EraLimits.Build(d, cap, recipes);

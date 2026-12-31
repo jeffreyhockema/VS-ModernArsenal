@@ -20,6 +20,8 @@ namespace ModernArsenal.Gunsmith
         public const int PacketRestore = 2002;
         /// <summary>Client -> server: apply a finish (camo). Payload = UTF-8 finish id, empty = back to factory.</summary>
         public const int PacketCamo = 2003;
+        /// <summary>v0.700, client -> server: cut the gun on the bench down (SawOff).</summary>
+        public const int PacketSawOff = 2004;
 
         private readonly InventoryGunsmith inventory;
 
@@ -59,6 +61,9 @@ namespace ModernArsenal.Gunsmith
         {
             base.Initialize(api); // LateInitialize + resolve of the inventory
             inventory.BenchPos = Pos;
+            // v0.700: the game sends slot changes only to players who have the bench open and sends nothing when a player opens it, so a
+            // second player saw what lay on the bench when the chunk was sent to them. Every change syncs the block entity, like the quern.
+            if (api.Side == EnumAppSide.Server) inventory.SlotModified += _ => MarkDirty();
             // 0.520: a gun left on the bench gives back an attachment that no longer fits it (the laser on a 1920s-30s gun);
             // deferred one tick (Initialize runs while the chunk loads)
             if (api.Side == EnumAppSide.Server)
@@ -80,15 +85,16 @@ namespace ModernArsenal.Gunsmith
 
         public override void OnReceivedClientPacket(IPlayer player, int packetid, byte[] data)
         {
-            // v06-reliability: a throwing packet handler disconnects the player on a dedicated server; these three run claim / inventory code.
-            if (packetid == PacketRepair || packetid == PacketRestore || packetid == PacketCamo)
+            // v06-reliability: a throwing packet handler disconnects the player on a dedicated server; these run claim / inventory code.
+            if (packetid == PacketRepair || packetid == PacketRestore || packetid == PacketCamo || packetid == PacketSawOff)
             {
                 try
                 {
                     if (player is not IServerPlayer sp || sp.ConnectionState != EnumClientState.Playing) return;
                     if (packetid == PacketRepair) TryRepair(player);
                     else if (packetid == PacketRestore) TryStartRestore(player);
-                    else TryApplyCamo(player, data);
+                    else if (packetid == PacketCamo) TryApplyCamo(player, data);
+                    else TrySawOff(player);
                 }
                 catch (Exception e) { SafeRun.Warn(Api?.Logger, "server.bench-packet", "Gunsmith bench packet " + packetid + " from " + player?.PlayerName + " failed", e); }
                 return;
@@ -245,6 +251,32 @@ namespace ModernArsenal.Gunsmith
 
             gunSlot.MarkDirty();
             inventory.PlayBenchSound("modernarsenal:sounds/block/bench-attach");
+            Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
+        }
+
+        // ------------------------------------------------------------------ v0.700: cutting a gun down
+
+        /// <summary>Server authoritative, with the checks of a repair. The saw's wear and the new gun happen in the same tick.</summary>
+        private void TrySawOff(IPlayer player)
+        {
+            if (!(Api is ICoreServerAPI sapi) || !(player is IServerPlayer splayer)) return;
+            if (restoring) return;
+            if (!player.InventoryManager.HasInventory(inventory)) return;
+            if (player.Entity == null || player.Entity.Pos.XYZ.DistanceTo(new Vintagestory.API.MathTools.Vec3d(Pos.X + 0.5, Pos.Y + 0.5, Pos.Z + 0.5)) > 8.0) return;
+            if (sapi.World.Claims.TestAccess(player, Pos, EnumBlockAccessFlags.Use) != EnumWorldAccessResponse.Granted) return;
+
+            ItemSlot saw = SawOff.FindSaw(player);
+            string err = SawOff.Problem(inventory.GunStack, sapi.World, saw != null);
+            if (err != null) { Fail(splayer, err, splayer.LanguageCode); return; }
+            ItemStack made = SawOff.Cut(inventory.GunStack, sapi.World);
+            if (made == null) return;
+
+            ItemSlot gunSlot = inventory[InventoryGunsmith.GunSlotId];
+            gunSlot.Itemstack = made;
+            saw.Itemstack.Collectible.DamageItem(sapi.World, player.Entity, saw, SawOff.SawWear);
+            saw.MarkDirty();
+            gunSlot.MarkDirty();
+            inventory.PlayBenchSound("game:sounds/tool/groundcrafting/saw1");
             Api.World.BlockAccessor.GetChunkAtBlockPos(Pos)?.MarkModified();
         }
 

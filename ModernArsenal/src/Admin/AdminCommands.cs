@@ -131,7 +131,7 @@ namespace ModernArsenal.Admin
             string on(bool b) => b ? "on" : "off";
             return string.Format(CultureInfo.InvariantCulture,
                 "Modern Arsenal {0}: {1} guns ({2} disabled{3}), ammo types {4}, jamming {5}, durability {6}, damage x{7} (players x{8}), noise x{9}, explosion block damage {10}, rusted loot {11} (x{12}), gore {13}, test menu {14}, ballistics {15}",
-                ver, total, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : "", on(c.EnableAmmoTypes), on(c.EnableJamming), on(c.EnableDurability),
+                ver, total, disabled.Count, disabled.Count > 0 ? ": " + string.Join(", ", disabled) : "", on(c.AmmoTypesOn), on(c.EnableJamming), on(c.EnableDurability),
                 N(c.GlobalDamageMult), N(c.PlayerDamageMult), c.NoiseAttractsMobs ? N(c.NoiseRadiusMult) : "off", c.ExplosionBlockDamage,
                 on(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult), c.Gore != null && c.Gore.GoreEnabled ? "on (max level " + c.Gore.MaxGoreLevel + ")" : "off",
                 TestMenuGate.Normalize(c.TestMenuMode), c.BallisticsMode + (c.RealisticBallistics ? " (wind " + on(c.BallisticWind) + ")" : ""));
@@ -150,7 +150,7 @@ namespace ModernArsenal.Admin
             sb.AppendLine(L("admin-status-simpleammo", L(SimpleAmmoRules.Current?.Enabled == true ? "admin-status-simpleammo-on" : "admin-status-simpleammo-off")));   // v053-simpleammo
             sb.AppendLine(L("admin-status-combat", N(c.GlobalDamageMult), N(c.PlayerDamageMult), OnOff(c.EnableHeadshots), N(c.HeadshotMult), N(c.RecoilMult), N(c.SpreadMult), N(c.ReloadTimeMult)));
             sb.AppendLine(L("admin-status-hits", OnOff(c.PreciseHits), N(c.HitForgiveness)));
-            sb.AppendLine(L("admin-status-gameplay", OnOff(c.EnableJamming), OnOff(c.EnableDurability), N(c.DurabilityMult), OnOff(c.NoiseAttractsMobs), N(c.NoiseRadiusMult), OnOff(c.EnableAmmoTypes)));
+            sb.AppendLine(L("admin-status-gameplay", OnOff(c.EnableJamming), OnOff(c.EnableDurability), N(c.DurabilityMult), OnOff(c.NoiseAttractsMobs), N(c.NoiseRadiusMult), OnOff(c.AmmoTypesOn)));
             sb.AppendLine(L("admin-status-handloading", L("admin-casing-mode-" + CasingRules.NormalizeMode(c.CasingRecovery)), Math.Round(c.CasingRecoveryChance * 100f).ToString(CultureInfo.InvariantCulture) + " %"));
             sb.AppendLine(L("admin-status-ballistics", c.BallisticsMode, OnOff(c.BallisticWind), Firearms.Server.ServerBallistics.InFlight));
             sb.AppendLine(L("admin-status-world", c.ExplosionBlockDamage, N(c.ExplosionDamageMult), OnOff(c.BulletsBreakGlass), OnOff(c.RustedGunLoot && c.RustedGunLootMult > 0f), N(c.RustedGunLootMult)));

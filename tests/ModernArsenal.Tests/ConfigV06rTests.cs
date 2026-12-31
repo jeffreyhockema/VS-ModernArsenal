@@ -254,7 +254,7 @@ namespace ModernArsenal.Tests
 
         // ---------------------------------------------------------------- option table
 
-        private static readonly HashSet<string> NotOptions = new HashSet<string> { "ConfigVersion", "ExplosionsDestroyBlocks", "EnableTestMenu", "Gore", "Launchers", "Tripod" };
+        private static readonly HashSet<string> NotOptions = new HashSet<string> { "ConfigVersion", "ExplosionsDestroyBlocks", "EnableTestMenu", "Gore", "Launchers", "Tripod", "WorldSpecialAmmo" /* v0.700: a world setting, not in the file */ };
 
         [Fact]
         public void EveryServerOptionIsInTheTable()

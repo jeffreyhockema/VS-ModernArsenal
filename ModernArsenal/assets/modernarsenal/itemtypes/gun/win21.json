@@ -69,6 +69,7 @@
 				"jam": "modernarsenal:sounds/weapon/jam",
 				"unjam": "modernarsenal:sounds/weapon/unjam"
 			},
+			"sawOff": "modernarsenal:gun-sawnoff",
 			"heat": {
 				"perShot": 0.0089,
 				"coolSec": 57

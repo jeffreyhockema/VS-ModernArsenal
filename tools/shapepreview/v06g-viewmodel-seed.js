@@ -37,6 +37,10 @@ const SEED = {
   svd: { parts: { mag: ['mag', 'mag_base'], action: ['charging_handle*'] }, sight: [8.3, 7.08, 8], clips: { reloadEmpty: 'svd-mag-empty', reloadTactical: 'svd-mag-tactical', unjam: 'unjam-rr' } },   // v053-54r: svd-mag-* = the AK clips with a gentler gun track (v06g-mech-clips.js)
   // 0.600 pre.1 (v053-mauser) Kar98k: parts, pivots, clips and sounds belong to v06g-mech-clips.js
   kar98k: { sight: [14.5, 6.26, 8] },
+  // v0.700: the sawn-off Winchester 21, the TT-33 and the MG 42 (clips and sounds: v06g-mech-clips.js)
+  sawnoff: { sight: [5.4, 7.1, 8] },
+  tt33: { sight: [2.4, 4.34, 8] },
+  mg42: { sight: [15, 6.95, 8] },
 };
 // v06g-poses: the first-person pose tuning (written with --write, OVERWRITING these keys; the 14 older guns are never touched).
 // sight = a point ON the sight line (front-sight top = rear notch / aperture centre height, z 8): ADS puts it on the view axis with the bore
@@ -73,6 +77,11 @@ const POSES = {
   smle: { sight: [14.5, 6.53, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },
   // 0.600 pre.1 (v053-mauser) Kar98k: the sight line 0.66 u over the bore (front post top, rear V notch); x 14.5 and adsFov 32 as the SMLE
   kar98k: { sight: [14.5, 6.26, 8], adsDist: 0.36, adsFov: 32, adsShoulder: [0, 0, -0.14] },   // adsFov 32: the front blade 32 u from the eye read as 4 px at 38
+  // v0.700: the sawn-off is held out like a big pistol (no butt to shoulder); its sight line runs over the rib as on the Win 21
+  sawnoff: { sight: [5.4, 7.1, 8], adsDist: 0.42, hip: { pos: [0.13, -0.04, 0.4], rot: [-6, 9, 2] } },
+  tt33: { sight: [2.4, 4.34, 8] },
+  // v0.700 MG 42: the sight line 2.2 u over the bore (hooded front post on its folding stem, tangent notch)
+  mg42: { sight: [15, 6.95, 8] },
 };
 // arms.categories.hunting: the support shoulder forward like the sniper class (the long forends)
 const ARMS_HUNTING = { shoulderL: [-0.19, -0.38, 0.08] };
