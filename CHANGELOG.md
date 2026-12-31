@@ -2,7 +2,7 @@
 
 All notable changes to Modern Arsenal. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow semver. Every release states the game version, whether saves stay compatible and whether server and clients must update together. Back up your world before updating.
 
-## [0.700.0-pre.1] - not released yet
+## [0.700.0-pre.1] - 2026-12-30
 
 Three guns, simpler ammunition by default and a Thompson fix, much of it from player feedback. Game version 1.22.7. Saves stay compatible. Server and clients must update together: **yes** (new items).
 
